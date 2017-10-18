@@ -21,6 +21,7 @@ calls that "just work" rather than entire if-stanzas to handle low-level
 details he or she doesn't care about.  This makes applications more self-documenting
 and less cluttered.
 """
+from __future__ import print_function
 
 __all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
            'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
@@ -34,10 +35,15 @@ try:
 	import qshot.lib.qpath.pathstr as _pathstr
 except:
 	import pathstr as _pathstr
+from  qshot import py3
+
+
+if py3.PYTHON2:
+	_base = os.path.supports_unicode_filenames and unicode or str
+else:
+	_base = str
 
 FILELIST = list
-
-_base = os.path.supports_unicode_filenames and unicode or str
 _getcwd = os.getcwd
 _os = os
 os_path = os.path
@@ -49,13 +55,15 @@ _NT = os.name == 'nt'
 
 DEFAULT_ENCODING = 'utf-8'
 _textmode = 'r'
-if hasattr(file, 'newlines'):
-	_textmode = 'U'
+if py3.PYTHON2:
+	# no idea what this is for
+	if hasattr(file, 'newlines'):
+		_textmode = 'U'
 
-# Universal newline support
-_textmode = 'r'
-if hasattr(file, 'newlines'):
-	_textmode = 'U'
+	# Universal newline support
+	_textmode = 'r'
+	if hasattr(file, 'newlines'):
+		_textmode = 'U'
 
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
@@ -125,13 +133,13 @@ class PathStr(_base):
 				args[i] = ''
 			elif isinstance(arg, class_):
 				args[i] = _base(arg)
-			elif not isinstance(arg, (basestring, int, long, float)):
+			elif not isinstance(arg, (py3.string, int, py3.long_, float)):
 				if str(type(arg)) == "<type 'scandir.DirEntry'>":
 					args[i] = arg.path
 				else:
 					m = "Arguments must be str, unicode, int, long, float or %s"
 					raise TypeError(m % class_.__name__)
-			elif isinstance(arg, (int, long, float)):
+			elif isinstance(arg, py3.numeric_types):
 				args[i] = _base(arg)
 			elif isinstance(arg, list):
 				args[i] = os_path.join(*arg)
@@ -247,7 +255,7 @@ class PathStr(_base):
 		# us a new path object, even though what we probably expect is a text string.
 		# Then again, people should just use 'very long text %s' % path
 
-		if not isinstance(more, basestring):
+		if not isinstance(more, py3.string):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
 
@@ -700,7 +708,7 @@ class PathStr(_base):
 			sep = '\\' in self and '\\' or '/'
 			#[type(p) for p in splat]
 			if splat[0] in ['', '.'] and os.name=='nt':
-				raise Exception, 'hnggh'
+				raise Exception('hnggh')
 
 			if splat[0] in ['', '.']:
 				root, rest = splat[1], sep + sep.join(splat[2:])
@@ -939,7 +947,7 @@ class PathStr(_base):
 		import fnmatch
 		pth = pth or self
 
-		if isinstance(pattern, basestring):
+		if isinstance(pattern, py3.string):
 			pattern = [pattern] # make tuple
 
 		if img:
@@ -958,7 +966,7 @@ class PathStr(_base):
 				              'mp4 mpg mpeg mkv doc txt ma mb nk'):
 					pat = '*'+pat
 				else:
-					raise ValueError, 'No wildcards provided for fnmatch string - *?[]'
+					raise ValueError('No wildcards provided for fnmatch string - *?[]')
 
 			# do match
 			if case:
@@ -1010,7 +1018,7 @@ class orendorff_path(PathStr):
 		if key=='basename':
 			return self.name
 
-		raise TypeError, "Path has no attribute or method named '%s'" % key
+		raise TypeError("Path has no attribute or method named '%s'" % key)
 
 	@classmethod
 	def cwd(cls):
@@ -1227,7 +1235,7 @@ class orendorff_path(PathStr):
 
 	def touch(self):
 		'''Set the access/modified times of this file to the current time.'''
-		fd = os.open(self, os.O_WRONLY | os.O_CREAT, 0666)
+		fd = eval("os.open(%s, os.O_WRONLY | os.O_CREAT, 0666)" % self) # py3
 		os.close(fd)
 		os.utime(self, None)
 		return self #jj
@@ -1263,7 +1271,7 @@ class orendorff_path(PathStr):
 ##		groupname = property( get_groupname )
 ##
 ##		def chgrp(self, group):
-##			if isinstance(group, basestring):
+##			if isinstance(group, py3.string):
 ##				group = grp.getgrnam(group).gr_gid
 ##			os.chown( self, -1, group )
 ##	except:
@@ -1309,7 +1317,7 @@ class orendorff_path(PathStr):
 		def startfile(self):
 			try:
 				os.startfile(self)
-			except WindowsError, err:
+			except WindowsError as err:
 				# See if this is an UNC path with forward slashes.
 				# If so, switch to backslashes and try again
 				if self.startswith('//'):
@@ -1361,9 +1369,9 @@ class FileOperations(object):
 			if head and not os.path.isdir(head):
 				# DIE IF NO DRIVE!
 				if head in ('//', r'\\'):
-					raise Exception, "Missing drive: "+self.drive
+					raise Exception("Missing drive: "+self.drive)
 				if head.endswith(':'):
-					raise Exception, "Missing drive: "+self.drive
+					raise Exception("Missing drive: "+self.drive)
 				self.mkdir(head)
 				folderCreated=1
 			if tail:
@@ -1394,9 +1402,9 @@ class FileOperations(object):
 				               "cannot create file.") % file_.name)
 			if overwrite is False and ignore_exists is False:
 				if errors=='strict':
-					raise OSError, file_+' exists'
+					raise OSError(file_+' exists')
 				if errors=='warn':
-					print file_+' exists. No new file created.'
+					print(file_+' exists. No new file created.')
 				return file_
 		try: # todo 2014-10-16: inner exception never gonna raise
 			if mkdir:
@@ -1406,7 +1414,7 @@ class FileOperations(object):
 				f.close()
 			except Exception as err:
 				if file_.isdir(): # duplication
-					raise OSError, 'A directory named %s already exists' % file_.name
+					raise OSError('A directory named %s already exists' % file_.name)
 				#else:
 				#	raise(err)
 		except:
@@ -1423,9 +1431,9 @@ class FileOperations(object):
 				self.rmtree()
 			else:
 				self.remove()
-		except Exception, err:
+		except Exception as err:
 			if errors=='warn':
-				print 'Fuck no', self
+				print('Fuck no %s' % self)
 			elif errors=='ignore':
 				pass
 			else:
@@ -1454,7 +1462,7 @@ class FileOperations(object):
 			if errors=='strict':
 				raise err
 			if errors=='warn':
-				print 'Failed to remove', self
+				print('Failed to remove %s' % self)
 			return False
 
 
@@ -1545,10 +1553,10 @@ class FileOperations(object):
 ##		  source and target paths as arguments.
 
 		if prnt and not verbosity:
-			print 'Path.copy(): prnt argument is deprecated' # breakpoint 2015-09-02
+			print('Path.copy(): prnt argument is deprecated') # breakpoint 2015-09-02
 			verbosity = 1
 		if verbosity:
-			print self, '>\n', destination, '\n'
+			print(self, '>\n', destination, '\n')
 
 		if not destination:
 			raise ValueError("'Must pass 'destination'")
@@ -1574,7 +1582,7 @@ class FileOperations(object):
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
 				if verbosity==2:
-					print '    destination exists; rename old'
+					print('    destination exists; rename old')
 				target_rename_old = True
 
 			elif rename:
@@ -1587,7 +1595,7 @@ class FileOperations(object):
 				if compare_age=='destination same':
 					# source and dest are identical; nothing more to do.
 					if verbosity==2:
-						print '    destination exists / is same age; abort'
+						print('    destination exists / is same age; abort')
 					#if errors=='strict'
 					# 2014-07-22 return destination even if it exists
 					return destination
@@ -1609,7 +1617,7 @@ class FileOperations(object):
 
 		if not os.path.exists(os.path.dirname(destination)):#os.path.exists(os.path.dirname(destination)):if verbosity==2:
 			if verbosity==2:
-				print '    create parent folder'
+				print('    create parent folder')
 			self.mkdir(destination.parent)
 
 		return self._do_copy(destination, copy2,
@@ -1633,7 +1641,7 @@ class FileOperations(object):
 			try:
 				destination.rename(dest_renamed)
 			except Exception as err:
-				print 'Copy operation failed:\nSource: %s\nTarget: %s' % (self, destination)
+				print('Copy operation failed:\nSource: %s\nTarget: %s' % (self, destination))
 				raise err
 
 		copy_result = self._do_copy_shutil(copy2, shutil, destination)
@@ -1651,7 +1659,7 @@ class FileOperations(object):
 			        "Copy error: %s - %s" % (copy_result.__class__.__name__, str(copy_result)),
 			        "Rename error:  %s - %s" % (rename_error.__class__.__name__, str(rename_error))
 			    )
-				print '\n'.join(error)
+				print('\n'.join(error))
 				raise rename_error
 			target_delete_old = False
 			dest_renamed = None
@@ -1666,11 +1674,11 @@ class FileOperations(object):
 				delete_old_result = True
 			except Exception as err:
 				# Deleting the original file. This is annoying but not critical
-				print err.__class__.__name__, err
-				print '\n'.join(('Copy succeeded. A file already existed in the target location. '
+				print(err.__class__.__name__, err)
+				print('\n'.join(('Copy succeeded. A file already existed in the target location. '
 			           "This was renamed to '%s', but " % dest_renamed.name,
 			           "deleting it after the copy operation failed."
-			           "Please remove this file manually"))
+			           "Please remove this file manually")))
 
 		if isinstance(copy_result, Exception):
 			#prinxt ('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
@@ -1896,7 +1904,7 @@ class Stat(object):
 			os.utime(self, None) # hahahaha
 			os.utime(self, (arg, os_path.getmtime(self)))
 		if os_path.getmtime(self) == mtime:
-			raise Exception, 'Setting time failed'
+			raise Exception('Setting time failed')
 		return self.modified()
 
 	def size_bytes(self):
@@ -1907,7 +1915,7 @@ class Stat(object):
 		return round(size/float((2**20)/(2**10)),2)
 
 	def size(self, kb=True, mb=False, gb=False):
-		print 'warning: size() deprecated' # breakpoint 2015-09-02
+		print('warning: size() deprecated') # breakpoint 2015-09-02
 		return _pathstr.size(self, kb, mb, gb)
 
 	def size_pretty(self, size=None):
@@ -1979,7 +1987,7 @@ class ReadWrite(object):
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
 		if self.isdir():
-			raise Exception, "'%s' is a directory. Cannot write." % self
+			raise Exception("'%s' is a directory. Cannot write." % self)
 		if not os.path.exists(self):
 			self.mkfile()
 		return file(self, mode)
@@ -2236,7 +2244,7 @@ class ReadWrite(object):
 		f = self.open(mode)
 		try:
 			for line in lines:
-				isUnicode = isinstance(line, basestring) # what?
+				isUnicode = isinstance(line, py3.string) # what?
 				if linesep is not None:
 					# Strip off any existing line-end and add the
 					# specified linesep string.
@@ -2338,27 +2346,27 @@ class WalkList(object):
 		import time
 		tm = time.time()
 		filelist = os.listdir(FOLDER)
-		print "os.listdir: %s seconds" % round(time.time()-tm, 4)
+		print("os.listdir: %s seconds" % round(time.time()-tm, 4))
 
 		tm = time.time()
 		filelist = Path(FOLDER).files()
-		print "Path.files: %s seconds" % round(time.time()-tm, 4)
+		print("Path.files: %s seconds" % round(time.time()-tm, 4))
 
 		tm = time.time()
 		filelist_full = files(FOLDER)
-		print "files full: %s seconds" % round(time.time()-tm, 4)
+		print("files full: %s seconds" % round(time.time()-tm, 4))
 
 		tm = time.time()
 		filelist_fast = files(FOLDER, fast=True)
-		print "files fast: %s seconds" % round(time.time()-tm, 4)
+		print("files fast: %s seconds" % round(time.time()-tm, 4))
 
 		tm = time.time()
 		filelist_guess = files(FOLDER, guess=True)
-		print "files guess: %s seconds" % round(time.time()-tm, 4)
+		print("files guess: %s seconds" % round(time.time()-tm, 4))
 
 		tm = time.time()
 		filelist_fast_guess = files(FOLDER, fast=True, guess=True)
-		print "files fast guess: %s seconds" % round(time.time()-tm, 4)
+		print("files fast guess: %s seconds" % round(time.time()-tm, 4))
 
 		expect = [(filelist_full[0], Path), (filelist_fast[0], unicode),
 				 (filelist_guess[0], Path), (filelist_fast_guess[0], unicode)]
@@ -2374,7 +2382,7 @@ class WalkList(object):
 			return [p for p in filelist if len(_splitext(p)[1])>2]
 
 		if len(filelist) >200 and pattern and '.' in pattern:
-			print "Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern
+			print("Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern)
 
 		return [p for p in filelist if _isfile(p)]
 
@@ -2430,9 +2438,9 @@ class WalkList(object):
 			if pattern and types:
 				raise ValueError('Cannot use pattern and type arguments at the same time')
 
-			if isinstance(pattern, basestring):
+			if isinstance(pattern, py3.string):
 				pattern = pattern,
-			if isinstance(types, basestring):
+			if isinstance(types, py3.string):
 				types = [types]
 
 			if types:
@@ -2542,7 +2550,7 @@ class WalkList(object):
 		file as the directories are being scanned. For example: ::
 
 		   for f in Path('c:/').walk():
-			   print f
+			   print(f)
 
 		Note that walking can be quite slow, as we need to check if every item
 		found is a directory, in order to know if we should walk into it. Walking
@@ -2588,7 +2596,7 @@ class WalkList(object):
 			raise PathMissing(self, locals())
 
 		#if ignore:
-		if isinstance(args['ignore'], basestring):
+		if isinstance(args['ignore'], py3.string):
 			args['ignore'] = args['ignore'],
 
 		args['ignore_dirs'] = args['ignore_dirs'] or []
@@ -2661,7 +2669,7 @@ class WalkList(object):
 						yield child
 
 					if args['prnt']:
-						print 'scanning', child
+						print('scanning', child)
 					if args['fast']: # if fast is True, its's only a string at this point, so cast to Path
 						child = Path(child) # nnooooo
 					try:
@@ -2671,7 +2679,7 @@ class WalkList(object):
 							yield item
 					except Exception as err:
 						if 'Access is denied' in unicode(err):
-							print err
+							print(err)
 							continue
 
 			elif args['files']:# and not args['FILES_RIGHT_AWAY']: # item is file
@@ -2778,14 +2786,14 @@ class WalkList(object):
 
 		try:
 			childList = self.listdir()
-		except Exception, exc:
+		except Exception as exc:
 			_handleException(exc,errors,PathWalkWarning("Unable to list directory '%s': %%(exc)s" % self))
 		else:
 			for child in childList:
 				try:
 					isfile = child.isfile()
 					isdir = not isfile and child.isdir()
-				except Exception, exc:
+				except Exception as exc:
 					_handleException(exc,errors,PathWalkWarning("Unable to access '%s': %%(exc)s" % self) )
 				else:
 					if isfile:
@@ -2796,7 +2804,7 @@ class WalkList(object):
 						if '.svn' in child:
 							continue
 						if prnt:
-							print 'scanning', child
+							print('scanning', child)
 						for f in child.walkfiles(pattern=pattern, errors=errors, regex=regex):
 							yield f
 
@@ -2890,10 +2898,10 @@ class Path(orendorff_path, FileOperations, ReadWrite, WalkList, Stat):
 		from pywintypes import Time
 
 		if d+h+s+m == 0:
-			#raise TypeError, 'h, m or s must be True'
+			#raise TypeError('h, m or s must be True')
 			h = True
 		if d+h+s+m > 1:
-			raise ValueError, 'Only one argument out of d, h, m and s can be True'
+			raise ValueError('Only one argument out of d, h, m and s can be True')
 
 		if m: mult = 60
 		if h: mult = 3600
@@ -2924,15 +2932,15 @@ class Path(orendorff_path, FileOperations, ReadWrite, WalkList, Stat):
 		   p.zipfiles([Path().temp(), Path.temp()])
 		'''
 		if '.zip' not in self:
-			raise ValueError, 'Path object must have zip extension'
+			raise ValueError('Path object must have zip extension')
 		if self.exists():
-			raise Exception, 'A file named %s already exists in %s' % (self.name, self.parent)
+			raise Exception('A file named %s already exists in %s' % (self.name, self.parent))
 
 		import zipfile
 		a = zipfile.ZipFile(self, 'w', zipfile.ZIP_DEFLATED)
 		for f in files:
 			if prnt:
-				print "archiving file %s" % (f)
+				print("archiving file %s" % f)
 			a.write(f)
 		a.close()
 		return self
@@ -2966,7 +2974,7 @@ class Path(orendorff_path, FileOperations, ReadWrite, WalkList, Stat):
 
 	def temp(self, **kwargs):
 		"""Deprecated. The ``temp()`` method has been renamed to tempfile."""
-		print 'Warning: The temp method has been renamed to tempfile'
+		print('Warning: The temp method has been renamed to tempfile')
 		self.tempfile(**kwargs)
 
 	#@classmethod # cannot use w contextmanager
@@ -3132,6 +3140,7 @@ def path2str(data):
 fakk = path2str
 
 if __name__=='__main__':
+	p = Path(u'a')
 	x = [Path(u'a'),
 	     's',
 	     [Path(u'a'), 's', [Path(u'k'), 'b']],
@@ -3191,7 +3200,7 @@ def test_mkfile():
 
 if __name__=='__main__':
 	p = Path(r'c:\program files')
-	print p.contains('C:/PRO')
+	print(p.contains('C:/PRO'))
 	p.contains('C:/PRO')
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
@@ -3200,7 +3209,7 @@ def read_large_file(filename, mode = 'rs', size = '1024'):
     A lazy generator functions that reads a file with a given chunk of data
     USAGE:
     for data_chunk in read_large_file('/tmp/huge.file','rb',10240):
-        print data_chunk
+        print(data_chunk)
     @param filename: a filename
     @param mode: read mode
     @param size: size to read at one iteration
@@ -3214,6 +3223,6 @@ def read_large_file(filename, mode = 'rs', size = '1024'):
 """
 
 if __name__ == '__main__':
-	print sorted([x for x in globals().copy()\
+	print(sorted([x for x in globals().copy()\
 				  if not x.startswith('_')
-				  and callable(globals()[x])])
+				  and callable(globals()[x])]))

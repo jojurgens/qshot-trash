@@ -6,33 +6,33 @@ import sys as _sys
 print('a',2)
 print(('a','b'))
 
-PY2 = _sys.version_info.major==2
-PY3 = not PY2
+PYTHON2 = _sys.version_info[0] == 2
+PYTHON3 = not PYTHON2
 
 # Sorted will fail if mixing string and numbers in Python 3
 
-if PY3:
+if PYTHON3:
 	string = str
 	long_ = int
 	int_long = int
 	str_int = (str, int)
 	numeric_types = (int, float)
 else:
-	string = PY3.string
+	string = basestring
 	long_ = long
-	int_long =PY3.int_long
-	str_int = (PY3.string, int, long)
-	numeric_types =PY3.numeric_types
+	int_long = (int, long)
+	str_int = (basestring, int, long)
+	numeric_types = (int, long, float)
 ##
 ####print('-'*100)
 ####assert isinstance(unicode('a'), string)
 ####assert isinstance('a', string)
 ####assert isinstance(long(1), intlong)
 
-##if PY2:
+##if PYTHON2:
 ##    # Python 2
 ##    TEXT_TYPES = (str, unicode)
-##    INT_TYPES =PY3.int_long
+##    INT_TYPES =PYTHON3.int_long
 ##else:
 ##    # Python 3
 ##    TEXT_TYPES = (str,)
@@ -41,9 +41,9 @@ else:
 
 def ininstance(value, types):
 	if types==int:
-		return isinstance(value,PY3.int_long)
+		return isinstance(value,PYTHON3.int_long)
 	if types==str:
-		return isinstance(value, PY3.string)
+		return isinstance(value, PYTHON3.string)
 	return isinstance(value, types)
 
 def text(text):

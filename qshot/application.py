@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 import warnings
 
@@ -288,7 +289,7 @@ class Gui(qshot.core.Gui):
 		cmd = (qshot.PYTHON + _qshot.ROOT + '/api/movie.py ' + project['code'])
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
-		print bat
+		print(bat)
 		if _qshot.USERNAME in ('jo','joju'):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
@@ -349,7 +350,7 @@ class Gui(qshot.core.Gui):
 			from qshot.qt import QtGui
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
-			print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+			print(' .-.-.-. copyLink', round(time.time()-tm), 'done')
 
 			urlText = url
 			if len(url)>80:
@@ -693,7 +694,7 @@ class EntityWindow(QtGui.QMainWindow):
 
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
-		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+		print('SHOW WINDOW', round(time.time()-self._tm, 3))
 		self.page.loadManager.load()
 
 	@classmethod
@@ -737,7 +738,7 @@ class FuckYourFace:
 		else:
 			for t in tasks:
 				for k,v in kwargs.items():
-					print 'set_task_value', t,k,v
+					print('set_task_value', t,k,v)
 					setattr(t, k, v)
 			tasks[0].commit()
 			return tasks
@@ -748,4 +749,4 @@ if __name__=='__main__':
 	tm = time.time()
 	EntityWindow.asset()
 	EntityWindow.shot()
-	print 'BUILD WINDOW', round(time.time()-tm, 3)
+	print('BUILD WINDOW', round(time.time()-tm, 3))
