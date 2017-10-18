@@ -1,5 +1,5 @@
 import time
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 ##import qshot.gui.pages.version.version_columnconfig as columnconfig
@@ -18,6 +18,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_sidebar': True,
 	        'has_subtabs': False,
+	        'viewLayout_box': False,
+	        'viewLayout_card': False,
 	        ##'gridConfig': {
 	        ##    'defaultGrouping': 'location'
 	       },
@@ -25,43 +27,48 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)
 
+
+	def build(self, subtabNameHack=None):
+		self.DIALOG_HACK = ''
+		while 1:
+			dlg = Dialog(self.widget)
+			result = dlg.exec_()
+			if self.widget.DIALOG_HACK=='ok':
+				return super(Page, self).build()
+			elif self.widget.DIALOG_HACK=='wrong':
+				pass
+			else:
+				self.main_layoutX = QtGui.QHBoxLayout(self.widget)
+				butt = QtGui.QLabel('shit ass')
+				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\boohoo.jpg")
+				butt.setPixmap(icon)
+				self.main_layoutX.addWidget(butt)
+				self.PW_FAIL = True
+				return False
+
+
 	def _init_slots_after_build(self):
 		# todo: mega clean where filters from ToolBar, Left and Right panels are set up
 		# yeah man, only do here?
 		super(Page, self)._init_slots_after_build()
-		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: self.load(caller='toolBar.flt_search_text'))
-		self.toolBar.flt_search_text.textEditedUndelayed.connect(
-		    lambda x: self.load(caller='toolBar.flt_search_text'))
+		self.toolBar.filtersChanged.connect(self.load)
 
-##		self.toolBar.flt_active_only.clicked[bool].connect(
-##		    lambda x: self.load(caller='toolBar.flt_active_only'))
-##
-##		self.toolBar.flt_assign_tasks.clicked[bool].connect(
-##		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
-##
-##		self.toolBar.flt_long_gone.clicked[bool].connect(
-##		    lambda x: self.load(caller='toolBar.flt_long_gone'))
-
-		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
-		           self.toolBar.location_oslo,self.toolBar.location_animando):
-			rb.clicked.connect(lambda x: self.load(caller='toolBar.location'))
-
+	def load(self, filters=None, clear=True, force=False, inject=None,
+	         maintain_selection=True, caller='EntityPage', **kwargs):
+		if getattr(self, 'PW_FAIL', False):
+			return
+		args = locals().copy(); del(args['self'])
+		args['filters'] = self.toolBar.getFilters()
+		super(Page, self).load(**args)
 
 
 	def get_filters(self, caller='?'):
 		filters = {
-		    'search_text': self.toolBar.flt_search_text.text(),
-		    ##'active': self.toolBar.flt_active_only.isChecked(),
-		    ##'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
-		    ##'long_gone': self.toolBar.flt_long_gone.isChecked()
+		    'search_text': "self.toolBar.fil.text()",
+##		    ##'active': self.toolBar.flt_active_only.isChecked(),
+##		    ##'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
+##		    ##'long_gone': self.toolBar.flt_long_gone.isChecked()
 		}
-		if self.toolBar.location_oslo.isChecked():
-			filters['location'] = 'oslo'
-		elif self.toolBar.location_grini.isChecked():
-			filters['location'] = 'grini'
-		elif self.toolBar.location_animando.isChecked():
-			filters['location'] = 'animando'
 		return filters
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
@@ -71,3 +78,40 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
 			self.sub_tabs.load([r.sourcedata for r in rows]) # same as super
+
+
+
+
+class Dialog(QtGui.QDialog):
+	ok = QtCore.Signal()
+	wrong = QtCore.Signal()
+	def __init__(self, parent):
+		super(Dialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.setLayout(lay)
+
+		self.label = QtGui.QLabel('Enter the pa'+'ssword, yo')
+		self.text = QtGui.QLineEdit(self)
+		lay.addWidget(self.label)
+		lay.addWidget(self.text)
+
+		self.buttonBox = QtGui.QDialogButtonBox(self)
+		#self.buttonBox.setOrientation(Qt.Vertical)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+		self.buttonBox.accepted.connect(self.accept)
+		self.buttonBox.rejected.connect(self.reject)
+		lay.addWidget(self.buttonBox)
+
+	def accept(self):
+		pw = self.text.text()
+		if pw=='leif':
+			self.parent().DIALOG_HACK = 'ok'
+			super(Dialog, self).accept()
+		else:
+			self.parent().DIALOG_HACK = 'wrong'
+			super(Dialog, self).reject()
+
+	def reject(self):
+		self.parent().DIALOG_HACK = 'cancel'
+		super(Dialog, self).reject()
+

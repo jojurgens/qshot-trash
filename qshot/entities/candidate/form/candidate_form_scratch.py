@@ -1,7 +1,7 @@
 from qshot.qt import QtGui
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_scratch as scratch
-import qshot.gui.tagEditor2 as tagEditor2
+from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 
@@ -49,7 +49,7 @@ def connectWidgetToSave(self, name, widget):
 		print 'Connect custom checkBox', widget.objectName()
 		widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
-	elif isinstance(widget, (tagEditor2.TagEditor)):
+	elif isinstance(widget, (TagEditor3)):
 		print 'Connect custom TagEditor', widget.objectName()
 		widget.valueChanged.connect(lambda *x: self.emitChanged())
 
@@ -96,54 +96,103 @@ for thumb in _THUMBNAILS.values():
 	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
 
-if 1:
-	import time
-	def FIND(self, filters):
-		import qshot.sql.model as m
-		import qshot.sql.helpers as sqh
-		query = m.Candidate.query().order_by(m.Candidate.code)
-		if filters['search_text']:
-			C = m.Candidate
-			text = filters['search_text'].replace('*', '%')
-			text = '%{0}%'.format(text)
+def getFilters(self):
+	conditions = []
+	searchText = self.filterWidgets['search'].text()
+	if searchText:
+##			                          main_text
+##			                          additional_info
+##			                          nationality
+##			                          city
+##			                          position
+##			                          position_tags
+##			                          worked_at_tags
+##			                          tagstr
+##			                          strengths.like(text))
+		textFilters = []
+		for col in ['main_text',
+	                'additional_info',
+	                'nationality',
+	                'city',
+	                'position',
+	                'strengths']:
+			textFilters.append([col, 'contains', searchText])
+		conditions.append({'operator': 'or', 'conditions': textFilters})
 
-			query = query.filter(m.OR(C.name.like(text),
-			                          C.main_text.like(text),
-			                          C.additional_info.like(text),
-			                          C.nationality.like(text),
-			                          C.city.like(text),
-			                          C.position.like(text),
-			                          C.position_tags.like(text),
-			                          C.worked_at_tags.like(text),
-			                          C.tagstr.like(text),
-			                          C.strengths.like(text)))
+	for name, widget in self.filterWidgets.items():
+		if name != 'search':
+			checked = [x.code for x in widget.getCheckedData()]
+			if checked:
+				conditions.append([name,'is',checked])
 
-		querystr = sqh.format_query(query)
+	if conditions:
+		# need to wrap in an extra condition dict because the first level gets
+		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
+		# **filters)
+		conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
+		import pprint
+		pprint.pprint(conditions)
+		return conditions
+	else:
+		return None
 
-		tm = time.time()
-		entities = sqh.execute(querystr)
 
-		#sqh.print_query(query)
-		print 'Candidate QUERY', time.time()-tm
+##if 1:
+##	import time
+##	def FIND(self, filters):
+##		import qshot.sql.model as m
+##		import qshot.sql.helpers as sqh
+##		query = m.Candidate.query().order_by(m.Candidate.code)
+##		if filters['search_text']:
+##			C = m.Candidate
+##			text = filters['search_text'].replace('*', '%')
+##			text = '%{0}%'.format(text)
+##
+##			query = query.filter(m.OR(C.name.like(text),
+##			                          C.main_text.like(text),
+##			                          C.additional_info.like(text),
+##			                          C.nationality.like(text),
+##			                          C.city.like(text),
+##			                          C.position.like(text),
+##			                          C.position_tags.like(text),
+##			                          C.worked_at_tags.like(text),
+##			                          C.tagstr.like(text),
+##			                          C.strengths.like(text)))
+##
+##		querystr = sqh.format_query(query)
+##
+##		tm = time.time()
+##		entities = sqh.execute(querystr)
+##
+##		#sqh.print_query(query)
+##		print 'Candidate QUERY', time.time()-tm
+##
+##		tm = time.time()
+##		#entities = [e.extract() for e in entities]
+##		for e in entities:
+##			e['entity_type'] = 'Candidate'
+##			e['projectname'] = 'Candidate-hack #9302'
+####			if e['category']=='Outside Europe':
+####				e['thumbnail'] = _THUMBNAILS['eisenstein']
+####			elif e['category']=='Student':
+####				e['thumbnail'] = _THUMBNAILS['mack']
+####			elif e['category']=='Professional':
+####				e['thumbnail'] = _THUMBNAILS['professional']
+####			else:
+##			e['thumbnail'] = _THUMBNAILS.get(e['category'],
+##			                                 _THUMBNAILS['anonymous'])
+##			e['_thumbnail'] = str(e['thumbnail'])
+##		#prinxt 'Candidate EXTRACT', time.time()-tm
+##		return entities
 
-		tm = time.time()
-		#entities = [e.extract() for e in entities]
-		for e in entities:
-			e['entity_type'] = 'Candidate'
-			e['projectname'] = 'Candidate-hack #9302'
-##			if e['category']=='Outside Europe':
-##				e['thumbnail'] = _THUMBNAILS['eisenstein']
-##			elif e['category']=='Student':
-##				e['thumbnail'] = _THUMBNAILS['mack']
-##			elif e['category']=='Professional':
-##				e['thumbnail'] = _THUMBNAILS['professional']
-##			else:
-			e['thumbnail'] = _THUMBNAILS.get(e['category'],
-			                                 _THUMBNAILS['anonymous'])
-			e['_thumbnail'] = str(e['thumbnail'])
-		#prinxt 'Candidate EXTRACT', time.time()-tm
-		return entities
-
+def afterLoad(entities):
+	for e in entities:
+		e['entity_type'] = 'Candidate'
+		e['projectname'] = 'Candidate-hack #9302'
+		e['thumbnail'] = _THUMBNAILS.get(e['category'],
+	                                     _THUMBNAILS['anonymous'])
+		e['_thumbnail'] = str(e['thumbnail'])
+	return entities
 
 
 

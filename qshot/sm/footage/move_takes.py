@@ -63,9 +63,9 @@ def move(projectname, seqname, shotname):
 	if not Path(servr_paths['scene_dir']).exists():
 		raise OSError('Server folder does not exist')
 
-	if not dirs_equal(local_dir, servr_paths['scene_dir']):
-		raise OSError('Source and target folders are different')
-	print 'Source and target folders are equal. Im so fucking happy now\n'
+##	if not dirs_equal(local_dir, servr_paths['scene_dir']):
+##		raise OSError('Source and target folders are different')
+##	print 'Source and target folders are equal. Im so fucking happy now\n'
 
 ##	takes_in_localdir = get_takes_in_dir(local_dir)
 ##	if len(shot_takes) != len(takes_in_localdir):

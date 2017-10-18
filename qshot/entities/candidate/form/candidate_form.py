@@ -8,12 +8,15 @@ To save the form, call Form.get_values(), which collects all input data in any
 """
 import os
 from functools import partial
+import warnings
 
 import qshot
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
+from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.api.cache import GigaCache
 
 class Form(object):
 	def __init__(self, parent, appx):
@@ -21,11 +24,28 @@ class Form(object):
 		self.widget = FormWidget(parent, self)
 		self.widget.formChanged.connect(lambda x: self.save(x))
 		self.widget.launchWebPage.connect(self.launch_webpage)
-		self.current_entity = None
+		self.current_entity = None # is this used?
+		self._initialValues = None
+		self._columns = {}
+		self.formValues = {}
+		for k in ['job_ad',
+		          'category',
+		          'nationality',
+		          'assign_to',
+		          'position',
+		          'comment',
+		          'how_find']:
+			self.formValues[k] = GigaCache.get_columnvalues('Candidate', k)
 
-		import qshot.api.candidate as api_candidate
-		self._unique_form_values = api_candidate.UniqueValues().column_values()
-		self.widget.fillCombos(self._unique_form_values)
+		# Populate combos with values for corresponding columns in database
+		self.widget.fillCombos(self.formValues)
+
+		# TagWidget completer is populated separately. Note that this can also be
+		# done lazily, so that we only fetch the words to show in the completer
+		# once the user enters the tag editor
+		self.formValues['tagstr'] = GigaCache.get_columnvalues('Candidate', 'tagstr')
+		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
+		#self._setupCompleters()
 
 
 	def load(self, columnConfig, rows):
@@ -37,9 +57,17 @@ class Form(object):
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
 
+	@qshot.catch_errors
+	def columns(self, refresh=False):
+		if not self._columns or refresh:
+			self.appx.page().GRID.CONTROLLER.COLUMNS
+			self._columns = self.appx.page().GRID.CONTROLLER.COLUMNS
+		return self._columns
+
 	def save(self, values=None):
 		if not self.current_entity:
 			return
+
 		values = values or self.widget.values()
 		changed_values=	{}
 		for k, v in values.items():
@@ -52,25 +80,22 @@ class Form(object):
                and not (self.current_entity[k] in ('',None) and v in ('',None)):
 				changed_values[k] = v
 
-		if not changed_values:
-			self.widget.showPopupMessage('No changes to save')
-			return
-		#else:
+		if changed_values:
+			columns = self.columns() or {}
+			names = [columns.get(k,{}).get('nicename','1') for k in changed_values]
+			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(names)))
 
-		self.widget.showPopupMessage('Save %s' % ', '.join(sorted(changed_values.keys())))
-
-		saved_changes = {}
-		from qshot.sql.model import Candidate
-		cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
-		for k, v in changed_values.items():
-			if v != cand[k]:
-				cand[k] = v
-				self.current_entity[k] = v
-				saved_changes[k] = v
-		cand.commit()
-		saved_changes['id'] = self.current_entity['id']
-		#self.widget.formSaved.emit(saved_changes)
-		scratch.emitBadaBing(self, saved_changes)
+			saved_changes = {}
+			from qshot.sql.model import Candidate
+			cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
+			for k, v in changed_values.items():
+				if v != cand[k]:
+					cand[k] = v
+					self.current_entity[k] = v
+					saved_changes[k] = v
+			cand.commit()
+			saved_changes['id'] = self.current_entity['id']
+			scratch.emitBadaBing(self, saved_changes)
 
 	def show(self):
 		import qshot.qt.darkscheme
@@ -86,6 +111,15 @@ class Form(object):
 		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
 
+##	def _setupCompleters(self, refresh=False, which=None,
+##	                     caller='Details._setupCompleters'):
+##		from qshot.entities.candidate.candidate_controller import fetch_tags
+##		for col, tags in fetch_tags().items():
+##			# Set the completer and its arguments explicitely
+##			# Todo: Pass callable that fetches tags when first accessed
+##			widget = getattr(self.widget.gui, 'w_'+col)
+##			widget.setWords(tags)
+
 
 class FormWidget(QtGui.QFrame):
 	formChanged = QtCore.Signal(dict)
@@ -94,6 +128,7 @@ class FormWidget(QtGui.QFrame):
 
 	def __init__(self, parent, daddy):
 		super(FormWidget, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.daddy = daddy
 		self._popupMessageWidget = None
 		self._loadingForm = False
@@ -206,22 +241,38 @@ class FormWidget(QtGui.QFrame):
 
 	def values(self):
 		values = {}
-
+		changedValues = {}
 		for name, widget in self.widgets.items():
 			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
+			elif isinstance(widget, TagEditor3):
+				values[name] = '#'.join(widget.tags())
+			elif hasattr(widget, 'getValue'):
+				values[name] = widget.getValue()
 			else:
 				try:
 					values[name] = qth.getValue(widget)
 				except Exception as err:
 					print 'Error on widget w_%s: %s' % (name, repr(err))
 
+		if not self._initialValues:
+			warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
+			return
+
+		for k,v in values.items():
+			if k not in self._initialValues:
+				warnings.warn('key not found in _initialValues: %s' % k)
+				continue
+			if v != self._initialValues[k]:
+				changedValues[k] = v
+##		import pprint
+##		pprint.pprint(changedValues)
 		return values
 
-# Not sure, but formWidget should probably just return its values, and have Form
-# figure out what has changed
+# Haven't decided 100% yet, but formWidget should probably just return its
+# values, and have Form figure out what has changed
 ##	def changedValues(self):
 ##		changedValues =	{}
 ##		currentValues = self.values()

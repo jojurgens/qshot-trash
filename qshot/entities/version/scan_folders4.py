@@ -275,10 +275,10 @@ class SearchShotFolder(object):
 		else:
 			# Find children of the main render folder. This ought to be the versions
 			if self.step=='water' and self.projectname=='elias':
-				shithack = Path(r'N:\elias\output\water\{0}\shots\{1}'
+				elias_water_hack = Path(r'N:\elias\output\water\{0}\shots\{1}'
 					            .format(self.seqname, self.shotname))
-				if shithack.exists():
-					render_subdirs = Path(shithack).dirs('preview*')
+				if elias_water_hack.exists():
+					render_subdirs = Path(elias_water_hack).dirs('preview*')
 				else:
 					render_subdirs = []
 			else:

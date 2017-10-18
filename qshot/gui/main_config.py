@@ -176,6 +176,10 @@ class GuiConfig(object):
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)
 
+		if settings.get('initial_page')=='Candidate':
+			# Avoid getting password question when starting Qshot
+			settings['initial_page'] = 'Task'
+
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
@@ -272,6 +276,10 @@ class GuiConfig(object):
 
 		if not self._standalone:
 			SAVE['initial_page'] = self.appx.page().page_type
+			if SAVE['initial_page']=='Candidate':
+				# Avoid getting password question when starting Qshot
+				SAVE['initial_page'] = 'Task'
+			
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']
 				                           if self._parent.project else '')

@@ -20,6 +20,19 @@ FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png')
 LOCAL_MIRROR = os.environ.get('QVISTEN_SYNC', 'c:/qvisten_sync') + '/'
 LOGGING = False
 
+# Filthy hack - list all projects that follow the old footage folder
+# structure (not output folder), and that we know have versions
+# in Qshot. At the moment, only Kutoppen follows the new convention
+OLDSCHOOL_FOLDERSTRUCTURE = (
+    'amnesty_international,aukrust_maaneferd,bp_india,coop_bygg_truck,elias,'
+    'fjordland_alver,goretex_lucywalker,hakkebakke,hakkebakke_pilot,hakkebakke_purgatory,'
+    'hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,jotun,knerten4,'
+    'knutsen,knutsen2_pitch,kongsberg,kongsberg_dc,kongsberg_ics,kongsberg_kda,'
+    'kongsberg_protector,kongsberg_uae,kuddle_01,monster_flower,morkel,odd,'
+    'olsenbanden_2016,olsenbanden_2017,pelle2,rema,rulletrappen,solan,solan1_textless2,'
+    'solan2,solan2_animatic3,solan2_animatic4,solan3,solan3_purgatory,solan_temp,'
+    'stratos_melky,stratos_the_moovie_pitch').split(',')
+
 def is_version(pth):
 	name = PATH(pth).name
 	return (name[0:3] == '201') \
@@ -62,7 +75,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		if not project:
 			project = kwargs.get('projectname','')
 		#self.__debug('')
-		# Such a goddamn hack
+		# Deprecatd arghuments. This hasn't raised anything in ages, so guess they're safe to remove
 		if assetname or asset_type or asset_category or classes or cut_in or template:
 			if 'qshot-dev' in __file__:
 				raise Exception('fuck a duck')
@@ -105,13 +118,15 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		self._imseq_class = None
 
 	def _get_template_class(self, projectname):
-		if projectname == 'pelle2':
-			import qshot.projectpaths.projectpaths_template_pelle2 as tpl
-		##elif projectname == 'kutoppen':
-		##	import qshot.projectpaths.projectpaths_template_kutoppen as tpl
+		if projectname in OLDSCHOOL_FOLDERSTRUCTURE:
+			# Used on Knutsen, Elias and a few other movies. This is the older
+			# system without the Output folder; with the rtenders inside the
+			# footage folder
+			import qshot.projectpaths.projectpaths_template_old
+			return qshot.projectpaths.projectpaths_template_old
 		else:
-			import qshot.projectpaths.projectpaths_template as tpl
-		return tpl
+			import qshot.projectpaths.projectpaths_template
+			return qshot.projectpaths.projectpaths_template
 
 
 	def __getitem__(self, key):
