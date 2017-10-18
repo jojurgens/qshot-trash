@@ -111,8 +111,7 @@ def wing(ignore_errors=True):
 			import wingdbstub
 			wingdbstub.Ensure()
 	except Exception as err:
-		if not ignore_errors:
-			raise(err)
+		print('Connecting to Wing failed')
 
 if __name__=='__main__':
 	wing()

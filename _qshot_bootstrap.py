@@ -54,14 +54,14 @@ class DababaseConfig:
 
 	if os.getenv('QSHOT_SQLITE') in ('True','1'):
 		# Use SqLite instead of MySql. This is only used by unit tests
-		DATABASE = 'sqlite'	
-		
+		DATABASE = 'sqlite'
+
 		if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
 			SQLITE_PATH = os.getenv('QSHOT_SQLITE_FILE',
 			                        os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
 		else:
 			SQLITE_PATH = os.getenv('QSHOT_SQLITE_FILE')
-			
+
 		IN_MEMORY = not SQLITE_PATH
 		_TEST_DB = True
 		db_name = 'sqlite'
@@ -200,7 +200,7 @@ import sys, time, os
 ROOTDIR = os.path.dirname(__file__)
 
 _executable = sys.executable.lower()
-QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
+QT_VERSION = 'PyQt5' #if 'qt5' in _executable else 'PyQt4'
 
 if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py

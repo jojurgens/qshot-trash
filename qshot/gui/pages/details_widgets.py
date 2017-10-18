@@ -682,7 +682,7 @@ class EditMenu(QtGui.QMenu):
 		current_shot = daddy.current_entity
 		if what=='copy_shotdata':
 			if not current_shot:
-				daddy.appx.show_warning('No shot loaded')
+				daddy.appx.gui.show_warning('No shot loaded')
 				return
 			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
 			return
@@ -695,7 +695,7 @@ class EditMenu(QtGui.QMenu):
 ##			clipboard = QtGui.QApplication.clipboard()
 			text = QtGui.QApplication.clipboard().text()
 			if not text.startswith('PASTE SHOT:'):
-				daddy.appx.show_warning('No shot in paste buffer')
+				daddy.appx.gui.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
 			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot,

@@ -582,7 +582,7 @@ class NoteGuiApp(NoteApplication):
 
 		paste = Path.gettempdir() / 'qshot_note_paste'
 		if not paste.exists():
-			self.show_warning('Could not find any paste data')
+			self.gui.show_warning('Could not find any paste data')
 			return
 		data = paste.read(pickle=True)
 
@@ -669,7 +669,7 @@ class Attachments(object):
 		if not qt_dialogs.filepath_unicode_check(gui, path):
 			return
 
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 
 		note = self.appx.find_one(note_id)
 
@@ -690,7 +690,7 @@ class Attachments(object):
 
 		#self._form.signal_request_reload.emit(note_id)
 		self.appx.force_reload_damnit()
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 
 
 	def save_annotated_image(self, scribbleWindow, attachment):
@@ -699,7 +699,7 @@ class Attachments(object):
 		# filename. Each attachment is a list, starting with the original, followed
 		# by each annotated version. When we find the matching attachment, we
 		# append it to the end of the list
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 		note_id = self.appx.context.current_note['id']
 		note = self.appx.find_one(note_id)
 
@@ -712,7 +712,7 @@ class Attachments(object):
 				== specific_attachment_to_update[0]['thumbnail_source']):
 				attachment = attached
 		if not attachment:
-			self.appx.setArrowCursor()
+			self.appx.gui.setArrowCursor()
 			raise Exception('dkslkdlsdlk')
 
 		# save the attachment
@@ -738,31 +738,31 @@ class Attachments(object):
 		self.appx.force_reload_damnit()
 		#self.appx.context._notes = None
 		#self.signal_request_reload.emit(note_id)
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 
 
 	def delete_attachment(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 
 		note_id = self.appx.context.current_note['id']
 		api_note.modify_attachments(note_id, attachment, delete=True)
 		self.appx.refresh_context()
 
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 
 
 	def revert_annotations(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 
 		note_id = self.appx.context.current_note['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
 		self.appx.refresh_context()
 
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 
 
 	def paste_image(self):

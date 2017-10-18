@@ -37,7 +37,7 @@ class QshotApp(qshot.core.Application):
 	def __resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
 		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
 		if not batch:
-			self.show_warning('Gui render on farm not implemented')
+			self.gui.show_warning('Gui render on farm not implemented')
 			return
 		import qshot.sm.nuke.resubmit_comp_render as resubmit
 		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
@@ -87,9 +87,9 @@ class QshotApp(qshot.core.Application):
 				                       callback = lambda *x: callback(missing, *x))
 			if missing:
 				if len(missing)==1:
-					self.show_warning('Could not find folder\n' + missing[0])
+					self.gui.show_warning('Could not find folder\n' + missing[0])
 				else:
-					self.show_warning('Could not find folders\n' + '\n'.join(missing))
+					self.gui.show_warning('Could not find folders\n' + '\n'.join(missing))
 			return
 
 		if entity_type == 'Sequence':

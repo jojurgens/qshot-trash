@@ -22,7 +22,7 @@ def resubmit_comp_render(entities, batch, create_new_version, app):
 			shots_versions.append((e, version))
 
 	if not shots_versions:
-		app.show_warning('Found no existing comp versions')
+		app.gui.show_warning('Found no existing comp versions')
 		return
 
 	for shot, version in shots_versions:
@@ -34,18 +34,18 @@ def resubmit_comp_render(entities, batch, create_new_version, app):
 
 		fucketi = None
 		if not compfiles:
-			app.show_warning('skjskjdksjkdj')
+			app.gui.show_warning('skjskjdksjkdj')
 
 		elif len(compfiles) > 1:
 			message = ('Found %i comps:<br><br>%s<br><br>Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
 			           % (len(compfiles), '<br>'.join([x.name for x in compfiles]),
 			              fucker.name, fucker.modified().str))
-			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
+			if not SHOW_MESSAGE or app.gui.show_question(message, 'Submit the Shit'):
 				fucketi = do_submit(fucker, shot, version, app, create_new_version)
 		else:
 			message = ('Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
 			           % (fucker.name, fucker.modified().str))
-			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
+			if not SHOW_MESSAGE or app.gui.show_question(message, 'Submit the Shit'):
 				fucketi = do_submit(fucker, shot, version, app, create_new_version)
 
 		if fucketi:

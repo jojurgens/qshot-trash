@@ -1348,7 +1348,7 @@ class ExportMenuController(QtCore.QObject):
 
 
 	def exportAnnotatedThumbnails(self):
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 		shots = self.appx.selectedEntities(None)
 ##		if 'assets' not in shots[0]:
 ##			QtGui.QMessageBox.warning(self, 'Not so fast',
@@ -1356,7 +1356,7 @@ class ExportMenuController(QtCore.QObject):
 ##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(self.appx.window, shots)
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 
 
 	def showPopupMessage(self, message):

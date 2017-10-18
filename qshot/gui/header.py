@@ -309,7 +309,7 @@ QMenu::indicator {
 				                  'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.appx.set_widget_stylesheet('loginButton', self.login_button)
+			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
 			# ask daddy to change page that depends on which user is selected
@@ -447,7 +447,7 @@ QMenu::indicator {
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
-		self.appx.set_widget_stylesheet('header_projectButton', self.projectButton)
+		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 
 	def _addToolMenu(self):
@@ -561,14 +561,14 @@ QMenu::indicator {
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
-			self.appx.set_widget_stylesheet('header_toolButton', self.toolButton)
+			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
 
 	def _setStyleSheet(self):
-		setStyle = self.appx.set_widget_stylesheet
+		setStyle = self.appx.gui.set_widget_stylesheet
 		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
 		setStyle('headerStyle',  self.subTopBar,             'subHeader')
 		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')

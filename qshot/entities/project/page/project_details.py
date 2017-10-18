@@ -180,7 +180,7 @@ class ProjectDetails(QtGui.QWidget):
 			try:
 				self._connect_slots_to_parents()
 			except:
-				self.appx.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
+				self.appx.gui.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
 		else:
 			warnings.warn('ProjectDetails._connect_slots_to_parents not called')
 		self.setting_initial_values = False
@@ -400,7 +400,7 @@ class ProjectDetails(QtGui.QWidget):
 			else:
 				self.gui.button_revert.setEnabled(False)
 		if dirty:
-			self.appx.hidePopupThing()
+			self.appx.gui.hidePopupThing()
 
 
 	def load(self, rows, check_for_unsaved_changes=True):
@@ -410,7 +410,7 @@ class ProjectDetails(QtGui.QWidget):
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'load')
-		self.appx.hidePopupThing()
+		self.appx.gui.hidePopupThing()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if RELOAD: reload(scratch)

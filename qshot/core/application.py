@@ -149,12 +149,6 @@ class Application(object):
 
 		self.overrides = overrides or {}
 
-	def __getattr__(self, k): # TOTAL PY3 FUCKFAIL. DEPRECATE THIS!
-		if hasattr(self, 'gui') and hasattr(self.gui, k):
-			return getattr(self.gui, k)
-		else:
-			raise KeyError(k)
-
 	def register_widget(self, name, widget, persistent=True):
 		if not persistent:
 			self # not implemented
@@ -312,12 +306,12 @@ class Application(object):
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.show_warning(unicode(err))
+				self.gui.show_warning(unicode(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.show_warning(unicode(err))
+					self.gui.show_warning(unicode(err))
 				else:
 					self.gui.show_error(unicode(err), err_name)
 					self.raise_exception(err)
@@ -349,7 +343,7 @@ class Application(object):
 	def __show(self):
 		if not self.window:
 			self.build_gui()
-			self.apply_dark_scheme()
+			self.gui.gui.apply_dark_scheme()
 		self.window.show()
 		# maybe do like this:
 		##if self.window.isMinimized():
@@ -360,7 +354,7 @@ class Application(object):
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		if MAYA:
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
-		qapp = self.qapplication()
+		qapp = self.gui.qapplication()
 		if not self.window:
 			self.build_gui()
 			#if not self.window:
@@ -587,7 +581,7 @@ class Gui(object):
 
 		self.app.window = class_(parent, **kwargs)
 		if dark_scheme:
-			self.app.apply_dark_scheme()
+			self.apply_dark_scheme()
 
 		def _setup_database_error_callbacks(window):
 			def exception_callback_hack(what, err):
@@ -842,7 +836,6 @@ class Gui(object):
 				print('Application.setBusyCursor(): Maybe you should try milliseconds')
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: self.window.setCursor(Qt.ArrowCursor))
-
 
 	def setArrowCursor(self):
 		from qshot.qt import Qt
