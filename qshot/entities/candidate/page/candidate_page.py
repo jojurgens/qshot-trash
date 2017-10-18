@@ -1,5 +1,5 @@
 import time
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 ##import qshot.gui.pages.version.version_columnconfig as columnconfig
@@ -27,15 +27,39 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)
 
+
+	def build(self, subtabNameHack=None):
+		self.DIALOG_HACK = ''
+		while 1:
+			dlg = Dialog(self.widget)
+			result = dlg.exec_()
+			if self.widget.DIALOG_HACK=='ok':
+				return super(Page, self).build()
+			elif self.widget.DIALOG_HACK=='wrong':
+				pass
+			else:
+				self.main_layoutX = QtGui.QHBoxLayout(self.widget)
+				butt = QtGui.QLabel('shit ass')
+				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\boohoo.jpg")
+				butt.setPixmap(icon)
+				self.main_layoutX.addWidget(butt)
+				self.PW_FAIL = True
+				return False
+
+
 	def _init_slots_after_build(self):
 		# todo: mega clean where filters from ToolBar, Left and Right panels are set up
 		# yeah man, only do here?
 		super(Page, self)._init_slots_after_build()
 		self.toolBar.filtersChanged.connect(self.load)
 
-	def load(self, *x, **xx):
-		filters = self.toolBar.getFilters()
-		super(Page, self).load(filters)
+	def load(self, filters=None, clear=True, force=False, inject=None,
+	         maintain_selection=True, caller='EntityPage', **kwargs):
+		if getattr(self, 'PW_FAIL', False):
+			return
+		args = locals().copy(); del(args['self'])
+		args['filters'] = self.toolBar.getFilters()
+		super(Page, self).load(**args)
 
 
 	def get_filters(self, caller='?'):
@@ -54,3 +78,40 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
 			self.sub_tabs.load([r.sourcedata for r in rows]) # same as super
+
+
+
+
+class Dialog(QtGui.QDialog):
+	ok = QtCore.Signal()
+	wrong = QtCore.Signal()
+	def __init__(self, parent):
+		super(Dialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.setLayout(lay)
+
+		self.label = QtGui.QLabel('Enter the pa'+'ssword, yo')
+		self.text = QtGui.QLineEdit(self)
+		lay.addWidget(self.label)
+		lay.addWidget(self.text)
+
+		self.buttonBox = QtGui.QDialogButtonBox(self)
+		#self.buttonBox.setOrientation(Qt.Vertical)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+		self.buttonBox.accepted.connect(self.accept)
+		self.buttonBox.rejected.connect(self.reject)
+		lay.addWidget(self.buttonBox)
+
+	def accept(self):
+		pw = self.text.text()
+		if pw=='leif':
+			self.parent().DIALOG_HACK = 'ok'
+			super(Dialog, self).accept()
+		else:
+			self.parent().DIALOG_HACK = 'wrong'
+			super(Dialog, self).reject()
+
+	def reject(self):
+		self.parent().DIALOG_HACK = 'cancel'
+		super(Dialog, self).reject()
+
