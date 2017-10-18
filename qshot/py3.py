@@ -69,7 +69,7 @@ def get_oycs():
 	for f in pycs:
 		files.append(f.replace('.pyc','.py').str)
 
-PY23 = [r'C:\qvisten_pipeline\qshot-dev\database_config.py',
+_CONVERT_PY23 = [r'C:\qvisten_pipeline\qshot-dev\database_config.py',
         r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\environment.py',
         r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\__init__.py',
         r'C:\qvisten_pipeline\qshot-dev\qconfig\naming.py',
@@ -174,11 +174,16 @@ PY23 = [r'C:\qvisten_pipeline\qshot-dev\database_config.py',
         r'C:\qvisten_pipeline\qshot-dev\tests\_setup_testdata.py',
         r'C:\qvisten_pipeline\qshot-dev\_qshot_bootstrap.py']
 
-PROTECTED = []
+_CONVERT_PY23 = [
+    r'c:\qvisten_pipeline\qshot-dev\_qshot_bootstrap.py'
+]
+_CONVERT_PROTECTED = [__file__,
+                      r'c:\qvisten_pipeline\qshot-dev\qshot\api\_all.py']
+
 def convert_py23():
 	import os
-	for f in files:
-		if f not in PROTECTED:
+	for f in _CONVERT_PY23:
+		if f.lower() not in _CONVERT_PROTECTED:
 			os.system(r'"C:\Pythons\Python3\Scripts\2to3.exe" %s -w' % f)
 
 if __name__=='__main__':

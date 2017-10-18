@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
            'SequenceLink_mixin', 'ShotLink_mixin']
 
@@ -18,6 +19,8 @@ import qshot.sql.config as config
 import qshot.sql.helpers as sqh
 from qshot.lib.error_handling import ERROR
 import qshot.loggers
+from qshot import py3
+
 _LOGNAME = qshot.loggers.get_logname(__file__)
 _LOG = qshot.loggers.register_logger(_LOGNAME)
 
@@ -33,7 +36,7 @@ if FLASK_SQA_HACK:
 	if USE_FLASK:
 		import flask
 		FLASK_APP = flask.Flask('qshot')
-		print 'DB FLASK', round(time.time()-tm, 3)
+		print('DB FLASK', round(time.time()-tm, 3))
 
 	import _flask_sqlalchemy as flsqa
 	FLASK_APP = flsqa.App()
@@ -44,7 +47,7 @@ if FLASK_SQA_HACK:
 	FLASK_SQA = flsqa.SQLAlchemy(FLASK_APP)
 	FLASK_SQA.init_app(FLASK_APP)
 	DeclarativeBase = FLASK_SQA.Model
-	print 'setup flask_sqlalchemy', round(time.time()-tm, 3)
+	print('setup flask_sqlalchemy', round(time.time()-tm, 3))
 else:
 	DeclarativeBase = sq.declarative_base()
 
@@ -241,10 +244,11 @@ class Base(object):
 		for k, v in data.items():
 			data[str(k)] = data.pop(k)
 
-		# make sure all keys are strings (in case extracted da6ta is used as **kwargs)
-		for k, v in data.items():
-			if isinstance(k, unicode):
-				raise TypeError('unicode: '+k)
+		if py3.PYTHON2:
+			# Make sure all keys are strings (in case extracted data is used as **kwargs)
+			for k, v in data.items():
+				if isinstance(k, unicode):
+					raise TypeError('unicode: '+k)
 
 		if data.get('project_id') \
 		   and self.__tablename__ not in ('Candidate','Project'):
@@ -320,7 +324,7 @@ class Base(object):
 			_LOG.debug('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
 
 		if config.PRINT_SESSION_ID:
-			print 'get', str(cls._SESSION).split(' ')[-1][:-1]
+			print('get', str(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
 
@@ -377,7 +381,7 @@ class Base(object):
 			except Exception as err:
 				# Oh darn. Attempt to replace the session so that we can continue
 				# running.
-				print 'session commit error: %s' % repr(err)
+				print('session commit error: %s' % repr(err))
 				import qshot
 				if not quiet \
 				   and qshot.config.SESSION_ERROR_CALLBACK \
@@ -425,7 +429,7 @@ class Base(object):
 			cls.commit()
 
 			if time.time()-tm > 1:
-				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+				print('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 
 		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
@@ -468,7 +472,7 @@ class Base(object):
 					load_options = [load_options]
 
 				if load_options==-1: # no_value break
-					print 'no_value break'
+					print('no_value break')
 				elif load_options != qshot.NO_VALUE:
 					for name in load_options:
 						query = query.options(function(name))
@@ -516,7 +520,7 @@ class Base(object):
 				cls.commit(quiet=True)
 
 				if time.time()-tm > 1:
-					print 'Session precommit taking too long', round(time.time()-tm, 4)
+					print('Session precommit taking too long', round(time.time()-tm, 4))
 			else:
 				# Ugly tomfoolery to handle broken connections. Usually this happens
 				# because the Qvisten VPN sucks
@@ -774,7 +778,7 @@ class Base(object):
 			data = introspect.get_table_metadata(cls, detailed)
 
 		if print_:
-			print pprint.pformat(data)
+			print(pprint.pformat(data))
 		else:
 			return data
 

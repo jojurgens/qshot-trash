@@ -41,8 +41,7 @@ class _fetchtst(unittest.TestCase):
 		_setup_testdata.assets_with_tasks(SESSION['data'], commit=False)
 		_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
 		#SESSION['data'] = SESSION['data']
-		print 'init session', round(time.time()-tm, 3)
-
+		print( 'init session', round(time.time()-tm, 3))
 
 
 def _test_assert_is_one_to_many(obj):
@@ -410,7 +409,7 @@ def run_with_coverage(func):
 
 		cov.stop()
 		cov.html_report(directory=cov_dir)
-		print cov_dir
+		print(cov_dir)
 		Path(cov_dir).startfile()
 
 		return res

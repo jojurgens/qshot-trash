@@ -151,7 +151,7 @@ class DababaseConfig:
 SQLITE = DababaseConfig.DATABASE == 'sqlite'
 
 if 'pythonw' not in sys.executable:
-	print DababaseConfig.mysql_url
+	print(DababaseConfig.mysql_url)
 
 
 ##def force_qvisten():
@@ -231,17 +231,18 @@ def _init_qt(get_qt_modules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
+	global QT_VERSION
 	tm = time.time()
 	if QT_VERSION=='PyQt4':
 		try:
 			import sip
-			sip.setapi(u'QDate', 2)
-			sip.setapi(u'QDateTime', 2)
-			sip.setapi(u'QString', 2)
-			sip.setapi(u'QTextStream', 2)
-			sip.setapi(u'QTime', 2)
-			sip.setapi(u'QUrl', 2)
-			sip.setapi(u'QVariant', 2)
+			sip.setapi('QDate', 2)
+			sip.setapi('QDateTime', 2)
+			sip.setapi('QString', 2)
+			sip.setapi('QTextStream', 2)
+			sip.setapi('QTime', 2)
+			sip.setapi('QUrl', 2)
+			sip.setapi('QVariant', 2)
 		except:
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
@@ -252,7 +253,6 @@ def _init_qt(get_qt_modules=False):
 		except ImportError:
 			# Ach, it failed. Let's just assume the current Python installation
 			# has PyQt5 available
-			global QT_VERSION
 			global _PYQT
 			global _PYQT4
 			global _PYQT5
@@ -466,18 +466,18 @@ def background_import():
 			self._print_time(pub)
 
 			qshot.api.execute('SHOW PROCESSLIST')
-			print ('Qshot background import - API CONNECT: {0:<5} {1:<5}'
+			print('Qshot background import - API CONNECT: {0:<5} {1:<5}'
 			       .format(str(round(time.time()-self.tm,3)).rjust(5),
 			               '(%s)'%round(time.time()-self.tm_total,3)))
 
-			print ('Qshot background import - TOTAL TIME: {1:<5}'
+			print('Qshot background import - TOTAL TIME: {1:<5}'
 			       .format(str(round(time.time()-self.tm,3)).rjust(5),
 			               '(%s)'%round(time.time()-self.tm_total,3)))
 
 		def _print_time(self, x):
-			print 'Qshot background import: {0:<5} {1:<5} {2}'.format(str(round(time.time()-self.tm,3)).rjust(5),
+			print('Qshot background import: {0:<5} {1:<5} {2}'.format(str(round(time.time()-self.tm,3)).rjust(5),
 			                                         '(%s)'%round(time.time()-self.tm_total,3),
-			                                         x)
+			                                         x))
 			#time.sleep(5)
 			self.tm = time.time()
 
@@ -493,10 +493,10 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	#widget = QtGui.QWidget()
 	#widget.show()
-	print 123
+	print(123)
 	thread = background_import()
 	thread2 = background_import()
-	print 234
+	print(234)
 	qapp.exec_()
 
 

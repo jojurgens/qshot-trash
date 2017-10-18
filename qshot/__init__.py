@@ -45,7 +45,7 @@
                              █▓░░     ▄▄    ░░ █▄        ▄
 """
 
-
+from __future__ import print_function
 from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
                               __doc_version__, __release_date__, __previous_version__)
 
@@ -213,7 +213,7 @@ def catch_errors(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-			print 'CAUGHT ERROR: '+repr(e)
+			print('CAUGHT ERROR: '+repr(e))
 			if _DIE_ON_ALL:
 				raise type(e), e, _sys.exc_info()[2]
 			return
@@ -239,7 +239,7 @@ def fuckface(func):
 		except Exception as err:
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
-			print '\n'.join(stakk)
+			print('\n'.join(stakk))
 			##liberr.send_mail(subject='Fuckface made a booboo',
 			##                 message='\n'.join(stakk))
 			return
@@ -571,7 +571,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if PRINTING.get(what) is False:
 		return
 	if isinstance(error_text, bool):
-		print TypeError('qshot.PRINT error_text is bool')
+		print('qshot.PRINT error_text is bool')
 		flush = error_text
 		error_text = ''
 	if 'pythonw' in _sys.executable:
@@ -584,18 +584,18 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 	except UnicodeEncodeError:
 		# TODO: do something better here
 		try:
-			print text.__repr__()
+			print(text.__repr__())
 		except:
 			if error_text:
-				print error_text
+				print(error_text)
 			else:
 				fuckthis = []
 				for x in text:
 					fuckthis.append(str(x))
 				try:
-					print ''.join(fuckthis)
+					print(''.join(fuckthis))
 				except:
-					print 'unicode error'
+					print('unicode error')
 
 	if flush:
 		try:
@@ -607,7 +607,7 @@ def crashprint(category, text):
 	# qload_thumbnail - c:\qvisten_pipeline\qshot-dev\qshot\apps\published\actions.py
 	# tagcrash
 	if category=='adfadfasdfasdf':
-		print text
+		print(text)
 
 
 # CONSTANTS
@@ -662,4 +662,4 @@ if __name__=='__main__':
 	for k in sorted(dir(qshot)):
 		if not k.startswith('__'):
 			things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
-	print '\n'.join(sorted(things))
+	print('\n'.join(sorted(things)))
