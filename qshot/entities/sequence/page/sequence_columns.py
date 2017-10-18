@@ -6,7 +6,6 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.current_step as current_step
 #import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 else:
@@ -25,7 +24,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		KNUTSEN = projectname == 'knutsen'
 		columns = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(gridConfig=gridConfig),
+			('thumbnail',     '',   'filmstrip',   False,   {'hidden': True}),
 			('id',            '',          'id',   False,   {'hidden': True}),
 		    icon_columns.StatusColumn(width=20, gridConfig = gridConfig),
 

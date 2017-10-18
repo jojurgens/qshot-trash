@@ -7,7 +7,6 @@ from qshot.config import default_projects as _default_projects
 import qshot.entities.filestructure.page.filestructure_cell as fcell
 import qshot.entities.filestructure.page.filestructure_columns as fcolumns
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.datatypes.thumbnail
 import qshot.gui.pages.entity_page
 
 if qshot.QGRID1:
@@ -69,7 +68,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		columnConfig = [
 		    ('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 		    ('id',            '',         'id',    False,  {'width':15, 'hidden':True}), # stupid qgrid needs it}),
-		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=40),
+		    ('thumbnail',     '',         'thumbnail',False,  {'width':40},
 		    # `code` column shows  publish/snapshot state - not actual code column.
 		    # Just a cheap hack in order to get default sort working
 		    ('code',          'Type',     'int',   False,  {'hidden': False,

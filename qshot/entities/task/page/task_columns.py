@@ -6,17 +6,12 @@ import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripCell
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.gui.datatypes.thumbnail
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
 TIP = """<hr><b>Default Days:</b>
@@ -48,12 +43,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		isSubTab = self.gridConfig['config_page'].is_subtab
 
 		columnConfig = [
-			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),
-		    ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
-			TaskThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False,   {'hidden': True}),
-		    ('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
-
+			('hack',          '.',         'str',        False, {'hidden':True, 'private':True}),
+		    ('SORT_FIELD',   '',           'int',        False, {'hidden':True, 'private':True}),
+			('thumbnail',     '',          'filmstrip',  False, {}),
+			('id',            '',          'id',         False, {'hidden': True}),
+		    #('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
+		    icon_columns.ProjectColumn(),
 		    icon_columns.TaskLinkColumn(),
 
 		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
@@ -68,8 +63,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
-		    #TaskStatusColumn(gridConfig=gridConfig),
-		    ('status',   'Status',   'str',      True  , {}),
+		    icon_columns.StatusColumn(),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),
@@ -136,7 +130,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'priority': 29,
 		                            'link': 116,
 		                            'note_count': 20,
-		                            'projectname': 48,
+		                            'projectname': 16,
 		                            'remaining': 49,
 		                            'seq_asstype': 61,
 		                            'sg': 71,
@@ -211,18 +205,6 @@ class TaskNoteCountColumn(qgrid_columns.Column):
 		super(TaskNoteCountColumn, self).__init__(*args, **kwargs)
 
 
-class TaskThumbnailColumn(qgrid_columns.Column):
-	_defaults = {
-        'datatype': 'filmstrip',
-        'name': 'thumbnail',
-        'code': 'thumbnail',
-        'editable': False,
-        'nicename': 'Thumbnail',
-        'cellClass': FilmStripCell,
-        'cellContextMenu': None,
-        'showMenuOnDoubleClick': False
-    }
-
 # merge this w ProjectStatus and shit
 class TaskStepColumn(qgrid_columns.Column):
 	_statuses = config_tasks.get_statuses('Task', '',  '')
@@ -262,27 +244,6 @@ class TaskStepColumn3(qgrid_columns.Column):
 ##	def __init__(self, *args, **kwargs):
 ##		super(TaskStepColumn, self).__init__(*args, **kwargs)
 
-
-# merge this w ProjectStatus and shit
-class TaskStatusColumn(qgrid_columns.Column):
-	_statuses = config_tasks.get_statuses('Task', '',  '')
-	_defaults = {
-        'datatype': 'str',
-        'code': 'status',
-        'width': 69,
-        'name': 'status',
-        'nicename': 'Status',
-        'listValues': [st.name for st in _statuses],
-        'cellClass': task_cell.StatusCell,
-        'cellDelegateClass': qgrid_entities.IconTextDelegate,
-        'cellContextMenu': task_menu.TaskStatusMenu,
-        'showMenuOnDoubleClick': True
-        #'cellContextMenu': TaskStatusMenu
-    }
-##	def __init__(self, *args, **kwargs):
-##		super(TaskStatusColumn,  self).__init__(*args, **kwargs)
-##		#if self.editable is False:
-##		self.cellContextMenu =  None
 
 
 # merge this w ProjectStatus and shit

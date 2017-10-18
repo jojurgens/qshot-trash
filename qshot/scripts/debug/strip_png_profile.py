@@ -1,6 +1,12 @@
 """
-Seardy for Python files where no corresponding pyc file exists - indicating
-that perhaps it's no longer in use
+Fix that GODDAMN annoying message - "libpng warning: iCCP: known incorrect
+sRGB profile" - being printed all the time by Qt. This happens when there's
+something none-standard with the header of a png file. Which may happen if -
+oh let's just try to take one random example... you've saved a png from
+Photoshop. PHOTOSHOP! Of course the image displays just fine, and OF COURSE
+Photoshop is just the most used image editing software on the planet - so why
+can't just those self righteous Open Source assholes shut up about it -
+NOBODY CARES THAT THE HEADER ISNT ACCORDING TO SOME STUPID SPEC
 """
 import time
 tm = time.time()

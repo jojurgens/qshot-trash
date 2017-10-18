@@ -1,6 +1,8 @@
 from __future__ import division
 import sys
 import qshot
+
+from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
@@ -286,7 +288,7 @@ class ThumbnailController(object):
 			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
-				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+				entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
 
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
 				self.__debug('Set thumbnail')

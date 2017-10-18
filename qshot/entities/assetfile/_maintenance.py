@@ -51,7 +51,7 @@ if __name__=='__main__':
 ##	print '\n%s\n%s' % (af.path_origin, af.path)
 ##
 ##	if af._thumbnail:
-##		thumb_entry = eval(af._thumbnail)
+##		thumb_entry = _extract_thumbnail(af._thumbnail)
 ##		thumb_entry['thumbnail_origin'] = af.path_origin
 ##		thumb_entry['thumbnail_source'] = af.path
 ##		af._thumbnail = str(thumb_entry)

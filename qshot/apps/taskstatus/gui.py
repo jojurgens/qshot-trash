@@ -33,6 +33,7 @@ from qshot.qt.color import Color2
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
@@ -87,7 +88,7 @@ class StatusGrid(Controller):
 					    ('id',             'id',               'int',      False,    {'hidden': True, 'private': True}),
 					    ('code',           'Sort Column',      'str',      False,    {'hidden':True}),
 						task_columns.TaskStepColumn3(editable=False,  nicename='Step'),
-						task_columns.TaskStatusColumn(editable=False, nicename='Status'),
+					    icon_columns.StatusColumn(),
 					    ('percent_frames', 'Percent\nframes',  'int',      False,    { 'delegate': 'ProgressBar'}),
 					    ('percent_shots',  'Percent\nshots',   'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
 					    ('entities',       'Shots',            'int',      False,    {}),

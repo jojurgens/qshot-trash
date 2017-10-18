@@ -1,5 +1,4 @@
 import time
-import qshot.configg.gui as CONFIG2
 import qshot.api.db as db
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
@@ -25,7 +24,7 @@ class CachedQueries(object):
 		users = db.execute(query,
 		                   query_name = 'q::user.find.CachedQueries')
 
-		#if CONFIG2.print_calls['startup']:
+		#if print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
 
 		for usr in users:

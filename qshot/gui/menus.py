@@ -821,7 +821,7 @@ class ThumbnailMenu(QtGui.QMenu):
 			else:
 				import datetime
 				thumbnail = data['version_latest']['thumbnail'] \
-					= eval(data['version_latest']['_thumbnail'])
+					= qshot._extract_thumbnail(data['version_latest'])
 
 		DADDY = self.parent()
 
@@ -831,7 +831,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				return
 			else:
 				warnings.warn('thumbnail still deferred')
-				thumbnail = eval(data['_thumbnail'])
+			thumbnail = qshot._extract_thumbnail(self.first.sourcedata)
 
 		if thumbnail:
 			if what == 'origin':
@@ -1348,7 +1348,7 @@ class ExportMenuController(QtCore.QObject):
 
 
 	def exportAnnotatedThumbnails(self):
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 		shots = self.appx.selectedEntities(None)
 ##		if 'assets' not in shots[0]:
 ##			QtGui.QMessageBox.warning(self, 'Not so fast',
@@ -1356,7 +1356,7 @@ class ExportMenuController(QtCore.QObject):
 ##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(self.appx.window, shots)
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 
 
 	def showPopupMessage(self, message):
@@ -1420,7 +1420,7 @@ class StatusContextMenu(ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		statuses = config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
+		                                     self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
@@ -1453,7 +1453,7 @@ class StatusContextMenu(ViewContextMenu):
 		         'code': e['code'],
 				 'entity_type': e['entity_type']}
 		        for e in self.selectedEntities()]
-		args = {'colName': self.first.kolumnConfig.code,
+		args = {'column': self.first.kolumnConfig.code,
 		        'rows': rows,
 		        #'highlight': len(rows)>1,
 		        'hello': 93391019,

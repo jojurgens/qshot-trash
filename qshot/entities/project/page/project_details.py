@@ -3,15 +3,13 @@
 import datetime as dt
 import warnings
 
+from qshot import Path, _extract_thumbnail
 import qshot.application
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
 from qshot.qt.delayedSignalProxy import SignalProxy
-
-import qshot.gui.datatypes.thumbnail as thumbnail2
 import project_details_scratch as scratch
 import ui.project_details_ui
 
@@ -182,7 +180,7 @@ class ProjectDetails(QtGui.QWidget):
 			try:
 				self._connect_slots_to_parents()
 			except:
-				self.appx.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
+				self.appx.gui.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
 		else:
 			warnings.warn('ProjectDetails._connect_slots_to_parents not called')
 		self.setting_initial_values = False
@@ -288,7 +286,7 @@ class ProjectDetails(QtGui.QWidget):
 			return
 
 		QtGui.QMessageBox.critical(self, u'Error',
-		                           ('Drag and drop thumnbnails into the main grid.'),
+		                           ('Drag and drop thumbnails into the main grid.'),
 	                               QtGui.QMessageBox.Ok)
 		return
 
@@ -402,7 +400,7 @@ class ProjectDetails(QtGui.QWidget):
 			else:
 				self.gui.button_revert.setEnabled(False)
 		if dirty:
-			self.appx.hidePopupThing()
+			self.appx.gui.hidePopupThing()
 
 
 	def load(self, rows, check_for_unsaved_changes=True):
@@ -412,7 +410,7 @@ class ProjectDetails(QtGui.QWidget):
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'load')
-		self.appx.hidePopupThing()
+		self.appx.gui.hidePopupThing()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if RELOAD: reload(scratch)
@@ -462,7 +460,7 @@ class ProjectDetails(QtGui.QWidget):
 			self.thumbnail.setImage(None)
 		elif rows[0]['_thumbnail']:
 			import datetime
-			thumbnail = eval(rows[0]['_thumbnail'])
+			thumbnail = _extract_thumbnail(rows[0])
 			if '%' in thumbnail['thumbnail_path']:
 				thumbpath =  thumbnail['thumbnail_path'] \
 				    % thumbnail['thumbnail_sizes'][0][0]

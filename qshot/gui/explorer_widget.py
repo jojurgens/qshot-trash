@@ -403,7 +403,7 @@ class ExplorerWidget(QtGui.QWidget):
 			if go_up_to_existing_parent:
 				path = self._go_up_to_existing_parent(path)
 				if not path:
-					self.appx.hidePopupThing()
+					self.appx.gui.hidePopupThing()
 				self.set_url_field(path, blockSignals=True)
 				warning_text = ('  Missing folder: <b>%s</b><br>'
 			                    '(Showing nearest existing parent)') % self.requested_path
@@ -415,7 +415,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.set_url_field(path)
 				return False
 		else:
-			self.appx.hidePopupThing()
+			self.appx.gui.hidePopupThing()
 
 		try:
 			self.treewidget.chdir(path)
@@ -441,11 +441,11 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_message(self, text='Shit ass', timeout=1000, closable=True):
 		self._debug(text)
-		self.appx.hidePopupThing()
+		self.appx.gui.hidePopupThing()
 
-		popup = self.appx.showPopupThing(text,
-		                                point=QtCore.QPoint(0,0),
-		                                closable=True)
+		popup = self.appx.gui.showPopupThing(text,
+		                                     point=QtCore.QPoint(0,0),
+		                                     closable=True)
 		popup.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
@@ -458,7 +458,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def _on_link_clicked(self, link):
 		self._debug(link)
-		self.appx.hidePopupThing()
+		self.appx.gui.hidePopupThing()
 		if link=='x':
 			return
 

@@ -353,7 +353,7 @@ class PushButton(q.QPushButton, _Base):
 			if blue or styleSheet:
 				raise qshot.ArgumentError('blue or styleSheet')
 			if APPX:
-				APPX.set_widget_stylesheet(namedStyleSheet, self)
+				APPX.gui.set_widget_stylesheet(namedStyleSheet, self)
 			else:
 				import qshot.config2.color as colorconf
 				self.setStyleSheet(colorconf.BUTTON_CSS[namedStyleSheet])

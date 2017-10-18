@@ -137,7 +137,7 @@ class test_PathStr(unittest.TestCase):
 
 
 	def test_splitall(self):
-		print 'DISABLED TEST: test_splitall'
+		print('DISABLED TEST: test_splitall')
 		return
 		if not os.name == 'nt':
 			# print 'test_splitall not testable on posix yet'
@@ -231,7 +231,7 @@ class test_PathStr(unittest.TestCase):
 
 	def unicode_hell(self):
 		if not os.path.supports_unicode_filenames:
-			print 'What crappy OS is this?'
+			print('What crappy OS is this?')
 			return
 		p = Path(u'C:/Śvankmajer/ørret/ěščřžýáíéæøå.py')
 		assert u'ěščřžýáíéæøå' in p
@@ -303,7 +303,7 @@ class test_PathStr(unittest.TestCase):
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
 	def test_backslash(self):
-		print 'disabled test_backslash'
+		print('disabled test_backslash')
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
 		assert Path('x','y','z', backslash=True) == r'x\y\z'
@@ -386,8 +386,8 @@ class test_TempFiles(unittest.TestCase):
 		tmpdir, tmpdir2 = mkdirs()
 		try:
 			tmpdir.rmdir()
-			raise Exception, 'Should have raised'
-		except OSError, WindowsError:
+			raise Exception('Should have raised')
+		except (OSError, WindowsError):
 			pass
 		tmpdir2.rmdir()
 		tmpdir.rmdir()
@@ -395,8 +395,8 @@ class test_TempFiles(unittest.TestCase):
 
 		try:
 			tmpdir.removedirs()
-			raise Exception, 'Should have raised'
-		except Exception, err:
+			raise Exception('Should have raised')
+		except Exception as err:
 			assert err.strerror == 'The directory is not empty'
 
 		tmpdir2.removedirs()
@@ -488,7 +488,7 @@ class test_path(unittest.TestCase):
 		zipf.remove()
 
 	def test_age(self):
-		print 'test_age disabled'
+		print('test_age disabled')
 		global TEST_FILES
 		#return
 		if not os.name == 'nt':
@@ -524,7 +524,7 @@ class test_path(unittest.TestCase):
 		Path(sys.executable).size_pretty()
 
 	def test_settime(self):
-		print 'test_settime disabled'
+		print('test_settime disabled')
 		f = Path().tempfile()
 		c,m,a = Path(f).created(), Path(f).modified(), Path(f).accessed()
 		cc,mm,aa  = f.set_time()

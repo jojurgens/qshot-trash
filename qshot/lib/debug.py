@@ -111,8 +111,7 @@ def wing(ignore_errors=True):
 			import wingdbstub
 			wingdbstub.Ensure()
 	except Exception as err:
-		if not ignore_errors:
-			raise(err)
+		print('Connecting to Wing failed')
 
 if __name__=='__main__':
 	wing()
@@ -174,10 +173,10 @@ def build_debug_button(what, parent, parentLayout):
 
 
 def build_reload_button(parent, parentLayout=None):
-	build_debug_button('reload', parent, parentLayout)
+	return build_debug_button('reload', parent, parentLayout)
 
 def build_wing_button(parent, parentLayout=None):
-	build_debug_button('reload', parent, parentLayout)
+	return build_debug_button('reload', parent, parentLayout)
 
 
 def show_stacktrace(parent, err,

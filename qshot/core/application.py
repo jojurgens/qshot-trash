@@ -1,15 +1,16 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 __all__ = ('SCHEME','AppRegistry','Application',
            'Gui','ApiConnector','Commands', 'Cache','ErrorLogger',
            'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
 
 
 import os, sys, time
-import UserDict
 import inspect
-import UserDict
 import warnings
 from _qshot_bootstrap import QT_VERSION, MAYA, __detailed_version__
+from qshot import py3
+import imp
 
 """
 C:\qvisten_pipeline\qshot-dev\qshot\entities\note\note_application.py
@@ -148,12 +149,6 @@ class Application(object):
 
 		self.overrides = overrides or {}
 
-	def __getattr__(self, k):
-		if hasattr(self, 'gui') and hasattr(self.gui, k):
-			return getattr(self.gui, k)
-		else:
-			raise KeyError(k)
-
 	def register_widget(self, name, widget, persistent=True):
 		if not persistent:
 			self # not implemented
@@ -256,7 +251,7 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
-		if not isinstance(operation, basestring):
+		if not isinstance(operation, py3.string):
 			raise TypeError('operation')
 		# Very hacky way of extracting debug info from window/pages
 		if hasattr(self, 'window') and hasattr(self.window, '_debug_info'):
@@ -297,6 +292,9 @@ class Application(object):
 			self._reload_app()
 		elif operation == 'megaLoad':
 			pass # swallowed
+		elif hasattr(self.debug, operation):
+			method = getattr(self.debug, operation)
+			method()
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
@@ -308,12 +306,12 @@ class Application(object):
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.show_warning(unicode(err))
+				self.gui.show_warning(unicode(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.show_warning(unicode(err))
+					self.gui.show_warning(unicode(err))
 				else:
 					self.gui.show_error(unicode(err), err_name)
 					self.raise_exception(err)
@@ -345,7 +343,7 @@ class Application(object):
 	def __show(self):
 		if not self.window:
 			self.build_gui()
-			self.apply_dark_scheme()
+			self.gui.gui.apply_dark_scheme()
 		self.window.show()
 		# maybe do like this:
 		##if self.window.isMinimized():
@@ -356,7 +354,7 @@ class Application(object):
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		if MAYA:
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
-		qapp = self.qapplication()
+		qapp = self.gui.qapplication()
 		if not self.window:
 			self.build_gui()
 			#if not self.window:
@@ -494,7 +492,7 @@ class Application(object):
 			if getattr(self, 'project', None):
 				qsettings.setValue('app', {'projectname': self.project['code']})
 		except:
-			print 'Application.saveSettings failed'
+			print('Application.saveSettings failed')
 
 
 	def restoreSettings(self): # note branch
@@ -529,7 +527,7 @@ class Application(object):
 					except TypeError: # PySide QVariant
 						projectname = ''
 
-			if isinstance(projectname, basestring):
+			if isinstance(projectname, py3.string):
 				self._default_project = {'code': projectname}
 			elif projectname:
 				self._default_project = projectname
@@ -583,7 +581,7 @@ class Gui(object):
 
 		self.app.window = class_(parent, **kwargs)
 		if dark_scheme:
-			self.app.apply_dark_scheme()
+			self.apply_dark_scheme()
 
 		def _setup_database_error_callbacks(window):
 			def exception_callback_hack(what, err):
@@ -740,8 +738,8 @@ class Gui(object):
 		"""
 		# todo: Show a slightly more friendly gui, w traceback text hidden by default.
 		from qshot.qt import QtGui
-		message = u'%s: %s' % (exception.__class__.__name__,
-	                          unicode(exception))
+		exception_message = py3.text(exception)
+		message = py3.text('%s: %s' % (exception.__class__.__name__, exception_message))
 
 		from qshot.lib.error_handling import stacktrace
 		stack = stacktrace(exception)
@@ -753,8 +751,7 @@ class Gui(object):
 			self.THINGS['stacktrace_window'] = dlg
 
 		dlg = self.THINGS['stacktrace_window']
-		dlg.update(exception.__class__.__name__,
-		           unicode(exception), '\n'.join(stack))
+		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
 		dlg.show()
 
 		self.raise_exception(exception)
@@ -836,10 +833,9 @@ class Gui(object):
 			if not isinstance(restore, int):
 				raise TypeError('restore argument must be int')
 			if restore < 10:
-				print 'Application.setBusyCursor(): Maybe you should try milliseconds'
+				print('Application.setBusyCursor(): Maybe you should try milliseconds')
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: self.window.setCursor(Qt.ArrowCursor))
-
 
 	def setArrowCursor(self):
 		from qshot.qt import Qt
@@ -903,7 +899,7 @@ class Gui(object):
 		timing['text'].append('GUI SCHEME Apply Total:     :   %s' % round(timing['apply_palette'], 3))
 		self._timing['scheme'] = timing
 		if time.time()-TM > 0.1:
-			print '\n'.join(timing)
+			print('\n'.join(timing))
 
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
@@ -1008,7 +1004,7 @@ class Gui(object):
 		for x in QtGui.QApplication.topLevelWidgets():
 			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):
 				if print_:
-					print str(x).ljust(60,'.')+x.objectName()
+					print(str(x).ljust(60,'.')+x.objectName())
 				widgets.append(x)
 		if not print_:
 			return widgets
@@ -1019,11 +1015,10 @@ class Gui(object):
 		glob['app'] = self.app
 		glob['refreshGlobals'] = self._shell_globals
 		if print_:
-			print ("""Welcome to the Qshot Shell.
-A couple of globals - press the Refresh Globals button to update:
-app
-gui
-""").format(**glob)
+			print ('Welcome to the Qshot Shell.'
+			       '\nA couple of globals - press the Refresh Globals button to update:'
+			       '\napp'
+			       '\ngui').format(**glob)
 		return glob
 
 
@@ -1174,7 +1169,7 @@ class ErrorLogger(object):
 			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
 			cls._rollbar = rollbar
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 			cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
@@ -1213,10 +1208,7 @@ class ErrorLogger(object):
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
-			print '-'*100
-			print 'ROLLBAR EXCEPTION'
-			print exc_info
-			print '-'*100
+			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
 
 		if not extra_data:
 			import qshot
@@ -1295,7 +1287,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
-	reload(note_application)
+	imp.reload(note_application)
 	appi = note_application.NoteGuiApp()
 	for k in appi.registry.preserve_attributes:
 		setattr(appi, k, getattr(current, k))

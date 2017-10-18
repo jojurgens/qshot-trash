@@ -4,7 +4,6 @@ from random import randint
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.gui.datatypes.thumbnail
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
 	import qshot.qgrid.columns as qgrid_columns
@@ -154,9 +153,9 @@ class FilmStripColumn(qgrid_columns.Column):
 
 
 COLUMNS = [
-    #FilmStripColumn(width=IMAGEWIDTH),
-    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=IMAGEWIDTH, alwaysShowTooltip=True),
-    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=IMAGEWIDTH, alwaysShowTooltip=True),
+    {'code': 'thumbnail',
+     'nicename': 'drit',
+     'datatype': 'filmstrip'},
     {
         'code': 'image',
         'nicename': 'kuk',

@@ -2,7 +2,6 @@ import time, os, sys
 import qshot.config_tasks as config_tasks
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.entities.task.page.task_columns as task_columns
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.note.page.note_cell as note_cell
 
 
@@ -15,9 +14,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		config = [
 		    (' ',               '',             'str',    False,    {'private':True}),
 			('id',              '',             'id',     False,    {}),
-
-		    FilmStripColumn(width=63, hidden=True),
-
+		    ('thumbnail',       '',           'thumbnail',False,    {'width':63, 'hidden':True}),
 			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
 		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell}),
 		    ('summary',         'Summary',      'str',    False,    {'cellClass': note_cell.NoteSummaryCell,

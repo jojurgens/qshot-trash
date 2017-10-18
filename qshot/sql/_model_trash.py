@@ -61,7 +61,7 @@ class EntityBase(Base):
 			if not self._thumbnail:
 				self._thumbnail_decoded = None
 			else:
-				data = eval(self._thumbnail)
+				data = _extract_thumbnail(self)
 				if ',' in data['thumbnail_sizes']:
 					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 

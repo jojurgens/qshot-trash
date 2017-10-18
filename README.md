@@ -5,21 +5,28 @@ The pipeline that ate Tokyo
 
 3.0-beta30
 -------------------------------------
-*September 2017 - synced with Qshot 2.6.10*
+*October 2017 - synced with Qshot 2.6.10*
 
 * Refactoring various config systems
 * Gui improvements
 * Fixed Version playback; improved loading of versions in shotlist
 * Updated MsProject sync for Kutoppen
+* A lot of App refactor; got rid of Engine
+* Experimental Sql session based on Flask module
 
 3.0-beta29
 -------------------------------------
 *September 2017 - synced with Qshot 2.6.9*
 
+* Used on Solan and outside Maya
+* Combine App and PySide refactor branches.
+
+3.0-PySide2
+-------------------------------------
+*September 2017*
+
 * Works in Maya 2018
 * QLoad - a lot of bugfixes and improvements
-* Curently the one and only Qshot 3 version in use; both standalone, Nuke and Maya
-* Combine App and PySide refactor branches.
 
 Qshot 2.6.9
 -------------------------------------

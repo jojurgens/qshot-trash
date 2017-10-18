@@ -3,7 +3,6 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor as tagEditor
@@ -17,7 +16,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		shot_tip = 'This columns shows read-only data from the shot that each take is linked to. Go to the Shot page to edit it.'
 		columns = [
-		    FilmStripColumn(gridConfig=gridConfig, width=128),
+		    ('thumbnail',      '',          'filmstrip',False,    {}),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
 		    ('name',          '',           'str',         True, {'wordwrap': True}),
 		    ('code',          '',           'str',         True, {'hidden':True, 'wordwrap': True}),

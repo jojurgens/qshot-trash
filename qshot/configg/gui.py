@@ -2,12 +2,6 @@ import time, os
 import qshot
 from qshot.lib.dicts import sdict
 
-
-print_calls = {
-    'startup': False,
-    'api.query/args': False,
-    'sql.find.find_shots - query': False
-}
 note_space = True
 
 default_page_config = {
@@ -97,9 +91,10 @@ else:
 
 
 # http://web.njit.edu/~kevin/rgb.txt.html
+#if qshot._IMPORT_GUICONFIG:
 if SCHEME == 'darker':
 	from qshot.configg.colors.darker import *
-	import qshot.configg.colors.darker as scheme
+	import qshot. configg.colors.darker as scheme
 elif SCHEME == 'hiero':
 	from qshot.configg.colors.hiero import *
 	import qshot.configg.colors.hiero as scheme

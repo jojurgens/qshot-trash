@@ -1,32 +1,38 @@
+# py3
+from __future__ import print_function
+
 import time
 from copy import deepcopy
 
+from qshot import py3
 import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.color import Color2
 SCHEME = qshot.core.SCHEME
 
+# py3 conversion fail
 if SCHEME=='light':
-	import _scheme_light.colors_light as _colorconfig
-	import _scheme_light.stylesheet_light as stylesheet
+	import qshot.config2._scheme_light.colors_light as _colorconfig
+	import qshot.config2._scheme_light.stylesheet_light as stylesheet
 	import qshot.configg.colors.dark_stylesheet as stylesheetOld
-	from _scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)
-	from _scheme_light.colors_light import COLORS3 as _COLORS
-	from _scheme_light.colors_light import COLORS3 as COLORS3
+	from qshot.config2._scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)
+	from qshot.config2._scheme_light.colors_light import COLORS3 as _COLORS
+	from qshot.config2._scheme_light.colors_light import COLORS3 as COLORS3
 else:
-	import _scheme_dark.colors_dark as _colorconfig
-	import _scheme_dark.stylesheet_dark as stylesheet
+	import qshot.config2._scheme_dark.colors_dark as _colorconfig
+	import qshot.config2._scheme_dark.stylesheet_dark as stylesheet
 	import qshot.configg.colors.dark_stylesheet as stylesheetOld
-	from _scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
-	from _scheme_dark.colors_dark import COLORS3 as _COLORS
-	from _scheme_dark.colors_dark import COLORS3 as COLORS
+	from qshot.config2._scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
+	from qshot.config2._scheme_dark.colors_dark import COLORS3 as _COLORS
+	from qshot.config2._scheme_dark.colors_dark import COLORS3 as COLORS
+# /py3 conversion fail
 
 _SAVE_TO_DB = True
 PRINT_SCHEME = False
 
 def css_color(color):
-	if isinstance(color, (int,long)):
+	if isinstance(color, (int, py3.long_)):
 		return 'rgb(%s,%s,%s)' % (color,color,color)
 	elif isinstance(color, (tuple, list)):
 		return 'rgb(%s,%s,%s)' % (color[0],color[1],color[2])
@@ -36,7 +42,7 @@ def css_color(color):
 
 for k in dir(stylesheet):
 	value = getattr(stylesheet, k)
-	if isinstance(value, basestring):
+	if isinstance(value, py3.string):
 		setattr(stylesheet, k, value.replace('BASE', css_color(COLORS3['base_rgb'])))
 
 BUTTON_CSS = {
@@ -263,9 +269,9 @@ class StepColorConfig(object):
 
 		for name, scheme in stepconfig['schemes'].items():
 			if PRINT_SCHEME:
-				print name;
+				print(name);
 				for k,v in scheme.items():
-					print '   ',k, v['rgb']
+					print('   ',k, v['rgb'])
 
 			steps = _odict()
 			if 'default' in scheme:
@@ -290,7 +296,7 @@ class StepColorConfig(object):
 					step_entry.update({'step': step, 'entity_type': typ})
 					steps[step] = step_entry
 					if PRINT_SCHEME:
-						print '    >', step_entry['step'], step_entry['rgb']
+						print('    >', step_entry['step'], step_entry['rgb'])
 
 			self.SCHEMES[name] = ColorSheme(name, steps) #  for k,v in steps.items():print k, v['rgb']
 
@@ -356,9 +362,9 @@ class DbColorConfig(object):
 		from  qshot.sql.model import Config as C
 		query = C.query().filter(C.code=='step_colors')
 		if project:
-			if isinstance(project, (int,long)):
+			if isinstance(project, py3.intlong):
 				query = query.filter(C.project_id==project)
-			elif isinstance(project, basestring):
+			elif isinstance(project, py3.string):
 				query = query.filter(C.projectname==project)
 			else:
 				query = query.filter(C.project_id==project['id'])
@@ -388,7 +394,7 @@ class DbColorConfig(object):
 			dbscheme.retired = True
 
 		dbscheme = C(code='step_colors', data=scheme)
-		if isinstance(project, (basestring, int, long)):
+		if isinstance(project, py3.str_int):
 			import qshot.api.cache as cache
 			project = cache.ProjectCache.get(project)
 		if project in (None, 'default'):

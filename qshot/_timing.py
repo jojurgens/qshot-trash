@@ -12,7 +12,9 @@ OPTIONS = {
 
     'task_summary':               False,
     'time_qgrid_delegates':       False,
-    'filmstrip_timing':           False,
+    'filmstrip_timing':           True,
+    'FilmStrip._getData':         False,
+    'filmstripNEW':               True,
 
 }
 
@@ -23,14 +25,6 @@ MAIN_TIMING = {
     'build_taskfilters': {},
     'query': [],
     'load': {},
-    'FilmStripCell': {
-        'count': 0,
-        'calls': 0,
-        'all': 0,
-        'extract': 0,
-        'literal_eval': 0,
-        'print': False
-        },
     'cells': {},
 
     'taskSideBar': {
@@ -73,7 +67,7 @@ TIMING_QUERY2 = []
 TIMING_LOAD = []
 
 TIMING_DELEGATES = {
-    'filmstrip_timing': False,
+    #'filmstrip_timing': True,
     'HtmlDelegate_timing': True,
 
     'delegates': {#'getColorPissPerColumn': {},
@@ -104,6 +98,14 @@ TIMING_DELEGATES = {
                       'ASSTOOL_TEST': [0,0],
                       'mouseHovering': [0,0]
                       }},
+    'filmstripNEW': {
+        'tt_PAINT_TOTAL': [0,0],
+        'tt_getPixmap': [0,0],
+        'tt_scalePixmap': [0,0],
+        'tt_scaleThumbnail': [0,0],
+        'tt_getData': [0,0],
+        'tt_setRect': [0,0]
+    },
     'HtmlDelegate': {
         'calls': 0,
         'doc-total': 0,
@@ -119,18 +121,14 @@ TIMING_DELEGATES = {
         'init_pixmap': 0,
         'init_pixmap_count': 0,
         #'index>item>data': 0,
-        'A': 0,
-        'B': 0,
-        'C': 0,
-        'D': 0,
-        'E': 0,
+        '_paintFilmStrip-A': 0,
+        '_paintFilmStrip-B': 0,
+        '_paintFilmStrip-C': 0,
+        #'_paintFilmStrip-D': 0,
+        #'_paintFilmStrip-E': 0,
         'drawPixmap': 0,
         'pixmap_width': 0,
         'scale': 0},
-    'filmstrip2': {
-        'index>item>data': [],
-        'index>item>data2': []
-        },
     'filmstrip_pixmaps': {
         'init_pixmap': 0,
         'init_pixmap_count': 0,
@@ -475,11 +473,11 @@ TIMING_DELEGATES:
                   'wrap-calls': 18785,
                   'wrap-total': 2.147001028060913},
  'HtmlDelegate_timing': True,
- 'filmstrip': {'A': 0,
-               'B': 0,
-               'C': 0,
-               'D': 0,
-               'E': 0,
+ 'filmstrip': {'_paintFilmStrip-A': 0,
+               '_paintFilmStrip-B': 0,
+               '_paintFilmStrip-C': 0,
+               '_paintFilmStrip-D': 0,
+               '_paintFilmStrip-E': 0,
                'calls_paintFilmStrip': 0,
                'drawPixmap': 0,
                'get_thumbnail_size': 0,

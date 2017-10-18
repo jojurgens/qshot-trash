@@ -1,3 +1,4 @@
+from __future__ import print_function
 import __main__
 import os, sys
 import datetime as dt
@@ -105,7 +106,7 @@ def startup(): # print '\n'.join(sorted(sys.path))
 		# and remove any qscripts entries, except for qscripts/apps/nuke3
 		for i, x in enumerate(sys.path):
 			if 's:\\pipeline' in x.lower() and 'nuke' not in x.lower():
-				print 'sys.path.pop(%i) - %s' % (i,x)
+				print('sys.path.pop(%i) - %s' % (i,x))
 				sys.path.pop(i)
 		sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
 		sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
@@ -129,7 +130,7 @@ def _maya_startup(maya_mel):
 	if 'scripts/others' in maya_mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
-		print 'performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831'
+		print('performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831')
 		#print qshotDrop
 
 
@@ -147,9 +148,9 @@ def setup_ipython():
 	def task_summary(tasks):
 		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
 		worked_hours = sum([t.worked for t in tasks if t.worked])
-		print '%i tasks       ' % len(tasks)
-		print 'Bid Days:    %s' % round(bid_hours / 7.5, 2)
-		print 'Worked Days: %s' % round(worked_hours / 7.5, 2)
+		print('%i tasks       ' % len(tasks))
+		print('Bid Days:    %s' % round(bid_hours / 7.5, 2))
+		print('Worked Days: %s' % round(worked_hours / 7.5, 2))
 	#import qshot.lib.refresh
 	#qshot.lib.refresh.refresh()
 	return wing, table, task_summary, display, HTML
@@ -391,7 +392,7 @@ if __name__=='__main__':
 	#startup()
 	usr = LoggedInUser
 	usr.id
-	print 'usr.name          ', usr.name
-	print 'usr.id            ', usr.id
-	print 'usr.signature     ', usr.signature
-	print 'usr.user.shortname', usr.user.shortname
+	print('usr.name          ', usr.name)
+	print('usr.id            ', usr.id)
+	print('usr.signature     ', usr.signature)
+	print('usr.user.shortname', usr.user.shortname)

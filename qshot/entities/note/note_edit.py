@@ -991,10 +991,10 @@ def _debugWidget(parent, APPX):
 
 	dbw.appx = qshot.core.connect_to_app2(dbw, APPX, '_debugWidget')
 
-	dbw.button_reload = parent.NoteApp.build_reload_button()
+	dbw.button_reload = parent.NoteApp.gui.build_reload_button()
 	lay.addWidget(dbw.button_reload)
 	# parent.parent().parent() <qshot.gui.pages._stuff.EntityPage_mainWidget object at 0x0D1D87B0>
-	dbw.button_wing = parent.NoteApp.build_wing_button()
+	dbw.button_wing = parent.NoteApp.gui.build_wing_button()
 	lay.addWidget(dbw.button_wing)
 
 	#logqtw.FlatHoverButt2(parent, '',

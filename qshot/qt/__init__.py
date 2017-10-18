@@ -393,22 +393,34 @@ def _getThreadClass():
 	return CommandThread
 
 
-##if PYSIDE:
-##	_sys_stdout = sys.stdout
-##	# Get rid of that GODDAMN annoying 'libpng warning: iCCP: known incorrect sRGB profile'
-##	# message being printed all the time. This happens when theres something wrong with the header
-##	# of png files. Which may happen if - just as an example - you've saved a png from Photoshop.
-##	# PHOTOSHOP! Of course the image displays just fine, and OF COURSE Photoshop is just the most
-##	# used image editing software on the planet - so why can't just those self righteous Open Source
-##	# assholes shut the fuck up about it - NOBODY CARES
-##	class SwallowStdOut:
-##		def write(self, string):
-##			if string != 'libpng warning: iCCP: known incorrect sRGB profile':
-##				_sys_stdout.write('AAAA'+string)
-##		def close(self):
-##			pass
-##		def flush(self):
-##			pass
-##	sys.stdout = SwallowStdOut()
-##	sys.stderr = SwallowStdOut()
-##	sys.settrace = SwallowStdOut()
+# Work in progress: Generate a file containing QtGui subclasses whose __init__
+# method takes arguments corresponding to all properties normally accessed by
+# setter methods.
+'''
+from qshot.qt import QtGui
+
+for thing in [x for x in sorted(dir(QtGui)) if x.startswith('Q')]:
+    cls = getattr(QtGui, thing)
+    if callable(cls):
+        print """
+
+class %s(QtGui.%s):
+    def __init__(self, parent,""" % (thing, thing)
+        setters = [x for x in sorted(dir(cls)) if x.startswith('set')]
+        for setter in setters:
+            method = getattr(cls, setter)
+            getter = setter[3].lower() + setter[4:]
+            if not hasattr(cls, getter):
+                if not hasattr(cls, 'is'+getter.capitalize()):
+                    #print 'QtGui.%s.is%s' % (thing, getter.capitalize())
+                    #print 'QtGui.%s.%s' % (thing, getter), '-', method
+                    #thing
+                    pass
+            if getter != 'XXXparent':
+                print '	             %s = None,' % getter
+        print """	             ):
+        args = locals(); del(args['self'])
+        super(QtGui.%s, self).__init__(parent)
+        setProperties(self, args)""" % thing
+
+'''

@@ -122,13 +122,13 @@ class PageGrid(qgrid_controller.Controller):
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
 
-	def _onDataChanged(self, column, rows, value, caller='', highlight=False):
+	def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
 		"""
 		Usually signalled by Controller.signal_modelDataEdited - as well as Page
 		'save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017'.
 		This calls APP.set_value(), then passes the result on to updateChangedColumn().
 		"""
-		if caller not in ('Model.setData',
+		if caller not in ('Model.setData', 'save_multiple_jan2017',
 		                  '_command_delegator>save_multiple_sep2014'):
 			raise qshot.FUCK_THIS_SHIT("_onDataChanged caller='%s'" % caller)
 		assert isinstance(column, basestring),  TypeError("'column' must be string")

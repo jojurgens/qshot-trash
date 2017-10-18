@@ -6,7 +6,9 @@ find that match a key in the data being passed.
 To save the form, call Form.get_values(), which collects all input data in any
 `w_*` widgets. Then do your own magic with the collected data.
 """
+import os
 from functools import partial
+
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
@@ -18,6 +20,7 @@ class Form(object):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
 		self.widget.formChanged.connect(lambda x: self.save(x))
+		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None
 
 		import qshot.api.candidate as api_candidate
@@ -46,7 +49,7 @@ class Form(object):
 			if k in ('id','ID', '_thumbnail', 'thumbnail', 'code'):
 				continue
 			if self.current_entity[k] != v\
-			   and not (self.current_entity[k] in ('',None) and v in ('',None)):
+               and not (self.current_entity[k] in ('',None) and v in ('',None)):
 				changed_values[k] = v
 
 		if not changed_values:
@@ -74,10 +77,20 @@ class Form(object):
 		qshot.qt.darkscheme.applyScheme(self.widget)
 		self.widget.show()
 
+	def launch_webpage(self, what):
+		url = self.current_entity['url_'+what]
+		if not url:
+			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
+			                              QtGui.QMessageBox.Ok)
+
+		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
+		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
+
 
 class FormWidget(QtGui.QFrame):
 	formChanged = QtCore.Signal(dict)
 	formSaved = QtCore.Signal(dict)
+	launchWebPage = QtCore.Signal(str)
 
 	def __init__(self, parent, daddy):
 		super(FormWidget, self).__init__(parent)
@@ -93,8 +106,8 @@ class FormWidget(QtGui.QFrame):
 		# All widgets in the ui file that we inted to populate with data are
 		# prefixed with w_
 		self.widgets = dict((name[2:], widget) \
-		                    for name, widget in self.gui.__dict__.items() \
-		                    if name.startswith('w_'))
+                            for name, widget in self.gui.__dict__.items() \
+                            if name.startswith('w_'))
 
 		self._connectWidgetsToSave()
 
@@ -110,8 +123,9 @@ class FormWidget(QtGui.QFrame):
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
 		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
+		self.gui.b_showreel.clicked.connect(lambda: self.launchWebPage.emit('showreel'))
+		self.gui.b_cv.clicked.connect(lambda: self.launchWebPage.emit('cv'))
 
-		self.ksdjhsjh = qth.makeAction(self, 'JJHJHJ', self._connectWidgetsToSave, shortcut='Alt+s')
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -124,8 +138,11 @@ class FormWidget(QtGui.QFrame):
 		self.daddy.load(*args, **kwargs)
 
 	def clear(self):
+		self._loadingForm = True
+		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 		for name, widget in self.widgets.items():
 			self.setWidgetValue(widget, name, None)
+		self._loadingForm = False
 
 	def populate(self, values):
 		self._initialValues = values
@@ -139,7 +156,9 @@ class FormWidget(QtGui.QFrame):
 		for name, widget in self.widgets.items():
 			if name in values:
 				self.setWidgetValue(widget, name, values[name])
-		#self._loadingForm = False
+			if isinstance(widget, QtGui.QLineEdit):
+				widget.setCursorPosition(0)
+		self._loadingForm = False
 
 	def fillCombos(self, values):
 		self._loadingForm = True
@@ -246,7 +265,7 @@ class FormWidget(QtGui.QFrame):
 	##	This fires off ``save``."""
 	##	key = widget.objectName()[2:]
 	##	self.__debug(key)
-    ##
+	##
 	##	if widget._defaultValue in (None, '') and value in (None,''):
 	##		return
 	##	if widget._defaultValue != value:

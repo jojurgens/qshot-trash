@@ -157,7 +157,7 @@ def _shot_thumbnail(ent, size):
 			if ent['thumbnail'] not in (None,'','deferred'):
 				thumbnail = ent['thumbnail']['thumbnail_path']
 			else:
-				thumbnail = eval(ent['version_latest']['_thumbnail'])
+				thumbnail = qshot._extract_thumbnail(ent['version_latest'])
 				thumbnail = thumbnail['thumbnail_path'] % size
 		except:
 			pass

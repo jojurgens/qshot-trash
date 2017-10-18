@@ -478,7 +478,7 @@ class _DragDropMixin(QtCore.QObject):
 				# whole cell is draggable
 				return True
 			if itemAt.isGroupingRow\
-			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
+			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail'):
 				return False
 
 		if not indexAt:
@@ -534,7 +534,7 @@ class _DragDropMixin(QtCore.QObject):
 			return True
 		return isInDragArea\
 		       and itemAt.columnConfig(indexAt).datatype \
-		       in ('filmstrip','thumbnail','image')
+		       in ('filmstrip','thumbnail')
 
 
 	def _dragEnterEvent(self, event):
@@ -803,7 +803,7 @@ class _ResizeImage_mixin(object):
 
 	def resizableImage(self):
 		for c in self.columns():
-			if c.datatype in ('image', 'filmstrip'):
+			if c.datatype in ('thumbnail', 'filmstrip'):
 				return c
 
 
@@ -1723,8 +1723,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			# eg {datatype':'entity',html:True}
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](**args)
-
-			elif col['datatype'] in ('image', 'filmstrip'):
+			elif col['datatype'] in ('filmstrip', 'thumbnail'):
 				delegate = delegates.FilmStripDelegate(**args)
 				self.delegates_image = delegate
 				#if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':

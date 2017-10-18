@@ -45,7 +45,7 @@
                              █▓░░     ▄▄    ░░ █▄        ▄
 """
 
-
+from __future__ import print_function
 from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
                               __doc_version__, __release_date__, __previous_version__)
 
@@ -73,6 +73,9 @@ RELX = '_'
 #SIGCMD_FROM_VIEW = True # 2015-11-28
 #COMMAND_HISTORY = []
 _API_ORGANIZE = False
+
+# Try to load api and stuff without having to import gui config. Causeing pain in Py3
+_IMPORT_GUICONFIG = True
 import os as _os
 import sys as _sys
 
@@ -210,7 +213,7 @@ def catch_errors(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-			print 'CAUGHT ERROR: '+repr(e)
+			print('CAUGHT ERROR: '+repr(e))
 			if _DIE_ON_ALL:
 				raise type(e), e, _sys.exc_info()[2]
 			return
@@ -236,9 +239,9 @@ def fuckface(func):
 		except Exception as err:
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
-			print '\n'.join(stakk)
-			#liberr.send_mail(subject='Fuckface made a booboo',
-		    #                 message='\n'.join(stakk))
+			print('\n'.join(stakk))
+			##liberr.send_mail(subject='Fuckface made a booboo',
+			##                 message='\n'.join(stakk))
 			return
 		return res
 	return goddamn_idiot
@@ -451,8 +454,7 @@ class Command(object):
 		if self.parent and message:
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
-				                      message,
-			                          QtGui.QMessageBox.Ok)
+			                          message, QtGui.QMessageBox.Ok)
 
 			"""
 					if level=='info':
@@ -569,7 +571,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if PRINTING.get(what) is False:
 		return
 	if isinstance(error_text, bool):
-		print TypeError('qshot.PRINT error_text is bool')
+		print('qshot.PRINT error_text is bool')
 		flush = error_text
 		error_text = ''
 	if 'pythonw' in _sys.executable:
@@ -582,18 +584,18 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 	except UnicodeEncodeError:
 		# TODO: do something better here
 		try:
-			print text.__repr__()
+			print(text.__repr__())
 		except:
 			if error_text:
-				print error_text
+				print(error_text)
 			else:
 				fuckthis = []
 				for x in text:
 					fuckthis.append(str(x))
 				try:
-					print ''.join(fuckthis)
+					print(''.join(fuckthis))
 				except:
-					print 'unicode error'
+					print('unicode error')
 
 	if flush:
 		try:
@@ -605,7 +607,7 @@ def crashprint(category, text):
 	# qload_thumbnail - c:\qvisten_pipeline\qshot-dev\qshot\apps\published\actions.py
 	# tagcrash
 	if category=='adfadfasdfasdf':
-		print text
+		print(text)
 
 
 # CONSTANTS
@@ -618,19 +620,46 @@ class _Constants:
 	FPS_30 = 30
 constants = _Constants()
 
+
+
+
+import datetime
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as json
+except:
+	import json
+
+def _extract_thumbnail(entity, sql=False, inject=True):
+	if isinstance(entity, basestring):
+		text = entity
+	# Todo: thumbnail placeholder data MUST be set by the reader
+	if entity['_thumbnail2'] in (None,{},'deferred','','None'):
+		if inject:
+			entity['thumbnail'] = 'deferred'
+			return {}
+	else:
+		data = json.loads(entity['_thumbnail2'])
+
+	# Moved from sql.base.extract_thumbnail
+	if sql:
+		if ',' in data.get('thumbnail_sizes', ''):
+			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+
+		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+		                         for k,v in data.items() if k.startswith('filmstrip_'))
+		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+		                         for k,v in data.items() if k.startswith('thumbnail_'))
+	if inject:
+		entity['thumbnail'] = data
+	return data
+
+
 if __name__=='__main__':
 	import qshot
-	#print get_environment()['text']
-	#find('Asset', projectname='knutsen', code='amanda')
-del(_tm,_time, _os)
-
-"""
-import qshot
-things = []
-for k in sorted(dir(qshot)):
-    if not k.startswith('__'):
-	    things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
-print '\n'.join(things)
-"""
-
-
+	things = []
+	for k in sorted(dir(qshot)):
+		if not k.startswith('__'):
+			things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+	print('\n'.join(sorted(things)))

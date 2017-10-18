@@ -450,7 +450,7 @@ class Details(QtGui.QWidget):
 ####		if not entity['thumbnail'] and entity['_thumbnail']:
 ####			try:
 ####				import qshot.sql.base as base
-####				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
+####				entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
 ####			except:
 ####				entity = None
 ##
@@ -696,7 +696,7 @@ class _FormBase(object):
 
 		self.set_dirty(False, '_load_form')
 
-		self.appx.hidePopupThing()
+		self.appx.gui.hidePopupThing()
 		self.DADDY.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if not sourcedata:
@@ -910,7 +910,7 @@ class _FormBase(object):
 
 		self.__debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
-##		self.appx.hidePopupThing()
+##		self.appx.gui.hidePopupThing()
 
 
 	def check_for_unsaved_changes(self):

@@ -43,13 +43,17 @@ The usual dict methods all return dict content alphabetized by key: ::
   b 1
   c 2
 '''
+# TODO: `sorted` will fail if mixing string and numbers in Python 3
+
 import time
+from qshot import py3
+_MARKER = object()
 
 
 class BasicDict(object):
 	"""A class that emulates most - but not all - of the functionality of a
 	standard dict. Keys are sorted ("""
-	__marker = object()
+	# Only used by api.CachedEntity - get rid of this
 
 	def __init__(self, *args, **kwargs):
 		if args and not kwargs:
@@ -78,6 +82,7 @@ class BasicDict(object):
 	def __nonzero__(self):
 		return len(self.__dict__) > 0
 
+	# len, keys, values, items may need fixing in Py3
 	def __len__(self):
 		return len(self.keys())
 
@@ -100,16 +105,16 @@ class BasicDict(object):
 		self[key] = default
 		return default
 
-	def pop(self, key, default=__marker):
-		if default is self.__marker:
+	def pop(self, key, default=_MARKER):
+		if default is _MARKER:
 			return self.__dict__.pop(key)
 		return self.__dict__.pop(key, default)
 
-	def get(self, key, default=__marker):
+	def get(self, key, default=_MARKER):
 		try:
 			return self[key]
 		except KeyError:
-			if default is not self.__marker:
+			if default is not _MARKER:
 				return default
 		raise KeyError(key)
 
@@ -147,14 +152,7 @@ class DictMixin_python_orig(object):
 	def __iter__(self):
 		for k in self.keys():
 			yield k
-##	def has_key(self, key):
-##		try:
-##			value = self[key]
-##		except KeyError:
-##			return False
-##		return True
-##	def __contains__(self, key):
-##		return self.has_key(key)
+
 
 	# third level takes advantage of second level definitions
 	def iteritems(self):
@@ -186,20 +184,15 @@ class DictMixin_python_orig(object):
 			self[key] = default
 		return default
 
-	def pop(self, key, *args):
-		if len(args) > 1:
-			raise TypeError, "pop expected at most 2 arguments, got "\
-				  + repr(1 + len(args))
-		try:
-			value = self[key]
-		except KeyError:
-			if args:
-				return args[0]
-			raise
-		del self[key]
-		return value
+	def pop(self, key, default=_MARKER):
+		if default is _MARKER:
+			return self.__dict__.pop(key)
+		return self.__dict__.pop(key, default)
 
-	def popitem(self):
+	def popitem(self): # huh?
+		"""Destructively iterate over a dictionary, as often
+		used in set algorithms. If the dictionary is empty, calling popitem()
+		raises a KeyError."""
 		try:
 			k, v = self.iteritems().next()
 		except StopIteration:
@@ -281,10 +274,14 @@ class DictMixin(DictMixin_python_orig):
 		def uni(item):
 			for key in self.keys():
 				val = item[key]
-				if isinstance(val, str):
-					val = "'"+val+"'"
-				if isinstance(val, unicode):
-					val = unicode("u'%s'" % val)
+				if py3.PYTHON2:
+					if isinstance(val, str):
+						val = "'%s'" % val
+					if isinstance(val, unicode):
+						val = unicode("u'%s'" % val)
+				else:
+					if isinstance(val, str):
+						val = "'%s'" % val
 
 				yield '"%s": %s' % (key, val)
 
@@ -327,7 +324,7 @@ class DictMixin(DictMixin_python_orig):
 
 	def pprint(self):
 		from pprint import pformat
-		print pformat(self.__dict__)
+		print(pformat(self.__dict__))
 
 
 
@@ -360,7 +357,7 @@ class sdict(DictMixin):
 	"""
 	# TODO:
 	# bunch of bugs when acting on self.__dict__, because of _keys entry
-	__name__ = 'sdict'
+
 	def __init__(self, *args, **kwargs):
 		#self.__class__.__length__ = 0
 		if len(args)==1:
@@ -379,7 +376,7 @@ class sdict(DictMixin):
 	def __getattr__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
-		elif isinstance(key, basestring) and key.lower() in self.__dict__: # lowercase key
+		elif isinstance(key, py3.string) and key.lower() in self.__dict__: # lowercase key
 			return self.__dict__[key.lower()+key[1:]]
 		elif key[0].lower()+key[1:] in self.__dict__: #lowerCase key (first character)
 			return self.__dict__[key[0].lower()+key[1:]]
@@ -432,17 +429,18 @@ class sdict(DictMixin):
 	def keys(self, lowercase=True):
 		'''Returns case insensitive sorted list of keys.'''
 		# TODO: Do we really want case insensitive by default?
-		# cannot use sorted(x, key=str.lower] in case any keys are unicode, and vice versa
-		keys = vars(self).keys()
+		keys = sorted(self.__dict__.keys())
+
 		if lowercase:
-			if all([isinstance(k, basestring) for k in keys]):
-				keys_sorted = sorted([(k.lower(),k) for k in keys if k != '_keys'])
-				if len(keys_sorted) == len(set(keys_sorted)):
-					return [k[1] for k in keys_sorted]
-		return keys
+			value_list = [(k.lower(),k) for k in sorted(self.__dict__.keys())]
+			return [k[1] for k in sorted(value_list)]
+		return sorted(self.__dict__.keys())
 
+	def values(self):
+		return [self.__dict__[k] for k in self.keys()]
 
-		return [k[1] for k in keys]
+	def items(self):
+		return [(k, self.__dict__[k]) for k in self.keys()]
 
 	def update(self, dct=None, **kwargs):
 		if dct is None:
@@ -460,16 +458,25 @@ class sdict(DictMixin):
 
 
 
-## {{{ http://code.activestate.com/recipes/107747/ (r3)
+#### {{{ http://code.activestate.com/recipes/107747/ (r3)
 class odict(sdict):
-	'''This dictionary class extends ``sdict`` to record the order in which items
-	are added. Calling keys(), values(), items(), etc. will return results in
-	this order. This works similarly to the array type in PHP.'''
+	"""
+	Dict-like class that records the order in which items are added. Calling
+	keys(), values(), items(), etc. will return results in this order.
+
+	Based on http://code.activestate.com/recipes/107747/
+	"""
+	# Should perhaps replace this with collections.OrderedDict, but that is case
+	# insensitive, which probably doesnt mater, but... This class isnt much used
+	# in any case
+	_MARKER = object()
+
 	def __init__(self, *args, **kwargs):
-		#sdict.__init__(self, *args, **kwargs)
 		self._keys = []
 		if args or len(kwargs)>1:
-			raise ValueError, "odict can't be initialized with more than one dict value"
+			raise ValueError("odict can't be initialized with more than one dict value")
+		if kwargs:
+			self.__setattr__(*kwargs.items()[0])
 
 	def __delitem__(self, key):
 		#sdict.__delitem__(self, key)
@@ -505,6 +512,15 @@ class odict(sdict):
 
 	def keys(self):
 		return self._keys
+
+	def pop(self, key, default=_MARKER):
+		if default is _MARKER:
+			value = self.__dict__.pop(key)
+		else:
+			value = self.__dict__.pop(key, default)
+
+		if key in self._keys:
+			self._keys.pop(self._keys.index(key))
 
 	def popitem(self):
 		try:
@@ -565,9 +581,11 @@ def dict2sdict(dct):
 	return sdict(dct)
 
 def group_by(data, key, include_orphans=False):
-	'''Given a dict or list of dicts, returns a new dict where items are keyed
+	"""
+	Given a dict or list of dicts, returns a new dict where items are keyed
 	by given key's value in each sub dict. ::
-	'''
+	"""
+	# Deprecate? I don't think this has ever been used
 	if isinstance(data, dict):
 		data = data.items()
 ##   Doesnt work - http://stackoverflow.com/questions/1241029/how-to-filter-a-dictionary-by-value
@@ -599,83 +617,135 @@ def dict_remove(dct, *keys):
 			dct.pop(k)
 	return dct
 
+if __name__=='__main__':
+	x = sdict(**{'a':1, '2':2, 'B':3})
+	#assert len(x) == 3
+	sorted(['b',2,'A'])
+	assert x.keys() == ['2', 'a', 'B']
+	assert x.values() == [2, 1, 3]
+	assert [(k,v) for (k,v) in x.items()] == [('2', 2), ('a', 1), ('B', 3)]
+	x.pop('x',123)
+
+	od = odict(a=1)
+	od['b'] = 2
+	od.A = 3
+	od.pop('a')
+	assert od.keys() == ['b', 'A']
+
+
+"""
+# SortedDict looks good, but is 10 times slower than sdict
+# has better Py3 compatibility though
+from sortedcontainers import SortedDict
+from collections import OrderedDict
+
+if __name__=='__main__':
+	dct = dict((x,x) for x in list('abcdefghijklmnopqrstuvwxyz'))
+	tm = time.time()
+	for i in range(10000):
+		x = sdict(**dct)
+	print 'sdict     ', round(time.time()-tm, 3)
+
+
+	tm = time.time()
+	for i in range(10000):
+		x = SortedDict(**dct)
+	print 'SortedDict',round(time.time()-tm, 3)
+
+	tm = time.time()
+	for i in range(10000):
+		x = odict(a=1)
+		x.b = 2
+		x.c = 3
+	print 'odict     ', round(time.time()-tm, 3)
+
+
+	tm = time.time()
+	for i in range(10000):
+		x = OrderedDict(a=1)
+		x.b = 2
+		x.c = 3
+	print 'OrdererDict', round(time.time()-tm, 3)
+"""
+
 
 if __name__=='__main__':
 	import time
-	dd = {'ae': u'æ',
-		  'oe': u'ø',
-		  'aa': u'å',
-		  u'æ': 'ae',
-		  u'ø': 'oe',
-		  u'å': 'aa'}
+	dd = {'ae': 'æ',
+		  'oe': 'ø',
+		  'aa': 'å',
+		  'æ': 'ae',
+		  'ø': 'oe',
+		  'å': 'aa'}
 	DD = sdict(dd)
 
-	print 'unicode', unicode(dd) # doesnt work
-	print '__repr__', DD.__repr__() # works
+	print(('unicode', str(dd))) # doesnt work
+	print(('__repr__', DD.__repr__())) # works
 	try:
-		print DD # nah
+		print(DD) # nah
 	except UnicodeEncodeError:
 		pass
-
-	try:
-		repr(DD) # nah
-	except UnicodeEncodeError:
-		pass
-
-
-	from qshot.lib.qpath import Path
-	this = Path(__file__)
-	here = this.parent
-	for dir in (
-		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qlib',
-		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\_dependencies',
-		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\qgrid\_dependencies',
-		):
-		if here==dir:
-			continue
-		this.copy(dir + '/dicts.py', overwrite=True)
-
-
-
-
-
-##	for k in dd:
-##		prinxt k
-##	prinxt
-##	for k in DD:
-##		prinxt k
 ##
-##	import time
-##	tm = time.time()
-##	for i in range(0,100000):
-##		e = sdict(a=1,b=2,c=3, d="a", e='ø')
-##	prinxt '* ``sdict()``    : ', round(time.time()-tm, 5), 'seconds'
-##	tm = time.time()
+##	try:
+##		repr(DD) # nah
+##	except UnicodeEncodeError:
+##		pass
 ##
-##	import time
-##	tm = time.time()
-##	_dict = sdict
-##	for i in range(0,100000):
-##		e = _dict(a=1,b=2,c=3, d="a", e='ø')
-##	prinxt '* ``_dict()``    : ', round(time.time()-tm, 5), 'seconds'
-##	tm = time.time()
 ##
-##	from UserDict import UserDict
-##	for i in range(0,100000):
-##		e = UserDict(a=1,b=2,c=3, d="a", e='ø')
-##	prinxt '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
-##	tm = time.time()
+##	from qshot.lib.qpath import Path
+##	this = Path(__file__)
+##	here = this.parent
+##	for dir in (
+##		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qlib',
+##		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\_dependencies',
+##		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\qgrid\_dependencies',
+##		):
+##		if here==dir:
+##			continue
+##		this.copy(dir + '/dicts.py', overwrite=True)
 ##
-##	for i in range(0,100000):
-##		e = dict(a=1,b=2,c=3, d="a", e='ø')
-##	prinxt '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
-##	tm = time.time()
 ##
-##	for i in range(0,100000):
-##		e = {'a': 1,'b':2,'c':3, 'd':"a", 'e':'ø'}
-##	prinxt '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
 ##
-##	prinxt sdict(a=1,b=2,c=3, d="a", e='ø').str()
-##	import doctest
-##	doctest.testmod(verbose=True)
-##	prinxt 'tests passed'
+##
+##
+
+
+
+	import doctest
+	doctest.testmod(verbose=True)
+	print 'tests passed'
+
+
+	for k in dd:
+		print k
+	print
+	for k in DD:
+		print k
+
+	import time
+	tm = time.time()
+	for i in range(0,1000000):
+		e = sdict(a=1,b=2,c=3, d="a", e='ø')
+	print '* ``sdict()``    : ', round(time.time()-tm, 5), 'seconds'
+	tm = time.time()
+
+	from UserDict import UserDict
+	for i in range(0,1000000):
+		e = UserDict(a=1,b=2,c=3, d="a", e='ø')
+	print '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
+	tm = time.time()
+
+	for i in range(0,1000000):
+		e = dict(a=1,b=2,c=3, d="a", e='ø')
+	print '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
+	tm = time.time()
+
+	for i in range(0,1000000):
+		e = {'a': 1,'b':2,'c':3, 'd':"a", 'e':'ø'}
+	print '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
+
+	# result:
+	# sdict()   :  1.013 seconds
+	# UserDict():  2.916 seconds
+	# dict()    :  0.506 seconds
+	# {}        :  0.277 seconds

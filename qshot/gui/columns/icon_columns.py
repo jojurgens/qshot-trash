@@ -107,6 +107,42 @@ class StatusColumn(IconColumn):
 
 
 
+class ProjectColumn(IconColumn):
+	_projectIcons = {}
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': '  str',
+			'name':        'projectname',
+			'nicename':    'Project',
+			'copyable':    True,
+			'cellDelegateClass': StatusDelegate
+		}
+		super(ProjectColumn, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		projectname = rowDataX['projectname']
+		if projectname not in self._projectIcons:
+			import qshot.api.project as api_project
+			icon = api_project.get_project_icon(projectname)
+			if icon:
+				icon = icon.QPixmap
+				icon = icon.scaled(14, 14, Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+				self._projectIcons[projectname] = icon
+			else:
+				self._projectIcons[projectname] = None
+		else:
+			icon = self._projectIcons[projectname]
+
+		entry = {'value':   projectname,
+	             'display': projectname.capitalize().replace('_',' '),
+	             'group':   projectname,
+	             'sort':    projectname,
+	             'pixmap':  icon,
+	             'hello':   'e0ejf0e'}
+		return entry
+
+
+
 class TaskLinkColumn(IconColumn):
 	#"""Ugly hack to show name of asset/shot in Link column"""
 	#

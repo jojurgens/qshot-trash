@@ -14,6 +14,7 @@ import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
+import qshot.lib.debug
 from qshot import Path
 import qshot.core
 
@@ -308,7 +309,7 @@ QMenu::indicator {
 				                  'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.appx.set_widget_stylesheet('loginButton', self.login_button)
+			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
 			# ask daddy to change page that depends on which user is selected
@@ -348,8 +349,7 @@ QMenu::indicator {
 						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
-			reloadButtn = self.appx.build_reload_button()
-			lay.addWidget(reloadButtn)
+			reloadButtn = qshot.lib.debug.build_debug_button('reload', self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
 			tooltipButton = button(qicons.icons.info_12.QIcon,
@@ -358,9 +358,7 @@ QMenu::indicator {
 			lay.addWidget(reloadButtn)
 
 		if _OPTIONS['button_wing']:
-			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
-						        'WingIDE debug',
-						        lambda: self.appx.execute_command('wing_debug'))
+			reloadButtn = qshot.lib.debug.build_debug_button('wing', self.widget, lay)
 
 		if _OPTIONS['button_debug']:
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
@@ -449,7 +447,7 @@ QMenu::indicator {
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
-		self.appx.set_widget_stylesheet('header_projectButton', self.projectButton)
+		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 
 	def _addToolMenu(self):
@@ -563,14 +561,14 @@ QMenu::indicator {
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
-			self.appx.set_widget_stylesheet('header_toolButton', self.toolButton)
+			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
 
 	def _setStyleSheet(self):
-		setStyle = self.appx.set_widget_stylesheet
+		setStyle = self.appx.gui.set_widget_stylesheet
 		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
 		setStyle('headerStyle',  self.subTopBar,             'subHeader')
 		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')
@@ -603,39 +601,16 @@ QMenu::indicator {
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
-
 		self.logoButton.setIconSize(QtCore.QSize(60, 60))
-		if 'pelle' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
-		elif 'elias' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.elias.getQIcon())
-		elif 'knerten' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.knerten.getQIcon())
-		elif 'olsenbanden' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.olsenbanden.getQIcon())
-		elif 'knutsen' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
-		elif 'solan' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
-		elif project['code'] == 'odd':
-			self.logoButton.setIcon(qicons.qvisten.odd.getQIcon())
-		elif 'hakkebakke' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
-		elif 'rulletrappen' == project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
-		elif project['code'] == 'big_buck_bunny':
-			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
-		elif project['code'] in ('all','assetlib','assetlib_demo'):
-			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
-		elif 'kongsberg' in project['code']:
-			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
-		elif 'kutoppen' in project['code']:
-			self.logoButton.setIcon(qicons.qvisten.kutoppen.getQIcon())
-			self.logoButton.setIconSize(QtCore.QSize(60, 50))
+
+		import qshot.api.project as api_project
+		icon = api_project.get_project_icon(project['code'])
+		if icon:
+			self.logoButton.setIcon(icon.QIcon)
+			if project['code']=='kutoppen':
+				self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
-			#self.logoButton.setMinimumWidth(100)
-			self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
@@ -921,7 +896,7 @@ class _PagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Help',
 				       lambda: self.setPage('Help', None))
 
-		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
+		self.setStyleSheet(CONFIG.look('stylesheets')['header_menu'])
 
 	def setPage(self, pageType, project):
 		self._header._parent.setPage(pageType, project, caller='PagesMenu')

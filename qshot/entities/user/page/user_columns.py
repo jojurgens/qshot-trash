@@ -1,6 +1,5 @@
 import qshot
 from qshot.loggers import register_logger
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 else:
@@ -17,7 +16,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(gridConfig=gridConfig),
+			('thumbnail',     '',      'thumbnail',   False,    {}),
 			('id',            'Database id',  'id',   False,    {'hidden': True}),
 
 			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
