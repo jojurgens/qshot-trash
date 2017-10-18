@@ -26,6 +26,7 @@ class Form(object):
 		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None # is this used?
 		self._initialValues = None
+		self._columns = {}
 		self.formValues = {}
 		for k in ['job_ad',
 		          'category',
@@ -56,9 +57,17 @@ class Form(object):
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
 
+	@qshot.catch_errors
+	def columns(self, refresh=False):
+		if not self._columns or refresh:
+			self.appx.page().GRID.CONTROLLER.COLUMNS
+			self._columns = self.appx.page().GRID.CONTROLLER.COLUMNS
+		return self._columns
+
 	def save(self, values=None):
 		if not self.current_entity:
 			return
+
 		values = values or self.widget.values()
 		changed_values=	{}
 		for k, v in values.items():
@@ -71,25 +80,22 @@ class Form(object):
                and not (self.current_entity[k] in ('',None) and v in ('',None)):
 				changed_values[k] = v
 
-		if not changed_values:
-			self.widget.showPopupMessage('No changes to save')
-			return
-		#else:
+		if changed_values:
+			columns = self.columns() or {}
+			names = [columns.get(k,{}).get('nicename','1') for k in changed_values]
+			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(names)))
 
-		self.widget.showPopupMessage('Save %s' % ', '.join(sorted(changed_values.keys())))
-
-		saved_changes = {}
-		from qshot.sql.model import Candidate
-		cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
-		for k, v in changed_values.items():
-			if v != cand[k]:
-				cand[k] = v
-				self.current_entity[k] = v
-				saved_changes[k] = v
-		cand.commit()
-		saved_changes['id'] = self.current_entity['id']
-##		#self.widget.formSaved.emit(saved_changes)
-##		scratch.emitBadaBing(self, saved_changes)
+			saved_changes = {}
+			from qshot.sql.model import Candidate
+			cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
+			for k, v in changed_values.items():
+				if v != cand[k]:
+					cand[k] = v
+					self.current_entity[k] = v
+					saved_changes[k] = v
+			cand.commit()
+			saved_changes['id'] = self.current_entity['id']
+			scratch.emitBadaBing(self, saved_changes)
 
 	def show(self):
 		import qshot.qt.darkscheme
