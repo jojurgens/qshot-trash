@@ -1,6 +1,55 @@
 ﻿2.6.10
 =============
 
+NEW CANDIDATE PAGE!
+ * Much improved form widget
+ * Improved TagEditor
+ 
+ PROJECTPATHS
+* Scan render versions on Kutoppen works with output folder system
+* Updated projectpaths_template to work with the new output folder system. 
+  Added projectpaths/projectpaths_template_old.py - for use with older movies (Knutsen, Elias)
+* ProjectPaths: Deprecated/deleted old stuff
+ 
+* THUMBNAIL JSON REFACTOR:
+  - Completely replace thumbnail on Assetfile and Version
+  - Doing sync to new Thumbnail table
+  - Replaced all sql._base.extract_thumbnail() with qshot._etract_thumbnail()
+  - Replace calls to sql._base.extract_thumbnail() with qshot._extract_thumbnail()
+  - SQL: Added Thumbnail_mixin class to all tables
+         Added Thumbnail table
+         Added _thumbnail2 column to all relevant tables
+         
+* STOP MOTION
+  - Dont die if needs_conform() fails
+  - Disable dirs_equal() on move jobs
+  - Show camera, dop, lens, aprerture etc correctly in Take FilterBoxes
+  - SUBSHOTS: Very hacky custom search
+  - INDENTATION ERROR - completely ruined it for Carlos
+  - Fixed ShotDetails clear-grid bug
+  - GeoTrack path  
+ 
+* CONFIG
+  - Start new qshot.config folder
+  - Moved details_config to subfolder
+  - Moving qshot._config (old package) to qshot.config.devoptions
+    TEXT_SEARCH_DELAY, OMINIBAR_SHOTSEARCH, RV_FULLSCREEN etc
+  - CONFIG default_projects
+  - drives.feature etc - replaced all global FEATURE, COMMERCIAL, etc
+
+* API: Funky new GigaCache class - get column values for lists etc in one standardized way
+* Change Nuke Bat path
+* Dont die when trying to group on none-existing column. Port to Qgrid 2
+* SQL: Session - moved trash and test functions to _session_trash.py
+* qtwidgets.Label - pass text or value
+* 2.6.9 NOTE: Don't limit text length on email comment (Eva request); add current user to list of recipients (Are request)
+* Moved and repaired qshot_command.py - deleted gui/MAIN.bat
+* Separated VERSION.txt and CHANGELOG.txt. Fixed setting qshot.__version__
+* Moved kill_pyc, touch, touch_all, obfuscate to scripts/debug
+* Strip PNG profiles
+* Added some debug helper scripts - strip_png_profile.py, find_unused_py.py
+
+
 *September 2017*
 
 
