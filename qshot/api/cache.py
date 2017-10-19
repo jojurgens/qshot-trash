@@ -218,38 +218,21 @@ class ProjectCache(object):
 	_columnsxxxxxxxxx = _base.DEFAULT_PROJECT_COLUMNS
 
 	projects            = {}
-	"""booger"""
-
 	projects_by_id      = {}
-	"""booger"""
-
 	active_projects     = None
-	"""booger"""
-
 	_more_projects_hack = None
-	"""booger"""
-
 	_testprojects       = None
-	"""booger"""
-
 	_project_config     = None
-	"""booger"""
-
 	_active_projects_with_tasks = None
-	"""booger"""
-
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 		tm = time.time()
 
 		self.get_active_projects()
-
 		self.project_dict = {}
 		self._add_shit(self.active_projects)
-
 		self._count_users = None
-
 ##		self.count('Sequence')
 ##		self.count('Shot')
 ##		self.count('Task')
@@ -347,8 +330,9 @@ class ProjectCache(object):
 		assert refresh in (True,False,None)
 		"""Returns main data for projects projects with status *active*"""
 		if not cls.active_projects or refresh:
-			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
-			         % ', '.join(cls._columnsxxxxxxxxx))
+			query = ('SELECT %s FROM Project'
+			         ' WHERE  (status="active" OR (year=2017 AND status!="test") OR id=1180) AND retired=0'
+			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
 			result = _execute('Project',  query,
 			                  query_name = 'q::ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
@@ -386,10 +370,9 @@ class ProjectCache(object):
 	def _get_more_projects_hack(self, refresh=False):
 		if not self._more_projects_hack or refresh:
 			query = '''SELECT %s FROM Project
-			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knutsen',
-			              'knerten_02','knerten_03', 'rulletrappen', 'hakkebakke',
-			              'kongsberg','kongsberg_dc','kongsberg_uae', 'solan2',
-			              'goretex_lucywalker')
+			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
+			              'kutoppen', 'rulletrappen', 'hakkebakke_pilot',
+			              'knerten_03', 'hakkebakke','odd')
 			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
 			    _execute('Project', query,
@@ -499,7 +482,7 @@ if __name__=='__main__':
 	    }
 	data = GigaCache._data
 	data
-	
+
 if __name__=='__main__':
 	p = ProjectCache()
 	for pp in p.projects.values():

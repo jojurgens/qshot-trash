@@ -45,7 +45,7 @@ class ProjectMenu(QtGui.QMenu):
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
 		main_projects = [x for x in main_projects
-						 if x['code'] and x['code'] not in ('z delete','delete','kill')]
+						 if x['code'] and 'delete' not in x['code'] and x['code'] not in ('z delete','delete','kill')]
 		more_projects = project_cache._get_more_projects_hack()
 		test_projects = project_cache._get_testprojects()
 
@@ -67,7 +67,8 @@ class ProjectMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		self._add_project_actions(self, main_projects)
+		self._add_project_actions(self, main_projects,
+		                          show_first=['kutoppen','solan3'])
 		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)

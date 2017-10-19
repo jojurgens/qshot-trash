@@ -117,6 +117,7 @@ NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,666][True]
 LAZY_ARTIST_COMBOS = True
+DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__ # from NoteBranch
 
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True

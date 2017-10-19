@@ -76,7 +76,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
-		    ('thumbnail',      '',          'filmstrip', False,    {'setters':_SETTERS,
+		    ('thumbnail',      '',          'filmstrip', False,    {#'setters':_SETTERS,
 		                                                            'width':128}),
 		    ('id',             '',          'id',        False, {}),
 			('projectname',    'Project',   'str',       DEV, _audit_column),

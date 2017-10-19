@@ -64,7 +64,7 @@ if 1:
 				getattr(gui, k).setVisible(state!='create_note')
 
 		if state=='create_note':
-			self.NoteApp.hidePopupThing()
+			self.NoteApp.gui.hidePopupThing()
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self.gui.f_subject_edit.setText('', blockSignals=True)
