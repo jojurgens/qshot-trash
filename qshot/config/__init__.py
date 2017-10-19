@@ -22,4 +22,4 @@ else:
 ####
 ####
 ####CHECKABLE_TAGCOMBO = True
-####PRINT_SETTING_DATA = False
+PRINT_SETTING_DATA = False

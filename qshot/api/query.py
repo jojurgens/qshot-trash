@@ -181,7 +181,7 @@ class QuerySet(object):
 		if project and entity_type!='Assetfile' \
 		   and project not in ('Qvisten Assets','qvisten_assets',
 		                       'Qvisten Characters', 'qvisten_characters',
-		                       'All'):
+		                       'All', 'NO_PROJECT'):
 			self.add_project(project)
 
 		self._stupid_qvisten_assets_hack(project)

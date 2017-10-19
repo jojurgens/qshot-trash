@@ -1351,12 +1351,9 @@ QPushButton::menu-indicator {
         </widget>
        </item>
        <item>
-        <widget class="QLineEdit" name="email_comment">
+        <widget class="QLin @@@ eEdit" name="email_comment">
          <property name="styleSheet">
           <string notr="true">font-size:11px</string>
-         </property>
-         <property name="maxLength">
-          <number>80</number>
          </property>
          <property name="placeholderText">
           <string>Short Comment</string>

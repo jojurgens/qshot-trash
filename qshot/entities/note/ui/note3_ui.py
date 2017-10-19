@@ -633,7 +633,6 @@ class Ui_ScrollArea(object):
 		self.verticalLayout_5.addWidget(self.email_recipients)
 		self.email_comment = QtGui.QLineEdit(self._row7_sendMail)
 		self.email_comment.setStyleSheet(_fromUtf8("font-size:11px"))
-		self.email_comment.setMaxLength(80)
 		self.email_comment.setObjectName(_fromUtf8("email_comment"))
 
 		self.verticalLayout_5.addWidget(self.email_comment)

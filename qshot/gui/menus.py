@@ -630,13 +630,13 @@ class ThumbnailMenu(QtGui.QMenu):
 			else:
 				import datetime
 				thumbnail = data['version_latest']['thumbnail'] \
-				    = eval(data['version_latest']['_thumbnail'])
+				    = qshot._extract_thumbnail(data['version_latest'])
 
 		DADDY = self.parent()
 
 		if thumbnail == 'deferred':
 			print 'thumbnail still deferred'
-			thumbnail = eval(self.first.sourcedata['_thumbnail'])
+			thumbnail = qshot._extract_thumbnail(self.first.sourcedata)
 
 		#pth = self.first.sourcedata['thumbnail']
 		if thumbnail:

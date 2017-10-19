@@ -176,11 +176,11 @@ debug = {
 
     'show_request_as_tooltip': False,
 
-    'print_query_filter_shots_by_assets': True
+    'print_query_filter_shots_by_assets': False
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not IS_DEV:
+if not IS_DEV2:
 	for k in debug.keys():
 		debug[k] = False
 

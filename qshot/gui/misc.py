@@ -696,7 +696,7 @@ def showTextDialog(parent, text, width=600, height=300):
 	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(text)
-	dialog.plainTextEdit1.setStyleSheet('font: 9pt "courier";')
+	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.resize(width, height)
 	return dialog
 
@@ -746,15 +746,15 @@ def show_about_qshot(parent):
 			print self.width(), self.height()
 
 	message = qshot.get_environment()['text']
-	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
+	release_log = Path(qshot.ROOT_PACKAGE+'/CHANGELOG.md').read()
 	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(message)
-	dialog.plainTextEdit1.setStyleSheet('font: 9pt "courier";')
+	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.plainTextEdit2.setPlainText(release_log)
-	dialog.plainTextEdit2.setStyleSheet('font: 9pt "courier";')
+	dialog.plainTextEdit2.setStyleSheet('font: 10pt')
 	dialog.resize(1000, 646)
-	dialog.plainTextEdit1.setStyleSheet('font: 9pt "courier";')
+	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
 	dialog.show()
 
 

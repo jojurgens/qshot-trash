@@ -55,7 +55,8 @@ def _local_paths_hack(key, data):
 	return data
 
 
-class Project(_b.EntityBase, DeclarativeBase):
+class Project(_b.EntityBase, DeclarativeBase,
+              _b.Thumbnail_mixin):
 	"""
 	The Project entity is the center of the pipeline. Almost all entities except
 	``User`` are children of projects.
@@ -104,7 +105,8 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 	online_verified=sq.Column(sq.Boolean,        default=False)
 	tag_str        = sq.Column(sq.Unicode(512),  default=u'') #uc
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
+##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
@@ -165,7 +167,8 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 # ==============================================================================
 
-class User(_b.EntityBase, DeclarativeBase):
+class User(_b.EntityBase, DeclarativeBase,
+           _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
 
 	#_lazy_load = ['tasks']
@@ -194,7 +197,8 @@ class User(_b.EntityBase, DeclarativeBase):
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
 	_read_notes     = sq.Column(sq.String(6666), nullable=True)
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 
 	@sq.orm.validates('firstname')
@@ -215,10 +219,45 @@ class User(_b.EntityBase, DeclarativeBase):
 			self.code = _str_safe(value)
 		return value
 
+
+class Candidate(_b.EntityBase, DeclarativeBase):
+	__tablename__ =  cap('Candidate')
+	name              = sq.Column(sq.Unicode(77),     nullable=False)
+	email             = sq.Column(sq.String(64),      default='')
+	phone             = sq.Column(sq.String(32),      default='')
+	retired           = sq.Column(sq.Boolean,         default=0)
+	job_ad            = sq.Column(sq.Unicode(1024) ,  default=u'',  doc='We currently have these positions available')
+	category          = sq.Column(sq.Unicode(128) ,   default=u'')
+	position          = sq.Column(sq.Unicode(1024),   default=u'')
+	#position_tags     = sq.Column(sq.Unicode(1024),   default=u'')
+	#worked_at_tags    = sq.Column(sq.Unicode(1024),   default=u'')
+	tagstr            = sq.Column(sq.Unicode(1024),   default=u'')
+	comment           = sq.Column(sq.Unicode(1024),   default=u'')
+	strengths         = sq.Column(sq.Unicode(2048),   default=u'', doc='Your key strengths')
+	main_text         = sq.Column(sq.Text,                         doc='Application text')
+	additional_info   = sq.Column(sq.Unicode(2048),  default=u'')
+	url_cv            = sq.Column(sq.String(2083),   default='',   doc='Paste a link to your CV or website here')
+	url_showreel      = sq.Column(sq.String(2083),   default='',   doc='Paste a separate link to your Show-reel here')
+	showreel_password = sq.Column(sq.String(512),    default='',   doc='Show-reel password if necessary')
+	submitted         = sq.Column(sq.DateTime)
+	from_when         = sq.Column(sq.DateTime,                     doc='From when will you potentially be available?')
+	nationality       = sq.Column(sq.String(64),     default='',   doc='Paste a separate link to your Show-reel here')
+	city              = sq.Column(sq.Unicode(128),   default=u'',  doc='City of residence')
+	how_find          = sq.Column(sq.Unicode(2048),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
+	path_folder       = sq.Column(sq.Unicode(256),   default=u'')
+	path_cv           = sq.Column(sq.Unicode(256),   default=u'')
+	path_showreel     = sq.Column(sq.Unicode(256),   default=u'')
+	project_id        = sq.Column(sq.Unicode(256),   default=0,    doc='Hack. Not actually conneted to any project')
+	sent_mail         = sq.Column(sq.Boolean,        default=False)
+	assign_to         = sq.Column(sq.String(256),    default='')
+
+
 # ==============================================================================
 
 
-class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Asset(_b.EntityBase, DeclarativeBase,
+            _b.ProjectLink_mixin,
+            _b.Thumbnail_mixin):
 	"""Assets are the individual entities that make up a shot; such as characters,
 	props and sets.
 
@@ -265,7 +304,8 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		                          'referenced into animation scenes')) # defer
 	url         = sq.Column(sq.String(256), nullable=True,
 		                    doc=('Link to web page.')) # defer
-	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail2 = sq.Column(sq.VARCHAR(2048))
 	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable  = sq.Column(sq.String(256), default=False)
 ##	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
@@ -405,8 +445,9 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 # ==============================================================================
 
-
-class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Assetfile(_b.EntityBase, DeclarativeBase,
+                _b.ProjectLink_mixin,
+                _b.Thumbnail_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
 	name           = sq.Column(sq.Unicode(256), nullable=True)
 	type           = sq.Column(sq.Unicode(256), nullable=True)
@@ -422,12 +463,13 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	link_code      = sq.Column(sq.Unicode(256))
 	frame          = sq.Column(sq.Integer, nullable=True)
 	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
+	#_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	#_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)
@@ -491,7 +533,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 
 # ==============================================================================
 
-class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Sequence(_b.EntityBase, DeclarativeBase,
+               _b.ProjectLink_mixin,
+               _b.Thumbnail_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
 	The Sequence table has only a limited number of unique attributes.
@@ -537,7 +581,8 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
@@ -546,7 +591,8 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 # ==============================================================================
 
 
-class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Scene(_b.EntityBase, DeclarativeBase,
+            _b.ProjectLink_mixin):
 	__tablename__ =  cap('Scene')
 
 	description = sq.Column(sq.Unicode(2000), nullable=True)
@@ -579,7 +625,9 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 
-class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Shot(_b.EntityBase, DeclarativeBase,
+           _b.ProjectLink_mixin,
+           _b.Thumbnail_mixin):
 	__tablename__ =  cap('Shot')
 	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", info={'no_events': True})
 
@@ -620,7 +668,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	# only in use on knerten, but expected by shot_menu.setup_path_actions
 	# but some gui code still expects it
 	path_root    = sq.Column(sq.Unicode(256), nullable=True)
-	_thumbnail   = sq.Column(sq.VARCHAR(1500))
+##	_thumbnail   = sq.Column(sq.VARCHAR(1500))
+##	_thumbnail2  = sq.Column(sq.VARCHAR(1500))
 
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')
@@ -975,7 +1024,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return (self.cut_duration / 24) / self.sec_per_day
 		return 0
 
-class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Shotgroup(_b.EntityBase, DeclarativeBase,
+                _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)
@@ -1018,7 +1068,9 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 # ==============================================================================
 
 
-class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Note(_b.EntityBase, DeclarativeBase,
+           _b.ProjectLink_mixin,
+           _b.Thumbnail_mixin):
 	__tablename__ =  cap('Note')
 
 	author         = sq.Column(sq.String(64),     default='')
@@ -1031,11 +1083,12 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	subject        = sq.Column(sq.String(256),    default='')
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	if _INCLUDE_DEPRECATED:
-		data       = _DEFERRED(sq.Column(sq.String(6000), nullable=True))
-		written_by = _DEFERRED(sq.Column(sq.String(10), nullable=True))
-		priority   = _DEFERRED(sq.Column(sq.Integer, nullable=True))
+##	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	if _INCLUDE_DEPRECATED:
+##		data       = _DEFERRED(sq.Column(sq.String(6000), nullable=True))
+##		written_by = _DEFERRED(sq.Column(sq.String(10), nullable=True))
+##		priority   = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 
 
 	# taskbranch
@@ -1220,7 +1273,9 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
 
 # ==============================================================================
 
-class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Playlist(_b.EntityBase, DeclarativeBase,
+               _b.ProjectLink_mixin,
+               _b.Thumbnail_mixin):
 	__tablename__ =  cap('Playlist')
 
 	name         = sq.Column(sq.String(128))
@@ -1232,10 +1287,12 @@ class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	length       = sq.Column(sq.Integer, default=0)
 	count        = sq.Column(sq.Integer, default=0)
 	edl          = sq.Column(sq.VARCHAR(256))
-	_thumbnail   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail2   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
-class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Playlistentry(_b.EntityBase, DeclarativeBase,
+                    _b.ProjectLink_mixin):
 	__tablename__ =  cap('Playlistentry')
 	#order  = sq.Column(sq.Integer)
 	length = sq.Column(sq.Integer)
@@ -1266,7 +1323,9 @@ sqh.setup_one_to_many(Version,  Playlistentry)
 # ==============================================================================
 
 class Take(_b.EntityBase, DeclarativeBase,
-           _b.ProjectLink_mixin, _b.SequenceLink_mixin):
+           _b.ProjectLink_mixin,
+           _b.SequenceLink_mixin,
+           _b.Thumbnail_mixin):
 	__tablename__ =  cap('Take')
 
 	def __init__(self, *args, **kwargs):
@@ -1312,7 +1371,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 	rotate        = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
 	path_base     = sq.Column(sq.String(256), default='')
-	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean, default=False)
 	local_purged  = sq.Column(sq.Boolean, default=False)
@@ -1327,6 +1385,8 @@ class Take(_b.EntityBase, DeclarativeBase,
 	cut_in_tc    = sq.Column(sq.Integer)
 	cut_out_tc   = sq.Column(sq.Integer)
 	shoot_day    = sq.Column(sq.Integer)
+##	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail2   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	if _INCLUDE_DEPRECATED:
 		exposure_num  = _DEFERRED(sq.Column(sq.Integer))
@@ -1387,7 +1447,9 @@ class Take(_b.EntityBase, DeclarativeBase,
 # ==============================================================================
 
 
-class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Task(_b.EntityBase, DeclarativeBase,
+           _b.ProjectLink_mixin,
+           _b.Thumbnail_mixin):
 	__tablename__ =  cap('Task')
 	"""
 	ALTER TABLE `qshot4`.`task`
@@ -1427,7 +1489,8 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	link_type   = sq.Column(sq.String(32), default='')
 	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
-	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
+##	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
+##	_thumbnail2 = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
@@ -1515,7 +1578,8 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Movie(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.SequenceLink_mixin,
-            _b.ShotLink_mixin):
+            _b.ShotLink_mixin,
+            _b.Thumbnail_mixin):
 	__tablename__ =  cap('Movie')
 	_force_sequence = True
 
@@ -1530,7 +1594,8 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	size_bytes = sq.Column(sq.BigInteger) # long enough?
 	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
 	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
-	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail2= sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	version_id = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
 	version    = sq.relationship("Version",
@@ -1559,7 +1624,9 @@ class Movie(_b.EntityBase, DeclarativeBase,
 # ChangeSet?
 # ALTER TABLE `qshot4`.`publishevent` CHANGE `retired` `retired` TINYINT(1) DEFAULT 0 NOT NULL, CHANGE `publish` `publish` TINYINT(1) DEFAULT 0 NULL, CHANGE `master` `master` TINYINT(1) DEFAULT 0 NULL, CHANGE `release` `release` TINYINT(1) DEFAULT 0 NULL, CHANGE `public` `public` TINYINT(1) DEFAULT 0 NULL, ADD COLUMN `snapshot` TINYINT(1) DEFAULT 0 NULL AFTER `project_id`;
 # ALTER TABLE `qshot4`.`publishevent` ADD COLUMN `snapshot_file` VARCHAR(256) NULL AFTER `snapshot`;
-class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class PublishEvent(_b.EntityBase, DeclarativeBase,
+                   _b.ProjectLink_mixin,
+                   _b.Thumbnail_mixin):
 	__tablename__ =  'PublishEvent'
 
 	name       = sq.Column(sq.String(256))
@@ -1584,7 +1651,8 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
 	audit          = sq.Column(sq.String(256),   info={'no_events': True})
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@sq.orm.validates('message')
 	def _validate_data(self, key, value):
@@ -1599,7 +1667,9 @@ prfile_2_prfile = sq.Table('x_projectfile_self', DeclarativeBase.metadata,
                        sq.Column("child_id",  sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True))
 
 
-class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class ProjectFile(_b.EntityBase, DeclarativeBase,
+                  _b.ProjectLink_mixin,
+                  _b.Thumbnail_mixin):
 	__tablename__ =  'ProjectFile'
 	def __init__(self, *args, **kwargs):
 		# Set project first; since we will need in order to remove project path root from file path
@@ -1643,9 +1713,10 @@ class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	file_ext        = sq.Column(sq.String(16))
 	comments        = sq.Column(sq.String(9999))
 
-	data     = sq.Column(sq.PickleType, info={'no_events': True})
-	audit    = sq.Column(sq.String(256))
-	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	data            = sq.Column(sq.PickleType, info={'no_events': True})
+	audit           = sq.Column(sq.String(256))
+##	_thumbnail      = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##	_thumbnail2     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	# children - Downstream PublishFile records ( ma > mb )
 	# parents - Upstream PublishFile records ( mb > ma )
@@ -1685,7 +1756,8 @@ sqh.setup_many_to_many(PublishEvent, ProjectFile, first_attr='publish_events', s
 
 
 
-class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Media(_b.EntityBase, DeclarativeBase,
+            _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
 
 	path_root  = sq.Column(sq.String(256))
@@ -1758,7 +1830,8 @@ class Retired(_b.EntityBase, DeclarativeBase):
 
 
 
-class Activity(_b.EntityBase, DeclarativeBase):
+class Activity(_b.EntityBase, DeclarativeBase,
+               _b.Thumbnail_mixin):
 	__tablename__ = 'activity'
 	"""
 	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.project_id` (`project_id`);
@@ -1774,7 +1847,6 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.user_id` (`user_id`);
 	*/
 	"""
-	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
@@ -1789,17 +1861,19 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	sequence_id  = sq.Column(sq.Integer, nullable=True)
 	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True})
-	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	version_code= sq.Column(sq.String(256), default='', info={'no_events': True})
-	version_id  = sq.Column(sq.Integer,                 info={'no_events': True})
-	event_id    = sq.Column(sq.Integer,                 info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	take_code   = sq.Column(sq.String(64),  default='',  info={'no_events': True})
+	take_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	version_code= sq.Column(sq.String(256), default='',  info={'no_events': True})
+	version_id  = sq.Column(sq.Integer,                  info={'no_events': True})
+	event_id    = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	group       = sq.Column(sq.String(256),   info={'no_events': True})
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType,    info={'no_events': True})
-	date1       = sq.Column(sq.DateTime,                 info={'no_events': True})
+	date1       = sq.Column(sq.DateTime,      info={'no_events': True})
+##	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
+##	_thumbnail2 = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
@@ -1820,6 +1894,74 @@ class Activity(_b.EntityBase, DeclarativeBase):
 		self.shot_code   = shot['code']
 		self.shotname    = shot['code']
 		self.shot_id     = shot['id']
+
+#kw = {'info': {'no_events': True}}
+class Thumbnail(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'Thumbnail'
+	#id = sq.Column(sq.Integer, primary_key=True)
+	entity_type          = sq.Column(sq.String(16), default='')
+	ext                  = sq.Column(sq.String(12), default='')
+	moved                = sq.Column(sq.Boolean)
+	ext                  = sq.Column(sq.String(12), default='')
+	movie                = sq.Column(sq.String(256), default='')
+
+	source               = sq.Column(sq.String(256), default='')
+	source_in            = sq.Column(sq.Integer, default=0)
+	source_out           = sq.Column(sq.Integer, default=0)
+
+	t_created_at = sq.Column(sq.DateTime)
+	t_date       = sq.Column(sq.DateTime)
+	t_path       = sq.Column(sq.String(256), default='')
+	t_fit        = sq.Column(sq.String(16), default='')
+	t_origin     = sq.Column(sq.String(256), default='')
+	#t_error      = sq.Column(sq.String(1000), default='')
+	#t_framenums  = sq.Column(sq.String(2048), default='')
+	#t_frames     = sq.Column(sq.Integer, default=0)
+	#t_gapsize    = sq.Column(sq.Integer, default=0)
+	t_sizes       = sq.Column(sq.String(64), default='')
+	t_source      = sq.Column(sq.String(256), default='')
+	t_source_date = sq.Column(sq.DateTime)
+	t_source_dimensions = sq.Column(sq.String(16), default='')
+	t_source_filesize   = sq.Column(sq.Float, default=0)
+	t_sourceframe       = sq.Column(sq.Integer, default=0)
+	t_frames            = sq.Column(sq.Integer, default=0)
+
+	f_created_at = sq.Column(sq.DateTime)
+	f_path       = sq.Column(sq.String(256), default='')
+	f_error      = sq.Column(sq.String(1000), default='')
+	f_framenums  = sq.Column(sq.String(2048), default='')
+	f_frames     = sq.Column(sq.Integer, default=0)
+	f_gapsize    = sq.Column(sq.Integer, default=0)
+	f_sizes      = sq.Column(sq.Integer, default=0)
+
+	data         = sq.Column(sq.PickleType)
+
+	parent_project_id  = sq.Column(sq.Integer)
+	project_id         = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
+	user_id            = sq.Column(sq.Integer)#, sq.ForeignKey('User.id'))
+	asset_id           = sq.Column(sq.Integer, sq.ForeignKey('Asset.id'))
+	sequence_id        = sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
+	shot_id            = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+	version_id         = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
+	gallery_id         = sq.Column(sq.Integer, sq.ForeignKey('Assetfile.id'))
+
+	##Project._thumbnail_data  = sq.orm.relationship("Thumbnail", uselist=False, backref="project")
+	##User._thumbnail_data     = sq.orm.relationship("Thumbnail", uselist=False, backref="user")
+	Asset._thumbnail_data    = sq.orm.relationship("Thumbnail", uselist=False, backref="asset")
+	Sequence._thumbnail_data = sq.orm.relationship("Thumbnail", uselist=False, backref="sequence")
+	Shot._thumbnail_data     = sq.orm.relationship("Thumbnail", uselist=False, backref="shot")
+	Version._thumbnail_data  = sq.orm.relationship("Thumbnail", uselist=False, backref="version")
+
+	def __init__(self, **kwargs):
+		self.DATA = self.__dict__
+		for k, v in kwargs.items():
+			if hasattr(self, k):
+				setattr(self, k, v)
+
+	def add_to_session(self):
+		self.session.add(self)
+# ALTER TABLE `qshot4`.`thumbnail` CHANGE `created_by_str` `created_by_str` VARCHAR(64) CHARSET utf8 COLLATE utf8_general_ci NULL AFTER `f_sizes`, CHANGE `updated_by_str` `updated_by_str` VARCHAR(64) CHARSET utf8 COLLATE utf8_general_ci NULL AFTER `created_by_str`, CHANGE `created_at` `created_at` DATETIME NULL AFTER `updated_by_str`, CHANGE `updated_at` `updated_at` DATETIME NULL AFTER `created_at`;
+
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -1990,7 +2132,8 @@ del(Name, name, table)
 
 TABLES = {
     'Project': Project,
-    'User': User,
+	'User': User,
+	'Candidate': Candidate,
     'Asset': Asset,
     'Assetfile': Assetfile,
     'Config':     Config,
@@ -2007,6 +2150,7 @@ TABLES = {
     'Playlistentry': Playlistentry,
     'Take':       Take,
     'Task': Task,
+    'Thumbnail': Thumbnail,
     'Movie': Movie,
     'Media':      Media,
     'Version': Version,
@@ -2060,6 +2204,10 @@ def _install_events():
 
 _install_events()
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
+
+_HAS_THUMBNAIL = dict((t.__tablename__,t)
+                      for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
+
 ##_TABLES_WITH_NOTES = [Asset,
 ##                      Sequence,
 ##                      Scene,

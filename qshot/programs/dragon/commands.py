@@ -581,13 +581,16 @@ def verify_take_status(take, new_status):
 
 @qshot.catch_errors
 def needs_conform(take):
-	paths = take_paths.get_paths(take['projectname'], take['seqname'],
-	                             take['shotname'],
-                                 take['layer'], take['takenum'],
-	                             local_shoot=take['local_shoot'])
-	import qshot.programs.dragon.xml_read as xml_read
-	data = xml_read.read(paths['xml'])
-	return not all([x==y for x,y in data['edl']])
+	try:
+		paths = take_paths.get_paths(take['projectname'], take['seqname'],
+			                         take['shotname'],
+			                         take['layer'], take['takenum'],
+			                         local_shoot=take['local_shoot'])
+		import qshot.programs.dragon.xml_read as xml_read
+		data = xml_read.read(paths['xml'])
+		return not all([x==y for x,y in data['edl']])
+	except:
+		return False
 
 
 if __name__=='__main__':

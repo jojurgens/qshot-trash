@@ -1,10 +1,10 @@
 import os, datetime
 from qshot.qt import QtCore, QtGui
+from qshot import _extract_thumbnail
 import qshot.config as CONFIG
 import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.qgrid.delegates
-import qshot.sql.base as base
 
 
 class FilmStripColumn(qshot.qgrid.columns.Column):
@@ -34,14 +34,26 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			del(self.value)
 
 	def set_data(self):
+		self.value = _extract_thumbnail(self._row_sourcedata, sql=True)
+		if not self.value:
+			self.value_display, self.value_sort = '','zzzzzz'
+			return {}
+		self.value_display = str(self.value).replace(',',',\n\t')
+		self.friendly_sort_hack()
+		if self.isLazy():
+			self.requestRefreshCallback()
+
+	def __UGLY_OLD_SET_DATA(self):
 		value = self._row_sourcedata.get('_thumbnail')
+		#if value=='deferred':
+		#	return None
 
 		if not value:
 			self.value, self.value_display, self.value_sort = {},'','zzzzzz'
 			return {}# super(FilmStripCell, self).set_data()
 		else:
-			self.value = value = base.extract_thumbnail(value, force=True)
-		self
+			self.value = value = _extract_thumbnail(value, sql=True) # __UGLY_OLD_SET_DATA
+
 		#if value:
 ##		if isinstance(value, basestring):
 ##			value = eval(value.replace('Path(','('))
@@ -82,7 +94,6 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 ####			value_display = ''
 ##		self.value_sort = self._row_sourcedata.get('code',
 ##		                        self.value.get('source') if self.value else 'XXX')
-
 
 	def friendly_sort_hack(self):
 		d = self._rowSourceData

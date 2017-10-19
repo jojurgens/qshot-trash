@@ -4,95 +4,16 @@ import datetime as dt
 import warnings # avoid annoying decrepation warning from MySqlDb in Python 2.6
 warnings.filterwarnings('ignore', '.*the sets module is deprecated.*',
                         DeprecationWarning, 'MySQLdb')
-
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-
-# ------------------------------------------------------------------------------
-
-'''
-2016-09
-sqlalchemy.orm.exc.DetachedInstanceError:
- Parent instance <Asset at 0xe132e10> is not bound to a Session; lazy load
- operation of attribute 'project' cannot proceed
-
---
-
-Lost connection to MySQL server during query
-Can't reconnect until invalid transaction is rolled back
-
-This Session's transaction has been rolled back due to a previous exception
-during flush. To begin a new transaction with this Session, first issue
-Session.rollback(). Original exception was: (OperationalError) (1205, 'Lock
-wait timeout exceeded; try restarting transaction'
-
-InvalidRequestError: This Session's transaction has been
-rolled back due to a previous exception during flush. To begin a new
-transaction with this Session, first issue Session.rollback(). Original
-exception was: (OperationalError) (1048, "Column 'start' cannot be null")
-
-StatementError: Can't reconnect until invalid transaction is
-rolled back (original cause: InvalidRequestError: Can't reconnect until
-invalid transaction is rolled back) 'SELECT `Shot`.id AS `Shot_id`, `Shot`.sg...
-
-OperationalError: (OperationalError) (1205, 'Lock wait timeout
-exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
-
-OperationalError: (OperationalError) (2013, 'Lost connection to MySQL server during query')
-
-InvalidRequestError: This transaction is inactive
-This session is in 'prepared' state; no further SQL can be emitted within this transaction."
-'''
 import sys
-import qshot
-
-# Make sure that *our* version of SqlALchemy is imported
-if 'sqlalchemy' not in sys.path[0]:
-	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
-
-import sqlalchemy
-import sqlalchemy.orm
-import qshot.sql.config as config
-import database_config
-
-TEST_DB = False
-CHARSET = '?charset=utf8'
-
-USE_DEBUG_SESSION = True
-
-
 # ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
 """
-Hook into SqlAlchemy's standard ``do_execute`` method, in order to add
-optional printing and tracking of all queries.
-
-Note that doing this, instead of passing``echo=True``
-...
-huh, did he die? 2014-07-18
-
-To enable printing: ::
-
-  import qshot.sql.session
-  qshot.sql.session.ECHO = True
-
-To install a custom callback: ::
-
-    import qshot.sql.session
-	def on_execute(statement_str, statement, parameters, result):
-        # do something
-  qshot.sql.session.CALLBACK = on_execute
-
-Yes, yes, I'm sure there's a better way
-
-
-
 CREATE TABLE `x_Note_Assetfile` (
 	`Note_id` INTEGER,
 	`Assetfile_id` INTEGER,
@@ -106,80 +27,27 @@ CREATE TABLE `x_Note_Movie` (
 	FOREIGN KEY(`Note_id`) REFERENCES `Note` (id),
 	FOREIGN KEY(`Movie_id`) REFERENCES `Movie` (id)
 )
-
-
 """
+import sys
+import qshot
 
-if 0:# and 'qshot-dev' in __file__:
-	from sqlalchemy.engine.default import DefaultDialect
-	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
-	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
-	ECHO = True
-	QUERIES = (None, [])['qshot-dev' in __file__]
-	QUERY_CALLBACK = None
+# Make sure that *our* version of SqlALchemy is imported
+if 'sqlalchemy' not in sys.path[0]:
+	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 
-	def do_execute(self, cursor, statement, parameters, context=None):
-		try:
-			statement_str = (statement % parameters).replace('`','')
-			if ECHO:
-				if 'count(*)' not in statement_str:
-					print '\n', statement_str + ';'
-		except:
-			statement_str = 'TypeError: not all arguments converted during string formatting'
+import sqlalchemy
+import sqlalchemy.orm
+import qshot.sql.config as config
+import database_config
 
-		result = cursor.execute(statement, parameters)
+#Uncomment below in order to patch into SqlAlchemy so that all queries to the
+#database are printed. Obviously, there must be a proper way to do this, but
+#since this is only for testing, and kind of silly hack will do.
+## import qshot.sql._session_trash
+## qshot.sql._session_trash.print_do_execute()
 
-		if QUERY_CALLBACK is not None:
-			QUERY_CALLBACK(statement_str, statement, parameters, result)
-
-		if QUERIES is not None:
-			QUERIES.append((statement_str, statement, parameters))
-
-	# maybe dont need this?
-	def do_executemany(self, cursor, statement, parameters, context=None):
-		try:
-			statement_str = statement % parameters
-		except Exception as err:
-			print 'SQL STATEMENT PRINT ERROR'
-
-		if ECHO:
-			try:
-				if ECHO:
-					print '\ndo_executemany', self, statement
-			except:
-				pass
-		result = cursor.execute(statement, parameters)
-
-		if QUERY_CALLBACK is not None:
-			QUERY_CALLBACK(statement_str, statement, parameters, result)
-
-		if QUERIES is not None:
-			QUERIES.append((statement_str, statement, parameters, result))
-
-	def override_queries(state):
-		if state:
-			DefaultDialect.do_execute = do_execute
-			DefaultDialect.do_executemany = do_executemany
-		else:
-			DefaultDialect.do_execute = _DO_EXECUTE_ORIG
-			DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
-
-	override_queries(True)
-
-
+CHARSET = '?charset=utf8'
 # ------------------------------------------------------------------------------
-
-##class qSession(sqlalchemy.orm.Session):
-##	'''Subclass of standard sqlalchemy session. Simply adds the ability to count
-##	the number of queries made, to make it easier to notice clumsy code that
-##	makes too many database requests - and to set a breakpoint for checking all queries.'''
-##	_queries = []
-##
-##	def query(self, *entities, **kwargs):
-##		"""Return a new ``Query`` object corresponding to this ``Session``."""
-##		self._queries.append((entities, kwargs))
-##		return self._query_cls(entities, self, **kwargs)
-
 
 def setup_database(database = config.DATABASE,
                    in_memory = config.IN_MEMORY,
@@ -194,7 +62,6 @@ def setup_database(database = config.DATABASE,
 	return session
 
 
-CONNECTION = {}
 
 def init(database = config.DATABASE,
          in_memory = config.IN_MEMORY,
@@ -223,6 +90,7 @@ def init(database = config.DATABASE,
 
 		import qshot.config
 		if qshot.config.CONNECTION_POOLING:
+			# Impose a limit on the number of open connections
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
 		else:
@@ -263,26 +131,6 @@ def init(database = config.DATABASE,
 class SessionError(Exception):
 	pass
 
-def fetch_all(query): # NOT IN USE
-	try:
-		result = query.all()
-	except Exception as err:
-		print 'ERROR 9882: '+str(err)
-		query.session.rollback()
-		query.session.close()
-		try:
-			result = query.all()
-		except Exception as err:
-			print 'ERROR 3912: '+str(err)
-			from qshot.config import DatabaseError
-			raise DatabaseError(err)
-	return result
-
-"""
-The main session
-"""
-SESSION = init()
-
 
 def _init_events():
 	import qshot.config
@@ -305,19 +153,19 @@ def _init_events():
 				"OperationalError(1241, 'Operand should contain 1 column(s)')"
 				if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 					print 'CONNECTION ERROR'
-try:
-	_init_events()
-except:
-	print 'SQL SESSION INIT EVENTS FAILED'
+
+SESSION = init()
+"""The main session"""
+
+_init_events()
 
 
-
-"""
-The eventlog session. This is in a separate session so that main session commits
-are faster.
-"""
 EVENTLOG_SESSION = init(event_logging=False)
-
+""" The eventlog session. This is in a separate session, to avoid trashing
+the main session if event commits (which are less critical) fail. This is
+probably a horrible way of doing this - and it doesn't work with testing with
+SqLite, so will be deprecated.
+"""
 
 if __name__=='__main__':
 	setup_database()

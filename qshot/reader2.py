@@ -470,7 +470,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 					from qshot import Path
 					import datetime
 					try:
-						versions[s['id']]['thumbnail'] = eval(versions[s['id']]['_thumbnail'])
+						versions[s['id']]['thumbnail'] = qshot._extract_thumbnail(versions[s['id']])
 						s['thumbnail'] = versions[s['id']]['thumbnail']
 					except:
 						s['thumbnail'] = {}
@@ -812,7 +812,7 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 				   and (defer == 'all' or defer <= len(raw_result)):
 					record[kk] = 'deferred'
 				else:
-					record[kk] = base.extract_thumbnail(v)
+					record[kk] = qshot._extract_thumbnail(v)
 			else:
 				if k.startswith('_'):
 					if v:

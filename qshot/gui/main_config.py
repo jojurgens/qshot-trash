@@ -123,13 +123,16 @@ class Config(DictMixin):
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
-
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
+
+		if settings.get('initial_page')=='Candidate':
+			# Avoid getting password question when starting Qshot
+			settings['initial_page'] = 'Task'
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
@@ -231,6 +234,9 @@ class Config(DictMixin):
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.initial_page = self._parent.current_page().page_type
+		if self.initial_page=='Candidate':
+			# Avoid getting password question when starting Qshot
+			self.initial_page = 'Task'
 		self.initial_project = self._parent.project
 
 		self.main_window['geometry'] = self._parent.saveGeometry()

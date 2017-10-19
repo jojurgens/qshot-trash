@@ -1,4 +1,4 @@
-from qshot import Path
+from qshot import Path, _extract_thumbnail
 
 if 1:
 	def entityPage_receiveDrop(self, view, cell, dropped):
@@ -369,7 +369,7 @@ def qgrid_dragFile(entity_type, what, entities, mimeData):
 			#version = entity['version_latest']
 			if 'thumbnail' not in version:
 				try:
-					version['thumbnail'] = eval(version['_thumbnail'])
+					version['thumbnail'] = _extract_thumbnail(version)
 				except:
 					return
 			if not version['thumbnail']:
@@ -389,7 +389,7 @@ def qgrid_dragFile(entity_type, what, entities, mimeData):
 ##			return
 ##		if 'thumbnail' not in version:
 ##			try:
-##				version['thumbnail'] = eval(version['_thumbnail'])
+##				version['thumbnail'] = _extract_thumbnail(version)
 ##			except:
 ##				return
 ##		thm = version['thumbnail']

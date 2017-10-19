@@ -61,24 +61,18 @@ BETA_26 = {
 def __QSHOT_VERSION(): pass
 
 def _get_version_info():
-	# Python, you useless piece of shit
-	__version__	 = '2.6.10'
-	__detailed_version__  = '2.6.9-10'
-	__version_number__  = '2.6.9'
-	__doc_version__  = '2.6.9'
-	__release_date__  = '2017-09-14'
+	import _qshot_core
+	opd = _os.path.dirname
+	#try:
+	_FILE = open(_qshot_core._version_txt, 'r')
+	_text = _FILE.read().split('\n')
+	_FILE.close()
 
-##	import _qshot_core
-##	opd = _os.path.dirname
-##	try:
-##		_FILE = open(_qshot_core._version_txt, 'r')
-##		_text = _FILE.read().split('\n')
-##		_FILE.close()
-##		__version__	 = _text[0]
-##		__detailed_version__  = _text[1]
-##		__version_number__  = _text[2].split(':')[-1]
-##		__doc_version__  = _text[2].split(':')[-1]
-##		__release_date__  = _text[3].split(':')[-1]
+	__version__	 = _text[0]
+	__detailed_version__  = _text[1]
+	__version_number__  = _text[2].split(':')[-1]
+	__doc_version__  = _text[2].split(':')[-1]
+	__release_date__  = _text[3].split(':')[-1]
 ##	except:
 ##		__version__ = '2.6.9'
 ##		__detailed_version__  = '2.6.9'
@@ -254,8 +248,8 @@ def fuckface(func):
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
 			print '\n'.join(stakk)
-			#liberr.send_mail(subject='Fuckface made a booboo',
-		    #                 message='\n'.join(stakk))
+			##liberr.send_mail(subject='Fuckface made a booboo',
+			##                 message='\n'.join(stakk))
 			return
 		return res
 	return goddamn_idiot
@@ -382,7 +376,7 @@ def get_environment(sys_path=True):
 	import _qshot_core
 
 	syspath= sorted([p for p in sys.path if 'python2' not in p.lower()
-	                  and p.lower() not in ('c:/','c:\\')])
+	                 and p.lower() not in ('c:/','c:\\')])
 	syspath = '\n'.join(syspath)
 
 	syspath2= sorted([p for p in sys.path if 'python2' in p.lower()])
@@ -480,8 +474,8 @@ def _save_session_info():
 			values.append("'%s'" % value)
 		else:
 			values.append(str(value))
-	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
-	    % (','.join(cols), ','.join(values))
+	statement = ('INSERT INTO sessions (%s) VALUES (%s)'
+	             % (','.join(cols), ','.join(values)))
 	try:
 		result = sqh.execute(statement)
 	except Exception as err:
@@ -501,7 +495,7 @@ def _update_session_info(column, value):
 		if value in ('closed','restart'):
 			closed = ", closed='%s'" % _datetime.datetime.now()
 			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
-				% (column, value, closed, SESSION_ID)
+			    % (column, value, closed, SESSION_ID)
 		print statement
 		sqh.execute(statement)
 	except:
@@ -509,13 +503,13 @@ def _update_session_info(column, value):
 
 
 USER_SIGNATURES = {
-	'even':   'eho',
-	'alvaro': 'alv',
-	'kevin':  'ks',
-	'steven': 'sel',
-	'heidi':  'hei',
-	'marius.j': 'mj',
-	'martin':  'mask'
+    'even':   'eho',
+    'alvaro': 'alv',
+    'kevin':  'ks',
+    'steven': 'sel',
+    'heidi':  'hei',
+    'marius.j': 'mj',
+    'martin':  'mask'
 }
 
 class LoggedInUser(object):
@@ -588,8 +582,8 @@ class LoggedInUser(object):
 			cls._USERNAME = user
 			cls._USER = None
 		elif isinstance(user, dict) and user.get('shortname'):
-				cls._USERNAME = user['shortname']
-				cls._USER = None
+			cls._USERNAME = user['shortname']
+			cls._USER = None
 		else:
 			from qshot.sql.model import User
 			if isinstance(user, User):
@@ -622,8 +616,7 @@ class Command(object):
 		from qshot.qt import QtGui
 		if self.parent and message:
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
-				                      message,
-			                          QtGui.QMessageBox.Ok)
+			                          message, QtGui.QMessageBox.Ok)
 
 			"""
 					if level=='info':
@@ -687,7 +680,7 @@ class Command(object):
 
 		import qshot.programs.dragon.create_take_gui as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',
-				        message, more_text='\n'.join(stack))
+		                message, more_text='\n'.join(stack))
 		self.raise_exception(x)
 
 	def registerGuiToMainWindow(self, what, gui):
@@ -798,18 +791,53 @@ class _Constants:
 	FPS_30 = 30
 constants = _Constants()
 
+import datetime
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as json
+except:
+	import json
 
-if __name__=='__main__':
-	import qshot
-	print '\n'.join(sorted(dir(qshot)))
-##	print get_environment()['text']
-##	import qshot
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-##	qshot.LoggedInUser.set_user('hege')
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-####	print qshot.LoggedInUser.name
-####	print qshot.LoggedInUser.user
+def _extract_thumbnail(entity, sql=False):
+	if isinstance(entity, basestring):
+		text = entity
+	elif entity['_thumbnail'] in (None,{},'deferred',''):
+		return {}
+	else:
+		data = None
+##		if isinstance(entity, dict):
+##			if entity.get('_thumbnail2'):
+##				data = json.loads(entity['_thumbnail2'])
+##		elif getattr(entity, '_thumbnail2'):
+##			data = json.loads(entity._thumbnail2)
+##
+##		if not data and entity['entity_type'] in ('Assetfile','Version'):
+##			# go for it!
+##			return {}
 
+		if not data:
+			text = entity['_thumbnail']
+			if text.startswith('{') and text.endswith('}'):
+				data = eval(text)
+			else:
+				raise Exception('thumbnail')
 
+	# Moved from sql.base.extract_thumbnail
+	if sql:
+		if ',' in data.get('thumbnail_sizes', ''):
+			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+
+		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+		                         for k,v in data.items() if k.startswith('filmstrip_'))
+		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+		                         for k,v in data.items() if k.startswith('thumbnail_'))
+	return data
+
+#if not text.startswith('{2}') or not text.endswith('%'):
+#	try:
+#		import rollbar
+#	except:
+#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
+#		import rollbar
+#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
