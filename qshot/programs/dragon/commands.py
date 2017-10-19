@@ -210,11 +210,12 @@ def extract_args_from_shot(shot):
 
 class FinishShoot(object):
 
-	def __init__(self, shot, callback=None, widget=None, lazy=False):
+	def __init__(self, shot, callback=None, widget=None, lazy=False, error_callback=None):
 		from qshot.qt import QtGui
 		from qshot.configg.step_status_config import STATUS_CODES_NAMES
 		#self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
 		self.callback = callback
+		self.error_callback = error_callback
 		self.widget = widget
 		self._SHOW_MESSAGES = True#'qshot-dev' not in __file__
 		self.message = ''
@@ -233,8 +234,8 @@ class FinishShoot(object):
 
 
 	def main(self):
-##		self._SHOW_MESSAGES = True#'qshot-dev' in __file__
 		if not self._validate_conform(self.widget):
+			# Ask user whether to continue if take doesn't appear to be conformed
 			self.saved = False
 			return
 
@@ -275,7 +276,7 @@ class FinishShoot(object):
 			if take.status in ('apr','ip'):
 				take.status = 'Shoot Done'
 			elif take.status in (None, '', 'wtg','rdy', 'hld')\
-				and take.length_real > 0:
+				and take.length_real > 0: # todo: Maybe auto-set to Omit if 0 frames
 					if take.status	in ('', None):
 						status = 'no status'
 					elif take.status=='wtg':
@@ -296,6 +297,14 @@ class FinishShoot(object):
 		# Solan 3 hack - Alvaro wanted to make the clipped denoise template default
 		# Should have dbconfig for selecting template!
 		tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+		if self.show_message:
+			#msg = self.show_message('submit_denoise')
+			import qshot.gui.misc
+			self.msg = qshot.gui.misc.showTextDialog(self.widget,
+			                                         'Submitting denoise to Qube. Please wait...',
+			                                         width=300, height=200)
+			self.msg.show()
+			QtGui.QApplication.processEvents()
 
 		try:
 			import qshot.sm.footage.move_takes as move_takes
@@ -304,7 +313,10 @@ class FinishShoot(object):
 			jobs = [move_job[0]['id']]
 
 			for take in self.shot.takes:
+				if take['status']=='omt':
+					continue
 				take = take.extract()
+				print 'Submit %s' % take
 				submitjobs = raw2exr.submit(take,
 			                                dependencies=jobs[0],
 			                                local_take=False,
@@ -313,16 +325,27 @@ class FinishShoot(object):
 				jobs.extend(submitjobs)
 
 			if self._SHOW_MESSAGES:
+				self.msg.hide()
+				self.msg.deleteLater()
 				self.show_message('done', shotname=self.shot.code,
 			                      job_ids=', '.join(map(str, jobs)))
 				self.widget.setCursor(Qt.ArrowCursor)
+
 		except Exception as err:
 			if self.widget and self._SHOW_MESSAGES:
-				QtGui.QMessageBox.information(self.widget, 'Done',
-			                                  ('Finished shoot on %s, but failed to submit'
-			                                  ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),
-			                                  QtGui.QMessageBox.Ok)
+				self.msg.hide()
+				self.msg.deleteLater()
+				import qshot.lib.debug
+				qshot.lib.debug.show_stacktrace(self.widget, err,
+				                                message = ('Finished shoot on %s, but failed to submit'
+				                                           ' move/denoise jobs.') % (self.shot.code))
+##				QtGui.QMessageBox.information(self.widget, 'Done',
+##			                                  ('Finished shoot on %s, but failed to submit'
+##			                                  ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),
+##			                                  QtGui.QMessageBox.Ok)
 				self.widget.setCursor(Qt.BusyCursor)
+			if self.error_callback is not None:
+				self.error_callback()
 			raise type(err), err, sys.exc_info()[2]
 
 
@@ -370,6 +393,11 @@ class FinishShoot(object):
 	        'title': 'Done',
 	        'message': ('Finished shoot on {shotname}, but failed'
 	                    ' to submit move/denoise jobs.<br><br>{error}')},
+
+	    'submit_denoise': {
+	        'title': 'Submit to Qube',
+	        'message': 'Submitting denoise jobs to Qube. Please wait....'},
+
 	    'conform_error': {
 	        'title': 'Conform',
 	        'message': ('<h3>Conform</h3><p>'

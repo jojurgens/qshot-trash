@@ -90,7 +90,10 @@ def build_wing_button(parent):
 
 def show_stacktrace(parent, err,
                     message2='',
-                    raise_exception = True):
+                    raise_exception = True,
+                    message = ''):
+	# FIXME: Confusing and messy arguments for deciding what text to show, and 
+	# whether to show repr of actual error				
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	from qshot.lib.error_handling import stacktrace
@@ -100,7 +103,7 @@ def show_stacktrace(parent, err,
 	import qshot.qt.window as qtwin
 	win = qtwin.MessageDialog(parent,
 	                          title='Error',
-	                          message = str(err),
+	                          message = message or str(err),
 	                          text='\n'.join(trace),
 	                          message2 = message2,
 	                          showDetails = False,

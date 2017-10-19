@@ -316,8 +316,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			save = take_commands.ApproveShoot(slected[0],
 			                                  widget=self.widget)
 		elif value=='fin':
+			def errorcallback(*x, **xx):
+				self.widget.signal_command.emit('after_shoot_finished',{})
 			save = take_commands.FinishShoot(slected[0],
-			                                 widget=self.widget)
+			                                 widget=self.widget,
+			                                 error_callback=errorcallback)
 
 		if save.saved:
 			self.widget.signal_command.emit('after_shoot_finished',{})
