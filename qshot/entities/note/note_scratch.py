@@ -395,3 +395,14 @@ def _equal(a,b):
 	a = a or ''
 	b = b or ''
 	return a==b
+
+
+RV_THUMBNAIL = {'thumbnail_sizes': [(320, 320)],
+                'thumbnail_origin': 'C:/qvisten_pipeline/qshot-dev/icons/logos/rv-127x111.png',
+                'thumbnail_source_date': '2017-10-19 03:25:25',
+                'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/qvisten_archive/Assetfile/17576/rv_127x111.png',
+                'thumbnail_source_filesize': 26.68, 'thumbnail_fit': 'square',
+                'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qvisten_archive/Assetfile/17576/rv_127x111_320.png',
+                'thumbnail_date': '2017-10-19 04:08:47',
+
+                'thumbnail_source_dimensions': (127, 111)}

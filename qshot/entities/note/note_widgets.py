@@ -16,6 +16,7 @@ import qshot.icons2 as qicons
 import qshot.entities.note as _note
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
+DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
 
 from qshot.loggers import get_logname, register_logger
@@ -280,7 +281,7 @@ class DroppableFrame(QtGui.QFrame):
 			e.accept()
 		elif mime.hasUrls():
 			url = mime.urls()[0].toLocalFile().lower()
-			if url.split('.')[-1] in 'jpg jpeg png gif tga tif tiff exr dpx'.split(' '):
+			if url.split('.')[-1] in DROP_FILETYPES:
 				if self._highlightWhenDragging:
 					self.setStyleSheet('QFrame{border: 1px solid rgb(77,77,77);}')
 				e.accept()

@@ -643,14 +643,17 @@ class Attachments(object):
 
 	def attach_image(self, path):
 		self._log.info(path)
+		#reload(note_scratch); note_scratch.attach_image(self, path)
+		from qshot import Path
 		import qshot.thumbnail_party as thumbnail_party # lazy import
 		gui = self.app.window
 
 		if not self.app.context.current_note \
 		   or not self.app.context.current_note['id']:
+			from qshot.qt import QtGui, QtCore, Qt
 			QtGui.QMessageBox.information(gui, 'Note not saved',
-						                  'Notes must be saved before images can be added to them',
-						                  QtGui.QMessageBox.Ok)
+				                              'Notes must be saved before images can be added to them',
+				                              QtGui.QMessageBox.Ok)
 			return
 
 		note_id = self.app.context.current_note['id']
@@ -673,9 +676,13 @@ class Attachments(object):
 				if Path(path).same(attach[0]['thumbnail_origin']):
 					print 'Image already added:',path
 
-		thumb = thumbnail_party.create_note_thumbnail(note, path)
-		attachment.append([thumb])
-		note.attachment = str(attachment)
+		# So far, the actual attachment data is simply the thumbnail dict.
+		# This needs to be changed in order to support video files, Rv sessions
+		# and other file types
+		entry = thumbnail_party.create_note_thumbnail(note, path)
+
+		attachment.append([entry])
+		note.attachment = unicode(attachment)
 		note.commit()
 
 		#self._form.signal_request_reload.emit(note_id)

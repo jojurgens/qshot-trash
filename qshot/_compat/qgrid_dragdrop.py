@@ -20,7 +20,7 @@ if 1:
 					folders.append(x)
 			for x in folders:
 				scan._VERSION_DROP_HACK_(entity, x)
-				self.reloadGrid('Version _on_received_drop')
+				self.reloadGrid(caller='Version _on_received_drop')
 			return
 
 		#self.__log.debug('')
