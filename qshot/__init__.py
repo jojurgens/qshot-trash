@@ -799,15 +799,15 @@ def _extract_thumbnail(entity, sql=False):
 		return {}
 	else:
 		data = None
-		if isinstance(entity, dict):
-			if entity.get('_thumbnail2'):
-				data = json.loads(entity['_thumbnail2'])
-		elif getattr(entity, '_thumbnail2'):
-			data = json.loads(entity._thumbnail2)
-
-		if not data and entity['entity_type'] in ('Assetfile','Version'):
-			# go for it!
-			return {}
+##		if isinstance(entity, dict):
+##			if entity.get('_thumbnail2'):
+##				data = json.loads(entity['_thumbnail2'])
+##		elif getattr(entity, '_thumbnail2'):
+##			data = json.loads(entity._thumbnail2)
+##
+##		if not data and entity['entity_type'] in ('Assetfile','Version'):
+##			# go for it!
+##			return {}
 
 		if not data:
 			text = entity['_thumbnail']

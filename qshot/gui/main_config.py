@@ -130,7 +130,7 @@ class Config(DictMixin):
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
 
-		if settings['initial_page']=='Candidate':
+		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
 			settings['initial_page'] = 'Task'
 

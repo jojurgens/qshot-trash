@@ -24,13 +24,14 @@ class ToolBar(tb3.ToolBar):
 	def add_items(self):
 		self.__debug('')
 
-		self.screenGrab = QtGui.QPushButton(self)
-		self.screenGrab.setMinimumSize(QtCore.QSize(100, 25))
-		self.screenGrab.setMaximumSize(QtCore.QSize(100, 16777215))
-		self.screenGrab.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.screenGrab.setText('ScreenGrab')
-		self.screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
-		self.screenGrab.setStyleSheet(("QPushButton {\n"
+		if self.config_page['is_subtab']:
+			self.screenGrab = QtGui.QPushButton(self)
+			self.screenGrab.setMinimumSize(QtCore.QSize(100, 25))
+			self.screenGrab.setMaximumSize(QtCore.QSize(100, 16777215))
+			self.screenGrab.setFocusPolicy(QtCore.Qt.NoFocus)
+			self.screenGrab.setText('ScreenGrab')
+			self.screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
+			self.screenGrab.setStyleSheet(("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
@@ -63,12 +64,12 @@ class ToolBar(tb3.ToolBar):
 ##		            icon = qicons2.shotgun.tank_camera.getQIcon(),
 ##		            tip = 'Create Gallery item from screengrab')
 
-		self.screenGrab.setToolTip('Create Gallery item from screengrab')
-		self.screenGrab.clicked.connect(lambda *x:
-		    self.signal_command.emit('gallery_screengrab', {}))
+			self.screenGrab.setToolTip('Create Gallery item from screengrab')
+			self.screenGrab.clicked.connect(lambda *x:
+				self.signal_command.emit('gallery_screengrab', {}))
 
-		self.mainLayout.addWidget(self.screenGrab)
-		self.mainLayout.addWidget(QtGui.QLabel('  '))
+			self.mainLayout.addWidget(self.screenGrab)
+			self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self._add_entity_type_combo()
 		self._add_type_combo()

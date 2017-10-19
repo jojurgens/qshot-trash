@@ -100,17 +100,11 @@ def getFilters(self):
 	conditions = []
 	searchText = self.filterWidgets['search'].text()
 	if searchText:
-##			                          main_text
-##			                          additional_info
-##			                          nationality
-##			                          city
-##			                          position
-##			                          position_tags
-##			                          worked_at_tags
-##			                          tagstr
-##			                          strengths.like(text))
 		textFilters = []
 		for col in ['main_text',
+	                'name',
+		            'email',
+		            'job_ad',
 	                'additional_info',
 	                'nationality',
 	                'city',
