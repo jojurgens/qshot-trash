@@ -24,9 +24,46 @@ class ToolBar(tb3.ToolBar):
 	def add_items(self):
 		self.__debug('')
 
-		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
-		            icon = qicons2.shotgun.tank_camera.getQIcon(),
-		            tip = 'Create Gallery item from screengrab')
+		self.screenGrab = QtGui.QPushButton(self)
+		self.screenGrab.setMinimumSize(QtCore.QSize(100, 25))
+		self.screenGrab.setMaximumSize(QtCore.QSize(100, 16777215))
+		self.screenGrab.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.screenGrab.setText('ScreenGrab')
+		self.screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
+		self.screenGrab.setStyleSheet(("QPushButton {\n"
+"     border: 1px solid rgb(54,54,54);\n"
+"     border-radius: 6px;\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+" }\n"
+"\n"
+"\n"
+" QPushButton:hover {\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
+" }\n"
+"\n"
+" QPushButton:pressed {\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
+" }\n"
+"/*\n"
+" QPushButton:flat {\n"
+"     border: none;  no border for a flat push button\n"
+" }\n"
+"*/\n"
+" QPushButton:default {\n"
+"     border-color: navy; /* make the default button prominent */\n"
+" }"))
+
+
+
+##		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
+##		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
+##		            icon = qicons2.shotgun.tank_camera.getQIcon(),
+##		            tip = 'Create Gallery item from screengrab')
+
+		self.screenGrab.setToolTip('Create Gallery item from screengrab')
 		self.screenGrab.clicked.connect(lambda *x:
 		    self.signal_command.emit('gallery_screengrab', {}))
 
