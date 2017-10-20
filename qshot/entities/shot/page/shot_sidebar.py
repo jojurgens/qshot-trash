@@ -136,7 +136,7 @@ class SideBarGui(sidebar.SideBarGui):
 			acc.layout().setContentsMargins(5,0,0,0)
 
 		PRTIME('build_sidebar', DADDY.objectName(),
-		       'Sidebar added box '+code, tm)
+		       'Sidebar added box '+code, tm, True)
 
 
 class SideBar(sidebar.SideBar):

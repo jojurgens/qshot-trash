@@ -16,10 +16,10 @@ import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
 import qshot._timing
 
-if qshot._timing.OPTIONS['qgrid.data']:
-	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data']
-else:
-	_TIMING = None
+##if qshot._timing.OPTIONS['qgrid.data']:
+##	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data']
+##else:
+_TIMING = None
 _LOGNAME = get_logname(__file__)
 
 TOTALLY_FUCKING_REFACTOR = True
@@ -85,7 +85,8 @@ class Row_DEPRECATED(object):
 			cell = self.__dict__.get(key)
 			if key!=' ' or isinstance(cell, PlaceHolderCell) or (cell is None or not isinstance(cell, Cell)):
 				#cell.__class__.__name__=='PlaceHolderCell':
-				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGet-Cell.', QDATA_REFACTOR=QDATA_REFACTOR)
+				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGet-Cell.',
+				                                    QDATA_REFACTOR=QDATA_REFACTOR)
 		else:
 			cell = self.__dict__[key]
 			if key!=' ' and cell.__class__.__name__=='PlaceHolderCell':
@@ -115,7 +116,7 @@ class Row_DEPRECATED(object):
 		else:
 			QDATA_REFACTOR
 
-		cell = self.rowGetCell(key, eager)
+		cell = self.rowGetCell(key, eager, QDATA_REFACTOR=QDATA_REFACTOR)
 		if not cell:
 			return self.LAZY[0]['rowSourceData'][key]
 		return cell.value
@@ -235,14 +236,13 @@ class Cell(DictMixin):
 	             secretArgument = None,
 	             QDATA_REFACTOR = None):
 		global CELL_COUNT
-		print ' CELL',CELL_COUNT, key
+		if QDATA_REFACTOR != 'ignore':
+			print ' CELL',CELL_COUNT, key
 		CELL_COUNT += 1
 
 		if _TIMING:
 			_TIMING['all cells init'].setdefault(columnConfig.code, [0,0])
 			tm = time.time()
-		if QDATA_REFACTOR != 'ignore':
-			QDATA_REFACTOR
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
 		self._secret = 383829

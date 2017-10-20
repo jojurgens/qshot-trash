@@ -18,6 +18,10 @@ STORE_REFACTOR = qgrid_model.STORE_REFACTOR
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
 
+_TIMING = None
+if qshot._timing.OPTIONS['qgrid.data-newTiming']:
+	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data-newTiming']
+
 class DepracationCheck(Exception):
 	"""If this is raised, it means something is still in use"""
 
@@ -54,8 +58,14 @@ class RowStore(object):
 	def createItems(self):
 		items = [] # create treeItems from displayData
 		isGroupingRow = False
-		for rowObject in self.displayData:
+		for i, rowObject in enumerate(self.displayData):
+			if _TIMING:
+				tm = time.time()
 			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData, secret='93jdk')
+			if _TIMING:
+				_TIMING['init TreeItem'][0] += 1
+				_TIMING['init TreeItem'][1] += time.time()-tm
+				tm = time.time()
 			item.rowObject = rowObject
 
 			# Disabled calls from Store.createItems() to each TreeItem's setData()
@@ -86,12 +96,15 @@ class RowStore(object):
 
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
-				raise DepracationCheck('well what the fuck')#item.groupSortValue = groupSortValue
+				raise qshot.FUCK_THIS_SHIT('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData
 			item._sourceData_ = rowObject._rowSourceData
 			items.append(item)
+			if _TIMING:
+				_TIMING['Store.createItems 2'][0] += 1
+				_TIMING['Store.createItems 2'][1] += time.time()-tm
 		return items
 
 

@@ -56,9 +56,7 @@ class GridLoader(object):
 	           limit = None,
 	           loadObject=None, **kwargs):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-
-		if _TIMING:
-			self.TITS = _TIMING()
+		self._TIMING = _TIMING() if _TIMING else None
 
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'PageGrid.load >' # deprecate
@@ -191,8 +189,7 @@ class GridLoader(object):
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
-		if not _PRINT_TIMING:
-			tm = time.time()
+		tm = time.time()
 
 		if not self._instantLoadRelations('Version', entity_list):
 			# Don't show default shot thumbnails, since it will often be different
@@ -202,7 +199,10 @@ class GridLoader(object):
 
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              emit_selection_changed=emit_selection_changed)
-		_print_timing_9134(entity_list, tm)
+
+		print '[TIMING]: fillGrid %i rows: %s #28938-c'\
+		      % (len(entity_list), round(time.time()-tm, 3))
+
 		self.repaint()
 
 		if _PRINT_TIMING:
@@ -290,13 +290,13 @@ class GridLoader(object):
 				else:
 					e['tasks'] = tasks.get(e['id'], [])
 
-				_print_timing_8371(entity_list, self, TITS)
+				_print_timing_8371(self, entity_list)
 
 		else:
 			tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 			                                 caller='PageGrid._loadTasks')
 
-			_print_timing_0931(tasks, self, caller, TITS)
+			_print_timing_0931(self, tasks, caller)
 
 			# inject tasks
 			self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
@@ -768,29 +768,29 @@ class GridLoader(object):
 		self.parent.view2().repaint()
 
 
-	def _printTiming(self, text, tm, bugfix='', time_build=None, time_load=None):
-		if bugfix:
-			bugfix
-		time_passed = round(time.time()-tm,3)
-		if time_build is not None:
-			time_build += time_passed
-		if time_load is not None:
-			time_load += time_passed
-
-		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-		#self._log.info('%s / %s - %s' % (timed1, timed2, text))
-		message = self.pageType+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
-		if _PRINT_TIMING:
-			print message
-		loggers.TIMING_LOAD.append(message)
-
-		if time_build:
-			return time.time(), time_build, message
-		elif time_load:
-			return time.time(), time_load, message
-		else:
-			return time.time(), 0, message
+##	def _printTiming(self, text, tm, bugfix='', time_build=None, time_load=None):
+##		if bugfix:
+##			bugfix
+##		time_passed = round(time.time()-tm,3)
+##		if time_build is not None:
+##			time_build += time_passed
+##		if time_load is not None:
+##			time_load += time_passed
+##
+##		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+##		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+##		#self._log.info('%s / %s - %s' % (timed1, timed2, text))
+##		message = self.pageType+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
+##		if _PRINT_TIMING:
+##			print message
+##		loggers.TIMING_LOAD.append(message)
+##
+##		if time_build:
+##			return time.time(), time_build, message
+##		elif time_load:
+##			return time.time(), time_load, message
+##		else:
+##			return time.time(), 0, message
 
 
 # ==============================================================================
@@ -851,8 +851,8 @@ def _printtime_3832(self, entitylist, tm):
 
 
 def _print_timing_9281(self, entity_list2):
-	if _TIMING:
-		msg = _TIMING.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
+	if self._TIMING:
+		msg = self._TIMING.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
 		                   % (len(entity_list2), self.pageType.lower()), time_load=True)
 		self._loadlog(msg)
 
@@ -871,30 +871,23 @@ def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm
 
 
 def _print_timing_3145(self, entity_list2):
-	if _TIMING:
-		msg = _TIMING.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
-		                   % (len(entity_list2), self.pageType.lower()))
+	if self._TIMING:
+		msg = self._TIMING.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
+		                        % (len(entity_list2), self.pageType.lower()))
 		self._loadlog(msg)
 
 
-def _print_timing_8371(entity_list, self, TITS):
-	if _PRINT_TIMING:
-		TITS.prnt('bgLoad instaTasks', self.pageType,
-		          '*_loadProgressively-2: %i tasks' % len(entity_list), time_load=True)
+def _print_timing_8371(self, entity_list):
+	if self._TIMING:
+		self._TIMING.prnt('bgLoad instaTasks', self.pageType,
+		                  '*_loadProgressively-2: %i tasks' % len(entity_list), time_load=True)
 		self._loadlog(TITS.message)
 
-def _print_timing_0931(tasks, self, caller, TITS):
-	if _PRINT_TIMING:
-		TITS.prnt('bgLoad lazyTasks (%s)'%caller, self.pageType,
-		          'TASKS: find %i tasks' % tasks['count'],
-		          time_load=True)
-
-def _print_timing_9134(entity_list, tm):
-	if _PRINT_TIMING:
-		_timing._print_table('qgrid.data: %s #93493483', _timing.MAIN_TIMING['qgrid.data'])
-	else:
-		print '[TIMING]: init %i rows: %s #28938-c'\
-		      % (len(entity_list), round(time.time()-tm, 3))
+def _print_timing_0931(self, tasks, caller):
+	if self._TIMING:
+		self._TIMING.prnt('bgLoad lazyTasks (%s)'%caller, self.pageType,
+		                  'TASKS: find %i tasks' % tasks['count'],
+		                  time_load=True)
 
 def _print_timing_1267(self, tasks, TITS):
 	if _PRINT_TIMING:

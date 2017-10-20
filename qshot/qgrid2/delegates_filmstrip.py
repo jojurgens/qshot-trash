@@ -20,9 +20,9 @@ from delegates_base import TIMING as DELEGATE_TIMING
 import pprint
 
 ___t  = qshot._timing.OPTIONS['filmstrip_timing']
-TNEW = qshot._timing.OPTIONS['filmstripNEW']
+TNEW = qshot._timing.OPTIONS['FilmStripDelegate-newTiming']
 if TNEW:
-	TNEW = qshot._timing.TIMING_DELEGATES['filmstripNEW']
+	TNEW = qshot._timing.TIMING_DELEGATES['FilmStripDelegate-newTiming']
 
 if ___t:
 	TIMING = qshot._timing.TIMING_DELEGATES['filmstrip']
@@ -355,8 +355,9 @@ class FilmStripDelegate(_FilmStripMixin):
 		if TNEW:
 			tm_entry[0] += 1
 			tm_entry[1] += ttime() - tm
-			if tm_entry[0] > 0 and tm_entry[0] % 100 == 0:
-				qshot._timing._print_table('FilmStripDelegate', TNEW)
+			print_every = qshot._timing.OPTIONS['FilmStripDelegate-newTiming-print_every']
+			if print_every and tm_entry[0] > 0 and tm_entry[0] % print_every == 0:
+				qshot._timing._print_table('FilmStripDelegate-newTiming', TNEW)
 				pprint.pprint(TIMING)
 
 
