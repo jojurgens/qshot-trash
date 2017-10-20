@@ -58,11 +58,31 @@ class RowStore(object):
 			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData, secret='93jdk')
 			item.rowObject = rowObject
 
+			# Disabled calls from Store.createItems() to each TreeItem's setData()
+			# method. Only sets the same value on Row by column number, althought
+			# it is already set by column name. Seriously, this seems to be
+			# completely redundant!
+			"""
+			+---------------------------+-------+-------+--------+
+			|                       col |  time | calls |    avg |
+			+---------------------------+-------+-------+--------+
+			|       Store.createItems 1 | 0.677 |  4044 | 0.0002 |
+			|           Data.setRowData | 0.381 |  1010 | 0.0004 |
+			|           Row.getRowDataX | 0.093 | 10000 |    0.0 |
+			| Data.setRowData-tupleOnly | 0.059 |  1010 | 0.0001 |
+			|             init TreeItem | 0.009 |  4044 |    0.0 |
+			|       Store.createItems 2 | 0.002 |  4044 |    0.0 |
+			+---------------------------+-------+-------+--------+
 			for num, key in enumerate(self.columnNames):# include hidden
 				# Set data on the item that was just added
 				# ie self.rootItems[0].childData = [Data, Data]
 				cell = rowObject.rowGet(key) # qgrid.data.Row
 				item.setData(num, cell) # qgrid.data.Cell
+			if _TIMING:
+				_TIMING['Store.createItems 1'][0] += 1
+				_TIMING['Store.createItems 1'][1] += time.time()-tm
+				tm = time.time()
+			"""
 
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
