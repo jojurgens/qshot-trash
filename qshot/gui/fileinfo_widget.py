@@ -48,16 +48,16 @@ class FileInfoWidget(QtGui.QWidget):
 		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
 
-		if not QtGui.qt5:
-			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-			self.image.setContentsMargins(0,0,0,0)
-			self.image.toolbar.hide()
-			self.image.layout().setContentsMargins(0,0,0,0)
-			#self.image.setFixedSize(320, 240)
+##		if not QtGui.qt5:
+		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
+		self.image.setContentsMargins(0,0,0,0)
+		self.image.toolbar.hide()
+		self.image.layout().setContentsMargins(0,0,0,0)
+		#self.image.setFixedSize(320, 240)
 
-			self.setMaximumWidth(700)
-		else:
-			self.image = QtGui.QWidget(self)
+		self.setMaximumWidth(700)
+##		else:
+##			self.image = QtGui.QWidget(self)
 		self.main_layout.addWidget(self.image)
 		self.movie = None#VideoPlayer(self, '')
 		self.main_layout.addWidget(self.text)

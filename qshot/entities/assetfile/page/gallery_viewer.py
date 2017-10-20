@@ -19,7 +19,7 @@ class MainWindow(imageviewer.MainWindow):
 		                                            parentedToMainWindow=True)
 
 	def _addToolBar(self):
-		self.toolbar = ToolBar(self, self._imageViewer, self)
+		return ToolBar(self, self._imageViewer, self)
 #		self.toolbar.signal_set_task_value.connect(
 #	   	 	lambda x: self.signal_command.emit('set_task_value', x))
 
@@ -52,18 +52,23 @@ class MainWindow(imageviewer.MainWindow):
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
 		if ext.lower() not in imageFormats or self.currentEntity['format']=='imseq':
-			pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
-			thumbnail = self.currentEntity['thumbnail']
-			if thumbnail:
-				pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
-				painter = QtGui.QPainter(pix1)
-				scale = 1.5
-				painter.drawPixmap(30, 30,
-					               (pix2.width() * scale) +30,
-					               (pix2.height() * scale) +30,
-					               pix2)
-				painter.end()
-			self._imageViewer.pixmap = pix1
+			import qshot.qt.vlc
+			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
+				self.tabWidget.setCurrentIndex(1)
+				self.vlcPlayer.openFile(path)
+			else:
+				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
+				thumbnail = self.currentEntity['thumbnail']
+				if thumbnail:
+					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
+					painter = QtGui.QPainter(pix1)
+					scale = 1.5
+					painter.drawPixmap(30, 30,
+						               (pix2.width() * scale) +30,
+						               (pix2.height() * scale) +30,
+						               pix2)
+					painter.end()
+				self._imageViewer.pixmap = pix1
 		else:
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 		#prinxt(num, self.imagePath(num))

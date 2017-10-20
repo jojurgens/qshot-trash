@@ -21,6 +21,7 @@ import sys
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.vlc.gui as vlcgui
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PARENT_TO_MAIN_WINDOW = True
 # ====================================================================
@@ -369,7 +370,7 @@ class ImageViewer(QtGui.QFrame):
 ##                                   QtGui.QPen(QtGui.QColor("red")))
 ##        rect.setZValue(1.0)
 
-		layout = QtGui.QGridLayout()
+		self.mainLayout = layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0, 0, 0, 0)
 		#layout.setSpacing(0)
 
@@ -380,7 +381,7 @@ class ImageViewer(QtGui.QFrame):
 ##        self._label.setBackgroundRole(QtGui.QPalette.ToolTipBase)
 ##        self.viewName = name
 
-		layout.addWidget(self._view, 0, 0)
+		layout.addWidget(self._view)
 		#layout.addWidget(self._label, 0, 0, QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
 		self.setLayout(layout)
 
@@ -841,24 +842,43 @@ class MainWindow(QtGui.QWidget):
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MainWindow, self).__init__(parent)
+		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
+
 		layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0,0,0,0)
 		layout.setSpacing(0)
 		self.setLayout(layout)
 
-		self.readSettings()
-		self._buildImageViewer(startAt)
-		self._addToolBar()
+##		self.readSettings()
+		#self._buildImageViewer(startAt)
 
-		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
-		layout.addWidget(self.toolbar)
-		layout.addWidget(self._imageViewer)
-
-		#self._imageViewer.sceneChanged.connect(self.sceneChanged)
-		self._imageViewer.transformChanged.connect(self.transformChanged)
-		self._imageViewer.scrollChanged.connect(self.scrollChanged)
-		self._imageViewer._view.wheelChange.connect(self.switchImage)
+		self._imageViewer = ImageViewer(self,
+		                                self.imagePath(startAt),
+		                                "View 1",
+		                                parentedToMainWindow=self._qshotWindow is not None)
+		# FIXME: Stupid toolbar belongs to this class. SHould be in ImageViewer class
+		self.toolbar = self._addToolBar()
 		self.toolbar.wheelChange.connect(self.switchImage)
+		self._imageViewer.mainLayout.insertWidget(0, self.toolbar)
+
+		self.vlcPlayer = vlcgui.PlayerWidget(self)
+		#self.vlcPlayer.setStyleSheet('background:rgb(65,65,65)')
+		#layout.addWidget(self.player)
+
+		self.tabWidget = QtGui.QTabWidget(self)
+		self.tabWidget.addTab(self._imageViewer, 'Piss')
+		self.tabWidget.addTab(self.vlcPlayer, 'Kuk')
+		layout.addWidget(self.tabWidget)
+
+		if WITH(self._imageViewer):
+			#layout.addWidget(self._imageViewer)
+
+			#self._imageViewer.sceneChanged.connect(self.sceneChanged)
+			self._imageViewer.transformChanged.connect(self.transformChanged)
+			self._imageViewer.scrollChanged.connect(self.scrollChanged)
+			self._imageViewer._view.wheelChange.connect(self.switchImage)
+			self._imageViewer.enableHandDrag(True)
+
 
 		#self.
 		#self._imageViewer.enableScrollBars(True)
@@ -868,13 +888,16 @@ class MainWindow(QtGui.QWidget):
 		#self.createMenus()
 
 		self.eventCounter = 0
-		self._imageViewer.enableHandDrag(True)
 
-	def _buildImageViewer(self, startAt):
-		self._imageViewer = ImageViewer(self, self.imagePath(startAt), "View 1",
-		                                parentedToMainWindow=self._qshotWindow is not None)
+##	def _buildImageViewer(self, startAt):
+##		self._imageViewer = ImageViewer(self, self.imagePath(startAt), "View 1",
+##		                                parentedToMainWindow=self._qshotWindow is not None)
 
 	# ------------------------------------------------------------------
+
+	def _addToolBar(self):
+		return ToolBar(self, self._imageViewer, self._qshotWindow)
+
 	def _attachToMainWindow(self):
 		self._qshotWindow.centralWidget().layout().addWidget(self)
 		self._showInMainWindow()
@@ -914,9 +937,16 @@ class MainWindow(QtGui.QWidget):
 
 		if newImage > -1 and newImage < len(self.images):
 			#self._imageViewer.deleteLater()
-			self._imageViewer.pixmap = QtGui.QPixmap(self.images[newImage])
-			#prinxt(newImage, self.images[newImage])
-			self.currentImage = newImage
+			pth = self.images[newImage]
+			ext = Path(pth).ext.lower()
+			if ext in vlcgui.VLC_FORMATS:
+				raise Exception('only implemented in gallery viewer')
+				self.tabWidget.setCurrentIndex(1)
+				self.vlcPlayer.openFile(pth)
+			else:
+				self._imageViewer.pixmap = QtGui.QPixmap(self.images[newImage])
+				#prinxt(newImage, self.images[newImage])
+				self.currentImage = newImage
 			self.setWindowTitle(os.path.basename(self.images[newImage]))
 
 	def jumpTo(self, num):
@@ -926,6 +956,8 @@ class MainWindow(QtGui.QWidget):
 			self._imageViewer.pixmap = QtGui.QPixmap(imgPath)
 			self.setWindowTitle(os.path.basename(imgPath))
 
+	# The following are from the example widget - I dont think they actually do
+	# anything of importance
 	@QtCore.pyqtSlot(list)
 	def sceneChanged(self, rects):
 		"""Triggered when the underlying graphics scene has changed.
@@ -1010,52 +1042,51 @@ class MainWindow(QtGui.QWidget):
 		event.accept()
 		self.closed.emit()
 		self.showNormal()
-		self.writeSettings()
+##		self.writeSettings()
 		self.hide()
 
-##    def hideEvent(self, event):
-##        """Overrides close event to save application settings.
+# writeSettings is redundant, since we're shoing this inside main Qshot window.
+# Maybe we'll need it again, bit wasn't working anyway
+####    def hideEvent(self, event):
+####        """Overrides close event to save application settings.
+####
+####        :param QEvent event: instance of |QEvent|"""
+####        self.writeSettings()
+####        event.accept()
 ##
-##        :param QEvent event: instance of |QEvent|"""
-##        self.writeSettings()
-##        event.accept()
-
-	# ------------------------------------------------------------------
-
-	def writeSettings(self):
-		"""Write application settings."""
-		if self._app_id:
-			settings = QtCore.QSettings(*self._app_id)
-			settings.beginGroup('imageViewer')
-			settings.setValue('imageViewer_pos', self.pos())
-			settings.setValue('imageViewer_size', self.size())
-			#settings.setValue('windowgeometry', self.saveGeometry())
-			#settings.setValue('windowstate', self.saveState())
-			settings.endGroup()
-
-	def readSettings(self):
-		"""Read application settings."""
-		return
+##	# ------------------------------------------------------------------
+##
+##	def writeSettings(self):
+##		"""Write application settings."""
 ##		if self._app_id:
 ##			settings = QtCore.QSettings(*self._app_id)
 ##			settings.beginGroup('imageViewer')
-##			pos  = settings.value('imageViewer_pos',  QtCore.QPoint(200, 200))
-##			size = settings.value('imageViewer_size', QtCore.QSize(800, 800))
-##			try:
-##				self.move(pos)
-##				self.resize(size)
-##			except:
-##				print 'Applying saved settings failed:'
-##				print repr(err)
+##			settings.setValue('imageViewer_pos', self.pos())
+##			settings.setValue('imageViewer_size', self.size())
+##			#settings.setValue('windowgeometry', self.saveGeometry())
+##			#settings.setValue('windowstate', self.saveState())
 ##			settings.endGroup()
-####        if settings.contains('windowgeometry'):
-####            self.restoreGeometry(settings.value('windowgeometry'))
-####        if settings.contains('windowstate'):
-####            self.restoreState(settings.value('windowstate'))
-##		#settings.endGroup()
-
-	def _addToolBar(self):
-		self.toolbar = ToolBar(self, self._imageViewer, self._qshotWindow)
+##
+##	def readSettings(self):
+##		"""Read application settings."""
+##		return
+####		if self._app_id:
+####			settings = QtCore.QSettings(*self._app_id)
+####			settings.beginGroup('imageViewer')
+####			pos  = settings.value('imageViewer_pos',  QtCore.QPoint(200, 200))
+####			size = settings.value('imageViewer_size', QtCore.QSize(800, 800))
+####			try:
+####				self.move(pos)
+####				self.resize(size)
+####			except:
+####				print 'Applying saved settings failed:'
+####				print repr(err)
+####			settings.endGroup()
+######        if settings.contains('windowgeometry'):
+######            self.restoreGeometry(settings.value('windowgeometry'))
+######        if settings.contains('windowstate'):
+######            self.restoreState(settings.value('windowstate'))
+####		#settings.endGroup()
 
 
 
@@ -1093,6 +1124,25 @@ class MainWindow(QtGui.QWidget):
 ##	#mainWin._imageViewer.fitToWindow()
 ##	return mainWin
 
+
+##class MainWindow(MainWindow):
+##	def __init__(self, parent, qshotWindow = None,
+##	             closeOnEscapePressed=False,
+##	             launchNewOnDoubleClick=False,
+##	             app_id=None):
+##		""":param QPixmap pixmap: |QPixmap| to display"""
+##		self.DICT = self.__dict__
+##		self._qshotWindow = qshotWindow
+##		QtGui.QWidget.__init__(self, parent)
+##
+##		layout = QtGui.QVBoxLayout(self)
+##		layout.setContentsMargins(0,0,0,0)
+##		layout.setSpacing(0)
+##		self.setLayout(layout)
+##
+##		import qshot.qt.vlc.gui as vlcgui
+##		self.player = vlcgui.PlayerWidget(self)
+##		layout.addWidget(self.player)
 
 if PARENT_TO_MAIN_WINDOW:
 	def load(what, parent, images, startAt, closeOnEscapePressed=True,
@@ -1140,11 +1190,15 @@ if PARENT_TO_MAIN_WINDOW:
 ##		return owner.imageViewer
 
 
+def WITH(x):
+	return True
+
 if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
 	launch(MainWindow, parent=None,
-		   images=Path(r"D:\Google Drive\pix_SATAN\pulp2").files('*.jpg'),
+		   images=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
+	               r'"C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov"'],
 		   dark=True)
 ##
 ##    app = QtGui.QApplication(sys.argv)

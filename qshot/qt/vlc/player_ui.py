@@ -11,214 +11,31 @@ utf = unicode
 
 _fromUtf8 = unicode
 
-class Ui_MainWindow(object):
-	def setupUi(self, MainWindow):
-		MainWindow.setObjectName(_fromUtf8("MainWindow"))
+class Ui_Form(object):
+	def setupUi(self, Form):
+		Form.setObjectName(_fromUtf8("Form"))
+		Form.resize(724, 458)
+		Form.setStyleSheet(_fromUtf8("background:black"))
 
-		palette = QtGui.QPalette()
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
-		MainWindow.setPalette(palette)
-
-		self.centralwidget = QtGui.QWidget(MainWindow)
-		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))
-
-		self.verticalLayout = QtGui.QVBoxLayout(self.centralwidget)
+		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.videoFrame = QtGui.QFrame(self.centralwidget)
-		self.videoFrame.setFrameShape(QtGui.QFrame.StyledPanel)
+		self.videoFrame = QtGui.QFrame(Form)
+		self.videoFrame.setFrameShape(QtGui.QFrame.NoFrame)
 		self.videoFrame.setFrameShadow(QtGui.QFrame.Raised)
 		self.videoFrame.setObjectName(_fromUtf8("videoFrame"))
 		self.verticalLayout.addWidget(self.videoFrame)
 
-		self.widget = QtGui.QWidget(self.centralwidget)
-		self.widget.setMaximumSize(QtCore.QSize(16777215, 30))
-		self.widget.setObjectName(_fromUtf8("widget"))
+		self.controlsBar = QtGui.QWidget(Form)
+		self.controlsBar.setMaximumSize(QtCore.QSize(16777215, 30))
+		self.controlsBar.setObjectName(_fromUtf8("controlsBar"))
 
-		self.horizontalLayout = QtGui.QHBoxLayout(self.widget)
-		self.horizontalLayout.setMargin(0)
-		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.controlsBar)
+		self.horizontalLayout_2.setMargin(0)
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		self.playButton = QtGui.QPushButton(self.widget)
+		self.playButton = QtGui.QPushButton(self.controlsBar)
 		self.playButton.setMinimumSize(QtCore.QSize(30, 30))
 		self.playButton.setText(_fromUtf8(""))
 
@@ -228,9 +45,9 @@ class Ui_MainWindow(object):
 		self.playButton.setIconSize(QtCore.QSize(25, 25))
 		self.playButton.setFlat(True)
 		self.playButton.setObjectName(_fromUtf8("playButton"))
-		self.horizontalLayout.addWidget(self.playButton)
+		self.horizontalLayout_2.addWidget(self.playButton)
 
-		self.timeSlider = QtGui.QSlider(self.widget)
+		self.timeSlider = QtGui.QSlider(self.controlsBar)
 		self.timeSlider.setStyleSheet(_fromUtf8("QSlider::groove:horizontal {\n"
 "    height: 8px; /* the groove expands to the size of the slider by default. by giving it a height, it has a fixed size */\n"
 "    background: rgb(40,40,40);\n"
@@ -266,9 +83,9 @@ class Ui_MainWindow(object):
 		self.timeSlider.setInvertedAppearance(False)
 		self.timeSlider.setInvertedControls(False)
 		self.timeSlider.setObjectName(_fromUtf8("timeSlider"))
-		self.horizontalLayout.addWidget(self.timeSlider)
+		self.horizontalLayout_2.addWidget(self.timeSlider)
 
-		self.audioButton = QtGui.QPushButton(self.widget)
+		self.audioButton = QtGui.QPushButton(self.controlsBar)
 		self.audioButton.setMinimumSize(QtCore.QSize(30, 30))
 		self.audioButton.setText(_fromUtf8(""))
 
@@ -278,9 +95,9 @@ class Ui_MainWindow(object):
 		self.audioButton.setIconSize(QtCore.QSize(25, 25))
 		self.audioButton.setFlat(True)
 		self.audioButton.setObjectName(_fromUtf8("audioButton"))
-		self.horizontalLayout.addWidget(self.audioButton)
+		self.horizontalLayout_2.addWidget(self.audioButton)
 
-		self.volumeSlider = QtGui.QSlider(self.widget)
+		self.volumeSlider = QtGui.QSlider(self.controlsBar)
 		self.volumeSlider.setMaximumSize(QtCore.QSize(50, 16777215))
 		self.volumeSlider.setStyleSheet(_fromUtf8("QSlider::groove:horizontal {\n"
 "    border: 1px solid rgb(35,35,35);\n"
@@ -317,9 +134,9 @@ class Ui_MainWindow(object):
 		self.volumeSlider.setMaximum(100)
 		self.volumeSlider.setOrientation(QtCore.Qt.Horizontal)
 		self.volumeSlider.setObjectName(_fromUtf8("volumeSlider"))
-		self.horizontalLayout.addWidget(self.volumeSlider)
+		self.horizontalLayout_2.addWidget(self.volumeSlider)
 
-		self.fullScreenButton = QtGui.QPushButton(self.widget)
+		self.fullScreenButton = QtGui.QPushButton(self.controlsBar)
 		self.fullScreenButton.setMinimumSize(QtCore.QSize(21, 30))
 		self.fullScreenButton.setMaximumSize(QtCore.QSize(31, 16777215))
 		self.fullScreenButton.setText(_fromUtf8(""))
@@ -330,9 +147,9 @@ class Ui_MainWindow(object):
 		self.fullScreenButton.setIconSize(QtCore.QSize(25, 25))
 		self.fullScreenButton.setFlat(True)
 		self.fullScreenButton.setObjectName(_fromUtf8("fullScreenButton"))
-		self.horizontalLayout.addWidget(self.fullScreenButton)
+		self.horizontalLayout_2.addWidget(self.fullScreenButton)
 
-		self.tolsButton = QtGui.QPushButton(self.widget)
+		self.tolsButton = QtGui.QPushButton(self.controlsBar)
 		self.tolsButton.setMinimumSize(QtCore.QSize(30, 30))
 		self.tolsButton.setMaximumSize(QtCore.QSize(25, 16777215))
 		self.tolsButton.setText(_fromUtf8(""))
@@ -343,15 +160,14 @@ class Ui_MainWindow(object):
 		self.tolsButton.setIconSize(QtCore.QSize(25, 25))
 		self.tolsButton.setFlat(True)
 		self.tolsButton.setObjectName(_fromUtf8("tolsButton"))
-		self.horizontalLayout.addWidget(self.tolsButton)
-		self.verticalLayout.addWidget(self.widget)
-		MainWindow.setCentralWidget(self.centralwidget)
+		self.horizontalLayout_2.addWidget(self.tolsButton)
+		self.verticalLayout.addWidget(self.controlsBar)
 
-		self.retranslateUi(MainWindow)
-		QtCore.QMetaObject.connectSlotsByName(MainWindow)
+		self.retranslateUi(Form)
+		QtCore.QMetaObject.connectSlotsByName(Form)
 
-	def retranslateUi(self, MainWindow):
-		MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow", None))
+	def retranslateUi(self, Form):
+		Form.setWindowTitle(_translate("Form", "Form", None))
 
 
 if __name__ == "__main__":
@@ -359,10 +175,10 @@ if __name__ == "__main__":
 
 	app = QtGui.QApplication(sys.argv)
 
-	MainWindow = QtGui.QMainWindow()
+	Form = QtGui.QWidget()
 
-	ui = Ui_MainWindow()
-	ui.setupUi(MainWindow)
-	MainWindow.show()
+	ui = Ui_Form()
+	ui.setupUi(Form)
+	Form.show()
 	sys.exit(app.exec_())
 
