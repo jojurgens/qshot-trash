@@ -446,24 +446,3 @@ def delegate_paintGroupSummary(self, index, painter):
 				painter.drawText(rect, Qt.AlignCenter | Qt.AlignTop, str(sumValue))
 			else:
 				painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue))
-
-
-
-def grid_onCollapse(self, index):
-	onExpandCollapse(self)
-
-def grid_onExpand(self, index):
-	onExpandCollapse(self)
-
-def onExpandCollapse(self):
-	#for i, index in enumerate(self.getIndexes()):
-	#	if index.isValid():
-	#		print i, self.isExpanded(index)
-	indexes = self.model().persistentIndexList()
-	collapsedGroups = {}
-	for i, index in enumerate(indexes):
-		if index.isValid():
-			if not self.isExpanded(index):
-				item = index.internalPointer()
-				if item.isGroupingRow:
-					print i, 'onExpandCollapse: collapsed:', item.groupKey, item.groupSortValue

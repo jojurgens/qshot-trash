@@ -1019,14 +1019,14 @@ class _ViewBase(_DragDropMixin):
 		if self._isEditingCell:
 			raise Exception('_isEditingCell')
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
-			print('Dragging; cancel selectionChanged')
+			print('View._selectionChanged Dragging; cancel selectionChanged')
 			return
-		print  'mouseDown:%s, isDragging:%s'% (self._drag['mouseDown'], self._drag['isDragging'])
+		print  'View._selectionChanged mouseDown:%s, isDragging:%s'% (self._drag['mouseDown'], self._drag['isDragging'])
 		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			print 'museButton down'
+			print 'View._selectionChanged mouseButton down'
 			self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
 		else:
-			print 'no mouse, cancel'
+			print 'View._selectionChanged no mouse, cancel'
 
 	if qshotConfig.ASSTOOL_TEST:
 		def setActiveCell(self, index):
@@ -1495,6 +1495,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setRootIsDecorated(False)
 
+		# Eh... I don't quite remember what these onCollapse/onExpand slots were
+		# supposed to do - probably expand children when multi grouping. They made Qt
+		# go completely crazy, with onExpandCollapse() getting called thousands of
+		# times. Look in the Git log for the original code - 2017-10-20.
 		self.collapsed.connect(self.onCollapse)
 		self.expanded.connect(self.onExpand)
 
@@ -1522,12 +1526,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				#scratch.treeViewPaintDebug(self, event, TreeView)
 			else:
 				super(TreeView, self).paintEvent(event)
-
-	def onCollapse(self, index):
-		compat.grid_onCollapse(self, index)
-
-	def onExpand(self, index):
-		compat.grid_onExpand(self, index)
 
 	# GRID SETTINGS
 	def setGlobalGridOption(self, **kwargs):
