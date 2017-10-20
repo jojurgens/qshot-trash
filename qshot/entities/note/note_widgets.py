@@ -736,7 +736,9 @@ from qshot.qt.QtGui import QColor
 from qshot.configg.gui import look
 COLORS = look['colors']['accordion']
 
-class LinkedVersionButton(plb.ShotgunPlaybackButton):
+class LinkedVersionButton(QtGui.QPushButton):
+	playLinkedVersion = QtCore.Signal(object)
+
 	config = {'dayLabelHeight': 30,
 		      'emptySucker': 20,
 		      'shotBoxHeight': 105,
@@ -744,16 +746,24 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		      'shotBoxWidth': 138,
 		      'shotSpacing': 15,
 		      'showThumbnails': True,
-		      'thumbnailHeight': 72}
+		      'thumbnailHeight': 72,
+	          'offsetTop': 5,
+	          'offsetLeft': 7,
+	          'titleTop': True}
 	offset = 7
 	height = 105
 
 	def __init__(self, parent):
 		super(LinkedVersionButton, self).__init__(parent)
 		self._version = None
+		self._hover = False
+		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
+		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
+
 		#self.setFixedWidth(140)
 		self.setFixedHeight(105)
 		self.setStyleSheet('background-color:fuchsia')
+		self.setObjectName('LinkedVersionButton')
 
 		boldFont = QtGui.QFont()
 		boldFont.setBold(True)
@@ -763,6 +773,10 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		    'shotNameFont': boldFont,
 		    'infoPen': QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
 		    }
+		self._paintOptions = {
+		    'title_below_thumbnail': False,
+		    'shorten_shotname': True
+		}
 
 	def load(self, version):
 		self.show()
@@ -780,39 +794,47 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		painter = QtGui.QPainter()
 		painter.begin(self)
 
-		RECT = self.rect()
-		x, y, w, h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
+		rect = self.rect()
+		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 
 		rect = QtCore.QRect(x, y, w, self.height)
 		painter.fillRect(rect, self._painting['rectColor'])
 
+		self._paintShotName(painter, x, y, w, h)
+		pixmap = self._paintThumbnail(painter, x, y, w, h)
+		self._paintVersionInfo(painter, pixmap.width())
+
+		if self._hover:
+			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
+			#x = w / 2
+			#y = y / 2
+			#x = (128/2)-(41/2) + self.offset
+			x = (thumbnailRect.width() / 2) - 20 + self.offset
+			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
+			painter.setRenderHint(QtGui.QPainter.Antialiasing)
+			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+				painter.drawPixmap(x, y, self._playIcon)
+			else:
+				painter.drawPixmap(x, y, self._playIconInactive)
+		painter.end()
+
+	def _paintThumbnail(self, painter, x, y, w, h):
 		thumbnail = self._version['thumbnail']
+
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
 			if '%' in img:
 				img = img % 64
 			pixmap = QtGui.QPixmap(img)
 			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
-			                .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		                    .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
-			painter.drawPixmap(x + self.offset,
-		                       y + self.offset,
-		                       pixmap)
-
-		self._paintShotName(painter, x, y, w)
-		self._paintVersionInfo(painter, pixmap.width())
-
-		if self._hover:
-			x = (128/2)-(41/2) + self.offset
-			painter.setRenderHint(QtGui.QPainter.Antialiasing)
-			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-				painter.drawPixmap(x,22, self._play_icon)
-			else:
-				painter.drawPixmap(x,22, self._play_icon_inactive)
-		painter.end()
+			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
+			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
+			return pixmap
 
 
-	def _paintShotName(self, painter, x, y, w):
+	def _paintShotName(self, painter, x, y, w, h):
 		painter.save()
 		painter.setPen(self._painting['shotNamePen'])
 		painter.setFont(self._painting['shotNameFont'])
@@ -820,7 +842,7 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		text = self._version['code']
 
 		# Ellide text from left, since usually that will be the shot name
-		rect = self._shotNameRect()
+		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
 		elided  = metrics.elidedText(self._version['code'],
@@ -830,13 +852,9 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		painter.restore()
 
 
-	def _paintVersionInfo(self, painter, thumbnailWidth):
+	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
-		x,y,w,ht = self._versionInfoRect(thumbnailWidth)
-
-		painter.drawText(x, y-20, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-		                 str(self.width()))
+		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
@@ -853,18 +871,37 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 				         frames)
 
 
-	def _shotNameRect(self, rect=None):
-		rect = rect or self.rect()
+	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config
-		if cnf['showThumbnails']:
-			y = rect.y() + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		if cnf['titleTop']:
+			y += 4
 		else:
-			y = rect.y() + cnf['shotBoxSpacing']
-		return QtCore.QRect(rect.x() + 3, y,  self.width(),  16)
+			if cnf['showThumbnails']:
+				y += cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+			else:
+				y += cnf['shotBoxSpacing']
+		return QtCore.QRect(x + cnf['offsetLeft'],
+		                    y + cnf['offsetTop'], w,  16)
 
-	def _versionInfoRect(self, thumbnailWidth):
-		return (thumbnailWidth+15, self.offset+18, 200, 20)
+	def _thumbnailRect(self, pixmap, x, y, w, h):
+		cnf = self.config
+		pixw, pixh = pixmap.width(), pixmap.height()
+		if cnf['titleTop']:
+			return QtCore.QRect(x + cnf['offsetLeft'],
+			                    y + cnf['offsetTop'] + 25,
+				                pixw, pixh)
+		else:
+			return QtCore.QRect(x + self.offset,
+				                y + self.offset,
+				                pixw, pixh)
 
+
+	def _versionInfoRectNumbers(self, thumbnailWidth):
+		cnf = self.config
+		if cnf['titleTop']:
+			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'] + 25, 200, 20)
+		else:
+			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
 
 	def playCommand(self):
 		import qshot.gui.main_config as main_config
@@ -909,6 +946,35 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 			datestring = date.strftime('%B %d, %Y')
 			datestring = datestring.replace(', 2017','')
 		return datestring
+
+
+	# Shotgun Tank:
+	def enterEvent(self, event):
+		"""
+		Fires when the mouse enters the widget space
+		"""
+		QtGui.QPushButton.enterEvent(self, event)
+		#if self._playable:
+		self._hover = True
+		self.repaint()
+
+	def leaveEvent(self, event):
+		"""
+		Fires when the mouse leaves the widget space
+		"""
+		QtGui.QPushButton.leaveEvent(self, event)
+		#if self._playable:
+		self._hover = False
+		self.repaint()
+
+	def mousePressEvent(self, event):
+		"""
+		Fires when the mouse is pressed
+		"""
+		QtGui.QPushButton.mousePressEvent(self, event)
+		#if self._playable and self._hover:
+		self.playLinkedVersion.emit(self)
+
 
 # ******************************************************************************
 
