@@ -139,13 +139,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _build(self):
 		tm = time.time()
-
-
 		self.pageLoader = PageLoader(self)
-
-		# INIT SUPER
-		#qtwindow.MainWindow.__init__(self, parent, **kwargs)
-
 
 		# make sure database connection works. If not, an error message will be
 		# shown, and the mainWindow won't be built
@@ -173,14 +167,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.restoreWindowSettings()
 
-		# SET UP SIGNALS AND STUFF
+		# Set up signals and hotkeys
 		self._setupSignals()
 		self._setup_page_signals()
-		#self._setup_database_error_callbacks()
 		self._setupHotkeys()
 
 		# select what to show initially
-
 		self.setProject(setPage=False)
 		self.pageLoader._setInitialPage()
 		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
@@ -189,8 +181,9 @@ class QshotWindow(qtwindow.MainWindow):
 		# Show tooltips when hovering, even if window doesn't have focus
 		self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
-		# Don't animate combo dropdown
-		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
+		# Don't animate combo dropdown - actually this isn't on, because it made
+		# some custom combo widgets fail. Can't remember which ones...
+		#QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)

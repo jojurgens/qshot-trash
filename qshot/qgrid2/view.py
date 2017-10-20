@@ -1499,8 +1499,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		# supposed to do - probably expand children when multi grouping. They made Qt
 		# go completely crazy, with onExpandCollapse() getting called thousands of
 		# times. Look in the Git log for the original code - 2017-10-20.
-		self.collapsed.connect(self.onCollapse)
-		self.expanded.connect(self.onExpand)
+		##self.collapsed.connect(self.onCollapse)
+		##self.expanded.connect(self.onExpand)
 
 		# DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
 		# rather than on every cell, but it ain't working  properly

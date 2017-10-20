@@ -100,16 +100,6 @@ class DababaseConfig:
 			mysql_port = 3306
 			mysql_test_database = True
 
-##		# Qman, when acessed over the web (outside Qvisten's network)
-##		elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum'):
-##			mysql_hostname = '80.241.87.189'
-##			mysql_user = 'Qvisten'
-##			with open(r'C:\qvisten_pipeline\qshot\work\bench'r'mark_gui.py', 'r') as f:
-##				mysql_password = f.read().strip().decode('ro''t13')
-##			mysql_port = 3306
-##			mysql_test_database = False
-##			print 'QVISTEN USER'
-
 		elif _TEST_DB:
 			# Jo's Qvisten machine
 			mysql_hostname = 'localhost'
@@ -128,10 +118,10 @@ class DababaseConfig:
 
 		mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 			         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
-##		print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
-##		if mysql_hostname in ('stasjon70','localhost'):
-##			import warnings
-##			warnings.warn('Using test database')
+		print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
+		if mysql_hostname in ('stasjon70','localhost'):
+			import warnings
+			warnings.warn('Using test database')
 
 	@classmethod
 	def get_config(cls):
@@ -154,39 +144,6 @@ if 'pythonw' not in sys.executable:
 	print(DababaseConfig.mysql_url)
 
 
-##def force_qvisten():
-##	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
-##	mysql_hostname = '80.241.87.189'
-##	mysql_user = 'Qvisten'
-##	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-##	mysql_port = 3307
-##	mysql_test_database = False
-##
-##	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
-
-# Ohnly used by C:\qvisten_pipeline\qshot-dev\tests\_tst_sql_model__events.py
-##def force_debug_db():
-##	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
-##	mysql_hostname = 'stasjon70'
-##	mysql_user = 'root'
-##	mysql_password = 'a'
-##	mysql_port = 3307
-##	mysql_test_database = True
-##
-##	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
-##	print 'USING TEST DATABASE', mysql_url
-
-
-
-# avoid annoying deprecation warning from MySqlDb in Python 2.6
-##import warnings as _war
-##_war.filterwarnings('ignore', '.*the sets module is deprecated.*',
-##                    DeprecationWarning, 'MySQLdb')
-
-
-
 # ------------------------------------------------------------------------------
 
 def _QT(): pass
@@ -200,7 +157,7 @@ import sys, time, os
 ROOTDIR = os.path.dirname(__file__)
 
 _executable = sys.executable.lower()
-QT_VERSION = 'PyQt5' #if 'qt5' in _executable else 'PyQt4'
+QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
 
 if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py

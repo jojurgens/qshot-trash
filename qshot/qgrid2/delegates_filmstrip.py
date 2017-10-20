@@ -1402,15 +1402,17 @@ if 1:
 				thumbOrigWidth = thumbnail['sizes'][0][0]
 				thumbOrigHeight = thumbnail['sizes'][0][1]
 
-		thumbSizes = thumbnail['sizes'][-1]
-		if isinstance(thumbSizes, (list,tuple)):
-			raise Exception('sdslkdlskdlskd') # py3 > not supported between instances of 'int' and 'list'
-		if RECT.width() > thumbnail['sizes'][-1]:
-			if isinstance(thumbnail['sizes'][-1], int):
-				thumbOrigWidth = thumbnail['sizes'][-1]
+		thumbSize = thumbnail['sizes'][-1]
+		if isinstance(thumbSize, (list,tuple)):
+			# Some thumbnail configs have just [(w, h)] - Project, for example,
+			# instead of a list of possible sizes.
+			thumbSize = thumbSize[0]
+		if RECT.width() > thumbSize:
+			if isinstance(thumbSize, int):
+				thumbOrigWidth = thumbSize
 				thumbOrigHeight = None
 			else:
-				thumbOrigWidth, thumbOrigHeight = thumbnail['sizes'][-1]
+				thumbOrigWidth, thumbOrigHeight = thumbSize
 		else:
 			for size in thumbnail['sizes']:
 				if isinstance(size, int):

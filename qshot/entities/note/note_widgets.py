@@ -1003,7 +1003,7 @@ class _NoteLabel(QtGui.QLabel):
 
 def show_popup_message(parent, what, lines, timeout=4000):
 	popupParent = parent
-	popup = parent.NoteApp.showPopupThing('Step not set', parent=popupParent,
+	popup = parent.NoteApp.gui.showPopupThing('Step not set', parent=popupParent,
 	                                      point=False, closable=True)
 
 	subjectLine = parent.DADDY.newNoteBox.f_subject
