@@ -166,9 +166,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	if IN_OUT_REFACTOR:
-		reload(qshot_playlist)
+		if 'qshot-dev' in __file__:
+			reload(qshot_playlist)
 		return qshot_playlist.get_playlist_from_shotlist(**locals())
-	# REMOVED March 17 2016:
 
 if BETA:
 	def resolve_version_paths(version, playback_format='proxy'):
@@ -358,8 +358,12 @@ class PlayList(sdict):
 			import qshot.programs.rv.session as session
 			self.cuts = []
 			for shot in INPUT:
-				# I think setting command_string is redundant here; we dont use that with session files
-				## self.set_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
+				# BUG OF THE MONTH: Disabled setting shotstring in 2.6.9 when
+				# using rv sessions, since it's completely rendundant.
+				# BUT set_shot_audio() is ONLY called from that method, so all
+				# of a sudden audio on Kutoppen was offset. Will just restore
+				# this method for now, and test further later
+				self.set_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
 			sessionfile = session.session(self.cuts, options=self.rv_options, rvio=rvio)
 			return sessionfile
