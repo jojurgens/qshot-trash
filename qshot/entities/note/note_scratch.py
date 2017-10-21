@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
+
 import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -233,7 +235,7 @@ class CopyPasteNote(object):
 			check_paste = pastefile.read(pickle=True)
 			if check_paste != copied_note:
 				qshot.DEBUG['copy_note'] = copied_note
-				print Exception('saved paste doesnt match copied note')
+				print('saved paste doesnt match copied note')
 		try:
 			do_it()
 		except Exception as err:
@@ -347,7 +349,6 @@ def form_isEditing(self, breakpoint=False):
 
 ##def form_checkForUnsavedChanges(self, **kwargs):
 ##	if self.fuckDirty:
-##		print 'FUCK DIRTY'
 ##		return False
 ##		reply = QtGui.QMessageBox.question(self,
 ##		                'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',

@@ -83,7 +83,6 @@ class NoteFormController(object):
 
 	def _onEditingStuff(self, what):
 		self.log.debug2(what)
-		#print "_onEditingStuff('%s')" % what
 		self._form.gui.button_save_new_note.setMinimumWidth(60)
 		self._form.gui.button_cancel.setMinimumWidth(60)
 		self.fuckDirty = what
@@ -94,7 +93,7 @@ class NoteFormController(object):
 		if what in ('edit_subject', 'edit_content') \
 		   and self._form.gui.f_subject_edit.text().strip()==(note['subject'] or '')\
 		   and self._form.gui.f_content_edit.toPlainText().strip()==(note['content'] or ''):
-			print 'subject/content stripped is same, abort'
+			self.log.debug('subject/content stripped is same, abort')
 			self._form.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff')
 		else:
 			if what in ('edit_subject','edit_content'):

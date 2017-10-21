@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+from __future__ import print_function
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)
 * Step not saved on Sequence notes, or not shown in grid
@@ -361,7 +361,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
-		print 'Built Notepanel in',round(time.time()-tm, 3)
+		print('Built Notepanel in %s' % round(time.time()-tm, 3))
 
 		return self.window
 
@@ -543,7 +543,6 @@ class NoteGuiApp(NoteApplication):
 
 	def copy_note(self):
 		self._log.info('')
-		print 'sdsdsdsdds', self, id(self)
 		from qshot.qt import QtGui,QtCore,Qt
 
 		form = self.form
@@ -674,7 +673,7 @@ class Attachments(object):
 		for i, attach in enumerate(attachment):
 			if Path(attach[0]['thumbnail_origin']).exists():
 				if Path(path).same(attach[0]['thumbnail_origin']):
-					print 'Image already added:',path
+					print('Image already added:',path)
 
 		# So far, the actual attachment data is simply the thumbnail dict.
 		# This needs to be changed in order to support video files, Rv sessions
@@ -859,13 +858,13 @@ def demoWindow():
 			widget.itemClicked.connect(self.onTocClicked)
 
 		def onTocClicked(self, item, colnum):
-			print item.text(colnum)
+			print(item.text(colnum))
 			entity = item.data(0, 0)
 			self.APP.set_context(entity, refresh_gui=True)
 
 
 	def on_note_updated(action, note):
-		print 'on_note_updated', action, note
+		print('on_note_updated', action, note)
 		dhdh = 1021
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

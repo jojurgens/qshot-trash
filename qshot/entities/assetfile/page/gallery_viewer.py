@@ -79,7 +79,7 @@ class ToolBar(mediaviewer.ToolBar):
 			self._actionGroup.addAction(st)
 
 		self._taskButton = qtw.PushButton(self, 'Set Task Status  ',
-		                            icon=qicons.shotgun.Task.getQIcon())
+		                                icon=qicons.shotgun.Task.getQIcon())
 		self._taskMenu = TaskStatusMenu(self, None)
 		self._taskButton.setMenu(self._taskMenu)
 		self.addWidget(self._taskButton)
