@@ -23,16 +23,12 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		return img['path']
 
 	def hideEvent(self, event):
-		super(MediaViewer, self).hideEvent(event)
-		if self._mainWindow:
-			self._mainWindow.setWindowTitle(self._mainWindow._windowTitle)
-			page = qshot._get_app_from_parent(self).page()
-			if self._STATUS_CHANGED:
-				page.reloadGrid()
-			grid = page.content.GRID if page.page_type=='Overview' else page.GRID
-			grid.select_rows_by_id([self.currentEntity['id']],
-			                       emit_selection_changed=True)
-			self._STATUS_CHANGED = []
+		super(GalleryViewer, self).hideEvent(event)
+		if self._STATUS_CHANGED:
+			statusdata = [{'id':id, 'status': value['code']}
+			              for id,value in self._STATUS_CHANGED]
+			self.currentParentHack.GRID.inject_update_records('status', statusdata)
+		self._STATUS_CHANGED = []
 
 	def openFile(self, rv=False):
 		import qshot.scratch
@@ -108,10 +104,18 @@ class ToolBar(mediaviewer.ToolBar):
 			self._statusActions[status].setChecked(True)
 
 	def setStatus(self, status):
-		import qshot.scratch
-		reload(qshot.scratch)
+		# hacky shit - store what statuses have been changed, so that
+		# Gallery grid can be updated when Viewer is hidden
 		self.setCheckedStatusButton(status)
-		qshot.scratch.setGalleryStatus(self, status)
+
+		parent = self.parent()
+		currentEntity = parent.currentEntity
+		currentEntity['status'] = str(status)
+		import qshot.sql.model as m
+		record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
+		record.status = status.code
+		self.signal_setStatus.emit(status.code, 0)
+		self._parentWindow._STATUS_CHANGED.append([currentEntity['id'], status])
 
 
 class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
