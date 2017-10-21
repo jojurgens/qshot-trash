@@ -12,16 +12,10 @@ class MediaViewer(imageviewer.MediaViewer):
 	def __init__(self, *args, **kwargs):
 		super(MediaViewer, self).__init__(*args, **kwargs)
 		self._STATUS_CHANGED = []
-		self._doSetImage_2016(kwargs['startAt'])
-
-	def _buildImageViewer(self, startAt):
-		self._imageViewer = imageviewer.ImageViewer(self, '', "View 1",
-		                                            parentedToMainWindow=True)
+		#self.setMedia(kwargs['startAt'])
 
 	def _addToolBar(self):
 		return ToolBar(self, self._imageViewer, self)
-#		self.toolbar.signal_set_task_value.connect(
-#	   	 	lambda x: self.signal_command.emit('set_task_value', x))
 
 	def imagePath(self, num):
 		img = self.images[num]
@@ -29,64 +23,10 @@ class MediaViewer(imageviewer.MediaViewer):
 			return img
 		return img['path']
 
-	def switchImage(self, direction):
-		num = 0
-		if direction==0:
-			num = self.currentImage - 1
-		else:
-			num = self.currentImage + 1
-
-		if num > -1 and num < len(self.images):
-			#self._imageViewer.deleteLater()
-			self._doSetImage_2016(num)
-
-	def jumpTo(self, num):
-		if num > -1 and num < len(self.images):
-			self._doSetImage_2016(num)
-
-	def _doSetImage_2016(self, num):
-		self.currentImage = num
-		self.currentEntity = self.images[num]
-
-		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
-		path = self.imagePath(num)
-		ext = os.path.splitext(path)[-1][1:]
-		if ext.lower() not in imageFormats or self.currentEntity['format']=='imseq':
-			import qshot.qt.vlc
-			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
-				self.tabWidget.setCurrentIndex(1)
-				self.vlcPlayer.openFile(path)
-			else:
-				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
-				thumbnail = self.currentEntity['thumbnail']
-				if thumbnail:
-					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
-					painter = QtGui.QPainter(pix1)
-					scale = 1.5
-					painter.drawPixmap(30, 30,
-						               (pix2.width() * scale) +30,
-						               (pix2.height() * scale) +30,
-						               pix2)
-					painter.end()
-				self._imageViewer.pixmap = pix1
-		else:
-			self._imageViewer.pixmap = QtGui.QPixmap(path)
-		#prinxt(num, self.imagePath(num))
-		self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
-		name = os.path.basename(self.imagePath(num))
-		if self.currentEntity['link_code']:
-			name = u'%s: %s' % (self.currentEntity['link_code'], name)
-
-		#self.setWindowTitle(name)
-		if self._qshotWindow:
-			self._qshotWindow.setStatusTip(name)
-			self._qshotWindow.setWindowTitle(name)
-		#print(self.currentEntity['ID'])
-
 	def hideEvent(self, event):
 		super(MediaViewer, self).hideEvent(event)
-		if self._qshotWindow:
-			self._qshotWindow.setWindowTitle(self._qshotWindow._windowTitle)
+		if self._mainWindow:
+			self._mainWindow.setWindowTitle(self._mainWindow._windowTitle)
 			page = qshot._get_app_from_parent(self).page()
 			if self._STATUS_CHANGED:
 				page.reloadGrid()
@@ -105,8 +45,6 @@ class MediaViewer(imageviewer.MediaViewer):
 			filepath_widgets.show_missing_file_warning(self, path,
 			                                           self.currentEntity['format'],
 			                                           showing_cache=False)
-
-
 
 
 class ToolBar(imageviewer.ToolBar):
@@ -156,9 +94,9 @@ class ToolBar(imageviewer.ToolBar):
 		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.addWidget(spacer)
 
-		qth.makeAction(self, 'Open', lambda *x: self._qshotWindow.openFile(),
+		qth.makeAction(self, 'Open', lambda *x: self._mainWindow.openFile(),
 		               icon=None, tooltip='Open in default Application. Shortcut: V', shortcut='v')
-		qth.makeAction(self, 'Rv', lambda *x: self._qshotWindow.openFile(rv=True),
+		qth.makeAction(self, 'Rv', lambda *x: self._mainWindow.openFile(rv=True),
 		               icon=None, tooltip='Open in Rv. Shortcut: R', shortcut='r')
 
 	def setCheckedStatusButton(self, status):
@@ -187,21 +125,21 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 
 def load(parent, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
 	app = qshot._get_app_from_parent(parent)
-	qshotWindow = app.window
-	qshotWindow._imageViewers['gallery'] = None
+	mainWindow = app.window
+	mainWindow._imageViewers['gallery'] = None
 
-	if not qshotWindow._imageViewers['gallery']:
-		imageViewer = MediaViewer(qshotWindow, images,
+	if not mainWindow._imageViewers['gallery']:
+		imageViewer = MediaViewer(mainWindow, images,
 		                          startAt = startAt,
-		                          qshotWindow = qshotWindow,
+		                          mainWindow = mainWindow,
 		                          closeOnEscapePressed=closeOnEscapePressed,
 		                          launchNewOnDoubleClick=launchNewOnDoubleClick)
 		imageViewer._attachToMainWindow()
-		qshotWindow._imageViewers['gallery'] = imageViewer
+		mainWindow._imageViewers['gallery'] = imageViewer
 		imageViewer.toolbar._taskMenu.signal_set_task_value.connect(
 	        lambda x: parent.setTaskStatus(**x))
 	else:
-		imageViewer = qshotWindow._imageViewers['gallery']
+		imageViewer = mainWindow._imageViewers['gallery']
 		#self.imageViewer.jumpTo(startAt)
 		imageViewer.images = images
 		imageViewer.startAt = startAt

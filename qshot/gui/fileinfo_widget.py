@@ -49,15 +49,17 @@ class FileInfoWidget(QtGui.QWidget):
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
 
 ##		if not QtGui.qt5:
+
+		# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
+		# same MediaViewer for the Gallery - maybe we want to do that here as well?
+		# Otherwise, we'll risk ending up with lot of VLC instances all over the
+		# place
 		self.image = imageviewer.MediaViewer(self, images, app_id=app_id)
 		self.image.setContentsMargins(0,0,0,0)
 		self.image.toolbar.hide()
 		self.image.layout().setContentsMargins(0,0,0,0)
-		#self.image.setFixedSize(320, 240)
+		#self.setMaximumWidth(700)
 
-		self.setMaximumWidth(700)
-##		else:
-##			self.image = QtGui.QWidget(self)
 		self.main_layout.addWidget(self.image)
 		self.movie = None#VideoPlayer(self, '')
 		self.main_layout.addWidget(self.text)

@@ -40,7 +40,7 @@ class Ui_Form(object):
 		self.playButton.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("sg/play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\sg\play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.playButton.setIcon(icon)
 		self.playButton.setIconSize(QtCore.QSize(25, 25))
 		self.playButton.setFlat(True)
@@ -90,7 +90,7 @@ class Ui_Form(object):
 		self.audioButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("sg/chrome_2017-10-20_20-57-35.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\sg\chrome_2017-10-20_20-57-35.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.audioButton.setIcon(icon1)
 		self.audioButton.setIconSize(QtCore.QSize(25, 25))
 		self.audioButton.setFlat(True)
@@ -142,7 +142,7 @@ class Ui_Form(object):
 		self.fullScreenButton.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("sg/fullscreenOff.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\sg\fullscreenOff.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.fullScreenButton.setIcon(icon2)
 		self.fullScreenButton.setIconSize(QtCore.QSize(25, 25))
 		self.fullScreenButton.setFlat(True)
@@ -155,7 +155,7 @@ class Ui_Form(object):
 		self.tolsButton.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("sg/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\sg\tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.tolsButton.setIcon(icon3)
 		self.tolsButton.setIconSize(QtCore.QSize(25, 25))
 		self.tolsButton.setFlat(True)

@@ -789,27 +789,57 @@ class ToolBar(QtGui.QToolBar):
 				action.setEnabled(which=='image')
 
 
+STACKLAYOUT = 1
+if STACKLAYOUT:
+	class ViewersStackedLayout(QtGui.QStackedWidget):
+		switchedViewer = QtCore.Signal(str)
+		def __init__(self, parent, imageViewer, vlcPlayer):
+			super(ViewersStackedLayout, self).__init__(parent)
+			self._imageViewer = imageViewer
+			self._vlcPlayer = vlcPlayer
+			self.addWidget(self._imageViewer)
+			self.addWidget(self._vlcPlayer)
+			self.currentChanged.connect(self.onChange)
 
+		def onChange(self, tabnum):
+			if tabnum==0:
+				self._vlcPlayer.pause()
+				self.switchedViewer.emit('image')
+			else:
+				self.switchedViewer.emit('movie')
 
-class ViewersStackedWidget(QtGui.QTabWidget):
-	switchedViewer = QtCore.Signal(str)
-	def __init__(self, parent, imageViewer, vlcPlayer):
-		super(ViewersStackedWidget, self).__init__(parent)
-		self._imageViewer = imageViewer
-		self.vlcPlayer = vlcPlayer
-		self.addTab(self._imageViewer, 'Image Viewer')
-		self.addTab(self.vlcPlayer, 'Movie Player')
-		self.currentChanged.connect(self.onChange)
+		def hideEvent(self, event):
+			self._vlcPlayer.pause()
+			super(ViewersStackedLayout, self).hideEvent(event)
+else:
+	class ViewersTabWidget(QtGui.QTabWidget):
+		switchedViewer = QtCore.Signal(str)
+		def __init__(self, parent, imageViewer, vlcPlayer):
+			super(ViewersTabWidget, self).__init__(parent)
+			self._imageViewer = imageViewer
+			self.vlcPlayer = vlcPlayer
+			self.addTab(self._imageViewer, 'Image Viewer')
+			self.addTab(self.vlcPlayer, 'Movie Player')
+			self.currentChanged.connect(self.onChange)
 
-	def onChange(self, tabnum):
-		if tabnum==0:
+		def onChange(self, tabnum):
+			if tabnum==0:
+				self.vlcPlayer.pause()
+				self.switchedViewer.emit('image')
+			else:
+				self.switchedViewer.emit('movie')
+
+		def hideEvent(self, event):
 			self.vlcPlayer.pause()
-			self.switchedViewer.emit('image')
-		else:
-			self.switchedViewer.emit('movie')
+			super(ViewersTabWidget, self).hideEvent(event)
+
 
 class MediaViewer(QtGui.QWidget):
 	"""Sample app to test the :class:`ImageViewer` class."""
+	# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
+	# same MediaViewer for the Gallery - maybe we want to do that here as well?
+	# Otherwise, we'll risk ending up with lot of VLC instances all over the
+	# place
 	closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
 
@@ -824,6 +854,7 @@ class MediaViewer(QtGui.QWidget):
 		self._app_id = app_id
 		self._qshotWindow = qshotWindow
 		self.currentImage = startAt
+		self._firstShow = False
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MediaViewer, self).__init__(parent)
@@ -839,6 +870,7 @@ class MediaViewer(QtGui.QWidget):
 		                                "View 1",
 		                                parentedToMainWindow=self._qshotWindow is not None)
 		self._imageViewer.enableHandDrag(True)
+		##self._imageViewer.fitToWindow(force=True)
 		##self._imageViewer.transformChanged.connect(self.transformChanged)
 		##self._imageViewer.scrollChanged.connect(self.scrollChanged)
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
@@ -852,9 +884,13 @@ class MediaViewer(QtGui.QWidget):
 		#self.vlcPlayer.setStyleSheet('background:rgb(65,65,65)')
 		#layout.addWidget(self.player)
 
-		self.tabWidget = ViewersStackedWidget(self, self._imageViewer, self.vlcPlayer)
-		self.tabWidget.switchedViewer.connect(self.toolbar.switchedViewer)
-		layout.addWidget(self.tabWidget)
+		if STACKLAYOUT:
+			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
+			#layout.addLayout(self.stackedLayout)
+		else:
+			self.stackedLayout = ViewersTabWidget(self, self._imageViewer, self.vlcPlayer)
+		layout.addWidget(self.stackedLayout)
+		self.stackedLayout.switchedViewer.connect(self.toolbar.switchedViewer)
 
 		self.eventCounter = 0
 
@@ -920,7 +956,7 @@ class MediaViewer(QtGui.QWidget):
 		if ext.lower() not in imageFormats or isImSeq:
 			import qshot.qt.vlc
 			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
-				self.tabWidget.setCurrentIndex(1)
+				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
 			else:
 				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
@@ -936,7 +972,7 @@ class MediaViewer(QtGui.QWidget):
 					painter.end()
 				self._imageViewer.pixmap = pix1
 		else:
-			self.tabWidget.setCurrentIndex(0)
+			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 
 		try:
@@ -961,6 +997,11 @@ class MediaViewer(QtGui.QWidget):
 	def pausePlayback(self):
 		self.vlcPlayer.pause()
 
+	def showEvent(self, event):
+		super(MediaViewer, self).showEvent(event)
+		if not self._firstShow:
+			self._imageViewer.fitToWindow(force=True)
+			self._firstShow = True
 	# ------------------------------------------------------------------
 
 	#overriden events
