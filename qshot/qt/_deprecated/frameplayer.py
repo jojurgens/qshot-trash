@@ -373,6 +373,7 @@ if __name__=='__main__':
 	import sys
 
 	from PyQt4 import QtGui
+	from  qshot import Path
 	app = QtGui.QApplication(sys.path)
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
@@ -383,16 +384,7 @@ if __name__=='__main__':
 	mainWidget.show()
 
 	playlist = []
-	for p in (
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s003.0\take\q009-0_s003-0.dgn\q009-0_s003-0_Take_anim1-t1\q009-0_s003-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s004.0\take\q009-0_s004-0.dgn\q009-0_s004-0_Take_anim1-t1\q009-0_s004-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s006.0\take\q009-0_s006-0.dgn\q009-0_s006-0_Take_anim1-t1\q009-0_s006-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s007.0\take\q009-0_s007-0.dgn\q009-0_s007-0_Take_anim1-t1\q009-0_s007-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s009.0\take\q009-0_s009-0.dgn\q009-0_s009-0_Take_anim1-t1\q009-0_s009-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s010.0\take\q009-0_s010-0.dgn\q009-0_s010-0_Take_anim1-t1\q009-0_s010-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s011.0\take\q009-0_s011-0.dgn\q009-0_s011-0_Take_anim1-t1\q009-0_s011-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s012.0\take\q009-0_s012-0.dgn\q009-0_s012-0_Take_anim1-t1\q009-0_s012-0_anim1-t1_feed\hq'):
-		from qshot import Path
+	for p in [r'S:\pipeline\test_projects\hsm_demo_media\HSM\HSM_SATL_0010\TD']:
 		frames = Path(p).files('*.jpg')
 		frames = map(str, frames)
 		frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
