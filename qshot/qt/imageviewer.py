@@ -21,9 +21,9 @@ import sys
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.vlc.gui as vlcgui
+import qshot.qt.vlc as vlc
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
-PARENT_TO_MAIN_WINDOW = True
+
 # ====================================================================
 
 class SynchableGraphicsView(QtGui.QGraphicsView):
@@ -146,18 +146,6 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 
 	# ------------------------------------------------------------------
 
-##    def wheelEvent(self, wheelEvent):
-##        """Overrides the wheelEvent to handle zooming.
-##
-##        :param QWheelEvent wheelEvent: instance of |QWheelEvent|"""
-##        assert isinstance(wheelEvent, QtGui.QWheelEvent)
-##        self.wheelNotches.emit(wheelEvent.delta() / 240.0)
-####        if wheelEvent.modifiers() & QtCore.Qt.ControlModifier:
-####            self.wheelNotches.emit(wheelEvent.delta() / 240.0)
-####            wheelEvent.accept()
-####        else:
-####            super(SynchableGraphicsView, self).wheelEvent(wheelEvent)
-
 	def wheelEvent(self, wheelEvent):
 		#print(wheelEvent.delta())
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
@@ -188,8 +176,6 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 			self.mousePressPos  = event.pos().x()
 		else:
 			super(SynchableGraphicsView, self).mouseMoveEvent(event)
-
-
 
 	def keyReleaseEvent(self, keyEvent):
 		"""Overrides to make sure key release passed on to other classes.
@@ -303,9 +289,9 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 
 		:param t: the transform to dump
 		:param str padding: each line is preceded by padding"""
-##        print("%s%5.3f %5.3f %5.3f" % (padding, t.m11(), t.m12(), t.m13()))
-##        print("%s%5.3f %5.3f %5.3f" % (padding, t.m21(), t.m22(), t.m23()))
-##        print("%s%5.3f %5.3f %5.3f" % (padding, t.m31(), t.m32(), t.m33()))
+		# print("%s%5.3f %5.3f %5.3f" % (padding, t.m11(), t.m12(), t.m13()))
+		# print("%s%5.3f %5.3f %5.3f" % (padding, t.m21(), t.m22(), t.m23()))
+		# print("%s%5.3f %5.3f %5.3f" % (padding, t.m31(), t.m32(), t.m33()))
 
 
 class ImageViewer(QtGui.QFrame):
@@ -348,16 +334,6 @@ class ImageViewer(QtGui.QFrame):
 		self._view.scrollChanged.connect(self.scrollChanged)
 		self._view.wheelNotches.connect(self.handleWheelNotches)
 
-##        gridSize = 10
-##        backgroundPixmap = QtGui.QPixmap(gridSize*2, gridSize*2)
-##        backgroundPixmap.fill(QtGui.QColor(77,77,77))
-##        painter = QtGui.QPainter(backgroundPixmap)
-##        backgroundColor = QtGui.QColor(60,60,60)
-##        painter.fillRect(0, 0, gridSize, gridSize, backgroundColor)
-##        painter.fillRect(gridSize, gridSize, gridSize, gridSize, backgroundColor)
-##        painter.end()
-##
-##        self._scene.setBackgroundBrush(QtGui.QBrush(backgroundPixmap))
 		self._view.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
 
 		self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
@@ -366,20 +342,8 @@ class ImageViewer(QtGui.QFrame):
 				pixmap = QtGui.QPixmap(pixmap)
 			self.pixmap = pixmap
 
-##        rect = self._scene.addRect(QtCore.QRectF(0, 0, 100, 100),
-##                                   QtGui.QPen(QtGui.QColor("red")))
-##        rect.setZValue(1.0)
-
 		self.mainLayout = layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0, 0, 0, 0)
-		#layout.setSpacing(0)
-
-##        self._label = QtGui.QLabel()
-##        #self._label.setFrameStyle(QtGui.QFrame.Panel | QtGui.QFrame.Raised)
-##        self._label.setFrameStyle(QtGui.QFrame.Panel)
-##        self._label.setAutoFillBackground(True);
-##        self._label.setBackgroundRole(QtGui.QPalette.ToolTipBase)
-##        self.viewName = name
 
 		layout.addWidget(self._view)
 		#layout.addWidget(self._label, 0, 0, QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
@@ -627,7 +591,6 @@ class ImageViewer(QtGui.QFrame):
 
 		:param bool anchorToMouse: ``True`` when zooming is done by dragging
 		                    across the mouse cursor across the image"""
-##		print('scaleImage', factor)
 		if not self._pixmapItem.pixmap():
 			return
 		self.SCALED = True
@@ -766,11 +729,6 @@ class ImageViewer(QtGui.QFrame):
 			self.fitToWindow(True)
 		else:
 			self.parent().showFullScreen()
-##        if self._view.isFullScreen() or escape:
-##            self._view.showNormal()
-##            self.fitToWindow(True)
-##        else:
-##            self._view.showFullScreen()
 
 # ====================================================================
 
@@ -849,19 +807,21 @@ class MainWindow(QtGui.QWidget):
 		layout.setSpacing(0)
 		self.setLayout(layout)
 
-##		self.readSettings()
-		#self._buildImageViewer(startAt)
-
 		self._imageViewer = ImageViewer(self,
 		                                self.imagePath(startAt),
 		                                "View 1",
 		                                parentedToMainWindow=self._qshotWindow is not None)
+		self._imageViewer.enableHandDrag(True)
+		##self._imageViewer.transformChanged.connect(self.transformChanged)
+		##self._imageViewer.scrollChanged.connect(self.scrollChanged)
+		self._imageViewer._view.wheelChange.connect(self.switchImage)
+
 		# FIXME: Stupid toolbar belongs to this class. SHould be in ImageViewer class
 		self.toolbar = self._addToolBar()
 		self.toolbar.wheelChange.connect(self.switchImage)
 		self._imageViewer.mainLayout.insertWidget(0, self.toolbar)
 
-		self.vlcPlayer = vlcgui.PlayerWidget(self)
+		self.vlcPlayer = vlc.PlayerWidget(self)
 		#self.vlcPlayer.setStyleSheet('background:rgb(65,65,65)')
 		#layout.addWidget(self.player)
 
@@ -870,28 +830,7 @@ class MainWindow(QtGui.QWidget):
 		self.tabWidget.addTab(self.vlcPlayer, 'Kuk')
 		layout.addWidget(self.tabWidget)
 
-		if WITH(self._imageViewer):
-			#layout.addWidget(self._imageViewer)
-
-			#self._imageViewer.sceneChanged.connect(self.sceneChanged)
-			self._imageViewer.transformChanged.connect(self.transformChanged)
-			self._imageViewer.scrollChanged.connect(self.scrollChanged)
-			self._imageViewer._view.wheelChange.connect(self.switchImage)
-			self._imageViewer.enableHandDrag(True)
-
-
-		#self.
-		#self._imageViewer.enableScrollBars(True)
-		#self._imageViewer.enableHandDrag(True)
-
-		#self.createActions()
-		#self.createMenus()
-
 		self.eventCounter = 0
-
-##	def _buildImageViewer(self, startAt):
-##		self._imageViewer = ImageViewer(self, self.imagePath(startAt), "View 1",
-##		                                parentedToMainWindow=self._qshotWindow is not None)
 
 	# ------------------------------------------------------------------
 
@@ -970,32 +909,14 @@ class MainWindow(QtGui.QWidget):
 		#       r.width(), r.height()))
 		self.eventCounter += 1
 
-	@QtCore.pyqtSlot()
-	def transformChanged(self):
-		"""Triggered when the underlying view has been scaled, translated,
-		or rotated.
+		if self._qshotWindow:
+			self._qshotWindow.setStatusTip(name)
+			self._qshotWindow.setWindowTitle(name)
+		else:
+			self.setWindowTitle(name)
 
-		In practice, only scaling occurs."""
-		#prinxt("%3d transform changed = " % self.eventCounter)
-		self._imageViewer.dumpTransform()
-		self.eventCounter += 1
 
-	@QtCore.pyqtSlot()
-	def scrollChanged(self):
-		"""Triggered when the views scrollbars have changed."""
-		hbar = self._imageViewer._horizontalScrollBar
-		hpos = hbar.value()
-		hmin = hbar.minimum()
-		hmax = hbar.maximum()
 
-		vbar = self._imageViewer._verticalScrollBar
-		vpos = vbar.value()
-		vmin = vbar.minimum()
-		vmax = vbar.maximum()
-
-		#prinxt("%3d scroll changed h=(%d,%d,%d) v=(%d,%d,%d)" %
-		#      (self.eventCounter, hpos,hmin,hmax, vpos,vmin,vmax))
-		self.eventCounter += 1
 
 	# ------------------------------------------------------------------
 
@@ -1028,167 +949,6 @@ class MainWindow(QtGui.QWidget):
 ##            keyEvent.ignore()
 ##            super(MainWindow, self).keyReleaseEvent(keyEvent)
 
-	def showEvent(self, event):
-		"""Overrides close event to save application settings.
-
-		:param QEvent event: instance of |QEvent|"""
-		self._imageViewer.fitToWindow()
-		event.accept()
-
-	def closeEvent(self, event):
-		"""Overrides close event to save application settings.
-
-		:param QEvent event: instance of |QEvent|"""
-		event.accept()
-		self.closed.emit()
-		self.showNormal()
-##		self.writeSettings()
-		self.hide()
-
-# writeSettings is redundant, since we're shoing this inside main Qshot window.
-# Maybe we'll need it again, bit wasn't working anyway
-####    def hideEvent(self, event):
-####        """Overrides close event to save application settings.
-####
-####        :param QEvent event: instance of |QEvent|"""
-####        self.writeSettings()
-####        event.accept()
-##
-##	# ------------------------------------------------------------------
-##
-##	def writeSettings(self):
-##		"""Write application settings."""
-##		if self._app_id:
-##			settings = QtCore.QSettings(*self._app_id)
-##			settings.beginGroup('imageViewer')
-##			settings.setValue('imageViewer_pos', self.pos())
-##			settings.setValue('imageViewer_size', self.size())
-##			#settings.setValue('windowgeometry', self.saveGeometry())
-##			#settings.setValue('windowstate', self.saveState())
-##			settings.endGroup()
-##
-##	def readSettings(self):
-##		"""Read application settings."""
-##		return
-####		if self._app_id:
-####			settings = QtCore.QSettings(*self._app_id)
-####			settings.beginGroup('imageViewer')
-####			pos  = settings.value('imageViewer_pos',  QtCore.QPoint(200, 200))
-####			size = settings.value('imageViewer_size', QtCore.QSize(800, 800))
-####			try:
-####				self.move(pos)
-####				self.resize(size)
-####			except:
-####				print 'Applying saved settings failed:'
-####				print repr(err)
-####			settings.endGroup()
-######        if settings.contains('windowgeometry'):
-######            self.restoreGeometry(settings.value('windowgeometry'))
-######        if settings.contains('windowstate'):
-######            self.restoreState(settings.value('windowstate'))
-####		#settings.endGroup()
-
-
-
-#    sys.exit(app.exec_())
-
-##def imageWindow(parent, paths):#, maxWidth, maxHeight):
-####    pixmap = QtGui.QPixmap(path)
-####    if (not pixmap or
-####        pixmap.width()==0 or pixmap.height==0):
-####        print('File "%s" is not an image file that Qt can open.' % path)
-####        return
-##
-##	#QtCore.QSettings.setDefaultFormat(QtCore.QSettings.IniFormat)
-##
-##	mainWin = MainWindow(None, paths)
-##	#mainWin.setWindowTitle(os.path.basename(path))
-##	#mainWin.readSettings()
-##
-####    w, h = pixmap.width(), pixmap.height()
-####    if  w <= maxWidth and h <= maxHeight:
-####        mainWin.resize(w, h)
-####    else:
-####        if w > h:
-####            scaleFactor = w / maxWidth
-####            w = maxWidth
-####            h = h/scaleFactor
-####            print (w, h, scaleFactor)
-####        else:
-####            scaleFactor = h / maxHeight
-####            h = maxHeight
-####            w = w/scaleFactor
-####            print (w, h, scaleFactor)
-####    mainWin.resize(w,h)
-##	#mainWin.show()
-##	#mainWin._imageViewer.fitToWindow()
-##	return mainWin
-
-
-##class MainWindow(MainWindow):
-##	def __init__(self, parent, qshotWindow = None,
-##	             closeOnEscapePressed=False,
-##	             launchNewOnDoubleClick=False,
-##	             app_id=None):
-##		""":param QPixmap pixmap: |QPixmap| to display"""
-##		self.DICT = self.__dict__
-##		self._qshotWindow = qshotWindow
-##		QtGui.QWidget.__init__(self, parent)
-##
-##		layout = QtGui.QVBoxLayout(self)
-##		layout.setContentsMargins(0,0,0,0)
-##		layout.setSpacing(0)
-##		self.setLayout(layout)
-##
-##		import qshot.qt.vlc.gui as vlcgui
-##		self.player = vlcgui.PlayerWidget(self)
-##		layout.addWidget(self.player)
-
-if PARENT_TO_MAIN_WINDOW:
-	def load(what, parent, images, startAt, closeOnEscapePressed=True,
-	         launchNewOnDoubleClick=False):
-		assert isinstance(images, (list, tuple))
-		app = qshot._get_app_from_parent(parent)
-		qshotWindow = app.window
-		if not qshotWindow._imageViewers.get(what):
-			import time;tm = time.time()
-			imageViewer = MainWindow(parent, images, startAt,
-			                         qshotWindow = qshotWindow,
-			                         closeOnEscapePressed=closeOnEscapePressed,
-			                         launchNewOnDoubleClick=launchNewOnDoubleClick)
-			imageViewer._attachToMainWindow()
-			qshotWindow._imageViewers[what] = imageViewer
-			print('------------------------IMAGEVIEWER', round(time.time()-tm, 3))
-		else:
-			imageViewer = qshotWindow._imageViewers[what]
-			imageViewer.images = images
-			imageViewer.startAt = startAt
-			imageViewer.jumpTo(startAt)
-			imageViewer.raise_()
-			imageViewer._imageViewer.fitToWindow(force=True)
-			imageViewer._showInMainWindow()
-
-		return imageViewer
-##else:
-##	def load(what, parent, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
-##		if not owner.imageViewer:
-##			#import qshot.qt.imageviewer as imageviewer
-##
-##			owner.imageViewer = MainWindow(None, images, startAt,
-##			                               closeOnEscapePressed=closeOnEscapePressed,
-##			                               launchNewOnDoubleClick=launchNewOnDoubleClick)
-##			owner.imageViewer.resize(1000, 800)
-##			owner.imageViewer.show()
-##		else:
-##			#self.imageViewer.jumpTo(startAt)
-##			owner.imageViewer.images = images
-##			owner.imageViewer.startAt = startAt
-##			owner.imageViewer.jumpTo(startAt)
-##			owner.imageViewer.raise_()
-##			owner.imageViewer._imageViewer.fitToWindow(force=True)
-##			owner.imageViewer.show()
-##		return owner.imageViewer
-
 
 def WITH(x):
 	return True
@@ -1198,53 +958,5 @@ if __name__ == '__main__':
 	from qshot.qt.launch import launch
 	launch(MainWindow, parent=None,
 		   images=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
-	               r'"C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov"'],
+	               r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov'],
 		   dark=True)
-##
-##    app = QtGui.QApplication(sys.argv)
-##    win = imageWindow(None, Path(r"D:\Google Drive\pix").files('*.jpg'))
-##    win.show()
-##    win._imageViewer.fitToWindow()
-##    app.exec_()
-
-
-"""
-    def mousePressEvent(self, event):
-#		prinxt "self.image.width() = %d" % self.image.width()
-#		prinxt "self.image.height() = %d" % self.image.height()
-#		prinxt "self.image.size() = %s" % self.image.size()
-#		prinxt "self.size() = %s" % self.size()
-#		prinxt "event.pos() = %s" % event.pos()
-	if event.button() == QtCore.Qt.LeftButton:
-	    self.lastPoint = event.pos()
-	    self.scribbling = True
-
-    def mouseMoveEvent(self, event):
-	    if (event.buttons() & QtCore.Qt.LeftButton) and self.scribbling:
-		    self.drawLineTo(event.pos())
-
-    def mouseReleaseEvent(self, event):
-	    if event.button() == QtCore.Qt.LeftButton and self.scribbling:
-		    self.drawLineTo(event.pos())
-		    self.scribbling = False
-"""
-
-
-"""
-http://stackoverflow.com/questions/19113532/qgraphicsview-zooming-in-and-out-under-mouse-position-using-mouse-wheel
-	def wheelEvent(self, evt):
-		#Remove possible Anchors
-		self.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
-		self.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
-		#Get Scene Pos
-		target_viewport_pos = self.mapToScene(evt.pos())
-		#Translate Scene
-		self.translate(target_viewport_pos.x(),target_viewport_pos.y())
-		# ZOOM
-		if evt.delta() > 0:
-			self.zoomFactor = (1.2)
-		else:
-			self.zoomFactor = (0.83333)
-		# Translate back
-		self.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
-"""
