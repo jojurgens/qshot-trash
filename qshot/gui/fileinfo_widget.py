@@ -44,24 +44,20 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.setTabStopWidth(30)
 
 		tm = time.time()
-		import qshot.qt.imageviewer as imageviewer
-		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
-		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
-
+		import qshot.qt.mediaviewer as mediaviewer
 ##		if not QtGui.qt5:
 
 		# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
 		# same MediaViewer for the Gallery - maybe we want to do that here as well?
 		# Otherwise, we'll risk ending up with lot of VLC instances all over the
 		# place
-		self.image = imageviewer.MediaViewer(self, images, app_id=app_id)
-		self.image.setContentsMargins(0,0,0,0)
-		self.image.toolbar.hide()
-		self.image.layout().setContentsMargins(0,0,0,0)
+		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app_id=app_id)
+		self.mediaViewer.setContentsMargins(0,0,0,0)
+		self.mediaViewer.toolbar.hide()
+		self.mediaViewer.layout().setContentsMargins(0,0,0,0)
 		#self.setMaximumWidth(700)
 
-		self.main_layout.addWidget(self.image)
-		self.movie = None#VideoPlayer(self, '')
+		self.main_layout.addWidget(self.mediaViewer)
 		self.main_layout.addWidget(self.text)
 		self.main_layout.addWidget(self.treewidget)
 
@@ -71,17 +67,16 @@ class FileInfoWidget(QtGui.QWidget):
 
 	def showWidget(self, which):
 		self.text.setVisible(which=='text')
-		if self.movie:
-			self.movie.setVisible(which=='movie')
-		self.image.setVisible(which=='image')
+		self.mediaViewer.setVisible(which=='mediaViewer')
 		self.treewidget.setVisible(which=='treewidget')
 
 	def load(self, path):
 		if os.path.isdir(path):
 			return True
 		pth = path.lower()
-		path = path
-		self.image.pausePlayback()
+		path = Path(path)
+		ext = path.ext
+		self.mediaViewer.pausePlayback()
 
 		if pth.endswith('take.xml'):
 			import qshot.programs.dragon.xml_read as xml_read
@@ -97,11 +92,11 @@ class FileInfoWidget(QtGui.QWidget):
 
 		elif any([pth.endswith(x) for x in IMGFILES])\
 		     or any([pth.endswith(x) for x in MOVIES]):
-			self.showWidget('image')
+			self.showWidget('mediaViewer')
 			# hack, no real method on MediaViewer for adding images/movies
-			self.image.images = [path]
-			self.image.setMedia(0)
-			#self.image.setMedia.pixmap = QtGui.QPixmap(pth)
+			self.mediaViewer.addMedia(path)
+			#self.mediaViewer.setMedia(0)
+			#self.mediaViewer.setMedia.pixmap = QtGui.QPixmap(pth)
 
 		elif pth.endswith('.ma'):
 			self.set_maya_info(pth)
@@ -145,8 +140,8 @@ class FileInfoWidget(QtGui.QWidget):
 			else:
 				previewframe = ''
 			if previewframe:
-				self.showWidget('image')
-				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
+				self.showWidget('mediaViewer')
+				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
 				return False
@@ -211,7 +206,7 @@ class FileInfoWidget(QtGui.QWidget):
 ##	def set_movie_info(self, path):
 ##
 ##		self.text.hide()
-##		self.image.hide()
+##		self.mediaViewer.hide()
 ##		self.treewidget.hide()
 ##
 ##		if path.lower().endswith('.mov') and not SHOW_MOV:
@@ -221,14 +216,14 @@ class FileInfoWidget(QtGui.QWidget):
 ##			self.treewidget.fill([(None,info)])
 ##			self.treewidget.show()
 ##		else:
-##			if not self.movie:
+##			if not self.movieInfoPanel:
 ##				from qshot.qt.phonon_player import VideoPlayer
-##				#self.movie.deleteLater()
-##				self.movie = VideoPlayer(self, '')
-##				self.main_layout.insertWidget(0, self.movie)
-##			self.movie.show()
-##			self.movie.setMovie(path)
-##			self.movie.player.play()
+##				#self.movieInfoPanel.deleteLater()
+##				self.movieInfoPanel = VideoPlayer(self, '')
+##				self.main_layout.insertWidget(0, self.movieInfoPanel)
+##			self.movieInfoPanel.show()
+##			self.movieInfoPanel.setMovie(path)
+##			self.movieInfoPanel.player.play()
 
 
 class DebugTab(QtGui.QWidget):
