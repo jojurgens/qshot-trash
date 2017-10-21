@@ -49,7 +49,7 @@ class FileInfoWidget(QtGui.QWidget):
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
 
 ##		if not QtGui.qt5:
-		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
+		self.image = imageviewer.MediaViewer(self, images, app_id=app_id)
 		self.image.setContentsMargins(0,0,0,0)
 		self.image.toolbar.hide()
 		self.image.layout().setContentsMargins(0,0,0,0)
@@ -77,37 +77,44 @@ class FileInfoWidget(QtGui.QWidget):
 	def load(self, path):
 		if os.path.isdir(path):
 			return True
+		pth = path.lower()
+		path = path
+		self.image.pausePlayback()
 
-		if path.endswith('take.xml'):
+		if pth.endswith('take.xml'):
 			import qshot.programs.dragon.xml_read as xml_read
-			data = xml_read.read(path)
+			data = xml_read.read(pth)
 			import pprint
 			text = pprint.pformat(data)
 			self.text.setText(text)
 			self.showWidget('text')
 
-		elif any([path.lower().endswith(x) for x in TEXTFILES]):
-			self.text.setText(Path(path).read())
+		elif any([pth.endswith(x) for x in TEXTFILES]):
+			self.text.setText(path.read())
 			self.showWidget('text')
 
-		elif any ([path.lower().endswith(x) for x in IMGFILES]):
+		elif any([pth.endswith(x) for x in IMGFILES])\
+		     or any([pth.endswith(x) for x in MOVIES]):
 			self.showWidget('image')
-			self.image._imageViewer.pixmap = QtGui.QPixmap(path)
+			# hack, no real method on MediaViewer for adding images/movies
+			self.image.images = [path]
+			self.image.setMedia(0)
+			#self.image.setMedia.pixmap = QtGui.QPixmap(pth)
 
-		elif path.endswith('.ma'):
-			self.set_maya_info(path)
+		elif pth.endswith('.ma'):
+			self.set_maya_info(pth)
 			self.showWidget('treewidget')
 
-		elif path.endswith('.nk') or path.endswith('.nk~'):
+		elif pth.endswith('.nk') or pth.endswith('.nk~'):
 			self.showWidget('treewidget')
-			self.set_nuke_info(path)
+			self.set_nuke_info(pth)
 
-		elif any ([path.lower().endswith(x) for x in MOVIES]):
-			#self.showWidget('movie')
-			self.set_movie_info(path)
+##		elif any ([pth.endswith(x) for x in MOVIES]):
+##			#self.showWidget('movie')
+##			self.set_movie_info(pth)
 
-		elif path.split('/')[-2] == 'output_render':
-			files = Path(path).files('*beauty*', fast=True, guess=True)
+		elif pth.split('/')[-2] == 'output_render':
+			files = path.files('*beauty*', fast=True, guess=True)
 			files = [f for f in files \
 			         if '.exr' not in f and '.dpx' not in f \
 			         and f.split('.')[-2].isdigit()]
@@ -124,8 +131,8 @@ class FileInfoWidget(QtGui.QWidget):
 				self.showWidget('nada')
 				return False
 
-		elif path.split('/')[-2] == 'output_comp':
-			files = Path(path).files(fast=True, guess=True)
+		elif pth.split('/')[-2] == 'output_comp':
+			files = path.files(fast=True, guess=True)
 			files = [f for f in files \
 			         if '.exr' not in f and '.dpx' not in f \
 			         and f.split('.')[-2].isdigit()]
@@ -144,8 +151,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 		else:
 			# cheap solan hack
-			pth = Path(path)
-			if '/takes/' in path:
+			if '/takes/' in pth:
 				if Path(pth, 'take.xml').exists():
 					return self.load(pth/'take.xml')
 				elif Path(pth.parent, 'take.xml').exists():
@@ -199,27 +205,28 @@ class FileInfoWidget(QtGui.QWidget):
 		self.treewidget.show()
 		self.text.hide()
 
-	def set_movie_info(self, path):
-
-		self.text.hide()
-		self.image.hide()
-		self.treewidget.hide()
-
-		if path.lower().endswith('.mov') and not SHOW_MOV:
-			from qshot.lib.video import MediaInfo
-			info = MediaInfo(path)
-			self.treewidget.clear()
-			self.treewidget.fill([(None,info)])
-			self.treewidget.show()
-		else:
-			if not self.movie:
-				from qshot.qt.phonon_player import VideoPlayer
-				#self.movie.deleteLater()
-				self.movie = VideoPlayer(self, '')
-				self.main_layout.insertWidget(0, self.movie)
-			self.movie.show()
-			self.movie.setMovie(path)
-			self.movie.player.play()
+# Try to extract movie info. Deprecated, since we display the movie in vlc widget
+##	def set_movie_info(self, path):
+##
+##		self.text.hide()
+##		self.image.hide()
+##		self.treewidget.hide()
+##
+##		if path.lower().endswith('.mov') and not SHOW_MOV:
+##			from qshot.lib.video import MediaInfo
+##			info = MediaInfo(path)
+##			self.treewidget.clear()
+##			self.treewidget.fill([(None,info)])
+##			self.treewidget.show()
+##		else:
+##			if not self.movie:
+##				from qshot.qt.phonon_player import VideoPlayer
+##				#self.movie.deleteLater()
+##				self.movie = VideoPlayer(self, '')
+##				self.main_layout.insertWidget(0, self.movie)
+##			self.movie.show()
+##			self.movie.setMovie(path)
+##			self.movie.player.play()
 
 
 class DebugTab(QtGui.QWidget):

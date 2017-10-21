@@ -741,6 +741,7 @@ class ToolBar(QtGui.QToolBar):
 		self.DICT = self.__dict__
 		self._qshotWindow = qshotWindow
 		self._viewer = viewer
+		self._actions = {}
 		self.build()
 
 	def build(self):
@@ -754,19 +755,21 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addNavButtons(self):
 		parent = self.parent()
-		qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
-		qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
+		ac = self._actions
+		ac['previous'] = qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
+		ac['next']     = qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
 
 	def _addZoomButtons(self):
 		viewer = self._viewer
-		qth.makeAction(self, 'Zoom In',  viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
-		qth.makeAction(self, 'Zoom Out', viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
-		qth.makeAction(self, 'Actual Size', viewer.actualSize, None, 'Shortcut: A')
-		qth.makeAction(self, 'Fit to Window', lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
-		qth.makeAction(self, 'Fit Width', viewer.fitWidth,   None, 'Shortcut: W')
-		qth.makeAction(self, 'Fit Height', viewer.fitHeight, None, 'Shortcut: H')
+		ac = self._actions
+		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',  viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
+		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out', viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
+		ac['actualSize']  = qth.makeAction(self, 'Actual Size', viewer.actualSize, None, 'Shortcut: A')
+		ac['fitToWindow'] = qth.makeAction(self, 'Fit to Window', lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
+		ac['fitWidth']    = qth.makeAction(self, 'Fit Width', viewer.fitWidth,   None, 'Shortcut: W')
+		ac['fitHeight']   = qth.makeAction(self, 'Fit Height', viewer.fitHeight, None, 'Shortcut: H')
 		self.addSeparator()
-		qth.makeAction(self, 'FullScreen', viewer.toggleFullscreen, None, 'Shortcut: Enter')
+		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen', viewer.toggleFullscreen, None, 'Shortcut: Enter')
 
 	def _addQshotButton(self):
 		butt = QtGui.QPushButton('Return to Qshot (esc) ')
@@ -780,8 +783,32 @@ class ToolBar(QtGui.QToolBar):
 	def wheelEvent(self, wheelEvent):
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
 
+	def switchedViewer(self, which):
+		for name, action in self._actions.items():
+			if name not in ('previous','next'):
+				action.setEnabled(which=='image')
 
-class MainWindow(QtGui.QWidget):
+
+
+
+class ViewersStackedWidget(QtGui.QTabWidget):
+	switchedViewer = QtCore.Signal(str)
+	def __init__(self, parent, imageViewer, vlcPlayer):
+		super(ViewersStackedWidget, self).__init__(parent)
+		self._imageViewer = imageViewer
+		self.vlcPlayer = vlcPlayer
+		self.addTab(self._imageViewer, 'Image Viewer')
+		self.addTab(self.vlcPlayer, 'Movie Player')
+		self.currentChanged.connect(self.onChange)
+
+	def onChange(self, tabnum):
+		if tabnum==0:
+			self.vlcPlayer.pause()
+			self.switchedViewer.emit('image')
+		else:
+			self.switchedViewer.emit('movie')
+
+class MediaViewer(QtGui.QWidget):
 	"""Sample app to test the :class:`ImageViewer` class."""
 	closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
@@ -799,7 +826,7 @@ class MainWindow(QtGui.QWidget):
 		self.currentImage = startAt
 		self.closeOnEscapePressed = closeOnEscapePressed
 
-		super(MainWindow, self).__init__(parent)
+		super(MediaViewer, self).__init__(parent)
 		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
 
 		layout = QtGui.QVBoxLayout(self)
@@ -819,15 +846,14 @@ class MainWindow(QtGui.QWidget):
 		# FIXME: Stupid toolbar belongs to this class. SHould be in ImageViewer class
 		self.toolbar = self._addToolBar()
 		self.toolbar.wheelChange.connect(self.switchImage)
-		self._imageViewer.mainLayout.insertWidget(0, self.toolbar)
+		layout.addWidget(self.toolbar)
 
 		self.vlcPlayer = vlc.PlayerWidget(self)
 		#self.vlcPlayer.setStyleSheet('background:rgb(65,65,65)')
 		#layout.addWidget(self.player)
 
-		self.tabWidget = QtGui.QTabWidget(self)
-		self.tabWidget.addTab(self._imageViewer, 'Piss')
-		self.tabWidget.addTab(self.vlcPlayer, 'Kuk')
+		self.tabWidget = ViewersStackedWidget(self, self._imageViewer, self.vlcPlayer)
+		self.tabWidget.switchedViewer.connect(self.toolbar.switchedViewer)
 		layout.addWidget(self.tabWidget)
 
 		self.eventCounter = 0
@@ -862,52 +888,69 @@ class MainWindow(QtGui.QWidget):
 			return img
 		return img['path']
 
-	def setImage(self, path): # hmm
-		self._imageViewer.pixmap = QtGui.QPixmap(path)
-		self._imageViewer.fitToWindow(force=True)
-		self.setWindowTitle(os.path.basename(path))
-
 	def switchImage(self, direction):
-		newImage = 0
+		num = 0
 		if direction==0:
-			newImage = self.currentImage - 1
+			num = self.currentImage - 1
 		else:
-			newImage = self.currentImage + 1
+			num = self.currentImage + 1
 
-		if newImage > -1 and newImage < len(self.images):
+		if num > -1 and num < len(self.images):
 			#self._imageViewer.deleteLater()
-			pth = self.images[newImage]
-			ext = Path(pth).ext.lower()
-			if ext in vlcgui.VLC_FORMATS:
-				raise Exception('only implemented in gallery viewer')
-				self.tabWidget.setCurrentIndex(1)
-				self.vlcPlayer.openFile(pth)
-			else:
-				self._imageViewer.pixmap = QtGui.QPixmap(self.images[newImage])
-				#prinxt(newImage, self.images[newImage])
-				self.currentImage = newImage
-			self.setWindowTitle(os.path.basename(self.images[newImage]))
+			self.setMedia(num)
 
 	def jumpTo(self, num):
 		if num > -1 and num < len(self.images):
-			self.currentImage = num
-			imgPath = self.imagePath(num)
-			self._imageViewer.pixmap = QtGui.QPixmap(imgPath)
-			self.setWindowTitle(os.path.basename(imgPath))
+			self.setMedia(num)
 
-	# The following are from the example widget - I dont think they actually do
-	# anything of importance
-	@QtCore.pyqtSlot(list)
-	def sceneChanged(self, rects):
-		"""Triggered when the underlying graphics scene has changed.
+	def setMedia(self, num):
+		# A bit messy, since this also contains code specific to GalleryViewer for the time being
+		self.currentImage = num
+		self.currentEntity = self.images[num] # Gallery view only needs this
 
-		:param list rects: scene rectangles that indicate the area that
-		                   has been changed."""
-		r = self._imageViewer._sceneRect
-		#prinxt("%3d Scene changed = (%.2f,%.2f,%.2f,%.2f %.2fx%.2f)" %
-		#      (self.eventCounter, r.left(), r.top(), r.right(), r.bottom(),
-		#       r.width(), r.height()))
-		self.eventCounter += 1
+		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
+		path = self.imagePath(num)
+		ext = os.path.splitext(path)[-1][1:]
+
+		try:
+			isImSeq = self.currentEntity['format']=='imseq' # Gallery view only needs this
+		except TypeError:
+			isImSeq = False
+
+		if ext.lower() not in imageFormats or isImSeq:
+			import qshot.qt.vlc
+			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
+				self.tabWidget.setCurrentIndex(1)
+				self.vlcPlayer.openFile(path)
+			else:
+				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
+				thumbnail = self.currentEntity['thumbnail']
+				if thumbnail:
+					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
+					painter = QtGui.QPainter(pix1)
+					scale = 1.5
+					painter.drawPixmap(30, 30,
+						               (pix2.width() * scale) +30,
+						               (pix2.height() * scale) +30,
+						               pix2)
+					painter.end()
+				self._imageViewer.pixmap = pix1
+		else:
+			self.tabWidget.setCurrentIndex(0)
+			self._imageViewer.pixmap = QtGui.QPixmap(path)
+
+		try:
+			# Gallery view only - use signal for this
+			self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
+		except AttributeError:
+			pass
+
+		name = os.path.basename(self.imagePath(num))
+		try:
+			if self.currentEntity['link_code']:
+				name = u'%s: %s' % (self.currentEntity['link_code'], name)
+		except TypeError:
+			pass
 
 		if self._qshotWindow:
 			self._qshotWindow.setStatusTip(name)
@@ -915,8 +958,8 @@ class MainWindow(QtGui.QWidget):
 		else:
 			self.setWindowTitle(name)
 
-
-
+	def pausePlayback(self):
+		self.vlcPlayer.pause()
 
 	# ------------------------------------------------------------------
 
@@ -934,7 +977,7 @@ class MainWindow(QtGui.QWidget):
 ##            keyEvent.accept()
 ##        else:
 ##            keyEvent.ignore()
-##            super(MainWindow, self).keyPressEvent(keyEvent)
+##            super(MediaViewer, self).keyPressEvent(keyEvent)
 ##
 ##    def keyReleaseEvent(self, keyEvent):
 ##        """Overrides to disable panning while dragging.
@@ -947,7 +990,7 @@ class MainWindow(QtGui.QWidget):
 ##            keyEvent.accept()
 ##        else:
 ##            keyEvent.ignore()
-##            super(MainWindow, self).keyReleaseEvent(keyEvent)
+##            super(MediaViewer, self).keyReleaseEvent(keyEvent)
 
 
 def WITH(x):
@@ -956,7 +999,8 @@ def WITH(x):
 if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
-	launch(MainWindow, parent=None,
+	launch(MediaViewer, parent=None,
 		   images=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
-	               r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov'],
+	               r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
+	               r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],
 		   dark=True)

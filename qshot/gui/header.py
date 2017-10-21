@@ -274,9 +274,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			buttonLayout.addWidget(reloadButtn)
 
 		if extra_header_shit:
-			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
-			                    'WingIDE debug',
-			                    lambda: self.APP.execute_command('wing_debug'))
+			import qshot.lib.debug as dbg
+			wingButton = dbg.build_wing_button(self._parent)
+			buttonLayout.addWidget(wingButton)
 
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))

@@ -27,7 +27,7 @@ from qshot.qt.QtGui import QPalette, QColor
 from qshot.qt.QtGui import QMainWindow, QWidget, QFrame, QSlider, QHBoxLayout, QPushButton, \
      QVBoxLayout, QAction, QFileDialog, QApplication
 import player_ui
-import vlc
+
 
 # https://wiki.videolan.org/VLC_command-line_help/
 # https://www.olivieraubert.net/vlc/python-ctypes/doc/vlc.MediaPlayer-class.html
@@ -72,6 +72,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.setWindowTitle("Media Player")
 
 		# creating a basic vlc instance
+		import vlc
 		self.instance = vlc.Instance(['vlc',
                                       '--plugin-path=C:\\Program Files\\VideoLAN\\VLC',
                                       '--input-repeat=999999'])
@@ -91,8 +92,6 @@ class PlayerWidget(QtGui.QWidget):
 		self.setMouseTracking(True)
 		self.build()
 		self.isPaused = False
-
-
 
 	def build(self):
 		"""Set up the user interface, signals & slots
@@ -120,7 +119,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.timer = QTimer(self)
 		self.timer.setInterval(50)
 		self.timer.timeout.connect(self.updateUI)
-		self.mediaPlayer.audio_set_volume(0)
+		#self.mediaPlayer.audio_set_volume(0)
 
 	def togglePlay(self):
 		"""Toggle play/pause status
@@ -138,9 +137,12 @@ class PlayerWidget(QtGui.QWidget):
 			self.timer.start()
 			self.isPaused = False
 
+	def play(self):
+		if not self.mediaPlayer.is_playing():
+			self.mediaPlayer.play()
+			self.isPaused = False
+
 	def pause(self):
-		"""Toggle play/pause status
-		"""
 		if self.mediaPlayer.is_playing():
 			self.mediaPlayer.pause()
 			self.isPaused = True
@@ -154,6 +156,7 @@ class PlayerWidget(QtGui.QWidget):
 	def openFile(self, filename=None): # N:\kutoppen\editorial\sequences\q015.0\shots\layout
 		"""Open a media file in a MediaPlayer
 		"""
+		import vlc
 		if not filename:
 			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
 		if not filename:

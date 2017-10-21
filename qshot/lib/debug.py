@@ -15,19 +15,6 @@ def list_pyfiles():
 
 
 def wing(ignore_errors=True):
-	import traceback
-	#for t in traceback.extract_stack():
-	#	print t
-	if 'wingide' in traceback.extract_stack()[0][0].lower():
-		return
-
-##	if os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE'):
-##		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
-##			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
-##			sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
-##		import wingdbstub
-##		wingdbstub.Ensure()
-##	else:
 	try:
 		pth = r'C:/Program Files (x86)/Wing IDE 6.0'
 		if not os.path.exists(pth):
@@ -40,7 +27,7 @@ def wing(ignore_errors=True):
 		import wingdbstub
 		wingdbstub.Ensure()
 	except Exception as err:
-		if not ignore_errors:
+		if not ignore_errors and 'qshot-dev' not in __file__:
 			raise(err)
 
 

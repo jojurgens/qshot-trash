@@ -8,9 +8,9 @@ import qshot.qt.imageviewer as imageviewer
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
-class MainWindow(imageviewer.MainWindow):
+class MediaViewer(imageviewer.MediaViewer):
 	def __init__(self, *args, **kwargs):
-		super(MainWindow, self).__init__(*args, **kwargs)
+		super(MediaViewer, self).__init__(*args, **kwargs)
 		self._STATUS_CHANGED = []
 		self._doSetImage_2016(kwargs['startAt'])
 
@@ -84,7 +84,7 @@ class MainWindow(imageviewer.MainWindow):
 		#print(self.currentEntity['ID'])
 
 	def hideEvent(self, event):
-		super(MainWindow, self).hideEvent(event)
+		super(MediaViewer, self).hideEvent(event)
 		if self._qshotWindow:
 			self._qshotWindow.setWindowTitle(self._qshotWindow._windowTitle)
 			page = qshot._get_app_from_parent(self).page()
@@ -185,65 +185,37 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 
 
 
-if imageviewer.PARENT_TO_MAIN_WINDOW:
-	def load(parent, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
-		app = qshot._get_app_from_parent(parent)
-		qshotWindow = app.window
-		import time;tm = time.time()
-		print('make new ImageViewer')
+def load(parent, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+	app = qshot._get_app_from_parent(parent)
+	qshotWindow = app.window
+	qshotWindow._imageViewers['gallery'] = None
 
+	if not qshotWindow._imageViewers['gallery']:
+		imageViewer = MediaViewer(qshotWindow, images,
+		                          startAt = startAt,
+		                          qshotWindow = qshotWindow,
+		                          closeOnEscapePressed=closeOnEscapePressed,
+		                          launchNewOnDoubleClick=launchNewOnDoubleClick)
+		imageViewer._attachToMainWindow()
+		qshotWindow._imageViewers['gallery'] = imageViewer
+		imageViewer.toolbar._taskMenu.signal_set_task_value.connect(
+	        lambda x: parent.setTaskStatus(**x))
+	else:
+		imageViewer = qshotWindow._imageViewers['gallery']
+		#self.imageViewer.jumpTo(startAt)
+		imageViewer.images = images
+		imageViewer.startAt = startAt
+		imageViewer.jumpTo(startAt)
+		imageViewer.raise_()
+		imageViewer._imageViewer.fitToWindow(force=True)
+		imageViewer._showInMainWindow()
 
-		qshotWindow._imageViewers['gallery'] = None
-
-
-
-		if not qshotWindow._imageViewers['gallery']:
-			imageViewer = MainWindow(qshotWindow, images,
-			                         startAt = startAt,
-			                         qshotWindow = qshotWindow,
-			                         closeOnEscapePressed=closeOnEscapePressed,
-			                         launchNewOnDoubleClick=launchNewOnDoubleClick)
-			imageViewer._attachToMainWindow()
-			qshotWindow._imageViewers['gallery'] = imageViewer
-			imageViewer.toolbar._taskMenu.signal_set_task_value.connect(
-			    lambda x: parent.setTaskStatus(**x))
-
-			print('------------------------IMAGEVIEWER', round(time.time()-tm, 3))
-		else:
-			imageViewer = qshotWindow._imageViewers['gallery']
-			#self.imageViewer.jumpTo(startAt)
-			imageViewer.images = images
-			imageViewer.startAt = startAt
-			imageViewer.jumpTo(startAt)
-			imageViewer.raise_()
-			imageViewer._imageViewer.fitToWindow(force=True)
-			imageViewer._showInMainWindow()
-
-		return imageViewer
-##else:
-##	def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
-##		if not owner.imageViewer:
-##			#import qshot.qt.imageviewer as imageviewer
-##
-##			owner.imageViewer = MainWindow(None, images, startAt,
-##			                               closeOnEscapePressed=closeOnEscapePressed,
-##			                               launchNewOnDoubleClick=launchNewOnDoubleClick)
-##			owner.imageViewer.resize(1000, 800)
-##			owner.imageViewer.show()
-##		else:
-##			#self.imageViewer.jumpTo(startAt)
-##			owner.imageViewer.images = images
-##			owner.imageViewer.startAt = startAt
-##			owner.imageViewer.jumpTo(startAt)
-##			owner.imageViewer.raise_()
-##			owner.imageViewer._imageViewer.fitToWindow(force=True)
-##			owner.imageViewer.show()
-##		return owner.imageViewer
+	return imageViewer
 
 
 if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
-	launch(MainWindow, parent=None,
+	launch(MediaViewer, parent=None,
 		   images=[r"G:\hakkebakke\footage\q022.0\shots\q022.0_s004.0\output_comp\Cappelen\q022.0_s004.0_comp_v001_5k_for_print.0021.jpg"],
 		   dark=True)
