@@ -25,7 +25,7 @@ ADRESSBAR = False
 
 
 IMGFILES = '.jpg .jpeg .png .gif .tif .tiff .tga .exr .dpx'.split(' ')
-TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml'.split(' ')
+TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml .rst .md .ini'.split(' ')
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
 class FileInfoWidget(QtGui.QWidget):
@@ -37,6 +37,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.setLayout(self.main_layout)
 
 		self.treewidget = InfoTreeWidget(self)
+		self.codePanel = CodePanel(self)
 
 		self.text = QtGui.QTextEdit(self)
 		self.text.setFont(QtGui.QFont('courier'))
@@ -59,6 +60,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 		self.main_layout.addWidget(self.mediaViewer)
 		self.main_layout.addWidget(self.text)
+		self.main_layout.addWidget(self.codePanel)
 		self.main_layout.addWidget(self.treewidget)
 
 		self.showWidget('nada')
@@ -69,6 +71,8 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.setVisible(which=='text')
 		self.mediaViewer.setVisible(which=='mediaViewer')
 		self.treewidget.setVisible(which=='treewidget')
+		self.codePanel.setVisible(which=='codePanel')
+
 
 	def load(self, path):
 		if os.path.isdir(path):
@@ -86,9 +90,13 @@ class FileInfoWidget(QtGui.QWidget):
 			self.text.setText(text)
 			self.showWidget('text')
 
-		elif any([pth.endswith(x) for x in TEXTFILES]):
-			self.text.setText(path.read())
-			self.showWidget('text')
+		elif ext in ['.py','.pyw'] or any([pth.endswith(x) for x in TEXTFILES]):
+			self.codePanel.openFile(path)
+			self.showWidget('codePanel')
+
+##		elif any([pth.endswith(x) for x in TEXTFILES]):
+##			self.text.setText(path.read())
+##			self.showWidget('text')
 
 		elif any([pth.endswith(x) for x in IMGFILES])\
 		     or any([pth.endswith(x) for x in MOVIES]):
@@ -122,8 +130,8 @@ class FileInfoWidget(QtGui.QWidget):
 			else:
 				previewframe = ''
 			if previewframe:
-				self.showWidget('image')
-				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
+				self.showWidget('mediaViewer')
+				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
 				return False
@@ -149,10 +157,10 @@ class FileInfoWidget(QtGui.QWidget):
 		else:
 			# cheap solan hack
 			if '/takes/' in pth:
-				if Path(pth, 'take.xml').exists():
-					return self.load(pth/'take.xml')
-				elif Path(pth.parent, 'take.xml').exists():
-					return self.load(pth.parent/'take.xml')
+				if Path(path, 'take.xml').exists():
+					return self.load(path/'take.xml')
+				elif Path(path.parent, 'take.xml').exists():
+					return self.load(path.parent/'take.xml')
 			self.showWidget('nada')
 			return False
 
@@ -240,7 +248,7 @@ class DebugTab(QtGui.QWidget):
 		self.label.setPlainText(text)
 
 
-ROTFYLLING = 0
+ROTFYLLING = True
 from qshot.lib.dicts import sdict
 class InfoTreeWidget(QtGui.QTreeWidget):
 	def __init__(self, *args, **kwargs):
@@ -415,6 +423,35 @@ class SvnTab(QtGui.QWidget):
 			self.text.setHtml(text)
 		except Exception as err:
 			self.text.setHtml(repr(err))
+
+class CodePanel(QtGui.QWidget):
+	#def __init__(self, parent)
+	def build(self):
+		try:
+			import ui_mainwindow
+		except:
+			sys.path.insert(0, qshot.ROOT_EXTERNAL+'/logview')
+			import ui_mainwindow
+			sys.path.pop(0)
+
+		self.panel = ui_mainwindow.EditorPanel(self)
+		layout = QtGui.QVBoxLayout(self)
+		layout.addWidget(self.panel)
+		self.setLayout(layout)
+		self.built = True
+
+	def showEvent(self, event):
+		if getattr(self, 'built', False) is not True:
+			self.build()
+			self.built = True
+		super(CodePanel, self).showEvent(event)
+
+	def openFile(self, path):
+		if getattr(self, 'built', False) is not True:
+			self.build()
+			self.built = True
+		self.panel.editor.file.open(path)
+
 
 
 def mayaInfoWidget(path=''):
