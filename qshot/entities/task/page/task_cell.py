@@ -15,115 +15,117 @@ import task_summary
 
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.delegates as qgrid_delegates
 else:
 	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
 	import qshot.qgrid2.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
-class StatusCell(qgrid_data.Cell):
-	_setDataForSorting = False
-
-	_listOfShit = dict((st.code, st) \
-	                 for st in config_tasks.get_statuses('Task', '',  ''))
-
-	#2.6.6
-	_listOfShit_266 = dict((st.code, st) \
-	                 for st in config_tasks.get_all_statuses())
-
-	def setCellData(self):
-		tm = time.time()
-
-		data = self._rowSourceData.get(self._columnConfig.code)
-		self.value_display = self.value = self.value_sort = data or ''
-
-		if self.value in self._listOfShit:
-			self.value_display = self._listOfShit[self.value].name
-			self.value_sort = self._listOfShit[self.value].weight
-		else:
-			self.value_display = self.value
-
-		img = self._listOfShit.get(self.value)
-		entity = self._listOfShit.get(self.value)
-		if entity:
-			self.pixmap = self.cachedPixmap(entity['icon'])
-		else:
-			self.pixmap = ''
-
-		self._cellTime = time.time()-tm
-
-
-class StepCell3(qgrid_data.Cell):
-	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
-	_setDataForSorting = False
-	_steps = config_tasks.get_steps_all()
-	_hakkestepshack = None
-
-	def setCellData(self):
-		tm = time.time()
-		entity_type = self._rowSourceData['entity_type']
-
-		columnCode = self._columnConfig['code']
-		if entity_type=='Task':
-			entity_type = self._rowSourceData['link_type']
-		elif entity_type == 'Note':
-			entity_type = self._rowSourceData['linked_entity_type']
-
-		if entity_type == 'stupid_tasknote_hack':
-			self.value_display = '`step`'
-			self._cellTime = time.time()-tm
-			return
-
-		if self._rowSourceData.get('projectname')=='hakkebakke':
-			if not self._hakkestepshack:
-				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
-				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)
-			#if self._columnConfig.code == 'stepGroup':
-			#	step = self._rowSourceData['stepGroup']
-			#else:
-			step = self._rowSourceData[columnCode]
-			step = self._hakkestepshack.get(step)
-			if not step:
-				self.value_display = 'NADA'
-				self.value = None
-				self.value_sort = '66666'
-				return
-			#self.pixmap = step.icon.QPixmap
-			self.value_display = step.name
-			if ':' in step.name\
-			   and columnCode=='step':
-				name = step.name.split(':')[1].strip()
-				stepGroup = step.code.split(':')[0].strip()
-				self.value_display = name
-				self.pixmap = self._hakkestepshack[stepGroup].icon.QPixmap
-				#self._rowSourceData['stepGroup'] = stepGroup
-			else:
-				self.pixmap = step.icon.QPixmap
-
-			self.value = step.code
-			self.value_sort = '%03d' % step.weight
-
-		else:
-			data = self._rowSourceData.get(self._columnConfig.code)
-			self.value_display = self.value = self.value_sort = data or ''
-
-			if entity_type not in self._steps:
-				steps = config_tasks.get_steps3(entity_type, '')
-				self._steps[entity_type] = dict((x.code,x) for x in steps)
-			step = self._steps[entity_type].get(data)
-			if step:
-				self.value_display = step.name
-				self.value_sort = str('%03d' % step.weight)
-				self.pixmap = QtGui.QPixmap(step.icon)
-		self._cellTime = time.time()-tm
-
-	def __PIXMAP(self, icon):
-		if str(icon) not in self._pixmaps:
-			self._pixmaps[str(icon)] = icon.getQPixmap()
-		return self._pixmaps[str(icon)]
+##class StatusCell(qgrid_data.Cell):
+##	_setDataForSorting = False
+##
+##	_listOfShit = dict((st.code, st) \
+##	                 for st in config_tasks.get_statuses('Task', '',  ''))
+##
+##	#2.6.6
+##	_listOfShit_266 = dict((st.code, st) \
+##	                 for st in config_tasks.get_all_statuses())
+##
+##	def setCellData(self):
+##		tm = time.time()
+##
+##		data = self._rowSourceData.get(self._columnConfig.code)
+##		self.value_display = self.value = self.value_sort = data or ''
+##
+##		if self.value in self._listOfShit:
+##			self.value_display = self._listOfShit[self.value].name
+##			self.value_sort = self._listOfShit[self.value].weight
+##		else:
+##			self.value_display = self.value
+##
+##		img = self._listOfShit.get(self.value)
+##		entity = self._listOfShit.get(self.value)
+##		if entity:
+##			self.pixmap = self.cachedPixmap(entity['icon'])
+##		else:
+##			self.pixmap = ''
+##
+##		self._cellTime = time.time()-tm
+##
+##
+##class StepCell3(qgrid_data.Cell):
+##	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
+##	_setDataForSorting = False
+##	_steps = config_tasks.get_steps_all()
+##	_hakkestepshack = None
+##
+##	def setCellData(self):
+##		tm = time.time()
+##		entity_type = self._rowSourceData['entity_type']
+##
+##		columnCode = self._columnConfig['code']
+##		if entity_type=='Task':
+##			entity_type = self._rowSourceData['link_type']
+##		elif entity_type == 'Note':
+##			entity_type = self._rowSourceData['linked_entity_type']
+##
+##		if entity_type == 'stupid_tasknote_hack':
+##			self.value_display = '`step`'
+##			self._cellTime = time.time()-tm
+##			return
+##
+##		if self._rowSourceData.get('projectname')=='hakkebakke':
+##			if not self._hakkestepshack:
+##				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
+##				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)
+##			#if self._columnConfig.code == 'stepGroup':
+##			#	step = self._rowSourceData['stepGroup']
+##			#else:
+##			step = self._rowSourceData[columnCode]
+##			step = self._hakkestepshack.get(step)
+##			if not step:
+##				self.value_display = 'NADA'
+##				self.value = None
+##				self.value_sort = '66666'
+##				return
+##			#self.pixmap = step.icon.QPixmap
+##			self.value_display = step.name
+##			if ':' in step.name\
+##			   and columnCode=='step':
+##				name = step.name.split(':')[1].strip()
+##				stepGroup = step.code.split(':')[0].strip()
+##				self.value_display = name
+##				self.pixmap = self._hakkestepshack[stepGroup].icon.QPixmap
+##				#self._rowSourceData['stepGroup'] = stepGroup
+##			else:
+##				self.pixmap = step.icon.QPixmap
+##
+##			self.value = step.code
+##			self.value_sort = '%03d' % step.weight
+##
+##		else:
+##			data = self._rowSourceData.get(self._columnConfig.code)
+##			self.value_display = self.value = self.value_sort = data or ''
+##
+##			if entity_type not in self._steps:
+##				steps = config_tasks.get_steps3(entity_type, '')
+##				self._steps[entity_type] = dict((x.code,x) for x in steps)
+##			step = self._steps[entity_type].get(data)
+##			if step:
+##				self.value_display = step.name
+##				self.value_sort = str('%03d' % step.weight)
+##				self.pixmap = QtGui.QPixmap(step.icon)
+##		self._cellTime = time.time()-tm
+##
+##	def __PIXMAP(self, icon):
+##		if str(icon) not in self._pixmaps:
+##			self._pixmaps[str(icon)] = icon.getQPixmap()
+##		return self._pixmaps[str(icon)]
 
 ##class MainStep(qgrid_data.Cell):
 ##
@@ -150,27 +152,59 @@ class StepCell3(qgrid_data.Cell):
 
 
 
-class TaskCodeCell(StatusCell):
+class TaskCodeColumn(qgrid_columns.Column):
+	_defaults = {
+        'datatype': 'str',
+        'name': 'code',
+        'editable': True,
+	    'hidden': True,
+        'nicename': 'Name',
+	    #'html': True,
+	    #'wordwrap': True,
+        'cellContextMenu': None
+    }
 	_icons = {
         'Asset': qicons.shotgun.Asset,
         'Shot': qicons.shotgun.Shot,
         'Sequence': qicons.qshot.Sequence
     }
 
-	def setCellData(self):
-		tm = time.time()
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = rowDataX[colConfigX.code] or ''
+		entry = {
+			'value':   code.replace('_',' '),
+			'display': code,
+			'group':   code,
+		    'hello':   '3d22i'}
+		img = self._icons.get(rowDataX['link_type'])
+		entry['pixmap'] = self.cachedPixmap(img) if img else None
+		return entry
 
-		data = self._rowSourceData.get(self._columnConfig.code)
-		self.value = self.value_sort = self.value_display = data or ''
-		if data:
-			self.value_display = self.value_display.replace('_',' ')
 
-		img = self._icons.get(self._rowSourceData['link_type'])
+class TaskLinkSeqAssTypeColumn(TaskCodeColumn):
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = rowDataX['code'].split(':')[0]
+		code = code.split('_')
+		# hakkebakke asset task name hack
+		if ':' in code[-1]:
+			code[-1] = code[-1]
+		code = '_'.join(code[:-1])
+		entry = {
+			'value': code,
+			'display': code,
+			'group': code,
+		    'hello':   '23r14rt12rf'}
+
+		self.value = self.value_sort = self.value_display = code
+
+		img = self._icons.get(rowDataX['link_type'])
 		if img:
-			self.pixmap = self.cachedPixmap(img)
+			entry['pixmap'] = self.cachedPixmap(img)
 		else:
-			self.pixmap = ''
-		self._cellTime = time.time()-tm
+			entry['pixmap'] = ''
+		return entry
+
 
 
 ##class TaskLinkCell(TaskCodeCell):
@@ -194,20 +228,6 @@ class TaskCodeCell(StatusCell):
 ##
 ##		self._cellTime = time.time()-tm
 
-
-class TaskLinkSeqAssTypeCell(TaskCodeCell):
-
-	def setCellData(self):
-		tm = time.time()
-
-		sourcedata = self._rowSourceData
-		if sourcedata['link_type']=='Shot':
-			self.value = self.value_sort = self.value_display = \
-			    self._rowSourceData['code'].split('_')[0]
-		else:
-			self.value = self.value_sort = self.value_display = ''
-
-		self._cellTime = time.time()-tm
 
 
 class TaskLinkDelegate(qgrid_entities.IconTextDelegate):
@@ -261,16 +281,18 @@ class TaskCodeDelegate(qgrid_entities.IconTextDelegate):
 				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 				                   option.rect.y()+3,  note_icon)
 
-class TaskNoteCountCell(qgrid_data.Cell):
-	def set_data(self):
-		tm = time.time()
-		data = self._rowSourceData.get(self._columnConfig.code)
-		self.value = self.value_display = data or ''
-		self.value_display = ''
-		if self.value:
-			self.value_sort = self.value['open']
-		else:
-			self.value_sort = 'zzzzzz'
+
+##class TaskNoteCountCell(qgrid_data.Cell):
+##	def set_data(self):
+##		tm = time.time()
+##		data = self._rowSourceData.get(self._columnConfig.code)
+##		self.value = self.value_display = data or ''
+##		self.value_display = ''
+##		if self.value:
+##			self.value_sort = self.value['open']
+##		else:
+##			self.value_sort = 'zzzzzz'
+
 
 class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):

@@ -57,11 +57,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('shot_id',            '',          'id',       False,   {'hidden': True}),
 			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
 
-		    ('seq_asstype',    'Sequence',          'str',        False,
-		            {'cellClass':task_cell.TaskLinkSeqAssTypeCell, 'hidden':True}),
+		    task_cell.TaskLinkSeqAssTypeColumn(),
 
 		    TaskStepColumn(gridConfig=gridConfig),
-		    TaskCodeColumn(gridConfig=gridConfig),
+		    task_cell.TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    icon_columns.StatusColumn(),
 		    TaskUserColumn(gridConfig=gridConfig),
@@ -145,22 +144,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return settings
 
 
-
-
-class TaskCodeColumn(qgrid_columns.Column):
-	_defaults = {
-        'datatype': 'str',
-        'name': 'code',
-        'editable': True,
-	    'hidden': True,
-        'nicename': 'Name',
-        'cellClass': task_cell.TaskCodeCell,
-	    #'cellDelegateClass': task_cell.TaskCodeDelegate,
-	    'html': True,
-	    'wordwrap': True,
-        'cellContextMenu': None
-    }
-
 class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		self._icon_grey   = qicons.qshot.note_10.getQPixmap()
@@ -215,7 +198,7 @@ class TaskStepColumn(qgrid_columns.Column):
         'name': 'step',
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
-        'cellClass': task_cell.StepCell3,
+        #'cellClass': task_cell.StepCell3,
         'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step',
@@ -235,7 +218,7 @@ class TaskStepColumn3(qgrid_columns.Column):
         'name': 'step',
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
-        'cellClass': task_cell.StepCell3,
+        #'cellClass': task_cell.StepCell3,
         'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step',
