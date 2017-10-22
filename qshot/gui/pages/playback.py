@@ -82,8 +82,8 @@ class PlaybackMixin(object):
 		certain cells. Pages that inherit this class will launch playback
 		when double clicking thumbnails."""
 		self._debug('')
-		row, data, column = index.internalPointer().getBoogaBoogers2019(index)
-		if column.datatype in ('thumbnail', 'filmstrip')\
+		colConfig = index.internalPointer().columnConfig(index)
+		if colConfig.datatype in ('thumbnail', 'filmstrip')\
 		   or 'ListView' in view.__class__.__name__:
 				self.cmd_play(slectedOnly=True)
 				return True

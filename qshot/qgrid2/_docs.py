@@ -1,24 +1,5 @@
 class Model(object):
 
-	def getRowCellValue(self, key, eager=False):
-		"""
-		Gets the value for the current column. This is usually the same as the
-		original source data. It is *not* necessarily the same as ``value_display``
-		(the value that is shown in the gui) or ``value_sort``."""
-		pass
-
-	def getRowCell(self, key, eager=False, caller=''):
-		"""
-		Gets the cell from the Row instance. This automatically replaces
-		PlaceHolder cells with real cells. It is called by:
-
-		* HtmlBoxDelegate.paint
-		* FilmStripDelegate._getData
-		* FilmStripDelegate_paintFilmStrip
-		* FilmStripDelegate.thumbBox_paintText
-		oh, and a lot more by now
-		"""
-		pass
 	def data(self, index, role):
 		"""
 		Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid

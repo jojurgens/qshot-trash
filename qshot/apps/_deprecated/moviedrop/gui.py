@@ -371,7 +371,7 @@ class ExportMovieWindow(MainWindow):
 	def on_doubleclicked(self, viewType, index):
 		if viewType=='grid':
 			item = index.internalPointer()
-			cell = item.getRowCell(index)
+			cell = item.getRowCell(index) # deprecated method, fix later
 			if not cell._columnConfig.editable:
 				self.play(True)
 ##		else:

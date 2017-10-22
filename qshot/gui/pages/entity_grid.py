@@ -232,7 +232,7 @@ class PageGrid(qgrid_controller.Controller):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
-			id = item.getRowCellValue('id')
+			id = item.getRowCellValue('id') # deprecated method, fix later
 			if id==ids[0]:
 				scrollToIndex = index
 				break
@@ -279,7 +279,7 @@ class GridInject(object):
 		"""
 		self.__log.debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
 		entities_by_id = dict((int(e['id']),e) for e in self.GRID.ENTITY_LIST2)
-		rows_by_id     = dict((int(e.rowGetCellValue('id')),e) for e in self.GRID.data())
+		rows_by_id     = dict((int(e.rowGetCellValue__just_sooo_deprecated_man('id')),e) for e in self.GRID.data())
 
 		for ID, key, value in changed:
 			data = entities_by_id[ID['id']]

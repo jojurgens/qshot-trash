@@ -311,7 +311,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if item.columnConfig(index).code == 'value' \
 		   and item._sourceData_['entity_type'] == 'Config'\
 		   and item._sourceData_['datatype'] == 'list':
-			value = item.getRowCellValue(index).split(',')
+			value = item.getRowCellValue(index).split(',') # deprecated method, fix later
 			from qshot.qt.widgets.editDataTable import DataTableDialog
 			self.editWidget = DataTableDialog(parent, value)
 			self.editWidget.show()

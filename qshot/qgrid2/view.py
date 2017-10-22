@@ -1149,8 +1149,6 @@ class _ViewBase(_DragDropMixin):
 			rownum = index.row()
 			tm = timeit('rownum', tm)
 
-			##cell = item.getRowCell(colnum)
-			##tm = timeit('getRowCell', tm)
 			rows.append(sdict(
 		        #item =      item,
 		        #row =      item,
@@ -1162,8 +1160,7 @@ class _ViewBase(_DragDropMixin):
 		        #colnum =   colnum,
 		        #rowdata =  item.itemData,
 		        sourcedata = item.itemRowSourceData,
-		        kolumnConfig = columnConfig,
-		        #celldata = item.getRowCell[colnum]
+		        kolumnConfig = columnConfig
 		    ))
 			tm = timeit('doodah', tm)
 			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData

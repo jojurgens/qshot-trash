@@ -63,7 +63,7 @@ def create_form(parent, item):
 	for k in columns.getColumnNames(hidden=True):
 		if k in (' ','hack'):
 			continue
-		cell = item.getRowCell(k, eager=True)
+		cell = item.getRowCell(k, eager=True) # deprecated method, fix later
 		conf = columns.get(k)
 		value = cell.value
 		if isinstance(value, long):

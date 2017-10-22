@@ -163,33 +163,7 @@ class TreeItem(object):
 		self.itemData[column] = value
 		return True # does original Qt method do this?
 
-	def getBoogaBoogers2019(self, index):
-		row = self.rowObject
-		data = row._rowSourceData
-		colConfig = row.LAZY[index.column()]['columnConfig']
-		return row, data, colConfig
-
-	def getRowCellValue(self, key, eager=False, QDATA_REFACTOR=False):
-		"""
-		Gets the value for the current column. This is usually the same as the
-		original source data. It is *not* necessarily the same as ``value_display``
-		(the value that is shown in the gui) or ``value_sort``.
-		"""
-		return self.rowObject.rowGetCellValue(key, eager=eager,
-		                                      QDATA_REFACTOR=QDATA_REFACTOR)
-
-
-	def getRowCell(self, key, eager=False, caller='', QDATA_REFACTOR=False):
-		"""
-		Gets the cell from the Row instance. This automatically replaces
-		PlaceHolder cells with real cells.
-		"""
-		return self.rowObject.rowGetCell(key, eager=eager,
-	                                     caller=caller+'TreeItem.getRowCell>',
-		                                 QDATA_REFACTOR=QDATA_REFACTOR)
-
-
-	def sourceData(self):
+	def __sourceData(self):
 		assert self.itemRowSourceData is self.rowObject._rowSourceData
 		return self.itemRowSourceData
 

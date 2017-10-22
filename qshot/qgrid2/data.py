@@ -26,12 +26,10 @@ TOTALLY_FUCKING_REFACTOR = True
 LAZY_TUPLES = False
 
 import data_deprecating
-from  data_deprecating import Cell, refactor_compareDisplayValue
-#data_deprecating.Row_DEPRECATED.LAZY_TUPLES = LAZY_TUPLES
-#data_deprecating.Row_DEPRECATED.TOTALLY_FUCKING_REFACTOR = TOTALLY_FUCKING_REFACTOR
+from data_deprecating import Cell
 
 # fastgrid----------------------------------------------------------------------
-class Row(DictMixin, data_deprecating.Row_DEPRECATED):
+class Row(DictMixin):
 	LAZY_TUPLES = LAZY_TUPLES
 	TOTALLY_FUCKING_REFACTOR = TOTALLY_FUCKING_REFACTOR
 
@@ -173,13 +171,6 @@ class GroupingRow(Row):
 		self.__dict__ = data
 		self._rowSourceData = self.__dict__
 
-	def rowGet(self, key):
-		return self.__dict__
-
-	if qshotConfig.MULTI_GROUPING:
-		def rowGetCell(self, key, eager=False, caller=''):
-			return self
-
 
 class DisplayData(QtCore.QObject):
 	__debug = register_logger(_LOGNAME+'.DisplayData').debug
@@ -260,38 +251,38 @@ class DisplayData(QtCore.QObject):
 		return row
 
 
-	def __highlightRows(self, rows, milliseconds=1500):
-		self.__debug('')
-		def setHighlight(onOff):
-			highlighted = False
-			for row in rows:
-				# project creating passes lord knows what
-				# note passes indexes
-				if isinstance(row, QtCore.QModelIndex) and row.isValid():
-					raise Exception("item = row.internalPointer()")
-##					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-##						if not getattr(item, 'itemData', None):
-##							print item, 'has no itemData'
-##							continue
-##						for cell in item.itemData:
-##							if isinstance(cell, Ce ll):
-##								if onOff:
-##									highlighted = True
-##									cell.foregroundColor = Color2((191,110,41))
-##								else:
-##									cell.foregroundColor = None
-				else:
-					# project creating passes lord knows what
-					# note passes indexes
-					for k in row._KoLuMnS.keys():
-						cell = row.rowGetCell(k, eager=True)
-						if isinstance(cell, data_deprecating.Cell):
-							if onOff:
-								highlighted = True
-								cell.foregroundColor = Color2((191,110,41))
-							else:
-								cell.foregroundColor = None
-			return highlighted
+##	def __highlightRows(self, rows, milliseconds=1500):
+##		self.__debug('')
+##		def setHighlight(onOff):
+##			highlighted = False
+##			for row in rows:
+##				# project creating passes lord knows what
+##				# note passes indexes
+##				if isinstance(row, QtCore.QModelIndex) and row.isValid():
+##					raise Exception("item = row.internalPointer()")
+####					if item: # CRASHED here when doing row.internalPointer().itemData!!!
+####						if not getattr(item, 'itemData', None):
+####							print item, 'has no itemData'
+####							continue
+####						for cell in item.itemData:
+####							if isinstance(cell, Ce ll):
+####								if onOff:
+####									highlighted = True
+####									cell.foregroundColor = Color2((191,110,41))
+####								else:
+####									cell.foregroundColor = None
+##				else:
+##					# project creating passes lord knows what
+##					# note passes indexes
+##					for k in row._KoLuMnS.keys():
+##						cell = row.rowGetCell(k, eager=True)
+##						if isinstance(cell, data_deprecating.Cell):
+##							if onOff:
+##								highlighted = True
+##								cell.foregroundColor = Color2((191,110,41))
+##							else:
+##								cell.foregroundColor = None
+##			return highlighted
 
 		highlighted = setHighlight(True)
 		if highlighted:

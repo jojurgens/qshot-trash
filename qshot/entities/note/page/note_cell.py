@@ -360,15 +360,9 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		item = index.internalPointer()#.itemData[index.column()]
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
-		if qshot.QSHOT_3:
-			cell = item.getRowCell(index.column(), eager=True)
-		else:
-			cell = item.itemData[index.column()]
-		rowdata = item._sourceData_
-
-		# notebranch 3: Refactor this to new style
-		self.paintBackground(painter, option, index, cell._columnConfig)
+		self.paintBackground(painter, option, index, colConfigX)
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()

@@ -214,11 +214,12 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 
 	valid, message, column = _create_assetfiles_validate(assetdata, step)
 	if not valid:
-		try:
-			item = rows[0].treeItemx
-			item.getRowCell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
-		except:
-			pass
+		# getRowCell is deprecated, and highlightCell doesnt work. So there you have it
+##		try:
+##			item = rows[0].treeItemx
+##			#item.getRowCell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
+##		except:
+##			pass
 		QtGui.QMessageBox.critical(widget, 'Error', message,
 		                           QtGui.QMessageBox.Ok)
 		return
