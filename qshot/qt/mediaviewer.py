@@ -331,7 +331,7 @@ if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
 	launch(MediaViewer, parent=None,
-		   images=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
-	               r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
-	               r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],
+		   mediaItems=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
+	                   r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
+	                   r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],
 		   dark=True)

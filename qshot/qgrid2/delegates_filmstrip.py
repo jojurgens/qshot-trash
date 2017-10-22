@@ -1138,7 +1138,8 @@ if 1:
 
 		if VIEW_TYPE=='boxView' and _paintWhat(self, 'text', w):
 			_thumbBox_paintText(self, painter, option, index,
-			                    imageHeight, borderX1, borderX2)
+			                    imageHeight, borderX1, borderX2,
+			                    rowDataX)
 		elif VIEW_TYPE=='cardView':
 			textWidth = clipRect.width() - imageRect.width() - 10
 			doc, HTML = self._getCardHtml(textWidth, rowDataX, doc=None)
@@ -1198,6 +1199,10 @@ if 1:
 			THUMBNAIL_TIMING['calls'] += 1
 
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+##		if (colConfigX, rowDataX, cellDataX) == (None, None, None):
+##			if itemX.isGroupingRow:
+##				# Bug: delegate is being caled while we're switching to BoxView
+##				return (itemX, None, None, None, None, None)
 
 		if THUMBNAIL_TIMING:
 			THUMBNAIL_TIMING['get_data'] += ttime()-__tm_all
@@ -1641,7 +1646,8 @@ if 1:
 		                 Qt.AlignLeft|Qt.AlignTop, debug_text)
 
 
-	def _thumbBox_paintText(self, painter, option, index, imageHeight, borderX1, borderX2):
+	def _thumbBox_paintText(self, painter, option, index, imageHeight,
+	                        borderX1, borderX2, rowDataX):
 		rect = option.rect
 		painter.setPen(self._cachedColors['fontColor'])
 

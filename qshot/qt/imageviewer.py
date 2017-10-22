@@ -22,7 +22,7 @@ import sys
 import qshot
 
 # avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
-_SCENE_CHANGED_SIGNAL = qshot.QT_VERSION!='PySide2'
+_SCENE_CHANGED_SIGNAL = True #qshot.QT_VERSION!='PySide2'
 _ENABLE_METHODS_THAT_DO_NOTHING = False
 from qshot.qt import QtCore, QtGui, Qt
 

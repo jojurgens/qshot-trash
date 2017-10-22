@@ -639,13 +639,14 @@ class _FlatGroupList(object):
 				SET_GROUP_VALUE = 5.1
 			if groupValue:
 				groupValue = groupValue.lower()
-			SET_GROUP_VALUE = 5.2
+				SET_GROUP_VALUE = 5.2
+
 			# get the value to sort current group level by
-			groupSortValue = cellDataX.get('sort')  or groupValue
+			groupSortValue = cellDataX.get('groupSort', cellDataX.get('sort'))  or groupValue
 			if colConfig.datatype == 'int':
 				if groupSortValue:
 					try:
-						groupSortValue = '%09d' % int(groupSortValue)
+						groupSortValue = '%20d' % int(groupSortValue)
 					except:
 						print 'groupSortValue int fail'
 				else:

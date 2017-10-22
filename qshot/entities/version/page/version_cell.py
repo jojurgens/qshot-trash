@@ -371,7 +371,7 @@ def _versionSizeSetter(itemX, rowObjectX, colConfigX, rowDataX):
 		entry['groupSort'] = value
 		return entry
 
-class VersionErrorCell(qgrid_data_depr.Cell):
+class VersionErrorCell(qgrid_data.Cell):
 	def set_data(self):
 		tm = time.time()
 

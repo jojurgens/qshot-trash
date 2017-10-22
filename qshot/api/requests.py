@@ -34,8 +34,8 @@ def set_value(entity_type, ids, key, value, _secret_arg=None):
 
 	if _secret_arg != '3jkedjeie':
 		print 'api.request.select called' # breakpoint 2016-03-12
-	assert isinstance(entity_type, basestring), 'entity_type: expected string'
-	assert isinstance(ids, (int, long, list, tuple)), 'id: expected int, long, list or tuple'
+	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
+	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')
 
 	if isinstance(ids, (tuple, list, set))\
 	   and len(ids) > 1:
@@ -57,7 +57,7 @@ def _set_single_value(entity_type, entity_id, key, value):
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
 	record = cls.find_one(cls.id==entity_id)
 	print '_set_single_value', record, entity_id, key, value
-	setattr(record, key, value)
+	setattr(record, key, value) # getattr(record, key, value)
 	record.commit()
 	return [record.extract()]
 

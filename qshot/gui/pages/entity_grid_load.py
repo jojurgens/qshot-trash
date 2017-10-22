@@ -630,7 +630,7 @@ class GridLoader(object):
 			grid._selected_rows = []
 
 		if clear:
-			# clear grids. If loading incrementallly in the future, this may not
+			# Clear grids. If loading incrementally in the future, this may not
 			# be desired
 			self.DADDY.clear()
 			grid.view2().setCursor(Qt.ArrowCursor)

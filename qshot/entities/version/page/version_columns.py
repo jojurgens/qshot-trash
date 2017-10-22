@@ -6,7 +6,6 @@ import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.entities.version.page.version_cell as version_cell2
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.qt.color import Color2
@@ -96,7 +95,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 					                                                   'lineBreaks': True}),
 		    ('errors',          'Errors',          'str',    DEV,      {'hidden': False,
 		                                                                'wordwrap': True,
-		                                                                'cellClass': version_cell2.VersionErrorCell,
+		                                                                'cellClass': version_cell.VersionErrorCell,
 		                                                                'columnGroup': 'Files'}),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),

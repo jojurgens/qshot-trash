@@ -82,6 +82,9 @@ class Row(DictMixin):
 				qshot._timing._print_table('tx_qgrid.data', _TIMING)
 		rowDataX = self._rowSourceData
 
+		if index and not item:
+			raise qshot.FUCK_THIS_SHIT('index and not item')
+
 		if isinstance(colConfigX, basestring):
 			colConfigX = self.DATA.columns.get(colConfigX)
 		elif not colConfigX:

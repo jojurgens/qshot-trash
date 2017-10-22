@@ -5,9 +5,6 @@ import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.gui.widgets.tagEditor.projex_multitagedit as projex
 from qshot.configg.gui import COLORS
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200

@@ -80,7 +80,7 @@ class XMultiTagItem(QListWidgetItem):
         super(XMultiTagItem, self).setText(text)
         font = self.font()
         # cheap hack to compensate for global fontSize. Doesnt work too well
-        if self._globalConfig and self._globalConfig.fontSize:
+        if self._globalConfig and getattr(self._globalConfig, 'fontSize', None):
             fontSize = self._globalConfig.fontSize
             font.setPointSize(int(fontSize))
 

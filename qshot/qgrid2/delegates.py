@@ -82,16 +82,16 @@ class HtmlDelegate(BaseDelegate):
 	                         rowDataX, cellDataX, fontColor):
 		"""
 		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
-		for wordwrap. This appears to be signifantly faster, but is currently 
+		for wordwrap. This appears to be signifantly faster, but is currently
 		disabled, because it's a bit too buggy
 
 		Html is not supported, so the delegate will switch to __paintText_Qdoc
 		automatically when needed.
 
-		TODO: 
-		  * Deal with backslah/forward slash 
-		  * Allow breaking anywhere when only one word on line (Qt default) 
-		  * Consider supporting som kind of word wrap library? 
+		TODO:
+		  * Deal with backslah/forward slash
+		  * Allow breaking anywhere when only one word on line (Qt default)
+		  * Consider supporting som kind of word wrap library?
 		  * Line breaks!
 		"""
 		if self._timing:
@@ -325,8 +325,8 @@ class SpinBoxDelegate(BaseDelegate):
 		return self.editor
 
 	def setEditorData(self, editor, index):
-		if getattr(self.editor, '_editing'):
-			return
+##		if getattr(self.editor, '_editing'):
+##			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['edit']
 		if value in (None, ''):

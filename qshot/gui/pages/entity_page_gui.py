@@ -99,7 +99,7 @@ class EntityPage_Gui(object):
 					kuk = self.GRID.view()
 					fitte = self.sub_tabs.mainShitWidget()
 					self.widget.setTabOrder(self.GRID.view(),
-							                    self.sub_tabs.mainShitWidget())
+					                        self.sub_tabs.mainShitWidget())
 					#except:
 					#	pass # fixme
 
@@ -279,7 +279,7 @@ class EntityPage_Gui(object):
 		return self.sidePanel
 
 	"""
-	
+
 
 		if config['page_type']=='Candidate':
 			import qshot.entities.candidate.form.candidate_form as form
@@ -645,7 +645,7 @@ class EntityPage_Gui(object):
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
 				                self.page.reloadGridFromPage(caller='jklhlkjhklj',
-				                                             #load_secret = '30i30ei30',
+				                                             load_secret = '30i30ei30',
 				                                             busyCursor=True))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))

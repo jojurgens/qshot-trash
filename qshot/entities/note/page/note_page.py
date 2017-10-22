@@ -85,7 +85,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		self._notePanel._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
-			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
+			print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
 			self.reloadGridFromPage(caller, force_load=ids,
 			                        emit_selection_changed=True)
 

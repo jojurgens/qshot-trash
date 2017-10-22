@@ -32,34 +32,6 @@ from qshot.qt import QtGui
 				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
 """
 
-def getAssetPath2(self):
-	raise qshot.FUCK_THIS_SHIT('this method is outdated') # make it work with _getTaskFromSelection
-	paths = {}
-	for row in self.selectedRows():
-		asset, task, step = _getTaskFromSelection([row])
-		entity = row.sourcedata
-		if entity['entity_type']=='Task':
-			import qshot.api.db as db
-			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
-			asset['id'] = entity['asset_id']
-			step = entity['step']
-		else:
-			asset = entity
-			if 'step' in row.columnConfig:
-				step = row.columnConfig.step
-			else:
-				step = None # when called from none-task cells
-
-		# -------------------------
-		if step=='proxy':
-			step = 'model'
-		if step=='sim':
-			step = 'rig'
-
-		path = assetpath.assetdir(entity['project_id'],
-		                          asset['id'], step)
-		paths[asset['code']] = [asset, step, path]
-	return paths
 
 
 def get_assetpath(SELF, selectedRows=None):
@@ -76,6 +48,16 @@ def get_assetpath(SELF, selectedRows=None):
 	asset, task, step = _getTaskFromSelection(selectedRows)
 	asspath = assetpath.assetdir(asset['project_id'], asset['id'], step)
 	return asset, task, step, asspath
+
+def getAssetPath2(self):
+	paths = {}
+	for row in self.selectedRows():
+		asset, task, step = _getTaskFromSelection([row])
+		path = assetpath.assetdir(asset['project_id'],
+		                          asset['id'], step)
+		paths[asset['code']] = [asset, step, path]
+	return paths
+
 
 def _getTaskFromSelection(selectedRows):
 	asset = selectedRows[0].sourcedata

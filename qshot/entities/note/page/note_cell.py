@@ -375,26 +375,26 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		align = Qt.AlignLeft|Qt.AlignTop
 
 		# paint step icon
-		step = self._paintStepIcon(painter, rowdata, y, x)
+		step = self._paintStepIcon(painter, rowDataX, y, x)
 
 		# paint type icon
-		rightIconOffset = self._paintTypeIcon(painter, rowdata, y, r)
+		rightIconOffset = self._paintTypeIcon(painter, rowDataX, y, r)
 
 		# paint subject text
 		rightTextOffset, rightTextStart = \
-		    self._drawSubjectText(painter, rowdata, r, x, y, align, rightIconOffset, step)
+		    self._drawSubjectText(painter, rowDataX, r, x, y, align, rightIconOffset, step)
 
 		# paint content text
-		if rowdata['content'] and not self.compact:
-			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
+		if rowDataX['content'] and not self.compact:
+			content = rowDataX['content'].replace('\n', ' - ').replace('  ', ' ')
 			painter.drawText(x, y+16, w, 16, align, content)
 
 		# paint author text
-		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
+		painter.setPen(self.authorDarkPen if rowDataX['closed'] else self.authorPen)
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
 		                 Qt.AlignRight|Qt.AlignTop,
-		                 rowdata['author'])
+		                 rowDataX['author'])
 
 		painter.restore()
 

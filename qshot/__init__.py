@@ -187,6 +187,10 @@ class UserError(QshotError):
 	pass
 class FUCK_THIS_SHIT(QshotError):
 	pass
+class DeprecationError(FUCK_THIS_SHIT):
+	pass
+class DebugError(FUCK_THIS_SHIT):
+	pass
 
 # The following also exist in qshot.api._base, and we should eventually
 # always import them from there:

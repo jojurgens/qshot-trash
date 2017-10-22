@@ -4,7 +4,7 @@ import pprint
 
 OPTIONS = {
 
-    'tx_qgrid.data':              True,
+    'tx_qgrid.data':              False,
     'tx_qgrid.data-print_every':  0,
     'tx_delegates':               False,
     'tx_delegates-getColor':      False,
