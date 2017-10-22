@@ -112,6 +112,29 @@ class TreeItem(object):
 
 		self._store = None # @STORE_REFACTOR
 
+	def itemGet2019(item, column, what):
+		# Having this on Item, and getRowDataX() on Row makes no sense But
+		# getRowDataX() can be called without needing the item, which we will get
+		# from the index first. Honstly don know if thats ever used
+		itemX, colConfigX, rowDataX, cellDataX = \
+	                item.rowObject.getRowDataX(None, item, column)
+		if isinstance(what, basestring):
+			what = [what]
+		result = []
+		for thing in what:
+			if thing=='item':
+				result.append(itemX)
+			if thing.startswith('col'):
+				result.append(colConfigX)
+			if thing.lower().startswith('rowdata'):
+				result.append(rowDataX)
+			if thing.lower().startswith('celldata'):
+				result.append(cellDataX)
+			if thing in ('value','display','edit','group','icon'):
+				result.append(cellDataX[thing])
+		if len(what)==1:
+			return result[0]
+		return result
 
 	@property
 	def childItems(self):  # @STORE_REFACTOR

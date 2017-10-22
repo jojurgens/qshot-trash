@@ -33,8 +33,10 @@ from qshot.qt import QtGui
 """
 
 def getAssetPath2(self):
+	raise qshot.FUCK_THIS_SHIT('this method is outdated') # make it work with _getTaskFromSelection
 	paths = {}
 	for row in self.selectedRows():
+		asset, task, step = _getTaskFromSelection([row])
 		entity = row.sourcedata
 		if entity['entity_type']=='Task':
 			import qshot.api.db as db
@@ -71,6 +73,11 @@ def get_assetpath(SELF, selectedRows=None):
 	                           QtGui.QMessageBox.Ok, )
 		return None, None, None, None
 
+	asset, task, step = _getTaskFromSelection(selectedRows)
+	asspath = assetpath.assetdir(asset['project_id'], asset['id'], step)
+	return asset, task, step, asspath
+
+def _getTaskFromSelection(selectedRows):
 	asset = selectedRows[0].sourcedata
 	if asset['entity_type']=='Task':
 		from qshot.sql.model import Asset
@@ -79,22 +86,19 @@ def get_assetpath(SELF, selectedRows=None):
 		task = selectedRows[0].sourcedata
 		step = task['step']
 	else:
-		task = selectedRows[0].celldata.value
-		if 'step' in selectedRows[0].columnConfig:
-			step = selectedRows[0].columnConfig.step
-		else:
-			step = None # when loading from none-task cells
+		item = selectedRows[0]['treeItemx']
+		columnConfig = selectedRows[0]['kolumnConfig']
+		task = item.itemGet2019(columnConfig.code, 'value')
+		step = columnConfig.get('step', None)
+		if not step:
+			step# when loading from none-task cells
 
 	# -------------------------
 	if step=='proxy':
 		step = 'model'
 	if step=='sim':
 		step = 'rig'
-
-	fifi = assetpath.assetdir(asset['project_id'], asset['id'], step)
-	return asset, task, step, fifi
-
-
+	return asset, task, step
 
 def openAssetFolders(self, paths=None):
 	# refactor of get_assetpath that supports more than one asset at the same time
@@ -206,16 +210,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 			                  error_callback=error_callback)
 		return
 
-	assetdata = rows[0].sourcedata
-
-	if assetdata['entity_type']=='Task':
-		from qshot.sql.model import Asset
-		assetdata = Asset.find_one(Asset.id==assetdata['asset_id']).extract()
-		task = rows[0].sourcedata
-		step = task['step']
-	else:
-		task = rows[0].celldata.value
-		step = rows[0].columnConfig.step
+	assetdata, task, step = _getTaskFromSelection(rows)
 
 	valid, message, column = _create_assetfiles_validate(assetdata, step)
 	if not valid:

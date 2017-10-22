@@ -17,8 +17,9 @@ def taskmenu_asset_commands(self, parent_menu=None):
 		task = self.first.sourcedata
 		step = task['step']
 	else:
-		task = self.first.celldata.value
-		step = self.first.columnConfig.step
+		columnConfig = self.first['kolumnConfig']
+		task = self.first['treeItemx'].itemGet2019(columnConfig.code, 'value')
+		step = columnConfig.step
 
 	if assact.DONT_CREATE_IF_NO_TASK and (not task or not task.get('asset_id')):
 		def no_task_warning(*x):
