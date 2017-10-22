@@ -306,7 +306,7 @@ def checBox_view_mouseReleaseEvent(self, event, indexes):
 		itemAt = indexAt.internalPointer()
 		itemX, colConfigX, rowDataX, cellDataX = \
 			            itemAt.rowObject.getRowDataX(indexAt, itemAt)
-		# DEPRECATE CELL
+
 		if colConfigX.datatype=='bool':
 			self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
 				                                {'after_save_NEW_callback': None,

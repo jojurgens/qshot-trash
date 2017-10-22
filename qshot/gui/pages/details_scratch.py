@@ -71,7 +71,7 @@ def _after_grid_selection_changed(self, view, rows):
 
 		return
 	ITEMS = [r.treeItemx for r in rows] # emitIndexes - fastgrid
-	selection_ids = [it.getRowCellValue('id') for it in ITEMS]
+	selection_ids = [it.getRowCellValue('id') for it in ITEMS] # deprecated method, fix later
 
 	if getattr(self, 'solan_hacktab', None):
 		raise Exception('solan_hacktab')

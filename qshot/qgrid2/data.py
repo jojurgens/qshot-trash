@@ -308,12 +308,12 @@ class DisplayData(QtCore.QObject):
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
-			cellClass = columnConfig.cellClass or data_deprecating.Cell
+			##cellClass = columnConfig.cellClass or data_deprecating.Cell
 
 			if testSpeed_tupleOnly:
 				rowObject.append((rowNum, i, rowdata))
 			elif testSpeed_dictOnly:
-				rowObject[cn] = {'_deprecated_cellClass': cellClass,
+				rowObject[cn] = {#'_deprecated_cellClass': cellClass,
 				                 'rowNum': rowNum,
 				                 'key': cn,
 				                 'rowSourceData': rowdata, # not a copy
@@ -332,7 +332,7 @@ class DisplayData(QtCore.QObject):
 				           }
 			else:
 				rowObject.__dict__[cn] = data_deprecating.PLACEHOLDER
-				rowObject._lazyColumns[cn] = {'_deprecated_cellClass': cellClass,
+				rowObject._lazyColumns[cn] = {#'_deprecated_cellClass': cellClass,
 					                          'rowNum': rowNum,
 					                          'key': cn,
 					                          'rowSourceData': rowdata, # not a copy

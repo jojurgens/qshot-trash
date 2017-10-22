@@ -183,7 +183,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('Version>oldest',         'Ver Oldest Frame',      'datetime', False, {'textColor':grey}),
 			    ('Version>newest',         'Ver Newest Frame',      'datetime', False, {'textColor':grey}),
 			    #('Version>age',            'Ver Age',              'str',      False, {'textColor':grey}),
-			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
+			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': }),
 			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {'textColor':grey}),
 			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
 			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
@@ -574,7 +574,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                'str', True, {'hidden': True,
 				                                              'columnGroup': 'Task Details',
 				                                              'width':80,
-				                                              #'cellClass': task_summary.TaskDetailsCell,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
 				i += 1
@@ -584,7 +583,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'step': step,
 				                                              'columnGroup': 'Task Details',
 				                                              'width':80,
-				                                              #'cellClass': task_summary.TaskDetailsCell,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
 

@@ -1106,7 +1106,7 @@ class _ViewBase(_DragDropMixin):
 	        for x in ('selectionModel','selectedIndexes',
 	                  'currentIndex','doodah','total',
 	                  'internalPointer','colnum','columnConfig',
-	                  'cell','rownum', 'getRowCell',
+	                  'cell','rownum',
 	                  'count'))
 	TIMER_GET_SELECTED_whatthefuck_single = {}
 
