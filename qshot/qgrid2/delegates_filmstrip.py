@@ -1661,13 +1661,8 @@ if 1:
 
 		item = index.internalPointer()
 		# cheap QLoad hack - should use columnConfig for this
-		if item.itemRowSourceData.get('entity_type') == 'ProjectFile':
-			text = item.rowObject.rowGetCellValue_DEPRECATED('name')
-			assert text == item.itemRowSourceData['name']
-		else:
-			text = item.rowObject.rowGetCellValue_DEPRECATED('code')
-			assert text == item.itemRowSourceData['code']
-		# fastgrid: Removed Rulletrappen hack
+		text = (rowDataX['name'] if rowDataX.get('entity_type') == 'ProjectFile'\
+		        else rowDataX['code'])
 
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,

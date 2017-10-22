@@ -212,11 +212,6 @@ class _DragDropMixin(QtCore.QObject):
 				itemX, colConfigX, rowDataX, cellDataX = \
 				    itemAt.rowObject.getRowDataX(indexAt, itemAt)
 
-				# DEPRECATE CELL
-				##dataAt = itemAt.rowObject.rowGetCell_DEPRECATED(indexAt.column())
-				##qg_data.refactor_compareDisplayValue(colConfigX, dataAt.value, cellDataX['value'])
-
-				##if cellDataX['value'] and not isinstance(dataAt, dict):
 				if colConfigX.datatype=='bool': # 2.6.5 gridCheckBox
 					# FixMe: Having to emit dataChanged constantly while hovering
 					# checkbox columns - otherwise, cell may not refresh when

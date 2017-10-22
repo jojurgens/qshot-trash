@@ -361,22 +361,6 @@ class GridInject(object):
 							row = self.GRID.data().find_one('id', e['id'])
 							if 'task:'+step in row._cachedAttributes: # id(row.rowGet-Cell('task:'+step))
 								old_entry_debug = row._cachedAttributes.pop('task:'+step)
-
-							cell = row.rowGetCell_DEPRECATED('task:'+step)
-							assert id(e) == id(row._rowSourceData) \
-							       == id(cell._rowSourceData) == id(cell._row_sourcedata)
-
-##							# deprecating cell:
-##							if cell:
-##								#raise RuntimeError('this was supposed to be deprecated')
-##								if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
-##									raise TypeError('PlaceHolderCell')
-##
-##								# Inject the updated task into grid, and highlight if
-##								# more than one is being updated
-##								cell.cellInject(t, self.GRID.model(),
-##									            highlight=len(saved_tasks)>1,
-##									            log_inject=log_inject)
 							del(saved_tasks[t['id']])
 							log_inject = False
 

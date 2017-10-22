@@ -686,30 +686,3 @@ PLACEHOLDER.__dict__.update({'class': None,
                              'controller': None,
                              'value': None,
                              'value_display': '[e413-x2]'})
-# /end fastgrid-----------------------------------------------------------------
-
-def refactor_compareDisplayValue(colConfigX, a,b): # DEPRECATE CELL
-	if a==b:
-		return
-	if (a, b) in [('MISSING DATA PLACEHOLDER', ''),
-	              ('MISSING DATA PLACEHOLDER', 'col not in rowDataX'),
-	              (None, '')]:
-		return
-
-	if colConfigX.code in ('Link',):
-		return
-	if colConfigX.code in ('status','thumbnail'):
-		if isinstance(a, basestring) and isinstance(b, dict):
-			assert a == b['code']
-
-
-	elif colConfigX.code.startswith('task:'):
-		#assert a == 'MISSING DATA PLACEHOLDER'
-		#assert b == '' or isinstance(b, dict)
-		pass
-	elif a=='MISSING DATA PLACEHOLDER':
-		pass
-	elif (a, b) not in [('MISSING DATA PLACEHOLDER', ''),
-                        ('MISSING DATA PLACEHOLDER', 'col not in rowDataX'),
-                        (None, '')]:
-		raise qshot.FUCK_THIS_SHIT('getRowCell')

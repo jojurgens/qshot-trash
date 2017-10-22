@@ -633,17 +633,6 @@ class _FlatGroupList(object):
 			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
 			itemX, colConfigX, rowDataX, cellDataX = row.getRowDataX(None, item, colConfig)
 			groupValue = cellDataX.get('group', cellDataX['display'])
-# DEPRECATE CELL
-##			groupCell = row.rowGetCell_DEPRECATED(GROUP_COLNAME, eager=True)
-##
-##			groupValue = (groupCell.get('value_grouping')\
-##						  or groupCell.value_display)
-##
-##			assert cellDataX['group'] == groupValue
-#
-##			if groupValue == '[e413-x2]':
-##				row.replacePlaceHolderCell(GROUP_COLNAME)
-##				raise Exception('[e413-x2]')
 
 			if colConfig.datatype == 'datetime':
 				groupValue = groupValue.split(' ')[0]

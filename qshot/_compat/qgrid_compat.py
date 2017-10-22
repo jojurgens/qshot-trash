@@ -283,25 +283,13 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			# selecting children REALLY doesnt work
-			#if key=='id':
-			#	_selectChildrenById(view, item, index, indexes, values)
+			##if key=='id':
+			##	_selectChildrenById(view, item, index, indexes, values)
 			continue
-		rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
-		rowValue = item.rowObject.rowGetCellValue_DEPRECATED(key)
-		import qshot.qgrid2.data as qg_data
-		# DEPRECATE CELL
-		qg_data.refactor_compareDisplayValue('', rowValue, rowValueNew[3]['value'])
-		assert rowValue == rowValueNew[3]['value']
 
-		if rowValue in values:
+		x, y, x, cellDataX = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
+		if cellDataX['value'] in values:
 			indexes.append(index)
-##			items.append(item)
 
-##		# OFF FOR NOW
-##		if highlight:
-##			for it in items:
-##				for cell in it.itemData:
-##					cell.highlightCell(self.model(), color=highlightColor,
-##					                   duration=highlight, blockSignals=True)
-
-	view.clearSelection(blockSignals=True)
+	##view.clearSelection(blockSignals=True)
+	view.selectRows(indexes, blockSignals=blockSignals, caller='selectRowsByKey')

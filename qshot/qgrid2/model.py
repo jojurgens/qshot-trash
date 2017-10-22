@@ -346,35 +346,10 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return item.rowObject['code']['value']
 		itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataX(index, item)
 
-		# DEPRECATE CELL
-		##cell = item.rowObject.rowGetCell_DEPRECATED(index.column(), eager=True, caller='Model.data>')
-		##if not cell:
-		##	# fastgrid - is this ever reached?
-		##	if role == Qt.DisplayRole:
-		##		raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 1')
-		##	if role == Qt.EditRole:
-		##		raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 2')
-		##	raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 3')
-
-
 		if role == Qt.DisplayRole:
-			# DEPRECATE CELL
-			# The actual text that will be shown in the field
-			##if qgrid_config.MODELTEST:
-			##	if isinstance(cell, basestring):
-			##		raise TypeError('cell is string')
-			##if cell.value_display != 'MISSING DATA PLACEHOLDER' \
-			##   and cell.value_display != cellDataX['display']:
-			##	if colConfigX.code not in ('created_at',):
-			##		raise RuntimeError('cell.value_display mismatch')
 			return cellDataX['display']
 
 		elif role == Qt.EditRole:
-			# DEPRECATE CELL
-			## The data to show when editing the field
-			##editValue = cell.get('value_edit', cell.get('value'))
-			##if editValue != cellDataX['edit']:
-			##	raise RuntimeError('cell.value_edit mismatch')
 			return cellDataX['edit']
 
 		elif role == Qt.ToolTipRole:

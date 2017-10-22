@@ -621,23 +621,11 @@ class GridLoader(object):
 			slected = grid.view().getSelected()
 			oldstyle = []
 			for x in slected:
-				# DEPRECATE CELL
-				##oldstyle = [x.treeItemx.getRowCellValue('id', QDATA_REFACTOR='ignore')\
-				##            for x in grid.view().getSelected()\
-				##            if not x.treeItemx.isGroupingRow]
-				##
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
 				if not selectedItem.isGroupingRow:
 					itemX, colConfigX, rowDataX, cellDataX = \
 					    x.treeItemx.rowObject.getRowDataX(selectedIndex, selectedItem)
 					grid._selected_rows.append(rowDataX['id'])
-
-			# DEPRECATE CELL
-			##if sorted(oldstyle) != sorted(grid._selected_rows):
-			##	print 'oldstyle: ',sorted(oldstyle), '\nnewstyle: ', sorted(grid._selected_rows)
-			##	warnings.warn('_beforeLoad old/new style mismatch')
-
-
 		else:
 			grid._selected_rows = []
 
