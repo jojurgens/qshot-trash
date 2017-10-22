@@ -7,23 +7,6 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.menus
 
 
-class PathCell(qgrid_data.Cell):
-	def set_data(self):
-		from qshot.projectpaths.resolve_path import expand_basepath
-		self.value_display = self.value_sort = self.value_group = self.value
-		if not getattr(self._columnConfig, 'isFileName', None):
-			self.value_edit = expand_basepath(self._rowSourceData['project']['path_root'],
-				                              self.value)
-
-	def validate(self, value):
-		if getattr(self._columnConfig, 'isFileName', None):
-			return True, value, ''
-		from qshot.projectpaths.resolve_path import _normpath
-		project_root = _normpath(self._rowSourceData['project']['path_root'])
-		path = _normpath(value).replace(project_root+'/', '')
-		return True, path, ''
-
-
 class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def __init__(self, *args, **kwargs):
@@ -88,16 +71,36 @@ class PathColumn(qgrid_columns.Column):
 	_defaults = {
 		'datatype': 'str',
 	    'editable': True,
-		#'cellDelegateClass': PathDelegate,
-		'cellClass': PathCell,
 		'cellContextMenu': PathContextMenu,
 	    'showCellTooltip': True,
 	    'wordwrap': True,
 	}
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = rowDataX[colConfigX.code]
+		if value:
+			entry = {'value':   value,
+			         'display': value,
+			         'sort':    value.lower(),
+			         'edit':    value,
+			         'hello':  '0diw0id0iw'}
+			if not getattr(colConfigX, 'isFileName', None):
+				from qshot.projectpaths.resolve_path import expand_basepath
+				entry['edit'] = expand_basepath(rowDataX['project']['path_root'], value)
+		else:
+			entry = self._empty
+		return entry
+
+	def validate(self, value, rowData):
+		if getattr(self, 'isFileName', None):
+			return True, value, ''
+		from qshot.projectpaths.resolve_path import _normpath
+		project_root = _normpath(rowData['project']['path_root'])
+		path = _normpath(value).replace(project_root+'/', '')
+		return True, path, ''
 
 
 
-class AssetPathCell(PathCell):
+class AssetPathCell(PathColumn):
 	def setCellData(self):
 		super(AssetPathCell, self).set_data()
 		#tm = time.time()

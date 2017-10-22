@@ -160,6 +160,19 @@ class PageGrid(qgrid_controller.Controller):
 		##	# Of course this should be done in a  better way
 		##	self.reload()
 		##	return
+
+		# Look for valdator method on the ColumnConfig. It might be better if App
+		# handles that, but deal with later. Just want it to work RIGHT NOW.
+		# Actuallly, there should be one place for both app/gui and model validators
+		colConfig = self.CONTROLLER.columns().get(column)
+		if colConfig and hasattr(colConfig, 'validate'):
+			if len(rows) != 1:
+				raise qshot.FUCK_THIS_SHIT('sdlsdoojdojsd')
+			success, value, message = colConfig.validate(value, rows[0])
+			if not success:
+				self.appx.gui.show_error(message)
+				self.LOADER.reload17(caller='validation failed')
+				return
 		result = self.appx.set_value(entity_type = rows[0]['entity_type'],
 		                            ids = [d['id'] for d in rows],
 		                            key = column,
