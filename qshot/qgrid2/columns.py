@@ -339,6 +339,8 @@ class Column(DictMixin):
 	        'hello': '30iedw3i3',
 		    'cellValuePlaceholder': True}
 
+	_pixmaps = {}
+
 	"""
 	More things only used in a few places (silly names to make them easier to find)
 	* columnIsDraggable
@@ -401,6 +403,11 @@ class Column(DictMixin):
 	def _customHeaderActions(self, headerMenu):
 		"""Insert extra actions at the top of the header contextMenu"""
 		pass
+
+	def cachedPixmap(self, image):
+		if str(image) not in self._pixmaps:
+			self._pixmaps[str(image)] = image.getQPixmap()
+		return self._pixmaps[str(image)]
 
 
 
