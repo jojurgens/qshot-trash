@@ -19,8 +19,8 @@ SKIP_QSHOT_CRAP = True
 FASTFUCK = False
 
 _TIMING = None
-if qshot._timing.OPTIONS['qgrid.data-newTiming']:
-	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data-newTiming']
+if qshot._timing.OPTIONS['tx_qgrid.data']:
+	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
 
 class DepracationCheck(Exception):
 	"""If this is raised, it means something is still in use"""

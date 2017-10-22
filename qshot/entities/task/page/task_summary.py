@@ -61,10 +61,22 @@ import qshot.entities.prettydate as prdate
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 import qshot._timing
-if qshot._timing.OPTIONS['task_summary']:
-	_TIMING = qshot._timing.TIMING_DELEGATES['task_summary']
+
+
+if qshot._timing.OPTIONS['tx-task_summary']:
+	_TIMING = qshot._timing.MAIN_TIMING['tx-task_summary']
 else:
 	_TIMING = False
+
+if qshot._timing.OPTIONS['tx_delegates-getColor']:
+	TIMING_COLOR = qshot._timing.MAIN_TIMING['tx-tasksummary-getColor']
+else:
+	TIMING_COLOR = False
+
+##if qshot._timing.OPTIONS['tx_delegates']:
+##	TIMING_DELEGATES = qshot._timing.MAIN_TIMING['tx_delegates']
+##else:
+##	TIMING_DELEGATES = False
 
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
@@ -737,23 +749,22 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		if TIMING:
+		if TIMING_COLOR:
 			tm_total = time.time()
+
 ##		#if self.gridColors2016['colors_updated_by_gui']:
 ##		#	self.cachedColors()
 ##		if not self._cachedColors:
 ##			# the contents of this is lost when running qshot.lib.refresh
 ##			self.cachedColors()
 
-		if TIMING:
-			tm1 = time.time()
 
 		HOVER = self.delegateConfig['hoverRows']\
 	        and (option.state & QtGui.QStyle.State_MouseOver)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
-		if TIMING:
-			TIMING['getColors']['option.state'][1] += time.time()-tm1
-			TIMING['getColors']['option.state'][0] += 1
+		if TIMING_COLOR:
+			TIMING_COLOR['option.state'][1] += time.time()-tm_total
+			TIMING_COLOR['option.state'][0] += 1
 			tm1 = time.time()
 
 		STEPCOLOR = self.colorConfig(columnConfig)
@@ -769,10 +780,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					backgroundColor = STEPCOLOR['qbrushSelectedHover']
 
 			self.__colorWhere = 2
-			if TIMING:
-				TIMING['getColors']['highlightSelectedRow'][0] += 1
-				TIMING['getColors']['highlightSelectedRow'][1] += time.time()-tm1
-
+			if TIMING_COLOR:
+				TIMING_COLOR['highlightSelectedRow'][0] += 1
+				TIMING_COLOR['highlightSelectedRow'][1] += time.time()-tm1
 
 		elif HOVER:
 			#if index.row() % 2==0:
@@ -780,9 +790,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			#else:
 			#	backgroundColor = STEPCOLOR['qbrushHoverDark']
 			self.__colorWhere = 8
-			if TIMING:
-				TIMING['getColors']['hover'][1] += time.time()-tm1
-				TIMING['getColors']['hover'][0] += 1
+			if TIMING_COLOR:
+				TIMING_COLOR['hover'][1] += time.time()-tm1
+				TIMING_COLOR['hover'][0] += 1
 		else:
 			# default colors
 			if self.delegateConfig['alternatingRowColors']\
@@ -796,18 +806,20 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					# no alternating colors in boxView
 					backgroundColor = STEPCOLOR['qbrush']
 					self.__colorWhere = 10
-				if TIMING:
-					TIMING['getColors']['default backgroundColor'][1] += time.time()-tm1
-					TIMING['getColors']['default backgroundColor'][0] += 1
+				if TIMING_COLOR:
+					TIMING_COLOR['default backgroundColor'][1] += time.time()-tm1
+					TIMING_COLOR['default backgroundColor'][0] += 1
 			else:
 				backgroundColor = STEPCOLOR['qbrush']
 				self.__colorWhere = 11
 
-		if TIMING:
-			TIMING['BaseDelegate.getColors'][0] += 1
-			TIMING['BaseDelegate.getColors'][1] += time.time()-tm1
-			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
-			TIMING['BaseDelegate.getColors-total'][0] += 1
+# Do all TaskSummary timing separate from the rest of delegate timing,
+# since Im not certain all values are tracked the same way as in BaseDelegate.getColors2019()
+##		if TIMING_DELEGATES:
+##			TIMING_DELEGATES['BaseDelegate.getColors'][0] += 1
+##			TIMING_DELEGATES['BaseDelegate.getColors'][1] += time.time()-tm1
+##			TIMING_DELEGATES['BaseDelegate.getColors-total'][1] += time.time()-tm_total
+##			TIMING_DELEGATES['BaseDelegate.getColors-total'][0] += 1
 
 		return STEPCOLOR['textColor'], backgroundColor
 

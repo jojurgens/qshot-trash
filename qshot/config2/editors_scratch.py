@@ -79,8 +79,8 @@ if 1:
 ##		viewRect = self._viewport.rect()
 ##		mousePos = self._parent.mapFromGlobal(QtGui.QCursor().pos())
 ##		mouseHovering = viewRect.contains(mousePos)
-##		TIMING['getColors']['mouseHovering'][1] += time.time()-tm1
-##		TIMING['getColors']['mouseHovering'][0] += 1
+##		TIMING_COLOR['mouseHovering'][1] += time.time()-tm1
+##		TIMING_COLOR['mouseHovering'][0] += 1
 ##		tm1 = time.time()
 
 		if TIMING:
@@ -90,8 +90,8 @@ if 1:
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
 		if TIMING:
-			TIMING['getColors']['option.state'][1] += time.time()-tm1
-			TIMING['getColors']['option.state'][0] += 1
+			TIMING_COLOR['option.state'][1] += time.time()-tm1
+			TIMING_COLOR['option.state'][0] += 1
 			tm1 = time.time()
 
 		#if cell.foregroundColor:
@@ -117,8 +117,8 @@ if 1:
 
 			self.__colorWhere = 2
 			if TIMING:
-				TIMING['getColors']['highlightSelectedRow'][0] += 1
-				TIMING['getColors']['highlightSelectedRow'][1] += time.time()-tm1
+				TIMING_COLOR['highlightSelectedRow'][0] += 1
+				TIMING_COLOR['highlightSelectedRow'][1] += time.time()-tm1
 
 
 		elif HOVER:
@@ -126,8 +126,8 @@ if 1:
 ##			if 1:#'HtmlBoxDelegate' in str(self):
 ##				backgroundColor = COLORS['rowHover']
 ##				if TIMING:
-##					TIMING['getColors']['HtmlBoxDelegate-QColor-hover'][1] += time.time()-tm1
-##					TIMING['getColors']['HtmlBoxDelegate-QColor-hover'][0] += 1
+##					TIMING_COLOR['HtmlBoxDelegate-QColor-hover'][1] += time.time()-tm1
+##					TIMING_COLOR['HtmlBoxDelegate-QColor-hover'][0] += 1
 ##				return fontColor, backgroundColor
 ##			else:
 			if index.row() % 2==0:
@@ -136,8 +136,8 @@ if 1:
 				backgroundColor = COLORS['rowHover']
 			self.__colorWhere = 8
 			if TIMING:
-				TIMING['getColors']['hover'][1] += time.time()-tm1
-				TIMING['getColors']['hover'][0] += 1
+				TIMING_COLOR['hover'][1] += time.time()-tm1
+				TIMING_COLOR['hover'][0] += 1
 
 		#elif cell['backgroundColor']:
 		#	# user specified color
@@ -153,8 +153,8 @@ if 1:
 		#		# odd row; increase brightness
 		#		color = color.alternateRow
 		#		self.__colorWhere = 6
-		#	TIMING['getColors']['cell.backgroundColor'][0] += 1
-		#	TIMING['getColors']['cell.backgroundColor'][1] += time.time()-tm1
+		#	TIMING_COLOR['cell.backgroundColor'][0] += 1
+		#	TIMING_COLOR['cell.backgroundColor'][1] += time.time()-tm1
 
 		else:
 			# default colors
@@ -170,8 +170,8 @@ if 1:
 					backgroundColor = COLORS['rowLightRefactor']
 					self.__colorWhere = 10
 				if TIMING:
-					TIMING['getColors']['default backgroundColor'][1] += time.time()-tm1
-					TIMING['getColors']['default backgroundColor'][0] += 1
+					TIMING_COLOR['default backgroundColor'][1] += time.time()-tm1
+					TIMING_COLOR['default backgroundColor'][0] += 1
 			else:
 				backgroundColor = COLORS['rowLightRefactor']
 				self.__colorWhere = 11
@@ -193,8 +193,8 @@ if 1:
 ##			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
 ##			#			return fontColor, backgroundColor
 ##			self.__class__.__name__ != 'HtmlBoxDelegate'
-##			TIMING['getColors']['ASSTOOL_TEST'][1] += time.time()-tm1
-##			TIMING['getColors']['ASSTOOL_TEST'][0] += 1
+##			TIMING_COLOR['ASSTOOL_TEST'][1] += time.time()-tm1
+##			TIMING_COLOR['ASSTOOL_TEST'][0] += 1
 
 		#print backgroundColor.rgb
 		return fontColor, backgroundColor.qbrush

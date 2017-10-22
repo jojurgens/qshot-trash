@@ -2,19 +2,21 @@ import time
 import traceback
 import pprint
 
-
 OPTIONS = {
+
+    'tx_qgrid.data':              True,
+    'tx_qgrid.data-print_every':  0,
+    'tx_delegates':               False,
+    'tx_delegates-getColor':      False,
+    'tx-task_summary':            False,
+    'tx-tasksummary-getColor':    False,
+
+    # Renamed timing options. The following haven't been implemented yet
     'time_entity_grid_load':      False,
-    'print_entity_grid_load':     True,
-    'time_task_sidebar':          True ,
-
-    'qgrid.data-newTiming':       True,
-    'qgrid.data-newTiming-print_every': 0,
-
-    'task_summary':               True,
-    'time_qgrid_delegates':       True,
-    'filmstrip_timing':           True,
-    'FilmStrip._getData':         True,
+    'print_entity_grid_load':     False,
+    'time_task_sidebar':          False ,
+    'filmstrip_timing':            False,
+    'FilmStrip._getData':          False,
     'FilmStripDelegate-newTiming': False,
     'FilmStripDelegate-newTiming-print_every': 0,
 }
@@ -36,7 +38,7 @@ MAIN_TIMING = {
         },
 
     'qgrid.data.setData': [0,0],
-    'qgrid.data-newTiming': {
+    'tx_qgrid.data': {
         'Data.setRowData': [0,0],
         'Data.setRowData-tupleOnly': [0,0],
         'Data.setRowData-dictOnly': [0,0],
@@ -51,7 +53,66 @@ MAIN_TIMING = {
         'build': 0,
         'calls': 0
         },
-    'subTabs': {}
+    'subTabs': {},
+
+    'tx_delegates': {#'getColorPissPerColumn': {},
+                     '__init__': [0, 0],
+                     'drawGrid': [0, 0],
+                     'view.paintEvent': [0, 0],
+                     'BaseDelegate.paint': [0, 0],
+                     'BaseDelegate.paint - option.state': [0,0],
+                     'BaseDelegate.drawGrid': [0, 0],
+                     'BaseDelegate.getData': [0, 0],
+                     'BaseDelegate.getData attrs': {},
+                     'BaseDelegate.paintText': [0, 0],
+                     'BaseDelegate.paintBackground': [0, 0],
+                     'BaseDelegate.getColors-total': [0, 0],
+                     'BaseDelegate.getColors': [0, 0],
+                     'BaseDelegate.getColors-pissHack': [0, 0],
+                     'checkBoxDelegatePaint': [0,0],
+                     'paintIcon': [0,0]},
+
+    'tx_delegates-getColor': {
+        'highlightSelectedRow': [0,0],
+        'HtmlBoxDelegate-QColor-hover': [0,0],
+        'HtmlBoxDelegate-QColor-default': [0,0],
+        'hover': [0,0],
+        'backgroundColor': [0,0],
+        'default backgroundColor': [0,0],
+        'option.state': [0,0],
+        'ASSTOOL_TEST': [0,0],
+        'mouseHovering': [0,0]
+        },
+    'tx-task_summary': {
+        'paint_total': 0,
+        'paint_days_remaining': 0,
+        'paint_dates': 0,
+        'paint-1a getCellData':0,
+        'paint-1b setCellData': 0,
+        'paint-1b':0,
+        'paint-1c':0,
+        'paint-2 paintBackground':0,
+        'paint-3 dates':0,
+        'paint-3b statusIcon': 0,
+        'paint-4':0,
+        'paint-5':0,
+        'paint-6 username':0,
+        'paint-7':0,
+        'paint-8 grid':0,
+        'paint-9 notesIcon':0,
+    },
+
+    'tx-tasksummary-getColor': {
+        'highlightSelectedRow': [0,0],
+        'HtmlBoxDelegate-QColor-hover': [0,0],
+        'HtmlBoxDelegate-QColor-default': [0,0],
+        'hover': [0,0],
+        'backgroundColor': [0,0],
+        'default backgroundColor': [0,0],
+        'option.state': [0,0],
+        'ASSTOOL_TEST': [0,0],
+        'mouseHovering': [0,0]
+        },
 }
 
 TIMING_QUERY = []
@@ -61,35 +122,6 @@ TIMING_LOAD = []
 TIMING_DELEGATES = {
     #'filmstrip_timing': True,
     'HtmlDelegate_timing': True,
-
-    'delegates': {#'getColorPissPerColumn': {},
-                  '__init__': [0, 0],
-                  'drawGrid': [0, 0],
-                  'view.paintEvent': [0, 0],
-                  'BaseDelegate.paint': [0, 0],
-                  'BaseDelegate.paint - option.state': [0,0],
-                  'BaseDelegate.drawGrid': [0, 0],
-                  'BaseDelegate.getData': [0, 0],
-                  'BaseDelegate.getData attrs': {},
-                  'BaseDelegate.paintText': [0, 0],
-                  'BaseDelegate.paintBackground': [0, 0],
-                  'BaseDelegate.getColors-total': [0, 0],
-                  'BaseDelegate.getColors': [0, 0],
-                  'BaseDelegate.getColors-pissHack': [0, 0],
-                  'checkBoxDelegatePaint': [0,0],
-                  'paintIcon': [0,0],
-
-                  'getColors': {
-                      'highlightSelectedRow': [0,0],
-                      'HtmlBoxDelegate-QColor-hover': [0,0],
-                      'HtmlBoxDelegate-QColor-default': [0,0],
-                      'hover': [0,0],
-                      'backgroundColor': [0,0],
-                      'default backgroundColor': [0,0],
-                      'option.state': [0,0],
-                      'ASSTOOL_TEST': [0,0],
-                      'mouseHovering': [0,0]
-                      }},
     'FilmStripDelegate-newTiming': {
         'tt_PAINT_TOTAL': [0,0],
         'tt_getPixmap': [0,0],
@@ -128,24 +160,6 @@ TIMING_DELEGATES = {
         'scale_2': 0,
         'scale_count': 0
         },
-    'task_summary': {
-        'paint_total': 0,
-        'paint_days_remaining': 0,
-        'paint_dates': 0,
-        'paint-1a getCellData':0,
-        'paint-1b setCellData': 0,
-        'paint-1b':0,
-        'paint-1c':0,
-        'paint-2 paintBackground':0,
-        'paint-3 dates':0,
-        'paint-3b statusIcon': 0,
-        'paint-4':0,
-        'paint-5':0,
-        'paint-6 username':0,
-        'paint-7':0,
-        'paint-8 grid':0,
-        'paint-9 notesIcon':0,
-    }
 }
 
 INCLUDE = []
@@ -263,6 +277,13 @@ EAGER = True
 def printTiming2016(app, do_print=True):
 	# called by printTiming button in header
 	import qshot.loggers, pprint
+	for name, enabled in OPTIONS.items():
+		if enabled:
+			if name not in MAIN_TIMING:
+				print 'Cant find timing data for', name
+			else:
+				_print_table(name, MAIN_TIMING[name], do_print=do_print)
+	return
 ####	print 'LONGEST QUERIES:'
 ####	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
 ####	pprint.pprint(queries[-3:])
@@ -290,10 +311,10 @@ def printTiming2016(app, do_print=True):
 ##		#k = k.split('.')[-1][:-2]
 ##		time_per_cell[k] = v
 ##	_print_table('CELLS', time_per_cell)
-	if OPTIONS['qgrid.data-newTiming']:
-		qgrid_data = qshot.loggers.MAIN_TIMING['qgrid.data-newTiming']
-		result['qgrid_data'] = _print_table('qgrid.data-newTiming', qgrid_data, do_print=do_print)
-##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['qgrid.data-newTiming']['all cells init'])
+	if OPTIONS['tx_qgrid.data']:
+		qgrid_data = qshot.loggers.MAIN_TIMING['tx_qgrid.data']
+		result['qgrid_data'] = _print_table('tx_qgrid.data', qgrid_data, do_print=do_print)
+##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['tx_qgrid.data']['all cells init'])
 ##
 ##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------

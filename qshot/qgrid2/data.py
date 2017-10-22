@@ -17,8 +17,8 @@ from qshot.loggers import get_logname, register_logger
 import qshot._timing
 
 _TIMING = None
-if qshot._timing.OPTIONS['qgrid.data-newTiming']:
-	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data-newTiming']
+if qshot._timing.OPTIONS['tx_qgrid.data']:
+	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
 
 _LOGNAME = get_logname(__file__)
 
@@ -79,9 +79,9 @@ class Row(DictMixin, data_deprecating.Row_DEPRECATED):
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
-			print_every = qshot._timing.OPTIONS['qgrid.data-newTiming-print_every']
+			print_every = qshot._timing.OPTIONS['tx_qgrid.data-print_every']
 			if print_every and tt[0] >0 and tt[0] % print_every == 0:
-				qshot._timing._print_table('qgrid.data-newTiming', _TIMING)
+				qshot._timing._print_table('tx_qgrid.data', _TIMING)
 		rowDataX = self._rowSourceData
 
 		if isinstance(colConfigX, basestring):
