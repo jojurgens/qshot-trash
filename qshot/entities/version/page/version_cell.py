@@ -345,21 +345,33 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
 VersionCountColumn._defaults['cellClass'] = VersionCountCell
 
-class VersionSizeCell(qgrid_data.Cell):
-	def setCellData(self):
-		tm = time.time()
 
-		data = self._celldata
-		self.value = data and data or ''
-		self.value_sort = self.value
-		self.value_display = ''
-		if self.value:
-			self.value_display = pathstr.size_pretty(None, self.value)
+def _versionSizeSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	value = rowDataX[colConfigX.code]
+	entry = {'value': value,
+	         'sort': value,
+	         'edit': value}
+	if value:
+		sizestr = pathstr.size_pretty(None, value)
+		entry['display'] = sizestr
+		if value < 1048576:
+			entry['group'] = 'Less than 1 mb'
+		elif value < 10485760:
+			entry['group'] = '10-100 mb'
+		elif value < 104857600:
+			entry['group'] = '10-100 mb'
+		elif value < 524288000:
+			entry['group'] = '100-500 mb'
+		elif value < 524288000:
+			entry['group'] = '100-500 mb'
+		elif value < 1073741824:
+			entry['group'] = '500 mb-1 gb'
+		else:
+			entry['group'] = sizestr.split('.')[0]+' gb'
+		entry['groupSort'] = value
+		return entry
 
-		self._cellTime = time.time()-tm
-
-
-class VersionErrorCell(qgrid_data.Cell):
+class VersionErrorCell(qgrid_data_depr.Cell):
 	def set_data(self):
 		tm = time.time()
 

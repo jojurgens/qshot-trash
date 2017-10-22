@@ -117,7 +117,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('newest',         'Newest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
 
 		    ('size',           'Size',            'int',    False,    {'hidden': True,
-		                                                               'cellClass': version_cell2.VersionSizeCell,
+		                                                               'dataSetter': version_cell._versionSizeSetter,
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
