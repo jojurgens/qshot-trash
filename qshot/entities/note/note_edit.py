@@ -83,7 +83,6 @@ class NoteFormController(object):
 
 	def _onEditingStuff(self, what):
 		self.log.debug2(what)
-		#print "_onEditingStuff('%s')" % what
 		self._form.gui.button_save_new_note.setMinimumWidth(60)
 		self._form.gui.button_cancel.setMinimumWidth(60)
 		self.fuckDirty = what
@@ -94,7 +93,7 @@ class NoteFormController(object):
 		if what in ('edit_subject', 'edit_content') \
 		   and self._form.gui.f_subject_edit.text().strip()==(note['subject'] or '')\
 		   and self._form.gui.f_content_edit.toPlainText().strip()==(note['content'] or ''):
-			print 'subject/content stripped is same, abort'
+			self.log.debug('subject/content stripped is same, abort')
 			self._form.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff')
 		else:
 			if what in ('edit_subject','edit_content'):
@@ -905,7 +904,6 @@ class Emailer(object):
 		self.gui = parent.gui
 		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
 		self.mailWidget = self.gui._row7_sendMail
-		self.emailThreads = []
 
 		self.mailWidget.hide()
 		self.gui.spinnerWidget.hide()
@@ -932,7 +930,13 @@ class Emailer(object):
 		#mail.send_note_mail(self._note_values)
 
 	def sendMail(self):
-		import qshot.api.mail as mail
+		"""
+		Send a mail to given recipients containing the current note's contents, and
+		(otionally) and extra `comment`.
+
+		A similar method exists on the Note App, but this adds additional gui
+		feedback, and uses QThread to avoid gui hangs, and success and error
+		callbacks."""
 		try:
 			recipients = self.gui.email_recipients.getValue(error_level='crritical')
 		except Exception as err:
@@ -949,15 +953,24 @@ class Emailer(object):
 
 
 		self._sendingMail(True)
-		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
+		import qshot.api.mail as mail
+		thread = mail.send_note_mail(self.current_note,
+		                             recipients,
+		                             comment = self.gui.email_comment.text(),
+		                             qt_widget = self.parent,
+		                             callback = self._onMailSent,
+		                             error_callback = self._onMailSendError)
+		self.parent.NoteApp._threads.append(weakref.proxy(thread))
 
 		comment = self.gui.email_comment.text()
-		obj = mail.send_note_mail(self.parent._note_values,
-		                          error_callback = lambda x: self._onMailSendError(x), # merge to notes
-				                  comment=comment)
-		self.emailThreads.append(weakref.proxy(obj))
+
+	@property
+	def current_note(self):
+		assert self.parent._note_values['id'] == self.parent.NoteApp.context.current_note['id']
+		return self.parent.NoteApp.context.current_note
 
 	def _sendingMail(self, state):
+		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
 		for widget in ('label_email_to', 'email_recipients', 'email_comment',
 				       'button_send_mail'):
 			getattr(self.gui, widget).setDisabled(state)
@@ -968,15 +981,14 @@ class Emailer(object):
 			self.gui.spinnerWidget.hide()
 			self.gui.spinnerWidget.stopAnimation()
 
-	def _onMailSent(self, obj):
+	def _onMailSent(self):
 		self.mailWidget.hide()
 		self.gui.email_comment.setText('')
 		self._sendingMail(False)
 
-	def _onMailSendError(self, obj): # merge to notes
+	def _onMailSendError(self, error): # merge to notes
 		self._sendingMail(False)
-		QtGui.QMessageBox.critical(self.parent,
-		                           'Error', repr(err),
+		QtGui.QMessageBox.critical(self.parent, 'Error', repr(error),
 		                           QtGui.QMessageBox.Ok)
 
 

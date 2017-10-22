@@ -1,5 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import print_function
+
 import time, sys, warnings
 from datetime import datetime
 
@@ -434,7 +436,6 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def gridSelectionChangedSlot(self, view, rows):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			print 'loadingGrid_blockSignals'
 			self.log.warn('loadingGrid_blockSignals')
 			return
 
@@ -621,12 +622,10 @@ class NoteGrid(grid.PageGrid):
 			                       and event.pos().y() <= visualRect.y() + 20)
 		if is_in_upper_part_of_row:
 			clickRight = 50 if v.verticalScrollBar().isVisible() else 30
-			print 'clickRight',clickRight
 			if v.width()-x < clickRight:
 				# clicking right side of cell - show type menu
 				self.menu_type.exec_(pos)
 			elif x <= 20:
-				print 'clickRight 2', v.width(), x, v.width()-x
 				data = v._underCursor['data']._rowSourceData
 
 				import qshot.qt

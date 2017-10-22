@@ -750,7 +750,7 @@ def showTextDialog(parent, text, width=600, height=300):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 
 			self.plainTextEdit1 = QtGui.QPlainTextEdit(self)

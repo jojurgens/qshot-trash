@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import warnings
 import qshot
@@ -5,10 +6,6 @@ import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.configg.gui as CONFIG2
 import qshot.api.db as db
-
-##tm = time.time()
-##NOTE_SESSION = session.init(event_logging=False)
-##print 'INIT NOTE SESSION:', round(time.time()-tm, 4)
 
 from qshot.loggers import get_logname, register_logger, print_calls
 _logger = register_logger(get_logname(__file__))
@@ -178,8 +175,7 @@ def loadNotes(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if print_:
 		#import qshot.sql.helpers as sqh
 		#sqh.print_query(query)
-		print query
-##	print '\n' + query
+		print(query)
 	tm = time.time()
 	result = _do_query(widget, query, scoped_session)
 
@@ -223,19 +219,19 @@ GROUP BY Note.id""".format(**args)
 	for extra in extra_result:
 		if extra['id'] not in result_ids:
 			result.append(extra)
-##	print '\n' + custom_query
+##	print('\n' + custom_query)
 	return result
 
 def _do_query(widget, query_string, scoped_session):
-	#print '_do_query()'
-	#print query_string
+	#print('_do_query()')
+	#print( query_string)
 	result = sqh.execute(query_string, scoped_session=scoped_session)
 
-##	print '-'*80
-##	print query
-##	print 'filters:', filters
-##	print 'Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1))
-##	print '-'*80
+##	print('-'*80)
+##	print( query)
+##	print('filters:', filters)
+##	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
+##	print('-'*80)
 
 	for rec in result:
 		for k,v in rec.items():
@@ -283,19 +279,16 @@ def get_user_note_count(mark_as_read=False):
 		value = str(note_ids)
 		#id = user_record[0]['id']
 		id = user._USERNAME
-		print "UPDATE User SET _read_notes = '{value}' WHERE  shortname='{id}'".format(**locals())
-		FAEN = db.execute(
-		    "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()),
-		    scoped_session=True)
+		stm_user_readnotes = ( "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()))
+		FAEN = db.execute(stm_user_readnotes, scoped_session=True)
+
 		updated_data = db.execute(
 		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 		    scoped_session=True)
 		updated_data = eval(updated_data[0]['_read_notes'])
 
-		#import qshot.sql.model as m
-		#USR = m.User.find_one(m.User.id==user_record['id'])
-		now_what_the_fuck = get_user_note_count()
-		return now_what_the_fuck
+		user_note_count = get_user_note_count()
+		return user_note_count
 
 	previous_read = user_record[0]['_read_notes']
 

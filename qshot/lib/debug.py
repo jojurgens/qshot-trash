@@ -110,7 +110,10 @@ def wing(ignore_errors=True):
 				sys.path.append(pth)
 			import wingdbstub
 			wingdbstub.Ensure()
+			return wingdbstub
 	except Exception as err:
+		if not ignore_errors and 'qshot-dev' not in __file__:
+			raise(err)
 		print('Connecting to Wing failed')
 
 if __name__=='__main__':
@@ -326,4 +329,26 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
-	# find debug statements w line breaks
+
+# find debug statements w line breaks. Patyly outdated, since we now use self.log.debug/self._log.debug, not self.__debug
+##if __name__=='__main__':
+##	for f in list_pyfiles():
+##		text = f.read()
+##		has_log = False
+##		debug_lines = []
+##		for i, line in enumerate(f.lines()):
+##			starts = ['self.__debug','self.__info','self._debug','self.__log']
+##			linex = line.strip()
+##			if any([linex.startswith(x) for x in starts]):
+##				has_log = True
+##				if not linex.endswith(')'):
+##					debug_lines.append([i, linex])
+##		if debug_lines:
+##			print f
+##			for lineno, text in debug_lines:
+##				print lineno, text
+##			print '-'*100
+
+if __name__=='__main__':
+	wingdbstub = wing(False)
+	wingdbstub

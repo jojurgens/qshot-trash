@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFrame',
            'ClosedNotesCheckBox', '_Splitter', '_NoteScrollArea _NoteWidget',
            '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
@@ -37,9 +39,9 @@ class _Mixin_EditWidget(object):
 
 	def keyPressEvent(self, event):
 		if event.modifiers() & Qt.ControlModifier:
-			print 'ControlModifier'
+			print('ControlModifier')
 			if event.key()==Qt.Key_V:
-				print 'Control+V'
+				print('Control+V')
 				image = QtGui.QApplication.clipboard().image()
 				if image.width() > 0:
 					self.pasteImage.emit()
@@ -50,11 +52,11 @@ class _Mixin_EditWidget(object):
 				# selected rows. The behavior here should be the expected default:
 				# To delete the word to the left of the cursor. But for now just
 				# swallow the event
-				print 'Control+Backspace'
+				print('Control+Backspace')
 				event.ignore()
 				return
 			elif event.key() in (Qt.Key_Enter, Qt.Key_Return):
-				print 'Control+Enter/Return'
+				print('Control+Enter/Return')
 				event.ignore()
 				self.enterKeyPressed.emit()
 				return
@@ -204,7 +206,7 @@ class ButtonMenu(QtGui.QMenu):
 		# gonna clean up how this gets the status/type values
 		if what=='step':
 			if page_type in ('Note', 'Task'):
-##				print 'BUTTONS DISABLED ON NOTE PAGE'
+##				print('BUTTONS DISABLED ON NOTE PAGE')
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
@@ -219,7 +221,7 @@ class ButtonMenu(QtGui.QMenu):
 			pass
 # puth this in thread, if we gonna use it at all
 ##			def callbackarooni(id):
-##				print "ButtonMenu 'to' callback", id
+##				print("ButtonMenu 'to' callback", id)
 ##			import qshot.entities.user.find as user_find # lazy import
 ##			users = user_find.CachedQueries()
 ##			for usr in users.active:
@@ -304,15 +306,15 @@ class DroppableFrame(QtGui.QFrame):
 		mime = e.mimeData()
 		if mime.hasUrls():
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
-			#print 'DROPEVENT', map(unicode, urls)
+			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
 				self.log.info(url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
-			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
 			import pprint
-			print pprint.pformat(sourcedata)
+			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
+			print( pprint.pformat(sourcedata))
 			self.log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
 		if self._highlightWhenDragging:
@@ -328,7 +330,7 @@ class DroppableFrame(QtGui.QFrame):
 ##		note_widget = self.parent().parent().parent()
 ##		note_widget.gui.note_picture.resizeThumbnail()
 ##		#except Exception as err:
-##		#	print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err)
+##		#	print('DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err))
 
 
 class _ThumbnailMenu(QtGui.QMenu):
@@ -417,7 +419,8 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def setThumbnail(self, attachment, all_attachments):
 
-		#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+		#print( i, Path(attached[-1]['thumbnail_path']).exists(),
+		#      str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path'])
 		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
 		self.THUMBNAIL = attachment
 		#self.THUMBNAILSSSS = thumbnails
@@ -426,13 +429,14 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.resizeThumbnail()
 		self.setToolTip(attachment)
 		self.setIcon(QtGui.QIcon(self.PIXMAP))
+		# Update MediaViewwer if it's torn off. Fix later
+##		import qshot.qt.imageviewer as imageviewer
+##		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
+##			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 ##
 ##	def setIcon(self, pixmap):
 ##		self.log.debug('')
 ##		super(ThumbnailButton, self).setIcon(pixmap)
-		import qshot.qt.imageviewer as imageviewer
-		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
-			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 	"""
 
 	def setIcon(self, pixmap):
@@ -488,7 +492,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		pixmap = self.PIXMAP
 		w, h = pixmap.width(), pixmap.height()
 		if (w,h) == (0,0):
-			print 'Image has no size', self.THUMBNAIL[0]['thumbnail_path']
+			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
 			return
 		aspect = w/h
 		frame_width = self.parent().width()
@@ -515,8 +519,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		    'button': (self.width(),self.height()),
 		    'result': (max_width, max_height)
 		}
-	##	print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
-
+	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):
 		self.log.debug2('')
 		self.mouseIsOver = True
@@ -529,7 +532,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def mouseMoveEvent(self, event):
 		self.log.debug2('')
-		print event.x(), event.y()
+		print( event.x(), event.y())
 		super(ThumbnailButton, self).mouseMoveEvent(event)
 
 	def mousePressEvent(self, event):
@@ -539,7 +542,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		rect = self.rect()
 		w,y = rect.width(), rect.y()
 		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
-		print 'x/w: %i/%i - w-x: %i' % (x,w, (w-x))
+		print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
 
 		if x >= w-20 and y <= 25:
 			self.log.debug('show_scribble_window')
@@ -595,10 +598,10 @@ class ThumbnailButton(QtGui.QPushButton):
 ##	def removeAnnotationRect(self, event, rect):
 ##		w,y = rect.width(), rect.y()
 ##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
-##		print rect
-##		print xrect
-##		print self.cursor().pos()
-##		print
+##		print( rect)
+##		print( xrect)
+##		print( self.cursor().pos())
+##		print()
 ##		return xrect, xrect.contains(self.cursor().pos())
 
 	def paintEvent(self, event):
@@ -687,7 +690,7 @@ class CreateNoteDialog(QtGui.QDialog):
 			try:
 				user = qshot.LoggedInUser.user
 			except Exception as err:
-				print 'USERNAME ERROR:',repr(err)
+				print('USERNAME ERROR:',repr(err))
 				user = None
 		import qshot.api.note as api_note
 		subject, content = self.gui.f_subject.text(), self.gui.f_content.toPlainText()
@@ -742,7 +745,9 @@ from qshot.configg.gui import look
 from qshot.config2.color import ColorConfig2
 _COLORS = ColorConfig2.accordion()
 
-class LinkedVersionButton(plb.ShotgunPlaybackButton):
+class LinkedVersionButton(QtGui.QPushButton):
+	playLinkedVersion = QtCore.Signal(object)
+
 	config = {'dayLabelHeight': 30,
 		      'emptySucker': 20,
 		      'shotBoxHeight': 105,
@@ -750,16 +755,24 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		      'shotBoxWidth': 138,
 		      'shotSpacing': 15,
 		      'showThumbnails': True,
-		      'thumbnailHeight': 72}
+		      'thumbnailHeight': 72,
+	          'offsetTop': 5,
+	          'offsetLeft': 7,
+	          'titleTop': True}
 	offset = 7
 	height = 105
 
 	def __init__(self, parent):
 		super(LinkedVersionButton, self).__init__(parent)
 		self._version = None
+		self._hover = False
+		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
+		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
+
 		#self.setFixedWidth(140)
 		self.setFixedHeight(105)
 		self.setStyleSheet('background-color:fuchsia')
+		self.setObjectName('LinkedVersionButton')
 
 		boldFont = QtGui.QFont()
 		boldFont.setBold(True)
@@ -769,6 +782,10 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		    'shotNameFont': boldFont,
 		    'infoPen': QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
 		    }
+		self._paintOptions = {
+		    'title_below_thumbnail': False,
+		    'shorten_shotname': True
+		}
 
 	def load(self, version):
 		self.show()
@@ -786,39 +803,47 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		painter = QtGui.QPainter()
 		painter.begin(self)
 
-		RECT = self.rect()
-		x, y, w, h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
+		rect = self.rect()
+		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 
 		rect = QtCore.QRect(x, y, w, self.height)
 		painter.fillRect(rect, self._painting['rectColor'])
 
+		self._paintShotName(painter, x, y, w, h)
+		pixmap = self._paintThumbnail(painter, x, y, w, h)
+		self._paintVersionInfo(painter, pixmap.width())
+
+		if self._hover:
+			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
+			#x = w / 2
+			#y = y / 2
+			#x = (128/2)-(41/2) + self.offset
+			x = (thumbnailRect.width() / 2) - 20 + self.offset
+			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
+			painter.setRenderHint(QtGui.QPainter.Antialiasing)
+			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+				painter.drawPixmap(x, y, self._playIcon)
+			else:
+				painter.drawPixmap(x, y, self._playIconInactive)
+		painter.end()
+
+	def _paintThumbnail(self, painter, x, y, w, h):
 		thumbnail = self._version['thumbnail']
+
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
 			if '%' in img:
 				img = img % 64
 			pixmap = QtGui.QPixmap(img)
 			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
-			                .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		                    .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
-			painter.drawPixmap(x + self.offset,
-		                       y + self.offset,
-		                       pixmap)
-
-		self._paintShotName(painter, x, y, w)
-		self._paintVersionInfo(painter, pixmap.width())
-
-		if self._hover:
-			x = (128/2)-(41/2) + self.offset
-			painter.setRenderHint(QtGui.QPainter.Antialiasing)
-			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-				painter.drawPixmap(x,22, self._play_icon)
-			else:
-				painter.drawPixmap(x,22, self._play_icon_inactive)
-		painter.end()
+			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
+			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
+			return pixmap
 
 
-	def _paintShotName(self, painter, x, y, w):
+	def _paintShotName(self, painter, x, y, w, h):
 		painter.save()
 		painter.setPen(self._painting['shotNamePen'])
 		painter.setFont(self._painting['shotNameFont'])
@@ -826,7 +851,7 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		text = self._version['code']
 
 		# Ellide text from left, since usually that will be the shot name
-		rect = self._shotNameRect()
+		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
 		elided  = metrics.elidedText(self._version['code'],
@@ -836,13 +861,9 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		painter.restore()
 
 
-	def _paintVersionInfo(self, painter, thumbnailWidth):
+	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
-		x,y,w,ht = self._versionInfoRect(thumbnailWidth)
-
-		painter.drawText(x, y-20, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-		                 str(self.width()))
+		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
@@ -859,18 +880,37 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 				         frames)
 
 
-	def _shotNameRect(self, rect=None):
-		rect = rect or self.rect()
+	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config
-		if cnf['showThumbnails']:
-			y = rect.y() + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		if cnf['titleTop']:
+			y += 4
 		else:
-			y = rect.y() + cnf['shotBoxSpacing']
-		return QtCore.QRect(rect.x() + 3, y,  self.width(),  16)
+			if cnf['showThumbnails']:
+				y += cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+			else:
+				y += cnf['shotBoxSpacing']
+		return QtCore.QRect(x + cnf['offsetLeft'],
+		                    y + cnf['offsetTop'], w,  16)
 
-	def _versionInfoRect(self, thumbnailWidth):
-		return (thumbnailWidth+15, self.offset+18, 200, 20)
+	def _thumbnailRect(self, pixmap, x, y, w, h):
+		cnf = self.config
+		pixw, pixh = pixmap.width(), pixmap.height()
+		if cnf['titleTop']:
+			return QtCore.QRect(x + cnf['offsetLeft'],
+			                    y + cnf['offsetTop'] + 25,
+				                pixw, pixh)
+		else:
+			return QtCore.QRect(x + self.offset,
+				                y + self.offset,
+				                pixw, pixh)
 
+
+	def _versionInfoRectNumbers(self, thumbnailWidth):
+		cnf = self.config
+		if cnf['titleTop']:
+			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'] + 25, 200, 20)
+		else:
+			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
 
 	def playCommand(self):
 		import qshot.gui.main_config as main_config
@@ -915,6 +955,35 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 			datestring = date.strftime('%B %d, %Y')
 			datestring = datestring.replace(', 2017','')
 		return datestring
+
+
+	# Shotgun Tank:
+	def enterEvent(self, event):
+		"""
+		Fires when the mouse enters the widget space
+		"""
+		QtGui.QPushButton.enterEvent(self, event)
+		#if self._playable:
+		self._hover = True
+		self.repaint()
+
+	def leaveEvent(self, event):
+		"""
+		Fires when the mouse leaves the widget space
+		"""
+		QtGui.QPushButton.leaveEvent(self, event)
+		#if self._playable:
+		self._hover = False
+		self.repaint()
+
+	def mousePressEvent(self, event):
+		"""
+		Fires when the mouse is pressed
+		"""
+		QtGui.QPushButton.mousePressEvent(self, event)
+		#if self._playable and self._hover:
+		self.playLinkedVersion.emit(self)
+
 
 # ******************************************************************************
 
@@ -1008,15 +1077,15 @@ def show_popup_message(parent, what, lines, timeout=4000):
 
 	subjectLine = parent.DADDY.newNoteBox.f_subject
 	posSubjectLineGlobal = subjectLine.mapToGlobal(subjectLine.pos())
-	#print 'subjectLine global',posSubjectLineGlobal
+	#print('subjectLine global',posSubjectLineGlobal)
 
 	posSubjectLineLocal = popupParent.mapFromGlobal(posSubjectLineGlobal)
-	#print 'subjectLine mapped to popupParent',posSubjectLineLocal
+	#print('subjectLine mapped to popupParent',posSubjectLineLocal)
 
 	pos_x = posSubjectLineLocal.x() + subjectLine.width() -10 - popup.width()
-	#print 'pos_x', pos_x
+	#print('pos_x', pos_x)
 	pos = QtCore.QPoint(pos_x, posSubjectLineLocal.y()+15)
-	#print 'pos', pos
+	#print('pos', pos)
 
 	popup.updatePosition(point=pos)
 	return popup
