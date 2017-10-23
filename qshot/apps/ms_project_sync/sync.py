@@ -368,19 +368,21 @@ class MsToQshot(TaskList):
 			                     'ms_task_id':      task_ms.task_id,
 			                     'qshot_task_name': task_qs.code,
 			                     'qshot_task_id':   task_qs.id,
-			                     'direction':       direction,
+			                     #'direction':       direction,
 			                     'step':            task_qs.step,
 			                     'qs_task':         task_qs,
 			                     'ms_task':         task_ms,
 			                     #'ms_key':          ms_key,
-			                     #'qs_key':          qs_key,
-			                     'comment':         ''})
-			if compare.change:
-				self.changes.append(compare)
+			                     #'qs_key':          qs_key})
+			                     })
+			#if compare.change:
+			self.changes.append(compare)
 			return
 
 
 	def savepoint(self):
+		print 'savepoint disabled'
+		return
 		def _do_save():
 			pickleable = []
 			for change in self.changes:
@@ -424,8 +426,10 @@ class MsToQshot(TaskList):
 		tm = time.time()
 		import qshot.api as api
 		changes = changes or self.changes
+		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
 		self._messages = {'change_entries': [],
 		                  'message': '',
+		                  'columns': columns,
 		                  #'activity': None,
 		                  #'updates': UPDATES,
 		                  'result': None
@@ -433,8 +437,17 @@ class MsToQshot(TaskList):
 		change_entries = self._messages['change_entries']
 
 		for i, entry in enumerate(changes):
+			if not entry.change:
+				continue
+			old_ms_value = entry.resolved_ms.res_value_ms
+			if entry.resolved_qs:
+				new_ms_value = entry.resolved_qs.res_value_ms
 			else:
+				new_ms_value = None
 			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
+			                      .format('%s/%s' % (entry.qshot_task_id, entry.qshot_task_name),
+			                              '%s/%s' % (entry.qs_key, entry.ms_key),
+			                              new_ms_value, old_ms_value))
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
@@ -557,10 +570,24 @@ class MsToQshot(TaskList):
 
 
 class ResolvedValue(object):
+	"""
+	* `ms_key` - The column used in Project (internal name, such as Text1, Text2 etc)
+	* `qs_key` - The corresponding column in Qshot
+	* `value` - Qshot compatible value
+	* `ms_value` - The same value in MsProject's format - eg User.ms_project_name
+	* `display` - The value as it will be shown in the gui
+	"""
 	def __init__(self, ms_key, qs_key, value):
 		self.ms_key = ms_key
 		self.qs_key = qs_key
-		self.value = value
+		self.res_value_qs = value # temp calling attrs res_value_ms/q to make easier to search for in code
+
+		if qs_key=='usernames':
+			self.display = value.shortname
+			self.res_value_ms = value.ms_project_name
+		else:
+			self.display = value
+			self.res_value_ms = value
 
 	def __repr__(self):
 		address = h.address(self)
@@ -569,11 +596,11 @@ class ResolvedValue(object):
 		else:
 			return '<ResolvedValue (%s=`%s`) at %s>' % (self.qs_key, self.value.shortname, address)
 
-	def __eq__(self, other):
-		if isinstance(other, self.__class__):
-			return self.value == other.value
-		else:
-			return self.value == other
+##	def __eq__(self, other):
+##		if isinstance(other, self.__class__):
+##			return self.value == other.value
+##		else:
+##			return self.value == other
 
 RESOLVE_ERROR = object()
 ##NONE = object()
@@ -593,12 +620,6 @@ class Compare(object):
 		    ms_key, qs_key, ms_value, qs_value, users
 		self.__dict__.update(kwargs)
 
-##		# `value_new` represents the value om either side that we will need to
-##		# change when syncing. We store pending updates on both sides here, even
-##		# though we will only be syncing one direction at a time.
-##		self.ms_value_new = qshot.NULL
-##		self.qs_value_new = qshot.NULL
-
 		# `resolved_ms/qs` *may* be the same as value, or it may be values on
 		# either side converted to one common format. For example bid days etc in
 		# minutes/hours/days (?), users as qshot entities, etc
@@ -615,10 +636,30 @@ class Compare(object):
 		self.resolved_ms = result['resolved_ms']
 		self.resolved_qs = result['resolved_qs']
 
-		self.change = (self.resolved_ms != self.resolved_qs)
-		self.same = not self.change
-		self.both_sides_none = (self.resolved_ms, self.resolved_qs) == (None, None)
-		self
+		self.both_sides_none = False
+		self.change = False
+
+		if self.resolved_ms == RESOLVE_ERROR\
+		   or self.resolved_qs == RESOLVE_ERROR:
+			self.change, self.same = False, False
+			self.messages = 'Resolve error'
+		elif (self.resolved_ms in (None, '')
+		    and self.resolved_qs in (None, '')):
+			self.same = True
+			self.both_sides_none = True
+			self.messages = 'Both sides have no value'
+		elif (self.resolved_ms in (None, '')
+		      or self.resolved_qs in (None, '')):
+			self.change = True
+			self.messages = 'One side has no value'
+		else:
+			self.change = self.resolved_ms.res_value_ms != self.resolved_qs.res_value_qs
+			self.same = not self.change
+			self.messages = 'Different values' if self.change else 'Same values'
+
+		# Couple of things that the gui requires
+		self.ms_value_display = self.resolved_ms.display if self.resolved_ms else ''
+		self.qs_value_display = self.resolved_qs.display if self.resolved_qs else ''
 
 	def __contains__(self, key):
 		return key in self.__dict__
@@ -626,14 +667,11 @@ class Compare(object):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-##	def __getitem__(self, key):
-##
-##		if '.' in key:
-##			keys = key.split('.')
-##			first = getattr(self, keys[0])
-##			return getattr(first, keys[1])
-##		else:
-##			return getattr(self, key)
+	_marker = object()
+	def get(self, key, default=_marker):
+		if default:
+			return self.__dict__.get(key, default)
+		return self.__dict__.get(key)
 
 	def _compare_users(self, ms_key, qs_key, ms_value, qs_value):
 		log = self._log
