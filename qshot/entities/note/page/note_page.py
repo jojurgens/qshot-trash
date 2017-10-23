@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import pprint
 import warnings
@@ -50,7 +51,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			                       'warning',
 				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
 				                   extra_data = self._debug_info(detailed=True))
-			print 'RULLEBAR', round(time.time()-tm, 3)
+			print('RULLEBAR', round(time.time()-tm, 3))
 		"""
 
 	def reload(self):
@@ -76,7 +77,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		                       extra_data = {'extra_data':23838},
 ##	                           payload_data = {'page': self._debug_info(detailed=True),
 ##		                                       'toolbar': str(self.toolBar)})
-##		print 'RULLEBAR', round(time.time()-tm, 3)
+##		print('RULLEBAR', round(time.time()-tm, 3))
 
 	def reloadGrid(self, *args, **kwargs):
 		self.load(*args, **kwargs)
@@ -116,12 +117,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
 
 		def request_reload(ids, caller):
-			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
+			print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
 			self.GRID.reload(caller=caller, force_load=ids,
 			                 emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
-		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
+		#	print("NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller))
 		#	self.GRID.load(caller=caller)
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))

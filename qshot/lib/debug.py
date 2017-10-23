@@ -15,32 +15,17 @@ def list_pyfiles():
 
 
 def wing(ignore_errors=True):
-	import traceback
-	#for t in traceback.extract_stack():
-	#	print t
-	if 'wingide' in traceback.extract_stack()[0][0].lower():
-		return
-
-##	if os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE'):
-##		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
-##			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
-##			sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
-##		import wingdbstub
-##		wingdbstub.Ensure()
-##	else:
 	try:
 		pth = r'C:/Program Files (x86)/Wing IDE 6.0'
 		if not os.path.exists(pth):
 			raise UserWarning('Wing IDE is not installed')
-		#os.environ['WINGHOME'] = pth
-
 		if not any(['Wing Ide' in x for x in sys.path]):
 			sys.path.append(pth)
-		print sys.path
 		import wingdbstub
 		wingdbstub.Ensure()
+		return wingdbstub
 	except Exception as err:
-		if not ignore_errors:
+		if not ignore_errors and 'qshot-dev' not in __file__:
 			raise(err)
 
 
@@ -84,7 +69,7 @@ def build_wing_button(parent):
 	button = qtw.PushButton(parent, icon=icon,
 	                        flat=True, fixedSize=(30, 16),
 	                        tip = tip,
-	                        clicked = wing)
+	                        clicked = lambda: wing(ignore_errors=False))
 	return button
 
 def show_stacktrace(parent, err,
@@ -131,22 +116,25 @@ ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 
+# I think this meant to look for any self.__debug statement that goes over more than one line
+##if __name__=='__main__':
+##	for f in list_pyfiles():
+##		text = f.read()
+##		has_log = False
+##		debug_lines = []
+##		for i, line in enumerate(f.lines()):
+##			starts = ['self.__debug','self.__info','self._debug','self.__log']
+##			linex = line.strip()
+##			if any([linex.startswith(x) for x in starts]):
+##				has_log = True
+##				if not linex.endswith(')'):
+##					debug_lines.append([i, linex])
+##		if debug_lines:
+##			print f
+##			for lineno, text in debug_lines:
+##				print lineno, text
+##			print '-'*100
 
 if __name__=='__main__':
-	for f in list_pyfiles():
-		text = f.read()
-		has_log = False
-		debug_lines = []
-		for i, line in enumerate(f.lines()):
-			starts = ['self.__debug','self.__info','self._debug','self.__log']
-			linex = line.strip()
-			if any([linex.startswith(x) for x in starts]):
-				has_log = True
-				if not linex.endswith(')'):
-					debug_lines.append([i, linex])
-		if debug_lines:
-			print f
-			for lineno, text in debug_lines:
-				print lineno, text
-			print '-'*100
-
+	wingdbstub = wing(False)
+	wingdbstub

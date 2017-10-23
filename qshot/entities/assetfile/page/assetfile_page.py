@@ -240,11 +240,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def setTaskStatus(self, step, status, entity=None):
-		#ent = self.selectedEntities()[0]
-		#assert ent is entity
-		from qshot.sql.model import Asset
-		ass = Asset.find_one(Asset.id==entity[entity['link_type'].lower()+'_id'])
-		print 'SET TASK STATUS ON', ass
+##		#ent = self.selectedEntities()[0]
+##		#assert ent is entity
+##		from qshot.sql.model import TABLES
+##		rel_column = entity['link_type'].lower()+'_id'
+##		rel_id = entity[rel_column]
+##		table = TABLES[]
+##		ass = Asset.find_one(Asset.id==entity[rel_column])
+##		print 'SET TASK STATUS ON', ass
 		args = {'link_type': entity['link_type'],
 		        'link_id':   entity[entity['link_type'].lower()+'_id'],
 		        'step':      step,

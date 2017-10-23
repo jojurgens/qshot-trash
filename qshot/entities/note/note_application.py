@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+from __future__ import print_function
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)
 * Step not saved on Sequence notes, or not shown in grid
@@ -11,6 +11,7 @@
 
 import time
 import warnings
+import weakref
 import qshot
 NULL = qshot.NULL
 import _qshot_core
@@ -275,6 +276,7 @@ class NoteApplication(_qshot_core.Application):
 		note = api_note.create(**data)
 		return note
 
+
 	def play(self):
 		note = self.context.current_note
 		if note['linked_entity_type'] == 'Shot':
@@ -284,6 +286,16 @@ class NoteApplication(_qshot_core.Application):
 			import qshot.lib.helpers as h
 			self.setBusyCursor(restore=1000)
 			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
+
+	def send_mail(self, recipients, comment='', callback=None, error_callback=None):
+		import qshot.api.mail as mail
+		mailer = mail.send_note_mail(self.context.current_note, recipients,
+		                             qt_widget = qt_widget,
+		                             callback = callback,
+		                             error_callback = error_callback,
+		                             comment = comment)
+		return mailer
+
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
 	self._log.info('')
@@ -348,6 +360,7 @@ class NoteGuiApp(NoteApplication):
 	             parent_widget=None):
 		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
 		self._preserve_attrs.extend(['form','config_page'])
+		self._threads = []
 		self.config_page = config_page
 		self.attachments = Attachments(self)
 
@@ -361,7 +374,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
-		print 'Built Notepanel in',round(time.time()-tm, 3)
+		print('Built Notepanel in %s' % round(time.time()-tm, 3))
 
 		return self.window
 
@@ -419,7 +432,6 @@ class NoteGuiApp(NoteApplication):
 		else:
 			self.context.set_current_note(None)
 
-
 		# TODO: Move the rest to NoteGui when done
 		# TODO: Select correct row after toggling showing closed notes
 		if (refresh_gui or force_refresh_gui) and self.window:
@@ -440,13 +452,13 @@ class NoteGuiApp(NoteApplication):
 			else:
 				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 				#       from firing set_current_note so that we end up with multiple calls
-				panel.loadingGrid_blockSignals = True
-				panel.GRID.CONTROLLER.clear()
-				panel.box.clearNoteEdit(force_refresh_gui=True)
-				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-				del(panel.loadingGrid_blockSignals)
+				self.window.loadingGrid_blockSignals = True
+				self.window.GRID.CONTROLLER.clear()
+				self.window.box.clearNoteEdit(force_refresh_gui=True)
+				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+				del(self.window.loadingGrid_blockSignals)
 
-			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
+			self.window._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 
 		return self.context
 
@@ -459,15 +471,14 @@ class NoteGuiApp(NoteApplication):
 		note_scratch.APP_gui_set_current_note(self, note)
 
 		super(NoteGuiApp, self).set_current_note(note)"""
-		panel = self.window
 		# Save note/reply if required
-		if panel.form.this_fucking_save_travesty():
+		if self.window.form.this_fucking_save_travesty():
 			return
 
 		self.context.set_current_note(note)
 
 		if not note:
-			panel.box.clearNoteEdit()
+			self.window.box.clearNoteEdit()
 		else:
 			#self.window.box.load_note_in_form(note)
 			self.load_gui(form=True, caller='set_current_note')
@@ -489,17 +500,17 @@ class NoteGuiApp(NoteApplication):
 		      % (panel,grid,form,caller))
 		if notes and not grid:
 			raise Exception('stupid fuckmonkey')
-		widget = self.window
-		widget.setBusy(True)
+
+		self.window.setBusy(True)
 		if panel:
-			widget.loadNotePanel2(self.context)
+			self.window.loadNotePanel2(self.context)
 		if grid:
-			widget.GRID.loadNotesGrid2(notes,
+			self.window.GRID.loadNotesGrid2(notes,
 			                          self.context.current_note)
 		if form:
-			widget.form.loadNoteForm2(self.context,
+			self.window.form.loadNoteForm2(self.context,
 				                     force_refresh_gui=force_refresh_gui)
-		widget.setBusy(False)
+		self.window.setBusy(False)
 
 
 	def execute_command(self, what, args):
@@ -533,17 +544,14 @@ class NoteGuiApp(NoteApplication):
 		#self.context = None
 		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 		#       from firing set_current_note so that we end up with multiple calls
-		panel = self.window
-		panel.loadingGrid_blockSignals = True
-		panel.GRID.CONTROLLER.clear()
-		panel.box.clearNoteEdit(force_refresh_gui=True)
-		# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-		del(panel.loadingGrid_blockSignals)
-
+		self.window.loadingGrid_blockSignals = True
+		self.window.GRID.CONTROLLER.clear()
+		self.window.box.clearNoteEdit(force_refresh_gui=True)
+		# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+		del(self.window.loadingGrid_blockSignals)
 
 	def copy_note(self):
 		self._log.info('')
-		print 'sdsdsdsdds', self, id(self)
 		from qshot.qt import QtGui,QtCore,Qt
 
 		form = self.form
@@ -674,7 +682,7 @@ class Attachments(object):
 		for i, attach in enumerate(attachment):
 			if Path(attach[0]['thumbnail_origin']).exists():
 				if Path(path).same(attach[0]['thumbnail_origin']):
-					print 'Image already added:',path
+					print('Image already added:',path)
 
 		# So far, the actual attachment data is simply the thumbnail dict.
 		# This needs to be changed in order to support video files, Rv sessions
@@ -859,13 +867,13 @@ def demoWindow():
 			widget.itemClicked.connect(self.onTocClicked)
 
 		def onTocClicked(self, item, colnum):
-			print item.text(colnum)
+			print(item.text(colnum))
 			entity = item.data(0, 0)
 			self.APP.set_context(entity, refresh_gui=True)
 
 
 	def on_note_updated(action, note):
-		print 'on_note_updated', action, note
+		print('on_note_updated', action, note)
 		dhdh = 1021
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

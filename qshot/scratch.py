@@ -75,19 +75,6 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 
 	return False, path
 
-def setGalleryStatus(self, status):
-	print status
-	self.DICT = self.__dict__
-	parent = self.parent()
-	parent.DICT = parent.__dict__
-	currentEntity = parent.currentEntity
-	currentEntity['status'] = str(status)
-	import qshot.sql.model as m
-	record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
-	record.status = status.code
-	self.signal_setStatus.emit(status.code, 0)
-	self._qshotWindow._STATUS_CHANGED.append([currentEntity['id'], status])
-
 
 if 1:
 	def CompleterDelegate_createEditor(self, parent, option, index):

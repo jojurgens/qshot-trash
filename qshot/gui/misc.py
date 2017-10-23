@@ -2,8 +2,7 @@
 import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt import icons as qicons
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
@@ -187,7 +186,7 @@ class ConfigMenu(QtGui.QMenu):
 ##		if 'qshot-dev' in __file__:
 ##			qth.makeAction(self, 'Show Shell',
 ##				           lambda: self.APP.execute_command('show_shell'),
-##			               qicons2.icons.command_prompt_16)
+##			               qicons.icons.command_prompt_16)
 ##
 ##			qth.makeAction(self, 'Show Log Window',
 ##			               lambda: self.APP.execute_command('show_logwindow'),
@@ -201,7 +200,7 @@ class ConfigMenu(QtGui.QMenu):
 ##				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 ##			qth.makeAction(self, 'Api Docs...',
 ##			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
-##			               qicons2.icons.kukmerke)
+##			               qicons.icons.kukmerke)
 ##
 ##			self.addSeparator()
 
@@ -311,7 +310,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
-				    qicons2.actions.save)
+				    qicons.actions.save)
 
 		self.addSeparator()
 
@@ -429,7 +428,7 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-	                   qicons2.icons.kukmerke)
+	                   qicons.icons.kukmerke)
 
 
 		submenu.addSeparator()
@@ -669,7 +668,7 @@ def showTextDialog(parent, text, width=600, height=300):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 
 			self.plainTextEdit1 = QtGui.QPlainTextEdit(self)
@@ -706,7 +705,7 @@ def show_about_qshot(parent):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
@@ -761,7 +760,7 @@ def show_about_qshot(parent):
 class Message(QtGui.QDialog):
 	def __init__(self, parent=None, title='Message', message=""):
 		super(Message, self).__init__(parent)
-		unicorn = qicons2.qvisten.rails_unicorn
+		unicorn = qicons.qvisten.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)

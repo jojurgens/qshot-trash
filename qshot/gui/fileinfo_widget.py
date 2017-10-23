@@ -25,7 +25,7 @@ ADRESSBAR = False
 
 
 IMGFILES = '.jpg .jpeg .png .gif .tif .tiff .tga .exr .dpx'.split(' ')
-TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml'.split(' ')
+TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml .rst .md .ini'.split(' ')
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
 class FileInfoWidget(QtGui.QWidget):
@@ -37,6 +37,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.setLayout(self.main_layout)
 
 		self.treewidget = InfoTreeWidget(self)
+		self.codePanel = CodePanel(self)
 
 		self.text = QtGui.QTextEdit(self)
 		self.text.setFont(QtGui.QFont('courier'))
@@ -44,23 +45,22 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.setTabStopWidth(30)
 
 		tm = time.time()
-		import qshot.qt.imageviewer as imageviewer
-		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
-		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
+		import qshot.qt.mediaviewer as mediaviewer
+##		if not QtGui.qt5:
 
-		if not QtGui.qt5:
-			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-			self.image.setContentsMargins(0,0,0,0)
-			self.image.toolbar.hide()
-			self.image.layout().setContentsMargins(0,0,0,0)
-			#self.image.setFixedSize(320, 240)
+		# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
+		# same MediaViewer for the Gallery - maybe we want to do that here as well?
+		# Otherwise, we'll risk ending up with lot of VLC instances all over the
+		# place
+		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app_id=app_id)
+		self.mediaViewer.setContentsMargins(0,0,0,0)
+		self.mediaViewer.toolbar.hide()
+		self.mediaViewer.layout().setContentsMargins(0,0,0,0)
+		#self.setMaximumWidth(700)
 
-			self.setMaximumWidth(700)
-		else:
-			self.image = QtGui.QWidget(self)
-		self.main_layout.addWidget(self.image)
-		self.movie = None#VideoPlayer(self, '')
+		self.main_layout.addWidget(self.mediaViewer)
 		self.main_layout.addWidget(self.text)
+		self.main_layout.addWidget(self.codePanel)
 		self.main_layout.addWidget(self.treewidget)
 
 		self.showWidget('nada')
@@ -69,45 +69,57 @@ class FileInfoWidget(QtGui.QWidget):
 
 	def showWidget(self, which):
 		self.text.setVisible(which=='text')
-		if self.movie:
-			self.movie.setVisible(which=='movie')
-		self.image.setVisible(which=='image')
+		self.mediaViewer.setVisible(which=='mediaViewer')
 		self.treewidget.setVisible(which=='treewidget')
+		self.codePanel.setVisible(which=='codePanel')
+
 
 	def load(self, path):
 		if os.path.isdir(path):
 			return True
+		pth = path.lower()
+		path = Path(path)
+		ext = path.ext
+		self.mediaViewer.pausePlayback()
 
-		if path.endswith('take.xml'):
+		if pth.endswith('take.xml'):
 			import qshot.programs.dragon.xml_read as xml_read
-			data = xml_read.read(path)
+			data = xml_read.read(pth)
 			import pprint
 			text = pprint.pformat(data)
 			self.text.setText(text)
 			self.showWidget('text')
 
-		elif any([path.lower().endswith(x) for x in TEXTFILES]):
-			self.text.setText(Path(path).read())
-			self.showWidget('text')
+		elif ext in ['.py','.pyw'] or any([pth.endswith(x) for x in TEXTFILES]):
+			self.codePanel.openFile(path)
+			self.showWidget('codePanel')
 
-		elif any ([path.lower().endswith(x) for x in IMGFILES]):
-			self.showWidget('image')
-			self.image._imageViewer.pixmap = QtGui.QPixmap(path)
+##		elif any([pth.endswith(x) for x in TEXTFILES]):
+##			self.text.setText(path.read())
+##			self.showWidget('text')
 
-		elif path.endswith('.ma'):
-			self.set_maya_info(path)
+		elif any([pth.endswith(x) for x in IMGFILES])\
+		     or any([pth.endswith(x) for x in MOVIES]):
+			self.showWidget('mediaViewer')
+			# hack, no real method on MediaViewer for adding images/movies
+			self.mediaViewer.addMedia(path)
+			#self.mediaViewer.setMedia(0)
+			#self.mediaViewer.setMedia.pixmap = QtGui.QPixmap(pth)
+
+		elif pth.endswith('.ma'):
+			self.set_maya_info(pth)
 			self.showWidget('treewidget')
 
-		elif path.endswith('.nk') or path.endswith('.nk~'):
+		elif pth.endswith('.nk') or pth.endswith('.nk~'):
 			self.showWidget('treewidget')
-			self.set_nuke_info(path)
+			self.set_nuke_info(pth)
 
-		elif any ([path.lower().endswith(x) for x in MOVIES]):
-			#self.showWidget('movie')
-			self.set_movie_info(path)
+##		elif any ([pth.endswith(x) for x in MOVIES]):
+##			#self.showWidget('movie')
+##			self.set_movie_info(pth)
 
-		elif path.split('/')[-2] == 'output_render':
-			files = Path(path).files('*beauty*', fast=True, guess=True)
+		elif pth.split('/')[-2] == 'output_render':
+			files = path.files('*beauty*', fast=True, guess=True)
 			files = [f for f in files \
 			         if '.exr' not in f and '.dpx' not in f \
 			         and f.split('.')[-2].isdigit()]
@@ -118,14 +130,14 @@ class FileInfoWidget(QtGui.QWidget):
 			else:
 				previewframe = ''
 			if previewframe:
-				self.showWidget('image')
-				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
+				self.showWidget('mediaViewer')
+				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
 				return False
 
-		elif path.split('/')[-2] == 'output_comp':
-			files = Path(path).files(fast=True, guess=True)
+		elif pth.split('/')[-2] == 'output_comp':
+			files = path.files(fast=True, guess=True)
 			files = [f for f in files \
 			         if '.exr' not in f and '.dpx' not in f \
 			         and f.split('.')[-2].isdigit()]
@@ -136,20 +148,19 @@ class FileInfoWidget(QtGui.QWidget):
 			else:
 				previewframe = ''
 			if previewframe:
-				self.showWidget('image')
-				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
+				self.showWidget('mediaViewer')
+				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
 				return False
 
 		else:
 			# cheap solan hack
-			pth = Path(path)
-			if '/takes/' in path:
-				if Path(pth, 'take.xml').exists():
-					return self.load(pth/'take.xml')
-				elif Path(pth.parent, 'take.xml').exists():
-					return self.load(pth.parent/'take.xml')
+			if '/takes/' in pth:
+				if Path(path, 'take.xml').exists():
+					return self.load(path/'take.xml')
+				elif Path(path.parent, 'take.xml').exists():
+					return self.load(path.parent/'take.xml')
 			self.showWidget('nada')
 			return False
 
@@ -199,27 +210,28 @@ class FileInfoWidget(QtGui.QWidget):
 		self.treewidget.show()
 		self.text.hide()
 
-	def set_movie_info(self, path):
-
-		self.text.hide()
-		self.image.hide()
-		self.treewidget.hide()
-
-		if path.lower().endswith('.mov') and not SHOW_MOV:
-			from qshot.lib.video import MediaInfo
-			info = MediaInfo(path)
-			self.treewidget.clear()
-			self.treewidget.fill([(None,info)])
-			self.treewidget.show()
-		else:
-			if not self.movie:
-				from qshot.qt.phonon_player import VideoPlayer
-				#self.movie.deleteLater()
-				self.movie = VideoPlayer(self, '')
-				self.main_layout.insertWidget(0, self.movie)
-			self.movie.show()
-			self.movie.setMovie(path)
-			self.movie.player.play()
+# Try to extract movie info. Deprecated, since we display the movie in vlc widget
+##	def set_movie_info(self, path):
+##
+##		self.text.hide()
+##		self.mediaViewer.hide()
+##		self.treewidget.hide()
+##
+##		if path.lower().endswith('.mov') and not SHOW_MOV:
+##			from qshot.lib.video import MediaInfo
+##			info = MediaInfo(path)
+##			self.treewidget.clear()
+##			self.treewidget.fill([(None,info)])
+##			self.treewidget.show()
+##		else:
+##			if not self.movieInfoPanel:
+##				from qshot.qt.phonon_player import VideoPlayer
+##				#self.movieInfoPanel.deleteLater()
+##				self.movieInfoPanel = VideoPlayer(self, '')
+##				self.main_layout.insertWidget(0, self.movieInfoPanel)
+##			self.movieInfoPanel.show()
+##			self.movieInfoPanel.setMovie(path)
+##			self.movieInfoPanel.player.play()
 
 
 class DebugTab(QtGui.QWidget):
@@ -236,7 +248,7 @@ class DebugTab(QtGui.QWidget):
 		self.label.setPlainText(text)
 
 
-ROTFYLLING = 0
+ROTFYLLING = True
 from qshot.lib.dicts import sdict
 class InfoTreeWidget(QtGui.QTreeWidget):
 	def __init__(self, *args, **kwargs):
@@ -411,6 +423,35 @@ class SvnTab(QtGui.QWidget):
 			self.text.setHtml(text)
 		except Exception as err:
 			self.text.setHtml(repr(err))
+
+class CodePanel(QtGui.QWidget):
+	#def __init__(self, parent)
+	def build(self):
+		try:
+			import ui_mainwindow
+		except:
+			sys.path.insert(0, qshot.ROOT_EXTERNAL+'/logview')
+			import ui_mainwindow
+			sys.path.pop(0)
+
+		self.panel = ui_mainwindow.EditorPanel(self)
+		layout = QtGui.QVBoxLayout(self)
+		layout.addWidget(self.panel)
+		self.setLayout(layout)
+		self.built = True
+
+	def showEvent(self, event):
+		if getattr(self, 'built', False) is not True:
+			self.build()
+			self.built = True
+		super(CodePanel, self).showEvent(event)
+
+	def openFile(self, path):
+		if getattr(self, 'built', False) is not True:
+			self.build()
+			self.built = True
+		self.panel.editor.file.open(path)
+
 
 
 def mayaInfoWidget(path=''):

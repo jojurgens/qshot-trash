@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFrame',
            'ClosedNotesCheckBox', '_Splitter', '_NoteScrollArea _NoteWidget',
            '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
@@ -38,9 +40,9 @@ class _Mixin_EditWidget(object):
 
 	def keyPressEvent(self, event):
 		if event.modifiers() & Qt.ControlModifier:
-			print 'ControlModifier'
+			print('ControlModifier')
 			if event.key()==Qt.Key_V:
-				print 'Control+V'
+				print('Control+V')
 				image = QtGui.QApplication.clipboard().image()
 				if image.width() > 0:
 					self.pasteImage.emit()
@@ -51,11 +53,11 @@ class _Mixin_EditWidget(object):
 				# selected rows. The behavior here should be the expected default:
 				# To delete the word to the left of the cursor. But for now just
 				# swallow the event
-				print 'Control+Backspace'
+				print('Control+Backspace')
 				event.ignore()
 				return
 			elif event.key() in (Qt.Key_Enter, Qt.Key_Return):
-				print 'Control+Enter/Return'
+				print('Control+Enter/Return')
 				event.ignore()
 				self.enterKeyPressed.emit()
 				return
@@ -202,7 +204,7 @@ class ButtonMenu(QtGui.QMenu):
 		# gonna clean up how this gets the status/type values
 		if what=='step':
 			if page_type in ('Note', 'Task'):
-##				print 'BUTTONS DISABLED ON NOTE PAGE'
+##				print('BUTTONS DISABLED ON NOTE PAGE')
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
@@ -215,7 +217,7 @@ class ButtonMenu(QtGui.QMenu):
 
 		elif what=='to':
 			def callbackarooni(id):
-				print "ButtonMenu 'to' callback", id
+				print("ButtonMenu 'to' callback", id)
 
 			users = user_find.CachedQueries()
 			for usr in users.active:
@@ -300,15 +302,15 @@ class DroppableFrame(QtGui.QFrame):
 		mime = e.mimeData()
 		if mime.hasUrls():
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
-			#print 'DROPEVENT', map(unicode, urls)
+			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
 				self.log.info(url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
-			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
 			import pprint
-			print pprint.pformat(sourcedata)
+			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
+			print( pprint.pformat(sourcedata))
 			self.log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
 		if self._highlightWhenDragging:
@@ -324,7 +326,7 @@ class DroppableFrame(QtGui.QFrame):
 ##		note_widget = self.parent().parent().parent()
 ##		note_widget.gui.note_picture.resizeThumbnail()
 ##		#except Exception as err:
-##		#	print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err)
+##		#	print('DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err))
 
 
 class _ThumbnailMenu(QtGui.QMenu):
@@ -413,7 +415,8 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def setThumbnail(self, attachment, all_attachments):
 
-		#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+		#print( i, Path(attached[-1]['thumbnail_path']).exists(),
+		#      str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path'])
 		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
 		self.THUMBNAIL = attachment
 		#self.THUMBNAILSSSS = thumbnails
@@ -422,13 +425,14 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.resizeThumbnail()
 		self.setToolTip(attachment)
 		self.setIcon(QtGui.QIcon(self.PIXMAP))
+		# Update MediaViewwer if it's torn off. Fix later
+##		import qshot.qt.imageviewer as imageviewer
+##		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
+##			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 ##
 ##	def setIcon(self, pixmap):
 ##		self.log.debug('')
 ##		super(ThumbnailButton, self).setIcon(pixmap)
-		import qshot.qt.imageviewer as imageviewer
-		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
-			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 	"""
 
 	def setIcon(self, pixmap):
@@ -484,7 +488,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		pixmap = self.PIXMAP
 		w, h = pixmap.width(), pixmap.height()
 		if (w,h) == (0,0):
-			print 'Image has no size', self.THUMBNAIL[0]['thumbnail_path']
+			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
 			return
 		aspect = w/h
 		frame_width = self.parent().width()
@@ -511,8 +515,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		    'button': (self.width(),self.height()),
 		    'result': (max_width, max_height)
 		}
-	##	print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
-
+	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):
 		self.log.debug2('')
 		self.mouseIsOver = True
@@ -525,7 +528,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def mouseMoveEvent(self, event):
 		self.log.debug2('')
-		print event.x(), event.y()
+		print( event.x(), event.y())
 		super(ThumbnailButton, self).mouseMoveEvent(event)
 
 	def mousePressEvent(self, event):
@@ -535,7 +538,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		rect = self.rect()
 		w,y = rect.width(), rect.y()
 		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
-		print 'x/w: %i/%i - w-x: %i' % (x,w, (w-x))
+		print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
 
 		if x >= w-20 and y <= 25:
 			self.log.debug('show_scribble_window')
@@ -591,10 +594,10 @@ class ThumbnailButton(QtGui.QPushButton):
 ##	def removeAnnotationRect(self, event, rect):
 ##		w,y = rect.width(), rect.y()
 ##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
-##		print rect
-##		print xrect
-##		print self.cursor().pos()
-##		print
+##		print( rect)
+##		print( xrect)
+##		print( self.cursor().pos())
+##		print()
 ##		return xrect, xrect.contains(self.cursor().pos())
 
 	def paintEvent(self, event):
@@ -682,7 +685,7 @@ class CreateNoteDialog(QtGui.QDialog):
 			try:
 				user = qshot.LoggedInUser.user
 			except Exception as err:
-				print 'USERNAME ERROR:',repr(err)
+				print('USERNAME ERROR:',repr(err))
 				user = None
 		import qshot.api.note as api_note
 		subject, content = self.gui.f_subject.text(), self.gui.f_content.toPlainText()
@@ -1068,15 +1071,15 @@ def show_popup_message(parent, what, lines, timeout=4000):
 
 	subjectLine = parent.DADDY.newNoteBox.f_subject
 	posSubjectLineGlobal = subjectLine.mapToGlobal(subjectLine.pos())
-	#print 'subjectLine global',posSubjectLineGlobal
+	#print('subjectLine global',posSubjectLineGlobal)
 
 	posSubjectLineLocal = popupParent.mapFromGlobal(posSubjectLineGlobal)
-	#print 'subjectLine mapped to popupParent',posSubjectLineLocal
+	#print('subjectLine mapped to popupParent',posSubjectLineLocal)
 
 	pos_x = posSubjectLineLocal.x() + subjectLine.width() -10 - popup.width()
-	#print 'pos_x', pos_x
+	#print('pos_x', pos_x)
 	pos = QtCore.QPoint(pos_x, posSubjectLineLocal.y()+15)
-	#print 'pos', pos
+	#print('pos', pos)
 
 	popup.updatePosition(point=pos)
 	return popup

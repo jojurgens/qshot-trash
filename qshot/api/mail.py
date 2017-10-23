@@ -109,7 +109,6 @@ class NoteMail(Email):
 			else:
 				self.recipients_unresolved.append(usr)
 
-
 	def subject(self, data):
 		text = u"{0}'s note on {1} {2} - '{3}' (id: {4})"\
 			.format(data['author'],
@@ -267,11 +266,13 @@ def send_mail_when_reply_added(reply_id, qt_widget=None):
 	return mail
 
 
-def send_note_mail(note_id, recipients=None, callback=None,
-                   error_callback=None, qt_widget=None, comment=''):
+def send_note_mail(note_id, recipients=None,  comment='',
+                   callback=None, error_callback=None, qt_widget=None,):
 	tm = time.time()
 	mail = NoteMail(note_id, recipients, qt_widget, comment=comment)
-	mail.send(qthread=True, callback=callback, error_callback=error_callback)
+	mail.send(qthread=qt_widget is not None,
+	          callback=callback,
+	          error_callback=error_callback)
 	return mail
 
 
