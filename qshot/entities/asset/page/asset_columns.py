@@ -171,16 +171,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 		columns.extend([
-			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
-		                                                           'html':True,
-		                                                           'cellContextMenu': path_columns.AssetPathMenu,
-		                                                           'cellClass': path_columns.AssetPathCell}),
-
-			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
-		                                                           'html':True,
-		                                                           'isFileName': True,
-		                                                           #'cellContextMenu': AssetPathMenu,
-		                                                           'cellClass': path_columns.AssetPathCell}),
+		    path_columns.AssetPathColumn(code = 'path_ref',
+		                                 nicename = 'Master File',
+		                                 html = True,
+		                                 cellContextMenu = path_columns.AssetPathMenu),
+		    path_columns.AssetPathColumn(code = 'path_root',
+		                                 nicename = 'Root Folder',
+		                                 html = True,
+		                                 cellContextMenu = path_columns.AssetPathMenu),
+			#('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
+		    #                                                       'html':True,
+		    #                                                       'cellContextMenu': path_columns.AssetPathMenu,
+		    #                                                       'dataSetter': path_columns.AssetPathCell}),
+            #
+##			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
+##		                                                           'html':True,
+##		                                                           'isFileName': True,
+##		                                                           #'cellContextMenu': AssetPathMenu,
+##		                                                           'cellClass': path_columns.AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),
@@ -213,8 +221,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
 		steps = config_tasks.get_steps('Asset', self.projectname)
-		i = [i for i,x in enumerate(self._columns_config) \
-		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
+		for i, conf in enumerate(self._columns_config):
+			if isinstance(conf, (list, tuple)):
+				if conf[0] == insert_after:
+					break
+			elif conf.code == insert_after:
+				break
 
 		for y, step in enumerate(steps):
 			if step in ('animatic','resize','denoise','offline'):
