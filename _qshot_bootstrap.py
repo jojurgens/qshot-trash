@@ -228,6 +228,11 @@ def _init_qt(get_qt_modules=False):
 			return _init_qt(get_qt_modules)
 
 	elif QT_VERSION=='PyQt5':
+		# The following is probably redundant - we need this to make things work
+		# with Anaconda's PyQt5 build, but we'll probaly only bother useing
+		# PyQt5 with Python3, since the Python2 version is very unstable.
+		# Besides, it's just a cjeap hack for whee I happened to have Python2/Qt5 
+		# installed at some point, but leaving it here in case we need it again.
 		os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
 		from PyQt5 import QtCore, QtGui, QtWidgets
 		QtGui.QApplication = QtWidgets.QApplication

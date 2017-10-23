@@ -8,7 +8,7 @@ import os
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.vlc as vlc
 import qshot.qt.imageviewer as imageviewer
-import qshot.icons as qicons
+import qshot.icons2 as qicons
 import qshot.config2.color as colorconf
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 

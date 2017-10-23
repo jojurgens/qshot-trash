@@ -6,7 +6,6 @@ except:
 	sys.path.append(__file__.split('external')[0])
 	import _qshot_bootstrap
 	
-_qshot_bootstrap.QT_VERSION = 'PyQt5'
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 

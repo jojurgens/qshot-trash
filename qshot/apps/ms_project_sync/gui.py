@@ -26,6 +26,7 @@ import qshot.configg.gui as guiconfig
 import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug as debug
+from qshot.entities.task.page.task_columns import TaskStepColumn3
 
 
 if qshot.QGRID1:
@@ -402,7 +403,6 @@ class Grid(Controller):
 			('attribute',            '',             'str', False, True),
 			#('direction',           '',             'str', False),
 			('step',                 '',             'str', False, False),
-
 			('qshot_task_id',        '',             'int', False, False),
 			('qshot_task_name',      '',             'str', False, False),
 			('qs_key',               '',             'str', False, False),
@@ -416,8 +416,10 @@ class Grid(Controller):
 			('same',                 '',             'bool', False,  False),
 			('both_sides_none',      'Both None',    'bool', False,  False),
 			('messages',             'Messages',     'str',  False,  False),
-			#('comment',         '', 'str', False, False)
 			]:
+			#if code=='step':
+			#	columns.append(TaskStepColumn3(editable=False))
+			#	continue
 			if not name:
 				name = '' + ' '.join([x.capitalize() for x in code.split('_')])
 			columns.append({
