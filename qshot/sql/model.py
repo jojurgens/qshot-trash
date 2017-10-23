@@ -318,71 +318,6 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
 
-	def ppaths(self):
-		from qshot import Path
-		class AssetPath(object):
-			def __init__(self, asset):
-				if asset.project.code!='WHAT HACK IS THIS, MAN':
-					if asset.path_root:
-						self.root = Path(asset.path_root)
-					else:
-						if asset['type']:
-							self.root = Path('%s/asset/%s/%s' \
-											 % (asset.project.path_root, asset['type'].lower(), asset['code']))
-						else:
-							self.root = ''
-					if asset.path_ref:
-						self.ref = Path(asset.path_ref)
-					else:
-						self.ref = Path(asset.code+'.mb')
-				else:
-					if asset.path_root:
-						self.root = Path(asset.path_root)
-					if asset.path_root:
-						self.ref = Path(asset.path_ref)
-
-				if asset._path_meta:
-					self._meta = eval(asset._path_meta)
-				else:
-					self._meta = {'root_exists': None,
-								  #'root_is_default': None,
-								  'ref_exists': None,
-								  #'ref_is_default': None
-								  }
-				self.path_root_exists = self._meta.get('root_exists')
-				self.path_ref_exists = self._meta.get('ref_exists')
-
-				if self.root=='-1':
-					self.root = None
-				if self.ref=='-1':
-					self.ref = None
-		try:
-			return AssetPath(self)
-		except:
-			return ''
-
-	def extract(self, extract_thumbnails=True):
-		data = super(Asset, self).extract(extract_thumbnails)
-		if not self.retired:
-			try:
-				data['ppaths'] = self.ppaths()
-				if data['projectname']=='knutsen':
-					# gonna remove path_root, path_ref
-					data['path_root'] = data['ppaths'].root
-					data['path_ref'] = data['ppaths'].ref
-				data['path_meta'] = data['ppaths']._meta
-				_local_paths_hack('path_root', data)
-			except:
-				data['path_root'] = 'ERROR'
-				data['path_ref'] = 'ERROR'
-				data['path_meta'] = {'ref_exists': None, 'root_exists': None}
-		else:
-			data['path_root'] = 'RETIRED'
-			data['path_ref'] = 'RETIRED'
-			data['path_meta'] = {'ref_exists': None, 'root_exists': None}
-
-		return data
-
 	@property
 	def path_meta(self):
 		if self._path_meta:
@@ -390,6 +325,8 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		return {'root_exists': None, 'ref_exists': None}
 
 	def set_path_meta(self, path_root=None, path_ref=None):
+		# This is stupid: Shouldnt have to look up files on disk when setting
+		# Asset path values. Will remove this, but check for side effects first.
 		path_root = path_root or self.path_root
 		path_ref = path_ref or self.path_ref
 

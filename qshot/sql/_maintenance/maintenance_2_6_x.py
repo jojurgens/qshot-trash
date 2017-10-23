@@ -78,7 +78,56 @@ if __name__=='__main__':
 
 
 
-def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
+
+def stupid_path_function(asset):
+	"""
+	This RIDICULOUS method existed on model.Asset. Removed it from there, and
+	don't think it's used anywhere else. We'll keep it here for a while until
+	we've figured out something better"""
+	from qshot import Path
+	class AssetPath(object):
+		def __init__(self, asset):
+			##if asset.project.code!='WHAT HACK IS THIS, MAN':
+			if asset.path_root:
+				self.root = Path(asset.path_root)
+			else:
+				if asset['type']:
+					self.root = Path('%s/asset/%s/%s' \
+				                     % (asset.project.path_root, asset['type'].lower(), asset['code']))
+				else:
+					self.root = ''
+			if asset.path_ref:
+				self.ref = Path(asset.path_ref)
+			else:
+				self.ref = Path(asset.code+'.mb')
+			##else:
+			##	if asset.path_root:
+			##		self.root = Path(asset.path_root)
+			##	if asset.path_root:
+			##		self.ref = Path(asset.path_ref)
+
+			if asset._path_meta:
+				self._meta = eval(asset._path_meta)
+			else:
+				self._meta = {'root_exists': None,
+			                  #'root_is_default': None,
+			                  'ref_exists': None,
+			                  #'ref_is_default': None
+			                  }
+			self.path_root_exists = self._meta.get('root_exists')
+			self.path_ref_exists = self._meta.get('ref_exists')
+
+			if self.root=='-1':
+				self.root = None
+			if self.ref=='-1':
+				self.ref = None
+	try:
+		return AssetPath(asset)
+	except:
+		return ''
+
+
+def check_assetpaths(projectname, asset_ids=None, commit=True, events=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 
 	if asset_ids:
@@ -118,8 +167,8 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
 		else:
 			path_root = ''
 
-		default_ref  = ass.ppaths().ref
-		if projectname in ('elias','olsenbanden_2017','kutoppen'):
+		default_ref  = stupid_path_function(ass).ref
+		if projectname in ('elias', 'olsenbanden_2017', 'kutoppen'):
 			default_ref = 'rig/%s_rig.mb' % ass.code
 			#if 'rig/' not in ass.path_ref:
 			ass.path_ref = default_ref
