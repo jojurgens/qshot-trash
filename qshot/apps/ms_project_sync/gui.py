@@ -98,8 +98,8 @@ class ChangeList(QtGui.QMainWindow):
 		self.setStatusBar(self.statusBar)
 
 		self.toolbar = ToolBar(self)
-		self.toolbar.load.connect(lambda: self.reload())
-		self.toolbar.loadFilteredRows.connect(lambda: self._loadFilteredRows())
+		self.toolbar.load.connect(lambda: self.load())
+		self.toolbar.filterRows.connect(lambda: self.filterRows())
 		lay.addWidget(self.toolbar)
 
 		# Sync commands emitted from toolbar buttons
@@ -194,26 +194,37 @@ class ChangeList(QtGui.QMainWindow):
 	def _add_grid(self):
 		self.grid = Grid(self, self.appx)
 
-	def reload(self, *x):
-		self._log.critical('CLEAR_LOG')
-		self.load()
+	def getFilters(self):
+		project, entity_type = self.toolbar.whatCombo.currentText().split(' ') # not in use
+		filters = {
+		    'columns': [x.code for x in self.toolbar.filterCombo.checkedData()],
+		    'project': project,
+		    'entity_type': entity_type,
+		    'searchText': self.toolbar.f_text.text(),
+		    'changesOnly': self.toolbar.w_changesOnly.isChecked()}
+		return filters
+
+	def filterRows(self):
+		filters = self.getFilters()
+		self.grid.load(self.data, **filters)
 
 	def load(self, *x):
+		self._log.critical('CLEAR_LOG')
 		what = self.toolbar.whatCombo.currentText()
+		columns = [x.code for x in self.toolbar.filterCombo.checkedData()]
+		project, entity_type = what.split(' ') # not in use
+
 		if not what:
 			self.grid.clear()
 			return
 
-		columns = [x.code for x in self.toolbar.filterCombo.checkedData()]
-		project, entity_type = what.split(' ')
-		message = ''
-
 		if qshot.USERNAME=='jo':
-			data = self.appx.load(entity_type, project, columns, lazy=True)
+			# Todo: Implement searchText filter so tha we can exclude rows while reading Project?
+			self.data = self.appx.load(entity_type, project, columns, lazy=True)
 		else:
 			msg = ''
 			try:
-				data = self.appx.load(entity_type, project, lazy=True)
+				self.data = self.appx.load(entity_type, project, lazy=True)
 			except msproject.ConnectionError as err:
 				message = 'Could not connect to Microsoft Project. Are you sure the program is running?'
 				#QtGui.QMessageBox.critical(self, 'Error',
@@ -234,7 +245,7 @@ class ChangeList(QtGui.QMainWindow):
 				debug.show_stacktrace(self, err,  width=500,
 				                      message2=message,
 				                      raise_exception=False)
-				self.grid.clear()
+				self.clear()
 				return
 
 ##		except Exception as err:
@@ -243,26 +254,7 @@ class ChangeList(QtGui.QMainWindow):
 ##		                    QtGui.QMessageBox.Ok)
 ##			return
 
-##		#if 'qshot-dev' in __file__:
-##		self.tasklist.main()
-##		self.tasklist.diff()
-##
-##		data = []
-##		for change in self.tasklist.changes:
-##			#row = change.__s
-##			data.append(change)
-##		ret
-####			if row['qs_key']=='users' and not isinstance(row['new_value'], basestring):
-####				if row['old_value']:
-####					row['old_value'] = row['old_value'][0]['name']
-####				else:
-####					row['old_value'] = ''
-####				if row['new_value']:
-####					row['new_value'] = row['new_value'][0]['name']
-####				else:
-####					row['new_value'] = ''
-
-		if not data:
+		if not self.data:
 			self.grid.clear()
 			message = "No changes found - or the correct document isn't active in MsProject"
 			if not self.isVisible():
@@ -270,49 +262,11 @@ class ChangeList(QtGui.QMainWindow):
 			else:
 				QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry',
 				                              message, QtGui.QMessageBox.Ok)
+		else:
+			self.grid.load(self.data, columns,
+			               searchText = self.toolbar.f_text.text(),
+			               changesOnly = self.toolbar.w_changesOnly.isChecked())
 
-
-			#message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
-			return
-
-		self.data = data
-		#self.grid.updateView(data)
-		# Changed syncing to only do filtered rows in the first place, so this is redundant
-		self._loadFilteredRows()
-
-##		if self.tasklist.orphan_records_by_step:
-##			text = []
-##			for step, tasks in self.tasklist.orphan_records_by_step.items():
-##				text.append('\nFound %i qShot %s tasks with no match in csv:' % (len(tasks), step))
-##				for t in tasks:
-##					text.append('\t{code:<30}{usernames:<12}{status}'.format(**t.extract()))
-##			self.orphans.setPlainText('\n'.join(text))
-##		else:
-##			self.orphans.setPlainText('')
-
-	def _loadFilteredRows(self, *x):
-		rows = self.filteredRows()
-		self.grid.updateView(rows)
-
-	def filteredRows(self):
-		columns = [x.code for x in self.toolbar.filterCombo.checkedData()]
-		text = self.toolbar.f_text.text()
-
-		filtered = []
-		for row in self.data:
-			if text:
-				from qshot.api.shot import shot_searchstring
-				text = expand_shotname(text.replace('*','%'))
-				text = text.replace('%','*')
-				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
-							for x in ('qshot_task_name','ms_value','qs_value')]):
-					continue
-
-			if row['qs_key'] not in columns:
-				continue
-
-			filtered.append(row)
-		return filtered
 
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
@@ -494,9 +448,29 @@ class Grid(Controller):
 		                           APPX = appx,
 		                           columnConfig = columns)
 
+	def load(self, data, columns, searchText, changesOnly, **swallow):
+		self.data = data
+		filtered = []
+		for row in self.data:
+			if changesOnly and not row.change:
+				continue
+			if row['qs_key'] not in columns:
+				continue
+			if searchText:
+				from qshot.api.shot import shot_searchstring
+				text = expand_shotname(text.replace('*','%'))
+				text = text.replace('%','*')
+				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
+							for x in ('qshot_task_name','ms_value','qs_value')]):
+					continue
+
+			filtered.append(row)
+
+		self.updateView(filtered)
+
 class ToolBar(QtGui.QWidget):
 	load = QtCore.Signal()
-	loadFilteredRows = QtCore.Signal()
+	filterRows = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, parent):
@@ -510,6 +484,7 @@ class ToolBar(QtGui.QWidget):
 		self._guiStuff['mainLayout'] = layout
 
 		self.whatCombo = QtGui.QComboBox(self)
+		self.whatCombo.addItem('kutoppen Asset')
 		self.whatCombo.addItem('elias Asset')
 		self.whatCombo.addItem('')
 		self.whatCombo.addItem('knutsen Shot')
@@ -524,17 +499,17 @@ class ToolBar(QtGui.QWidget):
 		self.whatCombo.currentIndexChanged.connect(self.load)
 
 		self.reloadButton = qtw.PushButton(self,
-				                           icon=ima.icon('reload'),
-				                           flat=True,
-				                           clicked=self.load,
-				                           fixedSize=None)
+				                           icon = ima.icon('reload'),
+				                           flat = True,
+				                           clicked = self.load,
+				                           fixedSize = None)
 		setTip(self.reloadButton, _TIPS.reload)
 		layout.addWidget(self.reloadButton)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
 		self.filterCombo = checkBoxCombo2015.setup(self, None)
 		self.filterCombo.setMinimumWidth(220)
-		self.filterCombo.checkStateChanged.connect(self.loadFilteredRows)
+		self.filterCombo.checkStateChanged.connect(self.load)
 		layout.addWidget(self.filterCombo)
 		setTip(self.filterCombo, _TIPS.filterCombo)
 		#QtGui.QApplication.pr
@@ -551,7 +526,6 @@ class ToolBar(QtGui.QWidget):
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
 				                         QtGui.QSizePolicy.Minimum))
 
-
 		self.f_text = QtGui.QLineEdit()
 		self.f_text.setFixedWidth(150)
 		self.f_text.setPlaceholderText('Filter Visible Rows')
@@ -561,9 +535,15 @@ class ToolBar(QtGui.QWidget):
 		self.b_search = QtGui.QPushButton('Filter')
 		self.b_search.setFixedWidth(50)
 		self.b_search.setToolTip('Search task name/values')
-		self.b_search.clicked.connect(self.loadFilteredRows)
+		self.b_search.clicked.connect(self.filterRows)
 		self.b_search.setEnabled(False)
 		layout.addWidget(self.b_search)
+		self.b_search.hide()
+		self.f_text.hide()
+
+		self.w_changesOnly = QtGui.QCheckBox('Changes Only', self)
+		self.w_changesOnly.clicked.connect(self.filterRows)
+		layout.addWidget(self.w_changesOnly)
 
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                         QtGui.QSizePolicy.Minimum))
