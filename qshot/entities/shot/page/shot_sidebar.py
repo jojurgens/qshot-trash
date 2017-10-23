@@ -1086,7 +1086,7 @@ class DateEdit(QtGui.QDateEdit):
 def tagFiltersHack(self, api_cache, project_id):
 	import qshot.api.cache as api_cache
 	tags = api_cache.Tags.get('Shot', self._project_id)
-	if CONFIG.CHECKABLE_TAGCOMBO:
+	if CONFIG.devoptions.CHECKABLE_TAGCOMBO:
 		if not self._projectname=='solan3':
 			# Alvaro's vfx request
 			tagstrings = [{'code': t, 'id': t} for t in tags]

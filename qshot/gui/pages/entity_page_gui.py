@@ -76,7 +76,7 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
-	if CONFIG.TAB_NAVIGATION:
+	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):
 			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
 			   and self.page_type == 'Shot':
@@ -163,6 +163,7 @@ class EntityPage_Gui(object):
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
 		        or config.get('has_movie')\
+		        or config.get('page_type')=='Candidate'\
 		        or has_activity):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
@@ -200,6 +201,15 @@ class EntityPage_Gui(object):
 				TAB.addTab(self.movie_view,
 					       qicons.apps.quicktime_grey.getQIcon(),
 					       'Movie')
+
+		if config['page_type']=='Candidate':
+			import qshot.entities.candidate.form.candidate_form as form
+			self.form = form.Form(self.widget, self.APP)
+			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+			TAB.addTab(self.form.widget,
+		               qicons.shotgun.User.getQIcon(),
+		               'Details')
+
 
 ##		if self.projectname in ('solan2','hakkebakke')\
 ##		   and self.page_type=='Shot'\
@@ -319,7 +329,7 @@ class EntityPage_Gui(object):
 			    lambda: on_subtabs_tearoff(parent_widget))
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
-			if CONFIG.TAB_NAVIGATION:
+			if CONFIG.devoptions.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
 			loggers.time_build(tm, 'EntityTabWidget done')
@@ -358,7 +368,7 @@ class EntityPage_Gui(object):
 			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
-		if CONFIG.TEXT_SEARCH_DELAY:
+		if CONFIG.devoptions.TEXT_SEARCH_DELAY:
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
 		        lambda *x: sidebar.sidebar_filters_changed(*x))
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
@@ -541,7 +551,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		#self._after_build__apply_settings()
 		#self._init_slots()
-		if CONFIG.TAB_NAVIGATION:
+		if CONFIG.devoptions.TAB_NAVIGATION:
 			try:
 				self._setCustomTabOrder()
 			except:

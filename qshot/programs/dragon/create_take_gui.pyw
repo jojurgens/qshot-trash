@@ -287,7 +287,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def create_take(self, create_db=True, create_files=True):
 		self.__debug('')
-		if CONFIG.CREATE_TAKE_REFACTOR:
+		if CONFIG.devoptions.CREATE_TAKE_REFACTOR:
 			import qshot.sm.take.create_take as create
 		else:
 			import qshot.programs.dragon.create_take as create

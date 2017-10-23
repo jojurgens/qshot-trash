@@ -24,7 +24,6 @@ print '.'*80
 # ------------------------------------------------------------------------------
 
 import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api

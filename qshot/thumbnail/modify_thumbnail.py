@@ -3,7 +3,7 @@ import time, os
 import subprocess
 import warnings
 import qshot
-from qshot import Path
+from qshot import Path, _extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.thumbnail.create_thumbnail as cr_thumb
@@ -165,7 +165,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 ##def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=None):
 ##	args = locals().copy()
-##	if CONFIG.THUMBNAILS_SUBPROCESS:
+##	if CONFIG.THUMBN AILS_SUBPROCESS:
 ##		args['entities'] = [e['id'] for e in entities]
 ##		this = __file__.replace('.pyc','.py')
 ##		cmd = 'c:/Python2x/python.exe %s refresh_thumbnails2 "%s"' % (this, args)
@@ -198,7 +198,7 @@ def clear_thumbnails(entities):
 	table = m.TABLES[entity_type[0]]
 	records = table.find(table.id.in_(ids))
 	for rec in records:
-		thumbnail = eval(rec._thumbnail)
+		thumbnail = _extract_thumbnail(rec)
 		for k in thumbnail.keys():
 			if k.startswith('thumbnail'):
 				del(thumbnail[k])
@@ -218,7 +218,7 @@ def clear_filmstrips(entities):
 	table = m.TABLES[entity_type[0]]
 	records = table.find(table.id.in_(ids))
 	for rec in records:
-		thumbnail = eval(rec._thumbnail)
+		thumbnail = _extract_thumbnail(rec)
 		for k in thumbnail.keys():
 			if k.startswith('filmstrip'):
 				del(thumbnail[k])

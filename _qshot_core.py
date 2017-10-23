@@ -772,6 +772,7 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 	     'fontSize':     11
 	    }
 
+
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
 		def __init__(self, parent, filename=filename):
@@ -825,6 +826,10 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 	if filename=='qshot_2.6.8.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(550, 668,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if filename=='qshot_2.6.10.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(750, 500,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	#if filename=='qshot_2.6.9.jpg' \
 	#   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:

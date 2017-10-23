@@ -452,7 +452,7 @@ class GridLoader(object):
 
 
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
-	                    emit_selection_changed=False, caller='?'):
+	               emit_selection_changed=False, caller='?'):
 		self.__critical('%s._afterLoad() - %s entities; called from %s' \
 				        % (self.__class__.__name__, len(entitylist), caller))
 		self.view2().setEnabled(True)

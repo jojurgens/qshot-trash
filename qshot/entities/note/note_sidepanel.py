@@ -345,7 +345,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
 
 		self.GRID.add_view()
-		if CONFIG.NOTE_REDESIGN:
+		if CONFIG.devoptions.NOTE_REDESIGN:
 			self.GRID.view().header().hide()
 			self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 			#self.GRID.view().setFrameShape(QtGui.QFrame.Panel)

@@ -17,7 +17,7 @@ import qshot.qt.qthelpers as hlp
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.config import drives
 
 import qshot.icons2 as qicons
 import qshot.qgrid.controller
@@ -117,9 +117,9 @@ class PlaybackMixin(object):
 		#slec = slected[0]
 		for slec in slected:
 			code = slec.sourcedata['code']
-			animatic2 = FEATURE+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' \
+			animatic2 = drives.feature+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' \
 				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
-			animatic3 = FEATURE+'solan2_animatic3/editorial/sequences/%s/shots/anim/%s_anim_v001.mov' \
+			animatic3 = drives.feature+'solan2_animatic3/editorial/sequences/%s/shots/anim/%s_anim_v001.mov' \
 				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
 			import qconfig.environment as qenv
 			rv = qenv.get_rv()
@@ -280,7 +280,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self._actions_playWithQuicktime(parent)
 		self.addSeparator()
 
-		if CONFIG.RV_FULLSCREEN:
+		if CONFIG.devoptions.RV_FULLSCREEN:
 			self.addFuckAction('Play Fullscreen', 'fullscreen', None,
 				       lambda x: self.set_rv_option('fullscreen', x),
 				       tooltip='Gooba gooba gooba.')
@@ -538,7 +538,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def update(self):
 		options = self.config_global['playback']
 
-		if CONFIG.RV_FULLSCREEN:
+		if CONFIG.devoptions.RV_FULLSCREEN:
 			self.actions['fullscreen'].setChecked(options['fullscreen'])
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 

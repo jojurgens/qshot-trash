@@ -1,15 +1,62 @@
-﻿2.6.9
-2.6.9b
-doc:2.6
-released:2017-08-31
-
-==================================================
-
-
-2.6.9
+﻿2.6.10
 =============
 
+NEW CANDIDATE PAGE!
+ * Much improved form widget
+ * Improved TagEditor
+ 
+ PROJECTPATHS
+* Scan render versions on Kutoppen works with output folder system
+* Updated projectpaths_template to work with the new output folder system. 
+  Added projectpaths/projectpaths_template_old.py - for use with older movies (Knutsen, Elias)
+* ProjectPaths: Deprecated/deleted old stuff
+ 
+* THUMBNAIL JSON REFACTOR:
+  - Completely replace thumbnail on Assetfile and Version
+  - Doing sync to new Thumbnail table
+  - Replaced all sql._base.extract_thumbnail() with qshot._etract_thumbnail()
+  - Replace calls to sql._base.extract_thumbnail() with qshot._extract_thumbnail()
+  - SQL: Added Thumbnail_mixin class to all tables
+         Added Thumbnail table
+         Added _thumbnail2 column to all relevant tables
+         
+* STOP MOTION
+  - Dont die if needs_conform() fails
+  - Disable dirs_equal() on move jobs
+  - Show camera, dop, lens, aprerture etc correctly in Take FilterBoxes
+  - SUBSHOTS: Very hacky custom search
+  - INDENTATION ERROR - completely ruined it for Carlos
+  - Fixed ShotDetails clear-grid bug
+  - GeoTrack path  
+ 
+* CONFIG
+  - Start new qshot.config folder
+  - Moved details_config to subfolder
+  - Moving qshot._config (old package) to qshot.config.devoptions
+    TEXT_SEARCH_DELAY, OMINIBAR_SHOTSEARCH, RV_FULLSCREEN etc
+  - CONFIG default_projects
+  - drives.feature etc - replaced all global FEATURE, COMMERCIAL, etc
+
+* API: Funky new GigaCache class - get column values for lists etc in one standardized way
+* Change Nuke Bat path
+* Dont die when trying to group on none-existing column. Port to Qgrid 2
+* SQL: Session - moved trash and test functions to _session_trash.py
+* qtwidgets.Label - pass text or value
+* 2.6.9 NOTE:
+  - Don't limit text length on email comment (Eva request)
+  - Add current user to list of recipients (Are request)
+* Moved and repaired qshot_command.py - deleted gui/MAIN.bat
+* Separated VERSION.txt and CHANGELOG.txt. Fixed setting qshot.__version__
+* Moved kill_pyc, touch, touch_all, obfuscate to scripts/debug
+* Strip PNG profiles
+* Added some debug helper scripts - strip_png_profile.py, find_unused_py.py
+
+
+*September 2017*
+
+
 2.6.9 beta 8
+
  * Moved details_config to subfolder
  * Show camera, dop, lens, aperture etc correctly in Take FilterBoxes
  * SUBSHOTS: Very hacky custom search
@@ -22,28 +69,39 @@ released:2017-08-31
  * ShotPage: Restored shoot_week, shoot_started, shoot_finished columns
  * Rv: Fixed fps bug
  * Fixed Rv matte option
- 
-Shot Sidebar refactor (3.0 compat):
+ * Note: Don't limit text length on email comment (Eva request)
+         Add current user to list of recipients (Are request)
+ * Moved and repaired qshot_command.py - deleted gui/MAIN.bat
+ * Moved kill_pyc, touch, touch_all, obfuscate to scripts/debug
+ * Separated VERSION.txt and CHANGELOG.txt. Fixed setting qshot.__version__
+
+
+
+**Shot Sidebar refactor (3.0 compat):**
   - checkBox combo in Shotdata filters box (alvaro request)
   - sidebar_filters_compat._Box_FilterRows__getClearableComboFilters
   - Removed api.query_condition
   - sidebar_filters_compat.Box_SmShotData__getCondition
   -  MultiChoice filtering (filter refactor $2017-07-11-multiChoiceCombo
      in ShootData box)
-* Create subshots
+
+**Create subshots**
   - Refactoring to support extra character in shot names
   - model parent/child works (kind'a)
   - improved api duplicate_shot()
   - show parent/child shots in gui
-* SM
+  - 
+**SM**
   - Auto denoise when completing shoot tasks (Alvaro request)
   - Solan scan footage fixes - avoid '_5k' in all denoise version names
   - Submit denoise with custom templates (clipping)
+
+ **Misc**
 * Moved some classes to gui.columns (3.0 compat):
-  AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
-  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
-* reader_compat.load_takes()
-* Disable header _setMemoryInfo()
+  `AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
+  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell`
+* `reader_compat.load_takes()`
+* Disable header `_setMemoryInfo()`
 * Some random color cleaning and debug printing
 * Clean imports - config_tasks
 * Thumbnail path: Use test folder when running test db
@@ -55,11 +113,11 @@ Shot Sidebar refactor (3.0 compat):
 
 2.6.8
 =============
-May-July 2017
-Used on Elias, Solan3, Knerten4, beginning of Kutoppen
+*May-July 2017*
+*Used on Elias, Solan3, Knerten4, beginning of Kutoppen*
 
-**FEATURES**
- * Sho anim comments in Rv - pass entity metadata in session
+**NEW FEATURES**
+ * Show anim comments in Rv - pass entity metadata in session
  * Qube Hammer (retry denoise jobs)
  * Mega Giga Qube improvements
  * QUBE: Giga refactor qube_jobinfo; added qube_cache
@@ -2514,14 +2572,3 @@ BACK IN THE DAY (svn):
 12340 - 2014-04-24 - PUBLISH 2.2 to beta
 12143 - 2014-04-07 - PUBLISH 2.1.2c, a few things unsynced above
 12436 - 2014-05-02 - PUBLISH 2.2.1
-
-
-
-https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
-
-
-Diff Viewer:
-"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
-
-Merge Tool:
-"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname

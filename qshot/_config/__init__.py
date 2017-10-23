@@ -18,12 +18,23 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
-##if os.getenv('USERDOMAIN').lower() == 'knut':
-##	FEATURE = 'D:/'
-
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
-		raise Exception('must end with /')
+		raise Exception('driveletter paths must end with /')
+
+class drives:
+	feature         = FEATURE
+	feature_unc     = FEATURE_UNC
+	grini           = GRINI
+	grini_unc       = GRINI_UNC
+	commercial      = COMMERCIAL
+	commercial_unc  = COMMERCIAL_UNC
+	pipeline        = PIPELINE
+	pipeline_unc    = PIPELINE_UNC
+	rendertemp      = RENDERTEMP
+	archive         = ARCHIVE
+	archive_inc     = ARCHIVE_INC
+
 
 # ------------------------------------------------------------------------------
 
@@ -39,18 +50,12 @@ class DatabaseError(Exception):
 # ------------------------------------------------------------------------------
 
 # 2.5
-TEXT_SEARCH_DELAY = None
-OMINIBAR_SHOTSEARCH = False
-CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
-NOTE_REDESIGN = False
 VERSION_PATHXX_SPLIT_ROOT = True
 
-RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
-TAB_NAVIGATION = True
 SHOW_DUPE_BUTTON = True
 
 # page emits page_selected
@@ -91,17 +96,12 @@ DEPRECATE_OLD_FIND = True
 ##DEPRECATE_OLD_FIND___ensure_it_works = True
 
 NUKE_FILTERBUTTONS = True
-TAKE_STATUS_SAVE = True
-DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,666][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 #NOTE_HORIZONTAL  = True
 
-##THUMBNAIL_CLEANUP = True
-THUMBNAILS_SUBPROCESS = False
-HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
 EMIT_DATA    = True
@@ -121,6 +121,20 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 MULTI_EXPOSURE = False # Take paths
 tag_separator = '#'
 # ------------------------------------------------------------------------------
+
+QSDEV = 'qshot-dev' in __file__
+JODEV = os.getenv('username').lower()=='jo'
+
+class devoptions:
+	TEXT_SEARCH_DELAY = None
+	OMINIBAR_SHOTSEARCH =  JODEV
+	CREATE_TAKE_REFACTOR = False
+	NOTE_REDESIGN = False
+	RV_FULLSCREEN = False
+	CHECKABLE_TAGCOMBO = True
+	TAB_NAVIGATION = True
+
+
 
 # more debug and beta settings
 
@@ -164,32 +178,15 @@ debug = {
 
     'show_request_as_tooltip': False,
 
-    'print_query_filter_shots_by_assets': True
+    'print_query_filter_shots_by_assets': False
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not IS_DEV:
+if not IS_DEV2:
 	for k in debug.keys():
 		debug[k] = False
 
 # ------------------------------------------------------------------------------
-
-default_project =  {
-        'code': 'solan3',
-        'id': 1000,
-        'name': 'Solan og Ludvig 3',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'status': 'Active',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'}
-
-no_project = {'code': 'HACK SHIT',
-              'id': -1,
-              'technique': 'HACK SHIT',
-              'config': {},
-              'hello238': 'qshot._config.__init__'}
-
 default_page = 'Help'
 
 fps = 24

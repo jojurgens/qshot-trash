@@ -14,7 +14,7 @@ def getPageConfig(projectname, refresh=False):
 	elif 'kutoppen' in projectname:
 		import qshot.gui.pages.details_config.details_config_kutoppen as pageConfig
 	else:
-		import qshot.gui.pages.details_config_odd as pageConfig
+		import qshot.gui.pages.details_config.details_config_odd as pageConfig
 	if refresh:
 		reload(pageConfig)
 	return pageConfig

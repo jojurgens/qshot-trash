@@ -188,5 +188,67 @@ class Tags(object):
 				values.append({'count': len(ids), 'value': t})
 			return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
+class GigaCache(object):
+	_data = {}
+
+	@classmethod
+	def get_columnvalues(cls, entity_type, column, project_id=None,
+	                     extra_key=None, key=None,
+	                     case_sensitive=False, refresh=False, scoped_session=False):
+		if not key:
+			if extra_key:
+				key = (entity_type, column, project_id, extra_key)
+			else:
+				key = (entity_type, column, project_id)
+
+		if key not in cls._data or refresh:
+			tm = time.time()
+			if project_id:
+				project_clause = ' AND project_id=%i' % project_id
+			else:
+				project_clause = ''
+			querystr = ("SELECT {c} FROM {table} WHERE retired!=1 AND {c}!=''"
+			            " AND {c} IS NOT NULL"
+			            "{project_clause}"
+			            " GROUP BY {c} ORDER BY {c} "
+			            ).format(c=column, table=entity_type, project_clause=project_clause)
+
+			result = sqh.execute(querystr)
+
+			if column=='tagstr':
+				# Quick hack. The tag class above is more detailed, but maybe this is all we need
+				tags = []
+				for t in result:
+					if t['tagstr']:
+						tags.extend(t['tagstr'].split(CONFIG.tag_separator))
+				result = set(tags)
+			else:
+				result = set([x[column] for x in result])
+
+			# Should check schema if result is strings
+			if all([isinstance(x, basestring) for x in result]):
+				result = [x for x in result if x.istitle() or x.title() not in result]
+				result = sorted(result, key=lambda x: x.lower())
+
+			cls._data[key] = {'data': result,
+			                  'querystr': querystr,
+			                  'time_query': round(time.time()-tm, 3)}
+		return cls._data[key]['data']
+
+
 if __name__=='__main__':
-	ShotCache.shots(409, scoped_session=True)
+	#ShotCache.shots(409, scoped_session=True)
+	shebang = {
+	    'position': GigaCache.get_columnvalues('Candidate', 'position'),
+	    'tags': {
+	        'elias_assets':  GigaCache.get_columnvalues('Asset', 'tagstr', 1001),
+	        'elias_shots':   GigaCache.get_columnvalues('Shot', 'tagstr', 1001),
+	        'candidate':     GigaCache.get_columnvalues('Candidate', 'tagstr'),
+	    },
+	    'asset_types': {
+	        'solan3':   GigaCache.get_columnvalues('Asset', 'type', 1000),
+	        'all':      GigaCache.get_columnvalues('Asset', 'type'),
+	        'kutoppen': GigaCache.get_columnvalues('Asset', 'type', 999)}
+	    }
+	data = GigaCache._data
+	data

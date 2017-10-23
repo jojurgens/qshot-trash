@@ -1,8 +1,8 @@
 # -*- coding: utf-8-*-
 
 import datetime as dt
+from qshot import Path, _extract_thumbnail
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -239,7 +239,7 @@ class Details(QtGui.QWidget):
 		def locate_source():
 			img = self.current_entity['thumbnail']['thumbnail_source']
 			if not Path(img).exists():
-				img = self.current_entity['thumbnail']['thumbnail_path']				
+				img = self.current_entity['thumbnail']['thumbnail_path']
 			try:
 				Path(img).selectfile()
 			except Exception as err:
@@ -458,7 +458,7 @@ class Details(QtGui.QWidget):
 			self.thumbnail.setImage(None)
 		elif rows[0]['_thumbnail']:
 			import datetime
-			thumbnail = eval(rows[0]['_thumbnail'])
+			thumbnail = _extract_thumbnail(rows[0])
 			if '%' in thumbnail['thumbnail_path']:
 				thumbpath =  thumbnail['thumbnail_path'] \
 				    % thumbnail['thumbnail_sizes'][0][0]

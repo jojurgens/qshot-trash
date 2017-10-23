@@ -52,7 +52,7 @@ class Bobby:
 			data = {'code': data}
 		self.data = data
 		self.code = data['code']
-		self.value = self.code # filter refactor $2017-07-11-multiChoiceCombo
+
 		if 'name' not in data:
 			self.name = ' '.join([x.capitalize()
 						          for x in self.code.split('_')])
@@ -71,6 +71,13 @@ class Bobby:
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
+
+	@property
+	def value(self): # filter refactor $2017-07-11-multiChoiceCombo
+		return {'code': self.code,
+		        'name': self.name,
+		        'id': self.id,
+		        'ftype': ''}
 
 
 

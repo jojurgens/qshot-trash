@@ -301,6 +301,7 @@ class Cell(qgrid_data.Cell):
 	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
 		self.value_display = ', '.join(self.value.split('#'))
+		# fixme: tagEditor expects projectname and project_id to always be present
 		if self.sourceData[0]['projectname']=='solan3' \
 		   and self._columnConfig.code in ('tagstr','vfx_tags'):
 			if self._columnConfig.code == 'vfx_tags':

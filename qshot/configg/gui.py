@@ -66,7 +66,7 @@ def hasMainTabs(config_page):
 			return True
 		else:
 			return config_page['projectname']=='kutoppen' \
-			       and qshot.USERNAME in ('jo','arnfinn','morten')
+			       and qshot.USERNAME in ('jo','arnfinn','morten','raymond','frode')
 
 
 

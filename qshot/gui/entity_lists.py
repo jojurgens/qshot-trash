@@ -5,7 +5,7 @@ from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
 import qshot.config_tasks as config_tasks
-import qshot._config.status as cnf_status
+from qshot.config import status as cnf_status
 from qshot.loggers import register_logger, get_logname
 
 BETA_3 = qshot.__version__.startswith('3')

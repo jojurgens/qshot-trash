@@ -180,8 +180,18 @@ class XMultiTagDelegate(QItemDelegate):
         edit.setFrame(False)
         edit.setCompleter(multi_tag.completer())
         edit.installEventFilter(multi_tag)
-
         return edit
+# FixMe: I dont think changing the text in the actual QLineEdit itself has any effect.
+##        edit.textChanged.connect(self.lineEdit_textChanged)
+##        edit.textEdited.connect(self.line_textEdited)
+##
+##        return edit
+##
+##    def lineEdit_textChanged(self, *args):
+##        print 'textChanged', args[0]
+##
+##    def line_textEdited(self, *args):
+##        print 'textEdited', args[0]
 
     def drawDisplay( self, painter, option, rect, text ):
         """

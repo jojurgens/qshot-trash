@@ -132,12 +132,12 @@ class Status(sdict):
 
 		if 'grey_16' in self.icon:
 			# ugly hack for using steps as statuses - eg Model status on Asset
-			import qshot._config.step as cnfstep
-			step = [x for x in cnfstep.get_steps3('Asset', '') if x.code==code]
+			import qshot._config.step as cnf_step
+			step = [x for x in cnf_step.get_steps3('Asset', '') if x.code==code]
 			if not step:
-				step = [x for x in cnfstep.get_steps3('Shot', '') if x.code==code]
+				step = [x for x in cnf_step.get_steps3('Shot', '') if x.code==code]
 			if not step:
-				step = [x for x in cnfstep.get_steps3('Sequence', '') if x.code==code]
+				step = [x for x in cnf_step.get_steps3('Sequence', '') if x.code==code]
 			if step:
 				self.icon = step[0].icon
 

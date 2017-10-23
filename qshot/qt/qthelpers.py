@@ -315,7 +315,8 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.
 			if addMissing is None:
-				print 'qth.setComboValue - adding new value', widget.objectName(), value
+				qshot.PRINT('qth.setComboValue - adding new value to %s: %s'
+				            % ( widget.objectName(), value))
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)

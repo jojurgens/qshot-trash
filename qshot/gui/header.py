@@ -13,7 +13,7 @@ import qshot.icons2 as qicons2
 import qshot._shameful_hacks as shame
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-from qshot._config._default_projects import default_projects
+from qshot.config import default_projects
 from qshot.gui.main import *
 import _qshot_core
 
@@ -82,6 +82,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self._parent.set_page(project, page, set_project=True)
 
 		prj = default_projects
+
+		qth.makeAction(MENU, 'Job Applications',
+	                   lambda: setSpecialPage(None, 'Candidate'))
+		MENU.addSeparator()
+
 		qth.makeAction(MENU, 'Qvisten Assets',
 	               lambda: setSpecialPage(prj['qvisten_assets'], 'Asset'))
 		qth.makeAction(MENU, 'Qvisten Characters',

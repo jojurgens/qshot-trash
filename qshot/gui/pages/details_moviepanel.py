@@ -1,12 +1,12 @@
 from __future__ import division
 import sys
 import qshot
+from qshot import Path
 from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
 import qshot.qt.delayedSignalProxy
-from qshot.config import FEATURE, COMMERCIAL, SHITBANG_SPLITTER
-from qshot import Path
+from qshot.config import drives, SHITBANG_SPLITTER
 import qshot.lib.helpers as h
 
 from qshot.loggers import register_logger, get_logname
@@ -152,7 +152,7 @@ class WebView(QtWebKit.QWebView):
 				pass
 
 			elif rows and self.projectname=='solan':
-				movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+				movie_path = drives.feature+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
 
 			elif rows and self.projectname=='solan2':
 				movie_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (rows[0]['seqname'], rows[0]['code'])
@@ -179,12 +179,12 @@ class WebView(QtWebKit.QWebView):
 
 			elif rows and self.projectname=='solan2_animatic35':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
-				movie_path = (FEATURE+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
+				movie_path = (drives.feature+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
 							  '%s_animatic35.mov') % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='solan2_animatic4':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
-				movie_path = (FEATURE+'solan2_animatic4/editorial/sequences/%s/shots/animatic/'
+				movie_path = (drives.feature+'solan2_animatic4/editorial/sequences/%s/shots/animatic/'
 							  '%s_animatic4.mov') % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
@@ -287,7 +287,7 @@ class ThumbnailController(object):
 			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
-				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+				entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
 
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
 				self.__debug('Set thumbnail')

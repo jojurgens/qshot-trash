@@ -9,7 +9,7 @@ from qshot.gui.main_config import Config as GuiConfig
 import qshot.config as CONFIG
 import qshot.gui.widgets as qswidgets
 import qshot.entities.smcuts.page.smcuts_tab as smcuts
-from qshot._config._default_projects import default_projects as _default_projects
+from qshot.config import default_projects as _default_projects
 
 
 
@@ -116,7 +116,7 @@ class SideBar(QtGui.QWidget):
 		self.APP = app
 		lay = QtGui.QVBoxLayout(self)
 
-		from qshot._config._default_projects import default_projects
+		from qshot.config import default_projects
 		self.seqlist = qswidgets.ProjectMenu_SeqList(self, default_projects['olsenbanden_2016'])
 		self.seqlist.projectSelected.connect(
 		    lambda x: self.projectSelected.emit(x))

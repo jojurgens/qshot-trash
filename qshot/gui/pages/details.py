@@ -429,7 +429,7 @@ class Details(QtGui.QWidget):
 		if not entity['thumbnail'] and entity['_thumbnail']:
 			try:
 				import qshot.sql.base as base
-				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
+				entity['thumbnail'] = entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
 			except:
 				entity = None
 
@@ -704,6 +704,8 @@ class _FormBase(object):
 		if name in ('task_shoot_start','_dialogueYes', '_dialogueNo',
 		            '_dialogueUnknown','sm_breakdown_status',
 		            'sm_puppet', 'sm_prop_anim', 'location'):
+			return
+		if rows in ([{}], {}):
 			return
 		if name not in rows[0]:
 			print 'set_widget_value error:', name
