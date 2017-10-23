@@ -192,67 +192,7 @@ class ChangeList(QtGui.QMainWindow):
 
 
 	def _add_grid(self):
-		columns = []
-		column_widths = {' ': 0,
-				         'attribute': 76,
-				         'id': 63,
-				         'ms_key': 104,
-				         'ms_task_name': 142,
-				         'ms_value_display': 113,
-				         'ms_value_old_display': 141,
-				         'qs_key': 75,
-				         'messages': 153,
-				         'qs_value_display': 73,
-				         'qshot_task_name': 163,
-				         'step': 58}
-
-		for code, name, typ, editable, hidden in [
-			('id',                   '',             'int', False, True),
-			('attribute',            '',             'str', False, True),
-			#('direction',           '',             'str', False),
-			('step',                 '',             'str', False, False),
-
-			('qshot_task_id',        '',             'int', False, False),
-			('qshot_task_name',      '',             'str', False, False),
-			('qs_key',               '',             'str', False, False),
-
-			('ms_task_name',         '',             'str', False, False),
-			('ms_key',               '',             'str', False, False),
-
-			('qs_value_display',     'Qs Value',     'str', False,  False),
-			('ms_value_display', 'Ms Old Value', 'str', False, False),
-			#('ms_value_display',     'Ms Value New', 'str', False,  True),
-			('MS_VALUE3_display',    'Ms New Value', 'str', False,  False),
-			('messages',             'Messages',     'str', False,  False),
-			#('comment',         '', 'str', False, False)
-			]:
-			if not name:
-				name = '' + ' '.join([x.capitalize() for x in code.split('_')])
-			columns.append({
-				'code': code,
-				'nicename': name,
-				'name': name,
-				'datatype': typ,
-				'hidden': hidden,
-				'editable': editable,
-				'width': column_widths.get(code, 50)
-			})
-			from qshot.qt.color import namedColors
-			if code.startswith('qs'):
-				columns[-1]['textColor'] = namedColors.sky_blue_light
-			elif code == 'ms_value_old':
-				columns[-1]['textColor'] = namedColors.lawn_green
-			elif code.lower().startswith('ms'):
-				columns[-1]['textColor'] = namedColors.viridian_light
-		columns[-1]['fontConfig'] = {'qfont': QtGui.QFont('courier')}
-
-		self.grid = Controller(None,
-				               classes = {
-				                   'GridContextMenuX': ViewContextMenu,},
-				               lazy = False,
-				               name = 'qshot_eventlog',
-		                       APPX = self.appx,
-				               columnConfig = columns)
+		self.grid = Grid(self, self.appx)
 
 	def reload(self, *x):
 		self._log.critical('CLEAR_LOG')
@@ -485,6 +425,74 @@ class ChangeList(QtGui.QMainWindow):
 		self.raise_()
 
 
+class Grid(Controller):
+	def __init__(self, parent, appx):
+		#self.parent = parent
+
+		columns = []
+		column_widths = {' ': 0,
+				         'attribute': 76,
+				         'id': 63,
+				         'ms_key': 104,
+				         'ms_task_name': 142,
+				         'ms_value_display': 113,
+				         'ms_value_old_display': 141,
+				         'qs_key': 75,
+				         'messages': 153,
+				         'qs_value_display': 73,
+				         'qshot_task_name': 163,
+				         'step': 58}
+
+		for code, name, typ, editable, hidden in [
+			('id',                   '',             'int', False, True),
+			('attribute',            '',             'str', False, True),
+			#('direction',           '',             'str', False),
+			('step',                 '',             'str', False, False),
+
+			('qshot_task_id',        '',             'int', False, False),
+			('qshot_task_name',      '',             'str', False, False),
+			('qs_key',               '',             'str', False, False),
+
+			('ms_task_name',         '',             'str', False, False),
+			('ms_key',               '',             'str', False, False),
+
+			('qs_value_display',     'Qs Value',     'str', False,  False),
+			('ms_value_display',     'Ms Value',     'str', False, False),
+			('change',               '',             'bool', False,  False),
+			('same',                 '',             'bool', False,  False),
+			('both_sides_none',      'Both None',    'bool', False,  False),
+			('messages',             'Messages',     'str',  False,  False),
+			#('comment',         '', 'str', False, False)
+			]:
+			if not name:
+				name = '' + ' '.join([x.capitalize() for x in code.split('_')])
+			columns.append({
+				'code': code,
+				'nicename': name,
+				'name': name,
+				'datatype': typ,
+				'hidden': hidden,
+				'editable': editable,
+				'width': column_widths.get(code, 50)
+			})
+			from qshot.qt.color import namedColors
+			if code.startswith('qs'):
+				columns[-1]['textColor'] = namedColors.sky_blue_light
+			elif code == 'ms_value_old':
+				columns[-1]['textColor'] = namedColors.lawn_green
+			elif code.lower().startswith('ms'):
+				columns[-1]['textColor'] = namedColors.viridian_light
+			elif code == 'messages':
+				columns[-1]['textColor'] = namedColors.slate_grey
+		#columns[-1]['fontConfig'] = {'qfont': QtGui.QFont('courier')}
+
+		super(Grid, self).__init__(parent,
+		                           classes = {
+		                               'GridContextMenuX': ViewContextMenu,},
+		                           lazy = False,
+		                           name = 'qshot_eventlog',
+		                           APPX = appx,
+		                           columnConfig = columns)
 
 class ToolBar(QtGui.QWidget):
 	load = QtCore.Signal()
