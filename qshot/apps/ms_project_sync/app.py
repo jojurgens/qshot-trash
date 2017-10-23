@@ -81,6 +81,8 @@ class MsSyncApp(qshot.core.Application):
 	def load(self, entity_type, project, columns=None, lazy=True):
 		self._log.debug('')
 		# Connect to MsProject and find the currently active document
+		if qshot.DEV:
+			reload(ms_sync)
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
 		self.tasklist.connect()
 

@@ -68,7 +68,12 @@ def launch(parent=None, splashscreen=None):
 
 
 	timing['tm'] = time.time()
-	gui.load()
+	try:
+		gui.load()
+	except:
+		# Don't worry as long as we're still developing this - we just want the
+		# gui to show even if load isn't working
+		print 'Initial load failed'
 	gui.show()
 	# Show it
 	if splashscreen is not None:

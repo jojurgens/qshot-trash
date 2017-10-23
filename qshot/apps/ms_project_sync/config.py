@@ -35,11 +35,15 @@ NAME = [
 def map_column_names(direction, columns):
 	ms_to_qs = dict((x[1],x[3]) for x in SYNC_COLUMNS)
 	qs_to_ms = dict((x[2],x[1]) for x in SYNC_COLUMNS) # hmmm, column names or display names?
-	if direction == 'sync_to_project':
-		return [ms_to_qs.get(x, x) for x in columns]
-	return [qs_to_ms.get(x, x) for x in columns]
 
-USE_CACHE = False
+	if direction in ('sync_to_project', 'to_ms'):
+		return [ms_to_qs.get(x, x) for x in columns]
+	elif direction in ('sync_to_qshot', 'to_qs'):
+		return [qs_to_ms.get(x, x) for x in columns]
+	else:
+		raise qshot.ArgumentError("Unknown sync direction: '%s'" % direction)
+
+USE_CACHE = False # caching is disabled - we need to fetch ALL required columns from ms for that to work
 if USE_CACHE:
 	print 'WARNING: Using cached data, not MsProject'
 
@@ -57,15 +61,15 @@ import os
 _splashscreen = os.path.dirname(__file__) + '/resources/splashscreen.jpg'
 
 # Path(Path(__file__).parent, 'piss.pcl').write(changes, pickle=True)
-def _cache(func):
+def cache(func):
 	def wrapper(*args, **kw):
 		if USE_CACHE:
 			from qshot import Path
 			class_functionName = args[0].__class__.__name__ + '-' + func.func_name
 			cache = Path(Path(__file__).parent, 'ms_project_cache/%s.pcl')
-			#if cache.exists():
-			#	data = cache.read(pickle=True)
-			#	return data
+			if cache.exists():
+				data = cache.read(pickle=True)
+				return data
 		# Either execute the function because caching is off, or becase no cache exists yet
 		res = func(*args, **kw)
 		if USE_CACHE:

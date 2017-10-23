@@ -130,14 +130,14 @@ class TaskList(object):
 ##			self.orphans_ms_by_step.setdefault(task.step, [])
 ##			self.orphans_ms_by_step[task.step].append(code)
 
-	#@appconfig.cache
+	# @appconfig.cache - caching is disabled - we need to fetch ALL required columns from ms for that to work
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
-		if appconfig.USE_CACHE:
-			data = appconfig._read_cache('ms_tasks')
-			if data is not False:
-				return data
+		#if appconfig.USE_CACHE:
+		#	data = appconfig._read_cache('ms_tasks')
+		#	if data is not False:
+		#		return data
 
 		ms_tasks = {}
 		if filtered:
@@ -322,15 +322,17 @@ class MsToQshot(TaskList):
 				##                    'old_value': qs_task.duration,
 				##                    'new_value': duration
 				##                    })
-		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
+			self.changes = sorted(self.changes,
+			                      key=lambda x: (x.qs_task.code.lower(), x.qs_key))
 ##		for i, change in enumerate(self.changes):
 ##			change['i'] = i
 
-		# some extra debug stuff
-		for c in self.changes:
-			c['messages'] = ('' if (c['qs_value'] == c['ms_value']
-			                              or c['qs_key']=='usernames')
-			                       else 'FUCK')
+##		# some extra debug stuff
+##		for c in self.changes:
+##			c['messages'] = 'JJHJJHJHJHJHJHJ'
+####			('' if (c['qs_value'] == c['ms_value']
+####			                              or c['qs_key']=='usernames')
+####			                       else 'FUCK')
 
 		if appconfig.USE_CACHE \
 		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
@@ -348,69 +350,84 @@ class MsToQshot(TaskList):
 			direction = 'to_ms'
 			STRIP_IF_OTHER_SIDE_EMPTY = True
 
-			if qs_key == 'users':
-				raise Exception("qs_key == 'users'")
-
-			if qs_key=='bid/adjust':
-				bid = task_qs.bid_days or 0
-				adj = task_qs.days_adjust or 0
-				QS_VALUE = bid + adj
-				#nag(t2+'qs bid/adjust = qs.bid + qs.adj (%i+%i=%i)' % (bid, adj, QS_VALUE))
-				nag2(t2+'qs bid/adjust: %i+%i=%i' % (bid, adj, QS_VALUE))
-			else:
-				QS_VALUE = task_qs[qs_key]#
-
-			#if ms_key=='Work':
-			#	ms_value = task_ms.work_days
-			#else:
-			ms_value     = task_ms[ms_key]
-			ms_value_old = ms_value
-			MS_VALUE3 = ms_value
-
-			##if ms_value == '':
-			##	ms_value = None
-
-##			if ms_value in (0, '') and QS_VALUE==None:
-##				##self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
-##				nag(t2+'qs==ms, skip')
+##			if qs_key == 'users':
+##				raise Exception("qs_key == 'users'")
+##
+##			if qs_key=='bid/adjust':
+##				bid = task_qs.bid_days or 0
+##				adj = task_qs.days_adjust or 0
+##				QS_VALUE = bid + adj
+##				#nag(t2+'qs bid/adjust = qs.bid + qs.adj (%i+%i=%i)' % (bid, adj, QS_VALUE))
+##				nag2(t2+'qs bid/adjust: %i+%i=%i' % (bid, adj, QS_VALUE))
+##			else:
+##				QS_VALUE = task_qs[qs_key]#
+##
+##			#if ms_key=='Work':
+##			#	ms_value = task_ms.work_days
+##			#else:
+##			ms_value     = task_ms[ms_key]
+##			ms_value_old = ms_value
+##			MS_VALUE3 = ms_value
+##
+##			##if ms_value == '':
+##			##	ms_value = None
+##
+####			if ms_value in (0, '') and QS_VALUE==None:
+####				##self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
+####				nag(t2+'qs==ms, skip')
+####				return
+##
+####			if (ms_value in ('', None) and QS_VALUE in ('', None):
+####			    nag('qs/ms=None, skip')
+####			    return
+####			elif QS_VALUE == ms_value
+####			   or (ms_value in ('', None) and QS_VALUE in ('', None)\
+####			   or (ms_value==None and QS_VALUE==''):
+####				nag('qs==ms')
+####				self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
+####				return
+##
+##			if QS_VALUE in (None, '') and appconfig.SKIP_IF_QS_EMPTY:
+##				nag(t2+'skip empty qs')
 ##				return
-
-##			if (ms_value in ('', None) and QS_VALUE in ('', None):
-##			    nag('qs/ms=None, skip')
-##			    return
-##			elif QS_VALUE == ms_value
-##			   or (ms_value in ('', None) and QS_VALUE in ('', None)\
-##			   or (ms_value==None and QS_VALUE==''):
-##				nag('qs==ms')
-##				self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
+##			if ms_value in (None, '') and appconfig.SKIP_IF_MS_EMPTY:
+##				nag(t2+'skip empty ms')
 ##				return
-
-			if QS_VALUE in (None, '') and appconfig.SKIP_IF_QS_EMPTY:
-				nag(t2+'skip empty qs')
-				return
-			if ms_value in (None, '') and appconfig.SKIP_IF_MS_EMPTY:
-				nag(t2+'skip empty ms')
-				return
 
 
 			if qs_key=='id':
 				# we dont need to sync task id, do we?
 				return
 
+			if qs_key=='bid/adjust':
+				return
+			if qs_key != 'usernames':
+				return
 
-			change =  {'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
-				       'entity_type':     'MsSyncEntry',
-				       'ms_task_name':    task_ms.Name,
-				       'ms_task_id':      task_ms.task_id,
-				       'qshot_task_name': task_qs.code,
-				       'qshot_task_id':   task_qs.id,
-				       'direction':       direction,
-				       'step':            task_qs.step,
-				       'qs_task':         task_qs,
-				       'ms_task':         task_ms,
-				       'ms_key':          ms_key,
-				       'qs_key':          qs_key,
-				       'comment':         ''}
+			compare = Compare(ms_key, qs_key,
+			                  task_ms[ms_key], task_qs[qs_key],
+			                  self._users,
+			                  **{'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
+			                     'entity_type':     'MsSyncEntry',
+			                     'ms_task_name':    task_ms.Name,
+			                     'ms_task_id':      task_ms.task_id,
+			                     'qshot_task_name': task_qs.code,
+			                     'qshot_task_id':   task_qs.id,
+			                     'direction':       direction,
+			                     'step':            task_qs.step,
+			                     'qs_task':         task_qs,
+			                     'ms_task':         task_ms,
+			                     #'ms_key':          ms_key,
+			                     #'qs_key':          qs_key,
+			                     'comment':         ''})
+			if compare.change:
+				self.changes.append(compare)
+			return
+##			if direction == 'to_ms' and compare.change_ms:
+##				self.changes.append(compare)
+##			else:
+##				return
+
 
 
 			##if qs_key=='prority' and QS_VALUE == 0 and appconfig.SKIP_EMPTY:
@@ -894,10 +911,151 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 			print '\n'.join(changes_by_task['all'])
 		print '\n', '=' * 80
 
+
+class ResolvedValue(object):
+	def __init__(self, ms_key, qs_key, value):
+		self.ms_key = ms_key
+		self.qs_key = qs_key
+		self.value = value
+
+	def __repr__(self):
+		address = h.address(self)
+		if self.qs_key == 'usernames':
+			return '<ResolvedValue (user=`%s`) at %s>' % (self.value.shortname, address)
+		else:
+			return '<ResolvedValue (%s=`%s`) at %s>' % (self.qs_key, self.value.shortname, address)
+
+	def __eq__(self, other):
+		if isinstance(other, self.__class__):
+			return self.value == other.value
+		else:
+			return self.value == other
+
+RESOLVE_ERROR = object()
+##NONE = object()
+##
+##class _NONE:
+##	def __nonzero__(self):
+##		return False
+##	def __repr__(self):
+##		return '<NONE>'
+##NONE = _NONE()
+
+
 class Compare(object):
-	def __init__(self, ms_key, qs_key, ms_value, qs_value):
-		self.ms_key, self.qs_key, self.ms_value, self.qs_value = \
-		    ms_key, qs_key, ms_value, qs_value
+	_log = _loggers.register_logger(_LOGNAME+'.Compare')
+	def __init__(self, ms_key, qs_key, ms_value, qs_value, users, **kwargs):
+		self.ms_key, self.qs_key, self.ms_value, self.qs_value, self._users = \
+		    ms_key, qs_key, ms_value, qs_value, users
+		self.__dict__.update(kwargs)
+
+##		# `value_new` represents the value om either side that we will need to
+##		# change when syncing. We store pending updates on both sides here, even
+##		# though we will only be syncing one direction at a time.
+##		self.ms_value_new = qshot.NULL
+##		self.qs_value_new = qshot.NULL
+
+		# `resolved_ms/qs` *may* be the same as value, or it may be values on
+		# either side converted to one common format. For example bid days etc in
+		# minutes/hours/days (?), users as qshot entities, etc
+		# We use the resolved values to figure out what needs to be changed.
+
+		self.same = False
+		self.change = False
+		self.both_sides_none = False
+		self._unresolved = {'ms_user':[], 'qs_user': []}
+
+		if qs_key=='usernames':
+			result = self._compare_users(ms_key, qs_key, ms_value, qs_value)
+
+		self.resolved_ms = result['resolved_ms']
+		self.resolved_qs = result['resolved_qs']
+
+		self.change = (self.resolved_ms != self.resolved_qs)
+		self.same = not self.change
+		self.both_sides_none = (self.resolved_ms, self.resolved_qs) == (None, None)
+		self
+
+	def __contains__(self, key):
+		return key in self.__dict__
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+##	def __getitem__(self, key):
+##
+##		if '.' in key:
+##			keys = key.split('.')
+##			first = getattr(self, keys[0])
+##			return getattr(first, keys[1])
+##		else:
+##			return getattr(self, key)
+
+	def _compare_users(self, ms_key, qs_key, ms_value, qs_value):
+		log = self._log
+
+		if ms_value=='False':
+			MS_VALUE3 = ''
+		self._users_resolved = None
+
+		if ms_value:
+			userentity = self._users['by_ms_name'].get(ms_value.lower())
+			if userentity:
+				resolved_ms = ResolvedValue(ms_key, qs_key, userentity)
+				#change['MS_VALUE3_display'] = '<%s>' % userentity.ms_project_name
+				#log.nag(t2+'ms user: %s' % change['MS_VALUE3_display'])
+
+
+			else:
+				self._unresolved['ms_user'].append(ms_value)
+				resolved_ms = RESOLVE_ERROR
+				#MS_VALUE3 = u'<error resolving %s>' % ms_value
+				#change['MS_VALUE3_display'] = MS_VALUE3
+				self._users_resolved = False
+				#log.debug(t1+'Resolve error - ms user: %s' % ms_value)
+
+
+		else:
+			#log.nag(t2+'ms user: None')
+			#change['MS_VALUE3_display'] = ''
+			resolved_ms = None
+
+
+
+		if qs_value:
+			userentity = self._users['by_shortname'].get(qs_value.lower())
+			if userentity:
+				resolved_qs = ResolvedValue(ms_key, qs_key, userentity)
+				#qs_value = userentity
+				#change['qs_value_display'] = '<%s>' % userentity.shortname
+				#log.nag(t2+'qs user: %s' % change['qs_value_display'])
+			else:
+				self._unresolved['qs_user'].append(qs_value)
+				resolved_qs = RESOLVE_ERROR
+				#self._unresolved['qs_user'].append(qs_value)
+				#qs_value = u'<resolve error: %s>' % qs_value
+				#change['qs_value_display'] = '<%s>' % qs_value
+				#self._users_resolved = False
+				#log.debug(t1+'Resolve error - qs user: %s' % qs_value)
+
+		else:
+			#log.nag(t2+'qs user: None')
+			#change['qs_value_display'] = ''
+			resolved_qs = None
+		return {'resolved_ms': resolved_ms,
+		        'resolved_qs': resolved_qs}
+
+
+
+##		if  not change['users_resolved']:
+##			log.nag(t2+"unresolved users, skipping")
+##
+##
+##		elif ms_value != qs_value:
+##			log.debug(t1+"qs/ms users are different: '%s'/'%s'" % (change['MS_VALUE3_display'],
+##	                                                         change['qs_value_display']))
+##		else:
+##			log.nag(t2+"qs/ms users are same")
 
 
 
