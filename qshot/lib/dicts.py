@@ -360,6 +360,7 @@ class sdict(DictMixin):
 
 	def __init__(self, *args, **kwargs):
 		#self.__class__.__length__ = 0
+		# TODO: Do we allow sdict to have int/long as keys. Fails when we try to do lowercase sorting
 		if len(args)==1:
 			if isinstance(args[0], self.__class__):
 				self.__dict__ = args[0].__dict__.copy()
@@ -404,6 +405,9 @@ class sdict(DictMixin):
 	def __setstate__(self, memo):
 		self.__dict__.update(memo)
 
+	def __len__(self):
+		return len(self.__dict__)
+
 	def __repr__(self):
 		'''Ugly old hack to print unicode correctly'''
 
@@ -431,7 +435,9 @@ class sdict(DictMixin):
 		# TODO: Do we really want case insensitive by default?
 		keys = sorted(self.__dict__.keys())
 
-		if lowercase:
+		if lowercase and not all([isinstance(k, (int,long,float)) for k in self.__dict__.keys()]):
+			# Hmmm... I think class is supposed to fail if all the keys are int or long,
+			# but we do get dicts where t
 			value_list = [(k.lower(),k) for k in sorted(self.__dict__.keys())]
 			return [k[1] for k in sorted(value_list)]
 		return sorted(self.__dict__.keys())
