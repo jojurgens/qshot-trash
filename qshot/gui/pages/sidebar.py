@@ -511,7 +511,8 @@ class FilterBox(Box):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-		self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
+		# Sheeet - is signal_selectionChanged connected twice?
+		## self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
 
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
@@ -744,11 +745,150 @@ class ListWidget(QtGui.QListWidget):
 			self.signal_selectionChanged.emit(self.what)
 
 
+TEXT_OFFSET_LEFT = 5
+TEXT_BORDER_RIGHT = (3, 11)
+X_OFFSET_RIGHT = 11 # originally 14
+X_COLOR = (181, 209, 244)
+COPY_PASTE_TAGS = False
+ROUNDED_RECT = 5
+PAINT_UGLY_BORDER = False
+SIZEHINT = 14
+
+##class XMultiTagDelegate(QtGui.QItemDelegate):
+##	highlightColor = QtGui.QColor(150, 150, 150)
+##	tagColor       = QtGui.QColor(75, 75, 75)
+##	borderColor    = QtGui.QColor(80, 80, 80)
+##	showSelectionBorder = False
+##
+##	def drawDisplay( self, painter, option, rect, text ):
+##		"""
+##		Handles the display drawing for this delegate.
+##
+##		:param      painter | <QPainter>
+##		            option  | <QStyleOption>
+##		            rect    | <QRect>
+##		            text    | <str>
+##		"""
+##		painter.setBrush(Qt.NoBrush)
+##
+##		if (option.state & QtGui.QStyle.State_MouseOver):
+##			borderRight = TEXT_BORDER_RIGHT[1]
+##		else:
+##			borderRight = TEXT_BORDER_RIGHT[0]
+##
+##		painter.drawText(rect.left() + TEXT_OFFSET_LEFT,
+##		                 rect.top(),
+##		                 rect.width() - borderRight,
+##		                 rect.height(),
+##		                 option.displayAlignment,
+##		                 text)
+##
+##	def paint( self, painter, option, index ):
+##		"""
+##		Overloads the paint method from Qt to perform some additional painting
+##		on items.
+##
+##		:param      painter | <QPainter>
+##		            option  | <QStyleOption>
+##		            index   | <QModelIndex>
+##		"""
+##		if not self.parent()._showSelectionBorder:
+##			option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
+##		# draw the background
+##		edit = self.parent()
+##		item = edit.item(index.row())
+##		if 1:#( not isinstance(item, XMultiTagCreateItem) ):
+##			if ( item.isSelected() ):
+##				painter.setBrush(self.highlightColor)
+##			else:
+##				painter.setBrush(self.tagColor)
+##
+##			if ROUNDED_RECT:
+##				painter.drawRoundedRect(option.rect, 5,5) # jj
+##			else:
+##				painter.drawRect(option.rect)
+##
+##		painter.setBrush(Qt.NoBrush)
+##		painter.setPen(item.foreground().color())
+##
+##		super(XMultiTagDelegate, self).paint(painter, option, index)
+##
+##		# draw the border
+##		item = self.parent().item(index.row())
+##		if 1:#( not isinstance(item, XMultiTagCreateItem) ):
+##
+##			painter.setPen(self.borderColor)
+##			painter.setBrush(Qt.NoBrush)
+##			if ROUNDED_RECT:
+##				painter.drawRoundedRect(option.rect, ROUNDED_RECT, ROUNDED_RECT) # jj
+##			else:
+##				painter.drawRect(option.rect) # jj
+##
+##			if (option.state & QtGui.QStyle.State_MouseOver):
+##				xRect = QtCore.QRect(option.rect.right() - X_OFFSET_RIGHT,
+##				                     option.rect.top() + 1, 16, 16)
+##
+##				if option.rect.right() > self.parent().width()-8:
+##					xRect = QtCore.QRect(self.parent().width()-6 - X_OFFSET_RIGHT,
+##					                     option.rect.top() + 1, 16, 16)
+##
+##				paintRect = QtCore.QRect(xRect.x()+4, xRect.y(),
+##				                         option.rect.width()-3, option.rect.height()-1)
+##
+##				color = [self.tagColor, self.highlightColor][item.isSelected()]
+##				painter.fillRect(paintRect, color)#QtGui.QColor('blue'))
+##
+##				painter.setPen(QtGui.QColor(*X_COLOR))
+##				painter.drawText(xRect, Qt.AlignCenter, 'x')
+##
+##	def sizeHint(self, option, index):
+##		width = self.imageWidth + 2*self.horizontalSpacing
+##		height = QtGui.QImage(index.data()).height() + 2*self.verticalSpacing
+##		return QtCore.QSize(width, height)
+
+
 class TagFilterBox(FilterBox):
+##	_useTagEditor = False
+##	_useTagDelegate = False
+##	_ohDamnit = False
+
 	def build(self):
-		super(TagFilterBox, self).build()
+		#super(TagFilterBox, self).build()
 		self._debug('')
-		self.listWidget.setViewMode(QtGui.QListView.IconMode)
+
+##		if self._useTagEditor:
+##			self.mainLayout = QtGui.QVBoxLayout(self)
+##			self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
+##			import qshot.gui.widgets.tagEditor.tagEditor3 as taged
+##			self.listWidget = taged.TagEditor3(self, words=self.values)
+##			self.load(self.values)
+##		else:
+##			super(TagFilterBox, self).build()
+##			import qshot.gui.widgets.tagEditor.projex_multitagedit as projex
+##			self.listWidget._showSelectionBorder = True
+##			if self._useTagDelegate:
+##				_tagColor = QtGui.QColor(75, 75, 75)
+##				_borderColor = QtGui.QColor(20, 20, 20)
+##				_highlightColor = QtGui.QColor(150, 150, 150)
+##				def tagColor(): return _tagColor
+##				def borderColor(): return _borderColor
+##				def highlightColor(): return _highlightColor
+##				self.listWidget.tagColor = tagColor
+##				self.listWidget.borderColor = borderColor
+##				self.listWidget.highlightColor = highlightColor
+##				self.listWidget.setItemDelegate(projex.XMultiTagDelegate(self.listWidget))
+##			elif self._ohDamnit:
+##				self.listWidget.setItemDelegate(XMultiTagDelegate(self.listWidget))
+##
+		super(TagFilterBox, self).build()
+		self.listWidget.setStyleSheet("QListWidget::item{"
+	                                  "     background-color: rgb(77,77,77); "
+		                              "     border: 1px solid rgb(55,55,55);}"
+		                              "QListWidget::item:selected{"
+	                                  "     background-color: rgb(57, 81, 114); "
+		                              "     border: 1px solid rgb(55,55,55);}")
+		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
+		self.listWidget.setSpacing(4)
 
 		from qshot.qt.qtwidgets import FlatHoverButt2
 		import qshot.icons2 as qicons
@@ -765,6 +905,12 @@ class TagFilterBox(FilterBox):
 		                    parentLayout=iconLay)
 		self.mainLayout.addLayout(iconLay)
 
+	def load(self, values):
+		if self._useTagEditor:
+			for tag in values:
+				self.listWidget.addTag(tag)
+		else:
+			super(TagFilterBox, self).load(values)
 
 
 class CustomSearchWidget(QtGui.QWidget):
