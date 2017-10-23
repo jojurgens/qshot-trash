@@ -220,9 +220,9 @@ class ChangeList(QtGui.QMainWindow):
 			('ms_key',               '',             'str', False, False),
 
 			('qs_value_display',     'Qs Value',     'str', False,  False),
-			('ms_value_old_display', 'Ms Value',     'str', False, False),
-			('ms_value_display',     'Ms Value New', 'str', False,  True),
-			('MS_VALUE2_display',    'Ms Value 2', 'str', False,  True),
+			('ms_value_display', 'Ms Old Value', 'str', False, False),
+			#('ms_value_display',     'Ms Value New', 'str', False,  True),
+			('MS_VALUE3_display',    'Ms New Value', 'str', False,  False),
 			('messages',             'Messages',     'str', False,  False),
 			#('comment',         '', 'str', False, False)
 			]:
@@ -242,7 +242,7 @@ class ChangeList(QtGui.QMainWindow):
 				columns[-1]['textColor'] = namedColors.sky_blue_light
 			elif code == 'ms_value_old':
 				columns[-1]['textColor'] = namedColors.lawn_green
-			elif code.startswith('ms'):
+			elif code.lower().startswith('ms'):
 				columns[-1]['textColor'] = namedColors.viridian_light
 		columns[-1]['fontConfig'] = {'qfont': QtGui.QFont('courier')}
 

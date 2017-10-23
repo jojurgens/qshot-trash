@@ -7,7 +7,10 @@ SYNC_COLUMNS = [
     ('to_ms',    'worked',       'ActualWork',      'Actual Work',    'actual'),
     ('to_ms',    'remaining',    'RemainingWork',   'Remaining',      'remain'),
     #('to_ms',    'bid_days',    'Work',            'Actual Work',    'actual'),
-    ('to_ms',    'bid/adjust',   'Work',            'Work',   'bid'),
+    ('to_ms',    'bid/adjust',   'Work',            'Work',           'bid'),
+    ('to_ms',    'bid_days',     'Text10',          'Bid Days',       'bid'),
+    ('to_ms',    'days_adjust',  'Number12',        'Days Adjust',    'adjust'),
+    ('to_ms',    'worked',       'Text11',          'Days Worked',    'worked'),
 
     ('to_ms',    'status',       'Text6',           'Status',         'status'),
     ('both',     'priority',     'Priority',        'Priority',       'prio'),

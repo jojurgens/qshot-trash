@@ -43,8 +43,9 @@ import qshot.api as api
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
-t1 = '   '
-t2 = t1+t1
+t1 = '0   '
+t1 = '1      '
+t2 = '2         '
 # ------------------------------------------------------------------------------
 
 ##import qshot.sql.events
@@ -343,7 +344,7 @@ class MsToQshot(TaskList):
 			#t1 = '   '
 			#t2 = '%s%s%s: ' % (t1, t1, qs_key)
 			debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
-			debug(t1+'%s/%s sync' % (qs_key,ms_key))
+			nag(t1+'%s/%s sync' % (qs_key,ms_key))
 			direction = 'to_ms'
 			STRIP_IF_OTHER_SIDE_EMPTY = True
 
@@ -353,38 +354,38 @@ class MsToQshot(TaskList):
 			if qs_key=='bid/adjust':
 				bid = task_qs.bid_days or 0
 				adj = task_qs.days_adjust or 0
-				qs_value = bid + adj
-				#nag(t2+'qs bid/adjust = qs.bid + qs.adj (%i+%i=%i)' % (bid, adj, qs_value))
-				nag(t2+'qs bid/adjust: %i+%i=%i' % (bid, adj, qs_value))
+				QS_VALUE = bid + adj
+				#nag(t2+'qs bid/adjust = qs.bid + qs.adj (%i+%i=%i)' % (bid, adj, QS_VALUE))
+				nag2(t2+'qs bid/adjust: %i+%i=%i' % (bid, adj, QS_VALUE))
 			else:
-				qs_value = task_qs[qs_key]#
+				QS_VALUE = task_qs[qs_key]#
 
 			#if ms_key=='Work':
 			#	ms_value = task_ms.work_days
 			#else:
 			ms_value     = task_ms[ms_key]
 			ms_value_old = ms_value
-			MS_VALUE2 = ms_value
+			MS_VALUE3 = ms_value
 
 			##if ms_value == '':
 			##	ms_value = None
 
-##			if ms_value in (0, '') and qs_value==None:
-##				##self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+##			if ms_value in (0, '') and QS_VALUE==None:
+##				##self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
 ##				nag(t2+'qs==ms, skip')
 ##				return
 
-##			if (ms_value in ('', None) and qs_value in ('', None):
+##			if (ms_value in ('', None) and QS_VALUE in ('', None):
 ##			    nag('qs/ms=None, skip')
 ##			    return
-##			elif qs_value == ms_value
-##			   or (ms_value in ('', None) and qs_value in ('', None)\
-##			   or (ms_value==None and qs_value==''):
+##			elif QS_VALUE == ms_value
+##			   or (ms_value in ('', None) and QS_VALUE in ('', None)\
+##			   or (ms_value==None and QS_VALUE==''):
 ##				nag('qs==ms')
-##				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+##				self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
 ##				return
 
-			if qs_value in (None, '') and appconfig.SKIP_IF_QS_EMPTY:
+			if QS_VALUE in (None, '') and appconfig.SKIP_IF_QS_EMPTY:
 				nag(t2+'skip empty qs')
 				return
 			if ms_value in (None, '') and appconfig.SKIP_IF_MS_EMPTY:
@@ -412,22 +413,22 @@ class MsToQshot(TaskList):
 				       'comment':         ''}
 
 
-			##if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
+			##if qs_key=='prority' and QS_VALUE == 0 and appconfig.SKIP_EMPTY:
 			##	return
 ##
-##			if qs_value == ms_value\
-##			   or (ms_value=='' and qs_value==None)\
-##			   or (ms_value==None and qs_value==''):
+##			if QS_VALUE == ms_value\
+##			   or (ms_value=='' and QS_VALUE==None)\
+##			   or (ms_value==None and QS_VALUE==''):
 ##				nag('qs==ms')
-##				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+##				self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
 ##				return
 
 
 
 			# compare dates regardless of timezone haaaaack
-			if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
-				if isinstance(qs_value, dt.datetime):
-					qs_value = qs_value.strftime('%Y-%m-%d %H:%M:%S')
+			if isinstance(QS_VALUE, dt.datetime) or isinstance(ms_value, dt.datetime):
+				if isinstance(QS_VALUE, dt.datetime):
+					QS_VALUE = QS_VALUE.strftime('%Y-%m-%d %H:%M:%S')
 
 				if isinstance(ms_value, dt.datetime):
 					ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
@@ -437,49 +438,48 @@ class MsToQshot(TaskList):
 ##			elif qs_key == 'usernames':
 ##				if ms_value=='False':
 ##					ms_value = ''
-##				user = self._sync_users(direction, ms_value, task_qs, qs_value)
+##				user = self._sync_users(direction, ms_value, task_qs, QS_VALUE)
 ##				if isinstance(user, int):
 ##					return
 ##				else:
 ##					ms_value = user
 ##			else:
-##				ms_value = qs_value
+##				ms_value = QS_VALUE
 
 
 			elif qs_key == 'usernames':
 				if ms_value=='False':
-					MS_VALUE2 = ''
+					MS_VALUE3 = ''
 				change['users_resolved'] = True
 				if ms_value:
 					userentity = self._users['by_ms_name'].get(ms_value.lower())
 					if userentity:
-						MS_VALUE2 = userentity
-						change['MS_VALUE2_display'] = '<%s>' % userentity.ms_project_name
-						nag(t2+'ms user: %s' % change['MS_VALUE2_display'])
+						MS_VALUE3 = userentity
+						change['MS_VALUE3_display'] = '<%s>' % userentity.ms_project_name
+						nag2(t2+'ms user: %s' % change['MS_VALUE3_display'])
 					else:
 						self._unresolved['ms_user'].append(ms_value)
-						MS_VALUE2 = u'<resolve error: %s>' % ms_value
-						change['MS_VALUE2_display'] = MS_VALUE2
+						MS_VALUE3 = u'<error resolving %s>' % ms_value
+						change['MS_VALUE3_display'] = MS_VALUE3
 						change['users_resolved'] = False
-						debug(t2+'ms user: %s' % MS_VALUE2)
+						debug(t1+'Resolve error - ms user: %s' % ms_value)
 
 				else:
 					nag(t2+'ms user: None')
-					change['MS_VALUE2_display'] = ''
+					change['MS_VALUE3_display'] = ''
 
-				if qs_value:
-					userentity = self._users['by_shortname'].get(qs_value.lower())
+				if QS_VALUE:
+					userentity = self._users['by_shortname'].get(QS_VALUE.lower())
 					if userentity:
-						qs_value = userentity
+						QS_VALUE = userentity
 						change['qs_value_display'] = '<%s>' % userentity.shortname
-						nag(t2+'qs user: %s' % change['qs_value_display'])
-
+						nag2(t2+'qs user: %s' % change['qs_value_display'])
 					else:
-						self._unresolved['qs_user'].append(qs_value)
-						qs_value = u'<resolve error: %s>' % qs_value
-						change['qs_value_display'] = '<%s>' % qs_value
+						self._unresolved['qs_user'].append(QS_VALUE)
+						QS_VALUE = u'<resolve error: %s>' % QS_VALUE
+						change['qs_value_display'] = '<%s>' % QS_VALUE
 						change['users_resolved'] = False
-						debug(t2+'qs user: %s' % qs_value)
+						debug(t1+'Resolve error - qs user: %s' % QS_VALUE)
 
 				else:
 					nag(t2+'qs user: None')
@@ -487,13 +487,13 @@ class MsToQshot(TaskList):
 
 				if  not change['users_resolved']:
 					nag(t2+"unresolved users, skipping")
-				elif ms_value != qs_value:
-					nag(t2+"qs/ms users are different: '%s'/'%s'" % (change['MS_VALUE2_display'],
+				elif ms_value != QS_VALUE:
+					debug(t1+"qs/ms users are different: '%s'/'%s'" % (change['MS_VALUE3_display'],
 					                                                 change['qs_value_display']))
 				else:
 					nag(t2+"qs/ms users are same")
 
-				#user = self._sync_users(direction, ms_value, task_qs, qs_value)
+				#user = self._sync_users(direction, ms_value, task_qs, QS_VALUE)
 
 
 	##		# hackadoodledey
@@ -503,11 +503,13 @@ class MsToQshot(TaskList):
 	##			raise Exception('Oyvind Tangseth')
 
 			if qs_key == 'usernames':
-				if MS_VALUE2 == qs_value:
+				if MS_VALUE3 == QS_VALUE:
 					pass
+				else:
+					MS_VALUE3
 			else:
-				if ms_value	== ms_value_old:
-					self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+				if MS_VALUE3 == QS_VALUE:
+					self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
 					return
 				else:
 					OIKK = ms_value, ms_value_old
@@ -515,17 +517,17 @@ class MsToQshot(TaskList):
 
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
 			   and ms_value_old == self.days_to_minutes(ms_value):
-				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+				self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
 				return
 
 
-			if isinstance(ms_value, float) and isinstance(qs_value, float)\
-			   and round(ms_value, 2) == round(qs_value, 2):
-				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+			if isinstance(ms_value, float) and isinstance(QS_VALUE, float)\
+			   and round(ms_value, 2) == round(QS_VALUE, 2):
+				self._same[qs_key][task_qs.code] = (ms_value, QS_VALUE)
 				return
 
 
-			self._different[qs_key][task_qs.code] = (ms_value, qs_value)
+			self._different[qs_key][task_qs.code] = (MS_VALUE3, QS_VALUE)
 
 
 ##			change =  {'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
@@ -540,22 +542,23 @@ class MsToQshot(TaskList):
 ##				       'ms_task':         task_ms,
 ##				       'ms_key':          ms_key,
 ##				       'qs_key':          qs_key,
-##				       'qs_value':        qs_value,
+##				       'QS_VALUE':        QS_VALUE,
 ##				       'ms_value':        ms_value,
-##				       'MS_VALUE2':       MS_VALUE2,
+##				       'MS_VALUE3':       MS_VALUE3,
 ##				       'ms_value_old':    ms_value_old,
 ##				       'comment':         ''}
 
 
 			change.update({
-			    'qs_value':        qs_value,
+			    'qs_value':        QS_VALUE,
 			    'ms_value':        ms_value,
-			    'MS_VALUE2':       MS_VALUE2,
-			    'ms_value_old':    ms_value_old})
+			    'MS_VALUE3':       MS_VALUE3,
+			    'ms_value_old':    ms_value_old
+			})
 
 
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
-				change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
+				change['MS_VALUE3'] = round(ms_value_old / 60 / 7.5, 2)
 
 
 
@@ -655,7 +658,7 @@ class MsToQshot(TaskList):
 		changes = changes or self.changes
 		print r"""
   .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
-Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
+Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 """
 
@@ -891,11 +894,17 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			print '\n'.join(changes_by_task['all'])
 		print '\n', '=' * 80
 
+class Compare(object):
+	def __init__(self, ms_key, qs_key, ms_value, qs_value):
+		self.ms_key, self.qs_key, self.ms_value, self.qs_value = \
+		    ms_key, qs_key, ms_value, qs_value
+
+
 
 class _ChangeEntry(sdict):
 	def __init__(self, *args, **kwargs):
 		super(_ChangeEntry, self).__init__(*args, **kwargs)
-		for k in ('qs_value', 'ms_value', 'ms_value_old', 'MS_VALUE2'):
+		for k in ('qs_value', 'ms_value', 'ms_value_old', 'MS_VALUE3'):
 			if k+'_display' in self:
 				continue
 			v = self[k]
@@ -910,9 +919,18 @@ class _ChangeEntry(sdict):
 		repr(self)
 
 	def __repr__(self):
-		return '<_ChangeEntry (%s - ms/qs: %s/%s) at %s>' \
-		       % (self.qs_key, self.ms_value_old, self.qs_value, h.address(self))
-
+		try:
+			drit = str('<_ChangeEntry (%s - ms/qs: %s/%s) at %s>' \
+			           % (self.qs_key, self.ms_value_old, self.qs_value, h.address(self)))
+			return drit
+		except UnicodeEncodeError:
+			fuck = ('<_ChangeEntry (%s - ms/qs: %s/%s) at %s>' \
+			        % (self.qs_key,
+			           unicode.encode(unicode(self.ms_value_old), errors='replace'),
+			           unicode.encode(unicode(self.qs_value), errors='replace'),
+			           h.address(self)))
+			warnings.warn('Goddamn Python unicode incompetence on _ChangeEntry')
+			return fuck
 
 
 
