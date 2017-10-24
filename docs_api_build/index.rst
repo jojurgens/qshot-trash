@@ -12,20 +12,22 @@ Tutorials
    :maxdepth: 5
 
    text/_tutorials.rst
-   individual_modules/packages/qshot.api.rst
-   individual_modules/packages/qshot.lib.rst
-   individual_modules/packages/qshot.lib.qpath.rst
-   individual_modules/packages/qshot.programs.maya.rst
-   individual_modules/packages/qshot.sql.rst
+   api-main
+   api-entities
+   individual_modules/packages/qshot.lib.qpath
+   individual_modules/packages/qshot.lib
+   individual_modules/packages/qshot.programs.dragon
+   individual_modules/packages/qshot.programs.maya
+   individual_modules/packages/qshot.projectpaths
+   individual_modules/packages/qshot.qgrid
+   individual_modules/packages/qshot.sql.flask_sqlalchemy_ha2ck
+   individual_modules/packages/qshot.sql
+   individual_modules/packages/qshot.sql.util
 
 
+Indices and tables
+------------------
 
-text/sql.rst
-text/model.rst
-text/cookbook.rst
-text/dragon.rst
-text/edl.rst
-text/qpath.rst
-text/qrender.rst
-external/misc.rst
-individual_modules/modules.rst
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`

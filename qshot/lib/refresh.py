@@ -32,6 +32,10 @@
     where you want to update the core code in the system
     without a lengthy restart.
 
+    Note that this very often fails to work when refreshing modules
+    that contain parent classes that live in different modules. This is
+    particularly the case with PyQt/PySide derrived classes.
+
     Example::
 
         # foo.py
@@ -625,10 +629,10 @@ def out_of_date_modules(whitelist=None, blacklist=None):
 ##    for mod_name in sorted(sys.modules):
 ##        if  mod_name.startswith('qshot') and hasattr(mod,'__file__'):
 ##            try:
-##                print mod_name.ljust(30),  sys.modules[mod_name].__file__ 
+##                print mod_name.ljust(30),  sys.modules[mod_name].__file__
 ##            except:
-##               pass 
-    
+##               pass
+
     for mod_name, mod in sys.modules.items():
         if mod_name == "__main__":
             continue
@@ -637,12 +641,12 @@ def out_of_date_modules(whitelist=None, blacklist=None):
 ##               and not any([fnmatch.fnmatch(mod_name, pat) for pat in whitelist_wc]):
 ##               # print 'not whitelisted:',mod_name
 ##                continue
-        
+
         if hasattr(mod,'__file__'):
             base,ext = os.path.splitext(mod.__file__)
         else:
             # fixme: why would this happen...
-            ext = None 
+            ext = None
         # pyd, dll, and so files are all ignored
         if ext in ['.pyc','.py']:
             py_time = _timestamp(base+'.py')
@@ -659,8 +663,8 @@ def out_of_date_modules(whitelist=None, blacklist=None):
             else:
                 if pyc_time is None:
                     if 'autodesk' in base.lower() or 'wingdbstub' in base:
-                        # joju: Original version would add all modules for which no 
-                        # pyc file exists to list of moduoles to refresh. But that 
+                        # joju: Original version would add all modules for which no
+                        # pyc file exists to list of moduoles to refresh. But that
                         # won't work inside Maya
                         pass
                     else:
@@ -672,8 +676,8 @@ def out_of_date_modules(whitelist=None, blacklist=None):
 ##                    out_of_date_dict[mod_name] = mod
 
 ##    for mod_name in sorted(out_of_date_dict):
-##        print 'reload', mod_name        
-    return out_of_date  
+##        print 'reload', mod_name
+    return out_of_date
 
 def _timestamp(pathname):
     """Return the file modification time as a Long.

@@ -15,8 +15,6 @@ qshot.lib
    ../modules/qshot.lib.error_handling
    ../modules/qshot.lib.helpers
    ../modules/qshot.lib.image
-   ../modules/qshot.lib.qrender_util
-   ../modules/qshot.lib.refresh
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
 
@@ -66,26 +64,6 @@ image
 
 
 .. automodule:: qshot.lib.image
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-qrender_util
-------------
-
-
-.. automodule:: qshot.lib.qrender_util
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-refresh
--------
-
-
-.. automodule:: qshot.lib.refresh
     :members:
     :undoc-members:
     :show-inheritance:

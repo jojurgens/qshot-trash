@@ -1,4 +1,5 @@
-__all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache', 'TagCache']
+__all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache',
+           'TagCache', 'GigaCache']
 
 import time
 import qshot
@@ -425,6 +426,12 @@ class GigaCache(object):
 	def get_columnvalues(cls, entity_type, column, project_id=None,
 	                     extra_key=None, key=None,
 	                     case_sensitive=False, refresh=False, scoped_session=False):
+		"""
+		Get a list of all values on given column in given project. ::
+
+		  >>> GigaCache.get_columnvalues('Asset', 'type', 1000)
+		  [Char', Prop', Set', Vehicle']
+		"""
 		if not key:
 			if extra_key:
 				key = (entity_type, column, project_id, extra_key)

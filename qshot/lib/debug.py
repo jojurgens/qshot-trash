@@ -120,6 +120,26 @@ if __name__=='__main__':
 	wing()
 
 def reload_scripts():
+	"""
+	Check for edited python files for modules that are live in the system. If one
+	or more are found, reload the module in such a way that its new class and
+	function definitions are used by all pre-existing objects in the system. This
+	differs from a simple reload(module) which makes no attempt to provide the
+	freshly loaded implementations of classes to objects created with a previous
+	(outdated) version of the class.
+
+    This feature allows you to make edits to a module while a program is
+    running and not have to restart the program to get the new behavior in
+    the system. It is particularly handy when working on large GUI
+    applications where you want to update the core code in the system without
+    a lengthy restart.
+
+	Note that this very often fails to work when refreshing modules that contain
+	parent classes that live in different modules. This is partuclarly the case
+	with PyQt/PySide derrived classes.
+
+	Copyright (c) 2005, Enthought, Inc. - BSD License
+	"""
 	print '\nqshot.lib.refresh.refresh()'
 	import qshot.lib.refresh
 	qshot.lib.refresh.refresh(None)

@@ -21,7 +21,6 @@ qshot.programs.dragon
    ../modules/qshot.programs.dragon.path_template
    ../modules/qshot.programs.dragon.scan_scene
    ../modules/qshot.programs.dragon.scan_scene_denoise
-   ../modules/qshot.programs.dragon.untangle_xml
    ../modules/qshot.programs.dragon.xml_read
    ../modules/qshot.programs.dragon.xml_template
 
@@ -131,16 +130,6 @@ scan_scene_denoise
 
 
 .. automodule:: qshot.programs.dragon.scan_scene_denoise
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-untangle_xml
-------------
-
-
-.. automodule:: qshot.programs.dragon.untangle_xml
     :members:
     :undoc-members:
     :show-inheritance:
