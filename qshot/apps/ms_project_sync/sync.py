@@ -302,9 +302,9 @@ class MsToQshot(TaskList):
 				for direction, qs_key, ms_key, x, xx in sync_columns:
 					result = self._do_attr(direction, ms_task, ms_key,
 					                       qs_task, qs_key, error_callback)
-					if not result:
-						break_ = True
-						break
+##					if not result:
+##						break_ = True
+##						break
 
 				### set duration
 				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
@@ -342,42 +342,39 @@ class MsToQshot(TaskList):
 
 
 	def _do_attr(self, direction, task_ms, ms_key, task_qs, qs_key, error_callback):
-		def do_it():
-			#t1 = '   '
-			#t2 = '%s%s%s: ' % (t1, t1, qs_key)
-			debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
-			nag(t1+'%s/%s sync' % (qs_key,ms_key))
-			direction = 'to_ms'
-			STRIP_IF_OTHER_SIDE_EMPTY = True
+		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
+		nag(t1+'%s/%s sync' % (qs_key,ms_key))
+		direction = 'to_ms'
+		STRIP_IF_OTHER_SIDE_EMPTY = True
 
-			if qs_key=='id':
-				# we dont need to sync task id, do we?
-				return
-
-			if qs_key=='bid/adjust':
-				return
-			if qs_key != 'usernames':
-				return
-
-			compare = Compare(ms_key, qs_key,
-			                  task_ms[ms_key], task_qs[qs_key],
-			                  self._users,
-			                  **{'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
-			                     'entity_type':     'MsSyncEntry',
-			                     'ms_task_name':    task_ms.Name,
-			                     'ms_task_id':      task_ms.task_id,
-			                     'qshot_task_name': task_qs.code,
-			                     'qshot_task_id':   task_qs.id,
-			                     #'direction':       direction,
-			                     'step':            task_qs.step,
-			                     'qs_task':         task_qs,
-			                     'ms_task':         task_ms,
-			                     #'ms_key':          ms_key,
-			                     #'qs_key':          qs_key})
-			                     })
-			#if compare.change:
-			self.changes.append(compare)
+		if qs_key=='id':
+			# we dont need to sync task id, do we?
 			return
+
+		if qs_key=='bid/adjust':
+			return
+		if qs_key != 'usernames':
+			return
+
+		compare = Compare(ms_key, qs_key,
+	                      task_ms[ms_key], task_qs[qs_key],
+	                      self._users,
+	                      **{'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
+	                         'entity_type':     'MsSyncEntry',
+	                         'ms_task_name':    task_ms.Name,
+	                         'ms_task_id':      task_ms.task_id,
+	                         'qshot_task_name': task_qs.code,
+	                         'qshot_task_id':   task_qs.id,
+	                         #'direction':       direction,
+	                         'step':            task_qs.step,
+	                         'qs_task':         task_qs,
+	                         'ms_task':         task_ms,
+	                         #'ms_key':          ms_key,
+	                         #'qs_key':          qs_key})
+	                         })
+		#if compare.change:
+		self.changes.append(compare)
+		return
 
 
 	def savepoint(self):
@@ -439,11 +436,14 @@ class MsToQshot(TaskList):
 		for i, entry in enumerate(changes):
 			if not entry.change:
 				continue
-			old_ms_value = entry.resolved_ms.res_value_ms
+			old_ms_value = (entry.resolved_ms.res_value_ms
+			                if entry.resolved_ms else None)
 			if entry.resolved_qs:
 				new_ms_value = entry.resolved_qs.res_value_ms
 			else:
-				new_ms_value = None
+				new_ms_value = ''
+
+			setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
 			                      .format('%s/%s' % (entry.qshot_task_id, entry.qshot_task_name),
 			                              '%s/%s' % (entry.qs_key, entry.ms_key),
