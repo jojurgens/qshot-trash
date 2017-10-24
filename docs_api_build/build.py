@@ -56,7 +56,8 @@ def build(**kwargs):
 	print 'Finished in %s seconds' % round(time.time()-tm, 3)
 
 if __name__=='__main__':
-	# Avoid build dying because of QPixmap being created in the global namespace in a few places
+	# Stop build from dying because of QPixmap being created in the
+	# global namespace in a few places
 	from  qshot.qt import QtGui
 	app = QtGui.QApplication([])
 	while 1:

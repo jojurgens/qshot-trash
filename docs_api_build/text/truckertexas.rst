@@ -1,4 +1,4 @@
-TruckerTexas
+Tripletex
 **************************
 
 .. contents::
@@ -15,7 +15,7 @@ This is the main class. Boom dah boom
 
  * ``read()``
  * ``_make_summary() - private``
-  
+
 And some additional helper methods:
 
  * ``print_logentries()``
@@ -30,7 +30,7 @@ TripleRow
 ============
 The ``TripleRow`` class takes a single csv row and extracts all relevant information from it.
 
-Since each row may contain hours logged on multiple tasks, a ``TripleRow`` may 
+Since each row may contain hours logged on multiple tasks, a ``TripleRow`` may
 contain task entries for the same step, but for several different tasks on multiple entities:
 
 The original TripleTex entries look like this: ::
@@ -48,7 +48,7 @@ to Qshot tasks. The naming is *'{entity_type} {weight} {step}'* - for example
 *'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
 asset or sequence worked on in the Tripletex task's comment field.
 
-    >>> reader = TruckerTexas('elias', 
+    >>> reader = TruckerTexas('elias',
     ...                          'S:/schedule/tripletex_elias.csv',
     ...                          steps=['layout','block','anim'])
     >>> reader.logentries_resolved
@@ -84,8 +84,8 @@ Those csv rows that are resolved, and whose step is included in the
 ``step`` argument, are added to ``TruckerTexas.logentries_resolved``.
 Each of these are instances of ``TripleRow``. ::
 
-Most of the parsing and resolving - to connect the csv data to the relevant Qshot tasks, 
-is done by ``TripleRow``. 
+Most of the parsing and resolving - to connect the csv data to the relevant Qshot tasks,
+is done by ``TripleRow``.
 
 parse_comment()
 ----------------
@@ -142,7 +142,7 @@ multiple ``TaskWithTimeLog`` instances per task - one for each day.::
 Instances of this class are created by ``TruckerTexas.read()``. This is
 done to each member of ``TruckerTexas.logentries_resolved``
 
-**Todo: this is probably what we'll use for Sql records.** 
+**Todo: this is probably what we'll use for Sql records.**
 
 Sum hours
 =========
@@ -180,7 +180,7 @@ Update Qshot
     * Extract the relevant Tripletex entry for each shot's sequence. Each
       entry shows all the hours worked and all the artists for each step on
       the sequence, and is formatted like this:
-    
+
     * Note that we will set the *same* values for each step's task on all
       shots in the sequence - since we're tracking work on a sequence by
       sequence basis, while the actual tasks are on a shot by shot basis. We

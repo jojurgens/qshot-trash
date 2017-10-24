@@ -5,24 +5,38 @@ qShot Documentation
 .. WARNING::
    Except for the Database & Api tutorial, most of this documentation is incomplete, outdated or flat out wrong!!!
 
-Tutorials
-================================================================================
+Api and Database
+===========================================================
 
 .. toctree::
-   :maxdepth: 5
+   :maxdepth: 4
 
-   text/_tutorials.rst
-   api-main
-   api-entities
-   individual_modules/packages/qshot.lib.qpath
-   individual_modules/packages/qshot.lib
-   individual_modules/packages/qshot.programs.dragon
-   individual_modules/packages/qshot.programs.maya
-   individual_modules/packages/qshot.projectpaths
-   individual_modules/packages/qshot.qgrid
-   individual_modules/packages/qshot.sql.flask_sqlalchemy_ha2ck
-   individual_modules/packages/qshot.sql
-   individual_modules/packages/qshot.sql.util
+   text/api
+   text/sql
+   text/model
+   text/cookbook.rst
+
+Shit and Shat
+===========================================================
+
+.. toctree::
+   :maxdepth: 4
+
+   text/submit_arnold.rst
+   text/path.rst
+   text/path.rst
+
+api docs
+===========================================================
+
+.. toctree::
+   :maxdepth: 3
+
+   individual_modules/packages/qshot.lib.rst
+   individual_modules/packages/qshot.lib.qpath.rst
+   individual_modules/packages/qshot.programs.maya.rst
+   individual_modules/packages/qshot.projectpaths.rst
+   individual_modules/packages/qshot.sql.rst
 
 
 Indices and tables

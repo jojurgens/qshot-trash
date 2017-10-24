@@ -31,14 +31,14 @@ Examples
 -----------------------
 
 First of all, execute this: ::
-   
+
     import qrender.submit.submit_arnold_beta as arnie
 
 To submit all shots with default settings from a Maya scene, this is all you need: ::
 
     arnie.submitShots(projectname='rulletrappen')
 
-Again, don' forget to specify ``projectname``. 
+Again, don' forget to specify ``projectname``.
 
 Here's a much more detailed example, Read on to learn what all this means:::
 
@@ -58,7 +58,7 @@ Here's a much more detailed example, Read on to learn what all this means:::
                                  'antialias': 1,
                                  'metadata': {'testing': 'is fun'}})
 
-This will submit the first shot in your Maya scene to a folder called 'testing_schmesting'. The render will have a watermark: 
+This will submit the first shot in your Maya scene to a folder called 'testing_schmesting'. The render will have a watermark:
 
 Submitting shots
 ------------------------
@@ -71,7 +71,7 @@ You can submit specific shots by passing a single shot or a list of shots. You m
     for i, s in enumerate(shots):
         print i, s
 
-    # Submit a specific shot. Remember that the list indexes 
+    # Submit a specific shot. Remember that the list indexes
     # # start at 0
     arnie.submitShots(shots[8],
                       projectname='rulletrappen')
@@ -100,19 +100,19 @@ By default, versions are auto incremented for each shot. To reuse the latest
 
 Output paths
 -----------------------
-By default, the submitter renders to 
+By default, the submitter renders to
 **PROJECT/footage/SEQUENCE/shots/SHOTNAME/output_render**
 
 To specify a different output folder, pass ``render_parentdir``. qSubmit will
 use that folder, and add the version folder automatically ::
 
-    arnie.submitShots(shots[0], 
+    arnie.submitShots(shots[0],
                      render_parentdir='N:/rulletrappen/dailies/2014-01-20')
 
 To figure out WHERE the render will end up, without submitting anything,
 use ``get_renderdir()``. You can use the ``auto_increment``, ``render_parentdir``
 and ``version`` arguments with this command as well. ::
-    
+
     arnie.get_renderdir()
     # or
     arnie.get_renderdir(render_parentdir='N:/rulletrappen/dailies/2014-01-20',
@@ -137,21 +137,21 @@ You can submit single frames like this: ::
     arnie.submitShots([shots[0]], single_frame='middle')
 
     # submit low quality single frame, no license
-    arnie.submitShots(single_frame='middle', 
+    arnie.submitShots(single_frame='middle',
                       package = {'nolicense': True, 'antialias': 1})
 
 
 
 Advanced
 ***********************
-You can pass Qube and Arnold specific arguments. 
+You can pass Qube and Arnold specific arguments.
 
 Qube Arguments
 -----------------------
 You can pass any Qube argument. To see what they're named, look at the *Job Internals* tab in the Qube gui. ::
 
-     arnie.submitShots(shots[0], 
-                       notes='hello', 
+     arnie.submitShots(shots[0],
+                       notes='hello',
                        priority=12)
 
 Typical arguments include...
@@ -160,9 +160,9 @@ Typical arguments include...
       **priority**        Usually 1 to 50
       **cpus**            Number of cpus to render on
       **groups**          For example *'arnold', 'ass', 'nuke'*
-      **reservations**            
+      **reservations**
     ===================== ==============================================
-    
+
 Arnold arguments
 .......................
 Arnold arguments are passed in the ``package`` dict. These are passed on to the *qArnold.py* script.::
@@ -182,16 +182,16 @@ input            True          Input file (ass)
 output           True          Output file (exr/dpx)
 camera           True          Which camera to use
 antialias        True          Set antialiasing samples
-diffuse          True          Set diffuse samples 
-threads          True          Set render threads  
-version          True          Tell qArnold what version to use. 
-nolicense        False         Don't use license. The render will have a watermark.   
+diffuse          True          Set diffuse samples
+threads          True          Set render threads
+version          True          Tell qArnold what version to use.
+nolicense        False         Don't use license. The render will have a watermark.
 png              False         Create a copy of the beauty pass as png
 copytexture      False         Copy all textures locally before render starts
 copyarchives     False         Copy all render proxies locally before render starts
 ignoreoverride   False         Ignore all overrides
-plugin           True          Plugins             
-listplugins      False         List all plugins    
+plugin           True          Plugins
+listplugins      False         List all plugins
 cleanup          False         Delete .ass file after render is done
 bgpass           False         Render the sky environment to a separate file
 ==============   ============  ========================================================
@@ -212,8 +212,3 @@ this             True          Whatever...
 that             True          and his brother
 ==============   ============  ========================================================
 
-
-
-
-Hoobi boobi
-========================

@@ -94,8 +94,8 @@ Updating records
   api.batch_update(shotlist,
                    status = 'rejected',
                    overwrite = True)
-                   
-                   
+
+
 Filter syntax
 ==============================
 
@@ -274,40 +274,3 @@ Find all shots that...
                        'operator': 'and'}]}
       ],
      'operator': 'all'}
-     
-     
-Cut
-==============================
-
-Not sure where this belongs
-
-===============  =========   ====================================================
-**Column Name**  **Type**    Description
-===============  =========   ====================================================
-shot_id          int         Link to parent shot
-shotname         str         Name of parent shot
-cut_in           frame       The cut in frame of the source footage (first timecode in edl)
-cut_out          frame       The cut out frame of the source footage (second timecode in edl)
-cut_length       int         Length of cut in edit, including fades and excluding head/tail
-seq_in           frame       Sequnce in
-seq_out          frame       Sequnce out
-reel_in          frame       Reel (Premiere/FCP) sequence
-reel_out         frame       Cocksucker whore
-movie_in         frame
-movie_out        frame
-source_in        frame
-source_out       frame
-source_length    int
-head             frame
-tail             frame
-fade_in          frame
-fade_out         frame
-overlap          bool
-audio            str
-audio_offset     int
-fps              int
-edl              str
-master           bool
-===============  =========   ====================================================
-
-
