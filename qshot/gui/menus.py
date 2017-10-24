@@ -2,6 +2,7 @@
 
 import os, sys, time
 from functools import partial
+import warnings
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt

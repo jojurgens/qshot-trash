@@ -37,6 +37,10 @@ def batch_update(entity_type,
 	``commit_for_real`` and ``batch_update_activity`` are temporary argument
 	names (for debug purposes).
 
+	By default, the updates are done through SqlAlchemy. If ``declarative`` is
+	False, they will be executed as raw SQL statements. This is a lot faster than
+	``_update_declarative`` - but changes will not be saved in the EventLog, and
+	you may get unexpected results, since no model validators are executed. ::
 
 	  batch_update('Shot', [{'entity_type': 'Shot', 'id': 1,
 	                         'description': 'New description 1'},
@@ -49,7 +53,7 @@ def batch_update(entity_type,
 					events = False,
 					callback = <function after_descriptions_canged at 0x02EFA470>,
 					commit_for_real = True)
-		"""
+	"""
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
 		warnings.warn('batch_update2() was called with events=True,'
 		              'but events are currently disabled')
@@ -64,7 +68,6 @@ def batch_update(entity_type,
 		result = _update_declarative(entity_type, changes, events)
 	else:
 		result = _update_raw(entity_type, changes)
-
 
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
@@ -118,7 +121,9 @@ def batch_update2(changes,
                   commit_for_real = True,
                   batch_update_activity = None):
 	"""
-	Same as ``batch_update()``, but doesn't require an entity_type argument.
+	Same as ``batch_update()``, but can make changes to entities of different
+	types in one go, rather than requiring entity type to be specified, as
+	``batch_update()`` does. These two functions will eventually be merged.
 
 	``changes`` is list of dicts containing the updates to be made. For example: ::
 
@@ -168,10 +173,13 @@ def batch_update2(changes,
 
 
 def _update_raw(entity_type, changes):
-	"""Execute an update SQL statement, using MySQLdb directly; not SqlAlchemy.
-	This is a lot faster than ``_update_declarative``, which does use
-	SqlAlchemy, but any changes will not be saved in the EventLog, since these
-	depend on SqlAlchemy events"""
+	"""
+	Execute an update SQL statement, using MySQLdb directly; not
+	SqlAlchemy. This is a lot faster than ``_update_declarative``, which does
+	use SqlAlchemy. However, changes will not be saved in the EventLog and you
+	may get unexpected results, since no model validators are executed. will
+	not be saved in the EventLog.
+	"""
 	# TODO: Raise if not all entities matched when doing batch_update
 	statements = []
 	for change in changes:
@@ -191,28 +199,31 @@ def _update_raw(entity_type, changes):
 
 def _update_declarative(entity_type, changes, events, commit=False, precommit=True):
 	"""Perform given changes, using qshot.sql.model."""
-	# Todo: Option to pass actual SqlAlchemy records, when we've already fetched those fron the original script
+	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
+	# already fetched those in script callingthis function
 	kwargs = locals().copy()
-	del(entity_type, changes)
+	del(entity_type, changes, events, commit, precommit)
 
 	import qshot.sql.model as m
 	import qshot.sql.events
 
-	if events is not None:
+	if kwargs['events'] is not None:
 		# This might be redundant - it's done by qshot.sql.base.Base.commit already.
 		# Todo 2017-03-15: Check if no event stuff happens when it's only disabled
 		#                  once we reach Base.commit()
 		current_event_state = qshot.sql.events.NO_EVENTS2
-		qshot.sql.events.NO_EVENTS2 = not events
+		qshot.sql.events.NO_EVENTS2 = not kwargs['events']
 
 	table = m.TABLES[kwargs['entity_type']]
 
+	# Fetch SqlAlchemy records for all entitities specified in `changes`
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
 	entities = table.find(table.id.in_(ids))
 	if len(ids) != len(entities):
 		raise qshot.FilterError('Could not find all entities specified in update list')
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
+
 	result = {'changed': {},
 	          'unchanged': [],
 	          'entity_type': kwargs['entity_type'],
@@ -239,8 +250,10 @@ def _update_declarative(entity_type, changes, events, commit=False, precommit=Tr
 				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
 			else:
-				# Set value on record
-				setattr(record, colname, value)
+				#================================#
+				# Set value on record            #
+				setattr(record, colname, value)  #
+				#================================#
 
 				result['changed'].setdefault(record.id, {'code': record.code,
 					                                     'id':   record.id,
@@ -259,10 +272,10 @@ def _update_declarative(entity_type, changes, events, commit=False, precommit=Tr
 				result['changed'][record.id][colname] = {'old_value': value_orig,
 					                                     'new_value': value}
 
-	if commit:
+	if kwargs['commit']:
 		m.commit()
 
-	if events is not None:
+	if kwargs['events'] is not None:
 		qshot.sql.events.NO_EVENTS2 = current_event_state
 
 	return result

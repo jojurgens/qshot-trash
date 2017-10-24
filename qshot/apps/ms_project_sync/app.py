@@ -53,7 +53,7 @@ class MsSyncApp(qshot.core.Application):
 		import qshot.api as api
 		#from qshot.api._base import resolve_entity
 		if not self._users or refresh:
-			users = api.find('User', [['ms_project_name','is_not','']])
+			#users = api.find('User', [['ms_project_name','is_not','']])
 			self._users = {'users': users,
 			               'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
 			               'by_shortname': dict((x.shortname.lower(), x) for x in users)}
@@ -80,6 +80,7 @@ class MsSyncApp(qshot.core.Application):
 
 	def load(self, entity_type, project, columns=None, lazy=True):
 		self._log.debug('')
+		self.gui.setBusyCursor(10000)
 		# Connect to MsProject and find the currently active document
 		if qshot.DEV:
 			reload(ms_sync)
@@ -91,6 +92,7 @@ class MsSyncApp(qshot.core.Application):
 		self.tasklist.main()
 		self.tasklist.diff(columns=columns, error_callback=self._on_fail)
 		changes = [x for x in self.tasklist.changes]
+		self.gui.setArrowCursor()
 		return changes
 
 	def _on_fail(self, message, error):

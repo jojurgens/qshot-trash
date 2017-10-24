@@ -1,4 +1,4 @@
-
+import os
 
 # Various session error messages
 '''
