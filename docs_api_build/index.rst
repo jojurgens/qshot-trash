@@ -26,8 +26,22 @@ Shit and Shat
    text/path.rst
    text/path.rst
 
-api docs
+Qshot api docs
 ===========================================================
+
+.. toctree::
+   :maxdepth: 4
+
+   api-main
+   api-entities
+   api-util
+
+
+
+A couple of Qshot packages
+===========================================================
+
+Most of Qshot has not been documented yet, but here are a few...
 
 .. toctree::
    :maxdepth: 3

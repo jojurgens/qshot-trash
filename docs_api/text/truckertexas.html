@@ -1,0 +1,438 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Tripletex &mdash; Qshot 3.0-beta30 documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+      <li>Tripletex</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/text/truckertexas.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="tripletex">
+<h1>Tripletex<a class="headerlink" href="#tripletex" title="Permalink to this headline">¶</a></h1>
+<div class="contents local topic" id="contents">
+<ul class="simple">
+<li><a class="reference internal" href="#truckertexas" id="id1">TruckerTexas</a></li>
+<li><a class="reference internal" href="#triplerow" id="id2">TripleRow</a><ul>
+<li><a class="reference internal" href="#parse-comment" id="id3">parse_comment()</a></li>
+<li><a class="reference internal" href="#set-row-step-etype" id="id4">set_row_step_etype()</a></li>
+<li><a class="reference internal" href="#set-hours" id="id5"><code class="docutils literal"><span class="pre">set_hours()</span></code></a></li>
+<li><a class="reference internal" href="#set-user" id="id6">set_user()</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#taskwithtimelog" id="id7">TaskWithTimeLog</a></li>
+<li><a class="reference internal" href="#sum-hours" id="id8">Sum hours</a></li>
+<li><a class="reference internal" href="#update-qshot" id="id9">Update Qshot</a></li>
+</ul>
+</div>
+<p>Read a csv exported from the Tripletex time logging system, and exctract
+task, user and hours from it.</p>
+<div class="section" id="truckertexas">
+<h2><a class="toc-backref" href="#id1">TruckerTexas</a><a class="headerlink" href="#truckertexas" title="Permalink to this headline">¶</a></h2>
+<p>This is the main class. Boom dah boom</p>
+<p>** Methods:**</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal"><span class="pre">read()</span></code></li>
+<li><code class="docutils literal"><span class="pre">_make_summary()</span> <span class="pre">-</span> <span class="pre">private</span></code></li>
+</ul>
+</div></blockquote>
+<p>And some additional helper methods:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal"><span class="pre">print_logentries()</span></code></li>
+<li><code class="docutils literal"><span class="pre">get_task()</span></code></li>
+<li><code class="docutils literal"><span class="pre">print_tasks()</span></code></li>
+<li><code class="docutils literal"><span class="pre">rows()</span></code></li>
+<li><code class="docutils literal"><span class="pre">shot_tasks()</span></code></li>
+<li><code class="docutils literal"><span class="pre">asset_tasks()</span></code></li>
+</ul>
+</div></blockquote>
+</div>
+<div class="section" id="triplerow">
+<h2><a class="toc-backref" href="#id2">TripleRow</a><a class="headerlink" href="#triplerow" title="Permalink to this headline">¶</a></h2>
+<p>The <code class="docutils literal"><span class="pre">TripleRow</span></code> class takes a single csv row and extracts all relevant information from it.</p>
+<p>Since each row may contain hours logged on multiple tasks, a <code class="docutils literal"><span class="pre">TripleRow</span></code> may
+contain task entries for the same step, but for several different tasks on multiple entities:</p>
+<p>The original TripleTex entries look like this:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">Aktivitet</span> <span class="n">navn</span>    <span class="n">ansatt</span>      <span class="n">timer</span>     <span class="n">kommentar</span>
+<span class="o">---------------</span>   <span class="o">----------</span>  <span class="o">-------</span>   <span class="o">----------------------------------------</span>
+<span class="n">SEQ</span><span class="p">:</span> <span class="mi">01</span> <span class="n">Layout</span>    <span class="n">Frode</span>       <span class="mf">7.5</span>       <span class="n">q001</span><span class="o">.</span><span class="mi">0</span>
+<span class="n">SEQ</span><span class="p">:</span> <span class="mi">01</span> <span class="n">Layout</span>    <span class="n">Frode</span>       <span class="mi">5</span>         <span class="n">q001</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span>
+<span class="n">SEQ</span><span class="p">:</span> <span class="mi">03</span> <span class="n">Anim</span>      <span class="n">Frode</span>       <span class="mf">5.6</span>       <span class="n">q002</span><span class="o">.</span><span class="mi">0</span>
+<span class="n">SEQ</span><span class="p">:</span> <span class="mi">03</span> <span class="n">Anim</span>      <span class="n">Frode</span>       <span class="mi">7</span>         <span class="n">q001</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="n">q003</span><span class="o">.</span><span class="mi">0</span>
+<span class="o">---------------</span>   <span class="o">----------</span>  <span class="o">-------</span>   <span class="o">----------------------------------------</span>
+</pre></div>
+</div>
+<p>We use the names of Tripletex tasks to figure out which rows should be matched
+to Qshot tasks. The naming is <em>‘{entity_type} {weight} {step}’</em> - for example
+<em>‘ASSET 01 model’</em> or <em>‘SEQ: 03 anim’</em>. The artist then enters the name of the
+asset or sequence worked on in the Tripletex task’s comment field.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span> <span class="o">=</span> <span class="n">TruckerTexas</span><span class="p">(</span><span class="s1">&#39;elias&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                         <span class="s1">&#39;S:/schedule/tripletex_elias.csv&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                         <span class="n">steps</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;layout&#39;</span><span class="p">,</span><span class="s1">&#39;block&#39;</span><span class="p">,</span><span class="s1">&#39;anim&#39;</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span><span class="o">.</span><span class="n">logentries_resolved</span>
+<span class="go">[&lt;TripleRow(layout:q002.0 - Frode, 2016-05-26)&gt;,</span>
+<span class="go"> &lt;TripleRow(layout:q001.0,q002.0 - Frode, 2016-05-26)&gt;,</span>
+<span class="go"> &lt;TripleRow(anim:q002.0 - Frode, 2016-05-26)&gt;,</span>
+<span class="go"> &lt;TripleRow(anim:q001.0,q002.0,q003.0 - Frode, 2016-05-26)&gt;]</span>
+</pre></div>
+</div>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span><span class="o">.</span><span class="n">logentries_resolved</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="vm">__dict__</span>
+<span class="go">{&#39;_critical_errors&#39;: [],</span>
+<span class="go">    &#39;_entities&#39;: [&#39;q002.0&#39;, &#39;q003.0&#39;],</span>
+<span class="go">    &#39;_entities_unresolved&#39;: [&#39;q004.0&#39;],</span>
+<span class="go">    &#39;_entity_type&#39;: &#39;Sequence&#39;,</span>
+<span class="go">    &#39;_hours&#39;: 3.75,</span>
+<span class="go">    &#39;_step&#39;: &#39;anim&#39;,</span>
+<span class="go">    &#39;_task_entries&#39;: [&lt;TaskWithTimeLog&gt;, &lt;TaskWithTimeLog&gt;],</span>
+<span class="go">    &#39;_tasks&#39;: [{&#39;code&#39;: &#39;q002.0_anim&#39;, &#39;id&#39;: 65260L, &#39;link_type&#39;: &#39;Sequence&#39;, &#39;step&#39;: &#39;anim&#39;},</span>
+<span class="go">               {&#39;code&#39;: &#39;q003.0_anim&#39;, &#39;id&#39;: 65261L, &#39;link_type&#39;: &#39;Sequence&#39;, &#39;step&#39;: &#39;anim&#39;}],</span>
+<span class="go">    &#39;_user&#39;: {&#39;employee_id&#39;: 16,</span>
+<span class="go">              &#39;id&#39;: 45,</span>
+<span class="go">              &#39;shortname&#39;: &#39;Frode&#39;},</span>
+<span class="go">    &#39;aktivitet navn&#39;: &#39;SEQUENCE: 02 Anim&#39;,</span>
+<span class="go">    &#39;ansatt&#39;: &#39;Frode Mohrsen&#39;,</span>
+<span class="go">    &#39;ansattnummer&#39;: 16,</span>
+<span class="go">    &#39;dato&#39;: &#39;2016-05-26&#39;,</span>
+<span class="go">    &#39;kommentar&#39;: &#39;q002.0,q003.0,q004.0&#39;,</span>
+<span class="go">    &#39;timer&#39;: 7.5,</span>
+<span class="go">    &#39;uke&#39;: 21,</span>
+<span class="go">    &lt;...&gt;}</span>
+</pre></div>
+</div>
+<p>Those csv rows that are resolved, and whose step is included in the
+<code class="docutils literal"><span class="pre">step</span></code> argument, are added to <code class="docutils literal"><span class="pre">TruckerTexas.logentries_resolved</span></code>.
+Each of these are instances of <code class="docutils literal"><span class="pre">TripleRow</span></code>.</p>
+<p>Most of the parsing and resolving - to connect the csv data to the relevant Qshot tasks,
+is done by <code class="docutils literal"><span class="pre">TripleRow</span></code>.</p>
+<div class="section" id="parse-comment">
+<h3><a class="toc-backref" href="#id3">parse_comment()</a><a class="headerlink" href="#parse-comment" title="Permalink to this headline">¶</a></h3>
+<blockquote>
+<div><ul class="simple">
+<li>First clean up commas - they’re used as separators, but users may
+accidentally use commas for decimals instead of dot.</li>
+<li>Split comment by comma, then look for entries with or without hours specified
+For example ‘seq1,seq2’ - or ‘seq1:1, seq2:3’ - and so on</li>
+<li>Hook up tasks</li>
+</ul>
+</div></blockquote>
+</div>
+<div class="section" id="set-row-step-etype">
+<h3><a class="toc-backref" href="#id4">set_row_step_etype()</a><a class="headerlink" href="#set-row-step-etype" title="Permalink to this headline">¶</a></h3>
+<p>Blarggghh</p>
+</div>
+<div class="section" id="set-hours">
+<h3><a class="toc-backref" href="#id5"><code class="docutils literal"><span class="pre">set_hours()</span></code></a><a class="headerlink" href="#set-hours" title="Permalink to this headline">¶</a></h3>
+<p>For entities that have no hours entered in the coment, decide average
+by first subtracting hours entered on any other entities in comment,
+then divide the remaining task hours by number of entities without
+hours in comment</p>
+</div>
+<div class="section" id="set-user">
+<h3><a class="toc-backref" href="#id6">set_user()</a><a class="headerlink" href="#set-user" title="Permalink to this headline">¶</a></h3>
+<p>All Qvisten employees have an id number that is used in Tripletex,
+and is added to the user record in Qshot as well.</p>
+</div>
+</div>
+<div class="section" id="taskwithtimelog">
+<h2><a class="toc-backref" href="#id7">TaskWithTimeLog</a><a class="headerlink" href="#taskwithtimelog" title="Permalink to this headline">¶</a></h2>
+<p>For each <code class="docutils literal"><span class="pre">TripleRow</span></code>, we create <em>any number of</em> <code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code>
+instances. Each <code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code> represents one Qshot task. Again, each
+<code class="docutils literal"><span class="pre">TripleRow</span></code> may contain multiple entities, so if a <code class="docutils literal"><span class="pre">TripleRow</span></code>
+for the step <em>model</em> refers to three assets, we create three separate
+<code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code> instances.</p>
+<p>Since the artists usually work on one task for several days, there will be
+multiple <code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code> instances per task - one for each day.:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;_critical_errors&#39;</span><span class="p">:</span> <span class="p">[],</span>
+ <span class="s1">&#39;_curent_value_remaining&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+ <span class="s1">&#39;_curent_value_worked&#39;</span><span class="p">:</span> <span class="mf">1.13</span><span class="p">,</span>
+ <span class="s1">&#39;_timelog_entry&#39;</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">TripleRow</span><span class="p">(</span><span class="n">bunny_model</span> <span class="o">-</span> <span class="n">Steven</span><span class="p">,</span> <span class="mi">2016</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">07</span><span class="p">)</span> <span class="n">at</span> <span class="mh">0x6039870</span><span class="o">&gt;</span><span class="p">,</span>
+ <span class="s1">&#39;_user&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;Steven_Elvesaeter&#39;</span><span class="p">,</span> <span class="s1">&#39;employee_id&#39;</span><span class="p">:</span> <span class="mi">9</span><span class="n">L</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">249</span><span class="p">,</span> <span class="s1">&#39;shortname&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;Steven&#39;</span><span class="p">},</span>
+ <span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;bunny_model&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;date&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-09-07&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;entity&#39;</span><span class="p">:</span> <span class="s1">&#39;duppe&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;entity_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Asset&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;hours&#39;</span><span class="p">:</span> <span class="mf">7.0</span><span class="p">,</span>
+ <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">61994</span><span class="n">L</span><span class="p">,</span>
+ <span class="s1">&#39;link_type&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="s1">&#39;look&#39;</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>Instances of this class are created by <code class="docutils literal"><span class="pre">TruckerTexas.read()</span></code>. This is
+done to each member of <code class="docutils literal"><span class="pre">TruckerTexas.logentries_resolved</span></code></p>
+<p><strong>Todo: this is probably what we’ll use for Sql records.</strong></p>
+</div>
+<div class="section" id="sum-hours">
+<h2><a class="toc-backref" href="#id8">Sum hours</a><a class="headerlink" href="#sum-hours" title="Permalink to this headline">¶</a></h2>
+<p>The last step when reading the TripperFlex csv is to sum up the complete number of hours worked on each
+task. This is set on <code class="docutils literal"><span class="pre">TruckerTexas.tasks</span></code>, where each entry contains
+the data that will be saved to one task in Qshot. It looks more or less
+like this:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="s1">&#39;q003.0_anim&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">65261</span><span class="n">L</span><span class="p">,</span>
+    <span class="s1">&#39;link_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Sequence&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="s1">&#39;anim&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;metadata&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;days&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;date&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-05-26&#39;</span><span class="p">,</span>
+                          <span class="s1">&#39;hours&#39;</span><span class="p">:</span> <span class="mf">3.75</span><span class="p">,</span>
+                          <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-05-26 - Frode: 3.8 hours&#39;</span><span class="p">,</span>
+                          <span class="s1">&#39;user&#39;</span><span class="p">:</span> <span class="s1">&#39;Frode&#39;</span><span class="p">}],</span>
+    <span class="s1">&#39;summary&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;actual_days&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+                 <span class="s1">&#39;days&#39;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+                 <span class="s1">&#39;end&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-05-26&#39;</span><span class="p">,</span>
+                 <span class="s1">&#39;start&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-05-26&#39;</span><span class="p">,</span>
+                 <span class="s1">&#39;user&#39;</span><span class="p">:</span> <span class="s1">&#39;Frode&#39;</span><span class="p">}],</span>
+    <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;2016-05-26 - Frode: 3.8 hours&#39;</span><span class="p">],</span>
+    <span class="s1">&#39;total_hours&#39;</span><span class="p">:</span> <span class="mf">3.75</span><span class="p">,</span>
+    <span class="s1">&#39;users&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;Frode&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;days&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;date&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-05-26&#39;</span><span class="p">,</span>
+              <span class="s1">&#39;hours&#39;</span><span class="p">:</span> <span class="mf">3.75</span><span class="p">,</span>
+              <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="s1">&#39;2016-05-26 - Frode: 3.8 hours&#39;</span><span class="p">,</span>
+              <span class="s1">&#39;user&#39;</span><span class="p">:</span> <span class="s1">&#39;Frode&#39;</span><span class="p">}],</span>
+    <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s1">&#39;total_hours&#39;</span><span class="p">:</span> <span class="mf">3.75</span><span class="p">}}}</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="update-qshot">
+<h2><a class="toc-backref" href="#id9">Update Qshot</a><a class="headerlink" href="#update-qshot" title="Permalink to this headline">¶</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li>Extract the relevant Tripletex entry for each shot’s sequence. Each
+entry shows all the hours worked and all the artists for each step on
+the sequence, and is formatted like this:</li>
+<li>Note that we will set the <em>same</em> values for each step’s task on all
+shots in the sequence - since we’re tracking work on a sequence by
+sequence basis, while the actual tasks are on a shot by shot basis. We
+should support both sequence based and shot-based workflows at some
+point in the future</li>
+</ul>
+</div></blockquote>
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2016, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'3.0-beta30',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

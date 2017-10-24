@@ -1,4 +1,4 @@
-Api Entity Types
+API Entity Types
 =================
 
 

@@ -4,22 +4,15 @@ import os,sys
 sys.path.insert(0, '../..')
 import qshot
 
-#import CLOUD
-#import sphinx_rtd_theme
-#html_theme = 'sphinx_rtd_theme'
-##if html_theme=='cloud':
-##	html_theme_options = { "sidebar_localtoc_title": "Contents" }
-
-import alabaster
-
-html_theme_path = [alabaster.get_path()]
-#extensions = ['alabaster']
 html_theme = 'sphinx_rtd_theme'
 
 if html_theme=='sphinx_rtd_theme':
 	html_theme_options = {
 		'sticky_navigation': True}
 elif html_theme=='alabaster':
+	import alabaster
+	#extensions = ['alabaster']
+	html_theme_path = [alabaster.get_path()]
 	# http://alabaster.readthedocs.io/en/latest/customization.html
 	html_sidebars = {
 	    '**': [
@@ -71,7 +64,7 @@ extensions = [
     'sphinxcontrib.fulltoc',
     #'sphinx.ext.intersphinx',
     #'sphinx.ext.todo',
-    #'sphinx.ext.viewcode'
+    'sphinx.ext.viewcode'
 ]
 """
     'sphinx.ext.coverage',

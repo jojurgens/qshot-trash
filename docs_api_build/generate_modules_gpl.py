@@ -487,16 +487,15 @@ if __name__ == '__main__':
                      notoc = None),
 	             [('qshot/api', 'qshot.api'),
 	              ('qshot/apps/schedule', 'qshot.apps.schedule'),
+	              #('qshot/apps/export_shots_to_mov', 'qshot.apps.export_shots_to_mov'),
+	              #('qshot/apps/ms_project_sync', 'qshot.apps.ms_project_sync'),
+	              #('qshot/apps/published', 'QLoad'),
+	              #('taskstatus', 'qload'),
 	              ('qshot/lib', 'qshot.lib'),
 	              ('qshot/lib/qpath', 'qshot.qpath'),
 	              ('qshot/projectpaths', 'qshot.projectpaths'),
 	              ('qshot/programs/dragon', 'qshot.programs.dragon'),
 	              ('qshot/programs/maya', 'qshot.programs.maya'),
-	              ('qshot/programs/rv', 'qshot.programs.rv'),
-	              ('qshot/programs/subversion', 'qshot.programs.subversion'),
-	              ('qshot/qgrid', 'qshot.qgrid'),
-	              ('qshot/qt', 'qshot.qt'),
-	              ('qshot/qt/widgets', 'qshot.qt.widget'),
 	              ('qshot/sql', 'qshot.sql')
 		])
 
