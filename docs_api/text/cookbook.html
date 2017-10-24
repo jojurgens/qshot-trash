@@ -8,9 +8,11 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Cookbook &mdash; Qshot 3.0_alpha_2 documentation</title>
+  <title>Cookbook &mdash; Qshot 3.0-beta30 documentation</title>
   
 
+  
+  
   
   
 
@@ -30,9 +32,11 @@
   
 
   
-    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../index.html"/>
-        <link rel="up" title="Titorials" href="_tutorials.html"/>
-        <link rel="next" title="Stop Motion Workflow" href="dragon.html"/>
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
+        <link rel="next" title="Submitting Renders" href="submit_arnold.html"/>
         <link rel="prev" title="Database Model Classes" href="model.html"/> 
 
   
@@ -42,30 +46,32 @@
 
 <body class="wy-body-for-nav" role="document">
 
+   
   <div class="wy-grid-for-nav">
 
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-nav-search">
-        
-
-        
-          <a href="../index.html" class="icon icon-home"> Qshot
-        
-
-        
-        </a>
-
-        
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
           
-          
-            <div class="version">
-              3.0 alpha 2
-            </div>
-          
-        
 
-        
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -74,47 +80,52 @@
   </form>
 </div>
 
-        
-      </div>
+          
+        </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
-        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
           
-          
+            
+            
+              
+            
+            
               <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="_tutorials.html">Titorials</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">Cookbook</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#creating-a-new-project">Creating a new project</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#project-root-folder">Project root folder</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Cookbook</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#creating-a-new-project">Creating a new project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#project-root-folder">Project root folder</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="edl.html">EDL</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html">qpath</a></li>
 </ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qshot.html">Qshot modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qrender.html">QRender</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
 </ul>
 
+            
           
-        
+        </div>
       </div>
-      &nbsp;
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
 
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
-        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">Qshot</a>
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
       </nav>
 
 
@@ -127,21 +138,36 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <div role="navigation" aria-label="breadcrumbs navigation">
+
   <ul class="wy-breadcrumbs">
-    <li><a href="../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="_tutorials.html">Titorials</a> &raquo;</li>
-      
-    <li>Cookbook</li>
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+      <li>Cookbook</li>
+    
+    
       <li class="wy-breadcrumbs-aside">
         
-          
-            <a href="../_sources/text/cookbook.txt" rel="nofollow"> View page source</a>
+            
+            <a href="../_sources/text/cookbook.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
+    
   </ul>
+
+  
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
@@ -154,57 +180,57 @@
 <p>When creating a new project, we only need to specify the <em>name</em> and/or  the <em>code</em>.</p>
 <blockquote>
 <div><ul class="simple">
-<li><tt class="docutils literal"><span class="pre">Project.name</span></tt> is a human readable string. There are no restrictions on how this may be formatted.</li>
-<li><tt class="docutils literal"><span class="pre">Project.code</span></tt> is used internally by Qshot. It must be lower case, and may only contain ascii letters, underscores and digits.</li>
+<li><code class="docutils literal"><span class="pre">Project.name</span></code> is a human readable string. There are no restrictions on how this may be formatted.</li>
+<li><code class="docutils literal"><span class="pre">Project.code</span></code> is used internally by Qshot. It must be lower case, and may only contain ascii letters, underscores and digits.</li>
 </ul>
 </div></blockquote>
-<p>If you only pass a single string as argument to <tt class="docutils literal"><span class="pre">create</span></tt>, Qshot will set that as the project&#8217;s name, and convert the string into a properly formatted code.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="kn">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s">&#39;My Pr?ject&#39;</span><span class="p">)</span>
+<p>If you only pass a single string as argument to <code class="docutils literal"><span class="pre">create</span></code>, Qshot will set that as the project’s name, and convert the string into a properly formatted code.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;My Pr?ject&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
 <span class="go">Project(name=&#39;My Pr?ject&#39;, code=&#39;my_project&#39;, id=897)</span>
 </pre></div>
 </div>
-<p>When you create anything with the api, it is saved to the database automatically. The returned <tt class="docutils literal"><span class="pre">Project</span></tt> object is an SqlAlchemy object that represents a single record in the database - in this case the Project table. It has many more attributes (database columns), which you can set directly:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="s">&#39;feature_film&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">technique</span> <span class="o">=</span> <span class="s">&#39;stop_motion&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">due_date</span> <span class="o">=</span> <span class="s">&#39;2040-04-07&#39;</span>
+<p>When you create anything with the api, it is saved to the database automatically. The returned <code class="docutils literal"><span class="pre">Project</span></code> object is an SqlAlchemy object that represents a single record in the database - in this case the Project table. It has many more attributes (database columns), which you can set directly:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="s1">&#39;feature_film&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;stop_motion&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">due_date</span> <span class="o">=</span> <span class="s1">&#39;2040-04-07&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Note the call to <tt class="docutils literal"><span class="pre">project.commit()</span></tt> at the end. No data is written to the database on any table class until you call <tt class="docutils literal"><span class="pre">commit()</span></tt></p>
-<p>You can pass any of the attributes on <em>Project</em> when you call <tt class="docutils literal"><span class="pre">create()</span></tt>:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s">&#39;myProject&#39;</span><span class="p">,</span>
-                             <span class="n">code</span> <span class="o">=</span> <span class="s">&#39;My Project&#39;</span><span class="p">,</span>
-                             <span class="nb">type</span> <span class="o">=</span> <span class="s">&#39;feature_film&#39;</span><span class="p">,</span>
-                             <span class="n">technique</span> <span class="o">=</span> <span class="s">&#39;stop_motiion&#39;</span><span class="p">)</span>
+<p>Note the call to <code class="docutils literal"><span class="pre">project.commit()</span></code> at the end. No data is written to the database on any table class until you call <code class="docutils literal"><span class="pre">commit()</span></code></p>
+<p>You can pass any of the attributes on <em>Project</em> when you call <code class="docutils literal"><span class="pre">create()</span></code>:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;myProject&#39;</span><span class="p">,</span>
+                             <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;My Project&#39;</span><span class="p">,</span>
+                             <span class="nb">type</span> <span class="o">=</span> <span class="s1">&#39;feature_film&#39;</span><span class="p">,</span>
+                             <span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;stop_motiion&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="section" id="project-root-folder">
 <h3>Project root folder<a class="headerlink" href="#project-root-folder" title="Permalink to this headline">¶</a></h3>
 <p>You really really should set the <em>root_dir</em> value when creating a project.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">project</span><span class="o">.</span><span class="n">root_dir</span><span class="o">=</span> <span class="s">&#39;N:/my_project&#39;</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">root_dir</span><span class="o">=</span> <span class="s1">&#39;N:/my_project&#39;</span>
 <span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Qshot has an extensive path template system, which uses the project&#8217;s root folder a lot. If <em>root_dir</em> isn&#8217;t set, you won&#8217;t be able to get the correct path to folders and shit.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot</span> <span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">import</span> <span class="nn">datetime</span> <span class="kn">as</span> <span class="nn">dt</span>
-<span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="kn">import</span> <span class="n">EditList</span>
-<span class="kn">import</span> <span class="nn">qshot.gui.thumbnail.filmstrip</span> <span class="kn">as</span> <span class="nn">filmstrip</span>
+<p>Qshot has an extensive path template system, which uses the project’s root folder a lot. If <em>root_dir</em> isn’t set, you won’t be able to get the correct path to folders and shit.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot</span> <span class="k">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">datetime</span> <span class="k">as</span> <span class="nn">dt</span>
+<span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="k">import</span> <span class="n">EditList</span>
+<span class="kn">import</span> <span class="nn">qshot.gui.thumbnail.filmstrip</span> <span class="k">as</span> <span class="nn">filmstrip</span>
 
 
-<span class="n">SEQNAME</span>   <span class="o">=</span> <span class="s">&#39;q005.0&#39;</span>
-<span class="n">VERSION_NAME</span>   <span class="o">=</span> <span class="s">&#39;v001&#39;</span>
-<span class="n">STEP</span> <span class="o">=</span> <span class="s">&#39;animatic2&#39;</span>
-<span class="n">EDL</span>       <span class="o">=</span> <span class="s">&quot;N:/solan2/editorial/publish/edl/</span><span class="si">%s</span><span class="s">_</span><span class="si">%s</span><span class="s">.edl&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">)</span>
-<span class="n">ROOT</span>      <span class="o">=</span> <span class="s">&#39;N:/solan2&#39;</span>
-<span class="n">IMSEQ_PATH</span><span class="o">=</span> <span class="s">&quot;editorial/animatic/{0}/{1}/{1}_</span><span class="si">%04d</span><span class="s">.</span><span class="si">%s</span><span class="s">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">STEP</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">)</span>
-<span class="n">IMSEQ_DEST</span><span class="o">=</span> <span class="s">&quot;editorial/animatic/{step}/{seqname}/{code}/{code}.</span><span class="si">%05d</span><span class="s">.</span><span class="si">%s</span><span class="s">&quot;</span>
-<span class="n">AUDIO</span>     <span class="o">=</span> <span class="s">&quot;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s">/audio/</span><span class="si">%s</span><span class="s">_</span><span class="si">%s</span><span class="s">.wav&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">,</span> <span class="s">&#39;v001&#39;</span><span class="p">)</span>
+<span class="n">SEQNAME</span>   <span class="o">=</span> <span class="s1">&#39;q005.0&#39;</span>
+<span class="n">VERSION_NAME</span>   <span class="o">=</span> <span class="s1">&#39;v001&#39;</span>
+<span class="n">STEP</span> <span class="o">=</span> <span class="s1">&#39;animatic2&#39;</span>
+<span class="n">EDL</span>       <span class="o">=</span> <span class="s2">&quot;N:/solan2/editorial/publish/edl/</span><span class="si">%s</span><span class="s2">_</span><span class="si">%s</span><span class="s2">.edl&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">)</span>
+<span class="n">ROOT</span>      <span class="o">=</span> <span class="s1">&#39;N:/solan2&#39;</span>
+<span class="n">IMSEQ_PATH</span><span class="o">=</span> <span class="s2">&quot;editorial/animatic/</span><span class="si">{0}</span><span class="s2">/</span><span class="si">{1}</span><span class="s2">/</span><span class="si">{1}</span><span class="s2">_</span><span class="si">%04d</span><span class="s2">.</span><span class="si">%s</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">STEP</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">)</span>
+<span class="n">IMSEQ_DEST</span><span class="o">=</span> <span class="s2">&quot;editorial/animatic/</span><span class="si">{step}</span><span class="s2">/</span><span class="si">{seqname}</span><span class="s2">/</span><span class="si">{code}</span><span class="s2">/</span><span class="si">{code}</span><span class="s2">.</span><span class="si">%05d</span><span class="s2">.</span><span class="si">%s</span><span class="s2">&quot;</span>
+<span class="n">AUDIO</span>     <span class="o">=</span> <span class="s2">&quot;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s2">/audio/</span><span class="si">%s</span><span class="s2">_</span><span class="si">%s</span><span class="s2">.wav&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">,</span> <span class="s1">&#39;v001&#39;</span><span class="p">)</span>
 
-<span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="kn">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Version</span>
-<span class="n">PROJECT</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s">&#39;solan2&#39;</span><span class="p">)</span>
+<span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Version</span>
+<span class="n">PROJECT</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;solan2&#39;</span><span class="p">)</span>
 <span class="n">SEQUENCE</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">PROJECT</span><span class="p">,</span>
                              <span class="n">Sequence</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="n">SEQNAME</span><span class="p">)</span>
 
@@ -212,39 +238,39 @@
 <span class="n">VERSIONS</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">SHOTS</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">cuts</span><span class="p">):</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">_s</span><span class="si">%03d</span><span class="s">.0&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
-    <span class="n">version</span> <span class="o">=</span> <span class="s">&#39;v001&#39;</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">_s</span><span class="si">%03d</span><span class="s1">.0&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">version</span> <span class="o">=</span> <span class="s1">&#39;v001&#39;</span>
 
     <span class="n">shot_args</span> <span class="o">=</span> <span class="p">{</span>
-       <span class="s">&#39;code&#39;</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span>
-       <span class="s">&#39;project&#39;</span><span class="p">:</span> <span class="n">PROJECT</span><span class="p">,</span>
-       <span class="s">&#39;sequence&#39;</span><span class="p">:</span> <span class="n">SEQUENCE</span><span class="p">,</span>
-       <span class="s">&#39;cut_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
-       <span class="s">&#39;cut_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-       <span class="s">&#39;edit_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
-       <span class="s">&#39;edit_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-       <span class="s">&#39;audio&#39;</span><span class="p">:</span> <span class="n">AUDIO</span><span class="p">,</span>
-       <span class="s">&#39;audio_offset&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span>
+       <span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span>
+       <span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="n">PROJECT</span><span class="p">,</span>
+       <span class="s1">&#39;sequence&#39;</span><span class="p">:</span> <span class="n">SEQUENCE</span><span class="p">,</span>
+       <span class="s1">&#39;cut_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
+       <span class="s1">&#39;cut_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+       <span class="s1">&#39;edit_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
+       <span class="s1">&#39;edit_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+       <span class="s1">&#39;audio&#39;</span><span class="p">:</span> <span class="n">AUDIO</span><span class="p">,</span>
+       <span class="s1">&#39;audio_offset&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span>
     <span class="p">}</span>
     <span class="n">SHOT</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="o">**</span><span class="n">shot_args</span><span class="p">)</span>
     <span class="n">SHOT</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
 
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="p">):</span>
-        <span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">ROOT</span><span class="p">,</span> <span class="n">IMSEQ_PATH</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s">&#39;jpg&#39;</span><span class="p">))</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">ROOT</span><span class="p">,</span> <span class="n">IMSEQ_PATH</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s1">&#39;jpg&#39;</span><span class="p">))</span>
         <span class="n">dest</span> <span class="o">=</span> <span class="n">IMSEQ_DEST</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">STEP</span><span class="p">,</span> <span class="n">seqname</span><span class="o">=</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="n">code</span><span class="p">)</span>
-        <span class="n">dest_path</span> <span class="o">=</span>  <span class="n">ROOT</span> <span class="o">+</span> <span class="s">&#39;/&#39;</span> <span class="o">+</span> <span class="n">dest</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s">&#39;jpg&#39;</span><span class="p">)</span>
+        <span class="n">dest_path</span> <span class="o">=</span>  <span class="n">ROOT</span> <span class="o">+</span> <span class="s1">&#39;/&#39;</span> <span class="o">+</span> <span class="n">dest</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s1">&#39;jpg&#39;</span><span class="p">)</span>
         <span class="n">source</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">dest_path</span><span class="p">)</span>
 
-    <span class="n">VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">_animatic2_</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">),</span>
+    <span class="n">VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">_animatic2_</span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">),</span>
                       <span class="n">name</span>          <span class="o">=</span> <span class="n">VERSION_NAME</span><span class="p">,</span>
-                      <span class="n">layer</span>         <span class="o">=</span> <span class="s">&#39;main&#39;</span><span class="p">,</span>
-                      <span class="n">master</span>        <span class="o">=</span> <span class="bp">True</span><span class="p">,</span>
+                      <span class="n">layer</span>         <span class="o">=</span> <span class="s1">&#39;main&#39;</span><span class="p">,</span>
+                      <span class="n">master</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
                       <span class="n">source_in</span>     <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
                       <span class="n">source_out</span>    <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
                       <span class="n">length</span>        <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_length</span><span class="p">,</span>
                       <span class="n">path_root</span>     <span class="o">=</span> <span class="n">ROOT</span><span class="p">,</span>
                       <span class="n">path_base</span>     <span class="o">=</span> <span class="n">dest</span><span class="p">,</span>
-                      <span class="n">step</span>          <span class="o">=</span> <span class="s">&#39;animatic2&#39;</span><span class="p">,</span>
+                      <span class="n">step</span>          <span class="o">=</span> <span class="s1">&#39;animatic2&#39;</span><span class="p">,</span>
                       <span class="n">shot</span>          <span class="o">=</span> <span class="n">SHOT</span><span class="p">,</span>
                       <span class="n">sequence</span>      <span class="o">=</span> <span class="n">SEQUENCE</span><span class="p">,</span>
                       <span class="n">project</span>       <span class="o">=</span> <span class="n">PROJECT</span><span class="p">,</span>
@@ -257,31 +283,31 @@
 
 <span class="n">submit_shots</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">SHOTS</span><span class="p">:</span>
-    <span class="n">filmstrip</span><span class="o">.</span><span class="n">do_filmstrip_lalala</span><span class="p">(</span><span class="s">&#39;solan2&#39;</span><span class="p">,</span> <span class="bp">True</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">,</span> <span class="bp">True</span><span class="p">)</span>
+    <span class="n">filmstrip</span><span class="o">.</span><span class="n">do_filmstrip_lalala</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
     <span class="n">submit_shots</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-        <span class="s">&#39;audio_offset_frames&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">audio_offset</span><span class="p">,</span>
-        <span class="s">&#39;audio&#39;</span><span class="p">:</span>          <span class="n">s</span><span class="o">.</span><span class="n">audio</span><span class="p">,</span>
-        <span class="s">&#39;cut_in&#39;</span><span class="p">:</span>         <span class="n">s</span><span class="o">.</span><span class="n">cut_in</span><span class="p">,</span>
-        <span class="s">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
-        <span class="s">&#39;edit_out&#39;</span><span class="p">:</span>       <span class="n">s</span><span class="o">.</span><span class="n">edit_out</span><span class="p">,</span>
-        <span class="s">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
-        <span class="s">&#39;image_sequence&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pathXX</span><span class="p">(),</span>
-        <span class="s">&#39;output_dir&#39;</span><span class="p">:</span>     <span class="s">&#39;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s">/shots/animatic2&#39;</span>  <span class="o">%</span> <span class="n">SEQNAME</span><span class="p">,</span>
-        <span class="s">&#39;output_name&#39;</span><span class="p">:</span>    <span class="s">&#39;</span><span class="si">%s</span><span class="s">_animatic2.mov&#39;</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">code</span><span class="p">})</span>
+        <span class="s1">&#39;audio_offset_frames&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">audio_offset</span><span class="p">,</span>
+        <span class="s1">&#39;audio&#39;</span><span class="p">:</span>          <span class="n">s</span><span class="o">.</span><span class="n">audio</span><span class="p">,</span>
+        <span class="s1">&#39;cut_in&#39;</span><span class="p">:</span>         <span class="n">s</span><span class="o">.</span><span class="n">cut_in</span><span class="p">,</span>
+        <span class="s1">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
+        <span class="s1">&#39;edit_out&#39;</span><span class="p">:</span>       <span class="n">s</span><span class="o">.</span><span class="n">edit_out</span><span class="p">,</span>
+        <span class="s1">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
+        <span class="s1">&#39;image_sequence&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pathXX</span><span class="p">(),</span>
+        <span class="s1">&#39;output_dir&#39;</span><span class="p">:</span>     <span class="s1">&#39;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s1">/shots/animatic2&#39;</span>  <span class="o">%</span> <span class="n">SEQNAME</span><span class="p">,</span>
+        <span class="s1">&#39;output_name&#39;</span><span class="p">:</span>    <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">_animatic2.mov&#39;</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">code</span><span class="p">})</span>
 
-<span class="kn">from</span> <span class="nn">qshot.apps.export_movie.export</span> <span class="kn">import</span> <span class="n">ExportMovies</span>
+<span class="kn">from</span> <span class="nn">qshot.apps.export_movie.export</span> <span class="k">import</span> <span class="n">ExportMovies</span>
 
 <span class="n">ex</span> <span class="o">=</span> <span class="n">ExportMovies</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
-             <span class="s">&#39;individual_files&#39;</span><span class="p">:</span> <span class="bp">True</span><span class="p">,</span>
-             <span class="s">&#39;rv_max_height&#39;</span><span class="p">:</span>    <span class="mi">720</span><span class="p">,</span>
-             <span class="s">&#39;rv_max_width&#39;</span><span class="p">:</span>     <span class="mi">1280</span><span class="p">,</span>
-             <span class="s">&#39;rv_outfps&#39;</span><span class="p">:</span>        <span class="mi">24</span><span class="p">,</span>
-             <span class="s">&#39;rv_outgamma&#39;</span><span class="p">:</span>      <span class="mf">0.8</span><span class="p">,</span>
-             <span class="s">&#39;rv_quality&#39;</span><span class="p">:</span>       <span class="mf">0.9</span><span class="p">,</span>
-             <span class="s">&#39;rv_rthreads&#39;</span><span class="p">:</span>      <span class="mi">6</span><span class="p">,</span>
-             <span class="s">&#39;sequence_filename&#39;</span><span class="p">:</span><span class="s">&#39;&#39;</span><span class="p">,</span>
-             <span class="s">&#39;sequence_path&#39;</span><span class="p">:</span>    <span class="s">&#39;&#39;</span><span class="p">,</span>
-             <span class="s">&#39;shots&#39;</span><span class="p">:</span>            <span class="n">submit_shots</span><span class="p">})</span>
+             <span class="s1">&#39;individual_files&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+             <span class="s1">&#39;rv_max_height&#39;</span><span class="p">:</span>    <span class="mi">720</span><span class="p">,</span>
+             <span class="s1">&#39;rv_max_width&#39;</span><span class="p">:</span>     <span class="mi">1280</span><span class="p">,</span>
+             <span class="s1">&#39;rv_outfps&#39;</span><span class="p">:</span>        <span class="mi">24</span><span class="p">,</span>
+             <span class="s1">&#39;rv_outgamma&#39;</span><span class="p">:</span>      <span class="mf">0.8</span><span class="p">,</span>
+             <span class="s1">&#39;rv_quality&#39;</span><span class="p">:</span>       <span class="mf">0.9</span><span class="p">,</span>
+             <span class="s1">&#39;rv_rthreads&#39;</span><span class="p">:</span>      <span class="mi">6</span><span class="p">,</span>
+             <span class="s1">&#39;sequence_filename&#39;</span><span class="p">:</span><span class="s1">&#39;&#39;</span><span class="p">,</span>
+             <span class="s1">&#39;sequence_path&#39;</span><span class="p">:</span>    <span class="s1">&#39;&#39;</span><span class="p">,</span>
+             <span class="s1">&#39;shots&#39;</span><span class="p">:</span>            <span class="n">submit_shots</span><span class="p">})</span>
 <span class="n">ex</span><span class="o">.</span><span class="n">submit</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -291,15 +317,18 @@
 
 
            </div>
+           <div class="articleComments">
+            
+           </div>
           </div>
           <footer>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="dragon.html" class="btn btn-neutral float-right" title="Stop Motion Workflow" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="submit_arnold.html" class="btn btn-neutral float-right" title="Submitting Renders" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="model.html" class="btn btn-neutral" title="Database Model Classes" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="model.html" class="btn btn-neutral" title="Database Model Classes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -308,12 +337,11 @@
 
   <div role="contentinfo">
     <p>
-    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
-  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
 
 </footer>
 
@@ -331,10 +359,11 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0_alpha_2',
+            VERSION:'3.0-beta30',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
-            HAS_SOURCE:  true
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
         };
     </script>
       <script type="text/javascript" src="../_static/jquery.js"></script>

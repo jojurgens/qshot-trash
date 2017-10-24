@@ -8,9 +8,11 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qpath &mdash; Qshot 3.0_alpha_2 documentation</title>
+  <title>QPath &mdash; Qshot 3.0-beta30 documentation</title>
   
 
+  
+  
   
   
 
@@ -30,10 +32,10 @@
   
 
   
-    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../index.html"/>
-        <link rel="up" title="Titorials" href="_tutorials.html"/>
-        <link rel="next" title="Qshot modules" href="../package_qshot.html"/>
-        <link rel="prev" title="EDL" href="edl.html"/> 
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -42,30 +44,32 @@
 
 <body class="wy-body-for-nav" role="document">
 
+   
   <div class="wy-grid-for-nav">
 
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-nav-search">
-        
-
-        
-          <a href="../index.html" class="icon icon-home"> Qshot
-        
-
-        
-        </a>
-
-        
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
           
-          
-            <div class="version">
-              3.0 alpha 2
-            </div>
-          
-        
 
-        
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -74,49 +78,46 @@
   </form>
 </div>
 
-        
-      </div>
+          
+        </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
-        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
           
-          
-              <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="_tutorials.html">Titorials</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="edl.html">EDL</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">qpath</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#unicode">Unicode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#rationale">Rationale</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#design">Design</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#jason-orendorff-path">Jason Orendorff path</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#qpath-vs-os-path">qpath vs os.path</a></li>
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
 </ul>
-</li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
 </ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qshot.html">Qshot modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qrender.html">QRender</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
 </ul>
 
+            
           
-        
+        </div>
       </div>
-      &nbsp;
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
 
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
-        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">Qshot</a>
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
       </nav>
 
 
@@ -129,28 +130,43 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <div role="navigation" aria-label="breadcrumbs navigation">
+
   <ul class="wy-breadcrumbs">
-    <li><a href="../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="_tutorials.html">Titorials</a> &raquo;</li>
-      
-    <li>qpath</li>
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+      <li>QPath</li>
+    
+    
       <li class="wy-breadcrumbs-aside">
         
-          
-            <a href="../_sources/text/qpath.txt" rel="nofollow"> View page source</a>
+            
+            <a href="../_sources/text/qpath.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
+    
   </ul>
+
+  
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
   <div class="section" id="qpath">
-<h1>qpath<a class="headerlink" href="#qpath" title="Permalink to this headline">¶</a></h1>
+<h1>QPath<a class="headerlink" href="#qpath" title="Permalink to this headline">¶</a></h1>
 <p>An object representing a filesystem path.</p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -162,59 +178,59 @@
 <li><a class="reference internal" href="#qpath-vs-os-path" id="id6">qpath vs os.path</a></li>
 </ul>
 </div>
-<p><tt class="docutils literal"><span class="pre">qpath</span></tt> is an object-oriented front end to the file/directory functions scattered throughout several Python library modules.</p>
-<p><tt class="docutils literal"><span class="pre">qpath</span></tt> is based on the popular <tt class="docutils literal"><span class="pre">path</span></tt> module by Jason Orendorff (with stiff from other, similar packages thrown in).</p>
-<p>A <tt class="docutils literal"><span class="pre">qpath.Path</span></tt> object is a unicode instance that can be passed to any function that takes a file path string, such as <tt class="docutils literal"><span class="pre">os.path</span></tt>. This means that it can be treated as a unicode string AND as a full Python object at the same time.</p>
-<p>Using <tt class="docutils literal"><span class="pre">qpath</span></tt> often makes for much more readable - and therefore maintainable -code than <tt class="docutils literal"><span class="pre">os.path</span></tt>. For example...:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="k">if</span> <span class="n">imgpath</span><span class="o">.</span><span class="n">ext</span> <span class="o">==</span> <span class="s">&#39;jpg&#39;</span><span class="p">:</span>
+<p><code class="docutils literal"><span class="pre">qpath</span></code> is an object-oriented front end to the file/directory functions scattered throughout several Python library modules.</p>
+<p><code class="docutils literal"><span class="pre">qpath</span></code> is based on the popular <code class="docutils literal"><span class="pre">path</span></code> module by Jason Orendorff (with stiff from other, similar packages thrown in).</p>
+<p>A <code class="docutils literal"><span class="pre">qpath.Path</span></code> object is a unicode instance that can be passed to any function that takes a file path string, such as <code class="docutils literal"><span class="pre">os.path</span></code>. This means that it can be treated as a unicode string AND as a full Python object at the same time.</p>
+<p>Using <code class="docutils literal"><span class="pre">qpath</span></code> often makes for much more readable - and therefore maintainable -code than <code class="docutils literal"><span class="pre">os.path</span></code>. For example…:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">imgpath</span><span class="o">.</span><span class="n">ext</span> <span class="o">==</span> <span class="s1">&#39;jpg&#39;</span><span class="p">:</span>
     <span class="n">jpegdecode</span><span class="p">(</span><span class="n">imgpath</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Is better than:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitexit</span><span class="p">(</span><span class="n">imgpath</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s">&#39;jpg&#39;</span><span class="p">:</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitexit</span><span class="p">(</span><span class="n">imgpath</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;jpg&#39;</span><span class="p">:</span>
     <span class="n">jpegdecode</span><span class="p">(</span><span class="n">imgpath</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>instead of <tt class="docutils literal"><span class="pre">os.path</span></tt></p>
+<p>instead of <code class="docutils literal"><span class="pre">os.path</span></code></p>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
-<p class="last">An object oriented approach to file system paths - such as <tt class="docutils literal"><span class="pre">qpath</span></tt> and Orendorff&#8217;s <tt class="docutils literal"><span class="pre">path</span></tt> was proposed as part of Python&#8217;s standard library, but was rejected. See <strong>PEP355</strong> for more: <a class="reference external" href="http://www.python.org/dev/peps/pep-0355/">http://www.python.org/dev/peps/pep-0355/</a>. Parts of this document has been taken from the PEP355 proposal.</p>
+<p class="last">An object oriented approach to file system paths - such as <code class="docutils literal"><span class="pre">qpath</span></code> and Orendorff’s <code class="docutils literal"><span class="pre">path</span></code> was proposed as part of Python’s standard library, but was rejected. See <strong>PEP355</strong> for more: <a class="reference external" href="http://www.python.org/dev/peps/pep-0355/">http://www.python.org/dev/peps/pep-0355/</a>. Parts of this document has been taken from the PEP355 proposal.</p>
 </div>
 <div class="section" id="examples">
 <h2><a class="toc-backref" href="#id1">Examples</a><a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></h2>
 <p>A path object behaves just like a unicode string:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">os</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qpath</span> <span class="kn">import</span> <span class="n">Path</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">print</span> <span class="n">Path</span><span class="p">(</span><span class="s">&#39;c:/unittest/example/file1.txt&#39;</span><span class="p">)</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">os</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qpath</span> <span class="k">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c:/unittest/example/file1.txt&#39;</span><span class="p">)</span>
 <span class="go">u&#39;c:/unittest/example/file.txt&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">&#39;c:/unittest/&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="s">&#39;example/file2.txt&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c:/unittest/&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="s1">&#39;example/file2.txt&#39;</span>
 <span class="go">Path(u&#39;c:/unittest/example/file.txt&#39;)</span>
 </pre></div>
 </div>
 <p>But it is also a Python object with dozens of methods:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">&#39;c:/unittest/&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">files</span><span class="p">()</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c:/unittest/&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">files</span><span class="p">()</span>
 <span class="go">[Path(u&#39;c:/unittest/example/file1.txt&#39;), Path(u&#39;c:/unittest/example/file1.txt&#39;)]</span>
 </pre></div>
 </div>
-<p>A lot of methods are identical, or close to, the equivalent <tt class="docutils literal"><span class="pre">os.path</span></tt> function.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">&#39;c:/unittest/example/file.txt&#39;</span><span class="p">)</span>
+<p>A lot of methods are identical, or close to, the equivalent <code class="docutils literal"><span class="pre">os.path</span></code> function.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c:/unittest/example/file.txt&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
 <span class="go">u&#39;c:/unittest/example&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">&#39;c:/unittest/example&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c:/unittest/example&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
 <span class="go">u&#39;c:/unittest/example&#39;</span>
 <span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="s">&#39;c:</span><span class="se">\\</span><span class="s">/</span><span class="se">\\</span><span class="s">\unittest//)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="s1">&#39;c:</span><span class="se">\\</span><span class="s1">/</span><span class="se">\\</span><span class="s1">\unittest//)</span>
 <span class="go">u&#39;file.txt&#39;</span>
 <span class="gp">...</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">os</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="s">r&#39;c:</span><span class="se">\\</span><span class="s">/</span><span class="se">\\</span><span class="s">\unittest//&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;c:</span><span class="se">\\</span><span class="s1">/</span><span class="se">\\</span><span class="s1">\unittest//&#39;</span><span class="p">)</span>
 <span class="go">&#39;c:\\unittest&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">r&#39;c:</span><span class="se">\\</span><span class="s">/</span><span class="se">\\</span><span class="s">\unittest//&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">normpath</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;c:</span><span class="se">\\</span><span class="s1">/</span><span class="se">\\</span><span class="s1">\unittest//&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">normpath</span><span class="p">()</span>
 <span class="go">Path(u&#39;c:/unittest&#39;)</span>
 </pre></div>
 </div>
 <p>All methods returns the path object itself, or a new path object, so method chaining is possible. For example, you can write a ridiculously long command such as this:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">&#39;c&#39;</span><span class="p">,</span> <span class="s">&#39;unittest&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span><span class="o">.</span><span class="n">mkfile</span><span class="p">(</span><span class="s">&#39;happyFile.txt&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;abc&#39;</span><span class="p">)</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c&#39;</span><span class="p">,</span> <span class="s1">&#39;unittest&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span><span class="o">.</span><span class="n">mkfile</span><span class="p">(</span><span class="s1">&#39;happyFile.txt&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span>
 <span class="go">Path(u&#39;c/unittest/happyFile.txt&#39;)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
@@ -227,14 +243,14 @@
 <div class="section" id="unicode">
 <h2><a class="toc-backref" href="#id2">Unicode</a><a class="headerlink" href="#unicode" title="Permalink to this headline">¶</a></h2>
 <p>We try to support unicode characters as much as possible.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">u&#39;C:/unittest/e?cr????????&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="sa">u</span><span class="s1">&#39;C:/unittest/e?cr????????&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
 <span class="go">Path(u&#39;C:/unittest/e\u0161cr\u017e\xfd\xe1\xed\xe9\xe6\xf8\xe5&#39;)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">u&#39;C:/unittest/e?cr????????&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="sa">u</span><span class="s1">&#39;C:/unittest/e?cr????????&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
 <span class="go">True</span>
 </pre></div>
 </div>
-<p>You may get errors when trying to print weird characters, though. We&#8217;ll fix that in the future.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span>
+<p>You may get errors when trying to print weird characters, though. We’ll fix that in the future.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span>
 <span class="go">Path(u&#39;C:/unittest/e\u0161cr\u017e\xfd\xe1\xed\xe9\xe6\xf8\xe5&#39;)</span>
 </pre></div>
 </div>
@@ -258,9 +274,9 @@ scattered over half a dozen modules for handling paths.  This
 makes it hard for newbies and experienced developers to to choose
 the right method.</p>
 <blockquote>
-<div><p>The <tt class="docutils literal"><span class="pre">qpath.Path</span></tt> class provides the following enhancements over the current common practice:</p>
+<div><p>The <code class="docutils literal"><span class="pre">qpath.Path</span></code> class provides the following enhancements over the current common practice:</p>
 <ul class="simple">
-<li>One &#8220;unified&#8221; object provides all functionality from previous functions.</li>
+<li>One “unified” object provides all functionality from previous functions.</li>
 <li>Subclassability - the qpath object can be extended to support paths other than filesystem paths.  The programmer does not need to learn a new API, but can reuse his or her knowledge of qpath to deal with the extended class.</li>
 <li>With all related functionality in one place, the right approach is easier to learn as one does not have to hunt through many different modules for the right functions.</li>
 <li>Python is an object oriented language.  Just like files, datetimes and sockets are objects so are paths, they are not merely strings to be passed to functions.  qpath objects is inherently a pythonic idea.</li>
@@ -273,9 +289,9 @@ the right method.</p>
 <blockquote>
 <div><p>The following points summarize the design:</p>
 <ul class="simple">
-<li><tt class="docutils literal"><span class="pre">qpath</span></tt> extends from unicode (on Windows) or string, so all code which expects string pathnames need not be modified and no existing code will break.</li>
-<li>A <tt class="docutils literal"><span class="pre">qpath</span></tt> object can be created either by using the classmethod <tt class="docutils literal"><span class="pre">qpath.cwd</span></tt>, by instantiating the class with a string representing a path or by using the default constructor which is equivalent to <tt class="docutils literal"><span class="pre">qpath</span></tt> (&#8221;.&#8221;).</li>
-<li><tt class="docutils literal"><span class="pre">qpath</span></tt> provides common pathname manipulation, pattern expansion, pattern matching and other high-level file operations including copying.  Basically <tt class="docutils literal"><span class="pre">qpath</span></tt> provides everything path-related except the manipulation of file contents, for which file objects are better suited.</li>
+<li><code class="docutils literal"><span class="pre">qpath</span></code> extends from unicode (on Windows) or string, so all code which expects string pathnames need not be modified and no existing code will break.</li>
+<li>A <code class="docutils literal"><span class="pre">qpath</span></code> object can be created either by using the classmethod <code class="docutils literal"><span class="pre">qpath.cwd</span></code>, by instantiating the class with a string representing a path or by using the default constructor which is equivalent to <code class="docutils literal"><span class="pre">qpath</span></code> (“.”).</li>
+<li><code class="docutils literal"><span class="pre">qpath</span></code> provides common pathname manipulation, pattern expansion, pattern matching and other high-level file operations including copying.  Basically <code class="docutils literal"><span class="pre">qpath</span></code> provides everything path-related except the manipulation of file contents, for which file objects are better suited.</li>
 <li>Platform incompatibilities are dealt with by not instantiating system specific methods.</li>
 <li>TODO: Platform specific incompatibilities can be overridden by specifying which platform to use, so one can work with Windows paths while on Linux, and vice versa.</li>
 </ul>
@@ -283,15 +299,15 @@ the right method.</p>
 </div>
 <div class="section" id="jason-orendorff-path">
 <h2><a class="toc-backref" href="#id5">Jason Orendorff path</a><a class="headerlink" href="#jason-orendorff-path" title="Permalink to this headline">¶</a></h2>
-<p><tt class="docutils literal"><span class="pre">qpath</span></tt> is based on the popular <tt class="docutils literal"><span class="pre">path</span></tt> module by Jason Orendorff, with some stuff from <tt class="docutils literal"><span class="pre">unipath</span></tt> by Mike Orr - as well as a few other packages - thrown in as well.</p>
-<p><tt class="docutils literal"><span class="pre">qpath</span></tt> has a lot more to offer than Orendorff&#8217;s <tt class="docutils literal"><span class="pre">path.py</span></tt>.</p>
+<p><code class="docutils literal"><span class="pre">qpath</span></code> is based on the popular <code class="docutils literal"><span class="pre">path</span></code> module by Jason Orendorff, with some stuff from <code class="docutils literal"><span class="pre">unipath</span></code> by Mike Orr - as well as a few other packages - thrown in as well.</p>
+<p><code class="docutils literal"><span class="pre">qpath</span></code> has a lot more to offer than Orendorff’s <code class="docutils literal"><span class="pre">path.py</span></code>.</p>
 <blockquote>
 <div><ul class="simple">
-<li>Better support for method chaining - returned values are always <tt class="docutils literal"><span class="pre">Path</span></tt> objects.</li>
+<li>Better support for method chaining - returned values are always <code class="docutils literal"><span class="pre">Path</span></code> objects.</li>
 <li>More robust metods for - among other things - walking directories, reading and writing files, moving and copying files, and handling file creation and modification dates.</li>
 <li>Fairly extensive unit tests.</li>
 <li>Support for handling sequences of numbered files (such as renders from 3d production software).</li>
-<li>Get file creation/modified date as <tt class="docutils literal"><span class="pre">str</span></tt> or <tt class="docutils literal"><span class="pre">datetime</span></tt>.</li>
+<li>Get file creation/modified date as <code class="docutils literal"><span class="pre">str</span></code> or <code class="docutils literal"><span class="pre">datetime</span></code>.</li>
 <li>Otional subclass implementations for handling different file types - for example video or image files, and files from Maya and Nuke.</li>
 </ul>
 </div></blockquote>
@@ -299,19 +315,378 @@ the right method.</p>
 <div class="section" id="qpath-vs-os-path">
 <h2><a class="toc-backref" href="#id6">qpath vs os.path</a><a class="headerlink" href="#qpath-vs-os-path" title="Permalink to this headline">¶</a></h2>
 <blockquote>
-<div></div></blockquote>
+<div><table border="1" class="docutils">
+<colgroup>
+<col width="27%" />
+<col width="73%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">str()</span></code></td>
+<td>Property. Returns path as unicode string.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">str()</span></code></td>
+<td>Property. Returns path as unicode string.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">chdir()</span></code></td>
+<td>Hmmm…</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">mkdir()</span></code></td>
+<td>Creates a directory, including missing parent folders.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">mkfile()</span></code></td>
+<td>Creates a file, including missing parent folders.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">remove()</span></code></td>
+<td>Remove a file.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">rmdir()</span></code></td>
+<td>Remove a directory, including its subfolders. Too much magic.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">guessType()</span></code></td>
+<td>Tries to guess if Path is a file or folder, without checking on disc.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">older()</span></code></td>
+<td>Compares last save date of two files. <code class="docutils literal"><span class="pre">True</span></code> if self is older.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">newer()</span></code></td>
+<td>Compares last save date of two files. <code class="docutils literal"><span class="pre">True</span></code> if self is newer.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">same()</span></code></td>
+<td>Compares two files. Can compare by date, size and/or content.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">created()</span></code></td>
+<td>Returns creation time of the file as a TimeFloat object.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">accessed()</span></code></td>
+<td>Returns last access time time of the file as a TimeFloat object.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">modified()</span></code></td>
+<td>Returns last modified time of the file as a TimeFloat object.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">set_time()</span></code></td>
+<td>Sets file’s creation, modified and/or accessed dates.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">shortcut()</span></code></td>
+<td>Windows: Create a shortcut. Requires PyWin32.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">zip()</span></code></td>
+<td>Zip given list of files to zip archive using <code class="docutils literal"><span class="pre">self</span></code> as zip file path.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">copy()</span></code></td>
+<td>Copy a file. Same as shutil.copy2, but has different options when target exists.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">append_random()</span></code></td>
+<td>List files in a directory and its subdirectories.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">append_date()</span></code></td>
+<td>Appends date to file name.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">suffix()</span></code></td>
+<td>Return lowercase file extension without dot.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">replace()</span></code></td>
+<td>Replace first string with second in path. Returns a new path object.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">slash()</span></code></td>
+<td>Returns file size formatted as <code class="docutils literal"><span class="pre">14kb</span></code>, <code class="docutils literal"><span class="pre">2mb</span></code>, etc.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">splitnum()</span></code></td>
+<td>Splits a path by path, file number, extension.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">open()</span></code></td>
+<td>Open file for read or write. Creates the file if it doesnt exist.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">read()</span></code></td>
+<td>Returns file contents, including pickles.</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
 <p><strong>Decrepated Orendorrf/os methods</strong></p>
 <p>Incomplete list.</p>
 <blockquote>
-<div></div></blockquote>
+<div><table border="1" class="docutils">
+<colgroup>
+<col width="18%" />
+<col width="82%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">getcwd</span></code></td>
+<td>Return the current working directory as a path object.</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">atime</span></code></td>
+<td>Last access time of the file.</td>
+</tr>
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">getatime</span></code></td>
+<td>Last access time of the file.</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">ctime</span></code></td>
+<td>Creation time of the file.</td>
+</tr>
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">getctime</span></code></td>
+<td>Creation time of the file.</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">getmtime</span></code></td>
+<td>Last modification time of a file.</td>
+</tr>
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">mtime</span></code></td>
+<td>Last modification time of a file.</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">getsize</span></code></td>
+<td>Return the size of a file, reported by os.stat()</td>
+</tr>
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">splitdrive</span></code></td>
+<td>Return the size of a file, reported by os.stat()</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">chmod</span></code></td>
+<td>os.chmod</td>
+</tr>
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">joinpath</span></code></td>
+<td>Join two or more path components, adding a separator character if needed.</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">dirname</span></code></td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="docutils literal"><span class="pre">basename</span></code></td>
+<td>Returns the final component of a pathname</td>
+</tr>
+<tr class="row-even"><td><code class="docutils literal"><span class="pre">splitext</span></code></td>
+<td>Returns the final component of a pathname</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
 <dl class="docutils">
 <dt><strong>Orendorff path:</strong></dt>
-<dd></dd>
+<dd><table border="1" class="first last docutils">
+<colgroup>
+<col width="21%" />
+<col width="13%" />
+<col width="66%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">__add__()</span></code></td>
+<td>&#160;</td>
+<td>Adding a path and a string yields a path.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">__div__()</span></code></td>
+<td>&#160;</td>
+<td>Join two path components, adding a separator character if needed.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">abspath()</span></code></td>
+<td>os.path.abspath</td>
+<td>Return the absolute version of a path.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">access()</span></code></td>
+<td>os.access</td>
+<td>True if current user has access to this path.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">dirname()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">drive()</span></code></td>
+<td>&#160;</td>
+<td>Property. The drive specifier, for example ‘C:’.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">exists()</span></code></td>
+<td>&#160;</td>
+<td>Test whether a path exists</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">expand()</span></code></td>
+<td>&#160;</td>
+<td>Clean up a filename by calling expandvars, expanduser, and normpath on it.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">expanduser()</span></code></td>
+<td>os.path.expanduser</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">expandvars()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">ext()</span></code></td>
+<td>&#160;</td>
+<td>Property. The file extension, for example ‘.py’.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">get_owner()</span></code></td>
+<td>&#160;</td>
+<td>Return the name of the owner of this file or directory.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">getcwd()</span></code></td>
+<td>&#160;</td>
+<td>Return the current working directory as a path object.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">glob()</span></code></td>
+<td>&#160;</td>
+<td>Return a list of path objects that match the pattern.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">isabs()</span></code></td>
+<td>&#160;</td>
+<td>Test whether a path is absolute</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">isdir()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">isfile()</span></code></td>
+<td>&#160;</td>
+<td>Test whether a path is a regular file</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">islink()</span></code></td>
+<td>&#160;</td>
+<td>Test for symbolic link. On WindowsNT/95 always returns false</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">ismount()</span></code></td>
+<td>&#160;</td>
+<td>Test whether a path is a mount point (defined as root of drive)</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">lstat()</span></code></td>
+<td>&#160;</td>
+<td>Like path.stat(), but do not follow symbolic links.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">makedirs()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">name()</span></code></td>
+<td>&#160;</td>
+<td>Property. The name of this file or directory without the full path. `</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">stem()</span></code></td>
+<td>&#160;</td>
+<td>Property. The same as path.name, but with one file extension stripped off.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">normcase()</span></code></td>
+<td>os_path.normcase</td>
+<td>Makes all characters lowercase and all slashes into backslashes.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">normpath()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">owner()</span></code></td>
+<td>&#160;</td>
+<td>Property. Name of the owner of this file or directory.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">parent()</span></code></td>
+<td>&#160;</td>
+<td>Property. This path’s parent directory, as a new path object. `</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">realpath()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">relpath()</span></code></td>
+<td>&#160;</td>
+<td>Return this path as a relative path, from the current working directory.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">relpathto()</span></code></td>
+<td>&#160;</td>
+<td>Return a relative path from self to dest.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">removedirs()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">rename()</span></code></td>
+<td>&#160;</td>
+<td>Renames file. Result is put in working dir.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">renames()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">rmdir()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">size()</span></code></td>
+<td>&#160;</td>
+<td>Property. Size of the file, in bytes.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">splitall()</span></code></td>
+<td>&#160;</td>
+<td>Return a list of the path components in this path.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">splitdrive()</span></code></td>
+<td>&#160;</td>
+<td>Return (p.drive, &lt;the rest of p&gt;).</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">splitext()</span></code></td>
+<td>&#160;</td>
+<td>Split the filename extension from this path and return the two parts.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">splitpath()</span></code></td>
+<td>&#160;</td>
+<td>Return (p.parent, p.name).</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">splitunc()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">startfile()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">stat()</span></code></td>
+<td>&#160;</td>
+<td>Perform a stat() system call on this path.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">stripext()</span></code></td>
+<td>&#160;</td>
+<td>Remove one file extension from the path.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">touch()</span></code></td>
+<td>&#160;</td>
+<td>Set the access/modified times of this file to the current time.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">uncshare()</span></code></td>
+<td>&#160;</td>
+<td>Property. The UNC mount point for this path.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">unlink()</span></code></td>
+<td>&#160;</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">utime()</span></code></td>
+<td>&#160;</td>
+<td>Set the access and modified times of this file.</td>
+</tr>
+</tbody>
+</table>
+</dd>
 </dl>
-<p><tt class="xref py py-mod docutils literal"><span class="pre">qpath_read_write</span></tt> (Read/write operations):</p>
+<p><code class="xref py py-mod docutils literal"><span class="pre">qpath_read_write</span></code> (Read/write operations):</p>
 <blockquote>
-<div></div></blockquote>
-<p><tt class="xref py py-mod docutils literal"><span class="pre">qpath_walk_list</span></tt> (List/walk operations):</p>
+<div><table border="1" class="docutils">
+<colgroup>
+<col width="30%" />
+<col width="70%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">lines()</span></code></td>
+<td>Open this file, read all lines, return them in a list.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">open()</span></code></td>
+<td>Open this file.  Return a file object.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">text()</span></code></td>
+<td>Open this file, read it in, return the content as a string.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">write_lines()</span></code></td>
+<td>Write the given lines of text to this file.</td>
+</tr>
+<tr class="row-odd"><td><code class="xref py py-meth docutils literal"><span class="pre">write_text()</span></code></td>
+<td>Write the given text to this file.</td>
+</tr>
+<tr class="row-even"><td><code class="xref py py-meth docutils literal"><span class="pre">read_md5()</span></code></td>
+<td>Calculate the md5 hash for this file.</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<p><code class="xref py py-mod docutils literal"><span class="pre">qpath_walk_list</span></code> (List/walk operations):</p>
 <blockquote>
 <div></div></blockquote>
 </div>
@@ -319,29 +694,22 @@ the right method.</p>
 
 
            </div>
+           <div class="articleComments">
+            
+           </div>
           </div>
           <footer>
-  
-    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="../package_qshot.html" class="btn btn-neutral float-right" title="Qshot modules" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
-      
-      
-        <a href="edl.html" class="btn btn-neutral" title="EDL" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
-      
-    </div>
   
 
   <hr/>
 
   <div role="contentinfo">
     <p>
-    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
-  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
 
 </footer>
 
@@ -359,10 +727,11 @@ the right method.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0_alpha_2',
+            VERSION:'3.0-beta30',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
-            HAS_SOURCE:  true
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
         };
     </script>
       <script type="text/javascript" src="../_static/jquery.js"></script>

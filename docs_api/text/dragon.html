@@ -8,9 +8,11 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Stop Motion Workflow &mdash; Qshot 3.0_alpha_2 documentation</title>
+  <title>Stop Motion Workflow &mdash; Qshot 3.0-beta30 documentation</title>
   
 
+  
+  
   
   
 
@@ -30,10 +32,10 @@
   
 
   
-    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../index.html"/>
-        <link rel="up" title="Titorials" href="_tutorials.html"/>
-        <link rel="next" title="EDL" href="edl.html"/>
-        <link rel="prev" title="Cookbook" href="cookbook.html"/> 
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -42,30 +44,32 @@
 
 <body class="wy-body-for-nav" role="document">
 
+   
   <div class="wy-grid-for-nav">
 
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-nav-search">
-        
-
-        
-          <a href="../index.html" class="icon icon-home"> Qshot
-        
-
-        
-        </a>
-
-        
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
           
-          
-            <div class="version">
-              3.0 alpha 2
-            </div>
-          
-        
 
-        
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -74,46 +78,46 @@
   </form>
 </div>
 
-        
-      </div>
+          
+        </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
-        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
           
-          
-              <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="_tutorials.html">Titorials</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">Stop Motion Workflow</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#audio">Audio</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#x-sheets">X-Sheets</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#functions">Functions</a></li>
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
 </ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="edl.html">EDL</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html">qpath</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
 </ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qshot.html">Qshot modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qrender.html">QRender</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
 </ul>
 
+            
           
-        
+        </div>
       </div>
-      &nbsp;
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
 
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
-        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">Qshot</a>
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
       </nav>
 
 
@@ -126,21 +130,36 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <div role="navigation" aria-label="breadcrumbs navigation">
+
   <ul class="wy-breadcrumbs">
-    <li><a href="../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="_tutorials.html">Titorials</a> &raquo;</li>
-      
-    <li>Stop Motion Workflow</li>
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+      <li>Stop Motion Workflow</li>
+    
+    
       <li class="wy-breadcrumbs-aside">
         
-          
-            <a href="../_sources/text/dragon.txt" rel="nofollow"> View page source</a>
+            
+            <a href="../_sources/text/dragon.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
+    
   </ul>
+
+  
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
@@ -148,7 +167,7 @@
             
   <div class="section" id="stop-motion-workflow">
 <h1>Stop Motion Workflow<a class="headerlink" href="#stop-motion-workflow" title="Permalink to this headline">¶</a></h1>
-<p>For each step here, we first explain how to do something through Qshot&#8217;s gui.
+<p>For each step here, we first explain how to do something through Qshot’s gui.
 Then we show the corresponding Python code to achieve the same result.</p>
 <div class="section" id="audio">
 <h2>Audio<a class="headerlink" href="#audio" title="Permalink to this headline">¶</a></h2>
@@ -158,23 +177,23 @@ Then we show the corresponding Python code to achieve the same result.</p>
 10 frames head and tail.</p>
 <p><strong>BUG</strong> - audio is 44khz - should be 48</p>
 <p><strong>Qshot:</strong> Select a sequence in the Sequence page, then push the <em>Create Audio</em> button in the DragonFrame tab.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragon.solan_audio</span> <span class="kn">as</span> <span class="nn">audio</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">audio</span><span class="o">.</span><span class="n">main</span><span class="p">(</span><span class="s">&#39;solan2&#39;</span><span class="p">,</span> <span class="s">&#39;q001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragon.solan_audio</span> <span class="k">as</span> <span class="nn">audio</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">audio</span><span class="o">.</span><span class="n">main</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="go">[&#39;N:/solan2/editorial/sequences/q001.0/audio/shots/q001.0_s001.0_v001_0-54_h0_t10.wav&#39;,</span>
 <span class="go">   &#39;N:/solan2/editorial/sequences/q001.0/audio/shots/q001.0_s001.0_v002_55-101_h6_t10.wav&#39;]</span>
 </pre></div>
 </div>
-<p>To export audio for individual shots, use <tt class="docutils literal"><span class="pre">export_shot_audio()</span></tt>:</p>
-<div class="highlight-python"><div class="highlight"><pre>def export_callback(message_type, message, path): # optional
-   print &#39;%s: %s\n%s&#39; % (message_type, message, path)
+<p>To export audio for individual shots, use <code class="docutils literal"><span class="pre">export_shot_audio()</span></code>:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">export_callback</span><span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span> <span class="c1"># optional</span>
+   <span class="nb">print</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">: </span><span class="si">%s</span><span class="se">\n</span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
 
-import qshot.programs.dragon.solan_audio as audio
-audio.export_shot_audio(audio_seq  = &#39;PROJECTDIR/editorial/sequences/SEQ/audio/SEQ.wav&#39;,
-                        audio_shot = &#39;PROJECTDIR/editorial/sequences/SEQ/audio/shots/SHOT_v001.wav&#39;,
-                        start = 0,
-                        length_audio = 111,
-                        offset_sec = -121.541,)
-                        callback = export_callback)
+<span class="kn">import</span> <span class="nn">qshot.programs.dragon.solan_audio</span> <span class="k">as</span> <span class="nn">audio</span>
+<span class="n">audio</span><span class="o">.</span><span class="n">export_shot_audio</span><span class="p">(</span><span class="n">audio_seq</span>  <span class="o">=</span> <span class="s1">&#39;PROJECTDIR/editorial/sequences/SEQ/audio/SEQ.wav&#39;</span><span class="p">,</span>
+                        <span class="n">audio_shot</span> <span class="o">=</span> <span class="s1">&#39;PROJECTDIR/editorial/sequences/SEQ/audio/shots/SHOT_v001.wav&#39;</span><span class="p">,</span>
+                        <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                        <span class="n">length_audio</span> <span class="o">=</span> <span class="mi">111</span><span class="p">,</span>
+                        <span class="n">offset_sec</span> <span class="o">=</span> <span class="o">-</span><span class="mf">121.541</span><span class="p">,)</span>
+                        <span class="n">callback</span> <span class="o">=</span> <span class="n">export_callback</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -189,14 +208,14 @@ folder.</p>
 <p><strong>Qshot:</strong> Right click a sequence in the Sequence page and select <em>Create
 X-Sheet</em>. The audio will be generated first for all shots in the sequence,
 then the x-sheets.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragonframe.commands</span> <span class="kn">as</span> <span class="nn">dragon</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cr</span><span class="o">.</span><span class="n">create_xsheet</span><span class="p">(</span><span class="s">&#39;solan2&#39;</span><span class="p">,</span> <span class="s">&#39;q001.0&#39;</span><span class="p">,</span> <span class="s">&#39;q001.0_s001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragonframe.commands</span> <span class="k">as</span> <span class="nn">dragon</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cr</span><span class="o">.</span><span class="n">create_xsheet</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0_s001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="go">&#39;N:/solan2/footage/q001.0/xsheet/q001.0_xsheet&#39;]</span>
 </pre></div>
 </div>
 <p>The xsheet project contains one take for each shot:</p>
-<div class="highlight-python"><div class="highlight"><pre>N:/solan2/footage/q002.0/xsheets/xsheet_q002.0.dgn/xsheet_q002.0_Take_s001-0
-N:/solan2/footage/q002.0/xsheets/xsheet_q002.0.dgn/xsheet_q002.0_Take_s002-0
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">N</span><span class="p">:</span><span class="o">/</span><span class="n">solan2</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mf">0.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mi">0</span><span class="n">_Take_s001</span><span class="o">-</span><span class="mi">0</span>
+<span class="n">N</span><span class="p">:</span><span class="o">/</span><span class="n">solan2</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mf">0.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mi">0</span><span class="n">_Take_s002</span><span class="o">-</span><span class="mi">0</span>
 </pre></div>
 </div>
 </div>
@@ -240,7 +259,7 @@ N:/solan2/footage/q002.0/xsheets/xsheet_q002.0.dgn/xsheet_q002.0_Take_s002-0
 </tr>
 <tr class="row-even"><td>overwrite</td>
 <td>bool</td>
-<td>Overwrite existing files, or raise OSError if <tt class="docutils literal"><span class="pre">False</span></tt> and file exists</td>
+<td>Overwrite existing files, or raise OSError if <code class="docutils literal"><span class="pre">False</span></code> and file exists</td>
 </tr>
 </tbody>
 </table>
@@ -249,29 +268,22 @@ N:/solan2/footage/q002.0/xsheets/xsheet_q002.0.dgn/xsheet_q002.0_Take_s002-0
 
 
            </div>
+           <div class="articleComments">
+            
+           </div>
           </div>
           <footer>
-  
-    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="edl.html" class="btn btn-neutral float-right" title="EDL" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
-      
-      
-        <a href="cookbook.html" class="btn btn-neutral" title="Cookbook" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
-      
-    </div>
   
 
   <hr/>
 
   <div role="contentinfo">
     <p>
-    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
-  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
 
 </footer>
 
@@ -289,10 +301,11 @@ N:/solan2/footage/q002.0/xsheets/xsheet_q002.0.dgn/xsheet_q002.0_Take_s002-0
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0_alpha_2',
+            VERSION:'3.0-beta30',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
-            HAS_SOURCE:  true
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
         };
     </script>
       <script type="text/javascript" src="../_static/jquery.js"></script>

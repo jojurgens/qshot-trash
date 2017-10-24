@@ -8,9 +8,11 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>EDL &mdash; Qshot 3.0_alpha_2 documentation</title>
+  <title>EDL &mdash; Qshot 3.0-beta30 documentation</title>
   
 
+  
+  
   
   
 
@@ -30,10 +32,10 @@
   
 
   
-    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../index.html"/>
-        <link rel="up" title="Titorials" href="_tutorials.html"/>
-        <link rel="next" title="qpath" href="qpath.html"/>
-        <link rel="prev" title="Stop Motion Workflow" href="dragon.html"/> 
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -42,30 +44,32 @@
 
 <body class="wy-body-for-nav" role="document">
 
+   
   <div class="wy-grid-for-nav">
 
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-nav-search">
-        
-
-        
-          <a href="../index.html" class="icon icon-home"> Qshot
-        
-
-        
-        </a>
-
-        
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
           
-          
-            <div class="version">
-              3.0 alpha 2
-            </div>
-          
-        
 
-        
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -74,52 +78,46 @@
   </form>
 </div>
 
-        
-      </div>
+          
+        </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
-        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
           
-          
-              <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="_tutorials.html">Titorials</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">EDL</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#introduction">Introduction</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#the-structure-of-an-edl">The Structure of an EDL</a></li>
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
 </ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#api">API</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#parsing-edls">Parsing EDLs</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#technical-terror">Technical terror</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#timecodes">Timecodes</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
 </ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#solan-example">Solan example</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html">qpath</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qshot.html">Qshot modules</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
 </ul>
 
+            
           
-        
+        </div>
       </div>
-      &nbsp;
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
 
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
-        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">Qshot</a>
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
       </nav>
 
 
@@ -132,21 +130,36 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <div role="navigation" aria-label="breadcrumbs navigation">
+
   <ul class="wy-breadcrumbs">
-    <li><a href="../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="_tutorials.html">Titorials</a> &raquo;</li>
-      
-    <li>EDL</li>
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+      <li>EDL</li>
+    
+    
       <li class="wy-breadcrumbs-aside">
         
-          
-            <a href="../_sources/text/edl.txt" rel="nofollow"> View page source</a>
+            
+            <a href="../_sources/text/edl.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
+    
   </ul>
+
+  
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
@@ -157,30 +170,146 @@
 <p>Qshot provides a number of tools for converting data from EDLs into sequence and shots with timecode.</p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
-<li><a class="reference internal" href="#introduction" id="id19">Introduction</a><ul>
-<li><a class="reference internal" href="#the-structure-of-an-edl" id="id20">The Structure of an EDL</a></li>
+<li><a class="reference internal" href="#cut" id="id19">Cut</a></li>
+<li><a class="reference internal" href="#introduction" id="id20">Introduction</a><ul>
+<li><a class="reference internal" href="#the-structure-of-an-edl" id="id21">The Structure of an EDL</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#api" id="id21">API</a><ul>
-<li><a class="reference internal" href="#parsing-edls" id="id22">Parsing EDLs</a><ul>
-<li><a class="reference internal" href="#example" id="id23">Example</a></li>
-<li><a class="reference internal" href="#editdecisions" id="id24">EditDecisions</a></li>
+<li><a class="reference internal" href="#api" id="id22">API</a><ul>
+<li><a class="reference internal" href="#parsing-edls" id="id23">Parsing EDLs</a><ul>
+<li><a class="reference internal" href="#example" id="id24">Example</a></li>
+<li><a class="reference internal" href="#editdecisions" id="id25">EditDecisions</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#technical-terror" id="id25">Technical terror</a></li>
-<li><a class="reference internal" href="#timecodes" id="id26">Timecodes</a></li>
+<li><a class="reference internal" href="#technical-terror" id="id26">Technical terror</a></li>
+<li><a class="reference internal" href="#timecodes" id="id27">Timecodes</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#solan-example" id="id27">Solan example</a></li>
+<li><a class="reference internal" href="#solan-example" id="id28">Solan example</a></li>
 </ul>
 </div>
+<div class="section" id="cut">
+<h2><a class="toc-backref" href="#id19">Cut</a><a class="headerlink" href="#cut" title="Permalink to this headline">¶</a></h2>
+<p>Not sure where this belongs</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="17%" />
+<col width="10%" />
+<col width="73%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head"><strong>Column Name</strong></th>
+<th class="head"><strong>Type</strong></th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>shot_id</td>
+<td>int</td>
+<td>Link to parent shot</td>
+</tr>
+<tr class="row-odd"><td>shotname</td>
+<td>str</td>
+<td>Name of parent shot</td>
+</tr>
+<tr class="row-even"><td>cut_in</td>
+<td>frame</td>
+<td>The cut in frame of the source footage (first timecode in edl)</td>
+</tr>
+<tr class="row-odd"><td>cut_out</td>
+<td>frame</td>
+<td>The cut out frame of the source footage (second timecode in edl)</td>
+</tr>
+<tr class="row-even"><td>cut_length</td>
+<td>int</td>
+<td>Length of cut in edit, including fades and excluding head/tail</td>
+</tr>
+<tr class="row-odd"><td>seq_in</td>
+<td>frame</td>
+<td>Sequnce in</td>
+</tr>
+<tr class="row-even"><td>seq_out</td>
+<td>frame</td>
+<td>Sequnce out</td>
+</tr>
+<tr class="row-odd"><td>reel_in</td>
+<td>frame</td>
+<td>Reel (Premiere/FCP) sequence</td>
+</tr>
+<tr class="row-even"><td>reel_out</td>
+<td>frame</td>
+<td>Cocksucker whore</td>
+</tr>
+<tr class="row-odd"><td>movie_in</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>movie_out</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>source_in</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>source_out</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>source_length</td>
+<td>int</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>head</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>tail</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>fade_in</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>fade_out</td>
+<td>frame</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>overlap</td>
+<td>bool</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>audio</td>
+<td>str</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>audio_offset</td>
+<td>int</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>fps</td>
+<td>int</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-even"><td>edl</td>
+<td>str</td>
+<td>&#160;</td>
+</tr>
+<tr class="row-odd"><td>master</td>
+<td>bool</td>
+<td>&#160;</td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="section" id="introduction">
-<h2><a class="toc-backref" href="#id19">Introduction</a><a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
+<h2><a class="toc-backref" href="#id20">Introduction</a><a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
 <p>An edit decision list - or EDL - is a way of representing a film or video edit. It contains an ordered list of reel and timecode data representing where each video clip can be obtained in order to conform the final cut. It is the most widely supported way of transferring editing information between different editing programs.</p>
-<p>EDLs only contain a limited amount of information compared to other formats such as FinalCut XML. The latter includes information that&#8217;s not available in EDLs, such as footage file paths, non linear blending and speed changes, and what clips are used in what tracks. While FinalCut Xml is a lot more useful in a lot of cases, EDL is the most universal format, and is enough for our purposes.</p>
+<p>EDLs only contain a limited amount of information compared to other formats such as FinalCut XML. The latter includes information that’s not available in EDLs, such as footage file paths, non linear blending and speed changes, and what clips are used in what tracks. While FinalCut Xml is a lot more useful in a lot of cases, EDL is the most universal format, and is enough for our purposes.</p>
 <p>The Qshot EDL module supports Final Cut and Adobe Premiere, and should work with Avid as well.</p>
 <div class="section" id="the-structure-of-an-edl">
-<h3><a class="toc-backref" href="#id20">The Structure of an EDL</a><a class="headerlink" href="#the-structure-of-an-edl" title="Permalink to this headline">¶</a></h3>
+<h3><a class="toc-backref" href="#id21">The Structure of an EDL</a><a class="headerlink" href="#the-structure-of-an-edl" title="Permalink to this headline">¶</a></h3>
 <p>The most important columns are the timecode columns.</p>
 <ul class="simple">
 <li>The source timecode IN column is the in-point of the shot on the master source reels.</li>
@@ -190,16 +319,16 @@
 <img alt="text\../../images/EDL01.jpg" src="text\../../images/EDL01.jpg" />
 <p>Above is an EDL exported from Final Cut Pro*</p>
 <ul class="simple">
-<li>The first column is an auto-numbered column that tracks the edit number... known as events.</li>
+<li>The first column is an auto-numbered column that tracks the edit number… known as events.</li>
 <li>The Reel Number column is the master source reel that the shot is pulled from.</li>
 </ul>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
-<p class="last">The maximum length of the Reel number in Final Cut is 8 digits. It is VERY IMPORTANT when onlining that the reel numbers are kept small and unique. If you have duplicated reel numbers, you&#8217;ll have a lot of trouble if you have duplicate timecodes as well.</p>
+<p class="last">The maximum length of the Reel number in Final Cut is 8 digits. It is VERY IMPORTANT when onlining that the reel numbers are kept small and unique. If you have duplicated reel numbers, you’ll have a lot of trouble if you have duplicate timecodes as well.</p>
 </div>
 <ul class="simple">
 <li>The first of the middle two columns represents the kind of edit: video or audio.</li>
-<li>The second is the type of edit or transition: cut, dissolve or other. EDLs only support a limited number of transitions, so you can&#8217;t be certain that all effects that you apply will come across.</li>
+<li>The second is the type of edit or transition: cut, dissolve or other. EDLs only support a limited number of transitions, so you can’t be certain that all effects that you apply will come across.</li>
 </ul>
 <p>A speed change or motion effect will look like this:</p>
 <img alt="text\../../images/EDL02.jpg" src="text\../../images/EDL02.jpg" />
@@ -209,32 +338,32 @@
 <p class="first admonition-title">Warning</p>
 <p class="last">Make sure you <em>always</em> get a video of the animatic/edit with the timecode burned into the image, and <em>always</em> provide another one of the final movie to the online facility.</p>
 </div>
-<p>For more than you&#8217;d ever want to know about EDLs, see <a class="reference external" href="http://www.edlmax.com/EdlMaxHelp/Edl/maxguide.html1">Guide to EDL management : Cleaning, Tracing and EDL Compatibilities.</a></p>
+<p>For more than you’d ever want to know about EDLs, see <a class="reference external" href="http://www.edlmax.com/EdlMaxHelp/Edl/maxguide.html1">Guide to EDL management : Cleaning, Tracing and EDL Compatibilities.</a></p>
 <p>The above section has been adapted from <a class="reference external" href="http://www.scottsimmons.tv/blog/2006/10/12/how-to-read-an-edl">http://www.scottsimmons.tv/blog/2006/10/12/how-to-read-an-edl</a> and <a class="reference external" href="http://en.wikipedia.org/wiki/Edit_decision_list">http://en.wikipedia.org/wiki/Edit_decision_list</a>.</p>
 </div>
 </div>
 <div class="section" id="api">
-<h2><a class="toc-backref" href="#id21">API</a><a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h2>
-<p>Here&#8217;s an overview of the Python modules that make up Qshot&#8217;s EDL package. For detailed documentation of classes and methods, see each module&#8217;s API doumentation:</p>
+<h2><a class="toc-backref" href="#id22">API</a><a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h2>
+<p>Here’s an overview of the Python modules that make up Qshot’s EDL package. For detailed documentation of classes and methods, see each module’s API doumentation:</p>
 <ul class="simple">
-<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.parse</span></tt></li>
-<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.timecode</span></tt></li>
-<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.update</span></tt></li>
-<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.util</span></tt></li>
+<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.parse</span></code></li>
+<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.timecode</span></code></li>
+<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.update</span></code></li>
+<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.util</span></code></li>
 </ul>
 <div class="section" id="parsing-edls">
-<h3><a class="toc-backref" href="#id22">Parsing EDLs</a><a class="headerlink" href="#parsing-edls" title="Permalink to this headline">¶</a></h3>
+<h3><a class="toc-backref" href="#id23">Parsing EDLs</a><a class="headerlink" href="#parsing-edls" title="Permalink to this headline">¶</a></h3>
 <p>The <a href="#id1"><span class="problematic" id="id2">|EditList|</span></a> class reads an EDL and converts it to list of separate edits. Each edit is a <a href="#id3"><span class="problematic" id="id4">|EditDecision|</span></a> object, with in/out time codes and other data extracted from the edl.</p>
 <div class="admonition warning">
 <p class="first admonition-title">Warning</p>
 <p class="last">Qshot defaults to 24 frames per seconds. For GODS SAKE remember to specify alternative frame rates when first instancing <a href="#id5"><span class="problematic" id="id6">|EditList|</span></a>.</p>
 </div>
 <div class="section" id="example">
-<h4><a class="toc-backref" href="#id23">Example</a><a class="headerlink" href="#example" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="s">r&#39;S:\scripts\jjScripts_beta\Qshot\unittests\testfiles\knerten_new.edl&#39;</span>
+<h4><a class="toc-backref" href="#id24">Example</a><a class="headerlink" href="#example" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;S:\scripts\jjScripts_beta\Qshot\unittests\testfiles\knerten_new.edl&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">edl</span> <span class="o">=</span> <span class="n">EditList</span><span class="p">(</span><span class="n">edlFile</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">edit</span> <span class="ow">in</span> <span class="n">edl</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
-<span class="gp">... </span>   <span class="k">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">... </span>   <span class="nb">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="go">001  A004C003 V     C        16:58:14:15 16:58:20:15 10:00:23:23 10:00:29:23</span>
 <span class="go">002  A004C003 V     C        16:58:22:10 16:58:26:08 10:00:31:18 10:00:35:16</span>
 <span class="go">003  A110C060 V     C        16:28:31:19 16:28:37:05 10:00:49:16 10:00:55:02</span>
@@ -245,34 +374,34 @@
 </div>
 </div>
 <div class="section" id="editdecisions">
-<h4><a class="toc-backref" href="#id24">EditDecisions</a><a class="headerlink" href="#editdecisions" title="Permalink to this headline">¶</a></h4>
+<h4><a class="toc-backref" href="#id25">EditDecisions</a><a class="headerlink" href="#editdecisions" title="Permalink to this headline">¶</a></h4>
 <p>For example, a cut that looks like this in the EDL:</p>
-<div class="highlight-python"><div class="highlight"><pre>001  A004C003 V     C        16:58:14:15 16:58:20:15 10:00:23:23 10:00:29:23
-* FROM CLIP NAME:  A004_C003_05032N.MOV
-* COMMENT: 00200010
-FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="mi">001</span>  <span class="n">A004C003</span> <span class="n">V</span>     <span class="n">C</span>        <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">15</span> <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">20</span><span class="p">:</span><span class="mi">15</span> <span class="mi">10</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">23</span><span class="p">:</span><span class="mi">23</span> <span class="mi">10</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">29</span><span class="p">:</span><span class="mi">23</span>
+<span class="o">*</span> <span class="n">FROM</span> <span class="n">CLIP</span> <span class="n">NAME</span><span class="p">:</span>  <span class="n">A004_C003_05032N</span><span class="o">.</span><span class="n">MOV</span>
+<span class="o">*</span> <span class="n">COMMENT</span><span class="p">:</span> <span class="mi">00200010</span>
+<span class="n">FINAL</span> <span class="n">CUT</span> <span class="n">PRO</span> <span class="n">REEL</span><span class="p">:</span> <span class="n">A004_C003_05032N</span> <span class="n">REPLACED</span> <span class="n">BY</span><span class="p">:</span> <span class="n">A004C003</span>
 </pre></div>
 </div>
 <p>Will be converted to this (abbreviated):</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="p">{</span><span class="s">&#39;comment&#39;</span><span class="p">:</span> <span class="s">&#39;00200010&#39;</span><span class="p">,</span>
- <span class="s">&#39;clipname&#39;</span><span class="p">:</span> <span class="s">&#39;A004_C003_05032N.MOV&#39;</span><span class="p">,</span>
- <span class="s">&#39;edit_duration&#39;</span><span class="p">:</span> <span class="mi">145</span><span class="p">,</span>
- <span class="s">&#39;source_duration&#39;</span><span class="p">:</span> <span class="mi">144</span><span class="p">,</span> <span class="c"># ARHHHRRRGGG!</span>
- <span class="s">&#39;editIn&#39;</span><span class="p">:</span> <span class="s">u&#39;10:00:23:23&#39;</span><span class="p">,</span>
- <span class="s">&#39;editOut&#39;</span><span class="p">:</span> <span class="s">u&#39;10:00:29:23&#39;</span><span class="p">,</span>
- <span class="s">&#39;edit_type&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
- <span class="s">&#39;finalcut_reel&#39;</span><span class="p">:</span> <span class="s">&#39;A004_C003_05032N&#39;</span><span class="p">,</span>
- <span class="s">&#39;key_fade&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
- <span class="s">&#39;key_type&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
- <span class="s">&#39;m2&#39;</span><span class="p">:</span> <span class="bp">None</span><span class="p">,</span>
- <span class="s">&#39;number&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
- <span class="s">&#39;reel&#39;</span><span class="p">:</span> <span class="s">&#39;a004c003&#39;</span><span class="p">,</span>
- <span class="s">&#39;replaced_by&#39;</span><span class="p">:</span> <span class="s">&#39;A004C003&#39;</span><span class="p">,</span>
- <span class="s">&#39;sourceIn&#39;</span><span class="p">:</span> <span class="s">u&#39;16:58:14:15&#39;</span><span class="p">,</span>
- <span class="s">&#39;sourceOut&#39;</span><span class="p">:</span> <span class="s">u&#39;16:58:20:15&#39;</span><span class="p">,</span>
- <span class="s">&#39;transition_duration&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
- <span class="s">&#39;transition_type&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
- <span class="s">&#39;wipe_type&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;comment&#39;</span><span class="p">:</span> <span class="s1">&#39;00200010&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;clipname&#39;</span><span class="p">:</span> <span class="s1">&#39;A004_C003_05032N.MOV&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;edit_duration&#39;</span><span class="p">:</span> <span class="mi">145</span><span class="p">,</span>
+ <span class="s1">&#39;source_duration&#39;</span><span class="p">:</span> <span class="mi">144</span><span class="p">,</span> <span class="c1"># ARHHHRRRGGG!</span>
+ <span class="s1">&#39;editIn&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;10:00:23:23&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;editOut&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;10:00:29:23&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;edit_type&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+ <span class="s1">&#39;finalcut_reel&#39;</span><span class="p">:</span> <span class="s1">&#39;A004_C003_05032N&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;key_fade&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+ <span class="s1">&#39;key_type&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+ <span class="s1">&#39;m2&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+ <span class="s1">&#39;number&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+ <span class="s1">&#39;reel&#39;</span><span class="p">:</span> <span class="s1">&#39;a004c003&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;replaced_by&#39;</span><span class="p">:</span> <span class="s1">&#39;A004C003&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;sourceIn&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;16:58:14:15&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;sourceOut&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;16:58:20:15&#39;</span><span class="p">,</span>
+ <span class="s1">&#39;transition_duration&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+ <span class="s1">&#39;transition_type&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+ <span class="s1">&#39;wipe_type&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
 </pre></div>
 </div>
 <p>Each <a href="#id7"><span class="problematic" id="id8">|EditDecision|</span></a> object holds the following data:</p>
@@ -288,19 +417,19 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 <td><strong>Description</strong></td>
 </tr>
 <tr class="row-even"><td>comment</td>
-<td><tt class="docutils literal"><span class="pre">str</span></tt></td>
+<td><code class="docutils literal"><span class="pre">str</span></code></td>
 <td>Comment field from editing program.</td>
 </tr>
 <tr class="row-odd"><td>custom_data</td>
-<td><tt class="docutils literal"><span class="pre">list</span></tt></td>
+<td><code class="docutils literal"><span class="pre">list</span></code></td>
 <td>Use for storing any data you want (blender strip for eg)</td>
 </tr>
-<tr class="row-even"><td><a href="#id28"><span class="problematic" id="id29">sg_edlclipname_</span></a></td>
-<td><tt class="docutils literal"><span class="pre">str</span></tt></td>
+<tr class="row-even"><td><a href="#id29"><span class="problematic" id="id30">sg_edlclipname_</span></a></td>
+<td><code class="docutils literal"><span class="pre">str</span></code></td>
 <td>Footage used in edit, including file extension, but no file path.</td>
 </tr>
 <tr class="row-odd"><td>sg_edit_duration</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>Length of edit in frames (out-in-1)</td>
 </tr>
 <tr class="row-even"><td>editIn</td>
@@ -312,52 +441,52 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 <td>End of the original event in the edited program</td>
 </tr>
 <tr class="row-even"><td>edit_type</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 <tr class="row-odd"><td>errors</td>
-<td><tt class="docutils literal"><span class="pre">list</span></tt></td>
-<td>&nbsp;</td>
+<td><code class="docutils literal"><span class="pre">list</span></code></td>
+<td>&#160;</td>
 </tr>
 <tr class="row-even"><td>filename</td>
-<td><tt class="docutils literal"><span class="pre">str</span></tt></td>
-<td>&nbsp;</td>
+<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td>&#160;</td>
 </tr>
 <tr class="row-odd"><td>finalcut_reel</td>
-<td><tt class="docutils literal"><span class="pre">str</span></tt></td>
-<td>&nbsp;</td>
+<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td>&#160;</td>
 </tr>
 <tr class="row-even"><td>from_clip_name</td>
-<td><tt class="docutils literal"><span class="pre">list</span></tt></td>
+<td><code class="docutils literal"><span class="pre">list</span></code></td>
 <td>Debug data</td>
 </tr>
 <tr class="row-odd"><td>key_fade</td>
-<td><tt class="docutils literal"><span class="pre">bool</span></tt></td>
+<td><code class="docutils literal"><span class="pre">bool</span></code></td>
 <td>true/false (default -1)</td>
 </tr>
 <tr class="row-even"><td>key_type</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 <tr class="row-odd"><td>lines</td>
-<td><tt class="docutils literal"><span class="pre">list</span></tt></td>
+<td><code class="docutils literal"><span class="pre">list</span></code></td>
 <td>The lines of text that make up this edit in the edl.</td>
 </tr>
 <tr class="row-even"><td>m2</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>fps set by the m2 command.</td>
 </tr>
 <tr class="row-odd"><td>number</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
-<td>The edit&#8217;s number in the edl.</td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td>The edit’s number in the edl.</td>
 </tr>
 <tr class="row-even"><td>reel</td>
-<td><tt class="docutils literal"><span class="pre">str</span></tt></td>
-<td>Unique name for this &#8216;file&#8217; but not filename, when BL signifies black.</td>
+<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td>Unique name for this ‘file’ but not filename, when BL signifies black.</td>
 </tr>
 <tr class="row-odd"><td>replaced_by</td>
-<td><tt class="docutils literal"><span class="pre">str</span></tt></td>
-<td>&nbsp;</td>
+<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td>&#160;</td>
 </tr>
 <tr class="row-even"><td>sourceIn</td>
 <td><a href="#id13"><span class="problematic" id="id14">|TimeCode|</span></a></td>
@@ -368,15 +497,15 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 <td>Where on the original recording the event ends</td>
 </tr>
 <tr class="row-even"><td>transition_duration</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>Default 0.</td>
 </tr>
 <tr class="row-odd"><td>transition_type</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 <tr class="row-even"><td>wipe_type</td>
-<td><tt class="docutils literal"><span class="pre">int</span></tt></td>
+<td><code class="docutils literal"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 </tbody>
@@ -384,62 +513,62 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 </div>
 </div>
 <div class="section" id="technical-terror">
-<h3><a class="toc-backref" href="#id25">Technical terror</a><a class="headerlink" href="#technical-terror" title="Permalink to this headline">¶</a></h3>
+<h3><a class="toc-backref" href="#id26">Technical terror</a><a class="headerlink" href="#technical-terror" title="Permalink to this headline">¶</a></h3>
 <p>Comments can appear at the beginning of the EDL file (header) or between the edit lines in the EDL. The first block of comments in the file is defined to be the header comments and they are associated with the EDL as a whole. Subsequent comments in the EDL file are associated with the first edit line that appears after them.</p>
 <p>Edit Entries:</p>
-<div class="highlight-python"><div class="highlight"><pre>&lt;filename|tag&gt;  &lt;EditMode&gt;  &lt;TransitionType&gt;
-  [num]  [duration]  [sourceIn]  [sourceOut]  [editIn]  [editOut]
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">filename</span><span class="o">|</span><span class="n">tag</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">EditMode</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">TransitionType</span><span class="o">&gt;</span>
+  <span class="p">[</span><span class="n">num</span><span class="p">]</span>  <span class="p">[</span><span class="n">duration</span><span class="p">]</span>  <span class="p">[</span><span class="n">sourceIn</span><span class="p">]</span>  <span class="p">[</span><span class="n">sourceOut</span><span class="p">]</span>  <span class="p">[</span><span class="n">editIn</span><span class="p">]</span>  <span class="p">[</span><span class="n">editOut</span><span class="p">]</span>
 
-* &lt;filename|tag&gt;: Filename or tag value.
-  Filename can be for an MPEG file, Image file, or Image file template. Image
-  file templates use the same pattern matching as for command line glob, and
-  can be used to specify images to encode into MPEG. i.e.
-  /usr/data/images/image*.jpg
+<span class="o">*</span> <span class="o">&lt;</span><span class="n">filename</span><span class="o">|</span><span class="n">tag</span><span class="o">&gt;</span><span class="p">:</span> <span class="n">Filename</span> <span class="ow">or</span> <span class="n">tag</span> <span class="n">value</span><span class="o">.</span>
+  <span class="n">Filename</span> <span class="n">can</span> <span class="n">be</span> <span class="k">for</span> <span class="n">an</span> <span class="n">MPEG</span> <span class="n">file</span><span class="p">,</span> <span class="n">Image</span> <span class="n">file</span><span class="p">,</span> <span class="ow">or</span> <span class="n">Image</span> <span class="n">file</span> <span class="n">template</span><span class="o">.</span> <span class="n">Image</span>
+  <span class="n">file</span> <span class="n">templates</span> <span class="n">use</span> <span class="n">the</span> <span class="n">same</span> <span class="n">pattern</span> <span class="n">matching</span> <span class="k">as</span> <span class="k">for</span> <span class="n">command</span> <span class="n">line</span> <span class="n">glob</span><span class="p">,</span> <span class="ow">and</span>
+  <span class="n">can</span> <span class="n">be</span> <span class="n">used</span> <span class="n">to</span> <span class="n">specify</span> <span class="n">images</span> <span class="n">to</span> <span class="n">encode</span> <span class="n">into</span> <span class="n">MPEG</span><span class="o">.</span> <span class="n">i</span><span class="o">.</span><span class="n">e</span><span class="o">.</span>
+  <span class="o">/</span><span class="n">usr</span><span class="o">/</span><span class="n">data</span><span class="o">/</span><span class="n">images</span><span class="o">/</span><span class="n">image</span><span class="o">*.</span><span class="n">jpg</span>
 
-* &lt;EditMode&gt;:
-  &#39;V&#39;  | &#39;A&#39;  | &#39;VA&#39; | &#39;B&#39; | &#39;v&#39; | &#39;a&#39; | &#39;va&#39; | &#39;b&#39;, which equals
-  Video| Audio| Video_Audio edits
-  (note B or b can be used in place of VA or va).
+<span class="o">*</span> <span class="o">&lt;</span><span class="n">EditMode</span><span class="o">&gt;</span><span class="p">:</span>
+  <span class="s1">&#39;V&#39;</span>  <span class="o">|</span> <span class="s1">&#39;A&#39;</span>  <span class="o">|</span> <span class="s1">&#39;VA&#39;</span> <span class="o">|</span> <span class="s1">&#39;B&#39;</span> <span class="o">|</span> <span class="s1">&#39;v&#39;</span> <span class="o">|</span> <span class="s1">&#39;a&#39;</span> <span class="o">|</span> <span class="s1">&#39;va&#39;</span> <span class="o">|</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="n">which</span> <span class="n">equals</span>
+  <span class="n">Video</span><span class="o">|</span> <span class="n">Audio</span><span class="o">|</span> <span class="n">Video_Audio</span> <span class="n">edits</span>
+  <span class="p">(</span><span class="n">note</span> <span class="n">B</span> <span class="ow">or</span> <span class="n">b</span> <span class="n">can</span> <span class="n">be</span> <span class="n">used</span> <span class="ow">in</span> <span class="n">place</span> <span class="n">of</span> <span class="n">VA</span> <span class="ow">or</span> <span class="n">va</span><span class="p">)</span><span class="o">.</span>
 
-* &lt;TransitonType&gt;:
-  &#39;C&#39; | &#39;D&#39;      | &#39;E&#39;    | &#39;FI&#39;   | &#39;FO&#39;    | &#39;W&#39; | &#39;c&#39; | &#39;d&#39; | &#39;e&#39; | &#39;fi&#39; | &#39;fo&#39; | &#39;w&#39;.
-  Cut | Dissolve | Effect | FadeIn | FadeOut | Wipe.
+<span class="o">*</span> <span class="o">&lt;</span><span class="n">TransitonType</span><span class="o">&gt;</span><span class="p">:</span>
+  <span class="s1">&#39;C&#39;</span> <span class="o">|</span> <span class="s1">&#39;D&#39;</span>      <span class="o">|</span> <span class="s1">&#39;E&#39;</span>    <span class="o">|</span> <span class="s1">&#39;FI&#39;</span>   <span class="o">|</span> <span class="s1">&#39;FO&#39;</span>    <span class="o">|</span> <span class="s1">&#39;W&#39;</span> <span class="o">|</span> <span class="s1">&#39;c&#39;</span> <span class="o">|</span> <span class="s1">&#39;d&#39;</span> <span class="o">|</span> <span class="s1">&#39;e&#39;</span> <span class="o">|</span> <span class="s1">&#39;fi&#39;</span> <span class="o">|</span> <span class="s1">&#39;fo&#39;</span> <span class="o">|</span> <span class="s1">&#39;w&#39;</span><span class="o">.</span>
+  <span class="n">Cut</span> <span class="o">|</span> <span class="n">Dissolve</span> <span class="o">|</span> <span class="n">Effect</span> <span class="o">|</span> <span class="n">FadeIn</span> <span class="o">|</span> <span class="n">FadeOut</span> <span class="o">|</span> <span class="n">Wipe</span><span class="o">.</span>
 
-* [num]:
-  if TransitionType = Wipe, then a wipe number must be given.
-  At the moment only wipe &#39;W0&#39; and &#39;W1&#39; are supported.
+<span class="o">*</span> <span class="p">[</span><span class="n">num</span><span class="p">]:</span>
+  <span class="k">if</span> <span class="n">TransitionType</span> <span class="o">=</span> <span class="n">Wipe</span><span class="p">,</span> <span class="n">then</span> <span class="n">a</span> <span class="n">wipe</span> <span class="n">number</span> <span class="n">must</span> <span class="n">be</span> <span class="n">given</span><span class="o">.</span>
+  <span class="n">At</span> <span class="n">the</span> <span class="n">moment</span> <span class="n">only</span> <span class="n">wipe</span> <span class="s1">&#39;W0&#39;</span> <span class="ow">and</span> <span class="s1">&#39;W1&#39;</span> <span class="n">are</span> <span class="n">supported</span><span class="o">.</span>
 
-* [duration]:
-  if the TransitionType is not equal to Cut, then an effect duration must be
-  given. Duration is in frames.
+<span class="o">*</span> <span class="p">[</span><span class="n">duration</span><span class="p">]:</span>
+  <span class="k">if</span> <span class="n">the</span> <span class="n">TransitionType</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">equal</span> <span class="n">to</span> <span class="n">Cut</span><span class="p">,</span> <span class="n">then</span> <span class="n">an</span> <span class="n">effect</span> <span class="n">duration</span> <span class="n">must</span> <span class="n">be</span>
+  <span class="n">given</span><span class="o">.</span> <span class="n">Duration</span> <span class="ow">is</span> <span class="ow">in</span> <span class="n">frames</span><span class="o">.</span>
 
-* [sourceIn]: Src in.
-  If no sourceIn is given, then it defaults to the first frame of the video or the
-  first frame in the image pattern. If sourceIn isn&#39;t specified, then sourceOut,
-  editIn, editOut can&#39;t be specified.
+<span class="o">*</span> <span class="p">[</span><span class="n">sourceIn</span><span class="p">]:</span> <span class="n">Src</span> <span class="ow">in</span><span class="o">.</span>
+  <span class="n">If</span> <span class="n">no</span> <span class="n">sourceIn</span> <span class="ow">is</span> <span class="n">given</span><span class="p">,</span> <span class="n">then</span> <span class="n">it</span> <span class="n">defaults</span> <span class="n">to</span> <span class="n">the</span> <span class="n">first</span> <span class="n">frame</span> <span class="n">of</span> <span class="n">the</span> <span class="n">video</span> <span class="ow">or</span> <span class="n">the</span>
+  <span class="n">first</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">the</span> <span class="n">image</span> <span class="n">pattern</span><span class="o">.</span> <span class="n">If</span> <span class="n">sourceIn</span> <span class="n">isn</span><span class="s1">&#39;t specified, then sourceOut,</span>
+  <span class="n">editIn</span><span class="p">,</span> <span class="n">editOut</span> <span class="n">can</span><span class="s1">&#39;t be specified.</span>
 
-* [sourceOut]: Src out.
-  If no sourceOut is given, then it defaults to the last frame of the video - or
-  last image in the image pattern. if sourceOut isn&#39;t given, then editIn and editOut
-  can&#39;t be specified.
+<span class="o">*</span> <span class="p">[</span><span class="n">sourceOut</span><span class="p">]:</span> <span class="n">Src</span> <span class="n">out</span><span class="o">.</span>
+  <span class="n">If</span> <span class="n">no</span> <span class="n">sourceOut</span> <span class="ow">is</span> <span class="n">given</span><span class="p">,</span> <span class="n">then</span> <span class="n">it</span> <span class="n">defaults</span> <span class="n">to</span> <span class="n">the</span> <span class="n">last</span> <span class="n">frame</span> <span class="n">of</span> <span class="n">the</span> <span class="n">video</span> <span class="o">-</span> <span class="ow">or</span>
+  <span class="n">last</span> <span class="n">image</span> <span class="ow">in</span> <span class="n">the</span> <span class="n">image</span> <span class="n">pattern</span><span class="o">.</span> <span class="k">if</span> <span class="n">sourceOut</span> <span class="n">isn</span><span class="s1">&#39;t given, then editIn and editOut</span>
+  <span class="n">can</span><span class="s1">&#39;t be specified.</span>
 
-* [editIn]: Rec in.
-  If no editIn is given, then it is calculated based on its position in the EDL
-  and the length of its input.
+<span class="o">*</span> <span class="p">[</span><span class="n">editIn</span><span class="p">]:</span> <span class="n">Rec</span> <span class="ow">in</span><span class="o">.</span>
+  <span class="n">If</span> <span class="n">no</span> <span class="n">editIn</span> <span class="ow">is</span> <span class="n">given</span><span class="p">,</span> <span class="n">then</span> <span class="n">it</span> <span class="ow">is</span> <span class="n">calculated</span> <span class="n">based</span> <span class="n">on</span> <span class="n">its</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">the</span> <span class="n">EDL</span>
+  <span class="ow">and</span> <span class="n">the</span> <span class="n">length</span> <span class="n">of</span> <span class="n">its</span> <span class="nb">input</span><span class="o">.</span>
 
-* [editOut]: Rec out.
-  If no editOut is given, then it is calculated based on its position in the EDL
-  and the length of its input. first frame of the video.
+<span class="o">*</span> <span class="p">[</span><span class="n">editOut</span><span class="p">]:</span> <span class="n">Rec</span> <span class="n">out</span><span class="o">.</span>
+  <span class="n">If</span> <span class="n">no</span> <span class="n">editOut</span> <span class="ow">is</span> <span class="n">given</span><span class="p">,</span> <span class="n">then</span> <span class="n">it</span> <span class="ow">is</span> <span class="n">calculated</span> <span class="n">based</span> <span class="n">on</span> <span class="n">its</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">the</span> <span class="n">EDL</span>
+  <span class="ow">and</span> <span class="n">the</span> <span class="n">length</span> <span class="n">of</span> <span class="n">its</span> <span class="nb">input</span><span class="o">.</span> <span class="n">first</span> <span class="n">frame</span> <span class="n">of</span> <span class="n">the</span> <span class="n">video</span><span class="o">.</span>
 </pre></div>
 </div>
 </div>
 <div class="section" id="timecodes">
-<h3><a class="toc-backref" href="#id26">Timecodes</a><a class="headerlink" href="#timecodes" title="Permalink to this headline">¶</a></h3>
-<p>The <a href="#id17"><span class="problematic" id="id18">|TimeCode|</span></a> objects are used for <tt class="docutils literal"><span class="pre">sourceIn</span></tt>, <tt class="docutils literal"><span class="pre">sourceOut</span></tt>, <tt class="docutils literal"><span class="pre">editIn</span></tt> and <tt class="docutils literal"><span class="pre">editOut</span></tt>. They can be accesses as strings or ints and more.</p>
-<p>Casting a <tt class="docutils literal"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></tt> returns the frame number. The conversion depends on the frame rate (default is 24):</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">))</span>
+<h3><a class="toc-backref" href="#id27">Timecodes</a><a class="headerlink" href="#timecodes" title="Permalink to this headline">¶</a></h3>
+<p>The <a href="#id17"><span class="problematic" id="id18">|TimeCode|</span></a> objects are used for <code class="docutils literal"><span class="pre">sourceIn</span></code>, <code class="docutils literal"><span class="pre">sourceOut</span></code>, <code class="docutils literal"><span class="pre">editIn</span></code> and <code class="docutils literal"><span class="pre">editOut</span></code>. They can be accesses as strings or ints and more.</p>
+<p>Casting a <code class="docutils literal"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></code> returns the frame number. The conversion depends on the frame rate (default is 24):</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">))</span>
 <span class="go">255</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
 <span class="go">315</span>
 </pre></div>
 </div>
@@ -447,24 +576,24 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 </div>
 </div>
 <div class="section" id="solan-example">
-<h2><a class="toc-backref" href="#id27">Solan example</a><a class="headerlink" href="#solan-example" title="Permalink to this headline">¶</a></h2>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot</span> <span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">import</span> <span class="nn">datetime</span> <span class="kn">as</span> <span class="nn">dt</span>
-<span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="kn">import</span> <span class="n">EditList</span>
-<span class="kn">import</span> <span class="nn">qshot.gui.thumbnail.filmstrip</span> <span class="kn">as</span> <span class="nn">filmstrip</span>
+<h2><a class="toc-backref" href="#id28">Solan example</a><a class="headerlink" href="#solan-example" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot</span> <span class="k">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">datetime</span> <span class="k">as</span> <span class="nn">dt</span>
+<span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="k">import</span> <span class="n">EditList</span>
+<span class="kn">import</span> <span class="nn">qshot.gui.thumbnail.filmstrip</span> <span class="k">as</span> <span class="nn">filmstrip</span>
 
 
-<span class="n">SEQNAME</span>   <span class="o">=</span> <span class="s">&#39;q005.0&#39;</span>
-<span class="n">VERSION_NAME</span>   <span class="o">=</span> <span class="s">&#39;v001&#39;</span>
-<span class="n">STEP</span> <span class="o">=</span> <span class="s">&#39;animatic2&#39;</span>
-<span class="n">EDL</span>       <span class="o">=</span> <span class="s">&quot;N:/solan2/editorial/publish/edl/</span><span class="si">%s</span><span class="s">_</span><span class="si">%s</span><span class="s">.edl&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">)</span>
-<span class="n">ROOT</span>      <span class="o">=</span> <span class="s">&#39;N:/solan2&#39;</span>
-<span class="n">IMSEQ_PATH</span><span class="o">=</span> <span class="s">&quot;editorial/animatic/{0}/{1}/{1}_</span><span class="si">%04d</span><span class="s">.</span><span class="si">%s</span><span class="s">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">STEP</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">)</span>
-<span class="n">IMSEQ_DEST</span><span class="o">=</span> <span class="s">&quot;editorial/animatic/{step}/{seqname}/{code}/{code}.</span><span class="si">%05d</span><span class="s">.</span><span class="si">%s</span><span class="s">&quot;</span>
-<span class="n">AUDIO</span>     <span class="o">=</span> <span class="s">&quot;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s">/audio/</span><span class="si">%s</span><span class="s">_</span><span class="si">%s</span><span class="s">.wav&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">,</span> <span class="s">&#39;v001&#39;</span><span class="p">)</span>
+<span class="n">SEQNAME</span>   <span class="o">=</span> <span class="s1">&#39;q005.0&#39;</span>
+<span class="n">VERSION_NAME</span>   <span class="o">=</span> <span class="s1">&#39;v001&#39;</span>
+<span class="n">STEP</span> <span class="o">=</span> <span class="s1">&#39;animatic2&#39;</span>
+<span class="n">EDL</span>       <span class="o">=</span> <span class="s2">&quot;N:/solan2/editorial/publish/edl/</span><span class="si">%s</span><span class="s2">_</span><span class="si">%s</span><span class="s2">.edl&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">)</span>
+<span class="n">ROOT</span>      <span class="o">=</span> <span class="s1">&#39;N:/solan2&#39;</span>
+<span class="n">IMSEQ_PATH</span><span class="o">=</span> <span class="s2">&quot;editorial/animatic/</span><span class="si">{0}</span><span class="s2">/</span><span class="si">{1}</span><span class="s2">/</span><span class="si">{1}</span><span class="s2">_</span><span class="si">%04d</span><span class="s2">.</span><span class="si">%s</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">STEP</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">)</span>
+<span class="n">IMSEQ_DEST</span><span class="o">=</span> <span class="s2">&quot;editorial/animatic/</span><span class="si">{step}</span><span class="s2">/</span><span class="si">{seqname}</span><span class="s2">/</span><span class="si">{code}</span><span class="s2">/</span><span class="si">{code}</span><span class="s2">.</span><span class="si">%05d</span><span class="s2">.</span><span class="si">%s</span><span class="s2">&quot;</span>
+<span class="n">AUDIO</span>     <span class="o">=</span> <span class="s2">&quot;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s2">/audio/</span><span class="si">%s</span><span class="s2">_</span><span class="si">%s</span><span class="s2">.wav&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">SEQNAME</span><span class="p">,</span> <span class="s1">&#39;v001&#39;</span><span class="p">)</span>
 
-<span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="kn">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Version</span>
-<span class="n">PROJECT</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s">&#39;solan2&#39;</span><span class="p">)</span>
+<span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Version</span>
+<span class="n">PROJECT</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;solan2&#39;</span><span class="p">)</span>
 <span class="n">SEQUENCE</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">PROJECT</span><span class="p">,</span>
                              <span class="n">Sequence</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="n">SEQNAME</span><span class="p">)</span>
 
@@ -472,39 +601,39 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 <span class="n">VERSIONS</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">SHOTS</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">cuts</span><span class="p">):</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">_s</span><span class="si">%03d</span><span class="s">.0&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
-    <span class="n">version</span> <span class="o">=</span> <span class="s">&#39;v001&#39;</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">_s</span><span class="si">%03d</span><span class="s1">.0&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">version</span> <span class="o">=</span> <span class="s1">&#39;v001&#39;</span>
 
     <span class="n">shot_args</span> <span class="o">=</span> <span class="p">{</span>
-       <span class="s">&#39;code&#39;</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span>
-       <span class="s">&#39;project&#39;</span><span class="p">:</span> <span class="n">PROJECT</span><span class="p">,</span>
-       <span class="s">&#39;sequence&#39;</span><span class="p">:</span> <span class="n">SEQUENCE</span><span class="p">,</span>
-       <span class="s">&#39;cut_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
-       <span class="s">&#39;cut_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-       <span class="s">&#39;edit_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
-       <span class="s">&#39;edit_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-       <span class="s">&#39;audio&#39;</span><span class="p">:</span> <span class="n">AUDIO</span><span class="p">,</span>
-       <span class="s">&#39;audio_offset&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span>
+       <span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span>
+       <span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="n">PROJECT</span><span class="p">,</span>
+       <span class="s1">&#39;sequence&#39;</span><span class="p">:</span> <span class="n">SEQUENCE</span><span class="p">,</span>
+       <span class="s1">&#39;cut_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
+       <span class="s1">&#39;cut_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+       <span class="s1">&#39;edit_in&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
+       <span class="s1">&#39;edit_out&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+       <span class="s1">&#39;audio&#39;</span><span class="p">:</span> <span class="n">AUDIO</span><span class="p">,</span>
+       <span class="s1">&#39;audio_offset&#39;</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span>
     <span class="p">}</span>
     <span class="n">SHOT</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="o">**</span><span class="n">shot_args</span><span class="p">)</span>
     <span class="n">SHOT</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
 
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="p">):</span>
-        <span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">ROOT</span><span class="p">,</span> <span class="n">IMSEQ_PATH</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s">&#39;jpg&#39;</span><span class="p">))</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">ROOT</span><span class="p">,</span> <span class="n">IMSEQ_PATH</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s1">&#39;jpg&#39;</span><span class="p">))</span>
         <span class="n">dest</span> <span class="o">=</span> <span class="n">IMSEQ_DEST</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">STEP</span><span class="p">,</span> <span class="n">seqname</span><span class="o">=</span><span class="n">SEQNAME</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="n">code</span><span class="p">)</span>
-        <span class="n">dest_path</span> <span class="o">=</span>  <span class="n">ROOT</span> <span class="o">+</span> <span class="s">&#39;/&#39;</span> <span class="o">+</span> <span class="n">dest</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s">&#39;jpg&#39;</span><span class="p">)</span>
+        <span class="n">dest_path</span> <span class="o">=</span>  <span class="n">ROOT</span> <span class="o">+</span> <span class="s1">&#39;/&#39;</span> <span class="o">+</span> <span class="n">dest</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s1">&#39;jpg&#39;</span><span class="p">)</span>
         <span class="n">source</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">dest_path</span><span class="p">)</span>
 
-    <span class="n">VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">_animatic2_</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">),</span>
+    <span class="n">VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">_animatic2_</span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">VERSION_NAME</span><span class="p">),</span>
                       <span class="n">name</span>          <span class="o">=</span> <span class="n">VERSION_NAME</span><span class="p">,</span>
-                      <span class="n">layer</span>         <span class="o">=</span> <span class="s">&#39;main&#39;</span><span class="p">,</span>
-                      <span class="n">master</span>        <span class="o">=</span> <span class="bp">True</span><span class="p">,</span>
+                      <span class="n">layer</span>         <span class="o">=</span> <span class="s1">&#39;main&#39;</span><span class="p">,</span>
+                      <span class="n">master</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
                       <span class="n">source_in</span>     <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_in</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
                       <span class="n">source_out</span>    <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_out</span><span class="o">.</span><span class="n">frame</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
                       <span class="n">length</span>        <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">edit_length</span><span class="p">,</span>
                       <span class="n">path_root</span>     <span class="o">=</span> <span class="n">ROOT</span><span class="p">,</span>
                       <span class="n">path_base</span>     <span class="o">=</span> <span class="n">dest</span><span class="p">,</span>
-                      <span class="n">step</span>          <span class="o">=</span> <span class="s">&#39;animatic2&#39;</span><span class="p">,</span>
+                      <span class="n">step</span>          <span class="o">=</span> <span class="s1">&#39;animatic2&#39;</span><span class="p">,</span>
                       <span class="n">shot</span>          <span class="o">=</span> <span class="n">SHOT</span><span class="p">,</span>
                       <span class="n">sequence</span>      <span class="o">=</span> <span class="n">SEQUENCE</span><span class="p">,</span>
                       <span class="n">project</span>       <span class="o">=</span> <span class="n">PROJECT</span><span class="p">,</span>
@@ -517,31 +646,31 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 
 <span class="n">submit_shots</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">SHOTS</span><span class="p">:</span>
-    <span class="n">filmstrip</span><span class="o">.</span><span class="n">do_filmstrip_lalala</span><span class="p">(</span><span class="s">&#39;solan2&#39;</span><span class="p">,</span> <span class="bp">True</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">,</span> <span class="bp">True</span><span class="p">)</span>
+    <span class="n">filmstrip</span><span class="o">.</span><span class="n">do_filmstrip_lalala</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
     <span class="n">submit_shots</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-        <span class="s">&#39;audio_offset_frames&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">audio_offset</span><span class="p">,</span>
-        <span class="s">&#39;audio&#39;</span><span class="p">:</span>          <span class="n">s</span><span class="o">.</span><span class="n">audio</span><span class="p">,</span>
-        <span class="s">&#39;cut_in&#39;</span><span class="p">:</span>         <span class="n">s</span><span class="o">.</span><span class="n">cut_in</span><span class="p">,</span>
-        <span class="s">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
-        <span class="s">&#39;edit_out&#39;</span><span class="p">:</span>       <span class="n">s</span><span class="o">.</span><span class="n">edit_out</span><span class="p">,</span>
-        <span class="s">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
-        <span class="s">&#39;image_sequence&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pathXX</span><span class="p">(),</span>
-        <span class="s">&#39;output_dir&#39;</span><span class="p">:</span>     <span class="s">&#39;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s">/shots/animatic2&#39;</span>  <span class="o">%</span> <span class="n">SEQNAME</span><span class="p">,</span>
-        <span class="s">&#39;output_name&#39;</span><span class="p">:</span>    <span class="s">&#39;</span><span class="si">%s</span><span class="s">_animatic2.mov&#39;</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">code</span><span class="p">})</span>
+        <span class="s1">&#39;audio_offset_frames&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">audio_offset</span><span class="p">,</span>
+        <span class="s1">&#39;audio&#39;</span><span class="p">:</span>          <span class="n">s</span><span class="o">.</span><span class="n">audio</span><span class="p">,</span>
+        <span class="s1">&#39;cut_in&#39;</span><span class="p">:</span>         <span class="n">s</span><span class="o">.</span><span class="n">cut_in</span><span class="p">,</span>
+        <span class="s1">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
+        <span class="s1">&#39;edit_out&#39;</span><span class="p">:</span>       <span class="n">s</span><span class="o">.</span><span class="n">edit_out</span><span class="p">,</span>
+        <span class="s1">&#39;cut_out&#39;</span><span class="p">:</span>        <span class="n">s</span><span class="o">.</span><span class="n">cut_out</span><span class="p">,</span>
+        <span class="s1">&#39;image_sequence&#39;</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">versions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pathXX</span><span class="p">(),</span>
+        <span class="s1">&#39;output_dir&#39;</span><span class="p">:</span>     <span class="s1">&#39;N:/solan2/editorial/sequences/</span><span class="si">%s</span><span class="s1">/shots/animatic2&#39;</span>  <span class="o">%</span> <span class="n">SEQNAME</span><span class="p">,</span>
+        <span class="s1">&#39;output_name&#39;</span><span class="p">:</span>    <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">_animatic2.mov&#39;</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">code</span><span class="p">})</span>
 
-<span class="kn">from</span> <span class="nn">qshot.apps.export_movie.export</span> <span class="kn">import</span> <span class="n">ExportMovies</span>
+<span class="kn">from</span> <span class="nn">qshot.apps.export_movie.export</span> <span class="k">import</span> <span class="n">ExportMovies</span>
 
 <span class="n">ex</span> <span class="o">=</span> <span class="n">ExportMovies</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
-             <span class="s">&#39;individual_files&#39;</span><span class="p">:</span> <span class="bp">True</span><span class="p">,</span>
-             <span class="s">&#39;rv_max_height&#39;</span><span class="p">:</span>    <span class="mi">720</span><span class="p">,</span>
-             <span class="s">&#39;rv_max_width&#39;</span><span class="p">:</span>     <span class="mi">1280</span><span class="p">,</span>
-             <span class="s">&#39;rv_outfps&#39;</span><span class="p">:</span>        <span class="mi">24</span><span class="p">,</span>
-             <span class="s">&#39;rv_outgamma&#39;</span><span class="p">:</span>      <span class="mf">0.8</span><span class="p">,</span>
-             <span class="s">&#39;rv_quality&#39;</span><span class="p">:</span>       <span class="mf">0.9</span><span class="p">,</span>
-             <span class="s">&#39;rv_rthreads&#39;</span><span class="p">:</span>      <span class="mi">6</span><span class="p">,</span>
-             <span class="s">&#39;sequence_filename&#39;</span><span class="p">:</span><span class="s">&#39;&#39;</span><span class="p">,</span>
-             <span class="s">&#39;sequence_path&#39;</span><span class="p">:</span>    <span class="s">&#39;&#39;</span><span class="p">,</span>
-             <span class="s">&#39;shots&#39;</span><span class="p">:</span>            <span class="n">submit_shots</span><span class="p">})</span>
+             <span class="s1">&#39;individual_files&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+             <span class="s1">&#39;rv_max_height&#39;</span><span class="p">:</span>    <span class="mi">720</span><span class="p">,</span>
+             <span class="s1">&#39;rv_max_width&#39;</span><span class="p">:</span>     <span class="mi">1280</span><span class="p">,</span>
+             <span class="s1">&#39;rv_outfps&#39;</span><span class="p">:</span>        <span class="mi">24</span><span class="p">,</span>
+             <span class="s1">&#39;rv_outgamma&#39;</span><span class="p">:</span>      <span class="mf">0.8</span><span class="p">,</span>
+             <span class="s1">&#39;rv_quality&#39;</span><span class="p">:</span>       <span class="mf">0.9</span><span class="p">,</span>
+             <span class="s1">&#39;rv_rthreads&#39;</span><span class="p">:</span>      <span class="mi">6</span><span class="p">,</span>
+             <span class="s1">&#39;sequence_filename&#39;</span><span class="p">:</span><span class="s1">&#39;&#39;</span><span class="p">,</span>
+             <span class="s1">&#39;sequence_path&#39;</span><span class="p">:</span>    <span class="s1">&#39;&#39;</span><span class="p">,</span>
+             <span class="s1">&#39;shots&#39;</span><span class="p">:</span>            <span class="n">submit_shots</span><span class="p">})</span>
 <span class="n">ex</span><span class="o">.</span><span class="n">submit</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -550,29 +679,22 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
 
 
            </div>
+           <div class="articleComments">
+            
+           </div>
           </div>
           <footer>
-  
-    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="qpath.html" class="btn btn-neutral float-right" title="qpath" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
-      
-      
-        <a href="dragon.html" class="btn btn-neutral" title="Stop Motion Workflow" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
-      
-    </div>
   
 
   <hr/>
 
   <div role="contentinfo">
     <p>
-    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
-  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
 
 </footer>
 
@@ -590,10 +712,11 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0_alpha_2',
+            VERSION:'3.0-beta30',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
-            HAS_SOURCE:  true
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
         };
     </script>
       <script type="text/javascript" src="../_static/jquery.js"></script>
