@@ -637,16 +637,56 @@ try:
 except:
 	import json
 
-def _extract_thumbnail(entity, sql=False, inject=True):
+##def _extract_thumbnail(entity, sql=False, inject=True):
+##	if isinstance(entity, basestring):
+##		text = entity
+##	# Todo: thumbnail placeholder data MUST be set by the reader
+##	if entity['_thumbnail2'] in (None,{},'deferred','','None'):
+##		if inject:
+##			entity['thumbnail'] = 'deferred'
+##			return {}
+##	else:
+##		data = json.loads(entity['_thumbnail2'])
+##
+##	# Moved from sql.base.extract_thumbnail
+##	if sql:
+##		if ',' in data.get('thumbnail_sizes', ''):
+##			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+##
+##		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##		                         for k,v in data.items() if k.startswith('filmstrip_'))
+##		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##		                         for k,v in data.items() if k.startswith('thumbnail_'))
+##	if inject:
+##		entity['thumbnail'] = data
+##	return data
+
+
+
+def _extract_thumbnail(entity, sql=False):
+	"""Old version from Qshot 2 - creating thumbnails broke"""
 	if isinstance(entity, basestring):
 		text = entity
-	# Todo: thumbnail placeholder data MUST be set by the reader
-	if entity['_thumbnail2'] in (None,{},'deferred','','None'):
-		if inject:
-			entity['thumbnail'] = 'deferred'
-			return {}
+	elif entity['_thumbnail'] in (None,{},'deferred',''):
+		return {}
 	else:
-		data = json.loads(entity['_thumbnail2'])
+		data = None
+##		if isinstance(entity, dict):
+##			if entity.get('_thumbnail2'):
+##				data = json.loads(entity['_thumbnail2'])
+##		elif getattr(entity, '_thumbnail2'):
+##			data = json.loads(entity._thumbnail2)
+##
+##		if not data and entity['entity_type'] in ('Assetfile','Version'):
+##			# go for it!
+##			return {}
+
+		if not data:
+			text = entity['_thumbnail']
+			if text.startswith('{') and text.endswith('}'):
+				data = eval(text)
+			else:
+				raise Exception('thumbnail')
 
 	# Moved from sql.base.extract_thumbnail
 	if sql:
@@ -657,8 +697,6 @@ def _extract_thumbnail(entity, sql=False, inject=True):
 		                         for k,v in data.items() if k.startswith('filmstrip_'))
 		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 		                         for k,v in data.items() if k.startswith('thumbnail_'))
-	if inject:
-		entity['thumbnail'] = data
 	return data
 
 
