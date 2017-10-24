@@ -1,11 +1,13 @@
 qshot.sql
 =========
 
+Excluded from docs:
+  * qshot.sql.model
+  * qshot.sql.model_sqlite
+  * qshot.sql.events
+  * qshot.sql.events_record
+  * qshot.sql.save
 
-   ../modules/qshot.sql.model
-   ../modules/qshot.sql.model_cleanup
-   ../modules/qshot.sql.model_sqlite
-   
 .. automodule:: qshot.sql.__init__
     :members:
 
@@ -14,10 +16,13 @@ qshot.sql
 .. toctree::
    :maxdepth: 1
 
+   ../modules/qshot.sql.api
    ../modules/qshot.sql.base
-   ../modules/qshot.sql.events
+   ../modules/qshot.sql.create
    ../modules/qshot.sql.helpers
+   ../modules/qshot.sql.schema
    ../modules/qshot.sql.session
+
 
 
 base
@@ -30,21 +35,23 @@ base
     :show-inheritance:
 
 
-events
-------
-
-
-.. automodule:: qshot.sql.events
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
 helpers
 -------
 
 
 .. automodule:: qshot.sql.helpers
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+
+
+schema
+------
+
+
+.. automodule:: qshot.sql.schema
     :members:
     :undoc-members:
     :show-inheritance:

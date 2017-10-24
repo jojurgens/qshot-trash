@@ -8,15 +8,15 @@ qshot.lib.qpath
 **Modules:**
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
 
    ../modules/qshot.lib.qpath.fastwalk
    ../modules/qshot.lib.qpath.imseq
-   ../modules/qshot.lib.qpath.index_files
+   ../modules/qshot.lib.qpath.imseq2
+   ../modules/qshot.lib.qpath.imseq_fast
    ../modules/qshot.lib.qpath.pathstr
    ../modules/qshot.lib.qpath.qpath
    ../modules/qshot.lib.qpath.qpath_junior
-   ../modules/qshot.lib.qpath.qpath_orig
    ../modules/qshot.lib.qpath.scandir
 
 
@@ -40,11 +40,21 @@ imseq
     :show-inheritance:
 
 
-index_files
------------
+imseq2
+------
 
 
-.. automodule:: qshot.lib.qpath.index_files
+.. automodule:: qshot.lib.qpath.imseq2
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+imseq_fast
+----------
+
+
+.. automodule:: qshot.lib.qpath.imseq_fast
     :members:
     :undoc-members:
     :show-inheritance:
@@ -75,16 +85,6 @@ qpath_junior
 
 
 .. automodule:: qshot.lib.qpath.qpath_junior
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-qpath_orig
-----------
-
-
-.. automodule:: qshot.lib.qpath.qpath_orig
     :members:
     :undoc-members:
     :show-inheritance:

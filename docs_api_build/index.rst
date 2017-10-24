@@ -9,7 +9,7 @@ Tutorials
 ================================================================================
 
 .. toctree::
-   :maxdepth: 4
+   :maxdepth: 5
 
    text/_tutorials.rst
    individual_modules/packages/qshot.api.rst
@@ -28,4 +28,4 @@ text/edl.rst
 text/qpath.rst
 text/qrender.rst
 external/misc.rst
-individual_modules/modules.rst  
+individual_modules/modules.rst

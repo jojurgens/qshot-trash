@@ -8,15 +8,27 @@ qshot.lib
 **Modules:**
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
 
+   ../modules/qshot.lib.debug
    ../modules/qshot.lib.dicts
    ../modules/qshot.lib.error_handling
    ../modules/qshot.lib.helpers
    ../modules/qshot.lib.image
    ../modules/qshot.lib.qrender_util
+   ../modules/qshot.lib.refresh
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
+
+
+debug
+-----
+
+
+.. automodule:: qshot.lib.debug
+    :members:
+    :undoc-members:
+    :show-inheritance:
 
 
 dicts
@@ -67,6 +79,17 @@ qrender_util
     :members:
     :undoc-members:
     :show-inheritance:
+
+
+refresh
+-------
+
+
+.. automodule:: qshot.lib.refresh
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 
 timedate
 --------

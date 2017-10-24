@@ -1,8 +1,8 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
-import qshot.sql.model as m
 import tabulate
+import qshot.sql.model as m
 
 def build():
 	tables = []
@@ -10,11 +10,10 @@ def build():
 		table = m.TABLES[name]
 		if name in ('Recipient',):
 			continue
-		data = table.get_column_info()
 
 		# Fetch various info aboutthe column, through Class.get_column_info.
 		# This method calls qshot.sql.util.introspection
-		columns = table.get_column_info()
+		columns = table._get_column_info()
 
 		keys = ['name','type', 'primaryjoin', 'nullable']
 		column_list = [['name','type', 'info', 'nullable']]
@@ -22,11 +21,11 @@ def build():
 		for colname in sorted(columns.keys()):
 			entry = []
 			for k in keys:
-				value = columns[colname][k]
+				value = columns[colname].get(k)
 				if value in ([], None,{}):
 					value = ''
 				if value == 'RelationshipProperty':
-					value = ['one_to_many','many_to_many'][columns[colname]['many_to_many']]
+					value = columns[colname]['relationship_type'] #['one_to_many','many_to_many'][columns[colname].get('many_to_many', False)]
 				if k == 'name':
 					value = '**'+value+'**'
 				if k == 'many_to_many' and not value:
@@ -56,6 +55,7 @@ def build():
 	text = ['''Database Model Classes
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+**This page is auto generated**
 
 ''']
 

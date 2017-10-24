@@ -6,15 +6,15 @@ import qshot
 
 #import CLOUD
 #import sphinx_rtd_theme
-#html_theme = 'sphinx_rtd_theme'  
+#html_theme = 'sphinx_rtd_theme'
 ##if html_theme=='cloud':
 ##	html_theme_options = { "sidebar_localtoc_title": "Contents" }
 
 import alabaster
 
 html_theme_path = [alabaster.get_path()]
-extensions = ['alabaster']
-html_theme = 'alabaster'
+#extensions = ['alabaster']
+html_theme = 'sphinx_rtd_theme'
 
 if html_theme=='sphinx_rtd_theme':
 	html_theme_options = {
@@ -68,6 +68,7 @@ needs_sphinx = '1.1'
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinx.ext.autodoc',
+    'sphinxcontrib.fulltoc',
     #'sphinx.ext.intersphinx',
     #'sphinx.ext.todo',
     #'sphinx.ext.viewcode'
