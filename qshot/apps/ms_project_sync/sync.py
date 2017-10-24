@@ -39,6 +39,7 @@ import qshot.programs.msproject as msproject
 import config as appconfig
 import qshot.lib.helpers as h
 import qshot.api as api
+import qshot.sql.model as m
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -438,10 +439,8 @@ class MsToQshot(TaskList):
 				continue
 			old_ms_value = (entry.resolved_ms.res_value_ms
 			                if entry.resolved_ms else None)
-			if entry.resolved_qs:
-				new_ms_value = entry.resolved_qs.res_value_ms
-			else:
-				new_ms_value = ''
+			new_ms_value = (entry.resolved_qs.res_value_ms
+			                if entry.resolved_qs else '')
 
 			setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
@@ -469,33 +468,53 @@ class MsToQshot(TaskList):
 
 		change_entries = self._messages['change_entries']
 		attrs = []
-
 		for entry in changes:
+			if entry.qs_key=='usernames':
+				continue
 			#if entry['qs_key'] not in ('priority','usernames'):
 			#	continue
 			UPDATES.setdefault(entry['qshot_task_id'],
 			                   {'entity_type': 'Task',
 			                    'id': entry['qshot_task_id'],
 			                    '__code': entry['qshot_task_name']})
-
-
-
 			update_entry = UPDATES[entry['qshot_task_id']]
-			update_entry[entry['qs_key']] = entry['ms_value_old']
+
+			#if entry.qs_key
+
+			old_qs_value = (entry.resolved_qs.res_value_qs
+			                if entry.resolved_qs else None)
+			new_qs_value = (entry.resolved_ms.res_value_qs
+			                if entry.resolved_ms else '')
+
+			# TODO: Sync User records, not just usernames
+			update_entry[entry.qs_key] = new_qs_value
 
 
 
-			change_entries.append("set qs value: {0:<30} {1:<25} = {2} (was {3})" \
-			                      .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
-			                              '%s > %s' % (entry['ms_key'], entry['qs_key']),
-			                              entry['ms_value_old'],
-			                              entry['qs_value'],))
+			change_entries.append("set qs value: {id_name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
+			                      .format(id_name='%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			                              ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
+			                              old_qs_value = old_qs_value,
+			                              new_qs_value = new_qs_value))
 			attrs.append(entry['qs_key'])
 			print change_entries[-1]
-			entry['messages'] = change_entries[-1]
+			#entry.messages'] = change_entries[-1]
 
 
-			# set attr directly on Task record for now?
+		# ok, now set the users - must mega fix this Task.user setting mess
+		user_changes = [x for x in changes if x.qs_key=='usernames']
+		if user_changes:
+			task_ids = set([x.qshot_task_id for x in changes])
+			user_ids = set([x.resolved_ms._user_entity_hack.id for x in changes if x.resolved_ms])
+			tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
+			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(user_ids)))
+			for change in user_changes:
+				task = tasks[change.qshot_task_id]
+				user = users[change.resolved_ms._user_entity_hack.id]
+				change_entries.append("TASK USER HACK: Change %s from %s to %s" % (task, task.users, [user]))
+				task.users = [user]
+			task.commit()
+
 		attrs = len(set(attrs))
 		self._messages['message'] = ('Synced %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
 		                             % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES)))
@@ -506,7 +525,7 @@ class MsToQshot(TaskList):
 
 			result = api.batch_update2(UPDATES.values(),
 			                           batch_update_activity={'group':'sync_msproject_to_qshot',
-			                                                  'projectname': 'elias',
+			                                                  'projectname': 'kutoppen',
 			                                                  'text': self._messages['message'],
 			                                                  'project_id': changes[0]['qs_task'].project_id},
 			                           commit_for_real = True)
@@ -583,6 +602,8 @@ class ResolvedValue(object):
 		self.res_value_qs = value # temp calling attrs res_value_ms/q to make easier to search for in code
 
 		if qs_key=='usernames':
+			self._user_entity_hack = value # hack shit, shit, shit
+			self.res_value_qs = value.shortname # fuuuuuuck, need to set user record
 			self.display = value.shortname
 			self.res_value_ms = value.ms_project_name
 		else:
