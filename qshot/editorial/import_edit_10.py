@@ -1,5 +1,14 @@
 # -*- coding: utf-8-*-
 
+"""
+TODO:
+
+Make sure project exists in db
+Make sure fps is set on project
+
+Model childNumber bug AFTER deleting shots! (Bug 3873874)
+"""
+
 import os,sys,imp,time
 import datetime as dt
 from random import randint
@@ -34,12 +43,14 @@ OVERWRITE_MOV = True
 #DRY_RUN = True
 PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
+    'solan2': 'C:/QVISTEN/solan2',
     'hakkebakke': 'N:/hakkebakke',
     'kutoppen': 'N:/kutoppen',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
     'elias': 'N:/elias',
     'solan3': 'N:/solan3',
-    'knerten4': 'N:/knerten4'
+    'knerten4': 'N:/knerten4',
+    'nsb_app_2017': 'P:/nsb_app_2017'
 }
 PRINT_CREATE_VERSION = False
 PRINT_CREATE_SHOT = False
@@ -643,11 +654,16 @@ class EditPaths(sdict):
 		#	raise Exception('import_dir is not located in editorial/qshot_import')
 
 		files_by_type = import_dir.files()
-		files_by_type = {'edl':[], 'xml':[], 'mov':[], 'wav':[], 'prproj':[]}
+		files_by_type = {'edl':[], 'xml':[], 'mov':[], 'mp4':[], 'wav':[], 'prproj':[]}
 		for f in Path(import_dir).files():
 			ext = f.ext2
 			if ext in files_by_type:
 				files_by_type[ext].append(f)
+
+		if files_by_type['mp4'] and not files_by_type['mov']:
+			files_by_type['mov'] = files_by_type.pop('mp4')
+		else:
+			files_by_type.pop('mp4')
 
 		for ext, files in files_by_type.items():
 			if path_overrides.get(ext):
@@ -1285,8 +1301,23 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 		pickleshots[s['code']] = s
 	return pickleshots
 
+
+
+def apply_audio_damnit():
+	# Audio was created but Qshot not updated w audio info. Investigate later
+	shots = Shot.find(Shot.projectname=='nsb_app_2017')
+	for s in shots:
+		s.audio = r"P:\nsb_app_2017\footage\%s\audio\%s_v001.wav" % (s.seqname, s.code)
+		s.audio_offset = s.cut_in
+	Shot.commit()
 if __name__=='__main__':
-	SEQNAME = 'q001.0'
+	apply_audio_damnit()
+
+
+if __name__=='__main__':
+	SEQNAME = 'q003.0'
+	PROJECTNAME = 'nsb_app_2017'
+
 	while not SEQNAME:
 		seq = raw_input('Please enter sequence name:')
 		import qconfig.naming
@@ -1296,11 +1327,11 @@ if __name__=='__main__':
 			SEQNAME = seq
 
 	ARGS = {
-		'project':          'kutoppen',
+		'project':          PROJECTNAME,
 		'sequence':         SEQNAME,
-		'import_dir':       r'N:\kutoppen\editorial\qshot_import\%s_animatic_v001' % SEQNAME,
+		'import_dir':       PROJECT_ROOT_HACKBANG[PROJECTNAME] + '/editorial/qshot_import/%s_animatic_v001' % SEQNAME,
 		'enforce_start_on_zero': False,
-		'fps':              24,
+		'fps':              25,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
 		#'path_movie':      'KNERTEN_PICTURELOCK_20161118.mp4', # eg SEQNAME+'_animatic1_v001.mov',
@@ -1309,7 +1340,7 @@ if __name__=='__main__':
 		#'path_movie': Path(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\q001.0_animatic_v001_new.mov"),
 		#'path_audio': 'sldklsdkl',
 	}
-	logpath = Path(r'N:\kutoppen\editorial\qshot_import\%s_animatic_v001\logs\log.txt' % SEQNAME).append_date(now=True)
+	logpath = Path(ARGS['import_dir'], 'logs/log.txt').append_date(now=True)
 	logpath.parent.mkdir()
 	#sys.stdout = Stdout(logpath)
 	print __file__
@@ -1318,9 +1349,10 @@ if __name__=='__main__':
 	appx = ImportEdlApp(**ARGS)
 	#appx.cuts
 	#appx.preview()
-	appx.import_sequence(dry_run=False, create_thumbnails=False)
-	appx.export_audio(overwrite=True)
-	appx.create_thumbnails(overwrite=False)
+	DRY_RUN = False
+	#appx.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
+	#appx.export_audio(overwrite=True)
+	appx.create_thumbnails(overwrite=True)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)
