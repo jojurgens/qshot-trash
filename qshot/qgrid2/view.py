@@ -1519,6 +1519,61 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			else:
 				super(TreeView, self).paintEvent(event)
 
+# Quick test of drawing stuff on top of the grid, spanning multiple cells.
+# This may be used for a lot of stuff in the future
+##	def drawRow(self, painter, styleopt, index):
+##		#if index.data(Playlist.RoleQueryIsPlaying).toBool():
+##		styleopt = QtGui.QStyleOptionViewItem(styleopt)  # Make a copy.
+##		styleopt.font.setItalic(True)
+##
+##		QtGui.QTreeView.drawRow(self, painter, styleopt, index)
+##
+##		#if index.data(Playlist.RoleQueryIsCurrent).toBool():
+##		painter.save()
+##		r = styleopt.rect
+##		w = sum(self.columnWidth(x) for x in range(self.header().count()))
+##		painter.setPen(QtGui.QColor('green'))
+##		painter.drawRect(r.x(), r.y(), w-1, r.height()-1)
+##
+##		painter.fillRect(r.x()+125, r.y()+20, 150, r.height()-40, QtGui.QColor('blue'))
+##		painter.setPen(QtGui.QColor('white'))
+##		painter.drawText(r.x()+135, r.y()+30, 'Boom shackalacka')
+##		painter.restore()
+		#
+
+# GLP https://github.com/Bertram25/ceed/blob/e16c94e0095bcb0245c6ad2f82a14cd60a1811b8/ceed/propertytree/ui.py
+##	def drawRow(self, painter, option, index):
+##		"""Draws grid lines and draws alternating background colours, depending on the category.
+##		"""
+##		#self.paintAlternatingRowBackground(self, self.originalBackgroundColour, painter, option, index)
+##
+##		# Calling the regular draw function
+##		super(TreeView, self).drawRow(painter, option, index)
+##
+##		# Using a grey colour for the grid
+##		gridColor = QtGui.QColor(41, 41, 141)
+##		# setup a pen
+##		gridPen = QtGui.QPen(gridColor)
+##		# x coordinate to draw the vertical line (between the first and the second column)
+##		colX = self.columnViewportPosition(1) - 1
+##
+##		# save painter state so we can leave it as it was
+##		painter.save()
+##		painter.setPen(gridPen)
+##		# Check if this is a category ( spanning the whole row )
+##		isCategory = self.isFirstColumnSpanned(index.row(), index.parent())
+##		# do not draw verticals on spanned rows (i.e. categories)
+##		painter.drawLine(option.rect.x(), option.rect.bottom(), option.rect.right(), option.rect.bottom())
+##		if not isCategory:
+##			painter.drawLine(colX, option.rect.y(), colX, option.rect.bottom())
+##		# aaaand restore
+##		r = option.rect
+##		painter.fillRect(r.x()+125, r.y()+20, 150, r.height()-40, QtGui.QColor('blue'))
+##		painter.setPen(QtGui.QColor('white'))
+##		painter.drawText(r.x()+135, r.y()+30, 'Boom shackalacka')
+##		painter.restore()
+##		painter.restore()
+
 	# GRID SETTINGS
 	def setGlobalGridOption(self, **kwargs):
 		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})

@@ -11,6 +11,10 @@ def get_path(version, fullres=False,
              take_proxy ='1k',
              take_fullres = 'jpg',
              check_exists = False):
+	"""
+	One of several functions found in different places for resolving version
+	paths. I'm relatively certain this is the most complete and up to date one.
+	We will probably move it to the `ProjectPaths` package."""
 	# todo: misc overriding project root location though env vars
 	if not version['project']:
 		raise Exception('missing project')
@@ -178,7 +182,7 @@ def _add_version_data(v):
 
 def sort_by_step(versions, master_only=False):
 	"""Sorts ``versions`` by step order (lowest to highest), then by date (oldest to newest).
-	If ``master_only`, only returns master versions."""
+	If `master_only`, only returns master versions."""
 	by_step = {}
 	for v in versions:
 		if master_only and not v.master:
@@ -193,8 +197,11 @@ def sort_by_step(versions, master_only=False):
 	return v
 
 def duplicate_version(version, shot, commit=True):
-	# Similar functions: api.duplicate.duplicate_version, api.version.duplicate_version
-	# This function is used by C:\qvisten_pipeline\qshot-dev\qshot\editorial\modify_shots.py
+	"""
+	Duplicate of `api.duplicate.duplicate_version` and `api.version.duplicate_version`
+	This function is used by *C:\qvisten_pipeline\qshot-dev\qshot\editorial\modify_shots.py*.
+	It will be deprecated. With vengeance.
+	"""
 	from qshot.api._base import resolve
 	from qshot.sql.model import Version
 	version = resolve('Version', version)

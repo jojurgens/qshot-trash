@@ -62,9 +62,10 @@ needs_sphinx = '1.1'
 extensions = [
     'sphinx.ext.autodoc',
     'sphinxcontrib.fulltoc',
+    'sphinx.ext.napoleon',
     #'sphinx.ext.intersphinx',
     #'sphinx.ext.todo',
-    'sphinx.ext.viewcode'
+    #'sphinx.ext.viewcode'
 ]
 """
     'sphinx.ext.coverage',

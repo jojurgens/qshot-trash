@@ -367,7 +367,10 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		if value.startswith('\\\\'): # unc
 			return value
 
+		# This is stupid: Shouldn't have to look up files on disk when setting
+		# Asset path values. Will remove this, but check for side effects first.
 		self.set_path_meta(value)
+
 		return value.replace('\\','/').replace('//','/')
 
 

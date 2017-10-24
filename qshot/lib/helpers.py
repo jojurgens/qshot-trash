@@ -1,8 +1,6 @@
 # -*- coding: utf-8-*-
 
-'''Bunch of general purpose tools. Usually imported straight into the global namespace'''
-
-__version__ = '2.0'
+'''Bunch of general purpose tools.'''
 
 import os, sys, time
 from fnmatch import fnmatch

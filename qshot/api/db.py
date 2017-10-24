@@ -1,5 +1,4 @@
-__all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2', 'connect',
-           'duplicate', 'execute', 'execute_update']
+__all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2', 'connect', 'execute']
 
 
 import time, sys
@@ -30,29 +29,31 @@ def batch_update(entity_type,
                  commit_for_real = None,
                  batch_update_activity = None):
 	"""
-	Makes database updates to any number of entities of the same type.
+    Makes database updates to any number of entities of the same type.
 
-	Changing relational columns has not been tested, and probably won't work.
+    Changing relational columns has not been tested, and probably won't work.
 
-	``commit_for_real`` and ``batch_update_activity`` are temporary argument
-	names (for debug purposes).
+    ``commit_for_real`` and ``batch_update_activity`` are temporary argument
+    names (for debug purposes).
 
-	By default, the updates are done through SqlAlchemy. If ``declarative`` is
-	False, they will be executed as raw SQL statements. This is a lot faster than
-	``_update_declarative`` - but changes will not be saved in the EventLog, and
-	you may get unexpected results, since no model validators are executed. ::
+    By default, the updates are done through SqlAlchemy. If ``declarative`` is
+    False, they will be executed as raw SQL statements. This is a lot faster than
+    ``_update_declarative`` - but changes will not be saved in the EventLog, and
+    you may get unexpected results, since no model validators are executed.
 
-	  batch_update('Shot', [{'entity_type': 'Shot', 'id': 1,
-	                         'description': 'New description 1'},
-							 {'entity_type': 'Shot', 'id': 2,
-							  'description': 'New description 2'}],
-					activity = {'group':'update_desciption',
-								'projectname': 'my_movie',
-								'text': 'Updated descriptions on My Movie',
-								'project_id': 123},
-					events = False,
-					callback = <function after_descriptions_canged at 0x02EFA470>,
-					commit_for_real = True)
+	::
+
+       batch_update('Shot', [{'entity_type': 'Shot', 'id': 1,
+                            'description': 'New description 1'},
+                            {'entity_type': 'Shot', 'id': 2,
+                             'description': 'New description 2'}],
+                   activity = {'group':'update_desciption',
+                               'projectname': 'my_movie',
+                               'text': 'Updated descriptions on My Movie',
+                               'project_id': 123},
+                   events = False,
+                   callback = <function after_descriptions_changed at 0x02EFA470>,
+                   commit_for_real = True)
 	"""
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
 		warnings.warn('batch_update2() was called with events=True,'
@@ -193,7 +194,7 @@ def _update_raw(entity_type, changes):
 			                                     value = value,
 			                                     id = change['id'])
 			statements.append(statement)
-	execute_update(statements)
+	_execute_update(statements)
 	return statement
 
 
@@ -310,7 +311,7 @@ def _update_declarative(entity_type, changes, events, commit=False, precommit=Tr
 ##				except:
 ##					print 'PRINT ERROR'
 
-def execute_update(statements, close=True):
+def _execute_update(statements, close=True):
 	kwargs = {
 	    'host': dbconfig.mysql_hostname,
 	    'port': dbconfig.mysql_port,
@@ -331,20 +332,20 @@ def execute_update(statements, close=True):
 	return result
 
 
-def duplicate(entry):
-	import _base
-	import qshot.sql.model as m
-	entry = _base.resolve('Config', entry)
-
-	data = {}
-	for k in entry.columns():
-		if k not in ('id','sg','created_at','created_by','created_by_str',
-		             'updated_at', 'updated_by', 'updated_by_id', 'updated_by_str'):
-			data[k] = entry[k]
-	new = m.Config(**data) # scoped_session
-	new.add_to_session()
-	new.commit()
-	return new
+##def duplicate(entry):
+##	import _base
+##	import qshot.sql.model as m
+##	entry = _base.resolve('Config', entry)
+##
+##	data = {}
+##	for k in entry.columns():
+##		if k not in ('id','sg','created_at','created_by','created_by_str',
+##		             'updated_at', 'updated_by', 'updated_by_id', 'updated_by_str'):
+##			data[k] = entry[k]
+##	new = m.Config(**data) # scoped_session
+##	new.add_to_session()
+##	new.commit()
+##	return new
 
 
 
@@ -482,7 +483,7 @@ def execute(statement,
             timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
-    Returns:
+    Returns...
 
      * SELECT: List of dicts
      * INSERT: Last row id

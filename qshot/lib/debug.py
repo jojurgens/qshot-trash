@@ -2,76 +2,100 @@ import os, sys
 import qshot
 from qshot import Path
 
-ROLLBAR_ACCSS_TOKEN = 'f976dc84a1d047af9051fe37d5dbaf1f'
 
 class ErrorLogger(object):
 	"""
-	Log errors and messages to RollBar."""
-	# This is a simplified version of the one that qshot.core.Application uses
-	_rollbar = None
+	RollBar is an online error logging eror tracking tool, that Qvisten currently
+	has a subscription to. We can use this to log errors and messages from any program.
 
+	Support for other loggers may be added in the future
+
+	This class is a simplified version of Qshot's RollBar implementation.
+	This does not replace sys.excepthook, and allows multiple instances with
+	different names. Feel free to roll your own (ha!) if yo dont't wanna depend
+	on the Qshot version.
+	"""
+	_ROLLBAR_ACCESS_TOKEN = 'f976dc84a1d047af9051fe37d5dbaf1f'
+
+	# Seriously! I managed to write this exact same class TWICE in two weeks!
 	def __init__(self, environment):
-		self.rollbar = None
 		self.environment = environment
+		self.rollbar = None
 
-	def _init_rollbar(self):
+	def _connect(self):
+		if self.rollbar:
+			warnings.warn('Rollbar already inited')
+			return
+		import qshot
 		if qshot.ROOT_EXTERNAL not in sys.path:
 			sys.path.append(qshot.ROOT_EXTERNAL)
+
 		import rollbar
-		rollbar.init(ROLLBAR_ACCSS_TOKEN, self.environment)
+		rollbar.init(self._ROLLBAR_ACCESS_TOKEN, self.environment)
 		self.rollbar = rollbar
 
+
 	def report_exception(self, exc_info=None, extra_data=None,
-	                             request=None, payload_data=None, level=None,
-	                             print_=False, ignore_if_attached=False):
+	                     request=None, payload_data=None, level=None,
+	                     print_=False, return_all_data=False):
 		"""
 		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
-		exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
-		request: optional, a WebOb or Werkzeug-based request object.
-		extra_data: optional, will be included in the 'custom' section of the payload
-		payload_data: optional, dict that will override values in the final payload
-					  (e.g. 'level' or 'fingerprint')
-		kw: provided for legacy purposes; unused.
+		Args:
+		    exc_info (str): Optional, should be the result of calling sys.exc_info().
+			    If omitted, sys.exc_info() will be called here.
+		    request (object): Optional, a WebOb or Werkzeug-based request object.
+		    extra_data (dict): Optional, will be included in the 'custom' section of the payload
+		    payload_data (dict): Optional, dict that will override values in the final payload
+		        (e.g. 'level' or 'fingerprint')
+		::
 
-		rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
-		try:
-			do_something()
-		except:
-			rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
-	    """
+		    logger = ErrorLogger('Test')
+		    try:
+		        do_something()
+		    except:
+		        logger.report_exception()
+		"""
 		if not self.rollbar:
-			self._init_rollbar()
-		return self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
-
+			self._connect()
+		if print_:
+			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
+		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		return result if return_all_data else result['uuid']
 
 	def report_message(self, message, level='info', extra_data=None,
-	                           request=None, payload_data=None):
+	                   request=None, payload_data=None):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
-		message: the string body of the message
-		level: level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
-		request: the request object for the context of the message
-		extra_data: dictionary of params to include with the message. 'body' is reserved.
-		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
+		Args:
+		   message (str): the string body of the message
+		   level (str): level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+		   request: Optional, the request object for the context of the message
+		   extra_data: Optional, dictionary of params to include with the message. 'body' is reserved.
+		   payload_data: Optional, param names to pass in the 'data' level of the payload; overrides defaults.
+		::
+		   logger = ErrorLogger('Test')
+		   logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
 		if not self.rollbar:
-			self._init_rollbar()
-		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
+			self._connect()
+		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		return result if return_all_data else result['uuid']
 
-##if __name__=='__main__':
-##	errlogger = ErrorLogger('rollerburger')
-##	a = errlogger.report_message('adfasdgsfgsdfg')
-##	try:
-##		biddy_boing
-##	except:
-##		b = errlogger.report_exception()
+if __name__=='__main__':
+	logger = ErrorLogger('Test')
+	logger.report_message('Hey there, Boogie Bear', level='info')
+
+	try:
+		billy_boing
+	except:
+		b = logger.report_exception()
 
 
-def list_pyfiles():
+def _list_pyfiles():
 	IGNORE_DIRS = ('ui','checkpoints','gmail','omnibar','tank', 'conform',
-		           'qcut','spyder','_fake_pymel', 'projects', 'projexui')
+	               'qcut','spyder','_fake_pymel', 'projects', 'projexui')
 	IGNORE_STRINGS = ('docs','deprecated',' Copy','trash','simpleGrid')
 
 	for f in Path('C:\qvisten_pipeline\qshot-dev\qshot').walk('*.py'):
@@ -83,6 +107,7 @@ def list_pyfiles():
 
 
 def wing(ignore_errors=True):
+	"""Connect to WingIDE's debugger."""
 	import traceback
 	#for t in traceback.extract_stack():
 	#	print t
@@ -128,17 +153,17 @@ def reload_scripts():
 	freshly loaded implementations of classes to objects created with a previous
 	(outdated) version of the class.
 
-    This feature allows you to make edits to a module while a program is
-    running and not have to restart the program to get the new behavior in
-    the system. It is particularly handy when working on large GUI
-    applications where you want to update the core code in the system without
-    a lengthy restart.
+	This feature allows you to make edits to a module while a program is
+	running and not have to restart the program to get the new behavior in
+	the system. It is particularly handy when working on large GUI
+	applications where you want to update the core code in the system without
+	a lengthy restart.
 
 	Note that this very often fails to work when refreshing modules that contain
 	parent classes that live in different modules. This is partuclarly the case
 	with PyQt/PySide derrived classes.
 
-	Copyright (c) 2005, Enthought, Inc. - BSD License
+	*Copyright (c) 2005, Enthought, Inc. - BSD License*
 	"""
 	print '\nqshot.lib.refresh.refresh()'
 	import qshot.lib.refresh
@@ -147,6 +172,7 @@ def reload_scripts():
 
 
 def show_logwindow():
+	"""Show the funky Qt LogWIndow"""
 	import qshot.loggers
 	qshot.loggers.LOGGING = True
 	import subprocess
@@ -169,6 +195,9 @@ def swallow_stdout():
 
 
 def build_debug_button(what, parent, parentLayout):
+	"""
+	Create Qt buttons that can be added to any gui for Wing debug, reloading
+	scripts and showing the log window."""
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tips = {
@@ -205,6 +234,7 @@ def build_wing_button(parent, parentLayout=None):
 def show_stacktrace(parent, err,
                     message2='',
                     raise_exception = True, **kwargs):
+	"""Show a Qt window with stacktrace extracted from given eception"""
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	from qshot.lib.error_handling import stacktrace
@@ -259,6 +289,7 @@ def list_callable(filename, public_only=False, print_names=False, all_string=Fal
 
 
 def pprintTooltip(widget, data, hello):
+	"""Add a prettyprinted tooltip to Qt widget."""
 	import pprint
 	try:
 		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
@@ -299,7 +330,7 @@ def pprintTooltip(widget, data, hello):
 ##    print round(import_time, 3), name, caller
 
 ##if __name__=='__main__':
-##	for f in list_pyfiles():
+##	for f in __list_pyfiles():
 ##		text = f.read()
 ##		has_log = False
 ##		debug_lines = []
@@ -352,7 +383,7 @@ ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.low
 
 # find debug statements w line breaks. Patyly outdated, since we now use self.log.debug/self._log.debug, not self.__debug
 ##if __name__=='__main__':
-##	for f in list_pyfiles():
+##	for f in __list_pyfiles():
 ##		text = f.read()
 ##		has_log = False
 ##		debug_lines = []

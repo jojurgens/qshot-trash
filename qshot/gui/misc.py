@@ -959,6 +959,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 class HelpPage(QtGui.QWidget):
 	project = None
 	_url = qshot.ROOT_PACKAGE + '/docs/index.html'
+	_url = 'http://webix.com/skin-builder/06e21231'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		assert parent is not None
