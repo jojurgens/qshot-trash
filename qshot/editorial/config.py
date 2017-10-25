@@ -1,6 +1,6 @@
 HEAD = 10
 TAIL = 10
-FPS = 24
+FPS = int(os.getenv('FPS', 24))
 STARTFRAME = 0
 
 HELP = {

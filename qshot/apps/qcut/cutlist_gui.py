@@ -37,7 +37,7 @@ _LOGNAME = get_logname(__file__)
 
 NAME = '%s %s' % (_init.__name__, qshot.__version__)
 MAYA = 'maya' in sys.executable
-
+PROJECT_CODE = os.getenv('PROJECT_CODE')
 class ProjectShit(object):
 	_log = register_logger(_LOGNAME+'.ProjectShit')
 
@@ -222,7 +222,7 @@ class CutListController(object):
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
 		seq = seq[:6]
 		reload(setup_maya_scene_01)
-		setup = setup_maya_scene_01.SetupScene('kutoppen',seq)
+		setup = setup_maya_scene_01.SetupScene(PROJECT_CODE, seq)
 		setup.import_shot_audio(audio_version=1, delete_audio=True)
 		setup.add_qshot_info()
 
@@ -240,7 +240,7 @@ class CutListController(object):
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
 		seq = seq[:6]
 		reload(setup_maya_scene_01)
-		setup = setup_maya_scene_01.SetupScene('kutoppen',seq)
+		setup = setup_maya_scene_01.SetupScene(PROJECT_CODE,seq)
 
 		setup.add_qshot_info()
 		setup.save_activity()
@@ -294,7 +294,6 @@ class CutListController(object):
 
 	def getXmlStartDir(self):
 		'''Returns path to start browsing for xml files. todo todo'''
-		#return 'N:/%s/edit/xml' % CONFIG.default_projects[0]
 		xmldir = CONFIG.xml_dir
 		self._log.info(xmldir)
 		return xmldir
@@ -425,7 +424,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 		self.readOnly = readOnly
 		self.CUTLIST = None
-		self.PROJECT = project or {'code': 'kutoppen'}
+		self.PROJECT = project or {'code': PROJECT_CODE}
 		self.xmlFile = xmlFile
 		self.errors = errors
 		self.progressBar = None
@@ -689,7 +688,19 @@ class CutListGui(treeview.TreeGui, CutListController):
 		return self.textWindow('Cuts', data)
 
 
-def main(projectname='kutoppen', demo=0, fps=24, **kwargs):
+def main(projectname=PROJECT_CODE, demo=0,
+         fps=int(os.getenv('FPS', 24)), **kwargs):
+	mayaFrameRates = {15 : "game",
+                      24 : "film",
+                      25 : "pal",
+                      30 : "ntsc",
+                      48 : "show",
+                      50 : "palf",
+                      60 : "ntscf" }
+	if MAYA:
+		import maya.cmds as m
+		m.currentUnit(time=mayaFrameRates[fps])
+
 	return CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 

@@ -623,7 +623,7 @@ def _get_test_cutlist(fps):
 	data = _test_data(fps)
 	return CutList(data=data,
 	               projectname = 'knutsen',
-	               fps = 24
+	               fps = int(os.getenv('FPS', 24))
 	            )
 
 if __name__=='__main__':

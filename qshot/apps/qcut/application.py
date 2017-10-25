@@ -43,7 +43,7 @@ class QcutApp(_qshot_core.Application):
 ##			#	#sequences.append(xml.stem)
 ##		sequences.insert(0, '')
 ##		return sequences
-		dirs = Path(r'N:\kutoppen\editorial\qshot_import').dirs()
+		dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
 		sequences = []
 		for dr in dirs:
 			xml = dr.files('*.xml')
@@ -65,7 +65,7 @@ class QcutApp(_qshot_core.Application):
 ##		paths = get_edit_paths(#placeholder_strings = True,
 ##		                       projectname = project['code'],
 ##		                       project_type = 'feature',
-##		                       projectdir = 'N:/' + project['code'], # duck me
+##		                       projectdir = os.getenv('PRO23232JECTDIR')
 ##		                       seq_based = True,
 ##		                       cut_in = '#',
 ##		                       seqname = 'SEQ_NAME',
