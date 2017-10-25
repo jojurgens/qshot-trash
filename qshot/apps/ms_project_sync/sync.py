@@ -599,23 +599,24 @@ class ResolvedValue(object):
 	def __init__(self, ms_key, qs_key, value):
 		self.ms_key = ms_key
 		self.qs_key = qs_key
-		self.res_value_qs = value # temp calling attrs res_value_ms/q to make easier to search for in code
-
+		self.res_value = value
+		# temp calling attrs res_value_ms/qs to make easier to search for in code
 		if qs_key=='usernames':
-			self._user_entity_hack = value # hack shit, shit, shit
-			self.res_value_qs = value.shortname # fuuuuuuck, need to set user record
-			self.display = value.shortname
-			self.res_value_ms = value.ms_project_name
+			#self._user_entity_hack = value # hack shit, shit, shit
+			#self.res_value_qs = value # fuuuuuuck, need to set user record
+			#self.res_value_ms = value
+			self.res_display_qs = value.shortname
+			self.res_display_ms = value.ms_project_name
 		else:
-			self.display = value
-			self.res_value_ms = value
+			self.res_display = value
+			#self.res_value_ms = value
 
 	def __repr__(self):
 		address = h.address(self)
 		if self.qs_key == 'usernames':
-			return '<ResolvedValue (user=`%s`) at %s>' % (self.value.shortname, address)
+			return '<ResolvedValue (user=`%s/%s`) at %s>' % (self.res_display_ms, self.res_display_qs, address)
 		else:
-			return '<ResolvedValue (%s=`%s`) at %s>' % (self.qs_key, self.value.shortname, address)
+			return '<ResolvedValue (%s=`%s`) at %s>' % (self.qs_key, self.res_display, address)
 
 ##	def __eq__(self, other):
 ##		if isinstance(other, self.__class__):
@@ -674,13 +675,13 @@ class Compare(object):
 			self.change = True
 			self.messages = 'One side has no value'
 		else:
-			self.change = self.resolved_ms.res_value_ms != self.resolved_qs.res_value_qs
+			self.change = self.resolved_ms.res_value != self.resolved_qs.res_value
 			self.same = not self.change
 			self.messages = 'Different values' if self.change else 'Same values'
 
 		# Couple of things that the gui requires
-		self.ms_value_display = self.resolved_ms.display if self.resolved_ms else ''
-		self.qs_value_display = self.resolved_qs.display if self.resolved_qs else ''
+		#self.ms_value_display = self.resolved_ms.res_display if self.resolved_ms else ''
+		#self.qs_value_display = self.resolved_qs.res_display if self.resolved_qs else ''
 
 	def __contains__(self, key):
 		return key in self.__dict__
