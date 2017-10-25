@@ -467,8 +467,29 @@ class Grid(Controller):
 					continue
 
 			filtered.append(row)
+		self._displayData = self.displayData(filtered)
+		self.updateView(self._displayData)
 
-		self.updateView(filtered)
+	def displayData(self, data):
+		"""Copy the relevant data into new dicts that will be used for display in the grid"""
+		displayData = []
+		for i, x in enumerate(data):
+			entry = {'id':              i,
+			         'attribute':       '',
+			         'step':            x.step,
+			         'qshot_task_id':   x.qshot_task_id,
+			         'qshot_task_name': x.qshot_task_name,
+			         'qs_key':          x.qs_key,
+			         'ms_task_name':    x.ms_task_name,
+			         'ms_key':          x.ms_key,
+			         'qs_value_display':x.resolved_qs.res_display_qs,
+			         'ms_value_display':x.resolved_ms.res_display_ms,
+			         'change':          x.change,
+			         'same':            x.same,
+			         'both_sides_none': x.both_sides_none,
+			         'messages':        x.messages}
+			displayData.append(entry)
+		return displayData
 
 class ToolBar(QtGui.QWidget):
 	load = QtCore.Signal()
