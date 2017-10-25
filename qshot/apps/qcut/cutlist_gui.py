@@ -138,8 +138,8 @@ class CutListController(object):
 		self._log.info("CutListController.loadXml('%s')" % filename)
 
 		self.setCursor(self.window, True)
-		if self.appOld:
-			self.appOld.processEvents()
+		#if self.appOld:
+		#	self.appOld.processEvents()
 
 		#def _doLoad(filename):
 		if not filename:
@@ -216,6 +216,8 @@ class CutListController(object):
 		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
 				                                    dbc.mysql_port, dbc.mysql_user)
 
+		# fixme: This fails if scene hasnt been saved, for eample if rescreating
+		# it and scene with same name already exists on disk
 		seq = p.sceneName().name
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
 		seq = seq[:6]
@@ -433,6 +435,14 @@ class CutListGui(treeview.TreeGui, CutListController):
 ##		columnOrder = self.getColumnOrder(columnOrder)
 ##		columnHide = columnHide or self._columnHide # blahrrgh, need to translate this as well
 
+
+		# Call init on controller explicitely. Note: This sets projectShit, at least for now
+		CutListController.__init__(self)
+
+		self.appOld = application.QcutApp()
+		self.appx = qshot.core.connect_to_app2(self, self.appOld, 'CutListGui')
+
+		# Call parent class TreeGui which then q_mainWindow constructor
 		# args that will be passed to TreeView gui base
 		winArgs = dict(parent = parent,
 				       data = self.data,
@@ -443,15 +453,9 @@ class CutListGui(treeview.TreeGui, CutListController):
 				       addRemoveRows = False,
 				       width = 1000,
 				       height=600,
-				       class_displaydata = displaydata.DisplayData
+				       class_displaydata = displaydata.DisplayData,
+		               app = self.appOld,
 				       )
-
-		# Call init on controller explicitely. Note: This sets projectShit, at least for now
-		CutListController.__init__(self)
-
-		self.appOld = application.QcutApp()
-		self.appx = qshot.core.connect_to_app2(self, self.appOld, 'CutListGui')
-		# Call parent class TreeGui which then q_mainWindow constructor
 		super(CutListGui, self).__init__(**winArgs)
 		self.appOld._after_build(self)
 

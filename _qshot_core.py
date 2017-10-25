@@ -216,8 +216,8 @@ class Application(object):
 		self.PAGES_COMPLETE = {}
 
 		if MAYA and not parent_widget:
-			from qshot.qt import mayaWindow
-			self._parent_widget = mayaWindow()
+			from qshot.qt import getWindowParent
+			self._parent_widget = getWindowParent()
 		else:
 			self._parent_widget = parent_widget
 

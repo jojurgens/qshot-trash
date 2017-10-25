@@ -51,6 +51,8 @@ class QcutApp(_qshot_core.Application):
 				sequences.extend(xml)
 		return sequences
 
+	def register_widget(self, *args, **kwargs):
+		print 'Deprecated method called: App.register_widget()'
 
 
 	def paths(self):#, seqname, shotname, cut_in):

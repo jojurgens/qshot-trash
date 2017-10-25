@@ -7,7 +7,7 @@ def _printTime(what, tm):
 	print '%s: %s seconds (%s total)' % (what, round(time.time()-tm, 5), round(time.time()-TM, 5))
 	return time.time()
 
-from qshot.qt import QtCore, QtGui, mayaWindow
+from qshot.qt import QtCore, QtGui, getWindowParent
 
 #_printTime('import qt', tm)
 
@@ -493,7 +493,7 @@ def launch(class_, parent=None, app=None, plastique=True, dark=False, show=True,
            run=None, sys_exit=True,
            *args, **kwargs):
 	if 'maya' in sys.executable.lower():
-		parent = mayaWindow()
+		parent = getWindowParent()
 		gui = class_(parent, *args, **kwargs)
 		gui.app = None
 		return gui

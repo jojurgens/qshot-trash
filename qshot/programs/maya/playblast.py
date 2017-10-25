@@ -35,14 +35,17 @@ import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.programs.maya.hud as qhud
 import qshot.programs.maya.commands as commands
-import qshot.programs.maya.playblast_qube as playblast_qube
+try:
+	import qshot.programs.maya.playblast_qube as playblast_qube
+except:
+	print 'ERROR: import qshot.programs.maya.playblast_qube'
 import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths.resolve_path as resolve_path
 
 #if qshot.USERNAME in ('jo','joju'):
 reload(qhud)
 reload(commands)
-reload(playblast_qube)
+#reload(playblast_qube)
 reload(prp)
 reload(resolve_path)
 
