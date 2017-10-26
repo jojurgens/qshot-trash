@@ -73,7 +73,6 @@ class _basebase(object):
 
 		# assert that the requested column is in fact a o2m column
 		_introspect.is_one_to_many(self.entity_type, attr_on_parent, raise_on_error=True)
-		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
 
 		if not args['order_by']:
 			args['order_by'] = {'Version': 'newest',
@@ -95,6 +94,7 @@ class _basebase(object):
 	                 'query_name':   'q::_fetch_one_to_many'}
 		other_side = _find(**find_args)
 
+		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
 		if isinstance(self, Entity):
 			# This is used when fetching from Entity, not EntityList
 			if args['set_attribute']:
@@ -141,6 +141,22 @@ class _basebase(object):
 
 
 	def _fetch_many_to_many(self, other_type):#, return_class=None, back_merge=False):
+		"""
+		Fetch entities that are linked to entities on this side in a many to many relationship.
+
+		For example, when `self` is a list of shots and `other_type` is Asset, each shot entry
+		is populated with an `asset` prtoperty, and so on. Explain more later.
+
+		Currently this only takes the other side's type as argument, which assumes that the
+		linked columns will always be named Shot.assets/Asset .shots or similar.
+
+		other_type (str) - Entity type that we want to fetch. For example assets or notes if `self` is a shot
+		here_backref (str) - Optional, not implemented. When `self` is *Task* and `other_type`
+			is *User*, this is automatically set to `users`. This only needs to be specified when using
+			none-standard column names.
+		there_backref (str) - Optional, not implemented. The same on the other side of the relationship -
+			 for example User.tasks
+		"""
 		# 2016-02-16 - BIGGY: put underscore first, ie ShotEntity._assets
 		TM = tm = time.time()
 		if isinstance(self, EntityList):
@@ -156,34 +172,63 @@ class _basebase(object):
 		# todo: could use linked entities here
 		tm = time.time()
 
-		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (ShotEntity._assets)
-		here_backref  = other_type.lower()+'s'        # eg 'shots'  (AssetEntity._shots)
+		there_backref = self.entity_type.lower()+'s'  # eg 'tasks' (User._tasks)
+		here_backref  = other_type.lower()+'s'        # eg 'users' (Task._users)
 
-		# all_linked_entities - join query that fetches entities on other side,
-		# without regard to which should be linked to which on this side
+		"""
+		`all_linked_entities` - join query that fetches entities on other side
+		that are linked to entities on this side, without regard to which should
+		be linked to which on this side
+
+		   _find('User', ['tasks>#>Task.id', 'is', [98297,98298,98299]])
+
+		produces a query like this:
+
+		    SELECT * FROM `User`
+		    	INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `User`.id = `x_Task_User_1`.`User_id`
+		    	INNER JOIN `Task` ON `Task`.id = `x_Task_User_1`.`Task_id`
+		    WHERE (`User`.retired != 1
+		    		OR `User`.retired IS NULL)
+		    	AND `Task`.id IN (98297,98298,98299))
+		    	GROUP BY `User`.id ORDER BY `User`.code
+		"""
+
 		all_linked_entities_filters = [there_backref+'>#>'+self.entity_type+'.id',
-		                               'is', this_ids] # join2
+		                               'is', this_ids] # join2 - eg ['tasks>#>Task.id', 'is', [98297,98298,98299]]
+
 		all_linked_entities = _find(other_type, all_linked_entities_filters,
 		                            query_name='q::fetch_many_to_many')
 
 
-		# Use the join table to figure out which entities on the other side
-		# should be linked to what on this side
+		# ----------------------------------------------------------------------
+		"""
+		Do a join query to get the ids for entities on the other side.
+		For example:
+
+		SELECT `Task`.id AS this_id, `User`.id AS other_id
+			   FROM `User`
+				   INNER JOIN `x_Task_User` ON `User`.id = `x_Task_User`.`User_id`
+				   INNER JOIN  `Task` ON `Task`.id = `x_Task_User`.`Task_id`
+			   WHERE (`User`.retired != 1 OR `User`.retired IS NULL)
+				   AND `Task`.id IN (98297,98298,98299)
+		"""
 		jointable          = _TABLES_JOIN[(self.entity_type, other_type)]
 		jointable_this_col = self.entity_type+'_id'
 		jointable_othr_col = other_type+'_id'
+
+		format_values = dict(this = self.entity_type,
+	                         other = other_type,
+	                         jointable = jointable,
+	                         jointable_this_col = jointable_this_col,
+	                         jointable_othr_col = jointable_othr_col,
+	                         this_side_ids = ','.join(map(str, this_ids)))
 		m2m_query = (
 	        '\nSELECT `{this}`.id AS this_id, `{other}`.id AS other_id'
 	        '\n       FROM `{other}`'
 	        '\n           INNER JOIN `{jointable}` ON `{other}`.id = `{jointable}`.`{jointable_othr_col}`'
 	        '\n           INNER JOIN  `{this}` ON `{this}`.id = `{jointable}`.`{jointable_this_col}`'
 	        '\n       WHERE (`{other}`.retired != 1 OR `{other}`.retired IS NULL)'
-	        '\n           AND `{this}`.id IN ({this_side_ids})').format(this = self.entity_type,
-	                                                                    other = other_type,
-	                                                                    jointable = jointable,
-	                                                                    jointable_this_col = jointable_this_col,
-	                                                                    jointable_othr_col = jointable_othr_col,
-	                                                                    this_side_ids = ','.join(map(str, this_ids)))
+	        '\n           AND `{this}`.id IN ({this_side_ids})').format(**format_values)
 		m2m_result = _db.execute(m2m_query)
 
 		if isinstance(self, EntityList):
@@ -192,7 +237,7 @@ class _basebase(object):
 			this_by_id = {self.id: self}
 
 		other_by_id = dict((x.id, x) for x in all_linked_entities) # all linked users, keyed by id
-		connect_other_to_this = {}
+		connect_other_to_this = {} # dict of {'task_id': [user_id, user_id]}
 		for rel in m2m_result:
 			# m2m_result is pairs of ids - eg Task.id, User.id
 			connect_other_to_this.setdefault(rel['this_id'], [])
@@ -207,14 +252,17 @@ class _basebase(object):
 				other_entities.append(other_by_id[other_id])
 
 			this_entity = this_by_id[this_id]
+			# Set, eg, task.users to [<User bobby>, <User.billy>
 			this_entity.set_relationship_attr(here_backref, other_entities)
 
 		# Now we've connected existing `other_type` entities to entities in this
 		# list, but for those that had no result, we need to set an empty
-		# attribute. for example, if fetching tasks on a shotlist, shot._tasks
-		# will be set on each shot where corresponding tasks were found. But we
-		# must set shot._tasks=[] on the ones without match.
-		#self._by_code_['q001.0_s001.0'].takes
+		# attribute.
+
+		# For example, if fetching tasks on a shotlist, shot._tasks will be set
+		# on each shot where corresponding tasks were found. But we must set
+		# shot._tasks=[] on the ones without match.
+		##self._by_code_['q001.0_s001.0'].takes
 		backref_name = RELX + here_backref
 		if isinstance(self, EntityList):
 			for x in self:
