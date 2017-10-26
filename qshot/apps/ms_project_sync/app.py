@@ -53,12 +53,11 @@ class MsSyncApp(qshot.core.Application):
 		import qshot.api as api
 		#from qshot.api._base import resolve_entity
 		if not self._users or refresh:
-			#users = api.find('User', [['ms_project_name','is_not','']])
+			users = api.find('User', [['ms_project_name','is_not','']])
 			self._users = {'users': users,
 			               'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
 			               'by_shortname': dict((x.shortname.lower(), x) for x in users)}
 		return self._users[what]
-
 
 	#@appconfig.cache
 	def get_qshot_tasks(self, entity_type, projectname):
@@ -76,7 +75,6 @@ class MsSyncApp(qshot.core.Application):
 		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
 		#self.log(1, message)
 		return db_users, db_tasks
-
 
 	def load(self, entity_type, project, columns=None, lazy=True):
 		self._log.debug('')
@@ -99,7 +97,6 @@ class MsSyncApp(qshot.core.Application):
 		self._log.debug('')
 		self.show_error(message, title='Goddamnit')
 
-
 	def build_gui(self):
 		self._log.debug('')
 		self._log.debug('')
@@ -107,14 +104,11 @@ class MsSyncApp(qshot.core.Application):
 		self.window._closed.connect(self.shutdown)
 		self.window.signal_command.connect(lambda *x: self.execute_command(*x))
 
-
 	def _install_commands(self):
 		pass
 
-
 	def set_project(self, project):
 		pass
-
 
 	def sync_to_project(self, changes=None, callback=None):
 		self._log.debug('')
@@ -123,16 +117,12 @@ class MsSyncApp(qshot.core.Application):
 			callback(self.tasklist._messages)
 		return result
 
-
 	def sync_to_qshot(self, changes=None, callback=None):
 		self._log.debug('')
 		self.tasklist.sync_to_qshot(changes=changes)
 		if callback:
 			callback(self.tasklist._messages)
 		return self.tasklist._messages
-
-
-	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
 		self._log.debug('')
@@ -141,14 +131,13 @@ class MsSyncApp(qshot.core.Application):
 			self.window.logEntry(data.pop('operation'), data)
 			return
 
-
 	def restart(self, **swallow):
 		self._log.debug('')
 		self._log.debug('')
 		self.setBusyCursor()
-		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-		#QtGui.QApplication.processEvents() # ok
-		#self.window.settingsWrite()
+##		QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+##		QtGui.QApplication.processEvents() # ok
+##		self.window.settingsWrite()
 		pyfile = __file__.replace('.pyc','.py')
 		os.startfile(pyfile)
 		sys.exit(0)

@@ -634,7 +634,7 @@ class GridInject(object):
 				##              % (key, rowdata['entity_type'], rowdata['id'], rowdata['code']))
 				continue
 
-			# Stupid: We should have som way of knowing how the data should be
+			# Stupid: We should have some way of knowing how the data should be
 			# injected - probably set that in the grid's column config.
 
 			if key=='tasks':

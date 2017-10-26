@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 __all__ = ['select', 'set_value']
 
 import qshot
@@ -56,7 +57,7 @@ def _set_single_value(entity_type, entity_id, key, value):
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
 	record = cls.find_one(cls.id==entity_id)
-	print '_set_single_value', record, entity_id, key, value
+	qshot.PRINT(u'_set_single_value %s %s %s %s' % (record, entity_id, key, value), dev=True)
 	setattr(record, key, value) # getattr(record, key, value)
 	record.commit()
 	return [record.extract()]

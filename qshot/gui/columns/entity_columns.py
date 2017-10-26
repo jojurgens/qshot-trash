@@ -23,9 +23,8 @@ class AssetCodeColumn(qgrid_columns.Column):
 		super(AssetCodeColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		# Birgit's colors
 		text= rowDataX['code']
-		#names = []
-		#text = self.value
 		asstype = rowDataX['type'].lower()
 		html = ''
 		if qshot.SCHEME == 'dark':

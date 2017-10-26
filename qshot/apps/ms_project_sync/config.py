@@ -24,14 +24,14 @@ SYNC_COLUMNS = [
 ]
 
 import random as _random
-NAME = [
-    ["Georg's Syncomatic",   qshot.ROOT_PACKAGE+'/splashscreens/georg/georg_syncomatic.jpg'],
-    ["GeorgSync",            qshot.ROOT_PACKAGE+'/splashscreens/georg/georgsync.jpg'],
-    ["Georg's Happy Helper", qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_happy_helper.jpg'],
-    ["Georg's Scientific Management System", qshot.ROOT_PACKAGE+'/splashscreens/georg/georg_scientific.jpg'],
-    ["Georgs Magiske Medisin", qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_magiske_medisin.jpg'],
-][_random.randint(0,4)]
-
+##NAME = [
+##    ["Georg's Syncomatic",   qshot.ROOT_PACKAGE+'/splashscreens/georg/georg_syncomatic.jpg'],
+##    ["GeorgSync",            qshot.ROOT_PACKAGE+'/splashscreens/georg/georgsync.jpg'],
+##    ["Georg's Happy Helper", qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_happy_helper.jpg'],
+##    ["Georg's Scientific Management System", qshot.ROOT_PACKAGE+'/splashscreens/georg/georg_scientific.jpg'],
+##    ["Georgs Magiske Medisin", qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_magiske_medisin.jpg'],
+##][_random.randint(0,4)]
+NAME = ["Georg's Happy Helper", qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_happy_helper.jpg']
 def map_column_names(direction, columns):
 	ms_to_qs = dict((x[1],x[3]) for x in SYNC_COLUMNS)
 	qs_to_ms = dict((x[2],x[1]) for x in SYNC_COLUMNS) # hmmm, column names or display names?

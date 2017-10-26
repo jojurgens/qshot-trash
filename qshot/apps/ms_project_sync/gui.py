@@ -60,27 +60,15 @@ class ChangeList(QtGui.QMainWindow):
 
 	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
-		#self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'ChangeList')
-		#import app as ms_app
-		#isinstance(self.appx, ms_app.MsSyncApp)
+##		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'ChangeList')
+##		import app as ms_app
+##		isinstance(self.appx, ms_app.MsSyncApp)
 		set_windows_app_id('MsProjectSync')
 		self.setWindowIcon(qicons.launcher.gantt2.getQIcon())
 
 		self.DICT = self.__dict__
 		self.setWindowTitle('%s 2.0 - Qshot %s' % (appconfig.NAME[0], qshot.__detailed_version__))
 		self.resize(1200, 900)
-
-		#self.build()
-
-		#if standalone:
-			#import qshot.qt.darkscheme
-			#qshot.qt.darkscheme.applyScheme(self)
-
-		#if not lazy:
-			#self.setCursor(Qt.BusyCursor)
-			#self.load()
-			#self.setCursor(Qt.ArrowCursor)
-
 
 	def build(self):
 		self._guiStuff = {}
@@ -90,10 +78,6 @@ class ChangeList(QtGui.QMainWindow):
 
 		self._add_grid()
 		lay.addWidget(self.grid.gridView)
-
-		#toolbar = self.addToolbar("Foo")
-		#statusBar = QtGui.QStatusBar()
-		#toolbar.addWidget(statusBar)
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
@@ -130,12 +114,6 @@ class ChangeList(QtGui.QMainWindow):
 				self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
 
 				tabsRight.addTab(self.taskPage.widget, ' Qshot Task ')
-
-	##			self.orphans = QtGui.QPlainTextEdit()
-	##			self.orphans.setStyleSheet("font: 9pt \"Courier\";");
-	##			self.orphans.setReadOnly(True)
-	##			tabsRight.addTab(self.orphans, ' Orphans ')
-
 				mainArea.addWidget(tabsRight)
 
 				self.grid.signal_afterGridSelectionChanged.connect(self.updatePanels)
@@ -154,8 +132,8 @@ class ChangeList(QtGui.QMainWindow):
 
 				from qshot.apps.history import TaskHistory
 				self.taskHistory = TaskHistory(self, APPX=self.appx)
-				#self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
-				#	                           QtGui.QSizePolicy.Expanding)
+##				self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
+##					                           QtGui.QSizePolicy.Expanding)
 				self.taskHistory.setEnableLimitDates(False, blockSignals=True)
 				tabhlay.addWidget(self.taskHistory)
 				tabsRight.addTab(tabHistoryScroll, ' History ')
@@ -165,14 +143,11 @@ class ChangeList(QtGui.QMainWindow):
 		import qshot.qt.qthelpers as qth
 		qth.addWidgetToolTips(self)
 
-		#lay.addLayout(lay2)
-
-
 	def updatePanels(self, gridSelectionData):
 		# todo: This needs to be called when the tabs are made visible
 		rows = gridSelectionData['selectedRowsData']
 		if self.taskPage.widget.isVisible():
-			ids = [row['qs_task'].id for row in rows]
+			ids = [row['qshot_task_id'] for row in rows]
 			filters = {'conditions': {'conditions': [['id','is',ids]],
 				                      'operator':'all'}}
 			self.taskPage.megaLoadFromPage(filters=filters,
@@ -190,7 +165,6 @@ class ChangeList(QtGui.QMainWindow):
 	def refreshPanels(self):
 		if appconfig.HISTORY_TAB and self.taskPage.widget.isVisible():
 			self.taskPage.reloadGridFromPage()
-
 
 	def _add_grid(self):
 		self.grid = Grid(self, self.appx)
@@ -228,9 +202,6 @@ class ChangeList(QtGui.QMainWindow):
 				self.data = self.appx.load(entity_type, project, lazy=True)
 			except msproject.ConnectionError as err:
 				message = 'Could not connect to Microsoft Project. Are you sure the program is running?'
-				#QtGui.QMessageBox.critical(self, 'Error',
-				#				           ('Could not connect to Microsoft Project. Are you sure the program is running?'),
-				#				           QtGui.QMessageBox.Ok)
 				return
 			except msproject.ActiveDocumentError as err:
 				message = ('Could not find any active Project document. Usually, this'
@@ -242,18 +213,11 @@ class ChangeList(QtGui.QMainWindow):
 				message = STANDARD_ERROR_MESSAGE
 
 			if message:
-				#QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)
 				debug.show_stacktrace(self, err,  width=500,
 				                      message2=message,
 				                      raise_exception=False)
 				self.clear()
 				return
-
-##		except Exception as err:
-##			QtGui.QMessageBox.critical(self, 'Error',
-##		                    ('Something didn\'t work when trying to connect to MsProject:\n%s - %s' % (err.__class__.__name__,err)),
-##		                    QtGui.QMessageBox.Ok)
-##			return
 
 		if not self.data:
 			self.grid.clear()
@@ -268,13 +232,11 @@ class ChangeList(QtGui.QMainWindow):
 			               searchText = self.toolbar.f_text.text(),
 			               changesOnly = self.toolbar.w_changesOnly.isChecked())
 
-
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self._loadFilteredRows()
 		super(ChangeList, self).keyPressEvent(event)
-
 
 	def _sync_command(self, direction, selectedOnly=False):
 		if isinstance(selectedOnly, dict):
@@ -326,8 +288,6 @@ class ChangeList(QtGui.QMainWindow):
 				return
 
 		if appconfig.SHOW_QUESTIONS:
-			#columns = [x.name for x in self.toolbar.filterCombo.checkedData()\
-			#           if x.code in syncable_columns]
 			message = message % ', '.join(syncable_columns_in_changelist)
 
 			reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
@@ -336,25 +296,12 @@ class ChangeList(QtGui.QMainWindow):
 			if reply==QtGui.QMessageBox.No:
 				return
 
-
-		tm = time.time()
-
 		if direction == 'sync_to_project':
 			self.sync_to_project.emit(changes, self._syncCallback)
 		else:
 			self.sync_to_qshot.emit(changes, self._syncCallback)
 
 	def _syncCallback(self, result):
-		#msgBox = QtGui.QMessageBox(self)
-		#msgBox.setText('Fuck yeah, man!')
-		#msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
-		#msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
-		#msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
-		#msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
-		##msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
-		#import pprint
-		#msgBox.setDetailedText(pprint.pformat(result))
-		#ret = msgBox.exec_()
 		import qshot.qt.window as qtwin
 		import pprint
 		result = result.copy()
@@ -373,7 +320,6 @@ class ChangeList(QtGui.QMainWindow):
 				                  showDetails = True)
 		win.show()
 		win.resize(700, 400)
-
 
 	def show(self):
 		super(ChangeList, self).show()
@@ -417,9 +363,9 @@ class Grid(Controller):
 			('both_sides_none',      'Both None',    'bool', False,  False),
 			('messages',             'Messages',     'str',  False,  False),
 			]:
-			#if code=='step':
-			#	columns.append(TaskStepColumn3(editable=False))
-			#	continue
+##			if code=='step':
+##				columns.append(TaskStepColumn3(editable=False))
+##				continue
 			if not name:
 				name = '' + ' '.join([x.capitalize() for x in code.split('_')])
 			columns.append({
@@ -440,13 +386,12 @@ class Grid(Controller):
 				columns[-1]['textColor'] = namedColors.viridian_light
 			elif code == 'messages':
 				columns[-1]['textColor'] = namedColors.slate_grey
-		#columns[-1]['fontConfig'] = {'qfont': QtGui.QFont('courier')}
 
 		super(Grid, self).__init__(parent,
 		                           classes = {
 		                               'GridContextMenuX': ViewContextMenu,},
 		                           lazy = False,
-		                           name = 'qshot_eventlog',
+		                           name = 'MsSync',
 		                           APPX = appx,
 		                           columnConfig = columns)
 
@@ -487,7 +432,9 @@ class Grid(Controller):
 			         'change':          x.change,
 			         'same':            x.same,
 			         'both_sides_none': x.both_sides_none,
-			         'messages':        x.messages}
+			         'messages':        x.messages,
+			         'qs_task':         x.qs_task,
+			         'entity_type':     'MsSync'}
 			displayData.append(entry)
 		return displayData
 
@@ -517,7 +464,6 @@ class ToolBar(QtGui.QWidget):
 		setTip(self.whatCombo, _TIPS.setWhatCombo)
 		self.whatCombo.hide()
 
-		#layout.addWidget(QtGui.QLabel('What: '))
 		layout.addWidget(self.whatCombo)
 		self.whatCombo.currentIndexChanged.connect(self.load)
 
@@ -535,7 +481,6 @@ class ToolBar(QtGui.QWidget):
 		self.filterCombo.checkStateChanged.connect(self.load)
 		layout.addWidget(self.filterCombo)
 		setTip(self.filterCombo, _TIPS.filterCombo)
-		#QtGui.QApplication.pr
 
 		checkBoxData = [{'code':x[1],
 				         'name': x[3],
@@ -566,6 +511,7 @@ class ToolBar(QtGui.QWidget):
 
 		self.w_changesOnly = QtGui.QCheckBox('Changes Only', self)
 		self.w_changesOnly.clicked.connect(self.filterRows)
+		self.w_changesOnly.setChecked(True)
 		layout.addWidget(self.w_changesOnly)
 
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,

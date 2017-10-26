@@ -1,4 +1,45 @@
 
+
+class TaskList(object):
+	def main(self):
+
+		# match up with task records
+		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
+		self
+##		# not in use yet
+##		self.orphans_db_by_step = {}
+##		self.orphans_ms_by_step = {}
+##		self.orphans_db_xomt = dict((t.code, t) for t in self.orphans_db.values() if t.status!='omt')
+##		self.orphans_db_xomt_usr = dict(((t.code,t.usernames), t) for t in self.orphans_db.values() if t.status!='omt')
+##		for code, task in self.orphans_db.items():
+##			self.orphans_db_by_step.setdefault(task.step, [])
+##			if task.status!='omt':# or task.asset.type==1:
+##				self.orphans_db_by_step[task.step].append(task.code)
+##		for code, task in self.orphans_ms.items():
+##			self.orphans_ms_by_step.setdefault(task.step, [])
+##			self.orphans_ms_by_step[task.step].append(code)
+
+	# @appconfig.cache - caching is disabled - we need to fetch ALL required columns from ms for that to work
+	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
+		tm = time.time()
+		self.log(1, 'Find Ms tasks')
+		#if appconfig.USE_CACHE:
+		#	data = appconfig._read_cache('ms_tasks')
+		#	if data is not False:
+		#		return data
+
+	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
+		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
+		self.log(1, message)
+##		self.get_all_shitfuckers(ms_tasks)
+		return ms_tasks
+
+##	def get_all_shitfuckers(self, tasks):
+##		for t in tasks.values():
+##			name = t.obj.Name + '_' + t.obj.Text4
+##			for c in COLUMNS:
+##				print name, c, ' - ', getattr(t.obj, c)
+
 class MsToQshot(TaskList):
 
 	def _do_attr(self, direction, task_ms, ms_key, task_qs, qs_key, error_callback):

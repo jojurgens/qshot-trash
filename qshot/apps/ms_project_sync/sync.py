@@ -117,28 +117,10 @@ class TaskList(object):
 
 		# match up with task records
 		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
-		self
-##		# not in use yet
-##		self.orphans_db_by_step = {}
-##		self.orphans_ms_by_step = {}
-##		self.orphans_db_xomt = dict((t.code, t) for t in self.orphans_db.values() if t.status!='omt')
-##		self.orphans_db_xomt_usr = dict(((t.code,t.usernames), t) for t in self.orphans_db.values() if t.status!='omt')
-##		for code, task in self.orphans_db.items():
-##			self.orphans_db_by_step.setdefault(task.step, [])
-##			if task.status!='omt':# or task.asset.type==1:
-##				self.orphans_db_by_step[task.step].append(task.code)
-##		for code, task in self.orphans_ms.items():
-##			self.orphans_ms_by_step.setdefault(task.step, [])
-##			self.orphans_ms_by_step[task.step].append(code)
 
-	# @appconfig.cache - caching is disabled - we need to fetch ALL required columns from ms for that to work
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
-		#if appconfig.USE_CACHE:
-		#	data = appconfig._read_cache('ms_tasks')
-		#	if data is not False:
-		#		return data
 
 		ms_tasks = {}
 		if filtered:
@@ -180,14 +162,6 @@ class TaskList(object):
 ##		self.get_all_shitfuckers(ms_tasks)
 		return ms_tasks
 
-##	def get_all_shitfuckers(self, tasks):
-##		for t in tasks.values():
-##			name = t.obj.Name + '_' + t.obj.Text4
-##			for c in COLUMNS:
-##				print name, c, ' - ', getattr(t.obj, c)
-
-
-
 	def log(self, level, message):
 		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
 
@@ -200,16 +174,14 @@ class TaskList(object):
 		matches = {}
 		tm = time.time()
 
-		i = 0
-
 		for i, (task_id, ms_task) in enumerate(self.ms_tasks.items()):
 			if self.entity_type=='Shot':
-				#raise NotImplementedError('shot')
+##				raise NotImplementedError('shot')
 				if '(' in ms_task.entity:
 					shotnames = []
-					##print id(shotnames)
+##					print id(shotnames)
 					shotnames = _resolve_shot_range(ms_task.entity, None, shotnames)
-					##print id(shotnames)
+##					print id(shotnames)
 
 					db_tasks = []
 					ms_task.SEQUENCE_SHOT_TASKS = []
@@ -234,9 +206,6 @@ class TaskList(object):
 						qs_task.ms_tasks = ms_task
 						matches[qs_task.code] = (ms_task, qs_task)
 			else:
-				#if '5003s' in ms_task.Name:
-				#	print '    skip shot', ms_task.Name
-				#	continue
 				qs_task = self.db_tasks.get(task_id)
 
 				if qs_task:
@@ -625,15 +594,6 @@ class ResolvedValue(object):
 ##			return self.value == other
 
 RESOLVE_ERROR = object()
-##NONE = object()
-##
-##class _NONE:
-##	def __nonzero__(self):
-##		return False
-##	def __repr__(self):
-##		return '<NONE>'
-##NONE = _NONE()
-
 
 class Compare(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Compare')
@@ -706,46 +666,28 @@ class Compare(object):
 			userentity = self._users['by_ms_name'].get(ms_value.lower())
 			if userentity:
 				resolved_ms = ResolvedValue(ms_key, qs_key, userentity)
-				#change['MS_VALUE3_display'] = '<%s>' % userentity.ms_project_name
-				#log.nag(t2+'ms user: %s' % change['MS_VALUE3_display'])
-
-
+				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_value))
 			else:
 				self._unresolved['ms_user'].append(ms_value)
 				resolved_ms = RESOLVE_ERROR
-				#MS_VALUE3 = u'<error resolving %s>' % ms_value
-				#change['MS_VALUE3_display'] = MS_VALUE3
 				self._users_resolved = False
-				#log.debug(t1+'Resolve error - ms user: %s' % ms_value)
-
-
+				log.debug(t1+'Resolve error - ms user: %s' % ms_value)
 		else:
-			#log.nag(t2+'ms user: None')
-			#change['MS_VALUE3_display'] = ''
 			resolved_ms = None
-
-
+			log.nag2(t2+'Ms user is None')
 
 		if qs_value:
 			userentity = self._users['by_shortname'].get(qs_value.lower())
 			if userentity:
 				resolved_qs = ResolvedValue(ms_key, qs_key, userentity)
-				#qs_value = userentity
-				#change['qs_value_display'] = '<%s>' % userentity.shortname
-				#log.nag(t2+'qs user: %s' % change['qs_value_display'])
+				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_value))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
 				resolved_qs = RESOLVE_ERROR
-				#self._unresolved['qs_user'].append(qs_value)
-				#qs_value = u'<resolve error: %s>' % qs_value
-				#change['qs_value_display'] = '<%s>' % qs_value
-				#self._users_resolved = False
-				#log.debug(t1+'Resolve error - qs user: %s' % qs_value)
-
+				log.debug(t1+'Resolve error - qs user: %s' % qs_value)
 		else:
-			#log.nag(t2+'qs user: None')
-			#change['qs_value_display'] = ''
 			resolved_qs = None
+			log.nag2(t2+'Qs user is None')
 		return {'resolved_ms': resolved_ms,
 		        'resolved_qs': resolved_qs}
 
