@@ -1,10 +1,17 @@
 import os,sys,time, socket
 print sys.executable
-import qshot
+
+try:
+	import qshot
+except:
+	from os.path import dirname
+	sys.path.append(dirname(dirname(dirname(__file__))))
+	import qshot
+
 import qshot.qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-if qshot.qt.QT_VERSION=='PySide':
+if qshot.QT_VERSION=='PySide':
     from PySide.QtNetwork import *
 else:
     from PyQt4.QtNetwork import *
@@ -108,6 +115,7 @@ class Client(QDialog):
             if self.socket.bytesAvailable() < self.nextBlockSize:
                 break
             textFromServer = stream.readQString()
+            print 'read'
             self.updateUi(textFromServer)
             self.nextBlockSize = 0
 
@@ -165,6 +173,6 @@ def mayaLoad(new=False):
 
 if __name__=='__main__':
     qapp = QApplication(sys.argv)
-    form = Client()
+    form = Client(None)
     form.show()
     qapp.exec_()
