@@ -4,18 +4,18 @@ Careful with the import order here, this module MUST be imported BEFORE the api 
 import os
 if not os.getenv('QSHOT_SQLITE',''):
 	os.environ['QSHOT_SQLITE'] = 'True'
+import qshot
 import qshot.sql.config as _config
 from qshot.sql.model import *
 import qshot.sql.events
 import qshot.sql.session
-import database_config
-
+#qshot.database_config.init('model_sq')
 print 'sqlite session:', str(qshot.sql.session.SESSION).split(' ')[-1][:-1]
 
 
 def set_sqlite_session(database = 'sqlite',
                        in_memory = True,
-                       dbpath = database_config.SQLITE_PATH,
+                       dbpath = qshot.database_config._sqlite_path,
                        echo = True,
                        create = True,
                        test_db = False,

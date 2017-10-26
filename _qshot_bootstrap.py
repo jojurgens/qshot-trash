@@ -48,100 +48,143 @@ if 'pythonw' in sys.executable.lower():
 
 # ------------------------------------------------------------------------------
 
-class DababaseConfig:
+_SQLITE = os.getenv('QSHOT_SQLITE') in ('True','1')
+
+class DatabaseConfig:
+	__borg = {}
 	_hostname = socket.gethostname().lower()
 	_username = os.getenv('USER', os.getenv('USERNAME')).lower()
 
-	if os.getenv('QSHOT_SQLITE') in ('True','1'):
-		# Use SqLite instead of MySql. This is only used by unit tests
-		DATABASE = 'sqlite'
+	def __init__(self):
+		self.__dict__ = DatabaseConfig.__borg
 
-		if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
-			SQLITE_PATH = os.getenv('QSHOT_SQLITE_FILE',
-			                        os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
+	def init(self, caller='', refresh=False, sqlite=None):
+		if DatabaseConfig.__borg and not refresh:
+			if sqlite and not self._DATABASE=='sqlite':
+				raise RuntimeError("This class has already been inited.")
+			return
+
+		if sqlite:
+			os.environ['QSHOT_SQLITE'] = 'True'
+		elif sqlite is None:
+			sqlite = os.getenv('QSHOT_SQLITE') in ('True','1')
+
+		if sqlite:
+			# Use SqLite instead of MySql. This is only used by unit tests
+			self._DATABASE = 'sqlite'
+
+			if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
+				self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE',
+					                    os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
+			else:
+				self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE')
+
+			self._in_memory = not self._sqlite_path
+			self._TEST_DB = True
+			self._db_name = 'sqlite'
+			self._mysql_url = 'sqlite:///:memory:'
+			self._mysql_hostname, mysql_user, mysql_password, = '','',''
+			self._mysql_test_database, mysql_port = True, -1
+			print self._mysql_url
 		else:
-			SQLITE_PATH = os.getenv('QSHOT_SQLITE_FILE')
+			self._DATABASE = 'mysql'
+			self._sqlite_path = ''
+			self._in_memory = False
 
-		IN_MEMORY = not SQLITE_PATH
-		_TEST_DB = True
-		db_name = 'sqlite'
-		mysql_url = 'sqlite:///:memory:'
-		mysql_hostname, mysql_user, mysql_password, = '','',''
-		mysql_test_database, mysql_port = True, -1
-	else:
-		DATABASE = 'MySql'
-		SQLITE_PATH = ''
-		IN_MEMORY = False
+			# Select MySQL server
+			self._db_name = 'qshot4'
 
-		# Select MySQL server
-		db_name = 'qshot4'
+			# ======================================================================
+			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
+			self._TEST_DB = True
 
-		# ======================================================================
-		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-		_TEST_DB = True
+			if self._TEST_DB:
+				# Make absolutely sure that we're actually supposed to run with test db,
+				# in case we deployed this while drunk
+				if not ((self._username=='jo' and self._hostname in ('stasjon70','stasjon81')) \
+					    or ('qshot-test_db' in __file__))\
+				   or '/qshot/' in __file__.replace('\\','/')\
+				   or 'stable' in __file__:
+					self._TEST_DB = False
+			# ==========================================================================
 
-		if _TEST_DB:
-			# Make absolutely sure that we're actually supposed to run with test db,
-			# in case we deployed this while drunk
-			if not ((_username=='jo' and _hostname in ('stasjon70','stasjon81')) \
-				    or ('qshot-test_db' in __file__))\
-			   or '/qshot/' in __file__.replace('\\','/')\
-			   or 'stable' in __file__:
-				_TEST_DB = False
-		# ==========================================================================
+			mysql_test_database = False
+			# Jo's home machine
+			if os.getenv('USERDOMAIN', '').lower() == 'joju': # joju at home
+				# apache: 81/a
+				self._mysql_hostname = 'localhost'
+				self._mysql_user = 'root'
+				self._mysql_password = 'a'
+				self._mysql_port = 3306
+				self._mysql_test_database = True
 
-		mysql_test_database = False
-		# Jo's home machine
-		if os.getenv('USERDOMAIN', '').lower() == 'joju': # joju at home
-			# apache: 81/a
-			mysql_hostname = 'localhost'
-			mysql_user = 'root'
-			mysql_password = 'a'
-			mysql_port = 3306
-			mysql_test_database = True
+			elif self._TEST_DB:
+				# Jo's Qvisten machine
+				self._mysql_hostname = 'localhost'
+				self._mysql_user = 'root'
+				self._mysql_password = 'a'
+				self._mysql_port = 3306
+				self._mysql_test_database = True
 
-		elif _TEST_DB:
-			# Jo's Qvisten machine
-			mysql_hostname = 'localhost'
-			mysql_user = 'root'
-			mysql_password = 'a'
-			mysql_port = 3306
-			mysql_test_database = True
+			else:
+				# DEFAULT (qman on network)
+				self._mysql_hostname = 'qman.qvisten.no'
+				self._mysql_user = 'Qshot_root'
+				self._mysql_password = ''
+				self._mysql_port = 3306
 
-		else:
-			# DEFAULT (qman on network)
-			mysql_hostname = 'qman.qvisten.no'
-			mysql_user = 'Qshot_root'
-			mysql_password = ''
-			mysql_port = 3306
+			self._mysql_url = ('mysql://{_mysql_user}:{_mysql_password}'
+			                  '@{_mysql_hostname}:{_mysql_port}/{_db_name}'
+			                  ).format(**self.__dict__)
+			print(('mysql://{_mysql_user}:<password>'
+			       '{_mysql_hostname}:%(_mysql_port)s/%(_db_name)s'
+			       ).format(**self.__dict__))
+
+			if self._mysql_hostname in ('stasjon70','localhost'):
+				import warnings
+				warnings.warn('Using test database')
+
+	def _get(self, key):
+		if not self.__dict__:
+			self.init()
+		return getattr(self, key)
+
+	@property
+	def database(self):
+		return self._get('_DATABASE')
+
+	@property
+	def hostname(self):
+		return self._get('_mysql_hostname')
+
+	@property
+	def test_db(self):
+		return self._get('_TEST_DB') or self._DATABASE == 'sqlite'
+
+	@property
+	def sqlite(self):
+		return self._get('_DATABASE')=='sqlite'
 
 
-		mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-			         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
-		print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
-		if mysql_hostname in ('stasjon70','localhost'):
-			import warnings
-			warnings.warn('Using test database')
 
 	@classmethod
 	def get_config(cls):
 		return {
 	        'DATABASE':      cls.DATABASE,
 	        'IN_MEMORY':     cls.IN_MEMORY,
-	        'SQLITE_PATH':   cls.SQLITE_PATH,
-	        '_TEST_DB':      cls._TEST_DB,
+	        'self._sqlite_path':   cls.self._sqlite_path,
+	        'self._TEST_DB':      cls.self._TEST_DB,
 	        'db_name':       cls.db_name,
-	        'mysql_hostname':cls.mysql_hostname,
+	        'self.mysql_hostname':cls.self.mysql_hostname,
 	        'mysql_password':cls.mysql_password,
 	        'mysql_port':    cls.mysql_port,
-	        'mysql_url':     cls.mysql_url,
+	        'self._mysql_url':     cls.self._mysql_url,
 	        'mysql_user':    cls.mysql_user,
 	        'mysql_test_database':cls.mysql_test_database}
 
-SQLITE = DababaseConfig.DATABASE == 'sqlite'
 
-if 'pythonw' not in sys.executable:
-	print(DababaseConfig.mysql_url)
+##if 'pythonw' not in sys.executable:
+##	print(DatabaseConfig.self._mysql_url)
 
 
 # ------------------------------------------------------------------------------
@@ -231,7 +274,7 @@ def _init_qt(get_qt_modules=False):
 		# The following is probably redundant - we need this to make things work
 		# with Anaconda's PyQt5 build, but we'll probaly only bother useing
 		# PyQt5 with Python3, since the Python2 version is very unstable.
-		# Besides, it's just a cjeap hack for whee I happened to have Python2/Qt5 
+		# Besides, it's just a cjeap hack for whee I happened to have Python2/Qt5
 		# installed at some point, but leaving it here in case we need it again.
 		os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
 		from PyQt5 import QtCore, QtGui, QtWidgets
@@ -317,7 +360,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 					             Qt.AlignRight | Qt.AlignBottom, detailed_version)
 				y -= 30
 
-			if DababaseConfig.mysql_test_database:
+			if DatabaseConfig.mysql_test_database:
 				if TEXT_TOP:
 					painter.drawText(x + w - 80, y,  75, 15,
 						             Qt.AlignRight | Qt.AlignTop,

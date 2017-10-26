@@ -34,12 +34,14 @@ else:
 	"""Impose a limit on the number of open connections"""
 
 
-import database_config
-# ------------------------------------------------------------------------------
 
-def init(database  = database_config.DATABASE,
-         in_memory = database_config.IN_MEMORY,
-         sqlite_path = database_config.SQLITE_PATH,
+# ------------------------------------------------------------------------------
+_dbconfig = qshot.database_config
+_dbconfig.init(caller='session')
+
+def init(database  = _dbconfig.database,
+         in_memory = _dbconfig._in_memory,
+         sqlite_path = _dbconfig._sqlite_path,
          echo      = False,
          create    = False,
          event_logging = True):
@@ -55,7 +57,7 @@ def init(database  = database_config.DATABASE,
 			create = not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 	else:
-		mysql_url = database_config.mysql_url # +'?charset=utf8'
+		mysql_url = _dbconfig._mysql_url # +'?charset=utf8'
 
 		if CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
@@ -100,7 +102,7 @@ def init(database  = database_config.DATABASE,
 
 def _init_events(): # huh?
 	import qshot.config
-	if qshot._SQLITE or os.getenv('QSHOT_SQLITE'):
+	if qshot.database_config.sqlite:
 		raise qshot.FUCK_THIS_SHIT('sqlite')
 	if qshot.config.SESSION_EVENTS:
 		from distutils.version import LooseVersion
@@ -186,7 +188,7 @@ if not base.FLASK_SQA_HACK:
 	else:
 		# The main session
 		SESSION = init()
-		if qshot._SQLITE:
+		if qshot.database_config.sqlite:
 			EVENTLOG_SESSION = None
 		else:
 			try:

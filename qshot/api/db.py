@@ -7,8 +7,8 @@ import warnings
 import MySQLdb
 import MySQLdb.cursors
 
-import database_config as dbconfig
 import qshot
+_dbconfig = qshot.database_config
 import qshot._config.debugging as dbg
 PRINT_TIMING = dbg.print_sql_timing
 import qshot.loggers as loggers
@@ -380,7 +380,7 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 	                     inject = kwargs,
 	                     cursor = self.cursor(),
 		                 timing=self._timing)
-		if not qshot._SQLITE and self._auto_close:
+		if not _dbconfig.sqlite and self._auto_close:
 			self.connection.close()
 			self.connection = None
 		return result
@@ -389,7 +389,7 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 	def connect(self):
 		"""Connecting with MySQLdb is slightly faster than using an SqlALchemy
 		session. At least I think so"""
-		if qshot._SQLITE:
+		if _dbconfig.sqlite:
 			return
 		tm = time.time()
 		self.connection = connect()
@@ -399,7 +399,7 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 
 
 	def cursor(self):
-		if qshot._SQLITE:
+		if _dbconfig.sqlite:
 			return
 		if not self.connection:
 			self.connection = self.connect()
@@ -432,12 +432,14 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 
 
 def connect(dictcursor=True):
+	dbconfig = qshot.database_config
+	dbconfig.init('api.db.connect')
 	kwargs = {
-	    'host':        dbconfig.mysql_hostname,
-	    'port':        dbconfig.mysql_port,
-	    'user':        dbconfig.mysql_user,
-	    'passwd':      dbconfig.mysql_password,
-	    'db':          dbconfig.db_name,
+	    'host':        dbconfig._mysql_hostname,
+	    'port':        dbconfig._mysql_port,
+	    'user':        dbconfig._mysql_user,
+	    'passwd':      dbconfig._mysql_password,
+	    'db':          dbconfig._db_name,
 	    'use_unicode': True,
 	    'charset':    'utf8'}
 	if DICT_CURSOR:
@@ -475,7 +477,7 @@ def execute(statement,
 	reuse_connection = connection is not None
 	def EXECUTE(cursor, x):
 		tm = time.time()
-		if qshot._SQLITE:
+		if _dbconfig.sqlite:
 			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
 			#print str(SESSION).split(' ')[-1][:-1], x
@@ -509,7 +511,7 @@ def execute(statement,
 	# Connect to MySQL database - unless an already established connection has
 	# been passed. If this is an SqLite unittest, we do other shit
 	existing_connection = connection is not None
-	if not qshot._SQLITE and (not connection and not cursor):
+	if not _dbconfig.sqlite and (not connection and not cursor):
 		tm = time.time()
 		connection = connect()
 		timing['connect'] = time.time() - tm
@@ -518,7 +520,7 @@ def execute(statement,
 	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
 
 	tm = time.time()
-	if not qshot._SQLITE:# and not reuse_connection:
+	if not _dbconfig.sqlite:# and not reuse_connection:
 		cursor = EXECUTE(cursor, "SET NAMES 'utf8'")
 
 	timing['start'] = time.time() - tm
@@ -529,7 +531,7 @@ def execute(statement,
 		for x in statement:
 			cursor = EXECUTE(cursor, x)
 	else:
-		if qshot._SQLITE:
+		if _dbconfig.sqlite:
 			sqlite_resultproxy = EXECUTE(cursor, statement)
 		else:
 			EXECUTE(cursor, statement)
@@ -539,7 +541,7 @@ def execute(statement,
 		connection.commit()
 		timing['commit'] = time.time() - tm
 
-	if not qshot._SQLITE \
+	if not _dbconfig.sqlite \
 	   and connection and not existing_connection:#close or 'maya' in sys.executable.lower():
 		tm = time.time()
 		connection.close()
@@ -547,7 +549,7 @@ def execute(statement,
 
 	if operation=='select':
 		tm = time.time()
-		if qshot._SQLITE:
+		if _dbconfig.sqlite:
 			result = []
 			for row in sqlite_resultproxy.cursor.fetchall():
 				result.append(dict(zip(sqlite_resultproxy.keys(), row)))

@@ -47,8 +47,10 @@
 
 from __future__ import print_function
 from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
-                              __doc_version__, __release_date__, __previous_version__)
-
+                              __doc_version__, __release_date__, __previous_version__,
+                              DatabaseConfig)
+database_config = DatabaseConfig()
+del(DatabaseConfig)
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
@@ -103,7 +105,6 @@ if _sys.path[1] != ROOT_PACKAGE:
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 from _qshot_bootstrap import QT_VERSION, _QT5, _PYSIDE, MAYA
-from _qshot_bootstrap import SQLITE as _SQLITE
 from qshot.core import connect_to_app, SCHEME, get_app_from_parent
 
 def _get_app_from_parent(x):
