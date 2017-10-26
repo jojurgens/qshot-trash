@@ -5,7 +5,6 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = 'mov.output_paths'
 
 import qshot.projectpaths.projectpaths as prp
-import qshot.projectpaths._deprecated
 
 def get_output_name(prefix, item, ext=''):
 	name = item['imseq_name']

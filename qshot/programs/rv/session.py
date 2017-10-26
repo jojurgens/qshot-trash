@@ -278,7 +278,7 @@ def _do_cut(cut, options, i, rvio=False):
 
 	cut['source'] = cut['source'].replace('\\','/')
 	cut['source'] = cut['source'].replace('%06d','%05d')
-	if options['play_audio']:
+	if options.get('play_audio'): # MovieDrop is missing this
 		cut['audio']  = cut['audio'].replace('\\','/')
 	else:
 		cut['audio']  = ''
