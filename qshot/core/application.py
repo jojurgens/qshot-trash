@@ -1462,7 +1462,6 @@ def get_app_from_parent(widget):
 			raise RuntimeError('APP')
 
 
-
 def connect_to_app(name, widget, app, mega=None):
 	if not app:
 		import qshot
@@ -1480,7 +1479,8 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 		raise TypeError('app is None')
 
 	# this doesnt work properly with restarting:
-	if not isinstance(app, Application) and 'PublishApp' not in str(app):
+	if not isinstance(app, Application) \
+	   and not any([x in str(app) for x in ('PublishApp','QcutApp')]):
 		raise TypeError('app')
 
 	if not name:

@@ -10,7 +10,7 @@ Hmmm, each reader reads whole file, only extracts relevant?
 OR read line by line, put things where they belong
 """
 
-
+import os
 import time
 import sys
 from math import floor
@@ -46,7 +46,7 @@ PUSH_TO_HUNDRED = 100
 PLUS_ONE = 1
 MINUS_ONE = 1
 ZERO = 0
-
+FPS = int(os.getenv('FPS','24'))
 
 class CutList(object):
 	_log = register_logger(_LOGNAME+'.CutList')
@@ -56,7 +56,7 @@ class CutList(object):
 	             data_file = '',
 	             data = None,
 	             project = '',
-	             fps = 25,
+	             fps = FPS,
 	             padding = 4,
 
 	             #seq_index = 0,
@@ -623,8 +623,7 @@ def _get_test_cutlist(fps):
 	data = _test_data(fps)
 	return CutList(data=data,
 	               projectname = 'knutsen',
-	               fps = int(os.getenv('FPS', 24))
-	            )
+	               fps = fps)
 
 if __name__=='__main__':
 	cunts = _get_test_cutlist(25)
