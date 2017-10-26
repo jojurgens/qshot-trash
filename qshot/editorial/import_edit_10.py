@@ -1052,6 +1052,7 @@ class ExportAudio(object):
 from qshot.core import Application
 class ImportEdlApp(Application):
 	__id__ = ('ImportEdlApp','3.0')
+	__name__ = 'ImportEdlApp'
 	def __init__(self, project='', sequence='', import_dir = '',
 		         custom_edit_name = False,
 		         cut_range = None,
@@ -1315,8 +1316,8 @@ if __name__=='__main__':
 
 
 if __name__=='__main__':
-	SEQNAME = 'q003.0'
-	PROJECTNAME = 'nsb_app_2017'
+	SEQNAME = 'q041.0'
+	PROJECTNAME = 'kutoppen'
 
 	while not SEQNAME:
 		seq = raw_input('Please enter sequence name:')
@@ -1334,7 +1335,7 @@ if __name__=='__main__':
 		'fps':              25,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
-		#'path_movie':      'KNERTEN_PICTURELOCK_20161118.mp4', # eg SEQNAME+'_animatic1_v001.mov',
+		'path_movie':      'q041.0_animatic4_v003.mov', # eg SEQNAME+'_animatic1_v001.mov',
 		#'path_edl':        'KNERTEN_PICTURELOCK_20161118  v2_spor1.edl',
 		#'cut_range':       [0,20]
 		#'path_movie': Path(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\q001.0_animatic_v001_new.mov"),
@@ -1350,9 +1351,9 @@ if __name__=='__main__':
 	#appx.cuts
 	#appx.preview()
 	DRY_RUN = False
-	#appx.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
-	#appx.export_audio(overwrite=True)
-	appx.create_thumbnails(overwrite=True)
+	appx.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
+	appx.export_audio(overwrite=True)
+	#appx.create_thumbnails(overwrite=True)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)

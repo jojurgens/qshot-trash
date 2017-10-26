@@ -96,7 +96,7 @@ class DatabaseConfig:
 
 			# ======================================================================
 			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-			self._TEST_DB = True
+			self._TEST_DB = False
 
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
@@ -304,8 +304,8 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-
-def show_splashscreen(filename='qshot_3.0.jpg'):
+_SPLASHSCREEN_PATH = 'festlig.jpg'
+def show_splashscreen(filename=_SPLASHSCREEN_PATH):
 	with open(ROOTDIR+'/version.txt', 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -428,7 +428,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	SPLASHSCREEN = SPLASH
 	return SPLASH
 
-def _show_splashscreen(filename='qshot_3.0.jpg'):
+def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 	QtCore, QtGui, Qt, qapp = _init_qt(True)
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
