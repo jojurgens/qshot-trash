@@ -2075,7 +2075,7 @@ TABLE_IDS = {
 
 
 # ------------------------------------------------------------------------------
-if not qshot._SQLITE and not _b.FLASK_SQA_HACK:
+if not qshot.database_config.sqlite and not _b.FLASK_SQA_HACK:
 	import session
 	_events._install_table_events(TABLES)
 

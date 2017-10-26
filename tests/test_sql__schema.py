@@ -877,7 +877,8 @@ def test_is_list():
 
 if __name__=='__main__':
     assert sorted([x.name for x in foreign_key_columns(m.Shot)]) \
-           == ['created_by_id', 'project_id', 'scene_id', 'sequence_id', 'shotgroup_id', 'updated_by_id']
+           == ['created_by_id', 'parent_id', 'project_id', 'scene_id',
+               'sequence_id', 'shotgroup_id', 'updated_by_id']
 
     # for table, attr, related
     print get_related_model(m.Shot, 'assets')
@@ -891,5 +892,7 @@ if __name__=='__main__':
     for name in sorted(SCHEMA.keys()):
         if name in SCHEMA:
             for colname in SCHEMA[name].keys():
-                if colname.endswith('_id') and not SCHEMA[name][colname]['relationship'].get('primarykey'):
+                column_info = SCHEMA[name][colname]
+                if colname.endswith('_id') and column_info['relationship']\
+                   and not column_info['relationship'].get('primarykey'):
                     print 'asdjlaksjdlkajsd', name, colname

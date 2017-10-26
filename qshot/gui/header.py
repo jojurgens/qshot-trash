@@ -412,7 +412,6 @@ QMenu::indicator {
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
-		import database_config
 		warnings = []
 
 		path = __file__.replace('\\','/')
@@ -427,10 +426,12 @@ QMenu::indicator {
 			warnings.append(qshot.QT_VERSION)
 		if dev:
 			warnings.append('%s %s' % (qshot.__version__, dev))
-		if database_config.mysql_test_database:
+		if qshot.database_config.test_db:
 			warnings.append('Test DB')
+		elif qshot.database_config.sqlite:
+			warnings.append('SQLITE')
 
-		if database_config.mysql_test_database:
+		if qshot.database_config.test_db:
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
@@ -438,7 +439,7 @@ QMenu::indicator {
 			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 			self.test_db_warning.setText(' - '.join(warnings))
 
-		if dev or database_config.mysql_test_database:
+		if dev or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 

@@ -622,8 +622,7 @@ class ToolBar(QtGui.QWidget):
 		layout.addWidget(butt1)
 		layout.addWidget(butt2)
 
-		import database_config
-		if database_config.mysql_test_database:
+		if qshot.database_config.test_db:
 			label = QtGui.QLabel('  Using test database')
 			label.setStyleSheet('color: orange')
 			layout.addWidget(label)

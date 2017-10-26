@@ -919,8 +919,7 @@ class StatusWindow(MainWindow):
 		self.DICT = self.__dict__
 		self.APP = app
 
-		import database_config
-		if database_config.mysql_test_database:
+		if qshot.database_config.test_db:
 			self.setWindowTitle('Schedule/Status - TEST DB')
 		else:
 			self.setWindowTitle('Schedule/Status')

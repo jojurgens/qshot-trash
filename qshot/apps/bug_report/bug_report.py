@@ -22,11 +22,6 @@ import qshot
 import qshot.apps.bug_report.ui.bug_report_ui as bug_report_ui
 import qshot.apps.bug_report.bug_report_scratch as bug_report_scratch
 
-##if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten':
-##	import database_config
-##	database_config.force_qvisten()
-
-
 class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 	#windowIcon = "ui/icons/mail.png"
 	_app_id = ('qScripts','MailWindow_%s' % qshot.__version__)

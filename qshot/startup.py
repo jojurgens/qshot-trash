@@ -277,10 +277,10 @@ _set_session_data()
 def get_environment(sys_path=True):
 	import sys
 	import qshot
+	import _qshot_bootstrap
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION
 	import MySQLdb
 	import sqlalchemy
-	import database_config
 	import datetime as dt
 
 	syspath= sorted([p for p in sys.path if 'python2' not in p.lower()
@@ -317,7 +317,7 @@ def get_environment(sys_path=True):
 	            syspath               = syspath,
 	            syspath2              = syspath2,
 	            ##session_id            = _SESSION['id'],
-	            mysql_host            = database_config.mysql_hostname,
+	            mysql_host            = qshot.database_config.hostname,
 	            ##connection_id         = SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
 	            ##rollbar               = qshot.ROLLBAR,

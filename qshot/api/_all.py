@@ -13,7 +13,6 @@ if __prnt__:
 
 	tm = time.time()
 
-import database_config as db
 import MySQLdb
 if __prnt__: tm = _print_time('MySQLdb', tm)
 

@@ -63,10 +63,11 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 """
 import time, re
 from socket import gethostname
+
+import qshot
 from qshot import Path, ArgumentError, odict
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
-import database_config
-TEST_DB = database_config.mysql_test_database
+
 
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/qvisten/%s/SHOOTING'
@@ -294,7 +295,7 @@ def get_paths(projectname = '',
 	args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
 
 	# xsheet
-	if TEST_DB:
+	if qshot.database_config.test_db:
 		args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
 		args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
 		args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)
@@ -330,7 +331,7 @@ def get_paths(projectname = '',
 			                     precommit=False)
 		audio_seq, audio_shot =  map(Path, get_db_audio(args, shot, '%s'))
 
-		if not TEST_DB:
+		if not qshot.database_config.test_db:
 			# check backwards compat
 			if projectname in ('solan','solan2','hakkebakke'):
 				test_audio_seq, test_audio_shot = map(Path, __get_db_audio1(shot, '%s'))

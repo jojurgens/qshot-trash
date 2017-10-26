@@ -18,7 +18,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
-import database_config
+import depr_db_config
 import qshot
 from qshot import Path
 from qshot import sdict, odict
@@ -403,11 +403,11 @@ class ShotStatus(object):
 
 
 def _execute_query(querystr):
-	db = MySQLdb.connect(host = database_config.mysql_hostname,
-                         port = database_config.mysql_port,
-                         user = database_config.mysql_user,
-                         passwd = database_config.mysql_password,
-                         db = database_config.db_name,
+	db = MySQLdb.connect(host = depr_db_config.mysql_hostname,
+                         port = depr_db_config.mysql_port,
+                         user = depr_db_config.mysql_user,
+                         passwd = depr_db_config.mysql_password,
+                         db = depr_db_config.db_name,
                          cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute(querystr)
@@ -587,9 +587,9 @@ def main():
 			tasks[(step, status)] = statusdata.pop('tasks')
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
-	if database_config.db_name != 'qshot4':
-			cache_status = Path(SNAPSHOT_DIR + r'\status_%s.pcl' % database_config.db_name)
-			cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_%s.pcl'  % database_config.db_name)
+	if depr_db_config.db_name != 'qshot4':
+			cache_status = Path(SNAPSHOT_DIR + r'\status_%s.pcl' % depr_db_config.db_name)
+			cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_%s.pcl'  % depr_db_config.db_name)
 	else:
 		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
 		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot.pcl' ).append_date(now=True)

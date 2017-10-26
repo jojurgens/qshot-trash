@@ -18,7 +18,7 @@ def get_pycs():
 	for f in pycs:
 		files.append(f.replace('.pyc','.py').str)
 
-_CONVERT_PY23 = [r'C:\qvisten_pipeline\qshot-dev\database_config.py',
+_CONVERT_PY23 = [
         r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\environment.py',
         r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\__init__.py',
         r'C:\qvisten_pipeline\qshot-dev\qconfig\naming.py',

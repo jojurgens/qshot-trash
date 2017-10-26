@@ -30,7 +30,7 @@ def create(code    = '',
 	This only sets the main asset data and links to a project. Thumbnails,
 	tasks, shots, notes etc must be added to the new asset afterwards.
 	::
-	   >>> import qshot.sql.model_sqlite
+	   >>> import
 	   >>> from qshot.api import asset, project
 	   >>> PROJECT = project.create('My Happy Project')
 	   >>> PROJECT

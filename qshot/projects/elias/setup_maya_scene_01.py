@@ -5,9 +5,9 @@ import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as sequencer_setup
 import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
-import database_config as dbc
-print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
-											dbc.mysql_port, dbc.mysql_user)
+print 'mysql_hostname: %s:%s - user: %s' % (qshot.database_config.hostname,
+											qshot.database_config._mysql_port,
+                                            qshot.database_config._mysql_user)
 
 reload(setup_maya_scene_01) # ok
 setup = setup_maya_scene_01.SetupScene('elias','q002.0')
@@ -21,9 +21,9 @@ import qshot
 qshot.QGRID_ENTITY = True
 import qshot.api as api
 from qshot import Path, sdict
-import database_config as dbc
-print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
-											dbc.mysql_port, dbc.mysql_user)
+print 'mysql_hostname: %s:%s - user: %s' % (qshot.database_config.hostname,
+											qshot.database_config._mysql_port,
+                                            qshot.database_config._mysql_user)
 if qshot.EXECUTABLE=='maya':
 	import pymel.all as p
 	import qshot.programs.maya.commands as qmc

@@ -527,7 +527,7 @@ class Base(object):
 				# by session.is_active
 				# Seriously, on EVERY query? 2017-10-11
 				try:
-					if qshot._SQLITE:
+					if qshot.database_config.sqlite:
 						cls._SESSION[0].execute("SELECT name FROM sqlite_master WHERE type='table'")
 					else:
 						cls._SESSION[0].execute("SHOW PROCESSLIST")

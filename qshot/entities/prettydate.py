@@ -119,7 +119,7 @@ def THE_FINAL_DATEFORMATTER_EVER_2017(colname, date, today=None, RENDERPAGE_REFA
 		ddate = date
 		date = dt.datetime.combine(date, dt.datetime.min.time())
 	else:
-		if qshot._SQLITE:
+		if qshot.database_config.sqlite:
 			date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
 		else:
 			raise TypeError('date must be instance of datetime.date or datetime.datetime - got %s' \

@@ -601,9 +601,8 @@ class _DebugMenuActions(object):
 
 
 def report_bug(self, window):
-	import database_config
 	import qshot.apps.bug_report.bug_report as bug_report
-	if database_config.mysql_hostname == 'localhost':
+	if qshot.database_config.hostname == 'localhost':
 		Path(qshot.apps.bug_report.bug_report.__file__).startfile()
 		return
 	self.report_window = bug_report.MainWindow(window, window)
@@ -629,9 +628,7 @@ def show_database_connections(parent):
 	# FOUND THIS IN A STASH #834937
 	# self.appi = qshot._get_app_from_parent(parent)
 	# self.appi.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
-
-	import database_config
-	if database_config.DATABASE=='sqlite':
+	if qshot.database_config.sqlite:
 		return
 	_LOG('show_database_connections')
 	from qshot.sql.helpers import execute
@@ -684,11 +681,9 @@ def show_database_queries(parent):
 	return db_widget
 
 def test_database_connection(parent):
-	import qshot.api.db as db # lazy import
-	import database_config
-	if database_config.DATABASE=='sqlite':
-		return True
 	from qshot.api.db import execute
+	if qshot.database_config.sqlite:
+		return True
 	try:
 		execute('SHOW PROCESSLIST', scoped_session=True)
 		return True

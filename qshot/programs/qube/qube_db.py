@@ -18,11 +18,10 @@ except:
 	import qb
 
 QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
-from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str, 
+from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
                       qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
 import MySQLdb
 import MySQLdb.cursors
-import database_config
 
 QUBE_STATUS = {
     336: 'running',
@@ -53,10 +52,12 @@ QUBE_STATUS = {
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Username and password is the same as for
 	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
-	db = MySQLdb.connect(host   = database_config.mysql_hostname,
-	                     port   = database_config.mysql_port,
-	                     user   = database_config.mysql_user,
-	                     passwd = database_config.mysql_password,
+	dbconfig = qshot.database_config
+	dbconfig.init('qube_db.execute_query')
+	db = MySQLdb.connect(host   = dbconfig.mysql_hostname,
+	                     port   = dbconfig.mysql_port,
+	                     user   = dbconfig.mysql_user,
+	                     passwd = dbconfig.mysql_password,
 	                     db     = db,
 	                     cursorclass = MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()

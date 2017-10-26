@@ -123,7 +123,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __build(self): pass
 
 	def _build(self):
-		testdb = (' - TEST DATABASE' if self.appx.engine.database_config['mysql_test_database']\
+		testdb = (' - TEST DATABASE' if qshot.database_config.test_db\
 		          else '')
 		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
 		title = ('QLoad %s%s' % (version, testdb))

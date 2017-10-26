@@ -61,7 +61,7 @@ class Config(object):
 		else:
 			projectname = projectname_or_code
 
-		if os.getenv('QSHOT_SQLITE'):
+		if qshot.database_config.sqlite:
 			if code == 'project_statuses':
 				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
 			if code == 'project_types':

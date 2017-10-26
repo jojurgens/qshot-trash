@@ -97,7 +97,7 @@ class PublishApp(qshot.core.application.Application):
 				self.show_warning('Nothing selected')
 				return
 			### Goddamn hack FUCK - need to add the files to contet as well, in case
-			### Context.path is a non-existent dev file and pub file DOES exist 
+			### Context.path is a non-existent dev file and pub file DOES exist
 			##self.context.PATHS_HACK_DAMNIT = args['entities']
 			return super(PublishApp, self).execute_command(operation,
 			                                               {'filepath': self.context.filepath,
@@ -178,8 +178,7 @@ class PublishApp(qshot.core.application.Application):
 
 	def _death_murder_kill(self, files=False, records=False):
 		self._log.debug('')
-		import database_config
-		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
+		if records and qshot.database_config.hostname not in ('localhost','stasjon70'):
 			self.gui.show_error('Not using test database')
 			return
 		if files and self.project['code'] != 'qshot_test_project':

@@ -318,7 +318,7 @@ class ProjectCache(object):
 				if result:
 					cls._add_shit(result)
 				else:
-					if qshot._SQLITE:
+					if qshot.database_config.sqlite:
 						import project
 						return project.create_default_project()
 					else:
