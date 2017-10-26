@@ -68,6 +68,7 @@ def batch_update(entity_type,
 	if declarative:
 		result = _update_declarative(entity_type, changes, events)
 	else:
+		raise DeprecationWarning('raw update no no')
 		result = _update_raw(entity_type, changes)
 
 	if batch_update_activity:
@@ -172,30 +173,30 @@ def batch_update2(changes,
 		result['unchanged'].extend(enttype_result['unchanged'])
 	return result
 
-
-def _update_raw(entity_type, changes):
-	"""
-	Execute an update SQL statement, using MySQLdb directly; not
-	SqlAlchemy. This is a lot faster than ``_update_declarative``, which does
-	use SqlAlchemy. However, changes will not be saved in the EventLog and you
-	may get unexpected results, since no model validators are executed. will
-	not be saved in the EventLog.
-	"""
-	# TODO: Raise if not all entities matched when doing batch_update
-	statements = []
-	for change in changes:
-		for k, value in change.items():
-			if k ('id','entity_type') or k.startswith('__'):# not in columns:
-				continue
-			statement = ('UPDATE {tablename} SET '
-			             '{column}="{value}" '
-			             'WHERE id={id}').format(tablename = entity_type,
-			                                     column = k,
-			                                     value = value,
-			                                     id = change['id'])
-			statements.append(statement)
-	_execute_update(statements)
-	return statement
+# This hasnt been used in a very long while, so disabld until we can see if we want to keep it
+##def __update_raw(entity_type, changes):
+##	"""
+##	Execute an update SQL statement, using MySQLdb directly; not
+##	SqlAlchemy. This is a lot faster than ``_update_declarative``, which does
+##	use SqlAlchemy. However, changes will not be saved in the EventLog and you
+##	may get unexpected results, since no model validators are executed. will
+##	not be saved in the EventLog.
+##	"""
+##	# TODO: Raise if not all entities matched when doing batch_update
+##	statements = []
+##	for change in changes:
+##		for k, value in change.items():
+##			if k ('id','entity_type') or k.startswith('__'):# not in columns:
+##				continue
+##			statement = ('UPDATE {tablename} SET '
+##			             '{column}="{value}" '
+##			             'WHERE id={id}').format(tablename = entity_type,
+##			                                     column = k,
+##			                                     value = value,
+##			                                     id = change['id'])
+##			statements.append(statement)
+##	_execute_update(statements)
+##	return statement
 
 
 def _update_declarative(entity_type, changes, events, commit=False, precommit=True):
@@ -310,26 +311,6 @@ def _update_declarative(entity_type, changes, events, commit=False, precommit=Tr
 ##					print "    {column}: {old_value} > {new_value}".format(**c)
 ##				except:
 ##					print 'PRINT ERROR'
-
-def _execute_update(statements, close=True):
-	kwargs = {
-	    'host': dbconfig.mysql_hostname,
-	    'port': dbconfig.mysql_port,
-	    'user': dbconfig.mysql_user,
-	    'passwd': dbconfig.mysql_password,
-	    'db': 'qshot3'}
-	PRINT('SQL START')
-	connection = MySQLdb.connect(**kwargs)
-	cursor = connection.cursor()
-	tm = time.time()
-	for statement in statements:
-		result = EXECUTE(cursor, statement)
-	PRINT('EXECUTE SQL', round(time.time()-tm, 3))
-	tm = time.time()
-	connection.commit()
-	PRINT('COMMIT', round(time.time()-tm, 3))
-	connection.close()
-	return result
 
 
 ##def duplicate(entry):
