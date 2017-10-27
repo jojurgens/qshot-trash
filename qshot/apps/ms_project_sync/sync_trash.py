@@ -1,4 +1,33 @@
 
+# ------------------------------------------------------------------------------
+
+##import qshot.sql.events
+##qshot.sql.events.NO_EVENTS = False
+
+##def query_callback(statement_str, statement, parameters, result):
+##	statement_str
+
+##import qshot.sql.session
+##qshot.sql.session.ECHO = True
+##QUERIES = qshot.sql.session.QUERIES
+##qshot.sql.session.QUERY_CALLBACK = query_callback
+
+# ------------------------------------------------------------------------------
+##TEXT_FIELDS = {
+##    'QshotName': 'Text26'
+##}
+
+#def _get_users():
+
+
+
+
+# Note to self about avoiding unicode errors. Not an issue here, as long as we use latin1
+##from HTMLParser import HTMLParser
+##parser = HTMLParser()
+##name = unicode.encode(entry['qshot_task_name'], errors='xmlcharrefreplace')
+##name = parser.unescape(name)
+#name = unicode.encode(entry['qshot_task_name'], errors='replace')
 
 class TaskList(object):
 	def main(self):
@@ -42,7 +71,6 @@ class TaskList(object):
 
 class MsToQshot(TaskList):
 
-	def _do_attr(self, direction, task_ms, ms_key, task_qs, qs_key, error_callback):
 
 	def savepoint(self):
 		def _do_save():
@@ -78,6 +106,57 @@ class MsToQshot(TaskList):
 				warnings.warn('Savepoint error: %s' % repr(err))
 		#	print 'SAVEPOINT ERROR', err
 
+
+	_log = _loggers.register_logger(_LOGNAME+'.MsToQshot')
+	def diff(self, columns=None, error_callback=None):
+		# ...
+		if 1:
+			if 1:
+				for direction, datatype, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+					if datatype != 'int':
+						continue
+					result = self._do_attr(datatype, ms_task, ms_key,
+					                       qs_task, qs_key, error_callback)
+##					if not result:
+##						break_ = True
+##						break
+
+				### set duration
+				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
+				##end   = dt.datetime.strptime(ms_task['End'], DATE_FORMAT)
+				##duration =  (end - start).seconds / 60.0 / 60.0
+				##prinxt ms_task['Title'], ms_task['Effort'], duration
+				##
+				##if duration != qs_task.duration:
+				##	self.changes.append({'qs_task': qs_task,
+				##                    'omni_ms_task': ms_task,
+				##                    'direction': 'ms>db',
+				##                    'ms_task_name': ms_task['Title'],
+				##                    'ms_key': 'Effort',
+				##                    'qs_key': 'duration',
+				##                    'old_value': qs_task.duration,
+				##                    'new_value': duration
+				##                    })
+			self.changes = sorted(self.changes,
+			                      key=lambda x: (x.qs_task.code.lower(), x.qs_key))
+##		for i, change in enumerate(self.changes):
+##			change['i'] = i
+
+##		# some extra debug stuff
+##		for c in self.changes:
+##			c['messages'] = 'JJHJJHJHJHJHJHJ'
+####			('' if (c['qs_value'] == c['ms_value']
+####			                              or c['qs_key']=='usernames')
+####			                       else 'FUCK')
+
+		if appconfig.USE_CACHE \
+		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
+			appconfig._save_cache('ms_tasks', self.ms_tasks)
+##		for c in self.changes:
+##			print c['ms_task'].code, c['qs_task'].code
+
+
+	def _do_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
 		def do_it():
 			#t1 = '   '
 			#t2 = '%s%s%s: ' % (t1, t1, qs_key)
@@ -471,6 +550,22 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 ####		return 'Updated %i values on %i tasks' \
 ####		       % (len(self.changes), len(taskchanges))
 
+
+	def _print_changes(self, changes_by_task):
+		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
+			if changes_by_task[qs_key]:
+				print '\n', '-' * 80
+				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
+				print '\n'.join(changes_by_task[qs_key])
+
+		print '\n', '=' * 80
+		print '\nALL CHANGES:'
+		for entry in changes_by_task['all']:
+			print '\n'.join(changes_by_task['all'])
+		print '\n', '=' * 80
+
+
+
 	def _print_changes(self, changes_by_task):
 		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
 			if changes_by_task[qs_key]:
@@ -512,7 +607,58 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 ##		else:
 ##			log.nag(t2+"qs/ms users are same")
 
+##		api.batch_update2(UPDATES,
+##	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
+##	                                         'projectname': 'knerten4',
+##	                                         'text': 'Import data from ALE (2016-11-04)',
+##	                                         'project_id': takedb.project_id},
+##	                  commit_for_real = True)
+##
+####		if self.entity_type=='Shot':
+####			# not sue waht all tat assset saving stuff is good for
+####			return
+##
+##		for entry in self.changes:
+##			taskchanges.setdefault(entry['qshot_task_name'], [])
+##			taskchanges[entry['qshot_task_name']].append(entry)
+##
+##		for task in taskchanges.values():
+##			changeset = {}
+##			for entry in task:
+##				key = entry['qs_key']
+##				value = entry['new_value']
+##				if key=='users':
+##					key = 'artist'
+##					if not value:
+##						value = []
+##					else:
+##						value = value
+##
+##				changeset[key] = value
+##			TASKS.append((entry['qs_task'], changeset))
+##		for task, changes in TASKS:
+##			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+##
+##		Task.commit()
+##		return 'Updated %i values on %i tasks' \
+##		       % (len(self.changes), len(taskchanges))
 
+
+
+class ResolvedValue(object):
+	"""
+	* `ms_key` - The column used in Project (internal name, such as Text1, Text2 etc)
+	* `qs_key` - The corresponding column in Qshot
+	* #`value` - Qshot compatible value
+	* #`ms_value` - The same value in MsProject's format - eg User.ms_project_name
+	* #`display` - The value as it will be shown in the gui
+	"""
+
+	def __eq__(self, other):
+		if isinstance(other, self.__class__):
+			return self.value == other.value
+		else:
+			return self.value == other
 
 class _ChangeEntry(sdict):
 	def __init__(self, *args, **kwargs):

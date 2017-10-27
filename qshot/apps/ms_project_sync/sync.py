@@ -16,25 +16,9 @@ __all__ = ['TaskList', 'MsToQshot', '_ChangeEntry']
 import time
 import datetime as dt
 import warnings
-# ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(os, sys, imp, startup)
-# ------------------------------------------------------------------------------
 import qshot
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
-
-###import qshot.api as api
-###from qshot.api._base import resolve_entity
-##users = api.find('User', [['ms_project_name','is_not','']])
-##users_by_ms_name = users.to_dict('ms_project_name')
-##users_by_shortname = users.to_dict('shortname')
 
 import qshot.programs.msproject as msproject
 import config as appconfig
@@ -48,25 +32,6 @@ _LOGNAME = _loggers.get_logname(__file__)
 t1 = '0   '
 t1 = '1      '
 t2 = '2         '
-# ------------------------------------------------------------------------------
-
-##import qshot.sql.events
-##qshot.sql.events.NO_EVENTS = False
-
-##def query_callback(statement_str, statement, parameters, result):
-##	statement_str
-
-##import qshot.sql.session
-##qshot.sql.session.ECHO = True
-##QUERIES = qshot.sql.session.QUERIES
-##qshot.sql.session.QUERY_CALLBACK = query_callback
-
-# ------------------------------------------------------------------------------
-##TEXT_FIELDS = {
-##    'QshotName': 'Text26'
-##}
-
-#def _get_users():
 
 class TaskList(object):
 	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
@@ -289,54 +254,13 @@ class MsToQshot(TaskList):
 						continue
 					result = self._do_attr(datatype, ms_task, ms_key,
 					                       qs_task, qs_key, error_callback)
-##					if not result:
-##						break_ = True
-##						break
-
-				### set duration
-				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
-				##end   = dt.datetime.strptime(ms_task['End'], DATE_FORMAT)
-				##duration =  (end - start).seconds / 60.0 / 60.0
-				##prinxt ms_task['Title'], ms_task['Effort'], duration
-				##
-				##if duration != qs_task.duration:
-				##	self.changes.append({'qs_task': qs_task,
-				##                    'omni_ms_task': ms_task,
-				##                    'direction': 'ms>db',
-				##                    'ms_task_name': ms_task['Title'],
-				##                    'ms_key': 'Effort',
-				##                    'qs_key': 'duration',
-				##                    'old_value': qs_task.duration,
-				##                    'new_value': duration
-				##                    })
 			self.changes = sorted(self.changes,
 			                      key=lambda x: (x.qs_task.code.lower(), x.qs_key))
-##		for i, change in enumerate(self.changes):
-##			change['i'] = i
-
-##		# some extra debug stuff
-##		for c in self.changes:
-##			c['messages'] = 'JJHJJHJHJHJHJHJ'
-####			('' if (c['qs_value'] == c['ms_value']
-####			                              or c['qs_key']=='usernames')
-####			                       else 'FUCK')
-
 
 
 	def _do_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		nag(t1+'%s/%s sync' % (qs_key,ms_key))
-		#direction = 'to_ms'
-		STRIP_IF_OTHER_SIDE_EMPTY = True
-
-		if qs_key=='id':
-			# we dont need to sync task id, do we?
-			return
-
-		if qs_key=='bid/adjust':
-			return
-		if qs_key != 'usernames':
-			return
 
 		compare = Compare(ms_key, qs_key,
 	                      task_ms[ms_key], task_qs[qs_key],
@@ -347,18 +271,11 @@ class MsToQshot(TaskList):
 	                         'ms_task_id':      task_ms.task_id,
 	                         'qshot_task_name': task_qs.code,
 	                         'qshot_task_id':   task_qs.id,
-	                         #'direction':       direction,
 	                         'step':            task_qs.step,
 	                         'qs_task':         task_qs,
-	                         'ms_task':         task_ms,
-	                         #'ms_key':          ms_key,
-	                         #'qs_key':          qs_key})
+	                         'ms_task':         task_ms
 	                         })
-		#if compare.change:
 		self.changes.append(compare)
-		return
-
-
 
 	def days_to_minutes(self, days):
 		if not days:
@@ -429,7 +346,6 @@ class MsToQshot(TaskList):
 			                    '__code': entry['qshot_task_name']})
 			update_entry = UPDATES[entry['qshot_task_id']]
 
-			#if entry.qs_key
 
 			old_qs_value = (entry.resolved_qs.res_value_qs
 			                if entry.resolved_qs else None)
@@ -487,78 +403,29 @@ class MsToQshot(TaskList):
 		else:
 			print 'No changes'
 
-##		api.batch_update2(UPDATES,
-##	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
-##	                                         'projectname': 'knerten4',
-##	                                         'text': 'Import data from ALE (2016-11-04)',
-##	                                         'project_id': takedb.project_id},
-##	                  commit_for_real = True)
-##
-####		if self.entity_type=='Shot':
-####			# not sue waht all tat assset saving stuff is good for
-####			return
-##
-##		for entry in self.changes:
-##			taskchanges.setdefault(entry['qshot_task_name'], [])
-##			taskchanges[entry['qshot_task_name']].append(entry)
-##
-##		for task in taskchanges.values():
-##			changeset = {}
-##			for entry in task:
-##				key = entry['qs_key']
-##				value = entry['new_value']
-##				if key=='users':
-##					key = 'artist'
-##					if not value:
-##						value = []
-##					else:
-##						value = value
-##
-##				changeset[key] = value
-##			TASKS.append((entry['qs_task'], changeset))
-##		for task, changes in TASKS:
-##			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
-##
-##		Task.commit()
-##		return 'Updated %i values on %i tasks' \
-##		       % (len(self.changes), len(taskchanges))
-
-	def _print_changes(self, changes_by_task):
-		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
-			if changes_by_task[qs_key]:
-				print '\n', '-' * 80
-				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
-				print '\n'.join(changes_by_task[qs_key])
-
-		print '\n', '=' * 80
-		print '\nALL CHANGES:'
-		for entry in changes_by_task['all']:
-			print '\n'.join(changes_by_task['all'])
-		print '\n', '=' * 80
-
 
 class ResolvedValue(object):
-	"""
-	* `ms_key` - The column used in Project (internal name, such as Text1, Text2 etc)
-	* `qs_key` - The corresponding column in Qshot
-	* `value` - Qshot compatible value
-	* `ms_value` - The same value in MsProject's format - eg User.ms_project_name
-	* `display` - The value as it will be shown in the gui
-	"""
 	def __init__(self, ms_key, qs_key, value):
 		self.ms_key = ms_key
 		self.qs_key = qs_key
-		self.res_value = value
 		# temp calling attrs res_value_ms/qs to make easier to search for in code
 		if qs_key=='usernames':
-			#self._user_entity_hack = value # hack shit, shit, shit
-			#self.res_value_qs = value # fuuuuuuck, need to set user record
-			#self.res_value_ms = value
 			self.res_display_qs = value.shortname
 			self.res_display_ms = value.ms_project_name
+			self.res_value_ms = value.ms_project_name
+			self.res_value_qs = value
+		elif isinstance(value, (int,long,float) or value is None):
+			self.res_display_ms = self.res_display_qs = str(value)
+			self.res_value_ms = self.res_value_qs = value
 		else:
-			self.res_display = value
-			#self.res_value_ms = value
+			self.res_display_ms = self.res_display_qs = \
+			    self.res_value_ms = self.res_value_qs = value
+		self.ms = {'key': ms_key,
+		           'value': self.res_value_ms,
+		           'display': self.res_display_ms}
+		self.qs = {'key': qs_key,
+		           'value': self.res_value_qs,
+		           'display': self.res_display_qs}
 
 	def __repr__(self):
 		address = h.address(self)
@@ -566,12 +433,6 @@ class ResolvedValue(object):
 			return '<ResolvedValue (user=`%s/%s`) at %s>' % (self.res_display_ms, self.res_display_qs, address)
 		else:
 			return '<ResolvedValue (%s=`%s`) at %s>' % (self.qs_key, self.res_display, address)
-
-##	def __eq__(self, other):
-##		if isinstance(other, self.__class__):
-##			return self.value == other.value
-##		else:
-##			return self.value == other
 
 RESOLVE_ERROR = object()
 
@@ -625,9 +486,6 @@ class Compare(object):
 			self.same = not self.change
 			self.messages = 'Different values' if self.change else 'Same values'
 
-		# Couple of things that the gui requires
-		#self.ms_value_display = self.resolved_ms.res_display if self.resolved_ms else ''
-		#self.qs_value_display = self.resolved_qs.res_display if self.resolved_qs else ''
 
 	def __contains__(self, key):
 		return key in self.__dict__
