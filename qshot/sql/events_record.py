@@ -69,7 +69,7 @@ class EventLog(DeclarativeBase):
 
 	event_type     = sq.Column(sq.String(64), nullable=True)
 	entity_type    = sq.Column(sq.String(64), nullable=True)
-	table_id       = sq.Column(sq.String(64), nullable=True)
+	table_id       = sq.Column(sq.Integer, nullable=True)
 	entity_name    = sq.Column(sq.String(128), nullable=True)
 	attribute_name = sq.Column(sq.String(64), nullable=True)
 	attribute_id   = sq.Column(sq.Integer, nullable=True, index=True)
