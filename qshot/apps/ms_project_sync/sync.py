@@ -1,4 +1,5 @@
-# -*- coding: utf-8-*-
+# -*- coding: latin1-*-
+# Encosing must be Latin1 because Microsoft
 """
 **Project VBA reference:**
 https://msdn.microsoft.com/en-us/library/office/ee861523.aspx
@@ -479,10 +480,9 @@ class MsToQshot(TaskList):
 			# TODO: Sync User records, not just usernames
 			update_entry[entry.qs_key] = new_qs_value
 
-
-
-			change_entries.append("set qs value: {id_name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
-			                      .format(id_name='%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			change_entries.append(u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
+			                      .format(id = entry['qshot_task_id'],
+			                              name = entry['qshot_task_name'],
 			                              ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
 			                              old_qs_value = old_qs_value,
 			                              new_qs_value = new_qs_value))

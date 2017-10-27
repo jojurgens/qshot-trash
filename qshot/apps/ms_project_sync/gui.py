@@ -1,4 +1,4 @@
-# -*- coding: utf-8-*-
+# -*- coding: latin1-*-
 import time, os, sys
 
 # http://stackoverflow.com/questions/3398852/using-python-remove-html-tags-formatting-from-a-string
@@ -303,11 +303,14 @@ class ChangeList(QtGui.QMainWindow):
 
 	def _syncCallback(self, result):
 		import qshot.qt.window as qtwin
-		import pprint
 		result = result.copy()
 		message = result.pop('message')
-		result_text = '\n'.join(result.pop('change_entries',[]))
-		result_text += '\n\n' + pprint.pformat(result)
+		result_text = u'\n'.join(result.pop('change_entries',[]))
+		try:
+			result_text += u'\n\n' + pprint.pformat(result)
+		except UnicodeEncodeError:
+			result_text += '\n\n**Result text left out due to text encoding errors. Nothing to worry about**'
+
 		win = qtwin.MessageDialog(self,
 				                  title = 'Qshot Rulez',
 				                  message = message,
