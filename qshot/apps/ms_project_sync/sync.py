@@ -1,4 +1,5 @@
-# -*- coding: utf-8-*-
+# -*- coding: latin1-*-
+# Encosing must be Latin1 because Microsoft
 """
 **Project VBA reference:**
 https://msdn.microsoft.com/en-us/library/office/ee861523.aspx
@@ -270,21 +271,20 @@ class MsToQshot(TaskList):
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
 				SYNC_COLUMNS = [
-				    ('to_ms', 'time',   'days_adjust', 'Number2',       'Days Adjust',   'adjust'),
-				    ('to_ms', 'int',    'id',          'Text2',         'Task ID',       'task_id'),
-				    ('to_ms', 'time',   'worked',      'ActualWork',    'Actual Work',   'actual'),
-				    ('to_ms', 'time',   'remaining',   'RemainingWork', 'Remaining',     'remain'),
-				    ('to_ms', 'time',   'bid/adjust',  'Work',          'Work',          'bid'),
-				    ('to_ms', 'float',  'bid_days',    'Text10',        'Bid Days',      'bid'),
-				    ('to_ms', 'time',   'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
-				    ('to_ms', 'time',   'worked',      'Text11',        'Days Worked',   'worked'),
-				    ('to_ms', 'str',    'status',      'Text6',         'Status',        'status'),
-				    ('both',  'int',    'priority',    'Priority',      'Priority',      'prio'),
-				    ('both',  'entity', 'usernames',   'ResourceNames', 'ResourceNames', 'user')
+				    ('to_ms', 'time',        'worked',      'ActualWork',    'Actual Work',   'actual'),
+				    ('to_ms', 'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
+				    ('to_ms', 'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
+				    ('to_ms', 'float',       'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
+				    ('to_ms', 'floatstr',    'worked',      'Text11',        'Days Worked',   'worked'),
+				    ('to_ms', 'floatstr',    'status',      'Text6',         'Status',        'status'),
+				    ('both',  'int',         'priority',    'Priority',      'Priority',      'prio'),
+				    ('both',  'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'user')
 				    ]
+				#('to_ms', 'int',         'id',          'Text2',         'Task ID',       'task_id'),
+				#('to_ms', 'time',        'bid/adjust',  'Work',          'Work',          'bid'),
 
 				for direction, datatype, qs_key, ms_key, x, xx in SYNC_COLUMNS:
-					if qs_key != 'priority':
+					if datatype != 'int':
 						continue
 					result = self._do_attr(datatype, ms_task, ms_key,
 					                       qs_task, qs_key, error_callback)
@@ -339,10 +339,8 @@ class MsToQshot(TaskList):
 
 		if qs_key=='bid/adjust':
 			return
-		if qs_key != 'usernames':
-			return
 
-		compare = Compare(ms_key, qs_key,
+		compare = Compare(datatype, ms_key, qs_key,
 	                      task_ms[ms_key], task_qs[qs_key],
 	                      self._users,
 	                      **{'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
@@ -419,13 +417,35 @@ class MsToQshot(TaskList):
 		                  }
 		change_entries = self._messages['change_entries']
 
+		# Stupid: Since data is passed to this method by the gui, we're actually
+		# getting the grid data dicts. We've just added them to the grid data for
+		# the time being
+		changes = [x['_compare'] for x in changes]
+
 		for i, entry in enumerate(changes):
 			if not entry.change:
 				continue
+			# Each Compare object holds two resolved values: The current Ms value and
+			# the current Qs value. Each is represented by a ResolveValue instance,
+			# which holds both the Ms and Qs version of the same value - for example
+			# a text string for Ms.ResourceNames and an entity for Qs.user - or
+			# minutes for Ms worked values, and number of days for equivalent Qs
+			# values.
+			#
+			# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
+			# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
 			old_ms_value = (entry.resolved_ms.res_value_ms
-			                if entry.resolved_ms else None)
+			                if entry.resolved_ms else '')
+
 			new_ms_value = (entry.resolved_qs.res_value_ms
 			                if entry.resolved_qs else '')
+
+			if entry.datatype=='floatstr':
+				# value is float, but is applied to a Text column
+				# please email georg@qvisten.no for anexplanation
+				setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value))
+			else:
+				setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 
 			setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
@@ -436,17 +456,21 @@ class MsToQshot(TaskList):
 	def sync_to_qshot(self, changes):
 		tm = time.time()
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
+
 		changes = changes or self.changes
+
+		# Stupid: Since data is passed to this method by the gui, we're actually
+		# getting the grid data dicts. We've just added them to the grid data for
+		# the time being
+		# Oh, and this isn't ALWAYS the case - appearently only when doing Sync Selected. Buggeti Bug
+		if all([isinstance(x, dict) for x in changes]):
+			changes = [x['_compare'] for x in changes]
+
 		self._log.critical('CLEAR_LOG')
 		info('Syncing %s change entries to Qshot' % len(changes))
 
 		self.savepoint()
 		##changes = [x for x in changes if x['qs_key'] in ('priority','usernames')] # whaaaaat
-
-		# Stupid: Since data is passed to this method by the gui, we're actually
-		# getting the grid data dicts. We've just added them to the grid data for
-		# the time being
-		changes = [x['_compare'] for x in changes]
 
 		taskchanges = odict()
 		UPDATES = {}
@@ -469,20 +493,32 @@ class MsToQshot(TaskList):
 			                    '__code': entry['qshot_task_name']})
 			update_entry = UPDATES[entry['qshot_task_id']]
 
-			#if entry.qs_key
 
+			# Each Compare object holds two resolved values: The current Ms value and
+			# the current Qs value. Each is represented by a ResolveValue instance,
+			# which holds both the Ms and Qs version of the same value - for example
+			# a text string for Ms.ResourceNames and an entity for Qs.user - or
+			# minutes for Ms worked values, and number of days for equivalent Qs
+			# values.
 			old_qs_value = (entry.resolved_qs.res_value_qs
-			                if entry.resolved_qs else None)
+			                if entry.resolved_qs else '')
 			new_qs_value = (entry.resolved_ms.res_value_qs
 			                if entry.resolved_ms else '')
+
 
 			# TODO: Sync User records, not just usernames
 			update_entry[entry.qs_key] = new_qs_value
 
-
-
-			change_entries.append("set qs value: {id_name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
-			                      .format(id_name='%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			# Note to self about avoiding unicode errors. Not an issue here, as long as we use latin1
+			# Ehh... does ythat mean Windows is Latin1?
+			##from HTMLParser import HTMLParser
+			##parser = HTMLParser()
+			##name = unicode.encode(entry['qshot_task_name'], errors='xmlcharrefreplace')
+			##name = parser.unescape(name)
+			#name = unicode.encode(entry['qshot_task_name'], errors='replace')
+			change_entries.append(u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
+			                      .format(id = entry['qshot_task_id'],
+			                              name = entry['qshot_task_name'],
 			                              ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
 			                              old_qs_value = old_qs_value,
 			                              new_qs_value = new_qs_value))
@@ -495,12 +531,12 @@ class MsToQshot(TaskList):
 		user_changes = [x for x in changes if x.qs_key=='usernames']
 		if user_changes:
 			task_ids = set([x.qshot_task_id for x in changes])
-			user_ids = set([x.resolved_ms._user_entity_hack.id for x in changes if x.resolved_ms])
+			user_ids = set([x.resolved_ms.res_value_qs.id for x in changes if x.resolved_ms])
 			tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(user_ids)))
 			for change in user_changes:
 				task = tasks[change.qshot_task_id]
-				user = users[change.resolved_ms._user_entity_hack.id]
+				user = users[change.resolved_ms.res_value_qs.id]
 				change_entries.append("TASK USER HACK: Change %s from %s to %s" % (task, task.users, [user]))
 				task.users = [user]
 			task.commit()
@@ -582,24 +618,31 @@ class ResolvedValue(object):
 	"""
 	* `ms_key` - The column used in Project (internal name, such as Text1, Text2 etc)
 	* `qs_key` - The corresponding column in Qshot
-	* `value` - Qshot compatible value
-	* `ms_value` - The same value in MsProject's format - eg User.ms_project_name
-	* `display` - The value as it will be shown in the gui
+	* #`value` - Qshot compatible value
+	* #`ms_value` - The same value in MsProject's format - eg User.ms_project_name
+	* #`display` - The value as it will be shown in the gui
 	"""
 	def __init__(self, ms_key, qs_key, value):
 		self.ms_key = ms_key
 		self.qs_key = qs_key
-		self.res_value = value
 		# temp calling attrs res_value_ms/qs to make easier to search for in code
 		if qs_key=='usernames':
-			#self._user_entity_hack = value # hack shit, shit, shit
-			#self.res_value_qs = value # fuuuuuuck, need to set user record
-			#self.res_value_ms = value
 			self.res_display_qs = value.shortname
 			self.res_display_ms = value.ms_project_name
+			self.res_value_ms = value.ms_project_name
+			self.res_value_qs = value
+		elif isinstance(value, (int,long,float) or value is None):
+			self.res_display_ms = self.res_display_qs = str(value)
+			self.res_value_ms = self.res_value_qs = value
 		else:
-			self.res_display = value
-			#self.res_value_ms = value
+			self.res_display_ms = self.res_display_qs = \
+			    self.res_value_ms = self.res_value_qs = value
+		self.ms = {'key': ms_key,
+		           'value': self.res_value_ms,
+		           'display': self.res_display_ms}
+		self.qs = {'key': qs_key,
+		           'value': self.res_value_qs,
+		           'display': self.res_display_qs}
 
 	def __repr__(self):
 		address = h.address(self)
@@ -648,27 +691,35 @@ class Compare(object):
 		self.both_sides_none = False
 		self.change = False
 
+		log = self._log
 		if self.resolved_ms == RESOLVE_ERROR\
 		   or self.resolved_qs == RESOLVE_ERROR:
 			self.change, self.same = False, False
 			self.messages = 'Resolve error'
+			log.info(t1+'Resolve error on %s/%s' % (qs_key, ms_key))
 		elif (self.resolved_ms in (None, '')
 		    and self.resolved_qs in (None, '')):
+			# TODO: We probably won't allow None on text and number fields.
+			# At least not on number
 			self.same = True
 			self.both_sides_none = True
 			self.messages = 'Both sides have no value'
+			log.nag2(t2+'Both sides have no value')
 		elif (self.resolved_ms in (None, '')
 		      or self.resolved_qs in (None, '')):
 			self.change = True
 			self.messages = 'One side has no value'
+			log.nag2(t2+'One side has no value')
 		else:
-			self.change = self.resolved_ms.res_value != self.resolved_qs.res_value
+			self.change = self.resolved_ms.res_value_qs != self.resolved_qs.res_value_qs
 			self.same = not self.change
-			self.messages = 'Different values' if self.change else 'Same values'
+			if self.change:
+				self.messages = 'Different values'
+				log.debug(t1+'Different values on %s: %s/%s' % (kwargs['qs_task']['code'], qs_key, ms_key))
+			else:
+				self.messages = 'Same values'
+				log.nag2(t2+'Same values')
 
-		# Couple of things that the gui requires
-		#self.ms_value_display = self.resolved_ms.res_display if self.resolved_ms else ''
-		#self.qs_value_display = self.resolved_qs.res_display if self.resolved_qs else ''
 
 	def __contains__(self, key):
 		return key in self.__dict__
@@ -707,7 +758,7 @@ class Compare(object):
 			userentity = self._users['by_ms_name'].get(ms_value.lower())
 			if userentity:
 				resolved_ms = ResolvedValue(ms_key, qs_key, userentity)
-				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_value))
+				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_display_ms))
 			else:
 				self._unresolved['ms_user'].append(ms_value)
 				resolved_ms = RESOLVE_ERROR
@@ -721,7 +772,7 @@ class Compare(object):
 			userentity = self._users['by_shortname'].get(qs_value.lower())
 			if userentity:
 				resolved_qs = ResolvedValue(ms_key, qs_key, userentity)
-				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_value))
+				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_display_qs))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
 				resolved_qs = RESOLVE_ERROR
