@@ -61,7 +61,7 @@ class TaskList(object):
 
 
 	def connect(self):
-		"""Connect to MsProject, using ``win32comh``"""
+		"""Connect to MsProject, using ``win32com``"""
 		self.msproject, self.active_project = msproject.connect(self.verbosity, self.start_time)
 
 
@@ -84,9 +84,15 @@ class TaskList(object):
 		# match up with task records
 		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
 
-	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
+	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE, row_range=None):
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
+		if row_range:
+			if not isinstance(row_range, (list, tuple))\
+			   or row_range and len(row_range)!= 2\
+			   or not isinstance(row_range[0], (int,long)) \
+			   or not isinstance(row_range[1], (int,long)):
+				raise TypeError('row_range must be list with 2 ints')
 
 		ms_tasks = {}
 		if filtered:
@@ -105,15 +111,15 @@ class TaskList(object):
 		ROW_RANGE = None
 		for i,obj in enumerate(tasks):
 			# t is a COMObject/CDispatch object
-			if ROW_RANGE and i < ROW_RANGE[0]+1:
+			if row_range and i < row_range[0]+1:
 				continue
-			if ROW_RANGE and i > ROW_RANGE[1]-2:
-				ROW_RANGE
+			elif row_range and i > row_range[1]-2:
+				row_range
 				break
-			if not obj:
+			elif not obj:
 				print 'task is None'
 				continue
-			if skip_inactive and not obj.Active:
+			elif skip_inactive and not obj.Active:
 				continue
 
 			mstask = msproject.MsTask(obj)
@@ -232,25 +238,21 @@ class MsToQshot(TaskList):
 				info('diff %s' % qs_task.code)
 				if break_:
 					break
-				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
 				SYNC_COLUMNS = [
-				    ('to_ms', 'time',   'days_adjust', 'Number2',       'Days Adjust',   'adjust'),
-				    ('to_ms', 'int',    'id',          'Text2',         'Task ID',       'task_id'),
-				    ('to_ms', 'time',   'worked',      'ActualWork',    'Actual Work',   'actual'),
-				    ('to_ms', 'time',   'remaining',   'RemainingWork', 'Remaining',     'remain'),
-				    ('to_ms', 'time',   'bid/adjust',  'Work',          'Work',          'bid'),
-				    ('to_ms', 'float',  'bid_days',    'Text10',        'Bid Days',      'bid'),
-				    ('to_ms', 'time',   'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
-				    ('to_ms', 'time',   'worked',      'Text11',        'Days Worked',   'worked'),
-				    ('to_ms', 'str',    'status',      'Text6',         'Status',        'status'),
-				    ('both',  'int',    'priority',    'Priority',      'Priority',      'prio'),
-				    ('both',  'entity', 'usernames',   'ResourceNames', 'ResourceNames', 'user')
+				    ('to_ms', 'time',        'worked',      'ActualWork',    'Actual Work',   'actual'),
+				    ('to_ms', 'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
+				    ('to_ms', 'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
+				    ('to_ms', 'float',       'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
+				    ('to_ms', 'floatstr',    'worked',      'Text11',        'Days Worked',   'worked'),
+				    ('to_ms', 'floatstr',    'status',      'Text6',         'Status',        'status'),
+				    ('both',  'int',         'priority',    'Priority',      'Priority',      'prio'),
+				    ('both',  'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'user')
 				    ]
 
 				for direction, datatype, qs_key, ms_key, x, xx in SYNC_COLUMNS:
-					if qs_key != 'priority':
+					if datatype != 'int':
 						continue
 					result = self._do_attr(datatype, ms_task, ms_key,
 					                       qs_task, qs_key, error_callback)
@@ -262,7 +264,7 @@ class MsToQshot(TaskList):
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		nag(t1+'%s/%s sync' % (qs_key,ms_key))
 
-		compare = Compare(ms_key, qs_key,
+		compare = Compare(datatype, ms_key, qs_key,
 	                      task_ms[ms_key], task_qs[qs_key],
 	                      self._users,
 	                      **{'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
@@ -297,13 +299,35 @@ class MsToQshot(TaskList):
 		                  }
 		change_entries = self._messages['change_entries']
 
+		# Stupid: Since data is passed to this method by the gui, we're actually
+		# getting the grid data dicts. We've just added them to the grid data for
+		# the time being
+		changes = [x['_compare'] for x in changes]
+
 		for i, entry in enumerate(changes):
 			if not entry.change:
 				continue
+			# Each Compare object holds two resolved values: The current Ms value and
+			# the current Qs value. Each is represented by a ResolveValue instance,
+			# which holds both the Ms and Qs version of the same value - for example
+			# a text string for Ms.ResourceNames and an entity for Qs.user - or
+			# minutes for Ms worked values, and number of days for equivalent Qs
+			# values.
+			#
+			# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
+			# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
 			old_ms_value = (entry.resolved_ms.res_value_ms
-			                if entry.resolved_ms else None)
+			                if entry.resolved_ms else '')
+
 			new_ms_value = (entry.resolved_qs.res_value_ms
 			                if entry.resolved_qs else '')
+
+			if entry.datatype=='floatstr':
+				# Value is float, but is applied to a Text column
+				# Please email georg@qvisten.no for an explanation
+				setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value))
+			else:
+				setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 
 			setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
@@ -314,16 +338,18 @@ class MsToQshot(TaskList):
 	def sync_to_qshot(self, changes):
 		tm = time.time()
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
-		changes = changes or self.changes
-		self._log.critical('CLEAR_LOG')
-		info('Syncing %s change entries to Qshot' % len(changes))
 
-		##changes = [x for x in changes if x['qs_key'] in ('priority','usernames')] # whaaaaat
+		changes = changes or self.changes
 
 		# Stupid: Since data is passed to this method by the gui, we're actually
 		# getting the grid data dicts. We've just added them to the grid data for
 		# the time being
-		changes = [x['_compare'] for x in changes]
+		# Oh, and this isn't ALWAYS the case - appearently only when doing Sync Selected. Buggeti Bug
+		if all([isinstance(x, dict) for x in changes]):
+			changes = [x['_compare'] for x in changes]
+
+		self._log.critical('CLEAR_LOG')
+		info('Syncing %s change entries to Qshot' % len(changes))
 
 		taskchanges = odict()
 		UPDATES = {}
@@ -347,10 +373,17 @@ class MsToQshot(TaskList):
 			update_entry = UPDATES[entry['qshot_task_id']]
 
 
+			# Each Compare object holds two resolved values: The current Ms value and
+			# the current Qs value. Each is represented by a ResolveValue instance,
+			# which holds both the Ms and Qs version of the same value - for example
+			# a text string for Ms.ResourceNames and an entity for Qs.user - or
+			# minutes for Ms worked values, and number of days for equivalent Qs
+			# values.
 			old_qs_value = (entry.resolved_qs.res_value_qs
-			                if entry.resolved_qs else None)
+			                if entry.resolved_qs else '')
 			new_qs_value = (entry.resolved_ms.res_value_qs
 			                if entry.resolved_ms else '')
+
 
 			# TODO: Sync User records, not just usernames
 			update_entry[entry.qs_key] = new_qs_value
@@ -370,12 +403,12 @@ class MsToQshot(TaskList):
 		user_changes = [x for x in changes if x.qs_key=='usernames']
 		if user_changes:
 			task_ids = set([x.qshot_task_id for x in changes])
-			user_ids = set([x.resolved_ms._user_entity_hack.id for x in changes if x.resolved_ms])
+			user_ids = set([x.resolved_ms.res_value_qs.id for x in changes if x.resolved_ms])
 			tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(user_ids)))
 			for change in user_changes:
 				task = tasks[change.qshot_task_id]
-				user = users[change.resolved_ms._user_entity_hack.id]
+				user = users[change.resolved_ms.res_value_qs.id]
 				change_entries.append("TASK USER HACK: Change %s from %s to %s" % (task, task.users, [user]))
 				task.users = [user]
 			task.commit()
@@ -468,23 +501,34 @@ class Compare(object):
 		self.both_sides_none = False
 		self.change = False
 
+		log = self._log
 		if self.resolved_ms == RESOLVE_ERROR\
 		   or self.resolved_qs == RESOLVE_ERROR:
 			self.change, self.same = False, False
 			self.messages = 'Resolve error'
+			log.info(t1+'Resolve error on %s/%s' % (qs_key, ms_key))
 		elif (self.resolved_ms in (None, '')
 		    and self.resolved_qs in (None, '')):
+			# TODO: We probably won't allow None on text and number fields.
+			# At least not on number
 			self.same = True
 			self.both_sides_none = True
 			self.messages = 'Both sides have no value'
+			log.nag2(t2+'Both sides have no value')
 		elif (self.resolved_ms in (None, '')
 		      or self.resolved_qs in (None, '')):
 			self.change = True
 			self.messages = 'One side has no value'
+			log.nag2(t2+'One side has no value')
 		else:
-			self.change = self.resolved_ms.res_value != self.resolved_qs.res_value
+			self.change = self.resolved_ms.res_value_qs != self.resolved_qs.res_value_qs
 			self.same = not self.change
-			self.messages = 'Different values' if self.change else 'Same values'
+			if self.change:
+				self.messages = 'Different values'
+				log.debug(t1+'Different values on %s: %s/%s' % (kwargs['qs_task']['code'], qs_key, ms_key))
+			else:
+				self.messages = 'Same values'
+				log.nag2(t2+'Same values')
 
 
 	def __contains__(self, key):
@@ -524,7 +568,7 @@ class Compare(object):
 			userentity = self._users['by_ms_name'].get(ms_value.lower())
 			if userentity:
 				resolved_ms = ResolvedValue(ms_key, qs_key, userentity)
-				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_value))
+				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_display_ms))
 			else:
 				self._unresolved['ms_user'].append(ms_value)
 				resolved_ms = RESOLVE_ERROR
@@ -538,7 +582,7 @@ class Compare(object):
 			userentity = self._users['by_shortname'].get(qs_value.lower())
 			if userentity:
 				resolved_qs = ResolvedValue(ms_key, qs_key, userentity)
-				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_value))
+				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_display_qs))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
 				resolved_qs = RESOLVE_ERROR
@@ -548,6 +592,7 @@ class Compare(object):
 			log.nag2(t2+'Qs user is None')
 		return {'resolved_ms': resolved_ms,
 		        'resolved_qs': resolved_qs}
+
 
 
 def _resolve_shot_range(text, seqname=None, shotnames=None):

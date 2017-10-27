@@ -2,8 +2,7 @@
 import time, os, sys
 
 # http://stackoverflow.com/questions/3398852/using-python-remove-html-tags-formatting-from-a-string
-import re
-_strip_html = p = re.compile(r'<.*?>')
+import pprint
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -244,7 +243,7 @@ class ChangeList(QtGui.QMainWindow):
 		if selectedOnly:
 			changes = self.grid.selectedData()
 		else:
-			changes = self.filteredRows()
+			changes = self.grid.selectedData()
 		change_columns = sorted(set([x['qs_key'] for x in changes]))
 
 		if appconfig.SHOW_QUESTIONS:
@@ -430,8 +429,8 @@ class Grid(Controller):
 			         'qs_key':          x.qs_key,
 			         'ms_task_name':    x.ms_task_name,
 			         'ms_key':          x.ms_key,
-			         'qs_value_display':x.resolved_qs.res_display_qs,
-			         'ms_value_display':x.resolved_ms.res_display_ms,
+			         'qs_value_display':x.resolved_qs.res_display_qs if x.resolved_qs else '',
+			         'ms_value_display':x.resolved_ms.res_display_ms if x.resolved_ms else '',
 			         'change':          x.change,
 			         'same':            x.same,
 			         'both_sides_none': x.both_sides_none,
@@ -583,16 +582,17 @@ class _TIPS:
 		            "To only sync specific rows, right click them.")
 	sync_to_qs   = ("Sync all visible rows <i>from</i> Ms Project <i>to</i> Qshot.\n"
 		            "To only sync specific rows, right click them.")
-	setWhatCombo = 'This is completely useless. Syncing currently only works with Elias'
+	setWhatCombo = 'This is completely useless. Syncing currently only works with Kutoppen'
 	reload       = 'Reload data from MsProject'
 	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
 	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
 
 
+import re
+_STRIP_HTML = p = re.compile(r'<.*?>')
 def setTip(widget, text):
 	widget.setToolTip(text)
-	#text = text.replace('<i>','').replace('</i>','')
-	text = _strip_html.sub('', text)
+	text = _STRIP_HTML.sub('', text)
 	widget.setStatusTip(text)
 
 
