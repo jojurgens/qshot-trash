@@ -44,44 +44,15 @@ import _sqlalchemy_imports as sq
 from base import DeclarativeBase, RequiredFieldMissing
 from events_record import EventLog
 
-NO_EVENTS2 = os.getenv('QSHOT_SQLITE') is not None
+if qshot.database_config.sqlite:
+	NO_EVENTS2 = not qshot.database_config._sqlite_events
+else:
+	NO_EVENTS2 = qshot.database_config._sqlite_events is not True
+
 _PRINT_EVENTS = False
 _COUNT_NOTES = False
 _RAISE_HELL = True
 _FORCE_PROJECT = False
-
-"""
-SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
-FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
-
-
-DELETE FROM eventlog WHERE attribute_name='_thumbnail';
-DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
-DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
-
-SELECT  entity_type, attribute_name, COUNT(attribute_name) FROM eventlog GROUP BY entity_type, attribute_name
-
-
-SELECT * FROM EventLog where entity_type='Version' AND attribute_name='path_base'
-
-SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog /*WHERE attribute_name='projectname'*/ GROUP BY entity_type, attribute_name
-
-SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value!="''" GROUP BY entity_type, attribute_name
-
-SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE old_value="''" GROUP BY entity_type, attribute_name
-
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='age_difference';
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='seqname';
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='shotname';
-DELETE  FROM EventLog WHERE entity_type='Shot' AND attribute_name='seqname';
-DELETE  FROM EventLog WHERE attribute_name='projectname';
-DELETE  FROM EventLog WHERE entity_type='Task' AND attribute_name='projectname';
-DELETE  FROM EventLog WHERE entity_type='Activity' AND attribute_name='sequence_code';
-
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value="''";
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_root' AND old_value="''";
-
-"""
 
 def get_user():
 	username = user = qshot.LoggedInUser.name
@@ -886,6 +857,39 @@ if not getattr(__main__, 'CREATING_DATABASE', False):
 	_install_event(sqlalchemy.orm.mapper, 'before_update', before_update)
 
 
+
+"""
+SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
+FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
+
+
+DELETE FROM eventlog WHERE attribute_name='_thumbnail';
+DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
+DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
+
+SELECT  entity_type, attribute_name, COUNT(attribute_name) FROM eventlog GROUP BY entity_type, attribute_name
+
+
+SELECT * FROM EventLog where entity_type='Version' AND attribute_name='path_base'
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog /*WHERE attribute_name='projectname'*/ GROUP BY entity_type, attribute_name
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value!="''" GROUP BY entity_type, attribute_name
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE old_value="''" GROUP BY entity_type, attribute_name
+
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='age_difference';
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='seqname';
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='shotname';
+DELETE  FROM EventLog WHERE entity_type='Shot' AND attribute_name='seqname';
+DELETE  FROM EventLog WHERE attribute_name='projectname';
+DELETE  FROM EventLog WHERE entity_type='Task' AND attribute_name='projectname';
+DELETE  FROM EventLog WHERE entity_type='Activity' AND attribute_name='sequence_code';
+
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value="''";
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_root' AND old_value="''";
+
+"""
 """
 
 SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
