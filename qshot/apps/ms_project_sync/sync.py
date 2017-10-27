@@ -250,6 +250,8 @@ class MsToQshot(TaskList):
 				    ('both',  'int',         'priority',    'Priority',      'Priority',      'prio'),
 				    ('both',  'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'user')
 				    ]
+				#('to_ms', 'int',         'id',          'Text2',         'Task ID',       'task_id'),
+				#('to_ms', 'time',        'bid/adjust',  'Work',          'Work',          'bid'),
 
 				for direction, datatype, qs_key, ms_key, x, xx in SYNC_COLUMNS:
 					if datatype != 'int':
@@ -323,8 +325,8 @@ class MsToQshot(TaskList):
 			                if entry.resolved_qs else '')
 
 			if entry.datatype=='floatstr':
-				# Value is float, but is applied to a Text column
-				# Please email georg@qvisten.no for an explanation
+				# value is float, but is applied to a Text column
+				# please email georg@qvisten.no for anexplanation
 				setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value))
 			else:
 				setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
