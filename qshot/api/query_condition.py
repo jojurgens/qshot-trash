@@ -182,6 +182,7 @@ def do_single_clause(E, condition):
 			if E.__tablename__ != 'Version':
 				return _date(attr, comparison, value)
 
+		value = _get_rid_of_bobby(value) # hack, don't ask
 		if isinstance(value, (list,tuple)) and len(value) == 1:
 			value = value[0]
 		if isinstance(value, (list,tuple)):
@@ -784,6 +785,20 @@ def get_days_in_week(year=None, week=None, offset=0):
 	return get_week_days(year, week+offset)
 
 
+def _get_rid_of_bobby(value):
+	"""
+	Stupid hack to avoid query errors due to the Qshot gui passing Bobby
+	instances. Don't ask"""
+	if isinstance(value, (list, tuple)):
+		# This will replace any list instances in conditions with new ones,
+		# but never mind
+		value = [_get_rid_of_bobby(x) for x in value]
+	else:
+		if hasattr(value, 'this_is_bobby'):
+			value = value.value
+		elif hasattr(value, 'silly_billy'):
+			raise qshot.FilterError('This is the wrong Bobby!')
+	return value
 
 ##def is_suck_so_bad_at_sql(filters):
 ##	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]

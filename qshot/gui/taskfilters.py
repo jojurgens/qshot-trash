@@ -494,6 +494,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 		statuses = self.statuses[:]
 
 		class Bobby:
+			silly_billy = True
 			def __init__(self, name):
 				self.name = name
 				self.code = name

@@ -579,25 +579,33 @@ def checkBoxCombo(parent, data, **kwargs):
 from qshot.lib.helpers import address
 class Bobby:
 	"""Temp hack, gonna refactor"""
+	this_is_bobby = True
 	_none = object
+	_true_false = ['No','Yes']
 	def __init__(self, data):
-		if isinstance(data, basestring):
-			data = {'code': data}
-		self.data = data
-		self.code = data['code']
-		self.value = data['code'] # filter refactor $2017-07-11-multiChoiceCombo
-
-		if 'name' not in data:
-			self.name = ' '.join([x.capitalize()
-		                          for x in self.code.split('_')])
+		if data in (True, False):
+			displayValue = self._true_false[1] if data else self._true_false[0]
+			self.value = data
+			self.name = self.code = displayValue
+			self.data = {'code': data, 'name': displayValue}
 		else:
-			self.name = data['name']
-		self.shortText = data.get('shortText', data.get('shorttext'))
+			if isinstance(data, basestring):
+				data = {'code': data}
+			self.data = data
+			self.code = data['code']
+			self.value = data['code'] # filter refactor $2017-07-11-multiChoiceCombo
 
+			if 'name' not in data:
+				self.name = ' '.join([x.capitalize()
+					                  for x in self.code.split('_')])
+			else:
+				self.name = data['name']
+
+		self.shortText = self.data.get('shortText', self.data.get('shorttext'))
 		self.icon = None # qicons.arrow.thin_right_8
 		self.checkBox = True
-		self.id = data.get('id')
-		self.defaultChecked = data.get('checked', False)
+		self.id = self.data.get('id')
+		self.defaultChecked = self.data.get('checked', False)
 
 	def __repr__(self):
 		return u"<Bobby code='%s', name='%s' at %s>"\

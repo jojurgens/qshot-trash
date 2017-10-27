@@ -371,6 +371,7 @@ class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
 
 	class Bobby(object):
+		silly_billy = True
 		def __init__(self, entity_type, name):
 			self.name = name
 			self.code = name

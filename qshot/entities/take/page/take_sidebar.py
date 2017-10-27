@@ -218,11 +218,11 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 	def _getFilterRowConfigs(self):
 		projectname = self.config_page['projectname']
 		config = [
-		    {'code':'main',         'label':'Main Take', 'values': ['yes','no'], },
+		    {'code':'main',         'label':'Main Take', 'values': [True,False], },
 		    #{'code':'shoot_week',   'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
 		    {'code':'machine',      'label':'Machine', 'values': cnf.get_shoot_machines(projectname)},
-		    {'code':'moved',        'label':'Moved', 'values': ['yes','no']},
-		    {'code':'local_purged', 'label':'Loc. Purged', 'values': ['yes','no']}
+		    {'code':'moved',        'label':'Moved', 'values': [True,False]},
+		    {'code':'local_purged', 'label':'Loc. Purged', 'values': [True,False]}
 		]
 		self._applyRowDefaults(config)
 

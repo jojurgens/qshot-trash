@@ -40,45 +40,6 @@ class SecretClickLabel(QtGui.QLabel):
 			self.setStyleSheet('')
 
 
-##class Bobby:
-##	"""Temp hack, gonna refactor"""
-##	_none = object
-##	def __init__(self, data):
-##		if isinstance(data, basestring):
-##			data = {'code': data}
-##		self.data = data
-##		self.code = data['code']
-##		if 'name' not in data:
-##			self.name = ' '.join([x.capitalize()
-##		                          for x in self.code.split('_')])
-##		else:
-##			self.name = data['name']
-##		self.code = data['code']
-##		self.icon = None # qicons.arrow.thin_right_8
-##		self.checkBox = True
-##		self.id = data.get('id')
-##
-##	def __getitem__(self, key):
-##		return self.__dict__[key]
-##
-##	def get(self, key, default=_none):
-##		if default != self._none:
-##			return self.__dict__.get(key, default)
-##		return self.__dict__[key]
-##
-##
-##	def __getstate__(self):
-##		# using a class for this is just silly, so when pickling while saving
-##		# qsettings, just save the dict
-##		data = self.__dict__.copy()
-##		data.pop('ITEM', None)
-##		data.pop('item', None)
-##		data.pop('data', None)
-##		return data
-
-
-
-
 class SearchShatButt(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(SearchShatButt, self).__init__(parent)
@@ -93,8 +54,6 @@ class SearchShatButt(QtGui.QPushButton):
 
 
 class OperatorButton(qtw.PushButton):
-##	def __init__(self, parent):
-##		super(OperatorButton, self).__init__(parent)
 
 	def mouseReleaseEvent(self, event):
 		_debug3('')
