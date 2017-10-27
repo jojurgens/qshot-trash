@@ -416,7 +416,7 @@ class Grid(Controller):
 		self.updateView(self._displayData)
 
 	def displayData(self, data):
-		"""Copy the relevant data into new dicts that will be used for display in the grid"""
+		"""Copy the relevant data into list of new dicts that will be used for display in the grid"""
 		displayData = []
 		for i, x in enumerate(data):
 			entry = {'id':              i,
@@ -434,7 +434,8 @@ class Grid(Controller):
 			         'both_sides_none': x.both_sides_none,
 			         'messages':        x.messages,
 			         'qs_task':         x.qs_task,
-			         'entity_type':     'MsSync'}
+			         'entity_type':     'MsSync',
+			         '_compare':        x}
 			displayData.append(entry)
 		return displayData
 

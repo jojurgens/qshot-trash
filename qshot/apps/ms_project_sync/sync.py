@@ -425,7 +425,12 @@ class MsToQshot(TaskList):
 		info('Syncing %s change entries to Qshot' % len(changes))
 
 		self.savepoint()
-		#changes = [x for x in changes if x['qs_key'] in ('priority','usernames')] # whaaaaat
+		##changes = [x for x in changes if x['qs_key'] in ('priority','usernames')] # whaaaaat
+
+		# Stupid: Since data is passed to this method by the gui, we're actually
+		# getting the grid data dicts. We've just added them to the grid data for
+		# the time being
+		changes = [x['_compare'] for x in changes]
 
 		taskchanges = odict()
 		UPDATES = {}
