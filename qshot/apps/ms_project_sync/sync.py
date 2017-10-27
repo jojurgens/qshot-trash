@@ -321,11 +321,6 @@ class MsToQshot(TaskList):
 ####			                              or c['qs_key']=='usernames')
 ####			                       else 'FUCK')
 
-		if appconfig.USE_CACHE \
-		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
-			appconfig._save_cache('ms_tasks', self.ms_tasks)
-##		for c in self.changes:
-##			print c['ms_task'].code, c['qs_task'].code
 
 
 	def _do_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
