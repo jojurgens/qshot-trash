@@ -269,8 +269,24 @@ class MsToQshot(TaskList):
 				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-				for direction, qs_key, ms_key, x, xx in sync_columns:
-					result = self._do_attr(direction, ms_task, ms_key,
+				SYNC_COLUMNS = [
+				    ('to_ms', 'time',   'days_adjust', 'Number2',       'Days Adjust',   'adjust'),
+				    ('to_ms', 'int',    'id',          'Text2',         'Task ID',       'task_id'),
+				    ('to_ms', 'time',   'worked',      'ActualWork',    'Actual Work',   'actual'),
+				    ('to_ms', 'time',   'remaining',   'RemainingWork', 'Remaining',     'remain'),
+				    ('to_ms', 'time',   'bid/adjust',  'Work',          'Work',          'bid'),
+				    ('to_ms', 'float',  'bid_days',    'Text10',        'Bid Days',      'bid'),
+				    ('to_ms', 'time',   'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
+				    ('to_ms', 'time',   'worked',      'Text11',        'Days Worked',   'worked'),
+				    ('to_ms', 'str',    'status',      'Text6',         'Status',        'status'),
+				    ('both',  'int',    'priority',    'Priority',      'Priority',      'prio'),
+				    ('both',  'entity', 'usernames',   'ResourceNames', 'ResourceNames', 'user')
+				    ]
+
+				for direction, datatype, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+					if qs_key != 'priority':
+						continue
+					result = self._do_attr(datatype, ms_task, ms_key,
 					                       qs_task, qs_key, error_callback)
 ##					if not result:
 ##						break_ = True
@@ -311,10 +327,10 @@ class MsToQshot(TaskList):
 ##			print c['ms_task'].code, c['qs_task'].code
 
 
-	def _do_attr(self, direction, task_ms, ms_key, task_qs, qs_key, error_callback):
+	def _do_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		nag(t1+'%s/%s sync' % (qs_key,ms_key))
-		direction = 'to_ms'
+		#direction = 'to_ms'
 		STRIP_IF_OTHER_SIDE_EMPTY = True
 
 		if qs_key=='id':
@@ -602,9 +618,9 @@ RESOLVE_ERROR = object()
 
 class Compare(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Compare')
-	def __init__(self, ms_key, qs_key, ms_value, qs_value, users, **kwargs):
-		self.ms_key, self.qs_key, self.ms_value, self.qs_value, self._users = \
-		    ms_key, qs_key, ms_value, qs_value, users
+	def __init__(self, datatype, ms_key, qs_key, ms_value, qs_value, users, **kwargs):
+		self.datatype, self.ms_key, self.qs_key, self.ms_value, self.qs_value, self._users = \
+		    datatype, ms_key, qs_key, ms_value, qs_value, users
 		self.__dict__.update(kwargs)
 
 		# `resolved_ms/qs` *may* be the same as value, or it may be values on
@@ -617,8 +633,14 @@ class Compare(object):
 		self.both_sides_none = False
 		self._unresolved = {'ms_user':[], 'qs_user': []}
 
-		if qs_key=='usernames':
+		if datatype=='entity':
+			# Only entity we're syncing qat the moment is users. Maybe in the future
+			# we'll need more, such as project
 			result = self._compare_users(ms_key, qs_key, ms_value, qs_value)
+		elif datatype=='time':
+			result = self._compare_time(ms_key, qs_key, ms_value, qs_value) # not implemented
+		else:
+			result = self._compare(datatype, ms_key, qs_key, ms_value, qs_value)
 
 		self.resolved_ms = result['resolved_ms']
 		self.resolved_qs = result['resolved_qs']
@@ -659,6 +681,20 @@ class Compare(object):
 		if default:
 			return self.__dict__.get(key, default)
 		return self.__dict__.get(key)
+
+
+	def _compare(self, datatype, ms_key, qs_key, ms_value, qs_value):
+		log = self._log
+		if datatype=='int':
+			# Numbers can't be empty in MsProject, and we don't allow it in Qshot
+			# either - I think (check model for all task columns)
+			if qs_value in ('',None):
+				qs_value = 0
+		resolved_ms = ResolvedValue(ms_key, qs_key, ms_value)
+		resolved_qs = ResolvedValue(ms_key, qs_key, qs_value)
+		return {'resolved_ms': resolved_ms,
+		        'resolved_qs': resolved_qs}
+
 
 	def _compare_users(self, ms_key, qs_key, ms_value, qs_value):
 		log = self._log
