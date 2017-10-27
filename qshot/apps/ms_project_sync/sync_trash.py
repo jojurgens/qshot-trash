@@ -43,6 +43,41 @@ class TaskList(object):
 class MsToQshot(TaskList):
 
 	def _do_attr(self, direction, task_ms, ms_key, task_qs, qs_key, error_callback):
+
+	def savepoint(self):
+		def _do_save():
+			pickleable = []
+			for change in self.changes:
+				entry = change.copy().__dict__
+				del(entry['comment'])
+				entry['qs_task'] = entry['qs_task'].id
+				#if not getattr(entry['ms_task'], '_PICKLED'):
+				#	entry['ms_task'] = entry['ms_task'].get('Guid')
+				entry['ms_task'] = entry['ms_task'].task_id
+				pickleable.append(entry)
+
+			import pprint
+			if not getattr(self.changes[0]['ms_task'], '_PICKLED', None):
+				fullname = Path(self.active_project.FullName)
+				modified = fullname.modified().format('%Y-%m-%d_%H.%M.%S')
+				savepoint = Path(fullname.parent, 'savepoints',
+					             fullname.stem + '_' + modified + '.py')
+			else:
+				savepoint = Path(Path(__file__).parent, 'savepoints/piss.py').append_date(now=True)
+
+			savepoint.write('import datetime\n\nTASKS = '+pprint.pformat(pickleable))
+			print savepoint
+			self._log.info('Wrote savepoint to %s' % savepoint)
+
+		if 'qshot-dev' in __file__:
+			_do_save()
+		else:
+			try:
+				_do_save()
+			except:
+				warnings.warn('Savepoint error: %s' % repr(err))
+		#	print 'SAVEPOINT ERROR', err
+
 		def do_it():
 			#t1 = '   '
 			#t2 = '%s%s%s: ' % (t1, t1, qs_key)
