@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', '_is_m2o', 'like',
+__all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
            'tag_hack', 'get_days_in_week']
 
@@ -56,10 +56,13 @@ class SingleCondition(object):
 		self.value = condition[2]
 
 	def __repr__(self):
+		# of course this is gonna fail if value contains nasty unicode characters
 		if isinstance(self.value, basestring):
-			return "<`%s` %s '%s'>" % (self.column, self.operator, self.value)
+			return "<SingleCondition `%s` %s '%s'>" \
+			       % (self.column, self.operator, self.value)
 		else:
-			return "<`%s` %s %s>" % (self.column, self.operator, self.value)
+			return "<SingleCondition `%s` %s %s>" \
+			       % (self.column, self.operator, self.value)
 
 def do_condition(E, condition):
 	"""
@@ -91,21 +94,24 @@ def do_condition(E, condition):
 
 		more_conditions = []
 		for cond in condition['conditions']:
-			# Recurse each entry, but skip hack conditions
+			# Recurse each entry, but skip hacky `custom_search` conditions
 			if isinstance(cond, dict) and cond.get('custom_search'):
 				custom_search = do_custom_search(E, cond)
 				more_conditions.append(custom_search)
 			else:
 				if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
 					cond
-	# deprecated
-	##			elif isinstance(cond, list) and cond[0] == 'SOLAN_QUCKLINK_HACK':
-	##				cond
+# deprecated
+##				elif isinstance(cond, list) and cond[0] == 'SOLAN_QUCKLINK_HACK':
 				elif isinstance(cond, list) and '>#>' in cond[0]: # join2
 					# 9786976 -relational condition removed
 					# Cheap hacks galore
-					cond
+					raise qshot.FilterError('deprecated operator: >#>')
 				else:
+					# What's this? Refactor? Ive completely forgotten!
+					# no, wait, I know: it turns the condition into an instance
+					# qshot.api.query_condition.s - part of a
+					# refactor that was forgotten!
 					condition.setdefault('refactor', [])
 
 					# No filthy hacks - go on
@@ -134,8 +140,8 @@ def do_condition(E, condition):
 		return thing
 
 def do_single_clause(E, condition):
-		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
-		returned as a BinaryExpression"""
+		"""Single clause/predicate (not sure what to call it - for example
+		['usernames', 'is', [u'Jo']; this is returned as a BinaryExpression"""
 		clause = None
 
 		# eg attr='usernames', comparison='is', value=['Jo']
@@ -143,53 +149,51 @@ def do_single_clause(E, condition):
 			attr, comparison, value = condition.column, condition.operator, condition.value
 		else:
 			raise Exception('sdklskdlksldks')
-			attr, comparison, value = condition
+##			attr, comparison, value = condition
 
-		if _is_m2o(E, attr):
+		if is_m2o(E, attr):
+			# if column is on the many side of a one to many relationship, call a
+			# different function.
 			return _one_to_many(E, attr, comparison, value)
 
-		# make sure comparision argument is named correctly
+		# Make sure comparision argument is named correctly
 		comparison = _check_comparision_argument(comparison)
+
 		if attr == 'tagstr':
+			# Hacky tag clause builder. Tags behave as if they were lists as far as
+			# the gui is concerned, but are actually just strings where the tags are
+			# separated by '#'
 			return tag_hack(getattr(E, attr), comparison, value)
+
 		if attr == 'playlist_id':
-			attr = 'id' # hack
+			attr = 'id' # hack - dont remember why. Playlists arent implemented yet in any case
 		attr = getattr(E, attr)
 
 		if attr.key=='step' and E.__tablename__ in ('Version','Movie'):
-			if isinstance(value, (list,tuple)):
-				value = [x.lower() for x in value]
-				if 'light' in value and 'render' not in value:
-					value.append('render')
-				if 'render' in value and 'light' not in value:
-					value.append('light')
-			elif isinstance(value, basestring):
-				if value in ('light','render'):
-					value = ('light','render')
-
+			value = _terrible_version_light_render_step_hack(value)
 
 		any_or_none_predicate = _any_or_none(attr, comparison, value)
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
 
 		#-----------------------------------------------------------------------
+		# For a column-based attribute you can get at the column and its type
+		# via attr.property.columns[0].type
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
-		# april 2014 Assetfile, move to api
-		# may 2014, moved to api
-		# july 2016 m2m Shot.takes hack
 		if str(attr) != 'Shot.takes'\
 		   and str(attr.property.columns[0].type) == 'DATETIME':
 			if E.__tablename__ != 'Version':
 				return _date(attr, comparison, value)
 
 		value = _get_rid_of_bobby(value) # hack, don't ask
+
 		if isinstance(value, (list,tuple)) and len(value) == 1:
 			value = value[0]
+
 		if isinstance(value, (list,tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
-# no, dont die yet
 			if len(value)==1 and isinstance(value[0], (list,tuple)):
-				# slightly misformed filters. Just fix it
+				# Slightly misformed filters. Just fix it
 				value = value[0]
 			elif any([isinstance(v, (list, tuple)) for v in value]):
 				raise FilterError('Filters contain list inside a list')
@@ -480,6 +484,10 @@ if __name__=='__main__':
 
 
 def tag_hack(field, comparison, value):
+	"""
+	Hacky tag clause builder. Tags behave as if they were lists as far as the
+	gui is concerned, but are actually just strings where the tags are
+	separated by '#'"""
 	if comparison not in ('is','is_not'):
 		warnings.warn('comparision must be is/is_not')
 	if comparison=='contains':
@@ -551,10 +559,17 @@ def _cleanup_condition(cond, prettyprint=True):
 		print pprint.pformat(cond)
 	return cond
 
-def _is_m2o(table, column):
-	"""Returns True if table.column is on the many side of a one to many
-	relationship. For example, testing Sequence.shots will return False,
-	while Shot.sequence is True"""
+
+def is_m2o(table, column):
+	"""
+	Checks if given column is on the many side of a one to many relationship.
+	``table`` can be a model class, instance, or just the name::
+
+	>>> is_m2o('Sequence', 'shots')
+	False
+	>>> is_m2o('Shot', 'sequence')
+	True
+	"""
 	if not isinstance(table, basestring):
 		table = table.__tablename__
 	if not isinstance(column, basestring):
@@ -611,7 +626,7 @@ def _one_to_many(table, colname, operator, value):
 
 	schema = SCHEMA[table.__tablename__][colname]
 	column = getattr(table,  schema['relationship']['primaryjoin'][0][1])
-	return OR(*[column==id for id in ids])
+	return OR(*[column==id_column for id_column in ids])
 
 
 """
@@ -799,6 +814,20 @@ def _get_rid_of_bobby(value):
 		elif hasattr(value, 'silly_billy'):
 			raise qshot.FilterError('This is the wrong Bobby!')
 	return value
+
+def _terrible_version_light_render_step_hack(value):
+	# More filthy hacking. This most certainly doesnt belong here
+	if isinstance(value, (list,tuple)):
+		value = [x.lower() for x in value]
+		if 'light' in value and 'render' not in value:
+			value.append('render')
+		if 'render' in value and 'light' not in value:
+			value.append('light')
+	elif isinstance(value, basestring):
+		if value in ('light','render'):
+			value = ('light','render')
+	return value
+
 
 ##def is_suck_so_bad_at_sql(filters):
 ##	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
