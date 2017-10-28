@@ -60,7 +60,6 @@ class AppRegistry(object):
 
 		# Stupid thing that Qshot gui needs. Don't remember what it's for
 		self.pages_complete = {}
-# /notebranch -----------------------------------------------------------------------
 
 
 class Application(object):
@@ -68,7 +67,13 @@ class Application(object):
 	__name__ = None
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger('qshot.core.Application')
+	__id__ = None
 	_log = lambda x: x
+	_classes = {
+	    'api': 'Api',
+	    'registry': AppRegistry,
+	    'debug': 'Debug'
+	}
 
 	def __init__(self,
 	             parent_app=None,
@@ -98,7 +103,9 @@ class Application(object):
 		### /notebranch
 
 		self._parent_app = parent_app
-		self.debug = Debug(self)
+
+		self.debug = _init_class('debug', self)
+		isinstance(self.debug, Debug)
 
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
@@ -109,7 +116,8 @@ class Application(object):
 			self._errorlogger = None
 
 		if not registry:
-			self.registry = AppRegistry(self)
+			self.registry = _init_class('registry', self)
+			isinstance(self.registry, AppRegistry)
 		else:
 			self.registry = registry
 		self.WIDGETS = self.registry.connected_widgets
@@ -131,13 +139,13 @@ class Application(object):
 			self.gui = self._gui_class(self)
 			isinstance(self.gui, Gui)
 
-		self.api = ApiConnector(self)
-		# Let's see what happens if we delay this
-		self.api = ApiConnector(self)
-		#self.project = self._startup_get_project(projectname)
+		self.api = _init_class('api', self)
+		isinstance(self.api, Api)
 
 		self.context = None
-		self.cache = Cache(self)
+		self.cache = _init_class('Cache', self)
+		isinstance(self.cache, Cache)
+
 		self._install_commands()
 
 		if save_settings_on_close: # note branch
