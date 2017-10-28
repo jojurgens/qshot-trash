@@ -75,7 +75,6 @@ from . import cache
 from . import gallery
 from . import movie
 from . import note
-from . import playlist
 from . import project
 from . import retire
 from . import publish
