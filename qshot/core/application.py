@@ -421,55 +421,32 @@ class Application(object):
 	# QLoadApp needs ``set_value``
 
 	def set_value(self, entity_type, ids, key, value):
-		"""Set value on given column on one or many rows"""
+		"""Set value on given column on one or many rows.
+		Shortcut to ``self.api.set_value()`"""
 		return self.api.set_value(entity_type, ids, key, value)
 
 	def select(self, *args, **kwargs): # deprecate?
-		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		"""Execute an Sql query - table, columns, where, group_by, order_by.
+		Shortcut to ``self.api.select()`"""
 		return self.api.select(*args, **kwargs)
 
-	def execute_query(self, *args, **kwargs):
-		"""Execute an Sql query"""
-		return self.api.execute(*args, **kwargs)
+##	def execute_query(self, *args, **kwargs):
+##		"""Execute an Sql query.
+##		Shortcut to ``self.api.set_value()`"""
+##		return self.api.execute(*args, **kwargs)
 
 	def find(self, *args, **kwargs):
+		"""Find something. Shortcut to ``self.api.find()`"""
 		return self.api.find(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
+		"""Find just one thing. Shortcut to ``self.api.set_value()`"""
 		return self.api.find_one(*args, **kwargs)
 
 	def validate(self, *args, **kwargs):
 		"""Data validator. Must be implemented in child class"""
 		return True
 
-
-
-	def __data(): pass
-	# Not quite sure if these belong here, or should be on QshotApp class
-	# QLoadApp needs ``set_value``
-
-	# notebranch -----------------------------------------------------------------------
-	def set_value(self, entity_type, ids, key, value):
-		"""Set value on given column on one or many rows"""
-		return self.api.set_value(entity_type, ids, key, value)
-
-	def select(self, *args, **kwargs): # deprecate?
-		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		return self.api.select(*args, **kwargs)
-
-	def execute_query(self, *args, **kwargs):
-		"""Execute an Sql query"""
-		return self.api.execute(*args, **kwargs)
-
-	def find(self, *args, **kwargs):
-		return self.api.find(*args, **kwargs)
-
-	def find_one(self, *args, **kwargs):
-		return self.api.find_one(*args, **kwargs)
-
-	def validate(self, *args, **kwargs):
-		"""Data validator. Must be implemented in child class"""
-		return True
 
 	def __settings(): pass
 
@@ -1033,39 +1010,38 @@ class Gui(object):
 Application._gui_class = Gui
 
 
-
-class ApiConnector(object):
+class Api(object):
 	data_source = 'api'
 	def __init__(self, app):
 		self.app = app
 		self.registry_find = []
 		self.registry_set_value = []
+		import qshot.api as api
+
+		self._api = api
+		self._db = api.db
+		self._requests = api.requests
+		self._find = api.find
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		import qshot.api as api
-		return api.requests.select(table, columns, where,
-		                           group_by, order_by, _secret_arg='3jkedjeie')
+		return self._db.select(table, columns, where,
+		                            group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_value(self, entity_type, ids, key, value):
-		"""Set value on given column on one or many rows"""
 		self.registry_set_value.append([entity_type, ids, key, value])
-		import qshot.api as api
-		return api.requests.set_value(entity_type, ids, key, value,
+		return self._db.set_value(entity_type, ids, key, value,
 		                              _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
 		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
-		import qshot.api as api
-		return api.find(*args, **kwargs)
-
+		return self._find(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
 		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
-		import qshot.api as api
-		return api.find_one(*args, **kwargs)
+		return self._api.find_one(*args, **kwargs)
 
 ##	def execute_query(self, *args, **kwargs):
 ##		import qshot.sql.helpers as sqh
