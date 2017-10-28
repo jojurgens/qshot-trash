@@ -11,6 +11,21 @@ __email__ = 'jo@qvisten.no'
 __packagename__ = 'Qshot'
 __version_string__ = __version__
 
+# Used when saving qt settings. Only update this when the settings need to be cleared.
+# Not entirely sure if this is used, or if we just use __version__
+__id__ = ['qshot', '3.0']
+##__id_previous__ = ['qshot', __previous_version__]
+
+if 'python' not in sys.executable.lower():
+	__id__ = ['qshot-'+EXECUTABLE, '3.0']
+##	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
+
+__qscripts_version__ = 'release'
+if 'qshot-dev' in __file__.lower():
+	__qscripts_version__ = 'dev'
+
+# =============================================================================
+
 LOG_TO_FILE = False
 if len(sys.argv) > 1 and sys.argv[1] == 'log'\
    or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):

@@ -46,44 +46,14 @@
 """
 
 from __future__ import print_function
-from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
-                              __doc_version__, __release_date__, __previous_version__,
-                              DatabaseConfig)
-database_config = DatabaseConfig()
-del(DatabaseConfig)
-
-# Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ['qshot', '3.0']
-__id_previous__ = ['qshot', __previous_version__]
-
-
-_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
-                    'elias_filmkam','elias_island')
-import time as _time
-_tm = _time.time()
-
-_QSHOT_3 = True
-QGRID1 = False
-QGRID2 = not QGRID1
-QSHOT_3 = True
-QLOAD_SHOTS = False
-QGRID_ENTITY = True
-RELX = '_'
-#SIGCMD_FROM_VIEW = True # 2015-11-28
-#COMMAND_HISTORY = []
-_API_ORGANIZE = False
-
-# Try to load api and stuff without having to import gui config. Causeing pain in Py3
-_IMPORT_GUICONFIG = True
 import os as _os
 import sys as _sys
 
-# ==============================================================================
-
-def __QSHOT_VERSION(): pass
+from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
+                              __doc_version__, __release_date__, __previous_version__,
+                              __id__,  QT_VERSION, _QT5, _PYSIDE, MAYA,
+                              DatabaseConfig)
+database_config = DatabaseConfig()
 
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
@@ -94,46 +64,41 @@ from qshot.startup import (LoggedInUser, get_environment,
 _PY2 = _sys.version_info[0] == 2
 
 _startup.startup()
-del(_startup)
+del(_startup, DatabaseConfig)
+
+# ==============================================================================
+
+import time as _time
+_tm = _time.time()
+
+_QSHOT_3 = True
+QGRID1 = False
+QGRID2 = not QGRID1
+QSHOT_3 = True
+QLOAD_SHOTS = False
+QGRID_ENTITY = True
+RELX = '_'
+_API_ORGANIZE = False
+
+# Try to load api and stuff without having to import gui config. Causing pain in Py3
+_IMPORT_GUICONFIG = True
 
 
-# Some kind of issue with sys.paths being set in Maya. Enforce qshot root folder
-if _sys.path[1] != ROOT_PACKAGE:
-	_sys.path.insert(1, ROOT_PACKAGE)
+def __IMPORTS(): pass
+
+from qshot.lib.qpath import Path, PathStr
+import qshot.lib.helpers as helpers
+from qshot.lib.dicts import sdict, odict
+#import qshot.config as qsconfig
 
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_bootstrap import QT_VERSION, _QT5, _PYSIDE, MAYA
+from qshot.core.exceptions import *
 from qshot.core import connect_to_app, SCHEME, get_app_from_parent
 
 def _get_app_from_parent(x):
 	return get_app_from_parent(x)
-_PYSIDE_CRASH = _QT5
-
-##if _PYSIDE_CRASH:
-##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
-##	import gc
-##	gc.disable()
-
-# ==============================================================================
-
-# Enable beta features - deprecated, I think
-BETA_26 = {
-    'note_email':    False,
-    'filestructure':  USERNAME in ('jo','joju','raymond','frode'),
-    'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
-    'copy_paste':    'qshot-dev' in __file__,
-    'copy_paste_hotkeys': False
-}
-
-if 'python' not in EXECUTABLE:
-	__id__ = ['qshot-'+EXECUTABLE, '3.0']
-	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
-
-__qscripts_version__ = 'release'
-if 'qshot-dev' in __file__.lower():
-	__qscripts_version__ = 'dev'
 
 
 #-------------------------------------------------------------------------------
@@ -151,31 +116,6 @@ ASSETFILE = 'Assetfile'
 GALLERY_FILES = 'files'
 
 # ==============================================================================
-def __COLORS(): pass
-
-# colors
-_BASE = 55     # list background, tab stripe, button borders
-_WINDOW = 65   # general background color
-_TEXT = 220
-_BUTTON = 80
-
-if EXECUTABLE=='rv':
-	_BASE = 45
-	_WINDOW = 50
-
-# used by grid, not by gui
-COLORS = {
-    '_base':      _BASE,
-    '_window':    _WINDOW,
-    '_text':      _TEXT,
-    '_button':    _TEXT,
-    'base_rgb':   (_BASE,_BASE,_BASE),
-    'window_rgb': (_WINDOW,_WINDOW,_WINDOW),
-    'button_rgb': (_BUTTON,_BUTTON,_BUTTON), # button, scrollbar, header
-    'text_rgb':   (_TEXT,_TEXT,_TEXT),
-    'rowDarkNot_rgb':  (65,65,65),
-    'rowLightNot_rgb': (57,57,57),
-}
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -289,35 +229,13 @@ CONDITION_GROUP_ALL = 'all'
 CONDITION_GROUP_ANY = 'any'
 CLAUSES = 'conditions'
 
-def __IMPORTS(): pass
 
-try:
-	from qshot.lib.qpath import Path, PathStr
-except:
-	_sys.path.insert(0, _os.path.dirname(_os.path.dirname(__file__)))
-	from qshot.lib.qpath import Path, PathStr
-
-import qshot.lib.helpers as helpers
-from qshot.lib.dicts import sdict, odict
-
+#-------------------------------------------------------------------------------
+def __SHORTCUT_FUNCTIONS(): pass
 
 def assetdir(project, asset, step=''):
 	from qshot.projectpaths.assetpath import assetdir
 	return assetdir(project, asset, step)
-"""
-def _rv_path_hack():
-	try:
-		import platform
-		version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
-		if version == (2,7,64):
-			sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
-		del(platform, version)
-	except:
-		pass
-_rv_path_hack()
-"""
-#-------------------------------------------------------------------------------
-def __SHORTCUT_FUNCTIONS(): pass
 
 def playlist():
 	import qshot.programs.maya.playlist
@@ -634,9 +552,9 @@ import datetime
 try:
 	# ujson is a lot faster than standard json. msgpack is even faster when it
 	# comes to deserializing, but it's not completely reliable
-	import ujson as json
+	import ujson as _json
 except:
-	import json
+	import json as _json
 
 ##def _extract_thumbnail(entity, sql=False, inject=True):
 ##	if isinstance(entity, basestring):
@@ -647,7 +565,7 @@ except:
 ##			entity['thumbnail'] = 'deferred'
 ##			return {}
 ##	else:
-##		data = json.loads(entity['_thumbnail2'])
+##		data = _json.loads(entity['_thumbnail2'])
 ##
 ##	# Moved from sql.base.extract_thumbnail
 ##	if sql:
@@ -674,9 +592,9 @@ def _extract_thumbnail(entity, sql=False):
 		data = None
 ##		if isinstance(entity, dict):
 ##			if entity.get('_thumbnail2'):
-##				data = json.loads(entity['_thumbnail2'])
+##				data = _json.loads(entity['_thumbnail2'])
 ##		elif getattr(entity, '_thumbnail2'):
-##			data = json.loads(entity._thumbnail2)
+##			data = _json.loads(entity._thumbnail2)
 ##
 ##		if not data and entity['entity_type'] in ('Assetfile','Version'):
 ##			# go for it!
