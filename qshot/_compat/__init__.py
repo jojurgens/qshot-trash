@@ -193,6 +193,16 @@ class SavedSettings(object):
 ##		self._groupingDictBadaBim = grouping
 ##		return grouping
 
+	def setAutoCollapseGroups(self, state=None):
+		"""Sets auto collapse, or toggles existing value if `state` is None"""
+		# Cheap fix, should be implemented through signals on the controller/view
+		if state is None:
+			state = not self.autoCollapseGroups
+		self.autoCollapseGroups = state
+		if self.autoCollapseGroups:
+			self.DADDY.VIEW.collapseAll()
+
+
 	def save(self): # move to qtlib_window
 		#self._log('write settings to views:'+self.DADDY._name)
 

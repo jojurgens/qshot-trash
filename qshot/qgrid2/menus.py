@@ -106,6 +106,8 @@ class ViewMenu(_BaseMenu):
 		# todo: buildthis once, them get clicked column in another way
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
+		settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
+		            if self.APP_HACK else {})
 
 		def Skremmefitte(*x):
 			import scratch
@@ -196,8 +198,9 @@ class ViewMenu(_BaseMenu):
 ##				self.addSeparator()
 ##				qth.makeAction(self, "gridConfig grouping",
 ##				           checkable = True,
-##				           checked = self.gridConfig['grouping_NEW_CONFIG'] is not None,
-##				           enabled = self.gridConfig['grouping_NEW_CONFIG'] is not None)
+##				           #checked = self.gridConfig['grouping_NEW_CONFIG'] is not None,
+##				           #enabled = self.gridConfig['grouping_NEW_CONFIG'] is not None
+##				           )
 ##				grouping = self.CONTROLLER.grouping()
 ##				if grouping:
 ##					qth.makeAction(self, "grouping: %s" % grouping['columns'][0],
@@ -211,16 +214,19 @@ class ViewMenu(_BaseMenu):
 ##						       enabled = False)
 ##				self.addSeparator()
 
+
 			if self.CONTROLLER.grouping():
 				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
 				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
 
+				qth.makeAction(self, 'Auto Collapse Groups',
+				               self.CONTROLLER.savedSettings.setAutoCollapseGroups,
+				               checkable = True,
+				               checked = self.CONTROLLER.savedSettings.autoCollapseGroups)
+
 			self.addSeparator()
 
-		# GRID SETTINGS
-		settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
-		            if self.APP_HACK else {})
 		actionGroup_click = QtGui.QActionGroup(self)
 		actionGroup_click.setExclusive(True)
 
@@ -246,7 +252,7 @@ class ViewMenu(_BaseMenu):
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 
 
-		if 'qshot-devXXX' in __file__:
+		if 'qshot-dev' in __file__:
 			if QCONFIG.debug['show_menu_labels']:
 				qth.makeAction(self, 'm-7133')
 			qth.makeAction(self, 'debug',

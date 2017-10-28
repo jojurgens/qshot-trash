@@ -13,11 +13,7 @@ from qshot.sql.model import _or, _not, _and
 import db
 import query as _api_query
 from sqlalchemy.sql.expression import _BinaryExpression
-try:
-	import cache as api_cache
-except:
-	import entities.cache as api_cache
-
+import cache as api_cache
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -38,12 +34,6 @@ def find_one(entity_type, *args, **kwargs):
 	return entitylist[0]
 
 
-class _NADA:
-	def __nonzero__(self):
-		return False
-	def __repr__(self):
-		return '<NADA>'
-NADA = _NADA()
 def find(entity_type,
          magic = None,
          fancyfilters = None,
@@ -58,16 +48,16 @@ def find(entity_type,
          joinedload = None,
 
          # couple of standard arguments. We just include these to help the IDE's autofill
-         id         = NADA,
-         code       = NADA,
-         project    = NADA,
+         id         = NULL,
+         code       = NULL,
+         project    = NULL,
 
          # hacky clauses
-         sequences  = NADA,
+         sequences  = NULL,
 
          # relational clauses
-         asset      = NADA, # Task, Shot
-         shot       = NADA, # Task
+         asset      = NULL, # Task, Shot
+         shot       = NULL, # Task
 
          load_id        = None,
          extract_thumbnails = None,
@@ -80,28 +70,12 @@ def find(entity_type,
          **kwargs
          ):
 	tm = time.time()
-	for x in ('group_by','linked','column_names'):
-		if x in kwargs:
-			raise QueryRefactorError(x)
 
-	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
-	# binary expression, etc - so figure out what it is, and set the other
-	# filter arguments accordingly.
-	if isinstance(magic, dict):
-		if 'linked' in magic:
-			raise QueryRefactorError('linked')
-		if qq_linked and 'qq_linked' in magic:
-			raise QueryRefactorError('linked')
-
-		# sometimes first argument is a dict with {'qq_linked':..., 'conditions':...}
-		qq_linked = qq_linked or magic.pop('qq_linked', None)
-
-		if custom_filters and 'custom_filters' in magic:
-			raise qshot.FilterError('custom_filters')
-		custom_filters = custom_filters or magic.pop('custom_filters',None)
+	magic, qq_linked, custom_filters = _check_arguments(magic, qq_linked, custom_filters, kwargs)
 
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
+
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
 
@@ -134,7 +108,7 @@ def find(entity_type,
 	for k, v in initial_args.items():
 		if k in ('entity_type', 'kwargs'):
 			continue
-		elif v == NADA: # 2014-06-22 exclude NULL args immediately
+		elif v == NULL: # 2014-06-22 exclude NULL args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 			expressions.append(v)
@@ -156,25 +130,49 @@ def find(entity_type,
 
 	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
-	#print ' -- TIME find()', round(time.time()-tm, 3)
-	tm = time.time()
-	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
-	#print ' -- TIME queryset', round(time.time()-tm, 3)
+	# --------------------------------------------------------------------------
+	queryset = _api_query.QuerySet(entity_type,
+	                               secret_argument='this comes from find.do_query',
+	                               **QUERY_ARGS)
 
-	return _return_entitylist(entity_type, queryset, initial_args, columns,
-	                          load_id, extract_thumbnails)
+	# --------------------------------------------------------------------------
+	if entity_type == 'Task' and ARGS.get('dates'):
+		# TASK SPECIFIC, though not really - refactor to work w other date columns
+		# This shouldnt happen here
+		import query_condition
+		date_query = query_condition.DateQuery(queryset.query, ARGS['dates'])
+		date_query.print_query()
+		queryset.query = date_query.query
 
-
-def _return_entitylist(entity_type, queryset,
-                       initial_args, columns,
-                       load_id, extract_thumbnails):
-
+	# Return EntityList
 	import entitylist as entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	result = queryresult_class(queryset, initial_args, columns,
 	                           load_id, extract_thumbnails)
 	return result
 
+
+def _check_arguments(magic, qq_linked, custom_filters, kwargs):
+	for x in ('group_by','linked','column_names'):
+		if x in kwargs:
+			raise QueryRefactorError(x)
+
+	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
+	# binary expression, etc - so figure out what it is, and set the other
+	# filter arguments accordingly.
+	if isinstance(magic, dict):
+		if 'linked' in magic:
+			raise QueryRefactorError('linked')
+		if qq_linked and 'qq_linked' in magic:
+			raise QueryRefactorError('linked')
+
+		# sometimes first argument is a dict with {'qq_linked':..., 'conditions':...}
+		qq_linked = qq_linked or magic.pop('qq_linked', None)
+
+		if custom_filters and 'custom_filters' in magic:
+			raise qshot.FilterError('custom_filters')
+		custom_filters = custom_filters or magic.pop('custom_filters', None)
+	return magic, qq_linked, custom_filters
 
 def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search):
 	"""
@@ -238,7 +236,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	Add the project argument to filters or conditions. Note that if neither is
 	passed, this will create a condition with the project filter added. It
 	may also fire off a databasse query, if user is passing project name and
-	project doesn't exist in ProjectCache"""
+	project doesn't exist in ProjectCache."""
 	if project == 'NO_PROJECT':
 		# Dirty gui hack, just pretend that everything is okay
 		return conditions, fancyfilters, project
@@ -332,40 +330,6 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	elif isinstance(ARGS.get('shot'), (int,long)):
 		QUERY_ARGS['expressions'].append(
 		    TABLE.shot_id == ARGS['shot'])
-
-
-def _do_query(entity_type, QUERY_ARGS, ARGS):
-	# --------------------------------------------------------------------------
-	queryset = _api_query.QuerySet(entity_type,
-	                               secret_argument='this comes from find.do_query',
-	                               **QUERY_ARGS)
-	q = queryset.query
-	# --------------------------------------------------------------------------
-##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
-	if entity_type == 'Task' and ARGS.get('dates'):
-		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		# This shouldnt happen here
-		import query_condition
-		date_query = query_condition.DateQuery(q, ARGS['dates'])
-		date_query.print_query()
-		q = date_query.query
-
-	queryset.query = q
-	return queryset
-
-
-## deprecated (me thinks)
-##def _cleanup_(func):
-##	def wrapper(selfie, *args, **kw):
-##		if getattr(selfie, '_expired', False):
-##			raise Exception('Expired')
-##		res = func(selfie, *args, **kw)
-##		selfie._records = None
-##		selfie._data = None
-##		selfie._raw = None
-##		selfie._count = None
-##		return res
-##	return wrapper
 
 
 
