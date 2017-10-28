@@ -32,7 +32,7 @@ FASTGRID = True
 FASTGRID_WINS = True
 STORE_REFACTOR = True
 
-if qshot._PYSIDE_CRASH:
+if qsconfig.debug2.PYSIDE_CRASH:
 	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
 
@@ -544,7 +544,7 @@ class TreeModel(_TreeModelCore):
 		         darkScheme = False,
 	             caller = '',
 	             objectName = ''):
-		if qshot._PYSIDE_CRASH:
+		if qsconfig.debug2.PYSIDE_CRASH:
 			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
 		self.DICT = self.__dict__
 

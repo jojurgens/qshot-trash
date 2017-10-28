@@ -266,7 +266,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self._actions_playWithQuicktime(parent)
 		self.addSeparator()
 
-		if CONFIG.devoptions.RV_FULLSCREEN:
+		if CONFIG.debug2.rv_fullscreen:
 			self.addFuckAction('Play Fullscreen', 'fullscreen', None,
 				       lambda x: self.set_rv_option('fullscreen', x),
 				       tooltip='Gooba gooba gooba.')
@@ -525,7 +525,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def update(self):
 		options = self.config_global['playback']
 
-		if CONFIG.devoptions.RV_FULLSCREEN:
+		if CONFIG.debug.rv_fullscreen:
 			self.actions['fullscreen'].setChecked(options['fullscreen'])
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 

@@ -151,8 +151,10 @@ def monitor_qobject_lifetime(obj, *x, **xx):
     else:
         print '%s has no destroyed method' % name
 
-import qshot
-KEEP_ALIVE = []
+import qshot.config.debug2 as qsdebug
+if qsdebug:
+    KEEP_ALIVE = []
+
 def _on_qobject_destroyed(obj, objectName, parentName, uid):
     """
     Slot triggered whenever a monitored qobject is destroyed - reports to debug
@@ -172,7 +174,7 @@ def _on_qobject_destroyed(obj, objectName, parentName, uid):
 ##        print("DESTROYED %s - parent: %s; children: %s"
 ##              % (objectName, parentName, obj.children()))
 
-    if qshot._PYSIDE_CRASH:
+    if qsdebug.PYSIDE_CRASH:
         # Keep a reference to all destroyed objects, to try to avoid crashes in Maya 2017
         KEEP_ALIVE.append(obj)
 

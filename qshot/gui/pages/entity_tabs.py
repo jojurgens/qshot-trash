@@ -786,7 +786,7 @@ class TabConfig(object):
 
 		# FileStructure
 		if pageType == 'Asset'\
-		   and qshot.BETA_26['filestructure']:
+		   and CONFIG.debug2.filestructure_shit:
 			TABS.append([TABNAMES['filestructure'], self._addProjectFiles])
 
 ##		# Project > Users/FileSizes

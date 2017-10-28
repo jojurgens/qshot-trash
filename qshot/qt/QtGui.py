@@ -1,12 +1,13 @@
 import os, sys
 import qshot
+import qshot.config
 
 if qshot.QT_VERSION == 'PyQt4':
 	from PyQt4.QtGui import *
 
 elif qshot.QT_VERSION == 'PyQt5':
 	from PyQt5.QtGui import *
-	if qshot._PYSIDE_CRASH:
+	if qshot.config.debug2.PYSIDE_CRASH:
 		import _patch
 		patchpath = os.path.dirname(_patch.__file__)
 		if patchpath not in sys.path:
@@ -23,7 +24,7 @@ elif qshot.QT_VERSION == 'PySide2':
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
 
-	if qshot._PYSIDE_CRASH:
+	if qshot.config.debug2.PYSIDE_CRASH:
 		import _patch
 		patchpath = os.path.dirname(_patch.__file__)
 		if patchpath not in sys.path:

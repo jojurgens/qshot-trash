@@ -380,13 +380,13 @@ class SidebarParentWidget(qtw.qWidget):
 		cnf = CONFIG2.default_page_config
 		prj = projectname
 		if page_type == 'Shot'\
-           and CONFIG.devoptions.OMINIBAR_SHOTSEARCH:
+           and CONFIG.debug2.omnibar_shotsearch:
 			self.search_lineedit_UGLY = omniShotSearch(self, projectname)
 		else:
 			self.search_lineedit_UGLY = SearchField(self)
 
 		# deprecating auto search with delay - fow noe, anyway
-		##if CONFIG.devoptions.TEXT_SEARCH_DELAY is not None:
+		##if CONFIG.debug2.text_search_delay is not None:
 		##	delay = cnf['textsearch_delay']
 		##	self.search_lineedit_UGLY.setDelay(
 		##	    delay.get(prj, delay['default']))

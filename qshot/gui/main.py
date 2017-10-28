@@ -490,12 +490,12 @@ class QshotWindow(qtwindow.MainWindow):
 ##		    ('Ctrl+C', lambda: self.appx.execute_command('copy_link'), 'Copy Link'),
 ##		    ('Ctrl+V', lambda: self.appx.execute_command('paste_link'), 'Paste Link')
 		]
-		if qshot.BETA_26['copy_paste']:
+		if CONFIG.debug2.copy_paste_hotkeys:
 			self._hotkeyActions.extend([
 			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
 			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
 
-		if CONFIG.devoptions.TAB_NAVIGATION:
+		if CONFIG.debug2.tab_navigation:
 			# Control-tab navigation between pages. Don't do it while gui is
 			# disabled (meaning another page is already loading).
 			def cyclePages(direction):

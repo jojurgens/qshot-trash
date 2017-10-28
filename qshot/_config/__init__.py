@@ -56,7 +56,6 @@ VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
-TAB_NAVIGATION = True
 
 # page emits page_selected
 CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
@@ -134,14 +133,6 @@ tag_separator = '#'
 
 QSDEV = 'qshot-dev' in __file__
 JODEV = os.getenv('username').lower()=='jo'
-
-class devoptions:
-	TEXT_SEARCH_DELAY = None
-	OMINIBAR_SHOTSEARCH =  False
-	NOTE_REDESIGN = False
-	RV_FULLSCREEN = False
-	TAB_NAVIGATION = True
-
 
 
 # more debug and beta settings
