@@ -58,11 +58,11 @@ class DatabaseConfig:
 	def __init__(self):
 		self.__dict__ = DatabaseConfig.__borg
 
-	def init(self, caller='', refresh=False, sqlite=None):
+	def init(self, caller='', refresh=False, sqlite=None, sqlite_events=None):
 		if DatabaseConfig.__borg and not refresh:
 			if sqlite and not self._DATABASE=='sqlite':
 				raise RuntimeError("This class has already been inited.")
-			return
+			return self
 
 		if sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
@@ -82,6 +82,7 @@ class DatabaseConfig:
 			self._in_memory = not self._sqlite_path
 			self._TEST_DB = True
 			self._db_name = 'sqlite'
+			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
 			self._mysql_url = 'sqlite:///:memory:'
 			self._mysql_hostname, mysql_user, mysql_password, = '','',''
 			self._mysql_test_database, mysql_port = True, -1
@@ -89,7 +90,8 @@ class DatabaseConfig:
 		else:
 			self._DATABASE = 'mysql'
 			self._sqlite_path = ''
-			self._in_memory = False
+			self._in_memory = None
+			self._sqlite_events = None
 
 			# Select MySQL server
 			self._db_name = 'qshot4'
@@ -117,6 +119,7 @@ class DatabaseConfig:
 				self._mysql_password = 'a'
 				self._mysql_port = 3306
 				self._mysql_test_database = True
+				self._TEST_DB = True
 
 			elif self._TEST_DB:
 				# Jo's Qvisten machine
@@ -143,6 +146,7 @@ class DatabaseConfig:
 			if self._mysql_hostname in ('stasjon70','localhost'):
 				import warnings
 				warnings.warn('Using test database')
+		return self
 
 	def _get(self, key):
 		if not self.__dict__:

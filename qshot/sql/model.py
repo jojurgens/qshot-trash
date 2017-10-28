@@ -158,6 +158,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 		"""Update ``projectname`` value on all entitities that are linked to this project"""
 		if value=='default':
 			raise qshot.ArgumentError("A project's code cannot be 'default'")
+
 		from qshot.sql.schema import SCHEMA
 		import qshot.sql.events as ev
 		events = ev.NO_EVENTS2
@@ -174,6 +175,13 @@ class Project(_b.EntityBase, DeclarativeBase,
 					      % (len(entities), entities[0].entity_type.lower())
 		ev.NO_EVENTS2 = events
 		return value
+# This should be a pre commit-event:
+##	def commit(self, *args, **kwargs):
+##		if not self.code:
+##			raise qshot.SchemaError('Missing project code')
+##		if not self.name:
+##			self.name = self.code
+##		super(Project, self).commit(*args, **kwargs)
 
 
 # =============================================================================

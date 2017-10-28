@@ -1,20 +1,14 @@
 # -*- coding: utf-8-*-
 
 import os
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
-
 import sys
 import unittest
-import database_config
-SQLITE = True
-if SQLITE:
-	os.environ['QSHOT_SQLITE'] = 'True'
-	import qshot.sql.model_sqlite as m
-else:
-	import qshot.sql.model as m
+import qshot
+qshot.database_config.init(sqlite=True)
+os.environ['RUNNING_UNITTEST'] = 'True'
+
+import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
-import qshot.sql.events as events
 import qshot.api as api
 api_asset = api.asset
 import qshot.api._base as api_base
@@ -37,7 +31,7 @@ class test_Api_Asset(unittest.TestCase):
 
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
-		if SQLITE:
+		if qshot.database_config.sqlite:
 			SESSION['session'] = m.set_sqlite_session()
 
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
@@ -52,7 +46,6 @@ class test_Api_Asset(unittest.TestCase):
 		#elif not database_config.mysql_test_database:
 		#	print 'Skip test_MYSQL_assets_w_same_code() - using production database'
 		#	return
-		events.NO_EVENTS2 = True
 		prj = m.Project('a')
 		prj.add_to_session()
 		prj.commit() # project must be comitted in order to check uniqueness. Probably stupid

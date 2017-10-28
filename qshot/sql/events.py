@@ -220,23 +220,24 @@ def set_(target, new_value, old_value, initiator):
 	"""
 	Receive a scalar set event.
 
-	:param target: the object instance receiving the event.
-	:param new_value: the value being set.
-	:param old_value: the previous value being replaced.
-	:param initiator: An instance of :class:`.attributes.Event`. In the current
-	implementation, we only use ``initiator.key``, which represents the column name.
+	Args:
+		target (table object): The object instance receiving the event.
+		new_value (mixed): The value being set.
+		old_value (mixed): The previous value being replaced.
+		initiator (object): An instance of :class:`sqlalchemy.orm.attributes.Event`.
+			In the current implementation, we only use ``initiator.key``, which
+			represents the column name.
 
-	Returns the given value, or a new effective value.
+	Returns: The given value, or a new effective value.
 
 	----------------------------------------------------------------------------
 
 	shot = Shot('test')
-	# > ``set()`` is called here
 	shot.add_to_session()
 	shot.commit()
 
 	# In the above example, the following values will be passed to ``set``
-	* **target** = (``Shot(code='None', id=None``)
+	* **target** = ``Shot(code='None', id=None``
 	* **new_value** = *'test'*
 	* **old_value** = ``None``
 	* **initiator** - ``initiator.key`` = *'code'*
@@ -251,14 +252,9 @@ def set_(target, new_value, old_value, initiator):
 			raise TypeError('initiator')
 	else:
 		key = initiator.key
-	if (key=='_render_passes' and new_value is None):
-		# Solan2 render passes bug 38386
-		key
-
 
 ##	from sqlalchemy import inspect
 ##	hist = inspect(target).attrs.code.history
-
 
 	if _COUNT_NOTES:
 		# Do this regardless of whether NO_EVENTS2 is True
@@ -269,8 +265,7 @@ def set_(target, new_value, old_value, initiator):
 				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
 
 	# --------------------------------------------------------------------------
-	# Check if we need, and/or are supposed to, ceate an Event record. Return if not
-
+	# Check if we need, and/or are supposed to, create an Event record. Return if not
 	if NO_EVENTS2:
 		return new_value
 
@@ -278,8 +273,8 @@ def set_(target, new_value, old_value, initiator):
 	# TODO: Why is set_() called on these? They alread have no_events=True
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at'): # retired
-		if _RAISE_HELL:
-			raise qshot.FUCK_THIS_SHIT('auditing attributes')
+		#if _RAISE_HELL:
+		raise qshot.FUCK_THIS_SHIT('auditing attributes')
 		##print 'no events on', target, key
 		return new_value
 

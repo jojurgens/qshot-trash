@@ -5,7 +5,7 @@ import time
 TM = time.time()
 tits = []
 # 48471 deprecate Task.duration/duration_str
-TASK_COLUMNS = (Task.id,Task.code, Task._thumbnail, Task.sg, Task.retired,
+TASK_COLUMNS = (Task.id,Task.code, Task._thumbnail, Task.retired,
                 Task.created_by_str, Task.updated_by_str, Task.created_at, Task.updated_at,
                 Task.step, Task.status, Task.usernames, Task.start_date,
                 Task.due_date, Task.duration, Task.bid_days, Task.duration_str,
@@ -15,11 +15,11 @@ SHOT_COLUMNS = (
     S.audio, S.audio_offset, S.code, S.comp_week, S.created_at, S.created_by_str,
     S.cut_duration, S.cut_in, S.cut_out, S.description, S.dialogue,
     S.dialogue_english, S.edit_in, S.edit_out, S.id, S.location,
-    S.old_name, S.project_id, S.projectname, S.rotate, S.scenename, S.sched_anim,
+    S.project_id, S.projectname, S.rotate, S.scenename, S.sched_anim,
     S.sched_date, S.sched_unit, S.seqname, S.sequence_id,
     S.shoot_finished, S.shoot_started, S.shoot_week, S.shortname, S.sm_anim,
-    S.sm_anm_source, S.sm_breakdown_status, S.sm_camera, S.sm_mattepaint,
-    S.sm_moco, S.sm_notes, S.sm_passes, S.sm_prop_anim, S.sm_puppet,
+    S.sm_camera, S.sm_mattepaint,
+    S.sm_moco, S.sm_notes, S.sm_passes, S.sm_prop_anim,
     S.sm_puppet_count, S.sm_rig, S.sm_set, S.sm_vfx, S.tagstr, S._thumbnail,
     S.time_of_day, S.title, S.updated_at, S.updated_by_str, S.vfx_cg,
     S.vfx_chromakey, S.vfx_comp, S.vfx_mattepainting, S.vfx_prep,
