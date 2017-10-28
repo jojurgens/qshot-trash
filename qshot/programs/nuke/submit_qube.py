@@ -539,8 +539,7 @@ def get_meta(submitted_from):
 		'submitted_from': submitted_from,
 		'hostname': socket.gethostname(),
 		'qrender': qrender.__package_name__,
-		'qshot': 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
-	    'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
+		'qshot': 'qshot %s' % qshot.__detailed_version__,
 		'output': write_path
 	}
 	return meta

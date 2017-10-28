@@ -88,13 +88,9 @@ class SavedSettings(object):
 			                for k in qsettings.allKeys()
 			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
 
-		print 'GRID GET SETTINGS', self.DADDY._name, settings
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
 
-
-
-		# grouping
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
 		settings.setdefault('autoCollapseGroups', False)# grouping2017
@@ -104,9 +100,10 @@ class SavedSettings(object):
 				for k in ('status_changed','status_changed_by'):
 					for settingkey in ('columnOrder','columnsHidden'):
 						if settingkey in settings:
-							if k in settings[settingkey]:
+							if settings[settingkey] and k in settings[settingkey]:
 								settings[settingkey].pop(settings[settingkey].index(k))
 			settings['columnsVisible'].extend(['status_changed','status_changed_by'])
+
 		if not settings.get('grouping2017') \
 		   and self.DADDY.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):

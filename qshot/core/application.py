@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ('SCHEME','AppRegistry','Application',
-           'Gui','ApiConnector','Commands', 'Cache','ErrorLogger',
+           'Gui','Api','Commands', 'Cache','ErrorLogger',
            'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
 
 
@@ -39,10 +39,7 @@ class AppRegistry(object):
 		self.things = {'popupThing':None,
 		               'screenGrabDialog': [],
 		               'qpublish': [],
-		               'popupThing': None,
-
 		               'tags': None, # cache
-
 		               # qshot main gui only
 		               'BatchGuiApp':[],
 		               'tagCombo': {},
@@ -65,8 +62,6 @@ class AppRegistry(object):
 class Application(object):
 	__version__ = __detailed_version__
 	__name__ = None
-	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
-	#_log = loggers.register_logger('qshot.core.Application')
 	__id__ = None
 	_log = lambda x: x
 	_classes = {
@@ -85,9 +80,9 @@ class Application(object):
 	             overrides = None,
 	             application_name=''):
 		super(Application, self).__init__()
-		tm = time.time()
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
+
 		if application_name:
 			self.__name__ = application_name
 		elif not self.__name__:
@@ -95,12 +90,11 @@ class Application(object):
 			warnings.warn('Application.__name__ not set on <%s>' % tempname)
 			self.__class__.__name__ = tempname
 
-		### notebranch
+		# Things from Note branch for restarting apps. Currently not supported
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
 		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
 		##                        '_styled_widgets', 'window', 'project',
 		##                        '_connected_widgets']
-		### /notebranch
 
 		self._parent_app = parent_app
 
@@ -134,6 +128,7 @@ class Application(object):
 		self.project = None
 		self._dbconfig = None
 		self._commands = {}
+		self.context = None
 
 		if self._gui_class:
 			self.gui = self._gui_class(self)
@@ -142,7 +137,6 @@ class Application(object):
 		self.api = _init_class('api', self)
 		isinstance(self.api, Api)
 
-		self.context = None
 		self.cache = _init_class('Cache', self)
 		isinstance(self.cache, Cache)
 
@@ -150,15 +144,14 @@ class Application(object):
 
 		if save_settings_on_close: # note branch
 			# notebranch
-			def widgetCloseEvent(app, event):
+			def widgetCloseEvent(app, *x):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 		self.overrides = overrides or {}
 
 	def register_widget(self, name, widget, persistent=True):
-		if not persistent:
-			self # not implemented
+		# FIXME: `not persistent` not omplemented
 		self.registry.connected_widgets.setdefault(name, [])
 		self.registry.connected_widgets[name].append(widget)
 		widget._app_registered = True
@@ -397,16 +390,7 @@ class Application(object):
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
 			self._errorlogger = self.debug._add_errorlogger(attach=False)
-		#if exc_info is None:
-		#	exc_info = sys.exc_info()
-		# whats this:
-		##if isinstance(exc_info[1], basestring):
-		##	# How to extract traceback object? Might actually be really hard
-		##	raise exc_info[0](exc_info[1])
-		#else:
 		return self._errorlogger.report_rollbar_exception(**args)
-
-
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
@@ -418,13 +402,11 @@ class Application(object):
 			self._errorlogger = self.debug._add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
-		#args.update({'extra_data': {'extra_data':123},
-		#             'payload_data': {'payload_data':123}})
 		return self._errorlogger.report_rollbar_message(**args)
 
 
 
-	def __data(): pass
+	def __data(self): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
 	# QLoadApp needs ``set_value``
 
@@ -493,7 +475,8 @@ class Application(object):
 			warnings.warn(repr(err))
 
 	@property
-	def default_project(self): # move to qshot.app? Also used by qload
+	def default_project(self):
+		# TODO: Move to qshot.app? Also used by qload
 		if isinstance(self._default_project, basestring):
 			projectname = self._default_project
 			self._default_project = None
@@ -556,6 +539,9 @@ class Gui(object):
 
 	def _GUI_build(self, class_, parent=None, dark_scheme=True, **kwargs):
 		"""Implement in subclass"""
+		import qshot.gui.misc
+		import qshot.sql.base as b
+
 		if self.app.window:
 			raise RuntimeError('Gui already built')
 
@@ -569,8 +555,7 @@ class Gui(object):
 
 		def _setup_database_error_callbacks(window):
 			def exception_callback_hack(what, err):
-				misc.show_database_error(window, self.appx, what, err)
-			import qshot.sql.base as b
+				qshot.gui.misc.show_database_error(window, self.app, what, err)
 			b.EXCEPTION_CALLBACK = exception_callback_hack
 		_setup_database_error_callbacks(self.window)
 
@@ -740,14 +725,12 @@ class Gui(object):
 
 		self.raise_exception(exception)
 
-
 	def hidePopupThing(self):
 		if self.registry.things['popupThing']:
 			from qshot.qt import isdeleted
 			if not isdeleted(self.registry.things['popupThing']):
 				self.registry.things['popupThing'].hide()
 				self.registry.things['popupThing'].deleteLater()
-
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, point=None, dev=False,
@@ -919,7 +902,6 @@ class Gui(object):
 		self.registry.styled_widgets[name][str(widget)][1] = style
 		return style
 
-
 	# debug things
 	def show_shell(self):
 		'''Add a spyderlib internalShell'''
@@ -1005,7 +987,6 @@ class Gui(object):
 			       '\ngui').format(**glob)
 		return glob
 
-
 	def build_reload_button(self):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_reload_button(self.window)
@@ -1062,6 +1043,7 @@ class Commands(object):
 
 
 class Cache(object):
+	"""Different versions of this implemented all over the place"""
 	def __init__(self, app):
 		self.app = app
 		isinstance(app, Application)
@@ -1288,6 +1270,15 @@ def restart_app(current):
 
 	return appi
 
+
+def _init_class(name, app, **kwargs):
+	if name not in app._classes:
+		cls = app._classes[name] = globals()[name.capitalize()]
+	elif isinstance(app._classes[name], str):
+		cls = app._classes[name] = globals()[name.capitalize()]
+	else:
+		cls = app._classes[name]
+	return cls(app, **kwargs)
 
 ##if __name__=='__main__':
 ##	context = Context(['Project', u'elias', 1001],
