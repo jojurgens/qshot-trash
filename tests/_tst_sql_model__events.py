@@ -1,29 +1,54 @@
-import os, sys, time
-import fnmatch
-import unittest
-import database_config
-database_config.force_debug_db()
-import qshot.sql.model_sqlite as m
+# -*- coding: utf-8-*-
 
+import os, sys, time
+from fnmatch import fnmatch
+import unittest
+os.environ['RUNNING_UNITTEST'] = 'True'
+
+import qshot
+# BUG: Cant get this to work with SqLite - just get
+# InvalidRequestError("This session is in 'committed' state; no further SQL can
+# be emitted within this transaction."") all the time
+# So these tests need to be run wit MySql
+#dbconf = qshot.database_config.init(sqlite=True, sqlite_events=True)
+
+import qshot.sql.model as m
 from qshot.sql.session import SESSION
 from qshot.sql.events import EventLog
 from qshot.lib.helpers import assert_raises, run_test
 
+if not qshot.database_config.test_db:
+	raise qshot.DebugError('These test can only be run with the test database')
 
 class test_Model_Events(unittest.TestCase):
 
 	def test_Model_Events(self):
-		def _find_events(description):
-			return EventLog.query()\
-				   .filter(EventLog.description.like('%'+description+'%')).all()
+		def _find_events(typ, **kwargs):
+			q = EventLog.query().filter(EventLog.entity_type==typ)
+			for k , v in kwargs.items():
+				col = getattr(EventLog, k)
+				q = q.filter(col==v)
+			m.sqh.print_query(q)
+			return q.all()
 
 		x = 'unittest_%s' % time.time()
 		#versions
 		project = m.Project()
 		project.add_to_session()
-		project.code = x
-		events = _find_events(x)
+		events = _find_events('Project')
+		assert len(_find_events(x)) == 0
 
+		project.code = x
+		project.commit()
+
+		events = _find_events('Project', entity_id=project.id, attribute_name='code')
+		assert fnmatch(events[0].description == \
+		            ("{user} changed 'code' on Project 'None' from None to '{code}'"\
+		             .format(user=qshot.LoggedInUser.shortname,
+		                     code=x)))
+
+		events = EventLog.query()\
+				   .filter(EventLog.description.like(u'%%%s%%' % description)).all()
 		assert len(events) == 1
 		assert "changed 'code' on Project 'None' from None to '%s'" % x in events[0].description
 		project.commit()
@@ -91,8 +116,8 @@ class test_Model_Events(unittest.TestCase):
 		assert shot1.seqname == 'q'+x
 		assert shot1.scenename == 'c'+x
 
-		events_project = _find_events('Project', project.id)
-		events_seq = _find_events('Sequence', seq.id)
+		events_project = _find_events('Project', id=project.id)
+		events_seq = _find_events('Sequence', id=seq.id)
 		events_scene = _find_events('Scene', scene.id)
 		events_shot1 = _find_events('Shot', shot1.id)
 		events_shot2 = _find_events('Shot', shot2.id)

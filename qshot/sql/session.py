@@ -101,27 +101,24 @@ def init(database  = _dbconfig.database,
 
 
 def _init_events(): # huh?
-	import qshot.config
 	if qshot.database_config.sqlite:
-		raise qshot.FUCK_THIS_SHIT('sqlite')
-	if qshot.config.SESSION_EVENTS:
-		from distutils.version import LooseVersion
-		if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
-			from sqlalchemy import event
+		raise qshot.DatabaseError('sqlite')
 
-			@event.listens_for(SESSION._ENGINE, 'handle_error')
-			def handle_error(*args, **kwargs):
-				"""
-				http://docs.sqlalchemy.org/en/latest/core/events.html#sqlalchemy.events.ConnectionEvents.handle_error
+	from sqlalchemy import event
 
-				Intercept all exceptions processed by the Connection. This includes all
-				exceptions emitted by the DBAPI as well as within SQLAlchemy's statement
-				invocation process, including encoding errors and other statement
-				validation errors. Other areas in which the event is invoked include
-				transaction begin and end, result row fetching, cursor creation."""
-				print 'SESSION invalidate'
-				if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
-					print 'CONNECTION ERROR'
+	@event.listens_for(SESSION._ENGINE, 'handle_error')
+	def handle_error(*args, **kwargs):
+		"""
+		http://docs.sqlalchemy.org/en/latest/core/events.html#sqlalchemy.events.ConnectionEvents.handle_error
+
+		Intercept all exceptions processed by the Connection. This includes all
+		exceptions emitted by the DBAPI as well as within SQLAlchemy's statement
+		invocation process, including encoding errors and other statement
+		validation errors. Other areas in which the event is invoked include
+		transaction begin and end, result row fetching, cursor creation."""
+		print 'SESSION invalidate'
+		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
+			print 'CONNECTION ERROR'
 
 
 
@@ -189,17 +186,19 @@ if not base.FLASK_SQA_HACK:
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
-			EVENTLOG_SESSION = None
-		else:
-			try:
-				_init_events()
-				# The eventlog session. This is in a separate session so that main session
-				# commits are faster. Probably completely pointless.
-				EVENTLOG_SESSION = init(event_logging=False)
-			except:
-				print 'SQL SESSION INIT EVENTS FAILED'
+			if qshot.database_config._sqlite_events:
+				EVENTLOG_SESSION = SESSION
+			else:
 				EVENTLOG_SESSION = None
-
+		else:
+##			#try:
+			_init_events()
+			# The eventlog session. This is in a separate session so that main session
+			# commits are faster. Probably completely pointless.
+			EVENTLOG_SESSION = init(event_logging=False)
+##			except:
+##				print 'SQL SESSION INIT EVENTS FAILED'
+##				EVENTLOG_SESSION = None
 
 		if EVENTLOG_SESSION is None:
 			# Just to be on the safe side
