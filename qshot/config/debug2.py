@@ -23,6 +23,13 @@ show_menu_labels = beta
 # things that havent been tested properly yet
 rv_fullscreen = False
 
+# QGrid
+modelTest = False
+printInvalidParentItem = True
 
+printSaveSettings = True
 
-#class devoptions:
+api_db_print_timing = False
+
+show_big_buck_bunny = True
+sidebarBoxes_saveRestoreButtons = False

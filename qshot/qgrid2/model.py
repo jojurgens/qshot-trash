@@ -475,7 +475,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		if not parentItem:
-			if qsconfig.debugging.printInvalidParentItem and not qgrid_config.MODELTEST:
+			if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
 				print '_TreeModelCore.parent() - invalid parentItem'
 
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)

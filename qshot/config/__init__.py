@@ -18,7 +18,6 @@ else:
 # --------------------------
 
 # 3.0 STUFF, CLEAN LATER
-import qshot._config.debugging as debugging
 from qshot._config.status import NEW_STYLE_STATUSES
 use_view_under_mouse = False
 

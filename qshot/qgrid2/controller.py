@@ -9,7 +9,7 @@ _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
 import qshot._compat as compat
-import qshot.config as qshotConfig
+import qshot.config as _qsconfig
 import qshot.configg.gui as _guiConfig
 import qshot._timing
 
@@ -335,7 +335,7 @@ class Controller(QtCore.QObject):
 		model.afterSort.connect(self.afterSort)
 
 ##		model.DATA_SORTED.connect(lambda *x: self.signal_modelSorted(*x)) # does nothing
-		if qshotConfig.debugging.modelTest:
+		if _qsconfig.debug2.modelTest:
 			import _ModelTest
 			_ModelTest.installModelTest(model)
 		return model
@@ -585,7 +585,7 @@ class Controller(QtCore.QObject):
 
 ####		self.signal_dataLoaded.emit(data)
 # fastgrid disabled
-##		if qshotConfig.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
+##		if _qsconfig.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
 ##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
 ##		else:
 		self.signal_dataLoaded.emit(self.sourceData())
