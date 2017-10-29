@@ -4,8 +4,7 @@ import time
 import datetime as _dt
 import qshot as _qshot
 import qshot
-from qshot import ArgumentError
-from _base import FilterError, FindOneError, QueryError, QueryRefactorError
+from qshot import ArgumentError, FilterError, FindOneError, QueryError, QueryRefactorError
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m

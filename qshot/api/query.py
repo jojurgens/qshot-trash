@@ -20,7 +20,6 @@ from qshot.sql.schema import SCHEMA
 import _base as api_base
 import query_debug
 import scratch as api_scratch
-from _base import QueryError, FilterError, QueryRefactorError
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 

@@ -3,12 +3,12 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE', '_ASSETLIB_IGNORE',
 
            'Keywords', 'check_unique_code',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user',
-
-           'FilterError', 'DatabaseError', 'UniqueNameError', 'QueryError',
-           'SchemaError', 'QueryRefactorError', 'FindOneError', 'NothingFoundError'
+           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user'
 	]
 
+from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
+                                   QueryError, QueryRefactorError, FindOneError,
+                                   NothingFoundError)
 
 RETURN_TYPE = 2
 
@@ -86,8 +86,6 @@ The session itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 import qshot
-from qshot import SchemaError # hm - test_api_fetch.py fails otherwise, because introspect.py is using qshot.SchemaError
-
 import qshot.sql.config as _config
 #import qshot.sql.session as _session # not in use here; just need to import in order to init the session
 import qshot.sql.base as _base
@@ -99,25 +97,6 @@ _logger = register_logger(get_logname(__file__))
 _LOG = _logger.debug
 _CRITICAL = _logger.critical
 _RESOLVE_DECLARATIVE = True
-
-
-
-# The following also exist in qshot.api._base, and we should eventually
-# always import them from there:
-class FilterError(qshot.QshotError):
-	pass
-class DatabaseError(qshot.QshotError):
-	pass
-class UniqueNameError(qshot.QshotError):
-	pass
-class QueryError(qshot.QshotError):
-	pass
-class QueryRefactorError(qshot.QshotError):
-	pass
-class FindOneError(qshot.QshotError):
-	pass
-class NothingFoundError(qshot.QshotError):
-	pass
 
 
 def _auto_session(func):

@@ -300,13 +300,10 @@ def get_environment(sys_path=True):
 	from qshot.lib.helpers import time_ago
 
 	data = dict(#qshot_version_string = version1,
-	            qscripts_version      = qshot.__qscripts_version__,
-	            ##released              = qshot.__release_date__,
+	            qshot_version         = qshot.__detailed_version__,
 	            started               = _SESSION['started'],
 	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
 	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
-	            qshot_version         = version2,
-	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
 
 	            python_version        = sys.version,
@@ -316,11 +313,8 @@ def get_environment(sys_path=True):
 	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            ##session_id            = _SESSION['id'],
 	            mysql_host            = qshot.database_config.hostname,
-	            ##connection_id         = SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
-	            ##rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
 	try:
 		import qshot.qt
@@ -340,7 +334,7 @@ def get_environment(sys_path=True):
 
 	#'Error Log: {error_log}\n'
 	#'Rollbar: {rollbar}\n'
-	message = ('qshot {qshot_version} ({qscripts_version})\n'
+	message = ('qshot {qshot_version})\n'
 	           '{qshot_path}\n'
 	           '\n'
 	           'Host Name: {hostname}\n'

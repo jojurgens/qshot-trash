@@ -7,10 +7,9 @@ __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like'
 import datetime as dt
 import warnings
 import qshot
+from qshot import ArgumentError, FilterError
 import sqlalchemy
 from sqlalchemy.sql.expression import BooleanClauseList
-from qshot import ArgumentError
-from _base import QueryError, FilterError
 import qshot.sql.model as m
 from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA

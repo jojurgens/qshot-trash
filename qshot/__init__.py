@@ -110,48 +110,7 @@ if not _os.path.exists(PYTHON):
 	PYTHON  = 'C:/python2'+'6/python.exe'
 	PYTHONW = 'C:/python2'+'6/pythonw.exe'
 
-# Refactoring Assetfile; Asset.files etc
-# The table and properties will be renamed eventually
-ASSETFILE = 'Assetfile'
-GALLERY_FILES = 'files'
-
 # ==============================================================================
-
-# ==============================================================================
-def __EXCEPTIONS(): pass
-
-class QshotError(Exception):
-	pass
-class ArgumentError(QshotError):
-	pass
-class UserError(QshotError):
-	pass
-class FUCK_THIS_SHIT(QshotError):
-	pass
-class DeprecationError(FUCK_THIS_SHIT):
-	pass
-class DebugError(FUCK_THIS_SHIT):
-	pass
-
-# The following also exist in qshot.api._base, and we should eventually
-# always import them from there:
-class FindOneError(QshotError):
-	pass
-class FilterError(QshotError):
-	pass
-class DatabaseError(QshotError):
-	pass
-class UniqueNameError(QshotError):
-	pass
-class QueryError(QshotError):
-	pass
-class SchemaError(QshotError):
-	pass
-class NothingFoundError(QshotError):
-	pass
-class QueryRefactorError(QshotError):
-	pass
-
 
 _DIE_ON_ALL  = USERNAME in ('jo','joju')
 _DIE_ON_ALL2 = USERNAME in ('jo','joju')

@@ -43,7 +43,6 @@ def create(code    = '',
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
 	CRITICAL('create ASSET')
-
 	args = kwargs.copy()
 	args['code'] = code
 
@@ -55,12 +54,12 @@ def create(code    = '',
 	if assert_unique:
 		if not project or project.id is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
-			raise Exception('Cannot check uniqueness of asset name when no project '
-			                'specified, or project hasn\'t been comitted yet')
+			raise qshot.ArgumentError('Cannot check uniqueness of asset name when no project '
+			                          'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = db.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise _base.UniqueNameError("An Asset named '%s' already exists on project '%s'"
+			raise qshot.UniqueNameError("An Asset named '%s' already exists on project '%s'"
 			                           % (code, project.code))
 
 	ARGS = {}
