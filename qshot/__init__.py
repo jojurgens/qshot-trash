@@ -179,16 +179,6 @@ class _NULL:
 		return '<NULL>'
 NULL = _NULL()
 
-#zDEBUG = {}
-MODULES = {}
-CONDITION_GROUP = 'conditions'
-CONDITION_GROUP_OPERATOR = 'operator'
-CONDITION_GROUP_COMPARISION = 'comparision'
-CONDITION_GROUP_ALL = 'all'
-CONDITION_GROUP_ANY = 'any'
-CLAUSES = 'conditions'
-
-
 #-------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
@@ -252,6 +242,7 @@ def __SESSION():pass
 ##def get_module(what, page_type, projectname, default):
 ##	return get_page_module(page_type, projectname, what,
 
+_MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):
 	import os
 	if modules and what in modules:
@@ -270,11 +261,11 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	module_name = '%s_%s' % (page_type, what)
 	if Path(project_override_dir, module_name+'.py').exists():
 		key = '%s-%s' % (projectname, module_name)
-		if key in MODULES:
-			return MODULES[key]
+		if key in _MODULES:
+			return _MODULES[key]
 		module = imp.load_module(module_name,
 		                         *imp.find_module(module_name, [project_override_dir]))
-		MODULES['%s-%s' % (projectname, module_name)] = module
+		_MODULES['%s-%s' % (projectname, module_name)] = module
 		return module
 	module = None
 	shitdir = ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
@@ -282,12 +273,12 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
-	if module_name in MODULES:
-		module = MODULES[module_name]
+	if module_name in _MODULES:
+		module = _MODULES[module_name]
 	elif os.path.exists(module_path):
 		module = imp.load_module(module_name,
 		                         *imp.find_module(page_type+'_'+what, [shitdir]))
-		MODULES[module_name] = module
+		_MODULES[module_name] = module
 	if not module:
 		return default
 	return module
@@ -495,13 +486,6 @@ def crashprint(category, text):
 
 
 # CONSTANTS
-
-
-# Refactoring Assetfile; Asset.files etc
-# The table and properties will be renamed eventually
-ASSETFILE = 'Assetfile'
-GALLERY_FILES = 'files'
-
 class _Constants:
 	# The following may seem pointless, but it's to make it easier to search through
 	# 100 000 lines of code to find places where the framerate is set explicitely
@@ -509,8 +493,11 @@ class _Constants:
 	FPS_24 = 24
 	FPS_25 = 25
 	FPS_30 = 30
-	GALLERY = ASSETFILE
-	GALLERY_FILES = GALLERY_FILES
+
+	# Refactoring Assetfile; Asset.files etc
+	# The table and properties will be renamed eventually
+	GALLERY = 'Assetfile'
+	GALLERY_FILES = 'files'
 constants = _Constants()
 
 

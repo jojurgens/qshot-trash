@@ -231,10 +231,10 @@ if 1:
 
 	def Box_SmVfx__getCondition(self, caller='?'):
 		entries = Box_SmVfx__getFiltersSHITBANG(self, caller)
-
+		kw = qshot.api.Keywords
 		condition = {
-	        qshot.CONDITION_GROUP_OPERATOR: self.operator(),
-	        qshot.CLAUSES: entries,
+	        kw.operator: self.operator(),
+	        kw.conditions: entries,
 		    '_hello': self.objectName()+'/e214'
 	    }
 

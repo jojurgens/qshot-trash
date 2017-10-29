@@ -482,12 +482,16 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def setOperator(self, operator, blockSignals=False):
 		if operator is None:
 			return
+		kw = qshot.api.Keywords
 		self.gui.rb_match_all.blockSignals(blockSignals)
 		self.gui.rb_match_any.blockSignals(blockSignals)
-		if operator==qshot.CONDITION_GROUP_ALL:
+
+		if operator==kw.all_:
 			self.gui.rb_match_all.setChecked(True)
-		if operator==qshot.CONDITION_GROUP_ANY:
+
+		if operator==kw.any_:
 			self.gui.rb_match_any.setChecked(True)
+
 		self.gui.rb_match_all.blockSignals(True)
 		self.gui.rb_match_any.blockSignals(True)
 
