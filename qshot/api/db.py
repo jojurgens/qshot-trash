@@ -299,10 +299,10 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 	return execute(query)
 
 
-def set_value(entity_type, ids, column, value, _secret_arg=None):
+def set_value(entity_type, ids, column, value, return_type, _secret_arg=None):
 	"""
 	Set a value on a record in the database. This is only for simple operations
-	- for more complex updates involving multiple columns and etities, `update()`
+	- for more complex updates involving multiple columns and entities, use `batch_update2()`
 
 	Args:
 	    entity_type (str): Shot, Asset, Task etc
@@ -315,66 +315,35 @@ def set_value(entity_type, ids, column, value, _secret_arg=None):
 	    set_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-	if entity_type=='Version' and column=='errors':
-		column = '_errors' # fuckit
 
+	if entity_type=='Version' and column=='errors':
+		raise qshot.DebugError('_errors') # fuckit
 	if _secret_arg != '3jkedjeie':
 		raise qshot.DebugError('api.request.select called') # breakpoint 2016-03-12
+
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')
 
-	if isinstance(ids, (tuple, list, set))\
-	   and len(ids) > 1:
-		return _set_multi_value(entity_type, ids, column, value)
+	import qshot.sql.model as model
+	table = model.TABLES[entity_type]
+
+	if isinstance(ids, (int, long)):
+		records = table.find(table.id==ids)
+	elif len(ids)==1:
+		records = table.find(table.id==ids[0])
 	else:
-		if isinstance(ids, (list,tuple)):
-			ids = ids[0]
-		return _set_single_value(entity_type, ids, column, value)
+		records = table.find(table.id.in_(ids))
 
+	if not records:
+		raise qshot.NothingFoundError('found nothing')
 
-def _set_single_value(entity_type, entity_id, column, value):
-	__debug(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, column, value))
-	if entity_type=='Version' and column=='errors':
-		column = '_errors' # fuckit
-
-	#print(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, column, value))
-	import qshot.sql.model as model
-	cls = model.TABLES[entity_type]
-	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (column, entity_type, entity_id)
-	record = cls.find_one(cls.id==entity_id)
-	qshot.PRINT(u'_set_single_value %s %s %s %s' % (record, entity_id, column, value), dev=True)
-	setattr(record, column, value) # getattr(record, column, value)
-	record.commit()
-	return [record.extract()]
-
-
-def _set_multi_value(entity_type, ids, column, value):#, append=False, separator=''):
-	"""
-	Sets given value on matching entity/entities. ``ids`` can be a single int -
-	in which case only a single record is updated - or a list of ids for entities
-	to update.
-
-	NOT IMPLEMENTED: If column type is string and ``append`` is True, given
-	value is added to each record's valueSets given ``value`` on ``column`` on
-	table of ``entity_type`` matching ``id`` given ``value`` on
-	``entity_type``'s table *same* value on several records at once. If
-	``append`` adds to string or adds entities etc
-
-	"""
-	__debug(u'set_multi_value: %s(%s).%s = %s' % (entity_type, ids, column, value))
-	#print('set_multi_value: %s(%s).%s = %s' % (entity_type, ids, column, value))
-	if entity_type=='Version' and column=='errors':
-		column = '_errors' # fuckit
-
-	import qshot.sql.model as model
-	cls = model.TABLES[entity_type]
-	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (column, entity_type, entity_id)
-	records = cls.find(cls.id.in_(ids))
 	for rec in records:
-		print '_set_single_value', rec, column, value
 		setattr(rec, column, value)
-	cls.commit()
-	return [r.extract() for r in records]
+	table.commit()
+
+	# Todo: Return record, entity or just dict? Current default is just dicts.
+	if return_type=='dict':
+		result = [r.extract() for r in records]
 
 # sqlalchemy.core
 ##		for change in changes:

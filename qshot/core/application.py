@@ -410,10 +410,10 @@ class Application(object):
 	# Not quite sure if these belong here, or should be on QshotApp class
 	# QLoadApp needs ``set_value``
 
-	def set_value(self, entity_type, ids, key, value):
+	def set_value(self, entity_type, ids, key, value, return_type):
 		"""Set value on given column on one or many rows.
 		Shortcut to ``self.api.set_value()`"""
-		return self.api.set_value(entity_type, ids, key, value)
+		return self.api.set_value(entity_type, ids, key, value, return_type)
 
 	def select(self, *args, **kwargs): # deprecate?
 		"""Execute an Sql query - table, columns, where, group_by, order_by.
@@ -1017,9 +1017,9 @@ class Api(object):
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
-	def set_value(self, entity_type, ids, key, value):
+	def set_value(self, entity_type, ids, key, value, return_type):
 		self.registry_set_value.append([entity_type, ids, key, value])
-		return self._db.set_value(entity_type, ids, key, value,
+		return self._db.set_value(entity_type, ids, key, value, return_type,
 		                              _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
