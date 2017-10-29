@@ -1,7 +1,9 @@
-__all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2', 'connect', 'execute']
+# -*- coding: utf-8-*-
+from __future__ import print_function
+__all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2',
+           'connect', 'execute', 'set_value']
 
-
-import time, sys
+import time
 import datetime as dt
 import warnings
 import MySQLdb
@@ -9,12 +11,13 @@ import MySQLdb.cursors
 
 import qshot
 _dbconfig = qshot.database_config
-import qshot._config.debugging as dbg
-PRINT_TIMING = dbg.print_sql_timing
-import qshot.loggers as loggers
+from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 
+import qshot.loggers as _loggers
+import qshot._timing as _timing
+_log = _loggers.register_logger('qshot.api.db')
 
-def PRINT(text, do_it=PRINT_TIMING):
+def PRINT(text, do_it=_PRINT_TIMING):
 	if not isinstance(do_it, bool):
 		raise TypeError('do_it must be bool')
 	if do_it:
@@ -36,11 +39,8 @@ def batch_update(entity_type,
     ``commit_for_real`` and ``batch_update_activity`` are temporary argument
     names (for debug purposes).
 
-    By default, the updates are done through SqlAlchemy. If ``declarative`` is
-    False, they will be executed as raw SQL statements. This is a lot faster than
-    ``_update_declarative`` - but changes will not be saved in the EventLog, and
-    you may get unexpected results, since no model validators are executed.
-
+	The updates are done with SqlAlchemy, so that all relevant validators are
+	run and EventLog records are created.
 	::
 
        batch_update('Shot', [{'entity_type': 'Shot', 'id': 1,
@@ -55,6 +55,13 @@ def batch_update(entity_type,
                    callback = <function after_descriptions_changed at 0x02EFA470>,
                    commit_for_real = True)
 	"""
+	# deprecated:
+    ##By default, the updates are done through SqlAlchemy. If ``declarative`` is
+    ##False, they will be executed as raw SQL statements. This is a lot faster than
+    ##``_update_declarative`` - but changes will not be saved in the EventLog, and
+    ##you may get unexpected results, since no model validators are executed.
+	_log.info(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
+
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
 		warnings.warn('batch_update2() was called with events=True,'
 		              'but events are currently disabled')
@@ -69,18 +76,18 @@ def batch_update(entity_type,
 		result = _update_declarative(entity_type, changes, events)
 	else:
 		raise DeprecationWarning('raw update no no')
-		result = _update_raw(entity_type, changes)
+		##result = _update_raw(entity_type, changes)
 
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
 
 	if result['changed'] and activity:
-		import activity as api_activity
+		##import activity as api_activity
 		activity = activity.copy()
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(result['changed'].values(),
 		                                     key=lambda x: (x['entity_type'],x['code']))
-		#activity_record = api_activity.create(activity, commit=False)
+		##activity_record = api_activity.create(activity, commit=False)
 		if not activity.get('name') and not activity.get('code'):
 			activity['code'] = activity['group']
 			activity['name'] = activity['group']
@@ -202,7 +209,8 @@ def batch_update2(changes,
 def _update_declarative(entity_type, changes, events, commit=False, precommit=True):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
-	# already fetched those in script callingthis function
+	# already fetched those in script calling this function
+	# Todo: Maube merge this with set_value()
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit, precommit)
 
@@ -283,8 +291,9 @@ def _update_declarative(entity_type, changes, events, commit=False, precommit=Tr
 	return result
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
+	_log.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
 	if _secret_arg != '3jkedjeie':
-		print 'api.request.select called' # breakpoint 2016-03-12
+		print('api.request.select called') # breakpoint 2016-03-12
 	if 'retired' not in where.lower():
 		if where:
 			where += ' AND retired=0'
@@ -295,7 +304,6 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 		query += ' GROUP BY '+group_by
 	if order_by:
 		query += ' ORDER BY '+order_by
-	#print query
 	return execute(query)
 
 
@@ -315,6 +323,8 @@ def set_value(entity_type, ids, column, value, return_type, _secret_arg=None):
 	    set_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
+	# Todo: maybe merge this with _update_declarative()
+	_log.info(u"entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 
 	if entity_type=='Version' and column=='errors':
 		raise qshot.DebugError('_errors') # fuckit
@@ -344,55 +354,23 @@ def set_value(entity_type, ids, column, value, return_type, _secret_arg=None):
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
 		result = [r.extract() for r in records]
+	else:
+		raise qshot.ArgumentError('Missing return_type')
 
-# sqlalchemy.core
-##		for change in changes:
-##			for k, value in change.items():
-##				if k == 'id' or k.startswith('__'):# not in columns:
-##					continue
-##				if k in columns:
-##					update = table.__table__.update()\
-##				        .where(table.id==change['id'])\
-##				        .values({'_thumbnail': 'asdasd'})#k: value,
-##						#.values(_thumbnail='asssdd23d')#k: value,
-##						#.values({'_thumbnail': 'asdasd'})#k: value,
-##					print update
-##				else:
-##					print 'Not a column:', k
+	if isinstance(ids, (int, long)):
+		return result[0]
+	else:
+		return result
 
-
-##	def activity(changes=None, result=None, **kwargs):
-##		for res in result['changed'].values():
-##			print res['record']
-##			for c in res['changes']:
-##				try:
-##					if isinstance(c['old_value'], basestring):
-##						c['old_value'] = u"'%s'" % c['old_value']
-##					if isinstance(c['new_value'], basestring):
-##						c['new_value'] = u"'%s'" % c['new_value']
-##					print "    {column}: {old_value} > {new_value}".format(**c)
-##				except:
-##					print 'PRINT ERROR'
+# How to do update with sqlalchemy.core. No point (other than for raw
+# updates), since validators and events won't work:
+##	update = table.__table__.update()\
+##	    .where(table.id==change['id'])\
+##	    .values({'_thumbnail': 'asdasd'})#k: value,
+##		#.values(_thumbnail='asssdd23d')#k: value,
+##		#.values({'_thumbnail': 'asdasd'})#k: value,
 
 
-##def duplicate(entry):
-##	import _base
-##	import qshot.sql.model as m
-##	entry = _base.resolve('Config', entry)
-##
-##	data = {}
-##	for k in entry.columns():
-##		if k not in ('id','sg','created_at','created_by','created_by_str',
-##		             'updated_at', 'updated_by', 'updated_by_id', 'updated_by_str'):
-##			data[k] = entry[k]
-##	new = m.Config(**data) # scoped_session
-##	new.add_to_session()
-##	new.commit()
-##	return new
-
-
-
-DICT_CURSOR = True
 
 class ConnectionWrapper(object): # Will be deprecated - waste of time
 	"""
@@ -447,7 +425,6 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 			self.connection = None
 		return result
 
-
 	def connect(self):
 		"""Connecting with MySQLdb is slightly faster than using an SqlALchemy
 		session. At least I think so"""
@@ -458,7 +435,6 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 		#self.cursor().execute('SELECT 1')
 		self._timing['connect'] = round(time.time()-tm, 4)
 		return self.connection
-
 
 	def cursor(self):
 		if _dbconfig.sqlite:
@@ -504,11 +480,12 @@ def connect(dictcursor=True):
 	    'db':          dbconfig._db_name,
 	    'use_unicode': True,
 	    'charset':    'utf8'}
-	if DICT_CURSOR:
+	if dictcursor:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 
 	connection = MySQLdb.connect(**kwargs)
 	return connection
+
 
 def execute(statement,
             query_name = '',
@@ -523,7 +500,7 @@ def execute(statement,
 
             # just for compatibility w sqh.execute
             print_query = False,
-            print_timing = False,
+            _PRINT_TIMING = False,
             scoped_session = None,
             timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
@@ -542,7 +519,7 @@ def execute(statement,
 		if _dbconfig.sqlite:
 			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
-			#print str(SESSION).split(' ')[-1][:-1], x
+			#print(str(SESSION).split(' ')[-1][:-1], x)
 			timing['execute'] = time.time() - tm
 			return resultproxy
 		else:
@@ -564,8 +541,7 @@ def execute(statement,
 			query_name = statement.replace('\t',' ') \
 			    .replace('\n',' ')
 			if query_name.lower().startswith('select'):
-				query_name = ("\nSELECT ... " + \
-				              query_name.split('FROM ')[-1][:100])
+				query_name = ("\nSELECT ... " + query_name.split('FROM ')[-1][:100])
 
 	if query_name is not None and not isinstance(query_name, basestring):
 		raise TypeError(query_name)
@@ -590,8 +566,8 @@ def execute(statement,
 	sqlite_resultproxy = None
 	if isinstance(statement, (list,tuple)):
 		raise TypeError('statement is list or tuple')
-		for x in statement:
-			cursor = EXECUTE(cursor, x)
+##		for x in statement:
+##			cursor = EXECUTE(cursor, x)
 	else:
 		if _dbconfig.sqlite:
 			sqlite_resultproxy = EXECUTE(cursor, statement)
@@ -603,8 +579,7 @@ def execute(statement,
 		connection.commit()
 		timing['commit'] = time.time() - tm
 
-	if not _dbconfig.sqlite \
-	   and connection and not existing_connection:#close or 'maya' in sys.executable.lower():
+	if not _dbconfig.sqlite and connection and not existing_connection:
 		tm = time.time()
 		connection.close()
 		timing['close'] = time.time() - tm
@@ -635,12 +610,11 @@ def execute(statement,
 		result = cursor.rowcount
 
 	timing['time_total'] = time.time() - timing['time_total']
-	loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
+	_timing.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 	return result
 
 def _get_operation(statement, _kdowbfpo2bfol):
 	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""
-	operation = 'select'
 	if isinstance(statement, (list,tuple)):
 		operation = statement[0][:30].lower().strip().split(' ')[0]
 	else:
@@ -653,51 +627,5 @@ def _get_operation(statement, _kdowbfpo2bfol):
 		if operation.strip() not in ('select','update','insert')\
 		   and not (operation == 'delete' and _kdowbfpo2bfol)\
 		   and statement != 'SHOW PROCESSLIST':
-			raise Exception('security through stupidity')
+			raise qshot.DebugError('Security through stupidity')
 	return operation
-
-def print_query(query):
-	import qshot.sql.helpers as sqh
-	sqh.print_query(query)
-
-
-if __name__=='__main__':
-	import time
-	#from all import find
-	import db as api_db
-	from qshot.sql.model import Movie,Version
-
-	def __print_timing(x):
-		print '-'*50
-		for k in ('connect','cursor.execute', 'cursor.fetchall', 'execute total','close'):
-			if k in x._timing:
-				print '  :-',k.ljust(10),str(self._timing[k]).rjust(10)
-
-	if __name__=='__main__':
-		connection = api_db.connect()
-		connection = None
-
-		find('Version', projectname = 'knutsen').execute2(connection)
-		tm = time.time()
-		versions = find('Version', projectname = 'knutsen').execute2(connection)
-		versions = find('Version', projectname = 'knutsen').execute2(connection)
-		versions = find('Version', projectname = 'knutsen').execute2(connection)
-
-		print'-'*80
-		tm = round(time.time()-tm, 3)
-		#versions.print_query()
-		print '* VERSIONS',tm,len(versions)
-		query = versions._querystring
-		#__print_timing(versions._timing)
-		print'-'*80
-
-		import qshot.sql.helpers as sqh
-		tm = time.time()
-		xxx = sqh.execute(versions._querystring)
-		print 'sqh1', round(time.time()-tm, 3)
-		tm = time.time()
-		xxx = sqh.execute(versions._querystring)
-		print 'sqh2', round(time.time()-tm, 3)
-		tm = time.time()
-		xxx = sqh.execute(versions._querystring)
-		print 'sqh3', round(time.time()-tm, 3)
