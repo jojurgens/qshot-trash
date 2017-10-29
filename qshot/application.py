@@ -33,105 +33,6 @@ class QshotApp(qshot.core.Application):
 		import qshot.gui.main
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
-
-	def __resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
-		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
-		if not batch:
-			self.gui.show_warning('Gui render on farm not implemented')
-			return
-		import qshot.sm.nuke.resubmit_comp_render as resubmit
-		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
-
-
-	#---------------------------------------------------------------------------
-	# COMMANDS
-	#---------------------------------------------------------------------------
-	def __commands(self): pass
-
-	# 2.6.9 > 3.0 fix merge:
-	"""
-			elif entity_type == 'Take':
-			import qshot
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for e in entities:
-				takedata = qshot.compatibility.entity_dict(e)
-				drpath = dragon_paths.get_paths(**takedata)
-				drpath = dragon_paths.local_machine_hack(drpath)
-				paths.append(drpath['take_dir'])
-
-	def open_dir(self, entities):
-		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.currentPage()
-		entity_type = self.get_entity_type(entities)
-
-		if entity_type in ('Shot', 'Version','Cut'):
-			if entity_type == 'Shot' \
-			   and page.project['technique'] == 'Stop Motion':
-				import qshot.entities.take.page.take_actions as take_actions
-				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
-				return
-			elif entity_type == 'Cut': # CutPage hack 38292
-				import qshot.entities.take.page.take_actions as take_actions
-				entities = [x['shot'] for x in page.get_selected_entities()]
-				take_actions.open_shot_folder(page.widget, entities)
-				return
-			missing = []
-
-			def callback(missing, entity_type, entity, projectpaths, path, result):
-				if not result:
-					missing.append(path)
-
-			for e in entities:
-				self._command_open_dir(entity_type, e,
-				                       callback = lambda *x: callback(missing, *x))
-			if missing:
-				if len(missing)==1:
-					self.gui.show_warning('Could not find folder\n' + missing[0])
-				else:
-					self.gui.show_warning('Could not find folders\n' + '\n'.join(missing))
-			return
-
-		if entity_type == 'Sequence':
-			paths = []
-			for e in entities:
-				paths.append('%s/footage/%s' % (e['project']['path_root'],
-				                                e['code']))
-
-		elif entity_type == 'Take':
-			import qshot
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for e in entities:
-				takedata = qshot.compatibility.entity_dict(e)
-				drpath = dragon_paths.get_paths(**takedata)
-				drpath = dragon_paths.local_machine_hack(drpath)
-				paths.append(drpath['take_dir'])
-
-		else:
-			paths = [e['path_root'] for e in entities]
-			paths = [p for p in paths if p]
-
-		if not paths:
-			self.show_error('The root folder has not been set for any of the selected items')
-			return
-
-		missing = []
-		for path in paths:
-			if os.path.exists(path):
-				if path.startswith('//'):
-					path = path.replace('/','\\')
-				os.startfile(path)
-			else:
-				missing.append(path)
-
-		if missing:
-			self.show_error('Could not find\n.%s' % '\n'.join(missing))
-
-	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
-		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
-	"""
-
 	def thumbnail_command(self, operation, entities):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail_party
@@ -172,6 +73,7 @@ class QshotApp(qshot.core.Application):
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
 		if callback:
 			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
+
 	def load(self, *args, **kwargs):
 		return self.reader.load(*args, **kwargs)
 
@@ -743,6 +645,108 @@ class FuckYourFace:
 			tasks[0].commit()
 			return tasks
 
+# leftovers from QshotApp
+"""
+
+
+	def __resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
+		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
+		if not batch:
+			self.gui.show_warning('Gui render on farm not implemented')
+			return
+		import qshot.sm.nuke.resubmit_comp_render as resubmit
+		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
+
+
+	#---------------------------------------------------------------------------
+	# COMMANDS
+	#---------------------------------------------------------------------------
+	def __commands(self): pass
+
+	# 2.6.9 > 3.0 fix merge:
+
+			elif entity_type == 'Take':
+			import qshot
+			import qshot.programs.dragon.paths as dragon_paths
+			paths = []
+			for e in entities:
+				takedata = qshot.compatibility.entity_dict(e)
+				drpath = dragon_paths.get_paths(**takedata)
+				drpath = dragon_paths.local_machine_hack(drpath)
+				paths.append(drpath['take_dir'])
+
+	def open_dir(self, entities):
+		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
+		page = self.window.currentPage()
+		entity_type = self.get_entity_type(entities)
+
+		if entity_type in ('Shot', 'Version','Cut'):
+			if entity_type == 'Shot' \
+			   and page.project['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
+				return
+			elif entity_type == 'Cut': # CutPage hack 38292
+				import qshot.entities.take.page.take_actions as take_actions
+				entities = [x['shot'] for x in page.get_selected_entities()]
+				take_actions.open_shot_folder(page.widget, entities)
+				return
+			missing = []
+
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			for e in entities:
+				self._command_open_dir(entity_type, e,
+				                       callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.gui.show_warning('Could not find folder\n' + missing[0])
+				else:
+					self.gui.show_warning('Could not find folders\n' + '\n'.join(missing))
+			return
+
+		if entity_type == 'Sequence':
+			paths = []
+			for e in entities:
+				paths.append('%s/footage/%s' % (e['project']['path_root'],
+				                                e['code']))
+
+		elif entity_type == 'Take':
+			import qshot
+			import qshot.programs.dragon.paths as dragon_paths
+			paths = []
+			for e in entities:
+				takedata = qshot.compatibility.entity_dict(e)
+				drpath = dragon_paths.get_paths(**takedata)
+				drpath = dragon_paths.local_machine_hack(drpath)
+				paths.append(drpath['take_dir'])
+
+		else:
+			paths = [e['path_root'] for e in entities]
+			paths = [p for p in paths if p]
+
+		if not paths:
+			self.show_error('The root folder has not been set for any of the selected items')
+			return
+
+		missing = []
+		for path in paths:
+			if os.path.exists(path):
+				if path.startswith('//'):
+					path = path.replace('/','\\')
+				os.startfile(path)
+			else:
+				missing.append(path)
+
+		if missing:
+			self.show_error('Could not find\n.%s' % '\n'.join(missing))
+
+	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
+		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)x
+
+"""
 
 if __name__=='__main__':
 	import time

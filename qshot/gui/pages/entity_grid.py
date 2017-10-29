@@ -174,9 +174,10 @@ class PageGrid(qgrid_controller.Controller):
 				self.LOADER.reload17(caller='validation failed')
 				return
 		result = self.appx.set_value(entity_type = rows[0]['entity_type'],
-		                            ids = [d['id'] for d in rows],
-		                            key = column,
-		                            value = value)
+		                             ids = [d['id'] for d in rows],
+		                             key = column,
+		                             value = value,
+		                             return_type='dict')
 
 		# Move this to app: Returning only the changed columns AS WELL AS any
 		# other affected columns - eg frames/seconds when changing cut_in/out
@@ -296,11 +297,7 @@ class GridInject(object):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
 		# Only used by ConfigPage, ProjectPage at this point
-		import qshot.api.entitylist as entitylist # lazy import
 		self.__log.debug('')
-
-		#import copy
-		#rows = copy.deepcopy(rows) # seriously? NO, NIGGAH
 
 		if not isinstance(rows, (list,tuple)):
 			raise TypeError('39238: Expected list')
@@ -309,8 +306,11 @@ class GridInject(object):
 			raise TypeError('Elements of rows have different types')
 
 		if any([isinstance(x, dict) for x in rows]):
-			# hmmm... not sure at all here we should cast to Entity, but do it here for now
-			rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
+			if qshot.QGRID_ENTITY:
+				# by default, row data is just list of dicts. But we support
+				# EntityList as well
+				import qshot.api.entitylist as entitylist # lazy import
+				rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
 
 		ids = [x['id'] for x in rows]
 		if selectRows is True:
