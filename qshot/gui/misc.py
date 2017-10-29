@@ -1152,7 +1152,7 @@ def runPageTest(window):
 	setPage('Shot')
 	#setPage('Take')
 	setPage('Version')
-	setPage(qshot.ASSETFILE)
+	setPage(qshot.constants.GALLERY)
 	setPage('Movie')
 
 def runClickTest(window, clicks=100, doubleClick=False):

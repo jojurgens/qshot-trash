@@ -88,7 +88,7 @@ def find(entity_type,
 		conditions['operator'] = 'all'
 
 	if project in (qshot.NO_VALUE, 0, -1, ''):
-		raise qshot.ArgumentError('project')
+		raise ArgumentError('project')
 	elif project and project not in ('NO_PROJECT', 'qvisten_assets',
 	                                 'qvisten_characters', 'qvisten_stopmotion'):
 		# Add the project argument to filters or conditions. Note that if neither
@@ -169,7 +169,7 @@ def _check_arguments(magic, qq_linked, custom_filters, kwargs):
 		qq_linked = qq_linked or magic.pop('qq_linked', None)
 
 		if custom_filters and 'custom_filters' in magic:
-			raise qshot.FilterError('custom_filters')
+			raise FilterError('custom_filters')
 		custom_filters = custom_filters or magic.pop('custom_filters', None)
 	return magic, qq_linked, custom_filters
 
@@ -193,7 +193,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 
 	elif isinstance(magic, (int, long)):
 		if fancyfilters or conditions or text_search:
-			raise qshot.ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
+			raise ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
 		return ['id','is',magic], None, None
 
 	elif isinstance(magic, dict):
@@ -220,11 +220,11 @@ def _sanitize_find_arguments(args):
 		# Just ensuring that no old deprecated arguments have snuck in.
 		# It's probably safe to remove this now.
 		if k in args['kwargs']:
-			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
+			raise ArgumentError("Deprecated argument: '%s'" % k)
 
 	for k,v in args.items():
 		if v == -1:
-			raise qshot.ArgumentError('-1')
+			raise ArgumentError('-1')
 		if v==NULL:
 			args.pop(k)
 	return args
@@ -245,7 +245,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 		projectcache = api_cache.ProjectCache()
 		project = projectcache.get(project)
 	if not project:
-		raise qshot.FilterError('project')
+		raise FilterError('project')
 
 	project_condition = {'operator': 'all',
 	                     'conditions': [['project_id', 'is', project['id']]]}

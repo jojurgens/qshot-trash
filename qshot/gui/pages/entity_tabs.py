@@ -19,12 +19,13 @@ import qshot.lib.spyder.icon_manager as ima
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+_GALLERY = qshot.constants.GALLERY
 
 TABNAMES = {
     'explore': 'fileBrowser',
     'version': 'Version',
     'shot': 'Shot',
-    'gallery': qshot.ASSETFILE,
+    'gallery': _GALLERY,
     'task': 'Task',
     'shotcards': 'ShotCards',
     'smcuts': 'SmCuts',
@@ -780,7 +781,7 @@ class TabConfig(object):
 			TABS.append([TABNAMES['version'], self._addLinkedVersionsTab])
 
 		# Gallery
-		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', qshot.ASSETFILE)\
+		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
 		   and not (pageType=='Shot' and STOPMOTION):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
 
@@ -799,7 +800,7 @@ class TabConfig(object):
 ##			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
 
 		# LinkedTasks
-		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', qshot.ASSETFILE, 'Task'):
+		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
 			TABS.append([TABNAMES['task'], self._addLinkedTasksTab])
 
 		# ShotCards
@@ -875,7 +876,7 @@ class TabConfig(object):
 		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
-		title = ['Gallery',' Related Images '][self.parentPageType==qshot.ASSETFILE]
+		title = ['Gallery',' Related Images '][self.parentPageType==_GALLERY]
 		self.daddy.addLazyTab(AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self.parentPageType)
@@ -900,7 +901,7 @@ class TabConfig(object):
 
 	def _addLinkedTasksTab(self):
 		self.daddy.addLazyTab(LinkedTasksTab, 'Task',
-				              ['Tasks','Related Tasks'][self.parentPageType in (qshot.ASSETFILE, 'Task')],
+				              ['Tasks','Related Tasks'][self.parentPageType in (_GALLERY, 'Task')],
 				              qicons2.shotgun.Task.getQIcon())
 
 	def _addSmCutsTab(self):
@@ -1303,7 +1304,7 @@ class LinkedTasksTab(EntityTab):
 			return
 		records = None
 
-		if page_type==qshot.ASSETFILE:
+		if page_type==_GALLERY:
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
 				self.content.clear()

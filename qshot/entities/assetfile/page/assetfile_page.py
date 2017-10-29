@@ -62,7 +62,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		currentEntities = self.PAGEDADDY.current_entities
 		if currentEntities: # self.config_page['is_subtab']
 			entity_type = currentEntities[0]['entity_type']
-			if entity_type==qshot.ASSETFILE:
+			if entity_type==qshot.constants.GALLERY:
 				# show related images (other items belonging to the same entity as the selected one)
 				link_type = currentEntities[0]['link_type']
 				link_id_column = link_type.lower()+'_id'
@@ -122,7 +122,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		return conditions
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = qshot.ASSETFILE
+	page_type = qshot.constants.GALLERY
 	_loadManagerClass = GalleryLoadManager
 	_config_overrides = {
 	    'classes': {

@@ -64,7 +64,7 @@ class CreateThumbnailFilmstrip(object):
 
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 
-		if self.entity_type == qshot.ASSETFILE and not self.is_movie:
+		if self.entity_type == qshot.constants.GALLERY and not self.is_movie:
 			self.create_filmstrip = False
 
 		if self.entity_type=='Version':
@@ -131,21 +131,21 @@ class CreateThumbnailFilmstrip(object):
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
 
-		if x == (0,0,0):			
+		if x == (0,0,0):
 			# todo: Some kind of error reporting here
-			qshot.PRINT('FAIL: %s' % self.entity)	
+			qshot.PRINT('FAIL: %s' % self.entity)
 		else:
 			self.gapsize, self.frames, self.framenums = x
-	
+
 			#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
 			self.entry = ent.thumbnail.copy()
 			self.entry.update({'source': self.path,
 				               'ext': self.ext})
-	
+
 			if self.entity_type=='Version':# 2.6.6 gfs
 				self.entry.update({'source_in': ent.source_in,
 					               'source_out': ent.source_out})
-	
+
 			if self.create_thumbnail:
 				self.entry.update({
 					'thumbnail_path':    self.path_thumbnail,
@@ -155,7 +155,7 @@ class CreateThumbnailFilmstrip(object):
 					't-rev': qshot.__detailed_version__})
 				#'thumbnail_source_date':
 				#'thumbnail_source_modified': None,
-	
+
 			if self.create_filmstrip:
 				self.entry.update({
 					'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
@@ -165,9 +165,9 @@ class CreateThumbnailFilmstrip(object):
 					'filmstrip_framenums': self.framenums,
 					'filmstrip_created_at': datetime.datetime.now(),
 					'f-rev': qshot.__detailed_version__})
-		
+
 			if not lazy:
-				self.main() 
+				self.main()
 
 	def main(self):
 		if self.create_filmstrip and len(self.frames) > 1:
@@ -219,7 +219,7 @@ class CreateThumbnailFilmstrip(object):
 		if self.entity_type=='Version':
 			path = Path(path or ent.pathXX())
 			ext = ext or Path(ent.pathXX()).ext[1:]
-		elif self.entity_type==qshot.ASSETFILE:
+		elif self.entity_type==qshot.constants.GALLERY:
 			path = Path(self.entity.path)
 			ext = path.ext[1:]
 		return path, ext.lower()

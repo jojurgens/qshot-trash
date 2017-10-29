@@ -306,13 +306,13 @@ def move_thumbnails(entity_type, projectname=''):
 DRY_RUN = False
 if __name__=='__main__':
 	# Do not have projectname: 'Project','User',
-	move_thumbnails(qshot.ASSETFILE)
-	for etype in ('Asset', qshot.ASSETFILE, 'Sequence', 'Version'):
+	move_thumbnails(qshot.constants.GALLERY)
+	for etype in ('Asset', qshot.constants.GALLERY, 'Sequence', 'Version'):
 		move_thumbnails(etype, 'pelle2')
 	#for etype in ('PublishEvent', 'ProjectFile'):
 		#move_thumbnails(etype, '')
 ##	for pname in ['odd', 'elias','hakkebakke','solan3']:
-##		for etype in ('Asset', qshot.ASSETFILE, 'Sequence', 'Version'):
+##		for etype in ('Asset', qshot.constants.GALLERY, 'Sequence', 'Version'):
 ##			print '-'*150
 ##			print etype, pname
 ##			move_thumbnails(etype, pname)

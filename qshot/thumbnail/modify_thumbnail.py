@@ -81,7 +81,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				# that was used previously
 				fit = thumb_db.get('thumbnail_fit')
 
-		
+
 
 		# 2.6.6 gfs
 		ext = os.path.splitext(ent.path)[1][1:].lower()
@@ -90,14 +90,14 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			RESULT.append(x)
 			continue
 		# /2.6.6 gfs
-		
+
 		# old 3.0 code:
 		"""
-		if ent['entity_type'] == qshot.ASSETFILE:
+		if ent['entity_type'] == qshot.constants.GALLERY:
 			source = Path(ent['path'])
 			if not source.exists():
 				source = Path(ent['path_origin'])
-			args = {'entity_type': qshot.ASSETFILE,
+			args = {'entity_type': qshot.constants.GALLERY,
 			        'projectname': ent['projectname'],
 			        'entity_id':   ent['id'],
 			        'source':      source,

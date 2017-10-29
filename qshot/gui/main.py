@@ -459,7 +459,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Control+Alt+N', lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
 		    ('Control+Alt+V', lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
 		    ('Control+Alt+K', lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
-		    ('Control+Alt+G', lambda: self.setPage(qshot.ASSETFILE, self.project), 'Go to Gallery page'),
+		    ('Control+Alt+G', lambda: self.setPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),

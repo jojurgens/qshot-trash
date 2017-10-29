@@ -685,7 +685,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
 			addWidth=100
-		elif entity_type==qshot.ASSETFILE \
+		elif entity_type==qshot.constants.GALLERY \
 		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
 			addWidth = self.ADD_WIDTH_FUCKER
 		elif entity_type == 'Sequence' \
@@ -1130,7 +1130,7 @@ if 1:
 			_draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if rowDataX.get('entity_type')==qshot.ASSETFILE and VIEW_TYPE=='boxView':
+		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:

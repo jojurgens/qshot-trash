@@ -16,7 +16,7 @@ _LOGNAME = get_logname(__file__)
 
 
 class ToolBar(tb3.ToolBar):
-	page_type = qshot.ASSETFILE
+	page_type = qshot.constants.GALLERY
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
@@ -452,7 +452,7 @@ class GalleryStatusCombo(IconCheckBoxCombo):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	widget = ToolBar(None,
-	                 page_type=qshot.ASSETFILE,
+	                 page_type=qshot.constants.GALLERY,
 	                 project='knutsen',
 	                 config_page={'is_subtab': False,
 	                              'project': {u'code': u'knutsen',
@@ -461,7 +461,7 @@ if __name__=='__main__':
 	                                          u'project_type': u'Feature Film',
 	                                          u'status': u'Active'},
 	                              'debug': True,
-	                              'page_type': qshot.ASSETFILE})
+	                              'page_type': qshot.constants.GALLERY})
 
 	def on_filters_changed():
 		filters = widget.get_filters()

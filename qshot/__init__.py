@@ -495,6 +495,13 @@ def crashprint(category, text):
 
 
 # CONSTANTS
+
+
+# Refactoring Assetfile; Asset.files etc
+# The table and properties will be renamed eventually
+ASSETFILE = 'Assetfile'
+GALLERY_FILES = 'files'
+
 class _Constants:
 	# The following may seem pointless, but it's to make it easier to search through
 	# 100 000 lines of code to find places where the framerate is set explicitely
@@ -502,9 +509,9 @@ class _Constants:
 	FPS_24 = 24
 	FPS_25 = 25
 	FPS_30 = 30
+	GALLERY = ASSETFILE
+	GALLERY_FILES = GALLERY_FILES
 constants = _Constants()
-
-
 
 
 import datetime

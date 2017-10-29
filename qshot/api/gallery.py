@@ -34,6 +34,7 @@ def _log(level, text, verbosity, start_time=0):
 
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
+_GALLERY = qshot.constants.GALLERY
 
 def __qshot_3_0(): pass
 
@@ -41,7 +42,7 @@ def find(fancyfilters=None, conditions=None, show_latest_version=False,
          query_name='q::api.gallery.find'):
 	tm = time.time()
 
-	find = api.find(qshot.ASSETFILE, fancyfilters=fancyfilters,
+	find = api.find(_GALLERY, fancyfilters=fancyfilters,
 	                conditions=conditions, query_name=query_name)
 	result = find.execute(True)
 
@@ -244,7 +245,7 @@ def create(entity, dropped,
 			if 1:
 				thumbnail_source = _get_thumbnail_source(f, record, filetype, start_time, verbosity)
 
-				args = dict(entity_type = qshot.ASSETFILE,
+				args = dict(entity_type = _GALLERY,
 				            entity_id = record.id,
 				            projectname = projectname,
 				            source = thumbnail_source,
@@ -540,7 +541,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			thumbnail_source_copy = \
-			    shame.copy_source_image_th25(qshot.ASSETFILE,
+			    shame.copy_source_image_th25(_GALLERY,
 			                                 record.projectname, record.id, thumbnail_source)
 			thumb['thumbnail_source'] = thumbnail_source_copy
 
@@ -548,7 +549,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = shame.copy_source_image_th25(qshot.ASSETFILE,
+			source_copy = shame.copy_source_image_th25(_GALLERY,
 			                                           record.projectname, record.id, f)
 			record.path = source_copy
 			#if is_local(f):
@@ -557,7 +558,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 	else:
 		# copy file to cache
 		_log(2, '_do_copy_source_image()', verbosity, start_time)
-		source_copy = shame.copy_source_image_th25(qshot.ASSETFILE,
+		source_copy = shame.copy_source_image_th25(_GALLERY,
 		                                           record.projectname, record.id, f)
 		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
 		if is_local(f):

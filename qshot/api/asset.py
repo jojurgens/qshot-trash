@@ -70,7 +70,7 @@ def create(code    = '',
 
 	ENTITY = m.Asset(**ARGS)
 	ENTITY.add_to_session()
-
+	qshot.constants.GALLERY
 	if commit:
 		ENTITY.commit()
 		AssetCache.clear()
