@@ -171,7 +171,7 @@ class ChangeList(QtGui.QMainWindow):
 	def getFilters(self):
 		project, entity_type = self.toolbar.whatCombo.currentText().split(' ') # not in use
 		filters = {
-		    'columns': [x.code for x in self.toolbar.filterCombo.checkedData()],
+		    'columns': [x.code for x in self.toolbar.selectColumnCombo.checkedData()],
 		    'project': project,
 		    'entity_type': entity_type,
 		    'searchText': self.toolbar.f_text.text(),
@@ -180,12 +180,17 @@ class ChangeList(QtGui.QMainWindow):
 
 	def filterRows(self):
 		filters = self.getFilters()
-		self.grid.load(self.data, **filters)
+		columnNames = [x.data['qs_key']
+		               for x in self.toolbar.selectColumnCombo.checkedData()]
+		self.grid.load(self.data, columnNames, **filters)
 
 	def load(self, *x):
 		self._log.critical('CLEAR_LOG')
 		what = self.toolbar.whatCombo.currentText()
-		columns = [x.code for x in self.toolbar.filterCombo.checkedData()]
+		#columns = [x.code for x in self.toolbar.selectColumnCombo.checkedData()]
+		columns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
+		if not columns:
+			columns = appconfig.SYNC_COLUMNS2
 		project, entity_type = what.split(' ') # not in use
 
 		if not what:
@@ -227,7 +232,9 @@ class ChangeList(QtGui.QMainWindow):
 				QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry',
 				                              message, QtGui.QMessageBox.Ok)
 		else:
-			self.grid.load(self.data, columns,
+			# def load(self, data, columnNames, searchText, changesOnly, **swallow):
+			self.grid.load(self.data,
+			               columnNames = [x['qs_key'] for x in columns],
 			               searchText = self.toolbar.f_text.text(),
 			               changesOnly = self.toolbar.w_changesOnly.isChecked())
 
@@ -246,6 +253,8 @@ class ChangeList(QtGui.QMainWindow):
 			changes = self.grid.selectedData()
 		change_columns = sorted(set([x['qs_key'] for x in changes]))
 
+		syncColumns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
+
 		if appconfig.SHOW_QUESTIONS:
 			if direction == 'sync_to_project':
 				if selectedOnly:
@@ -263,31 +272,31 @@ class ChangeList(QtGui.QMainWindow):
 					message = ('This will update Qshot with values from the currently open '
 						       'Microsoft Project file. Changes can NOT be undone.\n\n')
 
-			message += ('The following columns will be updated: %s\n\n'
-			            'Are you sure you want to continue?')
+##			message += ('The following columns will be updated: %s\n\n'
+##			            'Are you sure you want to continue?')
 
-			if direction == 'sync_to_project':
-				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
-								    if x[0] in ('both','to_ms')]
-			else:
-				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
-								    if x[0] in ('both','to_qs')]
-
-			syncable_columns_in_changelist = [x for x in syncable_columns if x in change_columns]
-			if direction=='sync_to_project':
-				syncable_columns_in_changelist = \
-				    appconfig.map_column_names('sync_to_project', syncable_columns_in_changelist)
-
-			if not syncable_columns_in_changelist:
-				direction = 'Qshot to Project' if direction == 'sync_to_project' else 'Project to Qshot'
-				syncable_column_names = appconfig.map_column_names('sync_to_project', syncable_columns)
-				message = ('No syncable columns selected.\nFor syncing from {0}, these are: {1}'\
-						   .format(direction, ', '.join(syncable_column_names)))
-				self.appx.gui.show_warning(message, title='Nothing to do here')
-				return
+##			if direction == 'sync_to_project':
+##				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
+##								    if x[0] in ('both','to_ms')]
+##			else:
+##				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
+##								    if x[0] in ('both','to_qs')]
+##
+##			syncable_columns_in_changelist = [x for x in syncable_columns if x in change_columns]
+##			if direction=='sync_to_project':
+##				syncable_columns_in_changelist = \
+##				    appconfig.map_column_names('sync_to_project', syncable_columns_in_changelist)
+##
+##			if not syncable_columns_in_changelist:
+##				direction = 'Qshot to Project' if direction == 'sync_to_project' else 'Project to Qshot'
+##				syncable_column_names = appconfig.map_column_names('sync_to_project', syncable_columns)
+##				message = ('No syncable columns selected.\nFor syncing from {0}, these are: {1}'\
+##						   .format(direction, ', '.join(syncable_column_names)))
+##				self.appx.gui.show_warning(message, title='Nothing to do here')
+##				return
 
 		if appconfig.SHOW_QUESTIONS:
-			message = message % ', '.join(syncable_columns_in_changelist)
+##			message = message % ', '.join(syncable_columns_in_changelist)
 
 			reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
 						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -397,13 +406,14 @@ class Grid(Controller):
 		                           APPX = appx,
 		                           columnConfig = columns)
 
-	def load(self, data, columns, searchText, changesOnly, **swallow):
+	def load(self, data, columnNames, searchText, changesOnly, **swallow):
+		assert all([isinstance(x, basestring) for x in columnNames])
 		self.data = data
 		filtered = []
 		for row in self.data:
 			if changesOnly and not row.change:
 				continue
-			if row['qs_key'] not in columns:
+			if row['qs_key'] not in columnNames:
 				continue
 			if searchText:
 				from qshot.api.shot import shot_searchstring
@@ -479,20 +489,22 @@ class ToolBar(QtGui.QWidget):
 		layout.addWidget(self.reloadButton)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
-		self.filterCombo = checkBoxCombo2015.setup(self, None)
-		self.filterCombo.setMinimumWidth(220)
-		self.filterCombo.checkStateChanged.connect(self.load)
-		layout.addWidget(self.filterCombo)
-		setTip(self.filterCombo, _TIPS.filterCombo)
+		self.selectColumnCombo = checkBoxCombo2015.setup(self, None)
+		self.selectColumnCombo.setMinimumWidth(220)
+		self.selectColumnCombo.checkStateChanged.connect(self.load)
+		layout.addWidget(self.selectColumnCombo)
+		setTip(self.selectColumnCombo, _TIPS.selectColumnCombo)
 
-		checkBoxData = [{'code':x[1],
-				         'name': x[3],
-				         'checked': True,
-				         'shorttext': x[4]}
-				        for x in ms_sync.appconfig.SYNC_COLUMNS]
+##		checkBoxData = [{'code':x[1],
+##				         'name': x[3],
+##				         'checked': True,
+##				         'shorttext': x[4]}
+##				        for x in ms_sync.appconfig.SYNC_COLUMNS]
+##		zip
+		checkBoxData = ms_sync.appconfig.SYNC_COLUMNS2
 		self._filterCombo_setData_afterShow = checkBoxData
 		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
-		self.filterCombo.addItems(checkBoxData)
+		self.selectColumnCombo.addItems(checkBoxData)
 
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
 				                         QtGui.QSizePolicy.Minimum))
@@ -584,8 +596,7 @@ class _TIPS:
 		            "To only sync specific rows, right click them.")
 	setWhatCombo = 'This is completely useless. Syncing currently only works with Kutoppen'
 	reload       = 'Reload data from MsProject'
-	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
-	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
+	selectColumnCombo  = 'Limit which columns are shown. Only selected columns will be synced'
 
 
 import re

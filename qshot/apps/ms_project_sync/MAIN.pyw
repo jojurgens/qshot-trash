@@ -79,11 +79,13 @@ def launch(parent=None, splashscreen=None):
 	if splashscreen is not None:
 		splashscreen.hide()
 		splashscreen.deleteLater()
+
 	timing['load'] = round(time.time()-timing['tm'], 2)
 	timing['total'] = timing['import'] + timing['build'] + timing['load']
 	timing['text'] = 'import: {import}, build: {build}, load: {load}, total: {total}'.format(**timing)
 	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (appconfig.NAME[0],
 	                                               qshot.__detailed_version__, timing['text']))
+
 	if hasattr(gui, '_errorMessage'):
 		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')
 		del(gui._errorMessage)
@@ -91,4 +93,4 @@ def launch(parent=None, splashscreen=None):
 
 if __name__=='__main__':
 	appx, gui = launch(None, _splashscreen)
-	appx.exec_()
+	appx.gui._GUI_exec_()

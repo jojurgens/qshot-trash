@@ -89,9 +89,8 @@ class MsSyncApp(qshot.core.Application):
 		# Match the two sets of tasks to each other, and identify matches, Qshot orphans and MsProject orphans
 		self.tasklist.main()
 		self.tasklist.diff(columns=columns, error_callback=self._on_fail)
-		changes = [x for x in self.tasklist.changes]
 		self.gui.setArrowCursor()
-		return changes
+		return self.tasklist.changes
 
 	def _on_fail(self, message, error):
 		self._log.debug('')

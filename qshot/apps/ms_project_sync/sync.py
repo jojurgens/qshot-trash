@@ -28,6 +28,7 @@ import qshot.sql.model as m
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
+HOURS_PER_DAY = 7.5 # dbconfig
 
 t1 = '0   '
 t1 = '1      '
@@ -208,17 +209,19 @@ class MsToQshot(TaskList):
 	def diff(self, columns=None, error_callback=None):
 		debug, info = self._log.debug, self._log.info
 		self.changes = []
-		if columns:
-			sync_columns = [x for x in appconfig.SYNC_COLUMNS if x[1] in columns]
-			debug('Syncing colummns %s' % ','.join(columns))
-		else:
-			sync_columns = appconfig.SYNC_COLUMNS
-		self._log.info('Get ms/qs diff on %i columns' % len(sync_columns))
+		if not columns:
+##			sync_columns = [x for x in appconfig.SYNC_COLUMNS if x[1] in columns]
+##			debug('Syncing colummns %s' % ','.join(columns))
+##		else:
+			columns = [x['qs_key'] for x in appconfig.SYNC_COLUMNS2]
 
-		self._different = dict((x[1],{}) for x in sync_columns)
-		self._same = dict((x[1],{}) for x in sync_columns)
+		self._log.info('Get ms/qs diff on %i columns' % len(columns))
+
+##		self._different = dict((x,{}) for x in columns)
+##		self._same = dict((x,{}) for x in columns)
 
 		if self.entity_type == 'Shot':
+			raise NotImplemented('sync shots')
 			for ms_task in self.ms_tasks.values():
 				if not hasattr(ms_task, 'SEQUENCE_SHOT_TASKS'):
 					continue
@@ -238,26 +241,26 @@ class MsToQshot(TaskList):
 				info('diff %s' % qs_task.code)
 				if break_:
 					break
-				SOME_FUCKED_UP_EVENTS_BUG = [
-					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-				SYNC_COLUMNS = [
-				    ('to_ms', 'time',        'worked',      'ActualWork',    'Actual Work',   'actual'),
-				    ('to_ms', 'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
-				    ('to_ms', 'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
-				    ('to_ms', 'float',       'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
-				    ('to_ms', 'floatstr',    'worked',      'Text11',        'Days Worked',   'worked'),
-				    ('to_ms', 'floatstr',    'status',      'Text6',         'Status',        'status'),
-				    ('both',  'int',         'priority',    'Priority',      'Priority',      'prio'),
-				    ('both',  'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'user')
-				    ]
-				#('to_ms', 'int',         'id',          'Text2',         'Task ID',       'task_id'),
-				#('to_ms', 'time',        'bid/adjust',  'Work',          'Work',          'bid'),
+##				SOME_FUCKED_UP_EVENTS_BUG = [
+##					qs_task.start_date, qs_task.due_date, qs_task.usernames]
+##				SYNC_COLUMNS = [
+##				    #('to_ms', 'time',        'worked',      'ActualWork',    'Actual Work',   'actual'),
+##				    ('to_ms', 'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
+##				    ('to_ms', 'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
+##				    ('to_ms', 'float',       'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
+##				    ('to_ms', 'floatstr',    'worked',      'Text11',        'Days Worked',   'worked'),
+##				    ('to_ms', 'str',         'status',      'Text6',         'Status',        'status'),
+##				    ('both',  'int',         'priority',    'Priority',      'Priority',      'prio'),
+##				    ('both',  'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'user')
+##				    ]
+##				#('to_ms', 'int',         'id',          'Text2',         'Task ID',       'task_id'),
+##				#('to_ms', 'time',        'bid/adjust',  'Work',          'Work',          'bid'),
 
-				for direction, datatype, qs_key, ms_key, x, xx in SYNC_COLUMNS:
-					if datatype != 'int':
-						continue
-					result = self._do_attr(datatype, ms_task, ms_key,
-					                       qs_task, qs_key, error_callback)
+				for column in columns:
+##					if datatype !='time':#not in ('floatstr','int'):
+##						continue
+					result = self._do_attr(column['datatype'], ms_task, column['ms_key'],
+					                       qs_task, column['qs_key'], error_callback)
 			self.changes = sorted(self.changes,
 			                      key=lambda x: (x.qs_task.code.lower(), x.qs_key))
 
@@ -286,25 +289,41 @@ class MsToQshot(TaskList):
 			return 0
 		return days * 60 * 7.5
 
+##class SyncToProject(object):
+##	_log = _loggers.register_logger(_LOGNAME+'.SyncToProject')
+##	def __init__(self, changes, lazy=False):
+##		self.changes = changes
+##		self._messages = {'change_entries': [],
+##		                  'message': '',
+##		                  'result': None}
+##		if not lazy:
+##			self.sync()
 
-	def sync_to_project(self, columns=None, changes=None):
+	def sync_to_project(self, changes=None):
 		tm = time.time()
-		import qshot.api as api
+		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
+		#columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
+
 		changes = changes or self.changes
-		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
+		# Stupid: Since data is passed to this method by the gui, we're actually
+		# getting the grid data dicts. We've just added them to the grid data for
+		# the time being
+		# Oh, and this isn't ALWAYS the case - appearently only when doing
+		# Sync Selected. Buggeti Bug
+		if all([isinstance(x, dict) for x in changes]):
+			changes = [x['_compare'] for x in changes]
+
 		self._messages = {'change_entries': [],
 		                  'message': '',
-		                  'columns': columns,
+		                  #'columns': columns,
 		                  #'activity': None,
 		                  #'updates': UPDATES,
 		                  'result': None
 		                  }
 		change_entries = self._messages['change_entries']
 
-		# Stupid: Since data is passed to this method by the gui, we're actually
-		# getting the grid data dicts. We've just added them to the grid data for
-		# the time being
-		changes = [x['_compare'] for x in changes]
+		self._log.critical('CLEAR_LOG')
+		info('Syncing %s change entries to Project' % len(changes))
 
 		for i, entry in enumerate(changes):
 			if not entry.change:
@@ -328,8 +347,9 @@ class MsToQshot(TaskList):
 				# value is float, but is applied to a Text column
 				# please email georg@qvisten.no for anexplanation
 				setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value))
-			else:
-				setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
+			elif entry.datatype=='float':
+				#setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value).replace('.',','))
+				setattr(entry.ms_task.obj, entry.ms_key, '2,2')
 
 			setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
 			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
@@ -346,28 +366,31 @@ class MsToQshot(TaskList):
 		# Stupid: Since data is passed to this method by the gui, we're actually
 		# getting the grid data dicts. We've just added them to the grid data for
 		# the time being
-		# Oh, and this isn't ALWAYS the case - appearently only when doing Sync Selected. Buggeti Bug
+		# Oh, and this isn't ALWAYS the case - appearently only when doing
+		# Sync Selected. Buggeti Bug
 		if all([isinstance(x, dict) for x in changes]):
 			changes = [x['_compare'] for x in changes]
+
+		self._messages = {'change_entries': [],
+		                  'message': '',
+		                  'activity': None,
+		                  'updates': UPDATES,
+		                  'result': None}
+		change_entries = self._messages['change_entries']
 
 		self._log.critical('CLEAR_LOG')
 		info('Syncing %s change entries to Qshot' % len(changes))
 
 		taskchanges = odict()
 		UPDATES = {}
-		self._messages = {'change_entries': [],
-		                  'message': '',
-		                  'activity': None,
-		                  'updates': UPDATES,
-		                  'result': None}
-
-		change_entries = self._messages['change_entries']
 		attrs = []
 		for entry in changes:
+			if not entry.change:
+				entry
+				continue
 			if entry.qs_key=='usernames':
 				continue
-			#if entry['qs_key'] not in ('priority','usernames'):
-			#	continue
+
 			UPDATES.setdefault(entry['qshot_task_id'],
 			                   {'entity_type': 'Task',
 			                    'id': entry['qshot_task_id'],
@@ -381,13 +404,15 @@ class MsToQshot(TaskList):
 			# a text string for Ms.ResourceNames and an entity for Qs.user - or
 			# minutes for Ms worked values, and number of days for equivalent Qs
 			# values.
+			#
+			# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
+			# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
 			old_qs_value = (entry.resolved_qs.res_value_qs
 			                if entry.resolved_qs else '')
 			new_qs_value = (entry.resolved_ms.res_value_qs
 			                if entry.resolved_ms else '')
 
 
-			# TODO: Sync User records, not just usernames
 			update_entry[entry.qs_key] = new_qs_value
 
 			change_entries.append(u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
@@ -401,7 +426,7 @@ class MsToQshot(TaskList):
 			#entry.messages'] = change_entries[-1]
 
 
-		# ok, now set the users - must mega fix this Task.user setting mess
+		# Ok, now set the users - must mega fix this Task.user setting mess
 		user_changes = [x for x in changes if x.qs_key=='usernames']
 		if user_changes:
 			task_ids = set([x.qshot_task_id for x in changes])
@@ -439,22 +464,69 @@ class MsToQshot(TaskList):
 			print 'No changes'
 
 
+def floatstr(value, ndigits=1, remove_zero=True):
+	text = str(round(value, ndigits))
+	if remove_zero and text.endswith('.0'):
+		text = str(int(value))
+	return text
+
 class ResolvedValue(object):
-	def __init__(self, ms_key, qs_key, value):
+	def __init__(self, datatype, ms_key, qs_key, value, original_qs_timevalue=None):
 		self.ms_key = ms_key
 		self.qs_key = qs_key
+		self.datatype = datatype
+		self.original_qs_timevalue = original_qs_timevalue
 		# temp calling attrs res_value_ms/qs to make easier to search for in code
+		if datatype=='floatstr':
+			# Float shown in text field. Perhaps this should be resolved when
+			# reading from Project, but anyway...
+			if isinstance(value, basestring):
+				if value=='':
+					value = 0.0
+				else:
+					value = float(value.strip().replace(',','.'))
+
 		if qs_key=='usernames':
 			self.res_display_qs = value.shortname
 			self.res_display_ms = value.ms_project_name
 			self.res_value_ms = value.ms_project_name
 			self.res_value_qs = value
+
+		elif datatype == 'time':
+			self.res_value_ms = self.res_value_qs = value
+
+			hours = value / 60
+			days  = hours / HOURS_PER_DAY
+			if value==0:
+				text = '0'
+			else:
+				text = ('%s min (%sh/%sd)'
+				        % (floatstr(value), floatstr(hours), floatstr(days)))
+			self.res_display_ms = self.res_display_qs = text
+##			if original_qs_timevalue:
+##				# Qshot time values are converted from days to minutes
+##				valuestr_qs = str(value)
+##				if valuestr_qs.endswith('.0'):
+##					valuestr_qs = int(value)
+##				if str(original_qs_timevalue).endswith('.0'):
+##					original_qs_timevalue = int(original_qs_timevalue)
+##				self.res_display_qs = '%s min (%s d)'  % (valuestr_qs, original_qs_timevalue)
+##			else:
+##				self.res_display_qs = 'ANAL'
+
 		elif isinstance(value, (int,long,float) or value is None):
 			self.res_display_ms = self.res_display_qs = str(value)
 			self.res_value_ms = self.res_value_qs = value
+
 		else:
 			self.res_display_ms = self.res_display_qs = \
 			    self.res_value_ms = self.res_value_qs = value
+
+		if self.res_display_ms.endswith('.0'):
+			self.res_display_ms = self.res_display_ms.replace('.0', '')
+		if self.res_display_qs.endswith('.0'):
+			self.res_display_qs = self.res_display_ms.replace('.0', '')
+
 		self.ms = {'key': ms_key,
 		           'value': self.res_value_ms,
 		           'display': self.res_display_ms}
@@ -548,13 +620,22 @@ class Compare(object):
 
 	def _compare(self, datatype, ms_key, qs_key, ms_value, qs_value):
 		log = self._log
-		if datatype=='int':
-			# Numbers can't be empty in MsProject, and we don't allow it in Qshot
-			# either - I think (check model for all task columns)
+		if datatype in ('int', 'floatstr','float'):
+			# Numbers can't be empty in MsProject, and we shouldn't allow it in
+			# Qshot either - but at the moment, some columns allow NULL
 			if qs_value in ('',None):
 				qs_value = 0
-		resolved_ms = ResolvedValue(ms_key, qs_key, ms_value)
-		resolved_qs = ResolvedValue(ms_key, qs_key, qs_value)
+		resolved_ms = ResolvedValue(datatype, ms_key, qs_key, ms_value)
+		resolved_qs = ResolvedValue(datatype, ms_key, qs_key, qs_value)
+		return {'resolved_ms': resolved_ms,
+		        'resolved_qs': resolved_qs}
+
+
+	def _compare_time(self, ms_key, qs_key, ms_value, qs_value):
+		log = self._log
+		qs_value_to_minutes = qs_value * 7.5 * 60
+		resolved_ms = ResolvedValue('time', ms_key, qs_key, ms_value)
+		resolved_qs = ResolvedValue('time', ms_key, qs_key, qs_value_to_minutes, qs_value)
 		return {'resolved_ms': resolved_ms,
 		        'resolved_qs': resolved_qs}
 
@@ -569,7 +650,7 @@ class Compare(object):
 		if ms_value:
 			userentity = self._users['by_ms_name'].get(ms_value.lower())
 			if userentity:
-				resolved_ms = ResolvedValue(ms_key, qs_key, userentity)
+				resolved_ms = ResolvedValue('entity', ms_key, qs_key, userentity)
 				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_display_ms))
 			else:
 				self._unresolved['ms_user'].append(ms_value)
@@ -583,7 +664,7 @@ class Compare(object):
 		if qs_value:
 			userentity = self._users['by_shortname'].get(qs_value.lower())
 			if userentity:
-				resolved_qs = ResolvedValue(ms_key, qs_key, userentity)
+				resolved_qs = ResolvedValue('entity', ms_key, qs_key, userentity)
 				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_display_qs))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
