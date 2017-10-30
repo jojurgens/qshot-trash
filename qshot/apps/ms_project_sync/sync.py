@@ -16,6 +16,7 @@ __all__ = ['TaskList', 'MsToQshot', '_ChangeEntry']
 import time
 import datetime as dt
 import warnings
+import pywintypes
 import qshot
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
@@ -29,6 +30,7 @@ import qshot.sql.model as m
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 HOURS_PER_DAY = 7.5 # dbconfig
+DECIMAL_POINTS = 2
 
 t1 = '0   '
 t1 = '1      '
@@ -301,7 +303,8 @@ class MsToQshot(TaskList):
 
 	def sync_to_project(self, changes=None):
 		tm = time.time()
-		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
+		log = self._log
+		#debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		#columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
 
 		changes = changes or self.changes
@@ -315,6 +318,7 @@ class MsToQshot(TaskList):
 
 		self._messages = {'change_entries': [],
 		                  'message': '',
+		                  'errors': [],
 		                  #'columns': columns,
 		                  #'activity': None,
 		                  #'updates': UPDATES,
@@ -323,18 +327,23 @@ class MsToQshot(TaskList):
 		change_entries = self._messages['change_entries']
 
 		self._log.critical('CLEAR_LOG')
-		info('Syncing %s change entries to Project' % len(changes))
+		log.info('Syncing %s change entries to Project' % len(changes))
 
 		for i, entry in enumerate(changes):
 			if not entry.change:
 				continue
-			# Each Compare object holds two resolved values: The current Ms value and
-			# the current Qs value. Each is represented by a ResolveValue instance,
-			# which holds both the Ms and Qs version of the same value - for example
-			# a text string for Ms.ResourceNames and an entity for Qs.user - or
-			# minutes for Ms worked values, and number of days for equivalent Qs
-			# values.
-			#
+			ms_key = entry.ms_key
+			_DEBUG = {'qshot_task_id': entry.qshot_task_id,
+			          'qs_key': entry.qs_key,
+			          'qshot_task_name': entry.qshot_task_name} # Rollbar
+
+			# Each Compare object holds two resolved values: The current Ms value
+			# and the current Qs value. Each is represented by a ResolveValue
+			# instance, which holds both the Ms and Qs version of the same value -
+			# for example a text string for Ms.ResourceNames and an entity for
+			# Qs.user - or minutes for Ms `worked` values, and number of days for
+			# equivalent Qs values.
+
 			# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
 			# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
 			old_ms_value = (entry.resolved_ms.res_value_ms
@@ -343,19 +352,30 @@ class MsToQshot(TaskList):
 			new_ms_value = (entry.resolved_qs.res_value_ms
 			                if entry.resolved_qs else '')
 
-			if entry.datatype=='floatstr':
-				# value is float, but is applied to a Text column
-				# please email georg@qvisten.no for anexplanation
-				setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value))
-			elif entry.datatype=='float':
-				#setattr(entry.ms_task.obj, entry.ms_key, str(new_ms_value).replace('.',','))
-				setattr(entry.ms_task.obj, entry.ms_key, '2,2')
+			if isinstance(new_ms_value, float):
+				new_ms_value = round(new_ms_value, DECIMAL_POINTS)
 
-			setattr(entry.ms_task.obj, entry.ms_key, new_ms_value)
-			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
-			                      .format('%s/%s' % (entry.qshot_task_id, entry.qshot_task_name),
-			                              '%s/%s' % (entry.qs_key, entry.ms_key),
-			                              new_ms_value, old_ms_value))
+			if entry.datatype=='floatstr':
+				# Value is float, but will be applied to a Text column.
+				# Please email georg@qvisten.no for an explanation
+				setattr(entry.ms_task.obj, ms_key, str(new_ms_value))
+			else:
+				try:
+					setattr(entry.ms_task.obj, ms_key, new_ms_value)
+				except pywintypes.com_error:
+					change_entries.append(u"CONVERSION ERROR:\nFailed to set %s (%s) to '%s' on %s"
+					                      % (ms_key, entry.qs_key, new_ms_value, entry.qshot_task_name))
+					continue
+				except Exception as err:
+					change_entries.append(u"SHIT GOT SICK (%s):\nFailed to set %s (%s) to '%s' on %s:\n%s"
+					                      % (err.__class__.__name__, ms_key, entry.qs_key, new_ms_value,
+					                         entry.qshot_task_name, unicode(err)))
+					continue
+
+			change_entries.append(u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
+		                          .format(entry.qshot_task_name,
+		                                  '%s/%s' % (entry.qs_key, ms_key),
+		                                  new_ms_value, old_ms_value))
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
@@ -374,7 +394,7 @@ class MsToQshot(TaskList):
 		self._messages = {'change_entries': [],
 		                  'message': '',
 		                  'activity': None,
-		                  'updates': UPDATES,
+		                  'updates': {},
 		                  'result': None}
 		change_entries = self._messages['change_entries']
 
@@ -382,7 +402,7 @@ class MsToQshot(TaskList):
 		info('Syncing %s change entries to Qshot' % len(changes))
 
 		taskchanges = odict()
-		UPDATES = {}
+		UPDATES = self._messages['updates']
 		attrs = []
 		for entry in changes:
 			if not entry.change:
@@ -412,7 +432,14 @@ class MsToQshot(TaskList):
 			new_qs_value = (entry.resolved_ms.res_value_qs
 			                if entry.resolved_ms else '')
 
-
+			# Shit, man - `remaining` is given in minutes in Ms and days in Qs
+			# It's currently set to minutes res_value_qs. Should maybe improve that
+			# Actually, I dont think we're supposed to sync Remaining to Qs ever,
+			# thoug it;s the same issue with a couple of other Ms columns as well.
+			if entry.qs_key=='remaining' and new_qs_value != 0:
+				new_qs_value = (new_qs_value / 60 / HOURS_PER_DAY)
+			if isinstance(new_qs_value, float):
+				new_qs_value = round(new_qs_value, DECIMAL_POINTS)
 			update_entry[entry.qs_key] = new_qs_value
 
 			change_entries.append(u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \

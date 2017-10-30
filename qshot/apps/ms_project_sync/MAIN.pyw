@@ -1,4 +1,6 @@
 import os, sys, time
+from __init__ import __version__
+
 timing = {'tm': time.time(), 'total': time.time()}
 
 if __name__=='__main__':
@@ -37,7 +39,10 @@ def launch(parent=None, splashscreen=None):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	APPX = app.MsSyncApp(parent)
+	APPX = app.MsSyncApp(parent, errorlogger='rollbar')
+
+	# TODO: Dont use classmethods on ErrorLogger class.
+	APPX._errorlogger.__class__.environment = 'MsSync-%s' % __version__
 
 	# Initialize the gui
 	gui = _gui.ChangeList(parent=None)

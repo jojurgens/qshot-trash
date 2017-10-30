@@ -1,3 +1,5 @@
+__version__ = '2.0-beta1'
+
 def launch():
 	import gui
 	return gui.launch()
