@@ -49,6 +49,7 @@ class AppRegistry(object):
 
 class Application(object):
 	__version__ = __detailed_version__
+
 	__name__ = None
 	__id__ = None
 	_log = lambda x: x
@@ -198,7 +199,6 @@ class Application(object):
 		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
 	def entity_from_path(self, path, errors='strict', caller=''):
-		# maybe all this context stuff belongs in qshot.__init__
 		import qshot.context
 		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
@@ -1109,7 +1109,7 @@ class Debug(object):
 		qshot.lib.debug.reload_scripts()
 
 	def _add_errorlogger(self, which='rollbar', attach=False,
-	                      swallow_stdout=False, **kwargs):
+	                     swallow_stdout=False, **kwargs):
 		errorlogger = ErrorLogger(**kwargs)
 		if attach:
 			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
@@ -1120,12 +1120,15 @@ class Debug(object):
 
 
 class ErrorLogger(object):
+	# TODO: Dont use classmethods on ErrorLogger class - should always be an
+	# instance so we can set environment
 	_rollbar = None
 	_original_sys_stdout = None
 	_original_sys_stderr = None
-
-	def __init__(self):
-		pass
+	environment = ''
+##	def __init__(self, environment=''):
+##		import qshot
+##		self.environment = environment or qshot.__version__
 
 	def _get_rollbar(cls):
 		if cls._rollbar is None:
@@ -1149,7 +1152,11 @@ class ErrorLogger(object):
 				sys.path.append(qshot.ROOT_EXTERNAL)
 
 			import rollbar
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
+			# Todo: `environnment` may be a bit clunky as long as this is a classmethod
+			# and the value needs to be set on the class. We *may* want to have multiple
+			# Rollbars, like when running inside Maya
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f',
+			             cls.environment or qshot.__version__)
 			cls._rollbar = rollbar
 		except Exception as err:
 			print(repr(err))
@@ -1204,7 +1211,8 @@ class ErrorLogger(object):
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
 		#import qshot.lib.debug
 		#qshot.lib.debug.wing()
-		return self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		return result
 
 
 	def report_rollbar_message(self, message, level='info', extra_data=None,
@@ -1218,8 +1226,8 @@ class ErrorLogger(object):
 		extra_data: dictionary of params to include with the message. 'body' is reserved.
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
-		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
-
+		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		return result
 
 
 def __helpers(): pass
