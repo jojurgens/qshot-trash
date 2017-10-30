@@ -118,7 +118,8 @@ class DatabaseConfig:
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
 				# in case we deployed this while drunk
-				if not ((self._username=='jo' and self._hostname in ('stasjon70','stasjon81')) \
+				if not ((self._username in ('jo', 'georg') 
+				         and self._hostname in ('stasjon70','stasjon81','stasjon73')) \
 					    or ('qshot-test_db' in __file__))\
 				   or '/qshot/' in __file__.replace('\\','/')\
 				   or 'stable' in __file__:
@@ -155,7 +156,7 @@ class DatabaseConfig:
 			                  '@{_mysql_hostname}:{_mysql_port}/{_db_name}'
 			                  ).format(**self.__dict__)
 			print(('mysql://{_mysql_user}:<password>'
-			       '{_mysql_hostname}:%(_mysql_port)s/%(_db_name)s'
+			       '{_mysql_hostname}:{_mysql_port}/{_db_name}'
 			       ).format(**self.__dict__))
 
 			if self._mysql_hostname in ('stasjon70','localhost'):

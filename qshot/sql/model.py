@@ -1263,7 +1263,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
 	def _set_days(self, key, value):
-		value = self._validate_float(value)
+		value = self._validate_float(value) # print '%s+%s-%s' % (bid_days, days_adjust, worked)
 		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
 		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
 		worked      = value if key=='worked'      else (self.worked or 0)

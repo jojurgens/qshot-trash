@@ -31,6 +31,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 HOURS_PER_DAY = 7.5 # dbconfig
 DECIMAL_POINTS = 2
+DOT = ','
 
 t1 = '0   '
 t1 = '1      '
@@ -355,22 +356,24 @@ class MsToQshot(TaskList):
 			if isinstance(new_ms_value, float):
 				new_ms_value = round(new_ms_value, DECIMAL_POINTS)
 
-			if entry.datatype=='floatstr':
-				# Value is float, but will be applied to a Text column.
-				# Please email georg@qvisten.no for an explanation
-				setattr(entry.ms_task.obj, ms_key, str(new_ms_value))
-			else:
-				try:
-					setattr(entry.ms_task.obj, ms_key, new_ms_value)
-				except pywintypes.com_error:
-					change_entries.append(u"CONVERSION ERROR:\nFailed to set %s (%s) to '%s' on %s"
-					                      % (ms_key, entry.qs_key, new_ms_value, entry.qshot_task_name))
-					continue
-				except Exception as err:
-					change_entries.append(u"SHIT GOT SICK (%s):\nFailed to set %s (%s) to '%s' on %s:\n%s"
-					                      % (err.__class__.__name__, ms_key, entry.qs_key, new_ms_value,
-					                         entry.qshot_task_name, unicode(err)))
-					continue
+			#if entry.datatype=='floatstr':
+			## Value is float, but will be applied to a Text column.
+			## Please email georg@qvisten.no for an explanation
+			##setattr(entry.ms_task.obj, ms_key, floatstr(new_ms_value))
+			##else:
+			if entry.datatype in ('float','floatstr'):
+				new_ms_value = floatstr(new_ms_value)
+			try:
+				setattr(entry.ms_task.obj, ms_key, new_ms_value)
+			except pywintypes.com_error:
+				change_entries.append(u"CONVERSION ERROR:\nFailed to set %s (%s) to '%s' on %s"
+			                          % (ms_key, entry.qs_key, new_ms_value, entry.qshot_task_name))
+				continue
+			except Exception as err:
+				change_entries.append(u"SHIT GOT SICK (%s):\nFailed to set %s (%s) to '%s' on %s:\n%s"
+			                          % (err.__class__.__name__, ms_key, entry.qs_key, new_ms_value,
+			                             entry.qshot_task_name, unicode(err)))
+				continue
 
 			change_entries.append(u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
 		                          .format(entry.qshot_task_name,
@@ -493,8 +496,12 @@ class MsToQshot(TaskList):
 
 def floatstr(value, ndigits=1, remove_zero=True):
 	text = str(round(value, ndigits))
-	if remove_zero and text.endswith('.0'):
+	if remove_zero and (text.endswith('.0') or text.endswith(',0')):
 		text = str(int(value))
+	if DOT==',':
+		text = text.replace('.',',')
+	else:
+		text = text.replace(',','.')
 	return text
 
 class ResolvedValue(object):

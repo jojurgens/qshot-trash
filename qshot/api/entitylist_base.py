@@ -935,7 +935,7 @@ class EntityList(_List_BaseClass, _basebase):
 			import cache as _api_cache
 			tm = time.time()
 			for row in self._raw:
-				if self.entity_type != 'Project'\
+				if self.entity_type not in ('Project', 'Candidate')\
 				   and 'project_id' in row:
 					if row['project_id']:
 						row['project'] = self.projectcache.get(row['project_id'])

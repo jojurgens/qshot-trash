@@ -333,7 +333,7 @@ class SideBar(stateful.StatefulScrollArea):
 			if code in self.accordions:
 				# shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
 				self.accordions[code].clear_selection.connect(
-				    lambda b=box: b.clearSelection(False))
+				    lambda b=box: b.clearSelection(blockSignals=False))
 			else:
 				print 'Missing accordion:',code
 

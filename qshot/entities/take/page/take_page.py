@@ -17,6 +17,10 @@ class Page(shot_page.Page):
 	        'GridContextMenuX': take_menu.ViewContextMenu,
 	        'GridContextMenuX_module': take_menu
 	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
+	        'defaultGrouping': 'shotname'
+	    },
 	    'config': {
 	        'config overrides hello': __file__,
 	        'has_text_search': True,
