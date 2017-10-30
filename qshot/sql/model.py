@@ -270,6 +270,11 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	sent_mail         = sq.Column(sq.Boolean,        default=False)
 	assign_to         = sq.Column(sq.String(256),    default='')
 
+	def __repr__(self):
+		return u"%s(code='%s', email='%s', id=%s)"\
+	           % (self.__class__.__name__, self.code, self.email, self.id)
+	__str__ = __repr__
+
 
 # =============================================================================
 
