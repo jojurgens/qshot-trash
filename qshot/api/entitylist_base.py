@@ -1171,7 +1171,9 @@ class EntityList(_List_BaseClass, _basebase):
 		return values
 
 	def to_dict(self, key='code', use_list=False, sort_by='code'):
-		# just make sure key is present in all members, and is unique - or group into lists if none-unique
+		"""
+		Convert an entitylist to a dict ordered by given keys.
+		"""
 		if use_list:
 			data = {}
 			for x in self:
@@ -1186,6 +1188,75 @@ class EntityList(_List_BaseClass, _basebase):
 			if len(self.collate(key)) != len(set(self.collate(key))):
 				raise KeyError("More than one entity in list has same value for key '%s'. Pass 'use_list=True' for that to work." % key)
 			data = dict((x[key],x) for x in self)
+		return data
+
+	def to_dict2(self, keys='code', use_list=False, sort_by='code', lowercase=False):
+		"""
+		Convert an entitylist to a dict ordered by given keys.
+		(Attempt at funkier version of `to_dict()` - not properly tested.)
+
+		If more than one entry exists with the same key value, a `KeyError` will
+		be raised unless a multi-column key is used, or `use_list` is True.
+
+		For example, when dealing with a list consisting of the following elements (pseudo code): ::
+
+		    assetlist(Asset(code='bunny', id=1),
+		              Asset(code='bunny', id=2),
+		              Asset(code='squirrel', id=3))
+
+		    # The following will fail, since more than one entry has the same code
+		    assetlist.to_dict('code')
+
+		    # While this works:
+		    >> assetlist.to_dict('code', to_list=True)
+		    {'bunny': [Asset(code='bunny', id=1), Asset(code='bunny', id=2)],
+		      'squirrel': [Asset(code='squirrel', id=3)]
+
+		    # As does this:
+		    >> assetlist.to_dict(['code','id'])
+		    {'bunny/1': Asset(code='bunny', id=1),
+			 'bunny/2': Asset(code='bunny', id=2),
+			 'squirrel/3': Asset(code='squirrel', id=3)}
+		"""
+		if isinstance(keys, (tuple, list)) and len(keys)==1:
+			keys = keys[0]
+		elif isinstance(keys, (tuple, list)) and use_list:
+			raise NotImplementedError('use_list cannot be used with multi-column keys')
+
+		if use_list:
+			data = {}
+			for x in self:
+				keystr = x[keys].lower() if lowercase else x[keys]
+				data.setdefault(keystr, [])
+				data[keystr].append(x)
+			if sort_by:
+				for k in data.keys():
+					data[k] = sorted(data[k], key=lambda x: x[sort_by])
+		else:
+			if sort_by not in (None,'','code'):
+				warnings.warn("The 'sort_by' argument is only used when 'use_list' is True")
+
+			if isinstance(keys, basestring):
+				if len(self.collate(keys)) != len(set(self.collate(keys))):
+					raise KeyError("More than one entity in list has same value for keys '%s'. Pass 'use_list=True' for that to work." % keys)
+				data = dict((x[keys],x) for x in self)
+			else:
+				data = {}
+				for entry in self:
+					keystr = u'/'.join([unicode(entry[k]) for k in keys])
+					if lowercase:
+						keystr = keystr.lower()
+					if keystr in data:
+						print KeyError("More than one entity in list has same value for key '%s'. Pass 'use_list=True' for that to work." % keystr)
+					data[keystr] = entry
+##				for entry in self:
+##					key_tuple = [entry[k] for k in keys]
+##					if lowercase:
+##						key_tuple = [x.lower() for x in key_tuple if isinstance(x, basestring) else x]
+##					key_tuple = tuple(key_tuple)
+##					if key_tuple in data:
+##						print KeyError("More than one entity in list has same value for key '%s'. Pass 'use_list=True' for that to work." % key_tuple)
+##					data[key_tuple] = entry
 		return data
 
 	def _fetch_or_return_fetched(self, key):
