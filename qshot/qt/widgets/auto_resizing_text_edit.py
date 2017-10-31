@@ -61,17 +61,18 @@ class AutoResizingTextEdit(QTextEdit):
 		# editor that needs to be dynamically resized - the one having focus.
 		document = self.document().clone()
 		document.setTextWidth(document_width)
-		##print 'heightForWidth: %i+%i+%i = %i' % (margins.top(), document.size().height(), margins.bottom(),
-		##                                         margins.top() + document.size().height() + margins.bottom())
+		print('heightForWidth: doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
+		      % (document_width, margins.top(), document.size().height(), margins.bottom(),
+		         margins.top() + document.size().height() + margins.bottom()))
 
 		return margins.top() + document.size().height() + margins.bottom()
 
 	def sizeHint(self):
 		original_hint = super(AutoResizingTextEdit, self).sizeHint()
 		new_hint = (original_hint.width(), self.heightForWidth(original_hint.width()))
-		##print('sizeHint (%s): original: %i/%i - new: %i/%i'\
-		##               % (self.objectName(), original_hint.width(), original_hint.height(),
-		##                  new_hint[0], new_hint[1])), self.minimumHeight()
+		print('sizeHint (%s): original: %i/%i - new: %i/%i'\
+		               % (self.objectName(), original_hint.width(), original_hint.height(),
+		                  new_hint[0], new_hint[1])), self.minimumHeight()
 		return QSize(*new_hint)
 
 	def lineCountToWidgetHeight(self, num_lines):
@@ -116,46 +117,53 @@ class AutoSizeTextEdit2(AutoResizingTextEdit):
 
 	def __init__(self, parent):
 		super(AutoSizeTextEdit2, self).__init__(parent)
-		self.log.debug('')
-		self.setMinimumLines(1)
+		self.setTabChangesFocus(True) # just too annoying otherwise
+		self._placeholderText = ''
 
 	def setText(self, text, blockSignals=False):
 		if blockSignals:
 			self.blockSignals(True)
-		super(AutoSizeTextEdit2, self).setText(text)
-		self.log.debug2('')
-		self.blockSignals(False)
+		if not text:
+			self.setStyleSheet('color:grey')
+			text = self._placeholderText
+		super(AutoSizeTextEdit2, self).setPlainText(text)
 		self.updateGeometry()
+		print 'faen',self.sizeHint().height()
+		self.blockSignals(False)
 
 	def clear(self):
 		self.setPlaceholderText(self._placeholderText, force=True)
 
 	def isDirty(self):
-		return self.toPlainText() != '' and self.toPlainText() != self._placeholderText
+		return self.toPlainText() != ''
 
 	def placeholderText(self):
 		return self._placeholderText
 
 	def setPlaceholderText(self, text, force=False):
 		self._placeholderText = text
-		if force or not self.toPlainText():
+		if force or (not self.toPlainText() and self._placeholderText):
 			self.setStyleSheet('color:grey')
-			self.setText(text, True)
+			super(AutoSizeTextEdit2, self).setPlainText(text)
 			#if not self.toPlainText() or self.toPlainText()==text:
 
+	def toPlainText(self, ignorePlaceHolderText=True):
+		text = super(AutoSizeTextEdit2, self).toPlainText()
+		if text==self._placeholderText and ignorePlaceHolderText:
+			return ''
+		return text
+
 	def focusInEvent(self, event):
-		self.log.debug2("setStyleSheet('border: 1px solid grey')")
+		#self.log.debug2("setStyleSheet('border: 1px solid grey')")
 		self.setBorder(True)
-		if self._placeholderText and self.toPlainText()==self._placeholderText:
+		if self.toPlainText(ignorePlaceHolderText=False)==self._placeholderText:
 			self.setStyleSheet('')
-			self.setText('')
+			super(AutoSizeTextEdit2, self).setPlainText('')
 		super(AutoSizeTextEdit2, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
-		self.log.debug2('')
-		if not self.__dict__.get('CREATING_NOTE_HACK'):
-			self.setBorder(False)
-		if self._placeholderText and not self.toPlainText():
+		self.log.debug('')
+		if self._placeholderText and not self.toPlainText(ignorePlaceHolderText=False):
 			self.setPlaceholderText(self._placeholderText)
 		super(AutoSizeTextEdit2, self).focusOutEvent(event)
 
@@ -166,10 +174,18 @@ if __name__=='__main__':
 			Form.resize(400, 300)
 			self.verticalLayout = QtGui.QVBoxLayout(Form)
 
-			self.plainTextEdit = AutoSizeTextEdit2(None)
-			self.plainTextEdit.setMinimumLines(1)
+			self.text2 = AutoSizeTextEdit2(None)
+			self.text2.setMinimumLines(1)
+			self.text2.setText('a\nb\nc\nd')
+			self.text2.setPlaceholderText('placeholder text!')
+			self.text2.setFocus()
 
-			self.verticalLayout.addWidget(self.plainTextEdit)
+			self.text1 = AutoSizeTextEdit2(None)
+			self.text1.setMinimumLines(1)
+			self.text1.setPlaceholderText('Type something here...')
+
+			self.verticalLayout.addWidget(self.text2)
+			self.verticalLayout.addWidget(self.text1)
 			spacerItem = QtGui.QSpacerItem(20, 81, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 			self.verticalLayout.addItem(spacerItem)
 

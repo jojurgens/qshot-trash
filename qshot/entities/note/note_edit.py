@@ -547,7 +547,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# first hide and clear reply boxes
 		for box in self.reply_boxes:
 			box.hide()
-			box.gui.f_content.setPlainText('')
+			box.gui.f_content.setText('')
 
 		# then show those that we need and fill
 		for i, reply in enumerate(replies):
@@ -557,7 +557,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
 			gui.f_note_id.setText(str(reply['note_id']))
 			gui.f_id.setText(str(reply['id']))
-			gui.f_content.setPlainText(reply['content'])
+			gui.f_content.setText(reply['content'])
 
 
 	def clearNoteEdit(self, force_refresh_gui=False):
