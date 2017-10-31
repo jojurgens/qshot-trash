@@ -223,6 +223,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
 		self._on_user_selected(self.loginMenu.user, True)
+		
 
 
 	def _on_user_selected(self, user, blockSignals=False):
@@ -233,14 +234,22 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				   color:rgb(50,50,50);
 				   background-color: transparent;}
 			QPushButton:hover{color:orange;}''')
-			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
-
+			username = qshot.LoggedInUser.name.capitalize()
+			self.login_button.setText(username)
+		
+			font = self.login_button.font()
+			fontMetrics = QtGui.QFontMetrics(font)
+			textWidth = fontMetrics.width(username)
+			self.login_button.setMinimumWidth(50+textWidth)	
+			#QtGui.QApplication.processEvents()
+			
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.current_page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
-
+				
+				
 		self.set_note_count()
 
 
