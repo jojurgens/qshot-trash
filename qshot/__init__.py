@@ -535,7 +535,6 @@ class LoggedInUser(object):
 		_USERNAME = _USERNAME.split(' ')[0]
 
 	_USER = None
-	_USERNAME = 'kristian'
 
 	def _get_username(cls):
 		return cls._USERNAME
@@ -544,14 +543,22 @@ class LoggedInUser(object):
 	def _get_user(cls):
 		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
 			from qshot.sql.model import User
-			users = User.find(User.login==_os.getenv('USERNAME', _os.getenv('USER')))
+			from qshot.sql.model import User
+			_os_user = _os.getenv('USERNAME', _os.getenv('USER'))
+			users = User.find(User.login==_os_user)
 			if not users:
 				users = User.find(User.shortname==cls._USERNAME)
-			if len(users)==1:
-				cls._USER = sdict(users[0].extract())
-			else:
-				cls._USER = None
-				raise Exception("No user named '%s' exists" % cls._USERNAME)
+			if not users:
+				# @340948
+				# Eh.... something happened that made Qshot fail on startup if
+				# NO user can be found. Just fixing this for now with an
+				# <Unknown User> record
+				users = User.find(User.shortname=='Unknown User')
+			##if len(users)==1:
+			cls._USER = sdict(users[0].extract())
+			##else:
+			##	cls._USER = None
+			##	raise Exception("No user named '%s' exists" % cls._USERNAME)
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
