@@ -537,6 +537,34 @@ class LoggedInUser(object):
 	_USER = None
 
 	def _get_username(cls):
+		# This is insanely stupid, we've split the username so that
+		# firstname.lastname is shown as firstname only, but that goes straight
+		# down the drain the moment we have more than one user with the same
+		# firstname. Cannot fix that right here, as it will mess up wherever
+		# `username` is set in db, so only fix for those people we know about where
+		# this is an issue
+		"""
+users = User.find(User.shortname.like('%.%'), User.login!=None, User.login!='')
+
+for usr in users:
+	print usr.shortname, usr.login
+
+Christian m. Christian.Enger
+David.b David.Beer
+Henrik.Dyrkorn Henrik.Dyrkorn
+Jonas.r jonas.ny
+Kristian.w Kristian.Wangen
+Kristian.k Kristian.Karijord
+Marius.j Marius.Jacobsen
+M@rius.s marius
+Morten.l morten.lund.hansen
+Morten.S morten.s
+Ola.Haldor Ola.Haldor
+Stig.s Stig.Saxegaard
+Svein.Otto Svein.Otto.Vesteng
+		"""
+		if cls._USERNAME in ('kristian','david','espen'):
+			return cls._USER.shortname
 		return cls._USERNAME
 	_get_username=classmethod(_get_username)
 
