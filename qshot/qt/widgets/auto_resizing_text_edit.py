@@ -13,9 +13,10 @@
 from qshot.qt.QtGui import QTextEdit, QSizePolicy
 from qshot.qt.QtGui     import QFontMetrics
 from qshot.qt.QtCore    import QSize, Signal, QEvent
-
+import qshot.loggers as _loggers
 class AutoResizingTextEdit(QTextEdit):
 	looseFocus = Signal()
+	log = _loggers.register_logger(_loggers.get_logname(__file__)+'.AutoResizingTextEdit')
 
 	def __init__(self, parent = None):
 		super(AutoResizingTextEdit, self).__init__(parent)
@@ -33,8 +34,9 @@ class AutoResizingTextEdit(QTextEdit):
 	def setMinimumLines(self, num_lines):
 		""" Sets minimum widget height to a value corresponding to specified number of lines
 		    in the default font. """
-
-		self.setMinimumSize(self.minimumSize().width(), self.lineCountToWidgetHeight(num_lines))
+		w, h = self.minimumSize().width(), self.lineCountToWidgetHeight(num_lines)
+		##print('setMinimumSize: %i/%i' % (w,h))
+		self.setMinimumSize(w, h)
 
 	def hasHeightForWidth(self):
 		return True
@@ -59,12 +61,18 @@ class AutoResizingTextEdit(QTextEdit):
 		# editor that needs to be dynamically resized - the one having focus.
 		document = self.document().clone()
 		document.setTextWidth(document_width)
+		##print 'heightForWidth: %i+%i+%i = %i' % (margins.top(), document.size().height(), margins.bottom(),
+		##                                         margins.top() + document.size().height() + margins.bottom())
 
 		return margins.top() + document.size().height() + margins.bottom()
 
 	def sizeHint(self):
 		original_hint = super(AutoResizingTextEdit, self).sizeHint()
-		return QSize(original_hint.width(), self.heightForWidth(original_hint.width()))
+		new_hint = (original_hint.width(), self.heightForWidth(original_hint.width()))
+		##print('sizeHint (%s): original: %i/%i - new: %i/%i'\
+		##               % (self.objectName(), original_hint.width(), original_hint.height(),
+		##                  new_hint[0], new_hint[1])), self.minimumHeight()
+		return QSize(*new_hint)
 
 	def lineCountToWidgetHeight(self, num_lines):
 		""" Returns the number of pixels corresponding to the height of specified number of lines
@@ -98,14 +106,68 @@ class AutoResizingTextEdit(QTextEdit):
 ##			self.looseFocus.emit()
 ##		super(AutoResizingTextEdit, self).eventFilter(event)
 
+
+
+
+class AutoSizeTextEdit2(AutoResizingTextEdit):
+	"""Extended version with placeHolderText and hacky default height"""
+	looseFocus = Signal()
+	heightChanged = Signal(int)
+
+	def __init__(self, parent):
+		super(AutoSizeTextEdit2, self).__init__(parent)
+		self.log.debug('')
+		self.setMinimumLines(1)
+
+	def setText(self, text, blockSignals=False):
+		if blockSignals:
+			self.blockSignals(True)
+		super(AutoSizeTextEdit2, self).setText(text)
+		self.log.debug2('')
+		self.blockSignals(False)
+		self.updateGeometry()
+
+	def clear(self):
+		self.setPlaceholderText(self._placeholderText, force=True)
+
+	def isDirty(self):
+		return self.toPlainText() != '' and self.toPlainText() != self._placeholderText
+
+	def placeholderText(self):
+		return self._placeholderText
+
+	def setPlaceholderText(self, text, force=False):
+		self._placeholderText = text
+		if force or not self.toPlainText():
+			self.setStyleSheet('color:grey')
+			self.setText(text, True)
+			#if not self.toPlainText() or self.toPlainText()==text:
+
+	def focusInEvent(self, event):
+		self.log.debug2("setStyleSheet('border: 1px solid grey')")
+		self.setBorder(True)
+		if self._placeholderText and self.toPlainText()==self._placeholderText:
+			self.setStyleSheet('')
+			self.setText('')
+		super(AutoSizeTextEdit2, self).focusInEvent(event)
+
+	def focusOutEvent(self, event):
+		self.log.debug2('')
+		if not self.__dict__.get('CREATING_NOTE_HACK'):
+			self.setBorder(False)
+		if self._placeholderText and not self.toPlainText():
+			self.setPlaceholderText(self._placeholderText)
+		super(AutoSizeTextEdit2, self).focusOutEvent(event)
+
+
 if __name__=='__main__':
 	class Ui_Form(object):
 		def setupUi(self, Form):
 			Form.resize(400, 300)
 			self.verticalLayout = QtGui.QVBoxLayout(Form)
 
-			self.plainTextEdit = AutoResizingTextEdit()
-			self.plainTextEdit.setMinimumLines(3)
+			self.plainTextEdit = AutoSizeTextEdit2(None)
+			self.plainTextEdit.setMinimumLines(1)
 
 			self.verticalLayout.addWidget(self.plainTextEdit)
 			spacerItem = QtGui.QSpacerItem(20, 81, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)

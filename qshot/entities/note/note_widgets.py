@@ -135,7 +135,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 
 
 
-class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit,
+class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
                        _Mixin_EditWidget):
 	resized = QtCore.pyqtSignal(int, int)
 	enterKeyPressed = QtCore.Signal()
@@ -148,46 +148,11 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit,
 		super(AutoSizeTextEdit, self).__init__(parent)
 		self.log.debug('')
 		self.setAcceptDrops(True)
-		self._placeholderText = ''
-
-	def setText(self, text, blockSignals=False):
-		if blockSignals:
-			self.blockSignals(True)
-		super(AutoSizeTextEdit, self).setText(text)
-		self.log.debug2('')
-		self.blockSignals(False)
-		self.updateGeometry()
-
-	def clear(self):
-		self.setPlaceholderText(self._placeholderText, force=True)
-
-	def isDirty(self):
-		return self.toPlainText() != '' and self.toPlainText() != self._placeholderText
-
-	def placeholderText(self):
-		return self._placeholderText
-
-	def setPlaceholderText(self, text, force=False):
-		self._placeholderText = text
-		if force or not self.toPlainText():
-			self.setStyleSheet('color:grey')
-			self.setText(text, True)
-			#if not self.toPlainText() or self.toPlainText()==text:
-
-	def focusInEvent(self, event):
-		self.log.debug2("setStyleSheet('border: 1px solid grey')")
-		self.setBorder(True)
-		if self._placeholderText and self.toPlainText()==self._placeholderText:
-			self.setStyleSheet('')
-			self.setText('')
-		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
 		self.log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK'):
 			self.setBorder(False)
-		if self._placeholderText and not self.toPlainText():
-			self.setPlaceholderText(self._placeholderText)
 		super(AutoSizeTextEdit, self).focusOutEvent(event)
 
 
