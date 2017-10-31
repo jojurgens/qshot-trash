@@ -99,7 +99,9 @@ if 1:
 		gui._row5_saveCancel_editNote.setVisible('edit_note' in state)
 
 		reply = state=='add_reply' or gui.add_reply_textedit.isDirty()
-		gui._replySaveCancel_buttonRow.setVisible(reply)
+		#gui._replySaveCancel_buttonRow.setVisible(reply)
+		gui.button_reply_cancel.setVisible(reply)
+		gui.button_reply_save.setVisible(reply)
 
 		# deprecated stuff
 		for k in ( 'button_reopen_note',):
