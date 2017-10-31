@@ -675,7 +675,7 @@ class Base(object):
 				return None
 			return 0
 		if value=='None': # bug, fix later (happened in Project Details form)
-			war
+			warnings.warn("int is 'None'")
 			if set_zero_to_none:
 				return None
 			return 0
@@ -690,6 +690,7 @@ class Base(object):
 				return None
 			return 0
 		if value=='None': # possible bug, though not seen yet
+			warnings.warn("float is 'None'")
 			if set_zero_to_none:
 				return None
 		if isinstance(value, basestring):
