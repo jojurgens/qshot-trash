@@ -528,7 +528,6 @@ class LoggedInUser(object):
 	elif HOSTNAME.lower()=='adnoctum':
 		_USERNAME = 'eva'
 
-
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
 
@@ -536,6 +535,7 @@ class LoggedInUser(object):
 		_USERNAME = _USERNAME.split(' ')[0]
 
 	_USER = None
+	_USERNAME = 'kristian'
 
 	def _get_username(cls):
 		return cls._USERNAME
@@ -544,7 +544,9 @@ class LoggedInUser(object):
 	def _get_user(cls):
 		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
 			from qshot.sql.model import User
-			users = User.find(User.shortname==cls._USERNAME)
+			users = User.find(User.login==_os.getenv('USERNAME', _os.getenv('USER')))
+			if not users:
+				users = User.find(User.shortname==cls._USERNAME)
 			if len(users)==1:
 				cls._USER = sdict(users[0].extract())
 			else:

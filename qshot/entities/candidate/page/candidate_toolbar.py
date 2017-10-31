@@ -1,6 +1,8 @@
+import os
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
+import qshot
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
 from qshot.gui.widgets.searchField import SearchField
@@ -63,7 +65,37 @@ class ToolBar(tb3.ToolBar):
 			combo.checkStateChanged.connect(lambda *x: self.filtersChanged.emit())
 			combo.finishedEditing.connect(lambda *x: self.filtersChanged.emit())
 			self.filterWidgets[colname] = combo
+
+		self.googButton = qtw.FlatHoverButt2(self, '',
+		                                     icon=qicons.logos.google_blue.QIcon,
+		                                     clicked=self.launchGoogle,
+		                                     objectName='googButton',
+		                                     tip='Load Google page')
+
+		self.syncButton = qtw.FlatHoverButt2(self, '',
+		                                     icon=qicons.actions.sync.QIcon,
+		                                     clicked=self.syncGoogle,
+		                                     objectName='googButton',
+		                                     tip='Sync with Google (requires a few extra Python modules - talk to Jo if it doesnt work')
+
+		##wrapWidgetInWidget(self, [QtGui.QLabel(''), self.googButton], self.mainLayout)
+		##wrapWidgetInWidget(self, [QtGui.QLabel(''), self.syncButton], self.mainLayout)
 		qth.createSpacer(self.mainLayout, 1, 1, True)
+
+	def launchGoogle(self):
+		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" https://docs.google.com/spreadsheets/d/1e6v1xaG_z-qwuxvhde9y4FfXvNmwOVKqJM0yfEN0ZR4/edit#gid=0')
+
+	# Need Qshot 3 b30 for this to work
+	##def syncGoogle(self):
+	##	# Need Qshot 3 b30 for this to work
+	##	if not os.path.exists(r"C:\qvisten_pipeline\Miniconda64\python.exe"):
+	##		QtGui.QMessageBox.warning(self, 'Python Warning',
+	##		                          'This requires a few extra Python modules to be installed - talk to Jo',
+	##		                          QtGui.QMessageBox.Ok)
+	##		return
+	##	pyfile = qshot.ROOT + r'\entities\candidate\scripts\import_candidates.py'
+	##	from qshot import Path
+	##	Path().tempfile(suffix='.bat').write(r'%s %s' % (qshot.PYTHON, pyfile)).startfile()
 
 	def buildFilterCombo(self, label, data):
 		#if DOUBLE_HEIGHT:
