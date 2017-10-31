@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>497</width>
-    <height>902</height>
+    <width>561</width>
+    <height>888</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -48,8 +48,8 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>462</width>
-           <height>809</height>
+           <width>526</width>
+           <height>781</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="_verticalLayout_7">
@@ -93,7 +93,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>453</width>
+               <width>517</width>
                <height>20</height>
               </rect>
              </property>
@@ -494,7 +494,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../icons/shotgun/status/icon_apr.png</normaloff>../../../../../../icons/shotgun/status/icon_apr.png</iconset>
+                 <normaloff>../../../../icons/shotgun/status/icon_ip.png</normaloff>../../../../icons/shotgun/status/icon_ip.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -523,7 +523,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../icons/qshot/status/info.png</normaloff>../../../../../../icons/qshot/status/info.png</iconset>
+                 <normaloff>icons/info.png</normaloff>icons/info.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -552,7 +552,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../icons/qshot/step/model.png</normaloff>../../../../../../icons/qshot/step/model.png</iconset>
+                 <normaloff>../../../../icons/qshot/step/sg_task.png</normaloff>../../../../icons/qshot/step/sg_task.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -616,13 +616,7 @@ border: 1px solid rgb(45,45,45);</string>
             <property name="frameShadow">
              <enum>QFrame::Plain</enum>
             </property>
-            <layout class="QHBoxLayout" name="_horizontalLayout_7">
-             <property name="spacing">
-              <number>3</number>
-             </property>
-             <property name="margin">
-              <number>5</number>
-             </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_5">
              <item>
               <layout class="QVBoxLayout" name="_verticalLayout_10">
                <property name="bottomMargin">
@@ -694,34 +688,6 @@ border: 1px solid rgb(45,45,45);</string>
                  <property name="tabChangesFocus">
                   <bool>true</bool>
                  </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QWidget" name="noteAttachmentsWidget" native="true">
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">border: solid 1px red</string>
-                 </property>
-                 <layout class="QVBoxLayout" name="_verticalLayout_2">
-                  <property name="margin">
-                   <number>0</number>
-                  </property>
-                  <item>
-                   <widget class="QLabel" name="noteAttachmentsWidget_placeholder">
-                    <property name="styleSheet">
-                     <string notr="true">border: 1px solid transparent;background-color:yellow</string>
-                    </property>
-                    <property name="text">
-                     <string>noteAttachmentsWidget</string>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
                 </widget>
                </item>
               </layout>
@@ -1053,11 +1019,17 @@ QPushButton::menu-indicator {
               </widget>
              </item>
              <item>
-              <widget class="_NoteButton" name="button_reopen_note">
+              <widget class="_NoteButton" name="button_reply">
                <property name="minimumSize">
                 <size>
-                 <width>67</width>
+                 <width>45</width>
                  <height>25</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>45</width>
+                 <height>16777215</height>
                 </size>
                </property>
                <property name="focusPolicy">
@@ -1073,7 +1045,7 @@ QPushButton::menu-indicator {
  QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                </property>
                <property name="text">
-                <string>Open Note</string>
+                <string>Reply</string>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -1084,8 +1056,14 @@ QPushButton::menu-indicator {
               <widget class="_NoteButton" name="button_close_note">
                <property name="minimumSize">
                 <size>
-                 <width>67</width>
+                 <width>45</width>
                  <height>25</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>45</width>
+                 <height>16777215</height>
                 </size>
                </property>
                <property name="focusPolicy">
@@ -1101,10 +1079,72 @@ QPushButton::menu-indicator {
  QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                </property>
                <property name="text">
-                <string>Close Note</string>
+                <string>Close</string>
                </property>
                <property name="flat">
                 <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="_NoteButton" name="button_reopen_note">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>25</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>45</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: rgb(77,77,77);
+ }
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
+               </property>
+               <property name="text">
+                <string>Re-Open Note</string>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QWidget" name="noteAttachmentsWidget" native="true">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border: solid 1px red</string>
+            </property>
+            <layout class="QVBoxLayout" name="_verticalLayout_2">
+             <property name="margin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="noteAttachmentsWidget_placeholder">
+               <property name="styleSheet">
+                <string notr="true">border: 1px solid transparent;background-color:yellow</string>
+               </property>
+               <property name="text">
+                <string>noteAttachmentsWidget</string>
                </property>
               </widget>
              </item>
@@ -1304,7 +1344,7 @@ QPushButton::disabled {
                </property>
                <property name="sizeHint" stdset="0">
                 <size>
-                 <width>20</width>
+                 <width>30</width>
                  <height>20</height>
                 </size>
                </property>
@@ -1379,7 +1419,7 @@ border: 1px solid rgb(45,45,45);</string>
                        <property name="maximumSize">
                         <size>
                          <width>16777215</width>
-                         <height>70</height>
+                         <height>30</height>
                         </size>
                        </property>
                        <property name="font">
@@ -1444,7 +1484,7 @@ border: 1px solid rgb(45,45,45);</string>
                        <property name="sizeHint" stdset="0">
                         <size>
                          <width>40</width>
-                         <height>13</height>
+                         <height>25</height>
                         </size>
                        </property>
                       </spacer>
@@ -1523,6 +1563,7 @@ border: 1px solid rgb(45,45,45);</string>
               </layout>
              </item>
             </layout>
+            <zorder>horizontalSpacer_2</zorder>
            </widget>
           </item>
           <item>
@@ -1565,6 +1606,17 @@ border: 1px solid rgb(45,45,45);</string>
            </spacer>
           </item>
          </layout>
+         <zorder>_row1_typeRadioButtons</zorder>
+         <zorder>_row2_saveCancel_createNote</zorder>
+         <zorder>_row3_authorDateStatus</zorder>
+         <zorder>_row3_saveCancel_newNote</zorder>
+         <zorder>_row4_noteTextWidgets</zorder>
+         <zorder>_row5_saveCancel_editNote</zorder>
+         <zorder>_row6_toolsEditClose</zorder>
+         <zorder>_row7_sendMail</zorder>
+         <zorder>widget</zorder>
+         <zorder>noteAttachmentsWidget</zorder>
+         <zorder>verticalSpacer_4</zorder>
         </widget>
        </widget>
       </item>
@@ -1572,270 +1624,270 @@ border: 1px solid rgb(45,45,45);</string>
     </widget>
    </item>
    <item>
-    <widget class="QFrame" name="frame">
+    <layout class="QHBoxLayout" name="horizontalLayout_7">
+     <item>
+      <spacer name="horizontalSpacer_5">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QScrollArea" name="scrollArea">
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>78</height>
+       <height>64</height>
       </size>
      </property>
      <property name="frameShape">
-      <enum>QFrame::StyledPanel</enum>
+      <enum>QFrame::NoFrame</enum>
      </property>
-     <property name="frameShadow">
-      <enum>QFrame::Raised</enum>
+     <property name="verticalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
      </property>
-     <layout class="QVBoxLayout" name="verticalLayout_4">
-      <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_6">
-        <property name="leftMargin">
-         <number>0</number>
-        </property>
-        <item>
-         <layout class="QVBoxLayout" name="verticalLayout_5">
-          <item>
-           <widget class="_NoteLabel" name="xx_label_task">
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string>task:</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="_NoteLabel" name="f_task_id">
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string>0000</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <layout class="QVBoxLayout" name="verticalLayout_2">
-          <item>
-           <widget class="_NoteLabel" name="xx_label_enity">
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string>entity:</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="_NoteLabel" name="f_entity_id">
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string>0000</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <layout class="QVBoxLayout" name="verticalLayout_3">
-          <item>
-           <widget class="_NoteLabel" name="xx_label_note">
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string>note:</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="_NoteLabel" name="f_note_id">
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string>0000</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <spacer name="horizontalSpacer_9">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-       </layout>
-      </item>
-      <item>
-       <widget class="QScrollArea" name="_widgetBottom_3">
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>22</height>
-         </size>
-        </property>
-        <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
-        </property>
-        <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
-        </property>
-        <property name="verticalScrollBarPolicy">
-         <enum>Qt::ScrollBarAlwaysOff</enum>
-        </property>
-        <property name="horizontalScrollBarPolicy">
-         <enum>Qt::ScrollBarAlwaysOff</enum>
-        </property>
-        <property name="widgetResizable">
-         <bool>true</bool>
-        </property>
-        <widget class="QWidget" name="_scrollAreaWidgetContents3">
-         <property name="geometry">
-          <rect>
-           <x>0</x>
-           <y>0</y>
-           <width>477</width>
-           <height>22</height>
-          </rect>
+     <property name="horizontalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
+     </property>
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <widget class="QWidget" name="debugBottom">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>561</width>
+        <height>85</height>
+       </rect>
+      </property>
+      <layout class="QVBoxLayout" name="verticalLayout_9">
+       <property name="margin">
+        <number>0</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_6">
+         <property name="leftMargin">
+          <number>0</number>
          </property>
-         <layout class="QHBoxLayout" name="_horizontalLayout_9">
-          <property name="margin">
-           <number>0</number>
-          </property>
-          <item>
-           <widget class="QComboBox" name="combo_state">
-            <property name="maximumSize">
-             <size>
-              <width>108</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="focusPolicy">
-             <enum>Qt::NoFocus</enum>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color:yellow</string>
-            </property>
-            <property name="currentIndex">
-             <number>2</number>
-            </property>
-            <item>
-             <property name="text">
-              <string>no_entity</string>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_5">
+           <item>
+            <widget class="_NoteLabel" name="xx_label_task">
+             <property name="styleSheet">
+              <string notr="true">color:grey</string>
              </property>
-            </item>
-            <item>
              <property name="text">
-              <string>no_notes</string>
+              <string>task:</string>
              </property>
-            </item>
-            <item>
+            </widget>
+           </item>
+           <item>
+            <widget class="_NoteLabel" name="f_task_id">
+             <property name="styleSheet">
+              <string notr="true">color:grey</string>
+             </property>
              <property name="text">
-              <string>create_note</string>
+              <string>0000</string>
              </property>
-            </item>
-            <item>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_2">
+           <item>
+            <widget class="_NoteLabel" name="xx_label_enity">
+             <property name="styleSheet">
+              <string notr="true">color:grey</string>
+             </property>
              <property name="text">
-              <string>read_note</string>
+              <string>entity:</string>
              </property>
-            </item>
-            <item>
+            </widget>
+           </item>
+           <item>
+            <widget class="_NoteLabel" name="f_entity_id">
+             <property name="styleSheet">
+              <string notr="true">color:grey</string>
+             </property>
              <property name="text">
-              <string>edit_note</string>
+              <string>0000</string>
              </property>
-            </item>
-            <item>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_3">
+           <item>
+            <widget class="_NoteLabel" name="xx_label_note">
+             <property name="styleSheet">
+              <string notr="true">color:grey</string>
+             </property>
              <property name="text">
-              <string>add_reply</string>
+              <string>note:</string>
              </property>
-            </item>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="xx_label_dirty">
-            <property name="styleSheet">
-             <string notr="true">color: rgb(255, 255, 0);</string>
-            </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="_NoteLabel" name="f_note_id">
+             <property name="styleSheet">
+              <string notr="true">color:grey</string>
+             </property>
+             <property name="text">
+              <string>0000</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_9">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButton_2">
+           <property name="maximumSize">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>x</string>
+           </property>
+           <property name="flat">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_8">
+         <item>
+          <widget class="QComboBox" name="combo_state">
+           <property name="maximumSize">
+            <size>
+             <width>108</width>
+             <height>16777215</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">color:yellow</string>
+           </property>
+           <property name="currentIndex">
+            <number>2</number>
+           </property>
+           <item>
             <property name="text">
-             <string>dirty</string>
+             <string>no_entity</string>
             </property>
-           </widget>
-          </item>
-          <item>
-           <spacer name="_horizontalSpacer_4">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>60</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item>
-           <widget class="QPushButton" name="button_to">
-            <property name="minimumSize">
-             <size>
-              <width>20</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>20</width>
-              <height>15</height>
-             </size>
-            </property>
-            <property name="focusPolicy">
-             <enum>Qt::NoFocus</enum>
-            </property>
+           </item>
+           <item>
             <property name="text">
-             <string/>
+             <string>no_notes</string>
             </property>
-            <property name="icon">
-             <iconset>
-              <normaloff>../../../../../../gui/resources/qshot/step/shading2.png</normaloff>../../../../../../gui/resources/qshot/step/shading2.png</iconset>
-            </property>
-            <property name="flat">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="pushButton_2">
-            <property name="maximumSize">
-             <size>
-              <width>20</width>
-              <height>20</height>
-             </size>
-            </property>
+           </item>
+           <item>
             <property name="text">
-             <string>x</string>
+             <string>create_note</string>
             </property>
-            <property name="flat">
-             <bool>true</bool>
+           </item>
+           <item>
+            <property name="text">
+             <string>read_note</string>
             </property>
-           </widget>
-          </item>
-         </layout>
+           </item>
+           <item>
+            <property name="text">
+             <string>edit_note</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>add_reply</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <spacer name="_horizontalSpacer_4">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>60</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="xx_label_dirty">
+           <property name="styleSheet">
+            <string notr="true">color: rgb(255, 255, 0);</string>
+           </property>
+           <property name="text">
+            <string>dirty</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QPushButton" name="button_to">
+         <property name="minimumSize">
+          <size>
+           <width>20</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>20</width>
+           <height>15</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>../../../../../../gui/resources/qshot/step/shading2.png</normaloff>../../../../../../gui/resources/qshot/step/shading2.png</iconset>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
         </widget>
-       </widget>
-      </item>
-     </layout>
+       </item>
+      </layout>
+     </widget>
     </widget>
    </item>
   </layout>
@@ -1909,22 +1961,5 @@ border: 1px solid rgb(45,45,45);</string>
  <resources>
   <include location="../../../ui/icons/qrc.qrc"/>
  </resources>
- <connections>
-  <connection>
-   <sender>pushButton_2</sender>
-   <signal>clicked()</signal>
-   <receiver>frame</receiver>
-   <slot>hide()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>417</x>
-     <y>884</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>373</x>
-     <y>889</y>
-    </hint>
-   </hints>
-  </connection>
- </connections>
+ <connections/>
 </ui>
