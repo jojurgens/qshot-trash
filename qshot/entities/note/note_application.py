@@ -520,6 +520,10 @@ class NoteGuiApp(NoteApplication):
 			self.copy_note()
 		elif what=='paste_note':
 			self.paste_note()
+		elif what=='paste_image':
+			self.attachments.paste_image()
+		elif what=='paste_image_with_warning':
+			self.attachments.paste_image(silent=False)
 		elif what=='restart_app':
 			self.restart_app()
 		elif what=='open_note':
@@ -770,9 +774,11 @@ class Attachments(object):
 		self.app.setArrowCursor()
 
 
-	def paste_image(self):
+	def paste_image(self, silent=True):
 		image = QtGui.QApplication.clipboard().image()
 		if image.width()==0:
+			if not silent:
+				self.app.show_warning('No image found in memory')
 			return
 		path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
 		image.save(path)

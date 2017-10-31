@@ -303,6 +303,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 							   lambda: parent.note_signal.emit('copy_note', {}))
 				qth.makeAction(self, 'Paste as New Note',
 							   lambda: parent.note_signal.emit('paste_note', {}))
+				self.addSeparator()
+				qth.makeAction(self, 'Paste Image',
+							   lambda: parent.note_signal.emit('paste_image_with_warning', {}))
+				self.addSeparator()
 				qth.makeAction(self, 'Refresh App',
 							   lambda: parent.note_signal.emit('restart_app', {}))
 
