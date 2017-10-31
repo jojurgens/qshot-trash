@@ -3,6 +3,22 @@ from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
 
 if 1:
+	def setFormDisabled(self, state):
+		for w in ['_row1_typeRadioButtons',
+		          '_row2_saveCancel_createNote',
+		          '_row3_authorDateStatus',
+		          '_row3_saveCancel_newNote',
+		          '_row4_noteTextWidgets',
+		          '_row5_saveCancel_editNote',
+		          'button_screenGrab',
+		          'button_reply',
+		          'widget']:
+			getattr(self.gui, w).setDisabled(state)
+		for w in ['button_screenGrab',
+		          'button_reply',
+		          'add_reply_textedit']:
+			getattr(self.gui, w).setVisible(not state)
+
 	def set_create_note_mode(self, state, hide_reply_boxes):
 		self.log.debug2("set_create_note_mode - state='%s'" % state)
 

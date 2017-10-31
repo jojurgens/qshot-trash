@@ -259,16 +259,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-		fuckyouButt = QtGui.QPushButton('x')
-		fuckyouButt.setFixedSize(16,16)
-		gui._scrollAreaWidgetContents3.layout().insertWidget(2, fuckyouButt)
-
-		# Debug: Remove stuff from gui, for use in Rv
-		def fuckyou():
-			self.DADDY.headerWidget.hide()
-			self.parent().parent().parent().tocWidget.hide()
-			fuckyouButt.hide()
-		fuckyouButt.clicked.connect(fuckyou)
+# Debug button that removes the App demo toc, for use in Rv
+##		fuckyouButt = QtGui.QPushButton('x')
+##		fuckyouButt.setFixedSize(16,16)
+##		gui._scrollAreaWidgetContents3.layout().insertWidget(2, fuckyouButt)
+##
+##		# Debug: Remove stuff from gui, for use in Rv
+##		def fuckyou():
+##			self.DADDY.headerWidget.hide()
+##			self.parent().parent().parent().tocWidget.hide()
+##			fuckyouButt.hide()
+##		fuckyouButt.clicked.connect(fuckyou)
 
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
@@ -425,19 +426,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
-		if _note.ENABLE_DISABLE_FORM:
-			if _note.DISABLE_INACTIVE_PROJECTS \
-			   and 'project' in note \
-			   and note['project']['status'].lower() not in ('active', 'test'):
-				self.log.debug('   Project is inactive; disable form')
-				self.setDisabled(True)
-			elif not note or note['closed']:
-				self.log.debug('   Note is closed; disable form')
-				self.setDisabled(True)
-			else:
-				if not self.isEnabled():
-					self.log.debug('   Note is open; enable form')
-				self.setEnabled(True)
+		if _note.DISABLE_INACTIVE_PROJECTS \
+	       and 'project' in note \
+	       and note['project']['status'].lower() not in ('active', 'test'):
+			self.log.debug('   Project is inactive; disable form')
+			vis.setFormDisabled(self, True)
+		elif not note or note['closed']:
+			self.log.debug('   Note is closed; disable form')
+			vis.setFormDisabled(self, True)
+		else:
+			if not self.isEnabled():
+				self.log.debug('   Note is open; enable form')
+			vis.setFormDisabled(self, False)
 
 		# ----------------------------------------------------------------------
 
