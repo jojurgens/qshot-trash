@@ -42,7 +42,8 @@ if 1:
 			if isinstance(self.modelGroupBy, basestring):
 				raise TypeError("isinstance(self.modelGroupBy, basestring)") # grouping2017
 			GROUP_COLNAME = self.modelGroupBy[0]['column'] # grouping2017
-			if GROUP_COLNAME not in self.COLUMNS:
+			# bugfix for task:editorial/status etc - this suddenly brike in 2.6.10
+			if GROUP_COLNAME.split('/')[0] not in self.COLUMNS:
 				self.modelGroupBy = None
 			else:
 				for i, row in enumerate(self.DATA):

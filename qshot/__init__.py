@@ -563,9 +563,18 @@ Ola.Haldor Ola.Haldor
 Stig.s Stig.Saxegaard
 Svein.Otto Svein.Otto.Vesteng
 		"""
-		if cls._USERNAME in ('kristian','david','espen'):
-			return cls._USER.shortname
+##		if cls._USERNAME in ('kristian','david','espen'):
+##			#return cls.user.shortname
+##		else:
+##			return cls._USERNAME
+		# Damnit, completely broke Qshot here for a few people
+		loginname = USERNAME
+		if USERNAME == 'kristian':#,'david','espen'):
+			return "Kristian.k"
+		if cls._USERNAME == 'david':#,'david','espen'):
+			return "David.b"
 		return cls._USERNAME
+
 	_get_username=classmethod(_get_username)
 
 	def _get_user(cls):
@@ -871,3 +880,6 @@ def _extract_thumbnail(entity, sql=False):
 #		_sys.path.append('c:/qvisten_pipeline/qshot/external')
 #		import rollbar
 #	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
+
+if __name__=='__main__':
+	LoggedInUser.name
