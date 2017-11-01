@@ -527,7 +527,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, add_to_history=True, clear=False,
-	            select_initial_entity=None, caller='MainWindow'):
+	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
 		return self.pageLoader.x_setPage(**kwargs)
 
@@ -883,27 +883,33 @@ class PageLoader(object):
 
 
 	def x_setPage(self, pageType, project=None, setProject=True,
-	            caller='PageLoader', addToHistory=True, **kwargs):
+	            caller='PageLoader', addToHistory=True,
+	            newStyleCustomPage2017=False, **kwargs):
 		self._log.info('%s, %s' % (pageType, unicode(project)))
 		"""Now, THIS is the way to do it"""
 		if caller=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:
 			self.w.gui.setCheckedLink(pageType, True)
-		project = project or self.w.project
+		if project is None:
+			# TODO: When adding standalone pages, project should be set to False
+			project = self.w.project
+
 		if isinstance(project, basestring):
 			project = CONFIG.default_projects[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.x_setProject(project, setPage=False)
 
-		try:
-			currPage = self.x_page()
-			currPage.sub_tabs._window.hide()
-		except:
-			pass
-		page = self.w.pages.setPageXXX(project, pageType, caller=caller, **kwargs)
+		currPage = self.x_page()
+		if hasattr(currPage, 'sub_tabs'):
+			if hasattr(currPage.sub_tabs, '_window'):
+				raise qshot.DebugError('Yeah okay, so this IS in use')
+			#currPage.sub_tabs._window.hide()
+		page = self.w.pages.setPageXXX(project, pageType, caller=caller,
+		                               newStyleCustomPage2017=newStyleCustomPage2017,
+		                               **kwargs)
 
-		if addToHistory:
+		if page not in (None, False) and addToHistory:
 			self._addToHistory(pageType, project)
 		try:
 			window = page.sub_tabs._window
@@ -930,7 +936,12 @@ class PageLoader(object):
 
 		tip = []
 		for i,h in enumerate(self.history):
-			tip.append('%i: %s/%s' % (i,h[0],h[1]['code']))
+			project = h[1]
+			if project:
+				tip.append('%i: %s/%s' % (i,h[0],project['code']))
+			else:
+				tip.append('%i: %s/%s' % (i,h[0],'None'))
+
 		self.w.gui.nextButton.setStyleSheet('color:yellow')
 		self.w.gui.previousButton.setStyleSheet('color:yellow')
 		self.w.gui.nextButton.setToolTip('\n'.join(tip))

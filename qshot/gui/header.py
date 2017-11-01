@@ -3,18 +3,19 @@ import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__, NoCrashThread
-import qshot.configg.colors.dark as dark_colors
-import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.gui.misc as misc
+import qshot.configg.colors.dark as dark_colors
+import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
+import qshot.gui.misc as misc
+import qshot.gui.custom_pages as custom_pages
 from qshot import Path
 import qshot.core
 
@@ -310,23 +311,23 @@ QMenu::indicator {
 		if user:
 			qshot.LoggedInUser.set_user(user)
 			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
-			self.login_button.setText(qshot.LoggedInUser.name.capitalize())			
-			
+			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
+
 			username = qshot.LoggedInUser.name.capitalize()
 			self.login_button.setText(username)
-		
+
 			font = self.login_button.font()
 			fontMetrics = QtGui.QFontMetrics(font)
 			textWidth = fontMetrics.width(username)
-			self.login_button.setMinimumWidth(50+textWidth)	
-			
+			self.login_button.setMinimumWidth(50+textWidth)
+
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
 
-				
+
 		#self.set_note_count()
 
 
@@ -859,7 +860,8 @@ class _HeaderButtons(object):
 		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
 
 	def _setupPageButtonMenu(self):
-		menu = _PagesMenu(self._header.pageLink_Pages, self._header)
+		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,
+		                                    self._header)
 		self._header.pageLink_Pages.setMenu(menu)
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
@@ -870,47 +872,6 @@ class _HeaderButtons(object):
 	def contextMenuEvent(self, entity_type, event, button):
 		self._projectMenu.ENTITY_TYPE = entity_type
 		self._projectMenu.exec_(event.globalPos())
-
-
-class _PagesMenu(QtGui.QMenu):
-	def __init__(self, parent, header):
-		super(_PagesMenu, self).__init__(parent)
-		import qshot.qt.qthelpers as qth
-		self._header = header
-
-		qth.makeAction(self, 'Job Applications',
-	                   lambda: self.setPage('Candidate', None))
-		self.addSeparator()
-
-		qth.makeAction(self, 'Qvisten Assets',
-				       lambda: self.setPage('Asset',
-				                            CONFIG.default_projects['qvisten_assets']))
-		qth.makeAction(self, 'Qvisten Characters',
-				       lambda: self.setPage('Asset',
-				                            CONFIG.default_projects['qvisten_characters']))
-		qth.makeAction(self, 'Qvisten Stop Motion',
-				       lambda: self.setPage('Asset',
-				                            CONFIG.default_projects['qvisten_stopmotion']))
-		self.addSeparator()
-		qth.makeAction(self, 'Maya Rigs',
-				       lambda: self.setPage('Asset',
-				                            CONFIG.default_projects['mayarigs']))
-		qth.makeAction(self, 'Blender Assets',
-				       lambda: self.setPage('Asset',
-				                            CONFIG.default_projects['assetlib_demo']))
-		self.addSeparator()
-
-		qth.makeAction(self, 'Bug Reports',
-				       lambda: self.setPage('Ticket', None))
-
-		qth.makeAction(self, 'Help',
-				       lambda: self.setPage('Help', None))
-
-		self.setStyleSheet(CONFIG.look('stylesheets')['header_menu'])
-
-	def setPage(self, pageType, project):
-		self._header._parent.setPage(pageType, project, caller='PagesMenu')
-		self._header.pageLink_Pages.setChecked(True)
 
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):

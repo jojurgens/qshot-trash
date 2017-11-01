@@ -244,9 +244,15 @@ class PageManager(QtGui.QWidget):
 		return page
 
 	def setPageXXX(self, project, page_type, after_switch_args=None,
-	             add_to_history=True, clear=False,
-	             select_initial_entity=None, caller=''):
+	             add_to_history=True, clear=False, select_initial_entity=None,
+	             caller='', newStyleCustomPage2017=False):
 		self.__debug('')
+		if newStyleCustomPage2017:
+			# This method is an ugly mess, so as a start, we will try to implement a
+			# better way of doing standalone one-off pages that are showsn in the
+			# Pages menu
+			args = locals().copy();del args['self']
+			return self.setPage_newStyleCustomPage2017(**args)
 		project = qshot.hooks.before_set_project(project)
 
 		if page_type=='Take' \
@@ -263,8 +269,6 @@ class PageManager(QtGui.QWidget):
 
 		previous_page = self.currentPage()
 		standalone_pages = self.pages['standalone_pages']
-
-
 
 		def _pageAlreadySelected():
 			# dont try to load page if it is already selected
@@ -285,6 +289,7 @@ class PageManager(QtGui.QWidget):
 			if after_switch_args:
 				headerWidget = self.parent().parent().gui#.widget
 				headerWidget.setActive(False)
+				# breakpoint 2017-11-01
 				previous_page._after_page_selected('unused_argument', **after_switch_args)
 				headerWidget.setActive(True)
 			return previous_page
@@ -362,6 +367,48 @@ class PageManager(QtGui.QWidget):
 		except:
 			pass
 		return page
+
+	_pages2017 = {}
+	def setPage_newStyleCustomPage2017(self, project, page_type, after_switch_args=None,
+	             add_to_history=True, clear=False, select_initial_entity=None,
+	             caller='', newStyleCustomPage2017='why, obviously'):
+		"""
+		The current setPage method is a mess, so we're gradually changing the
+		page loading system. This method is a temporary solution for loading
+		custom standalone pages. Currently, this is only implemented for the Api
+		Docs page, but we will add lots of funky stuff here soon enough (Nov 2017)"""
+		if isinstance(project, basestring):
+			projectname = project
+		elif project:
+			projectname = project['code']
+		else:
+			projectname = ''
+		pageId = (projectname, page_type)
+
+		currentPage = self.stackedLayout.currentWidget()
+		if pageId in self._pages2017:
+			if getattr(currentPage, 'pageId', None) == pageId:
+				# Page is already displayed; nothing more to do here
+				return
+			else:
+				page = self._pages2017[pageId]
+		else:
+			### Build page
+			##import qshot.core.support as sup
+			##module = sup.find_custom_page(project, page_type)
+			##page = module.main(parent=self.widget, app=self.appx, project=project)
+			##page.pageId = (project, page_type)
+			import qshot.gui.custom_pages as cust
+			page = cust.buildPage(self.widget, self.appx, page_type, project)
+			page.pageId = pageId
+			self._pages2017[pageId] = page
+			self.stackedLayout.addWidget(page)
+
+		self.stackedLayout.currentWidget().hide()
+		self.stackedLayout.setCurrentWidget(page)
+		self.stackedLayout.currentWidget().show()
+		return page
+
 
 	def cyclePages(self, direction):
 		currentPage =  self.currentPage()
