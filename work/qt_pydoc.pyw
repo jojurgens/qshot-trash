@@ -100,7 +100,7 @@ getAnchorText = function(parent)
 
 class Browser(QMainWindow):
 
-    default_url = QUrl("file:///C:/Program Files/The Foundry/Hiero1.5v1/Documentation/Python/api/api_core.html")
+    default_url = QUrl("file:///C:/qvisten_pipeline/qshot-dev/docs/docs_api/api-main.html")
 
     def __init__(self, parent = None, what='hiero'):
         self.what = what
