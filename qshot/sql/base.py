@@ -5,8 +5,8 @@ __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
 
 
 import os, time
-import datetime as dt
 import warnings
+import datetime as dt
 
 import qshot
 import qshot.config
@@ -813,6 +813,11 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
+		if value=='None': # bug, fix later (happened in Project Details form)
+			warnings.warn("int is 'None'")
+			if set_zero_to_none:
+				return None
+			return 0
 		if isinstance(value, basestring):
 			value = int(value)
 		return value
@@ -823,6 +828,10 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
+		if value=='None': # possible bug, though not seen yet
+			warnings.warn("float is 'None'")
+			if set_zero_to_none:
+				return None
 		if isinstance(value, basestring):
 			return float(value.replace(',','.'))
 		return value

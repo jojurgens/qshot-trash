@@ -1244,6 +1244,7 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 	     'fontSize':     11
 	    }
 
+
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
 		def __init__(self, parent, filename=filename):

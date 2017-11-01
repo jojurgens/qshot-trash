@@ -310,14 +310,23 @@ QMenu::indicator {
 		if user:
 			qshot.LoggedInUser.set_user(user)
 			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
-			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
-
+			self.login_button.setText(qshot.LoggedInUser.name.capitalize())			
+			
+			username = qshot.LoggedInUser.name.capitalize()
+			self.login_button.setText(username)
+		
+			font = self.login_button.font()
+			fontMetrics = QtGui.QFontMetrics(font)
+			textWidth = fontMetrics.width(username)
+			self.login_button.setMinimumWidth(50+textWidth)	
+			
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
 
+				
 		#self.set_note_count()
 
 

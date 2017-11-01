@@ -19,7 +19,7 @@ class CachedQueries(object):
 		else:
 			extra_columns = ''
 
-		query = ("SELECT id, name, active, location, shortname, email, assign_tasks %s"
+		query = ("SELECT id, name, active, location, shortname, email, assign_tasks, login %s"
 		         " FROM User ORDER BY code") % extra_columns
 		users = db.execute(query,
 		                   query_name = 'q::user.find.CachedQueries')

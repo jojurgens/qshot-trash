@@ -233,7 +233,8 @@ def build_wing_button(parent, parentLayout=None):
 
 def show_stacktrace(parent, err,
                     message2='',
-                    raise_exception = True, **kwargs):
+                    raise_exception = True,
+                    message = '', **kwargs):
 	"""Show a Qt window with stacktrace extracted from given eception"""
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -244,7 +245,7 @@ def show_stacktrace(parent, err,
 	import qshot.qt.window as qtwin
 	win = qtwin.MessageDialog(parent,
 	                          title='Error',
-	                          message = (message2 or str(err))+'\n',
+	                          message = message or str(err),
 	                          text='\n'.join(trace),
 	                          message2 = message2,
 	                          showDetails = kwargs.get('showDetails', False),

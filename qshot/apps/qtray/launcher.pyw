@@ -739,30 +739,22 @@ def _get_maya_versions():
 		import imp
 		x = imp.load_module('qtray_maya_versions',
 		                    *imp.find_module('qtray_maya_versions',
-		                                     [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
+		                                     [r'S:\pipeline\qscripts\studio\studio_1.0\studio']))
 		MAYA_VERSIONS = x.MAYA_VERSIONS
 
 	except:
 		MAYA_VERSIONS = [
-		    ['Maya 2016',      r"S:\pipeline\programfiles\maya2016_current.bat"],
-		    ['separator',      'separator'],
-		    ['Odd',            r'N:\Odd\maya2016_odd.bat'],
-		    #['Odd Qscripts 2', r'N:\Odd\maya2016_odd_qs2.bat'],
-		    ['separator',      'separator'],
-		    ['Olsenbanden',    r"P:\olsenbanden_2016\maya2016_olsen.bat"],
-		    ['separator',      'separator'],
-		    ['Elias',          r'N:\elias\maya2016_elias.bat'],
-		    ['Elias Beta',     r'N:\elias\maya2016_elias_beta.bat'],
-		    #['Elias Qscripts 2',r'N:\elias\maya2016_elias_qs2.bat'],
-		    ['separator',      'separator'],
-		    #['Kongsberg KDA',  r'P:\kongsberg_kda\maya2016_kongsber_kda.bat'],
-		    ['separator',      'separator'],
-		    ['Knutsen',        r'N:\knutsen\maya2014_Knutsen.bat'],
-		    ['Knutsen/Arnold', r'N:\knutsen\maya2014_Knutsen_with_License.bat'],
-		    ['separator',      'separator'],
-		    ['Maya 2014',      r"S:\pipeline\programfiles\maya2014_current.bat"],
-		    ['Qscripts Beta',  r"s:\pipeline\programfiles\maya2016_beta.bat"],
-		    ['No Scripts',     r"s:\pipeline\programfiles\maya2016_no_scripts.bat"]]
+			['Kutoppen',              r'N:\kutoppen\maya2018_kutoppen_current.bat'],
+			['Kutoppen Beta',         r'N:\kutoppen\maya2018_kutoppen_dev.bat'],
+			['Kutoppen no Scripts',   r'N:\kutoppen\maya2018_kutoppen_noscript.bat'],
+			['separator',             'separator'],
+			['Elias',                 r'N:\elias\maya2016_elias.bat'],
+			['Knerten4',              r'N:\knerten4\maya2016_knerten4_current.bat'],
+			['Olsenbanden2017',       r'P:\Olsenbanden_2017\.config\maya2016_olsenbanden_current.bat'],
+			['separator',             'separator'],
+			['Maya 2016',             r"S:\pipeline\programfiles\maya2016_current.bat"],
+			['Maya 2016 Qscripts Beta',r"s:\pipeline\programfiles\maya2016_beta.bat"]
+		]
 	return MAYA_VERSIONS
 
 def main(cx_freeze=False):

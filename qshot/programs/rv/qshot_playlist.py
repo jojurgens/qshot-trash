@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot import Path
 BETA = qshot.__version__.startswith('2.4')
@@ -23,7 +24,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			# dont think this is in use - maybe MovieDrop?
 			STEP = STEP_when_called_from_another_script
 		else:
-			print 'force date as playback step with sequence'
+			print('force date as playback step with sequence')
 			STEP = 'date'#self.step
 
 		entities = _fetch_version_data(entities, STEP, qshot)
@@ -43,7 +44,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
-		print 'Quick and dirty play take hack' # 2014-06-13
+		print('Quick and dirty play take hack') # 2014-06-13
 		from qshot.sql.model import Take
 		takes = Take.find(Take.id.in_([e['id'] for e in entities]),
 		                  joinedload=['versions','audio_file'])
@@ -68,7 +69,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'cut_out': v['source_out'],
 			    'rotate':  v['rotate'],
 			    'source':  v.pathXX(),
-			    # 2014-09-11 dont play aduio
 			    'audio':   take.audio,
 			    # todo 2014-06-13: cleanup audio_offset
 			    'audio_offset_frames': audio_offset_hack,
@@ -109,10 +109,12 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				source = ''
 				version = e.get('version_latest', {})
-				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
+				# Get the audio path and the default offset from shot.
+				audio, audio_offset = e['audio'], e['audio_offset']
 				if audio and ':' not in audio:
+					# Cheap fix for project-relative paths
 					audio = '%s/%s' % (e['project']['path_root'], audio)
-				no_fucking_handles = False
+				no_handles = False
 
 				if not version:
 					# No version to play here, so just show black for 10 frames
@@ -155,13 +157,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# we want to use the version frame numbers, not the shot frame numbers.
 				# This is sometimes the case with animatics, for example
 				# Todo: dbconfig
-				if (version['step'] == 'animatic' \
-				   and version['project']['code'] in ('elias','knerten4','kutoppen'))\
-				   or (version['step'] == 'shoot' \
-				   and version['project']['code'] == 'KNARKEN'):
+				if (version['step'] == 'animatic' \ \
+				   and ((version['projectname'] in ('elias','knerten4','kutoppen', 'nsb_app_2017')\
+				        or version['_filetypes'].lower() in ('mp4','mov','m4v','avi'))\
+				        or (version['step'] == 'shoot' \
+				            and version['projectname'] == 'dlfajkdhslfjkhasldjkhfasldjkhf'))):
 					# PROJECT OVERRIDE dbconfig
 					# perhaps this ought to be the default
-					no_fucking_handles = True
+					no_handles = True
 					#if version['projectname'] != 'knerten4':
 					# oh lord
 					audio = ''
@@ -203,9 +206,12 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				if audio_offset is None:
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
-
-				if not no_fucking_handles:
+				if audio_offset!=0:
+					print('GODDAMN AUDIO_OFFSET %s' % audio_offset)
+				if not no_handles:
 					handles = 0
+					import qshot.scratch as scratch
+					reload(scratch)
 					if BETA:
 						listlength = (len(entities) if isinstance(entities, list) \
 						              else entities.length())
@@ -240,6 +246,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				    'audio_offset_frames': audio_offset,
 				    'hello-get_playlist_from_shotlist': 'ddje9ejk'
 				})
+				playback_shots[-1]
 				# end SHOT
 			ADD_SHOT(playback_shots, e)
 
@@ -346,21 +353,24 @@ def _set_fps(cut, rv_options):
 		cut['fps'] = qshot.constants.FPS_24
 
 
-
 def _set_handles(shot, version, options,
                  cut_in, cut_out, play_in, play_out,
                  audio_offset, single_cut=False):
-	#orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
-	#_args = locals().copy()
+	##print(("_set_handles({shot[code]}, {version[code]}, "
+	##       #" {{'playback_range': {options[playback_range]}, 'handle_length': {options[handle_length]} -- }},"
+	##       " options,"
+	##       " cut_in={cut_in}, cut_out={cut_out}, play_in={play_in}, play_out={play_out},"
+	##       " audio_offset={audio_offset}, single_cut={single_cut})\n"
+	##       "# play_range=options[playback_range]").format(**locals()))
 
-	projectname, step = version['projectname'],version['step']
+	projectname, step = version['projectname'], version['step']
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname in ('solan2','solan3','hakkebakke'):
 		# stop motion playback hack
 		if play_range == 'handles':
 			# screw handles - it's just a 4+4 frame diff with whole range,
-			# and supporting it makes everythng much more difficult
+			# and supporting it makes everything much more difficult
 			play_range = 'all'
 
 		if play_range == 'all' or (single_cut and play_range != 'handles'):
@@ -403,6 +413,7 @@ def _set_handles(shot, version, options,
 		cut_out += handles[1]
 
 	elif cut_in and version['source_in']:
+		# Offset audio when version has different frame range than shot
 		audio_offset -= (cut_in - version['source_in'])
 
 ##	print 'HANDLES', version['code']

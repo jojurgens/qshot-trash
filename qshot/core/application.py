@@ -864,8 +864,8 @@ class Gui(object):
 				tm = time.time()
 				import qshot.configg.colors.dark as darkcss
 				css = darkcss.default_stylesheet(plastique=plastique)
-				#self.qapplication().instance().setStyleSheet(css)
-				self.window.setStyleSheet(css)
+				self.qapplication().instance().setStyleSheet(css)
+				#self.window.setStyleSheet(css)
 				timing['apply_css'] = time.time()-tm
 				timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
 

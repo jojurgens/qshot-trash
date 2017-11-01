@@ -159,6 +159,57 @@ def setup_ipython():
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
+	# Buggy hack changes from 2.6.10
+	# This is insanely stupid, we've split the username so that
+	# firstname.lastname is shown as firstname only, but that goes straight
+	# down the drain the moment we have more than one user with the same
+	# firstname. Cannot fix that right here, as it will mess up wherever
+	# `username` is set in db, so only fix for those people we know about where
+	# this is an issue
+	"""
+users = User.find(User.shortname.like('%.%'), User.login!=None, User.login!='')
+
+for usr in users:
+	print usr.shortname, usr.login
+
+Christian m. Christian.Enger
+David.b David.Beer
+Henrik.Dyrkorn Henrik.Dyrkorn
+Jonas.r jonas.ny
+Kristian.w Kristian.Wangen
+Kristian.k Kristian.Karijord
+Marius.j Marius.Jacobsen
+M@rius.s marius
+Morten.l morten.lund.hansen
+Morten.S morten.s
+Ola.Haldor Ola.Haldor
+Stig.s Stig.Saxegaard
+Svein.Otto Svein.Otto.Vesteng
+
+##		if cls._USERNAME in ('kristian','david','espen'):
+##			#return cls.user.shortname
+##		else:
+##			return cls._USERNAME
+		# Damnit, completely broke Qshot here for a few people
+		loginname = USERNAME
+		if USERNAME == 'kristian':#,'david','espen'):
+			return "Kristian.k"
+		if cls._USERNAME == 'david':#,'david','espen'):
+			return "David.b"
+
+			from qshot.sql.model import User
+			_os_user = _os.getenv('USERNAME', _os.getenv('USER'))
+			users = User.find(User.login==_os_user)
+			if not users:
+			users = User.find(User.shortname==cls._USERNAME)
+			if not users:
+				# @340948
+				# Eh.... something happened that made Qshot fail on startup if
+				# NO user can be found. Just fixing this for now with an
+				# <Unknown User> record
+				users = User.find(User.shortname=='Unknown User')
+				cls._USER = sdict(users[0].extract())
+"""
 	_USER = None
 	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'

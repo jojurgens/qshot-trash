@@ -110,9 +110,13 @@ class RenderSummaryCell(qgrid_data.Cell):
 		if not self._rowSourceData['data']:
 			self.value_display = ''
 			return ''
-		self.value = self._rowSourceData['qubeinfo']
-		self.value_display = self.value['html']
-
+		# bugfix in 2.6.10
+		"""if 'qubeinfo' in self._rowSourceData:
+			self.value = self._rowSourceData['qubeinfo']
+			self.value_display = self.value['html']
+		else:
+			self.value = self.value_display = ''
+		"""
 		self._time = time.time()-tm
 		return self.value_display
 
