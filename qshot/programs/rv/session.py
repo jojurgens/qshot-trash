@@ -153,7 +153,7 @@ CROP_SHIT = False # use crop instead of matte. Hard coded (I think)
 def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	for x in cutlist:
 		if x['audio_offset_frames']:
-			print 'session audio',x['audio_offset_frames'], x['audio_offset_seconds']
+			print 'session audio',x['audio_offset_frames'], x.get('audio_offset_seconds')
 	options = options or {}
 	session_cuts = []
 

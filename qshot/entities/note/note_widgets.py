@@ -16,13 +16,13 @@ import qshot.lib.helpers as h
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 import qshot.entities.note as _note
-import qshot.entities.note.__init__ as note_init
+import qshot.entities.note as _note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = note_init.get_logname(__file__)
+_LOGNAME = _note_init.get_logname(__file__)
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
@@ -32,11 +32,43 @@ import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class _Mixin_EditWidget(object):
 
-	def setBorder(self, visible):
-		if visible:
-			self.setStyleSheet('border: 1px solid grey')
+	def setBorder(*x):
+		pass
+
+	def _getText(self):
+		if hasattr(self, 'toPlainText'):
+			return self.toPlainText(ignorePlaceHolderText=False)
 		else:
-			self.setStyleSheet('border: 1px solid transparent')
+			return self.text()
+
+	def focusInEvent(self, event):
+		currentText = self._getText()
+		self.setBorder(False)
+		if hasattr(self, '_placeholderText') and currentText==self._placeholderText:
+			self.setStyleSheet('color:yellow')
+			super(AutoSizeTextEdit2, self).setPlainText('')
+		#else:
+		#	self.setBorder()
+		#elif hasattr(self, '_defaultText'):
+		#	if currentText == text:
+		#		#self.setStyle Sheet('border: 1px solid rgb(100,100,100)')
+		#		self.setBorder(True)
+		#	else:
+		#		self.setStyleSheet('changed')
+		super(AutoSizeTextEdit2, self).focusInEvent(event)
+
+	def focusOutEvent(self, event):
+		self.log.debug('')
+		#text = self._getText()
+		self.setBorder()
+		if hasattr(self, '_placeholderText') and self._getText()=='':
+			self.setStyleSheet('color:grey')
+			self.setPlaceholderText(self._placeholderText)
+##		elif hasattr(self, '_defaultText'):
+##			if currentText == text:
+##				self.setStyle Sheet('border: 1px solid transparent')
+		super(AutoSizeTextEdit2, self).focusOutEvent(event)
+
 
 	def keyPressEvent(self, event):
 		if event.modifiers() & Qt.ControlModifier:
@@ -77,13 +109,13 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
 		self.log.debug('')
-		self._text = ''
+		self._defaultText = ''
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
 
 	def setText(self, text, blockSignals=False):
 		self.log.debug2(text)
-		self._text = text
+		self._defaultText = text
 		if blockSignals:
 			self.blockSignals(True)
 		super(NoteSubjectLineEdit, self).setText(text)
@@ -109,11 +141,11 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 				self._noteLengthWarning = pop
 		else:
 			self._hidePopup()
-			self.setStyleSheet('border: 1px solid grey')
+			self.setStyleSheet('border: 1px solid orange')
+
 
 	def focusInEvent(self, event):
 		"""Sets widget border"""
-		self.log.debug2("focusInEvent - setStyleSheet('border: 1px solid grey')")
 		self.setBorder(True)
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
@@ -121,7 +153,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 		"""Removes widget border if text is unchanged"""
 		self.log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK')\
-		   and self._text==self.text().strip():
+		   and self._defaultText==self.text().strip():
 			# hmm, this is kind'a crappy, you know
 			self.setBorder(False)
 		super(NoteSubjectLineEdit, self).focusOutEvent(event)
@@ -144,16 +176,26 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 	log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
+	def __repr__(self):
+		text = super(AutoSizeTextEdit, self).__repr__()
+		objectName = self.objectName()
+		if objectName:
+			text = text.replace('object at', ' (%s)' % self.objectName())
+		return text
+
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
 		self.log.debug('')
 		self.setAcceptDrops(True)
 
-	def focusOutEvent(self, event):
-		self.log.debug2('')
-		if not self.__dict__.get('CREATING_NOTE_HACK'):
-			self.setBorder(False)
-		super(AutoSizeTextEdit, self).focusOutEvent(event)
+##	def focusOutEvent(self, event):
+##		self.log.debug2('')
+##		if not self.__dict__.get('CREATING_NOTE_HACK'):
+##			self.setBorder(False)
+##		super(AutoSizeTextEdit, self).focusOutEvent(event)
+
+##	def setStyleSheet(self, x):
+##		super(AutoSizeTextEdit, self).setStyleSheet(x)
 
 
 class ButtonMenu(QtGui.QMenu):
@@ -218,26 +260,23 @@ class DroppableFrame(QtGui.QFrame):
 	requestResize = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	_highlightWhenDragging = False
+	_highlightWhenDragging = True
 
 	log = register_logger(_LOGNAME+'.')
 	log.debug2 = log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
 
-	def __init__(self,parent):
+	def __init__(self, parent=None):
 		super(DroppableFrame, self).__init__(parent)
 		if self._highlightWhenDragging:
-			self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77);background-color:blue}')
-		else:
 			self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
 
-	def focusInEvent(self, e):
-		self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77)}')
-		super(DroppableFrame, self).focusInEvent(e)
+##	def focusInEvent(self, e):
+##		self.setStyleSheet('DroppableFrame{border: 1px solid magenta}')
+##		super(DroppableFrame, self).focusInEvent(e)
 
 	def focusOutEvent(self, e):
-		self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+		self.showDragHighlight(False)
 		super(DroppableFrame, self).focusInEvent(e)
-
 
 	def dragEnterEvent(self, e):
 		self.log.debug2('')
@@ -245,21 +284,27 @@ class DroppableFrame(QtGui.QFrame):
 		if str(mime.data('entity_type'))=='Version':
 			e.ignore()
 		elif mime.hasFormat('application/qgrid_dragdrop'):
+			self.showDragHighlight(False)
 			e.accept()
 		elif mime.hasUrls():
 			url = mime.urls()[0].toLocalFile().lower()
 			if url.split('.')[-1] in DROP_FILETYPES:
-				if self._highlightWhenDragging:
-					self.setStyleSheet('QFrame{border: 1px solid rgb(77,77,77);}')
+				self.showDragHighlight(True)
 				e.accept()
 		super(self.__class__, self).dragEnterEvent(e)
+
+	def showDragHighlight(self, state):
+		if self._highlightWhenDragging:
+			if state:
+				self.setStyleSheet('DroppableFrame{border: 1px solid rgb(183, 197, 223);}')
+			else:
+				self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+			self.repaint()
 
 	def dragLeaveEvent(self, e):
 		self.log.debug2('')
 		e.accept()
-		if self._highlightWhenDragging:
-			self.setStyleSheet('QFrame{border: 1px solid transparent;}')
-		self.repaint()
+		self.showDragHighlight(False)
 		super(self.__class__, self).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
@@ -270,6 +315,9 @@ class DroppableFrame(QtGui.QFrame):
 			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
 				self.log.info(url)
+				self.showDragHighlight(False)
+				self.setCursor(Qt.BusyCursor)
+				QtGui.QApplication.processEvents()
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
@@ -278,9 +326,6 @@ class DroppableFrame(QtGui.QFrame):
 			print( pprint.pformat(sourcedata))
 			self.log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
-		if self._highlightWhenDragging:
-			self.setStyleSheet('border: 1px solid transparent')
-		self.repaint()
 		super(self.__class__, self).dropEvent(e)
 
 	def resizeEvent(self, event):

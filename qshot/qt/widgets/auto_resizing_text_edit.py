@@ -10,6 +10,9 @@
 	Released under the `MIT License`_.
 """
 
+# TODO: Various widget border functionality, to highlight selection and whether it has been edited
+# TODO: Merge with ClearableLineEdit?
+
 from qshot.qt.QtGui import QTextEdit, QSizePolicy
 from qshot.qt.QtGui     import QFontMetrics
 from qshot.qt.QtCore    import QSize, Signal, QEvent
@@ -28,6 +31,7 @@ class AutoResizingTextEdit(QTextEdit):
 		size_policy.setHeightForWidth(True)
 		size_policy.setVerticalPolicy(QSizePolicy.Preferred)
 		self.setSizePolicy(size_policy)
+		self._defaultText = ''
 
 		self.textChanged.connect(lambda: self.updateGeometry())
 
@@ -61,18 +65,18 @@ class AutoResizingTextEdit(QTextEdit):
 		# editor that needs to be dynamically resized - the one having focus.
 		document = self.document().clone()
 		document.setTextWidth(document_width)
-		print('heightForWidth: doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
-		      % (document_width, margins.top(), document.size().height(), margins.bottom(),
-		         margins.top() + document.size().height() + margins.bottom()))
+##		print('heightForWidth: doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
+##		      % (document_width, margins.top(), document.size().height(), margins.bottom(),
+##		         margins.top() + document.size().height() + margins.bottom()))
 
 		return margins.top() + document.size().height() + margins.bottom()
 
 	def sizeHint(self):
 		original_hint = super(AutoResizingTextEdit, self).sizeHint()
 		new_hint = (original_hint.width(), self.heightForWidth(original_hint.width()))
-		print('sizeHint (%s): original: %i/%i - new: %i/%i'\
-		               % (self.objectName(), original_hint.width(), original_hint.height(),
-		                  new_hint[0], new_hint[1])), self.minimumHeight()
+##		print('sizeHint (%s): original: %i/%i - new: %i/%i'\
+##		               % (self.objectName(), original_hint.width(), original_hint.height(),
+##		                  new_hint[0], new_hint[1])), self.minimumHeight()
 		return QSize(*new_hint)
 
 	def lineCountToWidgetHeight(self, num_lines):
@@ -121,14 +125,15 @@ class AutoSizeTextEdit2(AutoResizingTextEdit):
 		self._placeholderText = ''
 
 	def setText(self, text, blockSignals=False):
+		self._defaultText = text
 		if blockSignals:
 			self.blockSignals(True)
 		if not text:
-			self.setStyleSheet('color:grey')
+			if self._placeholderText:
+				self.setStyleSheet('color:grey')
 			text = self._placeholderText
 		super(AutoSizeTextEdit2, self).setPlainText(text)
 		self.updateGeometry()
-		print 'faen',self.sizeHint().height()
 		self.blockSignals(False)
 
 	def clear(self):
@@ -154,8 +159,6 @@ class AutoSizeTextEdit2(AutoResizingTextEdit):
 		return text
 
 	def focusInEvent(self, event):
-		#self.log.debug2("setStyleSheet('border: 1px solid grey')")
-		self.setBorder(True)
 		if self.toPlainText(ignorePlaceHolderText=False)==self._placeholderText:
 			self.setStyleSheet('')
 			super(AutoSizeTextEdit2, self).setPlainText('')
@@ -164,6 +167,7 @@ class AutoSizeTextEdit2(AutoResizingTextEdit):
 	def focusOutEvent(self, event):
 		self.log.debug('')
 		if self._placeholderText and not self.toPlainText(ignorePlaceHolderText=False):
+			self.setStyleSheet('color:magenta')
 			self.setPlaceholderText(self._placeholderText)
 		super(AutoSizeTextEdit2, self).focusOutEvent(event)
 

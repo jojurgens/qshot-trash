@@ -6,6 +6,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
+from qshot.entities.note import CSS
 
 def APP_save(self,
              id = None,
@@ -183,15 +184,15 @@ def form_isEditing(self, breakpoint=False):
 	gui, note = self.gui, self.NoteApp.context.current_note
 
 	if not note:
-		if gui._row4_noteTextWidgets.isVisible():
+		if gui._row4_noteContent.isVisible():
 			raise Exception('fuck you')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
 		return False
 
 	if qth.getComboValue(gui.combo_state) in ('no_entity','no_note','no_visible'):
-		if gui._row4_noteTextWidgets.isVisible():
+		if gui._row4_noteContent.isVisible():
 			raise Exception('fuck you')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
 		return False
 
 	subject_gui  = gui.f_subject_edit.text()
@@ -204,11 +205,12 @@ def form_isEditing(self, breakpoint=False):
 	if note and (not _equal(subject_gui, subject_note)  \
 		         or not _equal(content_gui, content_note)):
 		gui.xx_label_dirty.setText('dirty')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid yellow;')
+		# When is this set?
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote2'])
 		return True
 	else:
 		gui.xx_label_dirty.setText('')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
 		return False
 
 

@@ -8,7 +8,7 @@ if 1:
 		          '_row2_saveCancel_createNote',
 		          '_row3_authorDateStatus',
 		          '_row3_saveCancel_newNote',
-		          '_row4_noteTextWidgets',
+		          '_row4_noteContent',
 		          '_row5_saveCancel_editNote',
 		          'button_screenGrab',
 		          'button_reply',
@@ -49,7 +49,7 @@ if 1:
 		# no entity loaded, or entity has no notes
 		if state in ('no_notes', 'no_entity', 'no_visible'):
 			for k in ('_row3_authorDateStatus',    '_row1_typeRadioButtons',
-			          '_row3_saveCancel_newNote',  '_row4_noteTextWidgets',
+			          '_row3_saveCancel_newNote',  '_row4_noteContent',
 			          '_row5_saveCancel_editNote', '_row2_saveCancel_createNote',
 			          '_row6_toolsEditClose',      '_row8_writeReply',):
 				getattr(self.gui, k).hide()
@@ -72,9 +72,9 @@ if 1:
 				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
 				getattr(gui, k).setVisible(state=='create_note')
 
-			# show read stuff unless creating new note _row4_noteTextWidgets
-			for k in ('_row3_authorDateStatus', '_row4_noteTextWidgets',
-		              '_row4_noteTextWidgets', '_row6_toolsEditClose',
+			# show read stuff unless creating new note _row4_noteContent
+			for k in ('_row3_authorDateStatus', '_row4_noteContent',
+		              '_row4_noteContent', '_row6_toolsEditClose',
 		              '_row8_writeReply',):
 				getattr(gui, k).setVisible(state!='create_note')
 
@@ -95,7 +95,7 @@ if 1:
 		gui._row8_writeReply.setDisabled(state=='edit_note')
 
 		gui._row6_toolsEditClose.setVisible(state in ('read_note','add_reply'))
-		#gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='create_note')
+		#gui._row4_noteContent.setVisible('read_note' in state)# or state=='create_note')
 		gui._row5_saveCancel_editNote.setVisible('edit_note' in state)
 
 		reply = state=='add_reply' or gui.add_reply_textedit.isDirty()

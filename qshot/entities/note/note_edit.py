@@ -60,12 +60,11 @@ class NoteFormController(object):
 		gui.add_reply_textedit.setPlaceholderText('Add Reply')
 
 		for widget in (gui.f_subject_edit,gui.f_content_edit,
-				       gui._row4_noteTextWidgets):
+				       gui._row4_noteContent):
 			widget.pasteImage.connect(self.NoteApp.attachments.paste_image)
 
 		gui.button_screenGrab.clicked[bool].connect(self.NoteApp.attachments.screengrab)
-		gui._row4_noteTextWidgets.receivedDrop.connect(self.NoteApp.attachments.attach_image)
-
+		gui._row4_noteContent.receivedDrop.connect(self.NoteApp.attachments.attach_image)
 
 		form.signal_saveAnnotations.connect(self.NoteApp.attachments.save_annotated_image)
 		form.signal_deleteAttachment.connect(self.NoteApp.attachments.delete_attachment)
@@ -247,7 +246,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for box in self.picture_boxes:
 				box.resizeThumbnail()
 
-		gui._row4_noteTextWidgets.requestResize.connect(
+		gui._row4_noteContent.requestResize.connect(
 			lambda: resizeThumbnailBanana())
 
 		for typ in ('info','sticky','todo'):
@@ -284,8 +283,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.widgets[name] = widget
 
 		# set colors
-		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+##		gui._row4_noteContent.setStyleSheet(_note.CSS['_row4_noteContent'])
+##		gui._frame_add_reply.setStyleSheet(_note.CSS['_row4_noteContent'])
+
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
 			_debugWidget(self, self.NoteApp)
@@ -375,7 +375,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._versionButton.deleteLater()
 		butt = note_widgets.LinkedVersionButton(self)
 		butt.clicked.connect(self.NoteApp.play)
-		self.gui._verticalLayout_10.addWidget(butt)
+		self.gui._row4_noteContent_vLayout.addWidget(butt)
 		self._versionButton = butt
 		self._versionButton.hide()
 
@@ -543,7 +543,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
-				box.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+				box.gui.f_content.setStyleSheet('background-color: pink;')
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
@@ -791,7 +791,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 # can't get highlight to show on stepButton. Very annoying
 ##			menu.setIcon(qicons.balls.red.QIcon)
-##			menu.parent().setStyleSheet('background-color:darkMagenta;')
+##			menu.parent().setStyle-Sheet('background-color:darkMagenta;')
 			menu.setFlat(False)
 			menu.setStyleSheet(('background-color: rgb(1,222,0);'
 						        'border: 1px solid red;'))
@@ -869,7 +869,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
-##				self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+##				self.gui.noteAttachmentsWidget.setStyle-Sheet('background-color:green')
 ##			self.log.debug('Showed %i attachments' % len(note['attachment']))
 		else:
 			self.gui.noteAttachmentsWidget.hide()

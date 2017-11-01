@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>561</width>
-    <height>888</height>
+    <height>1012</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -49,7 +49,7 @@
            <x>0</x>
            <y>0</y>
            <width>526</width>
-           <height>781</height>
+           <height>905</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="_verticalLayout_7">
@@ -590,7 +590,7 @@
            </widget>
           </item>
           <item>
-           <widget class="DroppableFrame" name="_row4_noteTextWidgets">
+           <widget class="DroppableFrame" name="_row4_noteContent" native="true">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
               <horstretch>0</horstretch>
@@ -607,90 +607,100 @@
              <bool>true</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">background-color: rgb(60, 60, 60);
-border: 1px solid rgb(45,45,45);</string>
+             <string notr="true">#_row4_noteContent{
+	background-color: rgb(60, 60, 60);
+	border: 1px solid rgb(45,45,45);}</string>
             </property>
-            <property name="frameShape">
-             <enum>QFrame::NoFrame</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Plain</enum>
-            </property>
-            <layout class="QHBoxLayout" name="horizontalLayout_5">
+            <layout class="QVBoxLayout" name="verticalLayout_10">
+             <property name="margin">
+              <number>9</number>
+             </property>
              <item>
-              <layout class="QVBoxLayout" name="_verticalLayout_10">
-               <property name="bottomMargin">
-                <number>0</number>
+              <widget class="QWidget" name="css_inheritance_driving_me_crazy" native="true">
+               <property name="styleSheet">
+                <string notr="true">border: 1px solid transparent;
+background-color: rgb(60, 60, 60);</string>
                </property>
-               <item>
-                <widget class="NoteSubjectLineEdit" name="f_subject_edit">
-                 <property name="font">
-                  <font>
-                   <weight>75</weight>
-                   <bold>true</bold>
-                  </font>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::StrongFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">border: 1px solid transparent</string>
-                 </property>
-                 <property name="frame">
-                  <bool>false</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="AutoSizeTextEdit" name="f_content_edit">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>16777215</width>
-                   <height>200</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>Segoe UI</family>
-                   <pointsize>9</pointsize>
-                  </font>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::StrongFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">border: 1px solid transparent</string>
-                 </property>
-                 <property name="frameShape">
-                  <enum>QFrame::NoFrame</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Plain</enum>
-                 </property>
-                 <property name="verticalScrollBarPolicy">
-                  <enum>Qt::ScrollBarAlwaysOff</enum>
-                 </property>
-                 <property name="horizontalScrollBarPolicy">
-                  <enum>Qt::ScrollBarAlwaysOff</enum>
-                 </property>
-                 <property name="tabChangesFocus">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-              </layout>
+               <layout class="QVBoxLayout" name="verticalLayout_11">
+                <property name="margin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <layout class="QVBoxLayout" name="_row4_noteContent_vLayout">
+                  <item>
+                   <widget class="NoteSubjectLineEdit" name="f_subject_edit">
+                    <property name="font">
+                     <font>
+                      <weight>75</weight>
+                      <bold>true</bold>
+                     </font>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::StrongFocus</enum>
+                    </property>
+                    <property name="styleSheet">
+                     <string notr="true">border: 1px solid transparent;
+background-color: rgb(60, 60, 60);</string>
+                    </property>
+                    <property name="frame">
+                     <bool>false</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="AutoSizeTextEdit" name="f_content_edit">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>200</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <family>Segoe UI</family>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::StrongFocus</enum>
+                    </property>
+                    <property name="styleSheet">
+                     <string notr="true">border: 1px solid transparent;
+background-color: rgb(60, 60, 60);</string>
+                    </property>
+                    <property name="frameShape">
+                     <enum>QFrame::NoFrame</enum>
+                    </property>
+                    <property name="frameShadow">
+                     <enum>QFrame::Plain</enum>
+                    </property>
+                    <property name="verticalScrollBarPolicy">
+                     <enum>Qt::ScrollBarAlwaysOff</enum>
+                    </property>
+                    <property name="horizontalScrollBarPolicy">
+                     <enum>Qt::ScrollBarAlwaysOff</enum>
+                    </property>
+                    <property name="tabChangesFocus">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
              </item>
             </layout>
            </widget>
@@ -1419,7 +1429,7 @@ border: 1px solid rgb(45,45,45);</string>
                        <property name="maximumSize">
                         <size>
                          <width>16777215</width>
-                         <height>30</height>
+                         <height>16777215</height>
                         </size>
                        </property>
                        <property name="font">
@@ -1580,7 +1590,33 @@ border: 1px solid rgb(45,45,45);</string>
            </spacer>
           </item>
           <item>
+           <spacer name="verticalSpacer_2">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
            <spacer name="verticalSpacer_3">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <spacer name="verticalSpacer_6">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
             </property>
@@ -1605,18 +1641,34 @@ border: 1px solid rgb(45,45,45);</string>
             </property>
            </spacer>
           </item>
+          <item>
+           <spacer name="verticalSpacer_5">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
          </layout>
          <zorder>_row1_typeRadioButtons</zorder>
          <zorder>_row2_saveCancel_createNote</zorder>
          <zorder>_row3_authorDateStatus</zorder>
          <zorder>_row3_saveCancel_newNote</zorder>
-         <zorder>_row4_noteTextWidgets</zorder>
+         <zorder>_row4_noteContent</zorder>
          <zorder>_row5_saveCancel_editNote</zorder>
          <zorder>_row6_toolsEditClose</zorder>
          <zorder>_row7_sendMail</zorder>
          <zorder>widget</zorder>
          <zorder>noteAttachmentsWidget</zorder>
          <zorder>verticalSpacer_4</zorder>
+         <zorder>verticalSpacer_2</zorder>
+         <zorder>verticalSpacer_5</zorder>
+         <zorder>verticalSpacer_6</zorder>
         </widget>
        </widget>
       </item>
@@ -1954,8 +2006,6 @@ border: 1px solid rgb(45,45,45);</string>
  </customwidgets>
  <tabstops>
   <tabstop>_scrollArea</tabstop>
-  <tabstop>f_subject_edit</tabstop>
-  <tabstop>f_content_edit</tabstop>
   <tabstop>add_reply_textedit</tabstop>
  </tabstops>
  <resources>

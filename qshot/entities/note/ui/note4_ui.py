@@ -14,7 +14,7 @@ _fromUtf8 = unicode
 class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(561, 888)
+		Form.resize(561, 1012)
 
 		self._verticalLayout_9 = QtGui.QVBoxLayout(Form)
 		self._verticalLayout_9.setMargin(0)
@@ -37,7 +37,7 @@ class Ui_Form(object):
 		self._scrollArea.setObjectName(_fromUtf8("_scrollArea"))
 
 		self._scrollAreaWidgetContents = QtGui.QWidget()
-		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 526, 781))
+		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 526, 905))
 		self._scrollAreaWidgetContents.setObjectName(_fromUtf8("_scrollAreaWidgetContents"))
 
 		self._verticalLayout_7 = QtGui.QVBoxLayout(self._scrollAreaWidgetContents)
@@ -275,41 +275,50 @@ class Ui_Form(object):
 		self._verticalLayout_4.setObjectName(_fromUtf8("_verticalLayout_4"))
 		self._verticalLayout_7.addWidget(self._row3_saveCancel_newNote)
 
-		self._row4_noteTextWidgets = DroppableFrame(self._scrollAreaWidgetContents)
+		self._row4_noteContent = DroppableFrame(self._scrollAreaWidgetContents)
 
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		sizePolicy.setHorizontalStretch(0)
 		sizePolicy.setVerticalStretch(0)
-		sizePolicy.setHeightForWidth(self._row4_noteTextWidgets.sizePolicy().hasHeightForWidth())
-		self._row4_noteTextWidgets.setSizePolicy(sizePolicy)
-		self._row4_noteTextWidgets.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self._row4_noteTextWidgets.setAcceptDrops(True)
-		self._row4_noteTextWidgets.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);\n"
-"border: 1px solid rgb(45,45,45);"))
-		self._row4_noteTextWidgets.setFrameShape(QtGui.QFrame.NoFrame)
-		self._row4_noteTextWidgets.setFrameShadow(QtGui.QFrame.Plain)
-		self._row4_noteTextWidgets.setObjectName(_fromUtf8("_row4_noteTextWidgets"))
+		sizePolicy.setHeightForWidth(self._row4_noteContent.sizePolicy().hasHeightForWidth())
+		self._row4_noteContent.setSizePolicy(sizePolicy)
+		self._row4_noteContent.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self._row4_noteContent.setAcceptDrops(True)
+		self._row4_noteContent.setStyleSheet(_fromUtf8("#_row4_noteContent{\n"
+"	background-color: rgb(60, 60, 60);\n"
+"	border: 1px solid rgb(45,45,45);}"))
+		self._row4_noteContent.setObjectName(_fromUtf8("_row4_noteContent"))
 
-		self.horizontalLayout_5 = QtGui.QHBoxLayout(self._row4_noteTextWidgets)
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+		self.verticalLayout_10 = QtGui.QVBoxLayout(self._row4_noteContent)
+		self.verticalLayout_10.setMargin(9)
+		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
 
-		self._verticalLayout_10 = QtGui.QVBoxLayout()
-		self._verticalLayout_10.setContentsMargins(-1, -1, -1, 0)
-		self._verticalLayout_10.setObjectName(_fromUtf8("_verticalLayout_10"))
+		self.css_inheritance_driving_me_crazy = QtGui.QWidget(self._row4_noteContent)
+		self.css_inheritance_driving_me_crazy.setStyleSheet(_fromUtf8("border: 1px solid transparent;\n"
+"background-color: rgb(60, 60, 60);"))
+		self.css_inheritance_driving_me_crazy.setObjectName(_fromUtf8("css_inheritance_driving_me_crazy"))
 
-		self.f_subject_edit = NoteSubjectLineEdit(self._row4_noteTextWidgets)
+		self.verticalLayout_11 = QtGui.QVBoxLayout(self.css_inheritance_driving_me_crazy)
+		self.verticalLayout_11.setMargin(0)
+		self.verticalLayout_11.setObjectName(_fromUtf8("verticalLayout_11"))
+
+		self._row4_noteContent_vLayout = QtGui.QVBoxLayout()
+		self._row4_noteContent_vLayout.setObjectName(_fromUtf8("_row4_noteContent_vLayout"))
+
+		self.f_subject_edit = NoteSubjectLineEdit(self.css_inheritance_driving_me_crazy)
 
 		font = QtGui.QFont()
 		font.setBold(True)
 		font.setWeight(75)
 		self.f_subject_edit.setFont(font)
 		self.f_subject_edit.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.f_subject_edit.setStyleSheet(_fromUtf8("border: 1px solid transparent"))
+		self.f_subject_edit.setStyleSheet(_fromUtf8("border: 1px solid transparent;\n"
+"background-color: rgb(60, 60, 60);"))
 		self.f_subject_edit.setFrame(False)
 		self.f_subject_edit.setObjectName(_fromUtf8("f_subject_edit"))
-		self._verticalLayout_10.addWidget(self.f_subject_edit)
+		self._row4_noteContent_vLayout.addWidget(self.f_subject_edit)
 
-		self.f_content_edit = AutoSizeTextEdit(self._row4_noteTextWidgets)
+		self.f_content_edit = AutoSizeTextEdit(self.css_inheritance_driving_me_crazy)
 
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
 		sizePolicy.setHorizontalStretch(0)
@@ -324,16 +333,18 @@ class Ui_Form(object):
 		font.setPointSize(9)
 		self.f_content_edit.setFont(font)
 		self.f_content_edit.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.f_content_edit.setStyleSheet(_fromUtf8("border: 1px solid transparent"))
+		self.f_content_edit.setStyleSheet(_fromUtf8("border: 1px solid transparent;\n"
+"background-color: rgb(60, 60, 60);"))
 		self.f_content_edit.setFrameShape(QtGui.QFrame.NoFrame)
 		self.f_content_edit.setFrameShadow(QtGui.QFrame.Plain)
 		self.f_content_edit.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.f_content_edit.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.f_content_edit.setTabChangesFocus(True)
 		self.f_content_edit.setObjectName(_fromUtf8("f_content_edit"))
-		self._verticalLayout_10.addWidget(self.f_content_edit)
-		self.horizontalLayout_5.addLayout(self._verticalLayout_10)
-		self._verticalLayout_7.addWidget(self._row4_noteTextWidgets)
+		self._row4_noteContent_vLayout.addWidget(self.f_content_edit)
+		self.verticalLayout_11.addLayout(self._row4_noteContent_vLayout)
+		self.verticalLayout_10.addWidget(self.css_inheritance_driving_me_crazy)
+		self._verticalLayout_7.addWidget(self._row4_noteContent)
 
 		self._row5_saveCancel_editNote = _NoteWidget(self._scrollAreaWidgetContents)
 		self._row5_saveCancel_editNote.setMinimumSize(QtCore.QSize(0, 0))
@@ -678,7 +689,7 @@ class Ui_Form(object):
 
 		self.add_reply_textedit = AutoSizeTextEdit(self._frame_add_reply)
 		self.add_reply_textedit.setMinimumSize(QtCore.QSize(0, 0))
-		self.add_reply_textedit.setMaximumSize(QtCore.QSize(16777215, 30))
+		self.add_reply_textedit.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
@@ -751,13 +762,22 @@ class Ui_Form(object):
 		spacerItem12 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem12)
 
-		spacerItem13 = QtGui.QSpacerItem(20, 60, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		spacerItem13 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem13)
+
+		spacerItem14 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self._verticalLayout_7.addItem(spacerItem14)
+
+		spacerItem15 = QtGui.QSpacerItem(20, 60, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self._verticalLayout_7.addItem(spacerItem15)
+
+		spacerItem16 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self._verticalLayout_7.addItem(spacerItem16)
 		self._row1_typeRadioButtons.raise_()
 		self._row2_saveCancel_createNote.raise_()
 		self._row3_authorDateStatus.raise_()
 		self._row3_saveCancel_newNote.raise_()
-		self._row4_noteTextWidgets.raise_()
+		self._row4_noteContent.raise_()
 		self._row5_saveCancel_editNote.raise_()
 		self._row6_toolsEditClose.raise_()
 		self._row7_sendMail.raise_()
@@ -770,8 +790,8 @@ class Ui_Form(object):
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
-		spacerItem14 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_7.addItem(spacerItem14)
+		spacerItem17 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_7.addItem(spacerItem17)
 		self._verticalLayout_9.addLayout(self.horizontalLayout_7)
 
 		self.scrollArea = QtGui.QScrollArea(Form)
@@ -836,8 +856,8 @@ class Ui_Form(object):
 		self.verticalLayout_3.addWidget(self.f_note_id)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_3)
 
-		spacerItem15 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem15)
+		spacerItem18 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem18)
 
 		self.pushButton_2 = QtGui.QPushButton(self.debugBottom)
 		self.pushButton_2.setMaximumSize(QtCore.QSize(20, 20))
@@ -862,8 +882,8 @@ class Ui_Form(object):
 		self.combo_state.addItem(_fromUtf8(""))
 		self.horizontalLayout_8.addWidget(self.combo_state)
 
-		spacerItem16 = QtGui.QSpacerItem(60, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_8.addItem(spacerItem16)
+		spacerItem19 = QtGui.QSpacerItem(60, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem19)
 
 		self.xx_label_dirty = QtGui.QLabel(self.debugBottom)
 		self.xx_label_dirty.setStyleSheet(_fromUtf8("color: rgb(255, 255, 0);"))
@@ -889,9 +909,7 @@ class Ui_Form(object):
 		self.retranslateUi(Form)
 		self.combo_state.setCurrentIndex(2)
 		QtCore.QMetaObject.connectSlotsByName(Form)
-		Form.setTabOrder(self._scrollArea, self.f_subject_edit)
-		Form.setTabOrder(self.f_subject_edit, self.f_content_edit)
-		Form.setTabOrder(self.f_content_edit, self.add_reply_textedit)
+		Form.setTabOrder(self._scrollArea, self.add_reply_textedit)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
