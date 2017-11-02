@@ -34,11 +34,17 @@ import gui as ms_gui
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
+
+
 class MsSyncApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__name__ = 'MsSyncApp'
 	__version__ = qshot.__id__
 	_log = _loggers.register_logger(_LOGNAME+'.APP')
+
+	_show_messages = {
+	    'tasklist_qshot_id': qshot.DEV,
+	}
 
 	def __init__(self, test=False, *args, **kwargs):
 		_tm = time.time()
@@ -90,6 +96,9 @@ class MsSyncApp(qshot.core.Application):
 		self.tasklist.main()
 		self.tasklist.diff(columns=columns, error_callback=self._on_fail)
 		self.gui.setArrowCursor()
+		if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
+			self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
+			                    '\n'.join(sorted(self.tasklist.warnings)))
 		return self.tasklist.changes
 
 	def _on_fail(self, message, error):
@@ -146,6 +155,20 @@ class MsSyncApp(qshot.core.Application):
 		Task page functionality works. This method is needed when the Task page
 		accesses App.page(), for eample for context menus"""
 		return getattr(self.window, 'taskPage', None)
+
+	def showBigMessage(self, text, details):
+		# Todo: Implement this on main app - too many ways of doing this
+		import qshot.qt.window as qtwin
+		win = qtwin.MessageDialog(self.window,
+		                          title = 'Qshot Rulez',
+		                          message = text,
+		                          height = 500,
+		                          width = 600,
+		                          text = details,
+		                          showOk = True,
+		                          showCancel = False,
+		                          offerRestart = False,
+		                          showDetails = True)
 
 
 if __name__=='__main__':

@@ -52,6 +52,7 @@ class TaskList(object):
 		self.start_time = start_time
 		self.msproject = None
 		self.active_project = None
+		self.warnings = []
 
 		self._users = {
 		    'users': self._qshot_app.get_qshot_users(),
@@ -128,8 +129,13 @@ class TaskList(object):
 
 			mstask = msproject.MsTask(obj)
 			task_id = mstask.task_id
+			if task_id in (None, ''):
+				self.add_warning('Missing Qshot Task Id: %s (UniqueID: %s)' % (mstask.Name, mstask['UniqueID']))
+				continue
 			if task_id in ms_tasks:
-				raise RuntimeError('More than row has WBS value %i' % task_id)
+				self.add_warning('Duplicate Qshot Task Id: %s' % task_id)
+				ms_tasks[task_id] = None # will probably fail elsewhere but deal with that later
+				#raise RuntimeError('More than row has Qshot Task Id %s' % task_id)
 			ms_tasks[task_id] = mstask
 			mstask.id = task_id
 
@@ -140,6 +146,12 @@ class TaskList(object):
 
 	def log(self, level, message):
 		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
+		return message
+
+	def add_warning(self, message):
+		self.warnings.append(message)
+		self._log.warn(message)
+		self.log(1, message)
 
 
 	def match_tasks(self):
