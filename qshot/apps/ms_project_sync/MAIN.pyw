@@ -94,6 +94,9 @@ def launch(parent=None, splashscreen=None):
 	gui.appx = APPX
 	APPX.window = gui
 	APPX.register_widget('MsProjectSync', gui)
+	if appconfig.SEPARATE_APP:
+		APPX.sync.window = gui # showBigMessage needs it, damn
+
 	#APPX.connect_signal(gui.sync_to_project, 'sync_to_project)
 	#APPX.connect_signal(gui.sync_to_qshot, APPX.sync_to_qshot)
 

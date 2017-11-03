@@ -24,7 +24,6 @@ LoggedInUser.set_user('MsProject')
 import qshot.programs.msproject as msproject
 import config as appconfig
 import qshot.lib.helpers as h
-import qshot.api as api
 import qshot.sql.model as m
 
 import qshot.loggers as _loggers
@@ -58,6 +57,10 @@ class TaskList(object):
 		self.active_project = None
 		self.warnings = []
 
+		# FIXME: Having to get tasks and users from app, since we need Ms task
+		# ids in order to get Qshot tasks We should completely separate MsTasks
+		# to its own class. If so, get MsTasks first then Qshot tasks, then pass
+		# both to this class
 		self._users = {
 		    'users': self._qshot_app.get_qshot_users(),
 		    'by_shortname': self._qshot_app.get_qshot_users('by_shortname'),
@@ -80,6 +83,17 @@ class TaskList(object):
 		* Call ``get_qshot_tasks()`` to get database records for tasks and users from qshot
 		* Call ``match_tasks()`` to find matches between the two, orphan Qshot tasks and orphan Ms tasks
 
+		This should be refactored so that Qsot fetching is done separately, probably by app
+
+		Sets bunch of properties:
+
+		  * `ms_tasks` (dict) - All ms tasks that have a Qshot task id, as dict keyed by Qshot id
+		  * `ms_task_orphans` (list) - Ms task that have no Qshot task id.
+		  * `matches` (dict) - Ms and Qs tasks with matching Qshot task ids, as dict keyed by Qshot id
+		  * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
+		     found in Qshot - most likely because the Qshot task has been retired.
+		  * `orphans_db` - Qshot tasks with no matching task found in MsProject
+
 		This method is called automatically by ``__init__`` unless ``lazy`` is False"""
 		if not self.msproject:
 			self.connect()
@@ -92,7 +106,7 @@ class TaskList(object):
 		    self._qshot_app.get_qshot_tasks(self.entity_type, self.projectname)
 
 		# match up with task records
-		self.matches, self.orphans_ms, self.orphans_db = \
+		self.matches, self.ms_retired_tasks, self.orphans_db = \
 		    self.match_tasks()
 
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE, row_range=None):
@@ -213,7 +227,7 @@ class TaskList(object):
 					matches[task_id] = (ms_task, qs_task)
 				else:
 					ms_task.qs_task = None
-					orphans_ms[task_id] = ms_task
+					orphans_ms.append(ms_task)
 			if i%10 == 0:
 				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
 

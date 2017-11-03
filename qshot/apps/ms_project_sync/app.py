@@ -51,7 +51,7 @@ class MsSyncApp(_base_class):
 	    'tasklist_qshot_id': qshot.DEV,
 	}
 
-	def __init__(self, test=False, *args, **kwargs):
+	def __init__(self, test=False, window=None, *args, **kwargs):
 		_tm = time.time()
 		super(MsSyncApp, self).__init__(*args, **kwargs)
 		self._test = test
@@ -61,10 +61,8 @@ class MsSyncApp(_base_class):
 	#@appconfig.cache
 	def get_qshot_users(self, what='users', refresh=False):
 		self._log.debug('')
-		import qshot.api as api
-		#from qshot.api._base import resolve_entity
 		if not self._users or refresh:
-			users = api.find('User', [['ms_project_name','is_not','']])
+			users = self.api.find('User', [['ms_project_name','is_not','']])
 			self._users = {'users': users,
 			               'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
 			               'by_shortname': dict((x.shortname.lower(), x) for x in users)}
@@ -93,11 +91,18 @@ class MsSyncApp(_base_class):
 
 	def load(self, entity_type, project, columns=None, lazy=True, diff=True):
 		self._log.debug('')
-		if self.window: # todo
-			self.gui.setBusyCursor(10000)
+##		if self.window: # todo
+		self.gui.setBusyCursor(10000)
 		# Connect to MsProject and find the currently active document
 		if qshot.DEV:
 			reload(ms_sync)
+		users = {
+		    'users': self.get_qshot_users(),
+		    'by_shortname': self.get_qshot_users('by_shortname'),
+		    'by_ms_name': self.get_qshot_users('by_ms_name')}
+
+		self._unresolved = {'ms_user':[], 'qs_user': []}
+
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
 		self.tasklist.connect()
 
@@ -105,17 +110,17 @@ class MsSyncApp(_base_class):
 		# Match the two sets of tasks to each other, and identify matches,
 		# Qshot orphans and MsProject orphans
 		self.tasklist.main()
-		self.ms_tasks = self.tasklist.ms_tasks
+		self.ms_tasks = self.tasklist.ms_tasks # maybe not
 		self.qs_tasks = self.tasklist.db_tasks
 
-		# TODO: Maybe we should do diffing later, scripts that use this may not need it
+		# FIXME: Maybe we should do diffing later, scripts that use this may not need it
 		if diff:
 			self.tasklist.diff(columns=columns, error_callback=self._on_fail)
 
-		if self.window: # todo improve
-			self.gui.setArrowCursor()
-			if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
-				self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
+##		if self.window: # todo improve
+		self.gui.setArrowCursor()
+		if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
+			self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
 					                '\n'.join(sorted(self.tasklist.warnings)))
 		if diff:
 			return self.tasklist.changes
