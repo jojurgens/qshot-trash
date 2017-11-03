@@ -8,7 +8,8 @@ from qshot.loggers import register_logger, get_logname
 from qshot.gui.widgets.searchField import SearchField
 import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
-from qshot.gui.pages.filterwidgets import Bobby
+#from qshot.gui.pages.filterwidgets import Bobby
+from qshot.qt.widgets.checkBoxCombo2015 import Bobby
 from qshot.api.cache import GigaCache
 DOUBLE_HEIGHT = True
 

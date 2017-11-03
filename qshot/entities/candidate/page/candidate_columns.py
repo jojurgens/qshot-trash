@@ -35,7 +35,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                                                                             'Company',
 		                                                                             'India',
 		                                                                             'Rejected']}),
-		    tagEditor2.Column(),
+		    #tagEditor2.Column(),
 		    #tagEditor2.Column(code='position_tags',  nicename='COCKSHIT'),
 		    #tagEditor2.Column(code='worked_at_tags', nicename='FUCKYOU'),
 			('position',          '',               'str',  True,   {'hidden': True, 'multiEdit':True}),

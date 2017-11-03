@@ -1241,6 +1241,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
+	int1        = sq.Column(sq.Integer)
 
 	duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	duration_str= _DEFERRED(sq.Column(sq.String(32)))
