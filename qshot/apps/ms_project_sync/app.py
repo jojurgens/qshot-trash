@@ -67,6 +67,9 @@ class MsSyncApp(qshot.core.Application):
 
 	#@appconfig.cache
 	def get_qshot_tasks(self, entity_type, projectname):
+		"""Get Qshot tasks for those tasks that are defined by the `Qshot Task Id`
+		property on the Ms tasks."""
+		# Todo: Use app.find/api for this
 		self._log.debug('')
 		tm = time.time()
 		#self.log(1, 'Find Qshot tasks')
@@ -76,15 +79,17 @@ class MsSyncApp(qshot.core.Application):
 		                     joinedload = ['users'],#,'asset'],
 		                     precommit = True)
 		db_tasks = dict((t.id, t) for t in db_tasks)
-		db_tasks = qshot.sdict(db_tasks)
+		#db_tasks = qshot.sdict(db_tasks)
 		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
-		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
+		message = ('Found %i Qshot tasks/%i users in %s seconds'
+		           % (len(db_tasks), len(db_users), round(time.time()-tm, 1)))
 		#self.log(1, message)
 		return db_users, db_tasks
 
 	def load(self, entity_type, project, columns=None, lazy=True):
 		self._log.debug('')
-		self.gui.setBusyCursor(10000)
+		if self.window: # todo
+			self.gui.setBusyCursor(10000)
 		# Connect to MsProject and find the currently active document
 		if qshot.DEV:
 			reload(ms_sync)
@@ -92,13 +97,20 @@ class MsSyncApp(qshot.core.Application):
 		self.tasklist.connect()
 
 		# Get all visible tasks from MsProject, and all tasks and users from Qshot
-		# Match the two sets of tasks to each other, and identify matches, Qshot orphans and MsProject orphans
+		# Match the two sets of tasks to each other, and identify matches,
+		# Qshot orphans and MsProject orphans
 		self.tasklist.main()
+		self.ms_tasks = self.tasklist.ms_tasks
+		self.qs_tasks = self.tasklist.db_tasks
+
+		# TODO: Maybe we should do diffing later, scripts that use this may not need it
 		self.tasklist.diff(columns=columns, error_callback=self._on_fail)
-		self.gui.setArrowCursor()
-		if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
-			self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
-			                    '\n'.join(sorted(self.tasklist.warnings)))
+
+		if self.window: # todo improve
+			self.gui.setArrowCursor()
+			if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
+				self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
+					                '\n'.join(sorted(self.tasklist.warnings)))
 		return self.tasklist.changes
 
 	def _on_fail(self, message, error):

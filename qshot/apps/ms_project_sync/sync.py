@@ -44,9 +44,13 @@ class TaskList(object):
 	             verbosity=1, start_time=None, APPX=None):
 		self.entity_type = entity_type
 		self.projectname = projectname
-		self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskList') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget
-		import app as ms_app
-		isinstance(self._qshot_app, ms_app.MsSyncApp)
+		try:
+			self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskList') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget
+			import app as ms_app
+			isinstance(self._qshot_app, ms_app.MsSyncApp)
+		except:
+			self._qshot_app = APPX
+
 		self.date_format = date_format
 		self.verbosity = 5
 		self.start_time = start_time
@@ -90,6 +94,7 @@ class TaskList(object):
 		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
 
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE, row_range=None):
+		# TODO: this should be a class on its own
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
 		if row_range:
@@ -112,7 +117,7 @@ class TaskList(object):
 		else:
 			tasks = self.active_project.Tasks
 		#print [(t.Name, t.Text3, t.ResourceNames) for t in tasks]
-		ROW_RANGE = (200, 300)
+
 		ROW_RANGE = None
 		for i,obj in enumerate(tasks):
 			# t is a COMObject/CDispatch object
@@ -228,7 +233,8 @@ class MsToQshot(TaskList):
 ##			sync_columns = [x for x in appconfig.SYNC_COLUMNS if x[1] in columns]
 ##			debug('Syncing colummns %s' % ','.join(columns))
 ##		else:
-			columns = [x['qs_key'] for x in appconfig.SYNC_COLUMNS2]
+			#columns = [x['qs_key'] for x in appconfig.SYNC_COLUMNS2]
+			columns = appconfig.SYNC_COLUMNS2
 
 		self._log.info('Get ms/qs diff on %i columns' % len(columns))
 
@@ -679,7 +685,10 @@ class Compare(object):
 
 	def _compare_time(self, ms_key, qs_key, ms_value, qs_value):
 		log = self._log
-		qs_value_to_minutes = qs_value * 7.5 * 60
+		if qs_value is None:
+			qs_value = qs_value_to_minutes = 0
+		else:
+			qs_value_to_minutes = qs_value * 7.5 * 60
 		resolved_ms = ResolvedValue('time', ms_key, qs_key, ms_value)
 		resolved_qs = ResolvedValue('time', ms_key, qs_key, qs_value_to_minutes, qs_value)
 		return {'resolved_ms': resolved_ms,
