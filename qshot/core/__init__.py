@@ -1,4 +1,5 @@
 from application import *
+from base_application import BaseApplication
 
 
 def override(func):

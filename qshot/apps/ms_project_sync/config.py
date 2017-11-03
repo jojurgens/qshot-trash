@@ -62,6 +62,9 @@ def map_column_names(direction, columns):
 	else:
 		raise _qshot.ArgumentError("Unknown sync direction: '%s'" % direction)
 
+
+SEPARATE_APP = False
+
 SKIP_INACTIVE = True
 SKIP_IF_QS_EMPTY = False
 SKIP_IF_MS_EMPTY = False

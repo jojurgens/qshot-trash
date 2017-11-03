@@ -11,6 +11,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 import _qshot_bootstrap
+import qshot.core
 _qshot_bootstrap.LOGGING = True
 import config as appconfig
 
@@ -26,9 +27,38 @@ import qshot.qt
 import qshot.gui.misc
 import app
 import gui as _gui
+import qshot.loggers as _loggers
 
 timing['import'] = round(time.time()-timing['tm'], 2)
 timing['tm'] = time.time()
+
+
+class MsSyncAppGui(qshot.core.Application):
+	"""Experiment with NOT having the whole App shebang on the main MsSync class"""
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
+	__name__ = 'MsSyncApp'
+	__version__ = qshot.__id__
+	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.APP')
+
+	_show_messages = {
+	    'tasklist_qshot_id': qshot.DEV,
+	}
+
+	def __init__(self, test=False, *args, **kwargs):
+		_tm = time.time()
+		super(MsSyncAppGui, self).__init__(*args, **kwargs)
+		#self._test = test
+		#self._users = {}
+		self.sync = app.MsSyncApp()
+		self.sync.window = self.window
+		print 'Init app', round(time.time()-_tm, 3)
+
+	def sync_to_project(self, *args, **kwargs):
+		return self.sync.sync_to_project(*args, **kwargs)
+	def sync_to_qshot(self, *args, **kwargs):
+		return self.sync.sync_to_qshot(*args, **kwargs)
+	def load(self, *args, **kwargs):
+		return self.sync.load(*args, **kwargs)
 
 
 
@@ -40,10 +70,15 @@ def launch(parent=None, splashscreen=None):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	APPX = app.MsSyncApp(parent, errorlogger='rollbar')
+	errorlogger = None if qshot.DEV else 'rollbar'
+	if appconfig.SEPARATE_APP:
+		APPX = MsSyncAppGui(parent, errorlogger=errorlogger)
+	else:
+		APPX = app.MsSyncApp(parent, errorlogger=errorlogger)
 
 	# TODO: Dont use classmethods on ErrorLogger class.
-	APPX._errorlogger.__class__.environment = 'MsSync-%s' % __version__
+	if errorlogger:
+		APPX._errorlogger.__class__.environment = 'MsSync-%s' % __version__
 
 	# Initialize the gui
 	gui = _gui.ChangeList(parent=None)

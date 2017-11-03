@@ -47,6 +47,7 @@ class AppRegistry(object):
 		self.pages_complete = {}
 
 
+
 class Application(object):
 	__version__ = __detailed_version__
 
@@ -1299,7 +1300,10 @@ def restart_app(current):
 
 def _init_class(name, app, **kwargs):
 	if name not in app._classes:
-		cls = app._classes[name] = globals()[name.capitalize()]
+		if name.capitalize() not in  globals() and name=='registry':
+			cls = app._classes[name] = AppRegistry
+		else:
+			cls = app._classes[name] = globals()[name.capitalize()]
 	elif isinstance(app._classes[name], str):
 		cls = app._classes[name] = globals()[name.capitalize()]
 	else:

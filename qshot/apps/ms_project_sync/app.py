@@ -35,8 +35,13 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 
+if appconfig.SEPARATE_APP:
+	_base_class = qshot.core.BaseApplication
 
-class MsSyncApp(qshot.core.Application):
+else:
+	_base_class = qshot.core.Application
+
+class MsSyncApp(_base_class):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__name__ = 'MsSyncApp'
 	__version__ = qshot.__id__
@@ -119,18 +124,19 @@ class MsSyncApp(qshot.core.Application):
 		self._log.debug('')
 		self.show_error(message, title='Goddamnit')
 
-	def build_gui(self):
-		self._log.debug('')
-		self._log.debug('')
-		self.window = ms_gui.ChangeList(self._parent_widget, self)
-		self.window._closed.connect(self.shutdown)
-		self.window.signal_command.connect(lambda *x: self.execute_command(*x))
+	if not appconfig.SEPARATE_APP:
+		def build_gui(self):
+			self._log.debug('')
+			self._log.debug('')
+			self.window = ms_gui.ChangeList(self._parent_widget, self)
+			self.window._closed.connect(self.shutdown)
+			self.window.signal_command.connect(lambda *x: self.execute_command(*x))
 
-	def _install_commands(self):
-		pass
+		def _install_commands(self):
+			pass
 
-	def set_project(self, project):
-		pass
+		def set_project(self, project):
+			pass
 
 	def sync_to_project(self, changes=None, callback=None):
 		self._log.debug('')
@@ -146,23 +152,24 @@ class MsSyncApp(qshot.core.Application):
 			callback(self.tasklist._messages)
 		return self.tasklist._messages
 
-	def _something_happened(self, operation, data):
-		self._log.debug('')
-		window = self.window
-		if operation == 'log':
-			self.window.logEntry(data.pop('operation'), data)
-			return
+	if not appconfig.SEPARATE_APP:
+		def _something_happened(self, operation, data):
+			self._log.debug('')
+			window = self.window
+			if operation == 'log':
+				self.window.logEntry(data.pop('operation'), data)
+				return
 
-	def restart(self, **swallow):
-		self._log.debug('')
-		self._log.debug('')
-		self.setBusyCursor()
-##		QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-##		QtGui.QApplication.processEvents() # ok
-##		self.window.settingsWrite()
-		pyfile = __file__.replace('.pyc','.py')
-		os.startfile(pyfile)
-		sys.exit(0)
+		def restart(self, **swallow):
+			self._log.debug('')
+			self._log.debug('')
+			self.setBusyCursor()
+##			QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+##			QtGui.QApplication.processEvents() # ok
+##			self.window.settingsWrite()
+			pyfile = __file__.replace('.pyc','.py')
+			os.startfile(pyfile)
+			sys.exit(0)
 
 	def page(self):
 		"""Simply returns the Task page in the right panel, so that various
