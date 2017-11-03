@@ -19,9 +19,10 @@ ActiveProject.TaskFilters("Critical").Apply
 
 # Lookup Qshot column names to corresponding internal Project column name
 COLUMN_MAPPING = {
-    'step': 'Text4',
+    'step':      'Text4',
     'entity_id': 'Text1',
-    'task_id': 'Text2'
+    'qs_task_id':   'Text2',
+    'qs_task_code':   'Text5'
 }
 
 
@@ -37,7 +38,7 @@ class _Pickled_CDispatch(object):
 		self.changes[key] = value
 		self.__dict__[key] = value
 
-class MsTask(object):
+
 class MsTask(_property_mixin.MsPropertyMixin):
 	_date_format = '%m/%d/%y %H:%M:%S' # 2014-2-5 9:00:00 AM # USE REPR!
 	def __init__(self, task, date_format=DATE_FORMAT):
@@ -67,10 +68,9 @@ class MsTask(_property_mixin.MsPropertyMixin):
 			value = getattr(self.obj, key)
 			self.obj.__dict__.setdefault('_pickleable', {})
 			self.obj._pickleable[key] = value
-
 			if datatype:
 				if key=='Text2' and datatype in (int, long, float) and value=='':
-					# I put the task ids in a tet column on Kutoppen, silly me
+					# I put the task ids in a text column on Kutoppen, silly me
 					value = None
 				else:
 					value = datatype(value)
@@ -92,11 +92,10 @@ class MsTask(_property_mixin.MsPropertyMixin):
 		value = self._get_cached_attr(key, int)
 		return value
 
-
-	def get(self, key, datatype=None, use_cache=True):
+	_marker = object()
+	def get(self, key, datatype=None, use_cache=True, default=_marker):
 		if not use_cache and hasattr(self, '_'+key.lower()):
 			delattr(self, '_'+key.lower())
-
 		value = self._get_cached_attr(key)
 		return value
 	__getitem__ = get
@@ -110,53 +109,53 @@ class MsTask(_property_mixin.MsPropertyMixin):
 			raise AttributeError("MsProject.Task has no attribute named '%s'"%key)
 	__setitem__ = set
 
-	@property
-	def Active(self):
-		return self._get_cached_attr('Active')
-
-	@property
-	def Name(self):
-		return self._get_cached_attr('Name')
-
-	@property
-	def Work(self):
-		return self._get_cached_attr('Work')
-	@Work.setter
-	def Work(self, value):
-		if value is None:
-			value = 0
-		self.obj.Work = value
-
-
-	@property
-	def ActualWork(self):
-		return self._get_cached_attr('ActualWork')
-##	@ActualWork.setter
-##	def ActualWork(self, value):
+##	@property
+##	def Active(self):
+##		return self._get_cached_attr('Active')
+##
+##	@property
+##	def Name(self):
+##		return self._get_cached_attr('Name')
+##
+##	@property
+##	def Work(self):
+##		return self._get_cached_attr('Work')
+##	@Work.setter
+##	def Work(self, value):
 ##		if value is None:
 ##			value = 0
-##		self.obj.ActualWork = value
+##		self.obj.Work = value
 ##
 ##
-	@property
-	def RemainingWork(self):
-		return self._get_cached_attr('RemainingWork')
-##	@RemainingWork.setter
-##	def RemainingWork(self, value):
-##		if value is None:
-##			value = 0
-##		self.obj.RemainingWork = value
-
-
-	@property
-	def Start(self):
-		return None
-		return self._get_date('Start')
-
-	@property
-	def Finish(self):
-		return None
-		return self._get_date('Finish')
+##	@property
+##	def ActualWork(self):
+##		return self._get_cached_attr('ActualWork')
+####	@ActualWork.setter
+####	def ActualWork(self, value):
+####		if value is None:
+####			value = 0
+####		self.obj.ActualWork = value
+####
+####
+##	@property
+##	def RemainingWork(self):
+##		return self._get_cached_attr('RemainingWork')
+####	@RemainingWork.setter
+####	def RemainingWork(self, value):
+####		if value is None:
+####			value = 0
+####		self.obj.RemainingWork = value
+##
+##
+##	@property
+##	def Start(self):
+##		return None
+##		return self._get_date('Start')
+##
+##	@property
+##	def Finish(self):
+##		return None
+##		return self._get_date('Finish')
 
 	@property
 	def ResourceNames(self):
@@ -169,23 +168,42 @@ class MsTask(_property_mixin.MsPropertyMixin):
 		return value
 
 
-	# qvisten/qshot specific methods:
-	@property
-	def taskname(self):
-		self._code = '%s_%s' % (self.Name, self.step)
-		return self._code
+##	# qvisten/qshot specific methods:
+##	@property
+##	def taskname(self):
+##		self._code = '%s_%s' % (self.Name, self.step)
+##		return self._code
 
 	@property
-	def task_id(self): # qshot specific
-		return self._get_cached_attr(COLUMN_MAPPING['task_id'], int)
+	def qs_task_id(self): # qshot specific
+		return self._get_cached_attr(COLUMN_MAPPING['qs_task_id'], int)
+
+	@qs_task_id.setter
+	def qs_task_id(self, value):
+		setattr(self.obj, COLUMN_MAPPING['qs_task_id'], value)
 
 	@property
-	def step(self): # qshot specific
+	def qs_task_code(self): # qshot specific
+		return self._get_cached_attr(COLUMN_MAPPING['qs_task_code'], int)
+
+	@qs_task_code.setter
+	def qs_task_code(self, value):
+		setattr(self.obj, COLUMN_MAPPING['qs_task_code'], value)
+
+
+	def get_step(self, name_only=True): # qshot specific
 		step = self._get_cached_attr(COLUMN_MAPPING['step'])
-		if step in STEPS:
-			step = STEPS[step]
-		self._step = step
+		#if step in STEPS:
+		#	step = STEPS[step]
+		#self._step = step
+		if name_only:
+			return step.split(' ')[-1]
 		return step
+
+	#@step.setter
+	#def step(self, value):
+	#	colname = COLUMN_MAPPING['step']
+	#	setattr(self.obj, colname, step)
 
 	@property
 	def entity(self): # qshot specific
@@ -199,7 +217,7 @@ class MsTask(_property_mixin.MsPropertyMixin):
 	def task(self): # qshot specific
 		data = {'entity_type': 'Task',
 		        'code':         self.taskname,
-		        'id':           self.task_id}
+		        'id':           self.qs_task_id}
 		self._task = data
 		return data
 
@@ -215,7 +233,6 @@ class MsTask(_property_mixin.MsPropertyMixin):
 		hours = round(self.Work / 60 / 7.5,  2)
 		self._work_days = hours
 		return hours
-
 
 ##	@property
 ##	def Text10(self):
@@ -247,7 +264,7 @@ class ActiveDocumentError(Exception):
 def connect(verbosity=3, start_time=None):
 	"""
 	Connect to MsProject, using ``win32com``.
-	Returns the MsProject application as ``<COMObject MSProject.Application>``, 
+	Returns the MsProject application as ``<COMObject MSProject.Application>``,
 	and the currently active project file as ``<COMObject <unknown>>``
 	(``application.ActiveProject``).
 	"""
