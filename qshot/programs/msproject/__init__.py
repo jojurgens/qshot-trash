@@ -2,7 +2,20 @@ import time
 import traceback
 import pythoncom
 import win32com.client
+import _property_mixin
 
+
+# NOTES:
+"""
+Filter Object (Project)
+https://msdn.microsoft.com/en-us/vba/project-vba/articles/filter-object-project
+
+Represents a filter in Project. The Filter object is a member of the
+Filters collection. Using the Filter Object The following example applies a
+critical task filter to the active project.
+
+ActiveProject.TaskFilters("Critical").Apply
+"""
 
 # Lookup Qshot column names to corresponding internal Project column name
 COLUMN_MAPPING = {
@@ -25,6 +38,7 @@ class _Pickled_CDispatch(object):
 		self.__dict__[key] = value
 
 class MsTask(object):
+class MsTask(_property_mixin.MsPropertyMixin):
 	_date_format = '%m/%d/%y %H:%M:%S' # 2014-2-5 9:00:00 AM # USE REPR!
 	def __init__(self, task, date_format=DATE_FORMAT):
 		self.date_format = date_format
