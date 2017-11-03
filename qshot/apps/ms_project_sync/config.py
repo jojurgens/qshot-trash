@@ -25,6 +25,7 @@ SYNC_COLUMNS = [
 
 SYNC_COLUMNS2 = [
     # direction   datatype       qs key          ms key          label             shortlabel
+    #('TO_QS',     'int',         'int1',        'Text2',         'Qshot Task Id', 'tskid'),
     ('TO_MS',     'int',         'id',          'UniqueID',      'UniqueID',      'uniq'),
     ('to_ms',     'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
     ('to_ms',     'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
@@ -33,6 +34,7 @@ SYNC_COLUMNS2 = [
     ('to_ms',     'str',         'status',      'Text6',         'Status',        'stat'),
     ('both',      'int',         'priority',    'Priority',      'Priority',      'prio'),
     ('both',      'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'usr')
+    #('TO_MS',     'str',         'step',        'Text4', 'ResourceNames', 'usr')
     ]
 _headers = ('direction','datatype','qs_key','ms_key','name','shorttext')
 SYNC_COLUMNS2 = [dict(zip(_headers, x)) for x in SYNC_COLUMNS2]

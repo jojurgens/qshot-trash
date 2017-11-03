@@ -225,7 +225,10 @@ class ChangeList(QtGui.QMainWindow):
 
 		if not self.data:
 			self.grid.clear()
-			message = "No changes found - or the correct document isn't active in MsProject"
+			message = ("No changes found"
+			           "\nor the correct document isn't active in MsProject"
+			           "\nor all MS tasks are missing Qshot task id"
+			           "\nor the dog ate your files...")
 			if not self.isVisible():
 				self._errorMessage = message
 			else:

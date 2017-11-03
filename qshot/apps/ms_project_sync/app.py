@@ -86,7 +86,7 @@ class MsSyncApp(qshot.core.Application):
 		#self.log(1, message)
 		return db_users, db_tasks
 
-	def load(self, entity_type, project, columns=None, lazy=True):
+	def load(self, entity_type, project, columns=None, lazy=True, diff=True):
 		self._log.debug('')
 		if self.window: # todo
 			self.gui.setBusyCursor(10000)
@@ -104,14 +104,16 @@ class MsSyncApp(qshot.core.Application):
 		self.qs_tasks = self.tasklist.db_tasks
 
 		# TODO: Maybe we should do diffing later, scripts that use this may not need it
-		self.tasklist.diff(columns=columns, error_callback=self._on_fail)
+		if diff:
+			self.tasklist.diff(columns=columns, error_callback=self._on_fail)
 
 		if self.window: # todo improve
 			self.gui.setArrowCursor()
 			if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
 				self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
 					                '\n'.join(sorted(self.tasklist.warnings)))
-		return self.tasklist.changes
+		if diff:
+			return self.tasklist.changes
 
 	def _on_fail(self, message, error):
 		self._log.debug('')

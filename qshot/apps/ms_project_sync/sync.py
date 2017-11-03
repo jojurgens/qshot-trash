@@ -289,18 +289,24 @@ class MsToQshot(TaskList):
 	def _do_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		nag(t1+'%s/%s sync' % (qs_key,ms_key))
+		# get the default columns from Ms that we always want
+
+		task_attrs = {'Name': task_ms.Name, 'UniqueId': task_ms['UniqueId']}
 
 		compare = Compare(datatype, ms_key, qs_key,
 	                      task_ms[ms_key], task_qs[qs_key],
 	                      self._users,
-	                      **{'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
+	                      **{'atttribute':      '%s/%s %s > %s' % (task_attrs['Name'],
+		                                                           task_attrs['UniqueId'],
+		                                                           ms_key, qs_key),
 	                         'entity_type':     'MsSyncEntry',
 	                         'ms_task_name':    task_ms.Name,
-	                         'ms_task_id':      task_ms.task_id,
+	                         'ms_task_id':      task_ms.qs_task_id,
 	                         'qshot_task_name': task_qs.code,
 	                         'qshot_task_id':   task_qs.id,
 	                         'step':            task_qs.step,
 	                         'qs_task':         task_qs,
+	                         'int1':            task_attrs['UniqueId'],
 	                         'ms_task':         task_ms
 	                         })
 		self.changes.append(compare)
