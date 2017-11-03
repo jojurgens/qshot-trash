@@ -85,13 +85,15 @@ class TaskList(object):
 			self.connect()
 
 		# get tasks from MsProject
-		self.ms_tasks = self.get_ms_tasks()
+		self.ms_tasks, self.ms_task_orphans = self.get_ms_tasks()
 
 		# get database records for tasks and users from qshot
-		self.db_users, self.db_tasks = self._qshot_app.get_qshot_tasks(self.entity_type, self.projectname)
+		self.db_users, self.db_tasks = \
+		    self._qshot_app.get_qshot_tasks(self.entity_type, self.projectname)
 
 		# match up with task records
-		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
+		self.matches, self.orphans_ms, self.orphans_db = \
+		    self.match_tasks()
 
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE, row_range=None):
 		# TODO: this should be a class on its own
@@ -105,6 +107,8 @@ class TaskList(object):
 				raise TypeError('row_range must be list with 2 ints')
 
 		ms_tasks = {}
+		orphans = [] # tasks with no Qshot id
+
 		if filtered:
 			# Project loop through filtered tasks
 			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
@@ -112,7 +116,7 @@ class TaskList(object):
 			self.msproject.SelectAll()
 			selected_tasks = self.msproject.ActiveSelection.Tasks
 			if not selected_tasks:
-				return {}
+				return {}, {}
 			tasks = [x for x in self.msproject.ActiveSelection.Tasks]
 		else:
 			tasks = self.active_project.Tasks
@@ -133,21 +137,23 @@ class TaskList(object):
 				continue
 
 			mstask = msproject.MsTask(obj)
-			task_id = mstask.task_id
+			task_id = mstask.qs_task_id
 			if task_id in (None, ''):
-				self.add_warning('Missing Qshot Task Id: %s (UniqueID: %s)' % (mstask.Name, mstask['UniqueID']))
-				continue
-			if task_id in ms_tasks:
-				self.add_warning('Duplicate Qshot Task Id: %s' % task_id)
-				ms_tasks[task_id] = None # will probably fail elsewhere but deal with that later
-				#raise RuntimeError('More than row has Qshot Task Id %s' % task_id)
-			ms_tasks[task_id] = mstask
-			mstask.id = task_id
+				self.add_warning('Missing Qshot Task Id: %s (%s, %s)' \
+				                 % (mstask.Name, mstask.get_step(), mstask['UniqueID']))
+				orphans.append(mstask)
+			else:
+				if task_id in ms_tasks:
+					self.add_warning('Duplicate Qshot Task Id: %s' % task_id)
+					ms_tasks[task_id] = None # will probably fail elsewhere but deal with that later
+					#raise RuntimeError('More than row has Qshot Task Id %s' % task_id)
+				ms_tasks[task_id] = mstask
+				mstask.id = task_id
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
 ##		self.get_all_shitfuckers(ms_tasks)
-		return ms_tasks
+		return ms_tasks, orphans
 
 	def log(self, level, message):
 		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
@@ -162,8 +168,8 @@ class TaskList(object):
 	def match_tasks(self):
 		self.log(2, 'match_tasks')
 		UPDATES = []
-		orphans_ms = {}
-		orphans_db = {}
+		orphans_ms = []
+		orphans_db = []
 		matches = {}
 		tm = time.time()
 
@@ -208,13 +214,21 @@ class TaskList(object):
 				else:
 					ms_task.qs_task = None
 					orphans_ms[task_id] = ms_task
-
-			for t in self.db_tasks.values():
-				if not hasattr(t, 'ms_task'):
-					orphans_db[t.code] = t
-
 			if i%10 == 0:
 				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+
+
+		for t in self.db_tasks.values():
+			if not hasattr(t, 'ms_task'):
+				orphans_db.append(t)
+
+		# there shouldnt be any ms orphans; they've been filtered out by
+		# get_ms_tasks() already
+		# Oh no it totally does
+		for t in self.ms_tasks.values():
+			if not hasattr(t, 'ms_task'):
+				orphans_ms.append(t)
+
 
 		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds'\
 		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
