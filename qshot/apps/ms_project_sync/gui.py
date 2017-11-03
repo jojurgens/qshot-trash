@@ -358,6 +358,7 @@ class Grid(Controller):
 		for code, name, typ, editable, hidden in [
 			('id',                   '',             'int', False, True),
 			('attribute',            '',             'str', False, True),
+			('int1',                 'Unique ID',    'int', False, True),
 			#('direction',           '',             'str', False),
 			('step',                 '',             'str', False, False),
 			('qshot_task_id',        '',             'int', False, False),
@@ -434,6 +435,7 @@ class Grid(Controller):
 			entry = {'id':              i,
 			         'attribute':       '',
 			         'step':            x.step,
+			         'int1':            x.int1,
 			         'qshot_task_id':   x.qshot_task_id,
 			         'qshot_task_name': x.qshot_task_name,
 			         'qs_key':          x.qs_key,

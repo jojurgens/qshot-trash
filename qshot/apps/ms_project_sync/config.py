@@ -25,6 +25,7 @@ SYNC_COLUMNS = [
 
 SYNC_COLUMNS2 = [
     # direction   datatype       qs key          ms key          label             shortlabel
+    ('TO_MS',     'int',         'id',          'UniqueID',      'UniqueID',      'uniq'),
     ('to_ms',     'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
     ('to_ms',     'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
     ('to_ms',     'float',       'days_adjust', 'Number12',      'Days Adjust',   'adj'),
