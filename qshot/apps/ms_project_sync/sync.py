@@ -306,6 +306,13 @@ class MsToQshot(TaskList):
 		# get the default columns from Ms that we always want
 
 		task_attrs = {'Name': task_ms.Name, 'UniqueId': task_ms['UniqueId']}
+		qs_value = task_qs[qs_key]
+		try:
+			ms_value = task_ms[ms_key]
+		except pywintypes.com_error as err:
+			self.warnings.append(("Failed to read '%s' on Ms Task '%s/%s (UniqueId: %s)':\n%s" \
+			                     % (ms_key, task_ms.Name, task_ms.get_step(False), task_ms['UniqueId'], err)))
+			return
 
 		compare = Compare(datatype, ms_key, qs_key,
 	                      task_ms[ms_key], task_qs[qs_key],
