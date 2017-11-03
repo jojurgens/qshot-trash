@@ -75,16 +75,7 @@ class MsTask(_property_mixin.MsPropertyMixin):
 				else:
 					value = datatype(value)
 			elif 'PyTime' in repr(value):
-				##value = dt.datetime.strptime(str(value), self.date_format)
-				# The pywin32 extensions package includes an external PyTime
-				# type to handle time values coming back from COM objects.
-				# It was built before the Python standard library had the datetime
-				# types. If your datetime value is "sane" (ie is anywhere between
-				# 1970 and 2038) you can use the datetime's .from_timestamp
-				# constructor method. If not, you'll have to use PyTime's individual
-				# properties to construct the datetime object.
-				# http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
-				value = dt.datetime.fromtimestamp(int(value))
+				value = pytime_to_datetime(value)
 			attr = '_'+key.lower()
 			setattr(self, attr, value)
 			setattr(self, attr, value)
@@ -107,18 +98,6 @@ class MsTask(_property_mixin.MsPropertyMixin):
 			delattr(self, '_'+key.lower())
 
 		value = self._get_cached_attr(key)
-
-		if 'PyTime' in repr(value):
-			#value = dt.datetime.strptime(str(value), self.date_format)
-			"""The pywin32 extensions package includes an external PyTime type to
-			handle time values coming back from COM objects. It was built before the
-			Python standard library had the datetime types. If your datetime value is
-			"sane" (ie is anywhere between 1970 and 2038) you can use the datetime's
-			.from_timestamp constructor method. If not, you'll have to use PyTime's
-			individual properties to construct the datetime object.
-			http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
-			"""
-			value = dt.datetime.fromtimestamp(int(value))
 		return value
 	__getitem__ = get
 
@@ -291,6 +270,26 @@ def connect(verbosity=3, start_time=None):
 	return application, project
 
 
+def pytime_to_datetime(value):
+	"""
+	The pywin32 extensions package includes an external PyTime type to
+	handle time values coming back from COM objects. It was built before the
+	Python standard library had the datetime types. If your datetime value
+	is "sane" (ie is anywhere between 1970 and 2038) you can use the
+	datetime's .from_timestamp constructor method. If not, you'll have to
+	use PyTime's individual properties to construct the datetime object.
+
+	http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
+
+	This function can be called on all values. It wil silently return the
+	original value if it is *not* a PyTime instance, so type checking is not
+	necessary.
+	"""
+	if 'PyTime' in repr(value):
+		#value = dt.datetime.strptime(str(value), self.date_format)
+		value = dt.datetime.fromtimestamp(int(value))
+	return value
+
 def _log(prefix, level, text, verbosity, start_time=0, stack=-2):
 	tb = traceback.extract_stack()
 	line = tb[stack][1]
@@ -308,76 +307,10 @@ def _log_dict(level, data, verbosity):
 		print '-'*100
 		for k in sorted(data.keys()):
 			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
-		print '-'*100
-
-
-COLUMNS = ['ACWP',
-           'Active',
-           'ActualCost',
-           'ActualDuration',
-           'ActualFinish',
-           'ActualOvertimeCost',
-           'ActualOvertimeWork',
-           'ActualOvertimeWorkProtected',
-           'ActualStart',
-           'ActualWork',
-           'ActualWorkProtected',
-           'Application',
-           'Assignments',
-           'BCWP',
-           'BCWS',
-           'Baseline10BudgetCost',
-           'Baseline10BudgetWork',
-           'Baseline10Cost',
-           'Baseline10DeliverableFinish',
-           'Baseline10DeliverableStart',
-           'Baseline10Duration',
-           'Baseline10DurationEstimated',
-           'Baseline10DurationText',
-           'Baseline10Finish',
-           'Baseline10FinishText',
-           'Baseline10FixedCost',
-           'Baseline10FixedCostAccrual',
-           'Baseline10Start',
-           'Baseline10StartText',
-           'Baseline10Work',
-           'Baseline1BudgetCost',
-           'Baseline1BudgetWork',
-           'Baseline1Cost',
-           'Baseline1DeliverableFinish',
-           'Baseline1DeliverableStart',
-           'Baseline1Duration',
-           'Baseline1DurationEstimated',
-           'Baseline1DurationText',
-           'Baseline1Finish',
-           'Baseline1FinishText',
-           'Baseline1FixedCost',
-           'Baseline1FixedCostAccrual',
-           'Baseline1Start',
-           'Baseline1StartText',
-           'Baseline1Work',
-           'Baseline2BudgetCost',
-           'Baseline2BudgetWork',
-           'Baseline2Cost',
-           'Baseline2DeliverableFinish',
-           'Baseline2DeliverableStart',
-           'Baseline2Duration',
-           'Baseline2DurationEstimated',
-           'Baseline2DurationText',
-           'Baseline2Finish',
-           'Baseline2FinishText',
-           'Baseline2FixedCost',
-           'Baseline2FixedCostAccrual',
-           'Baseline2Start',
-           'Baseline2StartText',
-           'Baseline2Work',
-           'Baseline3BudgetCost',
            'Baseline3BudgetWork',
            'Baseline3Cost',
            'Baseline3DeliverableFinish',
            'Baseline3DeliverableStart',
-           'Baseline3Duration',
-           'Baseline3DurationEstimated',
            'Baseline3DurationText',
            'Baseline3Finish',
            'Baseline3FinishText',
@@ -389,114 +322,6 @@ COLUMNS = ['ACWP',
            'Baseline4BudgetCost',
            'Baseline4BudgetWork',
            'Baseline4Cost',
-           'Baseline4DeliverableFinish',
-           'Baseline4DeliverableStart',
-           'Baseline4Duration',
-           'Baseline4DurationEstimated',
-           'Baseline4DurationText',
-           'Baseline4Finish',
-           'Baseline4FinishText',
-           'Baseline4FixedCost',
-           'Baseline4FixedCostAccrual',
-           'Baseline4Start',
-           'Baseline4StartText',
-           'Baseline4Work',
-           'Baseline5BudgetCost',
-           'Baseline5BudgetWork',
-           'Baseline5Cost',
-           'Baseline5DeliverableFinish',
-           'Baseline5DeliverableStart',
-           'Baseline5Duration',
-           'Baseline5DurationEstimated',
-           'Baseline5DurationText',
-           'Baseline5Finish',
-           'Baseline5FinishText',
-           'Baseline5FixedCost',
-           'Baseline5FixedCostAccrual',
-           'Baseline5Start',
-           'Baseline5StartText',
-           'Baseline5Work',
-           'Baseline6BudgetCost',
-           'Baseline6BudgetWork',
-           'Baseline6Cost',
-           'Baseline6DeliverableFinish',
-           'Baseline6DeliverableStart',
-           'Baseline6Duration',
-           'Baseline6DurationEstimated',
-           'Baseline6DurationText',
-           'Baseline6Finish',
-           'Baseline6FinishText',
-           'Baseline6FixedCost',
-           'Baseline6FixedCostAccrual',
-           'Baseline6Start',
-           'Baseline6StartText',
-           'Baseline6Work',
-           'Baseline7BudgetCost',
-           'Baseline7BudgetWork',
-           'Baseline7Cost',
-           'Baseline7DeliverableFinish',
-           'Baseline7DeliverableStart',
-           'Baseline7Duration',
-           'Baseline7DurationEstimated',
-           'Baseline7DurationText',
-           'Baseline7Finish',
-           'Baseline7FinishText',
-           'Baseline7FixedCost',
-           'Baseline7FixedCostAccrual',
-           'Baseline7Start',
-           'Baseline7StartText',
-           'Baseline7Work',
-           'Baseline8BudgetCost',
-           'Baseline8BudgetWork',
-           'Baseline8Cost',
-           'Baseline8DeliverableFinish',
-           'Baseline8DeliverableStart',
-           'Baseline8Duration',
-           'Baseline8DurationEstimated',
-           'Baseline8DurationText',
-           'Baseline8Finish',
-           'Baseline8FinishText',
-           'Baseline8FixedCost',
-           'Baseline8FixedCostAccrual',
-           'Baseline8Start',
-           'Baseline8StartText',
-           'Baseline8Work',
-           'Baseline9BudgetCost',
-           'Baseline9BudgetWork',
-           'Baseline9Cost',
-           'Baseline9DeliverableFinish',
-           'Baseline9DeliverableStart',
-           'Baseline9Duration',
-           'Baseline9DurationEstimated',
-           'Baseline9DurationText',
-           'Baseline9Finish',
-           'Baseline9FinishText',
-           'Baseline9FixedCost',
-           'Baseline9FixedCostAccrual',
-           'Baseline9Start',
-           'Baseline9StartText',
-           'Baseline9Work',
-           'BaselineBudgetCost',
-           'BaselineBudgetWork',
-           'BaselineCost',
-           'BaselineDeliverableFinish',
-           'BaselineDeliverableStart',
-           'BaselineDuration',
-           'BaselineDurationEstimated',
-           'BaselineDurationText',
-           'BaselineFinish',
-           'BaselineFinishText',
-           'BaselineFixedCost',
-           'BaselineFixedCostAccrual',
-           'BaselineStart',
-           'BaselineStartText',
-           'BaselineWork',
-           'BudgetCost',
-           'BudgetWork',
-           'CPI',
-           'CV',
-           'CVPercent',
-           'Calendar',
            'CalendarGuid',
            'CalendarObject',
            'Confirmed',
