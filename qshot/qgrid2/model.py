@@ -104,37 +104,51 @@ class TreeItem(object):
 		if secret!='93jdk':
 			raise Exception('secret')
 		self.parentItem = parent
-		self.itemData = rowObject
-		self.DATA = displayData
-		self.rowObject = rowObject
+		self.sourceData = rowObject
+
+		self.DATA = displayData # deprecate?
+		self.rowObject = rowObject # deprecate
+		self.itemData = rowObject # deprecate
 		isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
 
 		self._store = None # @STORE_REFACTOR
 
-	def itemGet2019(item, column, what):
-		# Having this on Item, and getRowDataX() on Row makes no sense But
-		# getRowDataX() can be called without needing the item, which we will get
-		# from the index first. Honstly don know if thats ever used
+	def rowInfo(self, returnWhat='',
+	            colConfigX=None,
+	            colName='',
+	            index2017=None):
+		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
+		# `index` is required if colConfigX isnt passed;
 		itemX, colConfigX, rowDataX, cellDataX = \
-	                item.rowObject.getRowDataX(None, item, column)
-		if isinstance(what, basestring):
-			what = [what]
-		result = []
-		for thing in what:
-			if thing=='item':
-				result.append(itemX)
-			if thing.startswith('col'):
-				result.append(colConfigX)
-			if thing.lower().startswith('rowdata'):
-				result.append(rowDataX)
-			if thing.lower().startswith('celldata'):
-				result.append(cellDataX)
-			if thing in ('value','display','edit','group','icon'):
-				result.append(cellDataX[thing])
-		if len(what)==1:
-			return result[0]
-		return result
+		    qgrid_data.getRowData2017(self.rowObject, index2017, self, colConfigX, colName)
+		assert itemX == self
+		if returnWhat=='dict':
+			return {'item': self,
+			        'columns': colConfigX,
+			        'row': rowDataX,
+			        'cell': cellDataX}
+		elif returnWhat:
+			if isinstance(returnWhat, basestring):
+				returnWhat = [returnWhat]
+			result = []
+			for thing in returnWhat:
+				if thing=='item':
+					result.append(itemX)
+				elif thing.startswith('col'):
+					result.append(colConfigX)
+				elif thing.lower().startswith('row'):
+					result.append(rowDataX)
+				elif thing.lower().startswith('cell'):
+					result.append(cellDataX)
+				elif thing in ('value','display','edit','group','icon'):
+					result.append(cellDataX[thing])
+			if len(returnWhat)==1:
+				return result[0]
+			else:
+				return result
+		else:
+			return colConfigX, rowDataX, cellDataX
 
 	@property
 	def childItems(self):  # @STORE_REFACTOR
@@ -274,7 +288,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	def data(self, index, role, secretArgument=''):
 		# Most data() functionality is unused. This is never called with DisplayRole
 		# or EditRole - only tooltip role. We're changing this to use
-		#``item.rowObject.getRowDataX``, and should probably allow using this
+		#``item.rowInfo``, and should probably allow using this
 		# for getting display, edit and real value (UserRole)
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
@@ -318,7 +332,10 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			except:
 				# fastgrid whatev
 				return item.rowObject['code']['value']
-		itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataX(index, item)
+		if qshot.QGRID_ROWS:
+			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
+		else:
+			itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataDeprecated(index, item)
 
 		if role == Qt.DisplayRole:
 			return cellDataX['display']

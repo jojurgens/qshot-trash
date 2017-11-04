@@ -446,15 +446,22 @@ class BaseDelegate(GridDelegate):
 		if item.isGroupingRow:
 			return item, None, None, None
 		else:
-			return item.rowObject.getRowDataX(index, item)
+			if qshot.QGRID_ROWS:
+				colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
+				return item, colConfigX, rowDataX, cellDataX
+			else:
+				return item.rowObject.getRowDataDeprecated(index, item)
 
 
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
 		# Hacky test for issue with paint getting hammered constantly. Doesnt
 		# seem to be a problem at the moment, so it's disabled
-		#print 'paint', colConfigX.code, QtGui.QCursor.pos().x()
+		print 'paint', colConfigX.code, QtGui.QCursor.pos().x()
 		##if colConfigX is not None \
 		##   and QtGui.QCursor.pos().x() > 2600:
 		##	# Goddamn bug: paint keeps getting called even when it shouldnt.
@@ -464,9 +471,6 @@ class BaseDelegate(GridDelegate):
 		##	print 'paint', colConfigX.code, QtGui.QCursor.pos().x(),\
 		##	      (self.parent().topLevelWidget().width()
 		##	       - self.parent().topLevelWidget().pos().x())
-
-		if itemX.isGroupingRow:
-			return self.paintGroupRow(painter, option, index)
 
 		if TIMING:
 			tm = time.time()

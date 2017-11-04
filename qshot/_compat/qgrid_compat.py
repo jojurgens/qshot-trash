@@ -1,4 +1,5 @@
 import warnings
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 
@@ -245,8 +246,13 @@ def _selectChildrenById(view, item, index, indexes, ids):
 		#	child_isValid
 		item = child.internalPointer()
 		if item:
-			rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX='id')
-			if rowValueNew[3]['value'] in ids:
+			if qshot.QGRID_ROWS:
+				row = item.rowObject
+				getter = row['_qgrid']['getter']
+				itemX, colConfigX, rowDataX, cellDataX = getter(index=None, item=item, colConfigX='id')
+			else:
+				itemX, colConfigX, rowDataX, cellDataX = item.rowObject.getRowDataDeprecated(index=None, item=item, colConfigX='id')
+			if cellDataX['value'] in ids:
 				indexes.append(child)
 		#child = index.child(childRowNum,colNum)
 		#print childRowNum, colNum, child.isValid(), child.data(), child.internalPointer()
@@ -287,7 +293,10 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 			##	_selectChildrenById(view, item, index, indexes, values)
 			continue
 
-		x, y, x, cellDataX = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
+		if qshot.QGRID_ROWS:
+			cellDataX = item.rowInfo('cell', key)
+		else:
+			x, y, x, cellDataX = item.rowObject.getRowDataDeprecated(index=None, item=item, colConfigX=key)
 		if cellDataX['value'] in values:
 			indexes.append(index)
 

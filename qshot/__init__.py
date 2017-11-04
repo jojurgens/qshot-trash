@@ -92,6 +92,7 @@ QLOAD_SHOTS = False
 QGRID_ENTITY = True
 RELX = '_'
 _API_ORGANIZE = False
+QGRID_ROWS = True
 
 # Try to load api and stuff without having to import gui config. Causing pain in Py3
 _IMPORT_GUICONFIG = True

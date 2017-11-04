@@ -38,7 +38,6 @@ class Row_DEPRECATED(object):
 	def rowGet(self, key, default=-666):
 		"""Deprecate this - only used by entgridInject INJECT_PROJECT_CHANGES_LALALA,
 		__inject_update_records, store.createItems"""
-		#raise DeprecationWarning('use getRowDataX')
 		if print_all: print 'rowGet', key
 		if key in ('',' '):
 			return PLACEHOLDER
@@ -51,7 +50,7 @@ class Row_DEPRECATED(object):
 	def rowGetCell_DEPRECATED(self, *args, **kwargs):
 		"""
 		Use this method instead of rowGetCell when only asserting that the
-		result is the same as what is returned by getRowDataX"""
+		result is the same as what is returned by getRowData-X"""
 		kwargs.pop('QDATA_REFACTOR','')
 		return self.rowGetCell(QDATA_REFACTOR='ignore', *args, **kwargs)
 
@@ -104,7 +103,7 @@ class Row_DEPRECATED(object):
 	def rowGetCellValue_DEPRECATED(self, key, eager=False):
 		"""
 		Use this method instead of rowGetCell when only asserting that the
-		result is the same as what is returned by getRowDataX"""
+		result is the same as what is returned by getRowData-X"""
 		return self.rowGetCellValue(key, eager, QDATA_REFACTOR='ignore')
 
 	def rowGetCellValue(self, key, eager=False, QDATA_REFACTOR=False):

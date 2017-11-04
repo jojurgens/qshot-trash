@@ -137,8 +137,11 @@ class RowStore(object):
 				##continue
 				#if isinstance(item, qgrid_model.GroupItem):
 				#	return self.sort(self, parent, numcol, direction
-				row = item.rowObject # list of row's Cell instances
-				x, x, x, cellDataX = row.getRowDataX(None, item, colConfig)
+				if qshot.QGRID_ROWS:
+					cellDataX = item.rowInfo('cell', colConfig)
+				else:
+					row = item.rowObject # list of row's Cell instances
+					x, x, x, cellDataX = row.getRowDataDeprecated(None, item, colConfig)
 
 				if hasattr(colConfig, 'sortSetter'):
 					sortValue = colConfig.sortSetter(args, cellDataX)
@@ -631,7 +634,10 @@ class _FlatGroupList(object):
 			colConfig = self._columns[GROUP_COLNAME]
 
 			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
-			itemX, colConfigX, rowDataX, cellDataX = row.getRowDataX(None, item, colConfig)
+			if qshot.QGRID_ROWS:
+				cellDataX = item.rowInfo('cell', colConfig)# colConfig)
+			else:
+				itemX, colConfigX, rowDataX, cellDataX = row.getRowDataDeprecated(None, item, colConfig)
 			groupValue = cellDataX.get('group', cellDataX['display'])
 
 			if colConfig.datatype == 'datetime':

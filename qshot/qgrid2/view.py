@@ -209,8 +209,11 @@ class _DragDropMixin(QtCore.QObject):
 
 			itemAt = indexAt.internalPointer()
 			if itemAt and not itemAt.isGroupingRow:
-				itemX, colConfigX, rowDataX, cellDataX = \
-				    itemAt.rowObject.getRowDataX(indexAt, itemAt)
+				if qshot.QGRID_ROWS:
+					colConfigX, cellDataX = itemAt.rowInfo(['col','cell'], index2017=indexAt)
+				else:
+					itemX, colConfigX, rowDataX, cellDataX = \
+					    itemAt.rowObject.getRowDataDeprecated(indexAt, itemAt)
 
 				if colConfigX.datatype=='bool': # 2.6.5 gridCheckBox
 					# FixMe: Having to emit dataChanged constantly while hovering

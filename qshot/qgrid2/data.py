@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 import os, sys, time
 from datetime import datetime, timedelta
 import pprint
@@ -72,8 +73,16 @@ class Row(DictMixin):
 	def __repr__(self):
 		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
 
+	def getRowDataDeprecated(self, *args, **kwargs):
+		return getRowData2017(self, *args, **kwargs)
 
-	def getRowDataX(self, index, item, colConfigX=None, colName=''): # index: Required if colConfigX isnt passed;
+if 1:
+	def getRowData2017(self, index, item, colConfigX=None, colName=''):
+		# index: Required if colConfigX isnt passed, suxch as from delegate.
+		# But is an optional argument at the end
+		if colName:
+			raise DeprecationWarning('colName')
+
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
@@ -86,15 +95,15 @@ class Row(DictMixin):
 			raise qshot.FUCK_THIS_SHIT('index and not item')
 
 		if isinstance(colConfigX, basestring):
-			colConfigX = self.DATA.columns.get(colConfigX)
-		elif not colConfigX:
-			if self.LAZY_TUPLES:
-				colConfigX = self.LAZY[index.column()][1]
+			if qshot.QGRID_ROWS:
+				colConfigX = self['_qgrid']['columnConfig'].get(colConfigX)
 			else:
-				if self.TOTALLY_FUCKING_REFACTOR:
-					colConfigX = self.DATA.columns[index.column()]
-				else:
-					colConfigX = self.LAZY[index.column()]['columnConfig']
+				colConfigX = self.DATA.columns.get(colConfigX)
+		elif not colConfigX:
+			if qshot.QGRID_ROWS:
+				colConfigX = self['_qgrid']['columnConfig'].get(index.column())
+			else:
+				colConfigX = self.DATA.columns[index.column()]
 
 		if colConfigX.code in self._cachedAttributes:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
@@ -122,6 +131,15 @@ class Row(DictMixin):
 			value = 'col not in rowDataX'
 
 		value_display = value_edit = value_sort = value_group = value
+
+		# So far, we've expected datatype to be set correctly by the reader,
+		# but that's a lot of extra hassle. Having to do type checking here isn't
+		# ideal, since it will run every time until we do some caching system, but
+		# the cost is very low (0.3 sec for 1 million calls to isinstance and
+		# casting to str)
+		# This may fail if value is list or dict with weird unicode characters
+		if not isinstance(value, basestring):
+			value_display = value_sort = value_group = unicode(value)
 
 		# NEW SORT
 		if colConfigX.code=='version_latest':
@@ -203,30 +221,43 @@ class DisplayData(QtCore.QObject):
 		self.rows = []
 
 		tm = time.time()
-		for i, row in enumerate(self.sourceData):
-			self.rows.append(self.setRowData(i, row))
-
-		if _TIMING and self.sourceData:
-			_TIMING['Data.setRowData'][0] += i
-			_TIMING['Data.setRowData'][1] += time.time()-tm
-
-			tm = time.time()
+		if qshot.QGRID_ROWS:
+			self.rows = []#self.sourceData
+			from qshot import sdict
+			from functools import partial
+			for x in self.sourceData:
+				xx = sdict(x.copy())
+				xx._rowSourceData = x
+				xx.DATA = self
+				xx._cachedAttributes = {}
+				xx._qgrid = {'columnConfig':self.columns,
+				             'cache': xx._cachedAttributes}
+				self.rows.append(xx)
+		else:
 			for i, row in enumerate(self.sourceData):
-				self.setRowData(i, row, testSpeed_tupleOnly=True)
-			_TIMING['Data.setRowData-tupleOnly'][0] += i
-			_TIMING['Data.setRowData-tupleOnly'][1] += time.time()-tm
+				self.rows.append(self.setRowData(i, row))
 
-			tm = time.time()
-			for i, row in enumerate(self.sourceData):
-				self.setRowData(i, row, testSpeed_dictOnly=True)
-			_TIMING['Data.setRowData-dictOnly'][0] += i
-			_TIMING['Data.setRowData-dictOnly'][1] += time.time()-tm
+			if _TIMING and self.sourceData:
+				_TIMING['Data.setRowData'][0] += i
+				_TIMING['Data.setRowData'][1] += time.time()-tm
 
-			tm = time.time()
-			for i, row in enumerate(self.sourceData):
-				self.setRowData(i, row, testSpeed_miniDict=True)
-			_TIMING['Data.setRowData-miniDict'][0] += i
-			_TIMING['Data.setRowData-miniDict'][1] += time.time()-tm
+				tm = time.time()
+				for i, row in enumerate(self.sourceData):
+					self.setRowData(i, row, testSpeed_tupleOnly=True)
+				_TIMING['Data.setRowData-tupleOnly'][0] += i
+				_TIMING['Data.setRowData-tupleOnly'][1] += time.time()-tm
+
+				tm = time.time()
+				for i, row in enumerate(self.sourceData):
+					self.setRowData(i, row, testSpeed_dictOnly=True)
+				_TIMING['Data.setRowData-dictOnly'][0] += i
+				_TIMING['Data.setRowData-dictOnly'][1] += time.time()-tm
+
+				tm = time.time()
+				for i, row in enumerate(self.sourceData):
+					self.setRowData(i, row, testSpeed_miniDict=True)
+				_TIMING['Data.setRowData-miniDict'][0] += i
+				_TIMING['Data.setRowData-miniDict'][1] += time.time()-tm
 
 
 	def clear(self):

@@ -18,7 +18,9 @@ def taskmenu_asset_commands(self, parent_menu=None):
 		step = task['step']
 	else:
 		columnConfig = self.first['kolumnConfig']
-		task = self.first['treeItemx'].itemGet2019(columnConfig.code, 'value')
+		#task = self.first['treeItemx'].itemGet2019(columnConfig.code, 'value')
+		item = self.first['treeItemx']
+		task = item.rowInfo('value', columnConfig.code)
 		step = columnConfig.step
 
 	if assact.DONT_CREATE_IF_NO_TASK and (not task or not task.get('asset_id')):

@@ -303,9 +303,12 @@ def checBox_view_mouseReleaseEvent(self, event, indexes):
 	#print '\ncbRect',cbRect
 	#print 'cursorLocalPos',cursorLocalPos
 	if hovering:
-		itemAt = indexAt.internalPointer()
-		itemX, colConfigX, rowDataX, cellDataX = \
-			            itemAt.rowObject.getRowDataX(indexAt, itemAt)
+		item = indexAt.internalPointer()
+		if qshot.QGRID_ROWS:
+			colConfigX, rowDataX = item.rowInfo(['col','row'], index2017=indexAt)
+		else:
+			itemX, colConfigX, rowDataX, cellDataX = \
+				            item.rowObject.getRowDataDeprecated(indexAt, item)
 
 		if colConfigX.datatype=='bool':
 			self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
