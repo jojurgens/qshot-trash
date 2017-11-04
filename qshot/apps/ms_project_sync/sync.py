@@ -102,7 +102,7 @@ class TaskList(object):
 		self.ms_tasks, self.ms_task_orphans = self.get_ms_tasks()
 
 		# get database records for tasks and users from qshot
-		self.db_users, self.db_tasks = \
+		self.qs_tasks = \
 		    self._qshot_app.get_qshot_tasks(self.entity_type, self.projectname)
 
 		# match up with task records
@@ -196,30 +196,30 @@ class TaskList(object):
 					shotnames = _resolve_shot_range(ms_task.entity, None, shotnames)
 ##					print id(shotnames)
 
-					db_tasks = []
+					qs_tasks = []
 					ms_task.SEQUENCE_SHOT_TASKS = []
-					for t in self.db_tasks.values():
+					for t in self.qs_tasks.values():
 						task_shotname = t.code[:13]
 						if task_shotname in shotnames and t.step==ms_task.step:
 							#print '#', ms_task.entity,  t.code
-							db_tasks.append(t)
-					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-					for qs_task in db_tasks:
+							qs_tasks.append(t)
+					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
+					for qs_task in qs_tasks:
 						qs_task.ms_tasks = ms_task
 						matches[qs_task.code] = (ms_task, qs_task)
 
 				else:
 					# get all shot tasks for current sequence
-					db_tasks = []
-					for t in self.db_tasks.values():
+					qs_tasks = []
+					for t in self.qs_tasks.values():
 						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
-							db_tasks.append(t)
-					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-					for qs_task in db_tasks:
+							qs_tasks.append(t)
+					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
+					for qs_task in qs_tasks:
 						qs_task.ms_tasks = ms_task
 						matches[qs_task.code] = (ms_task, qs_task)
 			else:
-				qs_task = self.db_tasks.get(task_id)
+				qs_task = self.qs_tasks.get(task_id)
 
 				if qs_task:
 					ms_task.qs_task = qs_task
@@ -232,7 +232,7 @@ class TaskList(object):
 				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
 
 
-		for t in self.db_tasks.values():
+		for t in self.qs_tasks.values():
 			if not hasattr(t, 'ms_task'):
 				orphans_db.append(t)
 
@@ -258,7 +258,7 @@ class MsToQshot(TaskList):
 		debug, info = self._log.debug, self._log.info
 		self.changes = []
 		if not columns:
-			columns = appconfig.COLUMNS
+			raise qshot.DebugError('columns')#columns = appconfig.COLUMNS
 
 		self._log.info('Get ms/qs diff on %i columns' % len(columns))
 
@@ -290,8 +290,9 @@ class MsToQshot(TaskList):
 		try:
 			ms_value = task_ms[ms_key]
 		except pywintypes.com_error as err:
-			self.warnings.append(("Failed to read '%s' on Ms Task '%s/%s (UniqueId: %s)':\n%s" \
-			                     % (ms_key, task_ms.Name, task_ms.get_step(False), task_ms['UniqueId'], err)))
+			self.warnings.append(
+			    ("CONVERSION ERROR: Failed to read '%s' on Ms Task '%s/%s (UniqueId: %s)':\n'%s'" \
+			     % (ms_key, task_ms.Name, task_ms.get_step(False), task_ms['UniqueId'], err.excepinfo[2])))
 			return
 
 		compare = Compare(datatype, ms_key, qs_key,
@@ -380,23 +381,18 @@ class MsToQshot(TaskList):
 			if isinstance(new_ms_value, float):
 				new_ms_value = round(new_ms_value, DECIMAL_POINTS)
 
-			#if entry.datatype=='floatstr':
-			## Value is float, but will be applied to a Text column.
-			## Please email georg@qvisten.no for an explanation
-			##setattr(entry.ms_task.obj, ms_key, floatstr(new_ms_value))
-			##else:
 			if entry.datatype in ('float','floatstr'):
 				new_ms_value = floatstr(new_ms_value)
+
 			try:
 				setattr(entry.ms_task.obj, ms_key, new_ms_value)
-			except pywintypes.com_error:
-				change_entries.append(u"CONVERSION ERROR:\nFailed to set %s (%s) to '%s' on %s"
-			                          % (ms_key, entry.qs_key, new_ms_value, entry.qshot_task_name))
-				continue
-			except Exception as err:
-				change_entries.append(u"SHIT GOT SICK (%s):\nFailed to set %s (%s) to '%s' on %s:\n%s"
-			                          % (err.__class__.__name__, ms_key, entry.qs_key, new_ms_value,
-			                             entry.qshot_task_name, unicode(err)))
+			except pywintypes.com_error as err:
+				msg = ('\nCONVERSION ERROR: Failed to {action} {ms_key} {qs_key} to {value} on {name} {uid}\n "{err}"\n'\
+				       .format(action='set', ms_key=ms_key, qs_key=entry['qs_key'],
+				               value=new_ms_value, name=entry.qshot_task_name,
+				               uid=entry.ms_task['UniqueId'],
+				               err=err.excepinfo[2]))
+				change_entries.append(msg)
 				continue
 
 			change_entries.append(u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
@@ -501,7 +497,7 @@ class MsToQshot(TaskList):
 
 
 		if UPDATES:
-
+			import qshot.api as api
 			result = api.batch_update2(UPDATES.values(),
 			                           batch_update_activity={'group':'sync_msproject_to_qshot',
 			                                                  'projectname': 'kutoppen',

@@ -26,6 +26,8 @@ if __name__=='__main__':
 	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
 import sync as ms_sync
+import sync2 as ms_sync2
+import sync3 as ms_sync3
 import config as appconfig
 import gui as ms_gui
 
@@ -69,7 +71,7 @@ class MsSyncApp(_base_class):
 		return self._users[what]
 
 	#@appconfig.cache
-	def get_qshot_tasks(self, entity_type, projectname):
+	def get_qshot_tasks(self, entity_type, projectname, task_ids=None):
 		"""Get Qshot tasks for those tasks that are defined by the `Qshot Task Id`
 		property on the Ms tasks."""
 		# Todo: Use app.find/api for this
@@ -77,7 +79,7 @@ class MsSyncApp(_base_class):
 		tm = time.time()
 		#self.log(1, 'Find Qshot tasks')
 		from qshot.sql.model import Task, User
-		task_ids = self.tasklist.ms_tasks.keys()
+		task_ids = task_ids or self.tasklist.ms_tasks.keys()
 		db_tasks = Task.find(Task.id.in_(task_ids),
 		                     joinedload = ['users'],#,'asset'],
 		                     precommit = True)
@@ -87,7 +89,7 @@ class MsSyncApp(_base_class):
 		message = ('Found %i Qshot tasks/%i users in %s seconds'
 		           % (len(db_tasks), len(db_users), round(time.time()-tm, 1)))
 		#self.log(1, message)
-		return db_users, db_tasks
+		return db_tasks
 
 	def load(self, entity_type, project, columns=None, lazy=True, diff=True):
 		self._log.debug('')
@@ -96,6 +98,9 @@ class MsSyncApp(_base_class):
 		# Connect to MsProject and find the currently active document
 		if qshot.DEV:
 			reload(ms_sync)
+			reload(ms_sync2)
+			reload(ms_sync3)
+
 		users = {
 		    'users': self.get_qshot_users(),
 		    'by_shortname': self.get_qshot_users('by_shortname'),
@@ -103,16 +108,33 @@ class MsSyncApp(_base_class):
 
 		self._unresolved = {'ms_user':[], 'qs_user': []}
 
-		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
-		self.tasklist.connect()
-
 		# Get all visible tasks from MsProject, and all tasks and users from Qshot
 		# Match the two sets of tasks to each other, and identify matches,
 		# Qshot orphans and MsProject orphans
-		self.tasklist.main()
-		self.ms_tasks = self.tasklist.ms_tasks # maybe not
-		self.qs_tasks = self.tasklist.db_tasks
 
+		if appconfig.REALLY_REFACTOR_THIS:
+			#self.tasklist = ms_sync3.TaskList(entity_type, project)
+			import qshot.apps.ms_project_sync.msproject as msproject
+			self.ms = msproject.MsProject(lazy=True)
+			self.ms.load(visible_only=True, skip_inactive=True)
+
+			task_ids = self.ms.tasks.keys()
+			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
+
+			self.tasklist = ms_sync3.TaskSync(entity_type, project,
+			                                  self.ms.tasks, qshot_tasks, users)
+
+		elif appconfig.SEPARATE_MS:
+			self.tasklist = ms_sync2.MsToQshot(entity_type, project, lazy=True, APPX=self)
+			self.tasklist.main()
+
+		else:
+			self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
+			self.tasklist.main()
+			self.tasklist.connect()
+
+		self.ms_tasks = self.tasklist.ms_tasks # maybe not
+		self.qs_tasks = self.tasklist.qs_tasks
 		# FIXME: Maybe we should do diffing later, scripts that use this may not need it
 		if diff:
 			self.tasklist.diff(columns=columns, error_callback=self._on_fail)

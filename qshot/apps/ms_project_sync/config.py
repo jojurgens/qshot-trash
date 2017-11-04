@@ -1,7 +1,8 @@
 import qshot as _qshot
 
 SEPARATE_APP = True
-SEPARATE_MS = True
+SEPARATE_MS = False
+REALLY_REFACTOR_THIS = False
 
 SKIP_INACTIVE = True
 SKIP_IF_QS_EMPTY = False
