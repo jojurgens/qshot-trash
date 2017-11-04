@@ -1,8 +1,4 @@
 __version__ = '2.0-beta1'
 
-def launch():
-	import gui
-	return gui.launch()
-
-if __name__=='__main__':
-	launch()
+__version__ = '2.0-beta2'
+_gui_name = "Georg's Happy Helper"

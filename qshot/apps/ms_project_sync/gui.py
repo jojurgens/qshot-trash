@@ -26,7 +26,7 @@ import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug as debug
 from qshot.entities.task.page.task_columns import TaskStepColumn3
-
+import __init__
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -47,8 +47,6 @@ STANDARD_ERROR_MESSAGE =  ("No changes found..."
                            "\nor you have a message box in front of the document in MsProject..."
                            "\nor the dog ate your files..." )
 
-#TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
-
 
 class ChangeList(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
@@ -66,7 +64,9 @@ class ChangeList(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.gantt2.getQIcon())
 
 		self.DICT = self.__dict__
-		self.setWindowTitle('%s 2.0 - Qshot %s' % (appconfig.NAME[0], qshot.__detailed_version__))
+		self.setWindowTitle("%s %s - Qshot %s" % (__init__._gui_name,
+		                                         __init__.__version__,
+		                                         qshot.__detailed_version__))
 		self.resize(1200, 900)
 
 	def build(self):
@@ -425,6 +425,7 @@ class Grid(Controller):
 				continue
 			if row['qs_key'] not in columnNames:
 				continue
+			filtered.append(row)
 			if searchText:
 				from qshot.api.shot import shot_searchstring
 				text = expand_shotname(text.replace('*','%'))
@@ -506,13 +507,6 @@ class ToolBar(QtGui.QWidget):
 		layout.addWidget(self.selectColumnCombo)
 		setTip(self.selectColumnCombo, _TIPS.selectColumnCombo)
 
-##		checkBoxData = [{'code':x[1],
-##				         'name': x[3],
-##				         'checked': True,
-##				         'shorttext': x[4]}
-##				        for x in ms_sync.appconfig.SYNC_COLUMNS]
-##		zip
-		#checkBoxData = ms_sync.appconfig.SYNC_COLUMNS2
 		checkBoxData = []
 		for x in ms_sync.appconfig.COLUMNS:
 			#x = x.copy()
@@ -522,9 +516,6 @@ class ToolBar(QtGui.QWidget):
 			checkBoxData.append(bobby)
 		# what the hell is this
 		## self._filterCombo_setData_afterShow = checkBoxData
-##		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
-##		for c in checkBoxData:
-##			c.checked = True
 		self.selectColumnCombo.addItems(checkBoxData)
 
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,

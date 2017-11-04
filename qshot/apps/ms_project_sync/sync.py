@@ -387,7 +387,8 @@ class MsToQshot(TaskList):
 			try:
 				setattr(entry.ms_task.obj, ms_key, new_ms_value)
 			except pywintypes.com_error as err:
-				msg = ('\nCONVERSION ERROR: Failed to {action} {ms_key} {qs_key} to {value} on {name} {uid}\n "{err}"\n'\
+				msg = ('\nCONVERSION ERROR: Failed to {action} {ms_key} {qs_key}'
+				       ' to {value} on {name} {uid}\n "{err}"\n'
 				       .format(action='set', ms_key=ms_key, qs_key=entry['qs_key'],
 				               value=new_ms_value, name=entry.qshot_task_name,
 				               uid=entry.ms_task['UniqueId'],
@@ -465,12 +466,13 @@ class MsToQshot(TaskList):
 				new_qs_value = round(new_qs_value, DECIMAL_POINTS)
 			update_entry[entry.qs_key] = new_qs_value
 
-			change_entries.append(u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
-			                      .format(id = entry['qshot_task_id'],
-			                              name = entry['qshot_task_name'],
-			                              ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
-			                              old_qs_value = old_qs_value,
-			                              new_qs_value = new_qs_value))
+			change_entries.append(
+			    u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
+			    .format(id = entry['qshot_task_id'],
+			            name = entry['qshot_task_name'],
+			            ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
+			            old_qs_value = old_qs_value,
+			            new_qs_value = new_qs_value))
 			attrs.append(entry['qs_key'])
 			print change_entries[-1]
 			#entry.messages'] = change_entries[-1]

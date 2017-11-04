@@ -83,26 +83,26 @@ class TaskSync(object):
 					shotnames = _resolve_shot_range(ms_task.entity, None, shotnames)
 ##					print id(shotnames)
 
-					db_tasks = []
+					qs_tasks = []
 					ms_task.SEQUENCE_SHOT_TASKS = []
 					for t in self.qs_tasks.values():
 						task_shotname = t.code[:13]
 						if task_shotname in shotnames and t.step==ms_task.step:
 							#print '#', ms_task.entity,  t.code
-							db_tasks.append(t)
-					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-					for qs_task in db_tasks:
+							qs_tasks.append(t)
+					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
+					for qs_task in qs_tasks:
 						qs_task.ms_tasks = ms_task
 						matches[qs_task.code] = (ms_task, qs_task)
 
 				else:
 					# get all shot tasks for current sequence
-					db_tasks = []
+					qs_tasks = []
 					for t in self.qs_tasks.values():
 						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
-							db_tasks.append(t)
-					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-					for qs_task in db_tasks:
+							qs_tasks.append(t)
+					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
+					for qs_task in qs_tasks:
 						qs_task.ms_tasks = ms_task
 						matches[qs_task.code] = (ms_task, qs_task)
 			else:
@@ -174,8 +174,9 @@ class TaskSync(object):
 		try:
 			ms_value = task_ms[ms_key]
 		except pywintypes.com_error as err:
-			self.warnings.append(("CONVERSION ERROR: Failed to read '%s' on Ms Task '%s/%s (UniqueId: %s)':\n'%s'" \
-			                     % (ms_key, task_ms.Name, task_ms.get_step(False), task_ms['UniqueId'], err.excepinfo[2])))
+			self.warnings.append(
+			    ("CONVERSION ERROR: Failed to read '%s' on Ms Task '%s/%s (UniqueId: %s)':\n'%s'" \
+			     % (ms_key, task_ms.Name, task_ms.get_step(False), task_ms['UniqueId'], err.excepinfo[2])))
 			return
 
 		compare = Compare(datatype, ms_key, qs_key,
@@ -249,24 +250,23 @@ class TaskSync(object):
 
 			if entry.datatype in ('float','floatstr'):
 				new_ms_value = floatstr(new_ms_value)
+
 			try:
 				setattr(entry.ms_task.obj, ms_key, new_ms_value)
 			except pywintypes.com_error as err:
-				msg = (('CONVERSION ERROR: Failed to {action} {ms_key}/{qs_key}'
-				       ' to {value} on {name} (uid {uid}):\n   "{err}"')
-				       .format(action='set', ms_key=ms_key, qs_key=entry.qs_key,
+				msg = ('\nCONVERSION ERROR: Failed to {action} {ms_key} {qs_key}'
+				       ' to {value} on {name} {uid}\n "{err}"\n'
+				       .format(action='set', ms_key=ms_key, qs_key=entry['qs_key'],
 				               value=new_ms_value, name=entry.qshot_task_name,
-				               uid=entry.ms_task['UniqueId'], err=err.excepinfo[2]))
+				               uid=entry.ms_task['UniqueId'],
+				               err=err.excepinfo[2]))
 				change_entries.append(msg)
-				# u"CONVERSION ERROR:\nFailed to set %s (%s) to '%s' on %s\n'%s'"
-				# % (ms_key, entry.qs_key, new_ms_value, entry.qshot_task_name, err.excepinfo[2]))
 				continue
 
 			change_entries.append(u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
 		                          .format(entry.qshot_task_name,
 		                                  '%s/%s' % (entry.qs_key, ms_key),
 		                                  new_ms_value, old_ms_value))
-
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
@@ -333,12 +333,13 @@ class TaskSync(object):
 				new_qs_value = round(new_qs_value, DECIMAL_POINTS)
 			update_entry[entry.qs_key] = new_qs_value
 
-			change_entries.append(u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
-			                      .format(id = entry['qshot_task_id'],
-			                              name = entry['qshot_task_name'],
-			                              ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
-			                              old_qs_value = old_qs_value,
-			                              new_qs_value = new_qs_value))
+			change_entries.append(
+			    u"set qs value: {id}/{name:<30} {ms_qs_key:<25} = {new_qs_value} (was {old_qs_value})" \
+			    .format(id = entry['qshot_task_id'],
+			            name = entry['qshot_task_name'],
+			            ms_qs_key = '%s > %s' % (entry['ms_key'], entry['qs_key']),
+			            old_qs_value = old_qs_value,
+			            new_qs_value = new_qs_value))
 			attrs.append(entry['qs_key'])
 			print change_entries[-1]
 			#entry.messages'] = change_entries[-1]
@@ -362,7 +363,6 @@ class TaskSync(object):
 		self._messages['message'] = ('Synced %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
 		                             % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES)))
 		info(self._messages['message'])
-
 
 		if UPDATES:
 			import qshot.api as api

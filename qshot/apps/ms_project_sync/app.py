@@ -93,9 +93,8 @@ class MsSyncApp(_base_class):
 
 	def load(self, entity_type, project, columns=None, lazy=True, diff=True):
 		self._log.debug('')
-##		if self.window: # todo
 		self.gui.setBusyCursor(10000)
-		# Connect to MsProject and find the currently active document
+
 		if qshot.DEV:
 			reload(ms_sync)
 			reload(ms_sync2)

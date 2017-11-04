@@ -11,29 +11,30 @@ if __name__=='__main__':
 	del(x,imp)
 
 import _qshot_bootstrap
+#_qshot_bootstrap.LOGGING = True
+import qshot
 import qshot.core
-_qshot_bootstrap.LOGGING = True
 import config as appconfig
 
 if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
-	_qapp, _splashscreen = _show_splashscreen(appconfig.NAME[1])
+	_splashscreen = qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_happy_helper.jpg'
+	_qapp, _splashscreen = _show_splashscreen(_splashscreen)
 else:
 	_splashscreen = None
 
-import qshot
 import qshot.application
 import qshot.qt
 import qshot.gui.misc
+import qshot.loggers as _loggers
 import app
 import gui as _gui
-import qshot.loggers as _loggers
 
 timing['import'] = round(time.time()-timing['tm'], 2)
 timing['tm'] = time.time()
 
 
-class MsSyncAppGui(qshot.core.Application):
+class MsGuiApp(qshot.core.Application):
 	"""Experiment with NOT having the whole App shebang on the main MsSync class"""
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__name__ = 'MsSyncApp'
@@ -46,12 +47,19 @@ class MsSyncAppGui(qshot.core.Application):
 
 	def __init__(self, test=False, *args, **kwargs):
 		_tm = time.time()
-		super(MsSyncAppGui, self).__init__(*args, **kwargs)
+		super(MsGuiApp, self).__init__(*args, **kwargs)
 		#self._test = test
 		#self._users = {}
 		self.sync = app.MsSyncApp()
+		self.sync.gui = self.gui
 		self.sync.window = self.window
 		print 'Init app', round(time.time()-_tm, 3)
+
+	def page(self):
+		"""Simply returns the Task page in the right panel, so that various
+		Task page functionality works. This method is needed when the Task page
+		accesses App.page(), for eample for context menus"""
+		return getattr(self.window, 'taskPage', None)
 
 	def sync_to_project(self, *args, **kwargs):
 		return self.sync.sync_to_project(*args, **kwargs)
@@ -72,7 +80,7 @@ def launch(parent=None, splashscreen=None):
 	# First initialize the application
 	errorlogger = None if qshot.DEV else 'rollbar'
 	if appconfig.SEPARATE_APP:
-		APPX = MsSyncAppGui(parent, errorlogger=errorlogger)
+		APPX = MsGuiApp(parent, errorlogger=errorlogger)
 	else:
 		APPX = app.MsSyncApp(parent, errorlogger=errorlogger)
 
@@ -109,8 +117,6 @@ def launch(parent=None, splashscreen=None):
 	timing['build'] = round(time.time()-timing['tm'], 2)
 	APPX.gui.apply_dark_scheme()
 
-
-
 	timing['tm'] = time.time()
 	try:
 		gui.load()
@@ -127,8 +133,7 @@ def launch(parent=None, splashscreen=None):
 	timing['load'] = round(time.time()-timing['tm'], 2)
 	timing['total'] = timing['import'] + timing['build'] + timing['load']
 	timing['text'] = 'import: {import}, build: {build}, load: {load}, total: {total}'.format(**timing)
-	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (appconfig.NAME[0],
-	                                               qshot.__detailed_version__, timing['text']))
+	gui.setWindowTitle('%s - %s' % (gui.windowTitle(), timing['text']))
 
 	if hasattr(gui, '_errorMessage'):
 		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')
