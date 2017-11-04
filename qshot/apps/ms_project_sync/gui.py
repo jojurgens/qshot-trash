@@ -175,7 +175,7 @@ class ChangeList(QtGui.QMainWindow):
 		"""
 		columns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
 		if not columns:
-			columns = [x for x in appconfig.SYNC_COLUMNS2 if x['enabled']]
+			columns = [x for x in appconfig.COLUMNS if x['enabled']]
 		return columns
 
 
@@ -285,10 +285,10 @@ class ChangeList(QtGui.QMainWindow):
 ##			            'Are you sure you want to continue?')
 
 ##			if direction == 'sync_to_project':
-##				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
+##				syncable_columns = [x[1] for x in appconfig.SYNCCOLUMNS
 ##								    if x[0] in ('both','to_ms')]
 ##			else:
-##				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
+##				syncable_columns = [x[1] for x in appconfig.SYNCCOLUMNS
 ##								    if x[0] in ('both','to_qs')]
 ##
 ##			syncable_columns_in_changelist = [x for x in syncable_columns if x in change_columns]
@@ -514,7 +514,7 @@ class ToolBar(QtGui.QWidget):
 ##		zip
 		#checkBoxData = ms_sync.appconfig.SYNC_COLUMNS2
 		checkBoxData = []
-		for x in ms_sync.appconfig.SYNC_COLUMNS2:
+		for x in ms_sync.appconfig.COLUMNS:
 			#x = x.copy()
 			#x['checked'] = x.pop('enabled')
 			bobby = checkBoxCombo2015.Bobby(x)

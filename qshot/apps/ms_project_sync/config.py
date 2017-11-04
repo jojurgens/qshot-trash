@@ -1,35 +1,18 @@
 import qshot as _qshot
-SYNC_COLUMNS = [
-    # direction  qshot            ms key            label             shortlabel
-    ('to_ms',    'days_adjust',  'Number2',         'Days Adjust',    'adjust'),
-    ('to_ms',    'id',           'Text2',           'Task ID',        'task_id'),
 
-    ('to_ms',    'worked',       'ActualWork',      'Actual Work',    'actual'),
-    ('to_ms',    'remaining',    'RemainingWork',   'Remaining',      'remain'),
-    #('to_ms',    'bid_days',    'Work',            'Actual Work',    'actual'),
-    ('to_ms',    'bid/adjust',   'Work',            'Work',           'bid'),
-    ('to_ms',    'bid_days',     'Text10',          'Bid Days',       'bid'),
-    ('to_ms',    'days_adjust',  'Number12',        'Days Adjust',    'adjust'),
-    ('to_ms',    'worked',       'Text11',          'Days Worked',    'worked'),
+SEPARATE_APP = True
+SEPARATE_MS = True
 
-    ('to_ms',    'status',       'Text6',           'Status',         'status'),
-    ('both',     'priority',     'Priority',        'Priority',       'prio'),
-    ('both',     'usernames',    'ResourceNames',   'ResourceNames',  'user'), # QShot Name
+SKIP_INACTIVE = True
+SKIP_IF_QS_EMPTY = False
+SKIP_IF_MS_EMPTY = False
 
-    #('to_ms',    'asset_id',   'Text1'), # Asset-ID
-    #('to_ms',    'id',         'WBS'),
-    #('to_ms',    (link_code)     'Name'),
-    #('to_ms',    asset_type     'Type'),
-    #('to_ms',    'step',       'Step'),
-]
-COLUMN_MAPPING = {
-    'step':      'Text4',
-    'entity_id': 'Text1',
-    'qs_task_id':   'Text2',
-    'qs_task_code':   'Text5'
-}
+VERBOSITY = 1
+HISTORY_TAB = True
+TASK_TAB = True
+SHOW_QUESTIONS = not _qshot.DEV
 
-SYNC_COLUMNS2 = [
+COLUMNS = [
     # direction  name             datatype     enabled   qs key          ms key           shortlabel
     ('to_ms',    'Remaining',     'time',      True,     'remaining',    'RemainingWork', 'remain'),
     ('to_ms',    'Bid Days',      'floatstr',  True,     'bid_days',     'Text10',        'bid'   ),
@@ -45,8 +28,8 @@ SYNC_COLUMNS2 = [
     ('to_qs',    'UniqueID',      'int',       False,    'id',           'UniqueID',      'msId'  ),
     ]
 _headers = ('direction','name','datatype', 'enabled', 'qs_key','ms_key','shorttext')
-SYNC_COLUMNS2 = [dict(zip(_headers, x)) for x in SYNC_COLUMNS2]
-for x in SYNC_COLUMNS2:
+COLUMNS = [dict(zip(_headers, x)) for x in COLUMNS]
+for x in COLUMNS:
 	x['code'] = x['qs_key']
 del(x)
 

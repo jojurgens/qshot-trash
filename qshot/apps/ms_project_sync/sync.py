@@ -258,11 +258,7 @@ class MsToQshot(TaskList):
 		debug, info = self._log.debug, self._log.info
 		self.changes = []
 		if not columns:
-##			sync_columns = [x for x in appconfig.SYNC_COLUMNS if x[1] in columns]
-##			debug('Syncing colummns %s' % ','.join(columns))
-##		else:
-			#columns = [x['qs_key'] for x in appconfig.SYNC_COLUMNS2]
-			columns = appconfig.SYNC_COLUMNS2
+			columns = appconfig.COLUMNS
 
 		self._log.info('Get ms/qs diff on %i columns' % len(columns))
 
@@ -271,43 +267,13 @@ class MsToQshot(TaskList):
 
 		if self.entity_type == 'Shot':
 			raise NotImplemented('sync shots')
-			for ms_task in self.ms_tasks.values():
-				if not hasattr(ms_task, 'SEQUENCE_SHOT_TASKS'):
-					continue
-				for qs_task in ms_task.SEQUENCE_SHOT_TASKS:
-					#print ms_task.code, ms_task.ResourceNames, '---', qs_task.code, qs_task.usernames, qs_task.step
-
-					SOME_FUCKED_UP_EVENTS_BUG = [
-						qs_task.start_date, qs_task.due_date, qs_task.usernames]
-					self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
-					self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
-					self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
-					self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
-
 		else:
 			break_ = False
 			for task_id, (ms_task, qs_task) in self.matches.items():
 				info('diff %s' % qs_task.code)
 				if break_:
 					break
-##				SOME_FUCKED_UP_EVENTS_BUG = [
-##					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-##				SYNC_COLUMNS = [
-##				    #('to_ms', 'time',        'worked',      'ActualWork',    'Actual Work',   'actual'),
-##				    ('to_ms', 'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
-##				    ('to_ms', 'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
-##				    ('to_ms', 'float',       'days_adjust', 'Number12',      'Days Adjust',   'adjust'),
-##				    ('to_ms', 'floatstr',    'worked',      'Text11',        'Days Worked',   'worked'),
-##				    ('to_ms', 'str',         'status',      'Text6',         'Status',        'status'),
-##				    ('both',  'int',         'priority',    'Priority',      'Priority',      'prio'),
-##				    ('both',  'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'user')
-##				    ]
-##				#('to_ms', 'int',         'id',          'Text2',         'Task ID',       'task_id'),
-##				#('to_ms', 'time',        'bid/adjust',  'Work',          'Work',          'bid'),
-
 				for column in columns:
-##					if datatype !='time':#not in ('floatstr','int'):
-##						continue
 					result = self._do_attr(column['datatype'], ms_task, column['ms_key'],
 					                       qs_task, column['qs_key'], error_callback)
 			self.changes = sorted(self.changes,
@@ -364,8 +330,7 @@ class MsToQshot(TaskList):
 	def sync_to_project(self, changes=None):
 		tm = time.time()
 		log = self._log
-		#debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
-		#columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
+##		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 
 		changes = changes or self.changes
 		# Stupid: Since data is passed to this method by the gui, we're actually
