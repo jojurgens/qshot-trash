@@ -168,10 +168,21 @@ class ChangeList(QtGui.QMainWindow):
 	def _add_grid(self):
 		self.grid = Grid(self, self.appx)
 
+	def columns(self):
+		"""
+		Get the ms columns that will be displayed. Use gui selection or
+		default if nothing selected.
+		"""
+		columns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
+		if not columns:
+			columns = [x for x in appconfig.SYNC_COLUMNS2 if x['enabled']]
+		return columns
+
+
 	def getFilters(self):
 		project, entity_type = self.toolbar.whatCombo.currentText().split(' ') # not in use
 		filters = {
-		    'columns': [x.code for x in self.toolbar.selectColumnCombo.checkedData()],
+		    'columns': [x['code'] for x in self.columns()],
 		    'project': project,
 		    'entity_type': entity_type,
 		    'searchText': self.toolbar.f_text.text(),
@@ -180,17 +191,12 @@ class ChangeList(QtGui.QMainWindow):
 
 	def filterRows(self):
 		filters = self.getFilters()
-		columnNames = [x.data['qs_key']
-		               for x in self.toolbar.selectColumnCombo.checkedData()]
+		columnNames = [x['qs_key'] for x in self.columns()]
 		self.grid.load(self.data, columnNames, **filters)
 
 	def load(self, *x):
 		self._log.critical('CLEAR_LOG')
 		what = self.toolbar.whatCombo.currentText()
-		#columns = [x.code for x in self.toolbar.selectColumnCombo.checkedData()]
-		columns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
-		if not columns:
-			columns = appconfig.SYNC_COLUMNS2
 		project, entity_type = what.split(' ') # not in use
 
 		if not what:
@@ -199,7 +205,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		if qshot.USERNAME=='jo':
 			# Todo: Implement searchText filter so tha we can exclude rows while reading Project?
-			self.data = self.appx.load(entity_type, project, columns, lazy=True)
+			self.data = self.appx.load(entity_type, project, self.columns(), lazy=True)
 		else:
 			msg = ''
 			try:
@@ -237,7 +243,7 @@ class ChangeList(QtGui.QMainWindow):
 		else:
 			# def load(self, data, columnNames, searchText, changesOnly, **swallow):
 			self.grid.load(self.data,
-			               columnNames = [x['qs_key'] for x in columns],
+			               columnNames = [x['qs_key'] for x in self.columns()],
 			               searchText = self.toolbar.f_text.text(),
 			               changesOnly = self.toolbar.w_changesOnly.isChecked())
 
@@ -506,9 +512,19 @@ class ToolBar(QtGui.QWidget):
 ##				         'shorttext': x[4]}
 ##				        for x in ms_sync.appconfig.SYNC_COLUMNS]
 ##		zip
-		checkBoxData = ms_sync.appconfig.SYNC_COLUMNS2
-		self._filterCombo_setData_afterShow = checkBoxData
-		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
+		#checkBoxData = ms_sync.appconfig.SYNC_COLUMNS2
+		checkBoxData = []
+		for x in ms_sync.appconfig.SYNC_COLUMNS2:
+			#x = x.copy()
+			#x['checked'] = x.pop('enabled')
+			bobby = checkBoxCombo2015.Bobby(x)
+			bobby.defaultChecked = x['enabled']
+			checkBoxData.append(bobby)
+		# what the hell is this
+		## self._filterCombo_setData_afterShow = checkBoxData
+##		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
+##		for c in checkBoxData:
+##			c.checked = True
 		self.selectColumnCombo.addItems(checkBoxData)
 
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,

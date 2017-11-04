@@ -22,21 +22,29 @@ SYNC_COLUMNS = [
     #('to_ms',    asset_type     'Type'),
     #('to_ms',    'step',       'Step'),
 ]
+COLUMN_MAPPING = {
+    'step':      'Text4',
+    'entity_id': 'Text1',
+    'qs_task_id':   'Text2',
+    'qs_task_code':   'Text5'
+}
 
 SYNC_COLUMNS2 = [
-    # direction   datatype       qs key          ms key          label             shortlabel
-    #('TO_QS',     'int',         'int1',        'Text2',         'Qshot Task Id', 'tskid'),
-    ('TO_MS',     'int',         'id',          'UniqueID',      'UniqueID',      'uniq'),
-    ('to_ms',     'time',        'remaining',   'RemainingWork', 'Remaining',     'remain'),
-    ('to_ms',     'floatstr',    'bid_days',    'Text10',        'Bid Days',      'bid'),
-    ('to_ms',     'float',       'days_adjust', 'Number12',      'Days Adjust',   'adj'),
-    ('to_ms',     'floatstr',    'worked',      'Text11',        'Worked',        'wrkd'),
-    ('to_ms',     'str',         'status',      'Text6',         'Status',        'stat'),
-    ('both',      'int',         'priority',    'Priority',      'Priority',      'prio'),
-    ('both',      'entity',      'usernames',   'ResourceNames', 'ResourceNames', 'usr')
-    #('TO_MS',     'str',         'step',        'Text4', 'ResourceNames', 'usr')
+    # direction  name             datatype     enabled   qs key          ms key           shortlabel
+    ('to_ms',    'Remaining',     'time',      True,     'remaining',    'RemainingWork', 'remain'),
+    ('to_ms',    'Bid Days',      'floatstr',  True,     'bid_days',     'Text10',        'bid'   ),
+    ('to_ms',    'Days Adjust',   'float',     True,     'days_adjust',  'Number12',      'adj'   ),
+    ('to_ms',    'Worked',        'floatstr',  True,     'worked',       'Text11',        'wrkd'  ),
+    ('to_ms',    'Status',        'str',       True,     'status',       'Text6',         'stat'  ),
+    ('both',     'Priority',      'int',       True,     'priority',     'Priority',      'prio'  ),
+    ('both',     'ResourceNames', 'entity',    True,     'usernames',    'ResourceNames', 'usr'   ),
+    ('to_ms',    'Qs Task Id',    'int',       False,    'int1',         'Text2',         'qsId'  ),
+    ('to_ms',    'Qs Task Name',  'str',       False,    'code',         'Text2',         'qsId'  ),
+    #('to_ms',    'Qs Entity id',  'int',       False,    'entity_id',    'Text1',         'entId' ),
+    ('to_ms',    'Step',          'str',       False,    'step',         'Text5',         'code'  ),
+    ('to_qs',    'UniqueID',      'int',       False,    'id',           'UniqueID',      'msId'  ),
     ]
-_headers = ('direction','datatype','qs_key','ms_key','name','shorttext')
+_headers = ('direction','name','datatype', 'enabled', 'qs_key','ms_key','shorttext')
 SYNC_COLUMNS2 = [dict(zip(_headers, x)) for x in SYNC_COLUMNS2]
 for x in SYNC_COLUMNS2:
 	x['code'] = x['qs_key']
@@ -64,6 +72,7 @@ def map_column_names(direction, columns):
 
 
 SEPARATE_APP = True
+SEPARATE_MS = False
 
 SKIP_INACTIVE = True
 SKIP_IF_QS_EMPTY = False
