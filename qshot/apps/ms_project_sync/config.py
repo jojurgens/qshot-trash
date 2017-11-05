@@ -14,6 +14,12 @@ SHOW_QUESTIONS = not _qshot.DEV
 class MsError(Exception):
 	pass
 
+class _ResolveError:
+	res_display_ms = '<ResolveError>'
+	res_display_qs = '<ResolveError>'
+
+RESOLVE_ERROR = _ResolveError()
+
 COLUMNS = [
     # direction  name             datatype     enabled   qs key          ms key           shortlabel
     ('to_ms',    'Remaining',     'time',      True,     'remaining',    'RemainingWork', 'remain'),

@@ -601,7 +601,6 @@ class ResolvedValue(object):
 		else:
 			return '<ResolvedValue (%s=`%s`) at %s>' % (self.qs_key, self.res_display, address)
 
-RESOLVE_ERROR = object()
 
 class Compare(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Compare')
@@ -636,8 +635,8 @@ class Compare(object):
 		self.change = False
 
 		log = self._log
-		if self.resolved_ms == RESOLVE_ERROR\
-		   or self.resolved_qs == RESOLVE_ERROR:
+		if self.resolved_ms == appconfig.RESOLVE_ERROR\
+		   or self.resolved_qs == appconfig.RESOLVE_ERROR:
 			self.change, self.same = False, False
 			self.messages = 'Resolve error'
 			log.info(t1+'Resolve error on %s/%s' % (qs_key, ms_key))
@@ -717,7 +716,7 @@ class Compare(object):
 				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_display_ms))
 			else:
 				self._unresolved['ms_user'].append(ms_value)
-				resolved_ms = RESOLVE_ERROR
+				resolved_ms = appconfig.RESOLVE_ERROR
 				self._users_resolved = False
 				log.debug(t1+'Resolve error - ms user: %s' % ms_value)
 		else:
@@ -731,7 +730,7 @@ class Compare(object):
 				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_display_qs))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
-				resolved_qs = RESOLVE_ERROR
+				resolved_qs = appconfig.RESOLVE_ERROR
 				log.debug(t1+'Resolve error - qs user: %s' % qs_value)
 		else:
 			resolved_qs = None
