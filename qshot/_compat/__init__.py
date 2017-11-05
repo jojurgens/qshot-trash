@@ -79,6 +79,8 @@ class SavedSettings(object):
 
 	def savedSettings(self):
 		tm = time.time()
+		if not self.appx:
+			return {}
 		if self.DADDY._name=='TaskNotes/bolla': # incompatibility w 2.4
 			settings = {}
 		else:

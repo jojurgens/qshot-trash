@@ -70,7 +70,8 @@ def _getTaskFromSelection(selectedRows):
 	else:
 		item = selectedRows[0]['treeItemx']
 		columnConfig = selectedRows[0]['kolumnConfig']
-		task = item.itemGet2019(columnConfig.code, 'value')
+		#task = item.itemGet2019(columnConfig.code, 'value')
+		task = item.rowInfo('value', columnConfig.code)
 		step = columnConfig.get('step', None)
 		if not step:
 			step# when loading from none-task cells

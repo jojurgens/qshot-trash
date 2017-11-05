@@ -28,10 +28,13 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 class _BaseMenu(QtGui.QMenu):
 	def __init__(self, parent, APP_HACK):
 		super(_BaseMenu, self).__init__(parent)
-
-		# This is rebuilt every time it's shown, so don't connect to App
-		self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
+		if APP_HACK:
+			# Passing app all the way down here is just laziness and crappy coding
+			# This is rebuilt every time it's shown, so don't connect to App
+			self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
 		                                           persistent=False)
+		else:
+			self.APP_HACK = None
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
 		self.DICT = self.__dict__
@@ -106,16 +109,19 @@ class ViewMenu(_BaseMenu):
 		# todo: buildthis once, them get clicked column in another way
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
-		settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
-		            if self.APP_HACK else {})
+		if self.APP_HACK:
+			settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
+				        if self.APP_HACK else {})
+		else:
+			settings = {}
 
-		def Skremmefitte(*x):
+		def showGroupingDialog(*x):
 			import scratch
 			dlg = scratch.GroupingDialog(self, self.VIEW)
 			dlg.show()
 
 
-		qth.makeAction(self, 'Grouping Test', lambda: Skremmefitte)
+		qth.makeAction(self, 'Grouping Test', lambda: showGroupingDialog)
 		if hasattr(columnConfig,'_customHeaderActions'):
 			columnConfig._customHeaderActions(self)
 

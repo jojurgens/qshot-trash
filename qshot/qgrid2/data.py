@@ -29,7 +29,6 @@ LAZY_TUPLES = False
 import data_deprecating
 from data_deprecating import Cell
 
-# fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
 	LAZY_TUPLES = LAZY_TUPLES
 	TOTALLY_FUCKING_REFACTOR = TOTALLY_FUCKING_REFACTOR
@@ -63,7 +62,7 @@ class Row(DictMixin):
 		if key in ('titfuckers',):
 			return dingdangdong
 		if isinstance(key, (long,int)) \
-		   and 'PlaceHolderCell' not in str(dingdangdong):
+	       and 'PlaceHolderCell' not in str(dingdangdong):
 			raise Exception('Suddenly this isnt PlaceHolderCell')
 		raise Exception('dont do this')
 
@@ -187,7 +186,7 @@ if 1:
 		return item, colConfigX, rowDataX, cellDataX
 
 
-class GroupingRow(Row):
+class GroupingRow(DictMixin):
 	def __init__(self, data):
 		self.__dict__ = data
 		self._rowSourceData = self.__dict__
@@ -259,30 +258,30 @@ class DisplayData(QtCore.QObject):
 				_TIMING['Data.setRowData-miniDict'][0] += i
 				_TIMING['Data.setRowData-miniDict'][1] += time.time()-tm
 
-
 	def clear(self):
 		self.rows = []
 		self.sourceData = []
 
-	@property
-	def length(self):
-		if isinstance(self.sourceData, list)\
-		   or 'api.note.NoteList' in str(type(self.sourceData)):
-			return len(self.sourceData)
-		else:
-			return len(self.sourceData._raw) # query iter
+	if not qshot.QGRID_ROWS:
+		@property
+		def length(self):
+			if isinstance(self.sourceData, list)\
+			   or 'api.note.NoteList' in str(type(self.sourceData)):
+				return len(self.sourceData)
+			else:
+				return len(self.sourceData._raw) # query iter
 
-	def insertRows(self, entries):
-		new_rows = []
-		for entry in entries:
-			new_rows.append(self.insertRow(entry))
-		return new_rows
+		def insertRows(self, entries):
+			new_rows = []
+			for entry in entries:
+				new_rows.append(self.insertRow(entry))
+			return new_rows
 
-	def insertRow(self, entry):
-		self.sourceData.append(entry)
-		row = self.setRowData(len(self.sourceData), entry)
-		self.rows.append(row)
-		return row
+		def insertRow(self, entry):
+			self.sourceData.append(entry)
+			row = self.setRowData(len(self.sourceData), entry)
+			self.rows.append(row)
+			return row
 
 
 ##	def __highlightRows(self, rows, milliseconds=1500):
@@ -318,71 +317,71 @@ class DisplayData(QtCore.QObject):
 ##								cell.foregroundColor = None
 ##			return highlighted
 
-		highlighted = setHighlight(True)
-		if highlighted:
-			def restore_color():
-				setHighlight(False)
-				# todo 2015-11-09: should Data class really have signals?
-				self.emitLayoutChanged.emit()
-			QtCore.QTimer.singleShot(milliseconds, restore_color)
+##		highlighted = setHighlight(True)
+##		if highlighted:
+##			def restore_color():
+##				setHighlight(False)
+##				# todo 2015-11-09: should Data class really have signals?
+##				self.emitLayoutChanged.emit()
+##			QtCore.QTimer.singleShot(milliseconds, restore_color)
 
-
-	def setRowData(self, rowNum, rowdata, testSpeed_tupleOnly=False, testSpeed_dictOnly=False, testSpeed_miniDict=False):
-		# Moved sickening amount of timing code to data_deprecating.setRowData__LOTS_OF_TIMING()
-		if testSpeed_tupleOnly:
-			rowObject = []
-		elif testSpeed_dictOnly or testSpeed_miniDict:
-			rowObject = {}
-		else:
-			rowObject = Row(rowdata, self.columns)
-			rowObject.DATA = self
-			rowObject.ROWNUMBER = rowNum
-
-		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
-			# get column config (directly from Column class __dict__,
-			# to avoid a *lot* of calls to Columns.__getitems__
-			columnConfig = self.columns.__dict__[cn]
-			##cellClass = columnConfig.cellClass or data_deprecating.Cell
-
+	if not qshot.QGRID_ROWS:
+		def setRowData(self, rowNum, rowdata, testSpeed_tupleOnly=False, testSpeed_dictOnly=False, testSpeed_miniDict=False):
+			# Moved sickening amount of timing code to data_deprecating.setRowData__LOTS_OF_TIMING()
 			if testSpeed_tupleOnly:
-				rowObject.append((rowNum, i, rowdata))
-			elif testSpeed_dictOnly:
-				rowObject[cn] = {#'_deprecated_cellClass': cellClass,
-				                 'rowNum': rowNum,
-				                 'key': cn,
-				                 'rowSourceData': rowdata, # not a copy
-				                 #'_columnConfig': columnConfig,
-				                 'columnConfig': columnConfig,
-				                 'requestRefreshCallback': self.requestRefreshCallback,
-				                 'gridConfig': self.gridConfig,
-				                 'sourceData':  self.sourceData,
-				                 'controller': self.controller
-				           }
-			elif testSpeed_miniDict:
-				rowObject[cn] = {'rowNum': rowNum,
-				                 'key': cn,
-				                 'rowSourceData': rowdata,
-				                 'columnConfig': columnConfig,
-				           }
+				rowObject = []
+			elif testSpeed_dictOnly or testSpeed_miniDict:
+				rowObject = {}
 			else:
-				rowObject.__dict__[cn] = data_deprecating.PLACEHOLDER
-				rowObject._lazyColumns[cn] = {#'_deprecated_cellClass': cellClass,
-					                          'rowNum': rowNum,
-					                          'key': cn,
-					                          'rowSourceData': rowdata, # not a copy
-					                          #'_columnConfig': columnConfig,
-					                          'columnConfig': columnConfig,
-					                          'requestRefreshCallback': self.requestRefreshCallback,
-					                          'gridConfig': self.gridConfig,
-					                          'sourceData':  self.sourceData,
-					                          'controller': self.controller
-					                    }
-				rowObject.LAZY.append(rowObject._lazyColumns[cn])
+				rowObject = Row(rowdata, self.columns)
+				rowObject.DATA = self
+				rowObject.ROWNUMBER = rowNum
 
-		return rowObject
+			for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
+				# get column config (directly from Column class __dict__,
+				# to avoid a *lot* of calls to Columns.__getitems__
+				columnConfig = self.columns.__dict__[cn]
+				##cellClass = columnConfig.cellClass or data_deprecating.Cell
 
-	def _testSpeed_rowDataTuple(self, rownum, rowdata):
-		self._boooo = tuple()
+				if testSpeed_tupleOnly:
+					rowObject.append((rowNum, i, rowdata))
+				elif testSpeed_dictOnly:
+					rowObject[cn] = {#'_deprecated_cellClass': cellClass,
+						             'rowNum': rowNum,
+						             'key': cn,
+						             'rowSourceData': rowdata, # not a copy
+						             #'_columnConfig': columnConfig,
+						             'columnConfig': columnConfig,
+						             'requestRefreshCallback': self.requestRefreshCallback,
+						             'gridConfig': self.gridConfig,
+						             'sourceData':  self.sourceData,
+						             'controller': self.controller
+						       }
+				elif testSpeed_miniDict:
+					rowObject[cn] = {'rowNum': rowNum,
+						             'key': cn,
+						             'rowSourceData': rowdata,
+						             'columnConfig': columnConfig,
+						       }
+				else:
+					rowObject.__dict__[cn] = data_deprecating.PLACEHOLDER
+					rowObject._lazyColumns[cn] = {#'_deprecated_cellClass': cellClass,
+						                          'rowNum': rowNum,
+						                          'key': cn,
+						                          'rowSourceData': rowdata, # not a copy
+						                          #'_columnConfig': columnConfig,
+						                          'columnConfig': columnConfig,
+						                          'requestRefreshCallback': self.requestRefreshCallback,
+						                          'gridConfig': self.gridConfig,
+						                          'sourceData':  self.sourceData,
+						                          'controller': self.controller
+						                    }
+					rowObject.LAZY.append(rowObject._lazyColumns[cn])
+
+			return rowObject
+
+		def _testSpeed_rowDataTuple(self, rownum, rowdata):
+			self._boooo = tuple()
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
@@ -398,14 +397,14 @@ class DisplayData(QtCore.QObject):
 		rows = [x for x in self.rows if x._rowSourceData[key] == value] # fastgrid
 		return rows
 
+	if not qshot.QGRID_ROWS:
+		def find_one(self, key, value):
+			rows = self.find(key, value)
+			if len(rows) > 1:
+				raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
+			if not rows:
+				raise Exception('Found no rows matching criteria') # fastgrid always raise
 
-	def find_one(self, key, value):
-		rows = self.find(key, value)
-		if len(rows) > 1:
-			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
-		if not rows:
-			raise Exception('Found no rows matching criteria') # fastgrid always raise
-
-		return rows[0]
+			return rows[0]
 
 data_deprecating.GroupingRow = GroupingRow

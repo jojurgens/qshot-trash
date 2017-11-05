@@ -167,9 +167,11 @@ class Controller(QtCore.QObject):
 		if swallow.get('app_id_REFACTOR_2015'):
 			raise qshot.FUCK_THIS_SHIT('app_id_REFACTOR_2015')
 
-		if not APPX:
-			raise qshot.FUCK_THIS_SHIT('APPX')
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
+		if APPX:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
+			#raise qshot.DebugError('APPX')
+		else:
+			self.appx = None
 
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])

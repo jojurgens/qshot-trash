@@ -4,7 +4,6 @@ import imp
 from qshot.qt import QtGui
 import qshot.config as CONFIG
 import qshot.qt.qthelpers as qth
-import qshot.core.support as support
 CUSTOM_PAGE_DIR = os.path.dirname(__file__)
 
 

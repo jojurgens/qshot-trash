@@ -248,7 +248,7 @@ def injectRow(controller, rowData):
 		# qgrid.DisplayData hasnt been instanced yet
 		controller.load([])
 		displayData = controller.DATA
-	row = displayData.setRowData(len(displayData.rows), rowData)
+	#row = displayData.setRowData(len(displayData.rows), rowData)
 	displayData.sourceData.append(rowData)
 	displayData.rows.append(row)
 	assert controller.sourceData()[-1] == rowData

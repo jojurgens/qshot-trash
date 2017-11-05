@@ -96,6 +96,10 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 		action.setCheckable(True)
 		if checked is None:
 			checked = False
+		if checked in ('true','True'):
+			checked = True
+		if checked in ('false','False'):
+			checked = True
 		action.setChecked(checked)
 		action.blockSignals(False)
 

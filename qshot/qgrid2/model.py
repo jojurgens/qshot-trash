@@ -109,7 +109,7 @@ class TreeItem(object):
 		self.DATA = displayData # deprecate?
 		self.rowObject = rowObject # deprecate
 		self.itemData = rowObject # deprecate
-		isinstance(self.rowObject, qgrid_data.Row)
+		#isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
 
 		self._store = None # @STORE_REFACTOR

@@ -11,9 +11,9 @@ else:
 	import qshot.qgrid2.controller as qgrid_controller
 import entity_grid_load
 
-# in herits from qgrid_controller.Controller, which serves NO purpose at the
-# moment. Just considering whether to combine the two
 class PageGrid(qgrid_controller.Controller):
+	# Class inherits from qgrid_controller.Controller, which serves NO purpose
+	# at the moment. Just considering whether to combine the two
 	__debug = loggers.register_logger(_LOGNAME+'.PageGrid').debug
 	__info = loggers.register_logger(_LOGNAME+'.PageGrid').info
 	_loadlog = loggers.LOADLOG
@@ -292,6 +292,34 @@ class GridInject(object):
 			if cell:
 				cell.cellInject(value, self.GRID.model(), False, False)
 
+
+
+	# notebranch
+	def injectRows(self, rows):
+		"""Updates whole rows."""
+		# todo:  When a row isnt found in loaded data, it is added
+		# Stupid ugliness needed to inject on already existing rows
+		# Theres probably a better way, but let's wait until Qshot 3.0
+		if not isinstance(rows, list):
+			rows = [rows]
+		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.GRID.data())
+		update_rows = []
+		new_rows = []
+
+		# Find already existing rows
+		for row in rows:
+			if row['id'] in existing_rows:
+				update_rows.append(row)
+			else:
+				new_rows.append(row)
+
+		update_columns = dict((k,{}) for k in rows[0].keys())
+		for row in update_rows:
+			for k, v in row.items():
+				update_columns[k][row['id']] = v
+
+		for k, values in update_columns.items():
+			self.injectColumn2017(k, values, 'GridInject.injectRows')
 
 	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
 		# This really belongs to Controller, but various issues with grid having to
@@ -679,32 +707,4 @@ class GridInject(object):
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
-
-
-	# notebranch
-	def injectRows(self, rows):
-		"""Updates whole rows."""
-		# todo:  When a row isnt found in loaded data, it is added
-		# Stupid ugliness needed to inject on already existing rows
-		# Theres probably a better way, but let's wait until Qshot 3.0
-		if not isinstance(rows, list):
-			rows = [rows]
-		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.GRID.data())
-		update_rows = []
-		new_rows = []
-
-		# Find already existing rows
-		for row in rows:
-			if row['id'] in existing_rows:
-				update_rows.append(row)
-			else:
-				new_rows.append(row)
-
-		update_columns = dict((k,{}) for k in rows[0].keys())
-		for row in update_rows:
-			for k, v in row.items():
-				update_columns[k][row['id']] = v
-
-		for k, values in update_columns.items():
-			self.injectColumn2017(k, values, 'GridInject.injectRows')
 
