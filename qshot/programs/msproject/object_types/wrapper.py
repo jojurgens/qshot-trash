@@ -59,7 +59,7 @@ class WrappedObject(object):
 	__getitem__ = __getattr__
 
 ##	def _get_date(self, key):
-##		value = self._get_cached_attr(key, int)
+##		value = self.__getattr__(key, int)
 ##		return value
 
 	_marker = object()
@@ -67,21 +67,30 @@ class WrappedObject(object):
 		name = self._cached_name(colname)
 		if not use_cache and hasattr(self, name):
 			delattr(self, name)
-		value = self._get_cached_attr(colname)
+		value = self.__getattr__(colname)
 		return value
 
 	__getitem__ = get
 
-	def __setattr__(self, colname, value):
-		# Get attr first onn com object, so that we get an exception when trying to set none existant column
+	def setattr(self, colname, value):
+		"""
+		Set a value on the COM object. Note that this is the preferred method
+		for setting values - rather than using `setattr(self.obj, 'foo', 'bar')`,
+		sinve it will also update the cached attributes data"""
+		# Get attr first on com object, so that we get an exception when trying to set none existant column
 		getattr(self.obj, colname)
 		setattr(self.obj, colname, value)
-		assert getattr(self.obj, colname) == value
+
+		# test that value was actually set
+		ms_value = getattr(self.obj, colname)
+		if isinstance(ms_value, basestring) and isinstance(value, (int, long)):
+			assert ms_value == str(value)
+		else:
+			assert getattr(self.obj, colname) == value
 
 		attr = self._cached_name(colname)
 		self.__dict__[attr] = value
 		self._cache[attr] = value
-##		._get_cached_attr('{0}')
 
 ##	def set(self, key, value):
 ##		if key in self.obj._prop_map_get_.keys():
