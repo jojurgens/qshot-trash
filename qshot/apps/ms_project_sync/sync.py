@@ -21,7 +21,7 @@ import qshot
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
 
-import qshot.programs.msproject as msproject
+import msproject
 import config as appconfig
 import qshot.lib.helpers as h
 import qshot.sql.model as m
@@ -137,7 +137,7 @@ class TaskList(object):
 		#print [(t.Name, t.Text3, t.ResourceNames) for t in tasks]
 
 		ROW_RANGE = None
-		for i,obj in enumerate(tasks):
+		for i, obj in enumerate(tasks):
 			# t is a COMObject/CDispatch object
 			if row_range and i < row_range[0]+1:
 				continue
@@ -151,12 +151,16 @@ class TaskList(object):
 				continue
 
 			mstask = msproject.MsTask(obj)
-			task_id = mstask.qs_task_id
+			task_id = mstask.qs_id
 			if task_id in (None, ''):
 				self.add_warning('Missing Qshot Task Id: %s (%s, %s)' \
 				                 % (mstask.Name, mstask.get_step(), mstask['UniqueID']))
 				orphans.append(mstask)
 			else:
+				# Fix for Georg's column type stupidity - putting numbers in
+				# text columns, goddamnit
+				task_id = int(task_id)
+
 				if task_id in ms_tasks:
 					self.add_warning('Duplicate Qshot Task Id: %s' % task_id)
 					ms_tasks[task_id] = None # will probably fail elsewhere but deal with that later
@@ -303,7 +307,7 @@ class MsToQshot(TaskList):
 		                                                           ms_key, qs_key),
 	                         'entity_type':     'MsSyncEntry',
 	                         'ms_task_name':    task_ms.Name,
-	                         'ms_task_id':      task_ms.qs_task_id,
+	                         'ms_task_id':      task_ms.qs_id,
 	                         'qshot_task_name': task_qs.code,
 	                         'qshot_task_id':   task_qs.id,
 	                         'step':            task_qs.step,

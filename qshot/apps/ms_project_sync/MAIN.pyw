@@ -4,6 +4,12 @@ from __init__ import __version__
 
 timing = {'tm': time.time(), 'total': time.time()}
 
+"""
+TODO:
+
+FuckFail on unresolved users
+Are we clearing cache when reloading?
+"""
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)

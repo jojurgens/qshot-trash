@@ -2,16 +2,18 @@ __all__ = ['find', 'find_one', 'repr_']
 
 import time
 import datetime as _dt
+import warnings
+from sqlalchemy.sql.expression import _BinaryExpression
+from qshot import ArgumentError, FilterError, FindOneError, QueryError, QueryRefactorError
+
 import qshot as _qshot
 import qshot
-from qshot import ArgumentError, FilterError, FindOneError, QueryError, QueryRefactorError
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import db
 import query as _api_query
-from sqlalchemy.sql.expression import _BinaryExpression
 import cache as api_cache
 from _base import Keywords
 
@@ -327,12 +329,12 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 
 def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	if ARGS.get('asset') and ARGS.get('link_type', '') not in ('Asset', ''):
-		raise FilterError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
+		raise FilterError("Cannot filter by asset when 'link_type' is set to '%s'" % ARGS['link_type'])
 	if ARGS.get('shot') and ARGS.get('link_type', '') not in ('Shot', ''):
-		raise FilterError("Cannot filter by shot when 'link_type' is set to '%s'" % link_type)
+		raise FilterError("Cannot filter by shot when 'link_type' is set to '%s'" % ARGS['link_type'])
 
 	# Resolve links. This may fire off separate queries, so lots of optimisation
-	# to do here. We should cache the entities, and use id if that is whats passed.
+	# to do here. We should cache the entities, and use id if that is what's passed.
 	# This ONLY works for one2many, eg tasks
 	if isinstance(ARGS.get('asset'), (int,long)):
 		QUERY_ARGS['expressions'].append(

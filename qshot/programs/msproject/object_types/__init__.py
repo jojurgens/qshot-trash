@@ -19,7 +19,7 @@ from wrapper import MsTask
 ##COLUMN_MAPPING = {
 ##    'step':      'Text4',
 ##    'entity_id': 'Text1',
-##    'qs_task_id':   'Text2',
+##    'qs_id':   'Text2',
 ##    'qs_task_code':   'Text5'
 ##}
 ##

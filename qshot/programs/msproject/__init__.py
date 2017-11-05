@@ -1,7 +1,5 @@
 WRAP_WIN32_OBJECTS = True
 
-
-from task import *
 from lib import *
 from util import *
 from lib import _log, _log_dict
@@ -30,7 +28,7 @@ from object_types import MsTask
 ##COLUMN_MAPPING = {
 ##    'step':      'Text4',
 ##    'entity_id': 'Text1',
-##    'qs_task_id':   'Text2',
+##    'qs_id':   'Text2',
 ##    'qs_task_code':   'Text5'
 ##}
 ##
@@ -184,12 +182,12 @@ from object_types import MsTask
 ####		return self._code
 ##
 ##	@property
-##	def qs_task_id(self): # qshot specific
-##		return self._get_cached_attr(COLUMN_MAPPING['qs_task_id'], int)
+##	def qs_id(self): # qshot specific
+##		return self._get_cached_attr(COLUMN_MAPPING['qs_id'], int)
 ##
-##	@qs_task_id.setter
-##	def qs_task_id(self, value):
-##		setattr(self.obj, COLUMN_MAPPING['qs_task_id'], value)
+##	@qs_id.setter
+##	def qs_id(self, value):
+##		setattr(self.obj, COLUMN_MAPPING['qs_id'], value)
 ##
 ##	@property
 ##	def qs_task_code(self): # qshot specific
@@ -226,7 +224,7 @@ from object_types import MsTask
 ##	def task(self): # qshot specific
 ##		data = {'entity_type': 'Task',
 ##		        'code':         self.taskname,
-##		        'id':           self.qs_task_id}
+##		        'id':           self.qs_id}
 ##		self._task = data
 ##		return data
 ##

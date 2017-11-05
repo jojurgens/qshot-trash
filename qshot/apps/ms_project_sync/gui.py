@@ -425,7 +425,7 @@ class Grid(Controller):
 				continue
 			if row['qs_key'] not in columnNames:
 				continue
-			filtered.append(row)
+
 			if searchText:
 				from qshot.api.shot import shot_searchstring
 				text = expand_shotname(text.replace('*','%'))
@@ -441,25 +441,26 @@ class Grid(Controller):
 	def displayData(self, data):
 		"""Copy the relevant data into list of new dicts that will be used for display in the grid"""
 		displayData = []
-		for i, x in enumerate(data):
-			entry = {'id':              i,
-			         'attribute':       '',
-			         'step':            x.step,
-			         'int1':            x.int1,
-			         'qshot_task_id':   x.qshot_task_id,
-			         'qshot_task_name': x.qshot_task_name,
-			         'qs_key':          x.qs_key,
-			         'ms_task_name':    x.ms_task_name,
-			         'ms_key':          x.ms_key,
-			         'qs_value_display':x.resolved_qs.res_display_qs if x.resolved_qs else '',
-			         'ms_value_display':x.resolved_ms.res_display_ms if x.resolved_ms else '',
-			         'change':          x.change,
-			         'same':            x.same,
-			         'both_sides_none': x.both_sides_none,
-			         'messages':        x.messages,
-			         'qs_task':         x.qs_task,
-			         'entity_type':     'MsSync',
-			         '_compare':        x}
+		for i, compare in enumerate(data):
+			qs_value_display = compare.resolved_qs.res_display_qs
+			entry = {'id':               i,
+			         'attribute':        '',
+			         'step':             compare.step,
+			         'int1':             compare.int1,
+			         'qshot_task_id':    compare.qshot_task_id,
+			         'qshot_task_name':  compare.qshot_task_name,
+			         'qs_key':           compare.qs_key,
+			         'ms_task_name':     compare.ms_task_name,
+			         'ms_key':           compare.ms_key,
+			         'qs_value_display': compare.resolved_qs.res_display_ms if compare.resolved_qs else '',
+			         'ms_value_display': compare.resolved_ms.res_display_ms if compare.resolved_ms else '',
+			         'change':           compare.change,
+			         'same':             compare.same,
+			         'both_sides_none':  compare.both_sides_none,
+			         'messages':         compare.messages,
+			         'qs_task':          compare.qs_task,
+			         'entity_type':      'MsSync',
+			         '_compare':         compare}
 			displayData.append(entry)
 		return displayData
 

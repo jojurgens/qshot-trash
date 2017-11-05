@@ -39,7 +39,6 @@ _LOGNAME = _loggers.get_logname(__file__)
 
 if appconfig.SEPARATE_APP:
 	_base_class = qshot.core.BaseApplication
-
 else:
 	_base_class = qshot.core.Application
 
@@ -111,9 +110,9 @@ class MsSyncApp(_base_class):
 		# Match the two sets of tasks to each other, and identify matches,
 		# Qshot orphans and MsProject orphans
 
-		if appconfig.REALLY_REFACTOR_THIS:
+		if appconfig.SYNC == 3:
 			#self.tasklist = ms_sync3.TaskList(entity_type, project)
-			import qshot.apps.ms_project_sync.msproject as msproject
+			import qshot.apps.ms_project_sync.sync3 as msproject
 			self.ms = msproject.MsProject(lazy=True)
 			self.ms.load(visible_only=True, skip_inactive=True)
 
@@ -123,7 +122,7 @@ class MsSyncApp(_base_class):
 			self.tasklist = ms_sync3.TaskSync(entity_type, project,
 			                                  self.ms.tasks, qshot_tasks, users)
 
-		elif appconfig.SEPARATE_MS:
+		elif appconfig.SYNC == 2:
 			self.tasklist = ms_sync2.MsToQshot(entity_type, project, lazy=True, APPX=self)
 			self.tasklist.main()
 
@@ -205,17 +204,21 @@ class MsSyncApp(_base_class):
 
 	def showBigMessage(self, text, details):
 		# Todo: Implement this on main app - too many ways of doing this
-		import qshot.qt.window as qtwin
-		win = qtwin.MessageDialog(self.window,
-		                          title = 'Qshot Rulez',
-		                          message = text,
-		                          height = 500,
-		                          width = 600,
-		                          text = details,
-		                          showOk = True,
-		                          showCancel = False,
-		                          offerRestart = False,
-		                          showDetails = True)
+		if getattr(self, 'window', None):
+			import qshot.qt.window as qtwin
+			win = qtwin.MessageDialog(self.window,
+				                      title = 'Qshot Rulez',
+				                      message = text,
+				                      height = 500,
+				                      width = 600,
+				                      text = details,
+				                      showOk = True,
+				                      showCancel = False,
+				                      offerRestart = False,
+				                      showDetails = True)
+		else:
+			print text
+			print details
 
 
 if __name__=='__main__':

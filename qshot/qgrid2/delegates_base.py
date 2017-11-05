@@ -461,7 +461,7 @@ class BaseDelegate(GridDelegate):
 
 		# Hacky test for issue with paint getting hammered constantly. Doesnt
 		# seem to be a problem at the moment, so it's disabled
-		print 'paint', colConfigX.code, QtGui.QCursor.pos().x()
+		#print 'paint', colConfigX.code, QtGui.QCursor.pos().x()
 		##if colConfigX is not None \
 		##   and QtGui.QCursor.pos().x() > 2600:
 		##	# Goddamn bug: paint keeps getting called even when it shouldnt.

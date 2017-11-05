@@ -192,9 +192,8 @@ class _basebase(object):
 		    	AND `Task`.id IN (98297,98298,98299))
 		    	GROUP BY `User`.id ORDER BY `User`.code
 		"""
-
-		all_linked_entities_filters = [there_backref+'>#>'+self.entity_type+'.id',
-		                               'is', this_ids] # join2 - eg ['tasks>#>Task.id', 'is', [98297,98298,98299]]
+		ugliness = there_backref+'>#>'+self.entity_type+'.id'
+		all_linked_entities_filters = [[ugliness, 'is', this_ids]] # join2 - eg ['tasks>#>Task.id', 'is', [98297,98298,98299]]
 
 		all_linked_entities = _find(other_type, all_linked_entities_filters,
 		                            query_name='q::fetch_many_to_many')

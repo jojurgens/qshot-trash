@@ -81,7 +81,7 @@ class MsToQshot(TaskList):
 				entry['qs_task'] = entry['qs_task'].id
 				#if not getattr(entry['ms_task'], '_PICKLED'):
 				#	entry['ms_task'] = entry['ms_task'].get('Guid')
-				entry['ms_task'] = entry['ms_task'].qs_task_id
+				entry['ms_task'] = entry['ms_task'].qs_id
 				pickleable.append(entry)
 
 			import pprint
@@ -218,7 +218,7 @@ class MsToQshot(TaskList):
 			change =  {'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
 				       'entity_type':     'MsSyncEntry',
 				       'ms_task_name':    task_ms.Name,
-				       'ms_task_id':      task_ms.qs_task_id,
+				       'ms_task_id':      task_ms.qs_id,
 				       'qshot_task_name': task_qs.code,
 				       'qshot_task_id':   task_qs.id,
 				       'direction':       direction,
@@ -350,7 +350,7 @@ class MsToQshot(TaskList):
 ##			change =  {'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
 ##				       'entity_type':     'MsSyncEntry',
 ##				       'ms_task_name':    task_ms.Name,
-##				       'ms_task_id':      task_ms.qs_task_id,
+##				       'ms_task_id':      task_ms.qs_id,
 ##				       'qshot_task_name': task_qs.code,
 ##				       'qshot_task_id':   task_qs.id,
 ##				       'direction':       direction,
