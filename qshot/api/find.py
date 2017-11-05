@@ -13,6 +13,7 @@ import db
 import query as _api_query
 from sqlalchemy.sql.expression import _BinaryExpression
 import cache as api_cache
+from _base import Keywords
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -227,6 +228,16 @@ def _sanitize_find_arguments(args):
 			raise ArgumentError('-1')
 		if v==NULL:
 			args.pop(k)
+
+	if args['fancyfilters']:
+		import query_condition
+		# Todo: Merge this with query_condition._check_comparision_argument
+		for entry in args['fancyfilters']:
+			if not isinstance(entry, (list, tuple)):
+				raise qshot.FilterError("All members of 'filters' must be lists")
+			if not len(entry)==3:
+				raise qshot.FilterError("'filters' entry has wrong length")
+			query_condition._check_comparision_argument(entry[1])
 	return args
 
 

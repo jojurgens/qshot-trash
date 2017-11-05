@@ -17,23 +17,40 @@ DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.technique', 'Project.fps')
 
 class Keywords:
-	is_ = 'is'
-	isnot = 'is_not'
-	is_not = isnot
-	contains = 'contains'
-	not_contains = 'not_contains'
+	is_            = 'is'
+	isnot          = 'is_not'
+	is_not         = isnot
 
-	all_ = 'all'
-	any_ = 'any'
+	contains       = 'contains'
+	not_contains   = 'not_contains'
 
-	conditions = 'conditions'
-	operator = 'operator'
+	startswith     = 'startswith'
+	not_startswith = 'not_startswith'
+	endswith       = 'endswith'
+	not_endswith   = 'not_endswith'
 
-	no_value = '$NULL'
-	any_value = '$ANY'
+	all_           = 'all'
+	any_           = 'any'
 
-	like_operators = ('startswith', 'not_startswith', 'contains',
-	                  'not_contains', 'endswith', 'not_endswith')
+	conditions     = 'conditions'
+	operator       = 'operator'
+
+	no_value       = '$NULL'
+	any_value      = '$ANY'
+
+	# @81423 Too much magic. Let's just be very strict for the time being,
+	# but keep this list for providing better error messsages
+	_allowed = {
+	    'starts_with': 'startswith',
+	    'ends_with':   'endswith',
+	    'not_starts_with': 'not_startswith',
+	    'not_ends_with':   'not_endswith'
+	}
+
+	_like_operators = (startswith, not_startswith, contains,
+	                   not_contains, endswith, not_endswith)
+	_operators = []
+Keywords._operators = [getattr(Keywords, x) for x in dir(Keywords) if not x.startswith('_')]
 
 
 """

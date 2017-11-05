@@ -277,8 +277,10 @@ def do_single_clause(E, condition):
 						clause = NOT(attr.in_(values))
 					elif comparison =='contains': # 2.6.9 alvaro's shotfilters - multiple LIKE clauses
 						clause = OR(*[field.like('%'+x+'%') for x in values])
-					elif comparison in kw.like_operators:
+					elif comparison in kw._like_operators:
 						clause = OR(*[like(attr, comparison, v) for v in values])
+					else:
+						raise qshot.FilterError('skldjsjdiksjidjsiudi9su')
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -300,7 +302,7 @@ def do_single_clause(E, condition):
 				# only used by 	Box_SmVfx (I think)
 				raise Exception("clause = AND(attr!='', attr!=None)")
 
-			elif comparison in kw.like_operators:
+			elif comparison in kw._like_operators:
 				clause = like(attr, comparison, value)
 ##				in  'contains':
 ##				if '*' in value:
@@ -338,16 +340,31 @@ def do_single_clause(E, condition):
 		return clause
 
 def _check_comparision_argument(comparison):
-	if comparison == '!is':
-		comparison = 'is_not'
-	elif comparison.startswith('!'):
-		comparison = 'not_'+comparison[1:]
-	if comparison=='like':
-		print "WARNING: Search operator is 'contains', not 'like'"
-		comparison = 'contains'
-	elif comparison == 'is not':
-		print "WARNING: Search operator is 'is_not', not 'is not'"
-		comparison = 'is_not'
+	# Todo: Merge this with find._sanitize_find_arguments
+	# @81423 Too much magic. Let's just be very strict for the time being
+##	if comparison == '!is':
+##		comparison = 'is_not'
+##	elif comparison.startswith('!'):
+##		comparison = 'not_'+comparison[1:]
+##	if comparison=='like':
+##		print "WARNING: Search operator is 'contains', not 'like'"
+##		comparison = 'contains'
+##	elif comparison == 'is not':
+##		print "WARNING: Search operator is 'is_not', not 'is not'"
+##		comparison = 'is_not'
+	op = comparison
+	if op.startswith('!'):
+		#op = op[1:]
+		raise qshot.FilterError('Negating operators is disabled for the time being')
+
+	if op not in kw._operators:
+		if op in Keywords._allowed:
+			warn = ("Filter operator name: '%s' should be '%s'"
+	                % (op, Keywords._allowed[op]))
+			raise qshot.FilterError(warn)
+		else:
+			raise qshot.FilterError("Unknown filter operator: '%s'" % op)
+
 	return comparison
 
 
