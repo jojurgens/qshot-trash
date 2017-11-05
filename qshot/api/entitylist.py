@@ -726,6 +726,10 @@ class TaskEntity(Entity):
 	def shot(self):
 		return self._get_parent('Shot', True, 'Task.shot')
 
+	@property
+	def users(self):
+		return getattr(self, '_users', self._fetch_many_to_many('User'))
+
 ##	@property
 ##	def step_icon(self):
 ##		import qshot.con fig_tasks
@@ -790,10 +794,6 @@ class TaskList(EntityList):
 		_base.merge_parents_children(other_side, 'tasks', self, 'sequence', 'sequence_id')
 		return other_side
 
-	def fetch_shots(self):
-		other_side = self._fetch_many_other_side('Shot', ShotList, 'shot_id')
-		_base.merge_parents_children(other_side, 'tasks', self, 'shot', 'shot_id')
-		return other_side
 
 	def __sort_by_step(self):
 		"""Sorts first by entity (same as AssetList/ShotList default sort)
@@ -804,6 +804,31 @@ class TaskList(EntityList):
 		"""Sorts first by entity (same as AssetList/ShotList default sort)
 		then by status weight"""
 		raise NotImplementedError
+
+
+
+	def fetch(self, entity_type, relation_column=''):
+		if entity_type not in ('Asset','Sequence','Shot'):
+			raise NotImplementedError(entity_type)
+		etype_lower = entity_type.lower()
+		relation_column = relation_column or etype_lower+'_id'
+		other_side = self._fetch_many_other_side(link_type = entity_type,
+		                                         return_class = ENTITY_TYPES[entity_type],
+		                                         relation_column = relation_column)
+		_base.merge_parents_children(other_side, 'tasks', self, etype_lower, relation_column)
+		return other_side
+
+	@property
+	def assets(self): # not implemented: self._assets not set
+		return getattr(self, '_assets', self.fetch('Asset'))
+
+	@property
+	def sequences(self):
+		return getattr(self, '_sequences', self.fetch('Sequence'))
+
+	@property
+	def shots(self):
+		return getattr(self, '_shots', self, self.fetch('Shot'))
 
 	@property
 	def users(self):
