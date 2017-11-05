@@ -767,32 +767,32 @@ class TaskList(EntityList):
 	def get_step(self, step):
 		return [x for x in self if x.step==step]
 
-	def _fetch_many_other_side_helper(self, entity_type, connection=None):
-		# def _fetch_many_other_side(self, link_type, return_class,
-		# 	                       relation_column='', connection=None):
+##	def _fetch_many_other_side_helper(self, entity_type, connection=None):
+##		# def _fetch_many_other_side(self, link_type, return_class,
+##		# 	                       relation_column='', connection=None):
+##
+##		type_lower = entity_type.lower()
+##		other_side = self._fetch_many_other_side(entity_type,
+##				                                 return_class = ENTITY_TYPES[entity_type],
+##				                                 relation_column = type_lower+'_id',
+##		                                         connection = connection)
+##		# def merge_parents_children(parents, attr_on_parent, children, attr_on_child, match_on):
+##		_base.merge_parents_children(parents = other_side,
+##		                             attr_on_parent = self.entity_type + 's',
+##		                             children = self,
+##		                             attr_on_child = type_lower,
+##		                             match_on = type_lower + 's')
+##		return other_side
 
-		type_lower = entity_type.lower()
-		other_side = self._fetch_many_other_side(entity_type,
-				                                 return_class = ENTITY_TYPES[entity_type],
-				                                 relation_column = type_lower+'_id',
-		                                         connection = connection)
-		# def merge_parents_children(parents, attr_on_parent, children, attr_on_child, match_on):
-		_base.merge_parents_children(parents = other_side,
-		                             attr_on_parent = self.entity_type + 's',
-		                             children = self,
-		                             attr_on_child = type_lower,
-		                             match_on = type_lower + 's')
-		return other_side
+##	def fetch_assets(self):
+##		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
+##		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
+##		return other_side
 
-	def fetch_assets(self):
-		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
-		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
-		return other_side
-
-	def fetch_sequences(self):
-		other_side = self._fetch_many_other_side('Sequence', SequenceList, 'sequence_id')
-		_base.merge_parents_children(other_side, 'tasks', self, 'sequence', 'sequence_id')
-		return other_side
+##	def fetch_shots(self):
+##		other_side = self._fetch_many_other_side('Shot', ShotList, 'shot_id')
+##		_base.merge_parents_children(other_side, 'tasks', self, 'shot', 'shot_id')
+##		return other_side
 
 
 	def __sort_by_step(self):
