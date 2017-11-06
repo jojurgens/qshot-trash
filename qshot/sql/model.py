@@ -968,9 +968,9 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	@property
 	def seconds(self):
 		if self.cut_duration not in (None, '') and self.project:
-			fps = self.project.fps
+			fps = self.project.fps or qshot.constants.FPS_DEFAULT
 			import qshot.lib.helpers as h
-			return h.sec2str(float(self.cut_duration) / 24, shortname=True, decimals=1)
+			return h.seconds_to_string(float(self.cut_duration) / fps)
 		return ''
 
 	def extract(self, extract_thumbnails=True):
