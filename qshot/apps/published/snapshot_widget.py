@@ -16,12 +16,14 @@ _LOGNAME = _loggers.get_logname(__file__)
 class ScreenGrabDialog(QtGui.QDialog):
 	grabbedImages = QtCore.Signal(list)
 	_saveFile = None
+	__log = _loggers.register_logger(_LOGNAME+'.ScreenGrabDialog')
 	def __init__(self, parent,
 	             restrict_1_1 = False,
 	             restrict_16_9 = False,
 	             saveFile = True,
 	             showTextEdit = False,
 	             showAspectRationCheckBoxes=True):
+		self.__log.debug('')
 		super(ScreenGrabDialog, self).__init__(parent)
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog 1')
 		set_windows_app_id('ScreenGrab')
@@ -59,15 +61,18 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 	def capture(self):
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
+		self.__log.debug('')
 		self._gui.screenGrabButton.capture()
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 2')
 
 	def _onCapture(self, filepath):
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
+		self.__log.debug('')
 		self._images.append(filepath)
 
 	def accept(self):
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.accept 1')
+		self.__log.debug('')
 		self.grabbedImages.emit(self._images)
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.accept 2')
 		super(ScreenGrabDialog, self).accept()
@@ -75,6 +80,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 	def reject(self):
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.reject 1')
+		self.__log.debug('')
 		for f in self._images:
 			try:
 				##__crashprint('qload_thumbnail', 'ScreenGrabDialog.reject 2')
@@ -178,7 +184,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 
 	def reject(self):
 		self.__log.debug('')
-		if self._hideParent:
+		if self._hideParent and self.parent():
 			self.parent().setWindowOpacity(100)
 		super(SaveSnapShotDialog, self).reject()
 
