@@ -35,8 +35,8 @@ COLUMNS = [
     ('to_ms',    'Asset Type',    'str',       False,    'type',         'Text3',         'code'  ),
     ('to_qs',    'UniqueID',      'int',       False,    'int1',         'UniqueID',      'msId'  ),
     ('to_ms',    'Account',       'int',       False,    'account',      'Number4',       'acc'  ),
-    ]
-    #('to_ms',    'Qs Entity id',  'int',       False,    'entity_id',    'Text1',         'entId' ),
+]
+	#('to_ms',    'Qs Entity id',  'int',       False,    'entity_id',    'Text1',         'entId' ),
 
 _headers = ('direction','name','datatype', 'enabled', 'qs_key','ms_key','shorttext')
 COLUMNS = [dict(zip(_headers, x)) for x in COLUMNS]

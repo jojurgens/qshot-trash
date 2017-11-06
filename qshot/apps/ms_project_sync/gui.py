@@ -442,9 +442,12 @@ class Grid(Controller):
 		"""Copy the relevant data into list of new dicts that will be used for display in the grid"""
 		displayData = []
 		for i, compare in enumerate(data):
-			qs_value_display = compare.resolved_qs.res_display_qs
+			ms_display = compare.resolved_ms.res_display_ms if compare.resolved_ms else ''
+			qs_display = compare.resolved_qs.res_display_qs if compare.resolved_qs else ''
 			entry = {'id':               i,
 			         'attribute':        '',
+			         'ms_value_display': qs_display,
+			         'qs_value_display': ms_display,
 			         'step':             compare.step,
 			         'int1':             compare.int1,
 			         'qshot_task_id':    compare.qshot_task_id,
@@ -452,8 +455,6 @@ class Grid(Controller):
 			         'qs_key':           compare.qs_key,
 			         'ms_task_name':     compare.ms_task_name,
 			         'ms_key':           compare.ms_key,
-			         'qs_value_display': compare.resolved_qs.res_display_ms if compare.resolved_qs else '',
-			         'ms_value_display': compare.resolved_ms.res_display_ms if compare.resolved_ms else '',
 			         'change':           compare.change,
 			         'same':             compare.same,
 			         'both_sides_none':  compare.both_sides_none,
