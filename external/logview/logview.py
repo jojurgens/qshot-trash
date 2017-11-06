@@ -15,6 +15,7 @@ if JJ:
 	sys.path.insert(0, os.path.dirname(__file__))
 else:
 	from qt import QtCore, QtGui, Qt
+import qshot
 from ui_mainwindow import Ui_MainWindow
 
 import about
@@ -278,7 +279,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			self._records.clear()
 		else:
 			del self._records[:]
-		if not QtGui.qt5:
+		if not qshot._QT5:
 			self.reset()
 
 	def get_record(self, pos):
@@ -323,7 +324,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 			self._keys = []
 		else:
 			self._keys = sorted(vars(value), cmp=attrcmp)
-		if not QtGui.qt5:
+		if not qshot._QT5:
 			self.reset()
 
 	record = property(_get_record, _set_record)
@@ -517,7 +518,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.detail.setModel(self.pmodel)
 
 		h = self.stretch_last(self.master)
-		if not QtGui.qt5:
+		if not qshot._QT5:
 			h.setMovable(True)
 
 			h = self.detail.horizontalHeader()
@@ -751,7 +752,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def reset_master(self):
 		self.master.setCurrentIndex(invindex)
 		self._sindex = 0
-		if not QtGui.qt5:
+		if not qshot._QT5:
 			self.lmodel.reset()
 
 	def on_text_changed(self, s):

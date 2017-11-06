@@ -14,11 +14,11 @@ from _timing import _time_load
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
-	LOGGING = qshot.USERNAME in ('jo','joju') or  p.optionVar.get('qscripts_logging', False)
+	LOGGING = qshot.USERNAME =='jo' or p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = qshot.LOG_TO_FILE #or qshot.USERNAME in ('jo','joju')
+	LOGGING = qshot.LOG_TO_FILE or qshot.USERNAME in ('jo','joju')
 ##if qshot.QT_VERSION=='PyQt5':
 
 # The following probably doesnt work:
