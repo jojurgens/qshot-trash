@@ -26,9 +26,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
                                **config)
 
 	def add_items(self):
-		from .. import actions
-
-		print self.APP_HACK.context
+		from qshot.apps.published import actions
 		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		entity_arg = {'entities': self.selectedEntities()}

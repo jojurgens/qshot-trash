@@ -1,5 +1,5 @@
 #!wing
-#!version=5.0
+#!version=6.0
 ##################################################################
 # Wing IDE project file                                          #
 ##################################################################
@@ -100,6 +100,15 @@ console.toolbox = [{'autosave': False,
                     'key_binding': None,
                     'line_mode': True,
                     'loc': u'c:\\qvisten_pipeline\\qshot-dev\\qshot\\context.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-SLLDwMtTlZroonZD',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'c:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\snapshot\\snapshot.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
                     'title': None}]
