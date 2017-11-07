@@ -227,10 +227,15 @@ class Ui_Form(object):
 		self.button_status.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_status.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_status.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_status.setStyleSheet(_fromUtf8("QPushButton::menu-indicator {\n"
+"		subcontrol-origin: padding;\n"
+"		subcontrol-position: right center;\n"
+"		left:21px; /* push ugly pulldown arrow out of the way */\n"
+"	}"))
 		self.button_status.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_status.setIcon(icon3)
 		self.button_status.setFlat(True)
 		self.button_status.setObjectName(_fromUtf8("button_status"))
@@ -240,6 +245,11 @@ class Ui_Form(object):
 		self.button_type.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_type.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_type.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_type.setStyleSheet(_fromUtf8("QPushButton::menu-indicator {\n"
+"		subcontrol-origin: padding;\n"
+"		subcontrol-position: right center;\n"
+"		left:21px; /* push ugly pulldown arrow out of the way */\n"
+"	}"))
 		self.button_type.setText(_fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
@@ -251,12 +261,17 @@ class Ui_Form(object):
 
 		self.button_step = _NoteButton(self._row3_authorDateStatus)
 		self.button_step.setMinimumSize(QtCore.QSize(20, 0))
-		self.button_step.setMaximumSize(QtCore.QSize(20, 15))
+		self.button_step.setMaximumSize(QtCore.QSize(20, 16))
 		self.button_step.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_step.setStyleSheet(_fromUtf8("QPushButton::menu-indicator {\n"
+"		subcontrol-origin: padding;\n"
+"		subcontrol-position: right center;\n"
+"		left:21px; /* push ugly pulldown arrow out of the way */\n"
+"	}"))
 		self.button_step.setText(_fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/step/sg_task.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/sg_task.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_step.setIcon(icon5)
 		self.button_step.setFlat(True)
 		self.button_step.setObjectName(_fromUtf8("button_step"))
@@ -383,7 +398,7 @@ class Ui_Form(object):
 		self.button_screenGrab_2.setText(_fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_screenGrab_2.setIcon(icon6)
 		self.button_screenGrab_2.setFlat(True)
 		self.button_screenGrab_2.setObjectName(_fromUtf8("button_screenGrab_2"))
@@ -455,7 +470,7 @@ class Ui_Form(object):
 		self.button_toolsMenu.setText(_fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_toolsMenu.setIcon(icon7)
 		self.button_toolsMenu.setFlat(True)
 		self.button_toolsMenu.setObjectName(_fromUtf8("button_toolsMenu"))
@@ -498,7 +513,7 @@ class Ui_Form(object):
 		self.button_show_mail.setText(_fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_show_mail.setIcon(icon8)
 		self.button_show_mail.setCheckable(False)
 		self.button_show_mail.setChecked(False)
@@ -898,7 +913,7 @@ class Ui_Form(object):
 		self.button_to.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_to.setIcon(icon9)
 		self.button_to.setFlat(True)
 		self.button_to.setObjectName(_fromUtf8("button_to"))

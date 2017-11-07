@@ -229,17 +229,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		for i in range(5):
 			self._addAttachmentButton(i+1)
 
-		# Set up button menus (status, type, step, to)
-		ty, prj = self.config_page['page_type'], self.config_page['projectname']
-		self.gui.menu_status = note_widgets.ButtonMenu(self, 'status', gui.button_status, ty, prj)
-		self.gui.menu_type   = note_widgets.ButtonMenu(self, 'type',   gui.button_type, ty, prj)
-		self.gui.menu_step   = note_widgets.ButtonMenu(self, 'step',   gui.button_step, ty, prj)
+		# Set up button menus (menu_status, menu_type,menu_step)
+		for what in ('status', 'type', 'step'):
+			button = getattr(gui, 'button_'+what)
+			menu = note_widgets._setupButtonMenu(self, what, button,
+			                                     self.config_page['page_type'],
+			                                     self.config_page['projectname'])
+			setattr(self.gui, 'menu_'+what, menu)
 
-		gui.button_status.setMenu(self.gui.menu_status)
-		gui.button_type.setMenu(self.gui.menu_type)
-		gui.button_step.setMenu(self.gui.menu_step)
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
-
 		self._addCopyPasteButton()
 
 		def resizeThumbnailBanana():
@@ -479,32 +477,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				qth.setValue(field, v, blockSignals=True)
 
 		# ----------------------------------------------------------------------
-		# Set step/type button icons
-		icon_type, icon_status, icon_step = None, None, None
-		if note:
-			icon_type = note_cell._ICONS['type'].get(note['type'])
-			icon_status = note_cell._ICONS['status'].get(note['status'])
-			if note['step']:
-				icon_step = qicons.qshot.get(note['step'])
-				if not icon_step:
-					icon_step = qicons.shotgun.get(note['step'])
-		else:
-			icon_type, icon_status, icon_step = None, None, None
-
-		if icon_type:
-			self.gui.button_type.setIcon(icon_type.getQIcon())
-		else:
-			self.gui.button_type.setIcon(QtGui.QIcon())
-
-		if _note.SET_NOTE_STATUS:
-			if icon_status:
-				self.gui.button_status.setIcon(icon_status.getQIcon())
-			else:
-				self.gui.button_status.setIcon(QtGui.QIcon())
-
-			# only todo notes have status for now
-			self.gui.button_status.setVisible(note['type'] == 'todo')
-		self._refresh_step_menu(note)
+		# Set step/type/status button icons are defined in different ways
+		self._refreshStatusTypeStepButtons(note)
 
 		# ----------------------------------------------------------------------
 		# Show/hide widgets for replies and attached images
@@ -518,8 +492,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._versionButton.load(note['versions'][0])
 		else:
 			self._versionButton.clear()
-
-
 
 	@property
 	def _note_values(self):
@@ -596,7 +568,35 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.load_replies([])
 
 
-	def _refresh_step_menu(self, note):
+
+	def _refreshStatusTypeStepButtons(self, note):
+		icon_type, icon_status, icon_step = None, None, None
+		if note:
+			# FIXME: Type and
+			icon_type = note_cell._ICONS['type'].get(note['type'])
+			icon_status = dict((x.code, x.icon.QIcon)
+		                       for x in config_tasks.get_statuses('Note', ''))
+			icon_status = icon_status.get(note['status'])
+			#icon_status = [(x.code, x.name, x.icon) for x in icon_status]
+			if note['step']:
+				icon_step = qicons.qshot.get(note['step'])
+				if not icon_step:
+					icon_step = qicons.shotgun.get(note['step'])
+		else:
+			icon_type, icon_status, icon_step = None, None, None
+
+		if icon_type:
+			self.gui.button_type.setIcon(icon_type.getQIcon())
+		else:
+			self.gui.button_type.setIcon(QtGui.QIcon())
+
+		if icon_status:
+			self.gui.button_status.setIcon(icon_status)
+		else:
+			self.gui.button_status.setIcon(QtGui.QIcon())
+
+		# Refresh step menu - we're creating a new one each time, since the note's
+		# link_type/project may change. Perhaps we should store them for reuse
 		if not note:
 			# User probably cancelled writing new note
 			return

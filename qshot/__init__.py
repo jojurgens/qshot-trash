@@ -184,6 +184,8 @@ class FindOneError(QshotError):
 	pass
 class FUCK_THIS_SHIT(QshotError):
 	pass
+class DebugError(QshotError):
+	pass
 class SchemaError(QshotError):
 	pass
 

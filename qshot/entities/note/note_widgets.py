@@ -15,6 +15,7 @@ import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
 import qshot.entities.note as _note
 import qshot.entities.note as _note_init
 from qshot.entities.note.page.note_cell import _ICONS2
@@ -200,6 +201,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 class ButtonMenu(QtGui.QMenu):
 	log = register_logger(_LOGNAME+'.ButtonMenu')
+	menuValueChanged = QtCore.Signal(str, str) # these signals should all be named the same
 
 	def __init__(self, parent, what, button, page_type, projectname):
 		QtGui.QMenu.__init__(self, parent)
@@ -208,52 +210,43 @@ class ButtonMenu(QtGui.QMenu):
 		self.button = button
 		self.DICT = self.__dict__
 
-		# gonna clean up how this gets the status/type values
-		if what=='step':
+		if what == 'step':
 			if page_type in ('Note', 'Task'):
-##				print('BUTTONS DISABLED ON NOTE PAGE')
+				# Step button is disabled on Note and Task pages. They ought
+				# to be enabled, but then we must show the correct steps for
+				# whichever entity_type/project is selected
 				return
-			# this so ugly - almost same as NOTEEDIT_setup_step_menus
-			# clean up later, and get rid of projectname argument
-			import qshot.config_tasks as config_tasks
-			steps = config_tasks.get_steps3(page_type, projectname)
-			self.values = steps
-			for step in steps:
-				callback = lambda x, c=step.code: self.on_changed(c)
-				qth.makeAction(self, step.name, callback, step.icon.getQIcon())
-
-		elif what=='to':
-			def callbackarooni(id):
-				print("ButtonMenu 'to' callback", id)
-
-			users = user_find.CachedQueries()
-			for usr in users.active:
-				qth.makeAction(self, usr['shortname'],
-				               lambda u=usr: callbackarooni(u['id']))
-
+			data = config_tasks.get_steps3(page_type, projectname)
+			self.values = [(x.code, x.name, x.icon) for x in data]
+		elif what=='status':
+			data = config_tasks.get_statuses('Note', '')
+			self.values = [(x.code, x.name, x.icon) for x in data]
+		elif what=='type':
+			self.values = _ICONS2['type']
 		else:
-			self.values =_ICONS2[what]
-			for code, name, icon in _ICONS2[what]:
-				callback = lambda x, c=code: self.on_changed(c)
-				qth.makeAction(self, name, callback, icon.getQIcon())
+			raise qshot.ArgumentError(what)
+
+		for code, name, icon in self.values:
+			callback = lambda x, code=code: self.valueChanged(code)
+			qth.makeAction(self, name, callback, icon.getQIcon())
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-4456')
 
-	def on_changed(self, code):
+	def valueChanged(self, code):
 		self.log.debug(code)
-		kwargs = {self.what: code} # step, type, status
-		self.parent().save_note(**kwargs)
+		self.menuValueChanged.emit(self.what, code)
 
-		if self.what=='step':
-			values_by_code = dict((s.code,s) for s in self.values)
-			if self.button:
-				self.button.setIcon(values_by_code[code].icon.getQIcon())
-		else:
-			values_by_code = dict((i[0],i) for i in _ICONS2[self.what])
-			if self.button:
-				self.button.setIcon(values_by_code[code][2].getQIcon())
+		icons = dict((s[0], s[2].getQIcon()) for s in self.values)
+		self.button.setIcon(icons[code])
 
+def _setupButtonMenu(parent, what, button, pageType, projectname):
+	def callback(what, value):
+		parent.save_note(**{what: value})
+	menu = ButtonMenu(parent, what, button, pageType, projectname)
+	button.setMenu(menu)
+	menu.menuValueChanged.connect(callback)
+	return menu
 
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.Signal(str)
