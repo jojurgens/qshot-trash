@@ -21,7 +21,7 @@ import qshot
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
 
-import qshot.programs.msproject as msproject
+import msproject
 import config as appconfig
 import qshot.lib.helpers as h
 import qshot.sql.model as m
@@ -244,7 +244,7 @@ class MsToQshot(TaskList):
 		                                                           ms_key, qs_key),
 	                         'entity_type':     'MsSyncEntry',
 	                         'ms_task_name':    task_ms.Name,
-	                         'ms_task_id':      task_ms.qs_task_id,
+	                         'ms_task_id':      task_ms.qs_id,
 	                         'qshot_task_name': task_qs.code,
 	                         'qshot_task_id':   task_qs.id,
 	                         'step':            task_qs.step,
