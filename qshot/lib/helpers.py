@@ -534,6 +534,10 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 # this FAILS when value is 145
 def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	'''
+	This function is **deprecated** - use `seconds_to_string`. It has a filthy bug
+	whereby microseconds with leading zeroes come out wrong. For example,
+	6.041 seconds is returned as 6.41.
+
 	Convert a float representing seconds to string. ::
 
 	  >>> sec2str(5000)
@@ -549,11 +553,8 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	  >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
 	  '00:00:05.653'
 
-	  http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
-
+	  http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point
 	'''
-	# __division__ ok
-
 	if isinstance(t, (int, long)):
 		t = float(t)
 
@@ -573,13 +574,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
 	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
 	h,m,s,ms = [int(v) for v in vals]
-
-##	# The original functiom has a filthy bug whereby microseconds with leading
-##	# zeroes come out wrong. For example, 6.041 seconds is returned as 6.41
-##	if '.' in str(t) and ms:
-##		ms = str(t).split('.')[1]
 	ms=round(ms,1)
-
 
 	if decimals and not pretty:
 		raise ValueError('decimals must be pretty')
@@ -654,15 +649,6 @@ def seconds_to_string(seconds):
 		else:
 			return '%i %s' % (h, hr_text)
 	return '0 sec'
-##
-##def mss(ms):
-##	digits = range(len(ms))
-##	digits.reverse()
-##	for i in digits:
-##		if ms[:i]=='0'*i:
-##			return '0.'+ms[:i+1]
-##for x in ('00000512','0000512','000512','00512','0512','512'):
-##	print x, mss(x)
 
 
 if __name__=='__main__':
@@ -676,192 +662,184 @@ if __name__=='__main__':
 ##		      .format(sec=round(seconds, 2), **locals())
 		print '{result2:>15}  {frames:>5} fr, {sec:>5} sec'\
 		      .format(sec=round(seconds, 2), **locals())
-	#for frames in (143,144,145,146):
-	#	seconds = float(frames) / 24
-	#	result = sec2str(seconds)
-    #
-		#print frames, seconds, result,'-', dt.timedelta(seconds=seconds)
 
-####prinxt sec2str(1324.0 / 24, shortname=True, decimals=1)
-####prinxt sec2str(11324.0 / 24, shortname=True, decimals=1)
-##
-##
-##def days_in_month(year=None, month=None, offset=0):
-##	'''Returns tuple of first and last day in given month. Offsets may be
-##	applied as number of months. This takes into account 30/31 days per month
-##	and leap years. ::
-##
-##	   get_days_in_month(2014, 1)
-##	   (1, 31)
-##	   get_days_in_month(2014, 1, -1)
-##	   (1, 31)
-##	   get_days_in_month(2014, 1, 1)
-##	   (1, 28)
-##	'''
-##	from datetime import date, timedelta
-##
-##	year = year or date.today().year
-##	month = month or date.today().month
-##	start_date = date(year, month, 1)
-##
-##	#from datetime import date
-##	if offset != 0:
-##		from dateutil.relativedelta import relativedelta
-##		offset_date = start_date + relativedelta(months=offset)
-##	else:
-##		offset_date = start_date
-##
-##	# http://www.gossamer-threads.com/lists/python/python/712101#712101
-##	days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-##
-##	def _leap(y):
-##		if y % 4: return 0
-##		if y % 100: return 1
-##		if y % 400: return 0
-##		return 1
-##
-##	if offset_date.month==2:
-##		last_day = 28 + _leap(offset_date.year)
-##	else:
-##		last_day = days_in_months[offset_date.month]
-##
-##	return (1, last_day)
-##
-##
-##def days_in_week(year=None, week=None, offset=0):
-##	'''Returns the first and last date in week. Use ``offset`` to get week
-##	relative to the current one. Default is current week.'''
-##	from datetime import date, timedelta
-##
-##	def get_week_days(year, week):
-##		d = date(year,1,1)
-##		if(d.weekday()>3):
-##			d = d+timedelta(7-d.weekday())
-##		else:
-##			d = d - timedelta(d.weekday())
-##		dlt = timedelta(days = (week-1)*7)
-##		days = [d + dlt]
-##		return d + dlt,  d + dlt + timedelta(days=6)
-##
-##	year = year or date.today().isocalendar()[0]
-##	week = week or date.today().isocalendar()[1]
-##	return get_week_days(year, week+offset)
-##
-##################################################################################
-##
-##def __unittesting_helpers(): pass
-##
-##def run_test(module, verbosity=1):
-##	"""Execute the tests in a ``unittest`` class."""
-##	print '\nRUN TESTS:', module
-##	import unittest
-##	suite = unittest.TestLoader().loadTestsFromTestCase(module)
-##	unittest.TextTestRunner(verbosity=verbosity).run(suite)
-##
-##def assert_raises(exception, function, *args, **kw):
-##	"""Assert that calling ``function`` with given arguments results in the
-##	expected Exception and (optionally) error message. ::
-##
-##		def do_something(arg1, args2=2):
-##			raise RuntimeError('Total Fail')
-##
-##		def do_something2():
-##			return
-##
-##		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-##		# result: True
-##
-##		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-##		# Result:
-##		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-##
-##
-##		assert_raises(RuntimeError, do_something2)
-##		# Result:
-##		# AssertionError: Expected RuntimeError; got TypeError
-##	"""
-##	error_message = kw.pop('error_message', '')
-##	def assert_message(err):
-##		if error_message and err.args[0] != error_message:
-##			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
-##						         % (err.args[0], error_message))
-##
-##	if isinstance(exception, basestring):
-##		# We may pass the name of the exception we want, as isinstance may not
-##		# agree with us because of import paths etc
-##		try:
-##			function(*args, **kw)
-##		except Exception as err:
-##			if err.__class__.__name__ == exception:
-##				# got the expected exception, now test that the error message is correct
-##				assert_message(err)
-##				return True
-##			else:
-##				raise AssertionError("Expected %s; caught %s" \
-##								     % (exception, err.__class__.__name__))
-##		raise AssertionError("Function didn't raise any exceptions")
-##	else:
-##		try:
-##			function(*args, **kw)
-##		except exception as err:
-##			# got the expected exception, now test that the error message is correct
-##			assert_message(err)
-##			return True
-##		except Exception as err:
-##			raise AssertionError("expected %s; got %s"
-##						         % (exception.__name__, err.__class__.__name__))
-##		raise AssertionError("Function didn't raise any exceptions")
-##raises = assert_raises
-##
-##def __misc():pass
-##
-##
-##def extract_sys_argv(args=None):
-##	"""
-##	Ugly hack to extract keyword arguments from commandline call. ::
-##
-##	  >> $ hello.py -arg1 val1 -arg2 val2
-##	  {'arg1': 'val1', 'arg2': 'val2'}
-##	"""
-##	args = args or sys.argv[1:]
-##	dct = {}
-##	if len(args)>1:
-##		y = 0
-##		for i in args:
-##			if y>len(args)-1:
-##				break
-##			key, value = args[y], args[y+1].strip()
-##			if key.startswith('-'):
-##				key = key[1:]
-##			if value.startswith('"'):
-##				value = value[1:-1]
-##			if value[0] in ('{', '[', '('):
-##				value = eval(value)
-##			elif ',' in value:
-##				value = [x.strip() for x in value.split(',') if x.strip()]
-##			elif value == 'True':
-##				value = True
-##			elif value == 'False':
-##				value = False
-##			elif all([x.isdigit() for x in value]):
-##				value = int(value)
-##			dct[key] = value
-##			y = y+2
-##	return dct
-##
-##if __name__=='__main__':
-##	for val in (0.000019, 0.00019, 3653.516):
-##		print '\nvalue:',val
-##		print sec2str(val, True, True)
-##		print sec2str(val, True, True, True)
-##		print sec2str(val, False, True)
-##		print sec2str(val, False, True, True)
-##		print sec2str(val, False, False, True)
-##		print sec2str(val, True, False)
-##		print sec2str(val, True, False, True)
-##		print sec2str(val, False, False)
-##	1
-##
+
+def days_in_month(year=None, month=None, offset=0):
+	'''Returns tuple of first and last day in given month. Offsets may be
+	applied as number of months. This takes into account 30/31 days per month
+	and leap years. ::
+
+	   get_days_in_month(2014, 1)
+	   (1, 31)
+	   get_days_in_month(2014, 1, -1)
+	   (1, 31)
+	   get_days_in_month(2014, 1, 1)
+	   (1, 28)
+	'''
+	from datetime import date, timedelta
+
+	year = year or date.today().year
+	month = month or date.today().month
+	start_date = date(year, month, 1)
+
+	#from datetime import date
+	if offset != 0:
+		from dateutil.relativedelta import relativedelta
+		offset_date = start_date + relativedelta(months=offset)
+	else:
+		offset_date = start_date
+
+	# http://www.gossamer-threads.com/lists/python/python/712101#712101
+	days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+	def _leap(y):
+		if y % 4: return 0
+		if y % 100: return 1
+		if y % 400: return 0
+		return 1
+
+	if offset_date.month==2:
+		last_day = 28 + _leap(offset_date.year)
+	else:
+		last_day = days_in_months[offset_date.month]
+
+	return (1, last_day)
+
+
+def days_in_week(year=None, week=None, offset=0):
+	'''Returns the first and last date in week. Use ``offset`` to get week
+	relative to the current one. Default is current week.'''
+	from datetime import date, timedelta
+
+	def get_week_days(year, week):
+		d = date(year,1,1)
+		if(d.weekday()>3):
+			d = d+timedelta(7-d.weekday())
+		else:
+			d = d - timedelta(d.weekday())
+		dlt = timedelta(days = (week-1)*7)
+		days = [d + dlt]
+		return d + dlt,  d + dlt + timedelta(days=6)
+
+	year = year or date.today().isocalendar()[0]
+	week = week or date.today().isocalendar()[1]
+	return get_week_days(year, week+offset)
+
+################################################################################
+
+def __unittesting_helpers(): pass
+
+def run_test(module, verbosity=1):
+	"""Execute the tests in a ``unittest`` class."""
+	print '\nRUN TESTS:', module
+	import unittest
+	suite = unittest.TestLoader().loadTestsFromTestCase(module)
+	unittest.TextTestRunner(verbosity=verbosity).run(suite)
+
+def assert_raises(exception, function, *args, **kw):
+	"""Assert that calling ``function`` with given arguments results in the
+	expected Exception and (optionally) error message. ::
+
+		def do_something(arg1, args2=2):
+			raise RuntimeError('Total Fail')
+
+		def do_something2():
+			return
+
+		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
+		# result: True
+
+		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
+		# Result:
+		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
+
+
+		assert_raises(RuntimeError, do_something2)
+		# Result:
+		# AssertionError: Expected RuntimeError; got TypeError
+	"""
+	error_message = kw.pop('error_message', '')
+	def assert_message(err):
+		if error_message and err.args[0] != error_message:
+			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
+						         % (err.args[0], error_message))
+
+	if isinstance(exception, basestring):
+		# We may pass the name of the exception we want, as isinstance may not
+		# agree with us because of import paths etc
+		try:
+			function(*args, **kw)
+		except Exception as err:
+			if err.__class__.__name__ == exception:
+				# got the expected exception, now test that the error message is correct
+				assert_message(err)
+				return True
+			else:
+				raise AssertionError("Expected %s; caught %s" \
+								     % (exception, err.__class__.__name__))
+		raise AssertionError("Function didn't raise any exceptions")
+	else:
+		try:
+			function(*args, **kw)
+		except exception as err:
+			# got the expected exception, now test that the error message is correct
+			assert_message(err)
+			return True
+		except Exception as err:
+			raise AssertionError("expected %s; got %s"
+						         % (exception.__name__, err.__class__.__name__))
+		raise AssertionError("Function didn't raise any exceptions")
+raises = assert_raises
+
+def __misc():pass
+
+
+def extract_sys_argv(args=None):
+	"""
+	Ugly hack to extract keyword arguments from commandline call. ::
+
+	  >> $ hello.py -arg1 val1 -arg2 val2
+	  {'arg1': 'val1', 'arg2': 'val2'}
+	"""
+	args = args or sys.argv[1:]
+	dct = {}
+	if len(args)>1:
+		y = 0
+		for i in args:
+			if y>len(args)-1:
+				break
+			key, value = args[y], args[y+1].strip()
+			if key.startswith('-'):
+				key = key[1:]
+			if value.startswith('"'):
+				value = value[1:-1]
+			if value[0] in ('{', '[', '('):
+				value = eval(value)
+			elif ',' in value:
+				value = [x.strip() for x in value.split(',') if x.strip()]
+			elif value == 'True':
+				value = True
+			elif value == 'False':
+				value = False
+			elif all([x.isdigit() for x in value]):
+				value = int(value)
+			dct[key] = value
+			y = y+2
+	return dct
+
+if __name__=='__main__':
+	for val in (0.000019, 0.00019, 3653.516):
+		print '\nvalue:',val
+		print sec2str(val, True, True)
+		print sec2str(val, True, True, True)
+		print sec2str(val, False, True)
+		print sec2str(val, False, True, True)
+		print sec2str(val, False, False, True)
+		print sec2str(val, True, False)
+		print sec2str(val, True, False, True)
+		print sec2str(val, False, False)
+	1
+
 ##
 ####def typecheck_list(x, list_content=None):
 ####	if not isinstance(x, list):
