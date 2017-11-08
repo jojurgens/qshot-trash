@@ -1780,6 +1780,21 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				self.setItemDelegateForColumn(col['num'], delegate)
 		self.setDelegateHover(False) # not in use
 
+##	def drawRow(self, painter, styleopt, index):
+##		#if not hasattr(self._drawRow):
+##		#	super(TreeView, self).drawRow(painter, styleopt, index)
+##		#	return
+##		#if index.data(Playlist.RoleQueryIsPlaying).toBool():
+##		styleopt = QtGui.QStyleOptionViewItem(styleopt)  # Make a copy.
+##		styleopt.font.setItalic(True)
+##
+##		super(TreeView, self).drawRow(painter, styleopt, index)
+##
+##		pen = QPen(QColor(150,150, 150))
+##		pen.setWidthF(0.4)
+##		painter.setPen(pen)
+##		r = styleopt.rect
+##		painter.drawLine(QtCore.QLine(r.x(), r.bottom(), r.right(), r.bottom()))
 
 	def keyPressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""

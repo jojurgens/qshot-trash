@@ -189,7 +189,7 @@ if 1:
 			# i dont think offsetting with borderX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 				                    y + borderY,
-				                    w - borderX2, h)
+				                    w - borderX2, h-1)
 ##			else:
 			# 2.6.6 g.filmstrip
 			if index \

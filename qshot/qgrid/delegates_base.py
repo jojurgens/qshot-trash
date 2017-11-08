@@ -481,12 +481,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 			margin_left += pixmap.rect().width() + 10
 
-		painter.drawText(rect.x() + 2 + margin_left,
-	                     rect.y() + 2,
-	                     rect.width() - 4 - (margin_left + margin_right),
-	                     height - 4, # not -10, because the row might not be high enough for this
-	                     vertical_align | horizontal_align,
-	                     text)
+		paintRect = (rect.x() + 2 + margin_left,
+		             rect.y() + 2,
+		             rect.width() - 4 - (margin_left + margin_right),
+		             height - 4)
+		painter.setClipRect(paintRect)
+		painter.drawText(paintRect, vertical_align | horizontal_align, text)
+
 		painter.restore()
 		if TIMING:
 			TIMING['BaseDelegate.paintText'][0] += 1
