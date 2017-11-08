@@ -5,11 +5,11 @@ import qshot.qt.qthelpers as qth
 import qshot.loggers as _loggers
 import qshot.icons2 as qicons
 import qshot.qt.tank.screen_grab as screen_grab
-import qshot.ui.screengrab_dialog_ui
 ##__crashprint = qshot.crashprint
 
 MAYA = 'maya' in sys.executable
 _LOGNAME = _loggers.get_logname(__file__)
+
 
 
 
@@ -22,7 +22,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 	             restrict_16_9 = False,
 	             saveFile = True,
 	             showTextEdit = False,
-	             showAspectRationCheckBoxes=True):
+	             showAspectRatioCheckBoxes=True):
 		self.__log.debug('')
 		super(ScreenGrabDialog, self).__init__(parent)
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog 1')
@@ -32,12 +32,16 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._restrict_16_9 = restrict_16_9
 		self.__class__._saveFile = saveFile
 
+		self.build(showAspectRatioCheckBoxes, showTextEdit, saveFile)
+
+	def build(self, showAspectRatioCheckBoxes, showTextEdit, saveFile):
+		import qshot.ui.screengrab_dialog_ui # avoid circular import
 		self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
 		self._gui.setupUi(self)
-		if not hasattr(self._gui, '_pyside_hack'):
-			raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
-			                 'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
-		if not showAspectRationCheckBoxes:
+##		if not hasattr(self._gui, '_pyside_hack'):
+##			raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
+##			                 'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
+		if not showAspectRatioCheckBoxes:
 			for k, widget in self._gui.__dict__.items():
 				if k.startswith('aspect_'):
 					widget.hide()
@@ -58,12 +62,12 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._gui.checkBox_saveFile.clicked.connect(setSaveFile)
 		self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
 		self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
-
-	def capture(self):
-		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
-		self.__log.debug('')
-		self._gui.screenGrabButton.capture()
-		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 2')
+		self._gui.commit_message.enterKeyPressed.connect(self.accept)
+##	def capture(self):
+##		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
+##		self.__log.debug('')
+##		self._gui.screenGrabButton.capture()
+##		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 2')
 
 	def _onCapture(self, filepath):
 		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
@@ -112,6 +116,16 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 1')
 		super(SaveSnapShotDialog, self).__init__(parent,  restrict_1_1,
 		                                         restrict_16_9, showTextEdit=True)
+
+		# Reroute the clicked > capture signal/slot through this class. Using
+		# self._gui.screenGrabButton.capture() would have been enough, but I keep
+		# forgetting how the screengrab widget works, so just making it possible
+		# to set a breakpoint here
+		self._gui.screenGrabButton.clicked.disconnect()
+		self._gui.screenGrabButton.clicked.connect(self.buttonCapture)
+		##self._gui.screenGrabButton.startGrab.connect(self.startButtonCapture)
+		self._gui.screenGrabButton.endGrab.connect(self.endButtonCapture)
+
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 4')
 		self._hideParent = hideParent
 		self.setWindowTitle(windowTitle + ' [%s]' \
@@ -125,11 +139,29 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 7')
 
 
-	def grabImage(self, step='', screengrab=False):
+	def buttonCapture(self):
+		"""Show the SG screengrab widget."""
+		self.setWindowOpacity(0)
+		self.hide() # window opacity? Hide Maya stuff?
+		self._gui.screenGrabButton.capture()
+
+##	def startButtonCapture(self):
+##		# window opacity? Hide Maya stuff?
+##		self.hide()
+##
+	def endButtonCapture(self):
+		self.setWindowOpacity(100)
+		self.show()
+
+	def grabImage(self, step='', mayaScreenGrab=False):
+		"""Default capture method: just grab a picture of the desktop or Maya
+		ViewPort. This is not the same as the buttonCapture() method, which will
+		show a semi-transparent widget with cross hairs overlayed over the desktop."""
+
 		self.__log.debug('')
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 		if MAYA:
-			if screengrab:
+			if mayaScreenGrab:
 				import qshot.programs.maya.gui as mayagui
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 				self.pixmap = mayagui.grabWindow()
@@ -188,19 +220,16 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 			self.parent().setWindowOpacity(100)
 		super(SaveSnapShotDialog, self).reject()
 
-"""
-import pymel.all as p
-p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/_dependencies.mel")
-p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnInit.mel")
-p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnSave.mel")
 
-import qshot.apps.published.actions as ac
+class QTextEdit_w_KeyEvents(QtGui.QTextEdit):
+	enterKeyPressed = QtCore.Signal()
 
-def dialogCallback(files):
-	print files[-1]
-
-ac.showSnapshotDialog(None, "sdksjdkjskdjksdjk", dialogCallback)
-"""
+	def keyPressEvent(self, event):
+		if event.key() in (Qt.Key_Enter, Qt.Key_Return):
+			if not QtGui.QApplication.keyboardModifiers() & Qt.ShiftModifier:
+				self.enterKeyPressed.emit()
+				return
+		super(QTextEdit_w_KeyEvents, self).keyPressEvent(event)
 
 
 def showSnapshotDialog(parent, message='', callback=None):
