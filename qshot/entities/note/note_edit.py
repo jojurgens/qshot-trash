@@ -331,10 +331,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def fillStepCombo(self, entity):
 		"""
-		Populate the StepCombo with the steps for current entity (for example
-		Model, Texture, Rig etc for assets; Anim, Light, Comp etc for shots.
-		Entity steps are project dependent, so the combo will show different steps
-		for a shot from a 3d movie and a stop motion movie."""
+		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
+		the steps for current entitys. Entity steps are project dependent, so the
+		combo will show different steps depending on entity type and project.
+		"""
 		self.log.debug2('')
 		if not entity:
 			self.gui.combo_step.clear()
@@ -568,22 +568,24 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.load_replies([])
 
 
-
 	def _refreshStatusTypeStepButtons(self, note):
-		icon_type, icon_status, icon_step = None, None, None
+		stylesheet = """QPushButton::menu-indicator {
+		    subcontrol-origin: padding;
+		    subcontrol-position: right center;
+		    left:21px; /* push ugly pulldown arrow out of the way */
+		}"""
+		icon_type, icon_status = None, None
+
+		def setEmpty(button):
+			button.setIcon(qicons.gui.transparent.getQIcon())
+			button.setStyleSheet('')
+
 		if note:
 			# FIXME: Type and
 			icon_type = note_cell._ICONS['type'].get(note['type'])
 			icon_status = dict((x.code, x.icon.QIcon)
 		                       for x in config_tasks.get_statuses('Note', ''))
 			icon_status = icon_status.get(note['status'])
-			#icon_status = [(x.code, x.name, x.icon) for x in icon_status]
-			if note['step']:
-				icon_step = qicons.qshot.get(note['step'])
-				if not icon_step:
-					icon_step = qicons.shotgun.get(note['step'])
-		else:
-			icon_type, icon_status, icon_step = None, None, None
 
 		if icon_type:
 			self.gui.button_type.setIcon(icon_type.getQIcon())
@@ -592,32 +594,50 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if icon_status:
 			self.gui.button_status.setIcon(icon_status)
+			self.gui.button_status.setStyleSheet(stylesheet)
 		else:
-			self.gui.button_status.setIcon(QtGui.QIcon())
+			setEmpty(self.gui.button_status)
 
-		# Refresh step menu - we're creating a new one each time, since the note's
-		# link_type/project may change. Perhaps we should store them for reuse
-		if not note:
+		if not note: # Why this here? Probably rendundant
 			# User probably cancelled writing new note
 			return
+
 		if 'project' in note:
 			projectname = note['project']['code']
 		else:
 			projectname = note['projectname']
 
+		# Set step button icon
 		steps = config_tasks.get_steps3(note['linked_entity_type'],
 				                        projectname)
-		current_step = [st for st in steps if st.code == note['step']]
-		if current_step:
-			current_step = current_step[0]
 
-		menu = entity_widgets.EntityMenu(self.gui.button_step)
-		menu.add_items(steps, 'name', True, current_step)
-		self.gui.button_step.setMenu(menu)
-		note_scratch._set_step_button_icon(self, steps, current_step)
+		if not note['step']:
+			setEmpty(self.gui.button_step)
+			current_step = ''
+		else: # [(st.code,note['step'],st.code == note['step']) for st in steps]
+			current_step = [st for st in steps if st.code == note['step']]
+			current_step = current_step[0] if current_step else ''
 
-		menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
-		menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
+			if not current_step:
+				setEmpty(self.gui.button_step)
+			else:
+				icons = [st.icon for st in steps if st.code == current_step['code']]
+				if icons:
+					self.gui.button_step.setIcon(icons[0].getQIcon())
+					self.gui.button_step.setStyleSheet(stylesheet)
+				else:
+					setEmpty(self.gui.button_step)
+
+		# Refresh step menu - we're creating a new one each time, since the note's
+		# link_type/project may change. Perhaps we should store them for reuse
+		self.gui.menu_step.refreshStepMenu(steps, current_step)
+		#menu = entity_widgets.EntityMenu(self.gui.button_step)
+		#menu.add_items(steps, 'name', True, current_step)
+		#self.gui.button_step.setMenu(menu)
+		#note_scratch._set_step_button_icon(self, steps, current_step)
+
+		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
+		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
 
 
 	def __create(): pass

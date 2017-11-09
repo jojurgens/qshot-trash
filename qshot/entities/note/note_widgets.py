@@ -207,45 +207,71 @@ class ButtonMenu(QtGui.QMenu):
 		QtGui.QMenu.__init__(self, parent)
 		self.log.debug('')
 		self.what = what
+		self.page_type = page_type
 		self.button = button
 		self.DICT = self.__dict__
 
 		if what == 'step':
-			if page_type in ('Note', 'Task'):
-				# Step button is disabled on Note and Task pages. They ought
-				# to be enabled, but then we must show the correct steps for
-				# whichever entity_type/project is selected
-				return
-			data = config_tasks.get_steps3(page_type, projectname)
-			self.values = [(x.code, x.name, x.icon) for x in data]
+			# Do NOT fill the menu at this point. The contents change depending on
+			# entity type and project, so there is not point doing it until the user
+			# selects a note
+			return
 		elif what=='status':
 			data = config_tasks.get_statuses('Note', '')
-			self.values = [(x.code, x.name, x.icon) for x in data]
+			self.values = [(x.code, x.name, x.icon.QIcon) for x in data]
 		elif what=='type':
 			self.values = _ICONS2['type']
 		else:
 			raise qshot.ArgumentError(what)
 
+		if what != 'type':
+			self.values.insert(0, ['', '', None])
+
 		for code, name, icon in self.values:
 			callback = lambda x, code=code: self.valueChanged(code)
-			qth.makeAction(self, name, callback, icon.getQIcon())
+			qth.makeAction(self, name, callback, icon)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-4456')
 
+	def refreshStepMenu(self, steps, select_step):
+		self.clear()
+		if self.page_type in ('Note', 'Task'):
+			# Step button is disabled on Note and Task pages. They ought
+			# to be enabled, but then we must show the correct steps for
+			# whichever entity_type/project is selected
+			return
+		#data = config_tasks.get_steps3(self.page_type, projectname)
+		self.values = [['','',None]] + [(x.code, x.name, x.icon.QIcon) for x in steps]
+
+		for code, name, icon in self.values:
+			callback = lambda x, code=code: self.valueChanged(code)
+			if isinstance(select_step, basestring):
+				checkable = False
+				checked = False # checkBox with no icon looks ugly
+			else:
+				checkable = True
+				checked = code==select_step.code
+
+			qth.makeAction(self, name, callback, icon,
+			               checkable = True,
+			               checked = checked)
+
 	def valueChanged(self, code):
 		self.log.debug(code)
+		#try:
+		#icons = dict((s[0], s[2]) for s in self.values)
+		#self.button.setIcon(icons[code])
 		self.menuValueChanged.emit(self.what, code)
 
-		icons = dict((s[0], s[2].getQIcon()) for s in self.values)
-		self.button.setIcon(icons[code])
 
 def _setupButtonMenu(parent, what, button, pageType, projectname):
-	def callback(what, value):
-		parent.save_note(**{what: value})
+	#def callback(what, value):
+	#	parent.updateNote(key=what, value=value)
 	menu = ButtonMenu(parent, what, button, pageType, projectname)
 	button.setMenu(menu)
-	menu.menuValueChanged.connect(callback)
+	menu.menuValueChanged.connect(
+	    lambda key, value: parent.updateNote(key, value, 'ButtonMenu'))
 	return menu
 
 class DroppableFrame(QtGui.QFrame):
