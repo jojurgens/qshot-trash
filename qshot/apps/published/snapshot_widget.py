@@ -182,6 +182,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 
 	def accept(self):
 		self.__log.debug('')
+		self.hide()
 		filepath = ''
 		if self._images:
 			# Not sure if this is ever called
