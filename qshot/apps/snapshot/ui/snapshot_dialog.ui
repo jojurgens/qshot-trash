@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>508</width>
-    <height>275</height>
+    <width>619</width>
+    <height>327</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -17,7 +17,7 @@
    <iconset>
     <normaloff>../../../qshot/icons/icons/film/camera_red_circle_16.png</normaloff>../../../qshot/icons/icons/film/camera_red_circle_16.png</iconset>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_3">
+  <layout class="QVBoxLayout" name="verticalLayout_4">
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_2">
      <item>
@@ -28,7 +28,7 @@
           <string notr="true">color:darkgrey</string>
          </property>
          <property name="text">
-          <string>Press Control+Enter or click image for new screengrab</string>
+          <string>Click the image to create a new screengrab</string>
          </property>
         </widget>
        </item>
@@ -131,21 +131,76 @@ Control key BEFORE starting to drag</string>
         </widget>
        </item>
        <item>
-        <widget class="QTextEdit" name="commit_message"/>
+        <widget class="QTextEdit_w_KeyEvents" name="commit_message">
+         <property name="font">
+          <font>
+           <pointsize>9</pointsize>
+          </font>
+         </property>
+         <property name="tabChangesFocus">
+          <bool>true</bool>
+         </property>
+        </widget>
        </item>
       </layout>
      </item>
     </layout>
    </item>
    <item>
-    <widget class="QDialogButtonBox" name="buttonBox">
-     <property name="orientation">
-      <enum>Qt::Horizontal</enum>
-     </property>
-     <property name="standardButtons">
-      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <item>
+      <widget class="QProgressBar" name="progressBar">
+       <property name="maximumSize">
+        <size>
+         <width>80</width>
+         <height>17</height>
+        </size>
+       </property>
+       <property name="value">
+        <number>24</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+       <property name="invertedAppearance">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="bottomLabel">
+       <property name="styleSheet">
+        <string notr="true">color:darkgrey</string>
+       </property>
+       <property name="text">
+        <string>Press Cancel to save without creating a snapshot</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QDialogButtonBox" name="buttonBox">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="standardButtons">
+        <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
   </layout>
  </widget>
@@ -154,6 +209,11 @@ Control key BEFORE starting to drag</string>
    <class>ScreenGrabButton</class>
    <extends>QPushButton</extends>
    <header location="global">qshot.qt.tank.screen_grab</header>
+  </customwidget>
+  <customwidget>
+   <class>QTextEdit_w_KeyEvents</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.apps.snapshot.snapshot_widget</header>
   </customwidget>
  </customwidgets>
  <resources/>

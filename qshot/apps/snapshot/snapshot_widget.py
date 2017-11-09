@@ -11,8 +11,6 @@ MAYA = 'maya' in sys.executable
 _LOGNAME = _loggers.get_logname(__file__)
 
 
-
-
 class ScreenGrabDialog(QtGui.QDialog):
 	grabbedImages = QtCore.Signal(list)
 	_saveFile = None
@@ -35,8 +33,8 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self.build(showAspectRatioCheckBoxes, showTextEdit, saveFile)
 
 	def build(self, showAspectRatioCheckBoxes, showTextEdit, saveFile):
-		import qshot.ui.screengrab_dialog_ui # avoid circular import
-		self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
+		import qshot.apps.snapshot.ui.snapshot_dialog_ui as ui # avoid circular import
+		self._gui = ui.Ui_Dialog()
 		self._gui.setupUi(self)
 ##		if not hasattr(self._gui, '_pyside_hack'):
 ##			raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
@@ -182,7 +180,6 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 
 	def accept(self):
 		self.__log.debug('')
-		self.hide()
 		filepath = ''
 		if self._images:
 			# Not sure if this is ever called
