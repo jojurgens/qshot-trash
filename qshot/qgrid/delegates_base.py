@@ -481,10 +481,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 			margin_left += pixmap.rect().width() + 10
 
-		paintRect = (rect.x() + 2 + margin_left,
-		             rect.y() + 2,
-		             rect.width() - 4 - (margin_left + margin_right),
-		             height - 4)
+		paintRect = QtCore.QRect(rect.x() + 2 + margin_left,
+		                         rect.y() + 2,
+		                         rect.width() - 4 - (margin_left + margin_right),
+		                         height - 4)
 		painter.setClipRect(paintRect)
 		painter.drawText(paintRect, vertical_align | horizontal_align, text)
 
@@ -503,12 +503,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		fontColor, backgroundColor = self.getColors(painter, option, index, data,
 		                                            alternatingRowColors, hover)
 
-##		r = option.rect # godamn rectum
-##		fuck = 1
-##		rect = QtCore.QRect(r.x()-fuck, r.y()-fuck, r.width()-fuck, r.height()-fuck)
-
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
+
 
 	def getColors(self, painter, option, index, data=None,
 	              alternatingRowColors = True,

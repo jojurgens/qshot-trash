@@ -100,13 +100,13 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
 
 		#self.setEntity(context)
-
 		# only for debug, the code gets the context from the app (that's the plan
 		# at this point, anyway)
 		self._CONTEXT = context
 		self.box._CONTEXT = context
 
 		# Populate the StepCombo
+		# FIXME- move to Form class
 		self.edit_area.fillStepCombo(context.entity)
 		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
 		self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
@@ -114,7 +114,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
-
 ##		notes = context.notes
 ##		if notes:
 ##			if context.current_note:
@@ -528,6 +527,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 import qshot.config as qshotConfig
 class NoteGrid(grid.Grid):
+
 	log = register_logger(_LOGNAME+'.NoteGrid')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 

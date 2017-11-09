@@ -30,6 +30,8 @@ _LOGNAME = note_init.get_logname(__file__)
 
 
 class NoteFormController(object):
+	# Exposes methods to panel widget and app. This should be the only class
+	# that calls form class, but lots of cleaning remains.
 	log = register_logger(_LOGNAME+'.NoteFormController')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
@@ -668,6 +670,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				data['type'] = 'comment'
 			else:
 				data['type'] = 'todo'
+
+			# Get available steps for current note. This changes depending on what
+			# the linked entity is. (Should move this to app)
+			all_steps_hack = gui.combo_step.data
 
 			self.log.debug('Call NoteApp.save - creating new note')
 			self.set_create_note_mode('saving_note')

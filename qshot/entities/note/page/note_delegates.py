@@ -50,7 +50,6 @@ _ICONS2 = {
     #]
 }
 
-
 class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
 	extraSpace = 10
@@ -64,6 +63,8 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 		super(NoteRowDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
+			icon_status = icon_status.get(note['status'])
+
 		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
 
@@ -213,6 +214,9 @@ class PainterSaveRestore():
 		PainterSaveRestore._state = False
 		self.painter.restore()
 
+
+from qshot import config_tasks
+
 class NoteSummaryDelegate(NoteRowDelegate):
 
 	def __init__(self, *args, **kwargs):
@@ -226,6 +230,9 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		self._steps['Assetfile'] = self._steps['Sequence'].copy()
 		self._steps['Assetfile'].update(self._steps['Shot'])
 		self._steps['Take'] = [self._steps['Shot']['shoot']]
+
+		self._statusIcons = dict((x.code, x.icon.QPixmap)
+		                         for x in config_tasks.get_statuses('Note', ''))
 
 		self.subjectFont = QtGui.QFont()
 		self.subjectFont.setWeight(75)
@@ -298,10 +305,12 @@ class NoteSummaryDelegate(NoteRowDelegate):
 	       and rowdata['author'].lower() in ('unit','morten.s','janne'):
 			# solan hack
 			step = 'shoot'
+		stepIcon = None
 		if link_type:
 			stepIcon = self._steps[link_type].get(step)
 			if stepIcon:
 				painter.drawPixmap(x,y, stepIcon)
+
 		return step
 
 
@@ -313,6 +322,11 @@ class NoteSummaryDelegate(NoteRowDelegate):
 			rightIconOffset = 17 + self.extraSpaceRight
 		else:
 			rightIconOffset = 0
+
+		if rowdata['status']:
+			painter.drawPixmap(r-rightIconOffset-16, y,
+				               self._statusIcons[rowdata['status']])
+		rightIconOffset += 18
 		return rightIconOffset
 
 
