@@ -434,6 +434,10 @@ if 1:
 			TIMING['get_thumbnail_size'] += time.time() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
+	_GALLERYCOLORS = {
+	    'rect': QtGui.QColor(0, 0, 0, 80),
+	    'white': QtGui.QColor('white')
+	}
 	def _paintGalleryIcons(self, index, cell, painter, w, x, y, borderX1, borderY):
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
 		data = cell._rowSourceData
@@ -503,10 +507,9 @@ if 1:
 			                        lineLength + 12,
 			                        fontMetrics.height() * lineCount + 12)
 
-			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))
+			painter.fillRect(textRect, _GALLERYCOLORS['rect'])
 
-			fontColor = QtGui.QColor('white')
-			painter.setPen(fontColor.toRgb())
+			painter.setPen(_GALLERYCOLORS['white'].toRgb())
 			painter.drawText(QtCore.QRect(leftPos+5, y + 7, 666, 666),
 		                     Qt.AlignLeft|Qt.AlignTop, text)
 
