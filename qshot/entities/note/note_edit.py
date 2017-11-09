@@ -130,7 +130,7 @@ class NoteFormController(object):
 				self._form.saveReply(refresh_context=False,
 								     caller='checkForUnsavedChanges')
 			else:
-				self._form.save_note(caller='checkForUnsavedChanges')
+				self._form.saveNote(caller='checkForUnsavedChanges')
 			return False
 		else:
 			vis.set_create_note_mode(self._form, 'read_note',
@@ -145,7 +145,7 @@ class NoteFormController(object):
 			self.saveNote123('hotkey')
 
 	def saveNote123(self, caller=''):
-		self._form.save_note(caller=caller)
+		self._form.saveNote(caller=caller)
 
 	def saveReply123(self, caller=''):
 		self._form.saveReply(caller=caller)
@@ -196,8 +196,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _connectSignals(self):
 		gui = self.gui
 		gui.button_save_edited_note.clicked.connect(
-			lambda *x: self.save_note(set_focus_to_grid=True))
-		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note())
+			lambda *x: self.saveNote(set_focus_to_grid=True))
+		gui.button_save_new_note.clicked.connect(lambda *x: self.saveNote())
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_reply_save.clicked[bool].connect(lambda: self.saveReply())
@@ -591,40 +591,53 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __save(): pass
 
-	def save_note(self,
-		          creating_new2 = 'WHAT THE FUCK',
-		          type = qshot.NULL,
-		          status = qshot.NULL,
-		          step = qshot.NULL,
-		          set_focus_to_grid = None,
-		          set_focus_to_new_note = True,
+	def updateNote(self, key, value, caller=''):
+		self.log.info('update'+'Note called by %s' % caller)
+		assert self.STATE != 'create_note'
+		data = {'id': self._note_values['id'],
+		        key: value}
+		self.set_create_note_mode('read_note')
+		note = self.NoteApp.SAVE(**data)
+		##except Exception as err:
+		##	self.NoteApp.show_error(err)
+		##	self.NoteApp.raise_exception(err)
+
+	def saveNote(self,
+		          ##creating_new2 = 'WHAT THE FUCK',
+		          ##type = qshot.NULL,
+		          ##status = qshot.NULL,
+		          ##step = qshot.NULL,
+		          ##set_focus_to_grid = None,
+		          ##set_focus_to_new_note = True,
 		          caller = ''):
-		self.log.info('save_note called by %s' % caller)
+		self.log.info('save'+'Note called by %s' % caller)
 		##self.JUST_SHUT_THE_FUCK_UP = True
-		data = {'type': type,
-				'step': step}
+##		data = {'type': type,
+##				'step': step}
 
 		gui = self.gui
-		# Get available steps for current note. This changes depending on what
-		# the linked entity is. (Should move this to app)
-		all_steps_hack = gui.combo_step.data
 
 		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
-			# Update existing note
-			data['id'] = self._note_values['id']
+			#raise qshot.DebugError('saveNote, not update')
+			### Update existing note
+			### Todo: There's no real reason to go through form.saveNote when
+			### updating it - we only need to collect values fron the gui when
+			### creating a new one
 
-			# This method may be called when user changes the type, status or
-			# step menus, or when editing the subject and/or content
-			if type is not qshot.NULL:
-				data['type'] = type
-			elif status is not qshot.NULL:
-				data['status'] = status
-			elif step is not qshot.NULL:
-				data['step'] = step
-			else:
-				data['subject'] = gui.f_subject_edit.text()
-				data['content'] = gui.f_content_edit.toPlainText()
+			# This is NOT called when step/status/type - we call updateNote directly then
+			#changing method may be called when user changes the type, status or
+			## step menus, or when editing the subject and/or content
+			##if type is not qshot.NULL:
+			##	data['type'] = type
+			##elif status is not qshot.NULL:
+			##	data['status'] = status
+			##elif step is not qshot.NULL:
+			##	data['step'] = step
+			##else:
+			data = {'id': self._note_values['id'],
+			        'subject': gui.f_subject_edit.text(),
+			        'content': gui.f_content_edit.toPlainText()}
 
 			self.log.debug('Call NoteApp.save - editing existing note')
 
@@ -635,12 +648,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.NoteApp.show_error(err)
 				self.NoteApp.raise_exception(err)
 		else:
-			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
-						 'link_type': self.NoteApp.context.entity_type,
-						 'link_ids':  self.NoteApp.context['id'],
-						 'subject':   self.DADDY.newNoteBox.f_subject.text(),
-						 'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
-						 'step':      gui.combo_step.get_value()})
+			data = {'author':    qshot.LoggedInUser.name.capitalize(),
+			        'link_type': self.NoteApp.context.entity_type,
+			        'link_ids':  self.NoteApp.context['id'],
+			        'subject':   self.DADDY.newNoteBox.f_subject.text(),
+			        'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
+			        'step':      gui.combo_step.get_value()}
 
 			if not data['subject'] and not data['content']:
 				QtGui.QMessageBox.warning(self, "Nothing to save",

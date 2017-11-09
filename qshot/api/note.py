@@ -202,7 +202,7 @@ def create_note( subject        = '',
 				NOTE.project = entities[0].project
 		del(attr, entities)
 
-	update_note(NOTE, commit=False, **data)
+	update_note(NOTE, caller='create_note', commit=False, **data)
 
 	# Now create the real note using the data that's been set on the placeholder
 	real_note = m.Note(**NOTE.__dict__)
@@ -290,8 +290,10 @@ def update_note(note,
                 author=qshot.NULL,
                 status=qshot.NULL,
                 closed=qshot.NULL,
-                type=qshot.NULL, step=qshot.NULL,
-                commit=True):
+                type=qshot.NULL,
+                step=qshot.NULL,
+                commit=True,
+                caller=''):
 
 	d = dict(subject=subject, content=content, author=author, status=status,
 	         closed=closed, type=type, step=step)
@@ -302,30 +304,29 @@ def update_note(note,
 		# session if an exception is raised at any point while creating the note
 		note = base.resolve('Note', note)
 
-	##if isinstance(d['author'], m.User):
-	##	# Man, this sucks - arent Note.author linked to users for real?
-	##	d['author'] = d['author'].shortname
-
-	# 2.2.9 merge - I think this is the Espen fix
 	if d['author'] is not None \
 	   and (hasattr(d['author'], 'shortname') or isinstance(d['author'], dict)):
 		note.author = d['author']['shortname']
+	elif d['author']==qshot.NULL:
+		# damnit - this only happened a few times, but still...
+		note.author = qshot.LoggedInUser.user.shortname
 	else:
 		note.author = d['author']
 
 	for k,v in d.items():
-		if k!='author' and v:
+		if k != 'author':
 			if not hasattr(m.Note, k):
 				raise qshot.SchemaError(k)
 			if v == qshot.NULL:
 				continue
-			if getattr(note, k, None) not in (None,''):
+			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
 			if v != qshot.NULL:
 				##changes[k] = {'key': k 'old_value': getattr(note, k), 'new_value': v}
 				setattr(note, k, v)
 	if commit:
 		note.commit()
+	return note
 
 
 

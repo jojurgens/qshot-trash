@@ -12,27 +12,26 @@ def APP_save(self,
              id = None,
              link_type = NULL,
              link_ids = None,
-             subject = NULL,
-             content = NULL,
-             status = NULL,
-             step = NULL,
-             type = NULL,
-             author = NULL,
+             #subject = NULL,
+             #content = NULL,
+             #status = NULL,
+             #step = NULL,
+             #type = NULL,
+             #author = NULL,
              save_reply = False,
              auto_create_tasks  =  True,
              all_steps_hack = None,
              callback  =  None,
              refresh_context = True,
-             caller = ''):
+             caller = '', **kwargs):
 	if caller:
 		caller = " - caller: '%s'"
-
-	if save_reply:
-		self.log.debug(u'App save reply on note: %i%s' % (id,caller))
-	elif id:
-		self.log.debug(u'App save note: %i %s' %  (id,caller))
-	else:
+	kwargs = dict((k,v) for k,v in kwargs.items() if v != NULL)
+	action = 'save reply' if save_reply else ('update note' if id else 'create note')
+	if action=='create note':
 		self.log.debug(u'App save new note%s' % caller)
+	else:
+		self.log.debug(u'App %s on note: %i%s' % (action, id, caller))
 
 	import qshot # stupid Python
 	from qshot.sql.model import Reply, Note
@@ -40,9 +39,12 @@ def APP_save(self,
 
 	NOTE = None
 	SAVED_ENTITY = None
+
 	if save_reply:
+		if kwargs.keys() != 'content':
+			raise qshot.DebugError('raisin')
 		reply = Reply(code = str(dt.datetime.now()),
-				      content = content,
+				      content = kwargs['content'],
 				      author = qshot.LoggedInUser.name.capitalize())
 
 		NOTE = self.find_one(id, joinedload=['replies'])
@@ -53,79 +55,51 @@ def APP_save(self,
 			NOTE.replies
 		SAVED_ENTITY = NOTE
 
+		if callback:
+			callback(SAVED_ENTITY)
+
 		if not refresh_context:
 			# Oh man, if you have any idea how long it took to get all this to work...
 			reply_data = reply.extract()
 			self.context._append_reply_to_note(None, reply_data)
+		return SAVED_ENTITY
 	else:
-		creating_new = id is None
-		loc = locals()
-##		args = dict((x, loc[x]) for x in loc
-##			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack',
-##		                         'loc', 'SAVED_ENTITY', 'refresh_context', 'caller', 'link_ids',
-##		                         'auto_create_tasks', '_strip_step_from_subject'))
-		if link_ids: # If given link_ids create a new note
+		if id is None: # If given link_ids create a new note
 			##args[link_type.lower()+'s'] = link_ids
 			##args['subject'] = _strip_step_from_subject(self, args['subject'],
 			##                                           all_steps_hack)
 
 			#SAVED_ENTITY = api_note.create_note(**args)
-			CREATE_ARGS = dict(
-				subject        = _strip_step_from_subject(self, subject, all_steps_hack),
-				content        = content,
-				#author         = '',
-				#written_by     = '',
-				#data           = None,
-				#status         = '',
-				#closed         = False,
-				type           = type,
-				step           = step,
-				project        = self.context.project['ID'],
-				#assets         = None,
-				#sequences      = None,
-				#shots          = None,
-				#takes          = None,
-				#versions       = None,
-				##movies         = None,
-				#assetfiles     = None,
-				#tasks          = None,
-				#
-				#ticket         = False,
-				auto_create_tasks = True, # project, shot, asset, task
-				commit = True)
+			CREATE_ARGS = kwargs.copy()
+			CREATE_ARGS = {
+				'subject': _strip_step_from_subject(self, kwargs['subject'],
+			                                        all_steps_hack),
+				'project': self.context.project['ID'],
+				'auto_create_tasks': True, # project, shot, asset, task
+				'commit': True}
+
 			# Add entity we're creating note on - for example `shots`, `assets`
 			CREATE_ARGS[link_type.lower()+'s'] = link_ids
-
-			"""For example:
-			CREATE_ARGS = {'auto_create_tasks': True,
-			               'commit': True,
-			               'content': '',
-			               'project': {'code': ''},
-			               'step': None,
-			               'subject': u'asdasdasd',
-			               'type': 'todo',
-			               'versions': 18338}"""
 
 			# Do it!
 			SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
 			self.log.debug('api created note')
 		else:
-			args = locals().copy()
-			del(args['loc'])
-			SAVED_ENTITY = Note.find_one(Note.id==id)
-			for k, v in args.items():
-				if v is not qshot.NULL:
-					SAVED_ENTITY[k] = v
-			SAVED_ENTITY.commit()
-			self.log.debug('SqlAlchemy updated note')
-		NOTE = SAVED_ENTITY
+			print('UPDATE NOTE', kwargs)
+			SAVED_ENTITY = api_note.update_note(id, **kwargs)
+			print('updated note', [SAVED_ENTITY[k] for k in kwargs.keys()])
+
+		self.log.debug('SqlAlchemy updated note')
+		#NOTE = SAVED_ENTITY
 
 	if callback:
 		callback(SAVED_ENTITY)
 
 	if refresh_context:
-		notedata = NOTE.extract()
+		notedata = SAVED_ENTITY.extract()
 		self.set_context(self.context.entity, notedata)
+	else:
+		raise qshot.DebugError('why the fuck not')
 
 	return SAVED_ENTITY
 
@@ -152,18 +126,6 @@ def set_step_multi(menu, notes, step):
 	import qshot.api.note as note_api
 	note_api.set_step(notes, step)
 	menu.signal_entitymenu_saved.emit(notes)
-
-
-def _set_step_button_icon(self, steps, current_step):
-	self.log.debug(current_step)
-	if not current_step:
-		self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())
-	else:
-		icons = [st.icon for st in steps if st.code == current_step['code']]
-		if icons:
-			self.gui.button_step.setIcon(icons[0].getQIcon())
-		else:
-			self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())
 
 
 import qshot.qt.qthelpers as qth
