@@ -199,21 +199,115 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 ##		super(AutoSizeTextEdit, self).setStyleSheet(x)
 
 
+class StepStatusTypeButtons(QtGui.QWidget):
+	menuValueChanged = QtCore.Signal(str, str)
+
+	def _setupButtonMenus(self, pageType, button_status, button_type, button_step):
+		#def callback(what, value):
+		#	parent.updateNote(key=what, value=value)
+		self.button_status = button_status
+		self.button_type = button_type
+		self.button_step = button_step
+
+		for what in ('status', 'type', 'step'):
+			button = getattr(self, 'button_'+what)
+
+			menu = ButtonMenu(self, what, pageType)
+			button.setMenu(menu)
+			menu.menuValueChanged.connect(
+				lambda key, value: self.menuValueChanged.emit(key, value))
+			#menu.menuValueChanged.connect(
+			#	lambda key, value: parent.updateNote(key, value, 'ButtonMenu'))
+			setattr(self, 'menu_'+what, menu)
+
+	def refreshMenus(self, note):
+		import qshot.entities.note.page.note_cell as note_cell
+		stylesheet = """QPushButton::menu-indicator {
+		    subcontrol-origin: padding;
+		    subcontrol-position: right center;
+		    left:21px; /* push ugly pulldown arrow out of the way */
+		}"""
+		icon_type, icon_status = None, None
+
+		def setEmpty(button):
+			button.setIcon(qicons.gui.transparent.getQIcon())
+			button.setStyleSheet('')
+
+		if note:
+			# FIXME: Type and
+			icon_type = note_cell._ICONS['type'].get(note['type'])
+			icon_status = dict((x.code, x.icon.QIcon)
+		                       for x in config_tasks.get_statuses('Note', ''))
+			icon_status = icon_status.get(note['status'])
+
+		if icon_type:
+			self.button_type.setIcon(icon_type.getQIcon())
+		else:
+			self.button_type.setIcon(QtGui.QIcon())
+
+		if icon_status:
+			self.button_status.setIcon(icon_status)
+			self.button_status.setStyleSheet(stylesheet)
+		else:
+			setEmpty(self.button_status)
+
+		if not note: # Why this here? Probably rendundant
+			# User probably cancelled writing new note
+			return
+
+		if 'project' in note:
+			projectname = note['project']['code']
+		else:
+			projectname = note['projectname']
+
+		# Set step button icon
+		steps = config_tasks.get_steps3(note['linked_entity_type'],
+				                        projectname)
+
+		if not note['step']:
+			setEmpty(self.button_step)
+			current_step = ''
+		else: # [(st.code,note['step'],st.code == note['step']) for st in steps]
+			current_step = [st for st in steps if st.code == note['step']]
+			current_step = current_step[0] if current_step else ''
+
+			if not current_step:
+				setEmpty(self.button_step)
+			else:
+				icons = [st.icon for st in steps if st.code == current_step['code']]
+				if icons:
+					self.button_step.setIcon(icons[0].getQIcon())
+					self.button_step.setStyleSheet(stylesheet)
+				else:
+					setEmpty(self.button_step)
+
+		# Refresh step menu - we're creating a new one each time, since the note's
+		# link_type/project may change. Perhaps we should store them for reuse
+		self.menu_step.refreshStepMenu(steps, current_step)
+		#menu = entity_widgets.EntityMenu(self.button_step)
+		#menu.add_items(steps, 'name', True, current_step)
+		#self.button_step.setMenu(menu)
+		#note_scratch._set_step_button_icon(self, steps, current_step)
+
+		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
+		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
+
+
+
 class ButtonMenu(QtGui.QMenu):
 	log = register_logger(_LOGNAME+'.ButtonMenu')
 	menuValueChanged = QtCore.Signal(str, str) # these signals should all be named the same
 
-	def __init__(self, parent, what, button, page_type, projectname):
+	def __init__(self, parent, what, page_type):
 		QtGui.QMenu.__init__(self, parent)
 		self.log.debug('')
 		self.what = what
 		self.page_type = page_type
-		self.button = button
 		self.DICT = self.__dict__
 
 		if what == 'step':
 			# Do NOT fill the menu at this point. The contents change depending on
-			# entity type and project, so there is not point doing it until the user
+			# entity type and project, so there is no point doing it until the user
 			# selects a note
 			return
 		elif what=='status':
@@ -236,25 +330,28 @@ class ButtonMenu(QtGui.QMenu):
 
 	def refreshStepMenu(self, steps, select_step):
 		self.clear()
-		if self.page_type in ('Note', 'Task'):
-			# Step button is disabled on Note and Task pages. They ought
-			# to be enabled, but then we must show the correct steps for
-			# whichever entity_type/project is selected
-			return
-		#data = config_tasks.get_steps3(self.page_type, projectname)
+		##if self.page_type in ('Note', 'Task'):
+		##	# Step button is disabled on Note and Task pages. They ought
+		##	# to be enabled, but then we must show the correct steps for
+		##	# whichever entity_type/project is selected - BUT WE ARE, YOU SHITHEAD
+		##	return
+		##data = config_tasks.get_steps3(self.page_type, projectname)
 		self.values = [['','',None]] + [(x.code, x.name, x.icon.QIcon) for x in steps]
 
 		for code, name, icon in self.values:
 			callback = lambda x, code=code: self.valueChanged(code)
 			if isinstance(select_step, basestring):
-				checkable = False
-				checked = False # checkBox with no icon looks ugly
+				if select_step=='':
+					checkable = checked = False # checkBox with no icon looks ugly
+				else:
+					checkable = code != ''
+					checked = select_step==code
 			else:
-				checkable = True
+				checkable = code != ''
 				checked = code==select_step.code
 
 			qth.makeAction(self, name, callback, icon,
-			               checkable = True,
+			               checkable = checkable,
 			               checked = checked)
 
 	def valueChanged(self, code):
@@ -264,15 +361,6 @@ class ButtonMenu(QtGui.QMenu):
 		#self.button.setIcon(icons[code])
 		self.menuValueChanged.emit(self.what, code)
 
-
-def _setupButtonMenu(parent, what, button, pageType, projectname):
-	#def callback(what, value):
-	#	parent.updateNote(key=what, value=value)
-	menu = ButtonMenu(parent, what, button, pageType, projectname)
-	button.setMenu(menu)
-	menu.menuValueChanged.connect(
-	    lambda key, value: parent.updateNote(key, value, 'ButtonMenu'))
-	return menu
 
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.Signal(str)

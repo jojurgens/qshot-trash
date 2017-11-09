@@ -356,7 +356,9 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.addWidget(self.widgets['edit_area'])
 			self.splitter.setStretchFactor(1,100)
 
-		self.GRID._setupMenus(self.box)
+		self.GRID._setupMenus(self.box, callback=self.edit_area.updateNote)
+		#self.GRID.stepStatusTypeChanged.connect(
+		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
 	def showClosed(self):
 		return self.show_closed_notes_checkBox.isChecked()
@@ -542,10 +544,16 @@ class NoteGrid(grid.Grid):
 		    QtGui.QAbstractItemView.ScrollPerPixel)
 		v.mousePressed.connect(self._mousePressed)
 
-	def _setupMenus(self, box):
-		self.menuParent = box
-		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
-		self.menu_step   = None
+	def _setupMenus(self, box, callback):
+		# Nice rightclick menus for changing status type step from the grid
+		self.menu_type = note_widgets.ButtonMenu(box, 'type',  'Task')
+		self.menu_type.menuValueChanged.connect(callback)
+
+		self.menu_step = note_widgets.ButtonMenu(box, 'step',  'Task')
+		self.menu_step.menuValueChanged.connect(callback)
+
+		self.menu_status = note_widgets.ButtonMenu(box, 'status',  'Task')
+		self.menu_status.menuValueChanged.connect(callback)
 
 	def loadNotesGrid2(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Called from App.set_context() ONLY"""
@@ -619,19 +627,25 @@ class NoteGrid(grid.Grid):
 		is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
 			                       and event.pos().y() <= visualRect.y() + 20)
 		if is_in_upper_part_of_row:
-			clickRight = 50 if v.verticalScrollBar().isVisible() else 30
+			clickRight = 47 if v.verticalScrollBar().isVisible() else 27
 			if v.width()-x < clickRight:
 				# clicking right side of cell - show type menu
 				self.menu_type.exec_(pos)
+			elif v.width()-x < clickRight + 20:
+				# clicking right side of cell - show type menu
+				self.menu_status.exec_(pos)
 			elif x <= 20:
 				data = v.underCursor['data']._rowSourceData
 
-				import qshot.qt
-				import qshot.entities.note.note_widgets as note_widgets
-				if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
-					self.menu_step.deleteLater()
-				self.menu_step = note_widgets.ButtonMenu(self.menuParent,
-					                                     what='step', button=None,
-					                                     page_type=data['linked_entity_type'],
-					                                     projectname=data['projectname'])
+				#import qshot.qt
+				#import qshot.entities.note.note_widgets as note_widgets
+				#if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
+				#	self.menu_step.deleteLater()
+				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
+				#	                                     page_type=data['linked_entity_type'],
+				#	                                     projectname=data['projectname'])
+				from qshot import config_tasks
+				steps = config_tasks.get_steps3(data['linked_entity_type'],
+				                                data['projectname'])
+				self.menu_step.refreshStepMenu(steps, data['step'])
 				self.menu_step.exec_(pos)
