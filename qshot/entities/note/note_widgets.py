@@ -14,14 +14,15 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
 import qshot.entities.note as _note
-import qshot.entities.note.__init__ as note_init
+import qshot.entities.note as _note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = note_init.get_logname(__file__)
+_LOGNAME = _note_init.get_logname(__file__)
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
@@ -31,11 +32,43 @@ import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class _Mixin_EditWidget(object):
 
-	def setBorder(self, visible):
-		if visible:
-			self.setStyleSheet('border: 1px solid grey')
+	def setBorder(*x):
+		pass
+
+	def _getText(self):
+		if hasattr(self, 'toPlainText'):
+			return self.toPlainText(ignorePlaceHolderText=False)
 		else:
-			self.setStyleSheet('border: 1px solid transparent')
+			return self.text()
+
+	def focusInEvent(self, event):
+		currentText = self._getText()
+		self.setBorder(False)
+		if hasattr(self, '_placeholderText') and currentText==self._placeholderText:
+			self.setStyleSheet('color:yellow')
+			super(AutoSizeTextEdit2, self).setPlainText('')
+		#else:
+		#	self.setBorder()
+		#elif hasattr(self, '_defaultText'):
+		#	if currentText == text:
+		#		#self.setStyle Sheet('border: 1px solid rgb(100,100,100)')
+		#		self.setBorder(True)
+		#	else:
+		#		self.setStyleSheet('changed')
+		super(AutoSizeTextEdit2, self).focusInEvent(event)
+
+	def focusOutEvent(self, event):
+		self.log.debug('')
+		#text = self._getText()
+		self.setBorder()
+		if hasattr(self, '_placeholderText') and self._getText()=='':
+			self.setStyleSheet('color:grey')
+			self.setPlaceholderText(self._placeholderText)
+##		elif hasattr(self, '_defaultText'):
+##			if currentText == text:
+##				self.setStyle Sheet('border: 1px solid transparent')
+		super(AutoSizeTextEdit2, self).focusOutEvent(event)
+
 
 	def keyPressEvent(self, event):
 		if event.modifiers() & Qt.ControlModifier:
@@ -79,13 +112,13 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
 		self.log.debug('')
-		self._text = ''
+		self._defaultText = ''
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
 
 	def setText(self, text, blockSignals=False):
 		self.log.debug2(text)
-		self._text = text
+		self._defaultText = text
 		if blockSignals:
 			self.blockSignals(True)
 		super(NoteSubjectLineEdit, self).setText(text)
@@ -111,11 +144,11 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 				self._noteLengthWarning = pop
 		else:
 			self._hidePopup()
-			self.setStyleSheet('border: 1px solid grey')
+			self.setStyleSheet('border: 1px solid orange')
+
 
 	def focusInEvent(self, event):
 		"""Sets widget border"""
-		self.log.debug2("focusInEvent - setStyleSheet('border: 1px solid grey')")
 		self.setBorder(True)
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
@@ -123,7 +156,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 		"""Removes widget border if text is unchanged"""
 		self.log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK')\
-		   and self._text==self.text().strip():
+		   and self._defaultText==self.text().strip():
 			# hmm, this is kind'a crappy, you know
 			self.setBorder(False)
 		super(NoteSubjectLineEdit, self).focusOutEvent(event)
@@ -137,7 +170,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 
 
 
-class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit,
+class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
                        _Mixin_EditWidget):
 	resized = QtCore.pyqtSignal(int, int)
 	enterKeyPressed = QtCore.Signal()
@@ -146,110 +179,189 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit,
 	log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
+	def __repr__(self):
+		text = super(AutoSizeTextEdit, self).__repr__()
+		objectName = self.objectName()
+		if objectName:
+			text = text.replace('object at', ' (%s)' % self.objectName())
+		return text
+
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
 		self.log.debug('')
 		self.setAcceptDrops(True)
-		self._placeholderText = ''
 
-	def setText(self, text, blockSignals=False):
-		if blockSignals:
-			self.blockSignals(True)
-		super(AutoSizeTextEdit, self).setText(text)
-		self.log.debug2('')
-		self.blockSignals(False)
-		self.updateGeometry()
+##	def focusOutEvent(self, event):
+##		self.log.debug2('')
+##		if not self.__dict__.get('CREATING_NOTE_HACK'):
+##			self.setBorder(False)
+##		super(AutoSizeTextEdit, self).focusOutEvent(event)
 
-	def clear(self):
-		self.setPlaceholderText(self._placeholderText, force=True)
+##	def setStyleSheet(self, x):
+##		super(AutoSizeTextEdit, self).setStyleSheet(x)
 
-	def isDirty(self):
-		return self.toPlainText() != '' and self.toPlainText() != self._placeholderText
 
-	def placeholderText(self):
-		return self._placeholderText
+class StepStatusTypeButtons(QtGui.QWidget):
+	menuValueChanged = QtCore.Signal(str, str)
 
-	def setPlaceholderText(self, text, force=False):
-		self._placeholderText = text
-		if force or not self.toPlainText():
-			self.setStyleSheet('color:grey')
-			self.setText(text, True)
-			#if not self.toPlainText() or self.toPlainText()==text:
+	def _setupButtonMenus(self, pageType, button_status, button_type, button_step):
+		#def callback(what, value):
+		#	parent.updateNote(key=what, value=value)
+		self.button_status = button_status
+		self.button_type = button_type
+		self.button_step = button_step
 
-	def focusInEvent(self, event):
-		self.log.debug2("setStyleSheet('border: 1px solid grey')")
-		self.setBorder(True)
-		if self._placeholderText and self.toPlainText()==self._placeholderText:
-			self.setStyleSheet('')
-			self.setText('')
-		super(AutoSizeTextEdit, self).focusInEvent(event)
+		for what in ('status', 'type', 'step'):
+			button = getattr(self, 'button_'+what)
 
-	def focusOutEvent(self, event):
-		self.log.debug2('')
-		if not self.__dict__.get('CREATING_NOTE_HACK'):
-			self.setBorder(False)
-		if self._placeholderText and not self.toPlainText():
-			self.setPlaceholderText(self._placeholderText)
-		super(AutoSizeTextEdit, self).focusOutEvent(event)
+			menu = ButtonMenu(self, what, pageType)
+			button.setMenu(menu)
+			menu.menuValueChanged.connect(
+				lambda key, value: self.menuValueChanged.emit(key, value))
+			#menu.menuValueChanged.connect(
+			#	lambda key, value: parent.updateNote(key, value, 'ButtonMenu'))
+			setattr(self, 'menu_'+what, menu)
+
+	def refreshMenus(self, note):
+		import qshot.entities.note.page.note_cell as note_cell
+		stylesheet = """QPushButton::menu-indicator {
+		    subcontrol-origin: padding;
+		    subcontrol-position: right center;
+		    left:21px; /* push ugly pulldown arrow out of the way */
+		}"""
+		icon_type, icon_status = None, None
+
+		def setEmpty(button):
+			button.setIcon(qicons.gui.transparent.getQIcon())
+			button.setStyleSheet('')
+
+		if note:
+			# FIXME: Type and
+			icon_type = note_cell._ICONS['type'].get(note['type'])
+			icon_status = dict((x.code, x.icon.QIcon)
+		                       for x in config_tasks.get_statuses('Note', ''))
+			icon_status = icon_status.get(note['status'])
+
+		if icon_type:
+			self.button_type.setIcon(icon_type.getQIcon())
+		else:
+			self.button_type.setIcon(QtGui.QIcon())
+
+		if icon_status:
+			self.button_status.setIcon(icon_status)
+			self.button_status.setStyleSheet(stylesheet)
+		else:
+			setEmpty(self.button_status)
+
+		if not note: # Why this here? Probably rendundant
+			# User probably cancelled writing new note
+			return
+
+		if 'project' in note:
+			projectname = note['project']['code']
+		else:
+			projectname = note['projectname']
+
+		# Set step button icon
+		steps = config_tasks.get_steps3(note['linked_entity_type'],
+				                        projectname)
+
+		if not note['step']:
+			setEmpty(self.button_step)
+			current_step = ''
+		else: # [(st.code,note['step'],st.code == note['step']) for st in steps]
+			current_step = [st for st in steps if st.code == note['step']]
+			current_step = current_step[0] if current_step else ''
+
+			if not current_step:
+				setEmpty(self.button_step)
+			else:
+				icons = [st.icon for st in steps if st.code == current_step['code']]
+				if icons:
+					self.button_step.setIcon(icons[0].getQIcon())
+					self.button_step.setStyleSheet(stylesheet)
+				else:
+					setEmpty(self.button_step)
+
+		# Refresh step menu - we're creating a new one each time, since the note's
+		# link_type/project may change. Perhaps we should store them for reuse
+		self.menu_step.refreshStepMenu(steps, current_step)
+		#menu = entity_widgets.EntityMenu(self.button_step)
+		#menu.add_items(steps, 'name', True, current_step)
+		#self.button_step.setMenu(menu)
+		#note_scratch._set_step_button_icon(self, steps, current_step)
+
+		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
+		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
+
 
 
 class ButtonMenu(QtGui.QMenu):
 	log = register_logger(_LOGNAME+'.ButtonMenu')
+	menuValueChanged = QtCore.Signal(str, str) # these signals should all be named the same
 
-	def __init__(self, parent, what, button, page_type, projectname):
+	def __init__(self, parent, what, page_type):
 		QtGui.QMenu.__init__(self, parent)
 		self.log.debug('')
 		self.what = what
-		self.button = button
+		self.page_type = page_type
 		self.DICT = self.__dict__
 
-		# gonna clean up how this gets the status/type values
-		if what=='step':
-			if page_type in ('Note', 'Task'):
-##				print('BUTTONS DISABLED ON NOTE PAGE')
-				return
-			# this so ugly - almost same as NOTEEDIT_setup_step_menus
-			# clean up later, and get rid of projectname argument
-			import qshot.config_tasks as config_tasks
-			steps = config_tasks.get_steps3(page_type, projectname)
-			self.values = steps
-			for step in steps:
-				callback = lambda x, c=step.code: self.on_changed(c)
-				qth.makeAction(self, step.name, callback, step.icon.getQIcon())
-
-		elif what=='to':
-			pass
-# puth this in thread, if we gonna use it at all
-##			def callbackarooni(id):
-##				print("ButtonMenu 'to' callback", id)
-##			import qshot.entities.user.find as user_find # lazy import
-##			users = user_find.CachedQueries()
-##			for usr in users.active:
-##				qth.makeAction(self, usr['shortname'],
-##				               lambda u=usr: callbackarooni(u['id']))
-
+		if what == 'step':
+			# Do NOT fill the menu at this point. The contents change depending on
+			# entity type and project, so there is no point doing it until the user
+			# selects a note
+			return
+		elif what=='status':
+			data = config_tasks.get_statuses('Note', '')
+			self.values = [(x.code, x.name, x.icon.QIcon) for x in data]
+		elif what=='type':
+			self.values = _ICONS2['type']
 		else:
-			self.values =_ICONS2[what]
-			for code, name, icon in _ICONS2[what]:
-				callback = lambda x, c=code: self.on_changed(c)
-				qth.makeAction(self, name, callback, icon.getQIcon())
+			raise qshot.ArgumentError(what)
+
+		if what != 'type':
+			self.values.insert(0, ['', '', None])
+
+		for code, name, icon in self.values:
+			callback = lambda x, code=code: self.valueChanged(code)
+			qth.makeAction(self, name, callback, icon)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-4456')
 
-	def on_changed(self, code):
-		self.log.debug(code)
-		kwargs = {self.what: code} # step, type, status
-		self.parent().save_note(**kwargs)
+	def refreshStepMenu(self, steps, select_step):
+		self.clear()
+		##if self.page_type in ('Note', 'Task'):
+		##	# Step button is disabled on Note and Task pages. They ought
+		##	# to be enabled, but then we must show the correct steps for
+		##	# whichever entity_type/project is selected - BUT WE ARE, YOU SHITHEAD
+		##	return
+		##data = config_tasks.get_steps3(self.page_type, projectname)
+		self.values = [['','',None]] + [(x.code, x.name, x.icon.QIcon) for x in steps]
 
-		if self.what=='step':
-			values_by_code = dict((s.code,s) for s in self.values)
-			if self.button:
-				self.button.setIcon(values_by_code[code].icon.getQIcon())
-		else:
-			values_by_code = dict((i[0],i) for i in _ICONS2[self.what])
-			if self.button:
-				self.button.setIcon(values_by_code[code][2].getQIcon())
+		for code, name, icon in self.values:
+			callback = lambda x, code=code: self.valueChanged(code)
+			if isinstance(select_step, basestring):
+				if select_step=='':
+					checkable = checked = False # checkBox with no icon looks ugly
+				else:
+					checkable = code != ''
+					checked = select_step==code
+			else:
+				checkable = code != ''
+				checked = code==select_step.code
+
+			qth.makeAction(self, name, callback, icon,
+			               checkable = checkable,
+			               checked = checked)
+
+	def valueChanged(self, code):
+		self.log.debug(code)
+		#try:
+		#icons = dict((s[0], s[2]) for s in self.values)
+		#self.button.setIcon(icons[code])
+		self.menuValueChanged.emit(self.what, code)
 
 
 class DroppableFrame(QtGui.QFrame):
@@ -257,26 +369,23 @@ class DroppableFrame(QtGui.QFrame):
 	requestResize = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	_highlightWhenDragging = False
+	_highlightWhenDragging = True
 
 	log = register_logger(_LOGNAME+'.')
 	log.debug2 = log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
 
-	def __init__(self,parent):
+	def __init__(self, parent=None):
 		super(DroppableFrame, self).__init__(parent)
 		if self._highlightWhenDragging:
-			self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77);background-color:blue}')
-		else:
 			self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
 
-	def focusInEvent(self, e):
-		self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77)}')
-		super(DroppableFrame, self).focusInEvent(e)
+##	def focusInEvent(self, e):
+##		self.setStyleSheet('DroppableFrame{border: 1px solid magenta}')
+##		super(DroppableFrame, self).focusInEvent(e)
 
 	def focusOutEvent(self, e):
-		self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+		self.showDragHighlight(False)
 		super(DroppableFrame, self).focusInEvent(e)
-
 
 	def dragEnterEvent(self, e):
 		self.log.debug2('')
@@ -284,21 +393,27 @@ class DroppableFrame(QtGui.QFrame):
 		if str(mime.data('entity_type'))=='Version':
 			e.ignore()
 		elif mime.hasFormat('application/qgrid_dragdrop'):
+			self.showDragHighlight(False)
 			e.accept()
 		elif mime.hasUrls():
 			url = mime.urls()[0].toLocalFile().lower()
 			if url.split('.')[-1] in DROP_FILETYPES:
-				if self._highlightWhenDragging:
-					self.setStyleSheet('QFrame{border: 1px solid rgb(77,77,77);}')
+				self.showDragHighlight(True)
 				e.accept()
 		super(self.__class__, self).dragEnterEvent(e)
+
+	def showDragHighlight(self, state):
+		if self._highlightWhenDragging:
+			if state:
+				self.setStyleSheet('DroppableFrame{border: 1px solid rgb(183, 197, 223);}')
+			else:
+				self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+			self.repaint()
 
 	def dragLeaveEvent(self, e):
 		self.log.debug2('')
 		e.accept()
-		if self._highlightWhenDragging:
-			self.setStyleSheet('QFrame{border: 1px solid transparent;}')
-		self.repaint()
+		self.showDragHighlight(False)
 		super(self.__class__, self).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
@@ -309,6 +424,9 @@ class DroppableFrame(QtGui.QFrame):
 			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
 				self.log.info(url)
+				self.showDragHighlight(False)
+				self.setCursor(Qt.BusyCursor)
+				QtGui.QApplication.processEvents()
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
@@ -317,9 +435,6 @@ class DroppableFrame(QtGui.QFrame):
 			print( pprint.pformat(sourcedata))
 			self.log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
-		if self._highlightWhenDragging:
-			self.setStyleSheet('border: 1px solid transparent')
-		self.repaint()
 		super(self.__class__, self).dropEvent(e)
 
 	def resizeEvent(self, event):

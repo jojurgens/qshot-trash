@@ -101,13 +101,13 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
 
 		#self.setEntity(context)
-
 		# only for debug, the code gets the context from the app (that's the plan
 		# at this point, anyway)
 		self._CONTEXT = context
 		self.box._CONTEXT = context
 
 		# Populate the StepCombo
+		# FIXME- move to Form class
 		self.edit_area.fillStepCombo(context.entity)
 		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
 		self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
@@ -115,7 +115,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
-
 ##		notes = context.notes
 ##		if notes:
 ##			if context.current_note:
@@ -359,7 +358,9 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.addWidget(self.widgets['edit_area'])
 			self.splitter.setStretchFactor(1,100)
 
-		self.GRID._setupMenus(self.box)
+		self.GRID._setupMenus(self.box, callback=self.edit_area.updateNote)
+		#self.GRID.stepStatusTypeChanged.connect(
+		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
 	def showClosed(self):
 		return self.show_closed_notes_checkBox.isChecked()
@@ -390,7 +391,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		#self.GRID._buildGrid()
 		self.GRID.view().header().hide()
 		self.GRID.view().setUniformRowHeights(False)
-		#self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+		#self.GRID.view().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 
@@ -543,10 +544,16 @@ class NoteGrid(grid.PageGrid):
 		colConfig.columns_by_name['project_entity']['hidden'] = True
 		return colConfig
 
-	def _setupMenus(self, box):
-		self.menuParent = box
-		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
-		self.menu_step   = None
+	def _setupMenus(self, box, callback):
+		# Nice rightclick menus for changing status type step from the grid
+		self.menu_type = note_widgets.ButtonMenu(box, 'type',  'Task')
+		self.menu_type.menuValueChanged.connect(callback)
+
+		self.menu_step = note_widgets.ButtonMenu(box, 'step',  'Task')
+		self.menu_step.menuValueChanged.connect(callback)
+
+		self.menu_status = note_widgets.ButtonMenu(box, 'status',  'Task')
+		self.menu_status.menuValueChanged.connect(callback)
 
 	def loadNotesGrid2(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Called from App.set_context() ONLY"""
@@ -621,19 +628,25 @@ class NoteGrid(grid.PageGrid):
 		is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
 			                       and event.pos().y() <= visualRect.y() + 20)
 		if is_in_upper_part_of_row:
-			clickRight = 50 if v.verticalScrollBar().isVisible() else 30
+			clickRight = 47 if v.verticalScrollBar().isVisible() else 27
 			if v.width()-x < clickRight:
 				# clicking right side of cell - show type menu
 				self.menu_type.exec_(pos)
+			elif v.width()-x < clickRight + 20:
+				# clicking right side of cell - show type menu
+				self.menu_status.exec_(pos)
 			elif x <= 20:
 				data = v._underCursor['data']._rowSourceData
 
-				import qshot.qt
-				import qshot.entities.note.note_widgets as note_widgets
-				if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
-					self.menu_step.deleteLater()
-				self.menu_step = note_widgets.ButtonMenu(self.menuParent,
-					                                     what='step', button=None,
-					                                     page_type=data['linked_entity_type'],
-					                                     projectname=data['projectname'])
+				#import qshot.qt
+				#import qshot.entities.note.note_widgets as note_widgets
+				#if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
+				#	self.menu_step.deleteLater()
+				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
+				#	                                     page_type=data['linked_entity_type'],
+				#	                                     projectname=data['projectname'])
+				from qshot import config_tasks
+				steps = config_tasks.get_steps3(data['linked_entity_type'],
+				                                data['projectname'])
+				self.menu_step.refreshStepMenu(steps, data['step'])
 				self.menu_step.exec_(pos)

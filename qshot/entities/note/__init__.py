@@ -1,6 +1,4 @@
 DISABLE_INACTIVE_PROJECTS = False
-ENABLE_DISABLE_FORM = True
-SET_NOTE_STATUS = False
 LOTSALOG = False
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
@@ -14,7 +12,18 @@ LOG_LEVEL = 1
 def get_logname(path):
 	return 'notes.' +  _Path(path).stem
 
-##
+
+CSS = _qshot.sdict({
+    'borderGrey': 'border: 1px solid grey',
+    '_row4_noteTextWidgets': ('background-color: rgb(57, 57, 57);'
+                              'border: 1px solid rgb(50,50,50);'),
+    '_row3_saveCancel_newNote1': 'border: 1px solid rgb(40,40,40);',
+    '_row3_saveCancel_newNote2': 'border: 1px solid yellow;'
+    #'_row24_noteTextWidgets': ''
+    })
+
+
+# 3.0
 ##INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
 ##                       'border: 1px solid rgb(50,50,50);')
 ##if _qshot.SCHEME=='darkest': # rv
@@ -28,7 +37,8 @@ from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, COLORS3
 
 INPUT_FRAME_STYLE = ('background-color: rgb({0},{0},{0});'
                      'border: 1px solid rgb({1},{1},{1})').format(_BASE, _BASE-10)
-INPUT_WIDGETS_STYLE = ''
+INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 255);'
+                       'border: 1px solid rgb(250,50,50);') # ReplyWidget only
 
 # debug colors
 """

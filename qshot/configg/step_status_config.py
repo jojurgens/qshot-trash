@@ -152,6 +152,7 @@ STEP_STATUS_CONFIG = _(
          default = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
+             Note = ['unread', 'read', 'ip', 'rev', 'apr', 'apr', 'closed'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'look', 'rig', 'wtg', 'rdy', 'ip', 'omt', 'hld','fin'],
@@ -462,7 +463,11 @@ STATUS_CODES_NAMES = [
 	('purged','Purged'),
 	('moved','Moved'),
 	('redo','Redo'),
-	('anim_ready','Anim Ready')
+	('anim_ready','Anim Ready'),
+
+    ('unread', 'Unread'),
+    ('read', 'Read'),
+    ('closed', 'Closed'),
 ]
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------

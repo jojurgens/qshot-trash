@@ -3,6 +3,7 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note as _note
+from qshot.entities.note import CSS
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note._base_classes as base
 
@@ -49,8 +50,8 @@ class NewNoteBox(QtGui.QFrame):
 ##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
 
-		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+##		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+##		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 
 	def reset(self, enable=False, caller=None):
@@ -171,7 +172,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		        timeout = 2000,
 		        move_to = self)
 		else:
-			self.setStyleSheet('border: 1px solid grey')
+			self.setStyleSheet(CSS)
 			if noteWidget.edit_area.popups['subject_length_warning']:
 				noteWidget.edit_area.popups['subject_length_warning'].hide()
 

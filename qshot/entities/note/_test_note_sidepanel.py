@@ -167,7 +167,7 @@ def make_horizontal_layout2(noteWidget):
 	leftWidget = noteWidget.edit_area.mainWidget1
 	leftLayout = leftWidget.layout()
 ##		if widgetLeft!=1:
-##			#widgetLeft.setStyleSheet('background-color:darkCyan')
+##			#widgetLeft.setStyle-Sheet('background-color:darkCyan')
 ##			widgetLeft.setFixedWidth(400)
 ##			layLeft = QtGui.QVBoxLayout()
 ##			if layLeft!=1:
@@ -182,7 +182,7 @@ def make_horizontal_layout2(noteWidget):
 ##		# edit area
 ##		editWidget2 = noteWidget.note_edit_0_frame#QtGui.QWidget()
 ##		if editWidget2!=1:
-##			#editWidget2.setStyleSheet('background-color:darkGreen')
+##			#editWidget2.setStyle-Sheet('background-color:darkGreen')
 ##			#editLayout = QtGui.QVBoxLayout()
 ##			editLayout  = editWidget2.layout()
 ##			##editWidget2.setLayout(editLayout)

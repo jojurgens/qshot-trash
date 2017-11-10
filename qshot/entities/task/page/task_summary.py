@@ -205,6 +205,11 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 
+		self._grey66 = QtGui.QColor(66,66,66)
+		self._grey100 = QtGui.QColor(100,100,100)
+		self._grey160 = QtGui.QColor(160,160,160)
+		self._emptyCellGreen = QtGui.QColor(122,122,1)
+
 		self.textColors = {
 		    'sillyGeorg': QtGui.QColor(32,95,66).toRgb(),
 		    'lightbg': {
@@ -675,9 +680,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		if not date_color:
 			if status in ('',None,'wtg'):
-				date_color = (100,100,100)
-			else:
-				date_color = (160,160,160)
+				fontColor = self._grey100
+			else:			
+				fontColor = self._grey160
 
 
 		##if due < dt.date.today()\

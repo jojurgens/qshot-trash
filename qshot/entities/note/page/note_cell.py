@@ -1,53 +1,31 @@
 # -*- coding: utf-8-*-
 
-import os, time
-import qshot
-from qshot.qt import QtCore,QtGui,Qt
-from qshot.qt.QtGui import QColor, QPen
+import time
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
-import qshot.configg.gui as config_gui
-import qshot.lib.helpers as h
-import qshot.icons2 as qicons
-import qshot.qgrid2.data as qgrid_data
 import qshot.config_tasks as config_tasks
-if qshot._QSHOT_3:
-	import qshot.entities.qgrid_entities as qgrid_entities
-else:
-	import qshot.entities.qgrid as qgrid_entities
+import qshot.icons2 as qicons
+import qshot.lib.helpers as h
+import qshot.qgrid2.data as qgrid_data
+import qshot.entities.qgrid_entities as qgrid_entities
+from note_delegates import _ICONS, _ICONS2
+from note_delegates import NoteRowDelegate, NoteSummaryDelegate
 
-_ICONS = qicons.noteIcons()
-_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui/icons'
-_ICONS = {
-    'type': {
-        'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
-        'comment': qicons.Icon(_iconpath+'/info.png'),
-        'todo':    qicons.Icon(_iconpath+'/todo.png')
-    },
-    'status': {
-        'unread': qicons.shotgun.rdy,
-        'read': qicons.shotgun.fin,
-        'ip': qicons.shotgun.ip,
-        'rev': qicons.shotgun.rev,
-        'apr': qicons.shotgun.apr,
-        'closed': qicons.shotgun.omt
-    }
-}
-_ICONS2 = {
-    'type': [
-        ('sticky',  'Sticky', qicons.Icon(_iconpath+'/sticky.png')),
-        ('comment', 'Info',   qicons.Icon(_iconpath+'/info.png')),
-        ('todo',    'ToDo',   qicons.Icon(_iconpath+'/todo.png'))
-    ],
-    'status': [
-        #('unread', 'Unread',      qicons.shotgun.rdy),
-        ('ready',   'Ready',        qicons.shotgun.rdy),
-        ('ip',     'In Progress', qicons.shotgun.ip),
-        ('rev',    'To Approval', qicons.shotgun.rev),
-        ('apr',    'Approved',    qicons.shotgun.apr),
-        ('apr',    'Rejected',    qicons.shotgun.rej),
-        ('closed', 'Closed',      qicons.shotgun.omt)
-    ]
-}
+
+class DateCell(qgrid_data.Cell): # from TaskCodeCell
+	_lazy = True
+	def set_data(self):
+		tm = time.time()
+		if self.value:
+			d = self.value
+			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
+		else:
+			self.value_display = ''
+		self.value_sort = self.value
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
 
 class AuthorDateSummary(qgrid_data.Cell):
 	_lazy = True
@@ -109,6 +87,10 @@ class ContentCell(qgrid_data.Cell):
 
 
 class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
+	def __init__(self, *args, **kwargs):
+		self._statuses = config_tasks.get_statuses('Note', '')
+		super(NoteIconCell, self).__init__(*args, **kwargs)
+
 	def set_data(self):
 		tm = time.time()
 
@@ -116,12 +98,19 @@ class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 		data = self._rowSourceData.get(code)
 		self.value = self.value_sort = self.value_display = data or ''
 		img = None
-		if code=='status' and self._rowSourceData['closed']:
+
+		# 3.0 nov 2017
+		"""
+				if code=='status' and self._rowSourceData['closed']:
 			img = _ICONS['status']['closed']
 		elif self.value:
 			if code=='status' and self.value != 'todo':
 				pass # no status on sticky and comment (for now)
 			img = _ICONS[code].get(self.value)
+		"""
+		if code=='status' and self._rowSourceData['status']:
+			if self._rowSourceData['status'] in self._statuses:
+				img = self._statuses[self._rowSourceData['status']].icon.QPixmap
 		if img:
 			self.pixmap = self.PIXMAP(img)
 
@@ -181,7 +170,7 @@ class ProjectEntityCell(EntityCell):
 		return self.value_display
 
 
-class NoteRowDelegate(qgrid_entities.IconTextDelegate):
+class __NoteRowDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
 	extraSpace = 10
 	extraSpaceLeft = 2
@@ -331,7 +320,7 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 class NoteSummaryCell(NoteIconCell):
 	pass
 
-class NoteSummaryDelegate(NoteRowDelegate):
+class __NoteSummaryDelegate(NoteRowDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(NoteSummaryDelegate, self).__init__(*args, **kwargs)

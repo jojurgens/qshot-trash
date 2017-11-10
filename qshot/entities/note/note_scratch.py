@@ -6,32 +6,32 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
+from qshot.entities.note import CSS
 
 def APP_save(self,
              id = None,
              link_type = NULL,
              link_ids = None,
-             subject = NULL,
-             content = NULL,
-             status = NULL,
-             step = NULL,
-             type = NULL,
-             author = NULL,
+             #subject = NULL,
+             #content = NULL,
+             #status = NULL,
+             #step = NULL,
+             #type = NULL,
+             #author = NULL,
              save_reply = False,
              auto_create_tasks  =  True,
              all_steps_hack = None,
              callback  =  None,
              refresh_context = True,
-             caller = ''):
+             caller = '', **kwargs):
 	if caller:
 		caller = " - caller: '%s'"
-
-	if save_reply:
-		self._log.debug(u'App save reply on note: %i%s' % (id,caller))
-	elif id:
-		self._log.debug(u'App save note: %i %s' %  (id,caller))
+	kwargs = dict((k,v) for k,v in kwargs.items() if v != NULL)
+	action = 'save reply' if save_reply else ('update note' if id else 'create note')
+	if action=='create note':
+		self.log.debug(u'App save new note%s' % caller)
 	else:
-		self._log.debug(u'App save new note%s' % caller)
+		self.log.debug(u'App %s on note: %i%s' % (action, id, caller))
 
 	import qshot # stupid Python
 	from qshot.sql.model import Reply, Note
@@ -39,9 +39,12 @@ def APP_save(self,
 
 	NOTE = None
 	SAVED_ENTITY = None
+
 	if save_reply:
+		if kwargs.keys() != 'content':
+			raise qshot.DebugError('raisin')
 		reply = Reply(code = str(dt.datetime.now()),
-				      content = content,
+				      content = kwargs['content'],
 				      author = qshot.LoggedInUser.name.capitalize())
 
 		NOTE = self.find_one(id, joinedload=['replies'])
@@ -52,79 +55,51 @@ def APP_save(self,
 			NOTE.replies
 		SAVED_ENTITY = NOTE
 
+		if callback:
+			callback(SAVED_ENTITY)
+
 		if not refresh_context:
 			# Oh man, if you have any idea how long it took to get all this to work...
 			reply_data = reply.extract()
 			self.context._append_reply_to_note(None, reply_data)
+		return SAVED_ENTITY
 	else:
-		creating_new = id is None
-		loc = locals()
-##		args = dict((x, loc[x]) for x in loc
-##			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack',
-##		                         'loc', 'SAVED_ENTITY', 'refresh_context', 'caller', 'link_ids',
-##		                         'auto_create_tasks', '_strip_step_from_subject'))
-		if link_ids: # If given link_ids create a new note
+		if id is None: # If given link_ids create a new note
 			##args[link_type.lower()+'s'] = link_ids
 			##args['subject'] = _strip_step_from_subject(self, args['subject'],
 			##                                           all_steps_hack)
 
 			#SAVED_ENTITY = api_note.create_note(**args)
-			CREATE_ARGS = dict(
-				subject        = _strip_step_from_subject(self, subject, all_steps_hack),
-				content        = content,
-				#author         = '',
-				#written_by     = '',
-				#data           = None,
-				#status         = '',
-				#closed         = False,
-				type           = type,
-				step           = step,
-				project        = self.context.project['_ID'],
-				#assets         = None,
-				#sequences      = None,
-				#shots          = None,
-				#takes          = None,
-				#versions       = None,
-				##movies         = None,
-				#assetfiles     = None,
-				#tasks          = None,
-				#
-				#ticket         = False,
-				auto_create_tasks = True, # project, shot, asset, task
-				commit = True)
+			CREATE_ARGS = kwargs.copy()
+			CREATE_ARGS = {
+				'subject': _strip_step_from_subject(self, kwargs['subject'],
+			                                        all_steps_hack),
+				'project': self.context.project['_ID'],
+				'auto_create_tasks': True, # project, shot, asset, task
+				'commit': True}
+
 			# Add entity we're creating note on - for example `shots`, `assets`
 			CREATE_ARGS[link_type.lower()+'s'] = link_ids
 
-			"""For example:
-			CREATE_ARGS = {'auto_create_tasks': True,
-			               'commit': True,
-			               'content': '',
-			               'project': {'code': ''},
-			               'step': None,
-			               'subject': u'asdasdasd',
-			               'type': 'todo',
-			               'versions': 18338}"""
-
 			# Do it!
 			SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
-			self._log.debug('api created note')
+			self.log.debug('api created note')
 		else:
-			args = locals().copy()
-			del(args['loc'])
-			SAVED_ENTITY = Note.find_one(Note.id==id)
-			for k, v in args.items():
-				if v is not qshot.NULL:
-					SAVED_ENTITY[k] = v
-			SAVED_ENTITY.commit()
-			self._log.debug('SqlAlchemy updated note')
-		NOTE = SAVED_ENTITY
+			print('UPDATE NOTE', kwargs)
+			SAVED_ENTITY = api_note.update_note(id, **kwargs)
+			print('updated note', [SAVED_ENTITY[k] for k in kwargs.keys()])
+
+		self.log.debug('SqlAlchemy updated note')
+		#NOTE = SAVED_ENTITY
 
 	if callback:
 		callback(SAVED_ENTITY)
 
 	if refresh_context:
-		notedata = NOTE.extract()
+		notedata = SAVED_ENTITY.extract()
 		self.set_context(self.context.entity, notedata)
+	else:
+		raise qshot.DebugError('why the fuck not')
 
 	return SAVED_ENTITY
 
@@ -153,152 +128,6 @@ def set_step_multi(menu, notes, step):
 	menu.signal_entitymenu_saved.emit(notes)
 
 
-def _set_step_button_icon(self, steps, current_step):
-	self.log.debug(current_step)
-	if not current_step:
-		self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())
-	else:
-		icons = [st.icon for st in steps if st.code == current_step['code']]
-		if icons:
-			self.gui.button_step.setIcon(icons[0].getQIcon())
-		else:
-			self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())
-
-class CopyPasteNote(object):
-	def __init__(self, widget):
-		self.widget = widget
-		slef._copied_note = None
-
-		#def _addCopyPasteButton(self):
-		#self._log.debug2('')
-		#widget = self.widget
-		gui = widget.gui
-
-		class CopyPasteMenu(QtGui.QMenu):
-			copy_note = QtCore.pyqtSignal()
-			paste_note = QtCore.pyqtSignal()
-			def __init__(self, parent):
-				super(CopyPasteMenu, self).__init__(parent)
-				qth.makeAction(self, 'Copy Note', slef.copy_note)
-				qth.makeAction(self, 'Paste as New Note', slef.paste_note)
-
-		slef.menu = CopyPasteMenu(widget)
-		slef.menu.copy_note.connect(slef.copy_note)
-		slef.menu.paste_note.connect(slef.paste_note)
-		gui.button_toolsMenu.setMenu(menu)
-		gui.button_toolsMenu.setFlat(True)
-		gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
-
-
-	def copy_note(slef):
-		#self._log.info('')
-		widget = slef.widget
-		gui = widget.gui
-		import socket
-		alvaro = socket.gethostname().lower() in ('sm05', 'stasjon70')
-
-		def do_it():
-			if not widget._note_values:
-				QtGui.QMessageBox.information(widget, 'Nope', 'No note selected',
-								              QtGui.QMessageBox.Ok)
-				return
-			slef._copied_note = {'subject': gui.f_subject_edit.text(),
-						         'content': gui.f_content_edit.toPlainText(),
-						         'type':   'todo',
-						         'author': qshot.LoggedInUser.name.capitalize(),
-						         'step':   gui.combo_step.get_value(),
-						         'attachments': widget._note_values['attachment']}
-
-			if gui.button_type_sticky.isChecked():
-				slef._copied_note['type'] = 'sticky'
-			elif gui.button_type_info.isChecked():
-				slef._copied_note['type'] = 'comment'
-
-			try:
-				clipboard = QtGui.QApplication.clipboard()
-				text = u'{subject}\n{content}'.format(**slef._copied_note)
-				clipboard.setText(text)
-			except:
-				if alvaro:
-					QtGui.QMessageBox.information(widget, 'Goddamn',
-										          'Tell Jo that the clipboard error ocurred',
-										          QtGui.QMessageBox.Ok)
-
-			from qshot import Path
-			copied_note = slef._copied_note.copy()
-			if copied_note['step'] and not isinstance(copied_note['step'], basestring):
-				# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
-				copied_note['step'] = copied_note['step'].code
-			pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
-				.write(copied_note, pickle=True)
-
-			check_paste = pastefile.read(pickle=True)
-			if check_paste != copied_note:
-				qshot.DEBUG['copy_note'] = copied_note
-				print('saved paste doesnt match copied note')
-		try:
-			do_it()
-		except Exception as err:
-			if alvaro:
-				qshot.lib.debug.show_stacktrace(widget, err)
-
-
-	def paste_note(slef):
-		#self._log.info('')
-		widget = slef.widget
-		gui = widget.gui
-
-		import qshot.sql.model as m # lazy import
-
-		def do_it():
-			from qshot import Path, DEBUG
-			debughack = []
-
-			paste = Path.gettempdir() / 'qshot_note_paste'
-			debughack.append(0)
-			if not paste.exists():
-				QtGui.QMessageBox.warning(widget, 'Paste what?',
-								          'Could not find any paste data',
-								          QtGui.QMessageBox.Ok)
-				return
-			data = paste.read(pickle=True)
-			debughack.append(1); DEBUG['paste_note']= locals()
-
-			import qshot.api.note as api_note
-			attachments = data.pop('attachments')
-			debughack.append(2); DEBUG['paste_note']=locals()
-
-			data[widget.linked_entity['entity_type'].lower()+'s'] = [widget.linked_entity]
-			debughack.append(3); DEBUG['paste_note']=locals()
-
-			note = api_note.create(**data)
-			debughack.append(4); DEBUG['paste_note']=locals()
-
-			m.Note.commit()
-			debughack.append(5); DEBUG['paste_note']=locals()
-
-			step = ''
-			if slef._copied_note:
-				step = slef._copied_note['step']
-			widget._reload_grid_after_save(True, note, step)
-			debughack.append(6); DEBUG['paste_note']=locals()
-
-			if attachments:
-				for att in attachments:
-					path = att[-1]['thumbnail_source']
-					widget._on_received_drop(path)
-					debughack.append(7); DEBUG['paste_note']=locals()
-
-			widget.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
-			debughack.append(8); DEBUG['paste_note']=locals()
-
-		try:
-			do_it()
-		except Exception as err:
-			qshot.lib.debug.show_stacktrace(widget, err)
-
-
-
 import qshot.qt.qthelpers as qth
 
 def form_isCreating(self, breakpoint=False):
@@ -317,15 +146,15 @@ def form_isEditing(self, breakpoint=False):
 	gui, note = self.gui, self.NoteApp.context.current_note
 
 	if not note:
-		if gui._row4_noteTextWidgets.isVisible():
+		if gui._row4_noteContent.isVisible():
 			raise Exception('fuck you')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
 		return False
 
 	if qth.getComboValue(gui.combo_state) in ('no_entity','no_note','no_visible'):
-		if gui._row4_noteTextWidgets.isVisible():
+		if gui._row4_noteContent.isVisible():
 			raise Exception('fuck you')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
 		return False
 
 	subject_gui  = gui.f_subject_edit.text()
@@ -338,11 +167,12 @@ def form_isEditing(self, breakpoint=False):
 	if note and (not _equal(subject_gui, subject_note)  \
 		         or not _equal(content_gui, content_note)):
 		gui.xx_label_dirty.setText('dirty')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid yellow;')
+		# When is this set?
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote2'])
 		return True
 	else:
 		gui.xx_label_dirty.setText('')
-		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
 		return False
 
 
