@@ -45,7 +45,7 @@ from qshot._timing import print_timing2 as PRTIME
 
 class SideBarGui(sidebar.SideBarGui):
 
-	def _addItems(self, seqlist_height=120):
+	def _addItems2017(self, seqlist_height=120):
 		self._debug2('')
 		DADDY = self.DADDY
 		self.boxes = DADDY.boxes

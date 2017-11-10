@@ -78,48 +78,52 @@ utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
 
+import qshot.ui.notes_sidebar_ui as ui
+class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 
-class SideBar(sidebar.SideBar):
-	page_type = 'Task'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
+##	def __init__(self, parent):
+##		self._parent = parent
+##		self.boxes = {}
 
-	def _addItems(self):
-		self._debug2('')
+	def parent(self):
+		return self.DADDY
+
+	def build(self):
+		self.setupUi(self.DADDY)
+		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
 
 		from qshot.qt.widgets.separator import Separator
-		layout = QtGui.QVBoxLayout(self)
-		self.gui.mainLayout.insertLayout(0, layout)
+##		layout = QtGui.QVBoxLayout(self)
+##		self.gui = self
+##		self.gui.mainLayout.insertLayout(0, layout)
 
-		Form = QtGui.QWidget()
-		import qshot.ui.notes_sidebar_ui as ui
-		self.gui = ui.Ui_Form()
-		self.gui.setupUi(Form)
-		layout.addWidget(Form)
-		self.gui.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
-		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
-		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.getQIcon())
+		self.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
+		self.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
+		self.pushButton_type_info.setIcon(qicons.qshot.info.getQIcon())
 
-		if config_gui.SCHEME=='motif':
-			for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
-			             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
-			             self.gui.pushButton_type_all, self.gui.pushButton_type_todo,
-			             self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
-				butt.setStyleSheet('')
+		for butt in (self.button_inBox, self.button_sentNotes, self.button_allNotes,
+		             self.checkBox_showClosedNotes, self.checkBox_activeProjectsOnly,
+		             self.pushButton_type_todo, self.pushButton_type_sticky, self.pushButton_type_info):
+			butt.clicked.connect(lambda: self.DADDY.sidebar_filters_changed.emit())
 
-
-		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
-		             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
-		             self.gui.pushButton_type_todo, self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
-			butt.clicked.connect(lambda: self.sidebar_filters_changed.emit())
-
-		for lineEdit in (self.gui.f_subject, self.gui.f_author, self.gui.f_project,
-		                 self.gui.f_link_code, self.gui.f_step):
+		for lineEdit in (self.f_subject, self.f_author, self.f_project,
+		                 self.f_link_code, self.f_step):
 			lineEdit.textEditDone.connect(
-			    lambda x: self.sidebar_filters_changed.emit())
+			    lambda x: self.DADDY.sidebar_filters_changed.emit())
 			if CONFIG.debug2.text_search_delay:
 				lineEdit.setDelay(1)
 				lineEdit.textEditedDelayed.connect(
-				    lambda x: self.sidebar_filters_changed.emit())
+				    lambda x: self.DADDY.sidebar_filters_changed.emit())
+
+	def _addItems2017(self):
+		raise qshot.DebugError('bah')
+
+
+class SideBar(sidebar.SideBar):
+	_guiClass = SideBarUi
+	page_type = 'Task'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
+
 
 
 	def getSidebarFilters(self, caller='?'):

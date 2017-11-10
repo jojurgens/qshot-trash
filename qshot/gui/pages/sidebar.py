@@ -58,10 +58,17 @@ class RowConfig(object):
 
 
 class SideBarGui(object): # this ain't no implementish
-	"""Gui building related methods - just to make the main SideBar class cleaner"""
+	"""Gui building related methods - just to make the main SideBar class
+	cleaner. This may be deprecated, and methods moved back into main SideBar
+	class again - or we should make this a full blown widget, while the SideBar
+	class is just the manager. It's pretty confusing as it is now - typical
+	half finished refactor mess.
+
+	See Note sidebar for example of building none-standard sidebar using a Qt
+	Designer ui file"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
-	def __init__(self, daddy):#, parent, _WIDGETNAMEX, config_page):
+	def __init__(self, daddy):
 		self.DADDY = daddy
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
@@ -92,7 +99,10 @@ class SideBarGui(object): # this ain't no implementish
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		DADDY._addItems()
+		if hasattr(self, '_addItems2017'):
+			self._addItems2017()
+		else:
+			self._addItems() # oh dear
 
 		self.customSearch = CustomSearchWidget(DADDY)
 		self.mainLayout.insertWidget(0, self.customSearch)
@@ -201,7 +211,9 @@ class SideBar(stateful.StatefulScrollArea):
 
 		filters = {'custom_search_filter': False}
 
-		customSearch = getattr(self.gui, 'customSearch')
+		customSearch = getattr(self.gui, 'customSearch', None)
+		if not customSearch:
+			return filters
 		if customSearch.checkBox.isChecked():
 			if customSearch.text().startswith('qshot://'):
 				filters.update({
