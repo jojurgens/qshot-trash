@@ -12,6 +12,7 @@ import qshot.configg.gui as config_gui
 
 if qshot.QSHOT_3:
 	import qshot.entities.qgrid_entities as qgrid_entities
+	import qshot.qgrid2.delegates_filmstrip as filmstrip
 else:
 	import qshot.entities.qgrid as qgrid_entities
 
@@ -68,6 +69,9 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
 
+		self._pen = QPen(QColor(100,100,100))
+		self._pen.setWidthF(0.4)
+
 
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
@@ -85,15 +89,10 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		if self.compact:
 			return
-		data = index.model().data(index, Qt.UserRole)
-
 		with PainterSaveRestore(painter):
 			#painter.setBrush(Qt.NoBrush)
-
 			x=100
-			pen = QPen(QColor('white'))
-			pen.setWidthF(0.2)
-			painter.setPen(pen)
+			painter.setPen(self._pen)
 
 			lines = []
 			rect = option.rect
@@ -338,3 +337,22 @@ class NoteSummaryDelegate(NoteRowDelegate):
 				             rightTextStart-25, 20, align,
 				             subject)
 		return rightTextOffset, rightTextStart
+
+
+class NoteThumbnailDelegate(filmstrip.FilmStripDelegate):
+	def __init__(self, *args, **kwargs):
+		super(NoteThumbnailDelegate, self).__init__(*args, **kwargs)
+		self._pen = QPen(QColor(100,100,100))
+		self._pen.setWidthF(0.4)
+
+	def drawGrid(self, painter, option, index, colConfigX,
+	             drawTopGridLine=False, drawBottomLine=False):
+		with PainterSaveRestore(painter):
+			painter.setPen(self._pen)
+
+			lines = []
+			rect = option.rect
+			x,y,r,b = rect.x(), rect.y(), rect.right(), rect.bottom()
+			#lines.append(QtCore.QLine(x, b, r, b))
+
+			painter.drawLine(QtCore.QLine(x, b, r, b))

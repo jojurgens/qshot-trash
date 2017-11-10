@@ -3,6 +3,7 @@ import qshot.config_tasks as config_tasks
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.entities.note.page.note_cell as note_cell
+import qshot.entities.note.page.note_delegates as note_delegates
 
 
 
@@ -14,7 +15,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		config = [
 		    (' ',               '',             'str',    False,    {'private':True}),
 			('id',              '',             'id',     False,    {}),
-		    ('thumbnail',       '',           'thumbnail',False,    {'width':63, 'hidden':True}),
+		    ('thumbnail',       '',           'thumbnail',False,    {'width':63, 'hidden':True,
+		                                                             'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
 			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
 		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell}),
 		    ('summary',         'Summary',      'str',    False,    {'cellClass': note_cell.NoteSummaryCell,
@@ -103,7 +105,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 					'hidden':   hide,
 				    'width':    _widths.get(code, 50)
 				}
-				if code not in ('thumbnail','summary'):
+				if 'cellDelegateClass' not in col:
 					col['cellDelegateClass'] = note_cell.NoteRowDelegate
 
 				if config:

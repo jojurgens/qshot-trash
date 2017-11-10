@@ -87,7 +87,9 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 					             Qt.AlignLeft | Qt.AlignTop,
 					             value)
 		painter.restore()
-		self.drawGrid(painter, option, index, colConfigX)
+		# No, dont!. This is already called by paintBackground, so we end up
+		# painting grid twice!
+		## self.drawGrid(painter, option, index, colConfigX)
 
 
 class __EntityCodeDelegate(qgrid_delegates.BaseDelegate):
