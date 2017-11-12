@@ -41,9 +41,11 @@ SHOW_DEBUG_WIDGETS = True
 
 class SideBarGui(sidebar.SideBarGui):
 	def build(self):
-		super(SideBarGui, self).build()
-		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
-			lambda text: self._searchTextChanged(text))
+		with BlockAppSignals('SideBarGui.build'):
+			super(SideBarGui, self).build()
+			self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
+				lambda text: self._searchTextChanged(text))
+
 
 	def _addItems2017(self):
 		self._debug2('')
