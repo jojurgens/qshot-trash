@@ -27,7 +27,7 @@ if TCNF['testScaling']:
 
 TEST_IMAGE = r"S:\pipeline\qshot_storage\thumbnails\Note\8\thumbnail_320.jpg"
 TEST_IMAGE2 = "S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
-TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
+TRANSPARENT = TEST_IMAGE2#"C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 REPLACE_IMAGE = False
 LOCAL_CACHE = False #if HOSTNAME in ('qlap01','knut'):
 
@@ -436,7 +436,7 @@ if 1:
 		if not cell.value or cell.value=='deferred':
 			filmstrip = {}
 			thumbnail = {'imageHeight': 135,
-						 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
+						 'path': TRANSPARENT,
 						 'sizes': [64, 128, 240, 320, 512, 720]}
 		else:
 			filmstrip = cell.value.get('filmstrip', {})
@@ -462,8 +462,8 @@ if 1:
 				if ___t:
 					tm = time.time()
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
-					.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-							*TCNF['quality'])
+				               .scaled(int(thumbOrigWidth/scaleFactor),
+				                       imageHeight, *TCNF['quality'])
 				if ___t:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
 
