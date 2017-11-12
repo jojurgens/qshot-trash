@@ -47,42 +47,39 @@ if 1:
 		                     'boxOrder': boxOrder},
 		             'conditions': guiFilters.pop('conditions'),
 		             'guiFilters': guiFilters}
-		#if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-		#	save[BOXNAMES.text_search] = self.SEARCH_FIELD_UGLY_HACK.text()
-	#
-		#for code, box in self.boxes.items():
-		#	guiValues = box.getGuiValues2019()
-		#	guiValues.pop('items',0)
-		#	save[code] = guiValues
-		#	#else:
-		#	#	box.saveBoxSettings('saveSidebarSettings_2019')
-		#	##except Exception as err:
-		#	##	print 'sidebar.saveSettings() ERROR: ' + repr(err)
+		##if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+		##	save[BOXNAMES.text_search] = self.SEARCH_FIELD_UGLY_HACK.text()
+		##
+		##for code, box in self.boxes.items():
+		##	guiValues = box.getGuiValues2019()
+		##	guiValues.pop('items',0)
+		##	save[code] = guiValues
+		##	#else:
+		##	#	box.saveBoxSettings('saveSidebarSettings_2019')
+		##	##except Exception as err:
+		##	##	print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings)
 
 		_printSettings('saveSidebarSettings_2019', settings)
 
-		#print 'project', save['guiFilters'][BOXNAMES.projects]
-		#print 'users  ',   save['guiFilters'][BOXNAMES.users]
-		#print 'status ', save['guiFilters'][BOXNAMES.status]
+		##print 'project', save['guiFilters'][BOXNAMES.projects]
+		##print 'users  ',   save['guiFilters'][BOXNAMES.users]
+		##print 'status ', save['guiFilters'][BOXNAMES.status]
 		return qsettings, settings
 
 	def restoreSidebarSettings_2019(self, caller=''):
-		QtGui.QApplication.instance().blockSignals(True)
-
-		#qsettings = QtCore.QSettings(*qshot.__id__)
 		settings = self.sidebarSettings()
 		_printSettings('restoreSidebarSettings_2019', settings)
 
 		self.gui.show_what.setShowType(settings['guiFilters'], blockSignals=False)
 		self.gui.show_what.setUserTasksOnly(settings['guiFilters'], blockSignals=True)
 
-		#self.show_what.show_my_tasks.setChecked(
-		#    settings['guiFilters'].get(BOXNAMES.user_tasks_only) or False)
-		#if settings['guiFilters'][BOXNAMES.shot_only]:
-		#	self.show_what
+		##self.show_what.show_my_tasks.setChecked(
+		##    settings['guiFilters'].get(BOXNAMES.user_tasks_only) or False)
+		##if settings['guiFilters'][BOXNAMES.shot_only]:
+		##	self.show_what
 
 		self._loadFilterBoxes(settings['guiFilters'],
 		                      caller='restoreSidebarSettings_2019',

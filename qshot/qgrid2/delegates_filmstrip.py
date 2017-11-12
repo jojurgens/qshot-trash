@@ -27,6 +27,7 @@ if TNEW:
 if ___t:
 	TIMING = qshot._timing.TIMING_DELEGATES['filmstrip']
 
+TRANS_ICON = qicons.gui.windows7_maximize
 
 class _PixmapThread(QtCore.QThread):
 	PENDING = []
@@ -102,7 +103,7 @@ class _FilmStripMixin(BaseDelegate):
 		else:
 			self._loadedPixmaps = {}
 
-		self._placeholderImage = QtImageClass(TEST_IMAGE2)
+		self._placeholderImage = QtImageClass(PLACEHOLDER_IMAGE)
 
 	# 02-07  - before crash
 	if qshot.qt.PIXMAP_THREAD:
@@ -236,7 +237,7 @@ class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
 
 		def __init__(self, parent, *args, **kwargs):
 			super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
-			self._placeholderImage = QtImageClass(TEST_IMAGE2)
+			self._placeholderImage = QtImageClass(PLACEHOLDER_IMAGE)
 
 	else:
 
@@ -265,7 +266,7 @@ class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
 			else:
 				self._loadedPixmaps = {}
 
-			self._placeholderImage = QtImageClass(TEST_IMAGE2)
+			self._placeholderImage = QtImageClass(PLACEHOLDER_IMAGE)
 
 			if self._emitDelayedSignal:
 				from qshot.qt.delayedSignalProxy import SignalProxy
@@ -446,11 +447,10 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self.editable = False
 		self._cachedColorsHtmlBox = None
 
-		transparent = qicons.gui.transparent
-		self._icons = {'status':      {None: transparent, '':transparent},
-		               'project_type':{None: transparent, '':transparent},  # project specific
-		               'technique':   {None: transparent, '':transparent},  # project specific
-		               'transparent': transparent,
+		self._icons = {'status':      {None: TRANS_ICON, '':TRANS_ICON},
+		               'project_type':{None: TRANS_ICON, '':TRANS_ICON},  # project specific
+		               'technique':   {None: TRANS_ICON, '':TRANS_ICON},  # project specific
+		               'transparent': TRANS_ICON,
 		               'black_1pix':  qicons.gui.black_1pix}
 
 
@@ -630,10 +630,10 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				                QtCore.QUrl('file:///'+icon), pixmap)
 
 				doc.addResource(QtGui.QTextDocument.ImageResource,
-				                QtCore.QUrl('file:///'+qicons.gui.transparent),
-				                qicons.gui.transparent.getQPixmap())
+				                QtCore.QUrl('file:///'+TRANS_ICON),
+				                TRANS_ICON.getQPixmap())
 				args['master_icon'] = '<img src=file:///%s> '%icon
-				args['spacer']      = '<img src="file:///%s" width=14> '%qicons.gui.transparent
+				args['spacer']      = '<img src="file:///%s" width=14> '%TRANS_ICON
 
 			text = ('{master_icon}{shot} {step}{spacer}<br>'
 			        '{spacer}{name}{spacer}').format(**args)
@@ -722,7 +722,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 
 
 class ImageDelegate(BaseDelegate):
-	_transparent_png = qicons.gui.transparent
+	_transparent_png = TRANS_ICON
 
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
@@ -842,10 +842,10 @@ QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
 
 TCNF = qshot.config.qt_thumbnail_config()
 
-TEST_IMAGE = r"S:\pipeline\qshot_storage2\thumbnails\Note\8\thumbnail_320.jpg"
-TEST_IMAGE2 = "S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
-TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
-#TRANSPARENT = TEST_IMAGE2
+TRANSPARENT = qicons.gui.transparent
+TEST_IMAGE = r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
+PLACEHOLDER_IMAGE = TRANSPARENT#r"S:\pipeline\qshot_storage\placeholders\gray_290.png"
+
 REPLACE_IMAGE = False
 LOCAL_CACHE = False
 LOCAL_HAKKEBAKKE_HACK = False

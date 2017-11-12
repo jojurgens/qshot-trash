@@ -3,7 +3,7 @@
 import datetime as dt
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, blockAppSignals
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
@@ -65,7 +65,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.TaskFilterBox')
 
-	_SHOW_DEBUG_WIDGETS = True
+	_SHOW_DEBUG_WIDGETS = False
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
 

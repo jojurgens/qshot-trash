@@ -4,7 +4,7 @@ import qshot
 from qshot.loggers import print_calls
 from _base import QueryRefactorError
 
-PRINT = True
+PRINT = False
 RAISE_DEBUG_HACK = True
 
 def RAISE_DEBUG(x):

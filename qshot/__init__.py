@@ -571,7 +571,7 @@ def _extract_thumbnail(entity, sql=False):
 			text = entity['_thumbnail']
 			if text.startswith('{') and text.endswith('}'):
 				data = eval(text)
-			else:
+			elif text not in ('','None'):
 				raise Exception('thumbnail')
 
 	# Moved from sql.base.extract_thumbnail

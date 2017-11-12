@@ -64,7 +64,7 @@ class ErrorLogger(object):
 		return result if return_all_data else result['uuid']
 
 	def report_message(self, message, level='info', extra_data=None,
-	                   request=None, payload_data=None):
+	                   request=None, payload_data=None, return_all_data=False):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
@@ -83,14 +83,14 @@ class ErrorLogger(object):
 		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
 		return result if return_all_data else result['uuid']
 
-if __name__=='__main__':
-	logger = ErrorLogger('Test')
-	logger.report_message('Hey there, Boogie Bear', level='info')
-
-	try:
-		billy_boing
-	except:
-		b = logger.report_exception()
+#if __name__=='__main__':
+#	logger = ErrorLogger('Test')
+#	logger.report_message('Hey there, Boogie Bear', level='info')
+#
+#	try:
+#		billy_boing
+#	except:
+#		b = logger.report_exception()
 
 
 def _list_pyfiles():
@@ -108,16 +108,10 @@ def _list_pyfiles():
 
 def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""
-	import traceback
-	#for t in traceback.extract_stack():
-	#	print t
-	if 'wingide' in traceback.extract_stack()[0][0].lower():
-		return
-
 	try:
-		if os.path.exists(r'C:\qvis22ten_pipeline\programfiles\WingIDE'):
+		if os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE'):
 			if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
-				os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
+				os.environ['WINGHOME']=r'C:\qvisten_pipeline\programfiles\WingIDE'
 				sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
 			import wingdbstub
 			wingdbstub.Ensure()
@@ -125,11 +119,11 @@ def wing(ignore_errors=True):
 			pth = r'C:/Program Files (x86)/Wing IDE 6.0'
 			if not os.path.exists(pth):
 				raise UserWarning('Wing IDE is not installed')
-			#os.environ['WINGHOME'] = pth
 
-			#os.environ['WINGHOME'] = pth
-			#os.environ['WINGDB_HOSTPORT'] = 'localhost:50005'
-			#print "os.environ['WINGHOME']: %s" % os.environ['WINGHOME']
+			##os.environ['WINGHOME'] = pth
+			##os.environ['WINGDB_HOSTPORT'] = 'localhost:50006'
+			##os.environ['WINGDB_ATTACHPORT'] = '50016'
+			##print "os.environ['WINGHOME']: %s" % os.environ['WINGHOME']
 
 			if not any(['Wing Ide' in x for x in sys.path]):
 				sys.path.append(pth)
@@ -139,7 +133,7 @@ def wing(ignore_errors=True):
 	except Exception as err:
 		if not ignore_errors and 'qshot-dev' not in __file__:
 			raise(err)
-		print('Connecting to Wing failed')
+		print('Connecting to Wing failed', repr(err))
 
 if __name__=='__main__':
 	wing()
@@ -256,13 +250,6 @@ def show_stacktrace(parent, err,
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
 
-##def literal_eval(node_or_string):
-##	"""
-##	Safely evaluate an expression node or a string containing a Python
-##	expression.  The string or node provided may only consist of the following
-##	Python literal structures: strings, numbers, tuples, lists, dicts, booleans,
-##	and None.
-##	"""
 
 
 def simple_traceback():
