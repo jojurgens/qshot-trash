@@ -37,10 +37,9 @@ if 1:
 		boxOrder = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
-			#if hasattr(itemAt, '_code'):
+			##if hasattr(itemAt, '_code'):
 			boxOrder.append(self.gui.accordion_widget.itemAt(i)._code)
-			#else:
-			#	print 'ERROR accordion save'
+			##else: print 'ERROR accordion save'
 
 		guiFilters = self.getSidebarFilters('saveSidebarSettings_2019')
 		settings =  {'gui': {'boxCollapse': collapse_state,

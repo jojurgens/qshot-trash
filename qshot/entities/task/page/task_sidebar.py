@@ -50,12 +50,9 @@ class SideBarGui(sidebar.SideBarGui):
 	def _addItems2017(self):
 		self._debug2('')
 		self.loading = False
-		try:
-			settings = self.get_saved_settings()
-			collapse = settings.get('collapse',{})
-		except Exception as err:
-			print 'task_sidebar.get_settings() FAIL:',repr(err)
-			settings, collapse = {}, {}
+
+		settings = self.SAVED_SETTINGS_2017
+		collapse = settings.get('collapse',{})
 
 		boxes = odict()
 		boxes[BOXNAMES.projects]    = (BOXNAMES.projects,   'Projects',     None, collapse.get(BOXNAMES.projects))
@@ -65,9 +62,7 @@ class SideBarGui(sidebar.SideBarGui):
 		boxes[BOXNAMES.steps_asset] = (BOXNAMES.steps_asset,'Asset Steps',  None, collapse.get(BOXNAMES.steps_asset))
 		boxes[BOXNAMES.steps_shot]  = (BOXNAMES.steps_shot, 'Shot Steps',   None, collapse.get(BOXNAMES.steps_shot))
 
-		box_order = settings.get('box_order', boxes.keys())
-
-		for code in box_order:
+		for code in settings.get('box_order', boxes.keys()):
 			code, title, height, boxCollapse  = boxes[code]
 			self._addBox(code, title, height, boxCollapse)
 
@@ -448,6 +443,14 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 	def __stuff(self): pass
 	# ==========================================================================
+
+
+	def sidebarSettings(self):
+		settings = super(SideBar, self).sidebarSettings()
+		if not sorted(settings.keys()) == ['conditions', 'gui', 'guiFilters']:
+			warnings.warn('Task Sidebar settings wrong format') # some error 2017-11-12
+			settings = {}
+		return settings
 
 	def saveSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr

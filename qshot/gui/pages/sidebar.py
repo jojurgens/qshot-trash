@@ -68,8 +68,9 @@ class SideBarGui(object): # this ain't no implementish
 	Designer ui file"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
-	def __init__(self, daddy):
+	def __init__(self, daddy, settings=None):
 		self.DADDY = daddy
+		self.SAVED_SETTINGS_2017 = settings
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
 		self.appx = qshot.core.connect_to_app2(self, daddy.appx, 'SideBarGui')
@@ -178,6 +179,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.boxes = {}
 		self.accordions = {}
 		self._debug_printing = False
+		self.SAVED_SETTINGS_2017 = self.sidebarSettings()
 
 		self._BUILDING = True
 		self.build()
@@ -191,7 +193,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 
-		self.gui = self._guiClass(self)
+		self.gui = self._guiClass(self, self.SAVED_SETTINGS_2017)
 		self.gui.build()
 
 		self.applySidebarSettings()
