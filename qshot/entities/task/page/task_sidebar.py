@@ -289,7 +289,7 @@ class SideBar(sidebar.SideBar):
 		super(SideBar, self).__init__(*args, **kwargs)
 
 	def _afterBuild(self):
-		with BlockAppSignals():
+		with BlockAppSignals('TaskSideBar._afterBuild'):
 			self._fillBoxesAfterBuild()
 			qth.addWidgetToolTips(self)
 
@@ -334,6 +334,9 @@ class SideBar(sidebar.SideBar):
 		# reset this, in case something goes wrong
 		if self.loading:
 			return
+		if BlockAppSignals._state:
+			return
+
 		self.loading = True
 		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
@@ -354,7 +357,8 @@ class SideBar(sidebar.SideBar):
 		self._debug('guiValues: %s' % guiValues)
 		self._debug('filters: %s' % filters)
 		self._debug('Load FilterBoxes')
-		self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+		with BlockAppSignals('FILTERS_CHANGED'):
+			self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
 		self.loading = False
 		if resize_boxes_after_load:
@@ -402,6 +406,10 @@ class SideBar(sidebar.SideBar):
 	def __load(self): pass
 	# ==========================================================================
 
+	def _loadBlocked(self, guiValues, caller, restoringSettings=False):
+		with BlockAppSignals('_loadBlocked'):
+			self._loadFilterBoxes(guiValues, caller, restoringSettings=restoringSettings)
+
 	def _loadFilterBoxes(self, guiValues, caller,
 	                     forceSavedValues=None, restoringSettings=False):
 		"""
@@ -413,11 +421,12 @@ class SideBar(sidebar.SideBar):
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
 		# We've already blocked signals on QApplication, so why does this keep getting called?
-		if BlockAppSignals._state and caller!='restoreSidebarSettings_2019':
-			print ' ==== Cancel SideBar.loadFilterBoxes ==='
-			return
+		#if BlockAppSignals._state and caller!='restoreSidebarSettings_2019':
+##		if self.loading and caller!='restoreSidebarSettings_2019':
+##			print ' ==== Cancel SideBar.loadFilterBoxes ==='
+##			return
 		print ' ** SideBar.loadFilterBoxes() start'
-		print '   # ' + '\n   # '.join(qshot.lib.debug.simple_traceback[-8:-1])
+		print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
 		assert forceSavedValues is None
 		self._debug2('')
@@ -471,6 +480,18 @@ class SideBar(sidebar.SideBar):
 	def restoreSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
 		scr.restoreSidebarSettings_2019(self, caller)
+
+	def setBookmark(self, guiFilters):
+		#settings = self.sidebarSettings()
+		#_printSettings('restoreSidebarSettings_2019', settings)
+		with BlockAppSignals('setBookmark'):
+			self.gui.show_what.setShowType(guiFilters)
+			self.gui.show_what.setUserTasksOnly(guiFilters)
+
+			self._loadFilterBoxes(guiFilters,
+				                  caller='setBookmark',
+				                  restoringSettings=True)
+			self._emit_filters_changed()
 
 
 	def applySidebarSettings(self):
@@ -597,6 +618,60 @@ class _DebugBox(QtGui.QWidget):
 ##		#               icon=qicons.icons.bookmark.QIcon)
 
 
+
+		with Layout(self, 'horizontal', 0) as self._lay3:
+			self.mainLayout.addLayout(self._lay3)
+			for name in ('Ku', 'So', 'Ass'):
+				qtw.PushButton(self, name,
+					           clicked=partial(self.set_bookmark, name),
+					           namedStyleSheet='greyButton2',
+					           parentLayout=self._lay3,
+					           objectName='bookmarkButton%s' % name)
+
+	def set_bookmark(self, name):
+		bookmarks = {
+	        'Ku': {'asset_only': False,
+	               'dates': {},
+	               'default_projects': False,
+	               'other_only': False,
+	               'project': [u'kutoppen', u'solan3'],
+	               'shot_only': False,
+	               'status': ['rdy', 'smhld', 'rev', 'rej'],
+	               'status_work_only': True,
+	               'steps_asset': ['design'],
+	               'steps_shot': [],
+	               'text_search': u'',
+	               'user_tasks_only': False,
+	               'users': [u'Are', u'Carl', u'Eva', u'Henrik']},
+	        'So': {'asset_only': False,
+	               'dates': {},
+	               'default_projects': False,
+	               'other_only': False,
+	               'project': [u'solan3'],
+	               'shot_only': False,
+	               'status': ['ip'],
+	               'status_work_only': True,
+	               'steps_asset': [],
+	               'steps_shot': ['comp'],
+	               'text_search': u'',
+	               'user_tasks_only': False,
+	               'users': [u'Alvaro', u'Torbjorn']},
+	        'Ass': {'asset_only': True,
+	                'dates': {},
+	                'default_projects': False,
+	                'other_only': False,
+	                'project': [u'kutoppen'],
+	                'shot_only': False,
+	                'status': ['rev', 'apr'],
+	                'status_work_only': True,
+	                'steps_asset': ['look'],
+	                'steps_shot': [],
+	                'text_search': u'',
+	                'user_tasks_only': False,
+	                'users': [u'Borja', u'Randi']}
+	    }
+		self.DADDY.setBookmark(bookmarks[name])
+
 	def reloadBox(self):
 		guiValues = sb_load.getGuiValues(self.DADDY, caller='reloadBox')
 		self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
@@ -645,14 +720,6 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = SearchField(self.sidebar)
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
-			bookmark1 = qtw.PushButton(self, 'Bookmark 1', namedStyleSheet='greyButton2')
-			bookmark2 = qtw.PushButton(self, 'Bookmark 1', namedStyleSheet='greyButton2')
-			bookmark1.clicked.connect(lambda: self.set_bookmark(1))
-			bookmark2.clicked.connect(lambda: self.set_bookmark(2))
-			self.sidebar.mainLayout.addWidget(bookmark1)
-			self.sidebar.mainLayout.addWidget(bookmark2)
-
-
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
 
@@ -661,13 +728,7 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			self.resize(245, 1040)
 			self.move(22,22)
 
-		def set_bookmark(self, x):
-			bookmarks = {
-				1: {},
-			}
-			self.sidebar.set_saved_filters(bookmarks[1])
-
 	Demo.launch(None, dark=True)
 
 if __name__ == '__main__':
-	_demo(SideBar)
+	_demo()
