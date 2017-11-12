@@ -264,6 +264,18 @@ def show_stacktrace(parent, err,
 ##	and None.
 ##	"""
 
+
+def simple_traceback():
+	import traceback
+	tb = [x for x in traceback.extract_stack()
+          if 'Wing IDE' not in x[0] and 'wingide' not in x[0]]
+	simpletrace = []
+	for x in tb: # x = tb[0]
+		filename = os.path.split(x[0])[-1].replace('.py','')
+		simpletrace.append('{filename} {line} {func}'
+	                       .format(filename=filename, line=x[1], func=x[2]))
+	return simpletrace
+
 def list_callable(filename, public_only=False, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	import ast

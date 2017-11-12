@@ -406,6 +406,13 @@ class SideBar(sidebar.SideBar):
 		changed, so that the content of that one remains the same.
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
+		# We've already blocked signals on QApplication, so why does this keep getting called?
+		if BlockAppSignals._state and caller!='restoreSidebarSettings_2019':
+			print ' ==== Cancel SideBar.loadFilterBoxes ==='
+			return
+		print ' ** SideBar.loadFilterBoxes() start'
+		print '   # ' + '\n   # '.join(qshot.lib.debug.simple_traceback[-8:-1])
+
 		assert forceSavedValues is None
 		self._debug2('')
 		tm = time.time()
