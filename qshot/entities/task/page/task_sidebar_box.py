@@ -218,7 +218,6 @@ class TaskFilterBox(QtGui.QFrame):
 		##	self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
-	#@blockAppSignals
 	def _loadGrid(self, blockSignals, processEvents):
 		self._debug('[%s] TaskFilterBox._loadGrid' % self.what)
 		assert blockSignals is False
@@ -413,7 +412,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		self.setHighlights()
 
-	@blockAppSignals
 	def setShowType(self, gui_values, blockSignals=False):
 		self._debug('')
 
@@ -427,7 +425,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.show_all.setChecked(True)
 
 
-	#@blockAppSignals
 	def setUserTasksOnly(self, gui_values, blockSignals=False):
 		self._debug('')
 		self.show_my_tasks.blockSignals(blockSignals)

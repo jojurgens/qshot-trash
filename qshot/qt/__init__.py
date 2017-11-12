@@ -190,15 +190,38 @@ def setPasteBuffer(command, force=False):
 		clipboard.setText(command)
 
 
-def blockAppSignals(func):
-	def wrapper(*args, **kwargs):
-		if not kwargs.get('blockSignals') is False:
-			QtGui.QApplication.instance().blockSignals(False)
-		res = func(*args, **kwargs)
-		if not kwargs.get('blockSignals') is False:
-			QtGui.QApplication.instance().blockSignals(True)
-		return res
-	return wrapper
+##def blockAppSignals(func):
+##	def wrapper(*args, **kwargs):
+##		if not kwargs.get('blockSignals') is False:
+##			QtGui.QApplication.instance().blockSignals(True)
+##		res = func(*args, **kwargs)
+##		if not kwargs.get('blockSignals') is False:
+##			QtGui.QApplication.instance().blockSignals(False)
+##		return res
+##	return wrapper
+
+
+class BlockAppSignals():
+	_state = False
+	def __init__(self, caller=''):
+		self.qapp = QtGui.QApplication.instance()
+		self.caller = caller
+
+	def __enter__(self):
+		if BlockAppSignals._state:
+			raise Exception('Already blocked by context')
+		if self.qapp.signalsBlocked():
+			raise Exception('Already blocked')
+		self.qapp.blockSignals(True)
+		BlockAppSignals._state = True
+
+	def __exit__(self, *args):
+		if not BlockAppSignals._state:
+			raise Exception('Signals already restored by contex')
+		if not self.qapp.signalsBlocked():
+			raise Exception('Signals not blocked')
+		self.qapp.blockSignals(False)
+		BlockAppSignals._state = False
 
 
 def isdeleted(widget):
