@@ -26,9 +26,8 @@ else:
 import qshot.api as api
 PROJECTCACHE = api.cache.ProjectCache()
 
-import qshot.loggers as loggers
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
 SHOW_DEBUG_WIDGETS = True
 
@@ -36,23 +35,15 @@ SHOW_DEBUG_WIDGETS = True
 # Loading functions moved to separate module for the time being
 import qshot.entities.task.page.task_sidebar_load as sb_load
 
-
-def __box_baseClass(): pass
-
-
 class TaskSidebarDelegate(delegates_base.BaseDelegate):
 
 	def paint(self, painter, option, index):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		super(TaskSidebarDelegate, self).paint(painter, option, index)
 
-		#self.paintBackground(painter, option, index, colConfigX)
-
 		rect = option.rect
-		x = rect.x() + rect.width() - 27
-
-		painter.drawText(x, rect.y()+2, 25, 20,
+		painter.drawText(rect.x() + rect.width() - 27,
+		                 rect.y()+2, 25, 20,
 				         Qt.AlignRight|Qt.AlignTop, str(rowDataX['count']))
 
 
@@ -63,7 +54,7 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_box_is_dirty = QtCore.Signal(bool)
 	signal_reloadBox = QtCore.Signal(str)
 
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.TaskFilterBox')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.TaskFilterBox')
 
 	_SHOW_DEBUG_WIDGETS = False
 	_colorOverrides2019 = {'rowLight': (50,50,50),
@@ -222,8 +213,6 @@ class TaskFilterBox(QtGui.QFrame):
 		self._debug('[%s] TaskFilterBox._loadGrid' % self.what)
 		assert blockSignals is False
 		##[x['code'] for x in self.records]
-		if blockSignals:
-			self.grid.vm.blockSignals(True)
 
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
@@ -232,9 +221,7 @@ class TaskFilterBox(QtGui.QFrame):
 			if processEvents:
 				QtGui.QApplication.processEvents()
 
-		if blockSignals:
-			self.grid.vm.blockSignals(False)
-##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
+		self.grid.vm.blockSignals(False)
 
 
 	def getBoxSelected(self): # move to daddy
@@ -370,7 +357,7 @@ def __boxes():pass
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.ShowWhatBoxes')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.ShowWhatBoxes')
 
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
 		self._debug('')
@@ -473,7 +460,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.StatusBox')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.StatusBox')
 
 	def build(self):
 		self._debug('')
@@ -501,10 +488,10 @@ class StatusBox(TaskFilterBox):
 
 
 class UserBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.UserBox')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.UserBox')
 
 class ProjectBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.ProjectBox')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.ProjectBox')
 
 	def loadBox(self, taskSidebarGuiValues, blockSignals):
 		self._debug('')
@@ -512,7 +499,7 @@ class ProjectBox(TaskFilterBox):
 
 
 class StepBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.StepBox')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.StepBox')
 
 
 class DateBox(QtGui.QWidget):
@@ -520,7 +507,7 @@ class DateBox(QtGui.QWidget):
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
 	signal_reloadBox = QtCore.Signal(str) # not in use
 
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.DateBox')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, parent, what, APPX):
 		super(DateBox, self).__init__(parent)
@@ -679,7 +666,7 @@ def __query(): pass
 
 
 class BuildBoxQuery(object):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.BuildBoxQuery')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.BuildBoxQuery')
 
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=True):#, projectnames):
 		assert '2' not in what

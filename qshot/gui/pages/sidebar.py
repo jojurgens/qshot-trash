@@ -103,7 +103,7 @@ class SideBarGui(object): # this ain't no implementish
 		if hasattr(self, '_addItems2017'):
 			self._addItems2017()
 		else:
-			self._addItems() # oh dear
+			self.DADDY._addItems() # oh dear
 
 		self.customSearch = CustomSearchWidget(DADDY)
 		self.mainLayout.insertWidget(0, self.customSearch)
@@ -153,6 +153,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _addItems(self):
+		raise qshot.DebugError('_addItems')
 		return self.gui._addItems()
 
 
@@ -184,7 +185,6 @@ class SideBar(stateful.StatefulScrollArea):
 		self._BUILDING = True
 		self.build()
 		self._BUILDING = False
-		#self.setStyleSheet('background-color:green')
 
 
 	def build(self):
@@ -203,7 +203,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _afterBuild(self):
 		pass
 
-	def __load_and_filters(): pass
+	def __load_and_filters(self): pass
 
 
 	def get_standard_filters(self, caller=''): # used by task_sidebar
@@ -263,7 +263,7 @@ class SideBar(stateful.StatefulScrollArea):
 		This must be implemented on a child class. Always returns ``None`` by default."""
 		return None
 
-	def __settings(): pass
+	def __settings(self): pass
 
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
@@ -285,7 +285,6 @@ class SideBar(stateful.StatefulScrollArea):
 		self.gui.refreshClearButtons()
 
 
-	#@qshot.catch_errors
 	def saveSidebarSettings_2019(self): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._debug('')
@@ -325,7 +324,8 @@ class SideBar(stateful.StatefulScrollArea):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
-	def __signals(): pass
+
+	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar
 		self._debug('')

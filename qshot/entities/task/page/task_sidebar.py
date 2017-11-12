@@ -2,7 +2,9 @@
 import os, sys, time
 import datetime as dt
 import itertools
+from functools import partial
 import pprint
+import warnings
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -31,15 +33,19 @@ import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as sb_load
 from qshot.entities.task.page import BOXNAMES
 
-import qshot.loggers as loggers
+import qshot.loggers as _loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 MYTASKS_ONLY = True
-SHOW_DEBUG_BUTTON = True
+SHOW_DEBUG_BOX = False
 
 
 class SideBarGui(sidebar.SideBarGui):
+	def __init__(self, *args, **kwargs):
+		super(SideBarGui, self).__init__(*args, **kwargs)
+		isinstance(self.DADDY, SideBar)
+
 	def build(self):
 		with BlockAppSignals('SideBarGui.build'):
 			super(SideBarGui, self).build()
@@ -74,7 +80,7 @@ class SideBarGui(sidebar.SideBarGui):
 			acc.setMinimumWidth(210)
 			acc.setMaximumWidth(210)
 
-		if SHOW_DEBUG_BUTTON:
+		if SHOW_DEBUG_BOX:
 			self._debugBox = _DebugBox(self.DADDY)
 			self._debugBox.setMaximumWidth(210)
 			self.mainLayout.addWidget(self._debugBox)
@@ -135,8 +141,6 @@ class SideBarGui(sidebar.SideBarGui):
 			self.accordions[code].clear_selection.connect(BOX.listWidget.clearSelection)
 			BOX.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
 
-
-	# gui
 	def _addClearFilterButton(self):
 		self._debug2('')
 		DADDY = self.DADDY
@@ -145,7 +149,7 @@ class SideBarGui(sidebar.SideBarGui):
 		                   objectName = self.DADDY.objectName()+'/clearFiltersButton',
 		                   namedStyleSheet = 'blueButton',
 		                   APPX = self.appx,
-		                   clicked = lambda *x: self.clearSidebarFilters(),
+		                   clicked = lambda *x: self.clearGuiFilters(),
 		                   visible = False)
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
@@ -230,15 +234,7 @@ class SideBarGui(sidebar.SideBarGui):
 				       clicked=DADDY.restoreSidebarSettings_2019,
 		               namedStyleSheet='greyButton2')
 
-		#for i in range(1,6):
-		#	qtw.PushButton(DADDY, str(i), parentLayout=lay2, fixedSize=(25,25),
-		#	               clicked=self.restoreSidebarSettings_2019)
-		#qtw.PushButton(DADDY, '', parentLayout=lay2, fixedSize=(25,30),
-		#               icon=qicons.icons.bookmark.QIcon)
 
-
-
-	# gui
 	def _setClearButtonVisibility(self, forceVisible=False):
 		#self._debug3('')
 		assert isinstance(forceVisible, bool), TypeError('bool')
@@ -248,7 +244,6 @@ class SideBarGui(sidebar.SideBarGui):
 			defaultFilters = self.DADDY.hasDefaultFilters()
 			self.clearFiltersButton.setVisible(not defaultFilters)
 
-	# gui
 	def _showAccordionClearButton(self, accordion, state):
 		#self._debug3('')
 		if isinstance(accordion, basestring):
@@ -258,7 +253,6 @@ class SideBarGui(sidebar.SideBarGui):
 			accordion.repaint()
 
 	def _searchTextChanged(self, text, set_clear_filters_button=True):
-		#self._debug3('')
 		if text:
 			if set_clear_filters_button:
 				self._setClearButtonVisibility(forceVisible=True)
@@ -266,14 +260,14 @@ class SideBarGui(sidebar.SideBarGui):
 			if set_clear_filters_button:
 				self._setClearButtonVisibility()
 
-
 	def clearGuiFilters(self, *x):
 		self._debug('')
 		for name, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
 		self._searchTextChanged('', set_clear_filters_button=False)
-		self.DADDY.FILTERS_CHANGED('clearSidebarFilters', True)
+		self.DADDY.FILTERS_CHANGED('clearSidebarFilters',
+		                           resize_boxes_after_load=True)
 
 	def clear(self):
 		raise NotImplemented('use clearGuiFilters')
@@ -282,7 +276,7 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(Task)')
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.SideBar(Task)')
 
 	def __init__(self, *args, **kwargs):
 		self.loading = False
@@ -436,12 +430,12 @@ class SideBar(sidebar.SideBar):
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
 		print ' ** SideBar.loadFilterBoxes() start'
-		print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
+		#print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
 		assert forceSavedValues is None
+		forceSavedValues = forceSavedValues or {}
 		self._debug2('')
 		tm = time.time()
-		forceSavedValues = forceSavedValues or {}
 		for k in self.boxes.keys():
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
@@ -451,9 +445,9 @@ class SideBar(sidebar.SideBar):
 				if caller == k:
 					# Current box is the one that requested the load. We won't
 					# update it, so that its contents remain unchanged
+					# Todo: Should still fetch count for each item in list
 					##if k in forceSavedValues:
 					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
-					#else:
 					pass
 				else:
 					self.boxes[k].loadTaskBox(guiValues, restoringSettings=restoringSettings)
@@ -484,6 +478,7 @@ class SideBar(sidebar.SideBar):
 		save_text = pprint.pformat(save)
 		self.setToolTip(save_text)
 		print save_text
+		self.SAVED_SETTINGS_2017 = save
 		return qsettings, save
 
 	def restoreSidebarSettings_2019(self, caller=''):
@@ -531,6 +526,7 @@ class Layout(object):
 			self._layout = QtGui.QVBoxLayout(self._parent)
 		else:
 			self._layout = QtGui.QHBoxLayout(self._parent)
+
 		if isinstance(self._contentsMargins, int):
 			m = self._contentsMargins
 			self._layout.setContentsMargins(m, m, m, m)
@@ -545,37 +541,32 @@ class Layout(object):
 class _DebugBox(QtGui.QWidget):
 	def __init__(self, parent):
 		super(_DebugBox, self).__init__(parent)
-		self.setStyleSheet('background-color:brown')
+		##self.setStyleSheet('background-color:brown')
 		DADDY = self.DADDY = parent
 
 		with Layout(self, 'vertical', 0) as self.mainLayout:
 			self.setLayout(self.mainLayout)
 
-			with Layout(self, 'horizontal', 0) as self._lay1:
+			with Layout(None, 'horizontal', 0) as self._lay1:
 				self.mainLayout.addLayout(self._lay1)
 
 				self._debug_printing = QtGui.QCheckBox('Print')
 				self._debug_printing.clicked[bool].connect(self.set_debug_printing)
 				self._lay1.addWidget(self._debug_printing)
 
-
 				import qshot.lib.debug as libdebug
 				libdebug.build_reload_button(DADDY, self._lay1)
 				libdebug.build_wing_button(DADDY, self._lay1)
 
-				def printTiming():
-					import qshot._timing
-					qshot._timing.printTiming2016(None)
-
 				timingButton = qtw.PushButton(DADDY, '',
-					                          clicked = printTiming,
+					                          clicked = self.printTiming,
 					                          icon = qicons.qshot.shot_retime.QIcon,
 					                          tip = 'Timing',
 					                          fixedSize = (20,20),
 					                          parentLayout = self._lay1,
 					                          namedStyleSheet='greyButton2')
 
-			with Layout(self, 'horizontal', 0) as self._lay2:
+			with Layout(None, 'horizontal', 0) as self._lay2:
 				self.mainLayout.addLayout(self._lay2)
 
 				self._reloadButton = qtw.PushButton(DADDY, 'Reload',
@@ -677,7 +668,11 @@ class _DebugBox(QtGui.QWidget):
 		for box in self.DADDY.boxes.values():
 			box._debug_printing = state
 
-def _demo(sidebar_class=SideBar, **kwargs):
+	def printTiming(self):
+		import qshot._timing
+		qshot._timing.printTiming2016(None)
+
+def _demo():
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
 
@@ -703,13 +698,13 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			uglySearchWidgetHack = SearchField(self)
-			self.sidebar = sidebar_class(self,
-						                 APPX = appSb2019,
-			                             SEARCH_FIELD_UGLY_HACK = uglySearchWidgetHack,
-						                 config_page={'projectname':
-						                              'test', 'name':'sidebarDemo',
-						                              'config_global': settings,
-						                              'page_type':'sidebarDemo',})
+			self.sidebar = SideBar(self,
+			                       APPX = appSb2019,
+			                       SEARCH_FIELD_UGLY_HACK = uglySearchWidgetHack,
+			                       config_page={'projectname':
+			                                    'test', 'name':'sidebarDemo',
+			                                    'config_global': settings,
+			                                    'page_type':'sidebarDemo',})
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 

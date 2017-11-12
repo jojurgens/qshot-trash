@@ -9,11 +9,11 @@ PROJECTCACHE = api.cache.ProjectCache()
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-import qshot.loggers as loggers
-_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
+import qshot.loggers as _loggers
+_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 
-def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
-	SELF._info('[%s] FIND' % SELF.what)
+def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
+	SELF._log.info('[%s] FIND' % SELF._what)
 
 	"""
 	``filters`` is kind of a mess, containing both actual filters and
@@ -102,7 +102,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 		        .append(['link_type', 'is', 'Shot'])
 
 	# restrict to active projects hack
-	# Double check site specific settings here - ie Animando
+	# Double check site specific settings here - eg Animando
 	filters['conditions']['conditions'].append(
 			    ['projectname','is', restrict_to_active_projects()])
 
@@ -115,13 +115,15 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                               % SELF.parent_box.__class__.__name__))
 	# this included exclude_omitted = False -  why would we do that?
 
-	SELF._debug("[%s] FIND - api.find('Task', **args)" % what)
+	self._log.debug("[%s] FIND - api.find('Task', **args)" % what)
 	query_result = api.find('Task', **args)
 
-	if SELF._debug_printing:
+	if self._log.debug_printing:
 		print '-'*100
-		print '#BuildBoxQuery.find - %s:' % what
+		print '#BuildBoxQuery.find  %s' % what
 		query_result.print_query()
+	else:
+		print '     # BuildBoxQuery.find %s - ' % what,
 
 	entitylist = query_result.execute(map_to_entity=False)
 	result = SELF._cleanup_results(entitylist)

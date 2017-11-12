@@ -562,6 +562,7 @@ class Gui(object):
 			qapp.exec_()
 	"""
 	def _GUI_exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
+		# MOre or less deprecated. Some guis/apps stil use it but not main Qshot app
 		if not self.app.window:
 			raise RuntimeError('gui not built')
 

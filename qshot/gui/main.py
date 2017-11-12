@@ -1022,7 +1022,7 @@ class PageLoader(object):
 
 ROLLBAR = False
 def main():
-	import manage
+	import qshot.gui.manage as manage
 	app, gui = manage.launch(None, _splashscreen)
 	_qapp.exec_()
 

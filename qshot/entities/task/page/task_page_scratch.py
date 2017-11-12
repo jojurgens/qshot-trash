@@ -1,4 +1,4 @@
-from qshot.qt import QtCore, QtGui, Qt, blockAppSignals
+from qshot.qt import QtCore, QtGui, Qt
 COLORS = {'light': {
     'grey':               QtGui.QColor(70,70,70),
     'text':               QtGui.QColor(20,20,20),
@@ -21,7 +21,7 @@ COLORS = {'light': {
 if 1:
 	import pprint
 	import qshot
-	from qshot.qt import QtCore, QtGui, Qt, blockAppSignals
+	from qshot.qt import QtCore, QtGui, Qt
 	from qshot.entities.task.page import BOXNAMES
 
 
