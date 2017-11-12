@@ -273,10 +273,10 @@ class SideBarGui(sidebar.SideBarGui):
 			box.clearSelection(blockSignals=True)
 		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
 		self._searchTextChanged('', set_clear_filters_button=False)
-		self.FILTERS_CHANGED('clearSidebarFilters', True)
+		self.DADDY.FILTERS_CHANGED('clearSidebarFilters', True)
 
 	def clear(self):
-		raise NotImplemented('use clearSidebarFilters')
+		raise NotImplemented('use clearGuiFilters')
 
 
 class SideBar(sidebar.SideBar):
@@ -289,33 +289,13 @@ class SideBar(sidebar.SideBar):
 		super(SideBar, self).__init__(*args, **kwargs)
 
 	def _afterBuild(self):
-		with BlockAppSignals('TaskSideBar._afterBuild'):
-			self._fillBoxesAfterBuild()
-			qth.addWidgetToolTips(self)
-
-	def _fillBoxesAfterBuild(self):
-		#filters = self.get_filters('TaskSideBar.build')
-		self._debug('')
-		settings = self.sidebarSettings()
-		if settings.get('guiFilters'):
-			self.restoreSidebarSettings_2019('_fillBoxesAfterBuild')
+		#with BlockAppSignals('TaskSideBar._afterBuild'):
+		#self._fillBoxesAfterBuild()
+		if self.SAVED_SETTINGS_2017.get('guiF2ilters'):
+			self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
 		else:
-			guiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
-
-			# This is initial load, so we dont expect anything to be selected.
-			# We might be deprecating passing of gui_values. but need to test first
-			for k,v in guiValues.items():
-				if k not in (BOXNAMES.default_projects, BOXNAMES.work_only, BOXNAMES.user_tasks_only):
-					assert not v
-
-			for k, box in self.boxes.items():
-				if isinstance(box, taskbox.TaskFilterBox):
-					self._debug2("call load on box '%s'" % k)
-					box.loadTaskBox(guiValues)
-					self._debug2("finished load on box '%s'" % k)
-
-		self.gui._setBoxHeightsFromContent('build')
-		self._debug('task-SideBar.build done')
+			self.loadDefaults()
+			#qth.addWidgetToolTips(self)
 
 
 	def __getattr__(self, key):
@@ -406,9 +386,44 @@ class SideBar(sidebar.SideBar):
 	def __load(self): pass
 	# ==========================================================================
 
-	def _loadBlocked(self, guiValues, caller, restoringSettings=False):
-		with BlockAppSignals('_loadBlocked'):
-			self._loadFilterBoxes(guiValues, caller, restoringSettings=restoringSettings)
+	def loadDefaults(self):
+		stupidDefaults = {'asset_only': False,
+		                  'dates': {},
+		                  'default_projects': False,
+		                  'other_only': False,
+		                  'project': [],
+		                  'shot_only': False,
+		                  'status': [],
+		                  'status_work_only': True,
+		                  'steps_asset': [],
+		                  'steps_shot': [],
+		                  'text_search': '',
+		                  'user_tasks_only': True,
+		                  'users': []}
+		with BlockAppSignals('TaskSideBar.loadDefaults'):
+			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
+		self.gui._setBoxHeightsFromContent('loadDefaults')
+		self._debug('task-SideBar.build done')
+		self._emit_filters_changed()
+
+
+	def loadBookmark(self, guiFilters):
+		#settings = self.sidebarSettings()
+		#_printSettings('restoreSidebarSettings_2019', settings)
+		with BlockAppSignals('loadBookmark'):
+			self.gui.show_what.setShowType(guiFilters)
+			self.gui.show_what.setUserTasksOnly(guiFilters)
+
+			self._loadFilterBoxes(guiFilters,
+				                  caller='loadBookmark',
+				                  restoringSettings=True)
+
+		self.gui._setBoxHeightsFromContent('build')
+		self._emit_filters_changed()
+
+##	def _loadBlocked(self, guiValues, caller, restoringSettings=False):
+##		with BlockAppSignals('_loadBlocked'):
+##			self._loadFilterBoxes(guiValues, caller, restoringSettings=restoringSettings)
 
 	def _loadFilterBoxes(self, guiValues, caller,
 	                     forceSavedValues=None, restoringSettings=False):
@@ -420,11 +435,6 @@ class SideBar(sidebar.SideBar):
 		changed, so that the content of that one remains the same.
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
-		# We've already blocked signals on QApplication, so why does this keep getting called?
-		#if BlockAppSignals._state and caller!='restoreSidebarSettings_2019':
-##		if self.loading and caller!='restoreSidebarSettings_2019':
-##			print ' ==== Cancel SideBar.loadFilterBoxes ==='
-##			return
 		print ' ** SideBar.loadFilterBoxes() start'
 		print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
 
@@ -476,22 +486,8 @@ class SideBar(sidebar.SideBar):
 		print save_text
 		return qsettings, save
 
-
-	def restoreSidebarSettings_2019(self, caller=''): # Box2
-		import qshot.entities.task.page.task_page_scratch as scr
-		scr.restoreSidebarSettings_2019(self, caller)
-
-	def setBookmark(self, guiFilters):
-		#settings = self.sidebarSettings()
-		#_printSettings('restoreSidebarSettings_2019', settings)
-		with BlockAppSignals('setBookmark'):
-			self.gui.show_what.setShowType(guiFilters)
-			self.gui.show_what.setUserTasksOnly(guiFilters)
-
-			self._loadFilterBoxes(guiFilters,
-				                  caller='setBookmark',
-				                  restoringSettings=True)
-			self._emit_filters_changed()
+	def restoreSidebarSettings_2019(self, caller=''):
+		self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
 
 
 	def applySidebarSettings(self):
@@ -670,7 +666,7 @@ class _DebugBox(QtGui.QWidget):
 	                'user_tasks_only': False,
 	                'users': [u'Borja', u'Randi']}
 	    }
-		self.DADDY.setBookmark(bookmarks[name])
+		self.DADDY.loadBookmark(bookmarks[name])
 
 	def reloadBox(self):
 		guiValues = sb_load.getGuiValues(self.DADDY, caller='reloadBox')

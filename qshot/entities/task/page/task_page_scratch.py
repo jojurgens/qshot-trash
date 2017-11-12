@@ -68,22 +68,22 @@ if 1:
 		##print 'status ', save['guiFilters'][BOXNAMES.status]
 		return qsettings, settings
 
-	def restoreSidebarSettings_2019(self, caller=''):
-		settings = self.sidebarSettings()
-		_printSettings('restoreSidebarSettings_2019', settings)
-
-		self.gui.show_what.setShowType(settings['guiFilters'], blockSignals=False)
-		self.gui.show_what.setUserTasksOnly(settings['guiFilters'], blockSignals=True)
-
-		##self.show_what.show_my_tasks.setChecked(
-		##    settings['guiFilters'].get(BOXNAMES.user_tasks_only) or False)
-		##if settings['guiFilters'][BOXNAMES.shot_only]:
-		##	self.show_what
-
-		self._loadFilterBoxes(settings['guiFilters'],
-		                      caller='restoreSidebarSettings_2019',
-		                      #blockSignals=True,
-		                      restoringSettings=True)
+##	def restoreSidebarSettings_2019(self, caller=''):
+##		settings = self.sidebarSettings()
+##		_printSettings('restoreSidebarSettings_2019', settings)
+##
+##		self.gui.show_what.setShowType(settings['guiFilters'], blockSignals=False)
+##		self.gui.show_what.setUserTasksOnly(settings['guiFilters'], blockSignals=True)
+##
+##		##self.show_what.show_my_tasks.setChecked(
+##		##    settings['guiFilters'].get(BOXNAMES.user_tasks_only) or False)
+##		##if settings['guiFilters'][BOXNAMES.shot_only]:
+##		##	self.show_what
+##
+##		self._loadFilterBoxes(settings['guiFilters'],
+##		                      caller='restoreSidebarSettings_2019',
+##		                      #blockSignals=True,
+##		                      restoringSettings=True)
 
 	def _printSettings(name, settings):
 		return
