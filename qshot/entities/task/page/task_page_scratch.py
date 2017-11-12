@@ -69,7 +69,6 @@ if 1:
 		#print 'status ', save['guiFilters'][BOXNAMES.status]
 		return qsettings, settings
 
-	#@blockAppSignals
 	def restoreSidebarSettings_2019(self, caller=''):
 		QtGui.QApplication.instance().blockSignals(True)
 
@@ -89,9 +88,6 @@ if 1:
 		                      caller='restoreSidebarSettings_2019',
 		                      #blockSignals=True,
 		                      restoringSettings=True)
-
-		QtGui.QApplication.instance().blockSignals(False)
-		self.FILTERS_CHANGED('restoreSidebarSettings_2019')
 
 	def _printSettings(name, settings):
 		return

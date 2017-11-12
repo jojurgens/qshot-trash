@@ -283,8 +283,9 @@ class SideBar(sidebar.SideBar):
 		super(SideBar, self).__init__(*args, **kwargs)
 
 	def _afterBuild(self):
-		self._fillBoxesAfterBuild()
-		qth.addWidgetToolTips(self)
+		with BlockAppSignals():
+			self._fillBoxesAfterBuild()
+			qth.addWidgetToolTips(self)
 
 	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
