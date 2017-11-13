@@ -71,8 +71,16 @@ For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
 	print '-'*80
 	return False
 
+def snapshot():
+	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
+	import qshot.apps.snapshot.snapshot as snapshot
+	snapshot.main(sys.argv[2])
+	
 def main():
 	print sys.argv
+	if sys.argv[1] == 'snapshot':
+		snapshot()
+		return
 	if len(sys.argv)==1:
 		arg = 'gui'
 	else:

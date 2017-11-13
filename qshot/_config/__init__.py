@@ -126,7 +126,7 @@ JODEV = os.getenv('username').lower()=='jo'
 
 class devoptions:
 	TEXT_SEARCH_DELAY = None
-	OMINIBAR_SHOTSEARCH =  JODEV
+	OMINIBAR_SHOTSEARCH =  False
 	CREATE_TAKE_REFACTOR = False
 	NOTE_REDESIGN = False
 	RV_FULLSCREEN = False

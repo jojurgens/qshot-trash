@@ -43,7 +43,9 @@ NEW CANDIDATE PAGE!
 * Dont die when trying to group on none-existing column. Port to Qgrid 2
 * SQL: Session - moved trash and test functions to _session_trash.py
 * qtwidgets.Label - pass text or value
-* 2.6.9 NOTE: Don't limit text length on email comment (Eva request); add current user to list of recipients (Are request)
+* 2.6.9 NOTE:
+  - Don't limit text length on email comment (Eva request)
+  - Add current user to list of recipients (Are request)
 * Moved and repaired qshot_command.py - deleted gui/MAIN.bat
 * Separated VERSION.txt and CHANGELOG.txt. Fixed setting qshot.__version__
 * Moved kill_pyc, touch, touch_all, obfuscate to scripts/debug

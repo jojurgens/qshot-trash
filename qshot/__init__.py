@@ -537,7 +537,6 @@ class LoggedInUser(object):
 	elif HOSTNAME.lower()=='adnoctum':
 		_USERNAME = 'eva'
 
-
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
 
@@ -547,18 +546,65 @@ class LoggedInUser(object):
 	_USER = None
 
 	def _get_username(cls):
+		# This is insanely stupid, we've split the username so that
+		# firstname.lastname is shown as firstname only, but that goes straight
+		# down the drain the moment we have more than one user with the same
+		# firstname. Cannot fix that right here, as it will mess up wherever
+		# `username` is set in db, so only fix for those people we know about where
+		# this is an issue
+		"""
+users = User.find(User.shortname.like('%.%'), User.login!=None, User.login!='')
+
+for usr in users:
+	print usr.shortname, usr.login
+
+Christian m. Christian.Enger
+David.b David.Beer
+Henrik.Dyrkorn Henrik.Dyrkorn
+Jonas.r jonas.ny
+Kristian.w Kristian.Wangen
+Kristian.k Kristian.Karijord
+Marius.j Marius.Jacobsen
+M@rius.s marius
+Morten.l morten.lund.hansen
+Morten.S morten.s
+Ola.Haldor Ola.Haldor
+Stig.s Stig.Saxegaard
+Svein.Otto Svein.Otto.Vesteng
+		"""
+##		if cls._USERNAME in ('kristian','david','espen'):
+##			#return cls.user.shortname
+##		else:
+##			return cls._USERNAME
+		# Damnit, completely broke Qshot here for a few people
+		loginname = USERNAME
+		if USERNAME == 'kristian':#,'david','espen'):
+			return "Kristian.k"
+		if cls._USERNAME == 'david':#,'david','espen'):
+			return "David.b"
 		return cls._USERNAME
+
 	_get_username=classmethod(_get_username)
 
 	def _get_user(cls):
 		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
 			from qshot.sql.model import User
-			users = User.find(User.shortname==cls._USERNAME)
-			if len(users)==1:
-				cls._USER = sdict(users[0].extract())
-			else:
-				cls._USER = None
-				raise Exception("No user named '%s' exists" % cls._USERNAME)
+			from qshot.sql.model import User
+			_os_user = _os.getenv('USERNAME', _os.getenv('USER'))
+			users = User.find(User.login==_os_user)
+			if not users:
+				users = User.find(User.shortname==cls._USERNAME)
+			if not users:
+				# @340948
+				# Eh.... something happened that made Qshot fail on startup if
+				# NO user can be found. Just fixing this for now with an
+				# <Unknown User> record
+				users = User.find(User.shortname=='Unknown User')
+			##if len(users)==1:
+			cls._USER = sdict(users[0].extract())
+			##else:
+			##	cls._USER = None
+			##	raise Exception("No user named '%s' exists" % cls._USERNAME)
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
@@ -820,7 +866,9 @@ def _extract_thumbnail(entity, sql=False):
 
 		if not data:
 			text = entity['_thumbnail']
-			if text.startswith('{') and text.endswith('}'):
+			if text in ('',None,'None'):
+				return {}
+			elif text.startswith('{') and text.endswith('}'):
 				data = eval(text)
 			else:
 				raise Exception('thumbnail')
@@ -843,3 +891,6 @@ def _extract_thumbnail(entity, sql=False):
 #		_sys.path.append('c:/qvisten_pipeline/qshot/external')
 #		import rollbar
 #	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
+
+if __name__=='__main__':
+	LoggedInUser.name

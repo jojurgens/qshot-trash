@@ -98,6 +98,7 @@ class UserListMenu(QtGui.QMenu):
 		users2 = [x for x in users if not x['assign_tasks']]
 		users = users1 + [None] + users2
 
+		foundUser = False
 		for usr in users:
 			if usr is None:
 				menu.addSeparator()
@@ -110,6 +111,15 @@ class UserListMenu(QtGui.QMenu):
 				ac.setChecked(True)
 				self.user = usr
 				self.signal_userSelected.emit(usr)
+				foundUser = True
+
+		# @340948 cheap for errors with shortname not matching login name
+		if not foundUser:
+			for usr in users:
+				if usr is not None:
+					if usr['login'] and usr['login'].lower()==selectUser:
+						self.user = usr
+
 
 
 """
