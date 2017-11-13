@@ -153,7 +153,6 @@ from qshot import Path
 ##import qshot.programs.nuke as qnuke
 ##import qshot.programs.nuke.hacks as nuke_hacks
 import qrender.submit.shared as shared
-import qshot._shameful_hacks as shame
 import qshot.projectpaths.resolve_path as resolve_path
 
 
@@ -427,9 +426,12 @@ def assert_proxy_off():
 
 def has_local_paths():
 	'''Returns False and shows error message if read or wite nodes have local path, or proxy mode is on'''
+	def is_local(f):
+		return f[:2].lower() in ('c:', 'd:', 'e:', 'f:')
+
 	def check_nodes(nodetype):
 		nodes = [n for n in nuke.allNodes(nodetype) if not n['disable'].value()]
-		local_nodes = [n['name'].value() for n in nodes if shame.is_local(n['file'].value())]
+		local_nodes = [n['name'].value() for n in nodes if is_local(n['file'].value())]
 		empty_nodes = [n['name'].value() for n in nodes if not n['file'].value()]
 		return nodes, local_nodes, empty_nodes
 
