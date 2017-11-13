@@ -63,7 +63,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 	"""
 	tm = time.time()
 
-	what = SELF.what
+	what = SELF._what
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
 
@@ -106,39 +106,50 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 	filters['conditions']['conditions'].append(
 			    ['projectname','is', restrict_to_active_projects()])
 
+	if scoped_session:
+		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
+	else:
+		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
+		              % SELF.parent_box.__class__.__name__)
 	args = dict(conditions = filters['conditions'],
                 columns = columns,
                 qq_group_by = [qq_group_by],
                 dates = filters.get(BOXNAMES.dates),
                 text_search = filters[BOXNAMES.text_search],
-                query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
-                              % SELF.parent_box.__class__.__name__))
+                query_name = query_name)
 	# this included exclude_omitted = False -  why would we do that?
 
-	self._log.debug("[%s] FIND - api.find('Task', **args)" % what)
-	query_result = api.find('Task', **args)
+	SELF._log.debug("[%s] FIND - api.find('Task', **args)" % what)
+	query = api.find('Task', **args)
 
-	if self._log.debug_printing:
+	if SELF._log.debug_printing:
 		print '-'*100
 		print '#BuildBoxQuery.find  %s' % what
-		query_result.print_query()
+		query.print_query()
 	else:
 		print '     # BuildBoxQuery.find %s - ' % what,
 
-	entitylist = query_result.execute(map_to_entity=False)
+	if scoped_session:
+		# This is a bit clunky, I know, but we've never bothered with threaded
+		# calls to api and scoped sessions before
+		return query._queryset
+
+	entitylist = query.execute(map_to_entity=False)
 	result = SELF._cleanup_results(entitylist)
 
 	if qshot.USERNAME in ('jo','joju'):
 		import pprint
 		tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
-	           % (query_result._querystring,
+	           % (query._querystring,
 	              pprint.pformat(filters['conditions'])))
-		SELF.parent_box.setToolTip(tip)
-		SELF.parent_box.grid.VIEW.setToolTip(tip)
+		if not scoped_session:
+			SELF.parent_box.setToolTip(tip)
+			SELF.parent_box.grid.VIEW.setToolTip(tip)
 
 	_add_timing('query '+what, tm)
-	SELF._debug("[%s] FIND - finished query in %s/%s sec" \
+	SELF._log.debug("[%s] FIND - finished query in %s/%s sec" \
 	            % (what, round(time.time()-tm,2), round(_timing['query '+what][1],1)))
+	print ("%s sec" % (round(time.time()-tm,2)))
 
 	return result
 

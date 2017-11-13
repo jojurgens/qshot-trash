@@ -166,33 +166,42 @@ class TaskFilterBox(QtGui.QFrame):
 			                         namedStyleSheet = 'greyButton2')
 
 	def __LOAD(): pass
+
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False,
-	                restoringSettings=False):
+	                restoringSettings=False, threaded=False):
 		"""
 		If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
 		self._debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
 		assert blockSignals is False
-
-		current_selection = self.getBoxSelected()
 		self.gui_values = taskSidebarGuiValues.copy()
 
-		##if len(current_selection)>2:
-		##	self.getBoxSelected_text()
+		if threaded:
+			self.grid.VIEW.setDisabled(True)
+			import task_sidebar_thread_load	as thrd
+			loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,
+			                        restoringSettings, self._debug_printing)
+			loader.gotData.connect(
+			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues))
+			loader.start()
+			#self.records = self.querybuilder.FIND(taskSidebarGuiValues)
+		else:
+			self.querybuilder = BuildBoxQuery(self.what,
+				                              parent_sidebar = self.parent(),
+				                              parent_box = self,
+				                              _debug_printing = self._debug_printing)
+			self.records = self.querybuilder.FIND(taskSidebarGuiValues)
+			self.loadCallback(self.records, restoringSettings, taskSidebarGuiValues)
 
-		self.querybuilder = BuildBoxQuery(self.what,
-				                          parent_sidebar = self.parent(),
-				                          parent_box = self,
-				                          _debug_printing = self._debug_printing)
-		self.records = self.querybuilder.FIND(taskSidebarGuiValues)
-
+	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues):
+		self.records = data
 		if restoringSettings:
 			self.previous_selection_by_id = \
-			    dict((x,x) for x in taskSidebarGuiValues.get(self.what))
+				dict((x,x) for x in taskSidebarGuiValues.get(self.what))
 		else:
-			records_by_id = dict((x['id'], x) for x in self.records)
+			records_by_id = dict((x['id'], x) for x in data)
 			self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
-				                                 for x in current_selection)
+				                                 for x in self.getBoxSelected())
 
 			for x in self.previous_selection_by_id:
 				if x not in records_by_id:
@@ -200,19 +209,17 @@ class TaskFilterBox(QtGui.QFrame):
 					if self.what==BOXNAMES.status:
 						x['code'] = x['code'].split('-')[1]
 					x['count'] = 0
-					self.records.append(x)
+					data.append(x)
 
-		self._loadGrid(blockSignals, processEvents=not restoringSettings)
+		self._loadGrid(processEvents=not restoringSettings)
+		# Don't call _setHeightFromContent - sidebar contents will jump all over
+		# the place. Only do this when loading bookmarks or clearing sidebar - and
+		# on SideBar leaveEvent. Perhaps we should call it when leaving each box?
 
-		##q = self.querybuilder.query_new
-		##if CONFIG.debug['show_request_as_tooltip']:
-		##	self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
-
-
-	def _loadGrid(self, blockSignals, processEvents):
-		self._debug('[%s] TaskFilterBox._loadGrid' % self.what)
-		assert blockSignals is False
-		##[x['code'] for x in self.records]
+	def _loadGrid(self, processEvents):
+		self._log.debug('[%s] TaskFilterBox._loadGrid' % self.what)
+		self.grid.vm.blockSignals(True)
+		self.grid.VIEW.setDisabled(False)
 
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:

@@ -396,9 +396,10 @@ class SideBar(sidebar.SideBar):
 		                  'users': []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
 			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
-		self.gui._setBoxHeightsFromContent('loadDefaults')
 		self._debug('task-SideBar.build done')
-		self._emit_filters_changed()
+		if not self.THREADED_LOAD:
+			self.gui._setBoxHeightsFromContent('loadDefaults')
+			self._emit_filters_changed()
 
 
 	def loadBookmark(self, guiFilters):
@@ -450,8 +451,11 @@ class SideBar(sidebar.SideBar):
 					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
 					pass
 				else:
-					self.boxes[k].loadTaskBox(guiValues, restoringSettings=restoringSettings)
-		print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
+					self.boxes[k].loadTaskBox(guiValues, restoringSettings=restoringSettings,
+					                          threaded=self.THREADED_LOAD)
+		if not self.THREADED_LOAD:
+			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
+			print '-'*100
 
 
 	def reloadBox(self, code):
