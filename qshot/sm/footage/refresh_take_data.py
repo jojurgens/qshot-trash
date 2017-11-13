@@ -51,11 +51,11 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False):
 			statuses = ['fin']
 
 		LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  statuses],
-			                                                   ['step', 'is', 'shoot'],
-			                                                   ['projectname', 'is', projectname],
-			                                                   ['link_type', 'is', 'Shot']],
-			                             'operator': 'and'}],
-			                'operator': 'all'}}
+		                                                       ['step', 'is', 'shoot'],
+		                                                       ['projectname', 'is', projectname],
+		                                                       ['link_type', 'is', 'Shot']],
+		                                        'operator': 'and'}],
+		                        'operator': 'all'}}
 ##	#print 'statuses',statuses
 ##	if in_progress == 2:
 ##		shots = api.find('Shot', projectname=projectname) # code='q019.0_s001.0',
@@ -120,12 +120,12 @@ def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 		def do_it():
 			import qshot.programs.dragon.scan_scene as scan
 			scan.scan_takedir(None,
-		                      database_records = {'project': t.project,
-		                                          'shot': t.shots[0],
-		                                          'take': t},
-		                      refresh_thumbnail = 'maybe',
-		                      thumbnail_subprocess = False,
-		                      housekeeping = True)
+			                  database_records = {'project': t.project,
+			                                      'shot': t.shots[0],
+			                                      'take': t},
+			                  refresh_thumbnail = 'maybe',
+			                  thumbnail_subprocess = False,
+			                  housekeeping = True)
 		do_it()
 	m.Take.commit()
 
