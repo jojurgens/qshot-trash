@@ -16,7 +16,7 @@ __version_string__ = __version__
 __id__ = ['qshot', '3.0']
 ##__id_previous__ = ['qshot', __previous_version__]
 
-if 'python' not in sys.executable.lower():
+if not any([x in sys.executable.lower() for x in ('python','wing')]):
 	__id__ = ['qshot-'+EXECUTABLE, '3.0']
 ##	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
 
@@ -118,7 +118,7 @@ class DatabaseConfig:
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
 				# in case we deployed this while drunk
-				if not ((self._username in ('jo', 'georg') 
+				if not ((self._username in ('jo', 'georg')
 				         and self._hostname in ('stasjon70','stasjon81','stasjon73')) \
 					    or ('qshot-test_db' in __file__))\
 				   or '/qshot/' in __file__.replace('\\','/')\
