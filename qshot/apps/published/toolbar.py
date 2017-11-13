@@ -14,9 +14,10 @@ MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
 class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
-	def __init__(self, parent):
+	def __init__(self, parent, options):
 		assert parent is not None
 		super(ToolBar, self).__init__(parent)
+		self._options = options
 		self._addActions()
 
 	def _addActions(self):
@@ -69,21 +70,23 @@ class ToolBar(QtGui.QToolBar):
 						       callback=lambda: emit('register_existing_file'),
 						       **_ACTIONS['register_existing_file'])
 
-		actions['integrator_save_snapshot'] = \
-			qth.makeAction(self, 'Snapshot',
-				           lambda: emit('integrator_save_snapshot'),
-				           qicons.actions.save_blue,
-				           shortcut = 'Ctrl+S',
-				           tooltip = _tooltip('integrator_save_snapshot',
-				                              'Save a snapshot of currently open file'))
+		if self._options['show_snapshot_action']:
+			actions['integrator_save_snapshot'] = \
+			    qth.makeAction(self, 'Snapshot',
+			                   lambda: emit('integrator_save_snapshot'),
+			                   qicons.actions.save_blue,
+			                   shortcut = 'Ctrl+S',
+			                   tooltip = _tooltip('integrator_save_snapshot',
+			                                      'Save a snapshot of currently open file'))
 
-		actions['integrator_publish'] = \
-			qth.makeAction(self, 'Publish...',
-				           lambda: emit('integrator_publish'),
-				           qicons.qshot.qpublish16,
-				           shortcut = 'Ctrl+U',
-				           tooltip = _tooltip('integrator_publish',
-				                              'Publish currently open file'))
+		if self._options['toolbar_show_publish_button']:
+			actions['integrator_publish'] = \
+				qth.makeAction(self, 'Publish...',
+				               lambda: emit('integrator_publish'),
+				               qicons.qshot.qpublish16,
+				               shortcut = 'Ctrl+U',
+				               tooltip = _tooltip('integrator_publish',
+				                                  'Publish currently open file'))
 
 		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
 		self._busySpinnner = Busy_Indicator_Widget(self)

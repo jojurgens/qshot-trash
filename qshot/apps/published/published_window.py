@@ -195,7 +195,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		def toolbarCommand(what):
 			self.appx.execute_command(what, {'entities': self.fileList.selectedEntities(),
 			                                 'caller': 'toolbar'})
-		self._toolBar = toolbar.ToolBar(self)
+		self._toolBar = toolbar.ToolBar(self, self.appx._gui_settings)
 
 		# set toolbar orientation to saved or default (on the left, icons only)
 		orientation = QtCore.QSettings(*self._app_id_refactor)\

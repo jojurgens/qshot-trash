@@ -92,7 +92,7 @@ class _FilmStripMixin(BaseDelegate):
 		else:
 			self._loadedPixmaps = {}
 
-		self._placeholderImage = QtImageClass(TEST_IMAGE2)
+		self._placeholderImage = QtImageClass(TRANSPARENT)
 
 	# 02-07  - before crash
 	if qshot.qt.PIXMAP_THREAD:

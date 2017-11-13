@@ -42,6 +42,8 @@ class PublishApp(qshot.core.application.Application):
 
 	_gui_settings = {
 	    'multi_select': True,
+	    'show_snapshot_action': False,
+	    'show_publish_action': False,
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False}
 
@@ -97,7 +99,7 @@ class PublishApp(qshot.core.application.Application):
 				self.show_warning('Nothing selected')
 				return
 			### Goddamn hack FUCK - need to add the files to contet as well, in case
-			### Context.path is a non-existent dev file and pub file DOES exist 
+			### Context.path is a non-existent dev file and pub file DOES exist
 			##self.context.PATHS_HACK_DAMNIT = args['entities']
 			return super(PublishApp, self).execute_command(operation,
 			                                               {'filepath': self.context.filepath,

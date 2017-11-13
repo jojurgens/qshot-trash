@@ -103,10 +103,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		               enabled = self.single)
 		self.addSeparator()
 
-		self.createAction('integrator_save_snapshot', self.single and file_exists)
+		if self.APP_HACK._gui_settings['show_snapshot_action']:
+			self.createAction('integrator_save_snapshot', self.single and file_exists)
 ##		if MAYA:
 ##			self.createAction('integrator_save_as', self.single and not is_current_file)
-		self.addSeparator()
+			self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',
 	                   lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
