@@ -97,12 +97,10 @@ PROGRAMS  = {
             'icon': qicons.logos.nuke9grey,
             'execute': NUKE_BAT + ' nuke10 --safe -V'},
 
-
         'Nuke Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
             'execute': NUKE_BAT + ' nuke10 --studio'},
-
 
         'HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
@@ -110,15 +108,15 @@ PROGRAMS  = {
             'execute': NUKE_BAT + ' nuke10 --player'},
 
         'Nuke 11':  {
-            'icon': qicons.logos.nuke9,
+            'icon': qicons.logos.nuke7,
             'execute': NUKE_BAT + ' nuke11beta'},
 
         'NukeX 11': {
-            'icon': qicons.logos.nukeX9,
+            'icon': qicons.logos.nukeX7,
             'execute': NUKE_BAT + ' nuke11beta --nukex'},
 
         'NukeX 11 Assist': {
-            'icon': qicons.logos.nuke9,
+            'icon': qicons.logos.nuke7,
             'execute': NUKE_BAT + ' nuke11beta --nukeassist'},
 
         'Nuke 11 (no scripts/plugins)': {
