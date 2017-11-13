@@ -16,23 +16,20 @@ def goddamn_json(obj):
         return str(obj)
 
 def index(request):
-    # wing()
     projects = _get_projects()
+##    project_data = []
+##    for prj in projects:
+##        project_data.append({
+##            'code': prj.code,
+##            'name': prj.name,
+##            'thumbnail': _get_thumbnail(prj)
+##        })
     return render(request, 'qshot1/index.html',
-                  {'fitteskryt': 'project/',
-                   'links': [
-                      {'code': 'hakkebakke',     'name': 'Hakkebakke',     'thumbnail':'hakkebakke.jpg'},
-                      {'code': 'elias',          'name': 'Elias',          'thumbnail': 'elias.jpg'},
-                      {'code': 'odd',            'name': 'Odd',            'thumbnail': 'odd.jpg'},
-                      {'code': 'knutsen',        'name': 'Knutsen',        'thumbnail': 'bbb.jpg'},
-                      {'code': 'solan',          'name': 'Solan 1',        'thumbnail': 'solan1.jpg'},
-                      {'code': 'solan2',         'name': 'Solan 2',        'thumbnail': 'solan2.jpg'},
-                      {'code': 'pelle2',         'name': 'Pelle 2',        'thumbnail': 'bbb.jpg'},
-                      {'code': 'big_buck_bunny', 'name': 'Big Buck Bunny', 'thumbnail': 'bbb.jpg'},
-    ]})
+                  {'fitteskryt': 'qshot/project/',
+                   'links': projects})
+
 
 def projectlist(request):
-    #import wingdbstub
     projects = _get_projects()
     context = {
         'entity_type': 'Project',
@@ -40,8 +37,8 @@ def projectlist(request):
     }
     return render(request, 'qshot1/projects.html', context)
 
+
 def userlist(request):
-    wing()
     entities = m.User.objects.filter()
     context = {
         'entity_type': 'User',
@@ -50,6 +47,7 @@ def userlist(request):
     for x in entities:
         x.thumbnail = _get_thumbnail(x)
     return render(request, 'qshot1/users.html', context)
+
 
 def fetch_projects(request):
     projects = _get_projects()
@@ -75,9 +73,13 @@ def project(request, code):
     }
     return render(request, 'qshot1/project.html', context)
 
+
 def _get_projects(active_only=False):
     projects = []
-    for prj in m.Project.objects.filter(status='Active'):
+    from django.db.models import Q
+
+    for prj in m.Project.objects.filter(Q(code__in=['big_buck_bunny','qshot_test_project'])
+                                        | Q(status='Active')):
         if prj.code in ('',None,'test','xx','my_happy_project','z delete') \
            or 'unittest' in prj.code\
            or prj.retired:
@@ -89,6 +91,7 @@ def _get_projects(active_only=False):
                 entry[k] = ''
             else:
                 entry[k] = prj[k]
+        entry['thumbnail'] = _get_thumbnail(prj)
         projects.append(entry)
     projects = sorted(projects, key=lambda x: x['name'].lower())
     return projects
@@ -110,6 +113,7 @@ def assets(request, projectname):
                'keys': keys,
                'list_values': list_values}
     return render(request, 'qshot1/entitylist.html', context)
+
 
 def seqs(request, projectname):
     entities = m.Sequence.objects.filter(projectname=projectname, retired=0)
@@ -134,7 +138,6 @@ def seq(request, code):
 
 
 def shots(request, projectname, seqname=''):
-    wing()
     seqname = {
         'hakkebakke': 'q001.0',
         'knutsen': 'q002.0',
@@ -171,25 +174,26 @@ def _get_thumbnail(entity):
             if not Path(thm).exists():
                 thm = Path(thumbdata['thumbnail_path']  % 300)
 
-        etype = entity.__class__.__name__
-        if etype=='Project':
-            projectname = entity.code
-        elif etype=='User':
-            projectname = 'xxx'
-        else:
-            projectname = entity.projectname
-        site_dir = 'C:/qvisten_pipeline/qshot-dev/web/django/qshot1/static/'
-        thumb_url = ('thumbnails/{projectname}/{enttype}/{id}/{name}'\
-                     .format(enttype = entity.__class__.__name__,
-                             projectname = projectname,
-                             id = entity.id,
-                             name = thm.name))
+##        etype = entity.__class__.__name__
+##        if etype=='Project':
+##            projectname = entity.code
+##        elif etype=='User':
+##            projectname = 'xxx'
+##        else:
+##            projectname = entity.projectname
+##        site_dir = 'C:/qvisten_pipeline/qshot-dev/web/django/qshot1/static/'
+##        thumb_url = ('thumbnails/{projectname}/{enttype}/{id}/{name}'\
+##                     .format(enttype = entity.__class__.__name__,
+##                             projectname = projectname,
+##                             id = entity.id,
+##                             name = thm.name))
 
-        target = Path(site_dir, thumb_url)
-        if not target.exists() and thm.exists():
-            thm.copy(target)
-
-        #return '{% static "{{ thumb_url }}" }'
+##        target = Path(site_dir, thumb_url)
+##        if not target.exists() and thm.exists():
+##            thm.copy(target)
+##
+##        #return '{% static "{{ thumb_url }}" }'
+        thumb_url = thm.replace('S:/pipeline/','').replace('HACK SHIT', 'HACKSHIT')
         return thumb_url
 ##    except Exception as err:
 ##        return repr(err)+'/static/thumbnails/%s/Project/%s' + str(entity.code) + str(thm)
@@ -203,15 +207,3 @@ def extract(query, columns=None):
                       for field in x._meta.fields
                       if field.name != '_thumbnail'])
     return data
-
-
-def wing():
-    import os, sys
-    if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-        sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-    else:
-        sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-    import wingdbstub
-
-    Ensure = wingdbstub.Ensure
-    Ensure()

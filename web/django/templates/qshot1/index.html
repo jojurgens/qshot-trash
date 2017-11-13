@@ -24,71 +24,14 @@
         <th scope="col" class="sortable"><b>Id</td>
     </tr>-->
     {% for x in links %}
-    
+
         <tr>
             <td width=220> <img  class="img-responsive" src="{% static x.thumbnail %}" width=200 height=113></td>
-            <td> <b>{{x.name}}</b><br> 
+            <td> <b>{{x.name}}</b><br>
                  <a href="{{ fitteskryt }}{{ x.code }}">Project Details<br>
                  <a href="{{ fitteskryt }}{{ x.code }}/shots">Shots<br>
             </td>
         </tr>
     {% endfor %}
 </table>
-SHOTS.html
-</body>
-
-
-{% load staticfiles %}
-
-<!--
-<table>
-    <tr>
-        <td valign=top width=300>XXX
-            <img src="/static/{{thumbnail}}">
-
-            <table id=nazidritten>
-                {% for k, v in values.items %}
-                    <tr>
-                        <td><b>aa-a-aa-{{ k }}</td><td> --a-aa-a-a-a-{{ v }} </td>
-                    </tr>
-                {% endfor %}
-            </table>
-        </td>
-        <td valign=top>YYY
-            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
-            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
-            <div id="target" style="overflow:scroll; height:600px; width:400px"></div>
-        </td>
-        <td valign=top>ZZZ
-            <a href="http://127.0.0.1:8000/qshot/project/knutsen">Knutsen</a><br>
-            <a href="http://127.0.0.1:8000/qshot/project/solan">Solan</a><br>
-            <a href="http://127.0.0.1:8000/qshot/project/solan2">Solan 2</a><br>
-            <a href="http://127.0.0.1:8000/qshot/project/pelle2">Pelle 2</a><br>
-            <a href="http://127.0.0.1:8000/qshot/project/big_buck_bunny">Big Buck Bunny</a><br>
-        </td>
-    </tr>
-</table>
-
-
-<table>
-    <tr>
-        <td><b>Name</td>
-        <td><b>Project Type</td>
-        <td><b>Technique</td>
-        <td><b>Status</td>
-        <td><b>Code</td>
-        <td><b>Id</td>
-    </tr>
-    {% for prj in projects %}
-        <tr>
-            <td><a href="http://127.0.0.1:8000/qshot/project/{{prj.code}}">{{ prj.name }}</a></td>
-            <td> {{ prj.project_type }} </td>
-            <td> {{ prj.technique }} </td>
-            <td> {{ prj.status }} </td>
-            <td> {{ prj.code }} </td>
-            <td> {{ prj.id }} </td>
-        </tr>
-    {% endfor %}
-</table>
--->
 </body>

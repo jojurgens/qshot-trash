@@ -52,10 +52,10 @@ class Project(m.Model, _BaseClass):
 	_list_display  = ['name', 'code', 'agency', 'client', 'project_type',
 		              'technique', 'status', 'year', 'due']
 	_fieldsets = [
-		('Main',        {'fields': ['name', 'code', 'year',
-	                             'client', 'project_type', 'technique',
-	                             'status', 'due', 'agency', 'pitch',
-	                             'description', 'tag_str']}),
+		('KUK',        {'fields': ['name', 'code', 'year',
+	                                'client', 'project_type', 'technique',
+	                                'status', 'due', 'agency', 'pitch',
+	                                'description', 'tag_str']}),
 		('Paths',       {'fields': [('path_root', 'path_root_exists'),
 	                                ('path_movie', 'path_movie_exists'),
 	                                ('path_online', 'path_online_exists'),

@@ -25,20 +25,21 @@ SECRET_KEY = 'u468r))+m58+&q_hnjpq1lt*0zc+f7qrrxnxr^dcm!o_=)6fz7'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1']
 
 
 # Application definition
 
 INSTALLED_APPS = [
     #'jet', # must come before django.contrib.admin
+    'grappelli',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-	'debug_toolbar',
+	#'debug_toolbar',
     'qshot1'
 ]
 
@@ -139,4 +140,5 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/1.9/howto/static-files/
 
 STATIC_URL = '/static/'
-#STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATIC_ROOT = os.path.join(BASE_DIR, "static")
+print STATIC_ROOT

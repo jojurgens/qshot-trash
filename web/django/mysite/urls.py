@@ -18,12 +18,15 @@ from django.conf import settings
 from django.contrib import admin
 
 urlpatterns = [
+    #url(r'^grappelli/', include('grappelli.urls')),
     url(r'^admin/', include(admin.site.urls)),
     url(r'^qshot/', include('qshot1.urls')),
     url(r'^$', include('qshot1.urls')),
 ]
 if 'jet' in settings.INSTALLED_APPS:
     urlpatterns.append(url(r'^jet/', include('jet.urls', 'jet')))
+elif 'grappelli' in settings.INSTALLED_APPS:
+    urlpatterns.append(url(r'^grappelli/', include('grappelli.urls')))
 
 if settings.DEBUG and 'debug_toolbar' in settings.INSTALLED_APPS:
     import debug_toolbar

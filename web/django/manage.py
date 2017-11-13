@@ -2,6 +2,7 @@
 import os
 import sys
 
+sys.path.append(r'c:\qvisten_pipeline\qshot-dev\web\django\mysite')
 if __name__ == "__main__":
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "mysite.settings")
 
