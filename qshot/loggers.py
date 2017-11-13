@@ -208,7 +208,7 @@ def register_logger(name):
 
 def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
-	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
+	global LOADLOG, LOADLOG2, _timelog, _startup
 
 	if _qshot_bootstrap.LOG_TO_FILE:
 		_setup_log_to_file()
@@ -216,8 +216,6 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
 	rootLogger.setLevel(LOGLEVEL)
-	sideBarLog = register_logger('SideBar')
-	sideBarLog2 = register_logger('SideBar')
 
 ##	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
 ##	def debugv(self, message, *args, **kws):

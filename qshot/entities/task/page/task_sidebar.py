@@ -39,9 +39,12 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 MYTASKS_ONLY = True
 SHOW_DEBUG_BOX = False
+THREADED_LOAD = True
 
 
 class SideBarGui(sidebar.SideBarGui):
+	_log = _loggers.register_logger('SIDEBAR.SideBarGui(Task)')
+
 	def __init__(self, *args, **kwargs):
 		super(SideBarGui, self).__init__(*args, **kwargs)
 		isinstance(self.DADDY, SideBar)
@@ -54,7 +57,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	def _addItems2017(self):
-		self._debug2('')
+		self._log.nag('')
 		self.loading = False
 
 		settings = self.SAVED_SETTINGS_2017
@@ -87,7 +90,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	def _addBox(self, code, label, height=None, collapsed=False):
-		self._debug2('')
+		self._log.nag('')
 		DADDY = self.DADDY
 
 		if code==BOXNAMES.projects:
@@ -142,7 +145,7 @@ class SideBarGui(sidebar.SideBarGui):
 			BOX.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
 
 	def _addClearFilterButton(self):
-		self._debug2('')
+		self._log.nag('')
 		DADDY = self.DADDY
 		self.clearFiltersButton = \
 		    qtw.PushButton(DADDY, 'Clear Filters',
@@ -159,7 +162,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	def _addShowWhatCheckBoxes(self):
-		self._debug2('')
+		self._log.nag('')
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
 		saved_settings = self.appx.global_config['pages']['Task'].get('filters',{})
@@ -174,7 +177,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 	# gui
 	def _buildDebugWidget(self):
-		self._debug2('')
+		self._log.nag('')
 		button = qtw.PushButton(DADDY, '',
 		                        icon = qicons.icons.bug,
 		                        tip = 'Timing',
@@ -236,7 +239,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	def _setClearButtonVisibility(self, forceVisible=False):
-		#self._debug3('')
+		#self._log.nag2('')
 		assert isinstance(forceVisible, bool), TypeError('bool')
 		if forceVisible:
 			self.clearFiltersButton.show()
@@ -245,7 +248,7 @@ class SideBarGui(sidebar.SideBarGui):
 			self.clearFiltersButton.setVisible(not defaultFilters)
 
 	def _showAccordionClearButton(self, accordion, state):
-		#self._debug3('')
+		#self._log.nag2('')
 		if isinstance(accordion, basestring):
 			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:
@@ -261,7 +264,7 @@ class SideBarGui(sidebar.SideBarGui):
 				self._setClearButtonVisibility()
 
 	def clearGuiFilters(self, *x):
-		self._debug('')
+		self._log.debug('')
 		for name, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
@@ -276,7 +279,7 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_guiClass = SideBarGui
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.SideBar(Task)')
+	_log = _loggers.register_logger('SIDEBAR.SideBar(Task)')
 
 	def __init__(self, *args, **kwargs):
 		self.loading = False
@@ -302,7 +305,7 @@ class SideBar(sidebar.SideBar):
 
 	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
 		                forceSavedValues=None):#, changed_what):
-		self._debug('caller:'+caller)
+		self._log.debug('caller:'+caller)
 
 		# Set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -324,13 +327,13 @@ class SideBar(sidebar.SideBar):
 			print pprint.pformat(filters)
 
 		# Emit sidebar_filters_changed. This initiates main grid loading
-		self._debug('call _emit_filters_changed')
+		self._log.debug('call _emit_filters_changed')
 		self._emit_filters_changed()
 
 		# Update the filter boxes
-		self._debug('guiValues: %s' % guiValues)
-		self._debug('filters: %s' % filters)
-		self._debug('Load FilterBoxes')
+		self._log.debug('guiValues: %s' % guiValues)
+		self._log.debug('filters: %s' % filters)
+		self._log.debug('Load FilterBoxes')
 		with BlockAppSignals('FILTERS_CHANGED'):
 			self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
@@ -344,7 +347,7 @@ class SideBar(sidebar.SideBar):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
-		log = self._debug if caller!='hasDefaultFilters' else self._debug2
+		log = self._log.debug if caller!='hasDefaultFilters' else self._log.nag
 		log('%s-SideBar.get_filters() - called from: %s' \
 		    % (self.config_page['page_type'], caller))
 		if not guiValues:
@@ -358,7 +361,7 @@ class SideBar(sidebar.SideBar):
 		a default set of filters (active projects on the Task page, for example),
 		this method will return False when only the default filters are enabled,
 		whereas ``hasFilters()`` will still return True.``"""
-		self._debug2('')
+		self._log.nag('')
 		filters = self.getSidebarFilters('hasDefaultFilters')
 		user_limit = False
 		if filters[BOXNAMES.users] and not filters[BOXNAMES.user_tasks_only]:
@@ -396,9 +399,9 @@ class SideBar(sidebar.SideBar):
 		                  'users': []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
 			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
-		self._debug('task-SideBar.build done')
-		if not self.THREADED_LOAD:
+		if not THREADED_LOAD:
 			self.gui._setBoxHeightsFromContent('loadDefaults')
+			self._log.debug('task-SideBar.build done')
 			self._emit_filters_changed()
 
 
@@ -435,7 +438,7 @@ class SideBar(sidebar.SideBar):
 
 		assert forceSavedValues is None
 		forceSavedValues = forceSavedValues or {}
-		self._debug2('')
+		self._log.nag('')
 		tm = time.time()
 		for k in self.boxes.keys():
 			if self.accordions[k].isCollapsed():
@@ -452,14 +455,14 @@ class SideBar(sidebar.SideBar):
 					pass
 				else:
 					self.boxes[k].loadTaskBox(guiValues, restoringSettings=restoringSettings,
-					                          threaded=self.THREADED_LOAD)
-		if not self.THREADED_LOAD:
+					                          threaded=THREADED_LOAD)
+		if not THREADED_LOAD:
 			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 			print '-'*100
 
 
 	def reloadBox(self, code):
-		self._debug2('')
+		self._log.nag('')
 		box = self.boxes[code]
 		guiValues = sb_load.getGuiValues(self, 'reloadBox')
 		box.loadTaskBox(guiValues, blockSignals=False)

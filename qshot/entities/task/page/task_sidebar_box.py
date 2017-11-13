@@ -54,7 +54,7 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_box_is_dirty = QtCore.Signal(bool)
 	signal_reloadBox = QtCore.Signal(str)
 
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.TaskFilterBox')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.TaskFilterBox')
 
 	_SHOW_DEBUG_WIDGETS = False
 	_colorOverrides2019 = {'rowLight': (50,50,50),
@@ -84,7 +84,7 @@ class TaskFilterBox(QtGui.QFrame):
 		         values=None, show_count=False, APPX=None,
 		         _debug_printing=False):
 		super(TaskFilterBox, self).__init__(parent)
-		self._debug2('')
+		self._log.nag('')
 
 		#assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(lazy, bool)
@@ -114,7 +114,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	def build(self):
-		self._debug('TaskFilterBox.build - %s' % self.what)
+		self._log.debug('TaskFilterBox.build - %s' % self.what)
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
@@ -172,7 +172,7 @@ class TaskFilterBox(QtGui.QFrame):
 		"""
 		If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
-		self._debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
+		self._log.debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
 		assert blockSignals is False
 		self.gui_values = taskSidebarGuiValues.copy()
 
@@ -232,18 +232,18 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	def getBoxSelected(self): # move to daddy
-		#self._debug3('')
+		#self._log.nag2('')
 		return self.grid.VIEW.getSelected()
 
 
 	def hasFilters(self):
-		#self._debug3('')
+		#self._log.nag2('')
 		return len(self.getBoxSelected()) > 0
 
 
 	def getBoxSelected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
-		#self._debug3('')
+		#self._log.nag2('')
 		text = []
 		#if not hasattr(
 		for row in self.grid.VIEW.getSelected(): # len(self.grid.VIEW.getSelected())
@@ -258,13 +258,13 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	def clearSelection(self, blockSignals=False):
-		self._debug2('')
+		self._log.nag('')
 		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
 		self.set_box_dirty(None, None, [])
 
 
 ##	def select_rows(self, ids, shitfuckbangbanana='debug'):
-##		self._debug('maintain selection: %s' % ids)
+##		self._log.debug('maintain selection: %s' % ids)
 ##
 ####		indexes = []
 ####		view = self.grid.VIEW
@@ -302,14 +302,14 @@ class TaskFilterBox(QtGui.QFrame):
 			self.dirty = len(selection)>0
 		else:
 			self.dirty = len(self.grid.VIEW.selectedIndexes())>0
-		#self._debug3('%s dirty = %s' % (self.__class__.__name__, self.dirty))
+		#self._log.nag2('%s dirty = %s' % (self.__class__.__name__, self.dirty))
 		self.signal_box_is_dirty.emit(self.dirty)
 
 
 	_minimumHeight = 50
 	_maximumHeight = 250
 	def _setHeightFromContent(self):
-		#self._debug3('')
+		#self._log.nag2('')
 		row_height = 22
 		box_chrome = 25
 		if self.what==BOXNAMES.status:
@@ -364,10 +364,10 @@ def __boxes():pass
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.ShowWhatBoxes')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.ShowWhatBoxes')
 
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
-		self._debug('')
+		self._log.debug('')
 		super(ShowWhatBoxes, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setMaximumWidth(210)
@@ -407,7 +407,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.setHighlights()
 
 	def setShowType(self, gui_values, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 
 		if gui_values.get(BOXNAMES.asset_only):
 			self.show_asset.setChecked(True)
@@ -420,7 +420,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def setUserTasksOnly(self, gui_values, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
 		self.show_my_tasks.setChecked(gui_values.get(BOXNAMES.user_tasks_only) is not False)
 		if gui_values.get(BOXNAMES.user_tasks_only) is False:
@@ -429,7 +429,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def showMyTasksToggled(self, state, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 		acc = self.accordions[BOXNAMES.users]
 		self.accordions[BOXNAMES.users].setCollapsed(state)
 		self.accordions[BOXNAMES.users].setDisabled(state)
@@ -446,7 +446,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def setHighlights(self, *x):
-		self._debug('')
+		self._log.debug('')
 		default_color = QtGui.QColor(200,200,200)
 		highlight_color = QtGui.QColor(103,170,255)
 
@@ -467,10 +467,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.StatusBox')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.StatusBox')
 
 	def build(self):
-		self._debug('')
+		self._log.debug('')
 		super(StatusBox, self).build()
 		self.work_only = QtGui.QCheckBox('Show Work Statuses Only')
 		self.work_only.setChecked(True)
@@ -479,13 +479,13 @@ class StatusBox(TaskFilterBox):
 		self.mainLayout.addWidget(self.work_only)
 
 
-	def _loadGrid(self, blockSignals, processEvents):
+	def _loadGrid(self, processEvents):
 		"""Sort statuses by weight first"""
-		self._debug('[status] StatusBox._loadGrid')
+		self._log.debug('[status] StatusBox._loadGrid')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
-		super(StatusBox, self)._loadGrid(blockSignals, processEvents)
+		super(StatusBox, self)._loadGrid(processEvents)
 
 
 	def getGuiValues2019(self):
@@ -495,26 +495,24 @@ class StatusBox(TaskFilterBox):
 
 
 class UserBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.UserBox')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.UserBox')
 
 class ProjectBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.ProjectBox')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.ProjectBox')
 
 	def loadBox(self, taskSidebarGuiValues, blockSignals):
-		self._debug('')
+		self._log.debug('')
 		super(ProjectBox, self).loadBox(taskSidebarGuiValues, blockSignals)
 
-
 class StepBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.StepBox')
-
+	_log = _loggers.register_logger('SIDEBAR.taskbox.StepBox')
 
 class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
 	signal_reloadBox = QtCore.Signal(str) # not in use
 
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('SIDEBAR.taskbox.DateBox')
+	_log = _loggers.register_logger('SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, parent, what, APPX):
 		super(DateBox, self).__init__(parent)
@@ -523,7 +521,7 @@ class DateBox(QtGui.QWidget):
 		self.build()
 
 	def build(self):
-		self._debug('')
+		self._log.debug('')
 		self.gui = sidebar_task_date_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -545,7 +543,6 @@ class DateBox(QtGui.QWidget):
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_boxfilters2_changed.emit()
-
 
 	def get_filters(self, caller='?'):
 		if not self.gui.enable_filters.isChecked():
@@ -613,7 +610,7 @@ class DateBox2(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
 	def build(self):
-		self._debug('')
+		self._log.debug('')
 		self.gui = sidebar_version_date_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -670,15 +667,13 @@ class DateBox2(DateBox):
 def __query(): pass
 
 
-
-
 class BuildBoxQuery(object):
 	_log = _loggers.register_logger('SIDEBAR.taskbox.BuildBoxQuery')
 
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=True):#, projectnames):
 		assert '2' not in what
 		self.what = what
-		#self._debug3('BuildBoxQuery %s __init__' % self.what)
+		#self._log.nag2('BuildBoxQuery %s __init__' % self.what)
 		#self.parent_sidebar = parent_sidebar
 		self.parent_box = parent_box
 		self._debug_printing = _debug_printing
@@ -690,7 +685,7 @@ class BuildBoxQuery(object):
 
 
 	def _cleanup_results(self, records):
-		#self._debug3('')
+		#self._log.nag2('')
 		entries = []
 		nada = 0
 		#if not RAW_TASK_QUERY:
@@ -725,7 +720,7 @@ class BuildBoxQuery(object):
 
 	def _entry_status(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._debug3('')
+		#self._log.nag2('')
 		if record['status'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -747,7 +742,7 @@ class BuildBoxQuery(object):
 
 	def _entry_step(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._debug3('')
+		#self._log.nag2('')
 		if record['step'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -777,7 +772,7 @@ class BuildBoxQuery(object):
 
 	def _entry_user(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._debug3('')
+		#self._log.nag2('')
 		ent = record['usernames']
 		if ent in (None, '', '-1'):
 			nada += record['count']
@@ -795,7 +790,7 @@ class BuildBoxQuery(object):
 
 	def _entry_project(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._debug3('')
+		#self._log.nag2('')
 		if not record['projectname']:
 			return nada, entries
 		prj = PROJECTCACHE.get(record['projectname'])
@@ -813,7 +808,7 @@ class BuildBoxQuery(object):
 
 	def _add_none(self, entries, count):
 		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._debug3('')
+		#self._log.nag2('')
 		entries.append({
 			'id': 'none',
 			'code': 'none',

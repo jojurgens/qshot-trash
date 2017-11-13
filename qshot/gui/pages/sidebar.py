@@ -132,7 +132,6 @@ class SideBarGui(object): # this ain't no implementish
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
 
-
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._debug3('_setBoxHeightsFromContent start - called from %s'%caller)
