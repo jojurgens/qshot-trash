@@ -67,11 +67,20 @@ For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
 	print '-'*80
 	return False
 
+
+def snapshot():
+	sys.path.insert(0, r'C:\qvisten_pipeline\qshot-dev')
+	import qshot.apps.snapshot.snapshot as snapshot
+	snapshot.main(sys.argv[2])
+
 def main():
 	print sys.argv
 	if len(sys.argv)==1:
 		print 'Error: No arguments'
 		arg = ''
+	elif sys.argv[1] == 'snapshot':
+		snapshot()
+		return
 	else:
 		arg = sys.argv[1]
 	if arg in ('swedish_it', 'swedish'):

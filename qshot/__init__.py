@@ -324,7 +324,6 @@ def playblast():
 	import qshot.programs.maya.playblast_gui
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
-
 def qshot(*args, **kwargs):
 	startup.startup()
 	import qshot.gui.main
@@ -333,6 +332,10 @@ def qshot(*args, **kwargs):
 def qload():
 	import qshot.apps.published.manage as mng
 	return mng.launch()
+
+def snapshot():
+	import qshot.apps.published.snapshot as snap
+	snap.snapshot()
 
 def wing():
 	import qshot.lib.debug
