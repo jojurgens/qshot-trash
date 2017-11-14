@@ -208,10 +208,21 @@ class SnapShot(object):
 			time.sleep(2)
 			self._show_progress('Save scene done')
 
+		# TODO: File copy should run in thread as well, so that we can hide the
+		# dialog as quickly as possible
+		# Actually, copying the file doesn't make all that much sense - might as
+		# well compress the original (as long as user doesnt save it *again*,
+		# but not much chanse of that, I hope). Copying with RoboCopy is fast
+		# enough though.
+		tm = time.time()
 		self._show_progress('Copy file')
 		print_message(2, "Copy '%s' to '%s'" % (self.filepath, paths.snapshot_file))
 
-		self.filepath.copy(paths.snapshot_file)
+		cmd = (r'robocopy "%s" "%s" "%s"' \
+		       % (self.filepath.parent, paths.snapshot_dir, self.filepath.name))
+		process, stdout, stderr = h.subprocess(cmd, communicate=True)
+		if SHOW_PROGRESS:
+			print(stdout)
 		print_message(1, 'Copied file in %s seconds' % round(time.time()-tm, 3))
 
 		if screengrab_tempfile.exists():
