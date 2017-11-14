@@ -132,9 +132,7 @@ NUKE_PATH = os.getenv('NUKE_PATH')
 if IS_NUKE and not NUKE_PATH:
 	nuke.message('The NUKE_PATH environment variable has not been set.\n'
 		         'Usually, this should be set to\n'
-		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke\n'
-		         'or\n'
-		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke2\n')
+		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke3\n')
 	raise OSError('NUKE_PATH not set')
 
 #-------------------------------------------------------------------------------
@@ -194,36 +192,19 @@ def submit_from_nuke(nukefile = '',
 	if not assert_proxy_off():
 		return
 
-
-##	if neatvideo is None:
-##		neatvideo = has_neatvideo()
-##	if sapphire is None:
-##		sapphire = has_sapphire()
-
 	if not nukefile:
 		if IS_NUKE:
 			nukefile = str(nuke.root().name())
 			debug('nukefile not set; using file name')
 		else:
 			raise ValueError("Argument 'nukefile' not specified")
-
+	if nukefile=='Root':
+		raise Exception("This file hasn't been saved")
 ##	if has_local_paths():
 ##		return
 
 	#nuke_exe   = qnuke.main.get_nuke_version()
-	if vray:
-		nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
-	else:
-		if 'nuke8' in sys.executable.lower():
-			nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
-		elif 'nuke9' in sys.executable.lower():
-			nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-		elif 'nuke10' in sys.executable.lower():
-			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
-		else:
-			print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
-			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
-
+	nuke_exe = get_nuke_version(vray)
 
 	name  = get_jobname(name, nukefile)
 	if vray:
@@ -406,6 +387,23 @@ def submit_from_nuke(nukefile = '',
 		if show_result_dialog:
 			nuke.message('Submitted job %i' % jobs[0]['id'])
 		return jobs
+
+def get_nuke_version(vray):
+	if vray:
+		nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
+	else:
+		nuke_exe = ''
+		for i in range(7,20):
+			name = 'nuke%i' % i
+			if name in sys.executable.lower():
+				nuke_exe = 'S:/pipeline/programfiles/applications/Nuke%iCurrent/Nuke%i.0.exe' % (i,i)
+				break
+		if nuke_exe:
+			print '[qshot] Using %s' % nuke_exe
+		else:
+			print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+	return nuke_exe
 
 
 def assert_proxy_off():
