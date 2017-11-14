@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 import datetime as dt
 
@@ -25,7 +26,7 @@ class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 
 	def keyPressEvent(self, event): #QKeyEvent
 		if event.key() == Qt.Key_Enter:
-			print 'del key pressed'
+			print_message(3, 'Key_Enter pressed')
 
 		# pass the event up the chain or we will eat the event
 		super(SaveSnapShotDialog, self).keyPressEvent(event)
@@ -62,13 +63,12 @@ class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 
 	def reject(self):
 		if MAYA:
-			##if p.sceneName():
-			##	#p.confirmDialog(m='File has not been saved. Cannot create snapshot', b='Duh...')
-			##	#return
 			# Save no matter what
 			self.hide()
 			if p.sceneName():
+				print_message(1,'# Cancelled snapshot - saving file')
 				p.saveFile()
+				print_message(1,'# '+p.sceneName())
 		super(SaveSnapShotDialog, self).reject()
 
 
@@ -86,7 +86,8 @@ class SnapshotPaths(object):
 
 	def print_(self):
 		for k in sorted(self.__dict__):
-			print k.rjust(20)+': '+self.__dict__[k]
+			print(k.rjust(20)+': '+self.__dict__[k])
+
 
 class SnapShot(object):
 	def __init__(self, filepath,
@@ -117,9 +118,9 @@ class SnapShot(object):
 		self.filepath = Path(filepath)
 		self.paths = SnapshotPaths(filepath)
 
-		print '-'*100
+		print('\n','-'*100)
 		self.paths.print_()
-		print '-'*100
+		print('-'*100)
 
 		self._progress = 0
 		if not lazy:
@@ -139,7 +140,7 @@ class SnapShot(object):
 	                          screengrab_aspect_ratio = '16:9',
 	                          restrict_1_1 = False,
 	                          message = 'default_message', **swallow):
-		LOG.debug("show_thumbnail_dialog(%s, '%s', %s)")
+		print_message(2, "show_thumbnail_dialog(%s, '%s', %s)")
 		args = self.args
 		dlg = SaveSnapShotDialog(args['qt_widget'],
 			                     restrict_16_9 = args['screengrab_aspect_ratio'] in ('16:9',1.7),
@@ -152,7 +153,7 @@ class SnapShot(object):
 		self.dialog = dlg
 
 		if MAYA:
-			LOG.debug("Maya: grabImage")
+			print_message(2, "Maya: grabImage")
 			dlg.grabImage()#self.context.step)
 			dlg.show()
 			dlg._gui.commit_message.setFocus()
@@ -160,7 +161,7 @@ class SnapShot(object):
 			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId())
 			tempfile = Path().tempdir() / 'qshot_screengrab.png'
 			screenGrab.save(tempfile)
-			LOG.debug("Standalone: Saved screenshot to '%s'" % tempfile)
+			print_message(2, "Standalone: Saved screenshot to '%s'" % tempfile)
 			#pixmap = QtGui.QPixmap(PLACEHOLDER_SCREENGRAB_IMAGE)
 			dlg._gui.screenGrabButton.setImage(screenGrab)
 			dlg.pixmap = screenGrab
@@ -181,12 +182,12 @@ class SnapShot(object):
 		# filepath should no longer be passed around by Snapshot dialog!
 		args['message'] = message
 		screengrab_tempfile = Path(screengrab_tempfile)
-		LOG.info("create_snapshot('%s', '%s', '%s')"
-		         % (self.filepath, message, screengrab_tempfile))
+		print_message(1, "create_snapshot('%s', '%s', '%s')"
+		         % (self.filepath, message, screengrab_tempfile)) # info
 
 		if self.args['save_file'] and self.args['maya']:
 			self._show_progress('Save scene')
-			LOG.debug("Save Maya file %s" % p.sceneName())
+			print_message(2, "Save Maya file %s" % p.sceneName())
 			p.mel.eval('file -save')
 			self._show_progress('Save scene done')
 		elif not self.args['maya']:
@@ -196,17 +197,18 @@ class SnapShot(object):
 			self._show_progress('Save scene done')
 
 		self._show_progress('Copy file')
-		LOG.debug("Copy '%s' to '%s'" % (self.filepath, paths.snapshot_file))
+		print_message(2, "Copy '%s' to '%s'" % (self.filepath, paths.snapshot_file))
 
 		self.filepath.copy(paths.snapshot_file)
+		print_message(1, 'Copied file in %s seconds' % round(time.time()-tm, 3))
 
 		if screengrab_tempfile.exists():
 			target = paths.snapshot_dir/'screengrab.png'
 			self._show_progress('Copy screengrab')
-			LOG.debug("Move '%s' to '%s'" % (screengrab_tempfile, target))
+			print_message(2, "Move '%s' to '%s'" % (screengrab_tempfile, target))
 			screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
 		else:
-			LOG.debug('no screengrab tempfile')
+			print_message(2, 'no screengrab tempfile')
 
 		self.write_metadata()
 		self.compress()
@@ -251,7 +253,7 @@ class SnapShot(object):
 					safe_dump(data, f, default_flow_style=False)
 				sys.path.pop(-1)
 			except ImportError:
-				print 'Dumping Yaml failed'
+				print_message(1, 'Dumping Yaml failed')
 
 		import json
 		with open(json_file, 'w') as f:
@@ -262,7 +264,7 @@ class SnapShot(object):
 		#compress(self.paths.snapshot_file, self.paths.snapshot_compressed, self._compress_callback)
 		self._tm = time.time()
 		zip_command = self.zip_command()
-		LOG.debug(zip_command)
+		print_message(2, zip_command)
 
 		if self.args['qt_thread']:
 			def readyRead(*x):
@@ -270,25 +272,29 @@ class SnapShot(object):
 				if not text:
 					text = self.process.readAllStandardError()
 				text = '\n  *  '.join(unicode(text).split('\n'))
-				LOG.info(text)
-				print text
+				print_message(1, text)# info
 
 			self.process = QtCore.QProcess()
-			self.process.readyRead.connect(readyRead)
+			if SHOW_PROGRESS:
+				self.process.readyRead.connect(readyRead)
 			self.process.finished.connect(self._compress_callback)
 
-			LOG.debug('Run QProcess')
+			print_message(2, 'Run QProcess')
 			self._show_progress('Compress file')
 
 			flags = self.zip_command(as_list=True)
 			self.process.start(flags[0], flags[1:])
 		else:
-			LOG.debug('Run subprocess')
+			print_message(2, 'Run subprocess')
 			from qshot.lib.helpers import subprocess
 			process, stdout, stderr = subprocess(zip_command, communicate=True)
 			self._zip_stdout = stdout
 			self._zip_stderr = stderr
 			self._compress_callback()
+
+		if not SHOW_PROGRESS:
+			print_message(1,'Compressing file. This may take a while, and will run in the background')
+			QtGui.QDialog.accept(self.dialog)
 
 
 	def zip_command(self, as_list=False):
@@ -311,8 +317,7 @@ class SnapShot(object):
 				   % (round(time.time()-self._tm, 3),
 				      round(self.paths.snapshot_file.size_kb()/1024, 2),
 				      round(self.paths.snapshot_compressed.size_kb()/1024, 2)))
-		print msg
-		LOG.info(msg)
+		print_message(1, msg) # info
 		self._show_progress('Done')
 
 		if self.args['delete_snapshot_file']:
@@ -353,6 +358,8 @@ def main(filepath):
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(app, style='Plastique')
 	widget = QtGui.QTextEdit()
+def print_message(level, text):
+	print('# [snapshot] '+text)
 
 	snap = SnapShot(filepath, dialog=True, lazy=True,
 	                qt_widget=widget, qt_thread=True)
@@ -360,5 +367,5 @@ def main(filepath):
 	app.exec_()
 
 if __name__=='__main__':
-	print sys.argv
+	print(sys.argv)
 	main(sys.argv[1])
