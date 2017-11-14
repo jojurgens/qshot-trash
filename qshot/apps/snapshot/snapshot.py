@@ -1,27 +1,32 @@
 from __future__ import print_function
+__all__ = ['SnapShot','main']
+
 import os, sys, time
 import datetime as dt
 
 MAYA = 'maya' in sys.executable.lower()
 if MAYA:
+	import pymel.all as p
+
+import snapshot_widget # local imports first (long story)
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
-import qshot.apps.snapshot.snapshot_widget as snapshot_widget
+from qshot.qt import QtGui, QtCore, Qt, getWindowParent
+import qshot.lib.helpers as h
 
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
+
 PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9.png"
 SNAPSHOT_SAVE_FIRST = MAYA
-ZIP_SUBPROCESS = False
 
 SHOW_PROGRESS = not MAYA
 """Keep the dialog open while compressing. Off
 by default in Maya, so the artist can keep on working."""
 
-SAVE_FIRST = False
-"""When running inside Maya, save the file before displaying dialog"""
+##SAVE_FIRST = False
+##"""When running inside Maya, save the file before displaying dialog"""
 
 class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 	def __init__(self, *args, **kwargs):

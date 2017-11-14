@@ -792,8 +792,10 @@ def subprocess(cmd, shell=False, communicate=False):
 	"""
 	Helper function to call ``subprocess``, with the proper arguments set to
 	avoid having a command window pop up when called from inside Maya or
-	similar. If ``communicate`` is True, returns the process instance, stdin
-	and stdout. Otheriwse, returns only the process."""
+	similar. 
+
+	If ``communicate`` is True, waits until process is done and returns the
+	process instance, stdin and stdout. Otherwise, returns the process immediately."""
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=shell,
 	                           stdin = subprocess.PIPE,

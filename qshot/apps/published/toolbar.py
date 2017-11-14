@@ -79,7 +79,7 @@ class ToolBar(QtGui.QToolBar):
 			                   tooltip = _tooltip('integrator_save_snapshot',
 			                                      'Save a snapshot of currently open file'))
 
-		if self._options['toolbar_show_publish_button']:
+		if self._options['show_publish_action']:
 			actions['integrator_publish'] = \
 				qth.makeAction(self, 'Publish...',
 				               lambda: emit('integrator_publish'),
