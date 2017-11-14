@@ -2,6 +2,8 @@ from __future__ import print_function
 import os, sys, time
 import datetime as dt
 
+MAYA = 'maya' in sys.executable.lower()
+if MAYA:
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
@@ -9,18 +11,28 @@ import qshot.apps.snapshot.snapshot_widget as snapshot_widget
 
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
-MAYA = 'maya' in sys.executable.lower()
-if MAYA:
-	import pymel.all as p
 
 PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9.png"
 SNAPSHOT_SAVE_FIRST = MAYA
 ZIP_SUBPROCESS = False
 
+SHOW_PROGRESS = not MAYA
+"""Keep the dialog open while compressing. Off
+by default in Maya, so the artist can keep on working."""
+
+SAVE_FIRST = False
+"""When running inside Maya, save the file before displaying dialog"""
+
 class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 	def __init__(self, *args, **kwargs):
 		super(SaveSnapShotDialog, self).__init__(*args, **kwargs)
-		#if not MAYA:
+		if MAYA:
+			# What up with PySide2?
+			self._gui.buttonBox.accepted.connect(self.accept)
+			self._gui.buttonBox.rejected.connect(self.reject)
+		else:
+			self._gui.checkBox_saveFile.hide()
+			self._gui.bottomLabel.hide()
 		self._gui.progressBar.hide()
 		self._gui.bottomLabel.setStyleSheet('color:darkgrey')
 
@@ -325,7 +337,8 @@ class SnapShot(object):
 
 		if self.dialog and self.args['close_when_done']:
 			time.sleep(0.4)
-			self.dialog.close()
+			# calling close on dialog will lead to calling reject() in PySide2, which we dont want, since it will attempt to save the file over again
+			QtGui.QDialog.accept(self.dialog)
 
 
 	def _show_progress(self, message):
@@ -353,18 +366,27 @@ class SnapShot(object):
 			QtGui.QApplication.processEvents()
 
 
-def main(filepath):
-	app = QtGui.QApplication([])
-	from qshot.qt.darkscheme import applyScheme
-	applyScheme(app, style='Plastique')
-	widget = QtGui.QTextEdit()
 def print_message(level, text):
 	print('# [snapshot] '+text)
+
+def main(filepath=''):
+	if MAYA:
+		if not filepath:
+			filepath = p.sceneName()
+		widget = getWindowParent()
+	else:
+		if not filepath:
+			raise qshot.ArgumentError('Missing filepath')
+		app = QtGui.QApplication([])
+		from qshot.qt.darkscheme import applyScheme
+		applyScheme(app, style='Plastique')
+		widget = QtGui.QTextEdit()
 
 	snap = SnapShot(filepath, dialog=True, lazy=True,
 	                qt_widget=widget, qt_thread=True)
 	snap.execute()
-	app.exec_()
+	if not MAYA:
+		app.exec_()
 
 if __name__=='__main__':
 	print(sys.argv)

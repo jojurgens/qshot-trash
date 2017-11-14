@@ -158,14 +158,14 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 
 		self.__log.debug('')
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
-		if MAYA:
+		if MAYA: # todo: these different snap shot alternatives should be hooks or whatever
 			if mayaScreenGrab:
 				import qshot.programs.maya.gui as mayagui
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 				self.pixmap = mayagui.grabWindow()
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 2')
 			else:
-				import publish_scratch
+				import qshot.apps.published.publish_scratch as publish_scratch
 				reload(publish_scratch)
 				self._snapfile = publish_scratch.snap(step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
