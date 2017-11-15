@@ -1,0 +1,73 @@
+global proc FileMenu_SaveItem()
+//
+// If the current file is named, save it.  If it
+// is still untitled, then bring up the Save As
+// dialog.
+//
+{	print "QLOAD SAVE OVERRIDE\n";
+	string $sceneName = `file -q -sceneName`;
+
+	// Get the name of the scene File.
+	int $updateThumbnailCapture = false;
+	if ( size($sceneName) == 0 ) {
+		// Then the name can't be set.
+		projectViewerInitSelectedFileName SaveAs "" `thumbnailCaptureComponent -q -fileDialogProcessing`;
+	// bug fix 89970 file save
+	} else if ((`file -q -mf`) || (`file -q -ex` == 0)) {
+		int $incrementalSave = false;
+		if(`optionVar -exists isIncrementalSaveEnabled`)
+			$incrementalSave = `optionVar -q isIncrementalSaveEnabled`;
+		if ( $incrementalSave ) {
+			// Save the scene using the Incremental Save feature.
+			//
+			incrementalSaveScene;
+		} else {
+			string $compressedSave = 0;
+			string $preserveName = 0;
+
+			string $cmd = "file -save";
+			if(`optionVar -exists isCompressedSaveEnabled`)
+				$compressedSave = `optionVar -q isCompressedSaveEnabled`;
+
+			if ($compressedSave == 1 )
+			{
+				$cmd = $cmd + " -compress";
+			}
+
+			if(`optionVar -exists isCompressedPreserveNameEnabled`)
+				$preserveName = `optionVar -q isCompressedPreserveNameEnabled`;
+
+			if ($preserveName == 1 )
+			{
+				$cmd = $cmd + " -preserveName";
+			}
+			if(catch(evalEcho($cmd)))
+				thumbnailCaptureComponent -closeCurrentSession;
+		}
+		$updateThumbnailCapture = true;
+	} else {
+		warning (uiRes("m_FileMenu.kNoChangesToSave"));
+		$updateThumbnailCapture = true;
+	}
+
+	if ($updateThumbnailCapture &&
+	   		`optionVar -exists useSavePlayblast` &&
+	   		`optionVar -query useSavePlayblast`)
+		thumbnailCaptureComponent -save $sceneName;
+
+	qloadSnapshot();
+}
+
+global proc int qloadSnapshot(){
+    print "import qshot;qshot.snapshot()";
+    python(
+"def qloadSnapshot():"+
+"\n    try:"+
+"\n        import qshot"+
+"\n        qshot.snapshot()"+
+"\n        return 1"+
+"\n    except Exception as err:"+
+"\n        print '\\nFailed to load qshot.snapshot: '+repr(err)"+
+"\n        return 0");
+	return python("qloadSnapshot()");
+}
