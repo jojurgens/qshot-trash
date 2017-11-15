@@ -28,18 +28,41 @@ by default in Maya, so the artist can keep on working."""
 ##SAVE_FIRST = False
 ##"""When running inside Maya, save the file before displaying dialog"""
 
+##class Foo(object):
+##	def bar(self):
+##		pass
+##
+##
+##def Bar(Foo):
+##	def bar(self):
+##		super(Bar, self).bar()
+##
+##	def bar2(self):
+##		Foo.bar(self)
+
 class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
-	def __init__(self, *args, **kwargs):
-		super(SaveSnapShotDialog, self).__init__(*args, **kwargs)
-		if MAYA:
-			# What up with PySide2?
-			self._gui.buttonBox.accepted.connect(self.accept)
-			self._gui.buttonBox.rejected.connect(self.reject)
-		else:
-			self._gui.checkBox_saveFile.hide()
-			self._gui.bottomLabel.hide()
+	def __init__(self, parent,
+	             restrict_1_1 = False,
+	             restrict_16_9 = False,
+	             hideParent = False,
+	             message = '',
+	             windowTitle = 'Save Snapshot',
+	             screenGrab = False):
+		kwargs = locals().copy(); del(kwargs['self'])
+		#super(SaveSnapShotDialog, self).__init__(*args, **kwargs)
+		snapshot_widget.SaveSnapShotDialog.__init__(self, **kwargs) # super
+		#if MAYA:
+		#	# What up with PySide2?
+		##self._gui.buttonBox.accepted.connect(self.accept)
+		##self._gui.buttonBox.rejected.connect(self.reject)
+		#else:
+		self._gui.okButton.clicked.connect(self.accept)
+		self._gui.cancelButton.clicked.connect(self.reject)
+		self._gui.bottomLabel.hide()
+		self._gui.bottomLabel.hide()
 		self._gui.progressBar.hide()
-		self._gui.bottomLabel.setStyleSheet('color:darkgrey')
+		self._gui.screengrabAspectRatioOptions.hide()
+		#self._gui.widget_2.setStyleSheet('background-color:rgb(40,40,40)')
 
 	def keyPressEvent(self, event): #QKeyEvent
 		if event.key() == Qt.Key_Enter:
@@ -163,7 +186,7 @@ class SnapShot(object):
 			                     restrict_16_9 = args['screengrab_aspect_ratio'] in ('16:9',1.7),
 			                     restrict_1_1 = args['screengrab_aspect_ratio'] in ('1',1),
 			                     hideParent = False,
-			                     windowTitle = 'Create Snapshot',
+			                     windowTitle = 'Create Snapshot - %s' % filepath.name,
 			                     message = args['message'])
 		dlg.ok.connect(lambda *x: callback(filepath, *x))
 		dlg.setModal(True)

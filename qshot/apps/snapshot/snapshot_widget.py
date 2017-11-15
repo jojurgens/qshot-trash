@@ -1,6 +1,6 @@
 import sys
 from qshot import Path
-from qshot.qt import QtGui, QtCore, Qt,  set_windows_app_id
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.loggers as _loggers
 import qshot.icons2 as qicons
@@ -43,8 +43,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 			for k, widget in self._gui.__dict__.items():
 				if k.startswith('aspect_'):
 					widget.hide()
-		else:
-			self._gui.aspect_help.hide()
+
 		if not showTextEdit:
 			self._gui.commit_message.hide()
 			self._gui.commit_label.hide()
@@ -54,10 +53,10 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 		# 16:9 (will reimplement free ratio, and add 1:1)
 		#self._gui.screenGrabButton.setFixedSize(242, 132)
-		qth.setValue2(self._gui.checkBox_saveFile, saveFile)
-		def setSaveFile(*x):
-			self.__class__._saveFile = self._gui.checkBox_saveFile.isChecked()
-		self._gui.checkBox_saveFile.clicked.connect(setSaveFile)
+##		qth.setValue2(self._gui.checkBox_saveFile, saveFile)
+##		def setSaveFile(*x):
+##			self.__class__._saveFile = self._gui.checkBox_saveFile.isChecked()
+##		self._gui.checkBox_saveFile.clicked.connect(setSaveFile)
 		self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
 		self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 		self._gui.commit_message.enterKeyPressed.connect(self.accept)
@@ -126,8 +125,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 4')
 		self._hideParent = hideParent
-		self.setWindowTitle(windowTitle + ' [%s]' \
-		                    % hex(id(self)).upper().replace('X', 'x'))
+		self.setWindowTitle(windowTitle)
 		self.setWindowIcon(qicons.actions.save_grey.QIcon)
 		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 5')
 
@@ -141,7 +139,10 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		"""Show the SG screengrab widget."""
 		self.setWindowOpacity(0)
 		self.hide() # window opacity? Hide Maya stuff?
-		self._gui.screenGrabButton.capture()
+
+		aspect = ('1' if self._gui.aspect_1_1.isChecked()\
+		          else ('16:9' if self._gui.aspect_16_9.isChecked() else ''))
+		self._gui.screenGrabButton.capture(aspect)
 
 ##	def startButtonCapture(self):
 ##		# window opacity? Hide Maya stuff?

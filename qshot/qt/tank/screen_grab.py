@@ -431,12 +431,12 @@ class ScreenGrabButton(QtGui.QPushButton):
 		if not parent:
 			self._hideParent = False
 
-	def capture(self):
+	def capture(self, aspectRatio='16:9'):
 		self.log.debug('capture')
 
-		# shitty aspect ration hack, just get it from parent dialog
-		self._restrict_1_1  = self.parent()._gui.aspect_1_1.isChecked()
-		self._restrict_16_9 = self.parent()._gui.aspect_16_9.isChecked()
+		# shitty aspect ratio hack, just get it from parent dialog
+		self._restrict_1_1  = str(aspectRatio) in ('1','1.0')#self.parent()._gui.aspect_1_1.isChecked()
+		self._restrict_16_9 = str(aspectRatio).startswith('1.7') or aspectRatio=='16:9'
 
 		self.startGrab.emit()
 ####        if self._before_capture:
