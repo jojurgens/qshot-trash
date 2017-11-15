@@ -9,6 +9,7 @@ if MAYA:
 	import pymel.all as p
 
 import snapshot_widget # local imports first (long story)
+import register
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, getWindowParent
@@ -39,6 +40,7 @@ by default in Maya, so the artist can keep on working."""
 ##
 ##	def bar2(self):
 ##		Foo.bar(self)
+
 
 class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 	def __init__(self, parent,
@@ -258,49 +260,104 @@ class SnapShot(object):
 
 
 	def write_metadata(self):
-		data = {'self.filepath':  self.filepath,
-		        'message':        self.args['message'],
-		        'screengrab_path':self.paths.screengrab_path,
-		        'snapshot_date':  self.paths.snapshot_date,
-		        'file_modified':  self.filepath.modified().datetime,
-		        'snapshot_dir':   self.paths.snapshot_dir,
-		        'snapshot_file':  self.paths.snapshot_file,
-		        'snapshot_compressed': self.paths.snapshot_compressed
-		        }
-		self.metadata = data
+		import socket
+		try:
+			user_record = qshot.LoggedInUser.user
+			userdata = dict((k, user_record[k])
+			                for k in ('id','code','name','shortname'))
+		except:
+			userdata = {}
+			user_record = None
+		import qshot.projectpaths.resolve_path2 as res
+		project, asset, step = '','',''
+		try:
+			projectname = unicode(res.project(self.filepath)   )
+			assetname   = unicode(res.asset(self.filepath)     )
+			step    = unicode(res.asset_step(self.filepath))
+		except Exception as err:
+			print('Resolve error:',repr(err))
 
+		data = \
+		    {'sourcefile':     self.filepath.str, # db sourcefile - what if multi/folder?
+		     'message':        self.args['message'],
+		     'user':           userdata,
+		     'user_record':    user_record,
+		     'hostname':       socket.gethostname(),
+		     'snapshot':       True,
+		     'code':           '%s/%s' % (self.filepath.name, self.paths.snapshot_dir.name),
+		     'link_type':      'Asset' if asset else '',
+		     'link_code':      assetname,
+		     'step':           step,
+		     'projectname':    project,
+		     'snapshot_file':  self.paths.snapshot_compressed.name,
+		     'snapshot_dir':   self.paths.snapshot_dir.str,
+		     #'screengrab_path':self.paths.screengrab_path,
+		     #'snapshot_date':  self.paths.snapshot_date,
+		     'file_modified':  self.filepath.modified().datetime,
+		     #'snapshot_dir':   self.paths.snapshot_dir.str,
+		     #'snapshot_file':  self.paths.snapshot_file.str,
+		     #'snapshot_compressed': self.paths.snapshot_compressed
+		     }
+		self.metadata = data
+		self._resolve_entities(projectname, data, assetname)
+
+		if self.filepath.ext2=='ma':
+			import qshot.programs.maya.scene.read_ascii as read
+			import qshot.programs.maya.scene.scene as scene
+			data['maya_info'] = {
+			    'range': read.readRange(self.filepath),
+			    'fileInfo': scene.FileInfoRead(self.filepath).all(),
+			    'references': read.readReferences(self.filepath)}
+
+
+		jsondata = data.copy()
+		jsondata.pop('user_record')
 		for k, v in self.metadata.items():
 			if isinstance(v, Path):
-				data[k] = unicode(v)
+				jsondata[k] = unicode(v)
 			##if isinstance(v, unicode):
 			##	try:
 			##		data[k] = str(v)
 			##	except UnicodeEncodeError:
 			##		pass
 			if isinstance(v, dt.datetime):
-				data[k] = v.strftime('%Y-%m-%d %H.%M.%S')
+				jsondata[k] = v.strftime('%Y-%m-%d %H.%M.%S')
 
-		filename = self.filepath.name
 		yaml_file = self.paths.snapshot_dir / 'snapshot.yml'
 		json_file = self.paths.snapshot_dir / 'snapshot.json'
 
 		try:
 			from yaml import safe_dump
-			with open(yaml_file, 'w') as f:
-				safe_dump(data, f, default_flow_style=False)
 		except ImportError:
-			try:
-				sys.path.append(qshot.ROOT_EXTERNAL)
-				from yaml import safe_dump
-				with open(yaml_file, 'w') as f:
-					safe_dump(data, f, default_flow_style=False)
-				sys.path.pop(-1)
-			except ImportError:
-				print_message(1, 'Dumping Yaml failed')
+			sys.path.append(qshot.ROOT_EXTERNAL)
+			from yaml import safe_dump
+			sys.path.pop(-1)
+
+		try:
+			with open(yaml_file, 'w') as f:
+				safe_dump(jsondata, f, default_flow_style=False)
+		except Exception as err:
+			print_message(1, 'Dumping Yaml failed: %s' % repr(err))
 
 		import json
 		with open(json_file, 'w') as f:
-			json.dump(data, f, indent=4)
+			json.dump(jsondata, f, indent=4)
+
+	def _resolve_entities(self, projectname, data, assetname):
+			import qshot.api as api
+			if projectname:
+				project = api.find('Project', code=projectname)
+				if project:
+					data['project'] = {'type': 'Project',
+					                   'code': project[0].code,
+					                   'name': project[0].name,
+					                   'id': project[0].id}
+			if assetname:
+				asset = api.find('Asset', code=assetname, projectname=projectname)
+				if asset:
+					data['asset'] = {'type': 'Asset',
+						             'code': asset[0].code,
+						             'id': asset[0].id}
 
 
 	def compress(self, qt_thread=False):
