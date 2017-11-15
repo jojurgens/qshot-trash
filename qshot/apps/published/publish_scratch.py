@@ -257,8 +257,20 @@ def launch_maya(filepath, context):
 
 
 def snap(step='', **kwargs):
+	import qshot.programs.maya.commands as qcm
 	import qshot.programs.maya.capture as capture
-	snop = capture.snap(compression='jpg',
+	# If this is an animation scene, we may be able to figure out which camera
+	# to use for snapshot
+	#try:
+	camera = ''
+	shots = qcm.getCurrentShots()
+	if shots:
+		camera = shots[0].currentCamera
+		if camera:
+			camera = camera.get().name()
+
+	snop = capture.snap(camera=camera,
+	                    compression='jpg',
 	                    off_screen=True,
 	                    width=999,
 	                    height=999,
