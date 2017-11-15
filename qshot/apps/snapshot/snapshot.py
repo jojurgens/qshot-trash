@@ -19,7 +19,7 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 
 PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9.png"
-SNAPSHOT_SAVE_FIRST = MAYA
+MAYA_SAVE_FILE = False
 
 SHOW_PROGRESS = not MAYA
 """Keep the dialog open while compressing. Off
@@ -80,32 +80,29 @@ class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 2')
 			filepath = str(self._images[-1])
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 3')
-			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
-			             self._gui.checkBox_saveFile.isChecked())
+			self.ok.emit(self._gui.commit_message.toPlainText(),
+			             self._images[-1], MAYA_SAVE_FILE)
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 4')
 		elif self._snapfile:
 			# capture.snap() image has already been saved to file
 			# Todo: Maybe just create QPixMap from clipboard
 			self.ok.emit(self._gui.commit_message.toPlainText(),
-			             self._snapfile,
-			             self._gui.checkBox_saveFile.isChecked())
+			             self._snapfile, MAYA_SAVE_FILE)
 		elif self.pixmap:
 			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
-			self.ok.emit(self._gui.commit_message.toPlainText(), filepath,
-			             self._gui.checkBox_saveFile.isChecked())
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, False)
 		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '',
-			             self._gui.checkBox_saveFile.isChecked())
+			self.ok.emit(self._gui.commit_message.toPlainText(), '', False)
 
 	def reject(self):
 		if MAYA:
 			# Save no matter what
 			self.hide()
-			if p.sceneName():
+			if MAYA_SAVE_FILE and p.sceneName():
 				print_message(1,'# Cancelled snapshot - saving file')
 				p.saveFile()
 				print_message(1,'# '+p.sceneName())
@@ -132,7 +129,7 @@ class SnapshotPaths(object):
 class SnapShot(object):
 	def __init__(self, filepath,
 	             message='',
-	             save_file=SNAPSHOT_SAVE_FIRST,
+	             save_file=MAYA_SAVE_FILE,
 
 	             qt_widget=None,
 	             dialog =True,
@@ -229,11 +226,6 @@ class SnapShot(object):
 			self._show_progress('Save scene')
 			print_message(2, "Save Maya file %s" % p.sceneName())
 			p.mel.eval('file -save')
-			self._show_progress('Save scene done')
-		elif not self.args['maya']:
-			# just pretend
-			self._show_progress('Save scene')
-			time.sleep(2)
 			self._show_progress('Save scene done')
 
 		# TODO: File copy should run in thread as well, so that we can hide the
@@ -386,12 +378,12 @@ class SnapShot(object):
 			self.dialog._gui.bottomLabel.setText('')
 			self.dialog._gui.bottomLabel.setStyleSheet('')
 			self._progress = 5
-		elif message=='Save scene':
-			self._progress = 15
-		if message=='Save scene done':
-			self._progress = 40
+		#elif message=='Save scene':
+		#	self._progress = 15
+		#if message=='Save scene done':
+		#	self._progress = 40
 		elif message=='Compress file':
-			self._progress = 70
+			self._progress = 50
 		elif message=='Done':
 			self._progress = 100
 		else:
@@ -403,7 +395,6 @@ class SnapShot(object):
 			self.dialog._gui.progressBar.setValue(self._progress)
 			self.dialog._gui.bottomLabel.setText(message)
 			QtGui.QApplication.processEvents()
-
 
 def print_message(level, text):
 	print('# [snapshot] '+text)
