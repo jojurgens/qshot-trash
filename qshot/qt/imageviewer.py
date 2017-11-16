@@ -294,6 +294,7 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 
 class ImageViewer(QtGui.QFrame):
 	"""Image Viewer than can pan & zoom images (|QPixmap|\ s)."""
+	_QGraphicsView_class = SynchableGraphicsView
 
 	def __init__(self, parent, pixmap=None, name=None, parentedToMainWindow=False):
 		""":param pixmap: |QPixmap| to display
@@ -314,7 +315,7 @@ class ImageViewer(QtGui.QFrame):
 		self._zoomFactorDelta = 1.25
 
 		self._scene = QtGui.QGraphicsScene()
-		self._view = SynchableGraphicsView(self._scene)
+		self._view = self._QGraphicsView_class(self._scene)
 
 		self._view.setInteractive(False)
 		#self._view.setCacheMode(QtGui.QGraphicsView.CacheBackground)

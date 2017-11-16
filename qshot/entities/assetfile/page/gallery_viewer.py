@@ -125,28 +125,60 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 		super(TaskStatusMenu, self).showEvent(event)
 
 
-def load(parent, mediaItems, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+def load(parent, mediaItems, startAt,
+         closeOnEscapePressed=True, launchNewOnDoubleClick=False,
+         floatingImages = True):
 	app = qshot._get_app_from_parent(parent)
 	mainWindow = app.window
-
-	if not mainWindow._imageViewers['gallery']:
-		viewer = GalleryViewer(mainWindow, mediaItems=[''],
-		                       startAt = 0,
-		                       parentWindow = mainWindow,
-		                       closeOnEscapePressed=closeOnEscapePressed,
-		                       launchNewOnDoubleClick=launchNewOnDoubleClick)
-		viewer._attachToMainWindow()
-		mainWindow._imageViewers['gallery'] = viewer
-		viewer.toolbar._taskMenu.signal_set_task_value.connect(
-	        lambda x: parent.setTaskStatus(**x))
+	if floatingImages:
+		import qshot.qt.imageviewer_kuadro as im
+		FUCK = True
+		if FUCK:
+			if not hasattr(mainWindow, 'kuadro'):
+				viewer = im.WhiteBoard(None, fuckLayout=True)
+				#viewer.setStyleSheet('border-image:none;')
+				viewer.setAttribute(Qt.WA_TranslucentBackground, True);
+				viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+				viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+				mainWindow.kuadro = viewer
+			mainWindow.kuadro.show()
+			mainWindow.kuadro.raise_()
+			print mediaItems[startAt]['path']
+			mainWindow.kuadro.addImage(mediaItems[startAt]['path'])
+			return mainWindow.kuadro
+		else:
+			viewer = im.ImageViewer(mainWindow,
+				                pixmap = mediaItems[startAt]['path'],
+				                name = "View 1",
+				                parentedToMainWindow=False)
+			viewer.enableHandDrag(True)
+			#viewer.setStyleSheet('border-image:none;')
+			viewer.setAttribute(Qt.WA_TranslucentBackground, True);
+			viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+			viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+			viewer.show()
+			import time
+			mainWindow._imageViewers[time.time()] = viewer
+			return viewer
 	else:
-		viewer = mainWindow._imageViewers['gallery']
-		viewer._showInMainWindow()
+		if not mainWindow._imageViewers['gallery']:
+			viewer = GalleryViewer(mainWindow, mediaItems=[''],
+				                   startAt = 0,
+				                   parentWindow = mainWindow,
+				                   closeOnEscapePressed=closeOnEscapePressed,
+				                   launchNewOnDoubleClick=launchNewOnDoubleClick)
+			viewer._attachToMainWindow()
+			mainWindow._imageViewers['gallery'] = viewer
+			viewer.toolbar._taskMenu.signal_set_task_value.connect(
+				lambda x: parent.setTaskStatus(**x))
+		else:
+			viewer = mainWindow._imageViewers['gallery']
+			viewer._showInMainWindow()
 
-	viewer._firstShow = False # hack to ensure image fits to window
-	viewer.addMedia(mediaItems, startAt)
-	viewer.currentParentHack = parent
-	return viewer
+		viewer._firstShow = False # hack to ensure image fits to window
+		viewer.addMedia(mediaItems, startAt)
+		viewer.currentParentHack = parent
+		return viewer
 
 
 if __name__ == '__main__':
