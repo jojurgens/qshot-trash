@@ -25,6 +25,7 @@ SHOW_PROGRESS = not MAYA
 DEBUG = True
 COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt reccomended, as json data will still contain the 7zip path
 OPEN_SNAPDIR = DEBUG
+DIALOG = not DEBUG
 
 """Keep the dialog open while compressing. Off
 by default in Maya, so the artist can keep on working."""
@@ -138,7 +139,7 @@ class SnapShot(object):
 	             save_file=MAYA_SAVE_FILE,
 
 	             qt_widget=None,
-	             dialog =True,
+	             dialog = DIALOG,
 	             dialog_hide_parent=True,
 	             close_when_done = True,
 
@@ -177,7 +178,9 @@ class SnapShot(object):
 			                           callback = lambda *x: self._dialog_callback(*x),
 			                           **args)
 		else:
+			self.dialog = None
 			self.create_snapshot('', '')
+
 
 	def show_thumbnail_dialog(self, parent, sourcefile='', callback=None,
 	                          screengrab_aspect_ratio = '16:9',
@@ -371,9 +374,9 @@ class SnapShot(object):
 		else:
 			self._progress += 10
 
-		self.dialog._gui.progressBar.show()
-		self.dialog._gui.bottomLabel.show()
 		if self.dialog:
+			self.dialog._gui.progressBar.show()
+			self.dialog._gui.bottomLabel.show()
 			self.dialog._gui.progressBar.setValue(self._progress)
 			self.dialog._gui.bottomLabel.setText(message)
 			QtGui.QApplication.processEvents()
@@ -394,8 +397,8 @@ def main(sourcefile=''):
 		applyScheme(app, style='Plastique')
 		widget = QtGui.QTextEdit()
 
-	snap = SnapShot(sourcefile, dialog=True, lazy=True,
-	                qt_widget=widget, qt_thread=True)
+	snap = SnapShot(sourcefile, lazy=True,
+	            qt_widget=widget, qt_thread=True)
 	snap.execute()
 	if not MAYA:
 		app.exec_()

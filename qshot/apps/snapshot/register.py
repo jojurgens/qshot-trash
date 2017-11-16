@@ -63,7 +63,7 @@ class SnapshotData(object):
 		        'python_version': sys.version,
 		        'python_exe':     sys.executable,}
 		}
-		if sourcefile.ext2=='ma':
+		if self._sourcefile.ext2=='ma':
 			mayainfo = self._extract_maya_info()
 			if mayainfo:
 				self.data['data']['maya'] = mayainfo
@@ -125,12 +125,7 @@ class SnapshotData(object):
 				         'id': entity[0].id}
 		return project, entity, step
 
-
-	def save(self):
-		self._write_json()
-
-
-	def _write_json(self):
+	def json_data(self):
 		jsondata = self.data.copy()
 
 		for k, v in self.data.items():
@@ -143,26 +138,47 @@ class SnapshotData(object):
 			##		pass
 			if isinstance(v, dt.datetime):
 				jsondata[k] = v.strftime('%Y-%m-%d %H.%M.%S')
+		return jsondata
 
-		self._yaml_file = self._snapshot_dir / 'snapshot.yml'
-		self._json_file = self._snapshot_dir / 'snapshot.json'
 
+	def save(self, json=True, yaml=True, db=True, json_file='', yaml_file=''):
+		data = self.json_data()
+		self._json_file = self._yaml_file = ''
+		self._db_record = None
+		if json:
+			self._json_file = self._write_json(data, json_file)
+		if yaml:
+			self._yaml_file = self._write_yaml(data, yaml_file)
+		return self._json_file, self._yaml_file, self._db_record
+
+	def _write_json(self, data=None, filepath=''):
+		data = data or self.json_data()
+		filepath = filepath or self._snapshot_dir / 'snapshot.json'
+		with open(filepath, 'w') as f:
+			json.dump(data, f, indent=4)
+		return filepath
+
+	def _write_yaml(self, data, filepath='', errors='strict'):
+		filepath = filepath or self._snapshot_dir / 'snapshot.yml'
 		if safe_dump is not None:
 			try:
-				with open(self._yaml_file, 'w') as f:
-					safe_dump(jsondata, f, default_flow_style=False)
+				with open(filepath, 'w') as f:
+					safe_dump(data, f, default_flow_style=False)
+				return filepath
 			except Exception as err:
-				print('Dumping Yaml failed: %s' % repr(err))
-
-		with open(self._json_file, 'w') as f:
-			json.dump(jsondata, f, indent=4)
+				if errors=='warn':
+					print('Dumping Yaml failed: %s' % repr(err))
+				else:
+					raise err
 
 
 if __name__=='__main__':
-	import qshot.apps.snapshot.snapshot as snap
-	sourcefile = Path(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')
-	paths = snap.SnapshotPaths(sourcefile)
-	biff = SnapshotData(sourcefile, paths, 'My Funky Message')
+	biff = SnapshotData(sourcefile = r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma',
+	                    snapshot_compressed = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13\klara_model.ma.7z',
+	                    snapshot_dir = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13',
+	                    message = 'My Funky Message')
+	biff.save()
+	biff
 
 def register_snapshot(sourcefile, snapshot_file, context, message='', thumbnail=None):
 	""" for example:
