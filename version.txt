@@ -1,5 +1,5 @@
-3.0-beta29e
-3.0-beta29e
+3.0-beta29f
+3.0-beta29f
 doc:3.0-beta17x
 released:2017-08-28
 
