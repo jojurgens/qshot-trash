@@ -1,16 +1,26 @@
 #!/usr/bin/env python
-# $RCSfile: imageviewer.py,v $ $Revision: 527a78cd8251 $ $Date: 2010/10/18 20:47:58 $
+# $RCSfile: NoChromeImageViewer.py,v $ $Revision: 527a78cd8251 $ $Date: 2010/10/18 20:47:58 $
 
 """
-Adapted from http://tpgit.github.io/MDIImageViewer/introduction.html.
+Adapted from http://tpgit.github.io/MDINoChromeImageViewer/introduction.html.
 Dont know the license.
 """
+import os, sys
+### ------------------------------------------------------------------------------
+### set sys.path
+##import imp
+##x = os.path.dirname(__file__)
+##while os.path.basename(x) != 'qshot':
+##	x = os.path.dirname(x)
+##imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+### ------------------------------------------------------------------------------
+
 import imageviewer as im
 from qshot.qt import QtCore, QtGui, Qt
 
 # ====================================================================
 
-class SynchableGraphicsView(im.SynchableGraphicsView):
+class _NoChromeGraphicsView(im.SynchableGraphicsView):
 
 	def mousePressEvent(self, event):
 		self.parent().raise_()
@@ -22,11 +32,11 @@ class SynchableGraphicsView(im.SynchableGraphicsView):
 		else:
 			self.__mousePressPos = event.globalPos()
 			self.__mouseMovePos = event.globalPos()
-			super(SynchableGraphicsView, self).mousePressEvent(event)
+			super(_NoChromeGraphicsView, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
 		self.mousePressPos = None
-		super(SynchableGraphicsView, self).mouseReleaseEvent(event)
+		super(_NoChromeGraphicsView, self).mouseReleaseEvent(event)
 
 	def cursorInResizeArea(self):
 		vp = self.viewport()
@@ -61,15 +71,9 @@ class SynchableGraphicsView(im.SynchableGraphicsView):
 ##		if event.button()==Qt.RightButton:
 ##		prinxt ('self.mousePressPos',self.mousePressPos)
 		qapp = QtGui.QApplication
-		#print('button:', qapp.mouseButtons()==Qt.LeftButton)
-		#print('altkey:', qapp.keyboardModifiers() == QtCore.Qt.AltModifier)
-		#print('leftright:', qapp.mouseButtons()==Qt.LeftButton|Qt.RightButton)
 		if qapp.mouseButtons() == Qt.LeftButton|Qt.RightButton:
 			distanceTravelled = (event.globalPos().x() - self.__mouseMovePos.x(),
 			                     event.globalPos().y() - self.__mouseMovePos.y())
-
-			#print 'KJKJKJJK'
-			#currSize = parent.width(), parentHeight()
 			parent = self.parent()
 			parent.resize(parent.width()  + distanceTravelled[0],
 			              parent.height() + distanceTravelled[1],
@@ -78,7 +82,7 @@ class SynchableGraphicsView(im.SynchableGraphicsView):
 
 		elif self.mousePressPos is not None: # right click zoom
 			distanceTravelled = event.pos().x() - self.mousePressPos
-			print ('distanceTravelled =',event.pos().x() - self.mousePressPos)
+##			print ('distanceTravelled =',event.pos().x() - self.mousePressPos)
 ##			if distanceTravelled > 0:
 			self.wheelNotches.emit(0.02 * distanceTravelled)
 ##			#else:
@@ -88,7 +92,7 @@ class SynchableGraphicsView(im.SynchableGraphicsView):
 		elif (qapp.mouseButtons()==Qt.LeftButton
 		     and qapp.keyboardModifiers() in (QtCore.Qt.AltModifier, Qt.ControlModifier))\
 		     or qapp.mouseButtons()==Qt.MiddleButton:
-			super(SynchableGraphicsView, self).mouseMoveEvent(event)
+			super(_NoChromeGraphicsView, self).mouseMoveEvent(event)
 
 		elif event.buttons() == QtCore.Qt.LeftButton:
 			# adjust offset from clicked point to origin of widget
@@ -110,12 +114,12 @@ class SynchableGraphicsView(im.SynchableGraphicsView):
 ##			         winPos.y()+distanceTravelled[1])
 
 
-class ImageViewer(im.ImageViewer):
+class NoChromeImageViewer(im.ImageViewer):
 	"""Image Viewer than can pan & zoom images (|QPixmap|\ s)."""
-	_QGraphicsView_class = SynchableGraphicsView
+	_QGraphicsView_class = _NoChromeGraphicsView
 	def __init__(self, *args, **kwargs):
 		self._isResizing = False
-		super(ImageViewer, self).__init__(*args, **kwargs)
+		super(NoChromeImageViewer, self).__init__(*args, **kwargs)
 
 	def event(self, event):
 		TOOLTIP = False
@@ -132,7 +136,7 @@ class ImageViewer(im.ImageViewer):
 			self.initialNigger = self.width()-event.x(), self.height()-event.y()
 			self.isResizeing = click_is_within_resize_area(event)
 			#event.x(), event.y()
-			print 'MainWindow.press', event.x(), event.y()
+##			print 'MainWindow.press', event.x(), event.y()
 
 		elif event.type() == QtCore.QEvent.MouseButtonRelease:
 			self._isResizing = False
@@ -187,9 +191,9 @@ class ImageViewer(im.ImageViewer):
 				tooltiptext += 'new width/height: %i/%i' % (newWidth, newHeight)
 				QtGui.QToolTip.hideText() #Hide the old tooltip, so that it can move
 				QtGui.QToolTip.showText(event.globalPos(), tooltiptext, self)
-		return super(ImageViewer, self).event(event)
+		return super(NoChromeImageViewer, self).event(event)
 
-FUCKLAYOUT = True
+
 class WhiteBoard(QtGui.QMainWindow):
 	def __init__(self, parent=None, fuckLayout=False):
 		super(WhiteBoard, self).__init__(parent)
@@ -212,17 +216,18 @@ class WhiteBoard(QtGui.QMainWindow):
 		super(WhiteBoard, self).show()
 
 	def addImage(self, path):
-		viewer = ImageViewer(self, path.replace('/','\\'))
+		viewer = NoChromeImageViewer(self, path.replace('/','\\'))
 
 ##		viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 ##		viewer.setAttribute(QtCore.Qt.WA_TranslucentBackground)
 ##		viewer._view.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 ##		viewer._view.setAttribute(QtCore.Qt.WA_TranslucentBackground)
-		viewer.setFrameShape(QtGui.QFrame.NoFrame)
-		viewer._view.setFrameShape(QtGui.QFrame.NoFrame)
-		viewer.setStyleSheet("background: transparent")
-		viewer._view.setStyleSheet("background: transparent")
-		viewer._view.setStyleSheet("background: transparent")
+		# Totally transparent windows
+		##viewer.setFrameShape(QtGui.QFrame.NoFrame)
+		##viewer._view.setFrameShape(QtGui.QFrame.NoFrame)
+		##viewer.setStyleSheet("background: transparent")
+		##viewer._view.setStyleSheet("background: transparent")
+		##viewer._view.setStyleSheet("background: transparent")
 		#viewer.setFrameShape(QtGui.QFrame.NoFrame)
 
 		viewer.enableHandDrag(True)
@@ -267,49 +272,19 @@ class WhiteBoard(QtGui.QMainWindow):
 ##			workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
 ##		self.setGeometry(workspace_rect)
 
+"""
+"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\17593\kutoppen_look_still01.jpeg" "S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16613\Kutoppen_concept_karakterer.jpg" "S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16614\livingroom_clean.jpg" "S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16616\Saeter_aa_02.jpg"
+"""
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
+	images = sys.argv[1:]
+	if not images:
+		import qshot
+		images = qshot.Path(qshot.ROOT_PACKAGE, 'splashscreens').files('*jpg')
+		images = images[:10]
+
 	widget = WhiteBoard(None, False)
-	widget.addImage(r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\17593\kutoppen_look_still01.jpeg")
-	widget.addImage(r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16613\Kutoppen_concept_karakterer.jpg")
-	widget.addImage(r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16614\livingroom_clean.jpg")
-	widget.addImage(r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16616\Saeter_aa_02.jpg")
+	for img in images[:10]:
+		widget.addImage(img)
 	widget.show()
-	app.exec_()
-##	mainWindow = QtGui.QMainWindow()
-##	mainWindow.setAttribute(Qt.WA_TranslucentBackground, True);
-##	mainWindow.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
-##	mainWindow.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-##
-##	viewer = ImageViewer(mainWindow,
-##	                     pixmap = r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\17593\kutoppen_look_still01.jpeg",
-##	                     name = "View 1",
-##	                     parentedToMainWindow=False)
-##	viewer.enableHandDrag(True)
-##	viewer.resize(500,300)
-##	#viewer.setStyleSheet('border-image:none;')
-##	#viewer.setAttribute(Qt.WA_TranslucentBackground, True);
-##	#viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
-##	#viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-##	#viewer.show()
-
-
-
-	viewer2 = ImageViewer(mainWindow,
-	                     pixmap = r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\16613\Kutoppen_concept_karakterer.jpg",
-	                     name = "View 1",
-	                     parentedToMainWindow=False)
-	viewer2.enableHandDrag(True)
-	viewer2.resize(500,300)
-	viewer2.move(0, 100)
-	#viewer2.setStyleSheet('border-image:none;')
-	#viewer2.setAttribute(Qt.WA_TranslucentBackground, True);
-	#viewer2.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
-	#viewer2.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-	#viewer2.show()
-	geo = QtGui.QDesktopWidget().screenGeometry()
-	mainWindow.show()
-
-	mainWindow.resize(geo.width(), geo.height())
-	mainWindow.move(0,0)
-	app.exec_()
+	sys.exit(qapp.exec_())

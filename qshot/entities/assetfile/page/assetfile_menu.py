@@ -42,9 +42,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				           lambda x, t=status: set_status(self, t),
 				           status.icon)
 
-		first_selected = self.selected[0].sourcedata
+		firstSelected = self.selectedEntities()[0]
+		enities = self.selectedEntities()
 		self.type_menu = assetfile_types.TypeMenu(self,
-		                                    first_selected['project']['code'])
+		                                    firstSelected['project']['code'])
 		self.type_menu.signal_typemenu_set_type.connect(
 		                                        lambda typ: set_type(self, typ))
 
@@ -54,10 +55,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addMenu(self.type_menu)
 
 		filetype = Path(self.first.sourcedata['path']).filetype
+		self.makeAction("Show as Floaters",
+		                lambda x: showFloaters(self),
+		                icon = qicons.icons.gallery_grey,
+		                enabled = filetype=='image')
+
 		self.makeAction("Show as Image Sequence",
 		                lambda x: set_show_as_image_sequence(self),
 		                icon = qicons.apps.rv,
 		                enabled = filetype=='image')
+
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
 			                lambda x: assetfile_actions.export_quicktime(self, self.selected),
@@ -104,6 +111,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def fixPaths(self):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
 		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
+
+def showFloaters(self):
+	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
+	gallery_viewer.loadFloaters(self.selectedEntities())
+	self.signal__reload_data.emit()
 
 def add_to_project_gallery(self):
 	qshot.write.set_value(self.selected, 'show_in_project_gallery', True)

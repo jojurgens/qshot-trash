@@ -6,8 +6,8 @@ from future_builtins import *
 import os
 
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.vlc as vlc
-import qshot.qt.imageviewer as imageviewer
+import vlc
+import imageviewer
 import qshot.icons as qicons
 import qshot.configg.gui
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
