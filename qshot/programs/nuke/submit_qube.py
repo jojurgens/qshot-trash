@@ -255,7 +255,7 @@ def submit_from_nuke(nukefile = '',
 		    'VRAY_FOR_NUKE10_PLUGINS_x64': 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_vray',
 		    'VRAY_AUTH_CLIENT_FILE_PATH':  'S:/pipeline/plugins/nuke_plugins_10.0/vray',
 		    'PATH':      'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;' + os.environ['PATH'],
-		    'NUKE_PATH': NUKE_PATH + 'S:/pipeline/plugins/nuke_plugins_11.0/vray/nuke_plugins;'
+		    'NUKE_PATH': NUKE_PATH + ';S:/pipeline/plugins/nuke_plugins_11.0/vray/nuke_plugins;'
 		})
 
 	import pprint
