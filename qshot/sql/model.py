@@ -1515,8 +1515,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 # FileSave?
 # FileCommit?
 # ChangeSet?
-# ALTER TABLE `qshot4`.`publishevent` CHANGE `retired` `retired` TINYINT(1) DEFAULT 0 NOT NULL, CHANGE `publish` `publish` TINYINT(1) DEFAULT 0 NULL, CHANGE `master` `master` TINYINT(1) DEFAULT 0 NULL, CHANGE `release` `release` TINYINT(1) DEFAULT 0 NULL, CHANGE `public` `public` TINYINT(1) DEFAULT 0 NULL, ADD COLUMN `snapshot` TINYINT(1) DEFAULT 0 NULL AFTER `project_id`;
-# ALTER TABLE `qshot4`.`publishevent` ADD COLUMN `snapshot_file` VARCHAR(256) NULL AFTER `snapshot`;
 class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'PublishEvent'
 
@@ -1535,14 +1533,19 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	release        = sq.Column(sq.Boolean,       default=False)
 	public         = sq.Column(sq.Boolean,       default=False)
 	snapshot       = sq.Column(sq.Boolean,       default=False)
+	snapshot_dir   = sq.Column(sq.String(256),   default=False)
 	snapshot_file  = sq.Column(sq.String(256),   default=False)
+	snapshot_date  = sq.Column(sq.DateTime)
+	sourcefile_date= sq.Column(sq.DateTime)
 	step           = sq.Column(sq.String(256),   default='')
 	tagstr         = sq.Column(sq.String(2048),  default='')
 	message        = sq.Column(sq.Unicode(9999), default=u'')
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
 	audit          = sq.Column(sq.String(256),   info={'no_events': True})
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	qshot_version  = sq.Column(sq.String(256),   info={'no_events': True})
+	software       = sq.Column(sq.String(256),   info={'no_events': True})
+	_thumbnail     = sq.Column(sq.String(128),   info={'no_events': True})
 
 	@sq.orm.validates('message')
 	def _validate_data(self, key, value):
