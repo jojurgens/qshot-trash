@@ -22,10 +22,11 @@ PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHea
 MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
 
-DEBUG = True
+DEBUG = False#not MAYA
 COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt reccomended, as json data will still contain the 7zip path
-OPEN_SNAPDIR = DEBUG
+OPEN_SNAPDIR = True
 DIALOG = not DEBUG
+DONT_WAIT_FOR_INPUT = DEBUG
 
 """Keep the dialog open while compressing. Off
 by default in Maya, so the artist can keep on working."""
@@ -44,7 +45,6 @@ by default in Maya, so the artist can keep on working."""
 ##
 ##	def bar2(self):
 ##		Foo.bar(self)
-TEST_NO_DIALOG = True
 
 class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
 	def __init__(self, parent,
@@ -213,7 +213,7 @@ class SnapShot(object):
 			dlg.pixmap = screenGrab
 		dlg.show()
 
-		if TEST_NO_DIALOG:
+		if DONT_WAIT_FOR_INPUT:
 			dlg.accept()
 
 

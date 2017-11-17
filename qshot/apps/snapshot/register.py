@@ -374,10 +374,16 @@ def create_thumbnail(publish_record, workfile, context, thumbnail):
 	return thumbnail
 
 if __name__=='__main__':
-	biff = SnapshotData(sourcefile = r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma',
-	                    snapshot_compressed = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13\klara_model.ma.7z',
-	                    snapshot_dir = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13',
-	                    message = 'My Funky Message')
+	#biff = SnapshotData(sourcefile = r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma',
+	#                    snapshot_compressed = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13\klara_model.ma.7z',
+	#                    snapshot_dir = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13',
+	#                    message = 'My Funky Message')
+
+	ARGS = {'message': u'I made this one, all by myself',
+	        'snapshot_compressed': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\_snapshots\\dog_shapes.ma\\2017-11-17_16.23.21\\dog_shapes.ma.7z'),
+	        'snapshot_dir': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\_snapshots\\dog_shapes.ma\\2017-11-17_16.23.21'),
+	        'sourcefile': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\dog_shapes.ma')}
+	biff = SnapshotData(**ARGS)
 	biff.save()
 	biff
 

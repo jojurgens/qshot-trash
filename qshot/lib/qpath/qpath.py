@@ -2659,7 +2659,7 @@ class WalkList(object):
 ##							#, (child, 'dir')][yield_type]
 ##					else:
 
-					if args['dirs']:
+					if args['dirs']: # todo: fnmatch on folders when pattern is passed
 						#yield args['CALLBACK'] and args['CALLBACK'](**locals()) or item
 						# FIRE CALLBACK here, then yield
 						yield child

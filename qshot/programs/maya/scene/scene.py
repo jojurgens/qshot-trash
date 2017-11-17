@@ -356,7 +356,8 @@ class FileInfoRead(sdict):
 		self._initing = False
 
 	def all(self):
-		return self.__dict__
+		return dict((k,v) for k,v in self.__dict__.items() 
+		            if k not in ('_file','_initing'))
 
 	def __setattr__(self, key, value):
 		if self._initing:
