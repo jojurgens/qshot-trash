@@ -80,7 +80,7 @@ class Controller(QtCore.QObject):
 
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
-
+	signal_mouseReleased = QtCore.Signal(object, list)
 	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
@@ -472,6 +472,7 @@ class Controller(QtCore.QObject):
 			view.signal_afterSelectionChanged_delayed.connect(
 				lambda *x: self.emitSignal('1256 afterSelectionChanged_delayed',
 						                   self.signal_afterSelectionChanged_delayed, *x))
+			view.signal_mouseReleased.connect(self.signal_mouseReleased)
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
@@ -494,7 +495,7 @@ class Controller(QtCore.QObject):
 			vm.gridView.hideColumn(' ')
 
 
-	def onSelectionChanged(self, which, indexes):
+	def __onSelectionChanged(self, which, indexes):
 		self.__debug('')
 		self.views.onSelectionChanged(which, indexes)
 

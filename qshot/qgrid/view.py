@@ -887,6 +887,9 @@ class ViewBase(DragDropMixin):
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
+		# mouseReleased is emitted every time
+		self.signal_mouseReleased.emit(self, indexes)
+
 ##		print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
 ##		print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 ##		print 'mouseRelease - selected:', selected, 'onMouseDown:', self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
@@ -899,6 +902,8 @@ class ViewBase(DragDropMixin):
 				self._emit_AFTER_selectionChanged()
 			return
 
+		# selectionChanged signals are onl emitted when user has selected a
+		# *different* row
 		if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emit_AFTER_selectionChanged()
 
@@ -1388,6 +1393,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
+	signal_mouseReleased = QtCore.Signal(object, list)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
@@ -2080,6 +2086,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
+	signal_mouseReleased = QtCore.Signal(object, list)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 
