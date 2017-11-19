@@ -103,8 +103,8 @@ class NoteContext(_qshot_core.Context):
 
 
 class NoteApplication(_qshot_core.Application):
-	"""This is set on App as self._notes"""
-	# how to do this whole app, engine controller structure
+
+
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 
 	log = register_logger(_LOGNAME+'.NoteApplication')
@@ -455,6 +455,7 @@ class NoteGuiApp(NoteApplication):
 				self.window.loadingGrid_blockSignals = True
 				self.window.GRID.CONTROLLER.clear()
 				self.window.box.clearNoteEdit(force_refresh_gui=True)
+				self.window.headerWidget.setText(entity['entity_type'], entity)
 				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(self.window.loadingGrid_blockSignals)
 
