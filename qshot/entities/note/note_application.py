@@ -157,6 +157,21 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def create(self, **kwargs):
+		"""
+		Args example: ::
+
+		 {'all_steps_hack': [{'entity_type': 'Step', 'code'='animatic', 'id': 110},
+		 					{'entity_type': 'Step', 'code'='editorial', 'id': 108},
+		 					...],
+		  'author': u'Jo',
+		  'auto_create_tasks': True,
+		  'content': 'This is the main text',
+		  'link_ids': 52849,
+		  'link_type': 'Version',
+		  'step': None,
+		  'subject': u'My Funky Note',
+		  'type': 'todo'}
+		"""
 		self._log.info('NoteApplication.create(**kwargs)')
 		if kwargs.get('id'):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
@@ -172,7 +187,8 @@ class NoteApplication(_qshot_core.Application):
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
 	         type=NULL, author=NULL, save_reply = False,
 	         auto_create_tasks = True, all_steps_hack=None,
-	         callback = None, refresh_context=True, caller=''):
+	         callback = None, refresh_context=True, caller='',
+	         commit=True):
 		reload(note_scratch)
 		result = note_scratch.APP_save(**locals())
 
@@ -230,6 +246,12 @@ class NoteApplication(_qshot_core.Application):
 				notes = find_by_ent(link_type, linked_entity,
 				                    caller=caller, extract=True,
 	                                force_include_notes = force_include_notes)
+		for n in notes:
+			for k in ('versions','tasks','assetfiles'):
+				if n.get(k):
+					n['content'] = n['content'] or ''
+					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
+					n['content'] += ' #xeftt1'
 
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')

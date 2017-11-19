@@ -81,11 +81,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				fit = thumb_db.get('thumbnail_fit')
 
 		# 2.6.6 gfs
-		ext = os.path.splitext(ent.path)[1][1:].lower()
-		if ext in thumb_config.FILEICONS_HACK:
-			x = cr_thumb.apply_file_icon(entity_type, ent, None, ext)
-			RESULT.append(x)
-			continue
 		# /2.6.6 gfs
 
 		# source origin is the original file; source_path is Qshot's copy of the
@@ -97,6 +92,12 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			continue
 		source_origin = Path(thumb_db['thumbnail_origin'])
 		source_path   = Path(thumb_db['thumbnail_source'])
+
+		ext = os.path.splitext(source_path)[1][1:].lower()
+		if ext in thumb_config.FILEICONS_HACK:
+			x = cr_thumb.apply_file_icon(entity_type, ent, None, ext)
+			RESULT.append(x)
+			continue
 
 		# 2.6.6 gfs
 		if ent['entity_type'] == 'Assetfile':

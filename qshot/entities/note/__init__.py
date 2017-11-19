@@ -18,7 +18,12 @@ CSS = _qshot.sdict({
     '_row4_noteTextWidgets': ('background-color: rgb(57, 57, 57);'
                               'border: 1px solid rgb(50,50,50);'),
     '_row3_saveCancel_newNote1': 'border: 1px solid rgb(40,40,40);',
-    '_row3_saveCancel_newNote2': 'border: 1px solid yellow;'
+    '_row3_saveCancel_newNote2': 'border: 1px solid yellow;',
+    'subjectEdit': {
+        'default': '',
+        'textTooLong': 'border: 1px solid rgb(100,100,100);color: red',
+        'textChanged': 'border: 1px solid rgb(100,100,100)'
+    }
     #'_row24_noteTextWidgets': ''
     })
 INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 255);'

@@ -1156,11 +1156,15 @@ class TabBar(QtGui.QTabBar):
 
 class AssetfileTab(EntityTab):
 	_widget_namex = 'Assetfile'
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
 
 	def __init__(self, parent, config_page, link_type):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/AssetfileTab'
 		super(AssetfileTab, self).__init__(parent, 'Assetfile', config_page)
 		self.content.link_type = link_type # hack hack hack
+
+		self.content.widget.signal_after_view_selection_changed_DATA\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 		#self.setAcceptDrops(True)
 
 	def load(self, data):

@@ -962,7 +962,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _onSubTabSelectionChanged(self, subtab, subpage, view, rows):
 		self._loadFromSubtabsKaboohm = True
-		self._loadManager.loadNotes(rows[0].sourcedata)
+		if rows:
+			self._loadManager.loadNotes(rows[0].sourcedata)
+		else:
+			self._loadManager.loadNotes(None)
 
 	def _onGridMouseReleased(self, view, indexes):
 		if self._loadFromSubtabsKaboohm:

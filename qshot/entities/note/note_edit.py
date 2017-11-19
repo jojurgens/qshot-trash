@@ -198,7 +198,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _connectSignals(self):
 		gui = self.gui
 		gui.button_save_edited_note.clicked.connect(
-			lambda *x: self.saveNote(set_focus_to_grid=True))
+			lambda *x: self.saveNote()) # set_focus_to_grid=True))
 		gui.button_save_new_note.clicked.connect(lambda *x: self.saveNote())
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
@@ -522,7 +522,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
-				box.gui.f_content.setStyleSheet('background-color: pink;')
+				#box.gui.f_content.setStyleSheet('background-color: pink;')
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
@@ -678,8 +678,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.log.debug('Call NoteApp.save - creating new note')
 			self.set_create_note_mode('saving_note')
 			try:
-				note = self.NoteApp.SAVE(auto_create_tasks=True,
-					                     all_steps_hack=all_steps_hack, **data)
+				note = self.NoteApp.create(auto_create_tasks=True,
+				                           all_steps_hack=all_steps_hack, **data)
 			except Exception as err:
 				# Restore state to create_note, so that gui isnt left disabled
 				self.set_create_note_mode('create_note')
@@ -790,8 +790,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if not reply_text:
 			return
 
-		def callback(reply):
-			self.log.debug('saveReply callback')
+		def replySavedCallback(reply):
+			self.log.debug('replySavedCallback')
 			self.gui.add_reply_textedit.setText('')
 			self.DADDY.set_focus_to_grid()
 			self.set_create_note_mode('read_note')
@@ -805,9 +805,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.NoteApp.save_reply(current_node_id,
 				                reply_text,
 				                refresh_context = refresh_context,
-				                callback = callback if refresh_context else None,
+				                callback = replySavedCallback if refresh_context else None,
 				                caller = caller)
-		self
 
 
 	def cancel_add_reply(self):
