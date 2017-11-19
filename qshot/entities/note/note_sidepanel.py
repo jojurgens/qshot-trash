@@ -97,7 +97,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.box.checkForUnsavedChanges()
 
 		# Now start the actual loading
-		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
+		self.headerWidget.setText(context.entity_type, context.entity) # maybe after setting entity?
 
 		#self.setEntity(context)
 		# only for debug, the code gets the context from the app (that's the plan
@@ -128,27 +128,6 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def notes(self):
 		return self.NoteApp.context.notes(self.showClosed())
-
-
-	def _setHeaderTitle(self, link_type, linked_entity):
-		self.log.debug2('')
-		label = self.headerWidget.titleLabel
-		if link_type == 'Task':
-			# fottland request 2014-09-18
-			name = '_'.join(linked_entity['code'].split('_')[:-1])
-			label.setText("Notes on %s \n'%s'" \
-			              % (linked_entity['linked_entity']['entity_type'], name))
-		elif link_type == 'Note' and linked_entity:
-			label.setText("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-		                                          linked_entity['link_code']))
-		elif not linked_entity:
-			label.setText('fuck you, bitch')
-		elif linked_entity['entity_type'] == 'Cut':
-			label.setText("Notes on shot \n'%s'" % (linked_entity['shotname']))
-		else:
-			label.setText("Notes on %s \n'%s'" % (linked_entity['entity_type'],
-			                                      linked_entity['code']))
-
 
 
 	def __actions(self): pass
@@ -367,7 +346,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
-
 	def _build_grid(self): # gui
 		self.log.debug('')
 		args = dict(DADDY          = self,
@@ -510,7 +488,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 		self.titleLabel = note_widgets.EllideLabel(self)
 		self.titleLabel.setText('')
-		self.titleLabel.setFixedHeight(30)
+		self.titleLabel.setFixedHeight(33)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
 
 		self.setStyleSheet('font-size:14px;font-weight:bold')
@@ -523,6 +501,25 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 		layout.addWidget(self.titleLabel)
 		layout.addWidget(self.tearoffButton)
+
+
+	def setText(self, link_type, linked_entity):
+		label = self.titleLabel
+		if link_type == 'Task':
+			# fottland request 2014-09-18
+			name = '_'.join(linked_entity['code'].split('_')[:-1])
+			label.setText("Notes on %s \n'%s'" \
+			              % (linked_entity['linked_entity']['entity_type'], name))
+		elif link_type == 'Note' and linked_entity:
+			label.setText("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+		                                          linked_entity['link_code']))
+		elif not linked_entity:
+			label.setText('')
+		elif linked_entity['entity_type'] == 'Cut':
+			label.setText("Notes on shot \n'%s'" % (linked_entity['shotname']))
+		else:
+			label.setText("Notes on %s\n'%s'" % (linked_entity['entity_type'],
+			                                     linked_entity['code']))
 
 
 import qshot.config as qshotConfig

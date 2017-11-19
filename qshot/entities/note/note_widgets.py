@@ -769,19 +769,19 @@ class EllideLabel(QtGui.QLabel):
 	log = register_logger(_LOGNAME+'.')
 	def __init__(self, parent=None):
 		super(EllideLabel, self).__init__(parent)
-		self.TEXT = ''
+		self._text = []
 
 	def setText(self, text):
-		self.TEXT = text
+		self._text = text.split('\n')
 		self.repaint()
 
 	def paintEvent( self, event ):
 		painter = QtGui.QPainter(self)
-
 		metrics = QtGui.QFontMetrics(self.font())
-		elided  = metrics.elidedText(self.TEXT, Qt.ElideRight, self.width())
-
-		painter.drawText(self.rect(), self.alignment(), elided)
+		lines = []
+		for line in self._text:
+			lines.append(metrics.elidedText(line, Qt.ElideLeft, self.width()))
+		painter.drawText(self.rect(), self.alignment(), '\n'.join(lines))
 
 
 class CreateNoteDialog(QtGui.QDialog):
