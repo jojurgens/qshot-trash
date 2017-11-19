@@ -187,6 +187,11 @@ class QshotApp(_qshot_core.Application):
 		if operation in ('height', 'width', 'longest'):
 			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
 
+		elif operation=='crop':
+			import qshot.qt.mediaviewer.cropimage as crop
+			for e in entities:
+				crop.cropThumbnail(self.window, e)
+
 		elif operation in ('clear', 'clear_thumbnail'):
 			qshot.thumbnail_party.clear_thumbnails(entities)
 
