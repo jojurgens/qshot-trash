@@ -23,7 +23,9 @@ def APP_save(self,
              all_steps_hack = None,
              callback  =  None,
              refresh_context = True,
-             caller = '', **kwargs):
+             caller = '',
+             commit = True,
+             **kwargs):
 	if caller:
 		caller = " - caller: '%s'"
 	kwargs = dict((k,v) for k,v in kwargs.items() if v != NULL)
@@ -71,12 +73,13 @@ def APP_save(self,
 
 			#SAVED_ENTITY = api_note.create_note(**args)
 			CREATE_ARGS = kwargs.copy()
-			CREATE_ARGS = {
+			CREATE_ARGS.update({
 				'subject': _strip_step_from_subject(self, kwargs['subject'],
 			                                        all_steps_hack),
 				'project': self.context.project['ID'],
-				'auto_create_tasks': True, # project, shot, asset, task
-				'commit': True}
+			    'commit': commit,
+			    'auto_create_tasks': auto_create_tasks
+			})
 
 			# Add entity we're creating note on - for example `shots`, `assets`
 			CREATE_ARGS[link_type.lower()+'s'] = link_ids
