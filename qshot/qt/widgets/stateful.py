@@ -21,6 +21,7 @@ class StatefulWidget(object):
 			self.config_page = config_page
 
 		self._setWidgetName(_WIDGETNAMEX)
+		self._settingsApplied = False
 
 
 	def _setWidgetName(self, _WIDGETNAMEX):
@@ -66,6 +67,12 @@ class StatefulWidget(object):
 
 	def applySettings(self):
 		self.__debug('')
+		if self._settingsApplied:
+			# Dont apply settings over and over again -it resets the layout
+			# when going back to a previously shown page
+			return
+		self._settingsApplied = True
+
 		try:
 			settings = self.get_qsettings()
 			if not settings:
