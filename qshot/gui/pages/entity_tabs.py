@@ -190,6 +190,8 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
+
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             MEGA=None):
 		self.__debug('')
@@ -229,12 +231,14 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		tm = time.time()
 		self.build_tabs(page_type)
+		for tab in self.tabs.values():
+			if hasattr(tab, 'signal_subTabSelectionChanged'):
+				tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)
+
 		if CONFIG.debug['print_build_timing']:
 			print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
 
 		# preselect tabs
-		if page_type == 'Project':
-			self.setCurrentIndex(1)
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
 		try:
@@ -1012,10 +1016,11 @@ WHERE `Asset`.retired = 0
 
 
 
-SHOW_SUBPANEL = False
+SHOW_SUBPANEL = True
 class LinkedVersionsTab(EntityTab):
 	_widget_namex = 'Version'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -1038,6 +1043,8 @@ class LinkedVersionsTab(EntityTab):
 	def build(self):
 		super(LinkedVersionsTab, self).build()
 		self.content.toolBar.signal_toolbar_step_selected.connect(self._on_steps_changed)
+		self.content.widget.signal_after_view_selection_changed_DATA\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 
 	def _on_steps_changed(self, steps):
 		if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):

@@ -190,6 +190,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
 		self._pageWindows = {}
+		self._loadFromSubtabsKaboohm = False
 
 		self._setObjectName(project, projectname, widget_name)
 		self._setPageId(projectname)
@@ -461,7 +462,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			    self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
-
+			self.CONTROLLER.signal_mouseReleased.connect(self._onGridMouseReleased)
 		self.widget._sig_recv_detailpage_save_new.connect(
 		    self.GRID.INJECT_NEW_PROJECT_LALALA)
 		self.widget._sig_recv_detailpage_updated.connect(
@@ -959,8 +960,19 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.sidebar.build_widgets()
 		return
 
+	def _onSubTabSelectionChanged(self, subtab, subpage, view, rows):
+		self._loadFromSubtabsKaboohm = True
+		self._loadManager.loadNotes(rows[0].sourcedata)
+
+	def _onGridMouseReleased(self, view, indexes):
+		if self._loadFromSubtabsKaboohm:
+			self._loadFromSubtabsKaboohm = False
+			view = self.GRID.CONTROLLER.viewManager.currentView
+			rows = view.getSelected()
+			self.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
+		self._loadFromSubtabsKaboohm = False
 		if self.details and self.details.isVisible()\
 		  and self.page_type!='Project':
 			self.__log.debug('_on_grid_selection_changed_DATA start')
@@ -1388,8 +1400,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def cmd_thumbnail_command(self, operation):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
-		self.APP.thumbnail_command(operation, entities)
-		self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+		try:
+			self.APP.thumbnail_command(operation, entities)
+			self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+		except Exception as err:
+			self.APP.show_error(err)
+			self.APP.raise_exception(err)
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):

@@ -294,8 +294,6 @@ class EntityPage_Gui(object):
 			# this page already is IN a subtab
 			return
 
-		#module = self._get_module(self.projectname, 'subtabs')
-
 		def on_subtabs_tearoff(parent_widget):
 			parent_widget.hide()
 
@@ -326,8 +324,12 @@ class EntityPage_Gui(object):
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
+
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
+
+			sub_tabs.signal_subTabSelectionChanged.connect(self._onSubTabSelectionChanged)
+
 			if CONFIG.devoptions.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
