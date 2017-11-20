@@ -206,11 +206,16 @@ def create_note( subject        = '',
 	real_note = m.Note(**NOTE.__dict__)
 	real_note.add_to_session()
 
-
-	# Hacky support for versions. When a note is added to a version, also add the
-	# parent shot, and the shot's task with corresponding step (if it exists)
+	# When a note is added to a version, also add the parent shot, and the
+	# shot's task with corresponding step (if it exists)
 	if linked.get('versions'):
-		_link_note_to_version(real_note, linked['versions'], auto_create_tasks)
+		_link_note_to_version(real_note, linked['versions'],
+		                      data.get('step'), auto_create_tasks)
+
+	# And then the same for Gallery files - add parent asset or shot.
+	elif linked.get('assetfiles'):
+		_link_note_to_assetfiles(real_note, linked['assetfiles'],
+		                         data.get('step'), auto_create_tasks)
 
 	# This last part must be done after we've converted the placeholder into a
 	# real note
@@ -263,21 +268,67 @@ def _get_linked_entity_from_tasks(tasks, linked):
 ##		NOTE.linked_entity_type = linked[0]['entity_type']
 
 
-def _link_note_to_version(note, versions, auto_create_tasks):
+def _link_note_to_version(note, versions, note_step, auto_create_tasks):
 	note.shots = [x.shot for x in versions]
 	note.linked_entity_type = 'Shot' # eggghh
 	note.link_code = ','.join([x.code for x in versions])
 
 	# Also link to matching task - only doing single version now
-	version_step = versions[0].step
-	if version_step == 'denoise':
-		version_step = 'cleanup'
-	if version_step == 'render':
-		version_step = 'light'
-
+	if note_step:
+		# Gui doesnt support specifying step when writing note on version.
+		# A few things will need to be fixed when this does work, so raise an
+		# exception whenever note step does get passed, so we dont forget about this.
+		raise qshot.DebugError('note_step')
+		version_step = note_step
+	else:
+		version_step = versions[0].step
+		if version_step == 'denoise':
+			version_step = 'cleanup'
+		if version_step == 'render':
+			version_step = 'light'
 	note.set_task_step(version_step, auto_create_tasks)
 	#version_tasks = linked['versions'][0].shot.tasks
 	#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
+
+def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
+	# Let's assume there's only one gallery item we're linking to - linking to
+	# multiple is possible, but not supported in gui, so let's not bother for now
+	assert len(assetfiles)==1
+	assfile = assetfiles[0]
+
+	if assfile.link_type=='Shot':
+		note.shots = [assfile.shot]
+		note.linked_entity_type = 'Shot' # eggghh
+		note.link_code = '%s/%s' % (assfile.shot.code, assfile.code)
+	elif assfile.link_type=='Asset':
+		note.assets = [assfile.asset]
+		note.linked_entity_type = 'Asset' # eggghh
+		note.link_code = '%s/%s' % (assfile.asset.code, assfile.code)
+	else:
+		raise NotImplementedError('Gallery item parent isnt shot/asset')
+
+	# Also link to matching task. This isn't perfect, as often the user won't
+	# have set step on Gallery item.
+
+	# Oh, oh , oh... and... AND we're not using the step column on Assetfile!
+	# The user simply sets the type column, which may and may not be a step. So
+	# just fuck this whol ething for now! We gonna set step in gui
+	if note_step:
+		# Gui doesnt support specifying step when writing note on version.
+		# A few things will need to be fixed when this does work, so raise an
+		# exception whenever note step does get passed, so we dont forget about this.
+		raise qshot.DebugError('note_step')
+
+##	if assfile.step:
+##		step = assfile.step
+##		if step == 'denoise':
+##			step = 'cleanup'
+##		if step == 'render':
+##			step = 'light'
+##
+##		note.set_task_step(step, auto_create_tasks)
+##		#version_tasks = linked['versions'][0].shot.tasks
+##		#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
 
 # ------------------------------------------------------------------------------
 
