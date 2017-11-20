@@ -42,7 +42,7 @@ def create_note( subject        = '',
 	:param str subject: Required.
 	:param str content:
 	:param str author:
-	:param str status: Not implemented in gui. Should be restricted to list of status values
+	:param str status: Not implemented in gui - no, NOW it is! Should be restricted to list of status values
 	:param bool closed:
 	:param str step:
 	:param str type: Required. *todo, sticky, comment* or *ticket*
@@ -66,32 +66,30 @@ def create_note( subject        = '',
 
 	   create_note(**{'assetfiles': None,
 	                  'auto_create_tasks': True,
+					  'step': u'render',
+					  'subject': u'Please stop submitting final renders as jpeg!',
 					  'content': u'The compers are complaining',
-					  'status': <class qshot.NULL at 0x03805810>,
-					  'subject': u'Please stop submitting final renders as jpeg! ',
 					  'versions': 64550})
 	'''
-
 	_log.info('create NOTE')
-
 	if assets and shots:
-		raise qshot.SchemaError(u'cannot link to assets and shots at the same time')
+		raise qshot.SchemaError('Cannot link to assets and shots at the same time')
 
-	if tasks:
-		# todo 2017-04:: if passing step AND tasks: check that step and task.step match
-		pass
+	##if tasks:
+	##	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
+	##	pass
 
 	if not subject and not content:
-		# gui will already have checked for this - I think
+		# gui should already have checked for this - I think
 		raise qshot.ArgumentError('Subject and content fields are empty')
 
 	if not author:
-		Note.author # wing
 		author = qshot.LoggedInUser.user.shortname
 
-	# subject, content, author etc are handled by update_note(), which is called
-	# at the end of this function, so just store it in a dict. We only deal with
-	# the values that can't be changed in this function - suh as linked_ids project, etc
+	# Subject, content, author etc are handled by update_note(), which is called
+	# at the end of this function, so just store it in a dict. This function
+	# only deals with the values that can't be changed once they have been set -
+	# such as linked entities, project, etc
 	data = dict(subject=subject, content=content, author=author, status=status,
 	            closed=closed, type=type, step=step)
 	data = dict((k,v) for k,v in data.items() if v not in (None,''))
@@ -106,7 +104,6 @@ def create_note( subject        = '',
 	# Get database records for passed entities
 	project = base.resolve_entity('Project', project)
 	tasks   = base.resolve_entities('Task',  tasks, project)
-
 	linked = dict(
 	    assets     = base.resolve_entities('Asset',     assets,     project),
 	    sequences  = base.resolve_entities('Sequence',  sequences,  project),
@@ -121,28 +118,28 @@ def create_note( subject        = '',
 	# Todo: Handle this in gui first, or provide an error callback
 	##if type=='sticky':
 	##	_check_sticky_count(assets, shots, tasks)
-	# Assert that we're not linking the note to multiple entities of the same type.
-	# This is in fact perfectly possible, but not supported in the gui yet, so we'll
-	# forbid it for now
+
+	# Assert that we're not linking the note to multiple entities of the same
+	# type. This is in fact perfectly possible, but not supported in the gui
+	# yet, so it's forbidden for now
 	for typ, entries in linked.items():
 		if len(entries)>1:
 			raise qshot.SchemaError(
 			    'Notes can be only be linked to a single %s' % typ.lower()[:-1])
 	del(typ, entries)
 
-	# If note is assigned to a task, but not an entity, link it to the task's parent shot or asset as well.
+	# If note is assigned to a task, but not an entity, link it to the task's
+	# parent shot or asset as well.
 	#    TODO: This needs to be implemented for Sequences
-	#    TODO: This should probably be a model validator
+	#    TODO: Should probably be a model validator
+	#    TODO: We'll need to support sequence as well here.
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
 	   and not linked['assets'] and not linked['shots']:
 		_get_linked_entity_from_tasks(tasks, linked)
 
-	if not ticket and not any([len(x) for x in linked.values()]): # todo 2017-04:: Allow notes that are only linked to project? Or to user?
+	if not ticket and not any([len(x) for x in linked.values()]):
+		# todo 2017-04:: Allow notes that are only linked to project, user etc
 		raise qshot.SchemaError(u'Notes must be linked to an entity')
-
-# todo: Which type of links to allow - eg both shot and asset
-##	if sum([len(x) for x in linked.values()]) != 1:
-##		raise qshot.SchemaError('Notes can only be linked to a single entity')
 
 ##	if linked['assets']:
 ##		linked = NOTE.linked['assets'] = linked['assets']
@@ -151,7 +148,6 @@ def create_note( subject        = '',
 ##	elif linked['shots']:
 ##		linked = NOTE.linked['shots'] = linked['shots']
 ##		NOTE.linked_entity_type = 'Shot'
-
 
 	# Use _TempNotePlaceHolder instead of an SqlAlchemy Note instance, to avoid
 	# getting a dirty session if an exception is raised at any point while
@@ -163,26 +159,26 @@ def create_note( subject        = '',
 
 	NOTE = _TempNotePlaceHolder(code)
 
-	# We do not add the note to the session just yet, in case any exceptions are
-	# raised further down
+	# We do not add the note to the session just yet, in case any exceptions
+	# are raised further down
 	note_links = {}
 
 	if tasks and tasks[0].link_type=='stupid_tasknote_hack': # move this up
 		NOTE.link_code = tasks[0]['code']
 		NOTE.tasks = tasks
-
-	elif not ticket:
+	elif not ticket: # ticket is kind'a deprecated
+		# Link to parent entities (shot, asset, etc)
 		linked_entities = []
 		for attr, entities in linked.items():
 			if not hasattr(m.Note, attr):
-				# Atempting to link to an entity type that doesn't have notes.
-				# Legal attr names are assets, shots, tasks, etc
+				# Raise if trying to set none-existing column value on note
 				raise qshot.SchemaError('Note has no attribute %s' % attr)
-			setattr(NOTE, attr, entities) # eg (Note(code='huh', id=None), 'assets', [Asset(code='rabbit', id=1367)])
+			setattr(NOTE, attr, entities)
 			linked_entities.extend(entities)
 
-			# Set the note's link code to the linked entity codes. This column is only to make life easy while doing SQL queries and such and should not be used anywhere
-			# 2017-04-15: No idea what the following comment means: This may have been set by takes validator?
+			# Set the note's link code to the linked entity codes. This column
+			# is only to make life easy while doing SQL queries and such and
+			# should not be used anywhere.
 			if not NOTE.link_code:
 				NOTE.link_code = ','.join([x.code for x in entities])
 				x = sorted(set([x.entity_type for x in entities]))
@@ -202,6 +198,8 @@ def create_note( subject        = '',
 				NOTE.project = entities[0].project
 		del(attr, entities)
 
+
+	# update_note(() sets remaining columns - subject, content, author, status, type, step
 	update_note(NOTE, caller='create_note', commit=False, **data)
 
 	# Now create the real note using the data that's been set on the placeholder
@@ -225,11 +223,11 @@ def create_note( subject        = '',
 			if not tasks and data.get('step'):
 				# todo: Assert that the passed step actually exists on given project
 				real_note.set_task_step(data['step'], auto_create_tasks)
-				# Delete step from `data` dict that is passed to update_note() - just in case
+				# Delete step from the `data` dict that will passed to
+				# update_note() - just in case
 				del(data['step'])
 
 			elif tasks:
-
 				real_note.link_tasks_to_note(tasks)
 				if all([t.step==tasks[0].step for t in tasks]):
 					real_note.step = tasks[0].step
@@ -249,7 +247,6 @@ def _get_linked_entity_from_tasks(tasks, linked):
 			linked['assets'] = [task_parent]
 		else:
 			raise TypeError('Unable to resolve linked entity on task')
-
 
 ##		if linked['assets']:
 ##			linked = NOTE.linked['assets'] = linked['assets']
@@ -550,7 +547,9 @@ def find_notes_by_linked_entity(link_type,
 ##		                .filter(table.id==linked_id)
 
 	if link_type=='Shot':
-		query = Note.query(joinedload=['versions']).join(table.notes).filter(table.id==linked_id)
+		# xeftt1
+		query = Note.query(joinedload=['versions','tasks','assetfiles'])\
+		    .join(table.notes).filter(table.id==linked_id)
 	else:
 		query = Note.query().join(table.notes).filter(table.id==linked_id)
 
