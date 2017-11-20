@@ -276,7 +276,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def build(self): # gui
 		self.log.debug('')
-		self.headerWidget = NotePanelHeader(self)
+		self.headerWidget = note_widgets.NotePanelHeader(self)
 		if DEBUG_COLORS:
 			self.headerWidget.setStyleSheet('background:pink')
 			self.setStyleSheet('background:grey')
@@ -476,55 +476,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		return errlog
 
 
-
-class NotePanelHeader(note_widgets._NoteWidget):
-	def __init__(self, parent):
-		super(NotePanelHeader, self).__init__(parent)
-		self.setObjectName('headerWidget')
-
-		layout = QtGui.QHBoxLayout(self)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.titleLabel = note_widgets.EllideLabel(self)
-		self.titleLabel.setText('')
-		self.titleLabel.setFixedHeight(33)
-		self.titleLabel.setAlignment(Qt.AlignCenter)
-
-		self.setStyleSheet('font-size:14px;font-weight:bold')
-
-		self.tearoffButton = QtGui.QPushButton('')
-		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
-		self.tearoffButton.setFlat(True)
-		self.tearoffButton.setIcon(qicons.gui.open_in_new_window.QIcon)
-		self.tearoffButton.hide() # not working
-
-		layout.addWidget(self.titleLabel)
-		layout.addWidget(self.tearoffButton)
-
-
-	def setText(self, link_type, linked_entity):
-		label = self.titleLabel
-		if link_type == 'Task':
-			# fottland request 2014-09-18
-			name = '_'.join(linked_entity['code'].split('_')[:-1])
-			label.setText("Notes on %s \n'%s'" \
-			              % (linked_entity['linked_entity']['entity_type'], name))
-		elif link_type == 'Note' and linked_entity:
-			label.setText("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-		                                          linked_entity['link_code']))
-		elif not linked_entity:
-			label.setText('')
-		elif linked_entity['entity_type'] == 'Cut':
-			label.setText("Notes on shot \n'%s'" % (linked_entity['shotname']))
-		else:
-			label.setText("Notes on %s\n'%s'" % (linked_entity['entity_type'],
-			                                     linked_entity['code']))
-
-
-import qshot.config as qshotConfig
 class NoteGrid(grid.Grid):
-
 	log = register_logger(_LOGNAME+'.NoteGrid')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 

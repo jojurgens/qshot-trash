@@ -16,7 +16,6 @@ import qshot.lib.helpers as h
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
-import qshot.entities.note as _note
 import qshot.entities.note as _note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
@@ -32,6 +31,9 @@ REMOVE_ANNOTATION = True
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class _Mixin_EditWidget(object):
+	# TODO: Setting border highlighting on sunbject and content lines is buggy -
+	# we want to set border visible on either when one of them has focus. Not so
+	# importajt, so fix later
 
 	def setBorder(*x):
 		pass
@@ -104,7 +106,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	pasteImage = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if _note_init.LOTSALOG else lambda x: x
 
 	i = 0
 	def __init__(self, parent):
@@ -121,13 +123,15 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			self.blockSignals(True)
 		super(NoteSubjectLineEdit, self).setText(text)
 		self.blockSignals(False)
+		self.setStyleSheet(_note_init.CSS['subjectEdit']['default'])
 
 	def onTextChanged(self, text):
 		"""Checks subject text length. Sets widget border"""
-		noteWidget = self.parent().parent().parent().parent().parent().parent()
-		if len(text) > _note.SUBJECT_MAX_LENGTH:
+		noteWidget = self.parent().parent().parent().parent().parent().parent() # oh, you jerk
+
+		if len(text) > _note_init.SUBJECT_MAX_LENGTH:
 			self.log.debug2(text)
-			self.setStyleSheet('color: red')
+			self.setStyleSheet(_note_init.CSS['subjectEdit']['textTooLong'])
 			if self._noteLengthWarning \
 			   and not qshot.qt.isdeleted(self._noteLengthWarning)\
 			   and self._noteLengthWarning.isVisible():
@@ -135,14 +139,14 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			else:
 				pop = show_popup_message(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
-					                      "characters") % (self.i, _note.SUBJECT_MAX_LENGTH),
+					                      "characters") % (self.i, _note_init.SUBJECT_MAX_LENGTH),
 					                     timeout = 2000,
 				                         move_to = self)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:
 			self._hidePopup()
-			self.setStyleSheet('border: 1px solid orange')
+			self.setStyleSheet(_note_init.CSS['subjectEdit']['textChanged'])
 
 
 	def focusInEvent(self, event):
@@ -175,7 +179,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 	pasteImage = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if _note_init.LOTSALOG else lambda x: x
 
 	def __repr__(self):
 		text = super(AutoSizeTextEdit, self).__repr__()
@@ -370,7 +374,7 @@ class DroppableFrame(QtGui.QFrame):
 	_highlightWhenDragging = True
 
 	log = register_logger(_LOGNAME+'.')
-	log.debug2 = log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
+	log.debug2 = log.debug if _note_init.LOTSALOG_AND_THEN_SOME else lambda x: x
 
 	def __init__(self, parent=None):
 		super(DroppableFrame, self).__init__(parent)
@@ -496,7 +500,7 @@ class ThumbnailButton(QtGui.QPushButton):
 	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
 	log = register_logger(_LOGNAME+'.')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if _note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
@@ -762,6 +766,56 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.scribbleWindow.hide()
 		self.signal_saveAnnotations.emit(self.scribbleWindow, self.THUMBNAIL)
 
+
+class NotePanelHeader(QtGui.QWidget):
+	def __init__(self, parent):
+		super(NotePanelHeader, self).__init__(parent)
+		self.setObjectName('NotePanelHeader')
+
+		layout = QtGui.QHBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.titleLabel = EllideLabel(self)
+		self.titleLabel.setText('')
+		self.titleLabel.setFixedHeight(33)
+		self.titleLabel.setAlignment(Qt.AlignCenter)
+
+		self.setStyleSheet('font-size:14px;font-weight:bold')
+
+		self.tearoffButton = QtGui.QPushButton('')
+		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
+		self.tearoffButton.setFlat(True)
+		self.tearoffButton.setIcon(qicons.gui.open_in_new_window.QIcon)
+		self.tearoffButton.hide() # not working
+
+		layout.addWidget(self.titleLabel)
+		layout.addWidget(self.tearoffButton)
+
+
+	def setText(self, link_type, linked_entity):
+		label = self.titleLabel
+		if link_type == 'Task':
+			# fottland request 2014-09-18
+			name = '_'.join(linked_entity['code'].split('_')[:-1])
+			label.setText("Notes on %s \n'%s'" \
+			              % (linked_entity['linked_entity']['entity_type'], name))
+
+		elif link_type == 'Note' and linked_entity:
+			label.setText("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+		                                          linked_entity['link_code']))
+		elif not linked_entity:
+			label.setText('')
+
+		elif linked_entity['entity_type'] == 'Cut':
+			label.setText("Notes on shot \n'%s'" % (linked_entity['shotname']))
+
+		elif linked_entity['entity_type'] == 'Assetfile':
+			label.setText("Notes on Gallery item \n'%s'" % (linked_entity['name']))
+
+		else:
+			label.setText("Notes on %s\n'%s'" % (linked_entity['entity_type'],
+			                                     linked_entity['code']))
 
 
 class EllideLabel(QtGui.QLabel):
