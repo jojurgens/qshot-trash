@@ -226,6 +226,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.noteAttachmentsWidget_placeholder.hide()
 		gui._replyBoxes_placeholder.hide()
 		self._addVersionButton()
+		self._addAssetfileButton()
 
 		for i in range(5):
 			self._addAttachmentButton(i+1)
@@ -384,6 +385,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._versionButton = butt
 		self._versionButton.hide()
 
+	def _addAssetfileButton(self):
+		self.log.debug2('')
+		if hasattr(self, '_assetfileButton'):
+			# eh.... why are we deleting the old one instead of reusing it?
+			self._assetfileButton.hide()
+			self._assetfileButton.deleteLater()
+		butt = note_widgets.LinkedAssetfileButton(self)
+		butt.clicked.connect(self.NoteApp.play)
+		self.gui._row4_noteContent_vLayout.addWidget(butt)
+		self._assetfileButton = butt
+		self._assetfileButton.hide()
+
 	def _addAttachmentButton(self, index):
 		self.log.debug2('')
 		butt = note_widgets.ThumbnailButton(self)
@@ -492,13 +505,20 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.load_replies(note.get('replies',[]))
 		self._load_images(note)
 
-		# show hide Version button
+		# show hide buttons for linked entities (Version, Assetfile)
 		if note.get('versions'):
 			if len(note['versions'])>1:
 				warnings.warn('note is connected to more than 1 version')
 			self._versionButton.load(note['versions'][0])
 		else:
 			self._versionButton.clear()
+
+		if note.get('assetfiles'):
+			if len(note['assetfiles'])>1:
+				warnings.warn('note is connected to more than 1 assetfiles')
+			self._assetfileButton.load(note['assetfiles'][0])
+		else:
+			self._assetfileButton.clear()
 
 	@property
 	def _note_values(self):

@@ -1149,6 +1149,28 @@ class LinkedVersionButton(QtGui.QPushButton):
 		#if self._playable and self._hover:
 		self.playLinkedVersion.emit(self)
 
+class LinkedAssetfileButton(LinkedVersionButton):
+
+
+	def _paintVersionInfo(self, painter, thumbnailWidth, ):
+		painter.setPen(self._painting['infoPen'])
+		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
+
+		painter.drawText(x, y, w, ht,
+				         Qt.AlignLeft | Qt.AlignTop,
+		                 self._prettyDate(self._version['file_modified']))
+
+		painter.drawText(x, y+18, w, ht,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         '(added by %s, %s)' % (self._version['created_by_str'],
+		                                        self._prettyDate(self._version['created_at'])))
+
+##		frames = ('1 frame' if self._version['length'] ==1 \
+##		          else '%i frames' % self._version['length'])
+##		painter.drawText(x, y+36, w, ht,
+##				         Qt.AlignLeft | Qt.AlignTop,
+##				         frames)
+
 
 # ******************************************************************************
 
