@@ -231,6 +231,78 @@ class QTextEdit_w_KeyEvents(QtGui.QTextEdit):
 		super(QTextEdit_w_KeyEvents, self).keyPressEvent(event)
 
 
+
+class GodamnFuckMonkey(SaveSnapShotDialog):
+	def __init__(self, parent,
+	             restrict_1_1 = False,
+	             restrict_16_9 = False,
+	             hideParent = False,
+	             message = '',
+	             windowTitle = 'Save Snapshot',
+	             maya_save_file = False,
+	             screenGrab = False):
+		self._maya_save_file = maya_save_file
+		kwargs = locals().copy(); del(kwargs['self'], kwargs['maya_save_file'])
+		#super(GodamnFuckMonkey, self).__init__(*args, **kwargs)
+		SaveSnapShotDialog.__init__(self, **kwargs) # super
+		#if MAYA:
+		#	# What up with PySide2?
+		##self._gui.buttonBox.accepted.connect(self.accept)
+		##self._gui.buttonBox.rejected.connect(self.reject)
+		#else:
+		self._gui.okButton.clicked.connect(self.accept)
+		self._gui.cancelButton.clicked.connect(self.reject)
+		self._gui.bottomLabel.hide()
+		self._gui.bottomLabel.hide()
+		self._gui.progressBar.hide()
+		self._gui.screengrabAspectRatioOptions.hide()
+		#self._gui.widget_2.setStyleSheet('background-color:rgb(40,40,40)')
+
+	def keyPressEvent(self, event): #QKeyEvent
+		if event.key() == Qt.Key_Enter:
+			print_message(3, 'Key_Enter pressed')
+
+		# pass the event up the chain or we will eat the event
+		super(GodamnFuckMonkey, self).keyPressEvent(event)
+
+	def accept(self):
+		sourcefile = ''
+		if self._images:
+			# Not sure if this is ever called
+			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 1')
+			self.grabbedImages.emit(self._images)
+			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 2')
+			sourcefile = str(self._images[-1])
+			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 3')
+			self.ok.emit(self._gui.commit_message.toPlainText(),
+			             self._images[-1], self._maya_save_file)
+			##__crashprint('qload_thumbnail', 'GodamnFuckMonkey.accept 4')
+		elif self._snapfile:
+			# capture.snap() image has already been saved to file
+			# Todo: Maybe just create QPixMap from clipboard
+			self.ok.emit(self._gui.commit_message.toPlainText(),
+			             self._snapfile, self._maya_save_file)
+		elif self.pixmap:
+			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
+			tempfile = Path().tempfile(suffix='.png')
+			self.pixmap.save(tempfile, 'png')
+			sourcefile = tempfile.str
+			#tempfile.startfile()
+			self.ok.emit(self._gui.commit_message.toPlainText(), sourcefile, False)
+		else:
+			self.ok.emit(self._gui.commit_message.toPlainText(), '', False)
+
+	def reject(self):
+		if MAYA:
+			# Save no matter what
+			self.hide()
+			if self._maya_save_file and p.sceneName():
+				print_message(1,'# Cancelled snapshot - saving file')
+				p.saveFile()
+				print_message(1,'# '+p.sceneName())
+		super(GodamnFuckMonkey, self).reject()
+
+
 def showSnapshotDialog(parent, message='', callback=None):
 	if MAYA and not parent:
 		parent = mayaWindow()

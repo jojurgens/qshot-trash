@@ -47,73 +47,6 @@ by default in Maya, so the artist can keep on working."""
 ##	def bar2(self):
 ##		Foo.bar(self)
 
-class SaveSnapShotDialog(snapshot_widget.SaveSnapShotDialog):
-	def __init__(self, parent,
-	             restrict_1_1 = False,
-	             restrict_16_9 = False,
-	             hideParent = False,
-	             message = '',
-	             windowTitle = 'Save Snapshot',
-	             screenGrab = False):
-		kwargs = locals().copy(); del(kwargs['self'])
-		#super(SaveSnapShotDialog, self).__init__(*args, **kwargs)
-		snapshot_widget.SaveSnapShotDialog.__init__(self, **kwargs) # super
-		#if MAYA:
-		#	# What up with PySide2?
-		##self._gui.buttonBox.accepted.connect(self.accept)
-		##self._gui.buttonBox.rejected.connect(self.reject)
-		#else:
-		self._gui.okButton.clicked.connect(self.accept)
-		self._gui.cancelButton.clicked.connect(self.reject)
-		self._gui.bottomLabel.hide()
-		self._gui.bottomLabel.hide()
-		self._gui.progressBar.hide()
-		self._gui.screengrabAspectRatioOptions.hide()
-		#self._gui.widget_2.setStyleSheet('background-color:rgb(40,40,40)')
-
-	def keyPressEvent(self, event): #QKeyEvent
-		if event.key() == Qt.Key_Enter:
-			print_message(3, 'Key_Enter pressed')
-
-		# pass the event up the chain or we will eat the event
-		super(SaveSnapShotDialog, self).keyPressEvent(event)
-
-	def accept(self):
-		sourcefile = ''
-		if self._images:
-			# Not sure if this is ever called
-			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 1')
-			self.grabbedImages.emit(self._images)
-			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 2')
-			sourcefile = str(self._images[-1])
-			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 3')
-			self.ok.emit(self._gui.commit_message.toPlainText(),
-			             self._images[-1], MAYA_SAVE_FILE)
-			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 4')
-		elif self._snapfile:
-			# capture.snap() image has already been saved to file
-			# Todo: Maybe just create QPixMap from clipboard
-			self.ok.emit(self._gui.commit_message.toPlainText(),
-			             self._snapfile, MAYA_SAVE_FILE)
-		elif self.pixmap:
-			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
-			tempfile = Path().tempfile(suffix='.png')
-			self.pixmap.save(tempfile, 'png')
-			sourcefile = tempfile.str
-			#tempfile.startfile()
-			self.ok.emit(self._gui.commit_message.toPlainText(), sourcefile, False)
-		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '', False)
-
-	def reject(self):
-		if MAYA:
-			# Save no matter what
-			self.hide()
-			if MAYA_SAVE_FILE and p.sceneName():
-				print_message(1,'# Cancelled snapshot - saving file')
-				p.saveFile()
-				print_message(1,'# '+p.sceneName())
-		super(SaveSnapShotDialog, self).reject()
 
 
 class SnapshotPaths(object):
@@ -194,13 +127,14 @@ class SnapShot(object):
 			raise qshot.ArgumentError('Write boring error message here')
 		print_message(2, "show_thumbnail_dialog(%s, '%s', %s)")
 		args = self.args
-		dlg = SaveSnapShotDialog(parent or args['qt_widget'],
+		dlg = snapshot_widget.GodamnFuckMonkey(
+		                         parent or args['qt_widget'],
 			                     restrict_16_9 = args['screengrab_aspect_ratio'] in ('16:9',1.7),
 			                     restrict_1_1 = args['screengrab_aspect_ratio'] in ('1',1),
 			                     hideParent = False,
-			                     windowTitle = 'Create Snapshot - %s' % sourcefile.name,
+			                     windowTitle = 'Create Snapshot - %s' % self.sourcefile.name,
 			                     message = args['message'])
-		dlg.ok.connect(lambda *x: self._dialog_callback(sourcefile, *x))
+		dlg.ok.connect(lambda *x: self._dialog_callback(self.sourcefile, *x))
 		dlg.setModal(True)
 		self.dialog = dlg
 
