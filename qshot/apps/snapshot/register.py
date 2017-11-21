@@ -155,8 +155,6 @@ class WriteMeta(object):
 		return project, entity, step
 
 	def json_data(self, data=None):
-		if not data:
-			data = self.data
 		data = data.copy()
 		for k, v in data.items():
 			if isinstance(v, Path):
@@ -170,34 +168,19 @@ class WriteMeta(object):
 		return data
 
 	def save(self, json=True, yaml=True, json_file='', yaml_file=''):
+		json_file = json_file or self._snapshot_dir / 'snapshot.json'
+		yaml_file = yaml_file or self._snapshot_dir / 'snapshot.yaml'
 		data = self.json_data(self.data)
-		self.json_file = self.yaml_file = ''
-		self._db_record = None
 		if json:
-			self.json_file = self._write_json(data, json_file)
+			_write_json(data, json_file)
 		if yaml:
-			self.yaml_file = self._write_yaml(data, yaml_file)
-		return self.json_file, self.yaml_file
+			_write_yaml(data, yaml_file)
 
-	def _write_json(self, data=None, filepath=''):
-		data = data or self.json_data(self.data)
-		filepath = filepath or self._snapshot_dir / 'snapshot.json'
-		with open(filepath, 'w') as f:
-			json.dump(data, f, indent=4)
-		return filepath
+		self.saved_data = data
+		self.json_file = json_file
+		self.yaml_file = yaml_file
+		return data, json_file, yaml_file
 
-	def _write_yaml(self, data, filepath='', errors='strict'):
-		filepath = filepath or self._snapshot_dir / 'snapshot.yml'
-		if safe_dump is not None:
-			try:
-				with open(filepath, 'w') as f:
-					safe_dump(data, f, default_flow_style=False)
-				return filepath
-			except Exception as err:
-				if errors=='warn':
-					print('Dumping Yaml failed: %s' % repr(err))
-				else:
-					raise err
 
 class RegisterDb(object):
 	def __init__(self, data, screengrab_path, thumbnail_data, project,
@@ -229,7 +212,7 @@ class RegisterDb(object):
 		              snapshot_file   = datax['snapshot_file'],
 		              code            = datax['code'],
 		              message         = datax['message'],
-		              link_type       = 'Asset', #datax['link_type']
+		              #link_type       = 'Asset', #datax['link_type']
 		              #link_code       = datax['entity']['code'],
 		              #projectname     = datax['project']['code'],
 		              software        = datax['software'],
@@ -240,13 +223,15 @@ class RegisterDb(object):
 		              )
 
 		if self._project:
-			dbdata['projectname'] = self._project['code']
 			# We fetch the project and entity initially with the api, to avoid
 			# having the json write fail due to stale SqlAlchemy sessions, but
 			# now we need the actual db records in order to link to them
 			dbdata['project'] = api_base.resolve('Project', self._project)
+			dbdata['projectname'] = self._project['code']
 
 		if self._entity:
+			dbdata['link_code'] = self._entity['entity_type']
+			dbdata['link_type'] = self._entity['entity_type']
 			if dbdata['link_type']=='Asset':
 				dbdata['assets'] = [api_base.resolve('Asset', self._entity)]
 			elif dbdata['link_type']=='Shot':
@@ -290,21 +275,23 @@ class RegisterDb(object):
 			import qshot.thumbnail_party as thumb
 			self._thumbnail_data = \
 			    thumb.create_workfile_thumbnail(entity = publish_record,
-			                                    projectname = self.data['project']['code'],
+			                                    projectname = self._project['code'],
 			                                    entity_type = 'PublishEvent',
 			                                    source = self._screengrab_path,
 			                                    save_to_database = True)
 
-		# The thumbnail is created for the api_publishEvent record. In order to
-		# always show the latest thumbnail on the WorkFile. If the WorkFile
-		# record exists and itasddcweq 3rt3qw qr3 t53tg
-		# TODO: Only if Maya?
+		# The thumbnail is created for the PublishEvent record. We may want
+		# to automatically show the latest thumbnail on the ProjectFile as well.
+		# We won't do that yet, though, since user may have set nice thumbnails
+		# manually already. So for now, only replace if ProjectFile has no
+		# thumbnail or is using default thumbnail.
 		if self._workfile:
 			workfile_thumb = self._workfile.thumbnail
-			if workfile_thumb.get('thumbnail_source') != self._thumbnail_data.get('thumbnail_source')\
-			   and 'maya_default_thumbnail_16.9' not in workfile_thumb.get('thumbnail_source'):
+			if not workfile_thumb\
+			   or ('maya_default_thumbnail_16.9' in workfile_thumb.get('thumbnail_source')
+			       and workfile_thumb.get('thumbnail_source') != self._thumbnail_data.get('thumbnail_source')):
 				# cheap hack for default thumbnails for now
-				workfile._thumbnail = publish_record._thumbnail
+				self._workfile._thumbnail = publish_record._thumbnail
 
 	def write_more_jsondata(self):
 		self.data = self.data.copy()
@@ -328,13 +315,11 @@ class RegisterDb(object):
 			self.data['entity'] = {'type': self._entity['entity_type'],
 			                       'code': self._entity['code'],
 			                       'id':   self._entity['id']}
-			self.data['link_type'] = self._entity.entity_type
-			self.data['link_code'] = self._entity.code
+			self.data['link_type'] = self._entity['entity_type']
+			self.data['link_code'] = self._entity['code']
 
 		_write_json(self.data, self._json_path)
-		_write_yaml(self.data, self._json_path)
-
-
+		_write_yaml(self.data, self._yaml_path)
 
 	@qshot.catch_errors
 	def _get_basepath(self):

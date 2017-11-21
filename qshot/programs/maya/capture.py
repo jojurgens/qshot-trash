@@ -455,8 +455,21 @@ def snap(*args, **kwargs):
         See `capture`.
 
     """
-
+    ## kwargs['display_options']['displayGradient'] = True
+    bg_top  = 148, 155, 163  
+    bg_bott = 55, 58, 61 # model
+    #bg_bott = 39, 42, 44 # rig
+    #bg_bott = 56, 59, 63 # look
+    #bg = [float(x)/255 for x in bg]
+    #kwargs['display_options']['background'] = bg
     # capture single frame
+    kwargs['display_options'].update({
+        "displayGradient": True,
+        #"background": (0.631, 0.631, 0.631),
+        "backgroundTop": [float(x)/255 for x in bg_top],
+        "backgroundBottom": [float(x)/255 for x in bg_bott]
+    })
+
     frame = kwargs.pop('frame', cmds.currentTime(q=1))
     kwargs['start_frame'] = frame
     kwargs['end_frame'] = frame

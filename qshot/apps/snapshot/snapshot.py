@@ -257,7 +257,7 @@ class SnapShot(object):
 		                                   #thumbnail_data = self.args['thumbnail_data'],
 		                                   #workfile = self.args['workfile']
 		                                   )
-		self.metadata.save()
+		saved_data, json_file, yaml_file = self.metadata.save()
 
 		#def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
 		if self.args['thumbnail_data']:
@@ -266,13 +266,13 @@ class SnapShot(object):
 			screengrab_path = self.paths.snapshot_dir / 'screengrab.png'
 
 		self.register_db = \
-		    register.RegisterDb(data = self.metadata.json_data(),
+		    register.RegisterDb(data = saved_data,
 		                        screengrab_path = screengrab_path,
 		                        thumbnail_data = self.args['thumbnail_data'],
 		                        project = self.metadata._project,
 		                        entity = self.metadata._entity,
-		                        json_path = self.metadata.json_file,
-		                        yaml_path = self.metadata.yaml_file,
+		                        json_path = json_file,
+		                        yaml_path = yaml_file,
 		                        workfile = self.args['workfile'])
 
 

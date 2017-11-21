@@ -131,7 +131,7 @@ def screenGrab(appi, entities):
 		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
-	def saveImage(images):
+	def saveImage(entities, images):
 		if MAYA:
 			mayagui.toggleWindows(False, True)
 		appi.window.show()
@@ -150,7 +150,7 @@ def screenGrab(appi, entities):
 		grab = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
 		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
 		grab._gui.screenGrabButton.startGrab.connect(onStartGrab)
-		grab.grabbedImages.connect(saveImage)
+		grab.grabbedImages.connect(lambda img: saveImage(entities, img))
 		grab.rejected.connect(appi.window.show)
 		#appi.window.leftLayout.addWidget(grab)
 ##		appi.app_widgets['screen_grab'] = grab
@@ -158,7 +158,7 @@ def screenGrab(appi, entities):
 		grab.capture()
 
 
-def register_new_workfile(filepath, context, operation, message='', screengrab_path=''):
+def register_new_workfile(filepath, context, operation, message='', screengrab_path='', creating_new_file=False):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
 	if operation=='register_default_file':
@@ -187,19 +187,25 @@ def register_new_workfile(filepath, context, operation, message='', screengrab_p
 ##	#self.loadFileList([self.currentEntity]) # reload
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		create_thumbnail(pub_record, wf_record, context, screengrab_path)
+		#thumnbnail = create_thumbnail(pub_record, None, context, screengrab_path)
+		thumbnail = thumb.create_workfile_thumbnail(entity = wf_record,
+		                                            projectname = context.project.code,
+		                                            entity_type = 'ProjectFile',
+		                                            source = screengrab_path,
+		                                            save_to_database = True)
 	else:
-		wf_record._thumbnail = str(_DEFAULT_THUMBNAIL)
+		thumbnail = _DEFAULT_THUMBNAIL
+		wf_record._thumbnail = str(thumbnail)
 		#pub_record._thumbnail = str(_DEFAULT_THUMBNAIL)
 
-	# Create an initial default snapshot of the workfile, using the new system
+	# Create an initial default snapshot of the workfile, using the funky new system
 	import qshot.apps.snapshot as snapshot
-	snapshot.SnapShot(filepath,
-	                  dialog=False,
-	                  thumbnail_data = _DEFAULT_THUMBNAIL,
-	                  workfile = wf_record)
+	snap = snapshot.SnapShot(filepath,
+	                         dialog=False,
+	                         thumbnail_data = thumbnail,
+	                         workfile = wf_record)
 
-	return wf_record, pub_record
+	return wf_record, snap
 
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
@@ -227,19 +233,19 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 
 
-def create_thumbnail(publish_record, workfile, context, thumbnail):
-	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
-		                                        projectname = context.project.code,
-		                                        entity_type = 'PublishEvent',
-		                                        source = thumbnail,
-		                                        save_to_database = True)
-
-	# the thumbnail is created for the api_publishEvent recod. In order to always
-	# show the latest thumbnail on the WorkFile, just copy the data from
-	# api_publish to WorkFile
-	workfile._thumbnail = publish_record._thumbnail
-	workfile.commit()
-	return thumbnail
+##def create_thumbnail(publish_record, workfile, context, thumbnail):
+##	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
+##		                                        projectname = context.project.code,
+##		                                        entity_type = 'PublishEvent',
+##		                                        source = thumbnail,
+##		                                        save_to_database = True)
+##
+##	# the thumbnail is created for the api_publishEvent recod. In order to always
+##	# show the latest thumbnail on the WorkFile, just copy the data from
+##	# api_publish to WorkFile
+##	workfile._thumbnail = publish_record._thumbnail
+##	workfile.commit()
+##	return thumbnail
 
 
 def launch_maya(filepath, context):
