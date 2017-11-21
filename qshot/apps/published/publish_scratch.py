@@ -158,7 +158,7 @@ def screenGrab(appi, entities):
 		grab.capture()
 
 
-def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
+def register_new_workfile(filepath, context, operation, message='', screengrab_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
 	if operation=='register_default_file':
@@ -177,20 +177,27 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 		                                      step = context.step,
 		                                      workfile = filepath)
 
-	pub_record = api_publish.register_publish(workfile = wf_record,
-		                                      release_files = None,
-		                                      public_files = None,
-		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-		                                      message = message)
-
-	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
-	#self.loadFileList([self.currentEntity]) # reload
-	if thumbnail_path:
+##	pub_record = api_publish.register_publish(workfile = wf_record,
+##		                                      release_files = None,
+##		                                      public_files = None,
+##		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+##		                                      message = message)
+##
+##	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
+##	#self.loadFileList([self.currentEntity]) # reload
+	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		create_thumbnail(pub_record, wf_record, context, thumbnail_path)
+		create_thumbnail(pub_record, wf_record, context, screengrab_path)
 	else:
 		wf_record._thumbnail = str(_DEFAULT_THUMBNAIL)
-		pub_record._thumbnail = str(_DEFAULT_THUMBNAIL)
+		#pub_record._thumbnail = str(_DEFAULT_THUMBNAIL)
+
+	# Create an initial default snapshot of the workfile, using the new system
+	import qshot.apps.snapshot as snapshot
+	snapshot.SnapShot(filepath,
+	                  dialog=False,
+	                  thumbnail_data = _DEFAULT_THUMBNAIL,
+	                  workfile = wf_record)
 
 	return wf_record, pub_record
 
@@ -257,37 +264,39 @@ def launch_maya(filepath, context):
 
 
 def snap(step='', **kwargs):
-	import qshot.programs.maya.commands as qcm
-	import qshot.programs.maya.capture as capture
-	# If this is an animation scene, we may be able to figure out which camera
-	# to use for snapshot
-	#try:
-	camera = ''
-	shots = qcm.getCurrentShots()
-	if shots:
-		camera = shots[0].currentCamera
-		if camera:
-			camera = camera.get().name()
-
-	snop = capture.snap(camera=camera,
-	                    compression='jpg',
-	                    off_screen=True,
-	                    width=999,
-	                    height=999,
-	                    camera_options=None,
-	                    display_options = {'displayGradient': False,
-	                                       'background': (0.36,0.36,0.36)},
-	                    viewport_options={'wireframeOnShaded':True,
-	                                      'headsUpDisplay': False,
-	                                      'imagePlane': False,
-	                                      'nurbsSurfaces': True,
-	                                      'nurbsCurves': step=='rig',
-	                                      'locators': step=='rig',
-	                                      'ikHandles': step=='rig',
-	                                      'joints': step=='rig'},
-	                    viewport2_options=None,
-	                    **kwargs)
-	return snop
+	import qshot.apps.snapshot.screengrab as screengrab
+	return screengrab.screengrab(step=step, **kwargs)
+##	import qshot.programs.maya.commands as qcm
+##	import qshot.programs.maya.capture as capture
+##	# If this is an animation scene, we may be able to figure out which camera
+##	# to use for snapshot
+##	#try:
+##	camera = ''
+##	shots = qcm.getCurrentShots()
+##	if shots:
+##		camera = shots[0].currentCamera
+##		if camera:
+##			camera = camera.get().name()
+##
+##	snop = capture.snap(camera=camera,
+##	                    compression='jpg',
+##	                    off_screen=True,
+##	                    width=999,
+##	                    height=999,
+##	                    camera_options=None,
+##	                    display_options = {'displayGradient': False,
+##	                                       'background': (0.36,0.36,0.36)},
+##	                    viewport_options={'wireframeOnShaded':True,
+##	                                      'headsUpDisplay': False,
+##	                                      'imagePlane': False,
+##	                                      'nurbsSurfaces': True,
+##	                                      'nurbsCurves': step=='rig',
+##	                                      'locators': step=='rig',
+##	                                      'ikHandles': step=='rig',
+##	                                      'joints': step=='rig'},
+##	                    viewport2_options=None,
+##	                    **kwargs)
+##	return snop
 
 
 

@@ -123,7 +123,8 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		    ('pub_size_mb',     'Pub Size Mb',
 		                                   'str',   False,  {'hidden': True,  'columnGroup':'Pub File'}),
 		    ('pub_ext',         '',        'str',   False,  {'hidden': True,  'columnGroup':'Pub File'}),
-		    ('comments',        '',        'str',   False,  {'hidden': True})
+		    ('comments',        '',        'str',   False,  {'hidden': True}),
+		    ('_thumbnail','Thumbnail Text','str',   True,   {'hidden': True, 'columnGroup': 'Auditing'})
 		]
 		return columnConfig
 

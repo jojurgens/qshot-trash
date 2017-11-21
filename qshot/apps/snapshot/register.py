@@ -15,24 +15,38 @@ except ImportError:
 		safe_dump = None
 	sys.path.pop(-1)
 
-from qshot import Path
+from qshot import Path, sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
+from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 
 
-class SnapshotData(object):
-	def __init__(self, sourcefile, snapshot_compressed,
-	             snapshot_dir='',  message='', screengrab_path=''):
+class WriteMeta(object):
+	def __init__(self, sourcefile,
+	             snapshot_compressed,
+	             snapshot_dir='',
+	             message='',
+	             screengrab_path = '',
+	             #thumbnail_data = None,
+	             default_screengrab = False,
+	             #workfile = None
+	             ):
 		self._sourcefile = Path(sourcefile)
+		#self._workfile = workfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
 		                      if snapshot_dir else snapshot_compressed.parent)
-		self._screengrab_path = screengrab_path or self._snapshot_dir / 'screengrab.png'
+##		if thumbnail_data:
+##			self._thumbnail_data = thumbnail_data
+##			self._screengrab_path = None
+##		else:
+##			self._thumbnail_data = None
+##			self._screengrab_path = screengrab_path or self._snapshot_dir / 'screengrab.png'
 
 		userdata = self._get_user()
 
 		self.data = {
-		    'sourcefile':     self._sourcefile.str, # db sourcefile - what if multi/folder?
+		    'sourcefile':     self._sourcefile.fslash.str, # db sourcefile - what if multi/folder?
 		    'message':        message,
 		    'user':           userdata,
 		    #'paths':          dict((k, unicode(v) for k,v in paths.__dict__.items())
@@ -58,6 +72,8 @@ class SnapshotData(object):
 		    'snapshot':       True,
 		    'publish':        False,
 		    'software':       '',
+		    'default_screengrab': default_screengrab,
+		    'qshot_version':  qshot.__detailed_version__,
 		    'environment':   {
 		        'os':             platform.platform(),
 		        'hostname':       socket.gethostname(),
@@ -65,6 +81,8 @@ class SnapshotData(object):
 		        'python_version': sys.version,
 		        'python_exe':     sys.executable,}
 		}
+		if default_screengrab:
+			self.data['default_screengrab'] = True
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version
@@ -74,18 +92,18 @@ class SnapshotData(object):
 				self.data['software'] = mayainfo['fileInfo'].get('product','')
 
 		self._project, self._entity, self.data['step'] =  self._resolve_entities()
-		if self._project:
-			self.data['project'] = {'type': 'Project',
-			                        'code': self._project.code,
-			                        'name': self._project.name,
-			                        'id': self._project.id}
-
-		if self._entity:
-			self.data['entity'] = {'type': 'Asset',
-			                       'code': self._entity.code,
-			                       'id': self._entity.id}
-			self.data['link_type'] = self._entity.entity_type
-			self.data['link_code'] = self._entity.code
+##		if self._project:
+##			self.data['project'] = {'type': 'Project',
+##			                        'code': self._project.code,
+##			                        'name': self._project.name,
+##			                        'id': self._project.id}
+##
+##		if self._entity:
+##			self.data['entity'] = {'type': 'Asset',
+##			                       'code': self._entity.code,
+##			                       'id': self._entity.id}
+##			self.data['link_type'] = self._entity.entity_type
+##			self.data['link_code'] = self._entity.code
 
 	def _get_filedate(self, path):
 		if path.exists():
@@ -136,35 +154,33 @@ class SnapshotData(object):
 			entity = entity[0] if entity else None
 		return project, entity, step
 
-	def json_data(self):
-		jsondata = self.data.copy()
-
-		for k, v in self.data.items():
+	def json_data(self, data=None):
+		if not data:
+			data = self.data
+		data = data.copy()
+		for k, v in data.items():
 			if isinstance(v, Path):
-				jsondata[k] = unicode(v)
-			##if isinstance(v, unicode):
-			##	try:
-			##		data[k] = str(v)
-			##	except UnicodeEncodeError:
-			##		pass
-			if isinstance(v, dt.datetime):
-				jsondata[k] = v.strftime('%Y-%m-%d %H.%M.%S')
-		return jsondata
+				data[k] = unicode(v)
+			elif isinstance(v, dt.datetime):
+				data[k] = v.strftime('%Y-%m-%d %H.%M.%S')
+			elif isinstance(v, dict) and v:
+				data[k] = self.json_data(v)
+			elif isinstance(v, sdict):
+				data[k] = self.json_data(v.__dict__)
+		return data
 
-	def save(self, json=True, yaml=True, db=True, json_file='', yaml_file=''):
-		data = self.json_data()
-		self._json_file = self._yaml_file = ''
+	def save(self, json=True, yaml=True, json_file='', yaml_file=''):
+		data = self.json_data(self.data)
+		self.json_file = self.yaml_file = ''
 		self._db_record = None
 		if json:
-			self._json_file = self._write_json(data, json_file)
+			self.json_file = self._write_json(data, json_file)
 		if yaml:
-			self._yaml_file = self._write_yaml(data, yaml_file)
-		if db:
-			self.register_db()
-		return self._json_file, self._yaml_file, self._db_record
+			self.yaml_file = self._write_yaml(data, yaml_file)
+		return self.json_file, self.yaml_file
 
 	def _write_json(self, data=None, filepath=''):
-		data = data or self.json_data()
+		data = data or self.json_data(self.data)
 		filepath = filepath or self._snapshot_dir / 'snapshot.json'
 		with open(filepath, 'w') as f:
 			json.dump(data, f, indent=4)
@@ -183,8 +199,19 @@ class SnapshotData(object):
 				else:
 					raise err
 
-
-
+class RegisterDb(object):
+	def __init__(self, data, screengrab_path, thumbnail_data, project,
+	             entity, json_path, yaml_path, workfile=None, lazy=False):
+		self.data = data
+		self._screengrab_path = screengrab_path
+		self._thumbnail_data = thumbnail_data
+		self._project = project
+		self._entity = entity
+		self._workfile = workfile
+		self._json_path = json_path
+		self._yaml_path = yaml_path
+		if not lazy:
+			self.main()
 	"""
 	ALTER TABLE `qshot4`.`publishevent`
 	   ADD COLUMN `snapshot_dir` VARCHAR(256) NULL AFTER `project_id`,
@@ -193,68 +220,152 @@ class SnapshotData(object):
 	   ADD COLUMN `snapshot_date` DATETIME NULL AFTER `sourcefile_date`,
 	   ADD COLUMN `qshot_version` VARCHAR(32) NULL AFTER `_thumbnail2`;
 	"""
-	def register_db(self):
+	def main(self):
 		from qshot.sql.model import PublishEvent
-		data = self.json_data()
+		datax = self.data
 		# todo: Everything should use forward slash
-		data = dict(#workfile      = self._sourcefile,
-		            snapshot_dir    = data['snapshot_file'], # sql
-		            snapshot_file   = data['snapshot_file'],
-		            code            = self.data['code'],
-		            message         = self.data['message'],
-		            link_type       = 'Asset', #self.data['link_type']
-		            link_code       = self.data['entity']['code'],
-		            projectname     = self.data['project']['code'],
-		            software        = self.data['software'],
-		            path_base       = self._get_basepath(),
-		            sourcefile_date = self.data['sourcefile_date'],
-		            snapshot_date   = self.data['snapshot_date'],
-		            qshot_version   = qshot.__detailed_version__
-		            )
+		dbdata = dict(#workfile      = self._sourcefile,
+		              snapshot_dir    = datax['snapshot_file'], # sql
+		              snapshot_file   = datax['snapshot_file'],
+		              code            = datax['code'],
+		              message         = datax['message'],
+		              link_type       = 'Asset', #datax['link_type']
+		              #link_code       = datax['entity']['code'],
+		              #projectname     = datax['project']['code'],
+		              software        = datax['software'],
+		              path_base       = self._get_basepath(),
+		              sourcefile_date = datax['sourcefile_date'],
+		              snapshot_date   = datax['snapshot_date'],
+		              qshot_version   = qshot.__detailed_version__
+		              )
 
 		if self._project:
-			data['projectname'] = self.data['project']['code']
+			dbdata['projectname'] = self._project['code']
 			# We fetch the project and entity initially with the api, to avoid
 			# having the json write fail due to stale SqlAlchemy sessions, but
 			# now we need the actual db records in order to link to them
-			data['project'] = api_base.resolve('Project', self._project)
+			dbdata['project'] = api_base.resolve('Project', self._project)
 
 		if self._entity:
-			if data['link_type']=='Asset':
-				data['assets'] = [api_base.resolve('Asset', self._entity)]
-			elif data['link_type']=='Shot':
-				data['shots'] = [api_base.resolve('Shot', self._entity)]
+			if dbdata['link_type']=='Asset':
+				dbdata['assets'] = [api_base.resolve('Asset', self._entity)]
+			elif dbdata['link_type']=='Shot':
+				dbdata['shots'] = [api_base.resolve('Shot', self._entity)]
 
-		# Attempt to add workfile link. There will be a lotof cases where either
-		# the workfile hasnt been registered, or the user is snapshotting an
-		# arbitrary file, but that doesnt matter much
-		workfile  = api_base.resolve('ProjectFile', self._sourcefile.fslash,
-		                             precommit=False, errors='ignore')
-		if workfile:
-			data['files'] = [workfile]
+		# Attempt to add workfile link, if it wasn't passed to this class.
+		# There will be a lot of cases where either the workfile hasn't been
+		# registered, or the user is snapshotting an arbitrary file, but that
+		# doesn't matter all that much
+		if not self._workfile:
+			self._workfile  = api_base.resolve('ProjectFile',
+			                                   self.data['sourcefile'],
+			                                   precommit=False, errors='ignore')
+		if self._workfile:
+			dbdata['files'] = [self._workfile]
 
-		data['data'] = {'environment': self.data['environment']}
-		if 'data' in self.data:
-			data['data'].update(self.data['data']) # hah - data data data!
+		dbdata['data'] = {'environment': datax['environment']}
+		if 'data' in datax:
+			dbdata['data'].update(datax['data']) # hah - data data data!
 
 		columns = PublishEvent._get_column_info()
-		for k in data.keys():
+		for k in dbdata.keys():
 			if k not in columns:
 				print 'NOT COLUMN', k
 
-		record = PublishEvent(**data)
+		publish_record = PublishEvent(**dbdata)
+		publish_record.add_to_session()
+		publish_record.commit()
+
+		self._add_thumbnail(publish_record)
+		publish_record.commit()
+		self.publishevent = publish_record
+		self.write_more_jsondata()
+
+	def _add_thumbnail(self, publish_record):
+		if self._thumbnail_data:
+			self._thumbnail_data.pop('thumbnail',None)
+			self._thumbnail_data.pop('filmstrip',None)
+			publish_record._thumbnail = str(self._thumbnail_data)
+		else:
+			import qshot.thumbnail_party as thumb
+			self._thumbnail_data = \
+			    thumb.create_workfile_thumbnail(entity = publish_record,
+			                                    projectname = self.data['project']['code'],
+			                                    entity_type = 'PublishEvent',
+			                                    source = self._screengrab_path,
+			                                    save_to_database = True)
+
+		# The thumbnail is created for the api_publishEvent record. In order to
+		# always show the latest thumbnail on the WorkFile. If the WorkFile
+		# record exists and itasddcweq 3rt3qw qr3 t53tg
+		# TODO: Only if Maya?
+		if self._workfile:
+			workfile_thumb = self._workfile.thumbnail
+			if workfile_thumb.get('thumbnail_source') != self._thumbnail_data.get('thumbnail_source')\
+			   and 'maya_default_thumbnail_16.9' not in workfile_thumb.get('thumbnail_source'):
+				# cheap hack for default thumbnails for now
+				workfile._thumbnail = publish_record._thumbnail
+
+	def write_more_jsondata(self):
+		self.data = self.data.copy()
+		self.data['publishevent'] = {
+		    'type': 'PublishEvent',
+		    'id': self.publishevent.id,
+		    'code': self.publishevent.code}
+
+		if self._workfile:
+			self.data['projectfile'] = {'type': 'ProjectFile',
+			                            'id': self._workfile.id,
+			                            'code': self._workfile.code}
+
+		if self._project:
+			self.data['project'] = {'type': 'Project',
+			                        'code': self._project['code'],
+			                        'name': self._project['name'],
+			                        'id':   self._project['id']}
+
+		if self._entity:
+			self.data['entity'] = {'type': self._entity['entity_type'],
+			                       'code': self._entity['code'],
+			                       'id':   self._entity['id']}
+			self.data['link_type'] = self._entity.entity_type
+			self.data['link_code'] = self._entity.code
+
+		_write_json(self.data, self._json_path)
+		_write_yaml(self.data, self._json_path)
+
+
 
 	@qshot.catch_errors
 	def _get_basepath(self):
 		if self._project:
-			projdir, basepath = res.split_project(self._sourcefile,
-			                                      self._project.path_root)
+			projdir, basepath = res.split_project(self.data['sourcefile'],
+			                                      self._project['path_root'])
 		else:
-			projdir, basepath = res.split_project(self._sourcefile)
+			projdir, basepath = res.split_project(self.data['sourcefile'])
 		if basepath:
 			return basepath
 		else:
 			return ''
+
+
+
+def _write_json(data=None, filepath=''):
+	with open(filepath, 'w') as f:
+		json.dump(data, f, indent=4)
+
+def _write_yaml(data, filepath='', errors='strict'):
+	if safe_dump is not None:
+		try:
+			with open(filepath, 'w') as f:
+				safe_dump(data, f, default_flow_style=False)
+			return filepath
+		except Exception as err:
+			if errors=='warn':
+				print('Dumping Yaml failed: %s' % repr(err))
+			else:
+				raise err
+
 
 def __create_db_record(workfile, release_files, public_files, snapshot_file='',
                        #use_workfile_date = True,
@@ -374,7 +485,7 @@ def create_thumbnail(publish_record, workfile, context, thumbnail):
 	return thumbnail
 
 if __name__=='__main__':
-	#biff = SnapshotData(sourcefile = r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma',
+	#biff = WriteMeta(sourcefile = r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma',
 	#                    snapshot_compressed = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13\klara_model.ma.7z',
 	#                    snapshot_dir = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13',
 	#                    message = 'My Funky Message')
@@ -383,7 +494,7 @@ if __name__=='__main__':
 	        'snapshot_compressed': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\_snapshots\\dog_shapes.ma\\2017-11-17_16.23.21\\dog_shapes.ma.7z'),
 	        'snapshot_dir': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\_snapshots\\dog_shapes.ma\\2017-11-17_16.23.21'),
 	        'sourcefile': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\dog_shapes.ma')}
-	biff = SnapshotData(**ARGS)
+	biff = WriteMeta(**ARGS)
 	biff.save()
 	biff
 

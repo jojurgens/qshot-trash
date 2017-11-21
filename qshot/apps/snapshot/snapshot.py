@@ -13,6 +13,7 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot.lib.helpers as h
+from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
@@ -135,22 +136,22 @@ class SnapshotPaths(object):
 
 class SnapShot(object):
 	def __init__(self, sourcefile,
-	             message='',
-	             save_file=MAYA_SAVE_FILE,
+	             message = '',
+	             save_file = MAYA_SAVE_FILE,
 
 	             qt_widget=None,
 	             dialog = DIALOG,
 	             dialog_hide_parent=True,
 	             close_when_done = True,
 
+	             thumbnail_data = None,
 	             screengrab_aspect_ratio = '16:9',
-	             screengrab_path = '',
 
-	             compress_file=True,
-	             copy_sourcefile=True,
-	             delete_snapshot_file=True,
-	             use_default_screengrab=True,
+	             compress_file = True,
+	             copy_sourcefile = True,
+	             delete_snapshot_file = True,
 
+	             workfile = None,
 	             qt_thread = None,
 	             lazy = False):
 		self.args = locals().copy(); del(self.args['self'],self.args['sourcefile'])
@@ -171,30 +172,35 @@ class SnapShot(object):
 			self.execute()
 
 	def execute(self):
-		args = self.args
-		if args['dialog']:
-			self.show_thumbnail_dialog(parent = args['qt_widget'],
-			                           sourcefile = self.sourcefile,
-			                           callback = lambda *x: self._dialog_callback(*x),
-			                           **args)
+		if self.args['dialog']:
+			self.show_thumbnail_dialog()
+
+##(parent = args['qt_widget'],
+##			                           sourcefile = self.sourcefile,
+##			                           thumbnail_data = self.args['thumbnail_data'],
+##			                           callback = lambda *x: self._dialog_callback(*x),
+##			                           **args)
 		else:
 			self.dialog = None
 			self.create_snapshot('', '')
 
 
-	def show_thumbnail_dialog(self, parent, sourcefile='', callback=None,
-	                          screengrab_aspect_ratio = '16:9',
-	                          restrict_1_1 = False,
-	                          message = 'default_message', **swallow):
+	def show_thumbnail_dialog(self):
+##		, parent, sourcefile='', callback=None,
+##	                          screengrab_aspect_ratio = '16:9',
+##	                          restrict_1_1 = False,
+##	                          message = 'default_message', **swallow):
+		if self.args['thumbnail_data']:
+			raise qshot.ArgumentError('Write boring error message here')
 		print_message(2, "show_thumbnail_dialog(%s, '%s', %s)")
 		args = self.args
-		dlg = SaveSnapShotDialog(args['qt_widget'],
+		dlg = SaveSnapShotDialog(parent or args['qt_widget'],
 			                     restrict_16_9 = args['screengrab_aspect_ratio'] in ('16:9',1.7),
 			                     restrict_1_1 = args['screengrab_aspect_ratio'] in ('1',1),
 			                     hideParent = False,
 			                     windowTitle = 'Create Snapshot - %s' % sourcefile.name,
 			                     message = args['message'])
-		dlg.ok.connect(lambda *x: callback(sourcefile, *x))
+		dlg.ok.connect(lambda *x: self._dialog_callback(sourcefile, *x))
 		dlg.setModal(True)
 		self.dialog = dlg
 
@@ -204,11 +210,18 @@ class SnapShot(object):
 			dlg.show()
 			dlg._gui.commit_message.setFocus()
 		else:
-			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId())
-			tempfile = Path().tempdir() / 'qshot_screengrab.png'
-			screenGrab.save(tempfile)
-			print_message(2, "Standalone: Saved screenshot to '%s'" % tempfile)
-			#pixmap = QtGui.QPixmap(PLACEHOLDER_SCREENGRAB_IMAGE)
+			if sourcefile.ext2 in ('ma','mb'):
+				# use a default image for supported file types (Maya, etc)
+				dlg._images.append(DEFAULT_THUMBNAILS['maya']['thumbnail_path'])
+				screenGrab = QtGui.QPixmap(DEFAULT_THUMBNAILS['maya']['thumbnail_path'])
+			else:
+				# Take a screenshot of the desktop. Will most likely be useless, but at least
+				# we'll have something to show in the gui
+				screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId())
+				tempfile = Path().tempdir() / 'qshot_screengrab.png'
+				screenGrab.save(tempfile)
+				print_message(2, "Standalone: Saved screenshot to '%s'" % tempfile)
+				#pixmap = QtGui.QPixmap(PLACEHOLDER_SCREENGRAB_IMAGE)
 			dlg._gui.screenGrabButton.setImage(screenGrab)
 			dlg.pixmap = screenGrab
 		dlg.show()
@@ -216,20 +229,20 @@ class SnapShot(object):
 		if DONT_WAIT_FOR_INPUT:
 			dlg.accept()
 
-
 	def _dialog_callback(self, snapshot_file, message, screengrab_tempfile, tm=None):
 		self._show_progress('Starting')
 		self.create_snapshot(message, screengrab_tempfile)
+
 
 	def create_snapshot(self, message, screengrab_tempfile):
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
 		Finally, call register() to add a db entry
 		"""
-
 		args, paths = self.args, self.paths
 		# sourcefile should no longer be passed around by Snapshot dialog!
 		args['message'] = message
+
 		screengrab_tempfile = Path(screengrab_tempfile)
 		print_message(1, "create_snapshot('%s', '%s', '%s')"
 		         % (self.sourcefile, message, screengrab_tempfile)) # info
@@ -240,6 +253,18 @@ class SnapShot(object):
 			p.mel.eval('file -save')
 			self._show_progress('Save scene done')
 
+		self._copy_sourcefile(paths)
+
+		#if screengrab_tempfile and screengrab_tempfile.exists():
+		self._do_screengrab_things(screengrab_tempfile)
+		#else:
+		#	print_message(2, 'no screengrab tempfile')
+
+		self.compress()
+		self.write_metadata()
+
+
+	def _copy_sourcefile(self, paths):
 		# TODO: File copy should run in thread as well, so that we can hide the
 		# dialog as quickly as possible
 		# Actually, copying the file doesn't make all that much sense - might as
@@ -251,31 +276,70 @@ class SnapShot(object):
 		print_message(2, "Copy '%s' to '%s'" % (self.sourcefile, paths.snapshot_file))
 
 		cmd = (r'robocopy "%s" "%s" "%s"' \
-		       % (self.sourcefile.parent, paths.snapshot_dir, self.sourcefile.name))
+	           % (self.sourcefile.parent, paths.snapshot_dir, self.sourcefile.name))
 		process, stdout, stderr = h.subprocess(cmd, communicate=True)
 		if SHOW_PROGRESS:
 			print(stdout)
 		print_message(1, 'Copied file in %s seconds' % round(time.time()-tm, 3))
 
-		if screengrab_tempfile.exists():
-			target = paths.snapshot_dir/'screengrab.png'
-			self._show_progress('Copy screengrab')
-			print_message(2, "Move '%s' to '%s'" % (screengrab_tempfile, target))
-			screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
-		else:
-			print_message(2, 'no screengrab tempfile')
 
-		self.write_metadata()
-		self.compress()
+	def _do_screengrab_things(self, screengrab_tempfile):
+		# `screengrab_tempfile` will ussually be created by the SnapShot dialog.
+		# When running without gui, we may pass a complete thumbnail_data dict,
+		# containing the info that is saved to Qshot for each thumbnail. This is
+		# the case, for example, when a snapshot is created as part of a publish,
+		# in which case we reuse the ProjectFile record's thumbnail and
+		# screengrab
+		paths = self.paths
+		self._show_progress('Copy screengrab')
+		if self.args['thumbnail_data'] and not screengrab_tempfile:
+			thm = self.args['thumbnail_data']
+			thumb, thumb_source = Path(thm['thumbnail_path']), Path(thm['thumbnail_source'])
+			thumb_source.copy(paths.snapshot_dir/'screengrab.png')
+			thumb.copy(paths.snapshot_dir/'thumbnail.png')
+			self._default_screengrab = thm.get('default_thumbnail',False)
+		else:
+			print_message(2, "Move '%s' to '%s'" % (screengrab_tempfile,
+			                                        paths.snapshot_dir/'screengrab.png'))
+			if screengrab_tempfile.name in DEFAULT_THUMBNAIL_FILES:
+				screengrab_tempfile.copy(paths.snapshot_dir/'screengrab.png')
+				screengrab_tempfile.copy(paths.snapshot_dir/'thumbnail.png')
+				self._default_screengrab = True
+			else:
+				screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
+				self._default_screengrab = False
 
 
 	def write_metadata(self):
+		paths = self.paths
+		self._show_progress('Save metadata')
 		import qshot.apps.snapshot.register as register
-		self.metadata = register.SnapshotData(self.sourcefile,
-		                                      self.paths.snapshot_compressed,
-		                                      self.paths.snapshot_dir,
-		                                      self.args['message'])
+		self.metadata = register.WriteMeta(self.sourcefile,
+		                                   snapshot_compressed = self.paths.snapshot_compressed,
+		                                   snapshot_dir = self.paths.snapshot_dir,
+		                                   message = self.args['message'],
+		                                   #workfile = self.args['workfile'],
+		                                   default_screengrab = self._default_screengrab,
+		                                   #thumbnail_data = self.args['thumbnail_data'],
+		                                   #workfile = self.args['workfile']
+		                                   )
 		self.metadata.save()
+
+		#def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
+		if self.args['thumbnail_data']:
+			screengrab_path = ''
+		else:
+			screengrab_path = self.paths.snapshot_dir / 'screengrab.png'
+
+		self.register_db = \
+		    register.RegisterDb(data = self.metadata.json_data(),
+		                        screengrab_path = screengrab_path,
+		                        thumbnail_data = self.args['thumbnail_data'],
+		                        project = self.metadata._project,
+		                        entity = self.metadata._entity,
+		                        json_path = self.metadata.json_file,
+		                        yaml_path = self.metadata.yaml_file,
+		                        workfile = self.args['workfile'])
 
 
 	def compress(self, qt_thread=False):
@@ -367,8 +431,10 @@ class SnapShot(object):
 		#	self._progress = 15
 		#if message=='Save scene done':
 		#	self._progress = 40
-		elif message=='Compress file':
+		elif message=='Save metadata':
 			self._progress = 50
+		elif message=='Compress file':
+			self._progress = 65
 		elif message=='Done':
 			self._progress = 100
 		else:
@@ -384,7 +450,7 @@ class SnapShot(object):
 def print_message(level, text):
 	print('# [snapshot] '+text)
 
-def main(sourcefile=''):
+def main(sourcefile='', **kwargs):
 	if MAYA:
 		if not sourcefile:
 			sourcefile = p.sceneName()
@@ -398,14 +464,22 @@ def main(sourcefile=''):
 		widget = QtGui.QTextEdit()
 
 	snap = SnapShot(sourcefile, lazy=True,
-	            qt_widget=widget, qt_thread=True)
+	                qt_widget=widget, qt_thread=True,
+	                **kwargs)
 	snap.execute()
 	if not MAYA:
 		app.exec_()
 
+##if __name__=='__main__':
+##	print(sys.argv)
+##	if len(sys.argv)==2:
+##		main(sys.argv[1])
+##	else:
+##		main(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')
 if __name__=='__main__':
-	print(sys.argv)
-	if len(sys.argv)==2:
-		main(sys.argv[1])
-	else:
-		main(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')
+	from qshot.sql.model import ProjectFile
+	workfile = ProjectFile.find_one(ProjectFile.id==873)
+	main(sourcefile=r"S:\pipeline\test_projects\qshot_test_project\asset\animal\kill\model\dev\kill_model.ma",
+	     thumbnail_data = workfile.thumbnail,
+	     workfile = workfile,
+	     dialog = False)
