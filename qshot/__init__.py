@@ -334,7 +334,10 @@ def qload():
 	return mng.launch()
 
 def snapshot():
-	import qshot.apps.snapshot as snap
+	import qshot.apps.snapshot.snapshot as snap
+	#if 'qshot-dev' in __file__:
+	reload(snap)
+	snap.refresh()
 	snap.main()
 
 def wing():

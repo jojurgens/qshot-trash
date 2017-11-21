@@ -29,6 +29,10 @@ OPEN_SNAPDIR = True
 DIALOG = not DEBUG
 DONT_WAIT_FOR_INPUT = DEBUG
 
+def refresh():
+	import register
+	reload(register)
+
 """Keep the dialog open while compressing. Off
 by default in Maya, so the artist can keep on working."""
 
