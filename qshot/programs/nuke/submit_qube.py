@@ -232,13 +232,7 @@ def submit_from_nuke(nukefile = '',
 	foundry_license = foundry_license.replace('\\','/')
 
 	import qshot
-
-#'VRAY_FOR_NUKE10_PLUGINS_x64'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_vray'
-#'VRAY_AUTH_CLIENT_FILE_PATH'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/'
-#'PATH'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;' + os.environ['PATH']
-#'NUKE_PATH'] = 'S:/pipeline/plugins/nuke_plugins_11.0/vray/nuke_plugins/;' + os.environ['NUKE_PATH']
-
-	env = {'NUKE_PATH': NUKE_PATH,
+	env = {'NUKE_PATH': os.getenv('NUKE_PATH'),
 	       'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
 	       #'stupid_var': os.getenv('STUPID_VAR'),
 	       'goddamnit_1_qconfig': foundry_license,
@@ -250,16 +244,16 @@ def submit_from_nuke(nukefile = '',
 	       }
 	env.update(get_meta(submitted_from))
 
-	if vray:
-		env.update({
-		    'VRAY_FOR_NUKE10_PLUGINS_x64': 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_vray',
-		    'VRAY_AUTH_CLIENT_FILE_PATH':  'S:/pipeline/plugins/nuke_plugins_10.0/vray',
-		    'PATH':      'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;' + os.environ['PATH'],
-		    'NUKE_PATH': NUKE_PATH + ';S:/pipeline/plugins/nuke_plugins_11.0/vray/nuke_plugins;'
-		})
 
-	import pprint
-	pprint.pprint(env)
+#'VRAY_FOR_NUKE10_PLUGINS_x64'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_vray'
+#'VRAY_AUTH_CLIENT_FILE_PATH'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/'
+#'PATH'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;' + os.environ['PATH']
+#'NUKE_PATH'] = 'S:/pipeline/plugins/nuke_plugins_11.0/vray/nuke_plugins/;' + os.environ['NUKE_PATH']
+
+	if vray:
+		env.update({'Path': 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;%Path%',
+		            'VRAY_FOR_NUKE10_PLUGINS_x64': os.getenv('VRAY_FOR_NUKE10_PLUGINS_x64',''),
+		            'VRAY_AUTH_CLIENT_FILE_PATH':  os.getenv('VRAY_AUTH_CLIENT_FILE_PATH','')})
 
 
 ##	#"%(writeNodes_str)s -X "
@@ -323,14 +317,17 @@ def submit_from_nuke(nukefile = '',
 	if vray:
 		qube_args['reservations'] = ('global.vray,' + \
 		                             qrender_config2.get_setting(jobtype, 'reservations', **qube_args))
-		qube_args['groups'] = ''
+		qube_args['groups'] = 'vray'
 		qube_args['priority'] = 45
-		qube_args['hosts'] = 'SM01,SM04'
+		#qube_args['hosts'] = 'SM01,SM04'
 		qube_args['package']['rangeChunkSize'] = 1
 		qube_args['package']['rangeExecution'] = 'chunks:10'
 
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
+
+	if vray:
+		qube_args['reservations'] += ',global.vray=1'
 
 	if 'solan3' in nukefile:
 		qube_args['agenda_preflights'] = r'G:\solan3\asset\Vfx\grain_plate\copyToProjectsLocal.bat'
@@ -388,21 +385,21 @@ def submit_from_nuke(nukefile = '',
 			nuke.message('Submitted job %i' % jobs[0]['id'])
 		return jobs
 
-def get_nuke_version(vray):
-	if vray:
-		nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
+def get_nuke_version(vray=False):
+	#if vray:
+	#	nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
+	#else:
+	nuke_exe = ''
+	for i in range(7,20):
+		name = 'nuke%i' % i
+		if name in sys.executable.lower():
+			nuke_exe = 'S:/pipeline/programfiles/applications/Nuke%iCurrent/Nuke%i.0.exe' % (i,i)
+			break
+	if nuke_exe:
+		print '[qshot] Using %s' % nuke_exe
 	else:
-		nuke_exe = ''
-		for i in range(7,20):
-			name = 'nuke%i' % i
-			if name in sys.executable.lower():
-				nuke_exe = 'S:/pipeline/programfiles/applications/Nuke%iCurrent/Nuke%i.0.exe' % (i,i)
-				break
-		if nuke_exe:
-			print '[qshot] Using %s' % nuke_exe
-		else:
-			print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
-			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 	return nuke_exe
 
 
