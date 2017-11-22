@@ -119,14 +119,14 @@ class WriteMeta(object):
 		return userdata
 
 	def _resolve_entities(self):
-		project, entity, projectname, entity_code, step = None, None, '', '', ''
+		project, entity, projectname, entity_code, step = {}, {}, '', '', ''
 		try:
 			projectname = unicode(res.project(self._sourcefile)   )
 			entity_code   = unicode(res.asset(self._sourcefile))
 			step        = unicode(res.asset_step(self._sourcefile))
 		except Exception as err:
 			print('ERROR - _resolve_entities:',repr(err))
-			return
+			return {}, {}, ''
 
 		import qshot.api as api
 		if projectname:
@@ -210,7 +210,7 @@ class RegisterDb(object):
 			# having the json write fail due to stale SqlAlchemy sessions, but
 			# now we need the actual db records in order to link to them
 			dbdata['project'] = api_base.resolve('Project', self._project)
-			dbdata['projectname'] = self._project['code']
+			dbdata['projectname'] = self._project.get('code')
 
 		if self._entity:
 			dbdata['link_code'] = self._entity['entity_type']
@@ -254,14 +254,17 @@ class RegisterDb(object):
 			self._thumbnail_data.pop('thumbnail',None)
 			self._thumbnail_data.pop('filmstrip',None)
 			publish_record._thumbnail = str(self._thumbnail_data)
-		else:
+		else:#fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
 			import qshot.thumbnail_party as thumb
 			self._thumbnail_data = \
 			    thumb.create_workfile_thumbnail(entity = publish_record,
-			                                    projectname = self._project['code'],
+			                                    projectname = self._project.get('code'),
 			                                    entity_type = 'PublishEvent',
 			                                    source = self._screengrab_path,
 			                                    save_to_database = True)
+		# Screw copying thumbnails to snapdir; we dont need them more places,
+		# since any additional guis will just use Qshot thumbfile. Can always
+		# create thumbnals later
 
 		# The thumbnail is created for the PublishEvent record. We may want
 		# to automatically show the latest thumbnail on the ProjectFile as well.
@@ -282,6 +285,7 @@ class RegisterDb(object):
 		    'type': 'PublishEvent',
 		    'id': self.publishevent.id,
 		    'code': self.publishevent.code}
+		self.data['thumbnail'] = self.publishevent.thumbnail.get('thumbnail_path')
 
 		if self._workfile:
 			self.data['projectfile'] = {'type': 'ProjectFile',
