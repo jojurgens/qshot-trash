@@ -38,9 +38,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-		                   lambda: emit('integrator_create_thumbnail', entity_arg),
-			               qicons.film.camera_negative,
-			               enabled = self.single and data['id'] is not None)
+                           lambda: emit('integrator_create_thumbnail', entity_arg),
+                           qicons.film.camera_negative,
+                           enabled = self.single and data['id'] is not None)
 			if qshot.USERNAME in ('jo','joju'):
 				self._addThumbnailMenu()
 			self.addSeparator()
@@ -81,12 +81,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if lib.is_referenced_in_hostapp(data):
 			if lib.reference_is_loaded(data):
 				open_reference_import.append(['integrator_unload_reference',
-				                              True, 'Unload Reference'])
+                                              True, 'Unload Reference'])
 			else:
 				open_reference_import.append(['integrator_load_reference',
-				                              True, 'Load Reference'])
+                                              True, 'Load Reference'])
 			open_reference_import.append(['integrator_remove_reference',
-			                              True, 'Remove Reference'])
+                                          True, 'Remove Reference'])
 
 		open_reference_import.append(['','',''])
 
@@ -98,9 +98,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'Open Parent Folder',
-	                   lambda: self.signal_command.emit('open_parent', {}),
-		               ima.icon('fileopen'),
-		               enabled = self.single)
+                       lambda: self.signal_command.emit('open_parent', {}),
+                       ima.icon('fileopen'),
+                       enabled = self.single)
 		self.addSeparator()
 
 		if self.APP_HACK._gui_settings['show_snapshot_action']:
@@ -110,11 +110,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',
-	                   lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
-	                   ima.icon('editpaste'))
+                       lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
+                       ima.icon('editpaste'))
 		qth.makeAction(self, 'Copy File Path',
-	                   lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
-	                   ima.icon('editpaste'))
+                       lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
+                       ima.icon('editpaste'))
 
 		if qshot.USERNAME in ('jo','joju'):
 			self.addSeparator()

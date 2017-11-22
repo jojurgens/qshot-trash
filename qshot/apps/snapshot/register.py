@@ -36,12 +36,6 @@ class WriteMeta(object):
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
 		                      if snapshot_dir else snapshot_compressed.parent)
-##		if thumbnail_data:
-##			self._thumbnail_data = thumbnail_data
-##			self._screengrab_path = None
-##		else:
-##			self._thumbnail_data = None
-##			self._screengrab_path = screengrab_path or self._snapshot_dir / 'screengrab.png'
 
 		userdata = self._get_user()
 
@@ -92,18 +86,7 @@ class WriteMeta(object):
 				self.data['software'] = mayainfo['fileInfo'].get('product','')
 
 		self._project, self._entity, self.data['step'] =  self._resolve_entities()
-##		if self._project:
-##			self.data['project'] = {'type': 'Project',
-##			                        'code': self._project.code,
-##			                        'name': self._project.name,
-##			                        'id': self._project.id}
-##
-##		if self._entity:
-##			self.data['entity'] = {'type': 'Asset',
-##			                       'code': self._entity.code,
-##			                       'id': self._entity.id}
-##			self.data['link_type'] = self._entity.entity_type
-##			self.data['link_code'] = self._entity.code
+
 
 	def _get_filedate(self, path):
 		if path.exists():

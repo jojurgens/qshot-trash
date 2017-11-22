@@ -107,37 +107,42 @@ class SceneOperation(object):
 		filepath = Path(filepath).fslash
 		#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
 
-		if operation == "current_path":
-			return self.current_path(filepath, context)
+##		if operation == "current_path":
+##			return self.current_path(filepath, context)
+##
+##		elif operation == "integrator_open_file":
+##			return self.integrator_open_file(filepath, context)
+##
+##		elif operation == 'save_file':
+##			return self.save_file(filepath, context)
+##
+##		elif operation == 'integrator_create_file':
+##			return self.integrator_create_file(filepath, context)
+##
+##		elif operation == 'integrator_load_reference':
+##			return self.integrator_load_reference(filepath, context)
+##
+##		elif operation == 'integrator_unload_reference':
+##			return self.integrator_unload_reference(filepath, context)
+##
+##		elif operation == 'integrator_remove_reference':
+##			return self.integrator_remove_reference(filepath, context)
+##
+##		elif operation == 'integrator_import_file':
+##			return self.integrator_import_file(filepath, context)
 
-		elif operation == "integrator_open_file":
-			return self.integrator_open_file(filepath, context)
-
-		elif operation == 'save_file':
-			return self.save_file(filepath, context)
-
-		elif operation == 'integrator_create_file':
-			return self.integrator_create_file(filepath, context)
-
-		elif operation == 'integrator_load_reference':
-			return self.integrator_load_reference(filepath, context)
-
-		elif operation == 'integrator_unload_reference':
-			return self.integrator_unload_reference(filepath, context)
-
-		elif operation == 'integrator_remove_reference':
-			return self.integrator_remove_reference(filepath, context)
-
-		elif operation == 'integrator_import_file':
-			return self.integrator_import_file(filepath, context)
-
-		elif operation in ('integrator_reference_file',
-		                   'integrator_reference_default',
-		                   'integrator_reference_workfile',
-		                   'integrator_reference_pubfile'):
+		if operation in ('integrator_reference_file',
+		                 'integrator_reference_default',
+		                 'integrator_reference_workfile',
+		                 'integrator_reference_pubfile'):
 			return self.integrator_reference_file(filepath, context, operation)
 
-		raise NotImplementedError(operation)
+		elif hasattr(self, operation):
+			func = getattr(self, operation)
+			return func(filepath, context)
+
+		else:
+			raise NotImplementedError(operation)
 
 
 	def current_path(self, filepath, context):
@@ -170,7 +175,7 @@ class SceneOperation(object):
 		if NUKE:
 			self._log.debug("# nuke: nuke.scriptOpen('%s')" % filepath)
 			return nuke.scriptOpen(filepath)
-		raise NotImplementedError('open')
+		raise NotImplementedError('open_file')
 
 	def ma_mb_hack(self, filepath, errors='strict'):
 		if filepath.ext2=='ma':
@@ -194,7 +199,8 @@ class SceneOperation(object):
 			pc.importFile(str(filepath),
 			              namespace=filepath.stem,
 			              ignoreVersion=True)
-		return True
+			return True
+		raise NotImplementedError('import_file')
 
 
 	def _get_reference(self, filepath):
@@ -242,7 +248,7 @@ class SceneOperation(object):
 				filepath = files[0]['pub']['path']
 				filepath # breakpoint
 			except:
-				# where the hell does this bug come from, suddenly get_default_paths 
+				# where the hell does this bug come from, suddenly get_default_paths
 				# returns just the pathsl, and not... whatever it used to return
 				filepath = files[0]
 			operation = 'integrator_reference_pubfile'

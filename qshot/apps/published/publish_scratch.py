@@ -177,17 +177,8 @@ def register_new_workfile(filepath, context, operation, message='', screengrab_p
 		                                      step = context.step,
 		                                      workfile = filepath)
 
-##	pub_record = api_publish.register_publish(workfile = wf_record,
-##		                                      release_files = None,
-##		                                      public_files = None,
-##		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-##		                                      message = message)
-##
-##	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
-##	#self.loadFileList([self.currentEntity]) # reload
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		#thumnbnail = create_thumbnail(pub_record, None, context, screengrab_path)
 		thumbnail = thumb.create_workfile_thumbnail(entity = wf_record,
 		                                            projectname = context.project.code,
 		                                            entity_type = 'ProjectFile',
@@ -196,7 +187,6 @@ def register_new_workfile(filepath, context, operation, message='', screengrab_p
 	else:
 		thumbnail = _DEFAULT_THUMBNAIL
 		wf_record._thumbnail = str(thumbnail)
-		#pub_record._thumbnail = str(_DEFAULT_THUMBNAIL)
 
 	# Create an initial default snapshot of the workfile, using the funky new system
 	import qshot.apps.snapshot as snapshot

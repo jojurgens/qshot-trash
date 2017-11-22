@@ -25,7 +25,7 @@ SHOW_PROGRESS = not MAYA
 
 DEBUG = False#not MAYA
 COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt reccomended, as json data will still contain the 7zip path
-OPEN_SNAPDIR = True
+OPEN_SNAPDIR = DEBUG
 DIALOG = not DEBUG
 DONT_WAIT_FOR_INPUT = DEBUG
 
@@ -95,7 +95,7 @@ class SnapShot(object):
 		self.args['maya'] = MAYA
 		if MAYA and not qt_widget:
 			from qshot.qt import getWindowParent
-			args['qt_widget'] = getWindowParent()
+			self.args['qt_widget'] = getWindowParent()
 
 		self.sourcefile = Path(sourcefile)
 		self.paths = SnapshotPaths(sourcefile)
@@ -111,22 +111,13 @@ class SnapShot(object):
 	def execute(self):
 		if self.args['dialog']:
 			self.show_thumbnail_dialog()
-
-##(parent = args['qt_widget'],
-##			                           sourcefile = self.sourcefile,
-##			                           thumbnail_data = self.args['thumbnail_data'],
-##			                           callback = lambda *x: self._dialog_callback(*x),
-##			                           **args)
 		else:
 			self.dialog = None
-			self.create_snapshot('', '')
+			self.create_snapshot(self.args['message'],
+			                     screengrab_tempfile='')
 
 
-	def show_thumbnail_dialog(self):
-##		, parent, sourcefile='', callback=None,
-##	                          screengrab_aspect_ratio = '16:9',
-##	                          restrict_1_1 = False,
-##	                          message = 'default_message', **swallow):
+	def show_thumbnail_dialog(self, parent=None):
 		if self.args['thumbnail_data']:
 			raise qshot.ArgumentError('Write boring error message here')
 		print_message(2, "show_thumbnail_dialog(%s, '%s', %s)")
@@ -148,10 +139,10 @@ class SnapShot(object):
 			dlg.show()
 			dlg._gui.commit_message.setFocus()
 		else:
-			if sourcefile.ext2 in ('ma','mb'):
+			if self.sourcefile.ext2 in ('ma','mb'):
 				# use a default image for supported file types (Maya, etc)
-				dlg._images.append(DEFAULT_THUMBNAILS['maya']['thumbnail_path'])
-				screenGrab = QtGui.QPixmap(DEFAULT_THUMBNAILS['maya']['thumbnail_path'])
+				dlg._images.append(DEFAULT_THUMBNAILS['maya_file']['thumbnail_path'])
+				screenGrab = QtGui.QPixmap(DEFAULT_THUMBNAILS['maya_file']['thumbnail_path'])
 			else:
 				# Take a screenshot of the desktop. Will most likely be useless, but at least
 				# we'll have something to show in the gui
@@ -159,7 +150,6 @@ class SnapShot(object):
 				tempfile = Path().tempdir() / 'qshot_screengrab.png'
 				screenGrab.save(tempfile)
 				print_message(2, "Standalone: Saved screenshot to '%s'" % tempfile)
-				#pixmap = QtGui.QPixmap(PLACEHOLDER_SCREENGRAB_IMAGE)
 			dlg._gui.screenGrabButton.setImage(screenGrab)
 			dlg.pixmap = screenGrab
 		dlg.show()
@@ -316,8 +306,8 @@ class SnapShot(object):
 				self._zip_stderr = stderr
 			self._compress_callback()
 
-		if not SHOW_PROGRESS:
-			print_message(1,'Compressing file. This may take a while, and will run in the background')
+		print_message(1,'Compressing file. This may take a while, and will run in the background')
+		if self.dialog:
 			QtGui.QDialog.accept(self.dialog)
 
 
@@ -418,6 +408,6 @@ if __name__=='__main__':
 	from qshot.sql.model import ProjectFile
 	workfile = ProjectFile.find_one(ProjectFile.id==873)
 	main(sourcefile=r"S:\pipeline\test_projects\qshot_test_project\asset\animal\kill\model\dev\kill_model.ma",
-	     thumbnail_data = workfile.thumbnail,
+	     #thumbnail_data = workfile.thumbnail,
 	     workfile = workfile,
-	     dialog = False)
+	     dialog = True)

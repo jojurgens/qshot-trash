@@ -24,6 +24,8 @@ import publish_scratch
 
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
+if MAYA:
+	import pymel.all as p
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
