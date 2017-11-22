@@ -119,6 +119,13 @@ _ACTIONS = {
                                  'tooltip': _tooltip('integrator_save_snapshot',
                                                     'Save a snapshot of currently open file')},
 
+    'integrator_save_as': {'label': 'Save As',
+                           #'menulabel':'Save Snapshot',
+                           'icon': qicons.actions.save_blue,
+                           'shortcut': 'Ctrl+S',
+                           'tooltip': _tooltip('integrator_save_as',
+                                              'Save currently open file as selected')},
+
     'integrator_publish': {'label': 'Publish',
                            'icon': qicons.qshot.qpublish16,
                            'shortcut': 'Ctrl+P',
@@ -161,7 +168,7 @@ class CommandManager(QtCore.QObject):
 		self._open_file          = OpenCommand(operation='integrator_open_file', **args)
 		self._create_file        = CreateCommand(operation='integrator_create_file', **args)
 		self._save_snapshot      = SnapShotCommand(operation='integrator_create_file', **args)
-		self._save_as            = SaveAsCommand(operation='NOT IMPLEMENTED', **args)
+		self._save_as            = SaveAsCommand(operation='integrator_save_as', **args)
 		self._register_file      = RegisterCommand(operation='', **args)
 		self._launch_file        = LaunchFile(operation='integrator_launch_file', **args)
 		self._import_file        = ImportCommand(operation='integrator_import_file', **args)
@@ -210,6 +217,16 @@ class CommandManager(QtCore.QObject):
 			filepath = filepath or context.filepath
 			command = self._commands[operation]
 			result = command.execute(filepath, context)
+
+		# This is a bit clunky... After executing the command, we *may* want to
+		# do additional stuff - such as registering something in the db.
+		# Currently, all commands are executed in the main thread, but in the
+		# future, some things may be handled by QThreads. So we need som kind'a
+		# sensible callback system. Just hack it for now...
+		if operation=='integrator_save_as':
+			self.register_file(filepath, context, 'register_existing_file',
+			                   show_thumbnail_dialog=True,
+			                   message='Save as of %s' % p.sceneName())
 
 		# todo: Command should have signal that is connected to
 		# CommandManager.something_happened.emit; dont use result from execute method
@@ -785,12 +802,21 @@ class SnapShotCommand(_SnapShot_Register_base):
 	                                           'filepath': self.snapshot_compressed})
 
 
-class SaveAsCommand(_SnapShot_Register_base):
+class SaveAsCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.SaveAsCommand')
-	_screengrabWindowTitle = 'Save As'
 
-	def _do_it(self, message, thumbnail_path, save_file):
-		self.appx.gui.show_info('Not implemented', 'Save As')
+	def execute(self, filepath, context):
+		filepath = Path(filepath)
+		message = "Do you want to save the currently open file as '%s'?" % filepath.name
+		if filepath.exists():
+			message += '\nThe file that currently exists in this location will be overwritten.'
+		else:
+			message += '\nNo file currently exists in this location.'
+
+		if self.appx.gui.show_question(message, "Save As"):
+			self._integrator.execute(self._operation, filepath, context)
+			return True
+		return False
 
 
 class ImportCommand(Command):
@@ -876,6 +902,8 @@ def enabled_actions(projectfile, context):
 		                    'integrator_open_file',
 		                    'integrator_save_as'])
 			enabled.append('integrator_create_file')
+	if MAYA or qshot.DEV:
+		enabled.append('integrator_save_as')
 
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']

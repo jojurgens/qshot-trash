@@ -48,7 +48,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not data['dev']['exists']:
 			self.createAction('integrator_create_file', self.single)
 
-		if data['id'] is None:
+		if 1:#data['id'] is None:
 			self.createAction('register_existing_file', self.single)
 			self.addSeparator()
 
@@ -59,22 +59,24 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##dev_exists = data['dev']['exists']
 		##pub_exists = data['pub']['exists']
 		##open_reference_import = [
-	    ##    ['integrator_open_file',          dev_exists, ''],
-	    ##    ['integrator_import_file',        not is_current_file and pub_exists, ''],
-	    ##    #['integrator_reference_file',    not is_current_file],
-	    ##    ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
-	    ##    ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
-	    ##    ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
-	    ##    ['','','']]
+		##    ['integrator_open_file',          dev_exists, ''],
+		##    ['integrator_import_file',        not is_current_file and pub_exists, ''],
+		##    #['integrator_reference_file',    not is_current_file],
+		##    ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
+		##    ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
+		##    ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
+		##    ['','','']]
 		open_reference_import = [
-	        ['integrator_open_file',          None, ''],
-	        ['integrator_import_file',        None, ''],
-		    ['','',''],
-	        ##['integrator_reference_file',    not is_current_file],
-	        ##['integrator_reference_default',  None,  'Reference rig.mb'],
-	        ['integrator_reference_workfile', None, ''],
-	        ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
-	        ['','','']]
+            ['integrator_open_file',          None, ''],
+            ['integrator_import_file',        None, ''],
+            ['','',''],
+            ##['integrator_reference_file',    not is_current_file],
+            ##['integrator_reference_default',  None,  'Reference rig.mb'],
+            ['integrator_reference_workfile', None, ''],
+            ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
+            ['','',''],
+            ['integrator_save_as',  None, 'Save As...'],
+            ['','','']]
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 

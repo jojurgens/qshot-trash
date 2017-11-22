@@ -321,6 +321,19 @@ class SceneOperation(object):
 		raise NotImplementedError('save')
 
 
+	def integrator_save_as(self, targetpath, context):
+		"""Save currently open file as target file"""
+		if MAYA:
+			p.renameFile(unicode(targetpath))
+			self._log.debug("p.renameFile('%s')" % targetpath)
+			p.saveFile()
+			self._log.debug("# p.saveFile()")
+			return True
+		elif PYTHON:
+			self
+		raise NotImplementedError('save')
+
+
 	def integrator_create_file(self, filepath, context):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):

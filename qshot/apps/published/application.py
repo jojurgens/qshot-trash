@@ -156,6 +156,7 @@ class PublishApp(qshot.core.application.Application):
 		self.window.logEntry(operation, data)
 		if operation in ('integrator_create_file',
 		                 'integrator_open_file',
+		                 'integrator_save_as',
 		                 'register_workfile',
 		                 'register_existing_file',
 		                 'integrator_save_snapshot',
@@ -166,10 +167,8 @@ class PublishApp(qshot.core.application.Application):
 		                 'integrator_reference_pubfile',
 		                 'integrator_unload_reference',
 		                 'integrator_load_reference',
-		                 'integrator_remove_reference',
-		                 '',
-		                 ''):
-			# may get two reloads on integrator_create_file/register_workfile
+		                 'integrator_remove_reference'):
+			# FIXME: may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 
