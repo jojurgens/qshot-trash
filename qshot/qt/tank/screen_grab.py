@@ -12,6 +12,11 @@ import tempfile
 import sys
 import os
 
+# FIXME:
+# This whole Shotgun screengrab/Qload thumbnail and QSnap dialog system
+# has several versions of similar classes piled on top of each other, so a
+# rewrite is VERY much needed
+
 """
 TODO: ui PySide signals:
 if QtGui.PYSIDE:

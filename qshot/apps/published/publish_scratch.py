@@ -135,7 +135,7 @@ def screenGrab(appi, entities):
 		if MAYA:
 			mayagui.toggleWindows(False, True)
 		appi.window.show()
-		grab.hide()
+		dlg.hide()
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
@@ -147,15 +147,26 @@ def screenGrab(appi, entities):
 ##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
-		grab = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
-		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
-		grab._gui.screenGrabButton.startGrab.connect(onStartGrab)
-		grab.grabbedImages.connect(lambda img: saveImage(entities, img))
-		grab.rejected.connect(appi.window.show)
-		#appi.window.leftLayout.addWidget(grab)
-##		appi.app_widgets['screen_grab'] = grab
+		dlg = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
+		dlg._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(dlg, x))
+		dlg._gui.screenGrabButton.startGrab.connect(onStartGrab)
+		dlg.grabbedImages.connect(lambda img: saveImage(entities, img))
+		dlg.rejected.connect(appi.window.show)
+		#appi.window.leftLayout.addWidget(dlg)
+##		appi.app_widgets['screen_grab'] = dlg
 
-		grab.capture()
+		#dlg.capture()
+		from qshot.apps.snapshot.screengrab import screengrab
+		image = screengrab()
+
+		# Cheap hacking of the Shotgun screengrab thing. This whole
+		# screengrab/snapshot dialog system has several versions of similar
+		# classes piled on top of each other, so a rewrite is needed. Now we'll
+		# just dig deep into the innards of this thing to make it work.
+		dlg._images.append(image)
+		dlg._gui.screenGrabButton.setImage(QtGui.QPixmap(image))
+		dlg.show()
+		#dlg.grabbedImages.emit(dlg._images)
 
 
 def register_new_workfile(filepath, context, operation, message='',

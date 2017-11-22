@@ -25,7 +25,7 @@ SHOW_PROGRESS = not MAYA
 
 DEBUG = False#not MAYA
 COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt reccomended, as json data will still contain the 7zip path
-OPEN_SNAPDIR = DEBUG
+OPEN_SNAPDIR = True
 DIALOG = not DEBUG
 DONT_WAIT_FOR_INPUT = DEBUG
 

@@ -228,9 +228,19 @@ class CommandManager(QtCore.QObject):
 			sourcepath = 'PYTHON BOOBS'
 			if MAYA:
 				sourcepath = p.sceneName()
-			self.register_file(filepath, context, 'register_existing_file',
-			                   show_thumbnail_dialog=True,
-			                   message='Save as of %s' % sourcepath)
+
+			# Fixme: Should have a better, standardised way of telling if a file
+			# has been registered
+			workfile = qshot.api.resolve('ProjectFile', filepath,
+	                         project=context.project,
+	                         errors='ignore')
+			if workfile:
+				# Should maybe offer saving snapshot at this point
+				pass
+			else:
+				self.register_file(filepath, context, 'register_existing_file',
+			               show_thumbnail_dialog=True,
+			               message='Save as of %s' % sourcepath)
 
 		# todo: Command should have signal that is connected to
 		# CommandManager.something_happened.emit; dont use result from execute method
@@ -908,8 +918,9 @@ def enabled_actions(projectfile, context):
 		                    'integrator_open_file',
 		                    'integrator_save_as'])
 			enabled.append('integrator_create_file')
-	if MAYA or qshot.DEV:
-		enabled.append('integrator_save_as')
+
+	if MAYA and p.sceneName() != context.filepath:
+			enabled.append('integrator_save_as')
 
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']
