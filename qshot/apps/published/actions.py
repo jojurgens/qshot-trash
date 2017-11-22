@@ -124,7 +124,8 @@ _ACTIONS = {
                            'icon': qicons.actions.save_blue,
                            'shortcut': 'Ctrl+S',
                            'tooltip': _tooltip('integrator_save_as',
-                                              'Save currently open file as selected')},
+                                              ('Save the currently open file as selected file.\n'
+                                               'If a file already exists in that location, it will be overwritten'))},
 
     'integrator_publish': {'label': 'Publish',
                            'icon': qicons.qshot.qpublish16,
@@ -224,9 +225,12 @@ class CommandManager(QtCore.QObject):
 		# future, some things may be handled by QThreads. So we need som kind'a
 		# sensible callback system. Just hack it for now...
 		if operation=='integrator_save_as':
+			sourcepath = 'PYTHON BOOBS'
+			if MAYA:
+				sourcepath = p.sceneName()
 			self.register_file(filepath, context, 'register_existing_file',
 			                   show_thumbnail_dialog=True,
-			                   message='Save as of %s' % p.sceneName())
+			                   message='Save as of %s' % sourcepath)
 
 		# todo: Command should have signal that is connected to
 		# CommandManager.something_happened.emit; dont use result from execute method
@@ -287,8 +291,7 @@ class CommandManager(QtCore.QObject):
 	                  show_thumbnail_dialog=True, message=''):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
-		return command.execute(filepath, context, operation,
-		                       show_thumbnail_dialog, message)
+		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
 
 	# --------------------------------------------------------------------------
 	# Just testing the following to see how it looks - not in use yet.
@@ -476,8 +479,11 @@ class _SnapShot_Register_base(Command):
 		self.context = context
 
 		if operation == 'register_default_file':
-			return self._do_it(message, '')
+			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
+			return self._do_it(message or 'Register existing file', '')
 		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+			if not message and operation=='register_existing_file':
+				message = 'Registered existing file'
 			self._show_thumbnail_dialog(message)
 		else:
 			self._do_it(message, '')

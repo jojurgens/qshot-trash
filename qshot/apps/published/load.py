@@ -164,8 +164,8 @@ def load_custom_filelist(window):
 def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 	if f.get('thumbnail'):
 		current_thumbnail = Path(f['thumbnail']['thumbnail_path'])
-		default_thumbnail = current_thumbnail.name in (Path(_DEFAULT_THUMBNAIL['thumbnail']['path']).name,
-		                                               Path(MISSING_FILES_THUMBNAIL['thumbnail']['path']).name)
+		default_thumbnail = current_thumbnail.name in (Path(_DEFAULT_THUMBNAIL['thumbnail_path']).name,
+		                                               Path(MISSING_FILES_THUMBNAIL['thumbnail_path']).name)
 	else:
 		current_thumbnail, default_thumbnail = None, True
 

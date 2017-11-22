@@ -178,14 +178,7 @@ class RegisterDb(object):
 		self._yaml_path = yaml_path
 		if not lazy:
 			self.main()
-	"""
-	ALTER TABLE `qshot4`.`publishevent`
-	   ADD COLUMN `snapshot_dir` VARCHAR(256) NULL AFTER `project_id`,
-	   CHANGE `snapshot` `snapshot` TINYINT(1) DEFAULT 0 NULL AFTER `snapshot_file`,
-	   ADD COLUMN `sourcefile_date` DATETIME NULL AFTER `snapshot`,
-	   ADD COLUMN `snapshot_date` DATETIME NULL AFTER `sourcefile_date`,
-	   ADD COLUMN `qshot_version` VARCHAR(32) NULL AFTER `_thumbnail2`;
-	"""
+
 	def main(self):
 		from qshot.sql.model import PublishEvent
 		datax = self.data
@@ -274,7 +267,7 @@ class RegisterDb(object):
 		if self._workfile:
 			workfile_thumb = self._workfile.thumbnail
 			if not workfile_thumb\
-			   or ('maya_default_thumbnail_16.9' in workfile_thumb.get('thumbnail_source')
+			   or ('maya_default_thumbnail' in workfile_thumb.get('thumbnail_source')
 			       and workfile_thumb.get('thumbnail_source') != self._thumbnail_data.get('thumbnail_source')):
 				# cheap hack for default thumbnails for now
 				self._workfile._thumbnail = publish_record._thumbnail

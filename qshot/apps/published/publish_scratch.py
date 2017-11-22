@@ -165,7 +165,7 @@ def register_new_workfile(filepath, context, operation, message='',
 	if operation=='register_default_file':
 		message = message or 'Default file created by Qshot Loader'
 	elif operation=='register_existing_file':
-		message = message or 'Registered already existing file'
+		message = message or 'Registered existing file'
 	elif operation=='SaveShitBang':
 		pass
 	else:
@@ -241,8 +241,8 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 
 def launch_maya(filepath, context):
-	# Cheap hack - Elias only> Use the correct startup bat
-	startfile = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
+	# Cheap hack - we will need a default Maya bat file, use Kutoppen for now
+	startfile = r"N:\kutoppen\maya2018_kutoppen_current.bat"
 	if 'elias' in filepath:
 		if MAYA:
 			import apps.maya
@@ -252,9 +252,10 @@ def launch_maya(filepath, context):
 				startfile = r"N:\elias\maya2016_elias.bat"
 		else:
 			startfile = r"N:\elias\maya2016_elias.bat"
+	elif 'qshot_test_project' in filepath:
+		startfile = r'S:\pipeline\test_projects\qshot_test_project\maya2018_qshot_test_project_dev.bat'
 
 	# todo: Start with correct environment
-
 	import subprocess
 	subprocess.Popen('%s %s' % (startfile, filepath))
 	return ('%s %s' % (startfile, filepath))

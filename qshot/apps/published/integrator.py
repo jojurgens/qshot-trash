@@ -330,7 +330,9 @@ class SceneOperation(object):
 			self._log.debug("# p.saveFile()")
 			return True
 		elif PYTHON:
-			self
+			# This has no effect in standalone Python.... though could probably
+			# implement that we COPY the source file instead of doing Save As
+			return True
 		raise NotImplementedError('save')
 
 
