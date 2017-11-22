@@ -266,10 +266,12 @@ class CommandManager(QtCore.QObject):
 		self.register_file(filepath, context, 'register_default_file')
 
 
-	def register_file(self, filepath, context, operation='register_default_file'):
+	def register_file(self, filepath, context, operation='register_default_file',
+	                  show_thumbnail_dialog=True, message=''):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
-		return command.execute(filepath, context, operation)
+		return command.execute(filepath, context, operation,
+		                       show_thumbnail_dialog, message)
 
 	# --------------------------------------------------------------------------
 	# Just testing the following to see how it looks - not in use yet.
@@ -448,17 +450,20 @@ class _SnapShot_Register_base(Command):
 		self._manager.something_happened.emit('log', args)
 
 
-	def execute(self, filepath, context, operation=''):
+	def execute(self, filepath, context, operation='',
+	            show_thumbnail_dialog=True, message=''):
 		self.__log.info('op=%s %s %s' % (operation, filepath, context))
+		assert show_thumbnail_dialog is None or isinstance(show_thumbnail_dialog, bool)
+		assert message is None or isinstance(message, basestring)
 		self.filepath = filepath
 		self.context = context
 
 		if operation == 'register_default_file':
-			return self._do_it('', '')
-		elif MAYA and Path(p.sceneName()).equal(filepath):
-			self._show_thumbnail_dialog()
+			return self._do_it(message, '')
+		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+			self._show_thumbnail_dialog(message)
 		else:
-			self._do_it('', '')
+			self._do_it(message, '')
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
@@ -470,7 +475,7 @@ class _SnapShot_Register_base(Command):
 
 	SCREENGRAB = False
 
-	def _show_thumbnail_dialog(self):
+	def _show_thumbnail_dialog(self, message=''):
 		self.__log.debug('')
 ##		if not MAYA:
 ##			self._do_it('', '')
@@ -495,7 +500,7 @@ class _SnapShot_Register_base(Command):
 					                                     restrict_16_9=True,
 					                                     hideParent=True,
 					                                     windowTitle=self._screengrabWindowTitle,
-					                                     message='')
+					                                     message=message)
 				dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
 				dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 				#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
@@ -593,12 +598,15 @@ class RegisterCommand(_SnapShot_Register_base):
 	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
 	_screengrabWindowTitle = 'Register File'
 
-	def execute(self, filepath, context, operation):
+	def execute(self, filepath, context, operation,
+	            show_thumbnail_dialog=True,
+	            message=''):
 		self.__log.info('%s %s %s' % (operation, filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
-		return super(RegisterCommand, self).execute(filepath, context, operation)
+		return _SnapShot_Register_base.execute(self, filepath, context, operation,
+		                                       show_thumbnail_dialog, message) # super
 
 
 	def _do_it(self, message, thumbnail_path, *x):

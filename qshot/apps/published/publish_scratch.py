@@ -158,7 +158,8 @@ def screenGrab(appi, entities):
 		grab.capture()
 
 
-def register_new_workfile(filepath, context, operation, message='', screengrab_path='', creating_new_file=False):
+def register_new_workfile(filepath, context, operation, message='',
+                          screengrab_path='', creating_snapshot=True):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
 	if operation=='register_default_file':
@@ -193,7 +194,8 @@ def register_new_workfile(filepath, context, operation, message='', screengrab_p
 	snap = snapshot.SnapShot(filepath,
 	                         dialog=False,
 	                         thumbnail_data = thumbnail,
-	                         workfile = wf_record)
+	                         workfile = wf_record,
+	                         message = message)
 
 	return wf_record, snap
 
