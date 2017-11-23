@@ -22,7 +22,7 @@ class IconCell(qgrid_data.Cell):
 		self.PIXMAP = {}
 		super(IconCell, self).__init__(*args, **kwargs)
 
-	def setCellData(self):
+	def dataSetter(self):
 		tm = time.time()
 
 		code = self._columnConfig.code
@@ -72,10 +72,11 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=40),
 		    # `code` column shows  publish/snapshot state - not actual code column.
 		    # Just a cheap hack in order to get default sort working
-		    ('code',          'Type',     'int',   False,  {'hidden': False,
-		                                                    'width':30,
-		                                                    'cellClass': IconCell,
-		                                                    'cellDelegateClass': qgrid_entities.IconTextDelegate}),
+		    # broken in 2.2
+		    ('code',          'Type',          'int',   False,  {'hidden':True, 'private':True,
+		                                                         'width':30,
+		                                                         'cellClass': IconCell,
+		                                                         'cellDelegateClass': qgrid_entities.IconTextDelegate}),
 		    ('created_at',    'Date',     'date',   False,  {'hidden':False}),
 		    ('created_by_str','Artist',   'str',   False,  {'hidden':False}),
 			##('code',          '',         'str',   False,  {'hidden': True,

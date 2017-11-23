@@ -201,24 +201,36 @@ if 1:
 
 		actions._set_actions_enable(self, sourceData)
 
-		if sourceData['id'] is None \
-		   or isinstance(sourceData['id'], basestring):
-			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
-##			for k,v in self._toolBar._actions.items():
-##				v.setEnabled(k in enable)
-##				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
-			return
-##		else:
-##			for k,v in self._toolBar._actions.items():
-##				v.setEnabled(k != 'integrator_create_file')
+##		if sourceData['id'] is None \
+##		   or isinstance(sourceData['id'], basestring):
+##			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
+####			for k,v in self._toolBar._actions.items():
+####				v.setEnabled(k in enable)
+####				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
+##			return
+####		else:
+####			for k,v in self._toolBar._actions.items():
+####				v.setEnabled(k != 'integrator_create_file')
+		loadSnapshotList(self, sourceData, publishPage)
 
-		# quickfix with SqlAlchemy
-		# projfile_id = projectfile.sourcedata['id']
-		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
 
-		# Get ALL the PublishEvents on given file. This is completely stupid,
-		# since normally we only want the LATEST event, but fuckit
-		publishevents = projectfile_db.publish_events
+	def loadSnapshotList(self, sourceData, publishPage):
+		if sourceData['id']:
+			projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
+
+			# The old PublishEvent can only be found by looking for any that are
+			# linked to current ProjectFile
+			publishevents = projectfile_db.publish_events
+		else:
+			publishevents = []
+
+		# The new publish events/snapshots (QLoad 2.2) do not need to be
+		# connected to a ProjectFile, since that may not exist at the time the
+		# snapshot is created, so we'll search by path as well. That will
+		# eventually get too slow, but we can live with that for now
+		path_base = self.appx.context.path_base
+		publishevents2 = m.PublishEvent.find(m.PublishEvent.path_base==path_base)
+		publishevents.extend(publishevents2)
 
 		# infinite recurse on extract() - fuck it
 		publishevents = [x.__dict__.copy() for x in publishevents]
@@ -235,8 +247,9 @@ if 1:
 		files2 = []
 		for i, d in enumerate(dates):
 			x = shatapp[d]
+			#x['SORT_FIELD'] = str(d)
 			x['_CODE'] = x['code']
-			x['code'] = i
+			x['code'] = '%05d' % i
 			files2.append(x)
 		files2.reverse()
 		#publishevents =
