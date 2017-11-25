@@ -263,11 +263,8 @@ class SnapShot(object):
 		    register.RegisterDb(data = saved_data,
 		                        screengrab_path = screengrab_path,
 		                        thumbnail_data = self.args['thumbnail_data'],
-		                        project = self.metadata._project,
-		                        entity = self.metadata._entity,
 		                        json_path = json_file,
-		                        yaml_path = yaml_file,
-		                        workfile = self.args['workfile'])
+		                        yaml_path = yaml_file)
 
 
 	def compress(self, qt_thread=False):

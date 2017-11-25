@@ -38,24 +38,11 @@ class WriteMeta(object):
 		                      if snapshot_dir else snapshot_compressed.parent)
 
 		userdata = self._get_user()
-
 		self.data = {
 		    'sourcefile':     self._sourcefile.fslash.str, # db sourcefile - what if multi/folder?
 		    'message':        message,
 		    'user':           userdata,
-		    #'paths':          dict((k, unicode(v) for k,v in paths.__dict__.items())
-		    #'user_record':    user_record,
-		    #'hostname':       socket.gethostname(),
-		    #'os':             socket.gethostname(),
-
 		    'code':           '%s/%s' % (self._sourcefile.name, self._snapshot_dir.name),
-		    'link_type':      '',
-		    'link_code':      '',
-		    'step':           '',
-		    'projectname':    '',
-		    'project':        None,
-		    'entity':         None,
-		    'data':           {},
 		    'snapshot_file':  Path(snapshot_compressed).name,
 		    'snapshot_dir':   unicode(snapshot_dir),
 		    #'screengrab_path':self.paths.screengrab_path,
@@ -73,10 +60,25 @@ class WriteMeta(object):
 		        'hostname':       socket.gethostname(),
 		        'login_name':     os.getenv('USERNAME', os.getenv('USER','')),
 		        'python_version': sys.version,
-		        'python_exe':     sys.executable,}
+		        'python_exe':     sys.executable},
+		    'project': None,
+		    'entity': {},
+		    'workfile': {},
+		    'link_type':      '',
+		    'link_code':      '',
+		    'step':           '',
+		    'data':           {},
 		}
-		if default_screengrab:
-			self.data['default_screengrab'] = True
+
+		project, entity, entity_type, step = self._entities_from_path()
+		if project:
+			self.data['project'] = {'code': project}
+
+		if entity:
+			self.data['entity'] = {'code': entity, 'type': entity_type}
+			self.data['link_type'] = entity_type
+			self.data['link_code'] = entity
+			self.data['step'] = step
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version
@@ -85,8 +87,32 @@ class WriteMeta(object):
 				self.data['data']['maya'] = mayainfo
 				self.data['software'] = mayainfo['fileInfo'].get('product','')
 
-		self._project, self._entity, self.data['step'] =  self._resolve_entities()
+##		(self._project, self._entity,
+##		 self.data['step'], resolve_error) =  self._entities_from_path()
+##		if resolve_error:
+##			self.data['resolve_error'] = resolve_error
 
+	def _entities_from_path(self):
+		project, entity, entity_type, projectname, entity_code, step = {}, {}, '', '', ''
+		try:
+			# This is total shit, waiting for the big .config folder refactor
+			projectname = unicode(res.project(self._sourcefile))
+			if res.is_asset(self._sourcefile):
+				entity_code   = unicode(res.asset(self._sourcefile))
+				entity_type = 'Asset'
+				step = unicode(res.asset_step(self._sourcefile))
+			elif res.is_shot(self._sourcefile):
+				entity_code = unicode(res.shot(self._sourcefile))
+				entity_type = 'Shot'
+				if '/comp/' in self._sourcefile:
+					step = 'comp'
+			elif res.is_sequence(self._sourcefile):
+				entity_code = res.sequence(self._sourcefile)
+				entity_type = 'Sequence'
+		except Exception as err:
+			print('ERROR - _entities_from_path:',repr(err))
+			return project, entity, entity_type, step, repr(err)
+		return project, entity, entity_type, step
 
 	def _get_filedate(self, path):
 		if path.exists():
@@ -118,24 +144,26 @@ class WriteMeta(object):
 			user_record = None
 		return userdata
 
-	def _resolve_entities(self):
-		project, entity, projectname, entity_code, step = {}, {}, '', '', ''
+	def _entities_from_path(self):
+		projectname, entity_code, entity_type, step = ('', '', '', '')
 		try:
-			projectname = unicode(res.project(self._sourcefile)   )
-			entity_code   = unicode(res.asset(self._sourcefile))
-			step        = unicode(res.asset_step(self._sourcefile))
+			# This is total shit, waiting for the big .config folder refactor
+			projectname = unicode(res.project(self._sourcefile))
+			if res.is_asset(self._sourcefile):
+				entity_code   = unicode(res.asset(self._sourcefile))
+				entity_type = 'Asset'
+				step = unicode(res.asset_step(self._sourcefile))
+			elif res.is_shot(self._sourcefile):
+				entity_code = unicode(res.shot(self._sourcefile))
+				entity_type = 'Shot'
+				if '/comp/' in self._sourcefile:
+					step = 'comp'
+			elif res.is_sequence(self._sourcefile):
+				entity_code = res.sequence(self._sourcefile)
+				entity_type = 'Sequence'
 		except Exception as err:
-			print('ERROR - _resolve_entities:',repr(err))
-			return {}, {}, ''
-
-		import qshot.api as api
-		if projectname:
-			project = api.find('Project', code=projectname)
-			project = project[0] if project else None
-		if entity_code:
-			entity = api.find('Asset', code=entity_code, projectname=projectname)
-			entity = entity[0] if entity else None
-		return project, entity, step
+			print('ERROR - _entities_from_path:',repr(err))
+		return projectname, entity_code, entity_type, step
 
 	def json_data(self, data=None):
 		data = data.copy()
@@ -166,14 +194,14 @@ class WriteMeta(object):
 
 
 class RegisterDb(object):
-	def __init__(self, data, screengrab_path, thumbnail_data, project,
-	             entity, json_path, yaml_path, workfile=None, lazy=False):
+	def __init__(self, data, screengrab_path, thumbnail_data,
+	             json_path, yaml_path, lazy=False):
 		self.data = data
 		self._screengrab_path = screengrab_path
 		self._thumbnail_data = thumbnail_data
-		self._project = project
-		self._entity = entity
-		self._workfile = workfile
+		self._project = None
+		self._entity = None
+		self._workfile = None
 		self._json_path = json_path
 		self._yaml_path = yaml_path
 		if not lazy:
@@ -181,52 +209,56 @@ class RegisterDb(object):
 
 	def main(self):
 		from qshot.sql.model import PublishEvent
-		datax = self.data
+		metadata = self.data
 		# todo: Everything should use forward slash
 		dbdata = dict(#workfile      = self._sourcefile,
-		              snapshot_dir    = datax['snapshot_file'], # sql
-		              snapshot_file   = datax['snapshot_file'],
-		              code            = datax['code'],
-		              message         = datax['message'],
-		              #link_type       = 'Asset', #datax['link_type']
-		              #link_code       = datax['entity']['code'],
-		              #projectname     = datax['project']['code'],
-		              software        = datax['software'],
-		              path_base       = self._get_basepath(),
-		              sourcefile_date = datax['sourcefile_date'],
-		              snapshot_date   = datax['snapshot_date'],
+		              snapshot_dir    = metadata['snapshot_dir'], # sql
+		              snapshot_file   = metadata['snapshot_file'],
+		              code            = metadata['code'],
+		              message         = metadata['message'],
+		              #link_type       = 'Asset', #metadata['link_type']
+		              #link_code       = metadata['entity']['code'],
+		              #projectname     = metadata['project']['code'],
+		              software        = metadata['software'],
+		              path_full       = metadata['sourcefile'],
+		              sourcefile_date = metadata['sourcefile_date'],
+		              snapshot_date   = metadata['snapshot_date'],
 		              qshot_version   = qshot.__detailed_version__
 		              )
 
-		if self._project:
+		if metadata.get('project'):
 			# We fetch the project and entity initially with the api, to avoid
 			# having the json write fail due to stale SqlAlchemy sessions, but
 			# now we need the actual db records in order to link to them
-			dbdata['project'] = api_base.resolve('Project', self._project)
-			dbdata['projectname'] = self._project.get('code')
+			#dbdata['projectname'] =  metadata['project']['code']
+			self._project = api_base.resolve('Project', metadata['project']['code'])
+			dbdata['project'] = self._project
+			dbdata['path_base'] = self._get_basepath()
+		else:
+			dbdata['path_base'] = metadata['sourcefile']
 
-		if self._entity:
-			dbdata['link_code'] = self._entity['entity_type']
-			dbdata['link_type'] = self._entity['entity_type']
+		if metadata.get('entity'):
+			dbdata['link_type'] = metadata['link_type']
+			entity = api_base.resolve(dbdata['link_type'], metadata['entity']['code'])
 			if dbdata['link_type']=='Asset':
-				dbdata['assets'] = [api_base.resolve('Asset', self._entity)]
+				dbdata['assets'] = [entity]
 			elif dbdata['link_type']=='Shot':
-				dbdata['shots'] = [api_base.resolve('Shot', self._entity)]
+				dbdata['shots'] = [entity]
 
 		# Attempt to add workfile link, if it wasn't passed to this class.
 		# There will be a lot of cases where either the workfile hasn't been
 		# registered, or the user is snapshotting an arbitrary file, but that
 		# doesn't matter all that much
-		if not self._workfile:
-			self._workfile  = api_base.resolve('ProjectFile',
-			                                   self.data['sourcefile'],
-			                                   precommit=False, errors='ignore')
+		##if not self._workfile:
+		self._workfile  = api_base.resolve('ProjectFile',
+	                                       self.data['sourcefile'],
+	                                       precommit=False, errors='ignore')
 		if self._workfile:
 			dbdata['files'] = [self._workfile]
 
-		dbdata['data'] = {'environment': datax['environment']}
-		if 'data' in datax:
-			dbdata['data'].update(datax['data']) # hah - data data data!
+		dbdata['data'] = {'environment': metadata['environment']}
+		if 'data' in metadata:
+			dbdata['data'].update(metadata['data']) # hah - data data data!
 
 		columns = PublishEvent._get_column_info()
 		for k in dbdata.keys():
@@ -237,13 +269,17 @@ class RegisterDb(object):
 		publish_record.add_to_session()
 		publish_record.commit()
 
-		self._add_thumbnail(publish_record)
-		publish_record.commit()
+		if self._screengrab_path:
+			self._add_thumbnail(publish_record)
+			publish_record.commit()
+
 		self.publishevent = publish_record
 		self.write_more_jsondata()
 
 	def _add_thumbnail(self, publish_record):
 		if self._thumbnail_data:
+			# Thumbnail data has been passed to SnapShot class (usually when
+			# registering a new ProjectFile), so just use that
 			self._thumbnail_data.pop('thumbnail',None)
 			self._thumbnail_data.pop('filmstrip',None)
 			publish_record._thumbnail = str(self._thumbnail_data)
@@ -313,6 +349,15 @@ class RegisterDb(object):
 		else:
 			return ''
 
+	def _resolve_entities(self):
+		import qshot.api as api
+		if projectname:
+			project = api.find('Project', code=projectname)
+			project = project[0] if project else None
+		if entity_code:
+			entity = api.find('Asset', code=entity_code, projectname=projectname)
+			entity = entity[0] if entity else None
+		return project, entity, step
 
 
 def _write_json(data=None, filepath=''):
@@ -332,221 +377,31 @@ def _write_yaml(data, filepath='', errors='strict'):
 				raise err
 
 
-def __create_db_record(workfile, release_files, public_files, snapshot_file='',
-                       #use_workfile_date = True,
-                       add_to_session = True,
-                       thumbnail = '',
-                       commit = True,
-                       **db_data):
-	"""
-	* **workfile** A ``ProjectFile`` record or resolvable path
-	* **release_files** Paths to published mb, ass etc files
-	* **snapshot_file** Path to snapshot of file being saved. Zip compression usually happens afterwards.
-	"""
-	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
-		snapshot_file = Path(snapshot_file).name
-		print(("WARNING: 'snapshot_file' should be filename only, not complete path. "
-		       "Extracting filename '%s' from path") % snapshot_file)
-	try:
-		_msg = ("create_db_record('{workfile.code}', {release_files}, {public_files}, "
-		        "'{snapshot_file}', '{name}', '{message}, '{step}')")
-		print(_msg.format(**locals()))
-	except:
-		print("register_workfile(<{workfile}>)".format(**locals()))
-
-	# expects user to pass path_base; need to handle full paths:
-	workfile  = _base.resolve('ProjectFile', workfile, precommit=False)
-
-	def check_args(what, data):
-		if data:
-			if not isinstance(data, (list, set, tuple, EntityList)):
-				raise TypeError(what+' must be list, set, tuple or EntityList')
-			return _base.resolve('ProjectFile', data, precommit=False)
-		else:
-			return []
-
-	release_files = check_args('release_files', release_files)
-	public_files   = check_args('public_files', public_files)
-
-	path = Path(workfile.code)
-	isinstance(workfile, ProjectFile) # WingIDE
-
-	snapshot = (snapshot_file not in ('',None)
-	            and not release_files and not public_files)
-	if not snapshot:
-		workfile.published = True
-##	for f in release_files:
-##		f.published = True
-##	if public_files:
-##		if not isinstance(public_files, (list, EntityList)):
-##			public_files = [public_files]
-##		for f in release_files:
-##			f.published = True
-
-
-	# TODO: Single/multi version workflow - raise if re-publishing with multi workflow
-	##if workfile.publish_event:
-	##    raise qshot.DatabaseError('WorkFile %s has already been published')
-
-	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
-	path = Path(workfile.code)
-
-	if isinstance(thumbnail, dict):
-		thumbnail = str(thumbnail)
-
-	# The old version: We MUST get the WorkFile
-	pub = PublishEvent(path.name,
-	                   name       = name,
-	                   step       = step or workfile.step,
-	                   link_type  = workfile.link_type, # gabba gabba
-	                   link_code  = workfile.assets[0].code, # gabba gabba
-	                   project    = workfile.project,
-	                   assets     = workfile.assets, # gabba gabba,
-	                   release    = release_files not in (None, []),
-	                   public     = public_files not in (None, []),
-	                   snapshot   = snapshot,
-	                   snapshot_file = snapshot_file or '',
-	                   message    = message,
-	                   data       = data,
-	                   _thumbnail = thumbnail)
-	pub.files = [workfile]
-
-	for x in [release_files, public_files]:
-		pub.files.extend(x)
-
-	if add_to_session:
-		pub.add_to_session()
-	if commit:
-		pub.commit()
-		print 'COMMIT PUBLISH'
-	return pub
-
-
-# thumbnail dict
-"""
-{'thumbnail_date': '2017-11-15 03:15:25',
- 'thumbnail_fit': '',
- 'thumbnail_origin': 'C:\\Users\\jo\\AppData\\Local\\Temp\\blast2.0001.jpg',
- 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/PublishEvent/2525/thumbnail_320.png',
- 'thumbnail_sizes': [(320, 180)],
- 'thumbnail_source': 'C:\\Users\\jo\\AppData\\Local\\Temp\\blast2.0001.jpg',
- 'thumbnail_source_date': '2017-11-15 03:12:47',
- 'thumbnail_source_dimensions': (999, 562),
- 'thumbnail_source_filesize': 187.16}
-"""
-def create_thumbnail(publish_record, workfile, context, thumbnail):
-	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
-		                                        projectname = context.project.code,
-		                                        entity_type = 'PublishEvent',
-		                                        source = thumbnail,
-		                                        save_to_database = True)
-
-	# the thumbnail is created for the api_publishEvent recod. In order to always
-	# show the latest thumbnail on the WorkFile, just copy the data from
-	# api_publish to WorkFile
-	workfile._thumbnail = publish_record._thumbnail
-	workfile.commit()
-	return thumbnail
-
 if __name__=='__main__':
-	#biff = WriteMeta(sourcefile = r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma',
-	#                    snapshot_compressed = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13\klara_model.ma.7z',
-	#                    snapshot_dir = r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-16_15.03.13',
-	#                    message = 'My Funky Message')
+	ARGS = {
+	    'tempfile': {
+	        'default_screengrab': True,
+	        'message': u'',
+	        'screengrab_path': '',
+	        'snapshot_compressed': Path(u'N:\\kutoppen\\temp\\jo\\_snapshots\\fisk_model.ma\\2017-11-24_16.04.20\\fisk_model.ma.7z'),
+	        'snapshot_dir': Path(u'N:\\kutoppen\\temp\\jo\\_snapshots\\fisk_model.ma\\2017-11-24_16.04.20'),
+	        'sourcefile': Path(u'N:\\kutoppen\\temp\\jo\\fisk_model.ma')},
+	    'klara_model': {
+	        'default_screengrab': True,
+	        'message': u'analsex',
+	        'screengrab_path': '',
+	        'snapshot_compressed': Path(u'N:\\kutoppen\\asset\\char\\klara\\model\\dev\\_snapshots\\klara_model.ma\\2017-11-25_03.57.58\\klara_model.ma.7z'),
+	        'snapshot_dir': Path(u'N:\\kutoppen\\asset\\char\\klara\\model\\dev\\_snapshots\\klara_model.ma\\2017-11-25_03.57.58'),
+	        'sourcefile': Path(u'N:\\kutoppen\\asset\\char\\klara\\model\\dev\\klara_model.ma')}
+	    }
 
-	ARGS = {'message': u'I made this one, all by myself',
-	        'snapshot_compressed': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\_snapshots\\dog_shapes.ma\\2017-11-17_16.23.21\\dog_shapes.ma.7z'),
-	        'snapshot_dir': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\_snapshots\\dog_shapes.ma\\2017-11-17_16.23.21'),
-	        'sourcefile': Path(u'S:\\pipeline\\test_projects\\qshot_test_project\\asset\\animal\\dog\\shapes\\dev\\dog_shapes.ma')}
-	biff = WriteMeta(**ARGS)
-	biff.save()
-	biff
+	meta = WriteMeta(**ARGS['klara_model'])
+	saved_data, json_file, yaml_file = meta.save()
+	print yaml_file
 
-def register_snapshot(sourcefile, snapshot_file, context, message='', thumbnail=None):
-	""" for example:
-	CONTEXT:
-	{'_ID': {'entity': ['Asset', u'dog', 7048],
-         'project': ['Project', u'qshot_test_project', 943],
-         'step': '',
-         'task': [],
-         'version': []},
-		 '_projectpaths': None,
-		 'entity': {'code': u'dog',
-					'entity_type': 'Asset',
-					'id': 7048L,
-					'path_ref': u'fitta',
-					'path_root': None,
-					'project': <CachedEntity (Project/qshot_test_project/943) at 0x22f7717a6a0L>,
-					'type': u'Animal'},
-		 'entity_type': 'Asset',
-		 'sourcefile': u'S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma',
-		 'path': u'S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma',
-		 'project': <CachedEntity (Project/qshot_test_project/943) at 0x22f7717a6a0L>,
-		 'project_root': Path(u'S:/pipeline/test_projects/qshot_test_project'),
-		 'step': model,
-		 'task': None,
-		 'version': None}
-
-	# PASSED TO THIS
-	{'context': Context(),
-		'sourcefile': u'S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma',
-		'message': u'sdasdasd',
-		'snapshot_file': Path(u'S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/snapshots/dog_model__2017-11-15_02.34.54/dog_model.ma'),
-		'thumbnail': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast2.0001.jpg'}
-
-	PASSED TO api_publish.create_db_record
-	{'add_to_session': True,
-	'commit': True,
-	'data': None,
-	'message': u'sdasdasdasd',
-	'name': '',
-	'public_files': None,
-	'release_files': None,
-	'snapshot_file': Path(u'S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/snapshots/dog_model__2017-11-15_02.38.53/dog_model.ma'),
-	'step': '',
-	'swallow': {},
-	'thumbnail': '',
-	'use_workfile_date': True,
-	'workfile': ProjectFile(code='S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma', id=394)}
-
-	"""
-	#LOG.debug("register_new_workfile: '%s' '%s'" % (sourcefile, context))
-
-	workfile = api_base.resolve_one('ProjectFile', sourcefile,
-		                            project=context.project)
-
-	pub_record = create_db_record(workfile,
-	                              snapshot_file = snapshot_file,
-	                              release_files = None,
-	                              public_files = None,
-	                              #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                              message = message)
-	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
-		      % (sourcefile, snapshot_file, pub_record))
-	#self.loadFileList([self.currentEntity]) # reload
-
-
-	if thumbnail:
-		# thumbnail will be done in QThread eventually
-		create_thumbnail(pub_record, workfile, context, thumbnail)
-
-	return pub_record
-# Passed to thumbnail __convert_image():
-"""
-{'crop': False,
- 'errors': 'strict',
- 'fill': False,
- 'fit': '',
- 'rotate': 0,
- 'source': Path(u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast2.0001.jpg'),
- 'source_height': 562,
- 'source_width': 999,
- 'target': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/PublishEvent/2525/thumbnail_320.jpg',
- 'target_height': 320,
- 'target_width': 320}
-"""
-# returns
-"""
-u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/PublishEvent/2525/thumbnail_320.png'
-"""
+	reg = RegisterDb(data = saved_data,
+	                 screengrab_path = '',
+	                 thumbnail_data = None,
+	                 json_path = json_file,
+	                 yaml_path = yaml_file)
+	print yaml_file

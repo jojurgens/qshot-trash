@@ -1546,6 +1546,7 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	qshot_version  = sq.Column(sq.String(256),   info={'no_events': True})
 	software       = sq.Column(sq.String(256),   info={'no_events': True})
 	_thumbnail     = sq.Column(sq.String(128),   info={'no_events': True})
+	path_full      = sq.Column(sq.String(256))
 
 	@sq.orm.validates('message')
 	def _validate_data(self, key, value):
@@ -1615,7 +1616,6 @@ class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
                                 primaryjoin   = (id == prfile_2_prfile.c.parent_id),
                                 secondaryjoin = (id == prfile_2_prfile.c.child_id),
                                 backref       = 'parents')
-	publish_event = None
 
 	@sq.orm.validates('code')
 	def _validate_data(self, key, value):
