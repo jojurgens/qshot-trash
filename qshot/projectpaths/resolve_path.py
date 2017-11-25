@@ -269,6 +269,16 @@ def is_sequence(path):
 			return False
 	raise ResolvePathError('shouldnt have made it this far!')
 
+def scene(path):
+	"""Get the scene name from a file name. Given path must be an scene file"""
+	import qshot.config_tasks as config_tasks
+	steps = config_tasks.get_steps3('Shot', '', False)
+	steps = [st['code'] for st in steps]
+	name = Path(path).stem
+	for step in steps:
+		name = name.replace('_'+step, '')
+	return name
+
 def shot(path):
 	"""Extracts the shot name from a path.
 

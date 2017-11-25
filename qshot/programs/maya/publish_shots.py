@@ -11,7 +11,7 @@ This system is currently separate from ``qpublish`` and does not use ``Pyblish``
 This will be changed in Qshot 3.0.
 """
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
-            'get_logname', 'mayaPublish', 'path_to_sceneName', 'seq_from_path',
+            'get_logname', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']
 
 import os, sys, imp
@@ -54,16 +54,6 @@ logging.getLogger('').level = 10 # hahaha
 
 EXCLUDE = []
 
-def path_to_sceneName(path):
-	# move to resolve_path
-	LOG.debug(path)
-	import qshot.config_tasks as config_tasks
-	steps = config_tasks.get_steps3('Shot', '', False)
-	steps = [st['code'] for st in steps]
-	name = Path(path).stem
-	for step in steps:
-		name = name.replace('_'+step, '')
-	return name
 
 class CachedShots(object):
 	__debug = register_logger(_LOGNAME+'.CachedShots').debug
@@ -118,10 +108,10 @@ class CachedShots(object):
 					elif '/' in s['sceneName']:
 						raise Exception('sceneName is path')
 					#s['scenePath'] =s['scenePath']
-					#s['sceneName'] = path_to_sceneName(s['scenePath'])
+					#s['sceneName'] = resolve_path.scene(s['scenePath'])
 			else:
 				s['scenePath'] = s.pop('scene')
-				s['sceneName'] = path_to_sceneName(s['scenePath'])
+				s['sceneName'] = resolve_path.scene(s['scenePath'])
 		return self.shots
 
 
@@ -196,7 +186,7 @@ class MayaPublish(object):
 		}
 
 		self.scenePath = scenePath or Path(p.sceneName())
-		self.sceneName = sceneName or path_to_sceneName(self.scenePath)
+		self.sceneName = sceneName or resolve_path.scene(self.scenePath)
 ##		for step in ('layout','block','anim','light','render'):
 ##			self.sceneName = self.sceneName.replace('_'+step, '')
 ##		print 'self.sceneName',self.sceneName
@@ -378,7 +368,7 @@ class MayaPublish(object):
 		#cam = p.PyNode(shotNode.getCurrentCamera())
 
 		s[self.step + '_scene'] = p.sceneName()
-		s['sceneName'] = path_to_sceneName(p.sceneName())
+		s['sceneName'] = resolve_path.scene(p.sceneName())
 		s['scenePath'] = p.sceneName() # fix that
 		#s['scene_path'] = self.sceneName
 		#s['aspectRatio'] = cam.horizontalFilmAperture.get()
@@ -608,7 +598,7 @@ class Cutlist_to_Qshot(object):
 	def _get_db_scenes(self, project, sequence, cutlist):
 		self.__debug('')
 		maya_sceneNames = sorted(set([cut.sceneName for cut in cutlist]))
-		#maya_sceneNames = map(self.path_to_scenename, maya_sceneNames)
+		#maya_sceneNames = map(resolve_path.scene, maya_sceneNames)
 		#db_scenes = self.find(Scene, Scene.project==project, joined_load=['shots','sequence'])
 		db_scenes = self.find(Scene, Scene.project==project,
 		                      Scene.code.in_(maya_sceneNames),
