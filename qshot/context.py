@@ -1,3 +1,4 @@
+import os
 import time
 import qshot
 from qshot import Path, ArgumentError
@@ -30,11 +31,16 @@ class Context(object):
 
 		if not path and kwargs.get('filepath'):
 			path = kwargs.pop('filepath')
+		if path:
+			path =  os.path.normpath(path).replace('\\','/')
 
 		self.entity_type = self.entity['entity_type']
 
 		if 'path_root' in self.project:
 			self.project_root = Path(self.project['path_root']).fslash
+			if self.project_root.endswith('/'):		
+				self.project_root = self.project_root[-1]
+			self.path_base = path.replace(self.project_root+'/','')
 		else:
 			# hm, should we raise, lookup db, use cache?
 			self.project_root = None

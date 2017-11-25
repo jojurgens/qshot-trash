@@ -34,7 +34,7 @@ MAYA = 'maya' in sys.executable
 
 
 class PublishApp(qshot.core.application.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32x'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 	__restarts__= 0

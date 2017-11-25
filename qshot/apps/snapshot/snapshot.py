@@ -23,34 +23,15 @@ PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHea
 MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
 
-DEBUG = False#not MAYA
-COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt reccomended, as json data will still contain the 7zip path
-OPEN_SNAPDIR = True
+DEBUG = False # not MAYA
+COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt recommended, as json data will still contain the 7zip path
+OPEN_SNAPDIR = DEBUG
 DIALOG = not DEBUG
 DONT_WAIT_FOR_INPUT = DEBUG
 
 def refresh():
 	import register
 	reload(register)
-
-"""Keep the dialog open while compressing. Off
-by default in Maya, so the artist can keep on working."""
-
-##SAVE_FIRST = False
-##"""When running inside Maya, save the file before displaying dialog"""
-
-##class Foo(object):
-##	def bar(self):
-##		pass
-##
-##
-##def Bar(Foo):
-##	def bar(self):
-##		super(Bar, self).bar()
-##
-##	def bar2(self):
-##		Foo.bar(self)
-
 
 
 class SnapshotPaths(object):
@@ -210,9 +191,8 @@ class SnapShot(object):
 			print(stdout)
 		print_message(1, 'Copied file in %s seconds' % round(time.time()-tm, 3))
 
-
 	def _do_screengrab_things(self, screengrab_tempfile):
-		# `screengrab_tempfile` will ussually be created by the SnapShot dialog.
+		# `screengrab_tempfile` will usually be created by the SnapShot dialog.
 		# When running without gui, we may pass a complete thumbnail_data dict,
 		# containing the info that is saved to Qshot for each thumbnail. This is
 		# the case, for example, when a snapshot is created as part of a publish,
@@ -221,6 +201,7 @@ class SnapShot(object):
 		paths = self.paths
 		self._show_progress('Copy screengrab')
 		if self.args['thumbnail_data'] and not screengrab_tempfile:
+			# Use thumbnail data that's been passed by caller
 			thm = self.args['thumbnail_data']
 			thumb, thumb_source = Path(thm['thumbnail_path']), Path(thm['thumbnail_source'])
 			thumb_source.copy(paths.snapshot_dir/'screengrab.png')
@@ -234,6 +215,9 @@ class SnapShot(object):
 				screengrab_tempfile.copy(paths.snapshot_dir/'thumbnail.png')
 				self._default_screengrab = True
 			else:
+				# Copy screengrab file from it's current location (usually temp folder)
+				# Fixme: just move it if it's in the temp folder (but then we'll
+				# need to change the path that will be passed tp RegisterDb)
 				screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
 				self._default_screengrab = False
 
@@ -404,7 +388,7 @@ def main(sourcefile='', **kwargs):
 if __name__=='__main__':
 	from qshot.sql.model import ProjectFile
 	workfile = ProjectFile.find_one(ProjectFile.id==873)
-	main(sourcefile=r"S:\pipeline\test_projects\qshot_test_project\asset\animal\kill\model\dev\kill_model.ma",
+	main(sourcefile=r"N:\kutoppen\asset\char\klara\model\dev\klara_model.ma",
 	     #thumbnail_data = workfile.thumbnail,
 	     workfile = workfile,
 	     dialog = True)

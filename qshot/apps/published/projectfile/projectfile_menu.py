@@ -118,14 +118,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
                        lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
                        ima.icon('editpaste'))
 
-		if qshot.USERNAME in ('jo','joju'):
+		if qshot.DEV:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
-##				qth.makeAction(self, 'ScreenGrab',
-##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
-##					           qicons.gui.thumbnail_refresh)
 
 
 		#conf.code=='thumbnail':
