@@ -69,7 +69,7 @@ class SnapShot(object):
 	             copy_sourcefile = True,
 	             delete_snapshot_file = True,
 
-	             workfile = None,
+	             projectfile = None,
 	             qt_thread = None,
 	             lazy = False):
 		self.args = locals().copy(); del(self.args['self'],self.args['sourcefile'])
@@ -200,6 +200,7 @@ class SnapShot(object):
 		# screengrab
 		paths = self.paths
 		self._show_progress('Copy screengrab')
+
 		if self.args['thumbnail_data'] and not screengrab_tempfile:
 			# Use thumbnail data that's been passed by caller
 			thm = self.args['thumbnail_data']
@@ -214,12 +215,14 @@ class SnapShot(object):
 				screengrab_tempfile.copy(paths.snapshot_dir/'screengrab.png')
 				screengrab_tempfile.copy(paths.snapshot_dir/'thumbnail.png')
 				self._default_screengrab = True
-			else:
+			elif screengrab_tempfile:
 				# Copy screengrab file from it's current location (usually temp folder)
 				# Fixme: just move it if it's in the temp folder (but then we'll
-				# need to change the path that will be passed tp RegisterDb)
+				# need to change the path that will be passed tos RegisterDb)
 				screengrab_tempfile.rename(paths.snapshot_dir/'screengrab.png')
 				self._default_screengrab = False
+			else:
+				self._default_screengrab = None
 
 
 	def write_metadata(self):
@@ -230,10 +233,10 @@ class SnapShot(object):
 		                                   snapshot_compressed = self.paths.snapshot_compressed,
 		                                   snapshot_dir = self.paths.snapshot_dir,
 		                                   message = self.args['message'],
-		                                   #workfile = self.args['workfile'],
+		                                   #projectfile = self.args['projectfile'],
 		                                   default_screengrab = self._default_screengrab,
 		                                   #thumbnail_data = self.args['thumbnail_data'],
-		                                   #workfile = self.args['workfile']
+		                                   #projectfile = self.args['projectfile']
 		                                   )
 		saved_data, json_file, yaml_file = self.metadata.save()
 
@@ -387,8 +390,10 @@ def main(sourcefile='', **kwargs):
 ##		main(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')
 if __name__=='__main__':
 	from qshot.sql.model import ProjectFile
-	workfile = ProjectFile.find_one(ProjectFile.id==873)
-	main(sourcefile=r"N:\kutoppen\asset\char\klara\model\dev\klara_model.ma",
-	     #thumbnail_data = workfile.thumbnail,
-	     workfile = workfile,
-	     dialog = True)
+	projectfile = ProjectFile.find_one(ProjectFile.id==873)
+	main(
+	    #sourcefile=r"N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\q001.0_s001.0_comp_v001_jj.nk",
+	    sourcefile=r'N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma',
+	    #thumbnail_data = projectfile.thumbnail,
+	    #projectfile = projectfile,
+	    dialog = False)

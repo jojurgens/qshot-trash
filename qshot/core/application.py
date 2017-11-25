@@ -71,7 +71,8 @@ class Engine(object):
 
 		# If running from a pyw file, disable stdout, as this can sometimes cause
 		# 'Bad File Descriptor' errors
-		if 'pythonw' in sys.executable: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+		##if 'pythonw' in sys.executable:
+
 
 
 	@property

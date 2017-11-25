@@ -169,6 +169,8 @@ def setup_many_to_many(First, Second,
 	# first table and vice versa
 
 	x = {}
+	##x['first_name']    = First if isinstance(First, str) else First.__tablename__
+	##x['second_name']   = Second if isinstance(First, str) else Second.__tablename__
 	x['first_name']    = First.__tablename__
 	x['second_name']   = Second.__tablename__
 	x['first_plural']  = '%ss' % x['first_name'].lower()
@@ -185,8 +187,8 @@ def setup_many_to_many(First, Second,
 
 	secondary_table_name = secondary_table_name or 'x_%s_%s' % (x['first_name'], x['second_name'])
 
-	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
-	        % (First.__tablename__, x['second_attr'], x['second_name'], x['first_attr']))
+	doc = ('Relationship between ``{first_name}.{second_attr}``'
+	       'and ``{second_name}.{first_attr}``').format(**x)
 
 	if print_:
 		x.update({'secondary_table_name':secondary_table_name, 'lazy':lazy_first})
@@ -217,8 +219,8 @@ def setup_many_to_many(First, Second,
 		             secondary = {secondary_table_name},
 		             lazy = {lazy_second}))'''.format(**x)
 
-	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
-	       % (Second.__tablename__, x['first_attr'], x['first_name'], x['second_attr']))
+	doc = ('Relationship between ``{second_name}.{first_attr}``'
+	       'and ``{first_name}.{second_attr}``').format(**x)
 
 	setattr(Second, x['first_attr'],
 		    relationship(x['first_name'],

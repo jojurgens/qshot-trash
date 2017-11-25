@@ -591,8 +591,8 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 	_force_project = True
-	
-	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", 
+
+	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key",
 	               info={'no_events': True})
 
 	#projectname = sq.Column(sq.String(64))
@@ -1526,8 +1526,7 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
                               info={'no_events': True},
                               doc = ('Helper column - this uses actual entity names (at the time the'
                                      'connection is made). Should not be used in production'))
-
-	# pipeline stuff
+	sourcefile     = sq.Column(sq.String(256))
 	publish        = sq.Column(sq.Boolean,       default=False)
 	master         = sq.Column(sq.Boolean,       default=False)
 	release        = sq.Column(sq.Boolean,       default=False)
@@ -1546,7 +1545,6 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	qshot_version  = sq.Column(sq.String(256),   info={'no_events': True})
 	software       = sq.Column(sq.String(256),   info={'no_events': True})
 	_thumbnail     = sq.Column(sq.String(128),   info={'no_events': True})
-	path_full      = sq.Column(sq.String(256))
 
 	@sq.orm.validates('message')
 	def _validate_data(self, key, value):

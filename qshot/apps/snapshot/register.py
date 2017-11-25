@@ -29,10 +29,10 @@ class WriteMeta(object):
 	             screengrab_path = '',
 	             #thumbnail_data = None,
 	             default_screengrab = False,
-	             #workfile = None
+	             #projectfile = None
 	             ):
 		self._sourcefile = Path(sourcefile)
-		#self._workfile = workfile
+		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
 		                      if snapshot_dir else snapshot_compressed.parent)
@@ -63,7 +63,7 @@ class WriteMeta(object):
 		        'python_exe':     sys.executable},
 		    'project': None,
 		    'entity': {},
-		    'workfile': {},
+		    'projectfile': {},
 		    'link_type':      '',
 		    'link_code':      '',
 		    'step':           '',
@@ -123,10 +123,14 @@ class WriteMeta(object):
 		##try:
 		import qshot.programs.maya.scene.read_ascii as read
 		import qshot.programs.maya.scene.scene as scene
+		references = read.readReferences(self._sourcefile)
+		if references:
+			references = sorted(set([unicode(x['path']).replace('//','/')
+			                         for x in references.values()]))
 		maya_info = {
 	        'range': read.readRange(self._sourcefile),
 	        'fileInfo': scene.FileInfoRead(self._sourcefile).all(),
-	        'references': read.readReferences(self._sourcefile)}
+	        'references': references}
 		return maya_info
 		##except Exception as err:
 		##	print repr(err)
@@ -146,7 +150,7 @@ class WriteMeta(object):
 
 	def _entities_from_path(self):
 		projectname, entity_code, entity_type, step = ('', '', '', '')
-		try:
+		if 1:
 			# This is total shit, waiting for the big .config folder refactor
 			projectname = unicode(res.project(self._sourcefile))
 			if res.is_asset(self._sourcefile):
@@ -161,8 +165,8 @@ class WriteMeta(object):
 			elif res.is_sequence(self._sourcefile):
 				entity_code = res.sequence(self._sourcefile)
 				entity_type = 'Sequence'
-		except Exception as err:
-			print('ERROR - _entities_from_path:',repr(err))
+		#except Exception as err:
+		#	print('ERROR - _entities_from_path:',repr(err))
 		return projectname, entity_code, entity_type, step
 
 	def json_data(self, data=None):
@@ -201,7 +205,8 @@ class RegisterDb(object):
 		self._thumbnail_data = thumbnail_data
 		self._project = None
 		self._entity = None
-		self._workfile = None
+		self._scene = None
+		self._projectfile = None
 		self._json_path = json_path
 		self._yaml_path = yaml_path
 		if not lazy:
@@ -211,7 +216,7 @@ class RegisterDb(object):
 		from qshot.sql.model import PublishEvent
 		metadata = self.data
 		# todo: Everything should use forward slash
-		dbdata = dict(#workfile      = self._sourcefile,
+		dbdata = dict(#projectfile      = self._sourcefile,
 		              snapshot_dir    = metadata['snapshot_dir'], # sql
 		              snapshot_file   = metadata['snapshot_file'],
 		              code            = metadata['code'],
@@ -220,7 +225,7 @@ class RegisterDb(object):
 		              #link_code       = metadata['entity']['code'],
 		              #projectname     = metadata['project']['code'],
 		              software        = metadata['software'],
-		              path_full       = metadata['sourcefile'],
+		              sourcefile      = metadata['sourcefile'],
 		              sourcefile_date = metadata['sourcefile_date'],
 		              snapshot_date   = metadata['snapshot_date'],
 		              qshot_version   = qshot.__detailed_version__
@@ -276,6 +281,7 @@ class RegisterDb(object):
 		self.publishevent = publish_record
 		self.write_more_jsondata()
 
+
 	def _add_thumbnail(self, publish_record):
 		if self._thumbnail_data:
 			# Thumbnail data has been passed to SnapShot class (usually when
@@ -283,7 +289,9 @@ class RegisterDb(object):
 			self._thumbnail_data.pop('thumbnail',None)
 			self._thumbnail_data.pop('filmstrip',None)
 			publish_record._thumbnail = str(self._thumbnail_data)
-		else:#fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
+
+		elif self._screengrab_path and self._screengrab_path.exists():
+			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
 			import qshot.thumbnail_party as thumb
 			self._thumbnail_data = \
 			    thumb.create_workfile_thumbnail(entity = publish_record,
@@ -300,13 +308,13 @@ class RegisterDb(object):
 		# We won't do that yet, though, since user may have set nice thumbnails
 		# manually already. So for now, only replace if ProjectFile has no
 		# thumbnail or is using default thumbnail.
-		if self._workfile:
-			workfile_thumb = self._workfile.thumbnail
+		if self._projectfile:
+			workfile_thumb = self._projectfile.thumbnail
 			if not workfile_thumb\
 			   or ('maya_default_thumbnail' in workfile_thumb.get('thumbnail_source')
 			       and workfile_thumb.get('thumbnail_source') != self._thumbnail_data.get('thumbnail_source')):
 				# cheap hack for default thumbnails for now
-				self._workfile._thumbnail = publish_record._thumbnail
+				self._projectfile._thumbnail = publish_record._thumbnail
 
 	def write_more_jsondata(self):
 		self.data = self.data.copy()
@@ -316,10 +324,10 @@ class RegisterDb(object):
 		    'code': self.publishevent.code}
 		self.data['thumbnail'] = self.publishevent.thumbnail.get('thumbnail_path')
 
-		if self._workfile:
+		if self._projectfile:
 			self.data['projectfile'] = {'type': 'ProjectFile',
-			                            'id': self._workfile.id,
-			                            'code': self._workfile.code}
+			                            'id': self._projectfile.id,
+			                            'code': self._projectfile.code}
 
 		if self._project:
 			self.data['project'] = {'type': 'Project',
@@ -383,19 +391,33 @@ if __name__=='__main__':
 	        'default_screengrab': True,
 	        'message': u'',
 	        'screengrab_path': '',
-	        'snapshot_compressed': Path(u'N:\\kutoppen\\temp\\jo\\_snapshots\\fisk_model.ma\\2017-11-24_16.04.20\\fisk_model.ma.7z'),
-	        'snapshot_dir': Path(u'N:\\kutoppen\\temp\\jo\\_snapshots\\fisk_model.ma\\2017-11-24_16.04.20'),
-	        'sourcefile': Path(u'N:\\kutoppen\\temp\\jo\\fisk_model.ma')},
+	        'snapshot_compressed': Path(r'N:\kutoppen\temp\jo\_snapshots\fisk_model.ma\2017-11-24_16.04.20\fisk_model.ma.7z'),
+	        'snapshot_dir': Path(r'N:\kutoppen\temp\jo\_snapshots\fisk_model.ma\2017-11-24_16.04.20'),
+	        'sourcefile': Path(r'N:\kutoppen\temp\jo\fisk_model.ma')},
+
 	    'klara_model': {
 	        'default_screengrab': True,
 	        'message': u'analsex',
 	        'screengrab_path': '',
-	        'snapshot_compressed': Path(u'N:\\kutoppen\\asset\\char\\klara\\model\\dev\\_snapshots\\klara_model.ma\\2017-11-25_03.57.58\\klara_model.ma.7z'),
-	        'snapshot_dir': Path(u'N:\\kutoppen\\asset\\char\\klara\\model\\dev\\_snapshots\\klara_model.ma\\2017-11-25_03.57.58'),
-	        'sourcefile': Path(u'N:\\kutoppen\\asset\\char\\klara\\model\\dev\\klara_model.ma')}
+	        'snapshot_compressed': Path(r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-25_03.57.58\klara_model.ma.7z'),
+	        'snapshot_dir': Path(r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-25_03.57.58'),
+	        'sourcefile': Path(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')},
+
+	    'shot': {
+	        'default_screengrab': None,
+	        'message': '',
+	        'screengrab_path': '',
+	        'snapshot_compressed': Path(r'N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\_snapshots\q001.0_s001.0_comp_v001_jj.nk\2017-11-25_14.12.54\q001.0_s001.0_comp_v001_jj.nk.7z'),
+	        'snapshot_dir': Path(r'N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\_snapshots\q001.0_s001.0_comp_v001_jj.nk\2017-11-25_14.12.54'),
+	        'sourcefile': Path(r'N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\q001.0_s001.0_comp_v001_jj.nk')},
+
+	    'scene': {
+	        'snapshot_compressed': Path(r'N:\kutoppen\footage\q001.0\anim\_snapshots\q001.0_s004.0_s007.0_anim.ma\2017-11-25_15.23.20\q001.0_s004.0_s007.0_anim.ma.7z'),
+	        'snapshot_dir': Path(r'N:\kutoppen\footage\q001.0\anim\_snapshots\q001.0_s004.0_s007.0_anim.ma\2017-11-25_15.23.20'),
+	        'sourcefile': Path(r'N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma')}
 	    }
 
-	meta = WriteMeta(**ARGS['klara_model'])
+	meta = WriteMeta(**ARGS['scene'])
 	saved_data, json_file, yaml_file = meta.save()
 	print yaml_file
 

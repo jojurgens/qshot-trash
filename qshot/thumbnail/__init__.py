@@ -3,7 +3,7 @@ DEFAULT_THUMBNAILS = {
     'maya_file': {'filmstrip': {},
                   'thumbnail_date': '2016-04-26 17:12:24',
                   'thumbnail_fit': '16:9',
-                  'thumbnail_origin': 'bofaa_boffa.png',
+                  'thumbnail_origin': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                   'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                   'thumbnail_sizes': [(320, 180)],
                   'thumbnail_source_date': '2016-04-26 17:12:19',
@@ -11,7 +11,7 @@ DEFAULT_THUMBNAILS = {
                   'thumbnail_source_filesize': 126.8,
                   'default_thumbnail': True,
                   'default_thumbnail_category': 'maya_file'},
-    
+
 }
 DEFAULT_THUMBNAIL_FILES = dict((os.path.basename(x['thumbnail_path']), x) for x in DEFAULT_THUMBNAILS.values())
 
