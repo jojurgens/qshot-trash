@@ -99,7 +99,6 @@ def _normpath(path):
 		path = path[:-1]
 	return path
 
-
 def expand_basepath(project_root, base, entity_root=''):
 	# todo: Fix on Linux, and with UNC paths
 	project_root = _normpath(project_root)
@@ -113,15 +112,6 @@ def expand_basepath(project_root, base, entity_root=''):
 	if project_root and base:
 		return project_root + '/' + base
 	return base
-
-if __name__=='__main__':
-	assert 'c:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar')
-	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar')
-	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar', 'k:/prj')
-	assert 'k:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar', 'k:/prj')
-	assert 'foo/bar' == expand_basepath('', 'foo/bar')
-
-
 
 def project(path, projectdir=''):
 	"""Extracts the projectname from a path. Note that this will maintain the
@@ -168,7 +158,6 @@ def project(path, projectdir=''):
 		projectname = path.split('/')[1]
 	return projectname
 
-
 if __name__=='__main__':
 	# how the hell to do this without db or folder lookup for none-standard paths
 	print project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma')
@@ -176,7 +165,6 @@ if __name__=='__main__':
 	print project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma')
 	#os.environ['PROJECTDIR'] = 'S:/pipeline/test_projects/qshot_test_project'
 	#print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
-
 
 def split_project(path, projectdir=''):
 	"""Splits the path after the project root folder. ::
@@ -204,7 +192,6 @@ def split_project(path, projectdir=''):
 	splat = path.partition(projectname)
 	return [Path(splat[0] + splat[1]),  splat[2][1:]]
 
-
 def split_asset_root(path):
 	"""Returns the remainder of the path after the asset root folder. ::
 
@@ -222,13 +209,11 @@ def split_asset_root(path):
 
 	return pathx
 
-
 def asset_type(path):
 	xpath = split_asset_root(path)[1].split('/')
 	if not xpath:
 		raise ResolvePathError("Could not extract asset type from path '%s'" % path)
 	return xpath[0]
-
 
 def asset(path):
 	"""Extracts the asset name from a path."""
@@ -236,9 +221,13 @@ def asset(path):
 	if len(xpath) < 2:
 		raise ResolvePathError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
-if __name__=='__main__':
-	assert asset('C:/myProject/asset/char/bobby/') == 'bobby'
 
+def is_asset(path):
+	try:
+		asset(path)
+		return True
+	except ResolvePathError:
+		return False
 
 def split_footage(path):
 	"""Returns the remainder of the path after the footage root folder.::
@@ -253,7 +242,6 @@ def split_footage(path):
 	return [pathx[0] / pathx[1][:7], pathx[1][8:]]
 ##	return '/'.join(pathx.split('/')[1:])
 
-
 def split_sequence(path):
 	# project/footage/seq
 	pathx = split_footage(path)
@@ -262,7 +250,6 @@ def split_sequence(path):
 	split_seq = pathx[1].split('/')
 	return [pathx[0] / split_seq[0], '/'.join(split_seq[1:])]
 
-
 def sequence(path):
 	# project/footage/seq
 	pathx = split_footage(path)[1]
@@ -270,6 +257,17 @@ def sequence(path):
 		raise ResolvePathError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
 
+def is_sequence(path):
+	try:
+		shot(path)
+		return False
+	except ResolvePathError:
+		try:
+			sequence(path)
+			return True
+		except ResolvePathError:
+			return False
+	raise ResolvePathError('shouldnt have made it this far!')
 
 def shot(path):
 	"""Extracts the shot name from a path.
@@ -297,6 +295,13 @@ def shot(path):
 	if not shotname.startswith(('q','s')):
 		raise ResolvePathError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
+
+def is_shot(path):
+	try:
+		shot(path)
+		return True
+	except ResolvePathError:
+		return False
 
 # lazy bastards who can't be bothered to type [1]
 def chop_project(path, projectdir=''):

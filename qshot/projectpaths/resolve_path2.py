@@ -108,6 +108,9 @@ def project(path, projectdir=''):
 	  >>> project('C:/qvisten/solan2')
 	  'solan2'
 	"""
+	# TODO: This uses waaaay too magic. When passed C:/Users/jo/Desktop, it
+	# thinks the proect name is 'Users'. MUST use some kind of environment
+	# variables or config files in the project root folder.
 
 	# TODO: Support unc paths and qarchive/R: paths
 	# As a last resort, maybe analyze the contents of each folder to figure
@@ -121,6 +124,9 @@ def project(path, projectdir=''):
 		projectdir = _normpath(projectdir)
 		return projectdir.split('/')[-1]
 
+	# Temp goddamn Solan3 local shoot hack
+	if 'qvisten/solan3/shooting' in path:
+		return 'solan3'
 	if ':/' not in path:
 		raise ResolveError('Windows drive letter paths only')
 	if ':/qvisten/' in path.lower():
@@ -129,24 +135,24 @@ def project(path, projectdir=''):
 		projectname = path.split('/')[1]
 	return projectname
 
-def guess_project(path):
-	path = Path(_normpath(path))
-	# walk up in hierarchy and look for the banana
-	#possible_dirs = [(('asset','assets'), True), ('dailies', False),
-	#               ('documents','e
-	"""
-	asset/assets
-	dailies
-	documents
-	footage
-	edit/editorial
-	footage
-	promotion_presentation
-	preproduction
-	"""
-	matches = 0
-	if matches > 5:
-		return True
+##def guess_project(path):
+##	path = Path(_normpath(path))
+##	# walk up in hierarchy and look for the banana
+##	#possible_dirs = [(('asset','assets'), True), ('dailies', False),
+##	#               ('documents','e
+##	"""
+##	asset/assets
+##	dailies
+##	documents
+##	footage
+##	edit/editorial
+##	footage
+##	promotion_presentation
+##	preproduction
+##	"""
+##	matches = 0
+##	if matches > 5:
+##		return True
 
 if __name__=='__main__':
 	# how the hell to do this without db or folder lookup for none-standard paths
@@ -213,6 +219,11 @@ def split_asset_root(path):
 
 	return pathx
 
+def asset_type(path):
+	xpath = split_asset_root(path)[1].split('/')
+	if not xpath:
+		raise ResolveError("Could not extract asset type from path '%s'" % path)
+	return xpath[0]
 
 def asset(path):
 	"""Extracts the asset name from a path."""
@@ -259,7 +270,7 @@ def is_asset(path):
 	try:
 		asset(path)
 		return True
-	except:
+	except ResolveError:
 		return False
 
 
@@ -304,6 +315,17 @@ def sequence(path):
 		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
 
+def is_sequence(path):
+	try:
+		shot(path)
+		return False
+	except ResolveError:
+		try:
+			sequence(path)
+			return True
+		except ResolveError:
+			return False
+	raise ResolveError('shouldnt have made it this far!')
 
 def shot(path):
 	"""Extracts the shot name from a path.
@@ -332,6 +354,12 @@ def shot(path):
 		raise ResolveError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
 
+def is_shot(path):
+	try:
+		shot(path)
+		return True
+	except ResolveError:
+		return False
 ### lazy bastards who can't be bothered to type [1]
 ##def chop_project(path, projectdir=''):
 ##	"""Returns the remainder of the path after the project root folder. ::
