@@ -231,35 +231,7 @@ class RegisterDb(object):
 		              qshot_version   = qshot.__detailed_version__
 		              )
 
-		if metadata.get('project'):
-			# We fetch the project and entity initially with the api, to avoid
-			# having the json write fail due to stale SqlAlchemy sessions, but
-			# now we need the actual db records in order to link to them
-			#dbdata['projectname'] =  metadata['project']['code']
-			self._project = api_base.resolve('Project', metadata['project']['code'])
-			dbdata['project'] = self._project
-			dbdata['path_base'] = self._get_basepath()
-		else:
-			dbdata['path_base'] = metadata['sourcefile']
-
-		if metadata.get('entity'):
-			dbdata['link_type'] = metadata['link_type']
-			entity = api_base.resolve(dbdata['link_type'], metadata['entity']['code'])
-			if dbdata['link_type']=='Asset':
-				dbdata['assets'] = [entity]
-			elif dbdata['link_type']=='Shot':
-				dbdata['shots'] = [entity]
-
-		# Attempt to add workfile link, if it wasn't passed to this class.
-		# There will be a lot of cases where either the workfile hasn't been
-		# registered, or the user is snapshotting an arbitrary file, but that
-		# doesn't matter all that much
-		##if not self._workfile:
-		self._workfile  = api_base.resolve('ProjectFile',
-	                                       self.data['sourcefile'],
-	                                       precommit=False, errors='ignore')
-		if self._workfile:
-			dbdata['files'] = [self._workfile]
+		self._resolve_entities(metadata, dbdata)
 
 		dbdata['data'] = {'environment': metadata['environment']}
 		if 'data' in metadata:
@@ -280,7 +252,61 @@ class RegisterDb(object):
 
 		self.publishevent = publish_record
 		self.write_more_jsondata()
+##		if projectname:
+##			project = api.find('Project', code=projectname)
+##			project = project[0] if project else None
+##		if entity_code:
+##			entity = api.find('Asset', code=entity_code, projectname=projectname)
+##			entity = entity[0] if entity else None
 
+	def _resolve_entities(self, metadata, dbdata):
+		"""
+		Fetch database records for project and asset, seq or shot - as well as
+		scene and projectfile where such exists. We currently use only the file
+		paths to figure out which entities to get, which is far from perfect, but
+		it will have to do for now.
+		"""
+		if metadata.get('project'):
+
+			self._project = api_base.resolve('Project', metadata['project']['code'])
+			dbdata['project'] = self._project
+			dbdata['path_base'] = self._get_basepath()
+		else:
+			dbdata['path_base'] = metadata['sourcefile']
+
+		if metadata.get('entity'):
+			dbdata['link_type'] = metadata['link_type']
+			self._entity = api_base.resolve(dbdata['link_type'],
+		                                    metadata['entity']['code'],
+		                                    project=self._project)
+			if self._entity:
+				if dbdata['link_type']=='Asset':
+					dbdata['assets'] = [self._entity]
+				elif dbdata['link_type']=='Shot':
+					dbdata['shots'] = [self._entity]
+				elif dbdata['link_type']=='Sequence':
+					dbdata['sequences'] = [self._entity]
+
+				if dbdata['link_type'] in ('Sequence','Shot'):
+					# Maya files containing shots are logged as Scene, so try
+					# to find the scene corresponding to current file
+					scenename = res.scene(metadata['sourcefile'])
+					self._scene = api_base.resolve('Scene', scenename,
+				                                   project = self._project,
+				                                   errors='ignore')
+					if self._scene:
+						dbdata['scenes'] = [self._scene]
+
+		# Attempt to add projectfile link, if it wasn't passed to this class.
+		# There will be a lot of cases where either the projectfile hasn't been
+		# registered, or the user is snapshotting an arbitrary file, but that
+		# doesn't matter all that much
+		##if not self._projectfile:
+		self._projectfile  = api_base.resolve('ProjectFile',
+	                                   self.data['sourcefile'],
+	                                   precommit=False, errors='ignore')
+		if self._projectfile:
+			dbdata['files'] = [self._projectfile]
 
 	def _add_thumbnail(self, publish_record):
 		if self._thumbnail_data:
@@ -336,11 +362,13 @@ class RegisterDb(object):
 			                        'id':   self._project['id']}
 
 		if self._entity:
-			self.data['entity'] = {'type': self._entity['entity_type'],
-			                       'code': self._entity['code'],
-			                       'id':   self._entity['id']}
 			self.data['link_type'] = self._entity['entity_type']
 			self.data['link_code'] = self._entity['code']
+
+		if self._scene:
+			self.data['scene'] = {'type': 'Scene',
+			                      'code': self._scene['code'],
+			                      'id':   self._scene['id']}
 
 		_write_json(self.data, self._json_path)
 		_write_yaml(self.data, self._yaml_path)
@@ -357,20 +385,20 @@ class RegisterDb(object):
 		else:
 			return ''
 
-	def _resolve_entities(self):
-		import qshot.api as api
-		if projectname:
-			project = api.find('Project', code=projectname)
-			project = project[0] if project else None
-		if entity_code:
-			entity = api.find('Asset', code=entity_code, projectname=projectname)
-			entity = entity[0] if entity else None
-		return project, entity, step
+##	def _resolve_entities(self):
+##		import qshot.api as api
+##		if projectname:
+##			project = api.find('Project', code=projectname)
+##			project = project[0] if project else None
+##		if entity_code:
+##			entity = api.find('Asset', code=entity_code, projectname=projectname)
+##			entity = entity[0] if entity else None
+##		return project, entity, step
 
 
 def _write_json(data=None, filepath=''):
 	with open(filepath, 'w') as f:
-		json.dump(data, f, indent=4)
+		json.dump(data, f, indent=4, sort_keys=True)
 
 def _write_yaml(data, filepath='', errors='strict'):
 	if safe_dump is not None:

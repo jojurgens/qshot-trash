@@ -1625,15 +1625,16 @@ class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			self.path_base = resolve_path.chop_project(value, self.project.path_root)
 		return value
 
-
 # Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
 # It is perhaps overkill for Sequence and Asset, but we'll use m2m there as well for consistency
 sqh.setup_many_to_many(Asset,    PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 sqh.setup_many_to_many(Sequence, PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
+sqh.setup_many_to_many(Scene,    PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 sqh.setup_many_to_many(Shot,     PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 
 sqh.setup_many_to_many(Asset,    ProjectFile, print_=False, second_attr='project_files', lazy='select')
 sqh.setup_many_to_many(Sequence, ProjectFile, print_=False, second_attr='project_files', lazy='select')
+sqh.setup_many_to_many(Scene,    ProjectFile, print_=False, second_attr='project_files', lazy='select')
 sqh.setup_many_to_many(Shot,     ProjectFile, print_=False, second_attr='project_files', lazy='select')
 
 # PublishEvent > ProjectFile must be m2m, since the public mb file may be
@@ -1641,6 +1642,20 @@ sqh.setup_many_to_many(Shot,     ProjectFile, print_=False, second_attr='project
 # the same master workfile over and over again.
 sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False, first_attr='publish_events', second_attr='files', lazy='select')
 
+"""
+CREATE TABLE `x_Scene_ProjectFile` (
+	`Scene_id` INTEGER,
+	`ProjectFile_id` INTEGER,
+	FOREIGN KEY(`Scene_id`) REFERENCES `Scene` (id),
+	FOREIGN KEY(`ProjectFile_id`) REFERENCES `ProjectFile` (id)
+)
+CREATE TABLE `x_Scene_PublishEvent` (
+	`Scene_id` INTEGER,
+	`PublishEvent_id` INTEGER,
+	FOREIGN KEY(`Scene_id`) REFERENCES `Scene` (id),
+	FOREIGN  KEY(`PublishEvent_id`) REFERENCES `PublishEvent` (id)
+)
+"""
 
 
 
