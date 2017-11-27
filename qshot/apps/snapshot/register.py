@@ -6,11 +6,11 @@ import platform
 import qshot
 import json
 try:
-	from yaml import safe_dump
+	from yaml import safe_dump, safe_load
 except ImportError:
 	sys.path.append(qshot.ROOT_EXTERNAL)
 	try:
-		from yaml import safe_dump
+		from yaml import safe_dump, safe_load
 	except ImportError:
 		safe_dump = None
 	sys.path.pop(-1)
@@ -31,20 +31,31 @@ class WriteMeta(object):
 	             default_screengrab = False,
 	             #projectfile = None
 	             ):
-		self._sourcefile = Path(sourcefile)
+		self._sourcefile = Path(sourcefile).fslash
 		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
 		                      if snapshot_dir else snapshot_compressed.parent)
+		self._snapshot_dir = self._snapshot_dir.fslash
+		snapshot_dir_base = unicode(self._snapshot_dir.replace(self._sourcefile.parent+'/', ''))
 
 		userdata = self._get_user()
+		##f os.getenv('PROJECT_DIR'):
+		projectdir = os.getenv('PROJECTDIR','').replace('\\','/')
+		#path_base = strip_projectdir(projectdir, self._sourcefile.parent)
+		##else:
+		##	projectdir = path_base = ''
+
 		self.data = {
-		    'sourcefile':     self._sourcefile.fslash.str, # db sourcefile - what if multi/folder?
+		    'filename':       self._sourcefile.name,
+		    #'path_base':      path_base,# may still be full path. Fixed with db query later on
+		    'path_full':      self._sourcefile, # full path including filename, for compatibility with ProjectFile.code
+		    #'projectdir':     projectdir,
 		    'message':        message,
 		    'user':           userdata,
 		    'code':           '%s/%s' % (self._sourcefile.name, self._snapshot_dir.name),
 		    'snapshot_file':  Path(snapshot_compressed).name,
-		    'snapshot_dir':   unicode(snapshot_dir),
+		    'snapshot_dir':   snapshot_dir_base,
 		    #'screengrab_path':self.paths.screengrab_path,
 		    #'snapshot_date':  self.paths.snapshot_date,
 		    'sourcefile_date': self._get_filedate(self._sourcefile),
@@ -52,7 +63,6 @@ class WriteMeta(object):
 		    'qshot_version':   qshot.__detailed_version__,
 		    'snapshot':       True,
 		    'publish':        False,
-		    'software':       '',
 		    'default_screengrab': default_screengrab,
 		    'qshot_version':  qshot.__detailed_version__,
 		    'environment':   {
@@ -68,6 +78,7 @@ class WriteMeta(object):
 		    'link_code':      '',
 		    'step':           '',
 		    'data':           {},
+		    'software':       '',
 		}
 
 		project, entity, entity_type, step = self._entities_from_path()
@@ -79,6 +90,8 @@ class WriteMeta(object):
 			self.data['link_type'] = entity_type
 			self.data['link_code'] = entity
 			self.data['step'] = step
+		#else:
+		#	self.data.update(dict((x,None) for x in ('entity','link_type','link_code','step')))
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version
@@ -86,6 +99,11 @@ class WriteMeta(object):
 			if mayainfo:
 				self.data['data']['maya'] = mayainfo
 				self.data['software'] = mayainfo['fileInfo'].get('product','')
+
+				if not self.data['step'] and entity_type == 'Sequence':
+					# We should be able to etract step for layout/block/anim from Maya FileInfo
+					self.data['step'] = mayainfo.get('fileInfo',{}).get('step').lower()
+
 
 ##		(self._project, self._entity,
 ##		 self.data['step'], resolve_error) =  self._entities_from_path()
@@ -96,7 +114,7 @@ class WriteMeta(object):
 		project, entity, entity_type, projectname, entity_code, step = {}, {}, '', '', ''
 		try:
 			# This is total shit, waiting for the big .config folder refactor
-			projectname = unicode(res.project(self._sourcefile))
+			projectname = unicode(res.project(self._sourcefile)) # os.getenv('PROJECT_DIR')
 			if res.is_asset(self._sourcefile):
 				entity_code   = unicode(res.asset(self._sourcefile))
 				entity_type = 'Asset'
@@ -165,6 +183,8 @@ class WriteMeta(object):
 			elif res.is_sequence(self._sourcefile):
 				entity_code = res.sequence(self._sourcefile)
 				entity_type = 'Sequence'
+				if '/light/' in self._sourcefile:
+					step = 'light'
 		#except Exception as err:
 		#	print('ERROR - _entities_from_path:',repr(err))
 		return projectname, entity_code, entity_type, step
@@ -200,7 +220,7 @@ class WriteMeta(object):
 class RegisterDb(object):
 	def __init__(self, data, screengrab_path, thumbnail_data,
 	             json_path, yaml_path, lazy=False):
-		self.data = data
+		self.metadata = data
 		self._screengrab_path = screengrab_path
 		self._thumbnail_data = thumbnail_data
 		self._project = None
@@ -214,35 +234,67 @@ class RegisterDb(object):
 
 	def main(self):
 		from qshot.sql.model import PublishEvent
-		metadata = self.data
+		metadata = self.metadata
 		# todo: Everything should use forward slash
-		dbdata = dict(#projectfile      = self._sourcefile,
-		              snapshot_dir    = metadata['snapshot_dir'], # sql
-		              snapshot_file   = metadata['snapshot_file'],
-		              code            = metadata['code'],
-		              message         = metadata['message'],
-		              #link_type       = 'Asset', #metadata['link_type']
-		              #link_code       = metadata['entity']['code'],
-		              #projectname     = metadata['project']['code'],
-		              software        = metadata['software'],
-		              sourcefile      = metadata['sourcefile'],
-		              sourcefile_date = metadata['sourcefile_date'],
-		              snapshot_date   = metadata['snapshot_date'],
-		              qshot_version   = qshot.__detailed_version__
-		              )
+		self.dbdata =  {}
+		for k in ['code',
+		          #'data',
+		          #'default_screengrab',
+		          #'entity',
+		          #'environment',
+		          'filename',
+		          'link_code',
+		          'link_type',
+		          'message',
+		          'path_full',
+		          #'project',
+		          #'projectfile',
+		          'publish',
+		          'qshot_version',
+		          'snapshot',
+		          'snapshot_date',
+		          'snapshot_dir',
+		          'snapshot_file',
+		          'software',
+		          'sourcefile_date',
+		          'step',
+		          #'user'
+		          ]:
+			self.dbdata[k] = metadata.get(k)
+##		              dict(#projectfile      = self._sourcefile,
+##		                   filename        = metadata['filename'],
+##		                   path_full       = metadata['path_full'],
+##		                   snapshot_dir    = metadata['snapshot_dir'], # sql
+##		                   snapshot_file   = metadata['snapshot_file'],
+##		                   code            = metadata['code'],
+##		                   message         = metadata['message'],
+##		                   step            = metadata['step'],
+##		                   #link_type       = 'Asset', #metadata['link_type']
+##		                   #link_code       = metadata['entity']['code'],
+##		                   #projectname     = metadata['project']['code'],
+##		                   software        = metadata['software'],
+##		                   sourcefile_date = metadata['sourcefile_date'],
+##		                   snapshot_date   = metadata['snapshot_date'],
+##		                   qshot_version   = qshot.__detailed_version__
+##		                   )
 
-		self._resolve_entities(metadata, dbdata)
+		self._resolve_entities()
 
-		dbdata['data'] = {'environment': metadata['environment']}
+		self.dbdata['data'] = {'environment': metadata['environment']}
 		if 'data' in metadata:
-			dbdata['data'].update(metadata['data']) # hah - data data data!
+			self.dbdata['data'].update(metadata['data']) # hah - data data data!
+
+		reconstruct_path = Path(self._project.path_root + \
+		                        '/{path_base}/{snapshot_dir}/{snapshot_file}'.format(**self.dbdata))
+		if not reconstruct_path.exists():
+			warnings.warn('Fuck fuck fuck: %s' % reconstruct_path)
 
 		columns = PublishEvent._get_column_info()
-		for k in dbdata.keys():
+		for k in self.dbdata.keys():
 			if k not in columns:
 				print 'NOT COLUMN', k
 
-		publish_record = PublishEvent(**dbdata)
+		publish_record = PublishEvent(**self.dbdata)
 		publish_record.add_to_session()
 		publish_record.commit()
 
@@ -259,23 +311,23 @@ class RegisterDb(object):
 ##			entity = api.find('Asset', code=entity_code, projectname=projectname)
 ##			entity = entity[0] if entity else None
 
-	def _resolve_entities(self, metadata, dbdata):
+	def _resolve_entities(self):
 		"""
 		Fetch database records for project and asset, seq or shot - as well as
 		scene and projectfile where such exists. We currently use only the file
 		paths to figure out which entities to get, which is far from perfect, but
 		it will have to do for now.
 		"""
+		metadata, dbdata = self.metadata, self.dbdata
 		if metadata.get('project'):
-
 			self._project = api_base.resolve('Project', metadata['project']['code'])
 			dbdata['project'] = self._project
 			dbdata['path_base'] = self._get_basepath()
 		else:
-			dbdata['path_base'] = metadata['sourcefile']
+			dbdata['path_base'] = Path(metadata['path_full']).parent
 
 		if metadata.get('entity'):
-			dbdata['link_type'] = metadata['link_type']
+##			dbdata['link_type'] = metadata['link_type']
 			self._entity = api_base.resolve(dbdata['link_type'],
 		                                    metadata['entity']['code'],
 		                                    project=self._project)
@@ -290,20 +342,21 @@ class RegisterDb(object):
 				if dbdata['link_type'] in ('Sequence','Shot'):
 					# Maya files containing shots are logged as Scene, so try
 					# to find the scene corresponding to current file
-					scenename = res.scene(metadata['sourcefile'])
+					scenename = res.scene(metadata['filename'])
 					self._scene = api_base.resolve('Scene', scenename,
 				                                   project = self._project,
 				                                   errors='ignore')
 					if self._scene:
 						dbdata['scenes'] = [self._scene]
+##				dbdata['link_code'] = self._entity.code
 
 		# Attempt to add projectfile link, if it wasn't passed to this class.
 		# There will be a lot of cases where either the projectfile hasn't been
 		# registered, or the user is snapshotting an arbitrary file, but that
 		# doesn't matter all that much
-		##if not self._projectfile:
+##		if not self._projectfile:
 		self._projectfile  = api_base.resolve('ProjectFile',
-	                                   self.data['sourcefile'],
+	                                   self.metadata['path_full'],
 	                                   precommit=False, errors='ignore')
 		if self._projectfile:
 			dbdata['files'] = [self._projectfile]
@@ -343,43 +396,62 @@ class RegisterDb(object):
 				self._projectfile._thumbnail = publish_record._thumbnail
 
 	def write_more_jsondata(self):
-		self.data = self.data.copy()
-		self.data['publishevent'] = {
+		metadata = self.metadata.copy()
+		metadata['path_base'] = self.dbdata['path_base']
+
+		for k,v in self.dbdata.items():
+			if k not in metadata:
+				print 'Not in meta:  ',k,v
+		for k,v in metadata.items():
+			if k not in self.dbdata:
+				print 'Not in dbdata:',k,v
+
+		metadata['publishevent'] = {
 		    'type': 'PublishEvent',
 		    'id': self.publishevent.id,
 		    'code': self.publishevent.code}
-		self.data['thumbnail'] = self.publishevent.thumbnail.get('thumbnail_path')
+		metadata['thumbnail'] = self.publishevent.thumbnail.get('thumbnail_path')
 
 		if self._projectfile:
-			self.data['projectfile'] = {'type': 'ProjectFile',
+			metadata['projectfile'] = {'type': 'ProjectFile',
 			                            'id': self._projectfile.id,
 			                            'code': self._projectfile.code}
 
 		if self._project:
-			self.data['project'] = {'type': 'Project',
+			metadata['project'] = {'type': 'Project',
 			                        'code': self._project['code'],
+			                        'path_root': self._project['path_root'],
 			                        'name': self._project['name'],
 			                        'id':   self._project['id']}
 
 		if self._entity:
-			self.data['link_type'] = self._entity['entity_type']
-			self.data['link_code'] = self._entity['code']
+			metadata['link_type'] = self._entity['entity_type']
+			metadata['link_code'] = self._entity['code']
 
 		if self._scene:
-			self.data['scene'] = {'type': 'Scene',
+			metadata['scene'] = {'type': 'Scene',
 			                      'code': self._scene['code'],
 			                      'id':   self._scene['id']}
 
-		_write_json(self.data, self._json_path)
-		_write_yaml(self.data, self._yaml_path)
+
+		_write_json(metadata, self._json_path)
+		_write_yaml(metadata, self._yaml_path)
 
 	@qshot.catch_errors
 	def _get_basepath(self):
+		##if not projectdir:
+		##	return path
+		##projectdir = projectdir.replace('\\','/').replace('//','/')
+		##path = path.replace('\\','/').path('//','/')
+		##if not projectdir.endswith('/'):
+		##	projectdir += '/'
+		##return unicode(path.replace(projectdir, ''))
+		filepath = Path(self.metadata['path_full'])
 		if self._project:
-			projdir, basepath = res.split_project(self.data['sourcefile'],
+			projdir, basepath = res.split_project(filepath.parent,
 			                                      self._project['path_root'])
 		else:
-			projdir, basepath = res.split_project(self.data['sourcefile'])
+			projdir, basepath = res.split_project(filepath.parent)
 		if basepath:
 			return basepath
 		else:
@@ -412,37 +484,35 @@ def _write_yaml(data, filepath='', errors='strict'):
 			else:
 				raise err
 
+def _test_read_yaml(path):
+	path = path or r'N:/kutoppen/footage/q001.0/anim/_snapshots/q001.0_s004.0_s007.0_anim.ma/2017-11-27_13.29.23/snapshot.yaml'
+	import yaml
+	with open(path, 'r') as f:
+		data = safe_load(f)
+	path_template = '{project[path_root]}/{path_base}/{snapshot_dir}/{snapshot_file}'
+	assert Path(path_template.format(**data)).exists()
 
 if __name__=='__main__':
 	ARGS = {
 	    'tempfile': {
-	        'default_screengrab': True,
-	        'message': u'',
-	        'screengrab_path': '',
 	        'snapshot_compressed': Path(r'N:\kutoppen\temp\jo\_snapshots\fisk_model.ma\2017-11-24_16.04.20\fisk_model.ma.7z'),
 	        'snapshot_dir': Path(r'N:\kutoppen\temp\jo\_snapshots\fisk_model.ma\2017-11-24_16.04.20'),
 	        'sourcefile': Path(r'N:\kutoppen\temp\jo\fisk_model.ma')},
 
 	    'klara_model': {
-	        'default_screengrab': True,
-	        'message': u'analsex',
-	        'screengrab_path': '',
 	        'snapshot_compressed': Path(r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-25_03.57.58\klara_model.ma.7z'),
 	        'snapshot_dir': Path(r'N:\kutoppen\asset\char\klara\model\dev\_snapshots\klara_model.ma\2017-11-25_03.57.58'),
 	        'sourcefile': Path(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')},
 
-	    'shot': {
-	        'default_screengrab': None,
-	        'message': '',
-	        'screengrab_path': '',
-	        'snapshot_compressed': Path(r'N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\_snapshots\q001.0_s001.0_comp_v001_jj.nk\2017-11-25_14.12.54\q001.0_s001.0_comp_v001_jj.nk.7z'),
-	        'snapshot_dir': Path(r'N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\_snapshots\q001.0_s001.0_comp_v001_jj.nk\2017-11-25_14.12.54'),
-	        'sourcefile': Path(r'N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\q001.0_s001.0_comp_v001_jj.nk')},
-
 	    'scene': {
+	        'snapshot_compressed': Path(r"N:\kutoppen\footage\q001.0\anim\_snapshots\q001.0_s004.0_s007.0_anim.ma\2017-11-27_13.29.23\q001.0_s004.0_s007.0_anim.ma.7z"),
+	        'snapshot_dir': Path(r"N:\kutoppen\footage\q001.0\anim\_snapshots\q001.0_s004.0_s007.0_anim.ma\2017-11-27_13.29.23"),
+	        'sourcefile': Path(r"N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma")},
+
+	    'SHOT COMP DUR': {
 	        'snapshot_compressed': Path(r'N:\kutoppen\footage\q001.0\anim\_snapshots\q001.0_s004.0_s007.0_anim.ma\2017-11-25_15.23.20\q001.0_s004.0_s007.0_anim.ma.7z'),
 	        'snapshot_dir': Path(r'N:\kutoppen\footage\q001.0\anim\_snapshots\q001.0_s004.0_s007.0_anim.ma\2017-11-25_15.23.20'),
-	        'sourcefile': Path(r'N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma')}
+	        'sourcefile': Path(r"N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma")}
 	    }
 
 	meta = WriteMeta(**ARGS['scene'])
@@ -454,4 +524,5 @@ if __name__=='__main__':
 	                 thumbnail_data = None,
 	                 json_path = json_file,
 	                 yaml_path = yaml_file)
-	print yaml_file
+
+	_test_read_yaml(yaml_file)

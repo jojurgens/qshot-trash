@@ -1521,12 +1521,13 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	name       = sq.Column(sq.String(256))
 
 	path_base  = sq.Column(sq.String(256))
+	filename   = sq.Column(sq.String(256))
+	path_full  = sq.Column(sq.String(256))
 	link_type  = sq.Column(sq.Unicode(32))
 	link_code      = sq.Column(sq.Unicode(256),
                               info={'no_events': True},
                               doc = ('Helper column - this uses actual entity names (at the time the'
                                      'connection is made). Should not be used in production'))
-	sourcefile     = sq.Column(sq.String(256))
 	publish        = sq.Column(sq.Boolean,       default=False)
 	master         = sq.Column(sq.Boolean,       default=False)
 	release        = sq.Column(sq.Boolean,       default=False)
