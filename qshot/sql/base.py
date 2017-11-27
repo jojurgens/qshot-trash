@@ -316,7 +316,8 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, caller='Base._replace_sessions', print_=True):
+	def _replace_sessions(cls, caller='Base._replace_sessions', print_=True, exception=None):
+		warnings.warn('_replace_sessions() - exception argument PySide2 branch')
 		return sqh.replace_sessions(caller, print_=print_)
 
 	class _Session(property):

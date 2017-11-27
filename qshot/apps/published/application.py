@@ -167,7 +167,8 @@ class PublishApp(qshot.core.application.Application):
 		                 'integrator_reference_pubfile',
 		                 'integrator_unload_reference',
 		                 'integrator_load_reference',
-		                 'integrator_remove_reference'):
+		                 'integrator_remove_reference',
+		                 'shithack_copy_thumbnail'):
 			# FIXME: may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 

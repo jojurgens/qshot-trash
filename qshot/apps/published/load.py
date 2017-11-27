@@ -213,30 +213,36 @@ if 1:
 ####				v.setEnabled(k != 'integrator_create_file')
 		loadSnapshotList(self, sourceData, publishPage)
 
-
 	def loadSnapshotList(self, sourceData, publishPage):
-		if sourceData['id']:
-			projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
-
-			# The old PublishEvent can only be found by looking for any that are
-			# linked to current ProjectFile
-			publishevents = projectfile_db.publish_events
-		else:
-			publishevents = []
+		# The old PublishEvents can only be found by looking for any that are
+		# linked to current ProjectFile - which won't work for snapshots that are
+		# made on files that have *not* been registered
+##		if sourceData['id']:
+##			projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
+##			# TODO: Which is faster? Joinedload or another query?
+##			##                                        joinedload=['publish_events'])
+##
+##			# The old PublishEvent can only be found by looking for any that are
+##			# linked to current ProjectFile
+##			publishevents1 = projectfile_db.publish_events
+##		else:
+##			publishevents1 = []
+		publishevents1 = []
 
 		# The new publish events/snapshots (QLoad 2.2) do not need to be
 		# connected to a ProjectFile, since that may not exist at the time the
-		# snapshot is created, so we'll search by path as well. That will
-		# eventually get too slow, but we can live with that for now
-		path_base = self.appx.context.path_base
-		publishevents2 = m.PublishEvent.find(m.PublishEvent.path_base==path_base)
-		publishevents.extend(publishevents2)
+		# snapshot is created, or no one has bothered registering the file, or
+		# it's a none-standard file. So we'll just search by path as well. That
+		# will eventually get too slow, but we can live with that for now
+		dirpath_relative = self.appx.context.dirpath_relative
+		publishevents2 = m.PublishEvent.find(m.PublishEvent.path_base==dirpath_relative)
+		publishevents = publishevents1 + publishevents2
 
 		# infinite recurse on extract() - fuck it
 		publishevents = [x.__dict__.copy() for x in publishevents]
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
-
+			x['PROJECTFILE_WHORE_HACK'] = sourceData
 		#-----------------------------------------------------------------------
 		""" HACKY CODE ALERT - PublishEvents sorting"""
 		# `code` column is replaced with a number counting from newest record and down

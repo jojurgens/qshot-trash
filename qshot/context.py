@@ -36,14 +36,17 @@ class Context(object):
 
 		self.entity_type = self.entity['entity_type']
 
+		# Snapshot hacks
 		if 'path_root' in self.project:
 			self.project_root = Path(self.project['path_root']).fslash
 			if self.project_root.endswith('/'):		
 				self.project_root = self.project_root[-1]
-			self.path_base = path.replace(self.project_root+'/','')
+			self.dirpath_relative = Path(path).parent.fslash.replace(self.project_root+'/','')
 		else:
 			# hm, should we raise, lookup db, use cache?
-			self.project_root = None
+			self.project_root = ''
+			self.dirpath_relative = ''
+
 		self.path = path or ''
 		self.filepath = self.path
 		self._projectpaths = None
