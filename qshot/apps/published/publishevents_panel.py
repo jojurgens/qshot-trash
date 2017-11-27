@@ -102,12 +102,61 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		return {' ': 30}
 
 
+import qshot.gui.menus
+import qshot.lib.spyder.icon_manager as ima
+
+class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+	#__logname = 'qgui.menus.ViewContextMenu'
+	#__debug = qshot.loggers.register_logger(__logname).debug
+
+	def add_items(self):
+		self.makeAction('Open Snapshot Folder',
+		                self._openDir,
+		                icon = ima.icon('fileopen'))
+		self.makeAction('Load Snapshot',
+		                self._loadSnapshot,
+		                icon = qicons.qshot.maya3_open)
+		self.makeAction('Assign Thumbnail to main file',
+		                self._assignThumbnail,
+		                icon = qicons.gui.thumbnail_fit_square)
+
+	def _openDir(self):
+		ents = self.selectedEntities()
+		folders = []
+		# obviously this needs a single fucntion somewhere
+		#projectdir
+		#path_template = '{entity_dir}/{snapshot_dir}'
+		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
+			entity_dir = qshot.Path(self.APP_HACK.context.path).parent
+			folders.append(entity_dir+'/'+ent['snapshot_dir'])
+		for f in folders:
+			if f.isdir():
+				qshot.Path(f).startfile()
+
+	def _loadSnapshot(self):
+		msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
+		self.APP_HACK.gui.show_info(msg, title='Nope, sorry')
+		self._openDir()
+
+	def _assignThumbnail(self):
+		entity = self.selectedEntities()[0]
+		projectfile = entity['PROJECTFILE_WHORE_HACK']
+		pub_id, prf_id = entity['id'], projectfile['id']
+		from qshot.api.db import execute
+		if projectfile['id']:
+			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i' % (entity['_thumbnail'],projectfile['id']))
+			print statement
+			execute(statement)
+			self.APP_HACK._something_happened('shithack_copy_thumbnail', {})
+
+	def add_items_last(self):
+		pass
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
 	_config_overrides = {
 	    'classes': {
-	        #'GridContextMenuX': projectfile_menu.ViewContextMenu,
+	        'GridContextMenuX': ViewContextMenu,
 	        #'GridContextMenuX_module': projectfile_menu,
 	        'columns': ColumnConfig
 	        },
