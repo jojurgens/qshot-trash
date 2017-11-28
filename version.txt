@@ -1,7 +1,10 @@
-3.0-PySide2-beta3
-3.0-PySide2-beta3
+3.0-PySide2-beta4
+3.0-PySide2-beta4
 doc:3.0-beta17x
 released:2016-11-07
+
+3.0-PySide2-beta4
+NEW QLOAD/SNAPSHOT
 
 ==================================================
 3.0-beta27

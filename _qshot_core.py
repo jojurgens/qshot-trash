@@ -1384,6 +1384,8 @@ def background_import():
 			self._print_time(qshot.gui.main)
 			import qshot.apps.published.published_window as pub
 			self._print_time(pub)
+			import qshot.apps.snapshot as snapshot
+			self._print_time(snapshot)
 
 			qshot.api.execute('SHOW PROCESSLIST')
 			print ('Qshot background import - API CONNECT: {0:<5} {1:<5}'

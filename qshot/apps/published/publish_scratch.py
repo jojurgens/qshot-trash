@@ -257,7 +257,8 @@ def launch_maya(filepath, context):
 
 
 
-def __snap(step='', **kwargs):
+def snap(step='', **kwargs):
+	# This is supposed to be deprecated, but getting a bizarro bug, so keep it for now
 	import qshot.apps.snapshot.screengrab as screengrab
 	return screengrab.screengrab(step=step, **kwargs)
 

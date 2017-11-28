@@ -167,7 +167,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 2')
 			else:
 				import qshot.apps.snapshot.screengrab as screengrab
-				self._snapfile = publish_scratch.snap(step)
+				self._snapfile = screengrab.screengrab(step=step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
 		else:
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 3')
