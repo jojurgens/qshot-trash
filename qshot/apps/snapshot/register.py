@@ -2,7 +2,7 @@ import os, sys
 import datetime as dt
 import socket
 import platform
-
+import warnings
 import qshot
 import json
 try:
@@ -287,7 +287,7 @@ class RegisterDb(object):
 		reconstruct_path = Path(self._project.path_root + \
 		                        '/{path_base}/{snapshot_dir}/{snapshot_file}'.format(**self.dbdata))
 		if not reconstruct_path.exists():
-			warnings.warn('Fuck fuck fuck: %s' % reconstruct_path)
+			warnings.warn('Zip File reconstruct_path: %s' % reconstruct_path)
 
 		columns = PublishEvent._get_column_info()
 		for k in self.dbdata.keys():
