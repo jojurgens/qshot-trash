@@ -80,13 +80,26 @@ def resolve_path(what, path=''):
 ##	import qshot.api._base as api_base
 ##	return api_base.resolve(entity_type, code_or_id, project)
 
-def _normpath(path):
+def _normpath(path, fslash=True):
+	# todo: Handle unc paths
 	path = str(os.path.normpath(path))
 	if path=='.':
 		path = ''
-	path = path.replace('\\','/')
-	if path.endswith('/'):
-		path = path[:-1]
+	if not path:
+		return ''
+
+	if fslash:
+		path = path.replace('\\','/')
+		if path.endswith('/'):
+			path = path[:-1]
+	else:
+		path = path.replace('/','\\')
+		if path.endswith('\\'):
+			path = path[:-1]
+
+	#if first part of path is a driveletter, make it upper case
+	if path[1]==':':
+		path = path[0].upper()+path[1:]
 	return path
 
 def project(path, projectdir=''):
