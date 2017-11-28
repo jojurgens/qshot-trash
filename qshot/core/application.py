@@ -153,7 +153,6 @@ class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-
 	def __init__(self,
 	             parent_app=None,
 	             parent_widget=None,
@@ -162,14 +161,23 @@ class Application(object):
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
-	             application_name=''):
+	             name='',
+	             id=None):
 		tm = time.time()
-		if not self.__id__:
+
+		if id:
+			self.__id__ = id
+		elif not self.__id__:
 			raise Exception('Application.__id__ not set')
-		if application_name:
-			self.__name__ = application_name
-		elif not self.__name__:
-			raise Exception('Application.__name__ not set')
+		if not isinstance(self.__id__, (list,tuple))\
+	       or len(self.__id__) != 2:
+			raise TypeError('Application.__id__ must be a tuple with 2 members')
+
+		if name:
+			# kind'a pointless
+			self.__name__ = name
+##		elif not self.__name__:
+##			raise Exception('Application.__name__ not set')
 
 		### notebranch
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
@@ -1485,7 +1493,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 		raise TypeError('app')
 
 	if not name:
-		name = str(widget).split(' ')[0]
+		name = str(widget).split(' ')[0][1:]
 	app.register_widget(name, widget, persistent)
 	return app
 
@@ -1510,6 +1518,25 @@ def restart_app(current):
 
 	return appi
 
+def app_factory(id, window, appplication_class=Application):
+	fuckApp = appplication_class(parent_widget=window,
+	                             id=ConfigTestWindow.__id__)
+	import qshot.gui.main_config as main_config
+	conf = main_config.GuiConfig(None, fuckApp)
+	if window:
+		qshot.core.connect_to_app2(window, fuckApp, name)
+		fuckApp.window = window
+	return fuckApp
+
+
+# trying out a few things - factory and such
+##class Application(object):
+##	def __new__(cls, name='', id=None, *args, **kwargs):
+##		if name:
+##			cls.__name__ = name
+##		if id:
+##			cls.__id__ = id
+##		return object.__new__(cls)
 
 ##if __name__=='__main__':
 ##	context = Context(['Project', u'elias', 1001],

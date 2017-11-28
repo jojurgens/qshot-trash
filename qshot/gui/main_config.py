@@ -81,7 +81,7 @@ class GuiConfig(object):
 	             standalone=False,
 	             app_id=None):
 		self.__dict__ = self.__shared_state
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'GuiConfig')
+		self.appx = qshot.core.connect_to_app2(self, APPX)
 		self.appx.global_config = self
 
 		self._parent = parent
@@ -98,8 +98,11 @@ class GuiConfig(object):
 		self.savedQsettings['playback']['audio_offset'] = 0
 
 	def __repr__(self):
-		return ('Config(None, app_id=%s, app_id=%s'
-		        % (self.app_id, self.app_id))
+		try:
+			return ('Config(None, app_id=%s, app_id=%s'
+				    % (self.app_id, self.app_id))
+		except AttributeError:
+			return super(GuiConfig, self).__repr__()
 
 	def get(self, key, default = _marker):
 		if default != _marker:

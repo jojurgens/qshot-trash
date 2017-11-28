@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 from qshot.qt import QtGui, QtCore, Qt
 import qshot
+import qshot.core
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -20,16 +21,27 @@ import qshot.qt.projexui.xtreewidget as xtreewidget
 #import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 #import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 
+def app_factory(name, id, window):
+	fuckApp = qshot.core.Application(parent_widget=window,
+	                                 name='ConfigTestWindow',
+	                                 id=ConfigTestWindow.__id__)
+
+
+	conf = main_config.GuiConfig(None, fuckApp)
+	if window:
+		qshot.core.connect_to_app2(window, fuckApp, name)
+		fuckApp.window = window
+	return fuckApp
 
 class ConfigTestWindow(qshot.qt.window.MainWindow):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-Test'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-ConfigTestWindow'
 
 	def __init__(self, parent, pageConfig, gridConfig=None, project=None):
 		super(ConfigTestWindow, self).__init__(parent,
 		                                      _refactor_restoreSettings = True,
 		                                      app_id=self.__id__)
+		self.app = app_factory('ConfigTestWindow', self.__id__, self)
 
-		self.config_global = main_config.GuiConfig(self, FUCKFAIL, app_id=self.__id__) # missing APPX argument
 		self.config_page = pageConfig or {}
 		self.gridConfig = gridConfig or {}
 		self.config_page = {
@@ -45,12 +57,12 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 
 
 	def build(self):
-		self.widget = QtWidgets.QWidget(self)
+		self.widget = QtGui.QWidget(self)
 		self.setCentralWidget(self.widget)
 		layout = QtGui.QHBoxLayout(self.widget)
 
 		from qshot.apps.published.projectfile.projectfile_page import Page
-		page = Page(self.widget,
+		page = Page(self.widget, self.app,
 		            {'code': 'HappyProject', 'id': 0},
 		            app_id = self.__id__,
 		            #project = DEFAULT_PROJECTS['no_project'],
