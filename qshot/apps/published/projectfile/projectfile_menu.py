@@ -125,18 +125,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 
 
-		#conf.code=='thumbnail':
-		#	self._addThumbnailMenu()
-
-
-
 	def add_items_first(self):
 		pass
+
 	def add_items_last(self):
 		pass
-##		conf = self.first.columnConfig
-##		if conf.code!='summary':
-##			super(ViewContextMenu, self).add_items_first()
 
 	def _addCopyMenu(self):
 		pass

@@ -182,7 +182,7 @@ def register_new_workfile(filepath, context, operation, message='',
 	else:
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
-	wf_record = api_publish.register_workfile(entity_type = context.entity_type,
+	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
 		                                      project = context.project,
 		                                      entity = context.entity,
 		                                      category = 'workfile',
@@ -191,24 +191,24 @@ def register_new_workfile(filepath, context, operation, message='',
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		thumbnail = thumb.create_workfile_thumbnail(entity = wf_record,
+		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
 		                                            projectname = context.project.code,
 		                                            entity_type = 'ProjectFile',
 		                                            source = screengrab_path,
 		                                            save_to_database = True)
 	else:
 		thumbnail = _DEFAULT_THUMBNAIL
-		wf_record._thumbnail = str(thumbnail)
+		projectfile._thumbnail = str(thumbnail)
 
 	# Create an initial default snapshot of the workfile, using the funky new system
 	import qshot.apps.snapshot as snapshot
 	snap = snapshot.SnapShot(filepath,
 	                         dialog=False,
 	                         thumbnail_data = thumbnail,
-	                         workfile = wf_record,
+	                         projectfile = projectfile,
 	                         message = message)
 
-	return wf_record, snap
+	return projectfile, snap
 
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
@@ -235,22 +235,6 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 	return pub_record
 
 
-
-##def create_thumbnail(publish_record, workfile, context, thumbnail):
-##	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
-##		                                        projectname = context.project.code,
-##		                                        entity_type = 'PublishEvent',
-##		                                        source = thumbnail,
-##		                                        save_to_database = True)
-##
-##	# the thumbnail is created for the api_publishEvent recod. In order to always
-##	# show the latest thumbnail on the WorkFile, just copy the data from
-##	# api_publish to WorkFile
-##	workfile._thumbnail = publish_record._thumbnail
-##	workfile.commit()
-##	return thumbnail
-
-
 def launch_maya(filepath, context):
 	# Cheap hack - we will need a default Maya bat file, use Kutoppen for now
 	startfile = r"N:\kutoppen\maya2018_kutoppen_current.bat"
@@ -273,40 +257,9 @@ def launch_maya(filepath, context):
 
 
 
-def snap(step='', **kwargs):
+def __snap(step='', **kwargs):
 	import qshot.apps.snapshot.screengrab as screengrab
 	return screengrab.screengrab(step=step, **kwargs)
-##	import qshot.programs.maya.commands as qcm
-##	import qshot.programs.maya.capture as capture
-##	# If this is an animation scene, we may be able to figure out which camera
-##	# to use for snapshot
-##	#try:
-##	camera = ''
-##	shots = qcm.getCurrentShots()
-##	if shots:
-##		camera = shots[0].currentCamera
-##		if camera:
-##			camera = camera.get().name()
-##
-##	snop = capture.snap(camera=camera,
-##	                    compression='jpg',
-##	                    off_screen=True,
-##	                    width=999,
-##	                    height=999,
-##	                    camera_options=None,
-##	                    display_options = {'displayGradient': False,
-##	                                       'background': (0.36,0.36,0.36)},
-##	                    viewport_options={'wireframeOnShaded':True,
-##	                                      'headsUpDisplay': False,
-##	                                      'imagePlane': False,
-##	                                      'nurbsSurfaces': True,
-##	                                      'nurbsCurves': step=='rig',
-##	                                      'locators': step=='rig',
-##	                                      'ikHandles': step=='rig',
-##	                                      'joints': step=='rig'},
-##	                    viewport2_options=None,
-##	                    **kwargs)
-##	return snop
 
 
 

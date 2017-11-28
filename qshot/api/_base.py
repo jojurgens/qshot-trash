@@ -485,7 +485,7 @@ def _find_one(table, key, value, project_id=None,
 		query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
 		if project_id:
 			query = query.filter(table.project_id==project_id)
-		result = query.all()
+		result = query.all() # sqh.print_query(query)
 	else:
 		import db
 		connection = connection or db.ConnectionWrapper()

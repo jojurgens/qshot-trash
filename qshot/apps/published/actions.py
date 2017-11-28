@@ -232,10 +232,10 @@ class CommandManager(QtCore.QObject):
 			# Fixme: Should have a better, standardised way of telling if a file
 			# has been registered
 			workfile = qshot.api.resolve('ProjectFile', filepath,
-	                         project=context.project,
-	                         errors='ignore')
+			                             project=context.project,
+			                             errors='ignore')
 			if workfile:
-				# Should maybe offer saving snapshot at this point
+				# TODO: offer saving snapshot at this point
 				pass
 			else:
 				self.register_file(filepath, context, 'register_existing_file',
@@ -245,10 +245,8 @@ class CommandManager(QtCore.QObject):
 		# todo: Command should have signal that is connected to
 		# CommandManager.something_happened.emit; dont use result from execute method
 		#if result is False:
-		joju_hack = (qshot.USERNAME in ('jo','joju')\
-		             and operation=='integrator_open_file')
 		if result:
-			if joju_hack:
+			if qshot.DEV and not MAYA and operation=='integrator_open_file':
 				# CURRENT_FILE is a hack used while debugging, to pretend that
 				# selected file is loaded in Maya
 				import __main__
@@ -256,15 +254,8 @@ class CommandManager(QtCore.QObject):
 			self.something_happened.emit(operation, {'filepath':filepath,
 			                                         'context':context,
 			                                         'command': command})
-
-			return
-		elif result is False:
-			return
-##			self.something_happened.emit(operation, {'filepath':filepath,
-##						                             'context':context,
-##						                             'command': command})
-		else:
-			raise ValueError('%s excute method returned None' % self._commands[operation])
+		elif result is None:
+			raise ValueError('%s execute method returned None' % self._commands[operation])
 
 
 	def integrator_open_file(self, filepath, context):
@@ -919,8 +910,8 @@ def enabled_actions(projectfile, context):
 		                    'integrator_save_as'])
 			enabled.append('integrator_create_file')
 
-	if MAYA and p.sceneName() != context.filepath:
-			enabled.append('integrator_save_as')
+	if  qshot.DEV or (MAYA and p.sceneName() != context.filepath):
+		enabled.append('integrator_save_as')
 
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']

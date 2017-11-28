@@ -166,8 +166,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				self.pixmap = mayagui.grabWindow()
 				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 2')
 			else:
-				import qshot.apps.published.publish_scratch as publish_scratch
-				reload(publish_scratch)
+				import qshot.apps.snapshot.screengrab as screengrab
 				self._snapfile = publish_scratch.snap(step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
 		else:

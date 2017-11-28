@@ -32,7 +32,6 @@ import qshot.lib.helpers as h
 _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
-
 class PublishApp(qshot.core.application.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32x'
 	__version__ = __version__

@@ -10,6 +10,7 @@ if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
 
+import qshot
 import qshot.core.application
 import qshot.lib.refresh
 import qshot.qt
@@ -18,8 +19,6 @@ import published_window
 import application
 import actions
 import overrides
-
-
 
 def launch(parent=None):
 	if not qshot.gui.misc.test_database_connection('noparent'):
@@ -116,8 +115,37 @@ def reload_app(current):
 
 	return appi
 
-if __name__=='__main__':
+def _main():
 	appi, gui = launch()
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
-	sys.exit(_qapp.exec_())
+	if 'coverage' in sys.argv:
+		_qapp.exec_()
+	else:
+		sys.exit(_qapp.exec_())
+
+if __name__=='__main__':
+	args  = sys.argv[1:]
+	if 'profile' in args or 'snake' in sys.argv:
+		if 'profile' in args or 'snake' in args:
+			import cProfile
+			cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
+			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+	elif 'coverage' in sys.argv:
+		from qshot import Path
+		import coverage
+		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		print 'Run with coverage'
+		cov.start()
+
+	_main()
+
+	if 'coverage' in sys.argv:
+		print 'Writing coverage report'
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()

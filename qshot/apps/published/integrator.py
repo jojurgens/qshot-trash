@@ -105,32 +105,6 @@ class SceneOperation(object):
 		self._log.debug("execute('{operation}', '{filepath}', {context})".format(**locals()))
 		# /tank
 		filepath = Path(filepath).fslash
-		#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
-
-##		if operation == "current_path":
-##			return self.current_path(filepath, context)
-##
-##		elif operation == "integrator_open_file":
-##			return self.integrator_open_file(filepath, context)
-##
-##		elif operation == 'save_file':
-##			return self.save_file(filepath, context)
-##
-##		elif operation == 'integrator_create_file':
-##			return self.integrator_create_file(filepath, context)
-##
-##		elif operation == 'integrator_load_reference':
-##			return self.integrator_load_reference(filepath, context)
-##
-##		elif operation == 'integrator_unload_reference':
-##			return self.integrator_unload_reference(filepath, context)
-##
-##		elif operation == 'integrator_remove_reference':
-##			return self.integrator_remove_reference(filepath, context)
-##
-##		elif operation == 'integrator_import_file':
-##			return self.integrator_import_file(filepath, context)
-
 		if operation in ('integrator_reference_file',
 		                 'integrator_reference_default',
 		                 'integrator_reference_workfile',
@@ -332,7 +306,10 @@ class SceneOperation(object):
 		elif PYTHON:
 			# This has no effect in standalone Python.... though could probably
 			# implement that we COPY the source file instead of doing Save As
-			return True
+			if qshot.DEV:
+				import __main__
+				Path(__main__.CURRENT_FILE).copy(targetpath)
+				return True
 		raise NotImplementedError('save')
 
 
