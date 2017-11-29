@@ -208,7 +208,6 @@ class NothingFoundError(QshotError):
 class QueryRefactorError(QshotError):
 	pass
 
-
 _DIE_ON_ALL  = USERNAME in ('jo','joju')
 _DIE_ON_ALL2 = USERNAME in ('jo','joju')
 def catch_errors(func):

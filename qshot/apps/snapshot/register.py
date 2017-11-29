@@ -425,6 +425,7 @@ class RegisterDb(object):
 			                        'id':   self._project['id']}
 
 		if self._entity:
+			metadata['entity']['id'] = self._entity['id']
 			metadata['link_type'] = self._entity['entity_type']
 			metadata['link_code'] = self._entity['code']
 
