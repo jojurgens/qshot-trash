@@ -16,3 +16,11 @@ ASSTOOL_TEST = True
 MULTI_GROUPING = False
 
 DONT_PAINT_WHILE_MOUSE_DOWN = [] # ['tasksX', 'doc']
+
+DEBUG_SETTINGS = {
+    'rollbar': True,
+    'sentry': False,
+    'print_caught_exceptions': True,
+    'raise_caught_exceptions': False,
+    'raise_swallowed_exceptions': False
+}

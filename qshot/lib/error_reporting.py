@@ -1,0 +1,214 @@
+import os, sys
+import warnings
+import traceback
+# ophWERgaa0jbbWqt4lv8
+
+class ErrorLogger(object):
+	"""
+	RollBar is an online error logging error tracking tool, that Qvisten currently
+	has a subscription to. We can use this to log errors and messages from any program.
+
+	Support for other loggers may be added in the future
+
+	This class is a simplified version of Qshot's RollBar implementation.
+	This does not replace sys.excepthook, and allows multiple instances with
+	different names. Feel free to roll your own (ha!) if yuo dont't wanna depend
+	on the Qshot version.
+	"""
+	_rollbar = None
+	_shared_state = {}
+	_ROLLBAR_ACCESS_TOKEN = {
+	    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
+	    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb'
+	}
+
+	def __init__(self, environment='qshot', suppress_reinit_warning=False):
+		self.__dict__ = self._shared_state
+		if not self._shared_state:
+			self.environment = environment
+			self.rollbar = None
+		if environment != self.environment and not suppress_reinit_warning:
+			warnings.warn("Rollbar has already been initialized with environment '%s'" % self.environment)
+
+	def _connect(self):
+		if self.rollbar:
+			return
+		if any([self.environment.startswith(x) for x in ('maya','nuke','qscripts')]):
+			token = self._ROLLBAR_ACCESS_TOKEN['qscripts']
+		else:
+			token = self._ROLLBAR_ACCESS_TOKEN['qshot']
+
+		import qshot
+		if qshot.ROOT_EXTERNAL not in sys.path:
+			sys.path.append(qshot.ROOT_EXTERNAL)
+
+		import rollbar
+		rollbar.init(token, self.environment)
+		self.rollbar = rollbar
+
+	def attach_rollbar(self, swallow_stdout=False):
+		if self._rollbar is False:
+			raise RuntimeError("Rollbar wasn't inited correctly")
+		if self.__class__._original_sys_stdout:
+			raise RuntimeError('Rollbar already attached')
+
+		if swallow_stdout:
+			# FIXME: No point to this happening here, should probably remove
+			import qshot.lib.debug as debug
+			debug.swallow_stdout()
+
+		sys.excepthook = lambda *x: self.report_rollbar_exception(x, print_=True)
+
+
+	def report_exception(self, exc_info=None, extra_data=None, request=None,
+                         payload_data=None, level=None, print_=False):
+		"""
+		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+		Args:
+		    exc_info (str): Optional, should be the result of calling sys.exc_info().
+			    If omitted, sys.exc_info() will be called here.
+		    request (object): Optional, a WebOb or Werkzeug-based request object.
+		    extra_data (dict): Optional, will be included in the 'custom' section of the payload
+		    payload_data (dict): Optional, dict that will override values in the final payload
+		        (e.g. 'level' or 'fingerprint')
+		::
+
+		    logger = ErrorLogger('Test')
+		    try:
+		        do_something()
+		    except:
+		        logger.report_exception()
+		"""
+		if not self.rollbar:
+			self._connect()
+		if print_:
+			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
+		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		return result
+
+
+	def report_message(self, message, level='info', extra_data=None,
+                       request=None, payload_data=None, return_all_data=False):
+		"""
+		Reports an arbitrary string message to Rollbar.
+
+		Args:
+		   message (str): the string body of the message
+		   level (str): level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+		   request: Optional, the request object for the context of the message
+		   extra_data: Optional, dictionary of params to include with the message. 'body' is reserved.
+		   payload_data: Optional, param names to pass in the 'data' level of the payload; overrides defaults.
+		::
+		   logger = ErrorLogger('Test')
+		   logger.report_message('Hey there, Boogie Bear', level='info')
+		"""
+		if not self.rollbar:
+			self._connect()
+		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		return result
+	send_message = report_message
+
+def simple_traceback(): # also in lib.debug - probably belongs here
+	import traceback
+	etype, value, tb = sys.exc_info()
+	tbstack = traceback.extract_tb(tb)
+	##traceback.format_list( tbstack[1:] ) + traceback.format_exception_only(etype, value)
+	##traceback.print_tb(tb)
+
+	simpletrace = []
+	for x in tbstack: # x = tb[0]
+		if not any([txt in x[0] for txt in('Wing IDE', 'wingide',
+		                                   'error_reporting.py')]):
+			filename = os.path.split(x[0])[-1].replace('.py','')
+			simpletrace.append('{filename} line {line}: {func} - `{text}`'
+				               .format(filename=x[0], line=x[1], func=x[2], text=x[3]))
+	return simpletrace
+
+def catch_errors(func):
+	"""Decorator. Print and report an error and keep on truckin' without raising the error.
+
+	By default, when exceptions occur in decorated functions,
+	the traceback is printed and the error is passed to ErrorLogger.report_exception().
+
+	if `qshot.config.DEBUG_SETTINGS['raise_caught_exceptions']` is True, the
+	exception will be raised. This is recommended for dev environments.
+	"""
+	def catch_errors_wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as e:
+			from qshot.config import DEBUG_SETTINGS
+			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
+				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+				logger.report_exception()
+
+			if DEBUG_SETTINGS['raise_caught_exceptions']:
+				raise type(e), e, sys.exc_info()[2]
+			elif DEBUG_SETTINGS['print_caught_exceptions']:
+				print '-' * 100
+				print '# **Caught error:**\n #',
+				trace = simple_traceback()
+				if trace:
+					print '\n# '.join(trace)
+
+				etype, value, tb = sys.exc_info()
+				print '# %s' + traceback.format_exception_only(etype, value)[-1].strip()
+				print '-' * 100
+			return
+		return res
+	return catch_errors_wrapper
+
+class CatchErrorContext():
+	def __init__(self, message='', return_value=None):
+		self.message = message
+		self.return_value = return_value
+
+	def __enter__(self):
+		pass
+
+	def __exit__(self, exc_type, exc_val, traceback):
+		if exc_type is not None:
+			logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+			x = logger.report_exception()
+
+			if self.message:
+				print self.message
+			if self.return_value:
+				return self.return_value
+
+if __name__=='__main__':
+	@catch_errors
+	def make_mistake():
+		decorator_fail()
+
+	def do_nice_thing():
+		pass
+
+	def context_fail1():
+		context_fail2()
+
+	def context_fail2():
+		this_will_fail()
+
+	make_mistake()
+
+	with CatchErrorContext(message='oh darn', return_value=123):
+		result = do_nice_thing()
+		assert result==None
+	with CatchErrorContext(message='oh darn', return_value=123):
+		result2 = context_fail1()
+		assert result2 == 123
+
+##if __name__=='__main__':
+##	logger = ErrorLogger('Test')
+##	logger = ErrorLogger('Pung')
+##	try:
+##		FUNKY_BANANA()
+##	except:
+##		logger.report_exception()
+##
+##	try:
+##		UGLY_WATER()
+##	except:
+##		logger.report_exception()
