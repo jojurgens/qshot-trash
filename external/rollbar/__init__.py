@@ -1,9 +1,11 @@
 """
 Plugin for Pyramid apps to submit errors to Rollbar
 """
-__version__ = '0.9.9'
+from __future__ import absolute_import
+from __future__ import unicode_literals
 
 import copy
+import functools
 import inspect
 import json
 import logging
@@ -14,25 +16,24 @@ import threading
 import time
 import traceback
 import types
-import urllib
 import uuid
 import wsgiref.util
 
 import requests
+import six
+
+from rollbar.lib import dict_merge, parse_qs, text, transport, urljoin, iteritems
+
+__version__ = '0.13.17'
+__log_name__ = 'rollbar'
+log = logging.getLogger(__log_name__)
 
 try:
-    # Python 3
-    import urllib.parse as urlparse
-    from urllib.parse import urlencode
-    import reprlib
-    string_types = (str, bytes)
+    # 2.x
+    import Queue as queue
 except ImportError:
-    # Python 2
-    import urlparse
-    from urllib import urlencode
-    import repr as reprlib
-    string_types = types.StringTypes
-
+    # 3.x
+    import queue
 
 # import request objects from various frameworks, if available
 try:
@@ -61,12 +62,12 @@ else:
 
 try:
     from werkzeug.wrappers import Request as WerkzeugRequest
-except ImportError:
+except (ImportError, SyntaxError):
     WerkzeugRequest = None
 
 try:
     from werkzeug.local import LocalProxy as WerkzeugLocalProxy
-except ImportError:
+except (ImportError, SyntaxError):
     WerkzeugLocalProxy = None
 
 try:
@@ -84,16 +85,48 @@ try:
 except ImportError:
     AppEngineFetch = None
 
+
+def passthrough_decorator(func):
+    def wrap(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrap
+
 try:
     from tornado.gen import coroutine as tornado_coroutine
     from tornado.httpclient import AsyncHTTPClient as TornadoAsyncHTTPClient
 except ImportError:
-    def tornado_coroutine(func):
-        def wrap(*args, **kwargs):
-            return func(*args, **kwargs)
-        return wrap
-
+    tornado_coroutine = passthrough_decorator
     TornadoAsyncHTTPClient = None
+
+try:
+    import treq
+    from twisted.python import log as twisted_log
+
+    def log_handler(event):
+        """
+        Default uncaught error handler
+        """
+        try:
+            if not event.get('isError') or 'failure' not in event:
+                return
+
+            err = event['failure']
+
+            # Don't report Rollbar internal errors to ourselves
+            if issubclass(err.type, ApiException):
+                log.error('Rollbar internal error: %s', err.value)
+            else:
+                report_exc_info((err.type, err.value, err.getTracebackObject()))
+        except:
+            log.exception('Error while reporting to Rollbar')
+
+    # Add Rollbar as a log handler which will report uncaught errors
+    twisted_log.addObserver(log_handler)
+
+
+except ImportError:
+    treq = None
+
 
 def get_request():
     """
@@ -149,26 +182,24 @@ def _get_pylons_request():
 
 BASE_DATA_HOOK = None
 
-log = logging.getLogger(__name__)
-
 agent_log = None
 
 VERSION = __version__
 DEFAULT_ENDPOINT = 'https://api.rollbar.com/api/1/'
 DEFAULT_TIMEOUT = 3
 
-# jj - increase sizes of logged data
 DEFAULT_LOCALS_SIZES = {
-    'maxdict': 20,
-    'maxarray': 20,
-    'maxlist': 20,
-    'maxtuple': 20,
-    'maxset': 20,
-    'maxfrozenset': 20,
-    'maxdeque': 20,
-    'maxstring': 200,
+    'maxlevel': 5,
+    'maxdict': 10,
+    'maxlist': 10,
+    'maxtuple': 10,
+    'maxset': 10,
+    'maxfrozenset': 10,
+    'maxdeque': 10,
+    'maxarray': 10,
+    'maxstring': 100,
     'maxlong': 40,
-    'maxother': 200,
+    'maxother': 100,
 }
 
 # configuration settings
@@ -181,30 +212,61 @@ SETTINGS = {
     'root': None,  # root path to your code
     'branch': None,  # git branch name
     'code_version': None,
-    'handler': 'thread',  # 'blocking', 'thread', 'agent', 'tornado' or 'gae'
+    'handler': 'thread',  # 'blocking', 'thread', 'agent', 'tornado', 'gae' or 'twisted'
     'endpoint': DEFAULT_ENDPOINT,
     'timeout': DEFAULT_TIMEOUT,
     'agent.log_file': 'log.rollbar',
-    'scrub_fields': ['passwd', 'password', 'secret', 'confirm_password', 'password_confirmation'],
+    'scrub_fields': [
+        'pw',
+        'passwd',
+        'password',
+        'secret',
+        'confirm_password',
+        'confirmPassword',
+        'password_confirmation',
+        'passwordConfirmation',
+        'access_token',
+        'accessToken',
+        'auth',
+        'authentication',
+    ],
+    'url_fields': ['url', 'link', 'href'],
     'notifier': {
         'name': 'pyrollbar',
         'version': VERSION
-        },
+    },
     'allow_logging_basic_config': True,  # set to False to avoid a call to logging.basicConfig()
     'locals': {
         'enabled': True,
-        'sizes': DEFAULT_LOCALS_SIZES
-        },
-    'verify_https': True
+        'safe_repr': True,
+        'scrub_varargs': True,
+        'sizes': DEFAULT_LOCALS_SIZES,
+        'whitelisted_types': []
+    },
+    'verify_https': True,
+    'shortener_keys': [],
+    'suppress_reinit_warning': False,
 }
 
+_CURRENT_LAMBDA_CONTEXT = None
+
 # Set in init()
-_repr = None
+_transforms = []
+_serialize_transform = None
 
 _initialized = False
 
 # Do not call repr() on these types while gathering local variables
 blacklisted_local_types = []
+
+from rollbar.lib.transforms.scrub_redact import REDACT_REF
+
+from rollbar.lib import transforms
+from rollbar.lib.transforms.scrub import ScrubTransform
+from rollbar.lib.transforms.scruburl import ScrubUrlTransform
+from rollbar.lib.transforms.scrub_redact import ScrubRedactTransform
+from rollbar.lib.transforms.serializable import SerializableTransform
+from rollbar.lib.transforms.shortener import ShortenerTransform
 
 
 ## public api
@@ -221,26 +283,88 @@ def init(access_token, environment='production', **kw):
                  'staging', 'yourname'
     **kw: provided keyword arguments will override keys in SETTINGS.
     """
-    global SETTINGS, agent_log, _initialized, _repr
+    global SETTINGS, agent_log, _initialized, _transforms, _serialize_transform, _threads
 
-    if not _initialized:
-        _initialized = True
+    if _initialized:
+        # NOTE: Temp solution to not being able to re-init.
+        # New versions of pyrollbar will support re-initialization
+        # via the (not-yet-implemented) configure() method.
+        ##if not SETTINGS.get('suppress_reinit_warning'):
+        ##    log.warning('Rollbar already initialized. Ignoring re-init.')
+        return
 
-        SETTINGS['access_token'] = access_token
-        SETTINGS['environment'] = environment
+    SETTINGS['access_token'] = access_token
+    SETTINGS['environment'] = environment
 
-        # Merge the extra config settings into SETTINGS
-        SETTINGS = dict_merge(SETTINGS, kw)
+    # Merge the extra config settings into SETTINGS
+    SETTINGS = dict_merge(SETTINGS, kw)
 
-        if SETTINGS.get('allow_logging_basic_config'):
-            logging.basicConfig()
+    if SETTINGS.get('allow_logging_basic_config'):
+        logging.basicConfig()
 
-        if SETTINGS.get('handler') == 'agent':
-            agent_log = _create_agent_log()
+    if SETTINGS.get('handler') == 'agent':
+        agent_log = _create_agent_log()
 
-        _repr = reprlib.Repr()
-        for name, size in SETTINGS['locals']['sizes'].items():
-            setattr(_repr, name, size)
+    # We will perform these transforms in order:
+    # 1. Serialize the payload to be all python built-in objects
+    # 2. Scrub the payloads based on the key suffixes in SETTINGS['scrub_fields']
+    # 3. Scrub URLs in the payload for keys that end with 'url'
+    # 4. Optional - If local variable gathering is enabled, transform the
+    #       trace frame values using the ShortReprTransform.
+    _serialize_transform = SerializableTransform(safe_repr=SETTINGS['locals']['safe_repr'],
+                                                 whitelist_types=SETTINGS['locals']['whitelisted_types'])
+    _transforms = [
+        ScrubRedactTransform(),
+        _serialize_transform,
+        ScrubTransform(suffixes=[(field,) for field in SETTINGS['scrub_fields']], redact_char='*'),
+        ScrubUrlTransform(suffixes=[(field,) for field in SETTINGS['url_fields']], params_to_scrub=SETTINGS['scrub_fields'])
+    ]
+
+    # A list of key prefixes to apply our shortener transform to. The request
+    # being included in the body key is old behavior and is being retained for
+    # backwards compatibility.
+    shortener_keys = [
+        ('request', 'POST'),
+        ('request', 'json'),
+        ('body', 'request', 'POST'),
+        ('body', 'request', 'json'),
+    ]
+
+    if SETTINGS['locals']['enabled']:
+        shortener_keys.append(('body', 'trace', 'frames', '*', 'code'))
+        shortener_keys.append(('body', 'trace', 'frames', '*', 'args', '*'))
+        shortener_keys.append(('body', 'trace', 'frames', '*', 'kwargs', '*'))
+        shortener_keys.append(('body', 'trace', 'frames', '*', 'locals', '*'))
+
+    shortener_keys.extend(SETTINGS['shortener_keys'])
+
+    shortener = ShortenerTransform(safe_repr=SETTINGS['locals']['safe_repr'],
+                                   keys=shortener_keys,
+                                   **SETTINGS['locals']['sizes'])
+    _transforms.append(shortener)
+
+    _threads = queue.Queue()
+
+    _initialized = True
+
+
+def lambda_function(f):
+    """
+    Decorator for making error handling on AWS Lambda easier
+    """
+    @functools.wraps(f)
+    def wrapper(event, context):
+        global _CURRENT_LAMBDA_CONTEXT
+        _CURRENT_LAMBDA_CONTEXT = context
+        try:
+            result = f(event, context)
+            return wait(lambda: result)
+        except:
+            cls, exc, trace = sys.exc_info()
+            report_exc_info((cls, exc, trace.tb_next))
+            wait()
+            raise
+    return wrapper
 
 
 def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=None, level=None, **kw):
@@ -287,7 +411,7 @@ def report_message(message, level='error', request=None, extra_data=None, payloa
         log.exception("Exception while reporting message to Rollbar. %r", e)
 
 
-def send_payload(payload):
+def send_payload(payload, access_token):
     """
     Sends a payload object, (the result of calling _build_payload()).
     Uses the configured handler from SETTINGS['handler']
@@ -297,26 +421,33 @@ def send_payload(payload):
     - 'thread': starts a single-use thread that will call _send_payload(). returns immediately.
     - 'agent': writes to a log file to be processed by rollbar-agent
     - 'tornado': calls _send_payload_tornado() (which makes an async HTTP request using tornado's AsyncHTTPClient)
+    - 'gae': calls _send_payload_appengine() (which makes a blocking call to Google App Engine)
+    - 'twisted': calls _send_payload_twisted() (which makes an async HTTP reqeust using Twisted and Treq)
     """
     handler = SETTINGS.get('handler')
     if handler == 'blocking':
-        _send_payload(payload)
+        _send_payload(payload, access_token)
     elif handler == 'agent':
-        payload = ErrorIgnoringJSONEncoder().encode(payload)
         agent_log.error(payload)
     elif handler == 'tornado':
         if TornadoAsyncHTTPClient is None:
             log.error('Unable to find tornado')
             return
-        _send_payload_tornado(payload)
+        _send_payload_tornado(payload, access_token)
     elif handler == 'gae':
         if AppEngineFetch is None:
             log.error('Unable to find AppEngine URLFetch module')
             return
-        _send_payload_appengine(payload)
+        _send_payload_appengine(payload, access_token)
+    elif handler == 'twisted':
+        if treq is None:
+            log.error('Unable to find Treq')
+            return
+        _send_payload_twisted(payload, access_token)
     else:
         # default to 'thread'
-        thread = threading.Thread(target=_send_payload, args=(payload,))
+        thread = threading.Thread(target=_send_payload, args=(payload, access_token))
+        _threads.put(thread)
         thread.start()
 
 
@@ -345,6 +476,12 @@ def search_items(title, return_fields=None, access_token=None, endpoint=None, **
                     access_token=access_token,
                     endpoint=endpoint,
                     **search_fields)
+
+
+def wait(f=None):
+    _threads.join()
+    if f is not None:
+        return f()
 
 
 class ApiException(Exception):
@@ -413,28 +550,20 @@ class PagedResult(Result):
 
 ## internal functions
 
-# Python 2.x and 3.x compatible string test
-try:
-    isinstance('', basestring)
-    def isstr(s):
-        return isinstance(s, basestring)
-except NameError:
-    def isstr(s):
-        return isinstance(s, str)
-
 
 def _resolve_exception_class(idx, filter):
     cls, level = filter
-    if isstr(cls):
+    if isinstance(cls, six.string_types):
         # Lazily resolve class name
         parts = cls.split('.')
-        module = ".".join(parts[:-1])
+        module = '.'.join(parts[:-1])
         if module in sys.modules and hasattr(sys.modules[module], parts[-1]):
             cls = getattr(sys.modules[module], parts[-1])
             SETTINGS['exception_level_filters'][idx] = (cls, level)
         else:
             cls = None
     return cls, level
+
 
 def _filtered_level(exception):
     for i, filter in enumerate(SETTINGS['exception_level_filters']):
@@ -490,40 +619,75 @@ def _report_exc_info(exc_info, request, extra_data, payload_data, level=None):
     if level:
         data['level'] = level
 
-    # exception info
-    # most recent call last
-    raw_frames = traceback.extract_tb(trace)
-    frames = [{'filename': f[0], 'lineno': f[1], 'method': f[2], 'code': f[3]} for f in raw_frames]
+    # walk the trace chain to collect cause and context exceptions
+    trace_chain = _walk_trace_chain(cls, exc, trace)
 
-    data['body'] = {
-        'trace': {
-            'frames': frames,
-            'exception': {
-                'class': cls.__name__,
-                'message': _to_str(exc),
-            }
+    extra_trace_data = None
+    if len(trace_chain) > 1:
+        data['body'] = {
+            'trace_chain': trace_chain
         }
-    }
+        if payload_data and ('body' in payload_data) and ('trace' in payload_data['body']):
+            extra_trace_data = payload_data['body']['trace']
+            del payload_data['body']['trace']
+    else:
+        data['body'] = {
+            'trace': trace_chain[0]
+        }
 
     if extra_data:
-        extra_data = _scrub_obj(extra_data)
-        if isinstance(extra_data, dict):
-            data['custom'] = extra_data
-        else:
-            data['custom'] = {'value': extra_data}
+        extra_data = extra_data
+        if not isinstance(extra_data, dict):
+            extra_data = {'value': extra_data}
+        if extra_trace_data:
+            extra_data = dict_merge(extra_data, extra_trace_data)
+        data['custom'] = extra_data
+    if extra_trace_data and not extra_data:
+        data['custom'] = extra_trace_data
 
-    _add_locals_data(data, exc_info)
     _add_request_data(data, request)
     _add_person_data(data, request)
+    _add_lambda_context_data(data)
     data['server'] = _build_server_data()
 
     if payload_data:
         data = dict_merge(data, payload_data)
 
     payload = _build_payload(data)
-    send_payload(payload)
+    send_payload(payload, data.get('access_token'))
 
     return data['uuid']
+
+
+def _walk_trace_chain(cls, exc, trace):
+    trace_chain = [_trace_data(cls, exc, trace)]
+
+    while True:
+        exc = getattr(exc, '__cause__', None) or getattr(exc, '__context__', None)
+        if not exc:
+            break
+        trace_chain.append(_trace_data(type(exc), exc, getattr(exc, '__traceback__', None)))
+
+    return trace_chain
+
+
+def _trace_data(cls, exc, trace):
+    # exception info
+    # most recent call last
+    raw_frames = traceback.extract_tb(trace)
+    frames = [{'filename': f[0], 'lineno': f[1], 'method': f[2], 'code': f[3]} for f in raw_frames]
+
+    trace_data = {
+        'frames': frames,
+        'exception': {
+            'class': getattr(cls, '__name__', cls.__class__.__name__),
+            'message': text(exc),
+        }
+    }
+
+    _add_locals_data(trace_data, (cls, exc, trace))
+
+    return trace_data
 
 
 def _report_message(message, level, request, extra_data, payload_data):
@@ -543,18 +707,19 @@ def _report_message(message, level, request, extra_data, payload_data):
     }
 
     if extra_data:
-        extra_data = _scrub_obj(extra_data)
+        extra_data = extra_data
         data['body']['message'].update(extra_data)
 
     _add_request_data(data, request)
     _add_person_data(data, request)
+    _add_lambda_context_data(data)
     data['server'] = _build_server_data()
 
     if payload_data:
         data = dict_merge(data, payload_data)
 
     payload = _build_payload(data)
-    send_payload(payload)
+    send_payload(payload, data.get('access_token'))
 
     return data['uuid']
 
@@ -563,6 +728,10 @@ def _check_config():
     if not SETTINGS.get('enabled'):
         log.info("pyrollbar: Not reporting because rollbar is disabled.")
         return False
+
+    # skip access token check for the agent handler
+    if SETTINGS.get('handler') == 'agent':
+        return True
 
     # make sure we have an access_token
     if not SETTINGS.get('access_token'):
@@ -579,7 +748,7 @@ def _build_base_data(request, level='error'):
         'level': level,
         'language': 'python %s' % '.'.join(str(x) for x in sys.version_info[:3]),
         'notifier': SETTINGS['notifier'],
-        'uuid': str(uuid.uuid4()),
+        'uuid': text(uuid.uuid4()),
     }
 
     if SETTINGS.get('code_version'):
@@ -595,7 +764,7 @@ def _add_person_data(data, request):
     try:
         person_data = _build_person_data(request)
     except Exception as e:
-        log.exception("Exception while building person data for Rollbar paylooad: %r", e)
+        log.exception("Exception while building person data for Rollbar payload: %r", e)
     else:
         if person_data:
             data['person'] = person_data
@@ -633,9 +802,9 @@ def _build_person_data(request):
         else:
             retval = {}
             if getattr(user, 'id', None):
-                retval['id'] = str(user.id)
+                retval['id'] = text(user.id)
             elif getattr(user, 'user_id', None):
-                retval['id'] = str(user.user_id)
+                retval['id'] = text(user.user_id)
 
             # id is required, so only include username/email if we have an id
             if retval.get('id'):
@@ -654,7 +823,7 @@ def _build_person_data(request):
 
         if not user_id:
             return None
-        return {'id': str(user_id)}
+        return {'id': text(user_id)}
 
 
 def _get_func_from_frame(frame):
@@ -669,11 +838,21 @@ def _get_func_from_frame(frame):
     return func
 
 
-def _add_locals_data(data, exc_info):
+def _flatten_nested_lists(l):
+    ret = []
+    for x in l:
+        if isinstance(x, list):
+            ret.extend(_flatten_nested_lists(x))
+        else:
+            ret.append(x)
+    return ret
+
+
+def _add_locals_data(trace_data, exc_info):
     if not SETTINGS['locals']['enabled']:
         return
 
-    frames = data['body']['trace']['frames']
+    frames = trace_data['frames']
 
     cur_tb = exc_info[2]
     frame_num = 0
@@ -691,71 +870,100 @@ def _add_locals_data(data, exc_info):
             frame_num += 1
             continue
 
-        # Create placeholders for args/kwargs/locals
-        args = []
-        kw = {}
+        # Create placeholders for argspec/varargspec/keywordspec/locals
+        argspec = None
+        varargspec = None
+        keywordspec = None
         _locals = {}
 
         try:
             arginfo = inspect.getargvalues(tb_frame)
-            local_vars = arginfo.locals
-            argspec = None
-
-            func = _get_func_from_frame(tb_frame)
-            if func:
-                if inspect.isfunction(func) or inspect.ismethod(func):
-                    argspec = inspect.getargspec(func)
-                elif inspect.isclass(func):
-                    init_func = getattr(func, '__init__', None)
-                    if init_func:
-                        argspec = inspect.getargspec(init_func)
-
-            # Fill in all of the named args
-            for named_arg in arginfo.args:
-                args.append(_local_repr(local_vars[named_arg]))
-
-            # Add any varargs
-            if arginfo.varargs is not None:
-                args.extend(map(_local_repr, local_vars[arginfo.varargs]))
-
-            # Fill in all of the kwargs
-            if arginfo.keywords is not None:
-                kw.update(dict((k, _local_repr(v)) for k, v in local_vars[arginfo.keywords].items()))
-
-            if argspec and argspec.defaults:
-                # Put any of the args that have defaults into kwargs
-                num_defaults = len(argspec.defaults)
-                if num_defaults:
-                    # The last len(argspec.defaults) args in arginfo.args should be added
-                    # to kwargs and removed from args
-                    kw.update(dict(zip(arginfo.args[-num_defaults:], args[-num_defaults:])))
-                    args = args[:-num_defaults]
 
             # Optionally fill in locals for this frame
-            if local_vars and _check_add_locals(cur_frame, frame_num, num_frames):
+            if arginfo.locals and _check_add_locals(cur_frame, frame_num, num_frames):
+                # Get all of the named args
+                #
+                # args can be a nested list of args in the case where there
+                # are anonymous tuple args provided.
+                # e.g. in Python 2 you can:
+                #   def func((x, (a, b), z)):
+                #       return x + a + b + z
+                #
+                #   func((1, (1, 2), 3))
+                argspec = _flatten_nested_lists(arginfo.args)
+
+                if arginfo.varargs is not None:
+                    varargspec = arginfo.varargs
+                    if SETTINGS['locals']['scrub_varargs']:
+                        temp_varargs = list(arginfo.locals[varargspec])
+                        for i, arg in enumerate(temp_varargs):
+                            temp_varargs[i] = REDACT_REF
+
+                        arginfo.locals[varargspec] = tuple(temp_varargs)
+
+                if arginfo.keywords is not None:
+                    keywordspec = arginfo.keywords
+
+                _locals.update(arginfo.locals.items())
+
+
                 try:
                     # jj
                     extract_more_debug_data(local_vars)
                 except Exception as err:
                     _locals
-                _locals.update(dict((k, _local_repr(v)) for k, v in local_vars.items()))
 
-                
-
-            args = _scrub_obj(args)
-            kw = _scrub_obj(kw)
-            _locals = _scrub_obj(_locals)
-
-        except Exception as e:
+        except Exception:
             log.exception('Error while extracting arguments from frame. Ignoring.')
 
-        if args:
-            cur_frame['args'] = args
-        if kw:
-            cur_frame['kwargs'] = kw
+        # Finally, serialize each arg/kwarg/local separately so that we only report
+        # CircularReferences for each variable, instead of for the entire payload
+        # as would be the case if we serialized that payload in one-shot.
+        if argspec:
+            cur_frame['argspec'] = argspec
+        if varargspec:
+            cur_frame['varargspec'] = varargspec
+        if keywordspec:
+            cur_frame['keywordspec'] = keywordspec
         if _locals:
-            cur_frame['locals'] = _locals
+            cur_frame['locals'] = dict((k, _serialize_frame_data(v)) for k, v in iteritems(_locals))
+
         frame_num += 1
+
+
+def _serialize_frame_data(data):
+    for transform in (ScrubRedactTransform(), _serialize_transform):
+        data = transforms.transform(data, transform)
+
+    return data
+
+
+def _add_lambda_context_data(data):
+    """
+    Attempts to add information from the lambda context if it exists
+    """
+    global _CURRENT_LAMBDA_CONTEXT
+    context = _CURRENT_LAMBDA_CONTEXT
+    if context is None:
+        return
+    try:
+        lambda_data = {
+            'lambda': {
+                'remaining_time_in_millis': context.get_remaining_time_in_millis(),
+                'function_name': context.function_name,
+                'function_version': context.function_version,
+                'arn': context.invoked_function_arn,
+                'request_id': context.aws_request_id,
+            }
+        }
+        if 'custom' in data:
+            data['custom'] = dict_merge(data['custom'], lambda_data)
+        else:
+            data['custom'] = lambda_data
+    except Exception as e:
+        log.exception("Exception while adding lambda context data: %r", e)
+    finally:
+        _CURRENT_LAMBDA_CONTEXT = None
 
 
 def _add_request_data(data, request):
@@ -764,7 +972,6 @@ def _add_request_data(data, request):
     """
     try:
         request_data = _build_request_data(request)
-        request_data = _scrub_request_data(request_data)
     except Exception as e:
         log.exception("Exception while building request_data for Rollbar payload: %r", e)
     else:
@@ -805,7 +1012,10 @@ def _build_request_data(request):
         return _build_werkzeug_request_data(request)
 
     if WerkzeugLocalProxy and isinstance(request, WerkzeugLocalProxy):
-        actual_request = request._get_current_object()
+        try:
+            actual_request = request._get_current_object()
+        except RuntimeError:
+            return None
         return _build_werkzeug_request_data(actual_request)
 
     # tornado
@@ -823,123 +1033,18 @@ def _build_request_data(request):
     return None
 
 
-def _scrub_request_data(request_data):
-    """
-    Scrubs out sensitive information out of request data
-    """
-    if request_data:
-        for field in ['POST', 'GET', 'headers']:
-            if request_data.get(field):
-                request_data[field] = _scrub_obj(request_data[field])
-
-        if request_data.get('url'):
-            request_data['url'] = _scrub_request_url(request_data['url'])
-
-    return request_data
-
-
-def _scrub_request_url(url_string):
-    url = urlparse.urlparse(url_string)
-    qs_params = urlparse.parse_qs(url.query)
-
-    # use dash for replacement character so it looks better since it wont be url escaped
-    scrubbed_qs_params = _scrub_obj(qs_params, replacement_character='-')
-
-    # Make sure the keys and values are all utf8-encoded strings
-    scrubbed_qs_params = dict((_to_str(k), list(map(_to_str, v))) for k, v in scrubbed_qs_params.items())
-    scrubbed_qs = urlencode(scrubbed_qs_params, doseq=True)
-
-    scrubbed_url = (url.scheme, url.netloc, url.path, url.params, scrubbed_qs, url.fragment)
-    scrubbed_url_string = urlparse.urlunparse(scrubbed_url)
-
-    return scrubbed_url_string
-
-
-def _scrub_obj(obj, replacement_character='*'):
-    """
-    Given an object, (e.g. dict/list/string) return the same object with sensitive
-    data scrubbed out, (replaced with asterisks.)
-
-    Fields to scrub out are defined in SETTINGS['scrub_fields'].
-    """
-    scrub_fields = set(SETTINGS['scrub_fields'])
-
-    def _scrub(obj, k=None):
-        if k is not None and _in_scrub_fields(k, scrub_fields):
-            if isinstance(obj, string_types):
-                return replacement_character * min(50, len(obj))
-            elif isinstance(obj, list):
-                return [_scrub(v, k) for v in obj]
-            elif isinstance(obj, dict):
-                return {replacement_character: replacement_character}
-            else:
-                return replacement_character
-        elif isinstance(obj, dict):
-            return dict((_k,  _scrub(v, _k)) for _k, v in obj.items())
-        elif isinstance(obj, list):
-            return [_scrub(x, k) for x in obj]
-        else:
-            return obj
-
-    return _scrub(obj)
-
-
-if sys.version_info[0] > 2:
-    def _to_str(x):
-        return str(x).encode('utf-8')
-else:
-    def _to_str(x):
-        try:
-            return str(x)
-        except UnicodeEncodeError:
-            try:
-                return unicode(x).encode('utf-8')
-            except UnicodeEncodeError:
-                return x.encode('utf-8')
-
-def _in_scrub_fields(val, scrub_fields):
-    val = _to_str(val).lower()
-    for field in set(scrub_fields):
-        field = _to_str(field)
-        if field == val:
-            return True
-
-    return False
-
-
-def _local_repr(obj):
-    if isinstance(obj, tuple(blacklisted_local_types)):
-        return type(obj)
-
-    if isinstance(obj, list) and obj\
-       and isinstance(obj[0], dict)\
-       and 'id' in obj[0] and 'code' in obj[0]:
-        obj = ['<{%s %s/%i}>' % (x.get('entity_type'), x['code'], x['id']) 
-                    for x in obj]
-    elif isinstance(obj, dict)\
-        and 'id' in obj and 'code' in obj:
-        obj = '<{%s %s/%i}>' % (obj.get('entity_type'), 
-                                    obj['code'], obj['id'])
-
-    orig = repr(obj)
-    reprd = _repr.repr(obj)
-    if reprd == orig:
-        return obj
-    else:
-        return reprd
-
-
 def _build_webob_request_data(request):
     request_data = {
         'url': request.url,
         'GET': dict(request.GET),
         'user_ip': _extract_user_ip(request),
         'headers': dict(request.headers),
+        'method': request.method,
     }
 
     try:
         if request.json:
-            request_data['body'] = request.body
+            request_data['json'] = request.json
     except:
         pass
 
@@ -965,6 +1070,7 @@ def _extract_wsgi_headers(items):
             headers[header_name] = v
     return headers
 
+
 def _build_django_request_data(request):
     request_data = {
         'url': request.build_absolute_uri(),
@@ -973,11 +1079,6 @@ def _build_django_request_data(request):
         'POST': dict(request.POST),
         'user_ip': _wsgi_extract_user_ip(request.environ),
     }
-
-    try:
-        request_data['body'] = request.body
-    except:
-        pass
 
     request_data['headers'] = _extract_wsgi_headers(request.environ.items())
 
@@ -995,8 +1096,11 @@ def _build_werkzeug_request_data(request):
         'files_keys': request.files.keys(),
     }
 
-    if request.get_json():
-        request_data['body'] = json.dumps(_scrub_obj(request.json))
+    try:
+        if request.json:
+            request_data['body'] = request.json
+    except Exception:
+        pass
 
     return request_data
 
@@ -1042,7 +1146,7 @@ def _build_wsgi_request_data(request):
         'method': request.get('REQUEST_METHOD'),
     }
     if 'QUERY_STRING' in request:
-        request_data['GET'] = urlparse.parse_qs(request['QUERY_STRING'], keep_blank_values=True)
+        request_data['GET'] = parse_qs(request['QUERY_STRING'], keep_blank_values=True)
         # Collapse single item arrays
         request_data['GET'] = dict((k, v[0] if len(v) == 1 else v) for k, v in request_data['GET'].items())
 
@@ -1069,9 +1173,13 @@ def _build_server_data():
     # server environment
     server_data = {
         'host': socket.gethostname(),
-        'argv': sys.argv,
         'pid': os.getpid()
     }
+
+    # argv does not always exist in embedded python environments
+    argv = getattr(sys, 'argv', None)
+    if argv:
+         server_data['argv'] = argv
 
     for key in ['branch', 'root']:
         if SETTINGS.get(key):
@@ -1080,28 +1188,47 @@ def _build_server_data():
     return server_data
 
 
+def _transform(obj, key=None):
+    for transform in _transforms:
+        obj = transforms.transform(obj, transform, key=key)
+
+    return obj
+
+
 def _build_payload(data):
     """
     Returns the full payload as a string.
     """
+
+    for k, v in iteritems(data):
+        data[k] = _transform(v, key=(k,))
+
     payload = {
         'access_token': SETTINGS['access_token'],
         'data': data
     }
-    return payload
+
+    return json.dumps(payload)
 
 
-def _send_payload(payload):
+def _send_payload(payload, access_token):
     try:
-        _post_api('item/', payload, access_token=payload.get('access_token'))
+        _post_api('item/', payload, access_token=access_token)
+    except Exception as e:
+        log.exception('Exception while posting item %r', e)
+    try:
+        _threads.get_nowait()
+        _threads.task_done()
+    except queue.Empty:
+        pass
+
+
+def _send_payload_appengine(payload, access_token):
+    try:
+        _post_api_appengine('item/', payload, access_token=access_token)
     except Exception as e:
         log.exception('Exception while posting item %r', e)
 
-def _send_payload_appengine(payload):
-    try:
-        _post_api_appengine('item/', payload, access_token=payload.get('access_token'))
-    except Exception as e:
-        log.exception('Exception while posting item %r', e)
 
 def _post_api_appengine(path, payload, access_token=None):
     headers = {'Content-Type': 'application/json'}
@@ -1109,10 +1236,7 @@ def _post_api_appengine(path, payload, access_token=None):
     if access_token is not None:
         headers['X-Rollbar-Access-Token'] = access_token
 
-    # Serialize this ourselves so we can handle error cases more gracefully
-    payload = ErrorIgnoringJSONEncoder().encode(payload)
-
-    url = urlparse.urljoin(SETTINGS['endpoint'], path)
+    url = urljoin(SETTINGS['endpoint'], path)
     resp = AppEngineFetch(url,
                           method="POST",
                           payload=payload,
@@ -1123,36 +1247,34 @@ def _post_api_appengine(path, payload, access_token=None):
 
     return _parse_response(path, SETTINGS['access_token'], payload, resp)
 
+
 def _post_api(path, payload, access_token=None):
     headers = {'Content-Type': 'application/json'}
 
     if access_token is not None:
         headers['X-Rollbar-Access-Token'] = access_token
 
-    # Serialize this ourselves so we can handle error cases more gracefully
-    payload = ErrorIgnoringJSONEncoder().encode(payload)
-
-    url = urlparse.urljoin(SETTINGS['endpoint'], path)
-    resp = requests.post(url,
-                         data=payload,
-                         headers=headers,
-                         timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
-                         verify=SETTINGS.get('verify_https', True))
+    url = urljoin(SETTINGS['endpoint'], path)
+    resp = transport.post(url,
+                          data=payload,
+                          headers=headers,
+                          timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
+                          verify=SETTINGS.get('verify_https', True))
 
     return _parse_response(path, SETTINGS['access_token'], payload, resp)
 
 
 def _get_api(path, access_token=None, endpoint=None, **params):
     access_token = access_token or SETTINGS['access_token']
-    url = urlparse.urljoin(endpoint or SETTINGS['endpoint'], path)
+    url = urljoin(endpoint or SETTINGS['endpoint'], path)
     params['access_token'] = access_token
-    resp = requests.get(url, params=params, verify=SETTINGS.get('verify_https', True))
+    resp = transport.get(url, params=params, verify=SETTINGS.get('verify_https', True))
     return _parse_response(path, access_token, params, resp, endpoint=endpoint)
 
 
-def _send_payload_tornado(payload):
+def _send_payload_tornado(payload, access_token):
     try:
-        _post_api_tornado('item/', payload, access_token=payload.get('access_token'))
+        _post_api_tornado('item/', payload, access_token=access_token)
     except Exception as e:
         log.exception('Exception while posting item %r', e)
 
@@ -1164,10 +1286,7 @@ def _post_api_tornado(path, payload, access_token=None):
     if access_token is not None:
         headers['X-Rollbar-Access-Token'] = access_token
 
-    # Serialize this ourselves so we can handle error cases more gracefully
-    payload = ErrorIgnoringJSONEncoder().encode(payload)
-
-    url = urlparse.urljoin(SETTINGS['endpoint'], path)
+    url = urljoin(SETTINGS['endpoint'], path)
 
     resp = yield TornadoAsyncHTTPClient().fetch(
         url, body=payload, method='POST', connect_timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
@@ -1182,11 +1301,68 @@ def _post_api_tornado(path, payload, access_token=None):
     _parse_response(path, SETTINGS['access_token'], payload, r)
 
 
+def _send_payload_twisted(payload, access_token):
+    try:
+        _post_api_twisted('item/', payload, access_token=access_token)
+    except Exception as e:
+        log.exception('Exception while posting item %r', e)
+
+
+def _post_api_twisted(path, payload, access_token=None):
+    def post_data_cb(data, resp):
+        resp._content = data
+        _parse_response(path, SETTINGS['access_token'], payload, resp)
+
+    def post_cb(resp):
+        r = requests.Response()
+        r.status_code = resp.code
+        r.headers.update(resp.headers.getAllRawHeaders())
+        return treq.content(resp).addCallback(post_data_cb, r)
+
+    headers = {'Content-Type': ['application/json']}
+    if access_token is not None:
+        headers['X-Rollbar-Access-Token'] = [access_token]
+
+    url = urljoin(SETTINGS['endpoint'], path)
+    d = treq.post(url, payload, headers=headers,
+                  timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT))
+    d.addCallback(post_cb)
+
+
+def _send_failsafe(message, uuid, host):
+    body_message = ('Failsafe from pyrollbar: {0}. Original payload may be found '
+                    'in your server logs by searching for the UUID.').format(message)
+
+    data = {
+        'level': 'error',
+        'environment': SETTINGS['environment'],
+        'body': {
+            'message': {
+                'body': body_message
+            }
+        },
+        'notifier': SETTINGS['notifier'],
+        'custom': {
+            'orig_uuid': uuid,
+            'orig_host': host
+        },
+        'failsafe': True,
+        'internal': True,
+    }
+
+    payload = _build_payload(data)
+
+    try:
+        send_payload(payload, SETTINGS['access_token'])
+    except Exception:
+        log.exception('Rollbar: Error sending failsafe.')
+
+
 def _parse_response(path, access_token, params, resp, endpoint=None):
     if isinstance(resp, requests.Response):
         try:
             data = resp.text
-        except Exception as e:
+        except Exception:
             data = resp.content
             log.error('resp.text is undefined, resp.content is %r', resp.content)
     else:
@@ -1196,8 +1372,20 @@ def _parse_response(path, access_token, params, resp, endpoint=None):
         log.warning("Rollbar: over rate limit, data was dropped. Payload was: %r", params)
         return
     elif resp.status_code == 413:
-        log.warning("Rollbar: request entity too large. Payload was: %r", params)
-        return
+        uuid = None
+        host = None
+
+        try:
+            payload = json.loads(params)
+            uuid = payload['data']['uuid']
+            host = payload['data']['server']['host']
+            log.error("Rollbar: request entity too large for UUID %r\n. Payload:\n%r", uuid, payload)
+        except (TypeError, ValueError):
+            log.exception('Unable to decode JSON for failsafe.')
+        except KeyError:
+            log.exception('Unable to find payload parameters for failsafe.')
+
+        _send_failsafe('payload too large', uuid, host)
     elif resp.status_code != 200:
         log.warning("Got unexpected status code from Rollbar api: %s\nResponse:\n%s",
                     resp.status_code, data)
@@ -1205,13 +1393,13 @@ def _parse_response(path, access_token, params, resp, endpoint=None):
     try:
         json_data = json.loads(data)
     except (TypeError, ValueError):
-        log.warning('Could not decode Rollbar api response:\n%s', data)
+        log.exception('Could not decode Rollbar api response:\n%s', data)
         raise ApiException('Request to %s returned invalid JSON response', path)
     else:
         if json_data.get('err'):
             raise ApiError(json_data.get('message') or 'Unknown error')
 
-        result = json_data.get('result')
+        result = json_data.get('result', {})
 
         if 'page' in result:
             return PagedResult(access_token, path, result['page'], params, result, endpoint=endpoint)
@@ -1240,40 +1428,7 @@ def _wsgi_extract_user_ip(environ):
     return environ['REMOTE_ADDR']
 
 
-# http://www.xormedia.com/recursively-merge-dictionaries-in-python.html
-def dict_merge(a, b):
-    '''recursively merges dict's. not just simple a['key'] = b['key'], if
-    both a and bhave a key who's value is a dict then dict_merge is called
-    on both values and the result stored in the returned dictionary.'''
-    if not isinstance(b, dict):
-        return b
-
-    result = a
-    for k, v in b.items():
-        if k in result and isinstance(result[k], dict):
-            result[k] = dict_merge(result[k], v)
-        else:
-            result[k] = copy.deepcopy(v)
-    return result
-
-
-class ErrorIgnoringJSONEncoder(json.JSONEncoder):
-    def __init__(self, **kw):
-        kw.setdefault('skipkeys', True)
-        super(ErrorIgnoringJSONEncoder, self).__init__(**kw)
-
-    def default(self, o):
-        try:
-            return _repr.repr(o)
-        except:
-            try:
-                return str(o)
-            except:
-                return "<Unencodable object>"
-
-
-
-def extract_more_debug_data(data):			
+def extract_more_debug_data(data): # jj		
     for key, value in data.items():
         if hasattr(value, '_debug_info'):
             try:
