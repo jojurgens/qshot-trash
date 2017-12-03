@@ -1,9 +1,101 @@
 import os, sys
+import qshot
 from qshot import Path
 
-def list_pyfiles():
+
+class ErrorLogger(object):
+	"""
+	RollBar is an online error logging eror tracking tool, that Qvisten currently
+	has a subscription to. We can use this to log errors and messages from any program.
+
+	Support for other loggers may be added in the future
+
+	This class is a simplified version of Qshot's RollBar implementation.
+	This does not replace sys.excepthook, and allows multiple instances with
+	different names. Feel free to roll your own (ha!) if yo dont't wanna depend
+	on the Qshot version.
+	"""
+	_ROLLBAR_ACCESS_TOKEN = 'f976dc84a1d047af9051fe37d5dbaf1f'
+
+	# Seriously! I managed to write this exact same class TWICE in two weeks!
+	def __init__(self, environment):
+		self.environment = environment
+		self.rollbar = None
+
+	def _connect(self):
+		if self.rollbar:
+			warnings.warn('Rollbar already inited')
+			return
+		import qshot
+		if qshot.ROOT_EXTERNAL not in sys.path:
+			sys.path.append(qshot.ROOT_EXTERNAL)
+
+		import rollbar
+		rollbar.init(self._ROLLBAR_ACCESS_TOKEN, self.environment)
+		self.rollbar = rollbar
+
+
+	def report_exception(self, exc_info=None, extra_data=None,
+	                     request=None, payload_data=None, level=None,
+	                     print_=False, return_all_data=False):
+		"""
+		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+		Args:
+		    exc_info (str): Optional, should be the result of calling sys.exc_info().
+			    If omitted, sys.exc_info() will be called here.
+		    request (object): Optional, a WebOb or Werkzeug-based request object.
+		    extra_data (dict): Optional, will be included in the 'custom' section of the payload
+		    payload_data (dict): Optional, dict that will override values in the final payload
+		        (e.g. 'level' or 'fingerprint')
+		::
+
+		    logger = ErrorLogger('Test')
+		    try:
+		        do_something()
+		    except:
+		        logger.report_exception()
+		"""
+		if not self.rollbar:
+			self._connect()
+		if print_:
+			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
+		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		return result if return_all_data else result['uuid']
+
+	def report_message(self, message, level='info', extra_data=None,
+	                   request=None, payload_data=None, return_all_data=False):
+		"""
+		Reports an arbitrary string message to Rollbar.
+
+		Args:
+		   message (str): the string body of the message
+		   level (str): level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+		   request: Optional, the request object for the context of the message
+		   extra_data: Optional, dictionary of params to include with the message. 'body' is reserved.
+		   payload_data: Optional, param names to pass in the 'data' level of the payload; overrides defaults.
+		::
+		   logger = ErrorLogger('Test')
+		   logger.report_message('Hey there, Boogie Bear', level='info')
+		"""
+		if not self.rollbar:
+			self._connect()
+		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		return result if return_all_data else result['uuid']
+
+#if __name__=='__main__':
+#	logger = ErrorLogger('Test')
+#	logger.report_message('Hey there, Boogie Bear', level='info')
+#
+#	try:
+#		billy_boing
+#	except:
+#		b = logger.report_exception()
+
+
+def _list_pyfiles():
 	IGNORE_DIRS = ('ui','checkpoints','gmail','omnibar','tank', 'conform',
-		           'qcut','spyder','_fake_pymel', 'projects', 'projexui')
+	               'qcut','spyder','_fake_pymel', 'projects', 'projexui')
 	IGNORE_STRINGS = ('docs','deprecated',' Copy','trash','simpleGrid')
 
 	for f in Path('C:\qvisten_pipeline\qshot-dev\qshot').walk('*.py'):
@@ -15,41 +107,58 @@ def list_pyfiles():
 
 
 def wing(ignore_errors=True):
-	import traceback
-	#for t in traceback.extract_stack():
-	#	print t
-	if 'wingide' in traceback.extract_stack()[0][0].lower():
-		return
+	"""Connect to WingIDE's debugger."""
+	try:
+		if os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE'):
+			if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
+				os.environ['WINGHOME']=r'C:\qvisten_pipeline\programfiles\WingIDE'
+				sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
+			import wingdbstub
+			wingdbstub.Ensure()
+		else:
+			pth = r'C:/Program Files (x86)/Wing IDE 6.0'
+			if not os.path.exists(pth):
+				raise UserWarning('Wing IDE is not installed')
 
-	if os.path.exists(r'C:\qvis22ten_pipeline\programfiles\WingIDE'):
-		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
-			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
-			sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
-		import wingdbstub
-		wingdbstub.Ensure()
-	else:
-		#try:
-		pth = r'C:/Program Files (x86)/Wing IDE 6.0'
-		if not os.path.exists(pth):
-			raise UserWarning('Wing IDE is not installed')
-		#os.environ['WINGHOME'] = pth
+			##os.environ['WINGHOME'] = pth
+			##os.environ['WINGDB_HOSTPORT'] = 'localhost:50006'
+			##os.environ['WINGDB_ATTACHPORT'] = '50016'
+			##print "os.environ['WINGHOME']: %s" % os.environ['WINGHOME']
 
-		#os.environ['WINGHOME'] = pth
-		#os.environ['WINGDB_HOSTPORT'] = 'localhost:50005'
-		#print "os.environ['WINGHOME']: %s" % os.environ['WINGHOME']
+			if not any(['Wing Ide' in x for x in sys.path]):
+				sys.path.append(pth)
+			import wingdbstub
+			wingdbstub.Ensure()
+			return wingdbstub
+	except Exception as err:
+		if not ignore_errors and 'qshot-dev' not in __file__:
+			raise(err)
+		print('Connecting to Wing failed', repr(err))
 
-		if not any(['Wing Ide' in x for x in sys.path]):
-			sys.path.append(pth)
-		print sys.path
-		import wingdbstub
-		print 'wingdbstub',wingdbstub
-		wingdbstub.Ensure()
-		#except Exception as err:
-		#	if not ignore_errors:
-		#		raise(err)
-
+if __name__=='__main__':
+	wing()
 
 def reload_scripts():
+	"""
+	Check for edited python files for modules that are live in the system. If one
+	or more are found, reload the module in such a way that its new class and
+	function definitions are used by all pre-existing objects in the system. This
+	differs from a simple reload(module) which makes no attempt to provide the
+	freshly loaded implementations of classes to objects created with a previous
+	(outdated) version of the class.
+
+	This feature allows you to make edits to a module while a program is
+	running and not have to restart the program to get the new behavior in
+	the system. It is particularly handy when working on large GUI
+	applications where you want to update the core code in the system without
+	a lengthy restart.
+
+	Note that this very often fails to work when refreshing modules that contain
+	parent classes that live in different modules. This is partuclarly the case
+	with PyQt/PySide derrived classes.
+
+	*Copyright (c) 2005, Enthought, Inc. - BSD License*
+	"""
 	print '\nqshot.lib.refresh.refresh()'
 	import qshot.lib.refresh
 	qshot.lib.refresh.refresh(None)
@@ -57,11 +166,11 @@ def reload_scripts():
 
 
 def show_logwindow():
+	"""Show the funky Qt LogWIndow"""
 	import qshot.loggers
-	if not qshot.loggers.LOGGING:
-		raise UserWarning('Logging is disabled')
 	qshot.loggers.LOGGING = True
-	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
+	import subprocess
+	subprocess.Popen('"%s" "%s/logview/logview3.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
 
 def swallow_stdout():
 	"""
@@ -70,7 +179,7 @@ def swallow_stdout():
 	"""
 	class SwallowStdOut:
 		def write(self, string):
-			string #breakpoint
+			pass
 		def close(self):
 			pass
 		def flush(self):
@@ -79,38 +188,48 @@ def swallow_stdout():
 	sys.stdout = SwallowStdOut()
 
 
-def build_reload_button(parent, parentLayout=None):
+def build_debug_button(what, parent, parentLayout):
+	"""
+	Create Qt buttons that can be added to any gui for Wing debug, reloading
+	scripts and showing the log window."""
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
-	tip = ('Reload all scripts that have been changed since %s was started. '
-           'Please note that this quite often will not work, and may cause '
-           'errors that will require a restart')
-	button = qtw.FlatHoverButt2(parent, icon=qicons.actions.refresh.getQIcon(),
+	tips = {
+	    'wing': 'Connect to WingIde 6',
+	    'reload': ('Reload all scripts that have been changed since %s was started. '
+	               'Please note that this quite often will not work, and may cause '
+	               'errors that will require a restart'),
+	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+	}
+	icons = {
+	    'wing': qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
+	    'reload': qicons.actions.refresh.getQIcon(),
+	    'log': qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\external\logview\atagar.com__section_devLog.png").QIcon}
+	signal = {
+	    'wing': wing,
+	    'reload': reload_scripts,
+	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')}
+
+	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
-	                            tip = tip,
+	                            tip = tips[what],
 	                            parentLayout = parentLayout,
-	                            clicked = reload_scripts)
+	                            clicked = signal[what])
 	return button
 
+
+def build_reload_button(parent, parentLayout=None):
+	return build_debug_button('reload', parent, parentLayout)
 
 def build_wing_button(parent, parentLayout=None):
-	import qshot.qt.qtwidgets as qtw
-	import qshot.icons2 as qicons
-	tip = ('Reload all scripts that have been changed since the program was started. '
-           'Please note that this quite often will not work, and may cause '
-           'errors that will require a restart')
-	icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon
-	button = qtw.FlatHoverButt2(parent, icon=icon,
-	                            flat=True, fixedSize=(30, 16),
-	                            tip = tip,
-	                            parentLayout = parentLayout,
-	                            clicked = wing)
-	return button
+	return build_debug_button('wing', parent, parentLayout)
 
 
 def show_stacktrace(parent, err,
                     message2='',
-                    raise_exception = True):
+                    raise_exception = True,
+                    message = '', **kwargs):
+	"""Show a Qt window with stacktrace extracted from given eception"""
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	from qshot.lib.error_handling import stacktrace
@@ -120,22 +239,29 @@ def show_stacktrace(parent, err,
 	import qshot.qt.window as qtwin
 	win = qtwin.MessageDialog(parent,
 	                          title='Error',
-	                          message = str(err),
+	                          message = message or str(err),
 	                          text='\n'.join(trace),
 	                          message2 = message2,
-	                          showDetails = False,
-	                          showOk=True, showYes=False, showCancel=False)
+	                          showDetails = kwargs.get('showDetails', False),
+	                          showOk = kwargs.get('showOk', True),
+	                          showYes = kwargs.get('showYes', False),
+	                          showCancel = kwargs.get('showCancel', False),  **kwargs)
 	win.show()
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
 
-##def literal_eval(node_or_string):
-##	"""
-##	Safely evaluate an expression node or a string containing a Python
-##	expression.  The string or node provided may only consist of the following
-##	Python literal structures: strings, numbers, tuples, lists, dicts, booleans,
-##	and None.
-##	"""
+
+
+def simple_traceback():
+	import traceback
+	tb = [x for x in traceback.extract_stack()
+          if 'Wing IDE' not in x[0] and 'wingide' not in x[0]]
+	simpletrace = []
+	for x in tb: # x = tb[0]
+		filename = os.path.split(x[0])[-1].replace('.py','')
+		simpletrace.append('{filename} {line} {func}'
+	                       .format(filename=filename, line=x[1], func=x[2]))
+	return simpletrace
 
 def list_callable(filename, public_only=False, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
@@ -163,6 +289,7 @@ def list_callable(filename, public_only=False, print_names=False, all_string=Fal
 
 
 def pprintTooltip(widget, data, hello):
+	"""Add a prettyprinted tooltip to Qt widget."""
 	import pprint
 	try:
 		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
@@ -203,7 +330,7 @@ def pprintTooltip(widget, data, hello):
 ##    print round(import_time, 3), name, caller
 
 ##if __name__=='__main__':
-##	for f in list_pyfiles():
+##	for f in __list_pyfiles():
 ##		text = f.read()
 ##		has_log = False
 ##		debug_lines = []
@@ -253,3 +380,26 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
+
+# find debug statements w line breaks. Patyly outdated, since we now use self.log.debug/self._log.debug, not self.__debug
+##if __name__=='__main__':
+##	for f in __list_pyfiles():
+##		text = f.read()
+##		has_log = False
+##		debug_lines = []
+##		for i, line in enumerate(f.lines()):
+##			starts = ['self.__debug','self.__info','self._debug','self.__log']
+##			linex = line.strip()
+##			if any([linex.startswith(x) for x in starts]):
+##				has_log = True
+##				if not linex.endswith(')'):
+##					debug_lines.append([i, linex])
+##		if debug_lines:
+##			print f
+##			for lineno, text in debug_lines:
+##				print lineno, text
+##			print '-'*100
+
+if __name__=='__main__':
+	wingdbstub = wing(False)
+	wingdbstub
