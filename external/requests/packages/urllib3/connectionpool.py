@@ -45,8 +45,20 @@ from .util.url import get_host
 
 xrange = six.moves.xrange
 
-log = logging.getLogger(__name__)
+class JJ_FakeLogger(object):
+	def debug(self, x):
+		pass
+	def critical(self, x):
+		pass
+	def error(self, x):
+		pass
+	def info(self, x):
+		pass
+	def warn(self, x):
+		pass
 
+#log = logging.getLogger(__name__)
+log = JJ_FakeLogger()
 _Default = object()
 
 
