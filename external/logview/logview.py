@@ -15,7 +15,6 @@ if JJ:
 	sys.path.insert(0, os.path.dirname(__file__))
 else:
 	from qt import QtCore, QtGui, Qt
-import qshot
 from ui_mainwindow import Ui_MainWindow
 
 import about
@@ -52,6 +51,10 @@ logger = logging.getLogger(appname)
 MessageRole = Qt.UserRole
 
 invindex = QtCore.QModelIndex()
+try:
+	from  _qshot_bootstrap import QT_VERSION
+except:
+	QT_VERSION = 'PyQt4'
 
 class TreeNode(object):
 	def __init__(self, parent, name):
@@ -174,10 +177,9 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
 	}
 
-	background_map = {
-		logging.INFO: QtGui.QColor(255, 255, 192),
-		logging.DEBUG: QtGui.QColor(199, 231, 249),
-		logging.WARNING: QtGui.QColor(220,220,220),
+	background_map = { # overridden in logview3
+		logging.DEBUG: QtGui.QColor(192, 255, 255),
+		logging.WARNING: QtGui.QColor(255, 255, 192),
 		#logging.ERROR: QtGui.QColor(255, 192, 192),
 		logging.CRITICAL: QtGui.QColor(255, 0, 0),
 	}
@@ -211,6 +213,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			result = len(self._records)
 		return result
 
+	# Original method. Overridden in logview3
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
 		if index.isValid():
@@ -252,8 +255,12 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		return result
 
 	def add_record(self, record):
-		if JJ and record.name.startswith('pyqode'):
-			return
+		if JJ:
+			if record.name.startswith('pyqode'):
+				return
+			if record.message == 'CLEAR_LOG':
+				self.clear()
+				return
 		pos = len(self._records)
 		if self._capacity and pos >= self._capacity:
 			self.beginRemoveRows(invindex, 0, 0)
@@ -279,7 +286,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			self._records.clear()
 		else:
 			del self._records[:]
-		if not qshot._QT5:
+		if QT_VERSION != 'PyQt5':
 			self.reset()
 
 	def get_record(self, pos):
@@ -324,7 +331,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 			self._keys = []
 		else:
 			self._keys = sorted(vars(value), cmp=attrcmp)
-		if not qshot._QT5:
+		if QT_VERSION != 'PyQt5':
 			self.reset()
 
 	record = property(_get_record, _set_record)
@@ -389,7 +396,8 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterModel, self).__init__(parent)
 		self.tree = parent.tree
-		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
+		self.wanted = set([logging.NAG,
+		                   logging.DEBUG, logging.INFO, logging.WARNING,
 				           logging.ERROR, logging.CRITICAL])
 
 	def filterAcceptsRow(self, row, pindex):
@@ -518,7 +526,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.detail.setModel(self.pmodel)
 
 		h = self.stretch_last(self.master)
-		if not qshot._QT5:
+		if QT_VERSION != 'PyQt5':
 			h.setMovable(True)
 
 			h = self.detail.horizontalHeader()
@@ -752,7 +760,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def reset_master(self):
 		self.master.setCurrentIndex(invindex)
 		self._sindex = 0
-		if not qshot._QT5:
+		if QT_VERSION != 'PyQt5':
 			self.lmodel.reset()
 
 	def on_text_changed(self, s):
