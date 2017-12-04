@@ -112,7 +112,7 @@ class ErrorLogger(object):
 	send_message = report_message
 
 def simple_traceback(): # also in lib.debug - probably belongs here
-	"""Produce a traceback where each frame in the stack is represented by just on eline of text"""
+	"""Produce a traceback where each frame in the stack is represented by just one line of text"""
 	import traceback
 	etype, value, tb = sys.exc_info()
 	tbstack = traceback.extract_tb(tb)
@@ -179,6 +179,19 @@ def report_errors(func):
 
 
 class CatchErrorContext():
+	"""Context manager that reports any errors that are raised inside the context to Rollbar.::
+
+       with CatchErrorContext(message = 'oh darn'):
+	      result = foobar()
+
+    Args:
+       message (str): A message that will be printed if an eception is failed.
+          When not passed (default), the eception message will be printed instead.
+       return_value (mixed): A value to return to the caller if an eception is raised.
+       dialog (bool): Display the error message in a Qt dialog. Only implemented in Maya for now.
+
+
+    """
 	def __init__(self, message='', return_value=None, dialog=False):
 		self.message = message
 		self.return_value = return_value
