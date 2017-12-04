@@ -71,7 +71,7 @@ The most important columns are the timecode columns.
 * Source timecode OUT is the out-point on master source reels.
 * Edit timecode IN is the in-point in your edit sequence followed by the out-point in the edit.
 
-.. image:: ../../images/EDL01.jpg
+.. image:: ../images/EDL01.jpg
 
 Above is an EDL exported from Final Cut Pro*
 
