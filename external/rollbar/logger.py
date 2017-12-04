@@ -18,10 +18,8 @@ Usage:
     logger.addHandler(rollbar_handler)
 
 """
-import copy
 import logging
 import threading
-import time
 
 import rollbar
 
@@ -36,12 +34,13 @@ class RollbarHandler(logging.Handler):
                  environment=None,
                  level=logging.INFO,
                  history_size=10,
-                 history_level=logging.DEBUG):
+                 history_level=logging.DEBUG,
+                 **kw):
 
         logging.Handler.__init__(self)
 
         if access_token is not None:
-            rollbar.init(access_token, environment)
+            rollbar.init(access_token, environment, **kw)
 
         self.notify_level = level
 
@@ -68,6 +67,11 @@ class RollbarHandler(logging.Handler):
         logging.Handler.setLevel(self, level)
 
     def emit(self, record):
+        # If the record came from Rollbar's own logger don't report it
+        # to Rollbar
+        if record.name == rollbar.__log_name__:
+            return
+
         level = record.levelname.lower()
 
         if level not in self.SUPPORTED_LEVELS:
@@ -75,8 +79,6 @@ class RollbarHandler(logging.Handler):
 
         exc_info = record.exc_info
 
-        # use the original message, not the formatted one
-        message = record.msg
         extra_data = {
             'args': record.args,
             'record': {
@@ -107,22 +109,23 @@ class RollbarHandler(logging.Handler):
 
         # Wait until we know we're going to send a report before trying to
         # load the request
-        request = rollbar.get_request()
+        request = getattr(record, "request", None) or rollbar.get_request()
+
         uuid = None
         try:
-            if exc_info:
-                if message:
+            # when not in an exception handler, exc_info == (None, None, None)
+            if exc_info and exc_info[0]:
+                if record.msg:
                     message_template = {
                         'body': {
                             'trace': {
                                 'exception': {
-                                    'description': message
-                                 }
+                                    'description': record.getMessage()
+                                }
                             }
                         }
                     }
                     payload_data = rollbar.dict_merge(payload_data, message_template)
-
 
                 uuid = rollbar.report_exc_info(exc_info,
                                                level=level,
@@ -130,7 +133,7 @@ class RollbarHandler(logging.Handler):
                                                extra_data=extra_data,
                                                payload_data=payload_data)
             else:
-                uuid = rollbar.report_message(message,
+                uuid = rollbar.report_message(record.msg,
                                               level=level,
                                               request=request,
                                               extra_data=extra_data,
@@ -157,7 +160,8 @@ class RollbarHandler(logging.Handler):
 
     def _build_history_data(self, record):
         data = {'timestamp': record.created,
-                'message': record.getMessage()}
+                'format': record.msg,
+                'args': record.args}
 
         if hasattr(record, 'rollbar_uuid'):
             data['uuid'] = record.rollbar_uuid
