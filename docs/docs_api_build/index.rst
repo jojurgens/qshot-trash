@@ -15,6 +15,7 @@ Api and Database
    text/sql
    text/model
    text/cookbook.rst
+   text/debugging.rst
 
 Shit and Shat
 ===========================================================
