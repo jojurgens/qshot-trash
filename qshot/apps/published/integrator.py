@@ -298,6 +298,7 @@ class SceneOperation(object):
 	def integrator_save_as(self, targetpath, context):
 		"""Save currently open file as target file"""
 		if MAYA:
+			Path(targetpath).parent.mkdir()
 			p.renameFile(unicode(targetpath))
 			self._log.debug("p.renameFile('%s')" % targetpath)
 			p.saveFile()

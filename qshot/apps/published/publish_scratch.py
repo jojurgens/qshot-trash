@@ -116,6 +116,9 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 ##			self.raise_exception(err)
 
 def screenGrab(appi, entities):
+	if not entities:
+		appi.gui.show_error('Nothing selected')
+		return
 	if MAYA:
 		import qshot.programs.maya.gui as mayagui
 

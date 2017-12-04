@@ -15,6 +15,9 @@ from qshot.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot.lib.helpers as h
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 
+from qshot.lib.error_reporting import catch_errors, ErrorLogger
+#REPORTER = ErrorLogger(environment='qshot', suppress_reinit_warning=False)
+
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
@@ -89,7 +92,8 @@ class SnapShot(object):
 		if not lazy:
 			self.execute()
 
-	def execute(self):
+	@catch_errors
+	def execute(self, screengrab_tempfile=''):
 		if self.args['dialog']:
 			self.show_thumbnail_dialog()
 		else:

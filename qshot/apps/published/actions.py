@@ -519,7 +519,7 @@ class _SnapShot_Register_base(Command):
 				self.appx.registry.things['screenGrabDialog'] = []
 
 			if not self.appx.registry.things['screenGrabDialog']:
-				import snapshot_widget
+				import qshot.apps.snapshot.snapshot_widget as snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,
 					                                     hideParent=True,

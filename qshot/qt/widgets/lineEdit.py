@@ -133,7 +133,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		#print event.type()
 		"""
 
-		if event.type() == QtCore.QEvent.KeyPress:
+		if event.type() == QtCore.QEvent.KeyPress: #PySide2 error
 			#print  'event.key() == Qt.Key_Escape, event.key()', event.key() == Qt.Key_Escape, event.key()
 ##			if event.key() in (Qt.Key_Return, Qt.Key_Enter):
 ##				self.pressedEnter.emit(self.text())

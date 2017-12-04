@@ -316,10 +316,12 @@ _rv_path_hack()
 def __SHORTCUT_FUNCTIONS(): pass
 
 def playlist():
+	print 'import qshot; qshot.playlist()'
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()
 
 def playblast():
+	print 'import qshot; qshot.playblast()'
 	import qshot.programs.maya.playblast_gui
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
@@ -329,15 +331,19 @@ def qshot(*args, **kwargs):
 	return gui.main.main(*args, **kwargs)
 
 def qload():
+	print 'import qshot; qshot.qload()'
 	import qshot.apps.published.manage as mng
 	return mng.launch()
 
-def snapshot():
+def snapshot(sourcefile='', gui=True, **kwargs):
+	kwargstring = (', **%s'%kwargs) if kwargs else ''
+	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
+	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
+	      "import qshot;qshot.snapshot()")
 	import qshot.apps.snapshot.snapshot as snap
-	#if 'qshot-dev' in __file__:
 	reload(snap)
 	snap.refresh()
-	snap.main()
+	snap.main(sourcefile, dialog=gui, **kwargs)
 
 def wing():
 	import qshot.lib.debug

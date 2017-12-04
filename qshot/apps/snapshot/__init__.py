@@ -2,6 +2,7 @@ from __future__ import print_function
 import sys as _sys
 import os as _os
 from snapshot import *
+
 _HERE = _os.path.dirname(__file__).replace('\\','/')
 _MAYA = 'maya' in _sys.executable.lower()
 

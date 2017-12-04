@@ -1,5 +1,16 @@
 import os, sys, socket
 
+# =============================================================================
+
+LOG_TO_FILE = False
+if len(sys.argv) > 1 and sys.argv[1] == 'log'\
+   or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
+	LOG_TO_FILE = True
+
+LOGGING = LOG_TO_FILE # qshot.USERNAME in ('jo','joju')
+"""Enable logging over Tcp/Ip"""
+
+# ------------------------------------------------------------------------------
 class DababaseConfig:
 	_hostname = socket.gethostname().lower()
 	_username = os.getenv('USER', os.getenv('USERNAME')).lower()
