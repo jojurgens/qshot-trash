@@ -85,7 +85,9 @@ class ErrorLogger(object):
 			self._connect()
 		if print_:
 			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
-		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		payload_data = payload_data or get_payload_data()
+		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data,
+		                                      payload_data=payload_data)
 		return result
 
 
@@ -105,11 +107,24 @@ class ErrorLogger(object):
            logger = ErrorLogger('Test')
            logger.report_message('Hey there, Boogie Bear', level='info')
         """
+		payload_data = payload_data or get_payload_data()
 		if not self.rollbar:
 			self._connect()
 		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
 		return result
 	send_message = report_message
+
+def get_payload_data():
+	if 'maya' in sys.executable.lower():
+		return get_maya_info()
+	return {}
+
+def get_maya_info():
+	import pymel.all as p
+	import qscripts
+	data = {'maya_scene': p.sceneName(),
+	        'qscripts_version': qscripts.__version__}
+	return data
 
 def simple_traceback(): # also in lib.debug - probably belongs here
 	"""Produce a traceback where each frame in the stack is represented by just one line of text"""
@@ -219,6 +234,7 @@ class CatchErrorContext():
 					p.confirmDialog(t='Error', m=message)
 
 			if self.return_value:
+				# eh... does this work?
 				return self.return_value
 
 if __name__=='__main__':
