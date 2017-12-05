@@ -56,16 +56,16 @@ EXCLUDE = []
 
 
 class CachedShots(object):
-	__debug = register_logger(_LOGNAME+'.CachedShots').debug
+	_log = register_logger(_LOGNAME+'.CachedShots')
 
 	def __init__(self, seqName):
-		self.__debug('')
+		self._log.debug(str(seqName))
 		sequence = seq_from_path(p.sceneName()) # shoould combine with ContextEntity
 		self.cacheDir = sequence.path + '/.config'
 		self.cacheDir.mkdir()
 
 		# Find the newest cache file # todo: separate cache files for light and anim?
-		self.__debug('cacheDir: ' + self.cacheDir)
+		self._log.debug('cacheDir: ' + self.cacheDir)
 		cacheFiles = Path(sequence.path, '.config').files('*.py')
 		if cacheFiles:
 			if _FORCE_CACHE_INDEX not in (None, False):
@@ -80,17 +80,17 @@ class CachedShots(object):
 
 
 	def read(self): # Read the newest cachefile
-		self.__debug('')
+		self._log.debug('')
 		if not self.previousCache:
-			self.__debug('No previous cache found in %s' % self.cacheDir)
+			self._log.debug('No previous cache found in %s' % self.cacheDir)
 			self.shots = sdict()
 		else:
 			try: # reading failed, maybe saving it failed. Just remove it and use the previous one
-				self.__debug('Read previous shot cache: ' + self.previousCache)
+				self._log.debug('Read previous shot cache: ' + self.previousCache)
 				cached_shots = imp.load_source('shots', self.previousCache)
 				self.shots = sdict(dict([(s['shotName'],s) \
 			                             for s in cached_shots.SHOTS]))
-				self.__debug('Cache has %i shots' % len(self.shots))
+				self._log.debug('Cache has %i shots' % len(self.shots))
 			except Exception as err:
 				print err.__class__.__name__, err
 				print 'ERROR: Something wrong with the cache file. Creating a new one'
@@ -116,7 +116,7 @@ class CachedShots(object):
 
 
 	def write(self, data): # this shouldnt be a class?
-		self.__debug('')
+		self._log.debug('')
 		writedata = {}
 		for code, shot in data.items():
 			shot = shot.copy()
@@ -153,8 +153,7 @@ class MayaPublish(object):
 	submitting directly from Maya to the database, in case MySQLdb doesnt work
 	inside Maya (which 	may not be a problem, but it used to back in the day).
 	"""
-	__log = register_logger(_LOGNAME+'.MayaPublish')
-	__debug = __log.debug
+	_log = register_logger(_LOGNAME+'.MayaPublish')
 
 	def __init__(self,
 	             seqName='',
@@ -165,8 +164,7 @@ class MayaPublish(object):
 	             print_=True,
 	             lazy=False):
 		# tell logview to clear its contents
-		self.__debug('CLEAR_LOGVIEW!')
-		self.__log.info("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
+		self._log.info("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
 		      % (seqName, sceneName, replaceCache, writeCache))
 
 		if not p.sceneName():
@@ -195,9 +193,9 @@ class MayaPublish(object):
 		self.cache = CachedShots(self.seqName)
 		self.cachefile = self.cache.path
 
-		self.__debug('sceneName: '+self.sceneName)
-		self.__debug('seqName: '+self.seqName)
-		self.__debug('cache: '+self.cache.path)
+		self._log.debug('sceneName: '+self.sceneName)
+		self._log.debug('seqName: '+self.seqName)
+		self._log.debug('cache: '+self.cache.path)
 
 		if not lazy:
 			self.main()
@@ -205,7 +203,7 @@ class MayaPublish(object):
 
 
 	def main(self):
-		self.__debug('MayaPublish.main()')
+		self._log.debug('MayaPublish.main()')
 		self.shots, self.cached_shots, self.shots_in_scene = self.getShots()
 
 		self._findCutChanges()
@@ -232,7 +230,7 @@ class MayaPublish(object):
 				print 'Cancelled by user'
 				return
 
-		self.__debug('MayaPublish.main() - go baby')
+		self._log.debug('MayaPublish.main() - go baby')
 
 		if not self.reject and self.config['writeCache']:
 			path = self.cache.write(self.shots)
@@ -249,7 +247,7 @@ class MayaPublish(object):
 		using the cached shot entries. This is being deprecated BIGTIME!
 		"""
 		# TODO 2015-08-13: DONT use deleted shots from cache!
-		self.__debug('MayaPublish.getShots()')
+		self._log.debug('MayaPublish.getShots()')
 		if self.config['replaceCache']:
 			cached_shots = sdict()
 		else:
@@ -286,7 +284,7 @@ class MayaPublish(object):
 
 
 	def _findCutChanges(self): # extract this > compare Maya cutlist against Qshot to find time changes
-		self.__debug('MayaPublish._findCutChanges()')
+		self._log.debug('MayaPublish._findCutChanges()')
 		for name, s in self.shots_in_scene.items():
 			c = self.cached_shots.get(name)
 			message = ''; cutChanges = []
@@ -305,7 +303,7 @@ class MayaPublish(object):
 		return cutChanges
 
 	def _findSceneChanges(self):
-		self.__debug('MayaPublish._findSceneChanges()')
+		self._log.debug('MayaPublish._findSceneChanges()')
 		"""Look for...
 
 		 Shots in cache with current scenePath, that were NOT found in currently
@@ -360,7 +358,7 @@ class MayaPublish(object):
 
 
 	def updateShot(self, s):
-		#self.__debug('updateShot '+s['shotName'])
+		#self._log.debug('updateShot '+s['shotName'])
 		for k in ('clip', 'currentCamera', 'message', 'shotNode'):
 			s[k] = str(s[k])
 		# should include shotNode
@@ -399,7 +397,7 @@ class MayaPublish(object):
 
 
 	def showMessage(self, message):
-		self.__debug('MayaPublish.showMessage()')
+		self._log.debug('MayaPublish.showMessage()')
 		def gui():
 			form = p.formLayout(w=500)
 			scroll = p.scrollField(text=message, wordWrap=True, h=450)
@@ -422,12 +420,12 @@ class MayaPublish(object):
 		self.window = p.layoutDialog(ui=gui)
 
 	def onCancel(self, *x):
-		self.__debug('MayaPublish.onCancel()')
+		self._log.debug('MayaPublish.onCancel()')
 		self.reject = True
 		p.layoutDialog(dismiss=True)
 
 	def onContinue(self, *x):
-		self.__debug('MayaPublish.onContinue()')
+		self._log.debug('MayaPublish.onContinue()')
 		p.layoutDialog(dismiss=True)
 
 
@@ -540,11 +538,10 @@ def _maya_cache_to_cutlist(cachefile):
 
 
 class Cutlist_to_Qshot(object):
-	__log = register_logger(_LOGNAME+'.MayaPublish')
-	__debug = __log.debug
+	_log = register_logger(_LOGNAME+'.Cutlist_to_Qshot')
 
 	def __init__(self, project, sequence, cutlist, commit=False):
-		self.__log.info('')
+		self._log.info('')
 		self.new = []
 		self._args = (project, sequence)
 		self.cutlist  = cutlist
@@ -562,14 +559,14 @@ class Cutlist_to_Qshot(object):
 	def find(self, table, *filters, **kwargs):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
-		self.__debug('')
+		self._log.debug('')
 		query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
 		result = query.all()
 		return result
 
 
 	def commit(self):
-		self.__log.info('')
+		self._log.info('')
 		#raise Exception('dont commit yet')
 		for entity in self.new:
 			entity.add_to_session()
@@ -580,7 +577,7 @@ class Cutlist_to_Qshot(object):
 
 
 	def _get_db_sequence(self, project, sequence):
-		self.__debug('')
+		self._log.debug('')
 		if isinstance(sequence, basestring):
 			seqName = sequence
 			sequence = self.find(Sequence, Sequence.code==seqName,
@@ -596,7 +593,7 @@ class Cutlist_to_Qshot(object):
 
 
 	def _get_db_scenes(self, project, sequence, cutlist):
-		self.__debug('')
+		self._log.debug('')
 		maya_sceneNames = sorted(set([cut.sceneName for cut in cutlist]))
 		#maya_sceneNames = map(resolve_path.scene, maya_sceneNames)
 		#db_scenes = self.find(Scene, Scene.project==project, joined_load=['shots','sequence'])
@@ -624,7 +621,7 @@ class Cutlist_to_Qshot(object):
 
 
 	def _get_db_shots(self, project, sequence, cutlist):
-		LOG.debug('')
+		self._log.debug('')
 		cut, shot = None, None
 		shotnames = [cut.shotName for cut in cutlist]
 		db_shots = self.find(Shot, Shot.project==project,
@@ -653,7 +650,7 @@ class Cutlist_to_Qshot(object):
 		return shots
 
 	def update_shots(self):
-		LOG.debug('')
+		self._log.debug('')
 		print '\nUpdate shots...'
 		for cut, shot in self.shots.values():
 			# TODO: event fails when setting shot.scene to None, w uncommitted shot/scene
@@ -664,7 +661,7 @@ class Cutlist_to_Qshot(object):
 					setattr(shot, key, new_value)
 					msg = 'CHANGE Shot.%s from %s to %s' % (key, old_value, new_value)
 					print msg
-					self.__log.info(msg)
+					self._log.info(msg)
 					self.changed.append([shot.code, key, getattr(cut, key)])
 
 # DEPRECATED 2015: retirement is set by the MayaPublisher. Any previously registered
@@ -843,7 +840,7 @@ def mayaPublish():
 
 	# Write the cache file
 	publish = MayaPublish()
-
+	LOG.debug('Finished writing cache file; now submit to Qshot')
 	# figure out which project this is based on scene file path
 	scenePath = publish.scenePath.lower()
 	project = resolve_path.project(scenePath)
