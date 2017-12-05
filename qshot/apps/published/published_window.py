@@ -494,7 +494,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
-		self._log.debug('logEntry %s' % operation)
+		self._log.nag('logEntry %s' % operation)
 		data = data or {}
 		data = data.copy()
 		data.update({'operation': operation,

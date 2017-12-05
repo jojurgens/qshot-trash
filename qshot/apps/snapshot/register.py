@@ -19,9 +19,12 @@ from qshot import Path, sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
-
+import qshot.loggers as _loggers
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 class WriteMeta(object):
+	_log = LOG
+
 	def __init__(self, sourcefile,
 	             snapshot_compressed,
 	             extra_files=None,
@@ -32,6 +35,7 @@ class WriteMeta(object):
 	             default_screengrab = False,
 	             #projectfile = None
 	             ):
+		self._log.info('')
 		self._sourcefile = Path(sourcefile).fslash
 		self._extra_files = extra_files
 		#self._projectfile = projectfile
@@ -115,6 +119,7 @@ class WriteMeta(object):
 ##			self.data['resolve_error'] = resolve_error
 
 	def _entities_from_path(self):
+		self._log.nag('')
 		project, entity, entity_type, projectname, entity_code, step = {}, {}, '', '', ''
 		try:
 			# This is total shit, waiting for the big .config folder refactor
@@ -137,11 +142,13 @@ class WriteMeta(object):
 		return project, entity, entity_type, step
 
 	def _get_filedate(self, path):
+		self._log.nag('')
 		if path.exists():
 			return path.modified().datetime
 		return None
 
 	def _extract_maya_info(self):
+		self._log.nag('')
 		##try:
 		import qshot.programs.maya.scene.read_ascii as read
 		import qshot.programs.maya.scene.scene as scene
@@ -160,6 +167,7 @@ class WriteMeta(object):
 		##return None
 
 	def _get_user(self):
+		self._log.nag('')
 		try:
 			user_record = qshot.LoggedInUser.user
 			userdata = dict((k, user_record[k])
@@ -171,6 +179,7 @@ class WriteMeta(object):
 		return userdata
 
 	def _entities_from_path(self):
+		self._log.nag('')
 		projectname, entity_code, entity_type, step = ('', '', '', '')
 		if 1:
 			# This is total shit, waiting for the big .config folder refactor
@@ -194,6 +203,7 @@ class WriteMeta(object):
 		return projectname, entity_code, entity_type, step
 
 	def json_data(self, data=None):
+		self._log.nag('')
 		data = data.copy()
 		for k, v in data.items():
 			if isinstance(v, Path):
@@ -207,6 +217,7 @@ class WriteMeta(object):
 		return data
 
 	def save(self, json=True, yaml=True, json_file='', yaml_file=''):
+		self._log.debug('')
 		json_file = json_file or self._snapshot_dir / 'snapshot.json'
 		yaml_file = yaml_file or self._snapshot_dir / 'snapshot.yml'
 		data = self.json_data(self.data)
@@ -222,8 +233,11 @@ class WriteMeta(object):
 
 
 class RegisterDb(object):
+	_log = LOG
+
 	def __init__(self, data, screengrab_path, thumbnail_data,
 	             json_path, yaml_path, lazy=False):
+		self._log.info('')
 		self.metadata = data
 		self._screengrab_path = screengrab_path
 		self._thumbnail_data = thumbnail_data
@@ -237,6 +251,7 @@ class RegisterDb(object):
 			self.main()
 
 	def main(self):
+		self._log.debug('')
 		from qshot.sql.model import PublishEvent
 		metadata = self.metadata
 		# todo: Everything should use forward slash
@@ -322,6 +337,7 @@ class RegisterDb(object):
 		paths to figure out which entities to get, which is far from perfect, but
 		it will have to do for now.
 		"""
+		self._log.nag('')
 		metadata, dbdata = self.metadata, self.dbdata
 		if metadata.get('project'):
 			self._project = api_base.resolve('Project', metadata['project']['code'])
@@ -366,6 +382,7 @@ class RegisterDb(object):
 			dbdata['files'] = [self._projectfile]
 
 	def _add_thumbnail(self, publish_record):
+		self._log.nag('')
 		if self._thumbnail_data:
 			# Thumbnail data has been passed to SnapShot class (usually when
 			# registering a new ProjectFile), so just use that
@@ -400,6 +417,7 @@ class RegisterDb(object):
 				self._projectfile._thumbnail = publish_record._thumbnail
 
 	def write_more_jsondata(self):
+		self._log.debug('')
 		metadata = self.metadata.copy()
 		metadata['path_base'] = self.dbdata['path_base']
 
@@ -444,6 +462,7 @@ class RegisterDb(object):
 
 	@qshot.catch_errors
 	def _get_basepath(self):
+		self._log.debug('')
 		##if not projectdir:
 		##	return path
 		##projectdir = projectdir.replace('\\','/').replace('//','/')
@@ -474,10 +493,12 @@ class RegisterDb(object):
 
 
 def _write_json(data=None, filepath=''):
+	LOG.debug('Write json file to %s' % filepath)
 	with open(filepath, 'w') as f:
 		json.dump(data, f, indent=4, sort_keys=True)
 
 def _write_yaml(data, filepath='', errors='strict'):
+	LOG.debug('Write yaml file to %s' % filepath)
 	if safe_dump is not None:
 		try:
 			with open(filepath, 'w') as f:
@@ -485,7 +506,8 @@ def _write_yaml(data, filepath='', errors='strict'):
 			return filepath
 		except Exception as err:
 			if errors=='warn':
-				print('Dumping Yaml failed: %s' % repr(err))
+				msg('Dumping Yaml failed: %s' % repr(err))
+				print(msg); LOG.warn(msg)
 			else:
 				raise err
 
