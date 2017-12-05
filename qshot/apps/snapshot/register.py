@@ -24,6 +24,7 @@ from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 class WriteMeta(object):
 	def __init__(self, sourcefile,
 	             snapshot_compressed,
+	             extra_files=None,
 	             snapshot_dir='',
 	             message='',
 	             screengrab_path = '',
@@ -32,6 +33,7 @@ class WriteMeta(object):
 	             #projectfile = None
 	             ):
 		self._sourcefile = Path(sourcefile).fslash
+		self._extra_files = extra_files
 		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
@@ -80,6 +82,8 @@ class WriteMeta(object):
 		    'data':           {},
 		    'software':       '',
 		}
+		if self._extra_files:
+			self.data['extra_files'] = self._extra_files
 
 		project, entity, entity_type, step = self._entities_from_path()
 		if project:
@@ -204,7 +208,7 @@ class WriteMeta(object):
 
 	def save(self, json=True, yaml=True, json_file='', yaml_file=''):
 		json_file = json_file or self._snapshot_dir / 'snapshot.json'
-		yaml_file = yaml_file or self._snapshot_dir / 'snapshot.yaml'
+		yaml_file = yaml_file or self._snapshot_dir / 'snapshot.yml'
 		data = self.json_data(self.data)
 		if json:
 			_write_json(data, json_file)
@@ -486,7 +490,7 @@ def _write_yaml(data, filepath='', errors='strict'):
 				raise err
 
 def _test_read_yaml(path):
-	path = path or r'N:/kutoppen/footage/q001.0/anim/_snapshots/q001.0_s004.0_s007.0_anim.ma/2017-11-27_13.29.23/snapshot.yaml'
+	path = path or r'N:/kutoppen/footage/q001.0/anim/_snapshots/q001.0_s004.0_s007.0_anim.ma/2017-11-27_13.29.23/snapshot.yml'
 	import yaml
 	with open(path, 'r') as f:
 		data = safe_load(f)

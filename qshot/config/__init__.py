@@ -1,3 +1,4 @@
+import qshot
 from qshot._config import *
 from qshot._config import _set_color, _set_frame, _set_tooltip
 import qshot._config.debugging as debugging
@@ -17,10 +18,11 @@ MULTI_GROUPING = False
 
 DONT_PAINT_WHILE_MOUSE_DOWN = [] # ['tasksX', 'doc']
 
+
 DEBUG_SETTINGS = {
     'rollbar': True,
     'sentry': False,
     'print_caught_exceptions': True,
-    'raise_caught_exceptions': False,
-    'raise_swallowed_exceptions': False
+    'raise_caught_exceptions': qshot.DEV,
+    'raise_swallowed_exceptions': qshot.DEV
 }

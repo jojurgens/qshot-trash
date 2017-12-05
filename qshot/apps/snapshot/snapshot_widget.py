@@ -181,6 +181,9 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 	def accept(self):
 		self.__log.debug('')
 		filepath = ''
+		# DONT SAVE FUCKER, it's already been saved - I think
+		# Used to be  self._gui.checkBox_saveFile.isChecked()
+		SAVE_BEFORE_SNAPSHOT = False
 		if self._images:
 			# Not sure if this is ever called
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 1')
@@ -189,14 +192,14 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 			filepath = str(self._images[-1])
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 3')
 			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
-			             self._gui.checkBox_saveFile.isChecked())
+			             SAVE_BEFORE_SNAPSHOT)
 			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 4')
 		elif self._snapfile:
 			# capture.snap() image has already been saved to file
 			# Todo: Maybe just create QPixMap from clipboard
 			self.ok.emit(self._gui.commit_message.toPlainText(),
-			             self._snapfile,
-			             self._gui.checkBox_saveFile.isChecked())
+			             self._snapfile, SAVE_BEFORE_SNAPSHOT)
+##			             self._gui.checkBox_saveFile.isChecked())
 		elif self.pixmap:
 			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
 			tempfile = Path().tempfile(suffix='.png')

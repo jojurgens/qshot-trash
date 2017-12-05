@@ -28,6 +28,7 @@ SHOW_PROGRESS = not MAYA
 
 DEBUG = False # not MAYA
 COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt recommended, as json data will still contain the 7zip path
+MULTI_COMPRESS = False
 OPEN_SNAPDIR = DEBUG
 DIALOG = not DEBUG
 DONT_WAIT_FOR_INPUT = DEBUG
@@ -57,6 +58,7 @@ class SnapshotPaths(object):
 
 class SnapShot(object):
 	def __init__(self, sourcefile,
+	             extra_files = None,
 	             message = '',
 	             save_file = MAYA_SAVE_FILE,
 
@@ -66,6 +68,7 @@ class SnapShot(object):
 	             close_when_done = True,
 
 	             thumbnail_data = None,
+	             screengrab_tempfile = '',
 	             screengrab_aspect_ratio = '16:9',
 
 	             compress_file = True,
@@ -73,7 +76,7 @@ class SnapShot(object):
 	             delete_snapshot_file = True,
 
 	             projectfile = None,
-	             qt_thread = None,
+	             qt_thread = True,
 	             lazy = False):
 		self.args = locals().copy(); del(self.args['self'],self.args['sourcefile'])
 		self.args['maya'] = MAYA
@@ -83,6 +86,8 @@ class SnapShot(object):
 
 		self.sourcefile = Path(sourcefile)
 		self.paths = SnapshotPaths(sourcefile)
+		self.dialog = None
+		self.extra_files = extra_files
 
 		print('\n','-'*100)
 		self.paths.print_()
@@ -90,16 +95,15 @@ class SnapShot(object):
 
 		self._progress = 0
 		if not lazy:
-			self.execute()
+			self.execute(screengrab_tempfile)
 
 	@catch_errors
 	def execute(self, screengrab_tempfile=''):
 		if self.args['dialog']:
 			self.show_thumbnail_dialog()
 		else:
-			self.dialog = None
 			self.create_snapshot(self.args['message'],
-			                     screengrab_tempfile='')
+			                     screengrab_tempfile=screengrab_tempfile)
 
 
 	def show_thumbnail_dialog(self, parent=None):
@@ -172,8 +176,10 @@ class SnapShot(object):
 		self._do_screengrab_things(screengrab_tempfile)
 		#else:
 		#	print_message(2, 'no screengrab tempfile')
-
-		self.compress()
+		if self.extra_files and MULTI_COMPRESS:
+			self.multi_compress()
+		else:
+			self.compress()
 		self.write_metadata()
 
 
@@ -186,14 +192,21 @@ class SnapShot(object):
 		# enough though.
 		tm = time.time()
 		self._show_progress('Copy file')
-		print_message(2, "Copy '%s' to '%s'" % (self.sourcefile, paths.snapshot_file))
+		if self.extra_files:
+			files = [self.sourcefile] + self.extra_files.values()
+		else:
+			files = [self.sourcefile]
+		for source in files:
+			source = Path(source)
+			target = paths.snapshot_dir / source.name
+			print_message(2, "Copy '%s' to '%s'" % (source, target))
 
-		cmd = (r'robocopy "%s" "%s" "%s"' \
-	           % (self.sourcefile.parent, paths.snapshot_dir, self.sourcefile.name))
-		process, stdout, stderr = h.subprocess(cmd, communicate=True)
-		if SHOW_PROGRESS:
-			print(stdout)
-		print_message(1, 'Copied file in %s seconds' % round(time.time()-tm, 3))
+			cmd = (r'robocopy "%s" "%s" "%s"' \
+				   % (source.parent, paths.snapshot_dir, source.name))
+			process, stdout, stderr = h.subprocess(cmd, communicate=True)
+			if SHOW_PROGRESS:
+				print(stdout)
+			print_message(1, 'Copied file in %s seconds' % round(time.time()-tm, 3))
 
 	def _do_screengrab_things(self, screengrab_tempfile):
 		# `screengrab_tempfile` will usually be created by the SnapShot dialog.
@@ -234,6 +247,7 @@ class SnapShot(object):
 		self._show_progress('Save metadata')
 		import qshot.apps.snapshot.register as register
 		self.metadata = register.WriteMeta(self.sourcefile,
+		                                   extra_files = self.extra_files,
 		                                   snapshot_compressed = self.paths.snapshot_compressed,
 		                                   snapshot_dir = self.paths.snapshot_dir,
 		                                   message = self.args['message'],
@@ -261,8 +275,7 @@ class SnapShot(object):
 	def compress(self, qt_thread=False):
 		#compress(self.paths.snapshot_file, self.paths.snapshot_compressed, self._compress_callback)
 		self._tm = time.time()
-		zip_command = self.zip_command()
-		print_message(2, zip_command)
+		#print_message(2, zip_command)
 
 		if self.args['qt_thread']:
 			def readyRead(*x):
@@ -280,8 +293,10 @@ class SnapShot(object):
 			print_message(2, 'Run QProcess')
 			self._show_progress('Compress file')
 
-			flags = self.zip_command(as_list=True)
-			if COMPRESS_FILE:
+			flags = self.zip_command(sourcefile = self.paths.snapshot_file,
+			                         zipfile = self.paths.snapshot_compressed,
+			                         as_list = True)
+			if COMPRESS_FILE: # debug hack
 				self.process.start(flags[0], flags[1:])
 			else:
 				self._compress_callback()
@@ -299,24 +314,71 @@ class SnapShot(object):
 			QtGui.QDialog.accept(self.dialog)
 
 
-	def zip_command(self, as_list=False):
+	if MULTI_COMPRESS:
+		def multi_compress(self, qt_thread=False):
+
+			def readyRead(*x):
+				text = self.process.readAll()
+				if not text:
+					text = self.process.readAllStandardError()
+				text = '\n  *  '.join(unicode(text).split('\n'))
+				print_message(1, text)# info
+
+			#compress(self.paths.snapshot_file, self.paths.snapshot_compressed, self._compress_callback)
+			# fixme: It's pointless to compress super-small files, like py
+			self._tm = time.time()
+			files = [self.sourcefile] + self.extra_files.values()
+			for source in files:
+				# paths for default file is set on SnapshotPaths - should clean up
+				source = Path(source)
+				copied_file = self.paths.snapshot_dir / source.name
+				zipped_file = copied_file + '.7z'
+
+				if source==self.sourcefile:
+					assert copied_file==self.paths.snapshot_file
+					assert zipped_file==self.paths.snapshot_compressed
+				print(zipped_file)
+
+				self.process = QtCore.QProcess()
+				if SHOW_PROGRESS: # debug hack
+					self.process.readyRead.connect(readyRead)
+				self.process.finished.connect(self._compress_callback)
+
+				print_message(2, 'Run QProcess')
+				self._show_progress('Compress file')
+
+				flags = self.zip_command(as_list=True)
+				if COMPRESS_FILE:
+					self.process.start(flags[0], flags[1:])
+				else:
+					self._compress_callback()
+
+
+			print_message(1,'Compressing file. This may take a while, and will run in the background')
+			if self.dialog:
+				QtGui.QDialog.accept(self.dialog)
+
+
+	def zip_command(self, sourcefile, zipfile, as_list=False):
 		tokens = [r'"C:\Program Files\7-Zip\7z.exe"',
 		          'a',
 		          '-t7z',
-		          '"%s"' % self.paths.snapshot_compressed,
+		          #'"%s"' % self.paths.snapshot_compressed,
+		          '"%s"' % zipfile,
 		          '-bt',
-		          '"%s"' % self.paths.snapshot_file]
+		          #'"%s"' % self.paths.snapshot_file
+		          '"%s"' % zipfile]
 		if as_list:
 			return [x.replace('"', '') for x in tokens]
 		else:
 			return ' '.join(tokens)
 
-
 	def _compress_callback(self, *x):
+		# S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma
 		snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
 		zipfile_size = 0
 		zip_exists = self.paths.snapshot_compressed.exists()
-		if zip_exists:
+		if zip_exists: # S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma.7z
 			zipfile_size = round(self.paths.snapshot_compressed.size_kb()/1024, 2)
 
 		msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
@@ -335,6 +397,40 @@ class SnapShot(object):
 			QtGui.QDialog.accept(self.dialog)
 		if OPEN_SNAPDIR:
 			self.paths.snapshot_dir.startfile()
+
+	if MULTI_COMPRESS:
+		def _multi_compress_callback(self, zip_sourcefile, zipped_file):
+			"""Callback for 7zip QProcess.
+
+			``zip_sourcefile`` is the file that was compressed - and which will be deleted.
+			For example *_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma**.
+
+			``zipped_file`` is the resulting file.
+			For example *_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma.7z**
+			"""
+			# Implementing support for zipping extra_files
+			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
+			zipfile_size = 0
+			zip_exists = self.paths.snapshot_compressed.exists()
+			if zip_exists:
+				zipfile_size = round(self.paths.snapshot_compressed.size_kb()/1024, 2)
+
+			msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
+				       % (round(time.time()-self._tm, 3),
+				          round(self.paths.snapshot_file.size_kb()/1024, 2),
+				          zipfile_size))
+			print_message(1, msg) # info
+			self._show_progress('Done')
+
+			if self.args['delete_snapshot_file'] and zip_exists:
+				self.paths.snapshot_file.remove()
+
+			if self.dialog and self.args['close_when_done']:
+				time.sleep(0.4)
+				# calling close on dialog will lead to calling reject() in PySide2, which we dont want, since it will attempt to save the file over again
+				QtGui.QDialog.accept(self.dialog)
+			if OPEN_SNAPDIR:
+				self.paths.snapshot_dir.startfile()
 
 
 	def _show_progress(self, message):
@@ -392,12 +488,25 @@ def main(sourcefile='', **kwargs):
 ##		main(sys.argv[1])
 ##	else:
 ##		main(r'N:\kutoppen\asset\char\klara\model\dev\klara_model.ma')
+
+##if __name__=='__main__':
+##	from qshot.sql.model import ProjectFile
+##	projectfile = ProjectFile.find_one(ProjectFile.id==873)
+##	main(
+##	    #sourcefile=r"N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\q001.0_s001.0_comp_v001_jj.nk",
+##	    sourcefile=r'N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma',
+##	    #thumbnail_data = projectfile.thumbnail,
+##	    #projectfile = projectfile,
+##	    dialog = False)
+
 if __name__=='__main__':
-	from qshot.sql.model import ProjectFile
-	projectfile = ProjectFile.find_one(ProjectFile.id==873)
-	main(
-	    #sourcefile=r"N:\kutoppen\footage\q001.0\shots\q001.0_s001.0\comp\q001.0_s001.0_comp_v001_jj.nk",
-	    sourcefile=r'N:\kutoppen\footage\q001.0\anim\q001.0_s004.0_s007.0_anim.ma',
-	    #thumbnail_data = projectfile.thumbnail,
-	    #projectfile = projectfile,
-	    dialog = False)
+	ARGS = {
+	    'dialog': False,
+	    'extra_files': {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/.config/pub_model.py',
+	                    'official_abc': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.abc',
+	                    'official_model': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model\\thing_01_model.mb'},
+	    #'message': 'Publish',
+	    'save_file': False,
+	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
+	    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma')}
+	main(**ARGS)
