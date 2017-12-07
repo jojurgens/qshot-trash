@@ -15,11 +15,11 @@ import _qshot_bootstrap
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
-	LOGGING = p.optionVar.get('qscripts_logging', False)
+	LOGGING = p.optionVar.get('qscripts_logging', False) or _qshot_bootstrap.LOGGING
 elif 'nuke' in sys.executable.lower():
-	LOGGING = qshot.USERNAME in ('jo','joju')
+	LOGGING = qshot.USERNAME in ('jo','joju') or _qshot_bootstrap.LOGGING
 else:
-	LOGGING = _qshot_bootstrap.LOGGING
+	LOGGING = qshot.USERNAME in ('jo','joju')#_qshot_bootstrap.LOGGING
 ##if qshot.QT_VERSION=='PyQt5':
 
 # The following probably doesnt work:
@@ -314,14 +314,22 @@ def loc(locals_):
 def get_logname(path):
 ##	root = qshot.ROOT_PACKAGE.replace('\\','/')
 ##	path2 = path.replace('\\','/').replace(root,'')
-	path2 = path.replace('\\','/').split('/qshot/')[-1]
-	path2 = path2.split('/qscripts/')[-1]
+	path2 = path.replace('\\','/')
+	if '/qshot' in path2:
+		path2 = 'qshot/'+path2.split('/qshot/')[-1]
+
+	if '/qscripts/' in path2:
+		path2 = 'qscripts/'+path2.split('/qscripts/')[-1]
+	if '/published/' in path2:
+		path2 = 'qload/'+path2.split('/published/')[-1]
+	if '/apps/snapshot/' in path2:
+		path2 = 'qload/snapshot/'+path2.split('/snapshot/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
 	path2 = path2.split('.py')[0]
-	for thing in ('qscripts','qshot','qload','qrender','qpublish'):
-		if thing in path2:
-			path2 = path2.split('/%s/' % thing)[-1]
-			print '.'+thing+path2.replace('/','.')
+	#for thing in ('qscripts','qshot','qload','qrender','qpublish'):
+	#	if thing in path2:
+	#		path2 = path2.split('/%s/' % thing)[-1]
+	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
 
 def setLevel(level):
