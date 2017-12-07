@@ -34,10 +34,12 @@ class WriteMeta(object):
 	             #thumbnail_data = None,
 	             default_screengrab = False,
 	             #projectfile = None
+	             metadata = None
 	             ):
 		self._log.info('')
 		self._sourcefile = Path(sourcefile).fslash
 		self._extra_files = extra_files
+		self._metadata = metadata
 		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
@@ -84,6 +86,7 @@ class WriteMeta(object):
 		    'link_code':      '',
 		    'step':           '',
 		    'data':           {},
+		    'metadata':       metadata or {},
 		    'software':       '',
 		}
 		if self._extra_files:
@@ -149,7 +152,6 @@ class WriteMeta(object):
 
 	def _extract_maya_info(self):
 		self._log.nag('')
-		##try:
 		import qshot.programs.maya.scene.read_ascii as read
 		import qshot.programs.maya.scene.scene as scene
 		references = read.readReferences(self._sourcefile)
@@ -159,7 +161,49 @@ class WriteMeta(object):
 		maya_info = {
 	        'range': read.readRange(self._sourcefile),
 	        'fileInfo': scene.FileInfoRead(self._sourcefile).all(),
-	        'references': references}
+	        'references': references,
+		    'shots': [],
+		}
+		if qshot.MAYA:
+			if 1:
+				# Almost sam as publish_shots._maya_cache_to_cutlist
+				keys = ('audio', 'published', 'qshotVersion', 'ratio')
+
+				map_keys = [
+			        ('sequenceStartFrame', 'edit_in'),
+			        ('sequenceEndFrame',   'edit_out'),
+			        ('currentCamera','camera'),
+			        ('startFrame',   'cut_in'),
+			        ('endFrame',     'cut_out'),
+			        ('ratio',        'aspect_ratio'),
+			        ('shotName',     'shotName'),
+			        ('sceneName',    'sceneName'),
+			        ('hResolution',  'height'),
+			        ('shotName',     'code'),
+			        ('audio_path',    'audio'), # deprecate audioPath
+			        ('qshot_audio_offset', 'audio_offset') # audio_start
+			    ]
+
+				import qshot.programs.maya.commands as qcm
+				shots = qcm.getAllShotData()
+				shotdata = []
+				for s in shots:
+					data = {}
+					for k in keys:
+						if k in s:
+							data[k] = s[k]
+
+					for maya_key, qshot_key in map_keys:
+						if maya_key in s:
+							data[qshot_key] = s[maya_key]
+
+					for k,v in data.items():
+						if not isinstance(data[k], (int,long,float)):
+							data[k] = str(data[k])
+
+					maya_info['shots'].append(data)
+			#except:
+			#	pass
 		return maya_info
 		##except Exception as err:
 		##	print repr(err)
@@ -453,8 +497,8 @@ class RegisterDb(object):
 
 		if self._scene:
 			metadata['scene'] = {'type': 'Scene',
-			                      'code': self._scene['code'],
-			                      'id':   self._scene['id']}
+			                     'code': self._scene['code'],
+			                     'id':   self._scene['id']}
 
 
 		_write_json(metadata, self._json_path)
