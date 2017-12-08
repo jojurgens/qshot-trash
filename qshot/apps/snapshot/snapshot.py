@@ -168,8 +168,9 @@ class SnapShot(object):
 		# sourcefile should no longer be passed around by Snapshot dialog!
 		args['message'] = message
 
+		self._copy_snapshot_log_pyw()
 		screengrab_tempfile = Path(screengrab_tempfile)
-		
+
 		msg = "create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
 		print_message(1, msg); self._log.info('  # '+msg)
 
@@ -191,6 +192,11 @@ class SnapShot(object):
 			self.compress()
 		self.write_metadata()
 
+	def _copy_snapshot_log_pyw(self):
+		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
+		if not snapshot_log.exists():
+			pyw = Path(__file__).parent / 'ui/snapshot_log.pyw'
+			pyw.copy(snapshot_log)
 
 	def _copy_sourcefile(self, paths):
 		# TODO: File copy should run in thread as well, so that we can hide the
