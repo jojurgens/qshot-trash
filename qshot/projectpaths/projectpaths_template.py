@@ -152,6 +152,7 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 ##tpl['image_sequence_anim']     = tpl['image_sequence_block']
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
+tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'render')
 tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')

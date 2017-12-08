@@ -288,7 +288,12 @@ class SearchShotFolder(object):
 				renderdir = self.get_renderdir()
 				if not renderdir:
 					return None
-				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+				if self.step=='cache_anim':
+					# damnit
+					render_subdirs = [Path(renderdir, 'v001/preview')]
+				else:
+					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+
 		if dirname_match:
 			if '*' not in dirname_match:
 				LOG.warn('dirname_match argument has no wildcards')
