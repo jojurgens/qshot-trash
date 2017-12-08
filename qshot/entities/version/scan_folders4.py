@@ -37,7 +37,7 @@ import qshot.sql.model as m
 import qshot.thumbnail
 
 from qshot.loggers import register_logger, get_logname
-_debug = register_logger(get_logname(__file__)).debug
+LOG = register_logger(get_logname(__file__))
 
 PRINT = qshot.PRINT # lambda *x: x
 
@@ -225,6 +225,7 @@ class SearchShotFolder(object):
 
 	def get_renderdir(self):
 		if self.renderdir:
+			LOG.info('Renderdir: %s' % self.renderdir)
 			return self.renderdir
 		else:
 			if self.shot.path_root:
@@ -245,6 +246,7 @@ class SearchShotFolder(object):
 				#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
+		LOG.info('Renderdir: %s' % renderdir)
 		if not renderdir.exists():
 			# parent of version dir doesn't exist, abort
 			return None
@@ -288,7 +290,7 @@ class SearchShotFolder(object):
 				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 		args = locals().copy()
 		del(args['self'])
-
+		LOG.debug('Found %i render folders' % len(render_subdirs))
 		self.versions, self.files = \
 		    find_versions_on_disk(self.step, metadata=self.metadata, **args)
 		return self.versions
@@ -383,7 +385,7 @@ def	find_versions_on_disk(step,
 ####		if versions_by_name != versions_by_date:
 ####			for v in fileversions:
 ####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
-
+	LOG.info('Found %i fileversions: %s' % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
 	return fileversions, files
 
 @_timing
@@ -410,7 +412,7 @@ def extract_filesystem_version(imseqs, step='',
 	'''
 	# TODO: Handle multiple versions per folder?
 
-##	_debug(str(locals())) unicode!
+##	LOG.debug(str(locals())) unicode!
 	if not imseqs:
 		raise ValueError('no imseqs')
 
@@ -922,8 +924,9 @@ def scan_shot(project,
 		for k in ('project', 'shot'):
 			printdata[k] = printdata[k]['code'] \
 				if (printdata[k] and not isinstance(printdata[k], basestring)) else project
-		qshot.PRINT((u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata),
-		            "scan_shot(project, shot, step)")
+		msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata)
+		qshot.PRINT(msg, "scan_shot(project, shot, step)")
+		LOG.info(msg)
 		del(printdata)
 	except:
 		print "scan_shot(project, shot, step)"
@@ -942,6 +945,9 @@ def scan_shot(project,
 
 	if callable(callback_before):
 		callback_before(shot)
+	LOG.debug('Resolved project: %s' % project)
+	LOG.debug('Resolved shot: %s' % shot)
+	LOG.debug('Resolved %i versions' % len(db_versions))
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot, metadata=metadata,
