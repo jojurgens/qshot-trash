@@ -43,8 +43,8 @@ def onScriptLoad():
 	if filepath=='N:/knerten4/footage/templates/knerten4_comp_template.nk':
 		return
 	log(2, 'Opened Nuke file: '+filepath)
-	if qshot.USERNAME=='jo':
-		wing()
+	##if qshot.USERNAME=='jo':
+	##	wing()
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
 
