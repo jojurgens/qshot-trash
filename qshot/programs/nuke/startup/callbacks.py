@@ -124,7 +124,7 @@ def load_qshot_template():
 	if template:
 		if template[0]['q_footage_loaded'].value():
 			qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
-			if qWrite_master[0]['file'].value().lower().endswith('.dpx'):
+			if qWrite_master and qWrite_master[0]['file'].value().lower().endswith('.dpx'):
 				import qshot.projects.hakkebakke.rerender_exr as rerender_exr
 				rerender_exr.main()
 			# TODO: Replace cleanup_paths w
