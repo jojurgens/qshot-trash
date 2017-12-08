@@ -92,6 +92,7 @@ import qconfig
 # Python, change this here
 from _qshot_core import QT_VERSION, connect_to_app, SCHEME
 _PYSIDE_CRASH = QT_VERSION == 'PySide'
+_QT5 = QT_VERSION in ('PyQt5', 'PySide2') # 3.0 b29 only
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 ##	import gc

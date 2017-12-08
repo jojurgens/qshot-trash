@@ -24,7 +24,7 @@ if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
 
-elif 'maya2017' in _executable:
+elif 'maya2017' in _executable or 'nuke11' in _executable:
 	QT_VERSION = 'PySide2'
 
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
