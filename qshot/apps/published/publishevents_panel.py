@@ -235,6 +235,8 @@ def standalone(filepath, parent=None, config_global=None):
 	page = _standalone(filepath, None, None)
 	page.GRID.view().show()
 	page.widget.show()
+	page.widget.setWindowTitle('Snapshot Log')
+	page.widget.setWindowIcon(qicons.actions.save_grey.QIcon)
 	sys.exit(qapp.exec_())
 
 if __name__=='__main__':

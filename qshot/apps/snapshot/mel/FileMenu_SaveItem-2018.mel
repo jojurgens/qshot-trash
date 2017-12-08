@@ -4,7 +4,7 @@ global proc FileMenu_SaveItem()
 // is still untitled, then bring up the Save As
 // dialog.
 //
-{	print "QLOAD SAVE OVERRIDE\n";
+{	print "\nQLOAD SAVE OVERRIDE\n";
 	string $sceneName = `file -q -sceneName`;
 
 	// Get the name of the scene File.

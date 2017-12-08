@@ -19,14 +19,12 @@ import qshot.loggers as _loggers
 from qshot.lib.error_reporting import catch_errors, ErrorLogger
 #REPORTER = ErrorLogger(environment='qshot', suppress_reinit_warning=False)
 
-
-
 PLACEHOLDER_SCREENGRAB_IMAGE=r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9.png"
 MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
 
 DEBUG = False # not MAYA
-COMPRESS_FILE = not DEBUG # debug hack - NOT compresing files isnt recommended, as json data will still contain the 7zip path
+COMPRESS_FILE = True # debug hack - NOT compresing files isnt recommended, as json data will still contain the 7zip path
 MULTI_COMPRESS = False
 OPEN_SNAPDIR = DEBUG
 DIALOG = not DEBUG
@@ -78,7 +76,8 @@ class SnapShot(object):
 
 	             projectfile = None,
 	             qt_thread = True,
-	             lazy = False):
+	             lazy = False,
+	             metadata = None):
 		self._log.info('Snapshot %s' % sourcefile)
 		self.args = locals().copy(); del(self.args['self'],self.args['sourcefile'])
 		self.args['maya'] = MAYA
@@ -245,7 +244,7 @@ class SnapShot(object):
 			self._default_screengrab = thm.get('default_thumbnail',False)
 		else:
 			self._log.debug("Move '%s' to '%s'" % (screengrab_tempfile,
-			                                  paths.snapshot_dir/'screengrab.png'))
+			                                       paths.snapshot_dir/'screengrab.png'))
 			if screengrab_tempfile.name in DEFAULT_THUMBNAIL_FILES:
 				screengrab_tempfile.copy(paths.snapshot_dir/'screengrab.png')
 				screengrab_tempfile.copy(paths.snapshot_dir/'thumbnail.png')
@@ -274,6 +273,7 @@ class SnapShot(object):
 		                                   default_screengrab = self._default_screengrab,
 		                                   #thumbnail_data = self.args['thumbnail_data'],
 		                                   #projectfile = self.args['projectfile']
+		                                   metadata = self.args['metadata']
 		                                   )
 		saved_data, json_file, yaml_file = self.metadata.save()
 
@@ -318,8 +318,10 @@ class SnapShot(object):
 			                         as_list = True)
 			if COMPRESS_FILE: # debug hack
 				self._log.debug('Run QProcess')
+				print_message(1,'Compressing file. This may take a while, and will run in the background')
 				self.process.start(flags[0], flags[1:])
 			else:
+				self._log.warn('COMPRESS_FILE is False')
 				self._compress_callback()
 		else:
 			self._log.debug('Run subprocess')
@@ -330,7 +332,6 @@ class SnapShot(object):
 				self._zip_stderr = stderr
 			self._compress_callback()
 
-		print_message(1,'Compressing file. This may take a while, and will run in the background')
 		if self.dialog:
 			QtGui.QDialog.accept(self.dialog)
 
@@ -374,7 +375,6 @@ class SnapShot(object):
 				else:
 					self._compress_callback()
 
-
 			print_message(1,'Compressing file. This may take a while, and will run in the background')
 			if self.dialog:
 				QtGui.QDialog.accept(self.dialog)
@@ -388,7 +388,7 @@ class SnapShot(object):
 		          '"%s"' % zipfile,
 		          '-bt',
 		          #'"%s"' % self.paths.snapshot_file
-		          '"%s"' % zipfile]
+		          '"%s"' % sourcefile]
 		if as_list:
 			result = [x.replace('"', '') for x in tokens]
 		else:
@@ -409,7 +409,7 @@ class SnapShot(object):
 				   % (round(time.time()-self._tm, 3),
 				      round(self.paths.snapshot_file.size_kb()/1024, 2),
 				      zipfile_size))
-		print_message(1, msg); self._log.info('  # '+msg) 
+		print_message(1, msg); self._log.info('  # '+msg)
 		self._show_progress('Done')
 
 		if self.args['delete_snapshot_file'] and zip_exists:
@@ -444,7 +444,7 @@ class SnapShot(object):
 				       % (round(time.time()-self._tm, 3),
 				          round(self.paths.snapshot_file.size_kb()/1024, 2),
 				          zipfile_size))
-			print_message(1, msg); self._log.info('  # '+msg) 
+			print_message(1, msg); self._log.info('  # '+msg)
 			self._show_progress('Done')
 
 			if self.args['delete_snapshot_file'] and zip_exists:
@@ -534,5 +534,8 @@ if __name__=='__main__':
 	    #'message': 'Publish',
 	    'save_file': False,
 	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
-	    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma')}
+	    'sourcefile': Path('S:/pipeline/test_projects/qshot_test_project/asset/prop/thing_01/model/dev/thing_01_model.ma'),
+	    'metadata': {'publish': True,
+	                 'fuckadoodle': True}
+	}
 	main(**ARGS)

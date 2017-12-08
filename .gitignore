@@ -62,3 +62,5 @@ trash/
 /qshot/qt/widgets/accrdion_shit
 /qshot/apps/solan_flask/static/kendoui
 /qshot/apps/solan_flask/static/sb-admin-v2
+/qshot/api/_trash
+/qshot/scripts/ipython/.ipynb_checkpoints

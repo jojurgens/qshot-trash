@@ -10,6 +10,8 @@ if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
 
+import _qshot_bootstrap
+_qshot_bootstrap.LOGGING = True
 import qshot
 import qshot.core.application
 import qshot.lib.refresh

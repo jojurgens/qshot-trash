@@ -389,7 +389,7 @@ def	find_versions_on_disk(step,
 
 @_timing
 def get_subdir_files(subdir):
-	if FASTWALK:
+	if FASTWALK:# and not qshot.MAYA:
 		import qshot.lib.qpath._scandir.scandir as scandir
 		scanner = scandir.scandir(subdir)
 		files = [x for x in scanner]
