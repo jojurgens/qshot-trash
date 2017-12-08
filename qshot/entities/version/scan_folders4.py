@@ -269,7 +269,8 @@ class SearchShotFolder(object):
 	def find_versions_on_disk(self,
 	                          minimum_length = 1, # project config
 	                          get_dates=True,
-	                          get_size=True):
+	                          get_size=True,
+	                          dirname_match=''):
 		if not self.search_subdirs: # knerten4 take hack, I think
 			render_subdirs = self.get_renderdir()
 			if not render_subdirs:
@@ -288,6 +289,17 @@ class SearchShotFolder(object):
 				if not renderdir:
 					return None
 				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+		if dirname_match:
+			if '*' not in dirname_match:
+				LOG.warn('dirname_match argument has no wildcards')
+			from fnmatch import fnmatch
+			matched_dirs = []
+			for subdir in render_subdirs:
+				if fnmatch(subdir, dirname_match):
+					LOG.debug('Matched render folder by name: %s' % subdir.name)
+					matched_dirs.append(subdir)
+			render_subdirs = matched_dirs
+
 		args = locals().copy()
 		del(args['self'])
 		LOG.debug('Found %i render folders' % len(render_subdirs))
@@ -954,7 +966,8 @@ def scan_shot(project,
                                renderdir = renderdir,
                                search_subdirs = search_subdirs,
                                isDragNDropHack = isDragNDropHack)
-	versions_on_disk = scanner.find_versions_on_disk()
+
+	versions_on_disk = scanner.find_versions_on_disk()#dirname_match='*main-v013')
 
 	if not versions_on_disk:
 		PRINT('No versions on %s' % shot, flush=True)
