@@ -254,16 +254,16 @@ class SearchShotFolder(object):
 			return renderdir
 
 
-	def find_versiondirs(self):
-		'''Finds all renderdirs for given shot on disk.'''
-		# get renderdir template - expected file/dir name, vith VERSION as placeholder
-		# todo: refactor use of project/self.projectdir
-		# eg ...q001.0/shots/q001.0_s004.0/output_render/VERSION/q001.0_s004.0-beauty.%04d.png
-		renderdir = self.get_renderdir()
-		if not renderdir:
-			return None, []
-		subdirs = renderdir.dirs() #[x for x in renderdir.dirs() if 'outline' in x.lower()]
-		return renderdir, subdirs
+##	def find_versiondirs(self):
+##		'''Finds all renderdirs for given shot on disk.'''
+##		# get renderdir template - expected file/dir name, vith VERSION as placeholder
+##		# todo: refactor use of project/self.projectdir
+##		# eg ...q001.0/shots/q001.0_s004.0/output_render/VERSION/q001.0_s004.0-beauty.%04d.png
+##		renderdir = self.get_renderdir()
+##		if not renderdir:
+##			return None, []
+##		subdirs = renderdir.dirs() #[x for x in renderdir.dirs() if 'outline' in x.lower()]
+##		return renderdir, subdirs
 
 
 	def find_versions_on_disk(self,
