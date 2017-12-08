@@ -1,5 +1,7 @@
+import sys
 import time
 import qshot
+from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger, get_logname
@@ -127,11 +129,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#projectdir
 		#path_template = '{entity_dir}/{snapshot_dir}'
 		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
-			entity_dir = qshot.Path(self.APP_HACK.context.path).parent
-			folders.append(entity_dir+'/'+ent['snapshot_dir'])
+			try:
+				snap_path = Path(self.APP_HACK.context.path).parent / ent['snapshot_dir']
+			except:
+				snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
+			folders.append(snap_path)
 		for f in folders:
 			if f.isdir():
-				qshot.Path(f).startfile()
+				Path(f).startfile()
 
 	def _loadSnapshot(self):
 		msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
@@ -195,93 +200,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 
-def standalone(parent, config_global):
+def _standalone(filepath, parent=None, config_global=None):
 	import datetime
-	FILES = [
-	    {'_thumbnail': u"{'thumbnail_sizes': [(320, 180)], 'thumbnail_origin': 'c:\\\\users\\\\frode\\\\appdata\\\\local\\\\temp\\\\screengrab__frode_STASJON84_2017-09-20_13.05.48.png', 'thumbnail_source_date': '2017-09-20 13:05:49', 'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/thumbnail_source/kutoppen/PublishEvent/2295/screengrab__frode_STASJON84_2017_09_20_13.05.48.png', 'thumbnail_source_filesize': 211.73, 'thumbnail_fit': '', 'thumbnail_path': u'S:/pipeline/qshot_storage2/animando/thumbnails/kutoppen/PublishEvent/2295/thumbnail_320.png', 'thumbnail_date': '2017-09-20 13:06:17', 'thumbnail_source_dimensions': (783, 440)}",
-	    'audit': None,
-	    'code': 39,
-	    'created_at': datetime.datetime(2017, 9, 20, 13, 6, 17),
-	    u'created_by_id': None,
-	    'created_by_str': u'frode',
-	    'data': None,
-	    'entity_type': 'PublishEvent',
-	    'id': 2295L,
-	    'link_code': u'bernt',
-	    'link_type': u'Asset',
-	    'master': False,
-	    'message': u'skinned toes and fingers',
-	    'name': u'',
-	    'path_base': None,
-	    u'project_id': 999L,
-	    'projectname': u'kutoppen',
-	    'public': False,
-	    'publish': False,
-	    'release': False,
-	    'retired': False,
-	    'snapshot': True,
-	    'snapshot_file': u'bernt_rig.ma',
-	    'step': u'rig',
-	    'tagstr': u'',
-	    'updated_at': datetime.datetime(2017, 9, 20, 13, 6, 17),
-	    u'updated_by_id': None,
-	    'updated_by_str': u'frode'},
-	   {'_thumbnail': u"{'thumbnail_sizes': [(320, 180)], 'thumbnail_origin': 'c:\\\\users\\\\frode\\\\appdata\\\\local\\\\temp\\\\screengrab__frode_STASJON84_2017-09-19_17.30.42.png', 'thumbnail_source_date': '2017-09-19 17:30:42', 'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/thumbnail_source/kutoppen/PublishEvent/2287/screengrab__frode_STASJON84_2017_09_19_17.30.42.png', 'thumbnail_source_filesize': 161.49, 'thumbnail_fit': '', 'thumbnail_path': u'S:/pipeline/qshot_storage2/animando/thumbnails/kutoppen/PublishEvent/2287/thumbnail_320.png', 'thumbnail_date': '2017-09-19 17:31:10', 'thumbnail_source_dimensions': (793, 446)}",
-	    'audit': None,
-	    'code': 38,
-	    'created_at': datetime.datetime(2017, 9, 19, 17, 31, 9),
-	    u'created_by_id': None,
-	    'created_by_str': u'frode',
-	    'data': None,
-	    'entity_type': 'PublishEvent',
-	    'id': 2287L,
-	    'link_code': u'bernt',
-	    'link_type': u'Asset',
-	    'master': False,
-	    'message': u'so yeah',
-	    'name': u'',
-	    'path_base': None,
-	    u'project_id': 999L,
-	    'projectname': u'kutoppen',
-	    'public': False,
-	    'publish': False,
-	    'release': False,
-	    'retired': False,
-	    'snapshot': True,
-	    'snapshot_file': u'bernt_rig.ma',
-	    'step': u'rig',
-	    'tagstr': u'',
-	    'updated_at': datetime.datetime(2017, 9, 19, 17, 31, 10),
-	    u'updated_by_id': None,
-	    'updated_by_str': u'frode'},
-	   {'_thumbnail': u"{'thumbnail_sizes': [(320, 180)], 'thumbnail_origin': 'c:\\\\users\\\\frode\\\\appdata\\\\local\\\\temp\\\\screengrab__frode_STASJON84_2017-09-14_18.31.10.png', 'thumbnail_source_date': '2017-09-14 18:31:10', 'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/thumbnail_source/kutoppen/PublishEvent/2263/screengrab__frode_STASJON84_2017_09_14_18.31.10.png', 'thumbnail_source_filesize': 108.02, 'thumbnail_fit': '', 'thumbnail_path': u'S:/pipeline/qshot_storage2/animando/thumbnails/kutoppen/PublishEvent/2263/thumbnail_320.png', 'thumbnail_date': '2017-09-14 18:31:38', 'thumbnail_source_dimensions': (672, 378)}",
-	    'audit': None,
-	    'code': 37,
-	    'created_at': datetime.datetime(2017, 9, 14, 18, 31, 38),
-	    u'created_by_id': None,
-	    'created_by_str': u'frode',
-	    'data': None,
-	    'entity_type': 'PublishEvent',
-	    'id': 2263L,
-	    'link_code': u'bernt',
-	    'link_type': u'Asset',
-	    'master': False,
-	    'message': u'bernt',
-	    'name': u'',
-	    'path_base': None,
-	    u'project_id': 999L,
-	    'projectname': u'kutoppen',
-	    'public': False,
-	    'publish': False,
-	    'release': False,
-	    'retired': False,
-	    'snapshot': True,
-	    'snapshot_file': u'bernt_rig.ma',
-	    'step': u'rig',
-	    'tagstr': u'',
-	    'updated_at': datetime.datetime(2017, 9, 14, 18, 31, 38),
-	    u'updated_by_id': None,
-	    'updated_by_str': u'frode'}]
+	import load
+	files = load.loadSnapshotList(None, filepath, None, True)
 
 	class App(qshot.core.Application):
 		__id__ =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
@@ -302,15 +224,18 @@ def standalone(parent, config_global):
 	#page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
 	#page.toolBar.view_buttons_menuButton.hide()
 	#page.toolBar.view_buttons_menuButton.ALWAYS_HIDE_HACK = True
-	page.GRID.LOADER._afterLoad(FILES)
+	page.GRID.LOADER._afterLoad(files)
 	app.window = page.widget
 	app.gui.apply_dark_scheme()
+	app.window.resize(500, 700)
 	return page
 
-
-if __name__=='__main__':
+def standalone(filepath, parent=None, config_global=None):
 	qapp = QtGui.QApplication([])
-	page = standalone(None, None)
+	page = _standalone(filepath, None, None)
 	page.GRID.view().show()
 	page.widget.show()
-	qapp.exec_()
+	sys.exit(qapp.exec_())
+
+if __name__=='__main__':
+	standalone(sys.argv[1])
