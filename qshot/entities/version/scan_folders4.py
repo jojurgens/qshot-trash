@@ -69,10 +69,13 @@ def _debug_raise(message):
 
 #@_timing
 def CODE(projectname, step, shotname, path):
-	"""
-	Big and messy function that figures out the name, code and layer for given
+	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
+	if step=='cache_anim':
+		path = Path(path)
+		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
+
 	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
 		path = path.split('.%')[0].split('_%')[0].split('%')[0]
@@ -108,7 +111,7 @@ def CODE(projectname, step, shotname, path):
 
 	return versiondir, code, layer
 
-@_timing
+#@_timing
 def extract_layer_name(projectname, step, shotname, path, versiondir):
 	"""
 	Big and messy function that figures out the layer name for given version -
@@ -116,7 +119,7 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	obsolete code from Knutsen, and needs a big cleanup as soon as possible"""
 	if step not in ('render','color2d') and versiondir.startswith('v') and len(versiondir)==4:
 		# comp only has v00x as folder name
-		# playblasts do too, but apperaently that's set elsewhere as well
+		# playblasts do too, but apperently that's set elsewhere as well
 		return 'main'
 
 	if versiondir.startswith('custom'):
