@@ -284,10 +284,10 @@ class MayaPublish(object):
 
 
 	def _findCutChanges(self): # extract this > compare Maya cutlist against Qshot to find time changes
-		self._log.debug('MayaPublish._findCutChanges()')
+		self._log.debug('')
+		cutChanges = []
 		for name, s in self.shots_in_scene.items():
 			c = self.cached_shots.get(name)
-			message = ''; cutChanges = []
 			if not c:
 				continue
 			for type, attrs in (('Shot',     (('startFrame','TimeLine start'),
@@ -300,6 +300,9 @@ class MayaPublish(object):
 						oldValue, newValue = map(int, (c[attr], s[attr]))
 						cutChanges.append(
 						    '{name} - {attrPretty:<15} changed from {oldValue} to {newValue}'.format(**locals()))
+						self._log.nag(cutChanges[-1])
+		if cutChanges:
+			self._log.debug('Found %i cut changes' % len(cutChanges))
 		return cutChanges
 
 	def _findSceneChanges(self):
@@ -864,15 +867,18 @@ def mayaPublish():
 				print 'qShot database connection failed, or something.'
 				print 'Wrote command to',bat
 				bat.startfile()
+				import qscripts
+				qscripts.REPORTER.report_eception()
 
 	else:
 		print 'Publish cancelled by user'
 
 
-def publishCommand():
-	"""Use this when calling mayaPublish from Maya guis. Shows a confirmDialog first,
+def publishCommand(): # not in use
+	"""
+	Use this when calling mayaPublish from Maya guis. Shows a confirmDialog first,
 	and sets the waitCursor"""
-
+	from qshot.lib.error_reporting import CatchErrorContext
 	LOG.debug('publishCommand')
 	confirm = p.confirmDialog(m='Are you sure you want to publish?',
                               button=['Ok','Cancel'],
@@ -881,7 +887,8 @@ def publishCommand():
                               dismissString="Cancel")
 	if confirm == 'Ok':
 		p.waitCursor(state=True)
-		mayaPublish()
+		with CatchErrorContext(dialog=True):
+			mayaPublish()
 	p.waitCursor(state=False)
 
 
