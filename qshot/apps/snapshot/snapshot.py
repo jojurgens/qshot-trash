@@ -412,8 +412,10 @@ class SnapShot(object):
 		print_message(1, msg); self._log.info('  # '+msg)
 		self._show_progress('Done')
 
-		if self.args['delete_snapshot_file'] and zip_exists:
-			self.paths.snapshot_file.remove()
+# FUCK
+##			if self.args['delete_snapshot_file'] and zip_exists:
+##				self.paths.snapshot_file.remove()
+
 
 		if self.dialog and self.args['close_when_done']:
 			time.sleep(0.4)
@@ -446,9 +448,9 @@ class SnapShot(object):
 				          zipfile_size))
 			print_message(1, msg); self._log.info('  # '+msg)
 			self._show_progress('Done')
-
-			if self.args['delete_snapshot_file'] and zip_exists:
-				self.paths.snapshot_file.remove()
+# FUCK
+##			if self.args['delete_snapshot_file'] and zip_exists:
+##				self.paths.snapshot_file.remove()
 
 			if self.dialog and self.args['close_when_done']:
 				time.sleep(0.4)
