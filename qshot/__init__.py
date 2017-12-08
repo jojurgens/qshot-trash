@@ -335,6 +335,16 @@ def qload():
 	import qshot.apps.published.manage as mng
 	return mng.launch()
 
+##def snapshot(sourcefile='', gui=True, **kwargs):
+##	kwargstring = (', **%s' % kwargs) if kwargs else ''
+##	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
+##	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
+##	      "import qshot;qshot.snapshot()")
+##	import qshot.apps.snapshot.snapshot as snap
+##	reload(snap)
+##	snap.refresh()
+##	snap.main(sourcefile, dialog=gui, **kwargs)
+
 def snapshot(sourcefile='', gui=True, **kwargs):
 	kwargstring = (', **%s'%kwargs) if kwargs else ''
 	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
@@ -343,7 +353,13 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	import qshot.apps.snapshot.snapshot as snap
 	reload(snap)
 	snap.refresh()
-	snap.main(sourcefile, dialog=gui, **kwargs)
+	if MAYA:
+		import pymel.all as p
+		sourcefile = p.sceneName()
+		if '/anim/' not in sourcefile:
+			snap.main(sourcefile, dialog=gui, **kwargs)
+	else:
+		snap.main(sourcefile, dialog=gui, **kwargs)
 
 def wing():
 	import qshot.lib.debug
