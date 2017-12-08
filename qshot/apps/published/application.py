@@ -42,7 +42,8 @@ class PublishApp(qshot.core.application.Application):
 	_gui_settings = {
 	    'multi_select': True,
 	    'show_snapshot_action': False,
-	    'show_publish_action': False,
+	    'show_publish_action': True,
+	    'show_new_asset_action': False,
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False}
 

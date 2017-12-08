@@ -26,7 +26,7 @@ def pyblish_snapshot(integrator, context, instance):
 	    'qpublish_path':    qpublish.__file__,
 	    'qcache_version':   qcache.__version__,
 	    'qcache_path':      qcache.__file__,
-	    'qube_cache_job':   getattr(qpublish, 'QUBE_CACHE_JOB'),
+	    'qube_cache_job':   getattr(qpublish, 'QUBE_CACHE_JOB', None),
 	    'publish_result':   results
 	    }
 

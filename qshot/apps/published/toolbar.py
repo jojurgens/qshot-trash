@@ -106,13 +106,14 @@ class ToolBar(QtGui.QToolBar):
 		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred)
 		self.addWidget(self._spacer)
 
-		actions['new_asset'] = \
-			qth.makeAction(self, 'New Asset',
-				           self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
-				           qicons.actions.new,
-				           shortcut = 'Ctrl+N',
-				           tooltip = _tooltip('',
-				                              'Create a new Asset in Qshot'))
+		if self._options['show_new_asset_action']:
+			actions['new_asset'] = \
+			    qth.makeAction(self, 'New Asset',
+			                   self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
+			                   qicons.actions.new,
+			                   shortcut = 'Ctrl+N',
+			                   tooltip = _tooltip('',
+			                                      'Create a new Asset in Qshot'))
 
 		actions['integrator_create_thumbnail'] = \
 			qth.makeAction(self, 'Thumbnail',
