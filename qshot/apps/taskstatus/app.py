@@ -436,9 +436,10 @@ class Reader(object):
 	#@timing
 	def _insert_snapshot_data(self, currentdata, summary_statuses, weeks=None):
 		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
+		# DEPRECATED
 		total_frames = self._cachedData['total_frames']
 		snapshots = dict((x[0], x)
-				         for x in tsconfig.DATABASE_SNAPSHOTS if x[2]=='Tuesday')
+				         for x in tsconfig.DATABASE_SNAPSHOTS[self._projectname] if x[2]=='Tuesday')
 		weeknums = sorted(snapshots.keys())
 		weeknums.reverse()
 
@@ -534,7 +535,7 @@ class Weeks(object):
 		self.calculate_progress()
 
 	def _get_data(self):
-		for weeknum, date, day, snapshot in self._snapshots:
+		for weeknum, date, day, snapshot in self._snapshots[self.projectname]:
 			data, flattened, displaydata = self.get_data(snapshot)
 			self.data.append({
 			    'weeknum':weeknum, 'date':date, 'day':day, 'snapshot':snapshot,
@@ -601,7 +602,7 @@ class Days(Weeks):
 		self.projectname = projectname
 		self.data = {}
 
-		for week, date, label, cachefile in self._snapshots:
+		for week, date, label, cachefile in self._snapshots[self._projectname]:
 			data, flattened, displaydata = self.get_data(cachefile)
 			self.data[date] = flattened
 		self.data['2017-02-28'] = self.get_data(None)[1]

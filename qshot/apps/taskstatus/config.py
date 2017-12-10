@@ -5,56 +5,60 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
                   }
 TOTAL_FRAMES = 107014 # elias debug
 
-DATABASE_SNAPSHOTS = [
-    [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
-    [1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
-    [2, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
-    [3, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
-    [4, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
-    [5, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
-    [6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
-    [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
-    [7, '2017-02-15', 'Wednesday', 'status_qshot4_2017-02-15_11h00m_Wednesday'],
-    [7, '2017-02-16', 'Thursday',  'status_qshot4_2017-02-16_11h00m_Thursday'],
-    [7, '2017-02-17', 'Friday',    'status_qshot4_2017-02-17_11h00m_Friday'],
-    [7, '2017-02-18', 'Saturday',  'status_qshot4_2017-02-18_11h00m_Saturday'],
-    [7, '2017-02-19', 'Sunday',    'status_qshot4_2017-02-19_11h00m_Sunday'],
+DATABASE_SNAPSHOTS = {
+    'elias': [
+        [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
+        [1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
+        [2, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
+        [3, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
+        [4, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
+        [5, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
+        [6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
+        [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
+        [7, '2017-02-15', 'Wednesday', 'status_qshot4_2017-02-15_11h00m_Wednesday'],
+        [7, '2017-02-16', 'Thursday',  'status_qshot4_2017-02-16_11h00m_Thursday'],
+        [7, '2017-02-17', 'Friday',    'status_qshot4_2017-02-17_11h00m_Friday'],
+        [7, '2017-02-18', 'Saturday',  'status_qshot4_2017-02-18_11h00m_Saturday'],
+        [7, '2017-02-19', 'Sunday',    'status_qshot4_2017-02-19_11h00m_Sunday'],
 
-    [8, '2017-02-20', 'Monday',    'status_qshot4_2017-02-20_11h00m_monday'],
-    [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
-    [8, '2017-02-22', 'Wednesday', 'status_qshot4_2017-02-22_11h00m_wednesday'],
-    [8, '2017-02-23', 'Thursday',  'status_qshot4_2017-02-23_11h00m_thursday'],
-    [8, '2017-02-24', 'Friday',    'status_qshot4_2017-02-24__13_40'],
-    [8, '2017-02-25', 'Saturday',  'status_qshot4_2017-02-25_11h00m_saturday'],
-    [8, '2017-02-26', 'Sunday',    'status_qshot4_2017-02-26_11h00m_sunday'],
-    [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
-]
+        [8, '2017-02-20', 'Monday',    'status_qshot4_2017-02-20_11h00m_monday'],
+        [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
+        [8, '2017-02-22', 'Wednesday', 'status_qshot4_2017-02-22_11h00m_wednesday'],
+        [8, '2017-02-23', 'Thursday',  'status_qshot4_2017-02-23_11h00m_thursday'],
+        [8, '2017-02-24', 'Friday',    'status_qshot4_2017-02-24__13_40'],
+        [8, '2017-02-25', 'Saturday',  'status_qshot4_2017-02-25_11h00m_saturday'],
+        [8, '2017-02-26', 'Sunday',    'status_qshot4_2017-02-26_11h00m_sunday'],
+        [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
+    ],
+}
 
-DATABASE_SNAPSHOTS_WEEKLY = [
-    [ 0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
-    [ 1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
-    [ 3, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
-    [ 4, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
-    [ 5, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
-    [ 6, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
-    [ 7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
-    [ 8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
-    [ 9, '2017-02-28', 'Tuesday',   'status_snapshot_2017-02-28_13.56.10'],
-    [10, '2017-03-07', 'Tuesday',   'status_snapshot_2017-03-07_10.42.20'],
-    [11, '2017-03-14', 'Tuesday',   'status_snapshot_2017-03-14_11.18.06'],
-    [12, '2017-03-21', 'Tuesday',   'status_snapshot_2017-03-21_10.52.08'],
-    [13, '2017-03-28', 'Tuesday',   'status_snapshot_2017-03-28_16.28.20'],
-    [14, '2017-04-04', 'Tuesday',   'status_snapshot_2017-04-04_12.20.18'],
-    #[15, '2017-04-10', 'Monday',    'status_snapshot_2017-04-10_11.08.46'],
-    [15, '2017-04-11', 'Tuesday',    'status_snapshot_2017-04-11_11.09.32'],
-    [16, '2017-04-18', 'Tuesday',    'status_snapshot_2017-04-18_14.52.58'],
-    [17, '2017-04-25', 'Tuesday',    'status_snapshot_2017-04-25_12.40.31'],
-    [18, '2017-05-02', 'Tuesday',    'status_snapshot_2017-05-02_12.27.40'],
-    [19, '2017-05-09', 'Tuesday',    'status_qshot4_2017-05-09_12h00_tuesday'],
-    [20, '2017-05-16', 'Tuesday',    'status_qshot4_2017-05-16_12h00m_tuesday'],
-    [21, '2017-05-23', 'Tuesday',    'status_snapshot_2017-05-23_13.26.36'],
-    [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
-]
+DATABASE_SNAPSHOTS_WEEKLY = {
+    'elias': [
+        [ 0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
+        [ 1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
+        [ 3, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
+        [ 4, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
+        [ 5, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
+        [ 6, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
+        [ 7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
+        [ 8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
+        [ 9, '2017-02-28', 'Tuesday',   'status_snapshot_2017-02-28_13.56.10'],
+        [10, '2017-03-07', 'Tuesday',   'status_snapshot_2017-03-07_10.42.20'],
+        [11, '2017-03-14', 'Tuesday',   'status_snapshot_2017-03-14_11.18.06'],
+        [12, '2017-03-21', 'Tuesday',   'status_snapshot_2017-03-21_10.52.08'],
+        [13, '2017-03-28', 'Tuesday',   'status_snapshot_2017-03-28_16.28.20'],
+        [14, '2017-04-04', 'Tuesday',   'status_snapshot_2017-04-04_12.20.18'],
+        #[15, '2017-04-10', 'Monday',    'status_snapshot_2017-04-10_11.08.46'],
+        [15, '2017-04-11', 'Tuesday',    'status_snapshot_2017-04-11_11.09.32'],
+        [16, '2017-04-18', 'Tuesday',    'status_snapshot_2017-04-18_14.52.58'],
+        [17, '2017-04-25', 'Tuesday',    'status_snapshot_2017-04-25_12.40.31'],
+        [18, '2017-05-02', 'Tuesday',    'status_snapshot_2017-05-02_12.27.40'],
+        [19, '2017-05-09', 'Tuesday',    'status_qshot4_2017-05-09_12h00_tuesday'],
+        [20, '2017-05-16', 'Tuesday',    'status_qshot4_2017-05-16_12h00m_tuesday'],
+        [21, '2017-05-23', 'Tuesday',    'status_snapshot_2017-05-23_13.26.36'],
+        [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
+    ]
+}
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 

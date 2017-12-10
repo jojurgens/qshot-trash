@@ -432,7 +432,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY)
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname])
 		weeks.reverse()
 		for week, date, label, cachefile in weeks:
 			text = ('Week %i - %s %s' % (week, date, label))
