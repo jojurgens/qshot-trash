@@ -97,7 +97,7 @@ class QshotApp(_qshot_core.Application):
 		if not batch:
 			self.show_warning('Gui render on farm not implemented')
 			return
-		import qshot.sm.nuke.resubmit_comp_render as resubmit
+		import qshot.programs.nuke.resubmit_comp_render as resubmit
 		reload(resubmit)
 		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
 
