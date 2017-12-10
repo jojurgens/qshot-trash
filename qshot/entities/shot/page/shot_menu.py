@@ -62,10 +62,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                tooltip = qhelp.play_neighbors,
 			                enabled = len(self.selectedEntities())==1)
 
-		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
+		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
+		if stopMotion:
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
+
 		self.addSeparator()
 
 		self.setup_version_actions()
@@ -73,7 +75,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_path_actions()
 		self.addSeparator()
 
+		if not stopMotion:
+			import qshot.projectpaths.commands as commands
+			nukeMenu = commands.buildNukeMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
+			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
+
 		if is_shot:
+			self.addSeparator()
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
 			if self.selectedEntities()[0]['projectname'] == 'solan3':
@@ -326,7 +334,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		ff = self.make_folder_action3
 		d = self.parent().first['sourcedata']
 		shotfolder = d['path_root'] or self.projectpaths.get('shotdir')
-		return ff(self, 'Open Main Shot Folder', shotfolder,
+		return ff(self, 'Main Shot Folder', shotfolder,
 		          enabled = Path(shotfolder).exists())
 
 	def setup_folder_actions(self, slected=None, shotSelected=True):
@@ -338,31 +346,35 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		#d = self.parent().first['sourcedata']
 
 		actions = [
-		    ('Open Sequence Folder', 'seqdir',          '', True),
-		    ('Open Shot Folder',     'shotdir',         '', shotSelected),
-		    ('Open Current Version', 'current_version', '', shotSelected),
+		    ('Sequence Folder', 'seqdir',          '', True),
+		    ('Shot Folder',     'shotdir',         '', shotSelected),
+		    ('Current Version', 'current_version', '', shotSelected),
 		    ('','','',''),]
 
 		if stop_motion:
 			actions.extend([
-			    ('Open Comp Folder',     'compdir',         '', shotSelected),
+			    ('Comp Folder',     'compdir',         '', shotSelected),
 			    ('','','',''),
-			    ('Open Take Folder',     'takedir',         '', shotSelected),
-			    ('Open Plate Folder',    'platedir',        '', shotSelected),
-			    ('Comp Output ',         'output_comp',     '', shotSelected)])
+			    ('Take Folder',     'takedir',         '', shotSelected),
+			    ('Plate Folder',    'platedir',        '', shotSelected),
+			    ('Comp Output ',    'output_comp',     '', shotSelected)])
 		else:
 			actions.extend([
-			    ('Open Anim Folder',     'animdir',         '', True),
-			    ('Open Light Folder',    'lightdir',        '', shotSelected),
-			    ('Open Comp Folder',     'compdir',         '', shotSelected),
+			    ('Anim Folder',     'animdir',         '', True),
+			    ('Light Folder',    'lightdir',        '', shotSelected),
+			    ('Comp Folder',     'compdir',         '', shotSelected),
 			    ('','','',''),
 			    ('Playblast Output',     'output_anim',     '', shotSelected),
 			    ('Render Output',        'output_render',   '', shotSelected),
-			    ('Comp Output ',         'output_comp',     '', shotSelected)
+			    ('Comp Output',          'output_comp',     '', shotSelected)
 		    ])
 			if slected[0]['projectname']=='elias': # dbconfig
 				actions.append(('','','',''))
 				actions.append(('Water Output','output_water_dir','',shotSelected))
+				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
+				actions.append(('Ass','output_ass_shotdir','',shotSelected))
+			elif slected[0]['projectname']=='kutoppen': # dbconfig
+				actions.append(('','','',''))
 				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
 				actions.append(('Ass','output_ass_shotdir','',shotSelected))
 
