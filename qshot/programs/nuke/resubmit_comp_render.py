@@ -60,15 +60,23 @@ def resubmit_comp_render(entities, batch=True, create_new_version=False, app=Non
 			else:
 				comp_filenames = '<br>'.join([x.name for x in compfiles])
 
-			message = ('Found %i comps:<br><br>%s<br><br>Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
-			           % (len(compfiles), comp_filenames,
-			              nukefile.name, nukefile.modified().str))
+			message = ('Found %i comps:'
+			           '<br><br>%s<br><br>'
+			           'Using <b>%s</b><br>Last saved %s'
+			           '<br><br>'
+			           'Do you want to resubmit to Qube? The existing render will be overwritten.'
+			           )% (len(compfiles), comp_filenames,
+			              nukefile.name, nukefile.modified().str)
 
 			if not show_message or app.show_question(message, 'Submit the Shit'):
 				jobs = do_submit(nukefile, version.source_in, version.source_out)
 		else:
-			message = ('Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
-			           % (nukefile.name, nukefile.modified().str))
+			message = ('Submitting <b>%s</b>'
+			           '<br>Last saved %s'
+			           '<br><br>'
+			           'Do you want to resubmit to Qube? The existing render will be overwritten.'
+			           ) % (nukefile.name, nukefile.modified().str)
+
 			if not show_message or app.show_question(message, 'Submit the Shit'):
 				jobs = do_submit(nukefile, version.source_in, version.source_out)
 

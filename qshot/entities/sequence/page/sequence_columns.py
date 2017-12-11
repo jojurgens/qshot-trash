@@ -2,7 +2,7 @@ import sys
 EDIT = True
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
+from qshot.qgrid.columns import Column, ColumnConfig
 import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
@@ -10,7 +10,7 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 
 IS_DEV = False
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		SOLAN = 'solan2' in projectname
@@ -125,6 +125,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 
+		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 	def get_nicename(self, name): # not touched

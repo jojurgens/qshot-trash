@@ -91,7 +91,7 @@ class Application(object):
 
 		self.window = None
 
-		self.project = self._startup_get_project(projectname)
+		self.project = self._startup_get_project(projectname or 'kutoppen')
 
 		self.context = None
 		self.cache = Cache(self)
@@ -764,12 +764,12 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (55,55,55),
+	X = {'versionColor': (235,235,235),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
 	     'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-	     'messageColor': (55,55,55),
+	     'messageColor': (235,235,235),
 	     'fontSize':     11
 	    }
 
