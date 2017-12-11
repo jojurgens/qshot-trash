@@ -556,7 +556,7 @@ class StatusWidget(QtGui.QWidget):
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if hasattr(self, '_toolBar'):
-			ignore =self._toolBar.ignore_combo.getCheckedData()
+			ignore = self._toolBar.ignore_combo.getCheckedData()
 		else:
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
@@ -705,11 +705,14 @@ class StatusWidget(QtGui.QWidget):
 
 	def _update_total_count(self):
 		data = self._sourceData
-		if data['total_frames'] not in (None, ''):
-			duration = time_pretty(data['total_frames'])
+		if tsconfig.COUNT_TOTAL_FRAMES:
+			if data['total_frames'] not in (None, ''):
+				data['duration'] = time_pretty(data['total_frames'])
+			else:
+				data['duration'] = '(unknown)'
 		else:
-			duration = '(unknown)'
-		data['duration'] = duration
+			data['total_frames'] = tsconfig.TOTAL_FRAMES[self._projectname]
+			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES[self._projectname])
 
 		if self._entity_type=='Shot':
 			self.label_totalCount.setText(

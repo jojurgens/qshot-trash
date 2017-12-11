@@ -62,6 +62,7 @@ class StatusApp(_qshot_core.Application):
 				                  defaultHeight=900)
 		tabs = [
 				['Asset', 'kutoppen', 'Kutoppen Assets'],
+		        ['Shot',  'kutoppen', 'Kutoppen Seqs'],
 		        #['Shot',  'kutoppen', 'Kutoppen Seqs'],
 		        #['Shot',  'solan', 'Solan Seqs'],
 				['Asset', 'elias', 'Elias Assets'],
@@ -146,12 +147,12 @@ class StatusApp(_qshot_core.Application):
 
 	def weeks(self):
 		#if not self._weeks:
-		self._weeks = Weeks('Shot','elias', self)
+		self._weeks = Weeks('Shot', self.project['code'], self)
 		return self._weeks
 
 	def days(self):
 		if not self._days:
-			self._days = Days('Shot','elias', self)
+			self._days = Days('Shot', self.project['code'], self)
 		return self._days
 
 	def refresh(self):
@@ -231,7 +232,9 @@ class Reader(object):
 			if not self._cachedData or forceRefresh:
 				self.get_db_data(ignore, insert_snapshot_data, summary_statuses)
 
-			self.current_total_frames = self._cachedData['total_frames']
+			if tsconfig.COUNT_TOTAL_FRAMES:
+				self.current_total_frames = self._cachedData['total_frames']
+
 			if flatten:
 				flattened = self.flatten(self._cachedData)
 				return self._cachedData, flattened
@@ -264,7 +267,11 @@ class Reader(object):
 		#	snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
 	#
 		from qshot.apps.taskstatus.shot_status import _DictOfThings, _ListOfThings
-		cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+		if self._projectname=='elias':
+			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+		else:
+			cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
+			                 snapshot_filename + '.pcl')
 		#if not Path(cachepath).exists():
 		#	cachepath = ('N:/elias/.config/database_snapshots'
 		#             '/taskstatus_weekly_qshot4_%s.pcl') % snapshot
@@ -302,7 +309,7 @@ class Reader(object):
 		flattened = []
 		#self.total_frames = sourcedata['total_frames']
 
-		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', 'elias')
+		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
 				     if x.code not in ('animatic','editorial')]
 
 		for stepcode in stepcodes:
@@ -312,7 +319,7 @@ class Reader(object):
 			# of rows will change whenever one switches betweent snapshots, which
 			# makes the sourcedata harder to read
 			status_config = config_tasks.get_statuses('Task', '',  '')
-			statuscodes = [x.code for x in config_tasks.get_statuses('Task', 'elias',  stepcode)]
+			statuscodes = [x.code for x in config_tasks.get_statuses('Task', self._projectname,  stepcode)]
 			statuscodes.extend(['NONE','WORK','DONE'])
 			if stepcode == 'light':
 				statuscodes.insert(-4, 'wish')
@@ -323,11 +330,15 @@ class Reader(object):
 				if st not in statuscodes:# and st != 'wish':
 					warnings.warn('Unkown status: %s' % st)
 
-				if self.options['use_current_shitcount']:
+				if tsconfig.COUNT_TOTAL_FRAMES:
 					total_frames = self._cachedData['total_frames']
 				else:
-					# wont work w display data just yet
-					raise Exception("total_frames = sourcedata['total_frames']")
+					total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
+##				if self.options['use_current_shitcount']:
+##					total_frames = self._cachedData['total_frames']
+##				else:
+##					# wont work w display data just yet
+##					raise Exception("total_frames = sourcedata['total_frames']")
 
 			for statuscode in statuscodes:
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
@@ -436,10 +447,15 @@ class Reader(object):
 	#@timing
 	def _insert_snapshot_data(self, currentdata, summary_statuses, weeks=None):
 		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
+		return
 		# DEPRECATED
 		total_frames = self._cachedData['total_frames']
-		snapshots = dict((x[0], x)
-				         for x in tsconfig.DATABASE_SNAPSHOTS[self._projectname] if x[2]=='Tuesday')
+		if self._projectname=='elias':
+			snapshots = dict((x[0], x)
+				             for x in tsconfig.DATABASE_SNAPSHOTS[self._projectname] if x[2]=='Tuesday')
+		else:
+			snapshots = dict((x[0], x)
+				             for x in tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname] if x[2]=='Tuesday')
 		weeknums = sorted(snapshots.keys())
 		weeknums.reverse()
 
@@ -528,6 +544,7 @@ class Weeks(object):
 	def __init__(self, entity_type, projectname, app):
 		self.app = app
 		isinstance(app, StatusApp)
+		assert projectname
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.data = []

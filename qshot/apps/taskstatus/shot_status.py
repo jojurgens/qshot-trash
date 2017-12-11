@@ -21,7 +21,8 @@ from qshot import Path
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
-SNAPSHOT_DIR = r'N:\elias\.config\database_snapshots'
+SNAPSHOT_DIR = r'N:\%s\.config\database_snapshots\weekly'
+TOTAL_FRAMES_DEBUG = False
 
 class ShotStatus(object):
 	"""
@@ -88,7 +89,7 @@ class ShotStatus(object):
 		self._steps = self._get_steps(projectname)
 		self.tasks_by_step = dict((st, self._make_dict('step')) for st in self._steps)
 
-		self.total_frames = 0
+		self._debug_total_frames = 0
 		self.total_bid_days = 0
 		self.total_days_adjust = 0
 		self.total_worked = 0
@@ -218,7 +219,7 @@ class ShotStatus(object):
 				# multiple places, by adding up the numbers for steps, statuses and the
 				# shots themself. We do this in order to compare the numbers to assert
 				# that everything is working correctly
-				self.total_frames += data['entity']['cut_duration']
+				self._debug_total_frames += data['entity']['cut_duration']
 
 				status = task['status']
 				if status not in self.tasks_by_step[step]['tasks_by_status']:
@@ -257,11 +258,12 @@ class ShotStatus(object):
 							# this is ugly, but have to be prepared for different values
 							seq_entry['seq_'+k].append(task[k])
 
-			# self.total_frames += task['cut_duration']
+			# self._debug_total_frames += task['cut_duration']
 
-		# Just checking to see if we get the correct framenumber
-		self.total_frames = self.total_frames / 11
-		##assert self.total_frames == tsconfig.TOTAL_FRAMES
+		if TOTAL_FRAMES_DEBUG:
+			# Just checking to see if we get the correct framenumber
+			self._debug_total_frames = self._debug_total_frames / 11
+			##assert self._debug_total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
@@ -272,14 +274,16 @@ class ShotStatus(object):
 		# Get total frame number by summing up shots
 		total_frames = sum([x['cut_duration']
 		                    for x in self._query.entities if x['cut_duration']])
+		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
 
 		# Compare the result when summing task entries, just to be on the safe side
-		assert self.total_frames == total_frames, "total_frames"
+		# assert self._debug_total_frames == total_frames, "total_frames"
 
 		sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 
 		for _step, STEP in self.tasks_by_step.items():
-			assert STEP['step_frames1'] == total_frames, "total_frames"
+			if TOTAL_FRAMES_DEBUG:
+				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for __status, STATUS in STEP['tasks_by_status'].items():
 				# Bid/adjust/worked is stored by sequence, with one number
@@ -496,6 +500,11 @@ class ShotQuery(object):
 				t['status'] = 'wtg'
 
 	def get_queries(self, projectname):
+		##if projectname=='kutoppen':
+		##	#omitted = "SELECT id from Shot where status='omt'
+		##	omit = "AND seqname NOT IN ('q074.5', 'q301.0', 'q501.0', 'q502.0', 'q901.0') "
+		##else:
+		##	omit = ''
 		querystr_tasks = """
 		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
 		           Task.step, Task.status, Task.bid_days, Task.days_adjust, Task.worked
@@ -508,17 +517,20 @@ class ShotQuery(object):
 	                   AND Task.link_type = 'Shot'
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
 	                   GROUP BY Shot.id, Task.step, Task.status
-	                   ORDER BY Shot.code, Task.step"""
+	                   ORDER BY Shot.code, Task.step"""#.format(omit=omit)
+
+		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
+		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
+		                " AND projectname='%s'") % projectname
+
 		ignorestring = ''
 		if self.ignore:
 			ignores =  "', '".join(self.ignore)
 			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
 			querystr_tasks = querystr_tasks.replace('retired = 0',
 			                                        'retired = 0 '+ignorestring)
+			querystr_all += ignorestring
 
-		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
-		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
-		                " AND projectname='%s' ") % projectname
 		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
 		#            " AND `status` IS NULL %s") % (projectname, ignorestring)
 		#if _execute_query(sdgkahgsd):
@@ -629,7 +641,7 @@ def print_table(piss, project_statuses, statuses):
 	print table
 
 
-def main(projectname):
+def main(projectname, snapshot_dir):
 
 
 	"""
@@ -678,8 +690,8 @@ def main(projectname):
 	if database_config.db_name != 'qshot4':
 		# Looks like we're extracting data from a database snapshot, so save a
 		# separate cache for that.
-		cache_status = Path(SNAPSHOT_DIR + r'\status_%s.pcl' % database_config.db_name)
-		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_%s.pcl'  % database_config.db_name)
+		cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config.db_name))
+		cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
 	else:
 		# Save a snapshot for the status of everything at this moment.
 		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
@@ -690,8 +702,5 @@ def main(projectname):
 	print 'Saved cache:\n',cache_status,'\n',cache_tasks
 
 
-	##Path(SNAPSHOT_DIR + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
-
-
 if __name__=='__main__':
-	main('elias')
+	main('kutoppen', SNAPSHOT_DIR % 'kutoppen')

@@ -1,9 +1,20 @@
-DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
-                                     'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1'],
-                            'shot_steps': ['animatic', 'editorial'],
-                            }
-                  }
-TOTAL_FRAMES = 107014 # elias debug
+DEFAULT_IGNORE = {
+    'elias': {
+        'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
+                 'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1'],
+        'shot_steps': ['animatic', 'editorial'],
+        },
+    'kutoppen': {
+        'Shot': ['q074.5', 'q078.0', 'q301.0', 'q501.0', 'q502.0', 'q901.0'],
+        'shot_steps': ['animatic', 'editorial'],
+        },
+}
+
+TOTAL_FRAMES = { # elias debug?
+    'elias': 107014,
+    'kutoppen': 89280
+}
+COUNT_TOTAL_FRAMES = False
 
 DATABASE_SNAPSHOTS = {
     'elias': [
@@ -57,8 +68,24 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [20, '2017-05-16', 'Tuesday',    'status_qshot4_2017-05-16_12h00m_tuesday'],
         [21, '2017-05-23', 'Tuesday',    'status_snapshot_2017-05-23_13.26.36'],
         [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
+    ],
+    'kutoppen': [
+        [38, '2017-09-19', 'Tuesday', 'status_qshot4_2017-09-19'],
+        [39, '2017-09-26', 'Tuesday', 'status_qshot4_2017-09-26'],
+        [40, '2017-10-03', 'Tuesday', 'status_qshot4_2017-10-03'],
+        [41, '2017-10-10', 'Tuesday', 'status_qshot4_2017-10-10'],
+        [42, '2017-10-17', 'Tuesday', 'status_qshot4_2017-10-17'],
+        [43, '2017-10-24', 'Tuesday', 'status_qshot4_2017-10-24'],
+        [44, '2017-10-31', 'Tuesday', 'status_qshot4_2017-10-31'],
+        [45, '2017-11-07', 'Tuesday', 'status_qshot4_2017-11-07'],
+        [46, '2017-11-14', 'Tuesday', 'status_qshot4_2017-11-14'],
+        [47, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
+        [48, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
+        [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
     ]
 }
+
+
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 

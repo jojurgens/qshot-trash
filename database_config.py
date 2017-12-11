@@ -67,12 +67,24 @@ else:
 		mysql_port = 3306
 		mysql_test_database = False
 
-	##mysql_hostname = 'localhost'
-	##mysql_user = 'root'
-	##mysql_password = 'a'
-	##mysql_port = 3306
-	##mysql_test_database = True
-	##db_name = 'qshot4_2017-05-16_12h00m_tuesday'
+##	mysql_hostname = 'localhost'
+##	mysql_user = 'root'
+##	mysql_password = 'a'
+##	mysql_port = 3306
+##	mysql_test_database = True
+##	db_name = 'qshot4_2017-09-19'
+##	db_name = 'qshot4_2017-09-26'
+##	db_name = 'qshot4_2017-10-03'
+##	db_name = 'qshot4_2017-10-10'
+##	db_name = 'qshot4_2017-10-17'
+##	db_name = 'qshot4_2017-10-24'
+##	db_name = 'qshot4_2017-10-31'
+##	db_name = 'qshot4_2017-11-07'
+##	#db_name = 'qshot4_2017-11-14'
+##	#db_name = 'qshot4_2017-11-21'
+##	#db_name = 'qshot4_2017-11-28'
+##	#db_name = 'qshot4_2017-12-05'
+
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
