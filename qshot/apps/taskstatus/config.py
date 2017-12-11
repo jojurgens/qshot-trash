@@ -68,6 +68,17 @@ SNAP_DATES =  ['2017-02-21','2017-02-14']
 
 
 def summary_statuses():
+	"""Return list of status groups.
+
+	Default result is ::
+
+	  {'NONE': ['wtg','rdy'],
+	   'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
+	   'DONE': ['apr','wish','fin']}
+
+	This may be overridden in the TaskStatus gui and saved as a studio-wide
+	preference to the database
+	"""
 	SUMMARY_STATUSES = {
 		'NONE': ['wtg','rdy'],
 		'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],

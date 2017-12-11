@@ -24,7 +24,6 @@ import qshot.apps.taskstatus.config as tsconfig
 SNAPSHOT_DIR = r'N:\elias\.config\database_snapshots'
 
 class ShotStatus(object):
-
 	"""
     ShotStatus contains data like this: ::
 
@@ -87,10 +86,6 @@ class ShotStatus(object):
 			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
 
 		self._steps = self._get_steps(projectname)
-##		tasks_by_step = odict()
-##		for step in self._steps:
-##			tasks_by_step[step] = StepEntry(self._make_dict('step'))
-##			tasks_by_step[step]._STEP = step
 		self.tasks_by_step = dict((st, self._make_dict('step')) for st in self._steps)
 
 		self.total_frames = 0
@@ -111,14 +106,19 @@ class ShotStatus(object):
 		# dict keyed by entity id, with each entry containing one entity and all
 		# its tasks. This is the reorganised into `self.tasks_by_step` and is of no
 		# use after that
-		self._tasks_by_entity_id = self._organise_tasks_by_entity_id()
+		entities_tasks_by_ent_id = self._organise_tasks_by_entity_id()
 
-		# Set tasks with no status to 'wtg' and create placeholders for missing tasks
-		self._cleanup_tasks(self._tasks_by_entity_id)
+		# Create placeholders for missing tasks
+		self._create_placeholders(entities_tasks_by_ent_id)
 
-		self._make_step_status_dict(self._tasks_by_entity_id)
+		self._make_step_status_dict(entities_tasks_by_ent_id)
+
+
 		self._do_calculations()
+
+
 		self._do_combination_statuses()
+
 
 		self.total_entity_count = len(self._query.entities)
 
@@ -159,12 +159,9 @@ class ShotStatus(object):
 		return tasks_by_entity_id
 
 
-	def _cleanup_tasks(self, tasks_by_entity_id):
+	def _create_placeholders(self, tasks_by_entity_id):
 		"""Set tasks with no status to 'wtg' and create placeholders for missing tasks"""
-		for t in self._query.tasks:
-			if t['status'] in (None,''):
-				# pretend that status on tasks with *no* status is 'wtg'
-				t['status'] = 'wtg'
+
 
 		for ent_id, data in tasks_by_entity_id.items():
 
@@ -207,8 +204,13 @@ class ShotStatus(object):
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
+
+
 				STEP = self.tasks_by_step[step]
 				STEP['_STEP'] = step
+
+				# _step_shots: All shots that have tasks for this step. In theory
+				# this should be the same on all step entries. I dont think this is actually in use
 				STEP['_step_shots'].append(data['entity'])
 				STEP['step_frames1'] += data['entity']['cut_duration']
 
@@ -233,16 +235,19 @@ class ShotStatus(object):
 					STEP['tasks_by_status'][status] =  self._make_dict('status')
 
 				STATUS = STEP['tasks_by_status'][status]
-				STATUS['_STEP'] = step
-				STATUS['_STATUS'] = status
+				STATUS['_STEP'] = step # debug only?
+				STATUS['_STATUS'] = status # debug only
 				STATUS['_status_shots'].append(data['entity'])
 				STATUS['tasks'].append(task)
+
 
 				seqname = data['entity']['seqname']
 				STATUS['_status_sequences'].setdefault(seqname, {'seq_worked':[],
 				                                                 'seq_days_adjust':[],
 				                                                 'seq_bid_days':[]})
-				# Fuck, can't just add up values on shots - must go through seqs
+
+
+				# Can't just add up values on shots - must go through seqs
 				seq_entry = STATUS['_status_sequences'][seqname]
 				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
 					if task.get(k) is not None:
@@ -385,6 +390,10 @@ class ShotStatus(object):
 
 
 	def _make_dict(self, prefix):
+		#if prefix == 'step':
+		#	return StepEntry()
+		#else:
+		#	return StatusEntry()
 		dct = {
 	           '_' + prefix + '_shots': _ListOfThings(),
 	           '_' + prefix + '_sequences': {},
@@ -418,8 +427,40 @@ class ShotStatus(object):
 		return [st.code for st in steps]
 
 
+class StepEntry(sdict):
+	def __init__(self, prefix='step'):
+		self.__dict__ = {
+		    '_' + prefix + '_shots': _ListOfThings(),
+		    '_' + prefix + '_sequences': {},
+		    '_' + prefix + '_seqnames': [],
+		    prefix + '_seqnames_short': [],
+		    prefix + '_entity_count': 0,
+		    prefix + '_entity_ids': [],
+		    prefix + '_bid_days': 0,
+		    prefix + '_days_adjust': 0,
+		    prefix + '_worked': 0,
+		    prefix + '_percent_status': 0,
+		    prefix + '_percent_bid': 0,
+		    prefix + '_percent_worked': 0,
+		    prefix + '_percent_frames': 0,
+		    'tasks_by_status': _DictOfThings(),
+		    'step_frames1': 0,
+		    'step_frames2': 0
+		}
+
+class StatusEntry(StepEntry):
+	def __init__(self, prefix='status'):
+		super(StatusEntry, self).__init__(prefix)
+		for k in ('tasks_by_status', 'step_frames1', 'step_frames2'):
+			self.__dict__.pop(k)
+		#self._status_shots = self.pop('_fuck_status_shots')
+		#self._status_sequences = self.pop('_fuck_status_sequences')
+		self.tasks = _ListOfThings()
+		self.status_frames = 0
 
 def _execute_query(querystr):
+	import MySQLdb
+	import MySQLdb.cursors
 	db = MySQLdb.connect(host = database_config.mysql_hostname,
                          port = database_config.mysql_port,
                          user = database_config.mysql_user,
@@ -448,6 +489,11 @@ class ShotQuery(object):
 		self.entities = _execute_query(self.querystr_entities)
 		self.tasks    = _execute_query(self.querystr_tasks)
 		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
+
+		# Pretend that tasks without status have status 'wtg'
+		for t in self.tasks:
+			if t['status'] in (None,''):
+				t['status'] = 'wtg'
 
 	def get_queries(self, projectname):
 		querystr_tasks = """
@@ -584,6 +630,8 @@ def print_table(piss, project_statuses, statuses):
 
 
 def main(projectname):
+
+
 	"""
 	Get a `ShotStatus` instance for given project and save pickles. We will
 	pickle both `data``, which contains the ShotStatus dict, with the following
