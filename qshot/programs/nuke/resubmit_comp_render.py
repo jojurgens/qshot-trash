@@ -84,6 +84,7 @@ def do_submit(filepath, source_in, source_out, nuke_version=None):
 	if not nuke_version:
 		nuke_version = 'nuke%i' % info.nuke_version_number
 	writenodes = info.get_writenodes()
+	plugins = info.get_plugins()
 
 	# Create the output folder - whatever is set on the first writenode
 	# TODO: Do this with a Nuke callback that gets executed whn the actual render runs
@@ -91,13 +92,14 @@ def do_submit(filepath, source_in, source_out, nuke_version=None):
 
 	reload(sub)
 	jobs = sub.submit(filepath,
-	                     show_submit_gui = False,
-	                     start = source_in,
-	                     end = source_out,
-	                     qshot_resubmit = True,
-	                     nuke_version = nuke_version,
-	                     submitted_from = ('resubmit_comp_render.py (qshot %s)'
-	                                       % qshot.__detailed_version__))
+	                  show_submit_gui = False,
+	                  start = source_in,
+	                  end = source_out,
+	                  qshot_resubmit = True,
+	                  nuke_version = nuke_version,
+	                  vray = plugins['Vray'],
+	                  submitted_from = ('resubmit_comp_render.py (qshot %s)'
+	                                    % qshot.__detailed_version__))
 	return jobs
 
 if __name__=='__main__':
