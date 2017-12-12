@@ -1,3 +1,5 @@
+from qshot import Path
+
 DEFAULT_IGNORE = {
     'elias': {
         'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
@@ -239,3 +241,24 @@ def _float_to_int(value, ndigits=1):
 	   or (value > 99.5 and value < 100):
 		return round(value, ndigits)
 	return int(value)
+
+##def snapshot_dir(projectname):
+##	if projectname=='elias':
+##		cachepath = Path('N:/elias/.config/database_snapshots')
+##	else:
+##		cachepath = Path('N:/%s/.config/database_snapshots/weekly')
+##	localcache = Path('C:/qvisten_pipeline/qshot_db_snapshots/%s/weekly' % projectname,
+##                      snapshot_filename + '.pcl')
+##	if localcache.exists():
+##		cachepath = loca
+##
+##def snapshot_path(projectname, snapshot_filename):
+##	if projectname=='elias':
+##		cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+##	else:
+##		cachepath = Path('N:/%s/.config/database_snapshots/weekly' % projectname,
+##	                     snapshot_filename + '.pcl')
+##	localcache = Path('C:/qvisten_pipeline/qshot_db_snapshots/%s/weekly' % projectname,
+##                      snapshot_filename + '.pcl')
+##	if localcache.exists():
+##		cachepath = loca

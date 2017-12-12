@@ -34,12 +34,18 @@ import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.lib.edl.timecode import time_pretty
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+LOG = _loggers.register_logger(_LOGNAME)
+
 def timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
 		tm = time.time()
 		result = func(*args, **kwargs)
-		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		msg = '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		print msg
+		LOG.info(msg)
 		return result
 	return wrapper
 
@@ -48,6 +54,8 @@ class StatusApp(_qshot_core.Application):
 		      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	name = 'StatusApp'
+	_log = _loggers.register_logger(_LOGNAME+'.StatusApp')
+
 	def __init__(self, *args, **kwargs):
 		super(StatusApp, self).__init__(*args, **kwargs)
 		self._readers = {}
@@ -237,6 +245,8 @@ class StatusApp(_qshot_core.Application):
 
 
 class Reader(object):
+	_log = _loggers.register_logger(_LOGNAME+'.Reader')
+
 	def __init__(self, entity_type, projectname, app):
 		self._cachedData = None
 		self._entity_type = entity_type
@@ -249,6 +259,7 @@ class Reader(object):
 
 	def get_data(self, snapshot, flatten=True, forceRefresh=False, ignore=None,
 		         insert_snapshot_data=True, summary_statuses=None):
+		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot,flatten))
 		if snapshot:
 			return self.load_snapshot(snapshot, flatten, summary_statuses)
 		else:
@@ -263,8 +274,9 @@ class Reader(object):
 				return self._cachedData, flattened
 			return self._cachedData
 
-	#@timing
+	@timing
 	def get_db_data(self, ignore, insert_snapshot_data, summary_statuses):
+		self._log.debug('')
 		if not ignore:
 			raise qshot.ArgumentError('ignore')
 ##				#
@@ -283,27 +295,30 @@ class Reader(object):
 			# deprecate this?
 			self._insert_snapshot_data(data, summary_statuses)
 
-	#@timing
+	@timing
 	def load_snapshot(self, snapshot_filename, flatten, summary_statuses):
+		self._log.debug('load_snapshot: %s' % snapshot_filename)
 		tm = time.time()
-		#if isinstance(snapshot, int):
-		#	snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
-	#
+##		if isinstance(snapshot, int):
+##			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
+
 		from qshot.apps.taskstatus.shot_status import _DictOfThings, _ListOfThings
 		if self._projectname=='elias':
 			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
 		else:
 			cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 			                 snapshot_filename + '.pcl')
-		#if not Path(cachepath).exists():
-		#	cachepath = ('N:/elias/.config/database_snapshots'
-		#             '/taskstatus_weekly_qshot4_%s.pcl') % snapshot
+
 		import cPickle
 		with open(cachepath, 'r') as f:
 			snapshot = cPickle.load(f)
 		self._do_combination_statuses(snapshot, summary_statuses)
+		self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
+
 		if flatten:
+			tm = time.time()
 			flattened = self.flatten(snapshot)
+			self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
 			return snapshot, flattened
 		return snapshot
 
@@ -322,8 +337,9 @@ class Reader(object):
 
 
 
-	#@timing
+	@timing
 	def flatten(self, sourcedata):
+		self._log.debug('')
 		import qshot.config_tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
 
@@ -431,6 +447,7 @@ class Reader(object):
 
 	#@timing
 	def get_display_data(self, flatdata):
+		self._log.debug('')
 		displayrows = []
 		for i, row in enumerate(flatdata):
 			row_data = {
@@ -504,6 +521,7 @@ class Reader(object):
 						snapshot_statusdata['status_frames_percent'] = week_percent
 
 	def _placeholder_row(self, stepcode, statuscode):
+		##self._log.debug('')
 		row_data = {#'_sortcolumn': code_sort_hack,
 				    '_STATUS': statuscode,
 				    '_STEP': stepcode,
@@ -541,6 +559,7 @@ class Reader(object):
 
 
 	def _do_combination_statuses(self, data, summary_statuses):
+		self._log.debug('')
 		# Same code as on ShotStatus. Merge this
 		for stepcode, STEP in data['tasks_by_step'].items():
 			for what in summary_statuses.keys():
@@ -570,6 +589,8 @@ class Reader(object):
 #import UserList
 class Weeks(object):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
+	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
+
 	def __init__(self, entity_type, projectname, app):
 		self.app = app
 		isinstance(app, StatusApp)
@@ -652,6 +673,8 @@ class Weeks(object):
 
 class Days(Weeks):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS
+	_log = _loggers.register_logger(_LOGNAME+'.Days')
+
 	def __init__(self, entity_type, projectname, app):
 		self.app = app
 		isinstance(app, StatusApp)

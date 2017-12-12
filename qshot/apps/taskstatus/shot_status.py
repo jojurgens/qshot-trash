@@ -17,10 +17,16 @@ if __name__=='__main__':
 
 import database_config
 import qshot
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 from qshot import Path
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
+
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+
 SNAPSHOT_DIR = r'N:\%s\.config\database_snapshots\weekly'
 TOTAL_FRAMES_DEBUG = False
 
@@ -75,10 +81,12 @@ class ShotStatus(object):
                                    'step': 'anim',
                                    'worked': 12.27},
 	"""
+	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
 
 	def __init__(self, projectname, total_frames=None, ignore=None,
 	             ignore_types=None, ignore_steps=None, assume_length=None,
 	             summary_statuses = None):
+		self._log.info('')
 		if not summary_statuses:
 			raise qshot.ArgumentError('summary_statuses is None')
 		tm = time.time()
@@ -89,7 +97,7 @@ class ShotStatus(object):
 		self._steps = self._get_steps(projectname)
 		self.tasks_by_step = dict((st, self._make_dict('step')) for st in self._steps)
 
-		self._debug_total_frames = 0
+		self.total_frames = 0
 		self.total_bid_days = 0
 		self.total_days_adjust = 0
 		self.total_worked = 0
@@ -219,7 +227,7 @@ class ShotStatus(object):
 				# multiple places, by adding up the numbers for steps, statuses and the
 				# shots themself. We do this in order to compare the numbers to assert
 				# that everything is working correctly
-				self._debug_total_frames += data['entity']['cut_duration']
+				self.total_frames += data['entity']['cut_duration']
 
 				status = task['status']
 				if status not in self.tasks_by_step[step]['tasks_by_status']:
@@ -258,12 +266,12 @@ class ShotStatus(object):
 							# this is ugly, but have to be prepared for different values
 							seq_entry['seq_'+k].append(task[k])
 
-			# self._debug_total_frames += task['cut_duration']
+			# self.total_frames += task['cut_duration']
 
 		if TOTAL_FRAMES_DEBUG:
 			# Just checking to see if we get the correct framenumber
-			self._debug_total_frames = self._debug_total_frames / 11
-			##assert self._debug_total_frames == tsconfig.TOTAL_FRAMES
+			self.total_frames = self.total_frames / 11
+			##assert self.total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
@@ -277,7 +285,7 @@ class ShotStatus(object):
 		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
 
 		# Compare the result when summing task entries, just to be on the safe side
-		# assert self._debug_total_frames == total_frames, "total_frames"
+		# assert self.total_frames == total_frames, "total_frames"
 
 		sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 
@@ -479,7 +487,10 @@ def _execute_query(querystr):
 
 
 class ShotQuery(object):
+	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
+
 	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
+		self._log.debug('')
 		self.projectname = projectname
 		if ignore is qshot.NULL:
 			self.ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
@@ -490,6 +501,7 @@ class ShotQuery(object):
 			self.execute()
 
 	def execute(self):
+		self._log.debug('')
 		self.entities = _execute_query(self.querystr_entities)
 		self.tasks    = _execute_query(self.querystr_tasks)
 		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
@@ -500,6 +512,7 @@ class ShotQuery(object):
 				t['status'] = 'wtg'
 
 	def get_queries(self, projectname):
+		self._log.debug('')
 		##if projectname=='kutoppen':
 		##	#omitted = "SELECT id from Shot where status='omt'
 		##	omit = "AND seqname NOT IN ('q074.5', 'q301.0', 'q501.0', 'q502.0', 'q901.0') "
