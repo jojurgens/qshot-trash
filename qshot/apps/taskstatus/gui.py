@@ -265,12 +265,16 @@ class DetailsGrid(StatusGrid):
 			        ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
 			        ('date',            'Date',             'str',      False,    {}),
 			        ('done_percent',    'Percent\nDone',    'str',      False,    {'delegate': 'ProgressBar'}),
+			        #('done_percent2',    'Percent\nDone2',    'str',      False,    {'delegate': 'ProgressBar'}),
 			        ('change_percent',  'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+			        #('change_percent2',  'Percent\nChange2',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
 			        ('change_frames',   'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
 			        ('done_shotcount',  'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
 			        ('frames_done',     'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
-			        #('work_percent',    'Percent\nWork',    'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
-			        #('work_shotcount',  'Shots\nWork',      'int',      False,    {}),
+			        ('total_shotcount', 'Shot\nCount',      'int',      False,    {'hidden':True}),
+			        ('total_frames',     'Total\nFrames',   'int',      False,    {'hidden':True}),
+			        #('work_percent',    'Percent\nWork',   'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
+			        #('work_shotcount',  'Shots\nWork',     'int',      False,    {}),
 			        ('  ',   ' ',    'int',      False,    {}),
 			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
 			    ]

@@ -511,7 +511,7 @@ class ShotQuery(object):
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
-	                   AND (Shot.status !='omt' OR Shot.status IS NULL)
+	                   /*AND (Shot.status !='omt' OR Shot.status IS NULL)*/
 	                   AND Task.retired = 0
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
@@ -527,8 +527,8 @@ class ShotQuery(object):
 		if self.ignore:
 			ignores =  "', '".join(self.ignore)
 			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
-			querystr_tasks = querystr_tasks.replace('retired = 0',
-			                                        'retired = 0 '+ignorestring)
+			querystr_tasks = querystr_tasks.replace('Shot.retired = 0',
+			                                        'Shot.retired = 0 '+ignorestring)
 			querystr_all += ignorestring
 
 		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
