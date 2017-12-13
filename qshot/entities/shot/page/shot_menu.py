@@ -77,6 +77,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if not stopMotion:
 			import qshot.projectpaths.commands as commands
+			# Maya menu is too much hassle at this point. Need to improve tracking
+			# of shots/scenes first, probably in Qshot 3
+			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
+			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
+
 			nukeMenu = commands.buildNukeMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
@@ -208,84 +213,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
 		self.addAction(folders_submenu.menuAction())
 		#getpath = self.projectpaths.get
-##
-##	def setup_maya_actions(self):
-##		self.__debug('')
-##		scene_name = self.first.sourcedata['scene'] + '.ma'
-##		anim_dir = self.projectpaths.get('animdir')# / scene_name
-##
-##		if 'maya' not in sys.executable:
-##			folders_submenu = QtGui.QMenu(self)
-##			folders_submenu.setTitle('Maya')
-##			folders_submenu.setIcon(qicons2.maya_logo.getQIcon())
-##			self.addAction(folders_submenu.menuAction())
-##		else:
-##			self.addSeparator()
-##			folders_submenu = self
-##
-##		scenes = {}
-##
-##		for step in ('anim', 'light'):
-##			scene_name = scene_name.replace('anim', step)
-##			scene_path = anim_dir / scene_name.replace('anim', step)
-##			scenes[step] = scene_path, scene_name, scene_path.exists()
-##
-##		# load actions inside maya
-##		if 'maya' in sys.executable:
-##			for step in ('anim', 'light'):
-##				scene_path, scene_name, exists = scenes[step]
-##				if scene_name and self.single:
-##					#if 'maya' in sys.executable:
-##					makeAction(folders_submenu, 'Load %s' % scene_name,
-##						        lambda x, p=scene_path: self.open_maya_scene(p, True),
-##						        qicons2.filetypes.ma, enabled=exists)
-##			self.addSeparator()
-##
-##		# open in new maya
-##		in_new_maya = ''#(' in new Maya', '')[sys.executable=='maya']
-##		for step in ('anim', 'light'):
-##			scene_path, scene_name, exists = scenes[step]
-##			makeAction(folders_submenu, 'Open %s%s' % (scene_name, in_new_maya),
-##		                lambda x, p=scene_path: self.open_maya_scene(p, False),
-##		                qicons2.maya_logo, enabled=exists)
-##
-##
-##	def setup_nuke_actions(self):
-##		self.__debug('')
-##		folders_submenu = QtGui.QMenu(self)
-##		folders_submenu.setTitle('Nuke')
-##		folders_submenu.setIcon(qicons2.apps.nuke.getQIcon())
-##		self.addAction(folders_submenu.menuAction())
-##
-##		makeAction(folders_submenu, 'Open Nuke file (v001)', None, qicons2.apps.nuke, enabled=False)
-##		makeAction(folders_submenu, 'Open Shot in Template', None, qicons2.apps.nuke, enabled=False)
-##		folders_submenu.addSeparator()
-##		makeAction(folders_submenu, 'Create Nuke File', None, qicons2.apps.nuke, enabled=False)
-##		folders_submenu.addSeparator()
-##		makeAction(folders_submenu, 'Submit Comp v001', None, qicons2.apps.qube, enabled=False)
-##		makeAction(folders_submenu, 'Submit Slap', None, qicons2.apps.qube, enabled=False)
-
-
-	def open_maya_scene(self, scenefile, this_maya):
-		self.__debug('')
-		if this_maya:
-			import pymel.all as p
-			try:
-				p.mel.svnSave()
-			except:
-				p.mel.eval('file -save')
-			p.openFile(unicode(scenefile), f=True)
-		else:
-			cmd = r'"C:\Program Files\Autodesk\Maya2012\bin\maya.exe" "%s"' % scenefile
-			print scenefile
-			from qshot.lib.qpath import Path
-			import subprocess
-##			prinxt 'start subprocess'
-##			#process = subprocess.Popen(cmd)
-##			prinxt 'leave subprocess'
-##			prinxt process.communicate()
-##			prinxt 'subprocess done'
-			Path().tempfile(suffix='.bat').write(cmd).startfile()
 
 
 	def _projectpaths_from_selection(self):
