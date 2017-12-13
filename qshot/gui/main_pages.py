@@ -282,7 +282,7 @@ class PageManager(QtGui.QWidget):
 		    'config_global': self.config_global}
 		args.update(kwargs)
 
-		if entity_type=='Assetfile':
+		if entity_type=='Assetfile' and os.path.exists(r'c:\qvisten_pipeline\qshot_testing\qshot_3_compat'):
 			self.APP._init_qshot3_app()
 			page = self.APP.qs3.add_page(self.gui.centralwidget, 'Assetfile', project)
 		else:
