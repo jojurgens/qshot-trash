@@ -52,7 +52,7 @@ def execute_query(querystring):
 	                     port = qsconfig.mysql_port,
 	                     user = qsconfig.mysql_user,
 	                     passwd = qsconfig.mysql_password,
-	                     db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
+	                     db = 'qshot4', # GODDAMN IDIOT - was using qshot 3 db for shot count in TaskWindow
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute(querystring)
