@@ -72,8 +72,10 @@ class SideBar(sidebar.SideBar):
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
+		elif self.config_page['projectname']=='kutoppen':
+			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
-		if not self._stopMotion:
+		if self.config_page['projectname'] in ('elias','kuktippen'):
 			boxes.qube = ('qube', 'Qube (beta)')
 
 		boxes.tasks = ('tasks', 'Tasks')
@@ -583,8 +585,9 @@ class Box_SmShotData(Box_FilterRows):
 		super(Box_SmShotData, self).build()
 
 		# Text search combo/lineEdit
-		self._build_textSearchj_field()
-		self.mainLayout.addWidget(Separator())
+		if self._projectname != 'kutoppen':
+			self._build_textSearchj_field()
+			self.mainLayout.addWidget(Separator())
 
 		# Tags
 		import qshot.api.cache as api_cache
@@ -600,7 +603,9 @@ class Box_SmShotData(Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		if self._projectname=='elias':
+		if self._projectname=='kutoppen':
+			entries = []
+		elif self._projectname=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
 		elif self._projectname=='knerten4':
@@ -663,18 +668,22 @@ class Box_SmShotData(Box_FilterRows):
 		tagFiltersHack(self, api_cache, project_id)
 
 	def clear_selection(self, blockSignals=False):
-		textSearch = qth.getValue(self.textSearchCombo)
+		if hasattr(self, 'textSearchCombo'):
+			textSearch = qth.getValue(self.textSearchCombo)
 		sidebar_box2.Box.clear_selection
 		super(Box_SmShotData, self).clear_selection(blockSignals)
 		# Restore value in TextSearch combo
-		qth.setComboValue(self.textSearchCombo, textSearch, True)
+		if hasattr(self, 'textSearchCombo'):
+			qth.setComboValue(self.textSearchCombo, textSearch, True)
 
 	@qshot.catch_errors
 	def save_settings(self):
 		qsettings, data = super(Box_SmShotData, self).save_settings()
-		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
-				       'textSearch':        [qth.getValue(self.textSearch), None],
-				       'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
+		more_values = {'tagstr': [qth.getValue(self.f_tagstr), None]}
+		if hasattr(self, 'textSearchCombo'):
+			more_values.update({'textSearch': [qth.getValue(self.textSearch), None],
+			                    'textSearchCombo': [qth.getValue(self.textSearchCombo), None]})
+
 		for k,v in more_values.items():
 			if v[0]:
 				data[k] = v
