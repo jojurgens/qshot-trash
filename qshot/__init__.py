@@ -345,8 +345,8 @@ def get_page_module(page_type, projectname, what):
 	module = None
 	ROOT_PACKAGE = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (ROOT_PACKAGE, page_type, what)
-	module_name = ROOT_PACKAGE.split('qshot')[-1]#.replace('/','-').replace('\\','-')
-	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
+	module_name = ROOT_PACKAGE.split('qshot')[-1].replace('/','.').replace('\\','.')
+	module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
 
 	if module_name in MODULES:
 		module = MODULES[module_name]
