@@ -147,6 +147,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.imageViewer = None
 		self.step = ''
 
+	def build(self, subtabNameHack=False):
+		super(Page, self).build(subtabNameHack=subtabNameHack)
+		signal = self.gui.toolBar.signal_assetfile_filters_changed
+		signal.connect(lambda: self.load2(self.current_entities,
+		                        caller='toolbar.signal_assetfile_filters_changed'))
 
 	@qshot.catch_errors
 	def load2(self,
@@ -200,7 +205,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
-		    lambda: self.load(self.current_entities,
+		    lambda: self.load2(self.current_entities,
 		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
