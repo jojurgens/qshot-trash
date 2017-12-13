@@ -889,11 +889,11 @@ def copy_path(filenames):
 	_log(unicode(filenames))
 
 
-def maya_filecommand(action, path, save=True):
-	_log('%s %s'  %(action, path))
-	from qshot.programs.maya import MayaConnection
-	maya = MayaConnection()
-	maya.send(action, path=path, save=save)
+##def maya_filecommand(action, path, save=True):
+##	_log('%s %s'  %(action, path))
+##	from qshot.programs.maya import MayaConnection
+##	maya = MayaConnection()
+##	maya.send(action, path=path, save=save)
 
 def demo(rootdir):
 	from qshot.qt.window import MainWindow

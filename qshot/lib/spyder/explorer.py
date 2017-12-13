@@ -40,7 +40,7 @@ from qshot.qt.QtCore import (Qt, SIGNAL, QMimeData, QSize, QDir, QUrl,
                              Signal, QTimer)
 from qshot.lib.spyder.lib.qt_compat import getsavefilename, getexistingdirectory
 from qshot.qt import QtCore, QtGui, Qt
-
+from qshot import Path
 # Local imports
 from qshot.lib.spyder.lib.qthelpers import create_action, add_actions, file_uri, get_icon
 from qshot.lib.spyder.lib import misc, encoding, programs, scm
@@ -732,7 +732,11 @@ class DirView(QTreeView):
             return
 
         for fname in fnames:
-            os.startfile(fname)
+            if Path(fname).ext[1:].lower() in ('ma','mb'):
+                import qshot.projectpaths.commands.maya_filecommands as mfc
+                mfc.launch_mayafile(fname)
+            else:
+                os.startfile(fname)
 
 ##            ext = osp.splitext(fname)[1]
 ##            if osp.isdir(fname):
