@@ -820,8 +820,14 @@ class TabConfig(object):
 			if 'qshot-dev' in __file__:
 				tab.setToolTip(tip)
 		project = self.config_page['project']
-		track_asset_shot     = project['config'].get('track_asset_shot', True)
-		track_asset_sequence = project['config'].get('track_asset_sequence', True)
+		try:
+			track_asset_shot     = project['config'].get('track_asset_shot', True)
+			track_asset_sequence = project['config'].get('track_asset_sequence', True)
+		except:
+			# qshot hackiness
+			track_asset_shot = False
+			track_asset_sequence = False
+			warnings.warn("project['config'].get('track_asset_shot', True)")
 
 		if self.parentPageType == 'Shot':
 			# Shot page Asset tab

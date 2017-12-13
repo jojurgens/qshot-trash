@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -278,8 +279,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def get_info(self):
-		text = super(Page, self).get_info()
-		return text.replace('assetfile', 'item')
+		try:
+			text = super(Page, self).get_info()
+			return text.replace('assetfile', 'item')
+		except:
+			# qshot hackiness
+			warnings.warn('Gallery page super has no method named get_info')
+			return ''
+
 
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)

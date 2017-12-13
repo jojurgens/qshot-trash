@@ -381,9 +381,10 @@ class EntityPage(__PageDeprecated):
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
 	_refactor_page_constructor = False
+	_QSHOT3 = False
 
 	def __init__(self, parent, APPX,
-		         project = None, # redundant, should be taken from App, or that changes? PageApp something
+		         project = None,
 		         projectname = '', # redundant, should be taken from App, or that changes? PageApp something
 		         app_id = None,
 		         beta = None,
@@ -397,6 +398,9 @@ class EntityPage(__PageDeprecated):
 		         objectName = '',
 	             initialView = 'deprecated',
 		         **swallow):
+		# The `project` argument is still needed - in theory we could take it from
+		# app or context, but too much hassle. And app.project may end up out of
+		# sync with which page to show, in some obscure cases
 		tm = ttm()
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)

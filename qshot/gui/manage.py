@@ -14,7 +14,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	from _qshot_bootstrap import _show_splashscreen
+	from _qshot3_bootstrap import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen()
 else:
 	_splashscreen = None
@@ -53,6 +53,46 @@ def launch(parent=None, splashscreen=None):
 
 	gui.show()
 	return appi, gui
+
+_QSHOT2_APP = None
+class Qshot2Compat(object):
+	APP = None
+	def __init__(self, parent):
+		if not self.APP:
+			appi = qshot.application.QshotApp(parent, name='qshot')
+			Qshot2Compat.APP = appi
+
+			import qshot.gui.main_config as main_config
+			conf = main_config.GuiConfig(self, appi)
+
+			conf.mainwindow_instance = self
+			#self.config_global.junior = False
+
+	def add_page(self, parent, entity_type, project):
+		self.APP.set_project(project)
+		import qshot
+		module = qshot._get_page_module(entity_type, project['code'], 'page')
+		module.Page._QSHOT3 = True
+		page = module.Page(parent, self.APP, project)
+		return page
+
+##			self.appx = APPX
+##			APPX.window = self
+##			APPX.register_widget('PublishedWindow', self)
+##			import qshot.application
+##			isinstance(self.appx, qshot.application.QshotApp)
+##
+##			class App(QshotApp):
+##			__id__ = ('qScripts','AssetWindow')
+##			name = 'AssetWindow'
+##		self.appx = qshot.core.connect_to_app2(self, App(), 'EntityWindow')
+##
+##		from qshot.gui.main_config import GuiConfig
+##		self.config_global = GuiConfig(self, self.appx)
+##		self.config_global.mainwindow_instance = self
+##		project = self.appx.set_project('kutoppen')
+
+
 
 if __name__=='__main__':
 	launch(None, _splashscreen)
