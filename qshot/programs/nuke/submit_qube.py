@@ -389,6 +389,9 @@ def get_nuke_version(vray=False):
 	#if vray:
 	#	nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
 	#else:
+	if 'nuke11.1' in sys.executable.lower():
+		return r"S:\pipeline\programfiles\applications\Nuke11Current\Nuke11.1.exe"
+
 	nuke_exe = ''
 	for i in range(7,20):
 		name = 'nuke%i' % i
