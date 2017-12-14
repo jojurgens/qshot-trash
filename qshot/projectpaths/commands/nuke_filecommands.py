@@ -24,6 +24,9 @@ class NukeActions(QtCore.QObject):
 	                '',
 	                (10,False, False), (10,True,False), (10,False,True),
 	                ]
+	_nukeVersions_11 = [
+	                (11,False, False), (11,True,False), (11,False,True)
+	                ]
 
 	def __init__(self, parent, parent_menu_entity_type, lazy=False):
 		super(NukeActions, self).__init__(parent)
@@ -90,7 +93,12 @@ class NukeActions(QtCore.QObject):
 
 	def nukeVersions(self):
 		# dbconfig
-		return self._nukeVersions_sm if self.stopMotion else self._nukeVersions
+		if self.stopMotion:
+			return self._nukeVersions_sm
+		elif self.shot['projectname'] == 'kutoppen':
+			return self._nukeVersions_11
+		else:
+			return self._nukeVersions
 
 
 	def _createOrLaunchCompActions(self):
