@@ -75,7 +75,7 @@ class SideBar(sidebar.SideBar):
 		elif self.config_page['projectname']=='kutoppen':
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
-		if self.config_page['projectname'] in ('elias','kuktippen'):
+		if self.config_page['projectname'] in ('elias','kutoppen'):
 			boxes.qube = ('qube', 'Qube (beta)')
 
 		boxes.tasks = ('tasks', 'Tasks')
