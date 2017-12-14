@@ -40,7 +40,7 @@ class TaskSync(object):
 	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
 	"""Fetches tasks from MsProject and Qshot and matches them"""
 
-	def __init__(self, entity_type, projectname, ms_tasks, qs_tasks, users):
+	def __init__(self, entity_type, projectname, ms_tasks, qs_tasks, users, **swallow):
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.ms_tasks = ms_tasks
@@ -380,7 +380,7 @@ class TaskSync(object):
 
 		else:
 			print 'No changes'
-
+MsToQshot = TaskSync
 
 def floatstr(value, ndigits=1, remove_zero=True):
 	text = str(round(value, ndigits))

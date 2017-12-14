@@ -64,7 +64,7 @@ class ChangeList(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.gantt2.getQIcon())
 
 		self.DICT = self.__dict__
-		self.setWindowTitle("%s %s - Qshot %s" % (__init__._gui_name,
+		self.setWindowTitle("%s %s - Qshot %s with Cheese" % (__init__._gui_name,
 		                                         __init__.__version__,
 		                                         qshot.__detailed_version__))
 		self.resize(1200, 900)

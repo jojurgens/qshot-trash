@@ -101,9 +101,9 @@ class TaskList(object):
 		self.ms_tasks, self.ms_task_orphans = self.ms.tasks, self.ms.orphans
 		self.warnings.extend(self.ms.warnings)
 
-		# get database records for tasks and users from qshot
+		# get database records for tasks from qshot
 		# Having to call app to do this is of course shockingly lame. It's being fixed
-		self.db_users, self.qs_tasks = \
+		self.qs_tasks = \
 	        self._qshot_app.get_qshot_tasks(self.entity_type, self.projectname)
 
 		# match up with task records

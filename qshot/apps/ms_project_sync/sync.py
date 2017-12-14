@@ -28,6 +28,8 @@ import qshot.sql.model as m
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
+
+COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)
 HOURS_PER_DAY = 7.5 # dbconfig
 DECIMAL_POINTS = 2
 DOT = ','
@@ -151,6 +153,8 @@ class TaskList(object):
 				continue
 
 			mstask = msproject.MsTask(obj)
+			# compatibility hackling hell
+			mstask.qs_id =  getattr(mstask, COLUMN_MAPPING['id']['ms_key'])
 			task_id = mstask.qs_id
 			if task_id in (None, ''):
 				self.add_warning('Missing Qshot Task Id: %s (%s, %s)' \

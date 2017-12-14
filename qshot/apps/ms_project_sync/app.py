@@ -25,7 +25,7 @@ if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
-import sync as ms_sync
+import sync as ms_sync1
 import sync2 as ms_sync2
 import sync3 as ms_sync3
 import config as appconfig
@@ -95,7 +95,7 @@ class MsSyncApp(_base_class):
 		self.gui.setBusyCursor(10000)
 
 		if qshot.DEV:
-			reload(ms_sync)
+			reload(ms_sync1)
 			reload(ms_sync2)
 			reload(ms_sync3)
 
@@ -111,10 +111,11 @@ class MsSyncApp(_base_class):
 		# Qshot orphans and MsProject orphans
 
 		if appconfig.SYNC == 3:
-			#self.tasklist = ms_sync3.TaskList(entity_type, project)
-			import qshot.apps.ms_project_sync.sync3 as msproject
+			# Separated MsProject task fetching into separate class w v3.
+			# Otherwise it's done by ms_sync3.TaskSynce
+			import qshot.apps.ms_project_sync.msproject as msproject
 			self.ms = msproject.MsProject(lazy=True)
-			self.ms.load(visible_only=True, skip_inactive=True)
+			self.ms.load(visible_only=True, skip_inactive=True) # fixme: Gui options for visible_only, skip_inactive
 
 			task_ids = self.ms.tasks.keys()
 			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
@@ -127,7 +128,7 @@ class MsSyncApp(_base_class):
 			self.tasklist.main()
 
 		else:
-			self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
+			self.tasklist = ms_sync1.MsToQshot(entity_type, project, lazy=True, APPX=self)
 			self.tasklist.main()
 			self.tasklist.connect()
 

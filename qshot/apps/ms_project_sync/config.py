@@ -1,12 +1,12 @@
 import qshot as _qshot
 
 SEPARATE_APP = True
-SYNC = 1
+SYNC = 3
 SKIP_INACTIVE = True
 SKIP_IF_QS_EMPTY = False
 SKIP_IF_MS_EMPTY = False
 
-VERBOSITY = 3
+VERBOSITY = 2
 HISTORY_TAB = True
 TASK_TAB = True
 SHOW_QUESTIONS = not _qshot.DEV
