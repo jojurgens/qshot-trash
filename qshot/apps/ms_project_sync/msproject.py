@@ -174,7 +174,12 @@ class QsMsTask(_msproject.MsTask):
 
 	@property
 	def qs_id(self): # qshot specific
-		return self.__getattr__(COLUMN_MAPPING['id']['ms_key'])
+		value = self.__getattr__(COLUMN_MAPPING['id']['ms_key'])
+		if value:
+			# Georg and his silly text columns...
+			return int(self.__getattr__(COLUMN_MAPPING['id']['ms_key']))
+		else:
+			return None
 
 	@qs_id.setter
 	def qs_id(self, value):

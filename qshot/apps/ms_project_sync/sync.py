@@ -161,8 +161,7 @@ class TaskList(object):
 				                 % (mstask.Name, mstask.get_step(), mstask['UniqueID']))
 				orphans.append(mstask)
 			else:
-				# Fix for Georg's column type stupidity - putting numbers in
-				# text columns, goddamnit
+				# Fix for Georg's inventiveness - using text columns for numbers, goddamnit
 				task_id = int(task_id)
 
 				if task_id in ms_tasks:

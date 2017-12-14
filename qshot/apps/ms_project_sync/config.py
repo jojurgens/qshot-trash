@@ -1,7 +1,7 @@
 import qshot as _qshot
 
 SEPARATE_APP = True
-SYNC = 3
+SYNC = 1
 SKIP_INACTIVE = True
 SKIP_IF_QS_EMPTY = False
 SKIP_IF_MS_EMPTY = False
