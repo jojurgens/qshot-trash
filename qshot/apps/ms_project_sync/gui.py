@@ -40,6 +40,8 @@ import config as appconfig
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
+COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)
+
 STANDARD_ERROR_MESSAGE =  ("No changes found..."
                            "\nor MsProject isn't running..."
                            "\nor MsProject is busy doing something..."
@@ -197,10 +199,6 @@ class MsSyncWindow(QtGui.QMainWindow):
 
 	def load(self, *x):
 		self._log.critical('CLEAR_LOG')
-
-		self._log.warning('warning')
-		self._log.error('error')
-		self._log.critical('critical')
 
 		self._log.info('load')
 		what = self.toolbar.whatCombo.currentText()
@@ -376,24 +374,24 @@ class Grid(Controller):
 				         'step': 58}
 
 		for code, name, typ, editable, hidden in [
-			('id',                   '',             'int', False, True),
-			('attribute',            '',             'str', False, True),
-			('int1',                 'Unique ID',    'int', False, True),
-			#('direction',           '',             'str', False),
-			('step',                 '',             'str', False, False),
-			('qshot_task_id',        '',             'int', False, False),
-			('qshot_task_name',      '',             'str', False, False),
-			('qs_key',               '',             'str', False, False),
+			('id',                   '',             'int',  False, True),
+			('attribute',            '',             'str',  False, True),
+			('int1',                 'Unique ID',    'int',  False, True),
+			('step',                 '',             'str',  False, False),
+			('qshot_task_id',        '',             'int',  False, False),
+			('qshot_task_name',      '',             'str',  False, False),
+			('qs_key',               '',             'str',  False, False),
 
-			('ms_task_name',         '',             'str', False, False),
-			('ms_key',               '',             'str', False, False),
+			('ms_task_name',         '',             'str',  False, False),
+			('ms_key',               '',             'str',  False, False),
 
-			('qs_value_display',     'Qs Value',     'str', False,  False),
-			('ms_value_display',     'Ms Value',     'str', False, False),
-			('change',               '',             'bool', False,  False),
-			('same',                 '',             'bool', False,  False),
-			('both_sides_none',      'Both None',    'bool', False,  False),
-			('messages',             'Messages',     'str',  False,  False),
+			('qs_value_display',     'Qs Value',     'str',  False, False),
+			('ms_value_display',     'Ms Value',     'str',  False, False),
+			('datatype',             '',             'str',  False, True),
+			('change',               '',             'bool', False, False),
+			('same',                 '',             'bool', False, False),
+			('both_sides_none',      'Both None',    'bool', False, False),
+			('messages',             'Messages',     'str',  False, False),
 			]:
 ##			if code=='step':
 ##				columns.append(TaskStepColumn3(editable=False))
@@ -460,8 +458,8 @@ class Grid(Controller):
 			qs_display = compare.resolved_qs.res_display_qs if compare.resolved_qs else ''
 			entry = {'id':               i,
 			         'attribute':        '',
-			         'ms_value_display': qs_display,
-			         'qs_value_display': ms_display,
+			         'ms_value_display': ms_display,
+			         'qs_value_display': qs_display,
 			         'step':             compare.step,
 			         'int1':             compare.int1,
 			         'qshot_task_id':    compare.qshot_task_id,
@@ -475,7 +473,9 @@ class Grid(Controller):
 			         'messages':         compare.messages,
 			         'qs_task':          compare.qs_task,
 			         'entity_type':      'MsSync',
-			         '_compare':         compare}
+			         '_compare':         compare,
+			         'datatype':         COLUMN_MAPPING[compare.qs_key]['datatype']
+			         }
 			displayData.append(entry)
 		return displayData
 

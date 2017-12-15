@@ -193,6 +193,7 @@ class FakeLogger(object):
 	def error(self, x): pass
 	def info(self, x): pass
 	def warn(self, x): pass
+	def warning(self, x): pass
 	def nag(self, x): pass
 	def nag2(self, x): pass
 _fake_logger = FakeLogger()

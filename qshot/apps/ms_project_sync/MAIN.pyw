@@ -17,10 +17,11 @@ if __name__=='__main__':
 	del(x,imp)
 
 import _qshot_bootstrap
-#_qshot_bootstrap.LOGGING = True
+_qshot_bootstrap.LOGGING = True
 import qshot
 import qshot.core
 import config as appconfig
+
 
 if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
@@ -155,4 +156,6 @@ def launch(parent=None, splashscreen=None):
 
 if __name__=='__main__':
 	appx, gui = launch(None, _splashscreen)
+	import qshot.lib.debug
+	qshot.lib.debug.show_logwindow()
 	appx.gui._GUI_exec_()
