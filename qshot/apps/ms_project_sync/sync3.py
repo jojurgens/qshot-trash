@@ -29,7 +29,7 @@ import qshot.sql.model as m
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 HOURS_PER_DAY = 7.5 # dbconfig
-DECIMAL_POINTS = 2
+ROUND_DIGITS = 3
 DOT = ','
 
 t1 = '0   '
@@ -257,10 +257,10 @@ class TaskSync3(object):
 			                if entry.resolved_qs else '')
 
 			if isinstance(new_ms_value, float):
-				new_ms_value = round(new_ms_value, DECIMAL_POINTS)
+				new_ms_value = round(new_ms_value, ROUND_DIGITS)
 
 			if entry.datatype in ('float','floatstr'):
-				new_ms_value = floatstr(new_ms_value)
+				new_ms_value = floatstr(new_ms_value, ndigits=ROUND_DIGITS)
 
 			log.debug(('sync {qshot_task_name} - {qs_key}: {0} > {1}'
 			           .format(old_ms_value, new_ms_value, **_DEBUG)))
@@ -347,7 +347,7 @@ class TaskSync3(object):
 			if entry.qs_key=='remaining' and new_qs_value != 0:
 				new_qs_value = (new_qs_value / 60 / HOURS_PER_DAY)
 			if isinstance(new_qs_value, float):
-				new_qs_value = round(new_qs_value, DECIMAL_POINTS)
+				new_qs_value = round(new_qs_value, ROUND_DIGITS)
 			update_entry[entry.qs_key] = new_qs_value
 
 			change_entries.append(
@@ -400,22 +400,30 @@ class TaskSync3(object):
 			print 'No changes'
 MsToQshot = TaskSync3
 
-def floatstr(value, ndigits=1, remove_zero=True):
+def floatstr(value, ndigits=1, remove_zero=True, decimal_point=DOT):
 	text = str(round(value, ndigits))
 	if remove_zero and (text.endswith('.0') or text.endswith(',0')):
-		text = str(int(value))
-	if DOT==',':
+		text = str(int(round(value, ndigits)))
+	if decimal_point==',':
 		text = text.replace('.',',')
 	else:
 		text = text.replace(',','.')
 	return text
 
+if __name__=='__main__':
+	assert floatstr(0.9999) =='1'
+	assert floatstr(1.9999) =='2'
+	assert floatstr(1.5)    =='1,5'
+	assert floatstr(1.5, decimal_point='.')=='1,5'
+	assert floatstr(1.1)    =='1,1'
+	assert floatstr(1.01)   =='1'
+
 class ResolvedValue(object):
-	def __init__(self, datatype, ms_key, qs_key, value, original_qs_timevalue=None):
+	def __init__(self, datatype, ms_key, qs_key, value):##, original_qs_timevalue=None):
 		self.ms_key = ms_key
 		self.qs_key = qs_key
 		self.datatype = datatype
-		self.original_qs_timevalue = original_qs_timevalue
+		##self.original_qs_timevalue = original_qs_timevalue
 		# temp calling attrs res_value_ms/qs to make easier to search for in code
 		if datatype=='floatstr':
 			# Float shown in text field. Perhaps this should be resolved when
@@ -425,6 +433,7 @@ class ResolvedValue(object):
 					value = 0.0
 				else:
 					value = float(value.strip().replace(',','.'))
+			value = round(value, 6)
 
 		if qs_key=='usernames':
 			self.res_display_qs = value.shortname
@@ -440,8 +449,9 @@ class ResolvedValue(object):
 			if value==0:
 				text = '0'
 			else:
-				text = ('%s min (%sh/%sd)'
-				        % (floatstr(value), floatstr(hours), floatstr(days)))
+				text = ('{d}d ({h}h/{m}m)'.format(d=floatstr(days),
+				                                  m=floatstr(value),
+				                                  h=floatstr(hours)))
 			self.res_display_ms = self.res_display_qs = text
 ##			if original_qs_timevalue:
 ##				# Qshot time values are converted from days to minutes
@@ -466,6 +476,8 @@ class ResolvedValue(object):
 			self.res_display_ms = self.res_display_ms.replace('.0', '')
 		if self.res_display_qs.endswith('.0'):
 			self.res_display_qs = self.res_display_ms.replace('.0', '')
+
+		self.res_display_ms = datatype+'>'+self.res_display_ms
 
 		self.ms = {'key': ms_key,
 		           'value': self.res_value_ms,
@@ -578,8 +590,11 @@ class Compare(object):
 			qs_value = qs_value_to_minutes = 0
 		else:
 			qs_value_to_minutes = qs_value * 7.5 * 60
+			# ehhkkk, rounding Remaining
+			if qs_key=='remaining':
+				qs_value_to_minutes = round(qs_value_to_minutes)
 		resolved_ms = ResolvedValue('time', ms_key, qs_key, ms_value)
-		resolved_qs = ResolvedValue('time', ms_key, qs_key, qs_value_to_minutes, qs_value)
+		resolved_qs = ResolvedValue('time', ms_key, qs_key, qs_value_to_minutes)##, qs_value)
 		return {'resolved_ms': resolved_ms,
 		        'resolved_qs': resolved_qs}
 
