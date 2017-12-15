@@ -45,34 +45,41 @@ class MsGuiApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__name__ = 'MsSyncApp'
 	__version__ = qshot.__id__
-	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.APP')
+	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.MsGuiApp')
 
 	_show_messages = {
 	    'tasklist_qshot_id': qshot.DEV,
 	}
 
 	def __init__(self, test=False, *args, **kwargs):
+		self._log.debug('')
 		_tm = time.time()
 		super(MsGuiApp, self).__init__(*args, **kwargs)
 		#self._test = test
 		#self._users = {}
-		self.sync = app.MsSyncApp()
-		self.sync.gui = self.gui
-		self.sync.window = self.window
+		self.syncApp = app.MsSyncApp() # ehhh...
+		self.syncApp.gui = self.gui
+		self.syncApp.window = self.window
 		print 'Init app', round(time.time()-_tm, 3)
 
 	def page(self):
 		"""Simply returns the Task page in the right panel, so that various
 		Task page functionality works. This method is needed when the Task page
 		accesses App.page(), for eample for context menus"""
+		self._log.nag('')
 		return getattr(self.window, 'taskPage', None)
 
 	def sync_to_project(self, *args, **kwargs):
-		return self.sync.sync_to_project(*args, **kwargs)
+		self._log.nag('')
+		return self.syncApp.sync_to_project(*args, **kwargs)
+
 	def sync_to_qshot(self, *args, **kwargs):
-		return self.sync.sync_to_qshot(*args, **kwargs)
+		self._log.nag('')
+		return self.syncApp.sync_to_qshot(*args, **kwargs)
+
 	def load(self, *args, **kwargs):
-		return self.sync.load(*args, **kwargs)
+		self._log.nag('')
+		return self.syncApp.load(*args, **kwargs)
 
 
 
@@ -95,7 +102,7 @@ def launch(parent=None, splashscreen=None):
 		APPX._errorlogger.__class__.environment = 'MsSync-%s' % __version__
 
 	# Initialize the gui
-	gui = _gui.ChangeList(parent=None)
+	gui = _gui.MsSyncWindow(parent=None)
 
 	# BOOTSTRAP - Connect appi and gui
 	#gui.bootstrap(appi)
@@ -109,7 +116,7 @@ def launch(parent=None, splashscreen=None):
 	APPX.window = gui
 	APPX.register_widget('MsProjectSync', gui)
 	if appconfig.SEPARATE_APP:
-		APPX.sync.window = gui # showBigMessage needs it, damn
+		APPX.syncApp.window = gui # showBigMessage needs it, damn
 
 	#APPX.connect_signal(gui.sync_to_project, 'sync_to_project)
 	#APPX.connect_signal(gui.sync_to_qshot, APPX.sync_to_qshot)

@@ -48,16 +48,16 @@ STANDARD_ERROR_MESSAGE =  ("No changes found..."
                            "\nor the dog ate your files..." )
 
 
-class ChangeList(QtGui.QMainWindow):
+class MsSyncWindow(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
 	sync_to_project = QtCore.Signal(list, object)
 	sync_to_qshot = QtCore.Signal(list, object)
 	showMessages = True
-	_log = _loggers.register_logger(_LOGNAME+'.ChangeList')
+	_log = _loggers.register_logger(_LOGNAME+'.MsSyncWindow')
 
 	def __init__(self, parent, standalone=True, lazy=False):
-		super(ChangeList, self).__init__(parent)
-##		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'ChangeList')
+		super(MsSyncWindow, self).__init__(parent)
+##		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'MsSyncWindow')
 ##		import app as ms_app
 ##		isinstance(self.appx, ms_app.MsSyncApp)
 		set_windows_app_id('MsProjectSync')
@@ -173,6 +173,7 @@ class ChangeList(QtGui.QMainWindow):
 		Get the ms columns that will be displayed. Use gui selection or
 		default if nothing selected.
 		"""
+		#self._log.nag('')
 		columns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
 		if not columns:
 			columns = [x for x in appconfig.COLUMNS if x['enabled']]
@@ -196,6 +197,12 @@ class ChangeList(QtGui.QMainWindow):
 
 	def load(self, *x):
 		self._log.critical('CLEAR_LOG')
+
+		self._log.warning('warning')
+		self._log.error('error')
+		self._log.critical('critical')
+
+		self._log.info('load')
 		what = self.toolbar.whatCombo.currentText()
 		project, entity_type = what.split(' ') # not in use
 
@@ -204,7 +211,9 @@ class ChangeList(QtGui.QMainWindow):
 			return
 
 		if qshot.USERNAME=='jo':
-			# Todo: Implement searchText filter so tha we can exclude rows while reading Project?
+			# Call MsGuiApp.load, which again calls MsSyncApp.load
+			# Todo: Implement searchText filter so that we can exclude rows
+			# while reading Project?
 			self.data = self.appx.load(entity_type, project, self.columns(), lazy=True)
 		else:
 			msg = ''
@@ -251,7 +260,7 @@ class ChangeList(QtGui.QMainWindow):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self._loadFilteredRows()
-		super(ChangeList, self).keyPressEvent(event)
+		super(MsSyncWindow, self).keyPressEvent(event)
 
 	def _sync_command(self, direction, selectedOnly=False):
 		if isinstance(selectedOnly, dict):
@@ -342,11 +351,13 @@ class ChangeList(QtGui.QMainWindow):
 		win.resize(700, 400)
 
 	def show(self):
-		super(ChangeList, self).show()
+		super(MsSyncWindow, self).show()
 		self.raise_()
 
 
 class Grid(Controller):
+	_log = _loggers.register_logger(_LOGNAME+'.Grid')
+
 	def __init__(self, parent, appx):
 		#self.parent = parent
 
@@ -417,6 +428,7 @@ class Grid(Controller):
 		                           columnConfig = columns)
 
 	def load(self, data, columnNames, searchText, changesOnly, **swallow):
+		self._log.debug('load %i entries' % len(data))
 		assert all([isinstance(x, basestring) for x in columnNames])
 		self.data = data
 		filtered = []
@@ -435,6 +447,8 @@ class Grid(Controller):
 					continue
 
 			filtered.append(row)
+		self._log.debug(('Filtered out %i of %i rows - %i remaining'
+		                 % (len(data)-len(filtered), len(data), len(filtered))))
 		self._displayData = self.displayData(filtered)
 		self.updateView(self._displayData)
 
@@ -464,6 +478,11 @@ class Grid(Controller):
 			         '_compare':         compare}
 			displayData.append(entry)
 		return displayData
+
+	def updateView(self, data=None, **kwargs):
+		self._log.debug('Update view with %i rows' % len(data))
+		Controller.updateView(self, data, **kwargs) # super
+
 
 class ToolBar(QtGui.QWidget):
 	load = QtCore.Signal()

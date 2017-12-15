@@ -11,7 +11,7 @@ https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
 from __future__ import division
-__all__ = ['TaskList', 'MsToQshot', '_ChangeEntry']
+__all__ = ['TaskSync1', 'MsToQshot', '_ChangeEntry']
 
 import time
 import datetime as dt
@@ -38,15 +38,17 @@ t1 = '0   '
 t1 = '1      '
 t2 = '2         '
 
-class TaskList(object):
-	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
+class TaskSync1(object):
 	"""Fetches tasks from MsProject and Qshot and matches them"""
+	_log = _loggers.register_logger(_LOGNAME+'.TaskSync1')
+
 	def __init__(self, entity_type, projectname, lazy=False, date_format=None,
 	             verbosity=1, start_time=None, APPX=None):
+		self._log.debug('init TaskSync1')
 		self.entity_type = entity_type
 		self.projectname = projectname
 		try:
-			self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskList') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget
+			self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskSync1') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget
 			import app as ms_app
 			isinstance(self._qshot_app, ms_app.MsSyncApp)
 		except:
@@ -259,8 +261,8 @@ class TaskList(object):
 
 
 
-class MsToQshot(TaskList):
-	_log = _loggers.register_logger(_LOGNAME+'.MsToQshot')
+##class MsToQshot(TaskSync1):
+##	_log = _loggers.register_logger(_LOGNAME+'.MsToQshot')
 	def diff(self, columns=None, error_callback=None):
 		debug, info = self._log.debug, self._log.info
 		self.changes = []
@@ -363,12 +365,15 @@ class MsToQshot(TaskList):
 		log.info('Syncing %s change entries to Project' % len(changes))
 
 		for i, entry in enumerate(changes):
-			if not entry.change:
-				continue
-			ms_key = entry.ms_key
 			_DEBUG = {'qshot_task_id': entry.qshot_task_id,
 			          'qs_key': entry.qs_key,
 			          'qshot_task_name': entry.qshot_task_name} # Rollbar
+			if not entry.change:
+				log.nag('no change {qshot_task_name} - {qs_key}'.format(**_DEBUG))
+				continue
+
+			ms_key = entry.ms_key
+			log.debug('sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
 
 			# Each Compare object holds two resolved values: The current Ms value
 			# and the current Qs value. Each is represented by a ResolveValue
@@ -391,6 +396,8 @@ class MsToQshot(TaskList):
 			if entry.datatype in ('float','floatstr'):
 				new_ms_value = floatstr(new_ms_value)
 
+			log.debug('sync {qshot_task_name} - {qs_key}: {0} > {1}'.format(old_ms_value, new_ms_value, **_DEBUG))
+
 			try:
 				setattr(entry.ms_task.obj, ms_key, new_ms_value)
 			except pywintypes.com_error as err:
@@ -410,7 +417,8 @@ class MsToQshot(TaskList):
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
-		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
+		log = self._log
+		#debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 
 		changes = changes or self.changes
 
@@ -430,7 +438,7 @@ class MsToQshot(TaskList):
 		change_entries = self._messages['change_entries']
 
 		self._log.critical('CLEAR_LOG')
-		info('Syncing %s change entries to Qshot' % len(changes))
+		log.info('Syncing %s change entries to Qshot' % len(changes))
 
 		taskchanges = odict()
 		UPDATES = self._messages['updates']
@@ -502,7 +510,7 @@ class MsToQshot(TaskList):
 		attrs = len(set(attrs))
 		self._messages['message'] = ('Synced %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
 		                             % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES)))
-		info(self._messages['message'])
+		log.info(self._messages['message'])
 
 
 		if UPDATES:

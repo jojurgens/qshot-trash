@@ -56,7 +56,7 @@ class Test_TaskList(ms_sync.MsToQshot):
 			raise RuntimeError('No cache found')
 		return data
 
-class Test_ChangeList(ms_gui.ChangeList):
+class Test_ChangeList(ms_gui.MsSyncWindow):
 	showMessages = False
 
 

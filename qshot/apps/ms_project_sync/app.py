@@ -91,7 +91,7 @@ class MsSyncApp(_base_class):
 		return db_tasks
 
 	def load(self, entity_type, project, columns=None, lazy=True, diff=True):
-		self._log.debug('')
+		self._log.info('MsSyncApp.load > %s, %s' % (entity_type, project))
 		self.gui.setBusyCursor(10000)
 
 		if qshot.DEV:
@@ -111,6 +111,7 @@ class MsSyncApp(_base_class):
 		# Qshot orphans and MsProject orphans
 
 		if appconfig.SYNC == 3:
+			self._log.debug('Using ms_sync3')
 			# Separated MsProject task fetching into separate class w v3.
 			# Otherwise it's done by ms_sync3.TaskSynce
 			import qshot.apps.ms_project_sync.msproject as msproject
@@ -120,15 +121,17 @@ class MsSyncApp(_base_class):
 			task_ids = self.ms.tasks.keys()
 			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
 
-			self.tasklist = ms_sync3.TaskSync(entity_type, project,
-			                                  self.ms.tasks, qshot_tasks, users)
+			self.tasklist = ms_sync3.TaskSync3(entity_type, project,
+			                                   self.ms.tasks, qshot_tasks, users)
 
 		elif appconfig.SYNC == 2:
-			self.tasklist = ms_sync2.MsToQshot(entity_type, project, lazy=True, APPX=self)
+			self._log.debug('Using ms_sync2')
+			self.tasklist = ms_sync2.TaskSync2(entity_type, project, lazy=True, APPX=self)
 			self.tasklist.main()
 
 		else:
-			self.tasklist = ms_sync1.MsToQshot(entity_type, project, lazy=True, APPX=self)
+			self._log.debug('Using ms_sync1')
+			self.tasklist = ms_sync1.TaskSync1(entity_type, project, lazy=True, APPX=self)
 			self.tasklist.main()
 			self.tasklist.connect()
 
@@ -154,7 +157,7 @@ class MsSyncApp(_base_class):
 		def build_gui(self):
 			self._log.debug('')
 			self._log.debug('')
-			self.window = ms_gui.ChangeList(self._parent_widget, self)
+			self.window = ms_gui.MsSyncWindow(self._parent_widget, self)
 			self.window._closed.connect(self.shutdown)
 			self.window.signal_command.connect(lambda *x: self.execute_command(*x))
 
