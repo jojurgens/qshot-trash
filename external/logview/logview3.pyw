@@ -5,7 +5,7 @@ try:
 except:
 	sys.path.append(__file__.split('external')[0])
 	import _qshot_bootstrap
-	
+
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -53,19 +53,23 @@ class LogRecordModel(logview.LogRecordModel):
 	foreground_map = {
 		logging.NAG: QtGui.QColor(100, 100, 100),
 		logging.NAG2: QtGui.QColor(180, 180, 180),
+		logging.WARNING: QtGui.QColor(255, 0, 0),
 		logging.ERROR: QtGui.QColor(255, 0, 0),
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
 	}
+	"""Row text colors"""
 
 	background_map = {
+		logging.CRITICAL: QtGui.QColor(255, 0, 0),
+		logging.ERROR: QtGui.QColor(255, 192, 192),
+		logging.WARNING: QtGui.QColor(255, 255, 192),
+		logging.INFO: QtGui.QColor(199, 231, 249),
+		#logging.DEBUG: QtGui.QColor(199, 231, 249),
+		logging.DEBUG: QtGui.QColor(250, 250, 250),
 		logging.NAG: QtGui.QColor(240, 240, 240),
 		logging.NAG2: QtGui.QColor(220, 220, 220),
-		logging.INFO: QtGui.QColor(255, 255, 192),
-		logging.DEBUG: QtGui.QColor(199, 231, 249),
-		logging.WARNING: QtGui.QColor(220,220,220),
-		logging.ERROR: QtGui.QColor(255, 192, 192),
-		logging.CRITICAL: QtGui.QColor(255, 0, 0),
 	}
+	"""Row background colors"""
 
 
 	def data(self, index, role=Qt.DisplayRole):
