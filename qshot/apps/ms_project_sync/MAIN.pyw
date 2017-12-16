@@ -105,9 +105,6 @@ def launch(parent=None, splashscreen=None):
 	# Initialize the gui
 	gui = _gui.MsSyncWindow(parent=None)
 
-	# BOOTSTRAP - Connect appi and gui
-	#gui.bootstrap(appi)
-
 	import qshot.gui.main_config as main_config
 	gui.config_global = main_config.GuiConfig(gui, APPX)
 
@@ -119,8 +116,8 @@ def launch(parent=None, splashscreen=None):
 	if appconfig.SEPARATE_APP:
 		APPX.syncApp.window = gui # showBigMessage needs it, damn
 
-	#APPX.connect_signal(gui.sync_to_project, 'sync_to_project)
-	#APPX.connect_signal(gui.sync_to_qshot, APPX.sync_to_qshot)
+	##APPX.connect_signal(gui.sync_to_project, 'sync_to_project)
+	##APPX.connect_signal(gui.sync_to_qshot, APPX.sync_to_qshot)
 
 	# TODO 2017: This wont work when restarting app. Neeed to figure out way of doing this
 	gui.sync_to_project.connect(APPX.sync_to_project)

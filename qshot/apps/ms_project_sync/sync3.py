@@ -495,6 +495,15 @@ class ResolvedValue(object):
 			       % (self.qs_key, self.res_display_qs, address)
 
 RESOLVE_ERROR = object()
+class ResolveError(ResolvedValue):
+	def __init__(self, datatype, ms_key, qs_key, value):##, original_qs_timevalue=None):
+		self.datatype = datatype
+		self.ms_key = ms_key
+		self.qs_key = qs_key
+		self.value = value
+		self.res_display_ms = 'RESOLVE ERROR: %s' % value
+		self.res_display_qs = 'RESOLVE ERROR: %s' % value
+
 
 class Compare(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Compare')
@@ -510,11 +519,12 @@ class Compare(object):
 
 		self.same = False
 		self.change = False
+		self.error = False
 		self.both_sides_none = False
 		self._unresolved = {'ms_user':[], 'qs_user': []}
 
 		if datatype=='entity':
-			# Only entity we're syncing qat the moment is users. Maybe in the future
+			# Only entity we're syncing at the moment is users. Maybe in the future
 			# we'll need more, such as project
 			result = self._compare_users(ms_key, qs_key, ms_value, qs_value)
 		elif datatype=='time':
@@ -525,13 +535,11 @@ class Compare(object):
 		self.resolved_ms = result['resolved_ms']
 		self.resolved_qs = result['resolved_qs']
 
-		self.both_sides_none = False
-		self.change = False
 
 		log = self._log
-		if self.resolved_ms == RESOLVE_ERROR\
-		   or self.resolved_qs == RESOLVE_ERROR:
-			self.change, self.same = False, False
+		if isinstance(self.resolved_ms, ResolveError)\
+		   or isinstance(self.resolved_qs, ResolveError):
+			self.error = True
 			self.messages = 'Resolve error'
 			log.info(t1+'Resolve error on %s/%s' % (qs_key, ms_key))
 		elif (self.resolved_ms in (None, '')
@@ -607,13 +615,14 @@ class Compare(object):
 		self._users_resolved = None
 
 		if ms_value:
-			userentity = self.users['by_ms_name'].get(ms_value.lower())
+			username = ms_value.split('[')[0] # get rid of [n%] in name
+			userentity = self.users['by_ms_name'].get(username.lower())
 			if userentity:
 				resolved_ms = ResolvedValue('entity', ms_key, qs_key, userentity)
 				log.nag2(t2+'Resolved ms user: %s > %s' % (ms_value, resolved_ms.res_display_ms))
 			else:
 				self._unresolved['ms_user'].append(ms_value)
-				resolved_ms = RESOLVE_ERROR
+				resolved_ms = ResolveError('entity', ms_key, qs_key, ms_value)
 				self._users_resolved = False
 				log.debug(t1+'Resolve error - ms user: %s' % ms_value)
 		else:
@@ -627,7 +636,7 @@ class Compare(object):
 				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_display_qs))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
-				resolved_qs = RESOLVE_ERROR
+				resolved_ms = ResolveError('entity', ms_key, qs_key, qs_value)
 				log.debug(t1+'Resolve error - qs user: %s' % qs_value)
 		else:
 			resolved_qs = None

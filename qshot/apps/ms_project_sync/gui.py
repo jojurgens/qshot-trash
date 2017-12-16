@@ -431,7 +431,7 @@ class Grid(Controller):
 		self.data = data
 		filtered = []
 		for row in self.data:
-			if changesOnly and not row.change:
+			if changesOnly and not row.change and not row.error:
 				continue
 			if row['qs_key'] not in columnNames:
 				continue
