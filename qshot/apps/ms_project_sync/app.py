@@ -43,7 +43,7 @@ else:
 
 class MsSyncApp(_base_class):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
-	__name__ = 'MsSyncApp'
+	#__name__ = 'MsSyncApp'
 	__version__ = qshot.__id__
 	_log = _loggers.register_logger(_LOGNAME+'.APP')
 
@@ -89,9 +89,37 @@ class MsSyncApp(_base_class):
 		#self.log(1, message)
 		return db_tasks
 
-	def load(self, entity_type, project, columns=None, lazy=True, diff=True):
+	def load(self, entity_type, project, columns=None, lazy=True, visible_only=True,
+	         active_only=appconfig.SKIP_INACTIVE, diff=True):
+		"""
+		**OUTDATED DOCS:**
+
+		Get tasks from MsProject, and corresponding Qshot tasks. Find matches
+		between the two, orphan Qshot tasks and orphan Ms tasks
+
+		This should be refactored so that Qshot fetching is done separately, probably by app
+
+		Sets bunch of properties:
+
+		  * `ms_tasks` (dict) - All ms tasks that have a Qshot task id, as dict keyed by Qshot id
+		  * `ms_task_orphans` (list) - Ms task that have no Qshot task id.
+		  * `matches` (dict) - Ms and Qs tasks with matching Qshot task ids, as dict keyed by Qshot id
+		  * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
+		     found in Qshot - most likely because the Qshot task has been retired.
+		  * `orphans_db` - Qshot tasks with no matching task found in MsProject
+
+		This method is called automatically by ``__init__`` unless ``lazy`` is False
+		"""
+		"""
+		* Fetch user database records from Qshot db
+		* Connect to MsProject and fetch all tasks that are visible and active.
+		  Tasks that have no Qshot id set, are ignored.
+		* Fetch Qshot tasks with ids matching those found in MsProject
+		* Match the two to each other
+		"""
 		self._log.info('MsSyncApp.load > %s, %s' % (entity_type, project))
 		self.gui.setBusyCursor(10000)
+		self._load_args = locals().copy();  del(self._load_args['self'])
 
 		users = {
 		    'users': self.get_qshot_users(),

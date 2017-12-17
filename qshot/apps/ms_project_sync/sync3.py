@@ -37,7 +37,13 @@ t1 = '1      '
 t2 = '2         '
 
 class TaskSync3(object):
-	"""Fetches tasks from MsProject and Qshot and matches them"""
+	"""Fetches tasks from MsProject and Qshot and matches them
+
+	 *``matches``: Tasks that exist in both MsProject and Qshot
+	 *``ms_retired_tasks``: MsTasks that do have a Qshot id, but no corresponding task found in Qshot. Usually the case when the original Qshot task has been retired.
+	 *``orphans_db``: Qshot tasks with no corresponding entry in MsProject
+
+	"""
 	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
 
 	def __init__(self, entity_type, projectname, ms_tasks, qs_tasks, users, **swallow):
@@ -54,9 +60,10 @@ class TaskSync3(object):
 		self.active_project = None
 		self.warnings = []
 
-
-		diggadoo = self.match_tasks()
-		self.matches, self.ms_retired_tasks, self.orphans_db = diggadoo
+		#if not lazy:
+		(self.matches,
+		 self.ms_retired_tasks,
+		 self.orphans_db) = self.match_tasks()
 
 	def log(self, level, message):
 		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
@@ -69,44 +76,55 @@ class TaskSync3(object):
 
 	def match_tasks(self):
 		self.log(2, 'match_tasks')
-		UPDATES = []
+##		UPDATES = []
 		orphans_ms = []
 		orphans_db = []
 		matches = {}
 		tm = time.time()
 
 		for i, (task_id, ms_task) in enumerate(self.ms_tasks.items()):
-			if self.entity_type=='Shot':
-##				raise NotImplementedError('shot')
-				if '(' in ms_task.entity:
-					shotnames = []
-##					print id(shotnames)
-					shotnames = _resolve_shot_range(ms_task.entity, None, shotnames)
-##					print id(shotnames)
-
-					qs_tasks = []
-					ms_task.SEQUENCE_SHOT_TASKS = []
-					for t in self.qs_tasks.values():
-						task_shotname = t.code[:13]
-						if task_shotname in shotnames and t.step==ms_task.step:
-							#print '#', ms_task.entity,  t.code
-							qs_tasks.append(t)
-					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
-					for qs_task in qs_tasks:
-						qs_task.ms_tasks = ms_task
-						matches[qs_task.code] = (ms_task, qs_task)
-
-				else:
-					# get all shot tasks for current sequence
-					qs_tasks = []
-					for t in self.qs_tasks.values():
-						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
-							qs_tasks.append(t)
-					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
-					for qs_task in qs_tasks:
-						qs_task.ms_tasks = ms_task
-						matches[qs_task.code] = (ms_task, qs_task)
-			else:
+			"""
+##			if self.entity_type=='Shot':
+####				raise NotImplementedError('shot')
+##				if '(' in ms_task.entity:
+##					shotnames = []
+####					print id(shotnames)
+##					shotnames = _resolve_shot_range(ms_task.entity, None, shotnames)
+####					print id(shotnames)
+##
+##					qs_tasks = []
+##					ms_task.SEQUENCE_SHOT_TASKS = []
+##
+##					for t in self.qs_tasks.values():
+##						task_shotname = t.code[:13]
+##						if task_shotname in shotnames and t.step==ms_task.step:
+##							#print '#', ms_task.entity,  t.code
+##							qs_tasks.append(t)
+##
+##
+##					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
+##					for qs_task in qs_tasks:
+##						qs_task.ms_tasks = ms_task
+##						matches[qs_task.code] = (ms_task, qs_task)
+##
+##				else:
+##					# get all shot tasks for current sequence
+##					qs_tasks = []
+##
+##					for t in self.qs_tasks.values():
+##						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
+##							qs_tasks.append(t)
+##
+##					ms_task.SEQUENCE_SHOT_TASKS = sorted(qs_tasks, key=lambda x: x['code'])
+##
+##					for qs_task in qs_tasks:
+##						qs_task.ms_tasks = ms_task
+##						matches[qs_task.code] = (ms_task, qs_task)
+##			else:"""
+			if 1:
+				# Get the qshot task corresponding to ms task. Set `ms_task`
+				# property on the Qshot task, and `qs_task` on the MsTask.
+				# If no matching QsTask found, add the MsTask to `orphans_ms`
 				qs_task = self.qs_tasks.get(task_id)
 
 				if qs_task:
@@ -116,15 +134,16 @@ class TaskSync3(object):
 				else:
 					ms_task.qs_task = None
 					orphans_ms.append(ms_task)
+
 			if i%10 == 0:
 				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
 
-
+		# Look or QsTasks that have no matching MsTask
 		for t in self.qs_tasks.values():
 			if not hasattr(t, 'ms_task'):
 				orphans_db.append(t)
 
-		# there shouldnt be any ms orphans; they've been filtered out by
+		# There shouldn't be any ms orphans; they've been filtered out by
 		# get_ms_tasks() already
 		# Oh no it totally does
 		for t in self.ms_tasks.values():
@@ -202,7 +221,6 @@ class TaskSync3(object):
 	def sync_to_project(self, changes=None):
 		tm = time.time()
 		log = self._log
-##		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 
 		changes = changes or self.changes
 		# Stupid: Since data is passed to this method by the gui, we're actually
@@ -287,10 +305,8 @@ class TaskSync3(object):
 	def sync_to_qshot(self, changes):
 		tm = time.time()
 		log = self._log
-		#debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 
 		changes = changes or self.changes
-
 		# Stupid: Since data is passed to this method by the gui, we're actually
 		# getting the grid data dicts. We've just added them to the grid data for
 		# the time being
@@ -314,8 +330,8 @@ class TaskSync3(object):
 		attrs = []
 		for entry in changes:
 			if not entry.change:
-				entry
 				continue
+
 			if entry.qs_key=='usernames':
 				continue
 
@@ -358,17 +374,15 @@ class TaskSync3(object):
 			            old_qs_value = old_qs_value,
 			            new_qs_value = new_qs_value))
 			attrs.append(entry['qs_key'])
-			print change_entries[-1]
 			#entry.messages'] = change_entries[-1]
-
 
 		# Ok, now set the users - must mega fix this Task.user setting mess
 		user_changes = [x for x in changes if x.qs_key=='usernames']
 		if user_changes:
-			task_ids = set([x.qshot_task_id for x in changes])
-			user_ids = set([x.resolved_ms.res_value_qs.id for x in changes if x.resolved_ms])
-			tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
-			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(user_ids)))
+			qs_task_ids = set([x.qshot_task_id for x in changes]) # Find Qshot tasks and users that will be linked
+			qs_user_ids = set([x.resolved_ms.res_value_qs.id for x in changes if x.resolved_ms])
+			tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(qs_task_ids)))
+			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(qs_user_ids))); del(qs_task_ids, qs_user_ids)
 			for change in user_changes:
 				task = tasks[change.qshot_task_id]
 				user = users[change.resolved_ms.res_value_qs.id]
@@ -477,7 +491,7 @@ class ResolvedValue(object):
 		if self.res_display_qs.endswith('.0'):
 			self.res_display_qs = self.res_display_ms.replace('.0', '')
 
-		self.res_display_ms = datatype+'>'+self.res_display_ms
+		self.res_display_ms = self.res_display_ms
 
 		self.ms = {'key': ms_key,
 		           'value': self.res_value_ms,

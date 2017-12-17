@@ -1,6 +1,6 @@
 import config
-from qshot.apps.ms_project_sync import app as _app
-from qshot.apps.ms_project_sync import sync
+import app as _app
+import sync3 as sync
 # Todo: make the various parts of this work on their own, without needing the app
 
 
@@ -13,7 +13,7 @@ from qshot.apps.ms_project_sync import sync
 
 # get ALL Qshot tasks
 
-def fix_qs_task_id(all_qs_tasks):
+def fix_qs_task_id(app, all_ms_tasks, all_qs_tasks):
 	qs_taskdict = {}
 	for t in all_qs_tasks:
 		# do some extra verification on Qs tasks. This should of course not be
@@ -33,11 +33,9 @@ def fix_qs_task_id(all_qs_tasks):
 
 		qs_taskdict[key] = t
 
-	all_ms_tasks =
 	ms_taskdict = {}
-
-
 	ORPHANS_GALORE = {}
+
 	for mtask in all_ms_tasks:
 		key = mtask.Name, mtask.get_step().lower()
 
@@ -70,6 +68,6 @@ def find_duplicate_tasks():
 if __name__=='__main__':
 	app = _app.MsSyncApp()
 	app.load('Asset', 'kutoppen', diff=False)
-	all_qs_tasks = app.find('Task', projectname='kutoppen', link_type='Asset')
-	all_ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans
-	fix_qs_task_id(app)
+	##all_qs_tasks = app.find('Task', projectname='kutoppen', link_type='Asset')
+	##all_ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans
+	fix_qs_task_id(app, all_ms_tasks, all_qs_tasks)

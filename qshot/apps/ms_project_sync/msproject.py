@@ -9,6 +9,11 @@ _LOGNAME = _loggers.get_logname(__file__)
 COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)
 
 class MsProject(object):
+	"""
+	Connect to MsProject and fetch all tasks that are visible and active.
+	Tasks that have no Qshot id set are added to ``MsProject.ms_tasks_no_qs_id``; those that do are added tms_tasks_w_qs_id, self.ms_tasks_no_qs_id
+	ignored.
+	"""
 	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
 	def __init__(self, lazy=False):
 		self.verbosity = 3
@@ -24,33 +29,15 @@ class MsProject(object):
 		self.Application, self.ProjectFile = _msproject.connect(self.verbosity, self.start_time)
 
 
-	def load(self, visible_only=True, skip_inactive=appconfig.SKIP_INACTIVE):##, row_range=None):
-		"""
-		* Call ``get_ms_tasks()`` to get tasks from MsProject
-		* Call ``get_qshot_tasks()`` to get database records for tasks and users from qshot
-		* Call ``match_tasks()`` to find matches between the two, orphan Qshot tasks and orphan Ms tasks
-
-		This should be refactored so that Qshot fetching is done separately, probably by app
-
-		Sets bunch of properties:
-
-		  * `ms_tasks` (dict) - All ms tasks that have a Qshot task id, as dict keyed by Qshot id
-		  * `ms_task_orphans` (list) - Ms task that have no Qshot task id.
-		  * `matches` (dict) - Ms and Qs tasks with matching Qshot task ids, as dict keyed by Qshot id
-		  * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
-		     found in Qshot - most likely because the Qshot task has been retired.
-		  * `orphans_db` - Qshot tasks with no matching task found in MsProject
-
-		This method is called automatically by ``__init__`` unless ``lazy`` is False
-		"""
-		# TODO: maybe this should be iteralbel or page'able or something
+	def load(self, visible_only=True, active_only=appconfig.SKIP_INACTIVE):##, row_range=None):
+		# TODO: maybe this should be iterable or page'able or something
 		if not self.Application:
 			self.connect()
 
 ##		# get tasks from MsProject
 ##		self.tasks, self.orphans, self.all_tasks = self.get_ms_tasks()
 ##
-##	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE, row_range=None):
+##	def get_ms_tasks(self, filtered=True, active_only=appconfig.SKIP_INACTIVE, row_range=None):
 		# TODO: this should be a class on its own
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
@@ -66,7 +53,7 @@ class MsProject(object):
 		ms_tasks = {}
 		orphans = [] # tasks with no Qshot id
 		all_tasks = []
-		com_objects = self._get_com_objects(visible_only, skip_inactive)
+		com_objects = self._get_com_objects(visible_only, active_only)
 
 		for i,obj in enumerate(com_objects):
 # row_range is disabled for now
@@ -78,7 +65,7 @@ class MsProject(object):
 ##				break
 			if not obj:
 				raise RuntimeError('task is None')
-			if skip_inactive and not obj.Active:
+			if active_only and not obj.Active:
 				continue
 
 			mstask = QsMsTask(obj)
@@ -91,7 +78,7 @@ class MsProject(object):
 				orphans.append(mstask)
 			else:
 				if task_id in ms_tasks:
-					self.add_warning('Duplicate Qshot Task Id: %s' % task_id)
+					self.add_warning('More than row has Qshot Task Id %s' % task_id)
 					ms_tasks[task_id] = None # will probably fail elsewhere but deal with that later
 					#raise RuntimeError('More than row has Qshot Task Id %s' % task_id)
 				ms_tasks[task_id] = mstask
@@ -99,13 +86,13 @@ class MsProject(object):
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
-		self.tasks, self.orphans, self.all_tasks = ms_tasks, orphans, all_tasks
+		self.ms_tasks_w_qs_id, self.ms_tasks_no_qs_id, self.ms_tasks_all = ms_tasks, orphans, all_tasks
 
-	def _get_com_objects(self, visible_only, skip_inactive):
+	def _get_com_objects(self, visible_only, active_only):
 		if visible_only:
 			# Project loop through filtered tasks
 			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
-			skip_inactive = False
+			active_only = False
 			self.Application.SelectAll()
 			selected_tasks = self.Application.ActiveSelection.Tasks
 			if not selected_tasks:
@@ -127,7 +114,7 @@ class MsProject(object):
 	def load_all_columns(self):
 		"""
 		Reads all columns in MsProject. Returns dict with all data. Calling
-		this method will set all data on the MsTask inxtances as well."""
+		this method will set all data on the MsTask instances as well."""
 		columns = [(c['ms_key'], c['qs_key']) for c in appconfig.COLUMNS]
 		columns = sorted(set(columns))
 		taskdata = []
@@ -241,6 +228,6 @@ if __name__=='__main__':
 	cachefile = r'C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\msproject.pickle'
 	msp = MsProject()
 	#msp.load_cache()
-	msp.load(visible_only=False, skip_inactive=False)
+	msp.load(visible_only=False, active_only=False)
 	taskdata = msp.load_all_columns()
 	msp.save_cache(r'C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\msproject.pickle')

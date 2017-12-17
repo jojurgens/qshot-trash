@@ -34,7 +34,6 @@ else:
 	from qshot.qgrid2.controller import Controller
 
 import qshot.programs.msproject as msproject
-import sync as ms_sync
 import config as appconfig
 
 import qshot.loggers as _loggers
@@ -529,7 +528,7 @@ class ToolBar(QtGui.QWidget):
 		setTip(self.selectColumnCombo, _TIPS.selectColumnCombo)
 
 		checkBoxData = []
-		for x in ms_sync.appconfig.COLUMNS:
+		for x in appconfig.COLUMNS:
 			#x = x.copy()
 			#x['checked'] = x.pop('enabled')
 			bobby = checkBoxCombo2015.Bobby(x)
