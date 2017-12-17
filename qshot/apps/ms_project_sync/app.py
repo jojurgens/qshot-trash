@@ -25,8 +25,7 @@ if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
-import sync as ms_sync1
-import sync2 as ms_sync2
+import qshot.apps.ms_project_sync.msproject as msproject
 import sync3 as ms_sync3
 import config as appconfig
 import gui as ms_gui
@@ -94,17 +93,12 @@ class MsSyncApp(_base_class):
 		self._log.info('MsSyncApp.load > %s, %s' % (entity_type, project))
 		self.gui.setBusyCursor(10000)
 
-		if qshot.DEV:
-			reload(ms_sync1)
-			reload(ms_sync2)
-			reload(ms_sync3)
-
 		users = {
 		    'users': self.get_qshot_users(),
 		    'by_shortname': self.get_qshot_users('by_shortname'),
 		    'by_ms_name': self.get_qshot_users('by_ms_name')}
 
-		self._unresolved = {'ms_user':[], 'qs_user': []}
+		##self._unresolved = {'ms_user':[], 'qs_user': []}
 
 		# Get all visible tasks from MsProject, and all tasks and users from Qshot
 		# Match the two sets of tasks to each other, and identify matches,
@@ -112,30 +106,29 @@ class MsSyncApp(_base_class):
 
 		if appconfig.SYNC == 3:
 			self._log.debug('Using ms_sync3')
-			# Separated MsProject task fetching into separate class w v3.
-			# Otherwise it's done by ms_sync3.TaskSynce
-			import qshot.apps.ms_project_sync.msproject as msproject
 			self.ms = msproject.MsProject(lazy=True)
-			self.ms.load(visible_only=True, skip_inactive=True) # fixme: Gui options for visible_only, skip_inactive
+			self.ms.load(visible_only=True, active_only=True) # fixme: Gui options for visible_only, active_only
 
-			task_ids = self.ms.tasks.keys()
+			task_ids = self.ms.ms_tasks_w_qs_id.keys()
 			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
 
 			self.tasklist = ms_sync3.TaskSync3(entity_type, project,
-			                                   self.ms.tasks, qshot_tasks, users)
+			                                   self.ms.ms_tasks_w_qs_id, qshot_tasks, users)
 
-		elif appconfig.SYNC == 2:
-			self._log.debug('Using ms_sync2')
-			self.tasklist = ms_sync2.TaskSync2(entity_type, project, lazy=True, APPX=self)
-			self.tasklist.main()
+##		elif appconfig.SYNC == 2:
+##			self._log.debug('Using ms_sync2')
+##			import sync2 as ms_sync2
+##			self.tasklist = ms_sync2.TaskSync2(entity_type, project, lazy=True, APPX=self)
+##			self.tasklist.main()
+##
+##		else:
+##			self._log.debug('Using ms_sync1')
+##			import sync as ms_sync1
+##			self.tasklist = ms_sync1.TaskSync1(entity_type, project, lazy=True, APPX=self)
+##			self.tasklist.main()
+##			self.tasklist.connect()
 
-		else:
-			self._log.debug('Using ms_sync1')
-			self.tasklist = ms_sync1.TaskSync1(entity_type, project, lazy=True, APPX=self)
-			self.tasklist.main()
-			self.tasklist.connect()
-
-		self.ms_tasks = self.tasklist.ms_tasks # maybe not
+		self.ms_tasks_w_qs_id = self.tasklist.ms_tasks_w_qs_id # maybe not
 		self.qs_tasks = self.tasklist.qs_tasks
 		# FIXME: Maybe we should do diffing later, scripts that use this may not need it
 		if diff:
@@ -148,6 +141,8 @@ class MsSyncApp(_base_class):
 					                '\n'.join(sorted(self.tasklist.warnings)))
 		if diff:
 			return self.tasklist.changes
+		else:
+			return self.tasklist
 
 	def _on_fail(self, message, error):
 		self._log.debug('')
