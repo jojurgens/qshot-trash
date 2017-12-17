@@ -329,6 +329,12 @@ class TaskSync3(object):
 		UPDATES = self._messages['updates']
 		attrs = []
 		for entry in changes:
+			# `remaining` is set automatically by Qshot when values of
+			# bid/adjust/worked change, so no need to sync it TO Qshot. Perhaps assert
+			# that the value ends up being the same, though
+			if entry.qs_key == 'remaining':
+				continue
+
 			if not entry.change:
 				continue
 
@@ -356,12 +362,13 @@ class TaskSync3(object):
 			new_qs_value = (entry.resolved_ms.res_value_qs
 			                if entry.resolved_ms else '')
 
-			# Shit, man - `remaining` is given in minutes in Ms and days in Qs
-			# It's currently set to minutes res_value_qs. Should maybe improve that
-			# Actually, I dont think we're supposed to sync Remaining to Qs ever,
-			# thoug it;s the same issue with a couple of other Ms columns as well.
-			if entry.qs_key=='remaining' and new_qs_value != 0:
-				new_qs_value = (new_qs_value / 60 / HOURS_PER_DAY)
+			### `remaining` is given in minutes in Ms and days in Qs
+			### It's currently set to minutes res_value_qs. Should maybe improve that
+			###
+			### Actually, I dont think we're supposed to sync Remaining to Qs ever,
+			### though it's the same issue with a couple of other Ms columns as well.
+			##if entry.qs_key=='remaining' and new_qs_value != 0:
+			##	new_qs_value = (new_qs_value / 60 / HOURS_PER_DAY)
 			if isinstance(new_qs_value, float):
 				new_qs_value = round(new_qs_value, ROUND_DIGITS)
 			update_entry[entry.qs_key] = new_qs_value
@@ -385,9 +392,12 @@ class TaskSync3(object):
 			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(qs_user_ids))); del(qs_task_ids, qs_user_ids)
 			for change in user_changes:
 				task = tasks[change.qshot_task_id]
-				user = users[change.resolved_ms.res_value_qs.id]
-				change_entries.append("TASK USER HACK: Change %s from %s to %s" % (task, task.users, [user]))
-				task.users = [user]
+				if change.resolved_ms is None:
+					users = []
+				else:
+					users = [users[change.resolved_ms.res_value_qs.id]]
+				change_entries.append("Change %s from %s to %s (TASK USER HACK)" % (task, task.users, users))
+				task.users = users
 			task.commit()
 
 		attrs = len(set(attrs))
