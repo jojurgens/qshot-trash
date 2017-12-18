@@ -1,0 +1,92 @@
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+
+
+class Base(object):
+	def __init__(self, parentLayout=None, tip='', signals=None, **kwargs):
+
+		for a, b in [('objectname','objectName')]:
+			if a in kwargs:
+				raise AttributeError('%s - did you mean %s?' % (a,b))
+
+		if parentLayout is not None:
+			print 'add widget'
+			parentLayout.addWidget(self)
+		if tip:	
+			print 'set tip'
+			self.setToolTip(tip)
+			self.setStatusTip(tip)
+
+			
+		if signals:
+			if len(signals)==2 and not isinstance(signals[1], (list, tuple)):
+				signals = [signals]
+			for signal, slot in signals:
+				sig = getattr(self, signal)
+				sig.connect(slot)
+
+		for k,v in kwargs.items():
+			if 'bound signal' in str(getattr(self, k, None)):
+				signal = getattr(self, k)
+				print '%s.%s.connect(%s)' % (self.__class__.__name__, k, v)
+				signal.connect(v)
+				continue
+				
+			K = k[0].upper() + k[1:]
+			if not hasattr(self, k):
+				if k in ('fixedWidth','fixedHeight','fixedSize'):
+					# these only have setters
+					continue
+				elif not hasattr(self, 'is'+K):
+					if k!='visible':
+						raise AttributeError(k)
+
+			if not hasattr(self, 'set'+K):
+				raise AttributeError(k)
+
+			func = getattr(self, 'set'+K)
+
+			if isinstance(v, basestring):
+				print "%s.%s('%s')" % (self.__class__.__name__, 'set'+K, v)
+			else:
+				print '%s.%s(%s)' % (self.__class__.__name__, 'set'+K, v)
+
+			func(v)	
+
+	def __enter__(self):
+		return self
+	
+	def __exit__(self, *x):
+		pass
+		
+	
+class Combo(QtGui.QComboBox, Base):
+	def __init__(self, parent, 
+	             items=None, 
+	             parentLayout=None, 
+	             tip='', 
+	             signals=None, 
+	             **kwargs):
+		QtGui.QComboBox.__init__(self, parent)
+		Base.__init__(self, parentLayout=parentLayout, tip=tip, signals=signals, **kwargs)
+
+		#if currentIndexChanged:
+		#	self.currentIndexChanged.connect(currentIndexChanged)
+
+		if items:
+			for item in items:
+				self.addItem(item)
+		
+
+class PushButton(QtGui.QPushButton, Base):
+	def __init__(self, parent, text='', **kwargs):
+		if isinstance(parent, basestring):
+			if text:
+				text2 = parent
+				parent = text
+				text = text2
+			else:
+				text = parent
+				parent = None
+		QtGui.QPushButton.__init__(self, parent)
+		Base.__init__(self, text=text, **kwargs)
