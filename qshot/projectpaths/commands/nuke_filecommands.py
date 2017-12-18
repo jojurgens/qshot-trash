@@ -89,6 +89,10 @@ class NukeActions(QtCore.QObject):
 		self._createResubmitActions()
 		self.menu.addSeparator()
 		self._folderActions()
+		self.menu.addSeparator()
+		qth.makeAction(self.menu, 'Copy Folder Path',
+		               lambda: self.copyFolderPath(files),
+		               icon=qicons.actions.paste.QIcon)
 
 
 	def nukeVersions(self):
@@ -237,7 +241,7 @@ class NukeActions(QtCore.QObject):
 					label = 'Nuke{nukeXstr} {nuke_version}'.format(**args)
 
 ##				qth.makeAction(parentMenu, self.paths['comp_dir'])
-
+				label = 'Open in ' + label
 				if not files and self.stopMotion:
 					# Create nuke file, then launch it. Stop Motion only
 					qth.makeAction(parentMenu, label,
@@ -264,6 +268,10 @@ class NukeActions(QtCore.QObject):
 		nukefile = create_nuke_files(step, self.shot, **args)
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])
+
+	def copyFolderPath(self, files):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(files[-1])
 
 
 
