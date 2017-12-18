@@ -116,7 +116,8 @@ class MsSyncWindow(QtGui.QMainWindow):
 				tabsRight.addTab(self.taskPage.widget, ' Qshot Task ')
 				mainArea.addWidget(tabsRight)
 
-				self.grid.signal_afterGridSelectionChanged.connect(self.updatePanels)
+				self.grid.signal_gridSelectionChanged.connect(
+				    lambda *x: self.updatePanels(*x))
 				mainArea.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 				lay.addWidget(mainArea)
 				mainArea.setSizes([800, 400])
@@ -143,24 +144,37 @@ class MsSyncWindow(QtGui.QMainWindow):
 		import qshot.qt.qthelpers as qth
 		qth.addWidgetToolTips(self)
 
-	def updatePanels(self, gridSelectionData):
+	def updatePanels(self, gridSelectionData=None):
 		# todo: This needs to be called when the tabs are made visible
-		rows = gridSelectionData['selectedRowsData']
+		self._log.debug('')
+		if gridSelectionData is not None:
+			rows = gridSelectionData['selectedRowsData']
+		else:
+			rows = self.grid.selectedData()
+
+		if not rows:
+			self.taskPage.clear()
+			if self.taskHistory:
+				self.taskHistory.grid.clear()
+			self._log.debug('Cleared panels')
+			return
+
 		if self.taskPage.widget.isVisible():
 			ids = [row['qshot_task_id'] for row in rows]
 			filters = {'conditions': {'conditions': [['id','is',ids]],
 				                      'operator':'all'}}
-			self.taskPage.megaLoadFromPage(filters=filters,
-				                           load_secret='ajasdjakj')
+			self.taskPage.megaLoadFromPage(filters=filters, load_secret='ajasdjakj')
+			self._log.debug('Loaded taskPage')
+
 		elif self.taskHistory and self.taskHistory.isVisible():
-			if not rows:
-				self.taskHistory.grid.clear()
+			#if not rows:
+			#	self.taskHistory.grid.clear()
+			#else:
+			task = rows[0]['qs_task']
+			if task:
+				self.taskHistory.load(task.link_type, task.id)
 			else:
-				task = rows[0]['qs_task']
-				if task:
-					self.taskHistory.load(task.link_type, task.id)
-				else:
-					self.taskHistory.grid.clear()
+				self.taskHistory.grid.clear()
 
 	def refreshPanels(self):
 		if appconfig.HISTORY_TAB and self.taskPage.widget.isVisible():
@@ -324,7 +338,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		else:
 			self.sync_to_qshot.emit(changes, self._syncCallback)
 
-	def _syncCallback(self, result):
+	def _syncCallback(self, result, direction=''):
 		import qshot.qt.window as qtwin
 		result = result.copy()
 		message = result.pop('message')
@@ -346,6 +360,10 @@ class MsSyncWindow(QtGui.QMainWindow):
 				                  showDetails = True)
 		win.show()
 		win.resize(700, 400)
+		if direction=='ms2qs':
+			self.updatePanels(gridSelectionData=None)
+		else:
+			self.appx.reload()
 
 	def show(self):
 		super(MsSyncWindow, self).show()

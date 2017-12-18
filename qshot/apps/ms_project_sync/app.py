@@ -156,7 +156,7 @@ class MsSyncApp(_base_class):
 ##			self.tasklist.main()
 ##			self.tasklist.connect()
 
-		self.ms_tasks_w_qs_id = self.tasklist.ms_tasks_w_qs_id # maybe not
+		self.ms_tasks_w_qs_id = self.tasklist.ms_tasks
 		self.qs_tasks = self.tasklist.qs_tasks
 		# FIXME: Maybe we should do diffing later, scripts that use this may not need it
 		if diff:
@@ -171,6 +171,9 @@ class MsSyncApp(_base_class):
 			return self.tasklist.changes
 		else:
 			return self.tasklist
+
+	def reload(self):
+		self.load(**self._load_args)
 
 	def _on_fail(self, message, error):
 		self._log.debug('')
@@ -194,14 +197,14 @@ class MsSyncApp(_base_class):
 		self._log.debug('')
 		result = self.tasklist.sync_to_project(changes=changes)
 		if callback:
-			callback(self.tasklist._messages)
+			callback(self.tasklist._messages, 'qs2ms')
 		return result
 
 	def sync_to_qshot(self, changes=None, callback=None):
 		self._log.debug('')
 		self.tasklist.sync_to_qshot(changes=changes)
 		if callback:
-			callback(self.tasklist._messages)
+			callback(self.tasklist._messages, 'ms2qs')
 		return self.tasklist._messages
 
 	if not appconfig.SEPARATE_APP:

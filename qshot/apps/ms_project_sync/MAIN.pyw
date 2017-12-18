@@ -82,6 +82,11 @@ class MsGuiApp(qshot.core.Application):
 		self._log.nag('')
 		return self.syncApp.load(*args, **kwargs)
 
+	def reload(self):
+		print 'NotImplemented: reload'
+		#self._log.nag('')
+		#return self.syncApp.reload()
+
 
 
 def launch(parent=None, splashscreen=None):
