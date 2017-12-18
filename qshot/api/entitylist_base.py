@@ -563,6 +563,13 @@ class Entity(_basebase):
 		self._UPDATES[entity_key][column] = value
 		self[column] = value
 
+	def add_tag(self, tag):
+		tags = self.tagstr.split('#')
+		if tag not in tags:
+			tags.append(tag)
+			self.setattr('tagstr', '#'.join(tags))
+		return tags
+
 
 	def commit(self, events=None,
 	           callback = None,
