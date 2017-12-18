@@ -72,7 +72,9 @@ class GridLoader(object):
 				raise Exception('Take subtab filter hack')
 
 		if filters == self._current_filters and not force:
-			# todo: make sure we're passing `force` when doing reload from gui
+			# If filters haven't changed, normally we don't want to initiate a load.
+			# When reloading with current filters, pass `force=True`
+			#  todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog('filters havent changed- abort load')
 			return
 		else:

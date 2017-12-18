@@ -858,18 +858,26 @@ class EntityPage(__PageDeprecated):
 		'''Tells the ViewManager to clear all views belonging to page'''
 		self.__log.debug('')
 
-		if self._internal['built']:
-			self.GRID.views.clear()
-			self.GRID.view2().setCursor(Qt.ArrowCursor)
+		if not self._internal['built']:
+			return
 
-			if hasattr(self, 'clearSubtabs'):
-				self.clearSubtabs()
-			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
+		# Normally, GridLoader._current_filters is used by GridLoader.load() to
+		# figure out that filters haven't changed, in order to avoid reloading the
+		# exact same data. Set to None to make sure we do load stuff if calling
+		# it next time with the same filters as before.
+		self.GRID.LOADER._current_filters = None
 
-			#detailsTab = self.GUI.detailsTab()
-			if self.GUI.detailsTabActive() and self.GUI.detailsTab():
-				self.GUI.detailsTab().clear()
-				self.GUI.detailsTab().clearGrid()
+		self.GRID.views.clear()
+		self.GRID.view2().setCursor(Qt.ArrowCursor)
+
+		if hasattr(self, 'clearSubtabs'):
+			self.clearSubtabs()
+		if self.GUI.detailsTabActive() and self.GUI.detailsTab():
+			self.GUI.detailsTab().clear()
+			self.GUI.detailsTab().clearGrid()
+
+		self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
+
 
 	def __grid_rows_selected():pass
 
