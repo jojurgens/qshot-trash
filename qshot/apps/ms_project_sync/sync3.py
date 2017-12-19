@@ -388,14 +388,14 @@ class TaskSync3(object):
 		if user_changes:
 			qs_task_ids = set([x.qshot_task_id for x in changes]) # Find Qshot tasks and users that will be linked
 			qs_user_ids = set([x.resolved_ms.res_value_qs.id for x in changes if x.resolved_ms])
-			tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(qs_task_ids)))
-			users = dict((x.id, x) for x in m.User.find(m.User.id.in_(qs_user_ids))); del(qs_task_ids, qs_user_ids)
+			qs_tasks = dict((x.id, x) for x in m.Task.find(m.Task.id.in_(qs_task_ids)))
+			qs_users = dict((x.id, x) for x in m.User.find(m.User.id.in_(qs_user_ids))); del(qs_task_ids, qs_user_ids)
 			for change in user_changes:
-				task = tasks[change.qshot_task_id]
+				task = qs_tasks[change.qshot_task_id]
 				if change.resolved_ms is None:
 					users = []
 				else:
-					users = [users[change.resolved_ms.res_value_qs.id]]
+					users = [qs_users[change.resolved_ms.res_value_qs.id]]
 				change_entries.append("Change %s from %s to %s (TASK USER HACK)" % (task, task.users, users))
 				task.users = users
 			task.commit()

@@ -185,9 +185,9 @@ class MsSyncWindow(QtGui.QMainWindow):
 			else:
 				self.taskHistory.grid.clear()
 
-	def refreshPanels(self):
-		if appconfig.HISTORY_TAB and self.taskPage.widget.isVisible():
-			self.taskPage.reloadGridFromPage()
+##	def refreshPanels(self):
+##		if appconfig.HISTORY_TAB and self.taskPage.widget.isVisible():
+##			self.taskPage.reloadGridFromPage()
 
 	def _add_grid(self):
 		self.grid = Grid(self, self.appx)
@@ -207,19 +207,25 @@ class MsSyncWindow(QtGui.QMainWindow):
 	def getFilters(self):
 		project, entity_type = self.toolbar.whatCombo.currentText().split(' ') # not in use
 		filters = {
-		    'columns': [x['code'] for x in self.columns()],
+		    'columnNames': [x['code'] for x in self.columns()],
 		    'project': project,
 		    'entity_type': entity_type,
-		    'searchText': self.toolbar.f_text.text(),
+		    'searchText': self.toolbar.searchText(),
+		    'direction': self.toolbar.direction(),
 		    'changesOnly': self.toolbar.w_changesOnly.isChecked()}
 		return filters
 
 	def filterRows(self):
-		filters = self.getFilters()
-		columnNames = [x['qs_key'] for x in self.columns()]
-		self.grid.load(self.data, columnNames, **filters)
+		self.loadGrid()
 
 	def load(self, *x):
+		"""
+		Calls app.load in order to fetch all data from Qshot and MSProject,
+		then calls grid.load with filters.
+
+		Filtering is done on the data by the grid - we always load all data even
+		when filtering is on. Maybe we want to change that in the future.
+		"""
 		self._log.critical('CLEAR_LOG')
 
 		self._log.info('load')
@@ -271,16 +277,27 @@ class MsSyncWindow(QtGui.QMainWindow):
 				                              message, QtGui.QMessageBox.Ok)
 		else:
 			# def load(self, data, columnNames, searchText, changesOnly, **swallow):
-			self.grid.load(self.data,
-			               columnNames = [x['qs_key'] for x in self.columns()],
-			               searchText = self.toolbar.searchText(),
-			               direction = self.toolbar.direction(),
-			               changesOnly = self.toolbar.w_changesOnly.isChecked())
+			self.loadGrid()
+
+	def loadGrid(self):
+		"""
+		Loads the grid with current data, without fetching from
+		Qshot/MsProject. We probably don't need a separate method for this.
+		"""
+		args = dict(columnNames = [x['qs_key'] for x in self.columns()],
+		            searchText = self.toolbar.searchText(),
+		            direction = self.toolbar.direction(),
+		            changesOnly = self.toolbar.w_changesOnly.isChecked())
+		filters = self.getFilters()
+		self.grid.load(self.data, **filters)
+		self.grid.VIEW.selectRows(0)
 
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
-		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			self._loadFilteredRows()
+		#if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
+		#	self._loadFilteredRows()
+		if event.type() == keyPress and event.key() == Qt.Key_F5:
+			self.load()
 		super(MsSyncWindow, self).keyPressEvent(event)
 
 	def _sync_command(self, direction, selectedOnly=False):
@@ -380,6 +397,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.raise_()
 
 
+
 class Grid(Controller):
 	_log = _loggers.register_logger(_LOGNAME+'.Grid')
 
@@ -452,7 +470,7 @@ class Grid(Controller):
 		                           APPX = appx,
 		                           columnConfig = columns)
 
-	def load(self, data, columnNames, searchText, changesOnly, direction):#, **swallow):
+	def load(self, data, columnNames, searchText, changesOnly, direction, **swallow):
 		self._log.debug('load %i entries' % len(data))
 		assert all([isinstance(x, basestring) for x in columnNames])
 		self.data = data
@@ -462,9 +480,10 @@ class Grid(Controller):
 				continue
 			if row['qs_key'] not in columnNames:
 				continue
-			if direction=='to_ms' and COLUMN_MAPPING[row['qs_key']] not in ('to_ms','both'):
+			allowed_direction = COLUMN_MAPPING[row['qs_key']]['direction']
+			if direction=='to_ms' and allowed_direction not in ('to_ms','both'):
 				continue
-			if direction=='to_qs' and COLUMN_MAPPING[row['qs_key']] not in ('to_qs','both'):
+			if direction=='to_qs' and allowed_direction not in ('to_qs','both'):
 				continue
 
 			if searchText:
@@ -520,7 +539,7 @@ _greenButton = """
     QPushButton {
         padding: 7px;
         font-weight: bold;
-        background: #468f46;
+        background: #398c39;
         color: #FFF;
         border: solid 1px #20538D;
         border-radius: 4px;
@@ -607,7 +626,7 @@ class ToolBar(QtGui.QWidget):
 		                    parentLayout = layout,
 		                    tip = _TIPS.sync_to_ms,
 		                    fixedWidth = 150,
-		                    fixedHeight = 40,
+		                    fixedHeight = 35,
 		                    styleSheet = _greenButton,
 		                    icon = qicons.logos.MicrosoftProject.QIcon,
 		                    clicked = lambda: self.signal_command.emit('sync_to_project',
@@ -618,7 +637,7 @@ class ToolBar(QtGui.QWidget):
 		                    parentLayout = layout,
 		                    tip = _TIPS.sync_to_qs,
 		                    fixedWidth = 150,
-		                    fixedHeight = 40,
+		                    fixedHeight = 35,
 		                    styleSheet = colorconf.BUTTON_CSS['blue'],
 		                    icon = qicons.launcher.film_clapper_black.QIcon,
 		                    clicked = lambda: self.signal_command.emit('sync_to_qshot',
@@ -637,8 +656,8 @@ class ToolBar(QtGui.QWidget):
 			self.directionRadio1.setChecked(True)
 			self.directionRadio2 = QtGui.QRadioButton('To Qshot')
 
-			self.directionRadio1.clicked.connect(self.setDirection)
-			self.directionRadio2.clicked.connect(self.setDirection)
+			self.directionRadio1.clicked.connect(lambda *x: self.setDirection(blockSignals=False))
+			self.directionRadio2.clicked.connect(lambda *x: self.setDirection(blockSignals=False))
 			layout.addWidget(self.directionRadio1)
 			layout.addWidget(self.directionRadio2)
 
@@ -650,10 +669,12 @@ class ToolBar(QtGui.QWidget):
 
 	def setDirection(self, blockSignals=False):
 		direction = self.direction()
-		self.qsToMsButton.setVisible(direction=='ms')
-		self.msToQsButton.setVisible(direction=='qs')
+		self.qsToMsButton.setVisible(False)
+		self.msToQsButton.setVisible(False)
+		self.qsToMsButton.setVisible(direction=='to_ms')
+		self.msToQsButton.setVisible(direction=='to_qs')
 		if not blockSignals:
-			self.load.emit()
+			self.filterRows.emit()
 
 	def searchText(self):
 		if hasattr(self, 'f_text'):
