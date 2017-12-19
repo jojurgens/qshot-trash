@@ -1,6 +1,7 @@
 import time
 import pywintypes
 import config as appconfig
+import qshot.config_tasks
 import qshot.programs.msproject as _msproject
 from qshot.programs.msproject import connect, _log, MsTask
 import qshot.loggers as _loggers
@@ -50,7 +51,7 @@ class MsProject(object):
 ##			   or not isinstance(row_range[1], (int,long)):
 ##				raise TypeError('row_range must be list with 2 ints')
 
-		ms_tasks = {}
+		ms_tasks = {} # tasks with Qshot id
 		orphans = [] # tasks with no Qshot id
 		all_tasks = []
 		com_objects = self._get_com_objects(visible_only, active_only)
@@ -224,10 +225,10 @@ class QsMsTask(_msproject.MsTask):
 		self._work_days = hours
 		return hours
 
-if __name__=='__main__':
-	cachefile = r'C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\msproject.pickle'
-	msp = MsProject()
-	#msp.load_cache()
-	msp.load(visible_only=False, active_only=False)
-	taskdata = msp.load_all_columns()
-	msp.save_cache(r'C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\msproject.pickle')
+##if __name__=='__main__':
+##	cachefile = r'C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\msproject.pickle'
+##	msp = MsProject()
+##	#msp.load_cache()
+##	msp.load(visible_only=False, active_only=False)
+##	taskdata = msp.load_all_columns()
+##	msp.save_cache(r'C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\msproject.pickle')
