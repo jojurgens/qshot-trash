@@ -354,6 +354,7 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
+		                                           css.RADIOBUTTON +\
 		                                           css.DARK_SCROLLBAR)
 
 		if not plastique:
