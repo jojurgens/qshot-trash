@@ -85,6 +85,8 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self.toolbar = ToolBar(self)
 		self.toolbar.load.connect(lambda: self.load())
 		self.toolbar.filterRows.connect(lambda: self.filterRows())
+		self.toolbar.qsToMsButton.clicked.connect(lambda: self.filterRows())
+		self.toolbar.msToQsButton.clicked.connect(lambda: self.filterRows())
 		lay.addWidget(self.toolbar)
 
 		# Sync commands emitted from toolbar buttons
@@ -265,6 +267,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 			self.grid.load(self.data,
 			               columnNames = [x['qs_key'] for x in self.columns()],
 			               searchText = self.toolbar.searchText(),
+			               direction = self.toolbar.direction(),
 			               changesOnly = self.toolbar.w_changesOnly.isChecked())
 
 	def keyPressEvent(self, event):
@@ -442,7 +445,7 @@ class Grid(Controller):
 		                           APPX = appx,
 		                           columnConfig = columns)
 
-	def load(self, data, columnNames, searchText, changesOnly, **swallow):
+	def load(self, data, columnNames, searchText, changesOnly, direction):#, **swallow):
 		self._log.debug('load %i entries' % len(data))
 		assert all([isinstance(x, basestring) for x in columnNames])
 		self.data = data
@@ -451,6 +454,10 @@ class Grid(Controller):
 			if changesOnly and not row.change and not row.error:
 				continue
 			if row['qs_key'] not in columnNames:
+				continue
+			if direction=='to_ms' and COLUMN_MAPPING[row['qs_key']] not in ('to_ms','both'):
+				continue
+			if direction=='to_qs' and COLUMN_MAPPING[row['qs_key']] not in ('to_qs','both'):
 				continue
 
 			if searchText:
@@ -533,46 +540,26 @@ class ToolBar(QtGui.QWidget):
 
 	def build(self):
 		layout = QtGui.QHBoxLayout(self)
-		self._guiStuff['mainLayout'] = layout
+		self.mainLayout = layout
 
 		items = ['kutoppen Asset', 'elias Asset', '', 'knutsen Shot',
                  'knutsen Asset', 'aukrust_maaneferd Asset', 'aukrust_maaneferd Shot']
 
-		with qtw2.Combo(self, items=items,
-		                objectName='sdkjskdjskjd',
-		                parentLayout=layout,
-		                visible=False,
-		                tip=_TIPS.setWhatCombo,
-		                signals = [['currentIndexChanged', self.load]]) as self.whatCombo:
-			self
-##		self.whatCombo = QtGui.QComboBox(self)
-##		self.whatCombo.addItem('kutoppen Asset')
-##		self.whatCombo.addItem('elias Asset')
-##		self.whatCombo.addItem('')
-##		self.whatCombo.addItem('knutsen Shot')
-##		self.whatCombo.addItem('knutsen Asset')
-##		self.whatCombo.addItem('aukrust_maaneferd Asset')
-##		self.whatCombo.addItem('aukrust_maaneferd Shot')
-##		setTip(self.whatCombo, _TIPS.setWhatCombo)
-##		#self.whatCombo.hide()
+		self.whatCombo =  \
+		    qtw2.Combo(self, items=items,
+		               objectName='sdkjskdjskjd',
+		               parentLayout=layout,
+		               visible=False,
+		               tip=_TIPS.setWhatCombo,
+		               currentIndexChanged = self.load)
 
-##		layout.addWidget(self.whatCombo)
-##		self.whatCombo.currentIndexChanged.connect(self.load)
-
-		with qtw2.PushButton(self, '',
-		                     icon = ima.icon('reload'),
-		                     flat = True,
-		                     tip = _TIPS.reload,
-		                     parentLayout = layout,
-		                     signals = ['clicked', self.load]) as self.reloadButton:
-			self
-##		self.reloadButton = qtw.PushButton(self,
-##				                           icon = ima.icon('reload'),
-##				                           flat = True,
-##				                           clicked = self.load,
-##				                           fixedSize = None)
-##		setTip(self.reloadButton, _TIPS.reload)
-##		layout.addWidget(self.reloadButton)
+		self.reloadButton =  \
+		    qtw2.PushButton(self, '',
+		                    icon = ima.icon('reload'),
+		                    flat = True,
+		                    tip = _TIPS.reload,
+		                    parentLayout = layout,
+		                    clicked = self.load)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
 		self.selectColumnCombo = checkBoxCombo2015.setup(self, None)
@@ -583,83 +570,16 @@ class ToolBar(QtGui.QWidget):
 
 		checkBoxData = []
 		for x in appconfig.COLUMNS:
-			#x = x.copy()
-			#x['checked'] = x.pop('enabled')
 			bobby = checkBoxCombo2015.Bobby(x)
 			bobby.defaultChecked = x['enabled']
 			checkBoxData.append(bobby)
-		# what the hell is this
-		## self._filterCombo_setData_afterShow = checkBoxData
 		self.selectColumnCombo.addItems(checkBoxData)
-
-##		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
-##				                         QtGui.QSizePolicy.Minimum))
-
-##		self.f_text = QtGui.QLineEdit()
-##		self.f_text.setFixedWidth(150)
-##		self.f_text.setPlaceholderText('Filter Visible Rows')
-##		self.f_text.setEnabled(False)
-##		layout.addWidget(self.f_text)
-##
-##		self.b_search = QtGui.QPushButton('Filter')
-##		self.b_search.setFixedWidth(50)
-##		self.b_search.setToolTip('Search task name/values')
-##		self.b_search.clicked.connect(self.filterRows)
-##		self.b_search.setEnabled(False)
-##		layout.addWidget(self.b_search)
-##		self.b_search.hide()
-##		self.f_text.hide()
 
 		self.w_changesOnly = QtGui.QCheckBox('Changes Only', self)
 		self.w_changesOnly.clicked.connect(self.filterRows)
 		self.w_changesOnly.setChecked(True)
 		layout.addWidget(self.w_changesOnly)
 
-		self._guiStuff['button_qs_to_ms'] = \
-		    qtw2.PushButton(self, ' Update Ms Project',
-		                    parentLayout = layout,
-		                    tip = _TIPS.sync_to_ms,
-		                    fixedWidth = 150,
-		                    fixedHeight = 40,
-		                    styleSheet = _greenButton,
-		                    icon = qicons.logos.MicrosoftProject.QIcon,
-		                    clicked = lambda: self.signal_command.emit('sync_to_project',
-		                                                               {'selectedOnly':False}))
-
-		self._guiStuff['button_ms_to_qs'] = \
-		    qtw2.PushButton(' Update Qshot', self,
-		                    parentLayout = layout,
-		                    tip = _TIPS.sync_to_qs,
-		                    fixedWidth = 150,
-		                    fixedHeight = 40,
-		                    styleSheet = colorconf.BUTTON_CSS['blue'],
-		                    icon = qicons.launcher.film_clapper_black.QIcon,
-		                    clicked = lambda: self.signal_command.emit('sync_to_qshot',
-		                                                               {'selectedOnly':False}))
-
-##		butt1 = QtGui.QPushButton(' Update Ms Project')
-##		setTip(butt1, _TIPS.sync_to_ms)
-##		butt1.setFixedWidth(150)
-##		butt1.setMinimumHeight(40)
-##		butt1.setStyleSheet(_greenButton)
-##		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
-##		butt1.clicked.connect(lambda: self.signal_command.emit('sync_to_project',
-##				                                               {'selectedOnly':False}))
-##		self._guiStuff['button_qs_to_ms'] = butt1
-
-
-##		butt2 = QtGui.QPushButton(' Update Qshot')
-##		setTip(butt2, _TIPS.sync_to_qs)
-##		butt2.setFixedWidth(150)
-##		butt2.setMinimumHeight(40)
-##		butt2.setStyleSheet(colorconf.BUTTON_CSS['blue'])
-##		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
-##		butt2.clicked.connect(lambda: self.signal_command.emit('sync_to_qshot',
-##				                                               {'selectedOnly':False}))
-##		#butt2.setEnabled(False)
-##		self._guiStuff['button_ms_to_qs'] = butt2
-
-		#self._guiStuff['buttonLayout'] = layout = QtGui.QHBoxLayout()
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                         QtGui.QSizePolicy.Minimum))
 
@@ -675,8 +595,27 @@ class ToolBar(QtGui.QWidget):
 				                         QtGui.QSizePolicy.Minimum))
 		self._directionButtons(layout)
 
-##		layout.addWidget(butt1)
-##		layout.addWidget(butt2)
+		self.qsToMsButton = \
+		    qtw2.PushButton(self, ' Update Ms Project',
+		                    parentLayout = layout,
+		                    tip = _TIPS.sync_to_ms,
+		                    fixedWidth = 150,
+		                    fixedHeight = 40,
+		                    styleSheet = _greenButton,
+		                    icon = qicons.logos.MicrosoftProject.QIcon,
+		                    clicked = lambda: self.signal_command.emit('sync_to_project',
+		                                                               {'selectedOnly':False}))
+
+		self.msToQsButton = \
+		    qtw2.PushButton(' Update Qshot', self,
+		                    parentLayout = layout,
+		                    tip = _TIPS.sync_to_qs,
+		                    fixedWidth = 150,
+		                    fixedHeight = 40,
+		                    styleSheet = colorconf.BUTTON_CSS['blue'],
+		                    icon = qicons.launcher.film_clapper_black.QIcon,
+		                    clicked = lambda: self.signal_command.emit('sync_to_qshot',
+		                                                               {'selectedOnly':False}))
 
 		if qshot.database_config.test_db:
 			label = QtGui.QLabel('  Using test database')
@@ -698,14 +637,14 @@ class ToolBar(QtGui.QWidget):
 
 	def direction(self):
 		if self.directionRadio1.isChecked():
-			return 'ms'
+			return 'to_ms'
 		else:
-			return 'qs'
+			return 'to_qs'
 
 	def setDirection(self, blockSignals=False):
 		direction = self.direction()
-		self._guiStuff['button_qs_to_ms'].setVisible(direction=='ms')
-		self._guiStuff['button_ms_to_qs'].setVisible(direction=='qs')
+		self.qsToMsButton.setVisible(direction=='ms')
+		self.msToQsButton.setVisible(direction=='qs')
 		if not blockSignals:
 			self.load.emit()
 
