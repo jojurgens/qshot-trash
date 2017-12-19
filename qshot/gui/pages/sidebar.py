@@ -101,9 +101,15 @@ class SideBarGui(object): # this ain't no implementish
 		self.mainLayout.insertWidget(0, acc)
 
 		if hasattr(self, '_addItems2017'):
+			# Eh... So Note Sidebar has this, and all others have _addItems, but
+			# maybe SOME have it on SideBar class. This is some refactor that
+			# was never finished, I guess
 			self._addItems2017()
+		elif hasattr(self, '_addItems'):
+			self._addItems() # oh dear
 		else:
-			self.DADDY._addItems() # oh dear
+			warnings.warn('Call outdated _addItems method on %s' % self.DADDY)
+			self.DADDY._addItems() # Project Asset
 
 		self.customSearch = CustomSearchWidget(DADDY)
 		self.mainLayout.insertWidget(0, self.customSearch)
@@ -151,11 +157,6 @@ class SideBar(stateful.StatefulScrollArea):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
 
-	def _addItems(self):
-		raise qshot.DebugError('_addItems')
-		return self.gui._addItems()
-
-
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None,
 	             APPX=None):
@@ -201,6 +202,14 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def _afterBuild(self):
 		pass
+
+	@property
+	def _addItems(self):
+		raise DeprecationWarning('SideBar._addItems')
+##	def _addItems(self):
+##		#warnings.warn('Deprecated method: Sidebar._addItems(). Use SideBar.gui._addItems()')
+##		# Eh... so some sidebars have silly new
+##		return self.gui._addItems()
 
 	def __load_and_filters(self): pass
 

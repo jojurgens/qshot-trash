@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-
+import warnings
 import qshot
 import qshot.api as api
 from qshot.qt import QtGui, Qt
