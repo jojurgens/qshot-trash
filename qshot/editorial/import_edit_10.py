@@ -48,7 +48,7 @@ PROJECT_ROOT_HACKBANG = {
     'kutoppen': 'N:/kutoppen',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
     'elias': 'N:/elias',
-    'solan3': 'N:/solan3',
+    'solan3': 'G:/solan3',
     'knerten4': 'N:/knerten4',
     'nsb_app_2017': 'P:/nsb_app_2017'
 }
@@ -366,11 +366,11 @@ class Importer(object):
 					self.sequence = None
 
 		if not self.shots and self.sequence.id:
+			# If sequence did exist, fetch shots on it. If sequence had to be created, that means we will have to create shots as well
 			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
 			                       joinedload=['versions'], precommit=False)
 			self.shots = dict((s.code,s) for s in self.shots)
 		return self.project, self.sequence, self.shots
-
 
 	def _set_shotnames(self, cuts, seqname=''):
 		"""Auto rename shots in cut list according to Qvisten standard - {seqname}_s001.0 etc"""
@@ -1316,8 +1316,8 @@ if __name__=='__main__':
 
 
 if __name__=='__main__':
-	SEQNAME = 'q041.0'
-	PROJECTNAME = 'kutoppen'
+	SEQNAME = 'q301.0'
+	PROJECTNAME = 'solan3'
 
 	while not SEQNAME:
 		seq = raw_input('Please enter sequence name:')
@@ -1330,13 +1330,13 @@ if __name__=='__main__':
 	ARGS = {
 		'project':          PROJECTNAME,
 		'sequence':         SEQNAME,
-		'import_dir':       PROJECT_ROOT_HACKBANG[PROJECTNAME] + '/editorial/qshot_import/%s_animatic_v001' % SEQNAME,
+		'import_dir':       r'G:\solan3\editorial\qshot_import\animatic4\q301.0_animatic4_v001',
 		'enforce_start_on_zero': False,
 		'fps':              25,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
-		'path_movie':      'q041.0_animatic4_v003.mov', # eg SEQNAME+'_animatic1_v001.mov',
-		#'path_edl':        'KNERTEN_PICTURELOCK_20161118  v2_spor1.edl',
+		'path_movie':      'q301.0_animatic4_v001.mov', # eg SEQNAME+'_animatic1_v001.mov',
+		'path_edl':        'q301.0_animatic4_v001.edl',
 		#'cut_range':       [0,20]
 		#'path_movie': Path(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\q001.0_animatic_v001_new.mov"),
 		#'path_audio': 'sldklsdkl',
