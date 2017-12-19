@@ -285,12 +285,15 @@ QMenu::indicator {
 		self._parent.page()._command_delegator(what, {})
 
 	def _showTakesLink(self, state):
+		state = False
 		self.pageLink_Take.setVisible(state)
 		self.pageLinkSep_Take.setVisible(state)
 		self.pageLink_Cut.setVisible(state)
 		self.pageLinkSep_Cut.setVisible(state)
 		self.pageLink_Playlist.hide()
-		self.pageLinkSep_Playlist.hide() # I'm lazy
+		self.pageLinkSep_Playlist.hide()
+		self.pageLink_Movie.hide()
+		self.pageLinkSep_Movie.hide()
 
 
 	def _setup_login_button(self):

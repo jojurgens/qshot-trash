@@ -269,18 +269,19 @@ class PageManager(QtGui.QWidget):
 
 		previous_page = self.currentPage()
 		standalone_pages = self.pages['standalone_pages']
+		previous_pagetype = getattr(previous_page, 'page_type', None)
 
 		def _pageAlreadySelected():
 			# dont try to load page if it is already selected
 			if previous_page:
-				if previous_page.page_type=='Task' \
+				if previous_pagetype=='Task' \
 				   and page_type=='MyTasks':# blahhrgggh - probably redundant
 					return True
-				if previous_page.page_type in standalone_pages \
-				   and previous_page.page_type == page_type:
+				if previous_pagetype in standalone_pages \
+				   and previous_pagetype == page_type:
 					return True
 				elif page_type not in standalone_pages\
-				     and previous_page.page_type == page_type\
+				     and previous_pagetype == page_type\
 				     and previous_page.projectname == project['code']:
 						return True
 			return False
@@ -296,15 +297,15 @@ class PageManager(QtGui.QWidget):
 
 		if previous_page:
 			# dont try to load page if it is already selected
-			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
+			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				self.__debug('same page 0')
 				return previous_page
-			if previous_page.page_type in standalone_pages:
-				if previous_page.page_type == page_type:
+			if previous_pagetype in standalone_pages:
+				if previous_pagetype == page_type:
 					self.__debug('same page 1')
 					return previous_page
 			elif page_type not in standalone_pages\
-		         and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
+		         and (previous_pagetype, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
 				return previous_page
 			else:

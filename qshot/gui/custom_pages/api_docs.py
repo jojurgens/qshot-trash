@@ -131,7 +131,7 @@ class QtBrowser(QtGui.QWidget):
 
 
 def main(parent, app, project,
-         url='file:///C:/qvisten_pipeline/qshot-dev/docs/docs_api/index.html'):
+         url='file:///S:/pipeline/qscripts/deploy/qshot_docs_api/index.html'):
     browser = QtBrowser(parent, QtCore.QUrl(url))
     #widget = browser.centralWidget()
     #widget._WINDOW = browser

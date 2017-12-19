@@ -116,7 +116,7 @@ class QshotApp(qshot.core.Application):
 class Gui(qshot.core.Gui):
 	#def __init__(self, *args, **kwargs):
 	#	super(Gui, self).__init__(*args, **kwargs)
-	#	isinstance(self.appx, QshotApp)
+	#	isinstance(self.app, QshotApp)
 
 	@property
 	def notes(self): # note branch
@@ -135,7 +135,7 @@ class Gui(qshot.core.Gui):
 		entities = [{'id':x['id'],
 		             'code':x['code']} for x in entities]
 
-		appx = scan_footage.BatchGuiApp(self.appx, self.window, project,
+		appx = scan_footage.BatchGuiApp(self.app, self.window, project,
 		                               what = operation,
 		                               shots = entities)
 		self.register_thing('BatchGuiApp', appx)
@@ -170,7 +170,7 @@ class Gui(qshot.core.Gui):
 			self.setBusyCursor(2000)
 
 		import qshot.apps.published.application as pub_app
-		self.pubAPP = pub_app.PublishApp(appx=self.appx,
+		self.pubAPP = pub_app.PublishApp(appx=self.app,
 		                                 parent_widget=self.window)
 		self.pubAPP.show()
 
@@ -298,7 +298,7 @@ class Gui(qshot.core.Gui):
 	# debug things
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)
-		#glob['appx']  = self.appx
+		#glob['appx']  = self.app
 		#glob['gui']  = self
 		glob['qs']   = self.window
 		glob['qshot']   = _qshot
@@ -334,7 +334,7 @@ viewManager() viewManager
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		page = self.window.page()
-		entity_type = self.appx.get_entity_type(entities)
+		entity_type = self.app.get_entity_type(entities)
 
 		if entity_type in ('Shot', 'Version','Cut'):
 			if entity_type == 'Shot' \

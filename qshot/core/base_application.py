@@ -6,8 +6,6 @@ class BaseApplication(object):
 	Experiment with NOT having the whole App shebang on simple app classes
 	that don't need everything - such as MsSync"""
 	__version__ = qshot.__detailed_version__
-
-	__name__ = None
 	__id__ = None
 	_log = lambda x: x
 	_classes = {}
@@ -21,10 +19,6 @@ class BaseApplication(object):
 
 		if application_name:
 			self.__name__ = application_name
-		elif not self.__name__:
-			tempname = str(self).split('<')[-1].split(' ')[0]
-			warnings.warn('Application.__name__ not set on <%s>' % tempname)
-			self.__class__.__name__ = tempname
 
 		self.debug = application._init_class('debug', self)
 		isinstance(self.debug, application.Debug)

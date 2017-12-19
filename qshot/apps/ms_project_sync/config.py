@@ -22,7 +22,7 @@ RESOLVE_ERROR = _ResolveError()
 
 COLUMNS = [
     # direction  name             datatype     enabled   qs key          ms key           shortlabel
-    ('to_ms',    'Remaining',     'time',      True,     'remaining',    'RemainingWork', 'remain'),
+    #('to_ms',    'Remaining',     'time',      True,     'remaining',    'RemainingWork', 'remain'),
     ('to_ms',    'Bid Days',      'floatstr',  True,     'bid_days',     'Text10',        'bid'   ),
     ('to_ms',    'Days Adjust',   'float',     True,     'days_adjust',  'Number12',      'adj'   ),
     ('to_ms',    'Worked',        'floatstr',  True,     'worked',       'Text11',        'wrkd'  ),
