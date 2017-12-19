@@ -1044,6 +1044,8 @@ class _ViewBase(_DragDropMixin):
 
 		This can also be called manually in order to force updating guis that
 		rely on the grid selection."""
+		# Todo: I don think signal_afterGridSelectionChanged is emitted after CLEARING 
+		# selection, whereas signal_gridSelectionChanged is
 		selected = self.getSelected()
 		rowdata = [x['sourcedata'] for x in selected]
 		if what=='emitSelectionChanged':

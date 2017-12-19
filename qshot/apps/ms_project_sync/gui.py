@@ -120,6 +120,8 @@ class MsSyncWindow(QtGui.QMainWindow):
 
 				self.grid.signal_gridSelectionChanged.connect(
 				    lambda *x: self.updatePanels(*x))
+				self.grid.signal_afterGridSelectionChanged.connect(
+				    lambda *x: self.updatePanels_afterChanged_badaboom(*x))
 				mainArea.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 				lay.addWidget(mainArea)
 				mainArea.setSizes([800, 400])
@@ -146,7 +148,12 @@ class MsSyncWindow(QtGui.QMainWindow):
 		import qshot.qt.qthelpers as qth
 		qth.addWidgetToolTips(self)
 
-	def updatePanels(self, gridSelectionData=None):
+	def updatePanels_afterChanged_badaboom(self, *x):
+		# Todo: I don think signal_afterGridSelectionChanged is emitted after
+		#       CLEARING selection, whereas signal_gridSelectionChanged is
+		pass
+
+	def updatePanels(self, caller='', gridSelectionData=None):
 		# todo: This needs to be called when the tabs are made visible
 		self._log.debug('')
 		if gridSelectionData is not None:
