@@ -36,7 +36,7 @@ class Base(object):
 			if not hasattr(self, k):
 				if k in ('fixedWidth','fixedHeight','fixedSize'):
 					# these only have setters
-					continue
+					pass
 				elif not hasattr(self, 'is'+K):
 					if k!='visible':
 						raise AttributeError(k)

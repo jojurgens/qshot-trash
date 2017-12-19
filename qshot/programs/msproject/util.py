@@ -14,16 +14,16 @@ def _get_application_project(**kwargs):
 def add(name='', before=None, **properties):
 	"""
 	Adds a Task object to a Tasks collection.
-	----------  ---------   ------- -----------------------------------------------
-	name	    Optional	String	The name of the new task. The default value is an empty string ("").
-	before	    Optional	Long	The position of the task in its containing collection. The default value is the position of the last item in the collection.
-	properties	Optional	kwargs	Additional properties that will be set on the task.
-	----------  ---------   ------- -----------------------------------------------
 
-	Additional task properties can be passed to this function. While properties
-	are capitalized in Project, that is not necessary here.
+	Args:
+		name (:obj:`str`, optional): The name of the new task.
+			The default value is an empty string ("").
+		before (:obj:`int`, optional): The position of the task in its containing
+			collection. The default value is the position of the last item in the collection.
+		**properties (optional): Additional properties that will be set on the task. Case in-sensitive
 
-	Returns the created Task as a `Mstask` object. ::
+	Returns:
+		The created Task as a `Mstask` object. ::
 
 	  >>> task = add('My Task', before=1, duration=2, resourcenames='Bobby Bang')
 	  >>> task
@@ -84,11 +84,13 @@ def find_duplicates(tasks, columns, visible_only=False):
 	return result
 
 if __name__=='__main__':
-	import task
-	dupes = find_duplicates(None, ['Name','Text4'], False)
-	for i, tasks in enumerate(dupes):
-		print'\n\t' + '\n\t'.join(['%s - %s/%s' % (x.UniqueId, x.Name, x.Text4) for x in tasks])
-		for t in tasks:
-			t.text14 = 'dupe'
-			t.text15 = t.Name+' '+t.Text4.split(' ')[-1]
-	dupes
+	add('Bobby Banana')
+##if __name__=='__main__':
+##	import task
+##	dupes = find_duplicates(None, ['Name','Text4'], False)
+##	for i, tasks in enumerate(dupes):
+##		print'\n\t' + '\n\t'.join(['%s - %s/%s' % (x.UniqueId, x.Name, x.Text4) for x in tasks])
+##		for t in tasks:
+##			t.text14 = 'dupe'
+##			t.text15 = t.Name+' '+t.Text4.split(' ')[-1]
+##	dupes

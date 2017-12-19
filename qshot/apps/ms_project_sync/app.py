@@ -121,11 +121,11 @@ class MsSyncApp(_base_class):
 		self.gui.setBusyCursor(10000)
 		self._load_args = locals().copy();  del(self._load_args['self'])
 
+		# get cached users, or fetch from db if that hasn't been done yet
 		users = {
 		    'users': self.get_qshot_users(),
 		    'by_shortname': self.get_qshot_users('by_shortname'),
 		    'by_ms_name': self.get_qshot_users('by_ms_name')}
-
 		##self._unresolved = {'ms_user':[], 'qs_user': []}
 
 		# Get all visible tasks from MsProject, and all tasks and users from Qshot
@@ -135,14 +135,14 @@ class MsSyncApp(_base_class):
 		if appconfig.SYNC == 3:
 			self._log.debug('Using ms_sync3')
 			self.ms = msproject.MsProject(lazy=True)
-			self.ms.load(visible_only=True, active_only=True) # fixme: Gui options for visible_only, active_only
+			# fixme: Gui options for visible_only, active_only
+			self.ms.load(visible_only=True, active_only=True)
 
 			task_ids = self.ms.ms_tasks_w_qs_id.keys()
 			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
 
 			self.tasklist = ms_sync3.TaskSync3(entity_type, project,
 			                                   self.ms.ms_tasks_w_qs_id, qshot_tasks, users)
-
 ##		elif appconfig.SYNC == 2:
 ##			self._log.debug('Using ms_sync2')
 ##			import sync2 as ms_sync2
