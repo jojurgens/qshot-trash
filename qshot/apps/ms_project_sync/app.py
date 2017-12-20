@@ -138,6 +138,7 @@ class MsSyncApp(_base_class):
 			# fixme: Gui options for visible_only, active_only
 			self.ms.load(visible_only=True, active_only=True)
 
+			# Fixme: This fails if NO visible tasks have Qshot id
 			task_ids = self.ms.ms_tasks_w_qs_id.keys()
 			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
 

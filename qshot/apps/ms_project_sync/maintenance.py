@@ -1,6 +1,6 @@
-##import config
-##import app as _app
-##import sync3 as sync
+import config
+import app as _app
+#import sync3 as sync
 ### Todo: make the various parts of this work on their own, without needing the app
 ##
 ##
@@ -9,13 +9,84 @@
 ####qs_tasks = app.qs_tasks
 ####NO_ID = []
 ####
-#####all_ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans.values()
+#####ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans.values()
 ##
 ### get ALL Qshot tasks
 ##
-##def fix_qs_task_id(all_ms_tasks, all_qs_tasks):
-##	qs_taskdict = {}
-##	for t in all_qs_tasks:
+##	# do some extra verification on Qs tasks. This should of course not be done
+##	# here, but just to be on the safe side
+##	for t in qs_tasks:
+##		if not t.asset:
+##			print 'No asset on', t.code
+##		if t.code != t.asset.code + '_' + t.step:
+##			print 'fuckdoodle', t
+##		key = t.asset.code,t.step
+##		if key in qs_taskdict:
+##			print 'fitte', key
+##		qs_taskdict[key] = t
+
+def _get_stuff(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
+	if ms_tasks is None and qs_tasks is None:
+		app = _app.MsSyncApp()
+		app.load('Asset', projectname, diff=False,
+			     active_only=False, visible_only=True)
+		from qshot import api
+		qs_tasks = api.find('Task', projectname=projectname, link_type=link_type)
+		ms_tasks = app.ms.ms_tasks_all
+	return app.ms.ms_tasks_all, qs_tasks
+
+def add_qs_task_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
+	"""Match tasks by name and assign Qshot id where missing"""
+	ms_tasks, qs_tasks = _get_stuff(projectname, link_type, ms_tasks, qs_tasks)
+	qs_taskdict = dict((t.code.lower(), t) for t in qs_tasks)
+
+	mst_id   = [x for x in ms_tasks if x.qs_id]
+	mst_none = [x for x in ms_tasks if not x.qs_id]
+
+	for t in mst_none: # t = mst_none[0]
+		#code = '%s_%s' % (t.Name.lower(), t.get_step().lower())
+		code = t.get_code()
+		qs_task = qs_taskdict.get(code)
+		if not qs_task:
+			print 'No match', code
+		else:
+			t.qs_id = t.id
+#joju1
+##if __name__=='__main__':
+##	add_qs_task_id('kutoppen', 'Asset')
+
+def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
+	ms_tasks, qs_tasks = _get_stuff(projectname, link_type, ms_tasks, qs_tasks)
+	qs_taskdict = dict((t.code.lower(), t) for t in qs_tasks)
+
+	ms_orphans = []
+	ms_id_mismatch = []
+	qs_orphans = []
+	for t in ms_tasks:
+		code = t.get_code()
+		qs_task = qs_taskdict.get(code)
+		if not qs_task:
+			print 'MS ORPHAN', code
+			ms_orphans.append(code)
+		elif t.qs_id != qs_task.id:
+			print 'MS ID MISMATCH: %s - ms: %s, qs: %s' % (code, t.qs_id, qs_task.id)
+			ms_id_mismatch.append((code, t.qs_id))
+			t.qs_id = qs_task.id
+	ms_id_mismatch
+
+if __name__=='__main__':
+	validate_qs_id('kutoppen', 'Asset')
+
+"""
+.\footage\*\shots\*\plate
+.\footage\*\shots\*\plate_5k
+.\footage\*\shots\*\output_comp
+.\footage\*\shots\*\take\*.dgn\*\*backup
+.\footage\*\shots\*\take\*.dgn\*\*feed
+.\footage\*\shots\*\take\*.dgn\Tests
+"""
+
+##	for t in qs_tasks:
 ##		# do some extra verification on Qs tasks. This should of course not be
 ##		# done here, but just to be on the safe side
 ##		if not t.asset:
@@ -36,13 +107,13 @@
 ##	ms_taskdict = {}
 ##	ORPHANS_GALORE = {}
 ##
-##	for mtask in all_ms_tasks:
+##	for mtask in ms_tasks:
 ##		key = mtask.Name, mtask.get_step().lower()
 ##
 ##		if key not in qs_taskdict:
 ##			print 'FUCK', key
 ##			ORPHANS_GALORE[key] = mtask
-##			mtask.qs_task_code = 'FUCKFAIL'
+##			mtask.qs_code = 'FUCKFAIL'
 ##
 ##
 ##		else:
@@ -58,9 +129,11 @@
 ##
 ##
 ##		mst.qs_task_id = qst.id
-##		mst.qs_task_code = qst.code
+##		mst.qs_code = qst.code
 ##
-##
+
+
+
 ##def find_duplicate_tasks():
 ##	pass
 ##
@@ -101,8 +174,8 @@
 ##                                                         nix_dupe=len(task_orphans_dupes))
 ##task_orphans
 ####	entity_names = [
-####	all_qs_tasks = app.find('Task', projectname='kutoppen', link_type='Asset')
-####	##all_ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans
-####	fix_qs_task_id(app.ms.ms_tasks_all, )
+####	qs_tasks = app.find('Task', projectname='kutoppen', link_type='Asset')
+####	##ms_tasks = app.ms_tasks.values() + app.tasklist.ms_task_orphans
+####	add_qs_task_id(app.ms.ms_tasks_all, )
 
 
