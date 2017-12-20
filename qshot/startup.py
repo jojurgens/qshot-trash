@@ -74,14 +74,15 @@ def startup(): # print '\n'.join(sorted(sys.path))
 			if '/' in x:
 				sys.path[i] = x.replace('/','\\')
 
-	# Remove any occurence of qshot from sys.path, in order to reset it
-	syspath = sys.path[:]
-	for i, p in enumerate(sys.path):
-		if 'qshot' in p and ROOT not in p:
-			sys.path.pop(i)
-		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, (ROOT_EXTERNAL + os.sep + 'sqlalchemy')):
-			if p !=x :
-				syspath.append(p)
+# Remove any occurence of qshot from sys.path, in order to reset it
+# DEPRECATED 2017-12-20
+##	syspath = sys.path[:]
+##	for i, p in enumerate(sys.path):
+##		if 'qshot' in p and ROOT not in p:
+##			sys.path.pop(i)
+##		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, (ROOT_EXTERNAL + os.sep + 'sqlalchemy')):
+##			if p !=x :
+##				syspath.append(p)
 
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
