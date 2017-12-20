@@ -17,8 +17,8 @@ def connect(verbosity=3, start_time=None):
 	"""
 	Connect to MsProject, using ``win32com``.
 	Returns the MsProject application as ``<COMObject MSProject.Application>``,
-	and the currently active project file as ``<COMObject <unknown>>``
-	(``application.ActiveProject``).
+	and the currently active project file (``application.ActiveProject``) as
+	``<COMObject <unknown>>``
 	"""
 	tm = time.time()
 	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
@@ -27,7 +27,7 @@ def connect(verbosity=3, start_time=None):
 	except Exception as err:
 		raise ConnectionError('Could not connect to Project application - ' + repr(err))
 	try:
-		project = application.ActiveProject
+		active_project = application.ActiveProject
 	except Exception as err:
 		msg = ('\nCould not find any active Project document. Usually, this'
 		       '\nmeans that either no document is loaded in Project, or a'
@@ -38,7 +38,7 @@ def connect(verbosity=3, start_time=None):
 		raise ActiveDocumentError('Could not find any active Project document - ' + repr(err))
 	#_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
 	print 'connected', round(time.time()-tm, 3)
-	return application, project
+	return application, active_project
 
 
 def pytime_to_datetime(value):

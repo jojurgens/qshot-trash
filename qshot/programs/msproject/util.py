@@ -4,14 +4,20 @@ from __init__ import WRAP_WIN32_OBJECTS
 if WRAP_WIN32_OBJECTS:
 	from object_types import MsTask
 
-def _get_application_project(**kwargs):
-	application = kwargs.pop('application', kwargs.pop('app', None))
-	project = kwargs.pop('project', None)
-	if kwargs is None or application is None:
-		application, project = lib.connect()
-	return application, project
+##def _get_application_project(**kwargs):
+##	"""
+##	Helper function that can take existing MsProject Application and ActiveProject
+##	com objects and oh blast it, write , simply
+##	returns them. If not, connects to Microsoft Project and Connects to Microsoft Project and returns MsProject application as ``<COMObject MSProject.Application>``,
+##	and the currently active project file as ``<COMObject <unknown>>``
+##	(``application.ActiveProject``)."""
+##	application = kwargs.pop('application', kwargs.pop('app', None))
+##	project = kwargs.pop('project', None)
+##	if kwargs is None or application is None:
+##		application, project = lib.connect()
+##	return application, project
 
-def add(name='', before=None, **properties):
+def add(name='', before=None, active_project=None, **properties):
 	"""
 	Adds a Task object to a Tasks collection.
 
@@ -21,6 +27,8 @@ def add(name='', before=None, **properties):
 		before (:obj:`int`, optional): The position of the task in its containing
 			collection. The default value is the position of the last item in the collection.
 		**properties (optional): Additional properties that will be set on the task. Case in-sensitive
+		active_project (:obj:`COMObject`, optional): A Microsoft Project ``win32com``
+		    instance. If ``None``, a new connection is established automatically.
 
 	Returns:
 		The created Task as a `Mstask` object. ::
@@ -35,13 +43,16 @@ def add(name='', before=None, **properties):
 
 	https://msdn.microsoft.com/en-us/VBA/Project-VBA/articles/tasks-add-method-project
 	"""
-	application, project = _get_application_project(**properties)
+	if not active_project:
+		application, active_project = lib.connect()
+
 	name = name or properties.pop('Name', '')
 	before = before or properties.pop('Before', None)
 	if before:
-		task = project.Tasks.Add(name, before)
+		task = active_project.Tasks.Add(name, before)
 	else:
-		task = project.Tasks.Add(name)
+		task = active_project.Tasks.Add(name)
+
 	for k, v in properties.items():
 		if v is None:
 			v = ''

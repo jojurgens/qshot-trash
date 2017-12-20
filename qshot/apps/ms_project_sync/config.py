@@ -29,12 +29,17 @@ COLUMNS = [
     ('to_ms',    'Status',        'str',       True,     'status',       'Text6',         'stat'  ),
     ('both',     'Priority',      'int',       True,     'priority',     'Priority',      'prio'  ),
     ('both',     'ResourceNames', 'entity',    True,     'usernames',    'ResourceNames', 'usr'   ),
-    ('to_ms',    'Qs Task Id',    'int',       False,    'id',           'Text2',         'qsId'  ),
-    ('to_ms',    'Qs Task Name',  'str',       False,    'code',         'Text5',         'qsId'  ),
-    ('to_ms',    'Step',          'str',       False,    'step',         'Text4',         'code'  ),
-    ('to_ms',    'Asset Type',    'str',       False,    'type',         'Text3',         'code'  ),
     ('to_qs',    'UniqueID',      'int',       False,    'int1',         'UniqueID',      'msId'  ),
-    ('to_ms',    'Account',       'int',       False,    'account',      'Number4',       'acc'  ),
+
+    # Not syncable columns; should be set when creating MsTask or fixed manually
+    # these entries are only needed for column maping when creating new MsTasks
+    ('to_ms',   'Name',          'str',       False,    'entity_code',  'Name',     ''),
+    ('none',    'Asset/Shot ID', 'int',       False,    'entity_id',    'Text1',    ''),
+    ('none',    'Qs Task Id',    'int',       False,    'id',           'Text2',    ''),
+    ('none',    'Qs Task Name',  'str',       False,    'code',         'Text5',    ''),
+    ('none',    'Step',          'str',       False,    'step',         'Text4',    ''),
+    ('none',    'Asset Type',    'str',       False,    'type',         'Text3',    ''),
+    ('none',    'Account',       'int',       False,    'account',      'Number4',  ''),
 ]
 	#('to_ms',    'Qs Entity id',  'int',       False,    'entity_id',    'Text1',         'entId' ),
 
@@ -45,7 +50,7 @@ for x in COLUMNS:
 del(x)
 
 
-def colname(name, ms_only=True):
+def ms_colname(name, ms_only=False, qs_only=False):
 	# todo: Support lowercase?
 	for col in COLUMNS:
 		if name == col['name']:
@@ -57,5 +62,5 @@ def colname(name, ms_only=True):
 			return col['ms_key']
 	for col in COLUMNS:
 		if name == col['qs_key']:
-			return col['qs_key']
+			return col['ms_key']
 	raise MsError("Could not resolve column name: '%s'" % name)
