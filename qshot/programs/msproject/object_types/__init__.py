@@ -20,7 +20,7 @@ from wrapper import MsTask
 ##    'step':      'Text4',
 ##    'entity_id': 'Text1',
 ##    'qs_id':   'Text2',
-##    'qs_task_code':   'Text5'
+##    'qs_code':   'Text5'
 ##}
 ##
 ##

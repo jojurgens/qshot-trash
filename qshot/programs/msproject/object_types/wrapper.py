@@ -81,7 +81,7 @@ class WrappedObject(object):
 		getattr(self.obj, colname)
 		setattr(self.obj, colname, value)
 
-		# test that value was actually set
+		# test that value was actually set - this is slow and should be optional
 		ms_value = getattr(self.obj, colname)
 		if isinstance(ms_value, basestring) and isinstance(value, (int, long)):
 			assert ms_value == str(value)

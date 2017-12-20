@@ -171,19 +171,24 @@ class QsMsTask(_msproject.MsTask):
 
 	@qs_id.setter
 	def qs_id(self, value):
-		self.setattr(self.obj, COLUMN_MAPPING['id']['ms_key'], value)
+		self.setattr(COLUMN_MAPPING['id']['ms_key'], value)
 
 	@property
-	def qs_task_code(self): # qshot specific
+	def qs_code(self): # qshot specific
 		return self.__getattr__(COLUMN_MAPPING['code']['ms_key'])
 
-	@qs_task_code.setter
-	def qs_task_code(self, value):
-		self.setattr(self.obj, COLUMN_MAPPING['code']['ms_key'], value)
+	@qs_code.setter
+	def qs_code(self, value):
+		self.setattr(COLUMN_MAPPING['code']['ms_key'], value)
 
+	def get_code(self):
+		"""Construct the Qshot task code from ``QsMsTask.Name+'_'+QsMsTask.get_step()``.
+
+		Code is lower case only - deal with it yourself if Qshot tasks codes contain upper case."""
+		return ('%s_%s' % (self.Name, self.get_step())).lower()
 
 	def get_step(self, name_only=True): # qshot specific
-		step = self.__getattr__(COLUMN_MAPPING['step']['ms_key'])
+		step = self.__getattr__(COLUMN_MAPPING['step']['ms_key']).lower()
 		#if step in STEPS:
 		#	step = STEPS[step]
 		#self._step = step

@@ -29,7 +29,7 @@ from object_types import MsTask
 ##    'step':      'Text4',
 ##    'entity_id': 'Text1',
 ##    'qs_id':   'Text2',
-##    'qs_task_code':   'Text5'
+##    'qs_code':   'Text5'
 ##}
 ##
 ##
@@ -190,12 +190,12 @@ from object_types import MsTask
 ##		setattr(self.obj, COLUMN_MAPPING['qs_id'], value)
 ##
 ##	@property
-##	def qs_task_code(self): # qshot specific
-##		return self._get_cached_attr(COLUMN_MAPPING['qs_task_code'], int)
+##	def qs_code(self): # qshot specific
+##		return self._get_cached_attr(COLUMN_MAPPING['qs_code'], int)
 ##
-##	@qs_task_code.setter
-##	def qs_task_code(self, value):
-##		setattr(self.obj, COLUMN_MAPPING['qs_task_code'], value)
+##	@qs_code.setter
+##	def qs_code(self, value):
+##		setattr(self.obj, COLUMN_MAPPING['qs_code'], value)
 ##
 ##
 ##	def get_step(self, name_only=True): # qshot specific
