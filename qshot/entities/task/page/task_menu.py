@@ -252,6 +252,7 @@ class _TaskSummaryMenu_base(object):
 	def _add_users(self, show_clear=True):
 		import qshot.entities.user.find as user_find
 		import qshot.api.task as api_task
+		# todo: The users-per-step query is very slow. Need to cache the results
 		task_users = api_task.get_users_per_step(self.link_type, self.projectname, self.step)
 
 		task_user_ids = [u['id'] for u in task_users]

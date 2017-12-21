@@ -19,8 +19,7 @@ TABLE = m.Task
 SET_TASK_DURATION = False
 
 import qshot.loggers as _logg
-__debug = _logg.register_logger(_logg.get_logname(__file__)).debug
-__critical = _logg.register_logger(_logg.get_logname(__file__)).critical
+LOG = _logg.register_logger(_logg.get_logname(__file__))
 
 
 def find(*args, **kwargs):
@@ -79,6 +78,7 @@ def _find(conditions = None,  # args to queryset
 		 >>> q2.all()
 		 [Task(code='ludvigsen_model', id=21668)]
 	"""
+	LOG.debug('api.task.find %s' % conditions)
 	expressions = list(expressions)
 
 	ARGS = {}
@@ -238,6 +238,7 @@ def create(entity,
 			raise TypeError('yeah, i know. improve this')
 
 		entity = base.resolve_entity(entity['entity_type'], entity)
+		LOG.info('Create task %s %s %s' %  (entity.projectname, entity.code, step))
 
 		if entity.entity_type not in ('Asset', 'Shot'):
 			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
@@ -337,7 +338,7 @@ def update(tasks,
 			else:
 				task.users = []
 				task.usernames = ''
-##			__debug(u'%s.users = [%s]'  % (task.__repr__(),
+##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
 			updated.append(task)
@@ -348,7 +349,7 @@ def update(tasks,
 			if value not in (-1, NULL):
 				if not hasattr(task, key):
 					raise AttributeError("Table 'Task' has no column '%s'"%key)
-				__debug(u'%s.%s = %s' % (task, key, value))
+				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					setattr(task, key, value)
 					updated.append(task)
@@ -395,7 +396,7 @@ def update(tasks,
 
 		message = 'Saved %i task%s in %s seconds\n' \
 			% (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
-		__critical(message)
+		LOG.critical(message)
 		print message
 
 	return list(set(updated))
@@ -474,7 +475,7 @@ def create_or_update(step, entities, **kwargs):
 
 	e, new_task, new_tasks = None,None,[]
 	for e in entities:
-		__critical(u'Create Task %s' % e.code+'_'+step.lower())
+		LOG.critical(u'Create Task %s' % e.code+'_'+step.lower())
 		new_task = Task(code = e.code+'_'+step.lower(),
 		                project = e.project,
 		                step = step)
@@ -551,11 +552,9 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		 'task_count': 10}]
 
 	"""
-	#if not CONFIG.debug['load_asset_sidebar']:
-	#	return []
-	__debug('%s, %s, %s' % (entity_type, projectname, step))
-	if print_timing:
-		print "get_users_per_step('%s', '%s', '%s', %s, %s)" % (entity_type,projectname,step,count,thumbnail)
+	# This is just taking too bloody long
+	LOG.debug("get_users_per_step('%s', '%s', '%s', %s, %s)"
+	          % (entity_type,projectname,step,count,thumbnail))
 
 	tt = '\t\t'
 	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
@@ -586,10 +585,15 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
+	tm = time.time()
 	result = sqh.execute(query,
 		                 print_timing = print_timing,
 		                 print_query = _logg.print_calls['startup'],
 		                 caller = '\napi.task.task.find.CachedQueries')
+	tm = round(time.time()-tm, 3)
+	if tm > 0.2:
+		LOG.warn('get_users_per_step() took %s seconds' % tm)
+
 	for r in result:
 		r['entity_type'] = entity_type
 		r['step'] = step
@@ -599,6 +603,15 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	return result
 
 
+_ALL_BLOODY_USERS = {'Shot':{}, 'Asset':{}, 'Sequence':{}}
+def get_all_project_users(entity_type='', projectname='', count=True,
+                          thumbnail=False, print_timing=False):
+	"""``get_users_per_step()`` is just taking too bloody long. It's been fixed in 3.0"""
+	if not _ALL_BLOODY_USERS[entity_type].get(projectname):
+		users = get_users_per_step(entity_type, projectname, step='', count=count,
+		                           thumbnail=thumbnail, print_timing=True)
+		_ALL_BLOODY_USERS[entity_type][projectname] = users
+	return _ALL_BLOODY_USERS[entity_type][projectname]
 
 def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 	'''Calls ``get_users_per_step`` for each task step on given ``entity_type``
@@ -607,8 +620,14 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 	tm = time.time()
 	users = {}
 	#tm = time.time()
-	for step in config_tasks.get_steps(entity_type,projectname):
-		users[step] = get_users_per_step(entity_type, projectname, step, print_timing)
+	if _ALL_BLOODY_USERS:
+		bloody_users = get_all_project_users(entity_type, projectname)
+		for step in config_tasks.get_steps(entity_type,projectname):
+			users[step] = bloody_users
+	else:
+		for step in config_tasks.get_steps(entity_type,projectname):
+			users[step] = get_users_per_step(entity_type, projectname, step, print_timing)
+
 	if print_timing:
 		print 'get_user_task_count_by_step', entity_type, round(time.time()-tm, 4)
 	return users
