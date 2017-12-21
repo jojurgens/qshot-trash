@@ -1,11 +1,11 @@
 import qshot as _qshot
-# Which order to sync magic columns. This uses the Ms column names
-MAGIC_SYNC = [
-    'ResourceNames',
-    'Duration',
-    'Remaining',
-    'ResourceNames'
-]
+### Which order to sync magic columns. This uses the Ms column names
+##MAGIC_SYNC = [
+##    'ResourceNames',
+##    'Duration',
+##    'Remaining',
+##    'ResourceNames'
+##]
 
 # Qshot/MsProject column names and sync direction
 COLUMNS = [
@@ -35,7 +35,7 @@ COLUMNS = [
 
 _headers = ('direction','name','datatype', 'enabled', 'qs_key', 'ms_key', 'shorttext', 'config')
 COLUMNS = [dict(zip(_headers, x)) for x in COLUMNS]
-MAGIC_COLUMNS = ['ResourceNames', 'Duration', 'Remaining', 'ResourceNames']
+MAGIC_COLUMNS = ['ResourceNames', 'Duration', 'RemainingWork', 'ResourceNames'] # deprecate
 for x in COLUMNS:
 	x['code'] = x['qs_key']
 del(x)
@@ -43,13 +43,12 @@ del(x)
 
 # Various internal settings
 SEPARATE_APP = True
-SYNC = 3
 SKIP_INACTIVE = True
 SKIP_IF_QS_EMPTY = False
 SKIP_IF_MS_EMPTY = False
 
 DEBUG = _qshot.USERNAME=='jo'
-SHOW_QUESTIONS = True#_qshot.USERNAME=='jo'
+SHOW_QUESTIONS = _qshot.USERNAME!='jo'
 VERBOSITY = 2
 HISTORY_TAB = True
 TASK_TAB = True

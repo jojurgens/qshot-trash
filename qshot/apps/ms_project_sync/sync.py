@@ -37,14 +37,6 @@ t1 = '1      '
 t2 = '2         '
 
 
-"""
-GEORG:
-   USERNAME
-   duration
-   remaining
-   USERNAME
-"""
-
 class TaskSync(object):
 	"""Fetches tasks from MsProject and Qshot and matches them
 
@@ -187,13 +179,13 @@ class TaskSync(object):
 				if break_:
 					break
 				for column in columns:
-					result = self._do_attr(column['datatype'], ms_task, column['ms_key'],
+					result = self._compare_attr(column['datatype'], ms_task, column['ms_key'],
 					                       qs_task, column['qs_key'], error_callback)
 			self.changes = sorted(self.changes,
 			                      key=lambda x: (x.qs_task.code.lower(), x.qs_key))
 
 
-	def _do_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
+	def _compare_attr(self, datatype, task_ms, ms_key, task_qs, qs_key, error_callback):
 		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		nag(t1+'%s/%s sync' % (qs_key,ms_key))
 		# get the default columns from Ms that we always want
@@ -230,6 +222,14 @@ class TaskSync(object):
 	def sync_to_project(self, changes=None):
 		tm = time.time()
 		log = self._log
+		# Stupid: Since data is passed to this method by the gui, we're
+		# actually getting the grid data dicts. We've just added them to
+		# the grid data for the time being
+		# Oh, and this isn't ALWAYS the case - appearently only when doing
+		# Sync Selected.
+		changes_all = changes or self.changes
+		if all([isinstance(x, dict) for x in changes_all]):
+			changes_all = [x['_compare'] for x in changes_all]
 
 		# Magic MsProject columns need to be synced separately,
 		# in a specific order, so weed them out from initial list of
@@ -238,21 +238,14 @@ class TaskSync(object):
 		# We need to sync ResourceNames TWICE, before AND after setting
 		# RemainingWork and Duratuion, to try to stop Project from doing
 		# overly fancy magic shit behind the scenes)
-		changes_all = changes or self.changes
+		# Fixme: What if we're just syncing specific magic columns by selecting them in gui list
 		magic, changes = {}, []
-		for c in changes_all:
-			if c['ms_key'] in appconfig.MAGIC_COLUMNS:
-				magic.setdefault(k)
+		for chng in changes_all:
+			if chng.ms_key in appconfig.MAGIC_COLUMNS:
+				magic.setdefault(chng.qs_task.id, {})
+				magic[chng.qs_task.id][chng.ms_key] = chng
 			else:
-				changes.append(c)
-
-		# Stupid: Since data is passed to this method by the gui, we're
-		# actually getting the grid data dicts. We've just added them to
-		# the grid data for the time being
-		# Oh, and this isn't ALWAYS the case - appearently only when doing
-		# Sync Selected.
-		if all([isinstance(x, dict) for x in changes]):
-			changes = [x['_compare'] for x in changes]
+				changes.append(chng)
 
 		self._messages = {'change_entries': [],
 		                  'message': '',
@@ -269,12 +262,73 @@ class TaskSync(object):
 
 		# Okay and NOW, let's deal with the cocksuckers
 		magics = {}
-		for c in magic:
-			c
+		for task_id, changes in magic.items():
+			self._sync_magic_columns(changes)
 
-	def _sync_project_cell(self, entry):
+	def _sync_magic_columns(self, changes):
+		"""
+		GEORG:
+		   USERNAME
+		   duration
+		   remaining
+		   USERNAME
+		"""
+		ms_task = changes.values()[0].ms_task
+		print 'sync %s' % changes.values()[0].qs_task.code
+		RESET_DURATION = True
+		SET_RESOURCENAMES_TWICE = True
+
+		if 'Duration' in changes:
+			# Use Qshot's `remaining` value on ms Duration and RemainingWork
+			duration = changes['Duration']
+			duration_value = changes['Duration'].qs.qs_value
+		elif 'RemainingWork' in changes:
+			# Use Qshot's `remaining` value on ms Duration and RemainingWork
+			duration = changes['RemainingWork']
+			duration_value = changes['RemainingWork'].qs.qs_value
+
+		else:
+			# Neither Duration or RemainingWork found among values syncing from
+			# Qshot. Guess we're just syncing ResourceNames.
+			# Store the current value and reset it after user has been synced,
+			# to avoid annoying [n%] in name
+			duration = None
+			if RESET_DURATION:
+				duration_value = ms_task.Duration
+
+		# First sync the user, if it's to be changed
+		if 'ResourceNames' in changes:
+			self._sync_project_cell(changes['ResourceNames'])
+			# Store the value, for resetting it after setting Duration/RemainingWork
+			if changes['ResourceNames'].qs:
+				resource_value = changes['ResourceNames'].qs.ms_value
+			else:
+				# ChangeEntry.qs is None, meaning no user is assigned in Qshot
+				# Fixme: Whataboaut resolve erors? test it
+				resource_value = ''
+
+		elif SET_RESOURCENAMES_TWICE:
+			# No changes. Just store the current value in order to reset it afterwards
+			resource_value = ms_task.ResourceNames
+
+		# Sync Duration/Remaining
+		if duration:
+			self._sync_project_cell(duration, 'Duration')
+			self._sync_project_cell(duration, 'RemainingWork')
+
+		elif RESET_DURATION:
+			# We've set the user, so even though duration/remaining haven't
+			# changed, reset them to previous value, just to be on the safe side.
+			ms_task.Duration = duration_value
+			ms_task.RemainingWork = duration_value
+
+		# Sync the user again
+		ms_task.ResourceNames = resource_value
+
+
+	def _sync_project_cell(self, entry, ms_key=''):
 		log = self._log
-		ms_key = entry.ms_key
+		ms_key = ms_key or entry.ms_key
 		_DEBUG = {'qshot_task_id': entry.qshot_task_id,
 	              'qs_key': entry.qs_key,
 	              'ms_key': ms_key,
@@ -554,6 +608,23 @@ class ResolvedValue(object):
 			return '<ResolvedValue (%s=`%s`) at %s>' \
 			       % (self.qs_key, self.res_display_qs, address)
 
+	@property
+	def ms_value(self):
+		return self.res_value_ms
+
+	@property
+	def qs_value(self):
+		return self.res_value_qs
+
+	@property
+	def qs_display(self):
+		return self.res_display_ms
+
+	@property
+	def qs_display(self):
+		return self.res_display_qs
+
+
 RESOLVE_ERROR = object()
 class ResolveError(ResolvedValue):
 	def __init__(self, datatype, ms_key, qs_key, value):##, original_qs_timevalue=None):
@@ -625,6 +696,14 @@ class Compare(object):
 				self.messages = 'Same values'
 				log.nag2(t2+'Same values')
 
+	# blahhrggg
+	@property
+	def ms(self):
+		return self.resolved_ms
+
+	@property
+	def qs(self):
+		return self.resolved_qs
 
 	def __contains__(self, key):
 		return key in self.__dict__
