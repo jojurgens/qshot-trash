@@ -1,113 +1,82 @@
+"""
+Set up logging for Qshot. By default, evey log statement is sent over
+TCP/IP, to be displayed in the LogWindow gui.
+
+By default, LOGGING is set to False, in which case we just use an empty lambda
+in place of log.debug, log.warn, etc. This saves us several function calls on
+each call to the logging system.
+"""
 import time, sys, os, socket, types
-#import qshot.config
 import qshot
-import qshot.config as CONFIG
-LOG_HACK_2017 = os.getenv('QSHOT_LOGGING','') == '1'
-LOGGING = qshot.LOG_TO_FILE or LOG_HACK_2017# or os.getenv('USERNAME') in ('jo','joju')
+from _timing import *
+from _timing import _time_load
+import _qshot_bootstrap
+
+# TODO 2015-06-11: Refactor this so that we just use loglevel?
+if _qshot_bootstrap.LOGGING:
+	LOGGING = True
+else:
+	if qshot.EXECUTABLE=='maya':
+		import pymel.all as p
+		LOGGING = qshot.USERNAME=='jo' or  p.optionVar.get('qscripts_logging', False)
+	elif qshot.EXECUTABLE=='nuke':
+		LOGGING = qshot.USERNAME=='jo'
+	else:
+		LOGGING = qshot.USERNAME=='jo'
+
+# The following probably doesnt work:
+# If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
+# can start actual logging while a process is running
+ALWAYS_CREATE_LOGGERS = False
+
 LOCALS = False
 LOG_TO_STDOUT = False
-LOGLEVEL = 1
+
 LOADLOG = lambda *x: x
 LOADLOG2 = lambda *x: x
 _timelog = lambda *x: x
 _startup = lambda *x: x
 
-TIMING_BUILD = []
-TIMING_QUERY = []
-TIMING_LOAD = []
-TIMING_DELEGATES = {
-    'task_summary': {
-        'paint_total': 0,
-        'paint_days_remaining': 0,
-        'paint_dates': 0,
-        'paint-1a':0,
-        'paint-1b':0,
-        'paint-1c':0,
-        'paint-2 paintBackground':0,
-        'paint-3':0,
-        'paint-4':0,
-        'paint-5':0,
-        'paint-6':0,
-        'paint-7':0,
-        'paint-8 grid':0,
-        'paint-9 notesIcon':0,
+
+import logging
+_LEVELS = {
+    'CRITICAL': logging.CRITICAL, # 50
+    'ERROR':    logging.ERROR, # 40
+    'WARNING':  logging.WARNING, # 30
+    'INFO':     logging.INFO, # 20
+    'DEBUG':    logging.DEBUG, # 10
+    'NAG':      5,
+    'NAG2':     4
     }
-}
+LOGLEVEL = _LEVELS['NAG2']
 
-INCLUDE = []
-EXCLUDE = []
-##EXCLUDE = [
-##    '.entity_page',
-##    '.entity_tabs',
-##    '.entity_grid',
-##    '.main_pages',
-##]
+CUSTOM_LEVELS = {'debugv': 9,
+                 'nag': 8,
+                 'insane': 1}
 
-print_calls = {
-    'startup': False,
-    'api.query/args': False,
-    'sql.find.find_shots - query': False
-}
+logging.addLevelName(_LEVELS['NAG'], "NAG")
+logging.addLevelName(_LEVELS['NAG2'], "NAG2")
 
+def nag(self, message, *args, **kws):
+	if self.isEnabledFor(_LEVELS['NAG']):
+		self._log(_LEVELS['NAG'], message, args, **kws)
+def nag2(self, message, *args, **kws):
+	if self.isEnabledFor(_LEVELS['NAG2']):
+		self._log(_LEVELS['NAG'], message, args, **kws)
+logging.Logger.nag = nag
+logging.Logger.nag2 = nag2
 
-def time_build(*x):
-	pass # 2.4 compatibility
-
-def _log_time(x):
-	pass
-def _log_startup(x):
-	pass
-
-def _time_load(text, tm):
-	now = time.time()
-	tm = now-tm
-	if tm > 0.001:
-		TIMING['startup'].append((text, round(tm, 4)))
-	#print text, round(tm, 4)
-	return now
-
-def timing(what, text, tm): # 2.4 only
-	tm = time.time()-tm
-	TIMING.setdefault(what, [])
-	TIMING[what].append((text, tm))
-	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
-	print message
-	_log_time(message)
-	return time.time()
-
-def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_load=None):
-	if bugfix:
-		bugfix
-
-	time_passed = time.time()-tm
-	TIMING['load'].setdefault(what, [])
-	TIMING['load'][what].append([page_type, text, time_passed])
-
-	time_passed = round(time_passed, 3)
-	if time_build is not None:
-		time_build += time_passed
-	if time_load is not None:
-		time_load += time_passed
-
-	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-	timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-	#self.__info('%s / %s - %s' % (timed1, timed2, text))
-	message = page_type+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
-	if CONFIG.debug['print_query_timing']:
-		print message
-	TIMING_LOAD.append(message)
-
-	if time_build:
-		return time.time(), time_build, message
-	elif time_load:
-		return time.time(), time_load, message
-	else:
-		return time.time(), 0, message
 DEFAULT = False
 THREADS = True
 
+# Disable various Qshot logging
 annoying_logging = {
+    'Sidebar-debug1': True,
+    'Sidebar-debug2': True,
+    'Sidebar-debug3': False,
+
     'qgrid': False,
+    'sidebar': False,
     'Accordion.mouseMove': False,
     'view_mouseMoveEvent': DEFAULT,
     'View.getSelected': DEFAULT,
@@ -125,10 +94,16 @@ annoying_logging = {
     'Model.group': DEFAULT,
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
-    'Version.column': DEFAULT,
-    'qt.widgets.CheckBoxCombo': False,
-    'SideBar': False
+    'Version.cell': DEFAULT,
+    'qt.widgets.CheckBoxCombo': False
 }
+print_calls = {
+    'startup': False,
+    'api.query/args': False,
+    'sql.find.find_shots - query': False
+}
+
+
 
 def nada(*x):
 	pass
@@ -144,8 +119,15 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	Low-level logging routine which creates a LogRecord and then calls
 	all the handlers of this logger to handle the record.
 	"""
+	if not LOGGING:
+		return
 	#if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 	#	return
+	if self.name=='startup':
+		if msg.endswith(' 0.0'):
+			return
+		MAIN_TIMING['startup'].append(msg)
+
 	import logging, logging.handlers
 	if INCLUDE:
 		if not any([x in self.name for x in EXCLUDE]):
@@ -153,6 +135,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	if any([x in self.name for x in EXCLUDE]):
 		return
 
+# test if we need this:
 	if logging._srcfile:
 		#IronPython doesn't track Python frames, so findCaller throws an
 		#exception. We trap it here so that IronPython can use logging.
@@ -164,12 +147,13 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		fn, lno, func = "(unknown file)", 0, "(unknown function)"
 
 	if exc_info:
+		import types
 		if type(exc_info) != types.TupleType:
 			exc_info = sys.exc_info()
 
 	locals_ = sys._getframe(2).f_locals
 	if 'self' in locals_:
-		frame_locals = loc(locals_)
+		#frame_locals = loc(locals_)
 		#if frame_locals == '{}':
 		#	frame_locals = ''
 		func = '%s.%s' % (locals_['self'].__class__.__name__, func)
@@ -182,7 +166,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	   and fn in ('AccordionItem.leaveEvent','AccordionItem.enterEvent'):
 		return
 
-	if qshot.LOG_TO_FILE:
+	if _qshot_bootstrap.LOG_TO_FILE:
 		prefix = '- [%s, %i] - %s' % (fn.split('qshot')[-1][1:], lno, func)
 		if not msg:
 			msg = prefix
@@ -191,11 +175,6 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 				msg = '%s - %s' % (prefix, str(msg))
 			except:
 				msg = 'LOGGING ERROR'
-	if LOG_HACK_2017:# and level=='info':
-		try:
-			print msg
-		except:
-			pass
 
 	record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 	if LOCALS:
@@ -205,6 +184,9 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 			# incompatibility with other loggers
 			return
 	self.handle(record)
+	return 123
+
+
 
 class FakeLogger(object):
 	def debug(self, x):
@@ -213,59 +195,83 @@ class FakeLogger(object):
 	def error(self, x): pass
 	def info(self, x): pass
 	def warn(self, x): pass
+	def warning(self, x): pass
+	def nag(self, x): pass
+	def nag2(self, x): pass
 _fake_logger = FakeLogger()
 
 def register_logger(name):
-	if LOGGING:
+	import logging
+	if LOGGING or ALWAYS_CREATE_LOGGERS:
 		return logging.getLogger(name)
 	else:
 		return _fake_logger
 
 # ------------------------------------------------------------------------------
-if LOGGING:
-	import logging, logging.handlers
-	logging.Logger._log = Logger__log
-	rootLogger = logging.getLogger('')
 
-def start(log_to_stdout=LOG_TO_STDOUT):
+def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
-	global LOGGING
-	LOGGING = True
-	if qshot.LOG_TO_FILE:
+	global LOADLOG, LOADLOG2, _timelog, _startup
+
+	if _qshot_bootstrap.LOG_TO_FILE:
 		_setup_log_to_file()
+
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
+	rootLogger.setLevel(LOGLEVEL)
 
-	rootLogger.setLevel(logging.DEBUG)
+##	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
+##	def debugv(self, message, *args, **kws):
+##		# Yes, logger takes its '*args' as 'args'.
+##		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
+##			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
+##	logging.Logger.debugv = debugv
+
+	LOADLOG = register_logger('loading').info
+	LOADLOG2 = register_logger('loading').debug
+	_timelog = register_logger('timer').debug
+	_startup = register_logger('startup').debug
+
 	if log_to_stdout:
-		ch = logging.StreamHandler(sys.stdout)
-		ch.setLevel(logging.DEBUG)
-		formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-		ch.setFormatter(formatter)
-		rootLogger.addHandler(ch)
+		handler = logging.StreamHandler(sys.stdout)
+		formatter = logging.Formatter('PRINTFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	else:
+		handler = logging.handlers.SocketHandler('localhost', 9020)
 
-	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
-	rootLogger.addHandler(socketHandler)
+	formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	handler.setFormatter(formatter)
+	rootLogger.addHandler(handler)
 
 def _setup_log_to_file():
+	import logging
 	logdir = r'C:\qvisten_pipeline\qshot_logs'
 	if not os.path.exists(logdir):
 		try:
 			os.mkdir(logdir)
 		except:
-			qshot.LOG_TO_FILE = False
+			_qshot_bootstrap.LOG_TO_FILE = False
 			return
 
-	logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
-		        % (logdir, qshot.__version__,
-	               socket.gethostname(),
-		           os.environ.get('USER', os.environ.get('USERNAME')),
-		           time.strftime("%Y-%m-%d %I-%M%p")))
+		rootLogger = logging.getLogger('')
 
-	logging.basicConfig(filename=logfile,
-	                    level=0,
-	                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-	                    format='%(asctime)s %(message)s')
+		fileHandler = logging.FileHandler(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\log.log".format(logPath, fileName))
+		fileHandler.setFormatter(logFormatter)
+		rootLogger.addHandler(fileHandler)
+
+		consoleHandler = logging.StreamHandler()
+		consoleHandler.setFormatter(logFormatter)
+		rootLogger.addHandler(consoleHandler)
+
+#logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
+#	        % (logdir, qshot.__version__,
+#               socket.gethostname(),
+#	           os.environ.get('USER', os.environ.get('USERNAME')),
+#	           time.strftime("%Y-%m-%d %I-%M%p")))
+#
+#logging.basicConfig(filename=logfile,
+#                    level=0,
+#                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+#                    format='%(asctime)s %(message)s')
 
 def stop():
 	global LOGGING
@@ -309,10 +315,49 @@ def loc(locals_):
 
 
 def get_logname(path):
-	path = path.replace('\\','/').split('/qshot/')[-1]
-	path = path.split('.py')[0]
-	return 'qshot.'+path.replace('/','.')
+##	root = qshot.ROOT_PACKAGE.replace('\\','/')
+##	path2 = path.replace('\\','/').replace(root,'')
+	path2 = path.replace('\\','/').split('/qshot/')[-1]
+	path2 = path2.split('/qscripts/')[-1]
+	path2 = path2.split('/site-packages/')[-1]
+	path2 = path2.split('.py')[0]
+	for thing in ('qscripts','qshot','qload','qrender','qpublish'):
+		if thing in path2:
+			path2 = path2.split('/%s/' % thing)[-1]
+			print '.'+thing+path2.replace('/','.')
+	return path2.replace('/','.')
+
+def setLevel(level):
+	import logging
+	rootLogger = logging.getLogger()
+	rootLogger.level
+	rootLogger.setLevel(level)
+
+	#LOG = register_logger('qshot.loggers')
+	#LOG.debug('log level 10 - DEBUG')
+	#LOG.info('log level 20 - INFO')
+	#LOG.warn('log level 30 - WARN')
+	#LOG.error('log level 40 - ERROR')
+	#LOG.critical('log level 50 - CRITICAL')
 
 
-if LOGGING:
-	start()
+def _make_sidebar_loggers(name): # qshot only
+	NAG     = annoying_logging['Sidebar-debug2']
+	LOGALOT = annoying_logging['Sidebar-debug3']
+	logger = register_logger(name)
+	#return (logger.info,
+	#        logger.debug,
+	#        logger.debug if NAG else lambda *x: x,
+	#        logger.debug if LOGALOT else lambda *x: x)
+	logger = register_logger(name)
+	return (logger.warn, logger.info, logger.debug, logger.error)
+
+
+def _make_sidebar_loggers2(what, name):
+	#NAG     = annoying_logging[what] > 1
+	#LOGALOT = annoying_logging['Sidebar-debug3']
+	logger = register_logger(name)
+	return (logger.warn, logger.info, logger.debug, logger.error)
+
+if LOGGING or ALWAYS_CREATE_LOGGERS:
+	setup()
