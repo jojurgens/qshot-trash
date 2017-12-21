@@ -35,8 +35,8 @@ class Ui_ColPrefsDialog(object):
         self.label.setBuddy(self.list)
 
         self.retranslateUi(ColPrefsDialog)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), ColPrefsDialog.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), ColPrefsDialog.reject)
+        self.buttonBox.accepted.connect(ColPrefsDialog.accept)
+        self.buttonBox.rejected.connect(ColPrefsDialog.reject)
         QtCore.QMetaObject.connectSlotsByName(ColPrefsDialog)
 
     def retranslateUi(self, ColPrefsDialog):
