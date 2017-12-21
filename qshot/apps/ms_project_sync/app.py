@@ -26,7 +26,7 @@ if __name__=='__main__':
 	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
 import qshot.apps.ms_project_sync.msproject as msproject
-import sync3 as ms_sync3
+import sync as ms_sync
 import config as appconfig
 import gui as ms_gui
 
@@ -91,32 +91,32 @@ class MsSyncApp(_base_class):
 
 	def load(self, entity_type, project, columns=None, lazy=True, visible_only=True,
 	         active_only=appconfig.SKIP_INACTIVE, diff=True):
-		"""
-		**OUTDATED DOCS:**
+		# """
+		# **OUTDATED DOCS:**
+        #
+		# Get tasks from MsProject, and corresponding Qshot tasks. Find matches
+		# between the two, orphan Qshot tasks and orphan Ms tasks
+        #
+		# This should be refactored so that Qshot fetching is done separately, probably by app
+        #
+		# Sets bunch of properties:
+        #
+		#   * `ms_tasks` (dict) - All ms tasks that have a Qshot task id, as dict keyed by Qshot id
+		#   * `ms_task_orphans` (list) - Ms task that have no Qshot task id.
+		#   * `matches` (dict) - Ms and Qs tasks with matching Qshot task ids, as dict keyed by Qshot id
+		#   * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
+		#      found in Qshot - most likely because the Qshot task has been retired.
+		#   * `orphans_db` - Qshot tasks with no matching task found in MsProject
+        #
+		# This method is called automatically by ``__init__`` unless ``lazy`` is False
 
-		Get tasks from MsProject, and corresponding Qshot tasks. Find matches
-		between the two, orphan Qshot tasks and orphan Ms tasks
 
-		This should be refactored so that Qshot fetching is done separately, probably by app
-
-		Sets bunch of properties:
-
-		  * `ms_tasks` (dict) - All ms tasks that have a Qshot task id, as dict keyed by Qshot id
-		  * `ms_task_orphans` (list) - Ms task that have no Qshot task id.
-		  * `matches` (dict) - Ms and Qs tasks with matching Qshot task ids, as dict keyed by Qshot id
-		  * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
-		     found in Qshot - most likely because the Qshot task has been retired.
-		  * `orphans_db` - Qshot tasks with no matching task found in MsProject
-
-		This method is called automatically by ``__init__`` unless ``lazy`` is False
-		"""
-		"""
-		* Fetch user database records from Qshot db
-		* Connect to MsProject and fetch all tasks that are visible and active.
-		  Tasks that have no Qshot id set, are ignored.
-		* Fetch Qshot tasks with ids matching those found in MsProject
-		* Match the two to each other
-		"""
+		# * Fetch user database records from Qshot db
+		# * Connect to MsProject and fetch all tasks that are visible and active.
+		#   Tasks that have no Qshot id set, are ignored.
+		# * Fetch Qshot tasks with ids matching those found in MsProject
+		# * Match the two to each other
+		# """
 		self._log.info('MsSyncApp.load > %s, %s' % (entity_type, project))
 		self.gui.setBusyCursor(10000)
 		self._load_args = locals().copy();  del(self._load_args['self'])
@@ -128,42 +128,34 @@ class MsSyncApp(_base_class):
 		    'by_ms_name': self.get_qshot_users('by_ms_name')}
 		##self._unresolved = {'ms_user':[], 'qs_user': []}
 
-		# Get all visible tasks from MsProject, and all tasks and users from Qshot
-		# Match the two sets of tasks to each other, and identify matches,
-		# Qshot orphans and MsProject orphans
+		"""
+		 * Get all visible tasks from MsProject, and all tasks and users from Qshot
+		 * Match the two sets of tasks to each other, and identify matches,
+		   Qshot orphans and MsProject orphans
+		"""
+		# Connect to MsProject and read visible rows
+		self.ms = msproject.MsProject(lazy=True)
+		# fixme: Gui options for visible_only, active_only
+		self.ms.load(visible_only=True, active_only=True)
 
-		if appconfig.SYNC == 3:
-			self._log.debug('Using ms_sync3')
-			self.ms = msproject.MsProject(lazy=True)
-			# fixme: Gui options for visible_only, active_only
-			self.ms.load(visible_only=True, active_only=True)
+		# For those Ms rows that have Qshot task id set, fetch corresponding tasks from Qshot
+		#  Fixme: This fails if NO visible tasks have Qshot id
+		task_ids = self.ms.ms_tasks_w_qs_id.keys()
+		qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
 
-			# Fixme: This fails if NO visible tasks have Qshot id
-			task_ids = self.ms.ms_tasks_w_qs_id.keys()
-			qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
-
-			self.tasklist = ms_sync3.TaskSync3(entity_type, project,
-			                                   self.ms.ms_tasks_w_qs_id, qshot_tasks, users)
-##		elif appconfig.SYNC == 2:
-##			self._log.debug('Using ms_sync2')
-##			import sync2 as ms_sync2
-##			self.tasklist = ms_sync2.TaskSync2(entity_type, project, lazy=True, APPX=self)
-##			self.tasklist.main()
-##
-##		else:
-##			self._log.debug('Using ms_sync1')
-##			import sync as ms_sync1
-##			self.tasklist = ms_sync1.TaskSync1(entity_type, project, lazy=True, APPX=self)
-##			self.tasklist.main()
-##			self.tasklist.connect()
+		# Match up Ms and Qs data
+		self.tasklist = ms_sync.TaskSync(entity_type, project,
+		                                 self.ms.ms_tasks_w_qs_id, qshot_tasks, users)
 
 		self.ms_tasks_w_qs_id = self.tasklist.ms_tasks
 		self.qs_tasks = self.tasklist.qs_tasks
+
+		# Get differences between the two data sets
 		# FIXME: Maybe we should do diffing later, scripts that use this may not need it
 		if diff:
-			self.tasklist.diff(columns=columns, error_callback=self._on_fail)
+			self.tasklist.diff(columns=columns,
+			                   error_callback=self._on_fail)
 
-##		if self.window: # todo improve
 		self.gui.setArrowCursor()
 		if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
 			self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),

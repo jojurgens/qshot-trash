@@ -22,7 +22,6 @@ import qshot
 import qshot.core
 import config as appconfig
 
-
 if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	_splashscreen = qshot.ROOT_PACKAGE+'/splashscreens/georg/georgs_happy_helper.jpg'

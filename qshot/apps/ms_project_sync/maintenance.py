@@ -1,6 +1,6 @@
 import config
 import app as _app
-#import sync3 as sync
+#import sync
 ### Todo: make the various parts of this work on their own, without needing the app
 ##
 ##

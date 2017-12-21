@@ -11,7 +11,7 @@ https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
 from __future__ import division
-__all__ = ['TaskList', 'MsToQshot', '_ChangeEntry']
+__all__ = ['TaskSync']
 
 import time
 import datetime as dt
@@ -38,15 +38,14 @@ t2 = '2         '
 
 
 """
-GEORG>
-
-USERNAME
-duration
-remaining
-USERNAME
+GEORG:
+   USERNAME
+   duration
+   remaining
+   USERNAME
 """
 
-class TaskSync3(object):
+class TaskSync(object):
 	"""Fetches tasks from MsProject and Qshot and matches them
 
 	 *``matches``: Tasks that exist in both MsProject and Qshot
@@ -54,10 +53,10 @@ class TaskSync3(object):
 	 *``orphans_db``: Qshot tasks with no corresponding entry in MsProject
 
 	"""
-	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
+	_log = _loggers.register_logger(_LOGNAME+'.TaskSync')
 
 	def __init__(self, entity_type, projectname, ms_tasks, qs_tasks, users, **swallow):
-		self._log.debug('init TaskList')
+		self._log.debug('init TaskSync')
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.ms_tasks = ms_tasks
@@ -459,7 +458,6 @@ class TaskSync3(object):
 
 		else:
 			print 'No changes'
-MsToQshot = TaskSync3
 
 def floatstr(value, ndigits=1, remove_zero=True, decimal_point=DOT):
 	text = str(round(value, ROUND_DIGITS))
