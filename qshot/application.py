@@ -19,6 +19,7 @@ class QshotApp(_qshot_core.Application):
 	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
 		self.app_id = self.__id__
 		self.id = self.__id__
+		self.qs3 = None
 		super(QshotApp, self).__init__(app, widget, projectname, errorlogger)
 
 		self.THINGS.update({'BatchGuiApp':[],
@@ -35,7 +36,15 @@ class QshotApp(_qshot_core.Application):
 	#---------------------------------------------------------------------------
 	# App guis
 	#---------------------------------------------------------------------------
-	def __apps(self): pass
+	def __apps(self):
+		pass
+
+	def _init_qshot3_app(self):
+		if not any(['qshot3' in p for p in sys.path]):
+			sys.path.append(r'C:\qvisten_pipeline\qshot3')
+		import qshot3.gui.manage
+		self.qs3 = qshot3.gui.manage.Qshot2Compat(self)
+
 
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
@@ -97,7 +106,7 @@ class QshotApp(_qshot_core.Application):
 		if not batch:
 			self.show_warning('Gui render on farm not implemented')
 			return
-		import qshot.sm.nuke.resubmit_comp_render as resubmit
+		import qshot.programs.nuke.resubmit_comp_render as resubmit
 		reload(resubmit)
 		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
 

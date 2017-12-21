@@ -1,7 +1,4 @@
 import time
-
-import MySQLdb
-import MySQLdb.cursors
 import pprint
 
 
@@ -20,62 +17,76 @@ if __name__=='__main__':
 
 import database_config
 import qshot
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 from qshot import Path
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
-SNAPSHOT_DIR = r'N:\elias\.config\database_snapshots'
+
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+
+SNAPSHOT_DIR = r'N:\%s\.config\database_snapshots\weekly'
+TOTAL_FRAMES_DEBUG = False
 
 class ShotStatus(object):
-
 	"""
-	ShotStatus contains data like this: ::
+    ShotStatus contains data like this: ::
 
-      {'tasks_by_step': {'anim': {'step_bid_days': 0,
-                                  'step_days_adjust': 0,
-                                  'step_frames': 106994,
-                                  'step_percent_bid': 0,
-                                  'step_percent_frames': 0,
-                                  'step_percent_status': 0,
-                                  'step_percent_worked': 0,
-                                  'step_sequences': {},
-                                  '_step_shots': [{'cut_duration': 87,
-                                                   'id': 26651,
-                                                   'seqname': 'q040.0'},
-                                                  ***
-                                                  ],
-                                  'step_worked': 0,
-                                  'tasks_by_status': {'apr': {'status_bid_days': 0,
-                                                              'status_days_adjust': 0,
-                                                              'status_frames': 16932,
-                                                              'status_percent_bid': 0,
-                                                              'status_percent_frames': 0,
-                                                              'status_percent_status': 0,
-                                                              'status_percent_worked': 0,
-                                                              '_status_sequences': {'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
-                                                                                               'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
-                                                                                               'seq_worked': [24.15, 24.15, 24.15, 24.15]},
-                                                                                    ***
-                                                                                    }
-                                                              '_status_shots': [{'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
-                                                                                {'cut_duration': 157L, 'id': 26942L, 'seqname': 'q016.8'},
-                                                                                ***
-                                                                                ],
-                                                              'status_worked': 0,
-                                                              'tasks': [{'bid_days': 25.52,
-                                                                         'cut_duration': 67,
-                                                                         'days_adjust': None,
-                                                                         'entity_id': 26781,
-                                                                         'seqname': 'q013.0',
-                                                                         'shotname': 'q013.0_s035.0',
-                                                                         'status': 'apr',
-                                                                         'step': 'anim',
-                                                                         'worked': 12.27},
+        {'tasks_by_step':
+            {'anim': {
+                'step_bid_days': 0,
+                'step_days_adjust': 0,
+                'step_frames': 106994,
+                'step_percent_bid': 0,
+                'step_percent_frames': 0,
+                'step_percent_status': 0,
+                'step_percent_worked': 0,
+                'step_sequences': {},
+                '_step_shots': [{'cut_duration': 87,
+                                 'id': 26651,
+                                 'seqname': 'q040.0'},
+                                ***
+                                ],
+                'step_worked': 0,
+                'tasks_by_status': {
+                    'apr': {
+                        'status_bid_days': 0,
+                        'status_days_adjust': 0,
+                        'status_frames': 16932,
+                        'status_percent_bid': 0,
+                        'status_percent_frames': 0,
+                        'status_percent_status': 0,
+                        'status_percent_worked': 0,
+                        '_status_sequences': {
+                            'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
+                                        'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
+                                        'seq_worked': [24.15, 24.15, 24.15, 24.15]},
+                             ***
+                        },
+                        '_status_shots': [
+                            {'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
+                            {'cut_duration': 157L, 'id': 26942L, 'seqname': 'q016.8'},
+                            ***
+                            ],
+                        'status_worked': 0,
+                        'tasks': [{'bid_days': 25.52,
+                                   'cut_duration': 67,
+                                   'days_adjust': None,
+                                   'entity_id': 26781,
+                                   'seqname': 'q013.0',
+                                   'shotname': 'q013.0_s035.0',
+                                   'status': 'apr',
+                                   'step': 'anim',
+                                   'worked': 12.27},
 	"""
+	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
 
 	def __init__(self, projectname, total_frames=None, ignore=None,
 	             ignore_types=None, ignore_steps=None, assume_length=None,
 	             summary_statuses = None):
+		self._log.info('')
 		if not summary_statuses:
 			raise qshot.ArgumentError('summary_statuses is None')
 		tm = time.time()
@@ -84,31 +95,39 @@ class ShotStatus(object):
 			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
 
 		self._steps = self._get_steps(projectname)
-##		tasks_by_step = odict()
-##		for step in self._steps:
-##			tasks_by_step[step] = StepEntry(self._make_dict('step'))
-##			tasks_by_step[step]._STEP = step
-
 		self.tasks_by_step = dict((st, self._make_dict('step')) for st in self._steps)
+
 		self.total_frames = 0
 		self.total_bid_days = 0
 		self.total_days_adjust = 0
 		self.total_worked = 0
+
+		# summary_statuses - a list of status groups. For example...
+		#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
+		#   'NONE': [u'wtg', u'rdy'],
+		#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
 		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
 
 		self.error_messages = []
 		self._projectname = projectname
 
-		# Organize tasks into temp dict keyed by entity dict, and containing the entity
-		# (shot/asset) and tasks keyed by status.
-		self._tasks_by_entity_id = self._organise_tasks_by_entity_id()
+		# Organize the query result (separate lists for shots and tasks) into temp
+		# dict keyed by entity id, with each entry containing one entity and all
+		# its tasks. This is the reorganised into `self.tasks_by_step` and is of no
+		# use after that
+		entities_tasks_by_ent_id = self._organise_tasks_by_entity_id()
 
-		# Set tasks with no status to 'wtg' and create placeholders for missing tasks
-		self._cleanup_tasks(self._tasks_by_entity_id)
+		# Create placeholders for missing tasks
+		self._create_placeholders(entities_tasks_by_ent_id)
 
-		self._make_step_status_dict(self._tasks_by_entity_id)
+		self._make_step_status_dict(entities_tasks_by_ent_id)
+
+
 		self._do_calculations()
+
+
 		self._do_combination_statuses()
+
 
 		self.total_entity_count = len(self._query.entities)
 
@@ -121,42 +140,44 @@ class ShotStatus(object):
 
 	def _organise_tasks_by_entity_id(self):
 		"""
-		Organize tasks into temp dict keyed by entity dict, and containing the entity
-		(shot/asset) and tasks keyed by status.
+		Organize the query result (separate lists for shots and tasks) into temp dict
+		keyed by entity id, with each entry containing one entity and all its tasks.
 		For example:
 
-		{'entity': {'cut_duration': 1432, 'id': 26453, 'seqname': 'q001.0'},
-		 'tasks': {'anim': {'bid_days': 11.2579,
-		                    'cut_duration': 1432,
-		                    'days_adjust': 0.0,
-		                    'entity_id': 26453,
-		                    'seqname': 'q001.0',
-		                    'shotname': 'q001.0_s001.0',
-		                    'status': 'wtg',
-		                    'step': 'anim',
-		                    'worked': None},
-		           'block': {'bid_days': None ...
-		and so on
-		This is the reorganised into `self.tasks_by_step` and is of no use after that.
+          {'entity': {'cut_duration': 1432, 'id': 26453, 'seqname': 'q001.0'},
+           'tasks': {'anim': {'bid_days': 11.2579,
+                              'cut_duration': 1432,
+                              'days_adjust': 0.0,
+                              'entity_id': 26453,
+                              'seqname': 'q001.0',
+                              'shotname': 'q001.0_s001.0',
+                              'status': 'wtg',
+                              'step': 'anim',
+                              'worked': None},
+                     'block': {'bid_days': None ...
+          and so on
+
+        This is then reorganised into `self.tasks_by_step` and is of no use after that.
 		"""
 		tasks_by_entity_id = dict((e['id'], {'entity': e, 'tasks': {}})
 			                                 for e in self._query.entities)
+
 		for t in self._query.tasks:
 			tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
+
 		return tasks_by_entity_id
 
 
-	def _cleanup_tasks(self, tasks_by_entity_id):
+	def _create_placeholders(self, tasks_by_entity_id):
 		"""Set tasks with no status to 'wtg' and create placeholders for missing tasks"""
-		for t in self._query.tasks:
-			if t['status'] in (None,''):
-				# pretend that status on tasks with *no* status is 'wtg'
-				t['status'] = 'wtg'
+
 
 		for ent_id, data in tasks_by_entity_id.items():
+
 			for step in self._steps:
+
 				if step not in data['tasks'].keys():
-					# no task exists for this step/status. Create a placeholder
+					# No task exists for this step/status. Create a placeholder
 					# entry, so that the total task counts will be correct
 					placeholder = data['entity'].copy()
 					placeholder['entity_id'] = placeholder.pop('id')
@@ -166,34 +187,39 @@ class ShotStatus(object):
 
 	def _make_step_status_dict(self, tasks_by_entity_id):
 		"""
-		STEP:
-		{'_STEP': 'block',
-		'_step_seqnames': [],
-		'_step_sequences': {},
-		'_step_shots': <_ListOfThings [{'seqname': 'q040.0', 'id': 26651L, 'cut_duration': 87L} ...]>,
-		'step_bid_days': 0,
-		'step_days_adjust': 0,
-		'step_entity_count': 0,
-		'step_entity_ids': [],
-		'step_frames1': 106483L,
-		'step_seqnames_short': [],
-		'step_worked': 0,
-		'tasks_by_status': {'status_bid_days': 0,
-							'status_days_adjust': 0,
-							'status_entity_count': 0,
-							'status_entity_ids': [],
-							'status_frames': 0,
-							'status_percent_bid': 0,
-							'status_seqnames_short': [],
-							'status_worked': 0,
-							'tasks': [...]}
-							...
+        STEP:
+        {'_STEP': 'block',
+        '_step_seqnames': [],
+        '_step_sequences': {},
+        '_step_shots': <_ListOfThings [{'seqname': 'q040.0', 'id': 26651L, 'cut_duration': 87L} ...]>,
+        'step_bid_days': 0,
+        'step_days_adjust': 0,
+        'step_entity_count': 0,
+        'step_entity_ids': [],
+        'step_frames1': 106483L,
+        'step_seqnames_short': [],
+        'step_worked': 0,
+        'tasks_by_status': {'status_bid_days': 0,
+                            'status_days_adjust': 0,
+                            'status_entity_count': 0,
+                            'status_entity_ids': [],
+                            'status_frames': 0,
+                            'status_percent_bid': 0,
+                            'status_seqnames_short': [],
+                            'status_worked': 0,
+                            'tasks': [...]}
+                            ...
 
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
+
+
 				STEP = self.tasks_by_step[step]
 				STEP['_STEP'] = step
+
+				# _step_shots: All shots that have tasks for this step. In theory
+				# this should be the same on all step entries. I dont think this is actually in use
 				STEP['_step_shots'].append(data['entity'])
 				STEP['step_frames1'] += data['entity']['cut_duration']
 
@@ -206,10 +232,10 @@ class ShotStatus(object):
 				status = task['status']
 				if status not in self.tasks_by_step[step]['tasks_by_status']:
 					"""
-					Create the dict for each status (if that hasn't been done already)
-					This dict contains frame count, bid/adjust-worked numbers,
-					the individual tasks, etc for all tasks on current step
-					of given status.
+					Create the dict for each status (if that hasn't been done already) This
+					dict contains frame count, bid/adjust-worked numbers, the individual
+					tasks, etc for all tasks on current step of given status.
+
 					  {'status_bid_days': 0,
 					   'status_days_adjust': 0,
 					   'status_entity_count': 0,
@@ -218,16 +244,19 @@ class ShotStatus(object):
 					STEP['tasks_by_status'][status] =  self._make_dict('status')
 
 				STATUS = STEP['tasks_by_status'][status]
-				STATUS['_STEP'] = step
-				STATUS['_STATUS'] = status
+				STATUS['_STEP'] = step # debug only?
+				STATUS['_STATUS'] = status # debug only
 				STATUS['_status_shots'].append(data['entity'])
 				STATUS['tasks'].append(task)
+
 
 				seqname = data['entity']['seqname']
 				STATUS['_status_sequences'].setdefault(seqname, {'seq_worked':[],
 				                                                 'seq_days_adjust':[],
 				                                                 'seq_bid_days':[]})
-				# Fuck, can't just add up values on shots - must go through seqs
+
+
+				# Can't just add up values on shots - must go through seqs
 				seq_entry = STATUS['_status_sequences'][seqname]
 				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
 					if task.get(k) is not None:
@@ -236,11 +265,13 @@ class ShotStatus(object):
 						else:
 							# this is ugly, but have to be prepared for different values
 							seq_entry['seq_'+k].append(task[k])
+
 			# self.total_frames += task['cut_duration']
 
-		# Just checking to see if we get the correct framenumber
-		self.total_frames = self.total_frames / 11
-		##assert self.total_frames == tsconfig.TOTAL_FRAMES
+		if TOTAL_FRAMES_DEBUG:
+			# Just checking to see if we get the correct framenumber
+			self.total_frames = self.total_frames / 11
+			##assert self.total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
@@ -251,14 +282,16 @@ class ShotStatus(object):
 		# Get total frame number by summing up shots
 		total_frames = sum([x['cut_duration']
 		                    for x in self._query.entities if x['cut_duration']])
+		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
 
 		# Compare the result when summing task entries, just to be on the safe side
-		assert self.total_frames == total_frames, "total_frames"
+		# assert self.total_frames == total_frames, "total_frames"
 
 		sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 
 		for _step, STEP in self.tasks_by_step.items():
-			assert STEP['step_frames1'] == total_frames, "total_frames"
+			if TOTAL_FRAMES_DEBUG:
+				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for __status, STATUS in STEP['tasks_by_status'].items():
 				# Bid/adjust/worked is stored by sequence, with one number
@@ -338,10 +371,11 @@ class ShotStatus(object):
 
 	def _set_status_numbers_per_seq(self, status_entry):
 		"""
-		The bid/adjust/worked values are stored by sequence, with one number
-		for each shot. This must be combined into a single value, since
-		we're calculating on a per-seq basis. In the future, we'll
-		do something smarter"""
+        The bid/adjust/worked values are stored by sequence, with one number
+        for each shot. This must be combined into a single value, since
+        we're calculating on a per-seq basis. In the future, we'll
+        do something smarter.
+		"""
 
 		status_entry
 		for seqname, seqnumbers in status_entry['_status_sequences'].items():
@@ -368,6 +402,10 @@ class ShotStatus(object):
 
 
 	def _make_dict(self, prefix):
+		#if prefix == 'step':
+		#	return StepEntry()
+		#else:
+		#	return StatusEntry()
 		dct = {
 	           '_' + prefix + '_shots': _ListOfThings(),
 	           '_' + prefix + '_sequences': {},
@@ -401,8 +439,40 @@ class ShotStatus(object):
 		return [st.code for st in steps]
 
 
+class StepEntry(sdict):
+	def __init__(self, prefix='step'):
+		self.__dict__ = {
+		    '_' + prefix + '_shots': _ListOfThings(),
+		    '_' + prefix + '_sequences': {},
+		    '_' + prefix + '_seqnames': [],
+		    prefix + '_seqnames_short': [],
+		    prefix + '_entity_count': 0,
+		    prefix + '_entity_ids': [],
+		    prefix + '_bid_days': 0,
+		    prefix + '_days_adjust': 0,
+		    prefix + '_worked': 0,
+		    prefix + '_percent_status': 0,
+		    prefix + '_percent_bid': 0,
+		    prefix + '_percent_worked': 0,
+		    prefix + '_percent_frames': 0,
+		    'tasks_by_status': _DictOfThings(),
+		    'step_frames1': 0,
+		    'step_frames2': 0
+		}
+
+class StatusEntry(StepEntry):
+	def __init__(self, prefix='status'):
+		super(StatusEntry, self).__init__(prefix)
+		for k in ('tasks_by_status', 'step_frames1', 'step_frames2'):
+			self.__dict__.pop(k)
+		#self._status_shots = self.pop('_fuck_status_shots')
+		#self._status_sequences = self.pop('_fuck_status_sequences')
+		self.tasks = _ListOfThings()
+		self.status_frames = 0
 
 def _execute_query(querystr):
+	import MySQLdb
+	import MySQLdb.cursors
 	db = MySQLdb.connect(host = database_config.mysql_hostname,
                          port = database_config.mysql_port,
                          user = database_config.mysql_user,
@@ -417,7 +487,10 @@ def _execute_query(querystr):
 
 
 class ShotQuery(object):
+	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
+
 	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
+		self._log.debug('')
 		self.projectname = projectname
 		if ignore is qshot.NULL:
 			self.ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
@@ -428,34 +501,49 @@ class ShotQuery(object):
 			self.execute()
 
 	def execute(self):
+		self._log.debug('')
 		self.entities = _execute_query(self.querystr_entities)
 		self.tasks    = _execute_query(self.querystr_tasks)
 		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
 
+		# Pretend that tasks without status have status 'wtg'
+		for t in self.tasks:
+			if t['status'] in (None,''):
+				t['status'] = 'wtg'
+
 	def get_queries(self, projectname):
+		self._log.debug('')
+		##if projectname=='kutoppen':
+		##	#omitted = "SELECT id from Shot where status='omt'
+		##	omit = "AND seqname NOT IN ('q074.5', 'q301.0', 'q501.0', 'q502.0', 'q901.0') "
+		##else:
+		##	omit = ''
 		querystr_tasks = """
 		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
 		           Task.step, Task.status, Task.bid_days, Task.days_adjust, Task.worked
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
-	                   AND (Shot.status !='omt' OR Shot.status IS NULL)
+	                   /*AND (Shot.status !='omt' OR Shot.status IS NULL)*/
 	                   AND Task.retired = 0
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
 	                   GROUP BY Shot.id, Task.step, Task.status
-	                   ORDER BY Shot.code, Task.step"""
+	                   ORDER BY Shot.code, Task.step"""#.format(omit=omit)
+
+		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
+		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
+		                " AND projectname='%s'") % projectname
+
 		ignorestring = ''
 		if self.ignore:
 			ignores =  "', '".join(self.ignore)
 			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
-			querystr_tasks = querystr_tasks.replace('retired = 0',
-			                                        'retired = 0 '+ignorestring)
+			querystr_tasks = querystr_tasks.replace('Shot.retired = 0',
+			                                        'Shot.retired = 0 '+ignorestring)
+			querystr_all += ignorestring
 
-		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
-		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
-		                " AND projectname='%s' ") % projectname
 		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
 		#            " AND `status` IS NULL %s") % (projectname, ignorestring)
 		#if _execute_query(sdgkahgsd):
@@ -566,31 +654,59 @@ def print_table(piss, project_statuses, statuses):
 	print table
 
 
-def main():
+def main(projectname, snapshot_dir):
+
+
+	"""
+	Get a `ShotStatus` instance for given project and save pickles. We will
+	pickle both `data``, which contains the ShotStatus dict, with the following
+	keys: ``(total_days_adjust, total_bid_days, _summary_statuses, total_entity_count,
+	error_messages, _steps, total_worked, tasks_by_step, _projectname, total_frames)``.
+
+	... and a dict of task summary entries, keyed by step and status: ::
+
+	  {('anim','fin'): [
+	      {'status': 'fin', 'entity_id': 26651, 'shotname': 'q040.0_s001.0', 'days_adjust': None, 'bid_days': 4.221, 'step': 'anim', 'worked': 2.53, 'cut_duration': 87}
+		  {'status': 'fin', 'entity_id': 26788, 'shotname': 'q014.0_s005.0', 'days_adjust': None, 'bid_days': 18.85, 'step': 'anim', 'worked': 27.76, 'cut_duration': 111}
+		  # etc
+	"""
+	# Get summary_statuses - a list of status groups. For example...
+	#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
+	#   'NONE': [u'wtg', u'rdy'],
+	#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
 	summary_statuses = tsconfig.summary_statuses()
-	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
-##	print statuses
 
-	piss = ShotStatus('elias', summary_statuses=summary_statuses)
-	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
+	# Get the ShotStatus object. This is the main class that does all the funky stuff
+	piss = ShotStatus(projectname, summary_statuses=summary_statuses)
+
 	rows = []
-	print_table(piss, project_statuses, statuses)
+	print_table(piss,
+	            project_statuses = [x.code for x in get_statuses('Task', projectname)],
+	            statuses = dict((x.code, x.name) for x in get_statuses('Task', projectname)))
 
+	# make a copy of ShotStatus' dict. This will be saved to a pickle
 	data = piss.__dict__.copy()
 	tasks = {}
-	del(data['_query'], data['_tasks_by_entity_id'])
+	del(data['_query'])
+
 	for step, stepdata in data['tasks_by_step'].items():
+		# Remove privates
 		[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
-		#del(stepdata['_step_shots'])
+
 		for status, statusdata in stepdata['tasks_by_status'].items():
+
 			[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
+
 			tasks[(step, status)] = statusdata.pop('tasks')
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
 	if database_config.db_name != 'qshot4':
-			cache_status = Path(SNAPSHOT_DIR + r'\status_%s.pcl' % database_config.db_name)
-			cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_%s.pcl'  % database_config.db_name)
+		# Looks like we're extracting data from a database snapshot, so save a
+		# separate cache for that.
+		cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config.db_name))
+		cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
 	else:
+		# Save a snapshot for the status of everything at this moment.
 		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
 		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot.pcl' ).append_date(now=True)
 
@@ -599,8 +715,5 @@ def main():
 	print 'Saved cache:\n',cache_status,'\n',cache_tasks
 
 
-	##Path(SNAPSHOT_DIR + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
-
-
 if __name__=='__main__':
-	main()
+	main('kutoppen', SNAPSHOT_DIR % 'kutoppen')

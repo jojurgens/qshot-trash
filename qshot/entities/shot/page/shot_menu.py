@@ -62,10 +62,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                tooltip = qhelp.play_neighbors,
 			                enabled = len(self.selectedEntities())==1)
 
-		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
+		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
+		if stopMotion:
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
+
 		self.addSeparator()
 
 		self.setup_version_actions()
@@ -73,7 +75,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_path_actions()
 		self.addSeparator()
 
+		if not stopMotion:
+			import qshot.projectpaths.commands as commands
+			# Maya menu is too much hassle at this point. Need to improve tracking
+			# of shots/scenes first, probably in Qshot 3
+			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
+			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
+
+			nukeMenu = commands.buildNukeMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
+			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
+
 		if is_shot:
+			self.addSeparator()
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
 			if self.selectedEntities()[0]['projectname'] == 'solan3':
@@ -200,84 +213,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
 		self.addAction(folders_submenu.menuAction())
 		#getpath = self.projectpaths.get
-##
-##	def setup_maya_actions(self):
-##		self.__debug('')
-##		scene_name = self.first.sourcedata['scene'] + '.ma'
-##		anim_dir = self.projectpaths.get('animdir')# / scene_name
-##
-##		if 'maya' not in sys.executable:
-##			folders_submenu = QtGui.QMenu(self)
-##			folders_submenu.setTitle('Maya')
-##			folders_submenu.setIcon(qicons2.maya_logo.getQIcon())
-##			self.addAction(folders_submenu.menuAction())
-##		else:
-##			self.addSeparator()
-##			folders_submenu = self
-##
-##		scenes = {}
-##
-##		for step in ('anim', 'light'):
-##			scene_name = scene_name.replace('anim', step)
-##			scene_path = anim_dir / scene_name.replace('anim', step)
-##			scenes[step] = scene_path, scene_name, scene_path.exists()
-##
-##		# load actions inside maya
-##		if 'maya' in sys.executable:
-##			for step in ('anim', 'light'):
-##				scene_path, scene_name, exists = scenes[step]
-##				if scene_name and self.single:
-##					#if 'maya' in sys.executable:
-##					makeAction(folders_submenu, 'Load %s' % scene_name,
-##						        lambda x, p=scene_path: self.open_maya_scene(p, True),
-##						        qicons2.filetypes.ma, enabled=exists)
-##			self.addSeparator()
-##
-##		# open in new maya
-##		in_new_maya = ''#(' in new Maya', '')[sys.executable=='maya']
-##		for step in ('anim', 'light'):
-##			scene_path, scene_name, exists = scenes[step]
-##			makeAction(folders_submenu, 'Open %s%s' % (scene_name, in_new_maya),
-##		                lambda x, p=scene_path: self.open_maya_scene(p, False),
-##		                qicons2.maya_logo, enabled=exists)
-##
-##
-##	def setup_nuke_actions(self):
-##		self.__debug('')
-##		folders_submenu = QtGui.QMenu(self)
-##		folders_submenu.setTitle('Nuke')
-##		folders_submenu.setIcon(qicons2.apps.nuke.getQIcon())
-##		self.addAction(folders_submenu.menuAction())
-##
-##		makeAction(folders_submenu, 'Open Nuke file (v001)', None, qicons2.apps.nuke, enabled=False)
-##		makeAction(folders_submenu, 'Open Shot in Template', None, qicons2.apps.nuke, enabled=False)
-##		folders_submenu.addSeparator()
-##		makeAction(folders_submenu, 'Create Nuke File', None, qicons2.apps.nuke, enabled=False)
-##		folders_submenu.addSeparator()
-##		makeAction(folders_submenu, 'Submit Comp v001', None, qicons2.apps.qube, enabled=False)
-##		makeAction(folders_submenu, 'Submit Slap', None, qicons2.apps.qube, enabled=False)
-
-
-	def open_maya_scene(self, scenefile, this_maya):
-		self.__debug('')
-		if this_maya:
-			import pymel.all as p
-			try:
-				p.mel.svnSave()
-			except:
-				p.mel.eval('file -save')
-			p.openFile(unicode(scenefile), f=True)
-		else:
-			cmd = r'"C:\Program Files\Autodesk\Maya2012\bin\maya.exe" "%s"' % scenefile
-			print scenefile
-			from qshot.lib.qpath import Path
-			import subprocess
-##			prinxt 'start subprocess'
-##			#process = subprocess.Popen(cmd)
-##			prinxt 'leave subprocess'
-##			prinxt process.communicate()
-##			prinxt 'subprocess done'
-			Path().tempfile(suffix='.bat').write(cmd).startfile()
 
 
 	def _projectpaths_from_selection(self):
@@ -326,7 +261,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		ff = self.make_folder_action3
 		d = self.parent().first['sourcedata']
 		shotfolder = d['path_root'] or self.projectpaths.get('shotdir')
-		return ff(self, 'Open Main Shot Folder', shotfolder,
+		return ff(self, 'Main Shot Folder', shotfolder,
 		          enabled = Path(shotfolder).exists())
 
 	def setup_folder_actions(self, slected=None, shotSelected=True):
@@ -338,31 +273,35 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		#d = self.parent().first['sourcedata']
 
 		actions = [
-		    ('Open Sequence Folder', 'seqdir',          '', True),
-		    ('Open Shot Folder',     'shotdir',         '', shotSelected),
-		    ('Open Current Version', 'current_version', '', shotSelected),
+		    ('Sequence Folder', 'seqdir',          '', True),
+		    ('Shot Folder',     'shotdir',         '', shotSelected),
+		    ('Current Version', 'current_version', '', shotSelected),
 		    ('','','',''),]
 
 		if stop_motion:
 			actions.extend([
-			    ('Open Comp Folder',     'compdir',         '', shotSelected),
+			    ('Comp Folder',     'compdir',         '', shotSelected),
 			    ('','','',''),
-			    ('Open Take Folder',     'takedir',         '', shotSelected),
-			    ('Open Plate Folder',    'platedir',        '', shotSelected),
-			    ('Comp Output ',         'output_comp',     '', shotSelected)])
+			    ('Take Folder',     'takedir',         '', shotSelected),
+			    ('Plate Folder',    'platedir',        '', shotSelected),
+			    ('Comp Output ',    'output_comp',     '', shotSelected)])
 		else:
 			actions.extend([
-			    ('Open Anim Folder',     'animdir',         '', True),
-			    ('Open Light Folder',    'lightdir',        '', shotSelected),
-			    ('Open Comp Folder',     'compdir',         '', shotSelected),
+			    ('Anim Folder',     'animdir',         '', True),
+			    ('Light Folder',    'lightdir',        '', shotSelected),
+			    ('Comp Folder',     'compdir',         '', shotSelected),
 			    ('','','',''),
 			    ('Playblast Output',     'output_anim',     '', shotSelected),
 			    ('Render Output',        'output_render',   '', shotSelected),
-			    ('Comp Output ',         'output_comp',     '', shotSelected)
+			    ('Comp Output',          'output_comp',     '', shotSelected)
 		    ])
 			if slected[0]['projectname']=='elias': # dbconfig
 				actions.append(('','','',''))
 				actions.append(('Water Output','output_water_dir','',shotSelected))
+				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
+				actions.append(('Ass','output_ass_shotdir','',shotSelected))
+			elif slected[0]['projectname']=='kutoppen': # dbconfig
+				actions.append(('','','',''))
 				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
 				actions.append(('Ass','output_ass_shotdir','',shotSelected))
 

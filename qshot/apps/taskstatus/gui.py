@@ -265,12 +265,12 @@ class DetailsGrid(StatusGrid):
 			        ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
 			        ('date',            'Date',             'str',      False,    {}),
 			        ('done_percent',    'Percent\nDone',    'str',      False,    {'delegate': 'ProgressBar'}),
-			        ('change_percent',  'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
-			        ('change_frames',   'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
-			        ('done_shotcount',  'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
-			        ('frames_done',     'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
-			        #('work_percent',    'Percent\nWork',    'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
-			        #('work_shotcount',  'Shots\nWork',      'int',      False,    {}),
+			        ('change_percent',   'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+			        ('change_frames',    'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+			        ('done_shotcount',   'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+			        ('frames_done',      'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+			        ('total_shotcount',  'Week\nShotCount',   'int',      False,    {'hidden':False}),
+			        ('total_frames',     'Week\nTotal Frames', 'int',      False,  {'hidden':False}),
 			        ('  ',   ' ',    'int',      False,    {}),
 			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
 			    ]
@@ -328,11 +328,17 @@ class DetailsPanel(QtGui.QWidget):
 		self.grid =  DetailsGrid(self, None,
 		                         entity_type, projectname,
 		                         ('DetailsGrid', '%s/%s' % (entity_type, projectname)))
+
 		self.label_daysRemaining = QtGui.QLabel(self)
 		self.label_assume = QtGui.QLabel('Assume')
 		self.label_frames_week = QtGui.QLabel('frames a week')
 		self.frames = QtGui.QSpinBox(self)
 		self.frames.valueChanged.connect(self.updateRemaining)
+
+		self.label_daysRemaining.hide()
+		self.label_assume.hide()
+		self.label_frames_week.hide()
+		self.frames.hide()
 
 		layBottom2.addWidget(self.label_assume)
 		layBottom2.addWidget(self.frames)
@@ -355,16 +361,17 @@ class DetailsPanel(QtGui.QWidget):
 		self.updateRemaining()
 
 	def updateRemaining(self, change=None):
+		return
 		data = self.data
-		movie = 105143
-		if not change:
-			change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
-		remaining_frames = movie - data[-1]['frames_done']
-		remaining_days = int((remaining_frames / change) * 7)
-		delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
-		behind = delivery - dt.datetime(2017, 6, 6)
-		self.label_daysRemaining.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
-	#def clear(self
+##		movie = 105143
+##		if not change:
+##			change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
+##		remaining_frames = movie - data[-1]['frames_done']
+##		remaining_days = int((remaining_frames / change) * 7)
+##		delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
+##		behind = delivery - dt.datetime(2017, 6, 6)
+##		self.label_daysRemaining.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
+##	#def clear(self
 
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
@@ -432,7 +439,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY)
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname])
 		weeks.reverse()
 		for week, date, label, cachefile in weeks:
 			text = ('Week %i - %s %s' % (week, date, label))
@@ -556,7 +563,7 @@ class StatusWidget(QtGui.QWidget):
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if hasattr(self, '_toolBar'):
-			ignore =self._toolBar.ignore_combo.getCheckedData()
+			ignore = self._toolBar.ignore_combo.getCheckedData()
 		else:
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
@@ -705,11 +712,14 @@ class StatusWidget(QtGui.QWidget):
 
 	def _update_total_count(self):
 		data = self._sourceData
-		if data['total_frames'] not in (None, ''):
-			duration = time_pretty(data['total_frames'])
+		if tsconfig.COUNT_TOTAL_FRAMES:
+			if data['total_frames'] not in (None, ''):
+				data['duration'] = time_pretty(data['total_frames'])
+			else:
+				data['duration'] = '(unknown)'
 		else:
-			duration = '(unknown)'
-		data['duration'] = duration
+			data['total_frames'] = tsconfig.TOTAL_FRAMES[self._projectname]
+			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES[self._projectname])
 
 		if self._entity_type=='Shot':
 			self.label_totalCount.setText(

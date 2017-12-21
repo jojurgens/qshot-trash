@@ -146,7 +146,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	_defaults = {}
 	_column_config = None
 	_loadManagerClass = LoadManager
-
+	_QSHOT3 = False
 	# def _setCustomTabOrder(self):
 	# def focused(self):
 

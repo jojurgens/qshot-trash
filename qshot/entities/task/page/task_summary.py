@@ -217,6 +217,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		self._textPen = QtGui.QPen(self._textColor)
 		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
 		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
+		self._overdueFinalPen = QtGui.QPen(QtGui.QColor(220,50,50))
 		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
 		self._grey66 = QtGui.QColor(66,66,66)
 		self._grey100 = QtGui.QColor(100,100,100)
@@ -333,9 +334,6 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 
 		if r.width() > 30:
 			if status in ('fin','omt'):
-				##fontColor = QtGui.QColor(*GREY)
-				#if cell._rowSourceData['projectname'] == 'solan2'
-				##painter.setPen(self._grey)
 				painter.setPen(self._greyPen)
 			else:
 				GREY_WTG = False
@@ -542,46 +540,46 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 			return text + suffix
 
 
-		if not NEW_TASK_STYLE:
-			value = ''
-			text2 = ''
-			if task['status'] == 'fin':
-				if WORKED:
-					value = number(WORKED, '')
-					text2 = number(WORKED, '')
-
-					if BID+ADJUST:
-						value += '\nof %s' % number(BID+ADJUST, ' days')
-						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
-					else:
-						value += 'days worked'
-				else:
-					return
-
-				if task['remaining'] < 0:
-					pen = self._overduePen
-
-			elif WORKED>0 and task['remaining']:
-				if round(BID + ADJUST - WORKED, 2) != round(REMAIN,2):
-					value = 'BUG, PLEASE TELL JO! %s/%s' % (round(BID + ADJUST - WORKED, 2), round(REMAIN,2))
-					print value
-				else:
-					value = '%s left' % number(task['remaining'], ' d')
-					text2 = '%s' % number(WORKED)
-
-					if task['remaining'] < 0:
-						#fontColor = QtGui.QColor(250,70,70)
-						pen = self._overduePen
-					if BID or ADJUST:
-						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
-
-					if WORKED==0:
-						text2 = ''
-
-			elif BID+ADJUST:
-				value = '{0:.1f}d assigned'.format(BID+ADJUST)
-			else:
-				return
+##		if not NEW_TASK_STYLE:
+##			value = ''
+##			text2 = ''
+##			if task['status'] == 'fin':
+##				if WORKED:
+##					value = number(WORKED, '')
+##					text2 = number(WORKED, '')
+##
+##					if BID+ADJUST:
+##						value += '\nof %s' % number(BID+ADJUST, ' days')
+##						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
+##					else:
+##						value += 'days worked'
+##				else:
+##					return
+##
+##				if task['remaining'] < 0:
+##					pen = self._overduePen
+##
+##			elif WORKED>0 and task['remaining']:
+##				if round(BID + ADJUST - WORKED, 2) != round(REMAIN,2):
+##					value = 'BUG, PLEASE TELL JO! %s/%s' % (round(BID + ADJUST - WORKED, 2), round(REMAIN,2))
+##					print value
+##				else:
+##					value = '%s left' % number(task['remaining'], ' d')
+##					text2 = '%s' % number(WORKED)
+##
+##					if task['remaining'] < 0:
+##						#fontColor = QtGui.QColor(250,70,70)
+##						pen = self._overduePen
+##					if BID or ADJUST:
+##						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
+##
+##					if WORKED==0:
+##						text2 = ''
+##
+##			elif BID+ADJUST:
+##				value = '{0:.1f}d assigned'.format(BID+ADJUST)
+##			else:
+##				return
 
 		if NEW_TASK_STYLE:
 			bid_text = ''
@@ -604,9 +602,12 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 				else:
 					bid_text += '\nResult: {0:.1f}'.format(result)
 
-			if task['remaining'] < 0 and task['status'] not in ('apr','wish','fin'):
-				pen = self._overduePen
-
+			if task['remaining'] < 0:
+				if task['status'] not in ('apr','wish','fin'):
+					pen = self._overduePen
+				else:
+					self._overdueFinalPen = QtGui.QPen(QtGui.QColor(200,100,100))
+					pen = self._overdueFinalPen
 
 		painter.setPen(pen)
 

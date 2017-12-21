@@ -14,6 +14,5 @@ if __name__=='__main__':
 
 import qshot.apps.taskstatus.shot_status as shot_status
 while 1:
-	shot_status.main('elias')
-	shot_status.main('knerten4')
+	shot_status.main('kutoppen')
 	time.sleep(3600)

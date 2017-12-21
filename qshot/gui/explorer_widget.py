@@ -630,7 +630,7 @@ class ToolBar(QtGui.QToolBar):
 			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
 						   ('Comp','compdir'),('Comp Output','output_comp'),
 						   ('Plate','plate'), ('grShots','grShots'))
-		elif projectname in ('solan2','hakkebakke'):
+		elif projectname in ('solan2','solan3','hakkebakke'):
 			names_codes = (('Sequence','seq_dir'),
 						   ('Shot','shot_dir'),
 						   ('Takes','scene_dir'),
@@ -660,7 +660,7 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
-		if projectname in ('solan2','hakkebakke'):
+		if projectname in ('solan2','solan3','hakkebakke'):
 			names_codes = (('Sequence','seqdir'),
 						   ('X-Sheets','xsheet'),
 						   ('Editorial','editorial'),
@@ -889,11 +889,11 @@ def copy_path(filenames):
 	_log(unicode(filenames))
 
 
-def maya_filecommand(action, path, save=True):
-	_log('%s %s'  %(action, path))
-	from qshot.programs.maya import MayaConnection
-	maya = MayaConnection()
-	maya.send(action, path=path, save=save)
+##def maya_filecommand(action, path, save=True):
+##	_log('%s %s'  %(action, path))
+##	from qshot.programs.maya import MayaConnection
+##	maya = MayaConnection()
+##	maya.send(action, path=path, save=save)
 
 def demo(rootdir):
 	from qshot.qt.window import MainWindow

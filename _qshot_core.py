@@ -145,7 +145,7 @@ class Application(object):
 		self.window = None
 
 		self.api = ApiConnector(self)
-		self.project = self._startup_get_project(projectname)
+		self.project = self._startup_get_project(projectname or 'kutoppen')
 
 		self.context = None
 		self.cache = Cache(self)
@@ -971,7 +971,8 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename='qshot_2.6.9.jpg'):
+_SPLASHCREEN_FILENAME = 'qshot_notes.jpg'
+def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -979,12 +980,12 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (55,55,55),
+	X = {'versionColor': (235,235,235),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
 	     'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-	     'messageColor': (55,55,55),
+	     'messageColor': (235,235,235),
 	     'fontSize':     11
 	    }
 

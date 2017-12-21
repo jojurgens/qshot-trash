@@ -103,6 +103,7 @@ _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                                            'rev','apr','rej'],
                              shoot     = ['wtg','rdy','ip','fin','omt','smhld','hld'],
                              vfx_3d    = _STATUS_DEFAULT_SOLAN3[:],
+                             vfx_sim    = _STATUS_DEFAULT_SOLAN3[:],
                              comp      = _STATUS_DEFAULT_SOLAN3[:],
                              cleanup   = _STATUS_DEFAULT_SOLAN3[:],
                              vfx       = _STATUS_DEFAULT_SOLAN3[:])
@@ -247,9 +248,11 @@ CONFIG = _(
                 ),
             steps = _(
                 Asset = ('design', ),
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'comp'),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack',
+                            'vfx', 'vfx_3d', 'vfx_sim', 'comp'),
                 Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
-                        'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'),)),
+                        'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim',
+                        'comp', 'textless'),)),
 
 
         hakkebakke = _(
@@ -527,6 +530,7 @@ def get_step_icon(step):
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'vfx_3d':        qicons2.shotgun.Asset,
+	    'vfx_sim':       qicons2.tasks.fx_12,
 	    'geotrack':      qicons2.qshot.model
 
 	}

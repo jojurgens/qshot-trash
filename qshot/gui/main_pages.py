@@ -171,8 +171,8 @@ class PageManager(QtGui.QWidget):
 
 	def _connect_slots(self, page):
 		self.__debug('')
+		QSHOT3 = page._QSHOT3
 		EMIT = self.emit_signal
-
 		page.widget.signal_command.connect(
 	        lambda *x: EMIT('signal_command',
 		                    self.signal_command, *x))
@@ -191,10 +191,19 @@ class PageManager(QtGui.QWidget):
 			    lambda *x:self.signal_after_view_selection_changed_INDEXES.emit(*x))
 
 		if CONFIG.EMIT_DATA:
-			w.signal_view_selection_changed_DATA.connect(
-			    lambda *x:self.signal_view_selection_changed_DATA.emit(*x))
-			w.signal_after_view_selection_changed_DATA.connect(
-			    lambda *x:self.signal_after_view_selection_changed_DATA.emit(*x))
+			if QSHOT3: # qshot3 hackiness
+				#signal shit has changed, fix later
+				def qs3_afterGridSelectionChanged(*x):
+					x
+				w.signal_afterGridSelectionChanged.connect(qs3_afterGridSelectionChanged)
+				#	lambda *x:self.signal_after_view_selection_changed_DATA.emit(*x))
+				pass
+			else:
+				if hasattr(w, 'signal_view_selection_changed_DATA'):
+					w.signal_view_selection_changed_DATA.connect(
+						lambda *x:self.signal_view_selection_changed_DATA.emit(*x))
+					w.signal_after_view_selection_changed_DATA.connect(
+						lambda *x:self.signal_after_view_selection_changed_DATA.emit(*x))
 
 		if CONFIG.EMIT_VIEW:
 			w.signal_view_selection_changed_VIEW.connect(
@@ -202,13 +211,14 @@ class PageManager(QtGui.QWidget):
 			w.signal_after_view_selection_changed_VIEW.connect(
 			    lambda *x:self.signal_after_view_selection_changed_VIEW.emit(*x))
 
-		w.signal_data_loaded.connect(
-		    lambda *x: EMIT('signal_data_loaded',
-		                    self.signal_data_loaded, *x))
 
-		w.signal_view_doubleclicked.connect(
-		    lambda *x: EMIT('signal_view_doubleclicked',
-		                    self.signal_view_doubleclicked, *x))
+		if not QSHOT3: # qshot3 hackiness
+			w.signal_data_loaded.connect(
+				lambda *x: EMIT('signal_data_loaded',
+				                self.signal_data_loaded, *x))
+			w.signal_view_doubleclicked.connect(
+			    lambda *x: EMIT('signal_view_doubleclicked',
+			                    self.signal_view_doubleclicked, *x))
 
 		# todo: get rid of signal_set_window_title
 		page.widget.signal_set_window_title.connect(
@@ -222,12 +232,14 @@ class PageManager(QtGui.QWidget):
 			self.signal_set_dirty.emit(*x)
 		page.widget.signal_set_dirty.connect(emit_set_dirty)
 
-		page.widget.signal_show_message.connect(
+		if not QSHOT3: # qshot3 hackiness
+			# qshot3 hackiness - these signals only exist in Qshot 2
+			page.widget.signal_show_message.connect(
 	        lambda *x: EMIT('signal_show_message',
-		                    self.signal_show_message, *x))
+			                self.signal_show_message, *x))
 
-		page.widget.signal_show_info_popup.connect(
-	        lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
+			page.widget.signal_show_info_popup.connect(
+				lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
 
 
 	def emit_signal(self, name, signal, *args):
@@ -270,9 +282,13 @@ class PageManager(QtGui.QWidget):
 		    'config_global': self.config_global}
 		args.update(kwargs)
 
-		SPLASH.showMessage('Building %s page' % entity_type, True)
-		page = module.Page(self.gui.centralwidget, **args)
-		self.__debug('add_entity_page done')
+		if entity_type=='Assetfile' and os.path.exists(r'c:\qvisten_pipeline\qshot_testing\qshot_3_compat'):
+			self.APP._init_qshot3_app()
+			page = self.APP.qs3.add_page(self.gui.centralwidget, 'Assetfile', project)
+		else:
+			SPLASH.showMessage('Building %s page' % entity_type, True)
+			page = module.Page(self.gui.centralwidget, **args)
+			self.__debug('add_entity_page done')
 		return page
 
 	def set_page(self, project, page_type, after_switch_args=None,

@@ -58,7 +58,8 @@ class Steps(sdict):
 	__things = [
 	    # Seq/scene/shot
 	    'animatic', 'animatic1', 'animatic2', 'animatic3',
-	    'setup', 'layout','block','anim','light','render',CLEAN, VFX,'vfx_3d','comp',
+	    'setup', 'layout','block','anim','light','render',CLEAN,
+	    VFX, 'vfx_3d','vfx_sim','comp',
 
 	    # asset
 	    'design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',

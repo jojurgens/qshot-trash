@@ -2,6 +2,7 @@
 import os, sys, time, socket
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
+from _qshot_core import _SPLASHCREEN_FILENAME
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -109,7 +110,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.6.10.jpg'
+		f = _SPLASHCREEN_FILENAME
 		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
 		if os.path.exists(splashdir+f):
 			_splash_pix = QtGui.QPixmap(splashdir+f)

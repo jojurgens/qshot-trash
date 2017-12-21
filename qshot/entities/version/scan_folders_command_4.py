@@ -9,6 +9,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+os.environ['QSHOT_LOGGING'] = '1'
 import qshot
 from qshot.api._base import resolve
 import qshot.sql.model as m
