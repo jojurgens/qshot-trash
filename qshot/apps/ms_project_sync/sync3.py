@@ -29,12 +29,22 @@ import qshot.sql.model as m
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 HOURS_PER_DAY = 7.5 # dbconfig
-ROUND_DIGITS = 3
+ROUND_DIGITS = 2
 DOT = ','
 
 t1 = '0   '
 t1 = '1      '
 t2 = '2         '
+
+
+"""
+GEORG>
+
+USERNAME
+duration
+remaining
+USERNAME
+"""
 
 class TaskSync3(object):
 	"""Fetches tasks from MsProject and Qshot and matches them
@@ -222,12 +232,26 @@ class TaskSync3(object):
 		tm = time.time()
 		log = self._log
 
-		changes = changes or self.changes
-		# Stupid: Since data is passed to this method by the gui, we're actually
-		# getting the grid data dicts. We've just added them to the grid data for
-		# the time being
+		# Magic MsProject columns need to be synced separately,
+		# in a specific order, so weed them out from initial list of
+		# columns to sync - and then sync them at the end in the correct
+		# order (currently ResourceNames, Duration, Remaining, ResourceNames.
+		# We need to sync ResourceNames TWICE, before AND after setting
+		# RemainingWork and Duratuion, to try to stop Project from doing
+		# overly fancy magic shit behind the scenes)
+		changes_all = changes or self.changes
+		magic, changes = {}, []
+		for c in changes_all:
+			if c['ms_key'] in appconfig.MAGIC_COLUMNS:
+				magic.setdefault(k)
+			else:
+				changes.append(c)
+
+		# Stupid: Since data is passed to this method by the gui, we're
+		# actually getting the grid data dicts. We've just added them to
+		# the grid data for the time being
 		# Oh, and this isn't ALWAYS the case - appearently only when doing
-		# Sync Selected. Buggeti Bug
+		# Sync Selected.
 		if all([isinstance(x, dict) for x in changes]):
 			changes = [x['_compare'] for x in changes]
 
@@ -236,71 +260,84 @@ class TaskSync3(object):
 		                  'errors': [],
 		                  'result': None
 		                  }
-		change_entries = self._messages['change_entries']
 
 		self._log.critical('CLEAR_LOG')
 		log.info('Syncing %s change entries to Project' % len(changes))
 
 		for i, entry in enumerate(changes):
-			ms_key = entry.ms_key
-			_DEBUG = {'qshot_task_id': entry.qshot_task_id,
-			          'qs_key': entry.qs_key,
-			          'ms_key': ms_key,
-			          'qshot_task_name': entry.qshot_task_name} # Rollbar
+			self._sync_project_cell(entry)
+			log.debug(self._messages['change_entries'][-1])
 
-##			if entry.qs_key=='days_adjust':
-##				change_entries.append("Cannot sync '{qs_key}' ({qshot_task_name})".format(**_DEBUG))
-##				log.nag('Cannot sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
-##				continue
+		# Okay and NOW, let's deal with the cocksuckers
+		magics = {}
+		for c in magic:
+			c
 
-			if not entry.change:
-				log.nag('No change: {qshot_task_name} - {qs_key}'.format(**_DEBUG))
-				continue
+	def _sync_project_cell(self, entry):
+		log = self._log
+		ms_key = entry.ms_key
+		_DEBUG = {'qshot_task_id': entry.qshot_task_id,
+	              'qs_key': entry.qs_key,
+	              'ms_key': ms_key,
+	              'qshot_task_name': entry.qshot_task_name} # Rollbar
 
-			log.debug('sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
+		##if entry.qs_key=='days_adjust':
+		##	change_entries.append("Cannot sync '{qs_key}' ({qshot_task_name})".format(**_DEBUG))
+		##	log.nag('Cannot sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
+		##	continue
 
-			# Each Compare object holds two resolved values: The current Ms value
-			# and the current Qs value. Each is represented by a ResolveValue
-			# instance, which holds both the Ms and Qs version of the same value -
-			# for example a text string for Ms.ResourceNames and an entity for
-			# Qs.user - or minutes for Ms `worked` values, and number of days for
-			# equivalent Qs values.
+		if not entry.change:
+			log.nag('No change: {qshot_task_name} - {qs_key}'.format(**_DEBUG))
+			return False
 
-			# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
-			# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
-			old_ms_value = (entry.resolved_ms.res_value_ms
-			                if entry.resolved_ms else '')
+		log.debug('sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
 
-			new_ms_value = (entry.resolved_qs.res_value_ms
-			                if entry.resolved_qs else '')
+		# Each Compare object holds two resolved values: The current Ms value
+		# and the current Qs value. Each is represented by a ResolveValue
+		# instance, which holds both the Ms and Qs version of the same value -
+		# for example a text string for Ms.ResourceNames and an entity for
+		# Qs.user - or minutes for Ms `worked` values, and number of days for
+		# equivalent Qs values.
 
-			if isinstance(new_ms_value, float):
-				new_ms_value = round(new_ms_value, ROUND_DIGITS)
+		# When syncing to Ms, we use Compare.resolved_qs.res_value_ms.
+		# When syncing to Qs, we use Compare.resolved_ms.res_value_qs.
+		old_ms_value = (entry.resolved_ms.res_value_ms
+	                    if entry.resolved_ms else '')
 
-			if entry.datatype in ('float','floatstr'):
-				new_ms_value = floatstr(new_ms_value, ndigits=ROUND_DIGITS)
+		new_ms_value = (entry.resolved_qs.res_value_ms
+	                    if entry.resolved_qs else '')
 
-			log.debug(('sync {qshot_task_name} - {qs_key}: {0} > {1}'
-			           .format(old_ms_value, new_ms_value, **_DEBUG)))
+		if isinstance(new_ms_value, float):
+			new_ms_value = round(new_ms_value, ROUND_DIGITS)
 
-			try:
-				setattr(entry.ms_task.obj, ms_key, new_ms_value)
-			except pywintypes.com_error as err:
-				msg = ('\nCONVERSION ERROR: Failed to {action} {ms_key} {qs_key}'
-				       ' to {value} on {name} {uid}\n "{err}"\n'
-				       .format(action='set', ms_key=ms_key, qs_key=entry['qs_key'],
-				               value=new_ms_value, name=entry.qshot_task_name,
-				               uid=entry.ms_task['UniqueId'],
-				               err=err.excepinfo[2]))
-				change_entries.append(msg)
-				log.error(msg)
-				continue
+		if entry.datatype in ('float','floatstr'):
+			new_ms_value = floatstr(new_ms_value, ndigits=ROUND_DIGITS)
 
-			change_entries.append(u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
-		                          .format(entry.qshot_task_name,
-		                                  '%s/%s' % (entry.qs_key, ms_key),
-		                                  new_ms_value, old_ms_value))
-			log.debug(change_entries[-1])
+		log.debug(('sync {qshot_task_name} - {qs_key}: {0} > {1}'
+	               .format(old_ms_value, new_ms_value, **_DEBUG)))
+
+		try:
+			setattr(entry.ms_task.obj, ms_key, new_ms_value)
+		except pywintypes.com_error as err:
+			msg=(("\nCONVERSION ERROR: Failed to {action} {ms_key} ({qs_key})"
+			      " to '{value}' on {name} (UniqueId {uid})\n" +'"{err}"\n'
+			      ).format(action='set',
+			               ms_key=ms_key, qs_key=entry['qs_key'],
+			               value=new_ms_value,
+			               name=entry.qshot_task_name,
+			               uid=entry.ms_task['UniqueId'],
+			               err=repr(err)))
+			self._messages['change_entries'].append(msg)
+			log.error(msg)
+			return False
+
+		self._messages['change_entries'].append(
+		                     u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
+		                     .format(entry.qshot_task_name,
+		                             '%s/%s' % (entry.qs_key, ms_key),
+		                             new_ms_value, old_ms_value))
+		return True
+
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
@@ -425,9 +462,10 @@ class TaskSync3(object):
 MsToQshot = TaskSync3
 
 def floatstr(value, ndigits=1, remove_zero=True, decimal_point=DOT):
-	text = str(round(value, ndigits))
-	if remove_zero and (text.endswith('.0') or text.endswith(',0')):
-		text = str(int(round(value, ndigits)))
+	text = str(round(value, ROUND_DIGITS))
+	##text = str(round(value, ndigits))
+	##if remove_zero and (text.endswith('.0') or text.endswith(',0')):
+	##	text = str(int(round(value, ndigits)))
 	if decimal_point==',':
 		text = text.replace('.',',')
 	else:
@@ -457,7 +495,7 @@ class ResolvedValue(object):
 					value = 0.0
 				else:
 					value = float(value.strip().replace(',','.'))
-			value = round(value, 6)
+			value = round(value, ROUND_DIGITS)
 
 		if qs_key=='usernames':
 			self.res_display_qs = value.shortname

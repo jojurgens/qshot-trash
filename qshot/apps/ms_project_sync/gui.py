@@ -198,9 +198,15 @@ class MsSyncWindow(QtGui.QMainWindow):
 		default if nothing selected.
 		"""
 		#self._log.nag('')
-		columns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
-		if not columns:
-			columns = [x for x in appconfig.COLUMNS if x['enabled']]
+		columns = []
+		slectedColumns = self.toolbar.selectColumnCombo.checkedData()
+		if not slectedColumns:
+			slectedColumns = [x for x in appconfig.COLUMNS if x['enabled']]
+		for col in slectedColumns:
+			if col['code']=='magic':
+				columns.extend([x for x in appconfig.COLUMNS if x['config'].get('magic')])
+			else:
+				columns.append(col['data'])
 		return columns
 
 
@@ -231,20 +237,20 @@ class MsSyncWindow(QtGui.QMainWindow):
 		self._log.info('load')
 		what = self.toolbar.whatCombo.currentText()
 		project, entity_type = what.split(' ') # not in use
-
 		if not what:
 			self.grid.clear()
 			return
+		columns = self.columns()
 
-		if qshot.USERNAME=='jo':
+		if appconfig.DEBUG:
 			# Call MsGuiApp.load, which again calls MsSyncApp.load
 			# Todo: Implement searchText filter so that we can exclude rows
 			# while reading Project?
-			self.data = self.appx.load(entity_type, project, self.columns(), lazy=True)
+			self.data = self.appx.load(entity_type, project, columns, lazy=True)
 		else:
-			msg = ''
+			message = ''
 			try:
-				self.data = self.appx.load(entity_type, project, lazy=True)
+				self.data = self.appx.load(entity_type, project, columns, lazy=True)
 			except msproject.ConnectionError as err:
 				message = 'Could not connect to Microsoft Project. Are you sure the program is running?'
 				return
@@ -595,10 +601,21 @@ class ToolBar(QtGui.QWidget):
 		setTip(self.selectColumnCombo, _TIPS.selectColumnCombo)
 
 		checkBoxData = []
-		for x in appconfig.COLUMNS:
-			bobby = checkBoxCombo2015.Bobby(x)
-			bobby.defaultChecked = x['enabled']
-			checkBoxData.append(bobby)
+		columns = appconfig.COLUMNS[:]
+		columns.insert(0, {'code': 'magic',
+		                   'config': {},
+		                   'datatype': 'floatstr',
+		                   'direction': 'to_ms',
+		                   'enabled': True,
+		                   'ms_key': 'magic',
+		                   'name': 'Magic Columns',
+		                   'qs_key': 'magic',
+		                   'shorttext': 'bid'})
+		for x in columns:
+			if x['config'].get('gui') is not False and not x['config'].get('magic'):
+				bobby = checkBoxCombo2015.Bobby(x)
+				bobby.defaultChecked = x['enabled']
+				checkBoxData.append(bobby)
 		self.selectColumnCombo.addItems(checkBoxData)
 
 		self.w_changesOnly = QtGui.QCheckBox('Changes Only', self)
