@@ -248,10 +248,10 @@ class TaskSync3(object):
 			          'ms_key': ms_key,
 			          'qshot_task_name': entry.qshot_task_name} # Rollbar
 
-			if entry.qs_key=='days_adjust':
-				change_entries.append("Cannot sync '{qs_key}' ({qshot_task_name})".format(**_DEBUG))
-				log.nag('Cannot sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
-				continue
+##			if entry.qs_key=='days_adjust':
+##				change_entries.append("Cannot sync '{qs_key}' ({qshot_task_name})".format(**_DEBUG))
+##				log.nag('Cannot sync {qshot_task_name} - {qs_key}'.format(**_DEBUG))
+##				continue
 
 			if not entry.change:
 				log.nag('No change: {qshot_task_name} - {qs_key}'.format(**_DEBUG))
@@ -660,11 +660,12 @@ class Compare(object):
 				log.nag2(t2+'Resolved qs user: %s > %s' % (qs_value, resolved_qs.res_display_qs))
 			else:
 				self._unresolved['qs_user'].append(qs_value)
-				resolved_ms = ResolveError('entity', ms_key, qs_key, qs_value)
+				resolved_qs = ResolveError('entity', ms_key, qs_key, qs_value)
 				log.debug(t1+'Resolve error - qs user: %s' % qs_value)
 		else:
 			resolved_qs = None
 			log.nag2(t2+'Qs user is None')
+
 		return {'resolved_ms': resolved_ms,
 		        'resolved_qs': resolved_qs}
 

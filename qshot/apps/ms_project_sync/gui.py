@@ -306,7 +306,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 		if selectedOnly:
 			changes = self.grid.selectedData()
 		else:
-			changes = self.grid.selectedData()
+			changes = self.grid.sourceData()
 		change_columns = sorted(set([x['qs_key'] for x in changes]))
 
 		syncColumns = [x.data for x in self.toolbar.selectColumnCombo.checkedData()]
