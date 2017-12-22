@@ -148,11 +148,10 @@ class TaskSync(object):
 		# get_ms_tasks() already
 		# Oh no it totally does
 		for t in self.ms_tasks.values():
-			if not hasattr(t, 'ms_task'):
+			if not hasattr(t, 'qs_task'):
 				orphans_ms.append(t)
 
-
-		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds'\
+		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds (MsTasks without Qshot id already excluded)'\
 		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
 
 		self.log(2, message)

@@ -33,7 +33,7 @@ def _get_stuff(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 		from qshot import api
 		qs_tasks = api.find('Task', projectname=projectname, link_type=link_type)
 		ms_tasks = app.ms.ms_tasks_all
-	return app.ms.ms_tasks_all, qs_tasks
+	return ms_tasks, qs_tasks
 
 def add_qs_task_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 	"""Match tasks by name and assign Qshot id where missing"""
@@ -51,6 +51,7 @@ def add_qs_task_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 			print 'No match', code
 		else:
 			t.qs_id = t.id
+	return mst_none
 
 def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 	ms_tasks, qs_tasks = _get_stuff(projectname, link_type, ms_tasks, qs_tasks)
@@ -64,12 +65,13 @@ def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 		qs_task = qs_taskdict.get(code)
 		if not qs_task:
 			print 'MS ORPHAN', code
-			ms_orphans.append(code)
+			ms_orphans.append((code, t))
 		elif t.qs_id != qs_task.id:
 			print 'MS ID MISMATCH: %s - ms: %s, qs: %s' % (code, t.qs_id, qs_task.id)
-			ms_id_mismatch.append((code, t.qs_id))
+			ms_id_mismatch.append((code, t.qs_id, t))
 			t.qs_id = qs_task.id
-	ms_id_mismatch
+	return ([x[1] for x in sorted(ms_orphans)],
+	        [x[2] for x in sorted(ms_id_mismatch)])
 
 ##def find_duplicates():
 ##	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
@@ -86,9 +88,9 @@ def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 if __name__=='__main__':
 	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
 
-	add_qs_task_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
-	validate_qs_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
-
+	no_task = add_qs_task_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
+	orphans, mismatch = validate_qs_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
+	mismatch
 """
 .\footage\*\shots\*\plate
 .\footage\*\shots\*\plate_5k

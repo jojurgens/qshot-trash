@@ -85,7 +85,7 @@ class MsProject(object):
 				ms_tasks[task_id] = mstask
 				mstask.id = task_id
 
-		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
+		message = 'Found %i MsTasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
 		self.ms_tasks_w_qs_id, self.ms_tasks_no_qs_id, self.ms_tasks_all = ms_tasks, orphans, all_tasks
 

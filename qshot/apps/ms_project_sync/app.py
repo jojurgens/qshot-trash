@@ -136,7 +136,7 @@ class MsSyncApp(_base_class):
 		# Connect to MsProject and read visible rows
 		self.ms = msproject.MsProject(lazy=True)
 		# fixme: Gui options for visible_only, active_only
-		self.ms.load(visible_only=True, active_only=True)
+		self.ms.load(visible_only=True, active_only=active_only)
 
 		# For those Ms rows that have Qshot task id set, fetch corresponding tasks from Qshot
 		#  Fixme: This fails if NO visible tasks have Qshot id
