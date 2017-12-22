@@ -521,6 +521,7 @@ class DebugMenu(QtGui.QMenu):
 		self._log.nag('nag')
 		self._log.debug('debug')
 		self._log.info('info')
+		self._log.important('important')
 		self._log.warn('warn')
 		self._log.error('error')
 		self._log.critical('critical')

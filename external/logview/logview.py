@@ -396,9 +396,14 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterModel, self).__init__(parent)
 		self.tree = parent.tree
-		self.wanted = set([logging.NAG,
-		                   logging.DEBUG, logging.INFO, logging.WARNING,
-				           logging.ERROR, logging.CRITICAL])
+		self.wanted = set([logging.NAG2,
+		                   logging.NAG,
+		                   logging.DEBUG,
+		                   logging.INFO,
+		                   logging.IMPORTANT,
+		                   logging.WARNING,
+				           logging.ERROR,
+		                   logging.CRITICAL])
 
 	def filterAcceptsRow(self, row, pindex):
 		result = True

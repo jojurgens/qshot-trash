@@ -19,11 +19,12 @@ _LEVELS = {
     'ERROR':    logging.ERROR, # 40
     'WARNING':  logging.WARNING, # 30
     'INFO':     logging.INFO, # 20
+    'IMPORTANT':logging.INFO + 5, # 15
     'DEBUG':    logging.DEBUG, # 10
     'NAG':      5,
     'NAG2':     4
     }
-LOGLEVEL = _LEVELS['NAG2']
+LOGLEVEL = _LEVELS['DEBUG']
 
 CUSTOM_LEVELS = {'debugv': 9,
                  'nag': 8,
@@ -31,15 +32,23 @@ CUSTOM_LEVELS = {'debugv': 9,
 
 logging.addLevelName(_LEVELS['NAG'], "NAG")
 logging.addLevelName(_LEVELS['NAG2'], "NAG2")
+logging.addLevelName(_LEVELS['IMPORTANT'], "IMPORTANT")
+
+def important(self, message, *args, **kws):
+	if self.isEnabledFor(_LEVELS['IMPORTANT']):
+		self._log(_LEVELS['IMPORTANT'], message, args, **kws)
 
 def nag(self, message, *args, **kws):
 	if self.isEnabledFor(_LEVELS['NAG']):
 		self._log(_LEVELS['NAG'], message, args, **kws)
+
 def nag2(self, message, *args, **kws):
 	if self.isEnabledFor(_LEVELS['NAG2']):
 		self._log(_LEVELS['NAG'], message, args, **kws)
+
 logging.Logger.nag = nag
 logging.Logger.nag2 = nag2
+logging.Logger.important = important
 
 TIMING_BUILD = []
 TIMING_QUERY = []
@@ -241,6 +250,7 @@ class FakeLogger(object):
 	def critical(self, x): pass
 	def error(self, x): pass
 	def info(self, x): pass
+	def important(self, x): pass
 	def warn(self, x): pass
 	def warning(self, x): pass
 	def nag(self, x): pass
