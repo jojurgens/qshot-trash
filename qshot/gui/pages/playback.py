@@ -31,8 +31,9 @@ _LOGNAME = get_logname(__file__)
 
 
 class PlaybackMixin(object):
-	_debug = register_logger(_LOGNAME+'.PlaybackMixin').debug
-	_signal = register_logger(_LOGNAME+'.PlaybackMixin.signals').warn
+	_log = register_logger(_LOGNAME+'.PlaybackMixin')
+	_debug = _log.debug
+	_signal = _log.nag
 
 	_rvpush_tag = str(int(time.time()))
 

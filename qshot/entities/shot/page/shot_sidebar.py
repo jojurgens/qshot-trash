@@ -43,6 +43,8 @@ class SideBar(sidebar.SideBar):
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
+	_log = loggers.register_logger(_LOGNAME+'SideBar') # oh just clean this shit up, man
+
 	def __init__(self, *args, **kwargs):
 		self._stopMotion = kwargs['config_page']['project'].get('technique') == 'Stop Motion'
 		super(SideBar, self).__init__(*args, **kwargs)

@@ -8,7 +8,7 @@ import qshot.configg.gui as CONFIG2
 
 import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
-_CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
+LOG = qshot.loggers.register_logger(_LOGNAME)
 _PRINT_QUERY_TIMING = qshot.loggers.print_calls['startup']
 
 class CachedQueries(object):
@@ -27,7 +27,13 @@ class CachedQueries(object):
 		self.count('Shot')
 		self.count('Task')
 		self.count('User')
-		_CRITICAL('CACHED QUERIES: %s' % (time.time()-tm))
+
+		tmm = time.time()-tm
+		msg = 'CACHED QUERIES: %s sec' % round(tmm, 3)
+		if tmm > 1: LOG.warn(msg)
+		elif tmm > 0.5: LOG.important(msg)
+		elif tmm > 0.1: LOG.info(msg)
+		else: LOG.debug(msg)
 
 
 	def __getitem__(self, key):
@@ -102,7 +108,7 @@ class CachedQueries(object):
 
 
 def find(filters, extract=True, return_query=False, count_links=True, caller=''):
-	_CRITICAL(unicode(filters))
+	LOG.debug('find - ' + unicode(filters))
 
 	query = m.Project.query().order_by(m.Project.code)
 	filters = filters or {}

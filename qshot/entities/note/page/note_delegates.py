@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 __all__ = ['NoteRowDelegate', 'NoteSummaryDelegate']
 import os
 import qshot
@@ -291,7 +293,7 @@ class NoteSummaryDelegate(NoteRowDelegate):
 			painter.drawText(rightTextStart, y,
 				             rightTextOffset-2, 20,
 				             Qt.AlignRight|Qt.AlignTop,
-				             str(rowdata['author']))
+				             unicode(rowdata['author']))
 		return
 
 ##		#if rowdata['status']!='rdy':

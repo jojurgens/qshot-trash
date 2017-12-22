@@ -74,7 +74,7 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
 
 	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):
@@ -234,7 +234,7 @@ class EntityPage_Gui(object):
 	@qshot.catch_errors
 	def build(self, subtabNameHack=None):
 		tm = ttm()
-		self.__log.critical('Build %sPage' % self.page_type)
+		self.__log.important('Build %sPage' % self.page_type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
 		self.main_layoutX.setSpacing(0)
@@ -276,7 +276,7 @@ class EntityPage_Gui(object):
 			self._build_details_tab()
 
 		self._hide_stuff()
-		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self.__log.important('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 ##		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
 
 

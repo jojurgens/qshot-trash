@@ -36,13 +36,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        }
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	_log = register_logger(_LOGNAME+'.Page')
+	__debug = _log.debug
 
 	def __init__(self, parent, projectname, **kwargs):
-		self.__critical('%s.__init__()' % self.__class__.__name__)
+		self._log.info('%s page' % self.__class__.__name__)
 
 		# a whole bunch of stuff that should be deprecated
 		self._override_modules = {} # NOT IN USE, but it should befor project specific pages perhaps

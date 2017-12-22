@@ -118,7 +118,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.APP = 0
 			self._app_id = App.__id__
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		self.__debug('START')
+		self.__debug('CLEAR_LOG')
 		qshot.qt.set_windows_app_id('Qshot')
 
 		# parts_of_gui_hidden - used by self._hideThings();

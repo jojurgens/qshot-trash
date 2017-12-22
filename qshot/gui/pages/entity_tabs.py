@@ -186,9 +186,9 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 
 
 class EntityTabWidget(TearOffableTabWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
-	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
-	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
+	__log = loggers.register_logger(_LOGNAME+'.EntityTabWidget')
+	__debug = __log.debug
+	__info  = __log.info
 
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list)
 
@@ -260,18 +260,24 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
+		tm = time.time()
 		ADD_TAB = self.addTab
 		projectname = self.config_page['projectname']
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
 		                 'Assetfile', 'Movie', 'Version'):
-			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
 						qicons.filetypes.folders.folder_grey.getQIcon(),
 						"File Browser")
-			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
+
+		tmm = time.time()-tm
+		msg = 'LOAD EXPLORER: %s sec' % round(tmm, 3)
+		if tmm > 1: self.__log.warn(msg)
+		elif tmm > 0.5: self.__log.important(msg)
+		elif tmm > 0.1: self.__log.info(msg)
+		else: self.__log.debug(msg)
 
 		# Shot > Take/Shotcards
 		# add takes last, easy to confuse with versions

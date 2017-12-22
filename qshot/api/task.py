@@ -592,7 +592,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		                 caller = '\napi.task.task.find.CachedQueries')
 	tm = round(time.time()-tm, 3)
 	if tm > 0.2:
-		LOG.warn('get_users_per_step() took %s seconds' % tm)
+		LOG.important('get_users_per_step() took %s seconds' % tm)
 
 	for r in result:
 		r['entity_type'] = entity_type

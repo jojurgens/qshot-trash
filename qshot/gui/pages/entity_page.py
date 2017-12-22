@@ -136,7 +136,6 @@ _DEFAULT_CLASSES = {
 }
 
 
-
 class EntityPage(entity_page_gui.EntityPage_Gui):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 	_loadlog = _loggers.LOADLOG
@@ -166,7 +165,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	             is_subtab = False,
 	             **swallow):
 		tm = ttm()
-		self.__log.critical('%s.__init__()' % self.__class__.__name__)
+		self.__log.info('%s.__init__' % self.__class__.__name__)
 		self.DICT = self.__dict__
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -569,7 +568,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, caller='EntityPage', **kwargs):
-		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.__log.important("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		# Not in use anywhere:
 		## self.CONTROLLER.signal_load_called.emit(self, filters or {})
 		self._current_filters = filters
