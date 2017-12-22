@@ -611,6 +611,10 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	return text
 
 def seconds_to_string(seconds):
+	if not seconds:
+		return ' sec'
+	elif seconds < 0:
+		return 'Below zero error'
 	def mss(ms):
 		digits = range(len(ms))
 		digits.reverse()

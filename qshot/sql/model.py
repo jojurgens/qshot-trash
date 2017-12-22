@@ -967,6 +967,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def seconds(self):
+		#if self.cut_duration < 0:
+		#	return 'ERROR'
 		if self.cut_duration not in (None, '') and self.project:
 			fps = self.project.fps or qshot.constants.FPS_DEFAULT
 			import qshot.lib.helpers as h
