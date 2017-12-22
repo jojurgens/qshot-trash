@@ -258,9 +258,16 @@ class TaskSync(object):
 
 		for i, entry in enumerate(changes):
 			self._sync_project_cell(entry)
-			log.debug(self._messages['change_entries'][-1])
+			if (entry.qs_key == 'status' \
+			    and entry.qs.qs_value in ('fin','apr')\
+			    and entry.ms_task.Active is True):
+				#log.debug('set %s - Active: No' % entry.qshot_task_name)
+				#entry.ms_task.Active = False
+				self._do_set_ms_attr(entry, 'Active', True, False)
 
-		# Okay and NOW, let's deal with the cocksuckers
+		#	log.debug(self._messages['change_entries'][-1])
+
+		# Okay and NOW, let's deal with the magic columns
 		magics = {}
 		for task_id, changes in magic.items():
 			self._sync_magic_columns(changes)
@@ -319,6 +326,7 @@ class TaskSync(object):
 		elif RESET_DURATION:
 			# We've set the user, so even though duration/remaining haven't
 			# changed, reset them to previous value, just to be on the safe side.
+			# Set the value directly, since we don't want it to be included in the log (stupid?)
 			ms_task.Duration = duration_value
 			ms_task.RemainingWork = duration_value
 
@@ -369,26 +377,31 @@ class TaskSync(object):
 		log.debug(('sync {qshot_task_name} - {qs_key}: {0} > {1}'
 	               .format(old_ms_value, new_ms_value, **_DEBUG)))
 
+		return self._do_set_ms_attr(entry, ms_key, old_ms_value, new_ms_value)
+
+	def _do_set_ms_attr(self, entry, ms_key, old_ms_value, new_ms_value):
 		try:
 			setattr(entry.ms_task.obj, ms_key, new_ms_value)
 		except pywintypes.com_error as err:
 			msg=(("\nCONVERSION ERROR: Failed to {action} {ms_key} ({qs_key})"
-			      " to '{value}' on {name} (UniqueId {uid})\n" +'"{err}"\n'
-			      ).format(action='set',
-			               ms_key=ms_key, qs_key=entry['qs_key'],
-			               value=new_ms_value,
-			               name=entry.qshot_task_name,
-			               uid=entry.ms_task['UniqueId'],
-			               err=repr(err)))
+		          " to '{value}' on {name} (UniqueId {uid})\n" +'"{err}"\n'
+		          ).format(action = 'set',
+		                   ms_key = ms_key,
+			               qs_key = entry.qs_key,
+		                   value = new_ms_value,
+		                   name = entry.qshot_task_name,
+		                   uid = entry.ms_task['UniqueId'],
+		                   err = repr(err)))
 			self._messages['change_entries'].append(msg)
-			log.error(msg)
+			self._log.error(msg)
 			return False
 
-		self._messages['change_entries'].append(
-		                     u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
-		                     .format(entry.qshot_task_name,
-		                             '%s/%s' % (entry.qs_key, ms_key),
-		                             new_ms_value, old_ms_value))
+		message = (u"set ms value: {0:<20} {1:<20} = {2} (was {3})" \
+		           .format(entry.qshot_task_name,
+		                   '%s/%s' % (entry.qs_key, ms_key),
+		                   new_ms_value, old_ms_value))
+		self._messages['change_entries'].append(message)
+		self._log.info(message)
 		return True
 
 
