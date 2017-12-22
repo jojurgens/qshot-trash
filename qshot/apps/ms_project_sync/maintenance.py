@@ -51,9 +51,6 @@ def add_qs_task_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 			print 'No match', code
 		else:
 			t.qs_id = t.id
-#joju1
-##if __name__=='__main__':
-##	add_qs_task_id('kutoppen', 'Asset')
 
 def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 	ms_tasks, qs_tasks = _get_stuff(projectname, link_type, ms_tasks, qs_tasks)
@@ -74,8 +71,23 @@ def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 			t.qs_id = qs_task.id
 	ms_id_mismatch
 
+##def find_duplicates():
+##	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
+##	ms_tasks_dict = {}
+##	for t in ms_tasks:
+##		qs_id = t.qs_id
+##		ms_tasks_dict.setdefault(qs_id, [])
+##		ms_tasks_dict[qs_id].append(t)
+##	dupes = [x for x in ms_tasks_dict.values() if len(x)>1]
+##	for dupe_set in dupes:
+##		for d in dupe_set:
+##			d.Text5='dupe'
+
 if __name__=='__main__':
-	validate_qs_id('kutoppen', 'Asset')
+	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
+
+	add_qs_task_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
+	validate_qs_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
 
 """
 .\footage\*\shots\*\plate
