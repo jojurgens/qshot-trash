@@ -577,6 +577,14 @@ class ToolBar(QtGui.QWidget):
 		items = ['kutoppen Asset', 'elias Asset', '', 'knutsen Shot',
                  'knutsen Asset', 'aukrust_maaneferd Asset', 'aukrust_maaneferd Shot']
 
+		self.reloadButton = qtw2.PushButton(self, 'Compare',
+		                                    icon = qicons.actions.sync.QIcon,
+		                                    flat = True,
+		                                    tip = _TIPS.reload,
+		                                    parentLayout = layout,
+		                                    styleSheet = colorconf.greyButtonStyle(size='medium'),
+		                                    clicked = self.load)
+
 		self.whatCombo =  \
 		    qtw2.Combo(self, items=items,
 		               objectName='sdkjskdjskjd',
@@ -584,14 +592,6 @@ class ToolBar(QtGui.QWidget):
 		               visible=False,
 		               tip=_TIPS.setWhatCombo,
 		               currentIndexChanged = self.load)
-
-		self.reloadButton =  \
-		    qtw2.PushButton(self, '',
-		                    icon = ima.icon('reload'),
-		                    flat = True,
-		                    tip = _TIPS.reload,
-		                    parentLayout = layout,
-		                    clicked = self.load)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
 		self.selectColumnCombo = checkBoxCombo2015.setup(self, None)
@@ -623,8 +623,8 @@ class ToolBar(QtGui.QWidget):
 		self.w_changesOnly.setChecked(True)
 		layout.addWidget(self.w_changesOnly)
 
-		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-				                         QtGui.QSizePolicy.Minimum))
+##		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+##				                         QtGui.QSizePolicy.Minimum))
 
 		self._debugButtons = {'log': debug.build_debug_button('log', self, layout)}
 		if qshot.DEV:
@@ -636,6 +636,7 @@ class ToolBar(QtGui.QWidget):
 
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                         QtGui.QSizePolicy.Minimum))
+
 		self._directionButtons(layout)
 
 		self.qsToMsButton = \
@@ -705,7 +706,7 @@ class _TIPS:
 	sync_to_qs   = ("Sync all visible rows <i>from</i> Ms Project <i>to</i> Qshot.\n"
 		            "To only sync specific rows, right click them.")
 	setWhatCombo = 'This is completely useless. Syncing currently only works with Kutoppen'
-	reload       = 'Reload data from MsProject'
+	reload       = 'Load data from MsProject and Qshot and find differences'
 	selectColumnCombo  = 'Limit which columns are shown. Only selected columns will be synced'
 
 

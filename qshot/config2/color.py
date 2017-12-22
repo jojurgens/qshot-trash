@@ -136,7 +136,7 @@ BUTTON_CSS['blueButton'] = BUTTON_CSS['blue']
 BUTTON_CSS['greyButton'] = BUTTON_CSS['grey']
 
 
-def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
+def buttonStyle(what='', radius=2, padding=4, paddingSide=6, color=80):
 	BUTTSTYLE = ("""
         QPushButton {{
         	padding-top: {padding}px;
@@ -165,6 +165,58 @@ def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
         	right:21px;
         }}""".format(**locals()))
 	return BUTTSTYLE
+
+
+def greyButtonStyle(size='', radius=4, 
+                    padding=None,
+                    background_color=100, background_color_hover=None, background_color_press=None):
+	"""Quick hack to construct the stylesheet for a button. Don't expect this to work too well"""
+	hover_color = css_color(background_color_hover or background_color + 10)
+	press_color = css_color(background_color_press or background_color + 20)
+	background_color = css_color(background_color)
+
+	if size=='medium':
+		padding = [10,10,7,7]
+	elif not padding:
+		padding = [7,7,4,4]
+
+	#padding_left = padding_left or (padding_sides or padding)
+	#padding_right = padding_right or (padding_sides or padding)
+	#padding_top = padding_top or  padding
+	#padding_bottom = padding_bottom or  padding
+
+	BUTTSTYLE = ("""
+        QPushButton {{
+        	padding-left: {padding[0]}px;
+        	padding-right: {padding[1]}px;
+        	padding-top: {padding[2]}px;
+        	padding-bottom: {padding[3]}px;
+        	font-size:11px;
+        	background: {background_color};
+        	color: #FFF;
+	        border: 1px solid rgb(20,20,20);
+        	border-radius: {radius}px;
+         }}
+        QPushButton::hover {{
+        	background: {hover_color};
+         }}
+        QPushButton::pressed {{
+        	background: {press_color};
+         }}
+        QPushButton::menu-indicator {{
+        	subcontrol-origin: padding;
+        	subcontrol-position: right center;
+        	left:21px;
+        	right:21px;
+        }}""".format(**locals()))
+	return BUTTSTYLE
+
+if __name__=='__main__':
+	print('DEFAULT')
+	print(greyButtonStyle())
+	print('\nMEDIUM')
+	print(greyButtonStyle(size='medium'))
+
 
 
 
