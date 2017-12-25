@@ -26,6 +26,7 @@ except:
 if not hasattr(logging,'NAG'):
 	logging.NAG = qshot.loggers._LEVELS['NAG']
 	logging.NAG2 = qshot.loggers._LEVELS['NAG2']
+	logging.IMPORTANT = qshot.loggers._LEVELS['IMPORTANT']
 
 import qshot.qt
 
@@ -53,6 +54,7 @@ class LogRecordModel(logview.LogRecordModel):
 	foreground_map = {
 		logging.NAG: QtGui.QColor(100, 100, 100),
 		logging.NAG2: QtGui.QColor(180, 180, 180),
+		logging.IMPORTANT: QtGui.QColor(255, 255, 255),
 		logging.WARNING: QtGui.QColor(255, 0, 0),
 		logging.ERROR: QtGui.QColor(255, 0, 0),
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
@@ -64,6 +66,7 @@ class LogRecordModel(logview.LogRecordModel):
 		logging.ERROR: QtGui.QColor(255, 192, 192),
 		logging.WARNING: QtGui.QColor(255, 255, 192),
 		logging.INFO: QtGui.QColor(199, 231, 249),
+		logging.IMPORTANT: QtGui.QColor('green'),
 		#logging.DEBUG: QtGui.QColor(199, 231, 249),
 		logging.DEBUG: QtGui.QColor(250, 250, 250),
 		logging.NAG: QtGui.QColor(240, 240, 240),

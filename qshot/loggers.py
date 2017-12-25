@@ -41,6 +41,7 @@ _LEVELS = {
     'CRITICAL': logging.CRITICAL, # 50
     'ERROR':    logging.ERROR, # 40
     'WARNING':  logging.WARNING, # 30
+    'IMPORTANT':logging.INFO + 5, # 15
     'INFO':     logging.INFO, # 20
     'DEBUG':    logging.DEBUG, # 10
     'NAG':      5,
@@ -54,15 +55,23 @@ CUSTOM_LEVELS = {'debugv': 9,
 
 logging.addLevelName(_LEVELS['NAG'], "NAG")
 logging.addLevelName(_LEVELS['NAG2'], "NAG2")
+logging.addLevelName(_LEVELS['IMPORTANT'], "IMPORTANT")
 
 def nag(self, message, *args, **kws):
 	if self.isEnabledFor(_LEVELS['NAG']):
 		self._log(_LEVELS['NAG'], message, args, **kws)
+
 def nag2(self, message, *args, **kws):
 	if self.isEnabledFor(_LEVELS['NAG2']):
 		self._log(_LEVELS['NAG'], message, args, **kws)
+
+def important(self, message, *args, **kws):
+	if self.isEnabledFor(_LEVELS['IMPORTANT']):
+		self._log(_LEVELS['IMPORTANT'], message, args, **kws)
+
 logging.Logger.nag = nag
 logging.Logger.nag2 = nag2
+logging.Logger.important = important
 
 DEFAULT = False
 THREADS = True
@@ -192,6 +201,7 @@ class FakeLogger(object):
 	def critical(self, x): pass
 	def error(self, x): pass
 	def info(self, x): pass
+	def important(self, x): pass
 	def warn(self, x): pass
 	def warning(self, x): pass
 	def nag(self, x): pass
@@ -232,6 +242,7 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 
 	if log_to_stdout:
 		handler = logging.StreamHandler(sys.stdout)
+		handler.setLevel(LOGLEVEL) # set it to debug or nag?
 		formatter = logging.Formatter('PRINTFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
 	else:
 		handler = logging.handlers.SocketHandler('localhost', 9020)

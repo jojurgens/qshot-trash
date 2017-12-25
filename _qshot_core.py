@@ -235,7 +235,7 @@ class Application(object):
 		self.api = ApiConnector(self)
 		# Let's see what happens if we delay this
 		self.api = ApiConnector(self)
-		#self.project = self._startup_get_project(projectname)
+		self.project = self._startup_get_project(projectname or 'kutoppen') # 2.7 merge
 
 		self.context = None
 		self.cache = Cache(self)

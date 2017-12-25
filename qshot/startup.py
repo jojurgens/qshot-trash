@@ -424,14 +424,27 @@ def _update_session_info(column, value):
 
 
 def check_drive_mapping(mainWindow): # qvisten specific
-	if not os.path.exists('S:/pipeline'):
+	import socket
+	missing = []
+	import qshot
+	check_drives = ('S:/','G:/','N:/','P:/')
+	if qshot.LOCATION=='grini':
+		check_drives = ('S:/','G:/','N:/')
+	if socket.gethostname()=='joju': # testing at home
+		check_drives = ('S:/','N:/')
+	for drive in check_drives:
+		if not os.path.exists(drive):
+			missing.append(drive)
+	if missing:
+		message = (('Could not connect to some drives (%s). This will make parts of '
+		           'Qshot fail, including Rv playback.\n\n'
+		           'Please go to My Computer in Windows Explorer and double click '
+		           'all drives that have a red cross on them.\n\n'
+		           'If you can\'t connect to the drives, try to restart your computer -  '
+		           'then send a mail to it@qvisten.no if it still doesn\'t work.')\
+		           % (' '.join(missing)))
 		from qshot.qt import QtGui
-		QtGui.QMessageBox.critical(mainWindow, 'Error',
-		            ('Could not connect to the S drive.<br><br>'
-		             '<b>Please double click the S drive in Windows to connect to it.</b><br><br>'
-		             'If you can\'t get in, try to restart your computer, then '
-		             'send a mail to it@qvisten.no if it still doesn\'t work.'),
-		            QtGui.QMessageBox.Ok)
+		QtGui.QMessageBox.critical(mainWindow, 'Error', message, QtGui.QMessageBox.Ok)
 
 
 if __name__=='__main__':

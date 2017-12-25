@@ -193,11 +193,14 @@ if 1:
 	             projectpaths=None, change_shot=True, step='', caller=''):
 		if projectpaths:
 			raise Exception('projectpaths fuck you')
-		if projectname=='solan3':
-			return
-		if projectname in ('solan2','hakkebakke'):
-			path = set_shot_solan2(self, what, data, projectname, seqname, shotname,
-			                       projectpaths, change_shot, step, caller)
+
+		# Oh my GOD:
+		##if projectname=='solan3':
+		##	return
+
+		if projectname in ('solan2','solan3','hakkebakke'): #if data[0]['project']['technique'] == 'Stop Motion':
+			path = set_shot_sm(self, what, data, projectname, seqname, shotname,
+			                   projectpaths, change_shot, step, caller)
 			do_set_folder_refactoring(self, path)
 			return path
 		else:
@@ -439,6 +442,10 @@ class GetShotPath(object):
 			# difference between dragon paths and normal paths keys, damnit
 			if VATT == 'shot_dir':
 				VATT = 'shotdir'
+			if VATT == 'seq_dir':
+				VATT = 'seqdir'
+			if VATT == 'comp_dir':
+				VATT = 'compdir'
 
 		if VATT=='animdir' and data[0]['project']['project_type']=='Commercial':
 			# use dbconfig for this: Whether shit is seq or shot based
@@ -454,9 +461,11 @@ class GetShotPath(object):
 				path = Path(drives.feature+'solan2_animatic2/footage/%s'%shotname)
 
 		# more and more hacking shit
-		if step=='sim':
+		if step=='plate_root':
+			path = prpaths.get('shot')+'/plate'
+		elif step=='sim':
 			path = prpaths.get('animdir')+'/cache'
-		if step=='edit':
+		elif step=='edit':
 			path = prpaths.get('editorial')
 		elif step=='vfx':
 			path = prpaths.get('shotdir')+'/vfx'
@@ -467,7 +476,7 @@ class GetShotPath(object):
 		self.VATT = VATT
 
 if 1:
-	def set_shot_solan2(self, VATT, data, projectname='', seqname='', shotname='',
+	def set_shot_sm(self, VATT, data, projectname='', seqname='', shotname='',
 	                    projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(VATT)
 		import qshot.programs.dragon.paths

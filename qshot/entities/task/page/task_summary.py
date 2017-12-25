@@ -218,12 +218,14 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		        #'overdueTextColor':   QtGui.QColor(250,70,70),
 		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
 		        'overduePen':         QtGui.QPen(QtGui.QColor(255,80,80)),
+				'overdueFinalPen':    QtGui.QPen(QtGui.QColor(220,50,50)),
 		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen')),
 		    },
 		    'darkbg': {
 		        'grey':               QtGui.QColor(180,180,180),
 		        'text':               QtGui.QColor(220,220,220),
 		        'overdueTextColor':   QtGui.QColor(250,70,70),
+				'overdueFinalPen':    QtGui.QPen(QtGui.QColor(220,50,50)),
 		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
 		        'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
 		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))
@@ -598,6 +600,15 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				else:
 					bid_text += '\nResult: {0:.1f}'.format(result)
 
+			# 2.7 merge
+			"""
+			if task['remaining'] < 0:
+				if task['status'] not in ('apr','wish','fin'):
+					pen = self._overduePen
+				else:
+					self._overdueFinalPen = QtGui.QPen(QtGui.QColor(200,100,100))
+					pen = self._overdueFinalPen
+			"""		
 			if task['remaining'] < 0 and task['status'] not in ('apr','wish','fin'):
 				pen = TEXTCOLORS['overduePen']
 

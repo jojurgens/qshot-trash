@@ -72,12 +72,13 @@ class ToolBar(tb3.ToolBar):
 		                                     clicked=self.launchGoogle,
 		                                     objectName='googButton',
 		                                     tip='Load Google page')
+		self.googButton.hide()
 
-		self.syncButton = qtw.FlatHoverButt2(self, '',
-		                                     icon=qicons.actions.sync.QIcon,
-		                                     clicked=self.syncGoogle,
-		                                     objectName='googButton',
-		                                     tip='Sync with Google (requires a few extra Python modules - talk to Jo if it doesnt work')
+##		self.syncButton = qtw.FlatHoverButt2(self, '',
+##		                                     icon=qicons.actions.sync.QIcon,
+##		                                     clicked=self.syncGoogle,
+##		                                     objectName='googButton',
+##		                                     tip='Sync with Google (requires a few extra Python modules - talk to Jo if it doesnt work')
 
 		##wrapWidgetInWidget(self, [QtGui.QLabel(''), self.googButton], self.mainLayout)
 		##wrapWidgetInWidget(self, [QtGui.QLabel(''), self.syncButton], self.mainLayout)

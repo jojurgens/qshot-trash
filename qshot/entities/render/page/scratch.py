@@ -5,8 +5,11 @@ import database_config
 import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
+import qshot.loggers as _loggers
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 def load(self, entities, filters=None):
+	LOG.info('Load renders %s')
 	filters = filters or {}
 	if filters.get('limit_shots'):
 		entities = entities[:filters['limit_shots']]

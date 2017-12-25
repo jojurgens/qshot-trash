@@ -97,10 +97,10 @@ class ConfigMenu(QtGui.QMenu):
 	signal_command = QtCore.Signal(str, object)
 
 
-	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
+	_log = register_logger(_LOGNAME+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):
-		self.__debug('')
+		self._log.debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu')
@@ -112,11 +112,11 @@ class ConfigMenu(QtGui.QMenu):
 
 
 	def qsettings(self):
-		self.__debug('')
+		self._log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 
 	def get_settings(self):
-		self.__debug('')
+		self._log.debug('')
 		if not self._app_id:
 			return
 		qsettings = QtCore.QSettings(*self._app_id)
@@ -129,12 +129,12 @@ class ConfigMenu(QtGui.QMenu):
 	settings = get_settings
 
 	def show_logwindow(self, *x):
-		self.__debug('')
+		self._log.debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
 
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		settings = self.get_settings()
 		"""
 		import socket
@@ -192,7 +192,7 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		for prj in ('elias','solan3','knerten4'): # dbconfig
+		for prj in ('kutoppen','solan3'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           lambda x, p=prj: self.signal_show_task_history.emit(p))
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
@@ -289,11 +289,11 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-9731')
 
 	def _emit_restore_defaults(self):
-		self.__debug('')
+		self._log.debug('')
 		self.signal_restore_defaults.emit()
 
 	def _emit_save_settings(self):
-		self.__debug('')
+		self._log.debug('')
 		self.signal_save_settings.emit()
 
 	def resize_window(self, width, height):
@@ -355,8 +355,7 @@ def show_junior(window):
 
 
 class DebugMenu(QtGui.QMenu):
-	# This stupid menu MUST be parented to ConfigMenu, or a couple of things won't
-	# work (signals, etc). Will refactor this eventually
+	_log = register_logger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, parent, APPX):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -528,10 +527,15 @@ class _DebugMenuActions(object):
 			qshot.lib.debug.show_stacktrace(self.menu, err)
 
 	def addWidgetToolTips(self):
-		try:
-			qth.addWidgetToolTips(self.mainWindow())
-		except:
-			qth.addWidgetToolTips(self.parent)
+		self._log.nag2('nag2')
+		self._log.nag('nag')
+		self._log.debug('debug')
+		self._log.info('info')
+		self._log.important('important')
+		self._log.warn('warn')
+		self._log.error('error')
+		self._log.critical('critical')
+		qth.addWidgetToolTips(self.parent().parent())
 
 ##	def findByAddress(self):
 ##		w = qth.findByAddress(self.parent().parent())

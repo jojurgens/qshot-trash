@@ -613,7 +613,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	if parent.projectname=='solan3':
 		import qshot.api.task as api_task
 		for step in ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
-		             'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'):
+		             'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim', 'comp', 'textless'):
 			for child in children:
 				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
 				api_task.create(child.duplicate, step=step, status=status, commit=False)

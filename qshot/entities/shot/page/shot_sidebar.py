@@ -72,8 +72,10 @@ class SideBarGui(sidebar.SideBarGui):
 			scratch.elias_boxes(DADDY, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(DADDY, boxes) # easier merge to 3.0
+		elif self.config_page['projectname']=='kutoppen':
+			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
-		if not self.config_page['stopMotion']:
+		if self.config_page['projectname'] in ('elias','kutoppen'):
 			boxes.qube = ('qube', 'Qube (beta)')
 
 		boxes.tasks = ('tasks', 'Tasks')
@@ -251,6 +253,7 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		super(_Box_ShotData, self).build()
 
 		# Text search combo/lineEdit
+		## if self._projectname != 'kutoppen':
 		self._buildTextSearchWidget()
 		self.mainLayout.addWidget(Separator(self))
 
@@ -285,7 +288,9 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
-		if self.config_page['projectname']=='elias':
+		if self.config_page['projectname']=='kutoppen':
+			entries = []
+		elif self.config_page['projectname']=='elias':
 			filterRowConfigs =  [
 				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
 			     'values': self.dconfig.PUPPETS2 }]

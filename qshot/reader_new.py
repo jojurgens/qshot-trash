@@ -274,6 +274,18 @@ def find_shots(conditions = None,
 
 		entity['audio_offset_frames'] = entity['audio_offset'] # do we neeed this?
 
+		# 2.7
+		##if 'seconds' not in data:
+		##	# sec2str is deprecated because microseconds with leading zeroes come
+		##	# out wrong. For example, 6.041 seconds is returned as 6.41.
+		##	# Also, seconds are already converted by model.Shot.seconds property,
+		##	# so in Qshot 2 it will already have been set. Needs to be implemented in 3.0
+		##	if data['cut_duration'] in (None, ''):
+		##		data['seconds'] = ''
+		##	else:
+		##		data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
+
+
 		if entity['cut_duration'] in (None, ''):
 			entity['seconds'] = ''
 		else:

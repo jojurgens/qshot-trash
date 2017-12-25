@@ -538,6 +538,9 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 
 def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	"""
+	This function is **deprecated** - use `seconds_to_string`. It has a filthy bug
+	whereby microseconds with leading zeroes come out wrong. For example,
+	6.041 seconds is returned as 6.41.
     Convert a float representing seconds to string. ::
 
       >>> sec2str(5000)
@@ -546,8 +549,6 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
       '1 hr, 23 min, 20 sec'
       >>> sec2str(5000, pretty=False)
       '01:23:20'
-    '''
-    '''
 
     This is the same as: ::
 
@@ -560,7 +561,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	if isinstance(t, (int, long)):
 		t = float(t)
 
-	if t<10 and microseconds is None:
+	if t < 10 and microseconds is None:
 		microseconds = True
 
 	if not shortname:
@@ -568,9 +569,9 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	else:
 		names = ['hr', 'min', 'sec', 'ms']
 
-	if t<0.001 and t>0.0001:
+	if t < 0.001 and t > 0.0001:
 		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
-	if t<0.0001:
+	if t < 0.0001:
 		return pretty and '0.0 %s b' % names[2] or '00:00:00'
 	#prinxt t
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
@@ -612,9 +613,62 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 
 	return text
 
+def seconds_to_string(seconds):
+	if not seconds:
+		return ' sec'
+	elif seconds < 0:
+		return 'Below zero error'
+	def mss(ms):
+		digits = range(len(ms))
+		digits.reverse()
+		for i in digits:
+			if ms[:i]=='0'*i:
+				return ms[:i+1]
+	import datetime as dt
+	delta = dt.timedelta(seconds=seconds)
+	h, m, s = str(delta).split(':')
+	if '.' in s:
+		s, ms = s.split('.')
+	else:
+		ms = 0
+	h,m,s = map(int, (h,m,s))
 
-##prinxt sec2str(1324.0 / 24, shortname=True, decimals=1)
-##prinxt sec2str(11324.0 / 24, shortname=True, decimals=1)
+	if not h and not m and int(s) < 60 and ms:
+		if not s:
+			return '0.%s sec' % mss(ms)
+		elif ms[0] != '0': # ignore less that :01 microseconds
+			return '%i.%s sec' % (s, mss(ms))
+		else:
+			return '%i sec' % s
+	if not h:
+		if m and s:
+			return '%i min, %i sec' % (m,s)
+		elif m:
+			return '%i min' % m
+		elif s:
+			return '%i sec' % s
+		else:
+			return 'error #934849'
+	if h:
+		hr_text = 'hours' if h>1 else 'hour'
+		if m:
+			return '%i %s, %i min' % (h, hr_text, m)
+		else:
+			return '%i %s' % (h, hr_text)
+	return '0 sec'
+
+
+if __name__=='__main__':
+	for frames in (1, 12, 23, 24, 25, 26, 27, 47, 48, 49, 143, 144, 145, 146,
+	               1439, 1440, 1443, 1465, 1500, 3000,
+	               80000, 86399, 86400, 87900):
+		seconds = float(frames) / 24
+		result1 = sec2str(seconds)
+		result2 = seconds_to_string(seconds)
+##		print '{frames:>5} fr - {sec:>5} sec - old:{result1:>25} - new:{result2:>15} ({frames})'\
+##		      .format(sec=round(seconds, 2), **locals())
+		print '{result2:>15}  {frames:>5} fr, {sec:>5} sec'\
+		      .format(sec=round(seconds, 2), **locals())
 
 
 def days_in_month(year=None, month=None, offset=0):

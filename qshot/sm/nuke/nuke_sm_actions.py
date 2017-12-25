@@ -206,6 +206,11 @@ class NukeActions(QtCore.QObject):
 						lambda x, args=args: _open_commands('startfile', **args),
 						icon = icon)
 
+		qth.makeAction(parentMenu, 'Copy File path',
+	        lambda *x: self.copyFolderPath(files),
+	        icon = qicons.actions.paste.QIcon)
+
+
 	def _createAndLaunch(self, parentMenu, step, **args):
 ##		reply = QtGui.QMessageBox.question(parentMenu,
 ##	                            'File does not exist',
@@ -223,6 +228,10 @@ class NukeActions(QtCore.QObject):
 
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])
+
+	def copyFolderPath(self, files):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(files[-1])
 
 
 	def load_footage(self):

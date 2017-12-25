@@ -156,6 +156,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 
+
+		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		#self.set_colors()
 		#self.set_tool_tip()

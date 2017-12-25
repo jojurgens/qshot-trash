@@ -137,10 +137,10 @@ tpl['output_anim']        = Entry('self.shotdir / output_anim', 'render')
 
 # The new Kutoppen folder structure
 tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'render')
-tpl['output_comp']        = Entry('self.output / comp/SEQ/shots/SHOT', 'render')
+tpl['output_comp']        = Entry('self.shotdir/output_comp', 'render')
 tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'render')
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'shot')
-#tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\elias\footage\SEQ\shots\SHOT\output_render', 'shot')
+tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'shot') # kutoppen hack
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'render')
 
@@ -154,6 +154,7 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 ##tpl['image_sequence_anim']     = tpl['image_sequence_block']
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
+tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'render')
 tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')

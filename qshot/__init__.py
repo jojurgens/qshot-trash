@@ -284,6 +284,11 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	module = None
 	shitdir = ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
+
+	# Eh.. tried changing repr to . separator instead of /
+	##module_name = ROOT_PACKAGE.split('qshot')[-1].replace('/','.').replace('\\','.')
+	##module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
+
 	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
@@ -569,7 +574,9 @@ def _extract_thumbnail(entity, sql=False):
 
 		if not data:
 			text = entity['_thumbnail']
-			if text.startswith('{') and text.endswith('}'):
+			if text in ('',None,'None'):
+				return {}
+			elif text.startswith('{') and text.endswith('}'):
 				data = eval(text)
 			elif text not in ('','None'):
 				raise Exception('thumbnail')
