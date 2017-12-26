@@ -442,7 +442,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __load(): pass
 
 	def _doLoadForm(self, note):
-		self.log.info(u"_doLoadForm: '%s'" % note['code']) # note['STR']
+		self.log.info(u"_doLoadForm: '%s'" % note['code'])
 		# hide email button
 		self.gui._row7_sendMail.hide()
 
@@ -603,6 +603,20 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def add_note(self):
 		self.log.debug('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
+		cntx = self.NoteApp.context
+		if cntx.entity_type in ('Version', 'Assetfile'):
+			combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
+			entity_step = (cntx.entity['step'].lower()
+			               if cntx.entity_type=='Version'
+			               else cntx.entity['type'].lower())
+			if entity_step=='rendertest':
+				# qvisten hack
+				entity_step = 'render'
+			if entity_step in combo_steps:
+				self.gui.combo_step.set_value(entity_step)
+			else:
+				self.gui.combo_step.set_value('')
+
 
 
 	def add_reply(self):
