@@ -33,7 +33,6 @@ else:
 
 from qshot.loggers import register_logger
 _LOGNAME = note_init.get_logname(__file__)
-LOG = register_logger(_LOGNAME).debug
 
 DEBUG_COLORS = False
 
@@ -50,10 +49,9 @@ class NoteWidget(note_widgets._NoteWidget):
 	note_signal = QtCore.Signal(str, object)
 
 	log = register_logger(_LOGNAME+'.NoteWidget')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
-		self.log.info('')
+		self.log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
@@ -90,7 +88,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		if 'rv/bin' not in sys.executable.replace('\\','/').lower()\
 		   and (not self.isVisible() and self.state!='hidden'\
 				or self.width()==0):
-			LOG('note sidepanel hidden; cancel load')
+			self.log.debug('note sidepanel hidden; cancel load')
 			return
 
 ##		# Show warning if unsaved changes, and save before this method continues.
@@ -199,6 +197,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
+		self.log.debug('')
 		self.NoteApp.refresh_context()
 ##		"""Called by
 ##
@@ -253,6 +252,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		# visible. Select next in list?
 
 	def setBusy(self, state):
+		self.log.nag('')
 		if state:
 			self.setUpdatesEnabled(False)
 			self.setCursor(Qt.BusyCursor)
@@ -339,10 +339,11 @@ class NoteWidget(note_widgets._NoteWidget):
 		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
 	def showClosed(self):
+		self.log.debug('')
 		return self.show_closed_notes_checkBox.isChecked()
 
 	def _build_header(self): # gui
-		self.log.debug('')
+		self.log.nag('')
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
@@ -383,7 +384,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _build_editbox(self): # gui
-		self.log.debug2('')
+		self.log.nag('')
 		self.form = note_edit.NoteFormController(self, self, self.config_page, self.NoteApp)
 		self.edit_area = self.box = self.form._form
 
@@ -418,11 +419,14 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _onGridSelectionChanged(self, view, rows):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			self.log.warn('loadingGrid_blockSignals')
+			self.log.warn('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
 		if not rows:
+			self.log.debug('_onGridSelectionChanged - no rows, cancel')
 			return
+
+		self.log.debug('')
 		if len(rows)==1:
 			if isinstance(rows[0], QtCore.QModelIndex):
 				note = rows[0].internalPointer()
@@ -441,7 +445,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _refreshClosedNotesCheckbox(self, closed_notes_count):
-		self.log.debug2('')
+		self.log.nag('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
 			self.show_closed_notes_checkBox.setText(
@@ -563,6 +567,7 @@ class NoteGrid(grid.Grid):
 
 	def _mousePressed(self, event):
 		"""Show the status and type menus if clicking in the icon area of the row"""
+		self.log.nag('Grid mousePressed - show menu')
 		v = self.view2()
 		selectedIndexes = self.CONTROLLER.selectedIndexes()
 		if not selectedIndexes:
