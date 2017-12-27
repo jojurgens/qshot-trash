@@ -32,10 +32,11 @@ _LOGNAME = note_init.get_logname(__file__)
 class NoteFormController(object):
 	# Exposes methods to panel widget and app. This should be the only class
 	# that calls form class, but lots of cleaning remains.
-	log = register_logger(_LOGNAME+'.NoteFormController')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	_log = register_logger(_LOGNAME+'.NoteFormController')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, daddy, config_page, app):
+		self._log.debug('NoteFormController')
 		self._form = NoteEditArea(parent, daddy, config_page, app)
 		form, gui = self._form, self._form.gui
 		self.fuckDirty = False
@@ -82,7 +83,7 @@ class NoteFormController(object):
 
 
 	def _onEditingStuff(self, what):
-		self.log.debug2(what)
+		self._nag(what)
 		self._form.gui.button_save_new_note.setMinimumWidth(60)
 		self._form.gui.button_cancel.setMinimumWidth(60)
 		self.fuckDirty = what
@@ -93,7 +94,7 @@ class NoteFormController(object):
 		if what in ('edit_subject', 'edit_content') \
 		   and self._form.gui.f_subject_edit.text().strip()==(note['subject'] or '')\
 		   and self._form.gui.f_content_edit.toPlainText().strip()==(note['content'] or ''):
-			self.log.debug('subject/content stripped is same, abort')
+			self._log.debug('subject/content stripped is same, abort')
 			self._form.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff')
 		else:
 			if what in ('edit_subject','edit_content'):
@@ -102,6 +103,7 @@ class NoteFormController(object):
 
 
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
+		self._log.debug("Load Form - caller: '%s'" % caller)
 		form = self._form
 		if self.checkForUnsavedChanges():
 			return
@@ -111,10 +113,12 @@ class NoteFormController(object):
 
 
 	def this_fucking_save_travesty(self):
+		self._log.warn("this_fucking_save_travesty")
 		return self.checkForUnsavedChanges()
 
 
 	def checkForUnsavedChanges(self, force_refresh_gui=False):
+		self._nag('')
 		form = self._form
 		if force_refresh_gui:
 			return
@@ -141,29 +145,32 @@ class NoteFormController(object):
 
 
 	def _saveSomething(self):
+		self._nag('')
 		if self._form.STATE=='add_reply':
 			self.saveReply123('hotkey')
 		else:
 			self.saveNote123('hotkey')
 
 	def saveNote123(self, caller=''):
+		self._nag('')
 		self._form.saveNote(caller=caller)
 
 	def saveReply123(self, caller=''):
+		self._nag('')
 		self._form.saveReply(caller=caller)
 
 	def __attachments(self): pass
 
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
-	log = register_logger(_LOGNAME+'.NoteEditArea')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	_log = register_logger(_LOGNAME+'.NoteEditArea')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	note_signal = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, daddy, config_page, app):
 		super(NoteEditArea, self).__init__(parent)
-		self.log.debug('')
+		self._log.debug('')
 		self.setObjectName('NoteEditArea')
 
 		self.NoteApp = qshot.connect_to_app(self, app)
@@ -217,6 +224,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def build(self):
+		self._log.debug('')
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
@@ -300,7 +308,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __copypaste(): pass
 
 	def _addCopyPasteButton(self):
-		self.log.debug2('')
+		self._nag('')
 
 		class CopyPasteMenu(QtGui.QMenu):
 			def __init__(self, parent):
@@ -325,7 +333,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
 		if isinstance(caller, bool):
 			raise TypeError('caller')
-		self.log.debug2("state='%s', caller='%s'" % (state, caller))
+		self._log.debug("set_create_note_mode - state='%s', caller='%s'" % (state, caller))
 		reload(vis)
 		if not state:
 			if self._note_values:
@@ -343,7 +351,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		the steps for current entitys. Entity steps are project dependent, so the
 		combo will show different steps depending on entity type and project.
 		"""
-		self.log.debug2('')
+		self._log.debug('')
 		if not entity:
 			self.gui.combo_step.clear()
 			return
@@ -374,7 +382,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
 	def _addVersionButton(self):
-		self.log.debug2('')
+		self._nag('')
 		if hasattr(self, '_versionButton'):
 			# eh.... why are we deleting the old one instead of reusing it?
 			self._versionButton.hide()
@@ -386,7 +394,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._versionButton.hide()
 
 	def _addAssetfileButton(self):
-		self.log.debug2('')
+		self._nag('')
 		if hasattr(self, '_assetfileButton'):
 			# eh.... why are we deleting the old one instead of reusing it?
 			self._assetfileButton.hide()
@@ -398,7 +406,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._assetfileButton.hide()
 
 	def _addAttachmentButton(self, index):
-		self.log.debug2('')
+		self._nag('')
 		butt = note_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
@@ -416,13 +424,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __gui_state(): pass
 
 	def cancelWriting(self):
-		self.log.info('')
+		self._log.debug('Cancel writing note')
 		self.set_create_note_mode('read_note', 'NoteEditArea.cancelWriting')
 		self.note_signal.emit('refresh_context',{})
 
 
 	def _setStepFromSubject(self, text):
-		self.log.debug2('')
+		self._nag('')
 		stepCombo = self.gui.combo_step
 		firstword, step = self.NoteApp._get_step_from_text(text, stepCombo.data)
 
@@ -442,23 +450,23 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __load(): pass
 
 	def _doLoadForm(self, note):
-		self.log.info(u"_doLoadForm: '%s'" % note['code'])
+		self._log.info(u"_doLoadForm: '%s'" % note['code'])
 		# hide email button
 		self.gui._row7_sendMail.hide()
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
-		if _note.DISABLE_INACTIVE_PROJECTS \
+		if note_init.DISABLE_INACTIVE_PROJECTS \
 	       and 'project' in note \
 	       and note['project']['status'].lower() not in ('active', 'test'):
-			self.log.debug('   Project is inactive; disable form')
+			self._log.debug('   Note belongs to inactive project; disable form')
 			vis.setFormDisabled(self, True)
 		elif not note or note['closed']:
-			self.log.debug('   Note is closed; disable form')
+			self._log.debug('   Note is closed; disable form')
 			vis.setFormDisabled(self, True)
 		else:
 			if not self.isEnabled():
-				self.log.debug('   Note is open; enable form')
+				self._log.debug('   Note is open; enable form')
 			vis.setFormDisabled(self, False)
 
 		# ----------------------------------------------------------------------
@@ -508,14 +516,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# show hide buttons for linked entities (Version, Assetfile)
 		if note.get('versions'):
 			if len(note['versions'])>1:
-				warnings.warn('note is connected to more than 1 version')
+				warnings.warn('Note is connected to more than 1 version')
+				self._log.warn('Note is connected to more than 1 version')
 			self._versionButton.load(note['versions'][0])
 		else:
 			self._versionButton.clear()
 
 		if note.get('assetfiles'):
 			if len(note['assetfiles'])>1:
-				warnings.warn('note is connected to more than 1 assetfiles')
+				warnings.warn('Note is connected to more than 1 assetfiles')
+				self._log.warn('Note is connected to more than 1 assetfiles')
 			self._assetfileButton.load(note['assetfiles'][0])
 		else:
 			self._assetfileButton.clear()
@@ -527,11 +537,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def load_replies(self, replies):
-		self.log.debug('')
+		self._log.debug('')
 
 		# -------------------------------------------------------------
 		def _add_replybox(self):
-			self.log.debug('')
+			self._log.debug('')
 			replybox = note_sidepanel__refactor.ReplyWidget(self)
 
 		# Add reply boxes as needed, depending on the number of replies to
@@ -564,7 +574,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def clearNoteEdit(self, force_refresh_gui=False):
-		self.log.info('clearNoteEdit')
+		self._log.info('Clear NoteEdit')
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		if not force_refresh_gui:
@@ -596,12 +606,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _refreshStatusTypeStepButtons(self, note):
+		self._nag('')
 		self.gui.stepStatusTypeButtonsWidget.refreshMenus(note)
 
 	def __create(): pass
 
 	def add_note(self):
-		self.log.debug('')
+		self._log.info('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 		cntx = self.NoteApp.context
 		if cntx.entity_type in ('Version', 'Assetfile'):
@@ -618,9 +629,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.gui.combo_step.set_value('')
 
 
-
 	def add_reply(self):
-		self.log.debug('')
+		self._log.info('')
 		self.gui.add_reply_textedit.setFocus(True)
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
@@ -628,7 +638,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __save(): pass
 
 	def updateNote(self, key, value, caller=''):
-		self.log.info('update'+'Note called by %s' % caller)
+		self._log.info('update'+'Note called by %s' % caller)
 		assert self.STATE != 'create_note'
 		data = {'id': self._note_values['id'],
 		        key: value}
@@ -646,7 +656,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          ##set_focus_to_grid = None,
 		          ##set_focus_to_new_note = True,
 		          caller = ''):
-		self.log.info('save'+'Note called by %s' % caller)
+		self._log.info('save'+'Note called by %s' % caller)
 		##self.JUST_SHUT_THE_FUCK_UP = True
 ##		data = {'type': type,
 ##				'step': step}
@@ -675,7 +685,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			        'subject': gui.f_subject_edit.text(),
 			        'content': gui.f_content_edit.toPlainText()}
 
-			self.log.debug('Call NoteApp.save - editing existing note')
+			self._log.debug('Call NoteApp.save - editing existing note')
 
 			self.set_create_note_mode('read_note')
 			try:
@@ -709,7 +719,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# the linked entity is. (Should move this to app)
 			all_steps_hack = gui.combo_step.data
 
-			self.log.debug('Call NoteApp.save - creating new note')
+			self._log.debug('Call NoteApp.save - creating new note')
 			self.set_create_note_mode('saving_note')
 			try:
 				note = self.NoteApp.create(auto_create_tasks=True,
@@ -747,7 +757,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		"""
 		Add the note that was created to those displayed
 		TODO: Should use standardized inject method"""
-		self.log.info('')
+		self._log.debug('')
 		current_notes = self.DADDY.GRID.ENTITY_LIST2
 
 		for i, note_data in enumerate(current_notes):
@@ -788,7 +798,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		##self.load_note_in_form(note.extract())
 
 	def _highlightStepNotSet(self, note):
-		self.log.debug('')
+		self._log.debug('')
 		note_widgets.show_popup_message(self, 'step',
 				                        'Pipeline step not set')
 		def highlightStepButton():
@@ -816,8 +826,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def saveReply(self, refresh_context=True, caller=''):
 		# When switching note or entity selection, this is called from checkForUnsavedChanges
 		current_node_id = self._note_values['id']
-		self.log.info("Save reply on note '%s' - caller: '%s'" \
-				      % (self._note_values['code'], caller))
+		self._log.info("Save reply on note '%s' - caller: '%s'" \
+				      % (self.NoteApp.context._note_text(), caller))
 		caller += ' > form.saveReply'
 
 		reply_text = self.gui.add_reply_textedit.toPlainText()
@@ -825,7 +835,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return
 
 		def replySavedCallback(reply):
-			self.log.debug('replySavedCallback')
+			self._log.debug('replySavedCallback')
 			self.gui.add_reply_textedit.setText('')
 			self.DADDY.set_focus_to_grid()
 			self.set_create_note_mode('read_note')
@@ -844,6 +854,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def cancel_add_reply(self):
+		self._log.debug('Cancel adding reply')
 		self.gui.add_reply_textedit.setText('')
 		self.set_create_note_mode(False, 'cancel_add_reply')
 		self.DADDY.GRID.view2().setFocus()
@@ -851,7 +862,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __attachments(): pass
 
 	def _load_images(self, note):
-		self.log.debug('')
+		self._nag('')
 		for box in self.picture_boxes:
 			box.hide()
 
@@ -878,14 +889,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
 ##				self.gui.noteAttachmentsWidget.setStyle-Sheet('background-color:green')
-##			self.log.debug('Showed %i attachments' % len(note['attachment']))
+##			self._log.debug('Showed %i attachments' % len(note['attachment']))
 		else:
 			self.gui.noteAttachmentsWidget.hide()
 
 	def __misc(): pass
 
 	def is_writing_reply(self):
-		self.log.debug('')
+		self._nag('')
 		return self.gui.add_reply_textedit.isVisible()
 
 

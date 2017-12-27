@@ -37,6 +37,7 @@ class NoteApplicationSignals(QtCore.QObject):
 
 class NoteContext(_qshot_core.Context):
 	_log = register_logger(_LOGNAME+'NoteContext')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, entity, notes=None, current_note=None, app=None, force_include_notes=None):
 		self._log.important('NoteContext: %s' % entity['_STR'])
@@ -60,7 +61,7 @@ class NoteContext(_qshot_core.Context):
 		return text
 
 	def get_notes(self, closed=False):
-		self._log.debug('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
+		self._nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
 		notes = self.app.find_notes_by_linked_entity(self.entity_type,
 		                                             self.entity,
 		                                             force_include_notes=self._force_include_notes)
@@ -71,7 +72,7 @@ class NoteContext(_qshot_core.Context):
 
 	@property
 	def notes(self):
-		self._log.nag('')
+		self._nag('')
 		if self._notes is None:
 			self._notes = self.get_notes(closed=True)
 			if self._force_include_notes:
@@ -228,7 +229,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def _get_step_from_text(self, text, steps):
-		self._log.nag(text)
+		self._nag(text)
 		if not steps\
 		   or (' ' not in text and ':' not in text):
 			return '', None
@@ -252,13 +253,13 @@ class NoteApplication(_qshot_core.Application):
 		self._log.debug('')
 		import qshot.api.note as api_note
 		if replies is True:
-			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
+			self._log.warn('find_notes_by_linked_entity not implemented argument: replies')
 		link_type = linked_entity['entity_type']
 		if linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-##			self._log.nag('')
+##			self._nag('')
 ##			if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task

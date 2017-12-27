@@ -17,7 +17,7 @@ class NewNoteBox(QtGui.QFrame):
 
 
 	log = register_logger(_LOGNAME+'.NewNoteBox')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
@@ -118,7 +118,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	enterKeyPressed = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.NewNoteLineEdit')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)

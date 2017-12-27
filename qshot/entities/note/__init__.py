@@ -1,5 +1,7 @@
+import qshot.loggers as _loggers
+LOTSALOG = _loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
+
 DISABLE_INACTIVE_PROJECTS = False
-LOTSALOG = False
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
 SET_FOCUS_NOTE_GRID = False
@@ -7,7 +9,7 @@ SET_FOCUS_NOTE_GRID = False
 import qshot as _qshot
 from qshot import Path as _Path
 BETA3 = _qshot.__version__.startswith('3')
-LOG_LEVEL = 1
+#LOG_LEVEL = 1
 
 def get_logname(path):
 	return 'notes.' +  _Path(path).stem
