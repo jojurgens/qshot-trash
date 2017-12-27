@@ -474,10 +474,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Appearently note has replies, but they have not been loaded, so do it now.
 		# Doing this inside gui is silly, perhaps
 		if note.get('reply_count') and 'replies' not in note:
-			reply_count = note['reply_count']
+			self._log.debug('Note has %i replies; fetch from db' % len(note['reply_count']))
+##			reply_count = note['reply_count']
 			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
-			note['reply_count'] = reply_count
+##			note['reply_count'] = reply_count
 
 		# ----------------------------------------------------------------------
 

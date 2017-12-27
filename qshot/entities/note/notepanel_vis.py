@@ -4,6 +4,7 @@ import qshot.qt.qthelpers as qth
 
 if 1:
 	def setFormDisabled(self, state):
+		self._nag('setFormDisabled %s' % state)
 		for w in ['_row1_typeRadioButtons',
 		          '_row2_saveCancel_createNote',
 		          '_row3_authorDateStatus',
@@ -20,7 +21,7 @@ if 1:
 			getattr(self.gui, w).setVisible(not state)
 
 	def set_create_note_mode(self, state, hide_reply_boxes):
-		self.log.debug2("set_create_note_mode - state='%s'" % state)
+		self._nag("set_create_note_mode - state='%s'" % state)
 
 
 		panel, gui = self.DADDY, self.gui

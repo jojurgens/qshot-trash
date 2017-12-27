@@ -7,6 +7,9 @@ from __future__ import print_function
 * q007.0_s001.0 imageviewer not showing all
 * imageviewer esc/close
 * Copy/paste doesnt paste linked version
+
+* Note step menus doesn't work on Version page, only on shot page
+* Save version notes: Version not showing until whole thing reloaded
 """
 
 import time
@@ -448,7 +451,7 @@ class NoteGuiApp(NoteApplication):
 			show_closed = True
 
 		# Call the main set_context method
-		super(NoteGuiApp, self).set_context(entity)
+		NoteApplication.set_context(self, entity) # super
 
 
 		# Set the current note on context. This doesn't serve any purpose
@@ -465,9 +468,9 @@ class NoteGuiApp(NoteApplication):
 			##		if n['id'] in force_include_notes or not n['closed']
 
 			if notes:
-				# Again, this is mainly useful in a gui context: When setting the
-				# current note, we don't want to set a closed note as current unless
-				# closed notes are currently displayed in gui
+				# Again, this is mainly useful in a gui context: When setting
+				# the current note, we don't want to set a closed note as current
+				# unless closed notes are currently displayed in gui
 				if show_closed:
 					self.context.set_current_note(notes[-1])
 				else:
@@ -484,7 +487,7 @@ class NoteGuiApp(NoteApplication):
 		# TODO: Move the rest to NoteGui when done
 		# TODO: Select correct row after toggling showing closed notes
 		if (refresh_gui or force_refresh_gui) and self.window:
-			panel = self.window
+			tm = time.time()
 ##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
 ##			if self.context._notes:  self.context.current_note = self.context._notes[0]
 ##			closed_notes_count = 0

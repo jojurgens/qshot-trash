@@ -81,8 +81,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
-		# nothing was selected in main grid, we want to show it again and
-		# load notes.
+		# nothing was selected in main grid, we want to show it again.
 		# On the other hand, it may be hidden because user has minimized panel
 		# or selected another tab, in which case we won't do anything.
 		if 'rv/bin' not in sys.executable.replace('\\','/').lower()\
@@ -94,10 +93,10 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		# Show warning if unsaved changes, and save before this method continues.
 ##		self.box.checkForUnsavedChanges()
 
-		# Now start the actual loading
+		# Set header text - eg 'Notes on shot s001'
 		self.headerWidget.setText(context.entity_type, context.entity) # maybe after setting entity?
 
-		#self.setEntity(context)
+##		self.setEntity(context)
 		# only for debug, the code gets the context from the app (that's the plan
 		# at this point, anyway)
 		self._CONTEXT = context
@@ -106,6 +105,8 @@ class NoteWidget(note_widgets._NoteWidget):
 		# Populate the StepCombo
 		# FIXME- move to Form class
 		self.edit_area.fillStepCombo(context.entity)
+
+		# debug widgets
 		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
 		self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
 
@@ -150,7 +151,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if not self.context.entity:
 			typ = self.config_page['page_type'].lower()
-			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
+			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])] # a thing, an otter
 			QtGui.QMessageBox.critical(self, "Nothing selected",
 						               'Please select %s %s before creating a note' % (a_an, typ),
 						               QtGui.QMessageBox.Ok)

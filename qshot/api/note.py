@@ -275,10 +275,8 @@ def _link_note_to_version(note, versions, note_step, auto_create_tasks):
 
 	# Also link to matching task - only doing single version now
 	if note_step:
-		# Gui doesnt support specifying step when writing note on version.
-		# A few things will need to be fixed when this does work, so raise an
-		# exception whenever note step does get passed, so we dont forget about this.
-		raise qshot.DebugError('note_step')
+		# Fixme: Note step menus doesnt work on Version/Gallery page,
+		# and will need to be autoset
 		version_step = note_step
 	else:
 		version_step = versions[0].step
@@ -312,12 +310,11 @@ def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
 
 	# Oh, oh , oh... and... AND we're not using the step column on Assetfile!
 	# The user simply sets the type column, which may and may not be a step. So
-	# just fuck this whol ething for now! We gonna set step in gui
-	if note_step:
-		# Gui doesnt support specifying step when writing note on version.
-		# A few things will need to be fixed when this does work, so raise an
-		# exception whenever note step does get passed, so we dont forget about this.
-		raise qshot.DebugError('note_step')
+	# just fuck this whole thing for now! We gonna set step in gui
+	##if note_step:
+	##	# Fixme: Note step menus doesnt work on Version/Gallery page,
+	##	# and will need to be autoset
+
 
 ##	if assfile.step:
 ##		step = assfile.step

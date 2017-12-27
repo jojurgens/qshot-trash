@@ -31,9 +31,9 @@ REMOVE_ANNOTATION = True
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class _Mixin_EditWidget(object):
-	# TODO: Setting border highlighting on sunbject and content lines is buggy -
+	# TODO: Setting border highlighting on subject and content lines is buggy -
 	# we want to set border visible on either when one of them has focus. Not so
-	# importajt, so fix later
+	# important, so fix later
 
 	def setBorder(*x):
 		pass
@@ -127,9 +127,9 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 		"""Checks subject text length. Sets widget border"""
 		noteWidget = self.parent().parent().parent().parent().parent().parent() # oh, you jerk
 
-		if len(text) > _note_init.SUBJECT_MAX_LENGTH:
-			self.log.debug2(text)
-			self.setStyleSheet(_note_init.CSS['subjectEdit']['textTooLong'])
+		if len(text) > note_init.SUBJECT_MAX_LENGTH:
+			self._nag(text)
+			self.setStyleSheet(note_init.CSS['subjectEdit']['textTooLong'])
 			if self._noteLengthWarning \
 			   and not qshot.qt.isdeleted(self._noteLengthWarning)\
 			   and self._noteLengthWarning.isVisible():
@@ -149,12 +149,13 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 
 	def focusInEvent(self, event):
 		"""Sets widget border"""
+		self._nag('')
 		self.setBorder(True)
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
 		"""Removes widget border if text is unchanged"""
-		self.log.debug2('')
+		self._nag('')
 		if not self.__dict__.get('CREATING_NOTE_HACK')\
 		   and self._defaultText==self.text().strip():
 			# hmm, this is kind'a crappy, you know
