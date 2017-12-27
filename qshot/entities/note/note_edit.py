@@ -12,7 +12,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.entities.note as _note
+import qshot.entities.note as note_init
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.gui.widgets as entity_widgets
@@ -297,8 +297,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.widgets[name] = widget
 
 		# set colors
-##		gui._row4_noteContent.setStyleSheet(_note.CSS['_row4_noteContent'])
-##		gui._frame_add_reply.setStyleSheet(_note.CSS['_row4_noteContent'])
+##		gui._row4_noteContent.setStyleSheet(note_init.CSS['_row4_noteContent'])
+##		gui._frame_add_reply.setStyleSheet(note_init.CSS['_row4_noteContent'])
 
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):

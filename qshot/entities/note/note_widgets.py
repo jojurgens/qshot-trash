@@ -16,13 +16,13 @@ import qshot.lib.helpers as h
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
-import qshot.entities.note as _note_init
+import qshot.entities.note as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = _note_init.get_logname(__file__)
+_LOGNAME = note_init.get_logname(__file__)
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
@@ -137,14 +137,14 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			else:
 				pop = show_popup_message(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
-					                      "characters") % (self.i, _note_init.SUBJECT_MAX_LENGTH),
+					                      "characters") % (self.i, note_init.SUBJECT_MAX_LENGTH),
 					                     timeout = 2000,
 				                         move_to = self)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:
 			self._hidePopup()
-			self.setStyleSheet(_note_init.CSS['subjectEdit']['textChanged'])
+			self.setStyleSheet(note_init.CSS['subjectEdit']['textChanged'])
 
 
 	def focusInEvent(self, event):

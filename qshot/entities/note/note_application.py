@@ -21,13 +21,15 @@ from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
+	import qshot.loggers
+	if qshot.loggers.LOGLEVEL > qshot.loggers._LEVELS['NAG']:
+		qshot.loggers.LOGLEVEL = qshot.loggers._LEVELS['NAG']
 
-import qshot.entities.note.__init__ as _note
+import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
 
 from qshot.loggers import register_logger
-import qshot.entities.note.__init__ as note_init
 _LOGNAME = note_init.get_logname(__file__)
 
 class NoteApplicationSignals(QtCore.QObject):
