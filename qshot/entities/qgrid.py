@@ -33,8 +33,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 ##			painter.setFont(font)
 
 
-		#painter.save()
-
+		painter.save()
 		cell = index.internalPointer().itemData[index.column()]
 
 		if cell['isGroupingRow']:
@@ -96,7 +95,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 								 h - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
 								 value)
-		#painter.restore()
+		painter.restore()
 		#self.drawGrid(painter, option, index)
 
 # ==============================================================================
