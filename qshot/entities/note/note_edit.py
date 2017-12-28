@@ -261,6 +261,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for box in self.picture_boxes:
 				box.resizeThumbnail()
 
+		self._nag('')
+		menu = note_widgets.CopyPasteMenu(self)
+		self.gui.button_toolsMenu.setMenu(menu)
+		self.gui.button_toolsMenu.setFlat(True)
+		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
 		gui._row4_noteContent.requestResize.connect(
 			lambda: resizeThumbnailBanana())
 
@@ -304,31 +309,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
 			_debugWidget(self, self.NoteApp)
-
-
-	def __copypaste(): pass
-
-	def _addCopyPasteButton(self):
-		self._nag('')
-
-		class CopyPasteMenu(QtGui.QMenu):
-			def __init__(self, parent):
-				super(CopyPasteMenu, self).__init__(parent)
-				qth.makeAction(self, 'Copy Note',
-							   lambda: parent.note_signal.emit('copy_note', {}))
-				qth.makeAction(self, 'Paste as New Note',
-							   lambda: parent.note_signal.emit('paste_note', {}))
-				self.addSeparator()
-				qth.makeAction(self, 'Paste Image',
-							   lambda: parent.note_signal.emit('paste_image_with_warning', {}))
-				self.addSeparator()
-				qth.makeAction(self, 'Refresh App',
-							   lambda: parent.note_signal.emit('restart_app', {}))
-
-		menu = CopyPasteMenu(self)
-		self.gui.button_toolsMenu.setMenu(menu)
-		self.gui.button_toolsMenu.setFlat(True)
-		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):

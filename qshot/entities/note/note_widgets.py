@@ -916,7 +916,19 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 			super(ClosedNotesCheckBox, self).setText(text)
 
 
-
+class CopyPasteMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(CopyPasteMenu, self).__init__(parent)
+		qth.makeAction(self, 'Copy Note',
+	                   lambda: parent.note_signal.emit('copy_note', {}))
+		qth.makeAction(self, 'Paste as New Note',
+	                   lambda: parent.note_signal.emit('paste_note', {}))
+		self.addSeparator()
+		qth.makeAction(self, 'Paste Image',
+	                   lambda: parent.note_signal.emit('paste_image_with_warning', {}))
+		self.addSeparator()
+		qth.makeAction(self, 'Refresh App',
+	                   lambda: parent.note_signal.emit('restart_app', {}))
 
 import qshot.qt.tank.playback_label as plb
 from qshot.qt.QtGui import QColor
