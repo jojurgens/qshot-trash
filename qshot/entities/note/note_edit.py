@@ -229,6 +229,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
 		self.setContentsMargins(0,0,0,0)
+		self.gui.combo_step.view().setMinimumWidth(100)
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
@@ -351,30 +352,35 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		the steps for current entitys. Entity steps are project dependent, so the
 		combo will show different steps depending on entity type and project.
 		"""
-		self._log.debug('')
+		# TODO: Move to app?
 		if not entity:
 			self.gui.combo_step.clear()
 			return
 		if self.config_page['page_type'] == 'Ticket':
 			return
 
-		projectname = entity['projectname']
-		entity_type = entity['entity_type']
-		if entity_type=='Cut':
-			entity_type = 'Shot'
-		if entity_type=='Task':
-			entity_type = entity['link_type']
+		cntx = self.NoteApp.context
+		state = self.NoteApp.state
 
-		steps3 = config_tasks.get_steps3(entity_type, projectname)
+		projectname, entity_type = entity['projectname'], entity['entity_type']
+
+		link_type = get_link_type(entity)
+		self.NoteApp.state['link_type'] = link_type
+
+
+		steps = config_tasks.get_steps3(link_type, projectname)
+		#self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
+		self._log.debug('fillStepCombo: %s' % ','.join([x.code for x in steps]))
+		self.NoteApp.state['steps'] = steps
 
 		current_combo_value = self.gui.combo_step.get_value()
-		self.gui.combo_step.add_items(steps3, 'name', True)
+		self.gui.combo_step.add_items(steps, 'name', True)
 
+		# Set the combo to step value. This is also done by self.add_note, since
+		# fillStepCombo isn't called when selecting a version/assetfile from subtab
 		if current_combo_value \
-		   and current_combo_value['code'] in [st.code for st in steps3]:
+		   and current_combo_value['code'] in [st.code for st in steps]:
 			self.gui.combo_step.set_value(current_combo_value['code'])
-
-		CONFIG._set_tooltip(self.gui.combo_step, '223238')
 
 
 	signal_saveAnnotations = QtCore.Signal(object, list)
@@ -614,20 +620,32 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def add_note(self):
 		self._log.info('')
-		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 		cntx = self.NoteApp.context
-		if cntx.entity_type in ('Version', 'Assetfile'):
+		state = self.NoteApp.state
+		#parent_page = self.NoteApp._parent_app.page()
+
+		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
+
+		# Select the appropiate step in step combo
+		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
 			combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
-			entity_step = (cntx.entity['step'].lower()
-			               if cntx.entity_type=='Version'
-			               else cntx.entity['type'].lower())
-			if entity_step=='rendertest':
-				# qvisten hack
-				entity_step = 'render'
-			if entity_step in combo_steps:
-				self.gui.combo_step.set_value(entity_step)
+			if cntx.entity_type=='Assetfile': # Assetfile.type/step
+				step = cntx.entity['type'].lower()
+			elif cntx.entity_type in ('Task', 'Version'):
+				step = cntx.entity['step'].lower()
 			else:
-				self.gui.combo_step.set_value('')
+				step = ''
+
+			if step:
+				if step=='rendertest':
+					# qvisten hack
+					step = 'render'
+				if step not in combo_steps:
+					step = ''
+			self.gui.combo_step.set_value(step)
+
+			state['combo_steps-get'] = combo_steps
+			state['combo_current_step'] = step
 
 
 	def add_reply(self):
@@ -913,6 +931,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
+
+def get_link_type(entity):
+	entity_type = entity['entity_type']
+	if entity_type in ('Cut', 'Version'):
+		step_type = 'Shot'
+	elif entity_type == 'Note':
+		step_type = entity['linked_entity_type']
+	elif entity_type in ('Task', 'Assetfile'):
+		step_type = entity['link_type']
+	else:
+		step_type = entity['entity_type']
+	return step_type
 
 
 

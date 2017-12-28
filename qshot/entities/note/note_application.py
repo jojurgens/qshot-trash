@@ -507,7 +507,8 @@ class NoteGuiApp(NoteApplication):
 				self.window.loadingGrid_blockSignals = True
 				self.window.GRID.CONTROLLER.clear()
 				self.window.box.clearNoteEdit(force_refresh_gui=True)
-				self.window.headerWidget.setText(entity['entity_type'], entity)
+				self.window.headerWidget.setText(entity['entity_type'], entity) # setEntity
+				self.window.edit_area.fillStepCombo(self.context.entity) # setEntity
 				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(self.window.loadingGrid_blockSignals)
 
