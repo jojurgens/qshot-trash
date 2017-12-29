@@ -369,10 +369,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _addVersionButton(self):
 		self._nag('')
-		if hasattr(self, '_versionButton'):
-			# eh.... why are we deleting the old one instead of reusing it?
-			self._versionButton.hide()
-			self._versionButton.deleteLater()
+##		if hasattr(self, '_versionButton'):
+##			# eh.... why are we deleting the old one instead of reusing it?
+##			#  but... we're NOT - this is only called by self.build()
+##			self._versionButton.hide()
+##			self._versionButton.deleteLater()
 		butt = note_widgets.LinkedVersionButton(self)
 		butt.clicked.connect(self.NoteApp.play)
 		self.gui._row4_noteContent_vLayout.addWidget(butt)

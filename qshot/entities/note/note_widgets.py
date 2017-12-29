@@ -949,8 +949,8 @@ class LinkedVersionButton(QtGui.QPushButton):
 	          'offsetTop': 5,
 	          'offsetLeft': 7,
 	          'titleTop': True}
-	offset = 7
-	height = 105
+	_offset = 7
+	_height = 105
 
 	def __init__(self, parent):
 		super(LinkedVersionButton, self).__init__(parent)
@@ -960,7 +960,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
 
 		#self.setFixedWidth(140)
-		self.setFixedHeight(105)
+		self.setFixedHeight(self._height)
 		self.setStyleSheet('background-color:fuchsia')
 		self.setObjectName('LinkedVersionButton')
 
@@ -980,11 +980,25 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def load(self, version):
 		self.show()
 		self._version = version
-		##self.repaint()
+##		self.repaint()
 
 	def clear(self):
 		self.hide()
 		self._version = None
+
+
+	def playCommand(self):
+		import qshot.gui.main_config as main_config
+		import qshot.programs.rv.rv as rv
+		import qshot.reader2 as read2
+
+		self.config_global = main_config.Config(self)
+		self.page_type = 'Shot'
+		read2.add_master_version_to_shot(shotlist, inject=True)
+
+		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		rv.Rv(playlist).play()
+
 
 	def paintEvent( self, event ):
 		if not self._version:
@@ -996,7 +1010,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self.rect()
 		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 
-		rect = QtCore.QRect(x, y, w, self.height)
+		rect = QtCore.QRect(x, y, w, self._height)
 		painter.fillRect(rect, self._painting['rectColor'])
 
 		self._paintShotName(painter, x, y, w, h)
@@ -1005,10 +1019,10 @@ class LinkedVersionButton(QtGui.QPushButton):
 
 		if self._hover:
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-			#x = w / 2
-			#y = y / 2
-			#x = (128/2)-(41/2) + self.offset
-			x = (thumbnailRect.width() / 2) - 20 + self.offset
+##			x = w / 2
+##			y = y / 2
+##			x = (128/2)-(41/2) + self._offset
+			x = (thumbnailRect.width() / 2) - 20 + self._offset
 			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
 			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
@@ -1032,7 +1046,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
 			return pixmap
 
-
 	def _paintShotName(self, painter, x, y, w, h):
 		painter.save()
 		painter.setPen(self._painting['shotNamePen'])
@@ -1044,31 +1057,40 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		elided  = metrics.elidedText(self._version['code'],
+		elided  = metrics.elidedText(self._version['code']+ ' (%s)'%self._version['entity_type'],
 		                             Qt.ElideLeft, vis.width())
 
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
-		painter.restore()
 
+		rect.setY(rect.y()+20)
+		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str(self))
+
+		painter.restore()
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
 		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
+		if self._version['entity_type']=='Version':
+			prefix = 'Piss '
+			date = self._version['newest']
+		else:
+			prefix = 'Fuck modified '
+			date = self._version['file_modified']
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-		                 self._prettyDate(self._version['newest']))
+		                 prefix+self._prettyDate(date))
 
 		painter.drawText(x, y+18, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-				         '(%s)' % h.time_ago(self._version['newest']))
+				         '(%s)' % h.time_ago(date))
 
-		frames = ('1 frame' if self._version['length'] ==1 \
+		if self._version['entity_type']=='Version':
+			frames = ('1 frame' if self._version['length'] ==1 \
 		          else '%i frames' % self._version['length'])
-		painter.drawText(x, y+36, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         frames)
-
+			painter.drawText(x, y+36, w, ht,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             frames)
 
 	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config
@@ -1090,10 +1112,9 @@ class LinkedVersionButton(QtGui.QPushButton):
 			                    y + cnf['offsetTop'] + 25,
 				                pixw, pixh)
 		else:
-			return QtCore.QRect(x + self.offset,
-				                y + self.offset,
+			return QtCore.QRect(x + self._offset,
+				                y + self._offset,
 				                pixw, pixh)
-
 
 	def _versionInfoRectNumbers(self, thumbnailWidth):
 		cnf = self.config
@@ -1101,28 +1122,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'] + 25, 200, 20)
 		else:
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
-
-	def playCommand(self):
-		import qshot.gui.main_config as main_config
-		import qshot.programs.rv.rv as rv
-		import qshot.reader2 as read2
-
-		self.config_global = main_config.Config(self)
-		self.page_type = 'Shot'
-
-		#shotlist = [self._version['extract().copy()]
-		read2.add_master_version_to_shot(shotlist, inject=True)
-
-		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
-		rv.Rv(playlist).play()
-
-
-	def is_this_week(self, day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
-
-
-	def _isLastWeek(self, day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
 
 	def _prettyDate(self, date):
@@ -1145,6 +1144,12 @@ class LinkedVersionButton(QtGui.QPushButton):
 			datestring = date.strftime('%B %d, %Y')
 			datestring = datestring.replace(', 2017','')
 		return datestring
+
+	def is_this_week(self, day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
+
+	def _isLastWeek(self, day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
 
 	# Shotgun Tank:
@@ -1174,8 +1179,9 @@ class LinkedVersionButton(QtGui.QPushButton):
 		#if self._playable and self._hover:
 		self.playLinkedVersion.emit(self)
 
-class LinkedAssetfileButton(LinkedVersionButton):
 
+class LinkedAssetfileButton(LinkedVersionButton):
+	_height = 155
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
