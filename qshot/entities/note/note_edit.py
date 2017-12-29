@@ -500,22 +500,29 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.load_replies(note.get('replies',[]))
 		self._load_images(note)
 
+		self._loadVersionGalleryLinkButtons(note)
+
+	def _loadVersionGalleryLinkButtons(self, note):
+		self._versionButton.clear()
+		self._assetfileButton.clear()
 		# show hide buttons for linked entities (Version, Assetfile)
-		if note.get('versions'):
+		if self.NoteApp.context.entity_type == 'Version':
+			self._versionButton.load(self.NoteApp.context.entity)
+		elif self.NoteApp.context.entity_type == 'Assetfile':
+			self._assetfileButton.load(self.NoteApp.context.entity)
+		elif note.get('versions'):
 			if len(note['versions'])>1:
 				warnings.warn('Note is connected to more than 1 version')
 				self._log.warn('Note is connected to more than 1 version')
 			self._versionButton.load(note['versions'][0])
-		else:
-			self._versionButton.clear()
-
-		if note.get('assetfiles'):
+		elif note.get('assetfiles'):
+			# Versions are added as Gallery links, so make sure we dont make
+			# both buttons visible.
+			# Fixme: Showing gallery images, Rv/Vlc playback
 			if len(note['assetfiles'])>1:
 				warnings.warn('Note is connected to more than 1 assetfiles')
 				self._log.warn('Note is connected to more than 1 assetfiles')
 			self._assetfileButton.load(note['assetfiles'][0])
-		else:
-			self._assetfileButton.clear()
 
 	@property
 	def _note_values(self):
