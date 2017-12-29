@@ -567,7 +567,7 @@ class NoteGrid(grid.Grid):
 
 	def _mousePressed(self, event):
 		"""Show the status and type menus if clicking in the icon area of the row"""
-		self._nag('Grid mousePressed - show menu')
+		self._log.nag('Grid mousePressed - show menu')
 		v = self.view2()
 		selectedIndexes = self.CONTROLLER.selectedIndexes()
 		if not selectedIndexes:

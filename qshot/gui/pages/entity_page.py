@@ -115,8 +115,12 @@ class LoadManager(object):
 	# notebranch
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
-		self.__log.debug('call load on NotePanel')
-		self.page.noteApp.set_context(sourcedata)
+		if sourcedata:
+			self.__log.debug('call load on NotePanel')
+			self.page.noteApp.set_context(sourcedata)
+		else:
+			self.__log.debug('Clear NoteApp context')
+			self.page.noteApp.clear_context()
 
 
 	def loadCutInfo(self, sourcedata):

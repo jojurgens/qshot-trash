@@ -18,12 +18,12 @@ _LEVELS = {
     'CRITICAL': logging.CRITICAL, # 50
     'ERROR':    logging.ERROR, # 40
     'WARNING':  logging.WARNING, # 30
+    'IMPORTANT':logging.INFO + 5, # 25
     'INFO':     logging.INFO, # 20
-    'IMPORTANT':logging.INFO + 5, # 15
     'DEBUG':    logging.DEBUG, # 10
     'NAG':      5,
     'NAG2':     4}
-LOGLEVEL = _LEVELS['NAG']
+LOGLEVEL = _LEVELS['NAG2']
 
 CUSTOM_LEVELS = {'debugv': 9,
                  'nag': 8,

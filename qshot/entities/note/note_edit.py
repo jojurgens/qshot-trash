@@ -91,6 +91,7 @@ class NoteFormController(object):
 			return
 			#self._form.set_create_note_mode('no_entity', 'NoteEditArea._onEditingStuff')
 		note = self.NoteApp.context.current_note
+
 		if what in ('edit_subject', 'edit_content') \
 		   and self._form.gui.f_subject_edit.text().strip()==(note['subject'] or '')\
 		   and self._form.gui.f_content_edit.toPlainText().strip()==(note['content'] or ''):
@@ -247,15 +248,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		                             self.gui.button_step)
 		buttWidget.menuValueChanged.connect(
 		    lambda key, value: self.updateNote(key, value, 'ButtonMenu'))
-##		for what in ('status', 'type', 'step'):
-##			button = getattr(gui, 'button_'+what)
-##			menu = note_widgets._setupButtonMenu(self, what, button,
-##			                                     self.config_page['page_type'],
-##			                                     self.config_page['projectname'])
-##			setattr(self.gui, 'menu_'+what, menu)
-
-		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
-		self._addCopyPasteButton()
 
 
 		self._nag('')
@@ -274,6 +266,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			icon = QtGui.QIcon()
 			icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+'/ui/%s.png'%typ))
 			getattr(gui, 'button_type_'+typ).setIcon(icon)
+		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
 		gui.combo_state.currentIndexChanged.connect(
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
@@ -293,20 +286,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
-		for name,widget in gui.__dict__.items():
+		for name, widget in gui.__dict__.items():
 			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
 			   and not name.startswith('xx_')\
 			   and not isinstance(widget, (QtGui.QScrollArea,
 						                   QtGui.QHBoxLayout, QtGui.QVBoxLayout,
 						                   note_widgets._NoteScrollArea,
-						                   note_widgets.DroppableFrame,
-						                   )):
+						                   note_widgets.DroppableFrame,)):
 				self.widgets[name] = widget
 
 		# set colors
 ##		gui._row4_noteContent.setStyleSheet(note_init.CSS['_row4_noteContent'])
 ##		gui._frame_add_reply.setStyleSheet(note_init.CSS['_row4_noteContent'])
-
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
 			_debugWidget(self, self.NoteApp)
@@ -316,7 +307,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if isinstance(caller, bool):
 			raise TypeError('caller')
 		self._log.debug("set_create_note_mode - state='%s', caller='%s'" % (state, caller))
-		reload(vis)
 		if not state:
 			if self._note_values:
 				state = 'read_note'
@@ -341,18 +331,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return
 
 		cntx = self.NoteApp.context
-		state = self.NoteApp.state
 
 		projectname, entity_type = entity['projectname'], entity['entity_type']
-
 		link_type = get_link_type(entity)
-		self.NoteApp.state['link_type'] = link_type
-
 
 		steps = config_tasks.get_steps3(link_type, projectname)
-		#self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
+##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
 		self._log.debug('fillStepCombo: %s' % ','.join([x.code for x in steps]))
-		self.NoteApp.state['steps'] = steps
 
 		current_combo_value = self.gui.combo_step.get_value()
 		self.gui.combo_step.add_items(steps, 'name', True)
@@ -416,7 +401,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.set_create_note_mode('read_note', 'NoteEditArea.cancelWriting')
 		self.note_signal.emit('refresh_context',{})
 
-
 	def _setStepFromSubject(self, text):
 		self._nag('')
 		stepCombo = self.gui.combo_step
@@ -463,10 +447,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Doing this inside gui is silly, perhaps
 		if note.get('reply_count') and 'replies' not in note:
 			self._log.debug('Note has %i replies; fetch from db' % len(note['reply_count']))
-##			reply_count = note['reply_count']
 			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
-##			note['reply_count'] = reply_count
 
 		# ----------------------------------------------------------------------
 
@@ -493,15 +475,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if field:
 				qth.setValue(field, v, blockSignals=True)
 
-		# ----------------------------------------------------------------------
-		# Set step/type/status button icons are defined in different ways
-		self._refreshStatusTypeStepButtons(note)
+		# Set icons on step/type/status buttons
+		self.gui.stepStatusTypeButtonsWidget.refreshMenus(note)
 
-		# ----------------------------------------------------------------------
-		# Show/hide widgets for replies and attached images
+		# Load replies and show/hide widgets
 		self.load_replies(note.get('replies',[]))
-		self._load_images(note)
 
+		# Load and show/hide widgets for attachments and linked versions and gallery items
+		self._load_images(note)
 		self._loadVersionGalleryLinkButtons(note)
 
 	def _loadVersionGalleryLinkButtons(self, note):
@@ -600,21 +581,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.set_create_note_mode('no_entity', 'NoteEditArea.clearNoteEdit 1')
 		self.load_replies([])
 
-
-	def _refreshStatusTypeStepButtons(self, note):
-		self._nag('')
-		self.gui.stepStatusTypeButtonsWidget.refreshMenus(note)
-
 	def __create(): pass
 
 	def add_note(self):
 		self._log.info('')
-		cntx = self.NoteApp.context
-		state = self.NoteApp.state
-		#parent_page = self.NoteApp._parent_app.page()
-
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 
+		cntx = self.NoteApp.context
 		# Select the appropiate step in step combo
 		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
 			combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
@@ -632,10 +605,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				if step not in combo_steps:
 					step = ''
 			self.gui.combo_step.set_value(step)
-
-			state['combo_steps-get'] = combo_steps
-			state['combo_current_step'] = step
-
 
 	def add_reply(self):
 		self._log.info('')
@@ -816,9 +785,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			menu.parent().setStyleSheet('')
 
 
-# can't get highlight to show on stepButton. Very annoying
-##			menu.setIcon(qicons.balls.red.QIcon)
-##			menu.parent().setStyle-Sheet('background-color:darkMagenta;')
+			# can't get highlight to show on stepButton. Very annoying
+			## menu.setIcon(qicons.balls.red.QIcon)
+			## menu.parent().setStyle-Sheet('background-color:darkMagenta;')
 			menu.setFlat(False)
 			menu.setStyleSheet(('background-color: rgb(1,222,0);'
 						        'border: 1px solid red;'))
@@ -1026,8 +995,6 @@ class Emailer(object):
 		self._sendingMail(False)
 		QtGui.QMessageBox.critical(self.parent, 'Error', repr(error),
 		                           QtGui.QMessageBox.Ok)
-
-
 
 def _debugWidget(parent, app):
 	dbw = parent.debugWidget = QtGui.QWidget(parent)

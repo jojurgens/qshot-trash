@@ -89,7 +89,6 @@ class NoteContext(_qshot_core.Context):
 		return self._notes
 
 	def set_current_note(self, note):
-		self._log.info('set_current_note %s' % self._note_text(note))
 		if isinstance(note, list):
 			note = note[0]
 		if isinstance(note, (int,long)):
@@ -97,6 +96,7 @@ class NoteContext(_qshot_core.Context):
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
 				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
+		self._log.info('set_current_note %s' % self._note_text(note))
 		self.current_note = note
 
 	def _append_reply_to_note(self, note, reply):
@@ -118,17 +118,15 @@ class NoteContext(_qshot_core.Context):
 	def _note_text(self, note=None):
 		note = note or self.current_note
 		if note:
+
 			return 'Note %s/%s on %s' % (note['id'], note['subject'][:66], self._entity_text())
 		return 'None'
 
 
 class NoteApplication(_qshot_core.Application):
-
-
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
-
 	_log = register_logger(_LOGNAME+'.NoteApplication')
-
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent_app=None, parent_widget=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
@@ -146,6 +144,9 @@ class NoteApplication(_qshot_core.Application):
 ##			                'projectname': entity.get('projectname'),
 ##			                'type': entity.get('entity_type')}
 ##			#		   [entity.get('entity_type'), entity.get('code'), entity.get('id')]
+		if not entity:
+			self.context = None
+			return
 		if '_STR' not in entity:
 			x = {'code': entity.get('code'),
 				 'id': entity.get('id'),
@@ -234,7 +235,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def _get_step_from_text(self, text, steps):
-		self._nag(text)
+		self._log.nag(text)
 		if not steps\
 		   or (' ' not in text and ':' not in text):
 			return '', None
@@ -331,13 +332,17 @@ class NoteApplication(_qshot_core.Application):
 
 	def play(self):
 		note = self.context.current_note
-		if note['linked_entity_type'] == 'Shot':
+		if 'assetfiles' in note:
+			self
+		elif note['linked_entity_type'] == 'Shot':
 			version = note['versions'][0]
 			import qshot.fs as fs
 			versionpath = fs.versionpath(version)
 			import qshot.lib.helpers as h
 			self.setBusyCursor(restore=1000)
 			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
+		else:
+			raise Exception('play what')
 
 	def send_mail(self, recipients, comment='', callback=None, error_callback=None):
 		import qshot.api.mail as mail

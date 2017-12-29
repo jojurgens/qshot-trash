@@ -204,6 +204,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 
 class StepStatusTypeButtons(QtGui.QWidget):
+	"""Buttons with icon and menus for showing and setting note type, status, step"""
 	menuValueChanged = QtCore.Signal(str, str)
 	_log = register_logger(_LOGNAME+'.StepStatusTypeButtons')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
@@ -379,7 +380,7 @@ class DroppableFrame(QtGui.QFrame):
 	_highlightWhenDragging = True
 
 	_log = register_logger(_LOGNAME+'.DroppableFrame')
-	_nag = _log.debug if note_init.LOTSALOG_AND_THEN_SOME else lambda x: x
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent=None):
 		super(DroppableFrame, self).__init__(parent)
@@ -830,7 +831,7 @@ class NotePanelHeader(QtGui.QWidget):
 		else:
 			text = ("Notes on %s\n'%s'" % (linked_entity['entity_type'],
 			                               linked_entity['code']))
-		self.titleLabel.setText
+		self.titleLabel.setText(text)
 		self._log.nag(text)
 
 class EllideLabel(QtGui.QLabel):
@@ -930,6 +931,7 @@ class CopyPasteMenu(QtGui.QMenu):
 		self.addSeparator()
 		qth.makeAction(self, 'Refresh App',
 	                   lambda: parent.note_signal.emit('restart_app', {}))
+
 
 import qshot.qt.tank.playback_label as plb
 from qshot.qt.QtGui import QColor
