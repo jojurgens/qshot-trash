@@ -3,13 +3,14 @@ from __future__ import print_function
 from __future__ import unicode_literals
 from future_builtins import *
 
-import os
-
+import os, time
 from qshot.qt import QtCore, QtGui, Qt
 import vlc
 import imageviewer
 import qshot.icons as qicons
 import qshot.configg.gui
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 
 
@@ -65,12 +66,15 @@ class MediaViewer(QtGui.QWidget):
 	# place
 	closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
+	_log = register_logger(_LOGNAME+'.MediaViewer')
 
 	def __init__(self, parent, mediaItems, startAt=0,
 	             parentWindow = None,
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
 	             app_id=None):
+		self._log.debug('')
+
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
 		self._app_id = app_id
@@ -116,10 +120,12 @@ class MediaViewer(QtGui.QWidget):
 		return ToolBar(self, self._imageViewer, self._parentWindow)
 
 	def _attachToMainWindow(self):
+		self._log.debug('')
 		self._parentWindow.centralWidget().layout().addWidget(self)
 		self._showInMainWindow()
 
 	def _restoreMainWindow(self):
+		self._log.debug('')
 		window = self._parentWindow
 		window.setUpdatesEnabled(False)
 		if window.isFullScreen():
@@ -130,6 +136,7 @@ class MediaViewer(QtGui.QWidget):
 		window.setUpdatesEnabled(True)
 
 	def _showInMainWindow(self):
+		self._log.debug('')
 		self._parentWindow.pages.widget.hide()
 		self._parentWindow.gui.widget.hide()
 		self.show()
@@ -138,9 +145,11 @@ class MediaViewer(QtGui.QWidget):
 		img = self.mediaItems[num]
 		if isinstance(img, basestring):
 			return img
+		self._log.debug("imagePath: '%s'" % img['path'])
 		return img['path']
 
 	def switchImage(self, direction):
+		self._log.debug('switchImage(%i)' % direction)
 		num = 0
 		if direction==0:
 			num = self.currentImage - 1
@@ -152,6 +161,7 @@ class MediaViewer(QtGui.QWidget):
 			self.setMedia(num)
 
 	def jumpTo(self, num):
+		self._log.debug('jumpTo(%i)' % num)
 		if num > -1 and num < len(self.mediaItems):
 			self.setMedia(num)
 
@@ -160,6 +170,7 @@ class MediaViewer(QtGui.QWidget):
 
 		:param int startAt: Specifies the list index number for the item to show first.
 		:param bool clear: Existing items are removed (default True)."""
+		self._log.debug('addMedia (%i items, startAt: %s)' % (len(items), startAt))
 		if not isinstance(items, (list, tuple)):
 			items = [items]
 		if clear:
@@ -177,7 +188,7 @@ class MediaViewer(QtGui.QWidget):
 		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
-
+		self._log.info("setMedia %i: '%s'" % (num, path))
 		try:
 			isImSeq = self.currentEntity['format']=='imseq' # Gallery view only needs this
 		except TypeError:
@@ -186,9 +197,11 @@ class MediaViewer(QtGui.QWidget):
 		if ext.lower() not in imageFormats or isImSeq:
 			import qshot.qt.vlc
 			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
+				self._log.debug('Show in Vlc')
 				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
 			else:
+				self._log.debug('Show Vlc placeholder')
 				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
 				thumbnail = self.currentEntity['thumbnail']
 				if thumbnail:
@@ -202,6 +215,7 @@ class MediaViewer(QtGui.QWidget):
 					painter.end()
 				self._imageViewer.pixmap = pix1
 		else:
+			self._log.debug('Show in ImageViewer')
 			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 
@@ -225,9 +239,11 @@ class MediaViewer(QtGui.QWidget):
 			self.setWindowTitle(name)
 
 	def pausePlayback(self):
+		self._log.debug('Pause Vlc')
 		self.vlcPlayer.pause()
 
 	def showEvent(self, event):
+		self._log.debug('')
 		super(MediaViewer, self).showEvent(event)
 		if not self._firstShow:
 			self._imageViewer.fitToWindow(force=True)

@@ -13,8 +13,6 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 
-
-
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Assetfile'
 	_config_overrides = {
@@ -222,7 +220,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			images.append(row)
 
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
-		self.__log.debug('load %i images in ImageViewer' % len(images))
+		self.__log.debug('load %i images in GalleryViewer' % len(images))
 		viewer.load(self, images, startAt)
 		self.APP.window.settingsWrite()
 
