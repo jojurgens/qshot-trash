@@ -46,10 +46,6 @@ class LoadManager(object):
 		return {'ERRLOG': 'not implemented'}
 
 
-
-
-
-
 class LazyWidget(QtGui.QWidget):
 	__log = loggers.register_logger(_LOGNAME+'.LazyWidget')
 
@@ -463,11 +459,11 @@ class EntityPage_Gui(object):
 			config_page = self.config_page
 
 		import qshot.entities.note.note_application as note_application
-		# hacky - whn on note page, pass the main app, in order to do reload and stuff
+		# hacky - when on note page, pass the main app, in order to do reload and stuff
 		# maybe apps hould just be QObject and pass signals. Nooo
-		parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
 		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
-		                                           parent_app = parentApp,
+		                                           parent_app = self.APP,
 		                                           parent_widget = self.widget)
 		self.note_widget = self.noteApp.build(self.widget)
 		loggers.time_build(tm, 'note widget')
