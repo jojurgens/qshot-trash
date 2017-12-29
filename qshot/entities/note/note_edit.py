@@ -257,17 +257,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 		self._addCopyPasteButton()
 
-		def resizeThumbnailBanana():
-			for box in self.picture_boxes:
-				box.resizeThumbnail()
 
 		self._nag('')
 		menu = note_widgets.CopyPasteMenu(self)
 		self.gui.button_toolsMenu.setMenu(menu)
 		self.gui.button_toolsMenu.setFlat(True)
 		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
+
+##		def resizeThumbnailBanana():
+##			for box in self.picture_boxes:
+##				box.resizeThumbnail()
 		gui._row4_noteContent.requestResize.connect(
-			lambda: resizeThumbnailBanana())
+			lambda: [box.resizeThumbnail() for box in self.picture_boxes])
 
 		for typ in ('info','sticky','todo'):
 			icon = QtGui.QIcon()

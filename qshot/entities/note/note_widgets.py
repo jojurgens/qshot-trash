@@ -608,13 +608,10 @@ class ThumbnailButton(QtGui.QPushButton):
 	def resizeThumbnail(self):
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.
-		self._log.nag2('')
-
 		if not getattr(self, 'PIXMAP', None):
 			return
 
-		pixmap = self.PIXMAP
-		w, h = pixmap.width(), pixmap.height()
+		w, h = self.PIXMAP.width(), self.PIXMAP.height()
 		if (w,h) == (0,0):
 			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
 			return
@@ -624,25 +621,29 @@ class ThumbnailButton(QtGui.QPushButton):
 		scale_factor = float(w) / float(max_width)
 		max_height = float(h) / scale_factor
 		max_width, max_height = map(int, (max_width, max_height))
-	##	prinxt max_width, max_height, '-', scale_factor
-	##	if w < 300:
+
 		if max_width > 320:
 			max_width = 320
 		if max_height > 320:
 			max_height = 320
-	##	if max_width < 220:
-	##		max_width = 220
-	##	if max_height < 220:
-	##		max_height = 220
-		self.setFixedWidth(max_width)
-		self.setFixedHeight(max_height)
-		self.setIconSize(QtCore.QSize(max_width, max_height))
-		self._dimensions = {
-		    'thumbnail': (w, h),
-		    'pixmap': (max_width, max_height),
-		    'button': (self.width(),self.height()),
-		    'result': (max_width, max_height)
-		}
+		##if max_width < 220:
+		##	max_width = 220
+		##if max_height < 220:
+		##	max_height = 220
+
+		if self.width()!=max_width or self.height()!=max_height:
+			self._log.nag2('resizeThumbnail: %i/%i' % (max_width, max_height))
+			self.setFixedWidth(max_width)
+			self.setFixedHeight(max_height)
+			self.setIconSize(QtCore.QSize(max_width, max_height))
+			self._dimensions = {
+				'thumbnail': (w, h),
+				'pixmap': (max_width, max_height),
+				'button': (self.width(),self.height()),
+				'result': (max_width, max_height)}
+		if self.iconSize().width()!=max_width or self.iconSize().height()!=max_height:
+			raise qshot.DebugError('iconSize')
+
 	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):
 		self._nag('')
