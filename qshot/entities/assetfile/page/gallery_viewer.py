@@ -144,9 +144,9 @@ def loadFloaters(mediaItems):
 	print command
 
 
-def load(parent, mediaItems, startAt,
+def load(parent, mediaItems, startAt=0,
          closeOnEscapePressed=True, launchNewOnDoubleClick=False,
-         floatingImages = True):
+         floatingImages = True, showGalleryStatusWidgets=True):
 	LOG.info('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
 	app = qshot._get_app_from_parent(parent)
 

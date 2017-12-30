@@ -333,7 +333,10 @@ class NoteApplication(_qshot_core.Application):
 	def play(self):
 		note = self.context.current_note
 		if 'assetfiles' in note:
-			self
+			# This overlaps with notewidgets.ThumbnailButton.onClicked
+			# Refactor needed
+			import qshot.entities.assetfile.page.gallery_viewer as viewer
+			viewer.load(self.window, note['assetfiles'])
 		elif note['linked_entity_type'] == 'Shot':
 			version = note['versions'][0]
 			import qshot.fs as fs

@@ -181,7 +181,10 @@ class MediaViewer(QtGui.QWidget):
 		self.jumpTo(startAt)
 
 	def setMedia(self, num):
-		# A bit messy, since this also contains code specific to GalleryViewer for the time being
+		# A bit messy, since this also contains code specific to GalleryViewer
+		# for the time being
+		# Todo: This expects all entries to be Asstfiles. Not  working all
+		# that great with Note attachments
 		self.currentImage = num
 		self.currentEntity = self.mediaItems[num] # Gallery view only needs this
 
@@ -190,7 +193,7 @@ class MediaViewer(QtGui.QWidget):
 		ext = os.path.splitext(path)[-1][1:]
 		self._log.info("setMedia %i: '%s'" % (num, path))
 		try:
-			isImSeq = self.currentEntity['format']=='imseq' # Gallery view only needs this
+			isImSeq = self.currentEntity.get('format')=='imseq' # Gallery view only needs this
 		except TypeError:
 			isImSeq = False
 
@@ -219,15 +222,16 @@ class MediaViewer(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 
-		try:
-			# Gallery view only - use signal for this
-			self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
-		except AttributeError:
-			pass
+		if self.currentEntity['entity_type']=='Assetfile':
+			try:
+				# Gallery view only - use signal for this
+				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
+			except AttributeError:
+				pass
 
 		name = os.path.basename(self.imagePath(num))
 		try:
-			if self.currentEntity['link_code']:
+			if self.currentEntity.get('link_code'):
 				name = u'%s: %s' % (self.currentEntity['link_code'], name)
 		except TypeError:
 			pass

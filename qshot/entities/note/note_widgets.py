@@ -716,12 +716,19 @@ class ThumbnailButton(QtGui.QPushButton):
 		for i, attachment in enumerate(self.ALL_ATTACHMENTS):
 			if attachment[-1] == self.THUMBNAIL:
 				startAt = i
-			images.append(attachment[-1]['thumbnail_source'])
+			images.append(attachment[-1])
 
-		import qshot.qt.imageviewer as imageviewer
-		self.imageViewer = imageviewer.load(parent=self, what='Note-ThumbnailButton',
-		                                    images=images, startAt=startAt,
-		                                    closeOnEscapePressed=True)
+		# Not sure about this, but seems we need to modify `images`	to make
+		# compatible, since ImageViewer excepts Assetfile data
+		for i, img in enumerate(images):
+			img = img.copy()
+			img['path'] = img['thumbnail_source']
+			img['entity_type'] = 'atttachment_hack'
+			images[i] = img
+
+		import qshot.entities.assetfile.page.gallery_viewer as viewer
+		viewer.load(parent=self, mediaItems=images, startAt=startAt,
+		            showGalleryStatusWidgets=False) #  what='Note-ThumbnailButton',
 
 # draw a dark rectangle under attachment iconButtons
 ##	def removeAnnotationRect(self, event, rect):
