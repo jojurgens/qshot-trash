@@ -1,4 +1,5 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
+raise DeprecationWarning('Qshot 2.x only - use qshot.core')
 import os, sys, time
 import UserDict
 import inspect
