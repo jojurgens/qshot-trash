@@ -68,10 +68,14 @@ class Application(object):
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
-	             application_name=''):
+	             application_name='',
+	             application_id=''):
 		super(Application, self).__init__()
 		if not self.__id__:
-			raise Exception('Application.__id__ not set')
+			if application_id:
+				self.__id__ = application_id
+			else:
+				raise Exception('Application.__id__ not set')
 
 		if application_name:
 			self.__name__ = application_name
