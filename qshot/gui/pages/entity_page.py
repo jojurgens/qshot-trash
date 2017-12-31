@@ -449,7 +449,6 @@ class EntityPage(__PageDeprecated):
 		self.projectname = projectname
 		self._parentPage = parentPage
 		self.sidebar = None
-		self._loadFromSubtabsKaboohm = False
 
 		# self._internal['built'] will be set to True when page contents
 		# are built, upon selecting the page
@@ -1812,6 +1811,7 @@ class EntityPage2(EntityPage):
 		self.widget = _stuff.EntityPage_mainWidget(parent, self)
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
+		self._loadFromSubtabsKaboohm = False
 
 		self._internal['built'] = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)

@@ -54,42 +54,43 @@ class SideBar(shot_sidebar.SideBar):
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
-		if filters.get('custom_search_filter', None):
-			return filters
-		def make_condition(clauses):
-			if clauses:
-				return {
-				    'operator': 'all',
-				    'uid': 'shutup',
-				    'hello': '30e3j30-'+str(self),
-				    'conditions':  clauses}
-			return {}
-
-		condition_groups = []
-
-		sequences = self.boxes['seqlist'].content.selectedEntities()
-		sequences = [x['code'] for x in sequences]
-		if sequences:
-			condition_groups.append(
-			    make_condition([['seqname', 'is', sequences]]))
-
-		statuses = self.boxes['status'].get_selected()
-		if statuses:
-			condition_groups.append(
-			    make_condition([['status','is',statuses]]))
-
-		steps = self.boxes['step'].get_selected()
-		if steps:
-			condition_groups.append(
-			    make_condition([['step','is',steps]]))
-
-		filters = {}
-		if condition_groups:
-			_project_id = self.config_page['project']['id']
-			cond = make_condition([['project_id','is',[_project_id]]])
-			condition_groups.append(cond)
-			filters['conditions'] = make_condition(condition_groups)
 		return filters
+##		if filters.get('custom_search_filter', None):
+##			return filters
+##		def make_condition(clauses):
+##			if clauses:
+##				return {
+##				    'operator': 'all',
+##				    'uid': 'shutup',
+##				    'hello': '30e3j30-'+str(self),
+##				    'conditions':  clauses}
+##			return {}
+##
+##		condition_groups = []
+##
+##		sequences = self.boxes['seqlist'].content.selectedEntities()
+##		sequences = [x['code'] for x in sequences]
+##		if sequences:
+##			condition_groups.append(
+##			    make_condition([['seqname', 'is', sequences]]))
+##
+##		statuses = self.boxes['status'].get_selected()
+##		if statuses:
+##			condition_groups.append(
+##			    make_condition([['status','is',statuses]]))
+##
+##		steps = self.boxes['step'].get_selected()
+##		if steps:
+##			condition_groups.append(
+##			    make_condition([['step','is',steps]]))
+##
+##		filters = {}
+##		if condition_groups:
+##			_project_id = self.config_page['project']['id']
+##			cond = make_condition([['project_id','is',[_project_id]]])
+##			condition_groups.append(cond)
+##			filters['conditions'] = make_condition(condition_groups)
+##		return filters
 
 
 

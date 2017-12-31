@@ -1,9 +1,8 @@
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.movie.page.movie_menu as movie_menu
 
-
-
-_LOGNAME = get_logname(__file__)
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
 class Page(Page):
 	page_type = 'Movie'
@@ -17,7 +16,7 @@ class Page(Page):
 	        'config overrides hello': __file__,
 	    }
 	}
-	__log = register_logger(_LOGNAME+'.Page')
+	__log = _loggers.register_logger(_LOGNAME+'.Page')
 
 
 	def get_info(self):

@@ -928,6 +928,7 @@ class _ViewBase(_DragDropMixin):
 
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
+
 ##		print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
 ##		print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
@@ -939,11 +940,18 @@ class _ViewBase(_DragDropMixin):
 				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			return
 
+
+		# mouseReleased is emitted every time - @d939 Subtab change NotePanel etc
+		self.signal_mouseReleased.emit(self, indexes)
+
+		# selectionChanged signals are onl emitted when user has selected a
+		# *different* row
 		if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
 			self.stopDrag()
+
 		self._super_mouseReleaseEvent(event)
 	"""
 	knut 14 apr removed
@@ -1044,7 +1052,7 @@ class _ViewBase(_DragDropMixin):
 
 		This can also be called manually in order to force updating guis that
 		rely on the grid selection."""
-		# Todo: I don think signal_afterGridSelectionChanged is emitted after CLEARING 
+		# Todo: I don think signal_afterGridSelectionChanged is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged is
 		selected = self.getSelected()
 		rowdata = [x['sourcedata'] for x in selected]
@@ -1387,6 +1395,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
+	signal_mouseReleased = QtCore.Signal(object, list)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
@@ -2102,6 +2111,7 @@ TreeView.focusOutEvent = TreeView._focusOutEvent
 class ListView(QtGui.QListView, _ViewBase):
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
+	signal_mouseReleased = QtCore.Signal(object, list)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)

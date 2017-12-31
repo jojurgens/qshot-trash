@@ -75,8 +75,9 @@ class Controller(QtCore.QObject):
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
+	signal_mouseReleased = QtCore.Signal(object, list) # @d939 Subtab change NotePanel etc
 
-	##		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
+##		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
 ##		signal_afterSelectionChanged_DATA         = QtCore.Signal(object, list)
 ##		signal_selectionChanged_INDEXES      = QtCore.Signal(object, list)
 ##		signal_afterSelectionChanged_INDEXES = QtCore.Signal(object, list)
@@ -423,6 +424,7 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			view.signal_gridSelectionChanged.connect(self.signal_gridSelectionChanged)
 			view.signal_afterGridSelectionChanged.connect(self.signal_afterGridSelectionChanged)
+			view.signal_mouseReleased.connect(self.signal_mouseReleased) # @d939 Subtab change NotePanel etc
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?

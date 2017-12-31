@@ -290,14 +290,12 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
-		if self.config_page['projectname']=='kutoppen':
-			entries = []
+		if self.config_page['projectname'] in ('kutoppen','knerten4'):
+			filterRowConfigs = []
 		elif self.config_page['projectname']=='elias':
 			filterRowConfigs =  [
 				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
 			     'values': self.dconfig.PUPPETS2 }]
-		elif self.config_page['projectname']=='knerten4':
-			filterRowConfigs =  []
 		else:
 			filterRowConfigs =  [
 				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },

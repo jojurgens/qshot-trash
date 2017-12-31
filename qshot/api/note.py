@@ -133,7 +133,7 @@ def create_note( subject        = '',
 		if len(entries)>1:
 			raise qshot.SchemaError(
 				'Notes can be only be linked to a single %s' % typ.lower()[:-1])
-	if linked: del(k, v, typ, entries)
+	if linked: del(typ, entries)
 
 	# If note is assigned to a task, but not an entity, link it to the task's
 	# parent shot or asset as well.
@@ -575,28 +575,28 @@ def __filepath_unicode_check(widget, path):pass
 
 
 from UserList import UserList
-class __NoteList(UserList):pass
-##	"""Just trying out"""
-##	def __init__(self, data):
-##		super(__NoteList, self).__init__(data)
-##		import datetime as dt
-##		self._object_created = dt.datetime.now()
-##		self.__DATA = self.data
-##
-##	def fetch_replies(self, connection=None):
-##		if not self.data:
-##			return self
-##		notedict = dict((x['id'],x) for x in self.data)
-##		connection = connection or db.ConnectionWrapper()
-##		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-##		                             % ','.join(map(str,notedict.keys())),
-##		                             query_name = 'q::__NoteList.fetch_replies')
-##		for rep in replies:
-##			note = notedict[rep['note_id']]
-##			rep['note'] = note
-##			note.setdefault('replies',[])
-##			note['replies'].append(rep)
-##		return self
+class NoteList(UserList):
+	"""Just trying out"""
+	def __init__(self, data):
+		super(NoteList, self).__init__(data)
+		import datetime as dt
+		self._object_created = dt.datetime.now()
+		self.__DATA = self.data
+
+	def fetch_replies(self, connection=None):
+		if not self.data:
+			return self
+		notedict = dict((x['id'],x) for x in self.data)
+		connection = connection or db.ConnectionWrapper()
+		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
+		                             % ','.join(map(str,notedict.keys())),
+		                             query_name = 'q::NoteList.fetch_replies')
+		for rep in replies:
+			note = notedict[rep['note_id']]
+			rep['note'] = note
+			note.setdefault('replies',[])
+			note['replies'].append(rep)
+		return self
 
 
 def find_notes_by_linked_entity(link_type,
@@ -680,7 +680,7 @@ def find_notes_by_linked_entity(link_type,
 	connection = db.ConnectionWrapper()
 	notes = connection.execute(query, entity_type='Note',
 	                           query_name = 'q::find_notes_by_linked_entity')
-	notes = __NoteList(notes)
+	notes = NoteList(notes)
 
 	# fetch replies linked to the notes we got. The Note panel needs this in order
 	# to display the replies. We *could* fetch it on mouseclick, but it might be

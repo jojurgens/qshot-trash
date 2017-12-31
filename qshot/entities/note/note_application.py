@@ -523,7 +523,7 @@ class NoteGuiApp(NoteApplication):
 				self.window.edit_area.fillStepCombo(self.context.entity) # setEntity
 				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(self.window.loadingGrid_blockSignals)
-				self.window._setHeaderTitle('', None)
+				##self.window._setHeaderTitle('', None)
 
 			self.window._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))

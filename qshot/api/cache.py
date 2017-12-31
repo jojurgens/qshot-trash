@@ -4,11 +4,13 @@ __all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache',
 import time
 import qshot
 import qshot.config as CONFIG
-from qshot.loggers import TIMING_QUERY
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
 from qshot.api import _base
 from qshot.api import db
+
+import qshot.loggers as _loggers
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):
@@ -238,6 +240,13 @@ class ProjectCache(object):
 ##		self.count('Shot')
 ##		self.count('Task')
 ##		self.count('User')
+
+		tmm = time.time()-tm
+		msg = 'CACHED QUERIES: %s sec' % round(tmm, 3)
+		if tmm > 1: LOG.warn(msg)
+		elif tmm > 0.5: LOG.important(msg)
+		elif tmm > 0.1: LOG.info(msg)
+		else: LOG.debug(msg)
 
 	@property
 	def project_config(self):
