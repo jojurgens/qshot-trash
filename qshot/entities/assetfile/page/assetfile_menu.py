@@ -14,6 +14,8 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 debug = register_logger(_LOGNAME).debug
 
+# todo 2017-12-30: Check retiring - __remove_entry()
+
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
@@ -41,9 +43,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				           lambda x, t=status: set_status(self, t),
 				           status.icon)
 
-		first_selected = self.selected[0].sourcedata
-		self.type_menu = assetfile_types.TypeMenu(self,
-		                                    first_selected['project']['code'])
+		projectname = self.selectedEntities()[0]['project']['code']
+		self.type_menu = assetfile_types.TypeMenu(self, projectname)
+
 		self.type_menu.signal_typemenu_set_type.connect(
 		                                        lambda typ: set_type(self, typ))
 
@@ -53,10 +55,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addMenu(self.type_menu)
 
 		filetype = Path(self.first.sourcedata['path']).filetype
+		self.makeAction("Show as Floaters",
+		                lambda x: showFloaters(self),
+		                icon = qicons.icons.gallery_grey,
+		                enabled = filetype=='image')
+
 		self.makeAction("Show as Image Sequence",
 		                lambda x: actions.set_show_as_image_sequence(self),
 		                icon = qicons.apps.rv,
 		                enabled = filetype=='image')
+
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
 			                lambda x: actions.export_quicktime(self, self.selected),
@@ -91,7 +99,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
 		self.addSeparator()
 
-		#self.makeAction("Fuck your face", lambda x: jhgkhjgkh(self))
+##		self.makeAction("Fuck your face", lambda x: jhgkhjgkh(self))
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
@@ -111,6 +119,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
 		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
 
+def showFloaters(self):
+	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
+	gallery_viewer.loadFloaters(self.selectedEntities())
+	self.signal__reload_data.emit()
+
+
 def open_sourcefile_parent(self):
 	open_sourcefile(self, True)
 
@@ -118,7 +132,6 @@ def open_cachefile_parent(self):
 	for row in self.selected:
 		path = Path(row.sourcedata['path']).parent
 		path.startfile()
-
 
 def open_sourcefile(self, parentdir=False):
 	debug('')
@@ -262,22 +275,45 @@ def get_db_entities_from_selection(self):
 	entities = Assetfile.find(Assetfile.id.in_(ids))
 	return entities
 
-def jhgkhjgkh(self):
-	for x in self.entities():
-		f = Path(x['path'])
-		target = Path(r'C:\qvisten_pipeline\so2gale', str(x['type']))
-		if f.exists() and not target.exists():
-			try:
-				f.copy_to(target)
-			except:
-				pass
-		else:
-			f=Path(x['path_origin'])
-			if f.exists() and  not target.exists() and f.size_kb() < 32000:
-				try:
-					f.copy_to(target)
-				except:
-					pass
+def __jhgkhjgkh(self):
+	"""Some hack for copying... something. Can't remember what it's for"""
+##	for x in self.entities():
+##		f = Path(x['path'])
+##		target = Path(r'C:\qvisten_pipeline\so2gale', str(x['type']))
+##		if f.exists() and not target.exists():
+##			try:
+##				f.copy_to(target)
+##			except:
+##				pass
+##		else:
+##			f=Path(x['path_origin'])
+##			if f.exists() and  not target.exists() and f.size_kb() < 32000:
+##				try:
+##					f.copy_to(target)
+##				except:
+##					pass
+
+# 2.7
+def __remove_entry(self): pass
+##	debug('')
+##	view = self.parent()
+##	ids = [row.sourcedata['id'] for row in self.selected]
+##	sss = ('','s')[len(ids)>1]
+##	reply = QtGui.QMessageBox.question(view,
+##	                                   'Remove %i file%s' % (len(ids), sss),
+##		                        ('Do you want to remove the selected file%s from Qshot?\n'
+##	                             'The original file%s will not be affected' % (sss, sss)),
+##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                        QtGui.QMessageBox.Yes)
+##
+##	if reply==QtGui.QMessageBox.Yes:
+##		write.assetfile_remove_entries(self.selected)
+####		print 'DIE MUTHAFUCKA'
+####		entities = get_db_entities_from_selection(self)
+####		for ent in entities:
+####			ent.retired = True
+####		ent.commit()
+##		self.signal__reload_data.emit()
 
 
 def set_type(self, typ):

@@ -278,7 +278,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			images.append(row)
 
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
-		self.__log.debug('load %i images in ImageViewer' % len(images))
+		self.__log.debug('load %i images in GalleryViewer' % len(images))
 		viewer.load(self, images, startAt)
 		self.appx.window.settingsWrite()
 

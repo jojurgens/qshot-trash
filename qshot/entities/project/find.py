@@ -9,11 +9,12 @@ import qshot.configg.gui as CONFIG2
 
 import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
-_CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
+LOG = qshot.loggers.register_logger(_LOGNAME)
 _PRINT_QUERY_TIMING = qshot.loggers.print_calls['startup']
 
 def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
-	_CRITICAL(unicode(filters))
+	"""Called by Project page - has some custom stupidity sto can't just use api.find()"""
+	LOG.important(unicode(filters))
 	initial_args = locals().copy()
 	query_name = query_name + ' > api.project.find'
 	if return_query:

@@ -70,10 +70,10 @@ class QshotWindow(qtwindow.MainWindow):
 	bump_to_parent = QtCore.Signal(str, object)
 
 	def __init__(self, parent=None, junior=False):
-		self._log.info('START')
 		self.DICT = self.__dict__
 
 		super(QshotWindow, self).__init__(parent)
+		self._log.debug('CLEAR_LOG')
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3')

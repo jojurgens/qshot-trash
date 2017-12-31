@@ -424,14 +424,15 @@ def _update_session_info(column, value):
 
 
 def check_drive_mapping(mainWindow): # qvisten specific
-	import socket
 	missing = []
 	import qshot
 	check_drives = ('S:/','G:/','N:/','P:/')
 	if qshot.LOCATION=='grini':
 		check_drives = ('S:/','G:/','N:/')
-	if socket.gethostname()=='joju': # testing at home
+
+	if qshot.HOSTNAME=='joju': #jo@home
 		check_drives = ('S:/','N:/')
+
 	for drive in check_drives:
 		if not os.path.exists(drive):
 			missing.append(drive)

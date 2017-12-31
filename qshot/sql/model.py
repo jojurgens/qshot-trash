@@ -1032,7 +1032,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def set_task_step(self, step, auto_create_tasks=False):
 		self.DONT_SET_THUMBNAIL =  True
-		if not step:
+		if not step: 
+			# set Note.tasks to None if step is None. # Fixme: too much magic?
 			self.tasks = []
 			self.step = None
 			return []
@@ -1046,10 +1047,11 @@ class Note(_b.EntityBase, DeclarativeBase,
 						      Task.step == step,
 			                  precommit = False)
 		else:
-			self.step = step
-			del(self.DONT_SET_THUMBNAIL)
-			self.set_thumbnail()
-			return
+			raise Exception('not implemented')
+			##self.step = step
+			##del(self.DONT_SET_THUMBNAIL)
+			##self.set_thumbnail()
+			##return
 
 		if not linked_ids:
 			warnings.warn('No linked entities found')
@@ -1058,6 +1060,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.step = step
 
 		del(self.DONT_SET_THUMBNAIL)
+		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
 		return tasks
 
@@ -1081,9 +1084,11 @@ class Note(_b.EntityBase, DeclarativeBase,
 			n._thumbnail = n.tasks[0]._thumbnail
 		elif n.shots:
 			if n.versions:
+				# This is completely stupid: Setting thumbnail to same as the FIRST
+				# version. We usually won't make it this far in any case, as long as
+				# auto_create task in enabled while creating note. Or at least I think
+				# so... Fix later
 				n._thumbnail = n.versions[0]._thumbnail
-			else:
-				n
 			# if shot has thumbnails
 			#elif n.shots[0]._thumbnail:
 			#	n._thumbnail = n.shots[0]._thumbnail

@@ -1,5 +1,7 @@
+import qshot.loggers as _loggers
+LOTSALOG = _loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
+
 DISABLE_INACTIVE_PROJECTS = False
-LOTSALOG = False
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
 SET_FOCUS_NOTE_GRID = False
@@ -7,7 +9,7 @@ SET_FOCUS_NOTE_GRID = False
 import qshot as _qshot
 from qshot import Path as _Path
 BETA3 = _qshot.__version__.startswith('3')
-LOG_LEVEL = 1
+#LOG_LEVEL = 1
 
 def get_logname(path):
 	return 'notes.' +  _Path(path).stem
@@ -18,7 +20,12 @@ CSS = _qshot.sdict({
     '_row4_noteTextWidgets': ('background-color: rgb(57, 57, 57);'
                               'border: 1px solid rgb(50,50,50);'),
     '_row3_saveCancel_newNote1': 'border: 1px solid rgb(40,40,40);',
-    '_row3_saveCancel_newNote2': 'border: 1px solid yellow;'
+    '_row3_saveCancel_newNote2': 'border: 1px solid yellow;',
+    'subjectEdit': {
+        'default': '',
+        'textTooLong': 'border: 1px solid rgb(100,100,100);color: red',
+        'textChanged': 'border: 1px solid rgb(100,100,100)'
+    }
     #'_row24_noteTextWidgets': ''
     })
 

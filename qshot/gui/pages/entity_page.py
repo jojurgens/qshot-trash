@@ -221,10 +221,16 @@ class LoadManager(object):
 	# notebranch
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
-		self.__log.debug('call load on NotePanel')
+
 		noteApp = self.page.noteApp()
 		if noteApp:
-			noteApp.set_context(sourcedata)
+			self.__log.debug('call load on NotePanel')
+			if sourcedata:
+				self.__log.debug('call load on NotePanel')
+				noteApp.set_context(sourcedata)
+			else:
+				self.__log.debug('Clear NoteApp context')
+				self.page.noteApp.clear_context()
 
 	"""
 	def loadNotes(self, sourcedata):
@@ -283,7 +289,6 @@ _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
     'GridContextMenuX_module': qshot.gui.menus,
 }
-
 class __PageDeprecated(object):
 
 	def __length(self, entity_list=None):
@@ -433,6 +438,7 @@ class EntityPage(__PageDeprecated):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._pageWindows = {}
+		self._loadFromSubtabsKaboohm = False
 
 		self._setObjectName(objectName, pageObjectName, project, projectname)
 		self._setPageId(projectname)
@@ -443,6 +449,7 @@ class EntityPage(__PageDeprecated):
 		self.projectname = projectname
 		self._parentPage = parentPage
 		self.sidebar = None
+		self._loadFromSubtabsKaboohm = False
 
 		# self._internal['built'] will be set to True when page contents
 		# are built, upon selecting the page
@@ -610,7 +617,7 @@ class EntityPage(__PageDeprecated):
 			# this is completely stupid:
 			#grid.signal_somethingHappened.connect(
 			#    lambda *x: self.somethingHappened(*x))
-
+			self.CONTROLLER.signal_mouseReleased.connect(self._onGridMouseReleased)
 		self.widget._sig_recv_detailpage_save_new.connect(
 			lambda entities: self.GRID.insertGridRows(entities,
 				                                      scrollTo=True,
@@ -1101,12 +1108,28 @@ class EntityPage(__PageDeprecated):
 ##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 	def gridSelectionChanging(self, gridSelectionData):
-		self
+		raise Exception('whats this')
+
+	def _onSubTabSelectionChanged(self, subtab, subpage, view, rows):
+		self._loadFromSubtabsKaboohm = True
+		if rows:
+			self._loadManager.loadNotes(rows[0].sourcedata)
+		else:
+			self._loadManager.loadNotes(None)
+
+	def _onGridMouseReleased(self, view, indexes):
+		if self._loadFromSubtabsKaboohm:
+			self._loadFromSubtabsKaboohm = False
+			view = self.GRID.CONTROLLER.viewManager.currentView
+			rows = view.getSelected()
+			self.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.emit(view, rows)
+
 
 	def afterGridSelectionChanged(self, gridSelectionData):
-		"""Called when Controller.signal_afterGridSelectionChanged is emitted.
+		"""
+		Called when Controller.signal_afterGridSelectionChanged is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
-		self.__log.debug('afterGridSelectionChanged start')
+		self.__log.info('afterGridSelectionChanged start')
 		sourceRows = gridSelectionData['selectedRowsData']
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
@@ -1143,6 +1166,7 @@ class EntityPage(__PageDeprecated):
 			self.loadManager.loadSubtabs(sourceRows)
 
 		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
+		self.__log.info('afterGridSelectionChanged done')
 
 
 	def set_load_id(self, selectedEntities):
@@ -1594,8 +1618,12 @@ class EntityPage(__PageDeprecated):
 	def cmd_thumbnail_command(self, operation):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
-		self.appx.thumbnail_command(operation, entities)
-		self.reloadGridFromPage(caller='cmd_thumbnail_command>%s'%operation)
+		try:
+			self.appx.thumbnail_command(operation, entities)
+			self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+		except Exception as err:
+			self.appx.show_error(err)
+			self.appx.raise_exception(err)
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):

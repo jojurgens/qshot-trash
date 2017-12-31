@@ -7,6 +7,8 @@ from __future__ import print_function
 * q007.0_s001.0 imageviewer not showing all
 * ImageViewer esc/close
 * Copy/paste doesnt paste linked version
+* Note step menus doesn't work on Version page, only on shot page
+* Save version notes: Version not showing until whole thing reloaded
 """
 
 import time
@@ -23,13 +25,15 @@ from qshot.qt import QtCore, QtGui
 if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	qapp, splashscreen = _show_splashscreen('notes.jpg')
+	import qshot.loggers
+	if qshot.loggers.LOGLEVEL > qshot.loggers._LEVELS['NAG']:
+		qshot.loggers.LOGLEVEL = qshot.loggers._LEVELS['NAG']
 
-import qshot.entities.note.__init__ as _note
+import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
 
 from qshot.loggers import register_logger
-import qshot.entities.note.__init__ as note_init
 _LOGNAME = note_init.get_logname(__file__)
 
 class NoteApplicationSignals(QtCore.QObject):
@@ -39,10 +43,11 @@ class NoteApplicationSignals(QtCore.QObject):
 
 class NoteContext(qshot.context.Context):
 	_log = register_logger(_LOGNAME+'NoteContext')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, entity, notes=None, current_note=None,
 	             app=None, force_include_notes=None):
-		self._log.info('NoteContext: %s' % entity['STR'])
+		self._log.important('NoteContext: %s' % entity['_STR'])
 		super(NoteContext, self).__init__(entity, entity['project'])
 		if notes:
 			raise DeprecationWarning('notes argument')
@@ -60,11 +65,12 @@ class NoteContext(qshot.context.Context):
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
 		currr = self.current_note['id'] if self.current_note else None
-		text = "<%s(%s, [%s notes], %s)>" \
+		text = "<%s(%s)> # %s notes (%s)" \
 		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr)
 		return text
 
 	def get_notes(self, closed=False):
+		self._nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
 		notes = self.appx.find_notes_by_linked_entity(self.entity_type,
 		                                             self.entity,
 		                                             force_include_notes=self._force_include_notes)
@@ -75,6 +81,7 @@ class NoteContext(qshot.context.Context):
 
 	@property
 	def notes(self):
+		self._nag('')
 		if self._notes is None:
 			self._notes = self.get_notes(closed=True)
 			if self._force_include_notes:
@@ -93,6 +100,7 @@ class NoteContext(qshot.context.Context):
 		else:
 			if note and note['id'] not in [n['id'] for n in self.notes]:
 				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
+		self._log.info('set_current_note %s' % self._note_text(note))
 		self.current_note = note
 
 	def _append_reply_to_note(self, note, reply):
@@ -100,22 +108,29 @@ class NoteContext(qshot.context.Context):
 		Append a reply to given `note` or `self.current_note`. This is used when
 		user writes a reply, then switches to another note or entity without having
 		saved first, in which case the reply is saved as part of the context switch."""
+		self._log.info('_append_reply_to_note %s' % self._note_text(note))
 		note = note or self.current_note
 		if 'replies' not in note:
 			note['replies'] = []
 		note['replies'].append(reply)
 
+	def _entity_text(self):
+		ent = self.entity
+		return '<%s %s/%s (%s)>' % (ent['entity_type'], ent['projectname'],
+		                             ent['code'], ent['id'])
+
+	def _note_text(self, note=None):
+		note = note or self.current_note
+		if note:
+
+			return 'Note %s/%s on %s' % (note['id'], note['subject'][:66], self._entity_text())
+		return 'None'
 
 
 class NoteApplication(qshot.core.Application):
-	"""This is set on App as self._notes"""
-	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
-	__name__ = 'NoteApp'
-
 	_log = register_logger(_LOGNAME+'.NoteApplication')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
-
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent_app=None, parent_widget=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
@@ -127,11 +142,22 @@ class NoteApplication(qshot.core.Application):
 			self.signals = None
 
 	def set_context(self, entity, force_include_notes = None):
-		if 'ID' not in entity:
-			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
-		if 'STR' not in entity:
-			entity['STR'] = '<{0} {1}/{2}>'.format(*entity['ID'])
-		self._log.info(u'App set_context: %s' % entity['STR'])
+##		if 'ID' not in entity:
+##			entity['ID'] = {'code': entity.get('code'),
+##			                'id': entity.get('id'),
+##			                'projectname': entity.get('projectname'),
+##			                'type': entity.get('entity_type')}
+##			#		   [entity.get('entity_type'), entity.get('code'), entity.get('id')]
+		if not entity:
+			self.context = None
+			return
+		if '_STR' not in entity:
+			x = {'code': entity.get('code'),
+				 'id': entity.get('id'),
+				 'projectname': entity.get('projectname'),
+				 'type': entity.get('entity_type')}
+			entity['_STR'] = '<{type} {projectname}/{code}>'.format(**x)
+		self._log.info(u'App set_context: %s' % entity['_STR'])
 
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)
@@ -143,6 +169,7 @@ class NoteApplication(qshot.core.Application):
 		return self.context
 
 	def force_reload_damnit(self):
+		self._log.debug('')
 		current_note = self.context.current_note
 		if current_note:
 			current_note = current_note['id']
@@ -152,24 +179,40 @@ class NoteApplication(qshot.core.Application):
 
 
 	def refresh_context(self):
-		self._log.debug('NoteApplication.refresh_context()')
+		self._log.debug('Refresh Context')
 		self.set_context(self.context.entity, self.context.current_note)
 
 
 	def find_one(self, note_id, joinedload=None):
-		self._log.debug('NoteApplication.find_one(%i)' % note_id)
+		self._log.debug('Find one note (id: %i)' % note_id)
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
 
 	def create(self, **kwargs):
-		self._log.info('NoteApplication.create(**kwargs)')
+		"""
+		Args example: ::
+
+		 {'all_steps_hack': [{'entity_type': 'Step', 'code'='animatic', 'id': 110},
+		 					{'entity_type': 'Step', 'code'='editorial', 'id': 108},
+		 					...],
+		  'author': u'Jo',
+		  'auto_create_tasks': True,
+		  'content': 'This is the main text',
+		  'link_ids': 52849,
+		  'link_type': 'Version',
+		  'step': None,
+		  'subject': u'My Funky Note',
+		  'type': 'todo'}
+		"""
+		self._log.important('Create note %s' % unicode(kwargs)[:100])
 		if kwargs.get('id'):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
 
 
 	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
+		self._log.important('Save reply on %s' % self.context._note_text())
 		return self.SAVE(note, content=content, save_reply=True, callback=callback,
 		                 refresh_context=refresh_context, caller=caller)
 
@@ -178,8 +221,9 @@ class NoteApplication(qshot.core.Application):
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
 	         type=NULL, author=NULL, save_reply = False,
 	         auto_create_tasks = True, all_steps_hack=None,
-	         callback = None, refresh_context=True, caller=''):
-
+	         callback = None, refresh_context=True, caller='',
+	         commit=True):
+		self._log.important("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
 		result = note_scratch.APP_save(**locals())
 
 		if self.signals:
@@ -194,7 +238,7 @@ class NoteApplication(qshot.core.Application):
 
 
 	def _get_step_from_text(self, text, steps):
-		self._log.debug2(text)
+		self._log.nag(text)
 		if not steps\
 		   or (' ' not in text and ':' not in text):
 			return '', None
@@ -218,13 +262,13 @@ class NoteApplication(qshot.core.Application):
 		self._log.debug('')
 		import qshot.api.note as api_note
 		if replies is True:
-			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
+			self._log.warn('find_notes_by_linked_entity not implemented argument: replies')
 		link_type = linked_entity['entity_type']
 		if linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-##			self._log.debug2('')
+##			self._nag('')
 ##			if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
@@ -236,6 +280,12 @@ class NoteApplication(qshot.core.Application):
 				notes = find_by_ent(link_type, linked_entity,
 				                    caller=caller, extract=True,
 	                                force_include_notes = force_include_notes)
+		for n in notes:
+			for k in ('versions','tasks','assetfiles'):
+				if n.get(k):
+					n['content'] = n['content'] or ''
+					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
+					n['content'] += ' #xeftt1'
 
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
@@ -285,13 +335,20 @@ class NoteApplication(qshot.core.Application):
 
 	def play(self):
 		note = self.context.current_note
-		if note['linked_entity_type'] == 'Shot':
+		if 'assetfiles' in note:
+			# This overlaps with notewidgets.ThumbnailButton.onClicked
+			# Refactor needed
+			import qshot.entities.assetfile.page.gallery_viewer as viewer
+			viewer.load(self.window, note['assetfiles'])
+		elif note['linked_entity_type'] == 'Shot':
 			version = note['versions'][0]
 			import qshot.fs as fs
 			versionpath = fs.versionpath(version)
 			import qshot.lib.helpers as h
 			self.setBusyCursor(restore=1000)
 			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
+		else:
+			raise Exception('play what')
 
 	def send_mail(self, recipients, comment='', callback=None, error_callback=None):
 		import qshot.api.mail as mail
@@ -362,7 +419,6 @@ class NoteGuiApp(NoteApplication):
 	# collection of gui related methods owned by the app
 
 	_log = register_logger(_LOGNAME+'NoteGuiApp')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None):
@@ -407,10 +463,11 @@ class NoteGuiApp(NoteApplication):
 			show_closed = True
 
 		# Call the main set_context method
-		super(NoteGuiApp, self).set_context(entity)
+		NoteApplication.set_context(self, entity) # super
 
 		# Set the current note on context. This doesn't serve any purpose
 		# when not running in gui
+		self._log.debug('Start loading context in gui')
 		if current_note:
 			self.context.set_current_note(current_note)
 		elif self.context.notes:
@@ -422,9 +479,9 @@ class NoteGuiApp(NoteApplication):
 			##		if n['id'] in force_include_notes or not n['closed']
 
 			if notes:
-				# Again, this is mainly useful in a gui context: When setting the
-				# current note, we don't want to set a closed note as current unless
-				# closed notes are currently displayed in gui
+				# Again, this is mainly useful in a gui context: When setting
+				# the current note, we don't want to set a closed note as current
+				# unless closed notes are currently displayed in gui
 				if show_closed:
 					self.context.set_current_note(notes[-1])
 				else:
@@ -441,7 +498,7 @@ class NoteGuiApp(NoteApplication):
 		# TODO: Move the rest to NoteGui when done
 		# TODO: Select correct row after toggling showing closed notes
 		if (refresh_gui or force_refresh_gui) and self.window:
-			panel = self.window
+			tm = time.time()
 ##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
 ##			if self.context._notes:  self.context.current_note = self.context._notes[0]
 ##			closed_notes_count = 0
@@ -462,12 +519,14 @@ class NoteGuiApp(NoteApplication):
 				self.window.loadingGrid_blockSignals = True
 				self.window.GRID.CONTROLLER.clear()
 				self.window.box.clearNoteEdit(force_refresh_gui=True)
+				self.window.headerWidget.setText(entity['entity_type'], entity) # setEntity
+				self.window.edit_area.fillStepCombo(self.context.entity) # setEntity
 				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(self.window.loadingGrid_blockSignals)
 				self.window._setHeaderTitle('', None)
 
 			self.window._refreshClosedNotesCheckbox(len(self.context._closed_notes))
-
+			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
 		return self.context
 
 
@@ -503,25 +562,28 @@ class NoteGuiApp(NoteApplication):
 
 	def load_gui(self, panel=False, grid=False, form=False,
 	             caller='', force_refresh_gui=False, notes=None):
-		print("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
-		      % (panel,grid,form,caller))
+		self._log.debug("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
+		                    % (panel, grid, form, caller))
 		if notes and not grid:
 			raise Exception('stupid fuckmonkey')
 
 		self.window.setBusy(True)
 		if panel:
+			self._log.important('Load NotePanel - context: %s' % self.context)
 			self.window.loadNotePanel2(self.context)
 		if grid:
+			self._log.important('Load Grid (%i notes)' % len(notes))
 			self.window.GRID.loadNotesGrid2(notes,
 			                          self.context.current_note)
 		if form:
+			self._log.important('Load Form: %s' % self.context._note_text())
 			self.window.form.loadNoteForm2(self.context,
 				                     force_refresh_gui=force_refresh_gui)
 		self.window.setBusy(False)
 
 
 	def execute_command(self, what, args):
-		self._log.debug(what)
+		self._log.info("execute_command '%s' %s" % (what, unicode(args)[:100]))
 		what = _camel_to_snake(what)
 		if what=='copy_note':
 			self.copy_note()
@@ -657,7 +719,6 @@ class NoteGuiApp(NoteApplication):
 #NoteApplication._gui_class = NoteGuiApp
 class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, app):
 		self.appx = app

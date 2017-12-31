@@ -532,6 +532,7 @@ class _DebugMenuActions(object):
 		self._log.debug('debug')
 		self._log.info('info')
 		self._log.important('important')
+		self._log
 		self._log.warn('warn')
 		self._log.error('error')
 		self._log.critical('critical')

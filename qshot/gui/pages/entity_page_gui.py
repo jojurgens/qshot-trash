@@ -58,7 +58,7 @@ class LazyWidget(QtGui.QWidget):
 		return self.child_widget
 
 class EntityPage_Gui(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
 
 	def __init__(self, page, APPX):
 		self.page = page
@@ -320,9 +320,9 @@ class EntityPage_Gui(object):
 		import qshot.entities.note.note_application as note_application
 		# hacky - when on note page, pass the main app, in order to do reload and stuff
 		# maybe apps should just be QObject and pass signals. Nooo
-		parentApp = parent_app = self.appx if self._NAME == 'HACK SHIT-Note' else None
+		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
 		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
-		                                           parent_app = parentApp,
+		                                           parent_app = self.APP,
 		                                           parent_widget = self.widget)
 		self.note_widget = self.noteApp.build(self.widget)
 		loggers.time_build(tm, 'note widget')
@@ -436,6 +436,12 @@ class EntityPage_Gui(object):
 			# implemented in various ways already, but I can't remember
 			sub_tabs.signal_subtab_to_parent_2019.connect(
 			    lambda *x: self.page.signal_from_subtab_2019(*x))
+
+			# 2017-12-30: Oh, and then we have another signal for updating SideBar
+			# panels (Note) when subtabs selection changes in Version and Gallery tabs
+			sub_tabs.signal_subTabSelectionChanged.connect(
+			    self.page._onSubTabSelectionChanged)
+
 
 ##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 ##			parent_layout.addWidget(sub_tabs.debugLabelHack)

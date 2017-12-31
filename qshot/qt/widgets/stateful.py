@@ -33,6 +33,7 @@ def _statefulWidget_init(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.config_page = config_page
 
 	self._setWidgetName(_WIDGETNAMEX)
+	self._settingsApplied = False
 
 
 def _statefulWidget_setWidgetName(self, _WIDGETNAMEX):
@@ -75,6 +76,11 @@ def _statefulWidget_qsettings(self):
 
 
 def _statefulWidget_applySettings(self):
+	if self._settingsApplied:
+		# Dont apply settings over and over again -it resets the layout
+		# when going back to a previously shown page
+		return
+	self._settingsApplied = True
 	try:
 		if not hasattr(self, 'settings'):
 			warnings.warn('Stateful widget has no settings method: %s' % self)

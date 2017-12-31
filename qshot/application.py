@@ -11,7 +11,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 class QshotApp(qshot.core.Application):
-	__id__ = ('qScripts','qShot_%s%s' \
+	__id__ = ('qScripts','QshotApp_%s%s-b' \
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	_log = _loggers.register_logger(_LOGNAME+'.APP')
@@ -40,6 +40,11 @@ class QshotApp(qshot.core.Application):
 
 		if operation in ('height', 'width', 'longest'):
 			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
+
+		elif operation=='crop':
+			import qshot.qt.mediaviewer.cropimage as crop
+			for e in entities:
+				crop.cropThumbnail(self.window, e)
 
 		elif operation in ('clear', 'clear_thumbnail'):
 			qshot.thumbnail_party.clear_thumbnails(entities)

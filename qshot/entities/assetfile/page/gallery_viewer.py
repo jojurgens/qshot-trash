@@ -8,21 +8,24 @@ import qshot.qt.mediaviewer as mediaviewer
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+LOG = _loggers.register_logger(_LOGNAME)
+
 class GalleryViewer(mediaviewer.MediaViewer):
+	# Use __log, not _log - to have logger separate from MediaViewer
+	__log = _loggers.register_logger(_LOGNAME+'.GalleryViewer')
+
 	def __init__(self, *args, **kwargs):
+		self.__log.debug('')
 		super(GalleryViewer, self).__init__(*args, **kwargs)
 		self._STATUS_CHANGED = []
 
 	def _addToolBar(self):
 		return ToolBar(self, self._imageViewer, self)
 
-	def imagePath(self, num):
-		img = self.mediaItems[num]
-		if isinstance(img, basestring):
-			return img
-		return img['path']
-
 	def hideEvent(self, event):
+		self.__log.debug('')
 		super(GalleryViewer, self).hideEvent(event)
 		if self._STATUS_CHANGED:
 			statusdata = [{'id':id, 'status': value['code']}
@@ -31,6 +34,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		self._STATUS_CHANGED = []
 
 	def openFile(self, rv=False):
+		self.__log.debug('')
 		import qshot.scratch
 		reload(qshot.scratch)
 		launch, path = qshot.scratch.openFileComand2016(self.currentEntity, rv=rv,
@@ -45,8 +49,10 @@ class GalleryViewer(mediaviewer.MediaViewer):
 class ToolBar(mediaviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
 	signal_set_task_value = QtCore.Signal(dict)
+	__log = _loggers.register_logger(_LOGNAME+'.ToolBar')
 
 	def build(self):
+		##self._log.nag('')
 		self.setMaximumHeight(30)
 		self._returnToParentButton()
 		self._addNavButtons()
@@ -58,6 +64,7 @@ class ToolBar(mediaviewer.ToolBar):
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
 	def _returnToParentButtons(self):
+		##self._log.nag('')
 		statuses = config_tasks.GALLERY_STATUSES
 		self._statusActions = {}
 		for status, shortcut in (('ign','i'), ('rev','t'),('view','v'),
@@ -95,6 +102,7 @@ class ToolBar(mediaviewer.ToolBar):
 		               icon=None, tooltip='Open in Rv. Shortcut: R', shortcut='r')
 
 	def setCheckedStatusButton(self, status):
+		self._log.debug('')
 		if not status:
 			for ac in self._statusActions.values():
 				ac.setChecked(False)
@@ -104,6 +112,7 @@ class ToolBar(mediaviewer.ToolBar):
 			self._statusActions[status].setChecked(True)
 
 	def setStatus(self, status):
+		self._log.debug('')
 		# hacky shit - store what statuses have been changed, so that
 		# Gallery grid can be updated when Viewer is hidden
 		self.setCheckedStatusButton(status)
@@ -124,29 +133,75 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 		self._selected = window.currentEntity
 		super(TaskStatusMenu, self).showEvent(event)
 
+def loadFloaters(mediaItems):
+	images = [x['path'] for x in mediaItems]
+	command = '{python} "{pyw}" "{images}"'\
+	    .format(python=qshot.PYTHONW,
+	            pyw = qshot.ROOT+'/qt/mediaviewer/floaters.pyw',
+	            images = '" "'.join(images))
+	from qshot.lib.helpers import subprocess
+	subprocess(command)
+	print command
 
-def load(parent, mediaItems, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+
+def load(parent, mediaItems, startAt=0,
+         closeOnEscapePressed=True, launchNewOnDoubleClick=False,
+         floatingImages = True, showGalleryStatusWidgets=True):
+	LOG.info('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
 	app = qshot._get_app_from_parent(parent)
+
+	# WhiteBoard doesnt work when running in same prpocess as Qshot,
+	# so must be launched standalone
 	mainWindow = app.window
+	##FUCK = True
+	##if FUCK:
+	##	if not hasattr(mainWindow, 'kuadro'):
+	##		viewer = mediaviewer.WhiteBoard(None, fuckLayout=True)
+	##		#viewer.setStyleSheet('border-image:none;')
+	##		viewer.setAttribute(Qt.WA_TranslucentBackground, True);
+	##		viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+	##		viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+	##		mainWindow.kuadro = viewer
+	##	mainWindow.kuadro.show()
+	##	mainWindow.kuadro.raise_()
+	##	print mediaItems[startAt]['path']
+	##	mainWindow.kuadro.addImage(mediaItems[startAt]['path'])
+	##	return mainWindow.kuadro
+	##else:
+	##	viewer = mediaviewer.ImageViewer(mainWindow,
+	##	                                 pixmap = mediaItems[startAt]['path'],
+	##	                                 name = "View 1",
+	##	                                 parentedToMainWindow=False)
+	##	viewer.enableHandDrag(True)
+	##	#viewer.setStyleSheet('border-image:none;')
+	##	viewer.setAttribute(Qt.WA_TranslucentBackground, True);
+	##	viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+	##	viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+	##	viewer.show()
+	##	import time
+	##	mainWindow._imageViewers[time.time()] = viewer
+	##	return viewer
 
 	if not mainWindow._imageViewers['gallery']:
+		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, mediaItems=[''],
-		                       startAt = 0,
-		                       parentWindow = mainWindow,
-		                       closeOnEscapePressed=closeOnEscapePressed,
-		                       launchNewOnDoubleClick=launchNewOnDoubleClick)
+	                           startAt = 0,
+	                           parentWindow = mainWindow,
+	                           closeOnEscapePressed=closeOnEscapePressed,
+	                           launchNewOnDoubleClick=launchNewOnDoubleClick)
 		viewer._attachToMainWindow()
 		mainWindow._imageViewers['gallery'] = viewer
 		viewer.toolbar._taskMenu.signal_set_task_value.connect(
 	        lambda x: parent.setTaskStatus(**x))
+		viewer.addMedia(mediaItems, startAt)
 	else:
 		viewer = mainWindow._imageViewers['gallery']
 		viewer._showInMainWindow()
 
-	viewer._firstShow = False # hack to ensure image fits to window
-	viewer.addMedia(mediaItems, startAt)
-	viewer.currentParentHack = parent
-	return viewer
+		viewer._firstShow = False # hack to ensure image fits to window
+		viewer.addMedia(mediaItems, startAt)
+		viewer.currentParentHack = parent
+		return viewer
 
 
 if __name__ == '__main__':

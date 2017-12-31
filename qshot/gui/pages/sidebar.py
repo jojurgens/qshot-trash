@@ -215,8 +215,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def get_standard_filters(self, caller=''): # used by task_sidebar
-		#self._debug3('%s-SideBar.get_filters() - called from %s' \
-		#                % (self.config_page['page_type'], caller))
 		assert isinstance(caller, basestring), TypeError('caller')
 
 		filters = {'custom_search_filter': False}
@@ -253,6 +251,8 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def getSidebarFilters(self, caller): # overridden by task_sidebar
 		#self._debug3('')
+		self._info('%s-SideBar.get_filters() - called from %s' \
+		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller)
 
 

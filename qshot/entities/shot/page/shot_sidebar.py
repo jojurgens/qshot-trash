@@ -44,6 +44,8 @@ from qshot._timing import print_timing2 as PRTIME
 
 
 class SideBarGui(sidebar.SideBarGui):
+	_log = loggers.register_logger(_LOGNAME+'SideBar')
+
 
 	def _addItems2017(self, seqlist_height=120):
 		self._debug2('')

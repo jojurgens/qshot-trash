@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 __all__ = ['NoteRowDelegate', 'NoteSummaryDelegate']
 import os
 import qshot
@@ -276,13 +278,17 @@ class NoteSummaryDelegate(NoteRowDelegate):
 			painter.drawText(x, y+16, w, 16, align, content)
 
 		# paint author text
-		painter.setPen(self.authorDarkPen if rowDataX['closed'] else self.authorPen)
-		painter.drawText(rightTextStart, y,
-		                 rightTextOffset-2, 20,
-		                 Qt.AlignRight|Qt.AlignTop,
-		                 rowDataX['author'])
+		with PainterSaveRestore(painter):
+			painter.setPen(self.authorDarkPen
+			               if rowDataX['closed'] else self.authorPen)
+			painter.drawText(rightTextStart, y,
+				             rightTextOffset-2, 20,
+				             Qt.AlignRight|Qt.AlignTop,
+				             rowDataX['author'])
+		return
 
-		#painter.restore()
+##		#if rowdata['status']!='rdy':
+##		#	step = self._paintStatusIcon(painter, rowdata, rightTextStart-20, x)
 
 
 	def _paintStepIcon(self, painter, rowdata, y, x):

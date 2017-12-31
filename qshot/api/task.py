@@ -35,6 +35,8 @@ AUTO_COMMIT = True
 from qshot.loggers import register_logger, get_logname, TIMING_QUERY
 LOG = register_logger(get_logname(__file__))
 
+# 2017-12-30 - find() exists in 2.7 but appearently has been removed here
+
 def create(entity,
            step       = NULL,
            status     = NULL,
@@ -92,7 +94,13 @@ def create(entity,
       >>> api_asset.tasks[0]
       <TaskEntity thing_model (my_movie/79927)>
 	"""
-
+	# TODO 2017-12-30:
+	"""
+	* is link_type set correctly? By model?
+	* cleanup checking that no args are None,'',-1,qshot.NO_VALUE -
+	  `_check_input_arguments()` does this, but not for all args
+	* whats the `allow_no_artist` in 2.7?
+	"""
 	LOG.info('create task')
 
 	# Cleanup/check input arguments
@@ -110,7 +118,6 @@ def create(entity,
 	if entity['entity_type'] not in ('Asset', 'Shot'):
 		raise qshot.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
-
 	if not pipeline_task:
 		if kw.get('project'):
 			kw['project'] = base.resolve_one('Project', kw['project'])
@@ -120,7 +127,9 @@ def create(entity,
 			raise qshot.ArgumentError('step is empty')
 
 	# Auto-set code unless it's been passed
-	if kw.get('code') in (-1,'',None, NULL):
+	if kw.get('code') in (-1, '', None):
+		raise qshot.ArgumentError('code')
+	elif kw.get('code') is NULL:
 		# TODO: Should just raise if creating new task and equivalent task
 		# already exist for given entity/kw['step']?
 		if pipeline_task:
@@ -189,6 +198,15 @@ def update(tasks,
 		tasks = [tasks]
 	tasks = base.resolve_entities('Task', tasks)
 
+	# 2.7
+	##if not allow_no_artist and artist in (-1,'',None) and 'qshot-dev' in __file__:
+	##	raise qshot.ArgumentError('NULL')
+    ##
+	##if artist not in ('', -1, None, [], NULL):
+	##	artist_record = base.resolve_user(artist, records=user_records)
+	##else:
+	##	artist_record = None
+
 	updated = []
 	for task in tasks:
 		# resolve and set user
@@ -198,12 +216,12 @@ def update(tasks,
 ##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
-
 		def set_value(task, key, value):
+			if value in ('',None,-1): # probably redundant
+				raise qshot.ArgumentError("%s is '%s'" % (k,v))
 			if value is not NULL:
 				if key=='progress':
-					warnings.warn('Task.progress column not in use')
-					return
+					raise qshot.ArgumentError('Task.progress column not in use')
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					print 'Update %s > %s = %s' % (task, key, value)
@@ -249,7 +267,7 @@ def _set_task_user(artist, task):
 			return [artist_record]
 	elif artist is None and task.users != []:
 		# Careful young Skywalker. If user passes artist=None,
-		# the Task user will be removed. Shoud maybe have a better solution
+		# the Task user will be removed. Should maybe have a better solution
 		# than just trusting that artist=NULL
 		task.users = []
 		task.usernames = ''
@@ -277,9 +295,10 @@ def _check_input_arguments(args):
 			except:
 				raise TypeError(k)
 
-	for k in ('duration_str','duration'):
-		if k in args:
-			raise qshot.ArgumentError("'Deprecated argument: '%s'" % k)
+# Deprecated: duration_str/duration
+##	for k in ('duration_str','duration'):
+##		if k in args:
+##			raise qshot.ArgumentError("'Deprecated argument: '%s'" % k)
 
 
 ##if SET_TASK_DURATION:
@@ -448,9 +467,10 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
        'task_count': 10}]
 
 	"""
-	#if not CONFIG.debug['load_asset_sidebar']:
-	#	return []
-	LOG.debug('%s, %s, %s' % (entity_type, projectname, step))
+	# FIXME: This is just taking too bloody long
+	LOG.debug("get_users_per_step('%s', '%s', '%s', %s, %s)"
+	          % (entity_type,projectname,step,count,thumbnail))
+
 	tm = time.time()
 
 	tt = '\t\t'
@@ -482,15 +502,32 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		ORDER BY User.name /* 8798 */""")
 
 	query = '\n'.join(query)
+
 	result = db.execute(query,
 	                    query_name = 'q::get_users_per_step #2342',
 	                    inject = {'entity_type': entity_type,
 	                              'step': step,
 	                              'projectname': projectname})
 
+	# 2.7 @448349 fetch users taking too long
+	tm = round(time.time()-tm, 3)
+	if tm > 0.2:
+		LOG.warn('get_users_per_step() took %s seconds' % tm)
+	if tm > 0.4:
+		print('get_users_per_step() took %s seconds' % tm)
+
 	return result
 
-
+# 2.7 @448349 fetch users taking too long
+##_ALL_BLOODY_USERS = {'Shot':{}, 'Asset':{}, 'Sequence':{}}
+##def get_all_project_users(entity_type='', projectname='', count=True,
+##                          thumbnail=False, print_timing=False):
+##	"""``get_users_per_step()`` is just taking too bloody long. It's been fixed in 3.0"""
+##	if not _ALL_BLOODY_USERS[entity_type].get(projectname):
+##		users = get_users_per_step(entity_type, projectname, step='', count=count,
+##		                           thumbnail=thumbnail, print_timing=True)
+##		_ALL_BLOODY_USERS[entity_type][projectname] = users
+##	return _ALL_BLOODY_USERS[entity_type][projectname]
 
 def get_user_task_count_by_step(entity_type, projectname,
                                 print_timing=False, scoped_session=False):
@@ -499,6 +536,15 @@ def get_user_task_count_by_step(entity_type, projectname,
 	#_debug('%s, %s' % (entity_type, projectname))
 	import qshot.config_tasks as config_tasks
 	users = {}
+
+# 2.7 @448349 fetch users taking too long
+##	if _ALL_BLOODY_USERS:
+##		bloody_users = get_all_project_users(entity_type, projectname)
+##		for step in config_tasks.get_steps(entity_type,projectname):
+##			users[step] = bloody_users
+##	else:
+##		for step in config_tasks.get_steps(entity_type,projectname):
+##			users[step] = get_users_per_step(entity_type, projectname, step, print_timing)
 	for step in config_tasks.get_steps(entity_type,projectname):
 		users[step] = get_users_per_step(entity_type, projectname, step,
 		                                 scoped_session=scoped_session)

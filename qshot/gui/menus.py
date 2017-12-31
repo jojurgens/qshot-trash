@@ -773,6 +773,11 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
+			makeAction(self, 'Thumbnail: Crop',
+			           lambda x: DADDY.signal_thumbnail_command.emit('crop'),
+			           qicons.actions.crop_darkbg,
+			           enabled=1)
+
 			makeAction(self, 'Thumbnail: Fit All',
 			           lambda x: DADDY.signal_thumbnail_command.emit('longest'),
 			           qicons.gui.thumbnail_fit_square,

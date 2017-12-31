@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 NULL = qshot.NULL
 from qshot.entities.note import CSS
 
+
 def APP_save(self,
              id = None,
              link_type = NULL,
@@ -23,83 +24,91 @@ def APP_save(self,
              all_steps_hack = None,
              callback  =  None,
              refresh_context = True,
-             caller = '', **kwargs):
+             caller = '',
+             commit = True,
+             **kwargs):
 	if caller:
 		caller = " - caller: '%s'"
 	kwargs = dict((k,v) for k,v in kwargs.items() if v != NULL)
-	action = 'save reply' if save_reply else ('update note' if id else 'create note')
-	if action=='create note':
-		self.log.debug(u'App save new note%s' % caller)
-	else:
-		self.log.debug(u'App %s on note: %i%s' % (action, id, caller))
+	action = ('save reply' if save_reply
+	          else ('update note' if id else 'create note'))
 
-	import qshot # stupid Python
+	if action=='create note':
+		self._log.debug(u'App save new note%s' % caller)
+	else:
+		self._log.debug(u'App %s on note: %i%s' % (action, id, caller))
+
+	#import qshot # stupid Python
 	from qshot.sql.model import Reply, Note
 	import qshot.api.note as api_note
 
 	NOTE = None
 	SAVED_ENTITY = None
 
-	if save_reply:
-		if kwargs.keys() != 'content':
-			raise qshot.DebugError('raisin')
+	if action=='save reply':
+		if kwargs.keys() != ['content']:
+			raise qshot.DebugError('passed something other than content')
+
 		reply = Reply(code = str(dt.datetime.now()),
-				      content = kwargs['content'],
-				      author = qshot.LoggedInUser.name.capitalize())
+			          content = kwargs['content'],
+			          author = qshot.LoggedInUser.name.capitalize())
 
 		NOTE = self.find_one(id, joinedload=['replies'])
 		NOTE.replies.append(reply)
+		_note_replies =  Note.replies
 		NOTE.commit()
+
 		if 'replies' not in NOTE.__dict__:
-			# 2017-03-09 strange new bug - suddenly replies are removed from note when committing
+			# 2017-03-09 strange new bug - suddenly replies are removed from
+			# note after it has been committed.
 			NOTE.replies
+			if 'replies' not in NOTE.__dict__:
+				raise qshot.DebugError('NOTE.replies')
 		SAVED_ENTITY = NOTE
 
-		if callback:
-			callback(SAVED_ENTITY)
+	elif action=='create note':
+		assert id is None
+		CREATE_ARGS = kwargs.copy()
+		CREATE_ARGS.update({
+	        'subject': _strip_step_from_subject(self, kwargs['subject'],
+	                                            all_steps_hack),
+	        'project': self.context.project['_ID'],
+	        'commit': commit,
+	        'auto_create_tasks': auto_create_tasks
+	    })
 
-		if not refresh_context:
-			# Oh man, if you have any idea how long it took to get all this to work...
-			reply_data = reply.extract()
-			self.context._append_reply_to_note(None, reply_data)
-		return SAVED_ENTITY
+		# Add entity we're creating note on - for example `shots`, `assets`
+		CREATE_ARGS[link_type.lower()+'s'] = link_ids
+
+		# Do it!
+		SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
+		self._log.debug('api created note')
+
 	else:
-		if id is None: # If given link_ids create a new note
-			##args[link_type.lower()+'s'] = link_ids
-			##args['subject'] = _strip_step_from_subject(self, args['subject'],
-			##                                           all_steps_hack)
+		# Update existing note
+		print('UPDATE NOTE', kwargs)
+		SAVED_ENTITY = api_note.update_note(id, **kwargs)
+		print('updated note', [SAVED_ENTITY[k] for k in kwargs.keys()])
 
-			#SAVED_ENTITY = api_note.create_note(**args)
-			CREATE_ARGS = kwargs.copy()
-			CREATE_ARGS = {
-				'subject': _strip_step_from_subject(self, kwargs['subject'],
-			                                        all_steps_hack),
-				'project': self.context.project['_ID'],
-				'auto_create_tasks': True, # project, shot, asset, task
-				'commit': True}
-
-			# Add entity we're creating note on - for example `shots`, `assets`
-			CREATE_ARGS[link_type.lower()+'s'] = link_ids
-
-			# Do it!
-			SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
-			self.log.debug('api created note')
-		else:
-			print('UPDATE NOTE', kwargs)
-			SAVED_ENTITY = api_note.update_note(id, **kwargs)
-			print('updated note', [SAVED_ENTITY[k] for k in kwargs.keys()])
-
-		self.log.debug('SqlAlchemy updated note')
-		#NOTE = SAVED_ENTITY
+		self._log.debug('SqlAlchemy updated note')
 
 	if callback:
 		callback(SAVED_ENTITY)
 
-	if refresh_context:
-		notedata = SAVED_ENTITY.extract()
-		self.set_context(self.context.entity, notedata)
+	if action=='save reply':
+		##if not refresh_context:
+		# Oh man, if you had any idea how long it took to get this to work...
+		# We're simply resetting the context for now, in order to add the reply
+		# to the gui. Also have to manually add the reoky to the note data. Fix later
+		reply_data = reply.extract()
+		self.context._append_reply_to_note(None, reply_data)
+		self.set_context(self.context.entity, self.context.current_note)
 	else:
-		raise qshot.DebugError('why the fuck not')
+		if refresh_context:
+			notedata = SAVED_ENTITY.extract()
+			self.set_context(self.context.entity, notedata)
+		else:
+			raise qshot.DebugError('why the fuck not')
 
 	return SAVED_ENTITY
 
@@ -115,7 +124,7 @@ def _strip_step_from_subject(self, subject, steps):
 		return subject
 
 def set_step(self, note, step):
-	self.log.debug('Set step: %s' % step)
+	self._log.debug('Set step: %s' % step)
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])

@@ -149,7 +149,7 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 			if value in data_by_name:
 				qth.setComboValue(self, data_by_name[value], blockSignals)
 				return
-		print ValueError(value)
+		raise ValueError(value)
 
 
 

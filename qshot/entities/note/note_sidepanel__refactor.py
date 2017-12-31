@@ -2,7 +2,6 @@
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.__init__ as note_init
-import qshot.entities.note as _note
 from qshot.entities.note import CSS
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note._base_classes as base
@@ -17,7 +16,7 @@ class NewNoteBox(QtGui.QFrame):
 
 
 	log = register_logger(_LOGNAME+'.NewNoteBox')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
@@ -50,8 +49,8 @@ class NewNoteBox(QtGui.QFrame):
 ##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
 
-##		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-##		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+##		self.f_subject.setStyleSheet(note_init.INPUT_WIDGETS_STYLE)
+##		self.f_content.setStyleSheet(note_init.INPUT_WIDGETS_STYLE)
 
 
 	def reset(self, enable=False, caller=None):
@@ -118,7 +117,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	enterKeyPressed = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.NewNoteLineEdit')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)

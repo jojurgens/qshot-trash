@@ -126,9 +126,11 @@ class LazyWidget(__LazyWidgetBase):
 
 class EntityTabWidget(__EntityTabWidgetBase):
 	"""Instanced by EntityPage_Gui._build_subtabs(), _buildSidePanel()"""
-	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
-	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
+	__log = loggers.register_logger(_LOGNAME+'.EntityTabWidget')
+	__debug = __log.debug
+	__info  = __log.info
 
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
@@ -188,6 +190,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		"""
 		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
+
+		# @d939 Subtab change NotePanel etc
+		# This will need fixing
+		for tab in self.tabs.values():
+			if hasattr(tab, 'signal_subTabSelectionChanged'):
+				tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)
+
 
 
 	def _onTabMouseClick(self, pos):
@@ -630,6 +639,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def build(self):
 		self.__debug('')
+		tm = time.time()
 		if self._page_type == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.apps.published.publishevents_panel as page_module
@@ -678,6 +688,13 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 		self.content.build(subtabNameHack=True)
+
+		tmm = time.time()-tm
+		msg = 'BUILT TAB %s: %.02f sec' % (self._widget_namex, tmm)
+		if tmm > 1: self.__log.warn(msg)
+		elif tmm > 0.5: self.__log.important(msg)
+		elif tmm > 0.1: self.__log.info(msg)
+		else: self.__log.debug(msg)
 
 
 	def load(self, parent_page_data):
@@ -1249,10 +1266,11 @@ WHERE `Asset`.retired = 0
 
 
 
-SHOW_SUBPANEL = False
+SHOW_SUBPANEL = True
 class LinkedVersionsTab(EntityTab):
 	_widget_namex = TABNAMES['version']
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
 	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
@@ -1274,8 +1292,12 @@ class LinkedVersionsTab(EntityTab):
 
 	def build(self):
 		super(LinkedVersionsTab, self).build()
-		self.content.GUI.toolBar.signal_toolbar_step_selected.connect(
-			self._on_steps_changed)
+		self.content.GUI.toolBar.signal_toolbar_step_selected\
+			.connect(self._on_steps_changed)
+
+		# @d939 Subtab change NotePanel etc
+		self.content.widget.signal_after_view_selection_changed_DATA\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 
 	def _on_steps_changed(self, steps):
 		#if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
@@ -1393,6 +1415,7 @@ class TabBar(QtGui.QTabBar):
 
 class AssetfileTab(EntityTab):
 	_widget_namex = TABNAMES['gallery']
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
 	def __init__(self, parent, APPX, config_page, link_type):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['gallery']
@@ -1402,6 +1425,10 @@ class AssetfileTab(EntityTab):
 	def build(self):# bug737 lazy showEvent buyild not working
 		super(AssetfileTab, self).build()
 		self.content.link_type = self._link_type # hack hack hack
+
+		# @d939 Subtab change NotePanel etc
+		self.content.widget.signal_after_view_selection_changed_DATA\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 		#self.setAcceptDrops(True)
 
 	def load(self, data):

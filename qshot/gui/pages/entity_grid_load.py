@@ -28,7 +28,7 @@ SEPARATE_THUMBNAIL_DEBUG = False
 
 class GridLoader(object):
 	"""Handles all communication between grid and api"""
-	_log = loggers.register_logger(_LOGNAME+'.LoadGrid')
+	_log = loggers.register_logger(_LOGNAME+'.GridLoader')
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 

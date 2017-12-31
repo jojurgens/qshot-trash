@@ -170,7 +170,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	        'target_height': target_height}
 
 	# DO IT
-	convert = __convert_image(**args)
+	convert = convert_image(**args)
 
 	if not convert or not Path(convert).exists():
 		return
@@ -275,13 +275,13 @@ def _extract_movie_frame(source):
 	return frame
 
 
-def __convert_image(source, target, fit='16:9',
-                    source_width=0, source_height=0,
-                    target_width=0, target_height=0,
-                    fill=None, crop=False, rotate=0,
-                    errors='strict'):
+def convert_image(source, target, fit='16:9',
+                  source_width=0, source_height=0,
+                  target_width=0, target_height=0,
+                  fill=None, crop=False, rotate=0,
+                  errors='strict'):
 	_LOG('%s, %s, %s' % (source, target, fit)) # format_string
-	PRINT('__convert_image(**%s)' % locals())
+	PRINT('convert_image(**%s)' % locals())
 
 	if Path(target).exists():
 		Path(target).remove()
@@ -555,7 +555,7 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 ##	tempdir = Path().tempdir()
 ##	temptarget = tempdir / target.name
 ##	#source = source.copy_to(tempdi
-##	__convert_image(None, f, temptarget,
+##	convert_image(None, f, temptarget,
 ##	                  fit='square', fill=True,
 ##	                  target_width=target_width, target_height=target_height,
 ##	                  )

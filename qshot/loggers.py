@@ -354,11 +354,6 @@ def _make_sidebar_loggers(name): # qshot only
 	NAG     = annoying_logging['Sidebar-debug2']
 	LOGALOT = annoying_logging['Sidebar-debug3']
 	logger = register_logger(name)
-	#return (logger.info,
-	#        logger.debug,
-	#        logger.debug if NAG else lambda *x: x,
-	#        logger.debug if LOGALOT else lambda *x: x)
-	logger = register_logger(name)
 	return (logger.warn, logger.info, logger.debug, logger.error)
 
 

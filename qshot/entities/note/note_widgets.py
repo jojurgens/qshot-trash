@@ -15,14 +15,13 @@ import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
-import qshot.entities.note as _note
-import qshot.entities.note as _note_init
+import qshot.entities.note as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = _note_init.get_logname(__file__)
+_LOGNAME = note_init.get_logname(__file__)
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
@@ -31,6 +30,9 @@ REMOVE_ANNOTATION = True
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class _Mixin_EditWidget(object):
+	# TODO: Setting border highlighting on subject and content lines is buggy -
+	# we want to set border visible on either when one of them has focus. Not so
+	# important, so fix later
 
 	def setBorder(*x):
 		pass
@@ -58,7 +60,7 @@ class _Mixin_EditWidget(object):
 		super(AutoSizeTextEdit2, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
-		self.log.debug('')
+		self._log.debug('')
 		#text = self._getText()
 		self.setBorder()
 		if hasattr(self, '_placeholderText') and self._getText()=='':
@@ -69,12 +71,10 @@ class _Mixin_EditWidget(object):
 ##				self.setStyle Sheet('border: 1px solid transparent')
 		super(AutoSizeTextEdit2, self).focusOutEvent(event)
 
-
 	def keyPressEvent(self, event):
 		if event.modifiers() & Qt.ControlModifier:
-			print('ControlModifier')
 			if event.key()==Qt.Key_V:
-				print('Control+V')
+				self._log.debug('Control+V')
 				image = QtGui.QApplication.clipboard().image()
 				if image.width() > 0:
 					self.pasteImage.emit()
@@ -85,11 +85,11 @@ class _Mixin_EditWidget(object):
 				# selected rows. The behavior here should be the expected default:
 				# To delete the word to the left of the cursor. But for now just
 				# swallow the event
-				print('Control+Backspace')
+				self._log.debug('Control+Backspace')
 				event.ignore()
 				return
 			elif event.key() in (Qt.Key_Enter, Qt.Key_Return):
-				print('Control+Enter/Return')
+				self._log.debug('Control+Enter/Return')
 				event.ignore()
 				self.enterKeyPressed.emit()
 				return
@@ -102,34 +102,33 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
-
-##	def setStyleSheet(self, x):
-##		pass
+	_log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	i = 0
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
-		self.log.debug('')
+		self._log.debug('')
 		self._defaultText = ''
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
 
 	def setText(self, text, blockSignals=False):
-		self.log.debug2(text)
+		self._nag(text)
 		self._defaultText = text
 		if blockSignals:
 			self.blockSignals(True)
 		super(NoteSubjectLineEdit, self).setText(text)
 		self.blockSignals(False)
+		self.setStyleSheet(note_init.CSS['subjectEdit']['default'])
 
 	def onTextChanged(self, text):
 		"""Checks subject text length. Sets widget border"""
-		noteWidget = self.parent().parent().parent().parent().parent().parent()
-		if len(text) > _note.SUBJECT_MAX_LENGTH:
-			self.log.debug2(text)
-			self.setStyleSheet('color: red')
+		noteWidget = self.parent().parent().parent().parent().parent().parent() # oh, you jerk
+
+		if len(text) > note_init.SUBJECT_MAX_LENGTH:
+			self._nag(text)
+			self.setStyleSheet(note_init.CSS['subjectEdit']['textTooLong'])
 			if self._noteLengthWarning \
 			   and not qshot.qt.isdeleted(self._noteLengthWarning)\
 			   and self._noteLengthWarning.isVisible():
@@ -137,24 +136,25 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			else:
 				pop = show_popup_message(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
-					                      "characters") % (self.i, _note.SUBJECT_MAX_LENGTH),
+					                      "characters") % (self.i, note_init.SUBJECT_MAX_LENGTH),
 					                     timeout = 2000,
 				                         move_to = self)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:
 			self._hidePopup()
-			self.setStyleSheet('border: 1px solid orange')
+			self.setStyleSheet(note_init.CSS['subjectEdit']['textChanged'])
 
 
 	def focusInEvent(self, event):
 		"""Sets widget border"""
+		self._nag('')
 		self.setBorder(True)
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
 		"""Removes widget border if text is unchanged"""
-		self.log.debug2('')
+		self._nag('')
 		if not self.__dict__.get('CREATING_NOTE_HACK')\
 		   and self._defaultText==self.text().strip():
 			# hmm, this is kind'a crappy, you know
@@ -162,9 +162,10 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 		super(NoteSubjectLineEdit, self).focusOutEvent(event)
 
 	def _hidePopup(self):
+		self._nag('')
 		if self._noteLengthWarning \
 	       and not qshot.qt.isdeleted(self._noteLengthWarning):
-			self.log.debug2('')
+			self._nag('')
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()
 
@@ -176,8 +177,8 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	_log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __repr__(self):
 		text = super(AutoSizeTextEdit, self).__repr__()
@@ -188,11 +189,11 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
-		self.log.debug('')
+		self._log.debug('')
 		self.setAcceptDrops(True)
 
 ##	def focusOutEvent(self, event):
-##		self.log.debug2('')
+##		self._nag('')
 ##		if not self.__dict__.get('CREATING_NOTE_HACK'):
 ##			self.setBorder(False)
 ##		super(AutoSizeTextEdit, self).focusOutEvent(event)
@@ -202,11 +203,15 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 
 class StepStatusTypeButtons(QtGui.QWidget):
+	"""Buttons with icon and menus for showing and setting note type, status, step"""
 	menuValueChanged = QtCore.Signal(str, str)
+	_log = register_logger(_LOGNAME+'.StepStatusTypeButtons')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def _setupButtonMenus(self, pageType, button_status, button_type, button_step):
 		#def callback(what, value):
 		#	parent.updateNote(key=what, value=value)
+		self._log.debug('%s %s %s %s' % (pageType, button_status, button_type, button_step))
 		self.button_status = button_status
 		self.button_type = button_type
 		self.button_step = button_step
@@ -223,6 +228,7 @@ class StepStatusTypeButtons(QtGui.QWidget):
 			setattr(self, 'menu_'+what, menu)
 
 	def refreshMenus(self, note):
+		self._log.debug('')
 		import qshot.entities.note.page.note_cell as note_cell
 		stylesheet = """QPushButton::menu-indicator {
 		    subcontrol-origin: padding;
@@ -297,12 +303,12 @@ class StepStatusTypeButtons(QtGui.QWidget):
 
 
 class ButtonMenu(QtGui.QMenu):
-	log = register_logger(_LOGNAME+'.ButtonMenu')
+	_log = register_logger(_LOGNAME+'.ButtonMenu')
 	menuValueChanged = QtCore.Signal(str, str) # these signals should all be named the same
 
 	def __init__(self, parent, what, page_type):
 		QtGui.QMenu.__init__(self, parent)
-		self.log.debug('')
+		self._log.debug('')
 		self.what = what
 		self.page_type = page_type
 		self.DICT = self.__dict__
@@ -331,6 +337,7 @@ class ButtonMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-4456')
 
 	def refreshStepMenu(self, steps, select_step):
+		self._log.debug('')
 		self.clear()
 		##if self.page_type in ('Note', 'Task'):
 		##	# Step button is disabled on Note and Task pages. They ought
@@ -357,7 +364,7 @@ class ButtonMenu(QtGui.QMenu):
 			               checked = checked)
 
 	def valueChanged(self, code):
-		self.log.debug(code)
+		self._log.debug(code)
 		#try:
 		#icons = dict((s[0], s[2]) for s in self.values)
 		#self.button.setIcon(icons[code])
@@ -371,8 +378,8 @@ class DroppableFrame(QtGui.QFrame):
 
 	_highlightWhenDragging = True
 
-	log = register_logger(_LOGNAME+'.')
-	log.debug2 = log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
+	_log = register_logger(_LOGNAME+'.DroppableFrame')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent=None):
 		super(DroppableFrame, self).__init__(parent)
@@ -384,11 +391,12 @@ class DroppableFrame(QtGui.QFrame):
 ##		super(DroppableFrame, self).focusInEvent(e)
 
 	def focusOutEvent(self, e):
+		self._nag('')
 		self.showDragHighlight(False)
 		super(DroppableFrame, self).focusInEvent(e)
 
 	def dragEnterEvent(self, e):
-		self.log.debug2('')
+		self._nag('')
 		mime = e.mimeData()
 		if str(mime.data('entity_type'))=='Version':
 			e.ignore()
@@ -411,7 +419,7 @@ class DroppableFrame(QtGui.QFrame):
 			self.repaint()
 
 	def dragLeaveEvent(self, e):
-		self.log.debug2('')
+		self._nag('')
 		e.accept()
 		self.showDragHighlight(False)
 		super(self.__class__, self).dragLeaveEvent(e)
@@ -423,7 +431,7 @@ class DroppableFrame(QtGui.QFrame):
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
 			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
-				self.log.info(url)
+				self._log.info(url)
 				self.showDragHighlight(False)
 				self.setCursor(Qt.BusyCursor)
 				QtGui.QApplication.processEvents()
@@ -433,14 +441,14 @@ class DroppableFrame(QtGui.QFrame):
 			import pprint
 			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
 			print( pprint.pformat(sourcedata))
-			self.log.info('DROPEVENT application/qgrid_dragdrop')
+			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
 		super(self.__class__, self).dropEvent(e)
 
 	def resizeEvent(self, event):
 		super(DroppableFrame, self).resizeEvent(event)
 		self.requestResize.emit()
-##		self.log.debug2('')
+##		self._nag('')
 ##		#try:
 ##		note_widget = self.parent().parent().parent()
 ##		note_widget.gui.note_picture.resizeThumbnail()
@@ -449,12 +457,12 @@ class DroppableFrame(QtGui.QFrame):
 
 
 class _ThumbnailMenu(QtGui.QMenu):
-	log = register_logger(_LOGNAME+'.')
+	_log = register_logger(_LOGNAME+'.ThumbnailMenu')
 
 	def __init__(self, parent):
 		super(_ThumbnailMenu, self).__init__(parent)
 		from qshot import Path
-		self.log.debug('')
+		self._log.debug('')
 
 		qth.makeAction(self, 'Annotate Image',
 		               lambda *x: parent.show_scribble_window(),
@@ -483,7 +491,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 		               qicons.folder_open)
 
 	def showAttachment(self, original=True):
-		self.log.debug('')
+		self._log.debug('')
 		thm = self.parent().THUMBNAIL[0]
 		from qshot import Path
 		if original:
@@ -497,12 +505,12 @@ class ThumbnailButton(QtGui.QPushButton):
 	signal_deleteAttachment = QtCore.pyqtSignal(list)
 	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
-	log = register_logger(_LOGNAME+'.')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	_log = register_logger(_LOGNAME+'.ThumbnailButton')
+	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
-		self.log.debug('')
+		self._log.debug('')
 ##		self.clicked[bool].connect(self.onClicked)
 		self.DICT = self.__dict__
 		self.PIXMAP = None
@@ -522,7 +530,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		}
 
 	def contextMenuEvent(self, event):
-		self.log.debug('')
+		self._log.debug('')
 		self.menu = _ThumbnailMenu(self)
 		self.menu.exec_(event.globalPos())
 
@@ -533,7 +541,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 
 	def setThumbnail(self, attachment, all_attachments):
-
+		self._nag('')
 		#print( i, Path(attached[-1]['thumbnail_path']).exists(),
 		#      str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path'])
 		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
@@ -550,12 +558,12 @@ class ThumbnailButton(QtGui.QPushButton):
 ##			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 ##
 ##	def setIcon(self, pixmap):
-##		self.log.debug('')
+##		self._log.debug('')
 ##		super(ThumbnailButton, self).setIcon(pixmap)
 	"""
 
 	def setIcon(self, pixmap):
-		self.log.debug('')
+		self._log.debug('')
 		super(ThumbnailButton, self).setIcon(pixmap)
 		import qshot.qt.imageviewer as imageviewer
 		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
@@ -563,13 +571,14 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	"""
 	def clearThumbnail(self):
+		self._nag('')
 		self.PIXMAP = None
 		self.THUMBNAIL = None
 		self.setIcon(QtGui.QIcon())
 
 	@qshot.swallow
 	def setToolTip(self, attached):
-		self.log.debug('')
+		self._nag('')
 		if isinstance(attached, basestring):
 			return super(ThumbnailButton, self).setToolTip(attached)
 		import pprint
@@ -599,13 +608,10 @@ class ThumbnailButton(QtGui.QPushButton):
 	def resizeThumbnail(self):
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.
-		self.log.debug2('')
-
 		if not getattr(self, 'PIXMAP', None):
 			return
 
-		pixmap = self.PIXMAP
-		w, h = pixmap.width(), pixmap.height()
+		w, h = self.PIXMAP.width(), self.PIXMAP.height()
 		if (w,h) == (0,0):
 			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
 			return
@@ -615,38 +621,42 @@ class ThumbnailButton(QtGui.QPushButton):
 		scale_factor = float(w) / float(max_width)
 		max_height = float(h) / scale_factor
 		max_width, max_height = map(int, (max_width, max_height))
-	##	prinxt max_width, max_height, '-', scale_factor
-	##	if w < 300:
+
 		if max_width > 320:
 			max_width = 320
 		if max_height > 320:
 			max_height = 320
-	##	if max_width < 220:
-	##		max_width = 220
-	##	if max_height < 220:
-	##		max_height = 220
-		self.setFixedWidth(max_width)
-		self.setFixedHeight(max_height)
-		self.setIconSize(QtCore.QSize(max_width, max_height))
-		self._dimensions = {
-		    'thumbnail': (w, h),
-		    'pixmap': (max_width, max_height),
-		    'button': (self.width(),self.height()),
-		    'result': (max_width, max_height)
-		}
+		##if max_width < 220:
+		##	max_width = 220
+		##if max_height < 220:
+		##	max_height = 220
+
+		if self.width()!=max_width or self.height()!=max_height:
+			self._log.nag2('resizeThumbnail: %i/%i' % (max_width, max_height))
+			self.setFixedWidth(max_width)
+			self.setFixedHeight(max_height)
+			self.setIconSize(QtCore.QSize(max_width, max_height))
+			self._dimensions = {
+				'thumbnail': (w, h),
+				'pixmap': (max_width, max_height),
+				'button': (self.width(),self.height()),
+				'result': (max_width, max_height)}
+		if self.iconSize().width()!=max_width or self.iconSize().height()!=max_height:
+			raise qshot.DebugError('iconSize')
+
 	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):
-		self.log.debug2('')
+		self._nag('')
 		self.mouseIsOver = True
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def leaveEvent(self, event):
-		self.log.debug2('')
+		self._nag('')
 		self.mouseIsOver = False
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def mouseMoveEvent(self, event):
-		self.log.debug2('')
+		self._nag('')
 		print( event.x(), event.y())
 		super(ThumbnailButton, self).mouseMoveEvent(event)
 
@@ -660,24 +670,25 @@ class ThumbnailButton(QtGui.QPushButton):
 		print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
 
 		if x >= w-20 and y <= 25:
-			self.log.debug('show_scribble_window')
+			self._log.debug('show_scribble_window')
 			self.show_scribble_window()
 
 		elif DELETE_ATTACHMENT_BUTTON\
 		     and x >= w-45 and x < w-30  and y <= 25:
-			self.log.debug('_deleteAttachment')
+			self._log.debug('_deleteAttachment')
 			self._deleteAttachment()
 
 		elif REMOVE_ANNOTATION\
 		     and x >= w-72 and x < w-50  and y <= 25\
 		     and len(self.THUMBNAIL) > 1:
-			self.log.debug('_removeAnnotation')
+			self._log.debug('_removeAnnotation')
 			self._removeAnnotation()
 		else:
-			self.log.debug('call onClicked')
+			self._log.debug('call onClicked')
 			self.onClicked(event)
 
 	def _deleteAttachment(self):
+		self._log.debug('')
 		appi = qshot._get_app_from_parent(self)
 		reply = appi.show_question2('Are you sure you want to remove this attachment?',
 		                           'Delete attachment',
@@ -686,6 +697,7 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.signal_deleteAttachment.emit(self.THUMBNAIL)
 
 	def _removeAnnotation(self):
+		self._log.debug('')
 		appi = qshot._get_app_from_parent(self)
 		reply = appi.show_question2('Are you sure you want to remove all annotations?',
 		                           'Restore original',
@@ -697,17 +709,25 @@ class ThumbnailButton(QtGui.QPushButton):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
 		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
 			return
+		self._log.debug('')
 		# allAttachments = self.ALL_ATTACHMENTS
 		images, startAt = [], 0
 		for i, attachment in enumerate(self.ALL_ATTACHMENTS):
 			if attachment[-1] == self.THUMBNAIL:
 				startAt = i
-			images.append(attachment[-1]['thumbnail_source'])
+			images.append(attachment[-1])
 
-		import qshot.qt.imageviewer as imageviewer
-		self.imageViewer = imageviewer.load(parent=self, what='Note-ThumbnailButton',
-		                                    images=images, startAt=startAt,
-		                                    closeOnEscapePressed=True)
+		# Not sure about this, but seems we need to modify `images`	to make
+		# compatible, since ImageViewer excepts Assetfile data
+		for i, img in enumerate(images):
+			img = img.copy()
+			img['path'] = img['thumbnail_source']
+			img['entity_type'] = 'atttachment_hack'
+			images[i] = img
+
+		import qshot.entities.assetfile.page.gallery_viewer as viewer
+		viewer.load(parent=self, mediaItems=images, startAt=startAt,
+		            showGalleryStatusWidgets=False) #  what='Note-ThumbnailButton',
 
 # draw a dark rectangle under attachment iconButtons
 ##	def removeAnnotationRect(self, event, rect):
@@ -754,6 +774,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
 
 	def show_scribble_window(self):
+		self._log.debug('')
 		import qshot.qt.scribble as scribble
 		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
 		self.scribbleWindow = scribble.ScribbleWindow(self, sourcefile, doSaveFile=False)
@@ -761,34 +782,86 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
 
 	def save_annotated_image(self):
+		self._log.debug('')
 		self.scribbleWindow.hide()
 		self.signal_saveAnnotations.emit(self.scribbleWindow, self.THUMBNAIL)
 
 
+class NotePanelHeader(QtGui.QWidget):
+	"""Header text - eg 'Notes on shot s001'"""
+	_log = register_logger(_LOGNAME+'.EllideLabel')
+	def __init__(self, parent):
+		super(NotePanelHeader, self).__init__(parent)
+		self.setObjectName('NotePanelHeader')
+
+		layout = QtGui.QHBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.titleLabel = EllideLabel(self)
+		self.titleLabel.setText('')
+		self.titleLabel.setFixedHeight(33)
+		self.titleLabel.setAlignment(Qt.AlignCenter)
+
+		self.setStyleSheet('font-size:14px;font-weight:bold')
+
+		self.tearoffButton = QtGui.QPushButton('')
+		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
+		self.tearoffButton.setFlat(True)
+		self.tearoffButton.setIcon(qicons.gui.open_in_new_window.QIcon)
+		self.tearoffButton.hide() # not working
+
+		layout.addWidget(self.titleLabel)
+		layout.addWidget(self.tearoffButton)
+
+
+	def setText(self, link_type, linked_entity):
+		if link_type == 'Task':
+			# fottland request 2014-09-18
+			name = '_'.join(linked_entity['code'].split('_')[:-1])
+			text = ("Notes on %s \n'%s'" \
+			        % (linked_entity['linked_entity']['entity_type'], name))
+
+		elif link_type == 'Note' and linked_entity:
+			text = ("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+			                                linked_entity['link_code']))
+		elif not linked_entity:
+			text = ''
+
+		elif linked_entity['entity_type'] == 'Cut':
+			text = ("Notes on shot \n'%s'" % (linked_entity['shotname']))
+
+		elif linked_entity['entity_type'] == 'Assetfile':
+			text = ("Notes on Gallery item \n'%s'" % (linked_entity['name']))
+
+		else:
+			text = ("Notes on %s\n'%s'" % (linked_entity['entity_type'],
+			                               linked_entity['code']))
+		self.titleLabel.setText(text)
+		self._log.nag(text)
 
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""
-	log = register_logger(_LOGNAME+'.')
 
 	def __init__(self, parent=None):
 		super(EllideLabel, self).__init__(parent)
-		self.TEXT = ''
+		self._text = []
 
 	def setText(self, text):
-		self.TEXT = text
+		self._text = text.split('\n')
 		self.repaint()
 
 	def paintEvent( self, event ):
 		painter = QtGui.QPainter(self)
-
 		metrics = QtGui.QFontMetrics(self.font())
-		elided  = metrics.elidedText(self.TEXT, Qt.ElideRight, self.width())
-
-		painter.drawText(self.rect(), self.alignment(), elided)
+		lines = []
+		for line in self._text:
+			lines.append(metrics.elidedText(line, Qt.ElideLeft, self.width()))
+		painter.drawText(self.rect(), self.alignment(), '\n'.join(lines))
 
 
 class CreateNoteDialog(QtGui.QDialog):
-	log = register_logger(_LOGNAME+'.CreateNoteDialog')
+	_log = register_logger(_LOGNAME+'.CreateNoteDialog')
 
 	def __init__(self, parent, shot, task):
 		super(CreateNoteDialog, self).__init__(parent)
@@ -852,6 +925,19 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 			super(ClosedNotesCheckBox, self).setText(text)
 
 
+class CopyPasteMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(CopyPasteMenu, self).__init__(parent)
+		qth.makeAction(self, 'Copy Note',
+	                   lambda: parent.note_signal.emit('copy_note', {}))
+		qth.makeAction(self, 'Paste as New Note',
+	                   lambda: parent.note_signal.emit('paste_note', {}))
+		self.addSeparator()
+		qth.makeAction(self, 'Paste Image',
+	                   lambda: parent.note_signal.emit('paste_image_with_warning', {}))
+		self.addSeparator()
+		qth.makeAction(self, 'Refresh App',
+	                   lambda: parent.note_signal.emit('restart_app', {}))
 
 
 import qshot.qt.tank.playback_label as plb
@@ -874,8 +960,8 @@ class LinkedVersionButton(QtGui.QPushButton):
 	          'offsetTop': 5,
 	          'offsetLeft': 7,
 	          'titleTop': True}
-	offset = 7
-	height = 105
+	_offset = 7
+	_height = 105
 
 	def __init__(self, parent):
 		super(LinkedVersionButton, self).__init__(parent)
@@ -885,7 +971,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
 
 		#self.setFixedWidth(140)
-		self.setFixedHeight(105)
+		self.setFixedHeight(self._height)
 		self.setStyleSheet('background-color:fuchsia')
 		self.setObjectName('LinkedVersionButton')
 
@@ -905,11 +991,25 @@ class LinkedVersionButton(QtGui.QPushButton):
 	def load(self, version):
 		self.show()
 		self._version = version
-		##self.repaint()
+##		self.repaint()
 
 	def clear(self):
 		self.hide()
 		self._version = None
+
+
+	def playCommand(self):
+		import qshot.gui.main_config as main_config
+		import qshot.programs.rv.rv as rv
+		import qshot.reader2 as read2
+
+		self.config_global = main_config.Config(self)
+		self.page_type = 'Shot'
+		read2.add_master_version_to_shot(shotlist, inject=True)
+
+		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		rv.Rv(playlist).play()
+
 
 	def paintEvent( self, event ):
 		if not self._version:
@@ -921,7 +1021,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self.rect()
 		x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 
-		rect = QtCore.QRect(x, y, w, self.height)
+		rect = QtCore.QRect(x, y, w, self._height)
 		painter.fillRect(rect, self._painting['rectColor'])
 
 		self._paintShotName(painter, x, y, w, h)
@@ -930,10 +1030,10 @@ class LinkedVersionButton(QtGui.QPushButton):
 
 		if self._hover:
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-			#x = w / 2
-			#y = y / 2
-			#x = (128/2)-(41/2) + self.offset
-			x = (thumbnailRect.width() / 2) - 20 + self.offset
+##			x = w / 2
+##			y = y / 2
+##			x = (128/2)-(41/2) + self._offset
+			x = (thumbnailRect.width() / 2) - 20 + self._offset
 			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
 			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
@@ -957,7 +1057,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)
 			return pixmap
 
-
 	def _paintShotName(self, painter, x, y, w, h):
 		painter.save()
 		painter.setPen(self._painting['shotNamePen'])
@@ -969,31 +1068,40 @@ class LinkedVersionButton(QtGui.QPushButton):
 		rect = self._shotNameRect(x, y, w, h)
 		vis = self.visibleRegion().rects()[0]
 		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
-		elided  = metrics.elidedText(self._version['code'],
+		elided  = metrics.elidedText(self._version['code']+ ' (%s)'%self._version['entity_type'],
 		                             Qt.ElideLeft, vis.width())
 
 		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
-		painter.restore()
 
+		rect.setY(rect.y()+20)
+		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, str(self))
+
+		painter.restore()
 
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
 		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
+		if self._version['entity_type']=='Version':
+			prefix = 'Piss '
+			date = self._version['newest']
+		else:
+			prefix = 'Fuck modified '
+			date = self._version['file_modified']
 
 		painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-		                 self._prettyDate(self._version['newest']))
+		                 prefix+self._prettyDate(date))
 
 		painter.drawText(x, y+18, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-				         '(%s)' % h.time_ago(self._version['newest']))
+				         '(%s)' % h.time_ago(date))
 
-		frames = ('1 frame' if self._version['length'] ==1 \
+		if self._version['entity_type']=='Version':
+			frames = ('1 frame' if self._version['length'] ==1 \
 		          else '%i frames' % self._version['length'])
-		painter.drawText(x, y+36, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         frames)
-
+			painter.drawText(x, y+36, w, ht,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             frames)
 
 	def _shotNameRect(self, x, y, w, h):
 		cnf = self.config
@@ -1015,10 +1123,9 @@ class LinkedVersionButton(QtGui.QPushButton):
 			                    y + cnf['offsetTop'] + 25,
 				                pixw, pixh)
 		else:
-			return QtCore.QRect(x + self.offset,
-				                y + self.offset,
+			return QtCore.QRect(x + self._offset,
+				                y + self._offset,
 				                pixw, pixh)
-
 
 	def _versionInfoRectNumbers(self, thumbnailWidth):
 		cnf = self.config
@@ -1026,28 +1133,6 @@ class LinkedVersionButton(QtGui.QPushButton):
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'] + 25, 200, 20)
 		else:
 			return (thumbnailWidth + cnf['offsetLeft'] + 10, cnf['offsetTop'], 200, 20)
-
-	def playCommand(self):
-		import qshot.gui.main_config as main_config
-		import qshot.programs.rv.rv as rv
-		import qshot.reader2 as read2
-
-		self.config_global = main_config.Config(self)
-		self.page_type = 'Shot'
-
-		#shotlist = [self._version['extract().copy()]
-		read2.add_master_version_to_shot(shotlist, inject=True)
-
-		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
-		rv.Rv(playlist).play()
-
-
-	def is_this_week(self, day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
-
-
-	def _isLastWeek(self, day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
 
 	def _prettyDate(self, date):
@@ -1070,6 +1155,12 @@ class LinkedVersionButton(QtGui.QPushButton):
 			datestring = date.strftime('%B %d, %Y')
 			datestring = datestring.replace(', 2017','')
 		return datestring
+
+	def is_this_week(self, day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
+
+	def _isLastWeek(self, day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
 
 	# Shotgun Tank:
@@ -1098,6 +1189,29 @@ class LinkedVersionButton(QtGui.QPushButton):
 		QtGui.QPushButton.mousePressEvent(self, event)
 		#if self._playable and self._hover:
 		self.playLinkedVersion.emit(self)
+
+
+class LinkedAssetfileButton(LinkedVersionButton):
+	_height = 155
+
+	def _paintVersionInfo(self, painter, thumbnailWidth, ):
+		painter.setPen(self._painting['infoPen'])
+		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
+
+		painter.drawText(x, y, w, ht,
+				         Qt.AlignLeft | Qt.AlignTop,
+		                 self._prettyDate(self._version['file_modified']))
+
+		painter.drawText(x, y+18, w, ht,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         '(added by %s, %s)' % (self._version['created_by_str'],
+		                                        self._prettyDate(self._version['created_at'])))
+
+##		frames = ('1 frame' if self._version['length'] ==1 \
+##		          else '%i frames' % self._version['length'])
+##		painter.drawText(x, y+36, w, ht,
+##				         Qt.AlignLeft | Qt.AlignTop,
+##				         frames)
 
 
 # ******************************************************************************
