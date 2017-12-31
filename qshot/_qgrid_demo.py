@@ -45,8 +45,6 @@ def _demo(standalone=False):
 	grid = Controller(None,
 	                  lazy = False,
 	                  name = 'gs2gsdhw',
-	                  #grouping_NEW_CONFIG = 'a',
-	                  app_id_REFACTOR_2015 = ['gsgsdhw', 'gs2gsdhw'],
 	                  columnConfig = [
 	                                  {'code': ' ',  'nicename':'...','width':20},
 	                                  {'code': 'id',     'nicename':'ID', 'width':30},

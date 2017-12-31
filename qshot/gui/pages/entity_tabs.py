@@ -543,7 +543,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	_OVERRIDE_TOOLBAR_FIX_THIS = None
-	__debug = loggers.register_logger(_LOGNAME+'.EntityTab').debug
+	_log = loggers.register_logger(_LOGNAME+'.EntityTab')
 
 	def __init__(self, parent, APPX, page_type,
 		         parent_page_config,
@@ -571,7 +571,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 
-		self.__debug('')
+		self._log.debug('')
 		self._built = False
 		self._page_type = page_type
 		#if config_page and not self.config_page:
@@ -638,7 +638,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 
 	def build(self):
-		self.__debug('')
+		self._log.debug('')
 		tm = time.time()
 		if self._page_type == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
@@ -691,10 +691,10 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		tmm = time.time()-tm
 		msg = 'BUILT TAB %s: %.02f sec' % (self._widget_namex, tmm)
-		if tmm > 1: self.__log.warn(msg)
-		elif tmm > 0.5: self.__log.important(msg)
-		elif tmm > 0.1: self.__log.info(msg)
-		else: self.__log.debug(msg)
+		if tmm > 1: self._log.warn(msg)
+		elif tmm > 0.5: self._log.important(msg)
+		elif tmm > 0.1: self._log.info(msg)
+		else: self._log.debug(msg)
 
 
 	def load(self, parent_page_data):
@@ -742,7 +742,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 
 	def clear(self):
-		self.__debug('clear %s'%self._WIDGETNAMEX)
+		self._log.debug('clear %s'%self._WIDGETNAMEX)
 		if self._built and hasattr(self.content, 'CONTROLLER'):# bug737 lazy showEvent build not working
 			self.content.CONTROLLER.clear()
 			#print '2.4: self.content.GRID._current_filters = None'
@@ -767,6 +767,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		return {'ERRLOG': 'not implemented'}
 
 
+
+
 class TabConfig(object):
 	def __init__(self, daddy):
 		self.daddy = daddy
@@ -774,7 +776,6 @@ class TabConfig(object):
 		self.config_page = self.daddy.config_page
 		self.TABS = []
 		self._tabConfig()
-
 
 	def _tabConfig(self):
 		pageType = self.parentPageType
@@ -1422,12 +1423,12 @@ class AssetfileTab(EntityTab):
 		self._link_type = link_type
 		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES['gallery'], config_page)
 
-	def build(self):# bug737 lazy showEvent buyild not working
+	def build(self): # bug737 lazy showEvent build not working
 		super(AssetfileTab, self).build()
 		self.content.link_type = self._link_type # hack hack hack
 
 		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_after_view_selection_changed_DATA\
+		self.content.widget.signal_gridSelectionChanged\
 		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 		#self.setAcceptDrops(True)
 

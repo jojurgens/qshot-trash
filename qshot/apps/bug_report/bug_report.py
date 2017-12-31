@@ -28,7 +28,6 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 	signal_saved_report = QtCore.pyqtSignal(int)
 
 	def __init__(self, parent, qshot_instance=None):
-		assert parent is not None
 		super(MainWindow, self).__init__(parent)
 		set_windows_app_id('BugReport')
 		self.DICT = self.__dict__
@@ -48,7 +47,7 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		def onConnected(connection):
 			self._gmailConnection = connection
 		self._gmailConnectionThread.connected.connect(onConnected)
-		self._gmailConnectionThread.start()
+		self._gmailConnectionThread.start(secretArgument=939202)
 
 
 	def setupUi(self, parent):

@@ -314,7 +314,7 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 	"""Sets given value on combo.
 
 	Will add given value to combo if it doesn't exist, as long as ``addMissing
-	isn't ``False``. If it si ``None`` (default) the value will be inserted, but a
+	isn't ``False``. If it is ``None`` (default) the value will be inserted, but a
 	warning is printed"""
 	if blockSignals:
 		signalsBlocked = widget.signalsBlocked()

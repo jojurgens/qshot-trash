@@ -96,17 +96,15 @@ def __ApiCacheThread(parent, entity_type, project_id):
 
 	return ApiCacheThread(parent, entity_type, project_id)
 
-
-
 ##if __name__=='__main__':
 ##	tm = time.time()
 ##	def doodah(entities):
 ##		print 'got it', round(time.time()-tm, 3)
 ##	from qshot.qt import QtGui
 ##	qapp = QtGui.QApplication([])
-##	shotthread = ApiCacheThread(None, 'Shot', 409)
+##	shotthread = __ApiCacheThread(None, 'Shot', 409)
 ##	shotthread.found_entities.connect(doodah)
-##	shotthread.start()
+##	shotthread.start(secretArgument=939202)
 ##	qapp.exec_()
 ##	#ss = ShotCache.shots(409)
 ##	#ss

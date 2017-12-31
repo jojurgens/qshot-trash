@@ -24,6 +24,7 @@ def launch():
 		tm = time.time()
 
 		_APP = config_page.ConfigEditorApp()
+		_APP.build_gui()
 		_APP.show()
 		print 'Load Gui', round(time.time()-tm, 3)
 		print 'Total:', round(time.time()-TM, 3)

@@ -26,7 +26,7 @@ if __name__=='__main__':
 	import time
 	tm = time.time()
 	qapp = QtGui.QApplication.instance()
-	gui = prpage.ProjectWindow()
+	gui = prpage.ProjectWindow(None)
 	scheme.applyScheme(gui)
 	gui.show()
 	SPLASH.hide()

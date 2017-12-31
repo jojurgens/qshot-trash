@@ -62,7 +62,7 @@ if 1:
 		             '<b>User:</b> %s<br>'
 		             '<b>Hostname: </b>%s<br>'
 		             '<b>Date: </b>%s<br>') \
-				    % (env['qshot_version_details'],
+				    % (env['qshot_version'],
 		               env['username'],
 		               env['hostname'],
 		               str(dt.datetime.now()).split('.')[0]))

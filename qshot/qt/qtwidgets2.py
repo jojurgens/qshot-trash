@@ -12,12 +12,12 @@ class Base(object):
 		if parentLayout is not None:
 			print 'add widget'
 			parentLayout.addWidget(self)
-		if tip:	
+		if tip:
 			print 'set tip'
 			self.setToolTip(tip)
 			self.setStatusTip(tip)
 
-			
+
 		if signals:
 			if len(signals)==2 and not isinstance(signals[1], (list, tuple)):
 				signals = [signals]
@@ -31,7 +31,7 @@ class Base(object):
 				print '%s.%s.connect(%s)' % (self.__class__.__name__, k, v)
 				signal.connect(v)
 				continue
-				
+
 			K = k[0].upper() + k[1:]
 			if not hasattr(self, k):
 				if k in ('fixedWidth','fixedHeight','fixedSize'):
@@ -51,21 +51,26 @@ class Base(object):
 			else:
 				print '%s.%s(%s)' % (self.__class__.__name__, 'set'+K, v)
 
-			func(v)	
+			func(v)
 
 	def __enter__(self):
 		return self
-	
+
 	def __exit__(self, *x):
 		pass
-		
-	
+
+	def isVisibleEnough(self, minimumWidthHeight=40):
+		if not self.isVisible():
+			return False
+		return not (self.width() < minimumWidthHeight or self.height() < minimumWidthHeight)
+
+
 class Combo(QtGui.QComboBox, Base):
-	def __init__(self, parent, 
-	             items=None, 
-	             parentLayout=None, 
-	             tip='', 
-	             signals=None, 
+	def __init__(self, parent,
+	             items=None,
+	             parentLayout=None,
+	             tip='',
+	             signals=None,
 	             **kwargs):
 		QtGui.QComboBox.__init__(self, parent)
 		Base.__init__(self, parentLayout=parentLayout, tip=tip, signals=signals, **kwargs)
@@ -76,7 +81,7 @@ class Combo(QtGui.QComboBox, Base):
 		if items:
 			for item in items:
 				self.addItem(item)
-		
+
 
 class PushButton(QtGui.QPushButton, Base):
 	def __init__(self, parent, text='', **kwargs):

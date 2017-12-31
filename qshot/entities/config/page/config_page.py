@@ -164,9 +164,10 @@ class ConfigEditorApp(qshot.application.QshotApp):
 		"""Implement in subclass"""
 		self.window = ConfigWindow(parent, self)
 		self.window.build()
+		self.gui.apply_dark_scheme()
 
 	def show(self):
-		super(ConfigEditorApp, self).show()
+		self.window.show()
 		self.window.page.loadManager.megaLoad(load_secret='asdasdasd')
 
 
