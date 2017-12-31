@@ -392,19 +392,17 @@ class DisplayData(QtCore.QObject):
 		for row in self.rows:
 			yield row
 
-
 	def find(self, key, value):
 		rows = [x for x in self.rows if x._rowSourceData[key] == value] # fastgrid
 		return rows
 
-	if not qshot.QGRID_ROWS:
-		def find_one(self, key, value):
-			rows = self.find(key, value)
-			if len(rows) > 1:
-				raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
-			if not rows:
-				raise Exception('Found no rows matching criteria') # fastgrid always raise
+	def find_one(self, key, value):
+		rows = self.find(key, value)
+		if len(rows) > 1:
+			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
+		if not rows:
+			raise Exception('Found no rows matching criteria') # fastgrid always raise
 
-			return rows[0]
+		return rows[0]
 
 data_deprecating.GroupingRow = GroupingRow
