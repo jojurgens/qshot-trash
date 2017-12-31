@@ -36,7 +36,7 @@ class ActivityTab(QtGui.QWidget):
 			return False
 		return super(ActivityTab, self).isVisible()
 
-	def load(self, rows):
+	def load(self, rows, entity_type):
 		if not self.isVisible():
 			return
 		#print page, widget, view, rows
@@ -44,8 +44,8 @@ class ActivityTab(QtGui.QWidget):
 		if rows:
 			if not isinstance(rows[0], dict):
 				rows = [x.sourcedata for x in rows]
-			entity_type = self.config_page['page_type']
-			thread = ActivityLoadThread(self, self.config_page['page_type'], rows)
+			entity_type = entity_type or self.config_page['page_type']
+			thread = ActivityLoadThread(self, entity_type, rows)
 			self._threads.append(thread)
 			thread.result.connect(self._do_load)
 			thread.start()
@@ -84,6 +84,11 @@ class ActivityLoadThread(QtCore.QThread):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	widget = ActivityTab(None, None)
+	import qshot.core
+	app = qshot.core.Application(application_id=['qshot', 'ActivityTabDemo'])
+	widget = ActivityTab(None, app, None, None)
+	app.gui.apply_dark_scheme()
 	widget.show()
+	widget.load([{'id': 33379, 'entity_type':'Shot'}],
+	            entity_type = 'Shot')
 	qapp.exec_()
