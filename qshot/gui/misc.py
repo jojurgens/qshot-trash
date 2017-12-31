@@ -91,8 +91,6 @@ class ConfigMenu(QtGui.QMenu):
 	signal_save_settings = QtCore.pyqtSignal()
 	signal_show_database_queries = QtCore.pyqtSignal()
 	show_database_connections = QtCore.pyqtSignal()
-	signal_show_task_history = QtCore.pyqtSignal(str)
-	signal_show_editorial_history = QtCore.pyqtSignal(str)
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
@@ -159,9 +157,11 @@ class ConfigMenu(QtGui.QMenu):
 						   lambda: self.switchCSS())
 			self.addSeparator()
 		"""
-		def _show_editorial_history(*x):
-			import qshot.gui.history as history
-			self.editorial_history_window = history.show_history('Editorial', standalone=False)
+
+		def show_history(what, projectname):
+			pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
+			import subprocess
+			subprocess.Popen(' '.join([qshot.PYTHONW, pyscript, what, projectname]))
 
 		def run_script(what):
 			pyfile = qshot.ROOT + what
@@ -183,7 +183,6 @@ class ConfigMenu(QtGui.QMenu):
 		def run_ipython():
 			os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\scripts\_START_JUPYTER.py")
 
-
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
 		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
@@ -194,9 +193,15 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTearOffEnabled(True)
 		for prj in ('kutoppen','solan3'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, p=prj: self.signal_show_task_history.emit(p))
+				           lambda x, p=prj: show_history('task', p),
+			               icon=qicons.icons.history.QIcon)
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, p=prj: self.signal_show_editorial_history.emit(p))
+				           lambda x, p=prj: show_history('editorial', p),
+			               icon=qicons.icons.history.QIcon)
+			if qshot.BETA:
+				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
+					           lambda x, p=prj: show_history('eventlog', p),
+					           icon=qicons.icons.history.QIcon)
 			history.addSeparator()
 
 

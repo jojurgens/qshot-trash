@@ -161,7 +161,7 @@ WHERE entity_type = 'Task'
 		                 'usernames')"""
 
 		if kwargs.get('projectname'):
-			query += "\n  AND projectname=''" % kwargs['projectname']
+			query += "\n  AND projectname='%s'" % kwargs['projectname']
 		if kwargs.get('entity_id'):
 			query += "\n  AND entity_id=%i" % kwargs['entity_id']
 		if kwargs.get('date'):
@@ -278,7 +278,7 @@ WHERE
 """
 
 
-class __EventLog(TaskHistory):
+class EventLog(TaskHistory):
 	def query(self, **kwargs):
 		kwargs['user'] = "AND USER != 'jo'"
 		if 'AND projectname' in kwargs['projectname']:
@@ -302,9 +302,6 @@ class __EventLog(TaskHistory):
 
 
 class EditorialHistory(TaskHistory):
-	def __init__(self, parent, projectname=''):
-		super(EditorialHistory, self).__init__(parent, 'Editorial', projectname)
-
 	def build(self):
 		self.f_date = QtGui.QDateEdit(self)
 		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
@@ -405,26 +402,33 @@ class EditorialHistory(TaskHistory):
 		self.execute_query(query)
 
 
-def show_history(what, standalone=False, projectname=''):
+def show_history(what, appi, standalone=False, projectname=''):
+	if isinstance(appi, bool):
+		raise TypeError('appi')
+
+	if standalone and appi is None:
+		import qshot.core
+		appi = qshot.core.Application(application_id=['qshot','EventLog'])
+		appi.gui.apply_dark_scheme()
+
 	if standalone:
-		qapp = QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	window = QtGui.QMainWindow()
 	window.setWindowIcon(qicons.icons.history.QIcon)
-	if what=='Task':
-		gui = TaskHistory(None, projectname=projectname)
+	if what.lower()=='task':
+		gui = TaskHistory(window, appi, projectname=projectname)
 		window.setWindowTitle('Task History')
-	elif what=='EventLog':
-		gui = EventLog(None, projectname=projectname)
+	elif what.lower()=='eventlog':
+		gui = EventLog(None, appi, projectname=projectname)
 		window.setWindowTitle('EventLog')
 	else:
-		gui = EditorialHistory(None, projectname=projectname)
+		gui = EditorialHistory(window, appi, projectname=projectname)
 		window.setWindowTitle('Editorial History')
 	window.setCentralWidget(gui)
 
 	if standalone:
-		import qshot.qt.darkscheme
-		qshot.qt.darkscheme.applyScheme(gui)
+		appi.gui.apply_dark_scheme()
 
 	window.resize(800, 1000)
 	window.move(400, 100)
@@ -433,11 +437,27 @@ def show_history(what, standalone=False, projectname=''):
 	gui.load()
 
 	if standalone:
-		qapp.exec_()
+		sys.exit(qapp.exec_())
 	else:
-		return gui
+		return window, gui
 
 
+
+##if __name__=='__main__':
+##	#import qshot.core
+##	qapp = QtGui.QApplication([])
+##	#appi = qshot.core.Application(application_id=['qshot','EventLog'])
+##	#appi.gui.apply_dark_scheme()
+##	#gui = EventLog(None, appi, projectname='kutoppen')
+##	#gui.show()
+##	#qapp.exec_()
+##
+##	window, gui = show_history('Task', appi, standalone=False, projectname='kutoppen')
+##	qapp.exec_()
+##	window, gui = show_history('EventLog', appi, standalone=False, projectname='kutoppen')
+##	qapp.exec_()
+##	window, gui = show_history('Editorial', appi, standalone=True, projectname='kutoppen')
 
 if __name__=='__main__':
-	show_history('EventLog', True, 'elias')
+	what, projectname = sys.argv[1:]
+	show_history(what, None, True, projectname)

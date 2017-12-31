@@ -477,27 +477,6 @@ QMenu::indicator {
 			misc.show_database_queries(self._parent)
 		menu.signal_show_database_queries.connect(show_database_queries)
 
-		def show_task_history(projectname):
-			import qshot
-			pyscript = qshot.ROOT + '/apps/history/task_history.pyw'
-			import subprocess
-			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
-##			import qshot.gui.history as history
-##			self.task_history_window = history.show_history('Task',
-##			                                                standalone=False,
-##			                                                projectname=self.parent().projectname)
-		menu.signal_show_task_history.connect(show_task_history)
-
-		def show_editorial_history(projectname):
-			pyscript = qshot.ROOT + '/apps/history/editorial_history.pyw'
-			import subprocess
-			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
-##			import qshot.gui.history as history
-##			self.editorial_history_window = history.show_history('Editorial',
-##			                                                standalone=False,
-##			                                                projectname=self.parent().projectname)
-		menu.signal_show_editorial_history.connect(show_editorial_history)
-
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))
 		return menu
