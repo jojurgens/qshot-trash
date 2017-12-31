@@ -9,13 +9,12 @@ import qshot.entities.note.page.note_delegates as note_delegates
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
-	def _config(self, junior=False):
-		visible = not junior
-		from qshot.qt.color import Color2
+	def _config(self, gridConfig):
+		#from qshot.qt.color import Color2
 		config = [
 		    (' ',               '',             'str',    False,    {'private':True}),
-			('id',              '',             'id',     False,    {}),
-		    ('thumbnail',       '',           'thumbnail',False,    {'width':63, 'hidden':True,
+			('id',              '',             'id',     False,    {'hidden':True}),
+		    ('thumbnail',       '',             'thumbnail',False,  {'width': 88,
 		                                                             'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
 			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
 		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell}),
@@ -58,28 +57,30 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		return config
 
 
-	def __init__(self, projectname='', junior=False, **swallow):
+	def __init__(self, projectname, gridConfig):
 
-		_columns_config = self._config(junior)
+		_columns_config = self._config(gridConfig)
 
 
-		_widths = {' ': 0,
-		           'author': 57,
+		_widths = {'author': 61,
 		           'author_date': 62,
 		           'closed': 45,
 		           'content': 287,
 		           'created_at': 81,
-		           'hack': 0,
-		           'id': 35,
-		           'link_code': 105,
+		           'created_by_str': 50,
+		           'id': 40,
+		           'link_code': 132,
 		           'project_entity': 121,
-		           'projectname': 57,
-		           'reply_count': 27,
-		           'status': 20,
-		           'step': 27,
+		           'projectname': 72,
+		           'reply_count': 45,
+		           'status': 44,
+		           'step': 20,
 		           'subject': 158,
-		           'thumbnail': 84,
-		           'type': 27}
+		           'summary': 737,
+		           'thumbnail': 90,
+		           'type': 27,
+		           'updated_at': 50,
+		           'updated_by_str': 50}
 
 		no_grouping = ['code', 'thumbnail','id','hack', 'path_thumbnail','path_thumbnail_source',]
 		columns_hide = {}
@@ -91,9 +92,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				code, name, datatype, editable, config = entry
 				config = config or {}
 
-				hide = code not in ('project_entity','summary')
-				if junior:
+				if gridConfig.get('junior'):
 					hide = code != 'summary'
+				else:
+					hide = code not in ('thumbnail','project_entity','summary')
 
 				col = {
 					'code':     code,
