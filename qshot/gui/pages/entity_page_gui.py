@@ -237,21 +237,6 @@ class EntityPage_Gui(object):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
-# what the fuck happened here?
-##	def _buildSidePanel(self):
-##		self.__log.debug('')
-##		panel = self.page_layout.mainSplitter_rightWidget
-##		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
-##		                                   'projectname': self.config_page['projectname'],
-##		                                   'page_type':   self.config_page['page_type'],
-##		                                   'app_id':      self.config_global['app_id'],
-##		                                   'config_global': self.config_global},
-##		                                  HACK_SHIT_daddy_Page = self.page,
-##		                                  tabPosition = QtGui.QTabWidget.East)
-##		panel._uglyHack_injectSplitter(self.page_layout,
-##		                               self.config_page['name']+'/sidePanel/splitter_center')
-##		return tabWidget
-
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
@@ -289,51 +274,6 @@ class EntityPage_Gui(object):
 		               qicons.shotgun.User.getQIcon(),
 		               'Details')
 	"""
-	def __BUILD_NOTES():
-		if config.get('has_notes'):
-			# notebranch
-			notewidget = self._build_note_panel()
-			if GUI_CONFIG.note_space:
-				notewidget.setContentsMargins(5,0,5,5) # ltrb
-			else:
-				notewidget.setContentsMargins(5,5,5,5) # ltrb
-
-			layout.insertWidget(0, notewidget.headerWidget)
-			notewidget.setContentsMargins(0,0,10,0)
-			notewidget.headerWidget.setContentsMargins(10,0,35,0)
-
-			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
-			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
-
-
-	# notebranch
-	def __build_note_panel(self):
-		# TOTAL GODDAMN REFACTOR 2016-09-14
-		tm = ttm()
-		if self.page_type == 'Cut':
-			# the cut page shows notes for shots
-			config_page = self.config_page.copy()
-			config_page['page_type'] = 'Shot'
-		else:
-			config_page = self.config_page
-
-		import qshot.entities.note.note_application as note_application
-		# hacky - when on note page, pass the main app, in order to do reload and stuff
-		# maybe apps should just be QObject and pass signals. Nooo
-		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
-		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
-		                                           parent_app = self.APP,
-		                                           parent_widget = self.widget)
-		self.note_widget = self.noteApp.build(self.widget)
-		loggers.time_build(tm, 'note widget')
-
-		if self.page_type=='Note':
-			def _onNoteUpdated(self, action, data):
-				self.GRID.injectRows([x.extract() for x in data])
-			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
-		return self.note_widget
-
-
 
 	#@qshot.catch_errors # window load will die if initial page fails
 	def build(self, subtabNameHack=''):
@@ -543,25 +483,6 @@ class EntityPage_Gui(object):
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
 		return self.tab_details
-
-
-##	def _build_note_panel(self):
-##		# TOTAL GODDAMN REFACTOR 2016-09-14
-##		tm = ttm()
-##		if self.page_type == 'Cut':
-##			# the cut page shows notes for shots
-##			config_page = self.config_page.copy()
-##			config_page['page_type'] = 'Shot'
-##		else:
-##			config_page = self.config_page
-##
-##		import qshot.entities.note.note_application as note_application
-##		noteApp = note_application.NoteGuiApp(config_page = config_page,
-##		  									  parent_app = None,
-##		                            		  widget = None)
-##		self.note_widget = noteApp.build(self.widget)
-##		loggers.time_build(tm, 'note widget')
-##		return self.note_widget
 
 
 	def _addShitTab(self):

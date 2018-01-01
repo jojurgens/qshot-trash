@@ -232,32 +232,6 @@ class LoadManager(object):
 				self.__log.debug('Clear NoteApp context')
 				self.page.noteApp.clear_context()
 
-	"""
-	def loadNotes(self, sourcedata):
-		# TODO: Better testing of whether it's visible
-		# temp hack 2016-08-14
-		notePanel = self.page.notePanel()
-		if not sourcedata:
-			notePanel.clearNotes()
-			return
-
-		self.__log.info('call load on NotePanel')
-		self._loadlog('call load on NotePanel')
-		if self.page.page_type == 'Task':
-			print 'TaskPage note linked_entity HACK'
-			sourcedata['linked_entity'] = {}
-			if sourcedata['shot_id']:
-				sourcedata['linked_entity'] = {
-					'entity_type': 'Shot',
-					'id': sourcedata['shot_id']}
-			elif sourcedata['asset_id']:
-				sourcedata['linked_entity'] = {
-					'entity_type': 'Asset',
-					'id': sourcedata['asset_id']}
-
-		notePanel.load(self.page.page_type, sourcedata) #  note branch
-	"""
-
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
 		self._loadlog('loadCutInfo')

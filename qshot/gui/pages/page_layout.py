@@ -442,18 +442,18 @@ class _MainSplitterRight(qtw.qWidget):
 		self.tabWidget.setTabPosition(tabPosition)
 		return self.tabWidget
 
-	def _uglyHack_injectSplitter(self, pageLayout, objectName):
-		"""
-		Unbelievably ugly hack: Creating the splitter for right side panel here.
-		This makes no sense, but the whole pageLayout class just gives me nose bleeds,
-		so leave as is for now"""
-		self._splitter = \
-		    stfl.StatefulSplitter(pageLayout, objectName,
-		                              initialSize = (None, 100),
-		                              stretchFactor = [(0,1),(1,0)])
-
-		self._splitter.addWidget(self.tabWidget)
-		pageLayout.mainSplitter_rightLayout.addWidget(self._splitter)
+##	def _uglyHack_injectSplitter(self, pageLayout, objectName):
+##		"""
+##		Unbelievably ugly hack: Creating the splitter for right side panel here.
+##		This makes no sense, but the whole pageLayout class just gives me nose bleeds,
+##		so leave as is for now"""
+##		self._splitter = \
+##		    stfl.StatefulSplitter(pageLayout, objectName,
+##		                              initialSize = (None, 100),
+##		                              stretchFactor = [(0,1),(1,0)])
+##
+##		self._splitter.addWidget(self.tabWidget)
+##		pageLayout.mainSplitter_rightLayout.addWidget(self._splitter)
 
 
 def spacer(layout, width, height):
