@@ -1034,18 +1034,17 @@ if __name__=='__main__':
 			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
 		elif 'coverage' in sys.argv:
 			from qshot import Path
-			import coverage
-			cov_dir = Path(__file__).parent / 'coverage/test_data'
-			cov_dir.mkdir()
-			cov_dir = str(cov_dir)
-			cov = coverage.coverage()
+			from coverage import Coverage
+			cov_dir = Path(qshot.ROOT_PACKAGE, 'scripts/coverage')
+			out_dir = Path(cov_dir, 'output').mkdir()
+			cov = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
 			cov.start()
 
 	main()
 
 	if 'coverage' in sys.argv:
-		print 'Writing coverage report'
+		print 'Writing coverage report. Please wait...'
 		cov.stop()
-		cov.html_report(directory=cov_dir)
-		print cov_dir
-		Path(cov_dir).startfile()
+		cov.html_report(directory=out_dir)
+		print out_dir
+		Path(out_dir).startfile()
