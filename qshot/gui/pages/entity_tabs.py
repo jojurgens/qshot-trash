@@ -62,16 +62,17 @@ else:
 
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
-	_debug = loggers.register_logger(_LOGNAME+'.LazyWidget').debug
+	_log = loggers.register_logger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
+		self._log.debug('')
 		self._built = False
 		self._build_method = build_method
 		self._whatsThisShit = whatsThisShit
 
 	def showEvent(self, event):
-		self._debug('')
+		self._log.debug('')
 		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 		# PySide keeps doing this silly thing:
@@ -84,7 +85,7 @@ class LazyWidget(__LazyWidgetBase):
 			super(LazyWidget, self).showEvent(event)
 		except TypeError as err:
 			warnings.warn(repr(err))
-			self._debug(repr(err))
+			self._log.debug(repr(err))
 
 	def isVisibleEnough(self):
 		if not self.isVisible():
@@ -100,7 +101,7 @@ class LazyWidget(__LazyWidgetBase):
 	def build(self):
 		tm = time.time()
 		if not self._built:
-			self._debug('LazyWidget.build')
+			self._log.debug('LazyWidget.build')
 			tm = time.time()
 
 			# set self._built to True BEFORE actually building the tab, so tat we
@@ -113,38 +114,37 @@ class LazyWidget(__LazyWidgetBase):
 			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			layout.addWidget(self.child_widget)
 
-			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+			msg = ('Bult lazy tab: %s in %.3f sec'
+			       % (self.child_widget.__class__.__name__, time.time()-tm))
+			self._log.important(msg)
+			print '\n'+msg+'\n'
 			loggers.MAIN_TIMING['subTabs'].setdefault(self._whatsThisShit[0], [])
 			loggers.MAIN_TIMING['subTabs'][self._whatsThisShit[0]].append(time.time()-tm)
 
 			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0],
 			                                 self._whatsThisShit[1],
 						                     self, self.child_widget)
-			self._debug('LazyWidget.build done')
+			self._log.debug('LazyWidget.build done')
 		return self.child_widget
 
 
 class EntityTabWidget(__EntityTabWidgetBase):
-	"""Instanced by EntityPage_Gui._build_subtabs(), _buildSidePanel()"""
-	__log = loggers.register_logger(_LOGNAME+'.EntityTabWidget')
-	__debug = __log.debug
-	__info  = __log.info
-
+	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildSidePanel()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
+
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-	def __init__(self, parent, APPX, SUBTAB_ARGS,
-	             HACK_SHIT_daddy_Page=None,
+	__log = loggers.register_logger(_LOGNAME+'.EntityTabWidget')
+
+	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, **kwargs):
-		self.__debug('')
+		self.__log.debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 
-		#super(EntityTabWidget, self).__init__(parent)
-		#		                              objectName=self._WIDGETNAMEX)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
@@ -209,16 +209,16 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		size = size or 300
 		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
 			if self.width() < 40:
-				self.__debug('expand subTabs')
+				self.__log.debug('expand subTabs')
 				splitter = self.parent().parent().parent()
 				splitter.setSizes([splitter.width()-300, 300])
 				QtGui.QApplication.processEvents()
 		elif self.height() < 40:
-			self.__debug('expand subTabs')
+			self.__log.debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
 			if not qshot._QT5:
-				self.__debug('processEvents')
+				self.__log.debug('processEvents')
 				QtGui.QApplication.processEvents()
 
 
@@ -265,10 +265,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
-		self.__debug('%s %s' % (class_.__name__, tabname))
+		self.__log.debug('%s %s' % (class_.__name__, tabname))
 
 		def build_method():
-			self.__debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
+			self.__log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
 			if hasattr(tab, 'signal_subtab_to_parent_2019'):
 				tab.signal_subtab_to_parent_2019.connect(
@@ -276,14 +276,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			else:
 				warnings.warn('%s has no signal_subtab_to_parent_2019')
 			self.tabs[tabname] = tab
-			self.__debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
+			self.__log.debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
 			return tab
 
-		self.__debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
+		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 
 		def ghgh(*x):
-			self.__debug('#837823 Emit signal_subTabs_lazyWidgetBuilt - %s/%s' % (class_.__name__, tabname))
+			self.__log.debug('#837823 Emit signal_subTabs_lazyWidgetBuilt - %s/%s' % (class_.__name__, tabname))
 			self.signal_subTabs_lazyWidgetBuilt.emit(*x)
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: ghgh(self, *x))
 
@@ -309,17 +309,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			try:
 				return tab.mainShitWidget()
 			except:
-				print 'FOUND NO MAIN TAB'
+				warnings.warn('SubTqabs found no mainShitWidget')
 				return tab
 
-
 	def clearTabs(self):
-		self.__debug('EntityTabWidget.clearTabs() start')
-		#return
+		self.__log.debug('EntityTabWidget.clearTabs() start')
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
-		self.__debug('EntityTabWidget.clearTabs() done')
+		self.__log.debug('EntityTabWidget.clearTabs() done')
 
 
 	def _on_current_changed(self, *x):
@@ -336,7 +334,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 
 	def load(self, data, projectname='', seqname='', what='', caller=''):
-		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
+		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
 		self._lastLoadData = {'data':data, 'projectname':projectname,
 		                      'seqname':seqname, 'what':what}
@@ -349,12 +347,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		   or isinstance(visibleTabs, LazyWidget) \
 		   or self.height() < 50 \
 		   or self.width() < 50:
-			self.__debug('no entity_tabs visible')
+			self.__log.debug('no entity_tabs visible')
 			return
 
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
-			self.__debug('no data; abort entity_tabs.load')
+			self.__log.debug('no data; abort entity_tabs.load')
 ##			self.debugLabelHack.setText('')
 			return
 
@@ -401,7 +399,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 						['shot_id', 'is', shot_ids],
 						['step', 'is', steps]],
 					'operator': 'and'}}
-				_HELLO = 14
+
 				self.LOAD(tab.content.loadManager.megaLoad,
 				          filters, clear=False,
 				          caller='EntityTabWidget', load_secret='ejdiejd2')
@@ -414,12 +412,9 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def loadExploreTab(self, page_type, what, data, dev=False):
 		tm = time.time()
-		self.__info('ExploreTab.load start')
-		if what:
-			what
+		self.__log.info('ExploreTab.load start')
 
-
-		def LOAD(*args, **kwargs):
+		def LOAD(*args, **kwargs): # breakpoint hack
 			self.tabs[TABNAMES['explore']].content.set_shitfucker(*args, **kwargs)
 
 		import qshot.sql.model as m
@@ -431,7 +426,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 					shotdata = shot.extract()
 				self.current_sequence = shot['seqname']
-				_HELLO = 15
+
 				LOAD('Shot',
 					 step = data[0]['step'],
 					 what = None,
@@ -440,6 +435,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 					 seqname     = shotdata['seqname'],
 					 shotname    = shotdata['code'],
 					 set_button = True)
+
 			elif data[0]['link_type']=='Asset':
 				if data[0]['asset_id']:
 					# so fokking ugly - query for every click
@@ -454,8 +450,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			filters = {'conditions': {
 				'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
-			##				visi	ble_tab.content.load(filters, clear=False, caller='EntityTabWidget')
-			_HELLO = 17
+
 			LOAD('Sequence', what, data,
 				 projectname=self.SUBTAB_ARGS['projectname'],
 				 seqname=data[0]['code'])
@@ -467,13 +462,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				# seqname = seqname or self.current_sequence')
 				seqname = seqname or self.current_sequence
 				self.current_sequence = seqname
-				_HELLO = 21
+
 				LOAD('Shot', what, data,
 					 projectname=self.SUBTAB_ARGS['projectname'],
 					 seqname=seqname)
 			else:
 				self.current_sequence  = data[0]['seqname']
-				_HELLO = 22
 				LOAD('Shot', what, data,
 					 projectname = data[0]['projectname'],
 					 seqname = data[0]['seqname'],
@@ -481,18 +475,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		else:
 			LOAD(page_type, None, data)
-		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+		self.__log.info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
-	# 2.5:
-	"""
 
-		if self.config_page['projectname'] != 'knerten4':
-			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
-			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
-
-	"""
 	def setDefaultSize(self, width, height):
-		print 'SET DEFAULT SIZE', width, height
+		self.__log('Set default size: %s/%s' % (width, height))
 		if width:
 			self.setMinimumWidth(width)
 			self.setMaximumWidth(width)
@@ -535,6 +522,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				splitter.setSizes(sizes)
 				print 'badabing----------------------------------------------------'
 			QtCore.QTimer.singleShot(3000, doooobi)
+
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
@@ -768,22 +756,19 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 
 
-
 class TabConfig(object):
 	def __init__(self, daddy):
 		self.daddy = daddy
 		self.parentPageType = self.daddy.parentPageType
 		self.config_page = self.daddy.config_page
-		self.TABS = []
-		self._tabConfig()
+		tabs = self.TABS = []
 
-	def _tabConfig(self):
 		pageType = self.parentPageType
 		project = self.config_page['project']
 
 		STOPMOTION = self.config_page['project']['technique']=='Stop Motion'
 		TABS = self.TABS
-
+		# FileBrowser
 		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 				        'Movie', 'Version'):
 			TABS.append([TABNAMES['explore'], self._addExploreTab])
@@ -831,7 +816,7 @@ class TabConfig(object):
 
 		if pageType == 'Shot' and (STOPMOTION or project['code']=='knerten4'): # dbconfig
 			TABS.append([TABNAMES['take'], self._addLinkedTakesTab])
-		return TABS
+
 
 	def _tabConfig_addLinkedAssetSeqShot(self, TABS):
 		def tooltip(tab, tip):
@@ -875,13 +860,13 @@ class TabConfig(object):
 								                  'icon': qicons2.shotgun.Asset.QIcon}])
 
 		elif self.parentPageType == 'Asset':
-			import qshot.apps.published.published_tab as tab
-			TABS.append(['qload', {'class': tab.ProjectFilesTab,
-		                           'code': 'qload',
-		                           'name': 'QLoad',
-		                           'icon': qicons2.qshot.load4.QIcon}])
+##			import qshot.apps.published.published_tab as tab
+##			TABS.append(['qload', {'class': tab.ProjectFilesTab,
+##		                           'code': 'qload',
+##		                           'name': 'QLoad',
+##		                           'icon': qicons2.qshot.load4.QIcon}])
 
-			# Asset oage Seq/Shpt tabs 'Sequences'
+			# Asset page Seq/Shot tabs 'Sequences'
 			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['SEQLIST_ON_ASSPAGE'], {'class': SeqList_on_AssPage,
 								                  'code': TABNAMES['SEQLIST_ON_ASSPAGE'],
@@ -986,8 +971,8 @@ class SidebarRight(EntityTabWidget):
 	class SidebarRight_TabConfig(TabConfig):
 		def __init__(self, daddy):
 			self.daddy = daddy
-			self.parentPageType = self.daddy.parentPageType
-			pageConfig = self.config_page = self.daddy.config_page
+			self.parentPageType = daddy.parentPageType
+			pageConfig = self.config_page = daddy.config_page
 			self.TABS = []
 
 			if pageConfig['page_type'] == 'Project':
@@ -1027,7 +1012,7 @@ class SidebarRight(EntityTabWidget):
 		def _addProjectDetailsTab(self):
 			import qshot.entities.project.page.project_details as project_details
 			self.daddy.addLazyTab(project_details.ProjectDetails,
-				                  'Fuxk UO', 'Fitte',
+				                  'Fuxk UO', 'Shickamaboing',
 				                  qicons.actions.edit_document.getQIcon())
 
 	def _getTabConfig(self):
@@ -1066,10 +1051,10 @@ class NoteTab(EntityTab):
 		tm = time.time()
 
 		import qshot.entities.note.note_application as note_application
-		noteApp = note_application.NoteGuiApp(parent_app = self.appx,
-	                                          parent_widget = self,
-		                                      config_page = config_page)
-		noteWidget = noteApp.build(self)
+		self.noteApp = note_application.NoteGuiApp(parent_app = self.appx,
+		                                           parent_widget = self,
+		                                           config_page = config_page)
+		noteWidget = self.noteApp.build(self)
 		noteWidget.setContentsMargins(9,4,9,9)# ltrb
 		self.content = noteWidget
 
@@ -1297,7 +1282,7 @@ class LinkedVersionsTab(EntityTab):
 			.connect(self._on_steps_changed)
 
 		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_after_view_selection_changed_DATA\
+		self.content.widget.signal_afterGridSelectionChanged\
 		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
 
 	def _on_steps_changed(self, steps):
@@ -1471,7 +1456,7 @@ class LinkedAssetsTab(EntityTab):
 		##    [[self.linked_entity_type.lower()+'_id','is',ids]])
 
 		assets = [a.extract() for a in assets]
-		import api.entitylist
+		import qshot.api.entitylist
 		asset_entities = map(api.entitylist.AssetEntity, assets)
 		assetlist = api.entitylist.AssetList()
 		assetlist._inject_data(asset_entities)
@@ -1703,51 +1688,51 @@ _base = QtGui.QWidget
 if _SPLITTABWIDGET:
 	_base = _TabWidget
 
-class ProjectUsersTab(_base):
+class __ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
-	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+##	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+##
+##	def __init__(self, parent, page_type, projectname, app_id, config_global):
+##		tm = time.time()
+##		super(ProjectUsersTab, self).__init__(parent)
+##
+##		kwargs = {'projectname': projectname,
+##				  'app_id': app_id,
+##				  'config_global': config_global}
+##
+##		from qshot.entities.user.page.user_page import Page
+##
+##		# build the BASIC version of the user page. This is so hacky that it hurts
+##		self.content = ProjectUserTabGui(self, **kwargs)
+##		self.content.build(subtabNameHack=True)
+##
+##		layout = QtGui.QVBoxLayout(self)
+##		self.setLayout(layout)
+##		layout.setMargin(0)
+##		layout.addWidget(self.content.widget)
+##		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
+##
+##	def load(self, project_id):
+##		import qshot.sql.model as m
+##		# linked='users'
+##		query = m.Project.query().filter(m.Project.id==project_id)
+##		query = query.options(m.sq.orm.joinedload('users'))
+##		entity = query.one()
+##		linked_entities = entity.users
+##		linked_entities = [e.extract() \
+##				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
+##		self.content.GRID.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
+##		self._setDebugLabelText(entities)
+##
+##	def clear(self):
+##		self.content.GRID.clear()
 
-	def __init__(self, parent, page_type, projectname, app_id, config_global):
-		tm = time.time()
-		super(ProjectUsersTab, self).__init__(parent)
-
-		kwargs = {'projectname': projectname,
-				  'app_id': app_id,
-				  'config_global': config_global}
-
-		from qshot.entities.user.page.user_page import Page
-
-		# build the BASIC version of the user page. This is so hacky that it hurts
-		self.content = ProjectUserTabGui(self, **kwargs)
-		self.content.build(subtabNameHack=True)
-
-		layout = QtGui.QVBoxLayout(self)
-		self.setLayout(layout)
-		layout.setMargin(0)
-		layout.addWidget(self.content.widget)
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
-
-	def load(self, project_id):
-		import qshot.sql.model as m
-		# linked='users'
-		query = m.Project.query().filter(m.Project.id==project_id)
-		query = query.options(m.sq.orm.joinedload('users'))
-		entity = query.one()
-		linked_entities = entity.users
-		linked_entities = [e.extract() \
-				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
-		self._setDebugLabelText(entities)
-
-	def clear(self):
-		self.content.GRID.clear()
 
 
-
-import qshot.entities.user.page.user_page
-class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
-	_USER_IN_PROJECT_PAGE_HACK___auto_load = False
-	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
+##import qshot.entities.user.page.user_page
+##class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
+##	_USER_IN_PROJECT_PAGE_HACK___auto_load = False
+##	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
 
 
 class ProjectFileSizes(_base):
@@ -1781,50 +1766,49 @@ class ProjectFileSizes(_base):
 			self.clear()
 
 
-def demo():
-	mainWidget = QtGui.QWidget(None)
-	layout = QtGui.QVBoxLayout(mainWidget)
-	if _SPLITTABWIDGET:
-		tabWidget = TearOffableTabWidget(mainWidget)
-	else:
-		tabWidget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
-	tabWidget._WIDGETNAMEX = 'boing'
-	layout.addWidget(tabWidget)
-
-	tabWidget.setContentsMargins(5,5,5,5)
-	if not _SPLITTABWIDGET:
-		tabBar = tabWidget.tabBar()
-		tabBar.setExpanding(True)
-
-	qwidget = QtGui.QWidget
-	if _SPLITTABWIDGET:
-		qwidget = _TabWidget
-	#widget.setDocumentMode(True)
-	for x in ('a','b','c','d','e'):
-		tab = qwidget(tabWidget)
-		tabWidget.addTab(tab, x)
-
-	ARGS = {'name': 'shotcard',
-		    'projectname': '',
-		    'project': {},
-		    'app_id':('qshit','xxx'),
-		    'config_global': {}}
-
-	args = ARGS.copy(); args['name'] = 'explore'
-	tab = ExploreTab(tabWidget, args)
-	tabWidget.addTab(tab, 'Explore')
-
-	args = ARGS.copy(); args['name'] = 'shotcard'
-	tab = ShotCardTab(tabWidget, args)
-	tabWidget.addTab(tab, 'ShotCards')
-
-	return mainWidget
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	from qshot.qt.darkscheme import applyScheme
-	mainWidget = demo()
-	applyScheme(mainWidget)
-	mainWidget.show()
-	mainWidget.move(100,100)
-	qapp.exec_()
+##def demo():
+##	mainWidget = QtGui.QWidget(None)
+##	layout = QtGui.QVBoxLayout(mainWidget)
+##	tabWidget = EntityTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
+##	tabWidget._WIDGETNAMEX = 'boing'
+##	layout.addWidget(tabWidget)
+##
+##	#(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
+##	#             tabConfig=None, **kwargs):
+##	tabWidget.setContentsMargins(5,5,5,5)
+##	if not _SPLITTABWIDGET:
+##		tabBar = tabWidget.tabBar()
+##		tabBar.setExpanding(True)
+##
+##	qwidget = QtGui.QWidget
+##	if _SPLITTABWIDGET:
+##		qwidget = _TabWidget
+##	#widget.setDocumentMode(True)
+##	for x in ('a','b','c','d','e'):
+##		tab = qwidget(tabWidget)
+##		tabWidget.addTab(tab, x)
+##
+##	ARGS = {'name': 'shotcard',
+##		    'projectname': '',
+##		    'project': {},
+##		    'app_id':('qshit','xxx'),
+##		    'config_global': {}}
+##
+##	args = ARGS.copy(); args['name'] = 'explore'
+##	tab = ExploreTab(tabWidget, args)
+##	tabWidget.addTab(tab, 'Explore')
+##
+##	args = ARGS.copy(); args['name'] = 'shotcard'
+##	tab = ShotCardTab(tabWidget, args)
+##	tabWidget.addTab(tab, 'ShotCards')
+##
+##	return mainWidget
+##
+##if __name__=='__main__':
+##	qapp = QtGui.QApplication([])
+##	from qshot.qt.darkscheme import applyScheme
+##	mainWidget = demo()
+##	applyScheme(mainWidget)
+##	mainWidget.show()
+##	mainWidget.move(100,100)
+##	qapp.exec_()

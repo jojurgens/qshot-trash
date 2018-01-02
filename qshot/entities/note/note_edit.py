@@ -557,16 +557,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		if not force_refresh_gui:
-			if not self.NoteApp.context:
-				pass
-			else:
-				# what the heck. check this
-				raise qshot.DebugError('breakpoint')
-				# this will fail:
-				#2.7:				
-				self.loadNoteForm('CLEAR_GRID')
-				# 3.0:
-				self.NoteApp.clear_context()
+			self.NoteApp.clear_context()
 
 		context = self.NoteApp.context
 		if context and context._open_notes:
@@ -706,7 +697,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# 2.7 check this mess
 			self._log.debug('Call NoteApp.save - creating new note')
 			self.set_create_note_mode('saving_note')
-			
+
 			if qshot.LoggedInUser.shortname.lower()=='jo':
 				note = self.NoteApp.SAVE(auto_create_tasks=True,
 					                     all_steps_hack=all_steps_hack, **data)

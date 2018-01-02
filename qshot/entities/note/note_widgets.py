@@ -820,11 +820,11 @@ class NotePanelHeader(QtGui.QWidget):
 			# fottland request 2014-09-18
 			name = '_'.join(linked_entity['code'].split('_')[:-1])
 			text = ("Notes on %s \n'%s'" \
-			        % (linked_entity['linked_entity']['entity_type'], name))
+		            % (linked_entity['linked_entity']['entity_type'], name))
 
 		elif link_type == 'Note' and linked_entity:
 			text = ("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-			                                linked_entity['link_code']))
+		                                    linked_entity['link_code']))
 		elif not linked_entity:
 			text = ''
 
@@ -836,9 +836,10 @@ class NotePanelHeader(QtGui.QWidget):
 
 		else:
 			text = ("Notes on %s\n'%s'" % (linked_entity['entity_type'],
-			                               linked_entity['code']))
+		                                   linked_entity['code']))
 		self.titleLabel.setText(text)
 		self._log.nag(text)
+
 
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""

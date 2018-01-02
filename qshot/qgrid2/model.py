@@ -347,6 +347,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			if colConfigX.setters['tooltip']:
 				return colConfigX.setters['tooltip'](self, cell)
 			elif hasattr(colConfigX, 'toolTipSetter2019'):
+				#fixme 2018: def toolTipSetter2019(self, model, itemX, colConfigX, rowDataX, cellDataX):
 				return colConfigX.toolTipSetter2019(self, itemX, colConfigX, rowDataX, cellDataX)
 			else:
 				return ''

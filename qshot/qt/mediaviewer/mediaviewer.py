@@ -6,14 +6,14 @@ from future_builtins import *
 import os
 
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.vlc as vlc
-import qshot.qt.imageviewer as imageviewer
 import qshot.icons2 as qicons
 import qshot.config2.color as colorconf
+import vlc
+import imageviewer
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
-ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
+ICONDIR = os.path.dirname(__file__) + '/mediaviewer/icons/'
 
 
 STACKLAYOUT = 1
@@ -353,7 +353,7 @@ if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
 	launch(MediaViewer, parent=None,
-		   mediaItems=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
-	                   r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
-	                   r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],
+		   mediaItems=[r"C:\qvisten_pipeline\qshot-dev\icons\670.jpg",
+	                   r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640.png",
+	                   r"C:\qvisten_pipeline\qshot-dev\icons\sheep.jpg"],
 		   dark=True)

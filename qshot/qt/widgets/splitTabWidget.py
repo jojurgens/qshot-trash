@@ -40,7 +40,7 @@ class SplitTabWidget(QtGui.QSplitter):
 	_HS_WEST = -6
 	_HS_OUTSIDE = -7
 
-	def __init__(self, parent, objectName):#jj
+	def __init__(self, parent, objectName='SplitTabWidget'):#jj
 		""" Initialise the instance. """
 		QtGui.QSplitter.__init__(self, parent)#jj
 		self.setObjectName(objectName)#jj

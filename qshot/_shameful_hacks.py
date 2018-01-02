@@ -311,6 +311,7 @@ def checBox_view_mouseReleaseEvent(self, event, indexes):
 				            item.rowObject.getRowDataDeprecated(indexAt, item)
 
 		if colConfigX.datatype=='bool':
+			# fixme 2018
 			self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
 				                                {'after_save_NEW_callback': None,
 				                                 'entities': [(rowDataX['entity_type'],

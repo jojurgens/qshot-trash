@@ -250,7 +250,7 @@ def injectRow(controller, rowData):
 		displayData = controller.DATA
 	#row = displayData.setRowData(len(displayData.rows), rowData)
 	displayData.sourceData.append(rowData)
-	displayData.rows.append(row)
+	displayData.rows.append(row) # fixme 2018
 	assert controller.sourceData()[-1] == rowData
 
 	model = controller.MODEL

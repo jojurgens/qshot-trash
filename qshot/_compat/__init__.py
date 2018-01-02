@@ -213,6 +213,7 @@ class SavedSettings(object):
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
 		try:
+			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
 			slected = map(int, [x.sourcedata['id'] \
 			                    for x in self.DADDY.VIEW.getSelected()])
 		except ValueError, TypeError:

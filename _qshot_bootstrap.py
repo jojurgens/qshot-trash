@@ -31,7 +31,7 @@ if len(sys.argv) > 1 and sys.argv[1] == 'log'\
    or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
 	LOG_TO_FILE = True
 
-LOGGING = LOG_TO_FILE # qshot.USERNAME in ('jo','joju')
+LOGGING = LOG_TO_FILE or 'logging' in sys.argv # or qshot.USERNAME in ('jo','joju')
 """Enable logging over Tcp/Ip"""
 
 # ------------------------------------------------------------------------------

@@ -206,9 +206,10 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 			conditions = {'conditions': magic.pop('conditions'),
 			              'operator': magic.pop('operator','all')}
 		else:
-			conditions   = magic.pop('conditions', None)
+			conditions = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
 		if any([x not in ('uuid', 'url') for x in magic.keys()]):
+			# fixme 2018
 			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
 
 	elif isinstance(magic, list):
@@ -235,7 +236,7 @@ def _sanitize_find_arguments(args):
 		import query_condition
 		# Todo: Merge this with query_condition._check_comparision_argument
 		for entry in args['fancyfilters']:
-			if not isinstance(entry, (list, tuple)):
+			if not isinstance(entry, (list, tuple)): # FixMe 2018
 				raise qshot.FilterError("All members of 'filters' must be lists")
 			if not len(entry)==3:
 				raise qshot.FilterError("'filters' entry has wrong length")

@@ -47,7 +47,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 				query._queryset.add_filter(m.User.active==True)# 898989871
 			if filters.get('location'):
 				query._queryset.add_filter(m.User.location==filters['location'])# 898989871
-			if not filters.get('long_gone'):
+			if not filters.get('long_gone') and not filters.get('active'):
 				query._queryset.add_filter(m.User.long_gone==False)# 898989871
 
 		assert query._raw is None
@@ -115,7 +115,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @9
 		    lambda x: load(caller='toolBar.flt_active_only', load_secret='asd2d3'))
 
 		self.toolBar.flt_assign_tasks.clicked[bool].connect(
-		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
+		    lambda x: load(caller='toolBar.flt_assign_tasks'))
 
 		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: load(caller='toolBar.flt_long_gone', load_secret='asd2d4'))
@@ -139,7 +139,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @9
 		    'search_text': self.toolBar.flt_search_text.text(),
 		    'active': self.toolBar.flt_active_only.isChecked(),
 		    'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
-		    'long_gone': self.toolBar.flt_long_gone.isChecked()}
+		    'long_gone': (self.toolBar.flt_long_gone.isChecked()
+		                  and self.toolBar.flt_long_gone.isEnabled())
+		}
 		if self.toolBar.location_oslo.isChecked():
 			filters['location'] = 'oslo'
 		elif self.toolBar.location_grini.isChecked():

@@ -31,6 +31,8 @@ class ToolBar(tb3.ToolBar):
 
 		self.flt_long_gone = QtGui.QCheckBox(self)
 		self.flt_long_gone.setText('Include Long Gone')
+		self.flt_long_gone.setDisabled(True)
+		self.flt_active_only.clicked.connect(self._updateLongGoneCheckBox)
 		self.mainLayout.addWidget(self.flt_long_gone)
 
 		self.flt_assign_tasks = QtGui.QCheckBox(self)
@@ -52,3 +54,6 @@ class ToolBar(tb3.ToolBar):
 
 		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		qth.createSpacer(self.mainLayout, 1, 1, True)
+
+	def _updateLongGoneCheckBox(self, state):
+		self.flt_long_gone.setEnabled(not state)

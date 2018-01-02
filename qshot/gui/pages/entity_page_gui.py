@@ -79,8 +79,10 @@ class EntityPage_Gui(object):
 		               'movieView': None,
 		               'noteWidget': None}
 		self.lazyWidgets = {}
+
+		import entity_page
+		isinstance(page, entity_page.EntityPage2) # WingIDE
 		self.page = page
-		self.DADDY = page
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
@@ -122,7 +124,8 @@ class EntityPage_Gui(object):
 		return self._get_module(self.projectname, what, default)
 
 	def _get_module(self, projectname, what, default=None):
-		"""Most imports of other modules are done through this method, to make it
+		"""
+		Most imports of other modules are done through this method, to make it
 		easy to override what modules should be used for different Page
 		classes - eg change what EntityTabs or Sidebar class to use.
 
@@ -163,16 +166,13 @@ class EntityPage_Gui(object):
 	def __build():pass
 
 	def objectName(self):
-		return self.DADDY.objectName()
+		return self.page.objectName()
 	def clear(self):
-		return self.DADDY.clear()
+		return self.page.clear()
 
 	@property
 	def step(self):
-		return self.DADDY.step
-	@property
-	def ENTITY_LIST2(self):
-		return self.DADDY.ENTITY_LIST2
+		return self.page.step
 
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
@@ -224,16 +224,15 @@ class EntityPage_Gui(object):
 					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar)
 
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
-				self.sub_tabs = self._build_subtabs()
+				self.sub_tabs = self._buildSubTabs()
 			else:
 				pg.centerSplitter_bottomWidget.hide()
 
-			if (pageConfig['has_details']) \
-		       or pageConfig['has_notes'] \
-			   or pageConfig['has_movie']  \
-			   or pageConfig.get('side_tabs')  \
-			   or pageConfig.get('has_right_sidebar') \
-			   and not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
+			if any([pageConfig.get(x) for x in ('has_details', 'has_notes',
+			                                    'has_movie', 'side_tabs',
+			                                    'has_right_sidebar')]):
+				# stupid hack on Qube and Computer pages to NOT show SideBar
+				## not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
@@ -264,8 +263,6 @@ class EntityPage_Gui(object):
 		return self.sidePanel
 
 	"""
-
-
 		if config['page_type']=='Candidate':
 			import qshot.entities.candidate.form.candidate_form as form
 			self.form = form.Form(self.widget, self.APP)
@@ -335,7 +332,7 @@ class EntityPage_Gui(object):
 			self.page_layout.centerSplitter_bottomWidget.hide()
 
 
-	def _build_subtabs(self):
+	def _buildSubTabs(self):
 		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
@@ -352,8 +349,8 @@ class EntityPage_Gui(object):
 		pg = self.page_layout
 		parent_layout = self.page_layout.centerSplitter_bottomLayout
 		parent_widget = self.page_layout.centerSplitter_bottomWidget
-		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 
+		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 			SUBTAB_ARGS = {'projectname': self.projectname,
 				           'app_id':      self._app_id,
 				           'page_type':   self.page_type,
@@ -393,7 +390,7 @@ class EntityPage_Gui(object):
 			if CONFIG.debug2.tab_navigation:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
-			_loggers.timing('Build SubTabs', '_build_subtabs', tm)
+			_loggers.timing('Build SubTabs', '_buildSubTabs', tm)
 			return sub_tabs
 
 
@@ -461,13 +458,13 @@ class EntityPage_Gui(object):
 			# 3i93jd QuickScrub
 			self._delayedSubPanelLoad = SignalProxy(tab_details,
 			                                        tab_details.signal_detailsPageLoaded,
-			                                        0.3, lambda *x: self.DADDY.loadManager.delayedLoadPanels(*x))
+			                                        0.3, lambda *x: self.page.loadManager.delayedLoadPanels(*x))
 
 			selected = self.page.get_selected_entities(quiet=True)
 			if selected:
 				tab_details.set_entity(selected[0], force=True)
-			elif self.ENTITY_LIST2:
-				tab_details.set_entity(self.ENTITY_LIST2[0])
+			elif self.page.ENTITY_LIST2:
+				tab_details.set_entity(self.page.ENTITY_LIST2[0])
 			else:
 				tab_details.clear()
 
@@ -626,10 +623,8 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __TOOLBARS():pass
 
-
-	def disable_toolbar(self, busycursor=True):
+	def disableToolbar(self, busycursor=True):
 		'''Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
 		just in case something goes south and the method that is supposeed to
 		re-enable it is never called'''
@@ -637,13 +632,10 @@ class EntityPage_Gui(object):
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
 
-		QtCore.QTimer.singleShot(5000, self.enable_toolbar)
+		QtCore.QTimer.singleShot(5000, self.enableToolbar)
 
-	def enable_toolbar(self):
+	def enableToolbar(self):
 		self.widget.setCursor(Qt.ArrowCursor)
-
-
-
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -861,7 +853,7 @@ class EntityPage_Gui(object):
 
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
-			settings.setValue(prefix, self.step)
+			settings.setValue(prefix, self.page.step)
 			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)

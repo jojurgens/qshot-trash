@@ -220,13 +220,11 @@ class LoadManager(object):
 
 	# notebranch
 	def loadNotes(self, sourcedata):
-		# TODO: Better testing of whether it's visible
-
+		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
 		if noteApp:
 			self.__log.debug('call load on NotePanel')
 			if sourcedata:
-				self.__log.debug('call load on NotePanel')
 				noteApp.set_context(sourcedata)
 			else:
 				self.__log.debug('Clear NoteApp context')
@@ -301,6 +299,7 @@ class __PageDeprecated(object):
 		return panels
 
 	def _setPageId(self, projectname=None):
+		# FixMe: this is only used once
 		if not projectname:
 			self
 		pageId = [self.page_type, projectname]
@@ -518,7 +517,10 @@ class EntityPage(__PageDeprecated):
 		self._internal['built'] = True
 
 	def _debug_info(self):
-		self
+		return {
+		    'isMainTab': self.gui.isMainTab(),
+		    'page_type': self.page_type,
+		}
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
@@ -1065,7 +1067,8 @@ class EntityPage(__PageDeprecated):
 			menu.signal__reload_data.connect(
 				lambda: self.reloadGridFromPage(clear=True))
 
-		menu.appCommand.connect(
+		if hasattr(menu, 'appCommand'):
+			menu.appCommand.connect(
 				lambda *x: self.appCommand(*x))
 
 		if hasattr(menu, 'show_panel'):

@@ -608,7 +608,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				else:
 					self._overdueFinalPen = QtGui.QPen(QtGui.QColor(200,100,100))
 					pen = self._overdueFinalPen
-			"""		
+			"""
 			if task['remaining'] < 0 and task['status'] not in ('apr','wish','fin'):
 				pen = TEXTCOLORS['overduePen']
 
@@ -692,7 +692,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if not date_color:
 			if status in ('',None,'wtg'):
 				fontColor = self._grey100
-			else:			
+			else:
 				fontColor = self._grey160
 
 
@@ -847,7 +847,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self.STATUS_ICONS = config_tasks.STATUSES._icons
 		self._html = TaskHtmlSummary()
 
-	def toolTipSetter2019(self, model, itemX, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, cellDataX):
 		tip = self._html.task_summary(cellDataX['value'])
 		if _TIMING:
 			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)

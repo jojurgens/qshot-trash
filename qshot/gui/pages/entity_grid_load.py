@@ -610,8 +610,7 @@ class GridLoader(object):
 		"""Save current row selection and clear grid and subtabs"""
 		self._log.debug('')
 		grid = self.parent
-		if hasattr(self.DADDY, 'disable_toolbar'):
-			self.DADDY.disable_toolbar()
+		self.DADDY.disableToolbar()
 
 		if select_rows:
 			grid._selected_rows = select_rows
