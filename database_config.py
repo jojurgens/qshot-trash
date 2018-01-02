@@ -76,7 +76,7 @@ else:
 ##	#db_name = 'qshot4_2017-09-26'
 ##	#db_name = 'qshot4_2017-10-03'
 ##	#db_name = 'qshot4_2017-10-10'
-##	db_name = 'qshot4_2017-10-17'
+##	#db_name = 'qshot4_2017-10-17'
 ##	#db_name = 'qshot4_2017-10-24'
 ##	#db_name = 'qshot4_2017-10-31'
 ##	#db_name = 'qshot4_2017-11-07'
@@ -84,6 +84,8 @@ else:
 ##	#db_name = 'qshot4_2017-11-21'
 ##	#db_name = 'qshot4_2017-11-28'
 ##	#db_name = 'qshot4_2017-12-05'
+##	#db_name = 'qshot4_2017-12-12'
+##	db_name = 'qshot4_2017-12-19'
 
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
