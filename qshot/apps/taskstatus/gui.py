@@ -791,10 +791,10 @@ class StatusWidget(QtGui.QWidget):
 			if items and items[0].isGroupingRow:
 				step = items[0].itemData[0]['value'].lower()
 				step = step.split('>')[1].split('<')[0]
-				weekdata = self.app.get_details(rows[0].sourcedata['step'])
+				weekdata = self.app.get_details(step)
 				self.detailsPanel.load(weekdata)
 			else:
-				self.detailsPanel.clear()
+				self.detailsPanel.grid.clear()
 
 ##		weekdata = []
 ##		for week in weeks.data: # week = weeks.data[0]

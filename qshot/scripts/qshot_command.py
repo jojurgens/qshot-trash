@@ -76,10 +76,10 @@ def snapshot():
 	import qshot.apps.snapshot.snapshot as snapshot
 	snapshot.main(sys.argv[2])
 
-def snapshot_history(path):
+def snapshot_history(path=''):
 	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
 	import _qshot_bootstrap
-	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\splashscreens\qload_snapshot.jpg")
+	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\splashscreens\snapshot_history.png")
 	import qshot.apps.published.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
