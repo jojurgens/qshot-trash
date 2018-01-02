@@ -1,5 +1,17 @@
-import sys
+import os, sys
 import time
+
+_SPLASHSCREEN = None
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _SPLASHSCREEN = _show_splashscreen('snapshot_history.png')
+
+
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
@@ -199,16 +211,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		                     caller='FileStructure Page.load')
 
 
-
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime
-	import load
+	import qshot.apps.published.load as load
 	files = load.loadSnapshotList(None, filepath, None, True)
 
-	class App(qshot.core.Application):
+	class SnapshotHistoryApp(qshot.core.Application):
 		__id__ =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
-		__name__ =  'edekodkep0'
-	app = App()
+	app = SnapshotHistoryApp()
 
 	if not config_global:
 		from qshot.gui.main_config import GuiConfig
@@ -230,14 +240,17 @@ def _standalone(filepath, parent=None, config_global=None):
 	app.window.resize(500, 700)
 	return page
 
-def standalone(filepath, parent=None, config_global=None):
-	qapp = QtGui.QApplication([])
+def standalone(filepath, parent=None, config_global=None, splashscreen=_SPLASHSCREEN):
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	page = _standalone(filepath, None, None)
 	page.GRID.view().show()
 	page.widget.show()
 	page.widget.setWindowTitle('Snapshot Log')
 	page.widget.setWindowIcon(qicons.actions.save_grey.QIcon)
+	if splashscreen:
+		splashscreen.hide()
+		splashscreen.deleteLater()
 	sys.exit(qapp.exec_())
 
 if __name__=='__main__':
-	standalone(sys.argv[1])
+	standalone(sys.argv[-1])
