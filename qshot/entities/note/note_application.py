@@ -62,6 +62,23 @@ class NoteContext(qshot.context.Context):
 		self.appx = app
 		isinstance(self.appx, NoteApplication)
 
+		if entity['entity_type']=='Task':
+			# hack - Must add `linked_entity` property to tasks, with entity code.
+			#       This is needed by NotePanelHeader. Should be done by reader
+			sourcedata = entity.copy()
+			if sourcedata['shot_id']:
+				sourcedata['linked_entity'] = {
+		            'entity_type': 'Shot',
+		            'id': sourcedata['shot_id']}
+			elif sourcedata['asset_id']:
+				sourcedata['linked_entity'] = {
+		            'entity_type': 'Asset',
+		            'id': sourcedata['asset_id']}
+			else:
+				raise qshot.DebugError('My Mommy told me not to, but I did it, I did it')
+
+		self._log.debug('call load on NotePanel')
+
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
 		currr = self.current_note['id'] if self.current_note else None
