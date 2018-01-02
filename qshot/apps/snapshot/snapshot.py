@@ -72,7 +72,7 @@ class SnapShot(object):
 
 	             compress_file = True,
 	             copy_sourcefile = True,
-	             delete_snapshot_file = True,
+	             delete_snapshot_file = False,
 
 	             projectfile = None,
 	             qt_thread = True,
