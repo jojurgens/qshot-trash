@@ -198,8 +198,8 @@ class MediaViewer(QtGui.QWidget):
 			isImSeq = False
 
 		if ext.lower() not in imageFormats or isImSeq:
-			import qshot.qt.vlc
-			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
+			import qshot.qt.mediaviewer.vlc as vlc
+			if ext.lower() in vlc.VLC_FORMATS:
 				self._log.debug('Show in Vlc')
 				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
