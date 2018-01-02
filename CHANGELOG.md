@@ -1,5 +1,50 @@
-﻿2.7-beta-1
-==================================================
+﻿2.6.11
+=============
+
+* Fixed File Explorer on Solan.
+* 2.6.11 - Menu commands to copy Nuke file/folder paths to clipboard
+* Kutoppen Qube cache
+* 2.6.11 - Downported 2.7 logging (loglevel 'IMPORTANT')
+* Downported LogView, error_reporting.py
+* Moved scripts folder again
+* ShotSidebar: Shot Data box on Kutoppen (tags only)
+* TaskStatus: 
+  - Updated for Kutoppen
+  - Logging, cleaning
+  - How to calculate values over time when number of shots change from one week to another
+* Nuke:
+  - nukefile: Get Nuke version
+- resubmit_comp_render
+- nuke_filecommands - adapted from sm versions. Comp Folder and Nuke commands
+- Backported Qshot 3 submit Nuke to Qube - updated to work with submits from Qshot
+
+2.6.10 fixes:
+
+* Added Vfx Sim task to Solan
+* Task summary: Dirty red on final/overdue tasks
+* Scan versions:
+  - set name on cache_anim versions (hack)
+  - cache_anim output folder hack
+  - deprecated find_versiondirs()
+  - added dirname_match argument
+  - logging
+
+* Better message when drives not connected
+* Added new seconds_to_string() - old sec2str()got completely wrong results on microseconds
+* Rv dont die when 'audio_offset_seconds' is missing
+* PUBLISH 2.6.10c - fixed grouping bug with task/artist,status
+* PUBLISH 2.6.10b (fix loginButton width)
+* Username stupidity - hacky fix for multiple users with same first name
+* Rv: Hack fix always play original framerange with animatic movie files
+* SM: Auto-set Take status: Better feedback, skip Omit
+
+
+
+
+
+
+
+2.6.10
 =============
 
 NEW CANDIDATE PAGE!
