@@ -1,9 +1,9 @@
 import os, sys, imp
+from os.path import dirname
 def add_to_syspath(print_=False):
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	module = imp.load_module('startup', *imp.find_module('startup', [x]))
+	import imp;
+	qshotdir = dirname(dirname(dirname(__file__)))+'/qshot'
+	module = imp.load_module('startup', *imp.find_module('startup', [qshotdir]))
 	module.startup()
 	return module
 
