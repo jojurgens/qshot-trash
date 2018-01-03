@@ -29,8 +29,9 @@ TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml 
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
 class FileInfoWidget(QtGui.QWidget):
-	def __init__(self, parent, app_id):
+	def __init__(self, parent, APP):
 		super(FileInfoWidget, self).__init__(parent)
+		self.app = APP
 		self.main_layout = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		self.main_layout.setContentsMargins(0,0,0,0)
@@ -52,7 +53,7 @@ class FileInfoWidget(QtGui.QWidget):
 		# same MediaViewer for the Gallery - maybe we want to do that here as well?
 		# Otherwise, we'll risk ending up with lot of VLC instances all over the
 		# place
-		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app_id=app_id)
+		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app=APP)
 		self.mediaViewer.setContentsMargins(0,0,0,0)
 		self.mediaViewer.toolbar.hide()
 		self.mediaViewer.layout().setContentsMargins(0,0,0,0)

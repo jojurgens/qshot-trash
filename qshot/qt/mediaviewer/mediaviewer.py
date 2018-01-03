@@ -72,12 +72,13 @@ class MediaViewer(QtGui.QWidget):
 	             parentWindow = None,
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
-	             app_id=None):
+	             app=None,
+	             setMedia=False):
 		self._log.debug('')
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-		self._app_id = app_id
+		self.app = app
 		self._parentWindow = parentWindow
 		self.currentImage = startAt
 		self._firstShow = False
@@ -103,7 +104,7 @@ class MediaViewer(QtGui.QWidget):
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
-		self.vlcPlayer = vlc.PlayerWidget(self)
+		self.vlcPlayer = vlc.PlayerWidget(self, self.app)
 
 		if STACKLAYOUT:
 			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
@@ -344,14 +345,27 @@ class ToolBar(QtGui.QToolBar):
 				action.setEnabled(which=='image')
 
 
+
 def WITH(x):
 	return True
 
 if __name__ == '__main__':
+	qapp = QtGui.QApplication([])
 	from qshot import Path
 	from qshot.qt.launch import launch
-	launch(MediaViewer, parent=None,
-		   images=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
-	               r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
-	               r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],
-		   dark=True)
+	from _qshot_core import Application
+	import qshot.gui.main_config as main_config
+	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	conf = main_config.Config(None, APP=app)
+	app.global_config = conf
+
+	gui = MediaViewer(parent=None,
+	                  setMedia=True,
+	                  app=app,
+	                  mediaItems=[r"N:\kutoppen\editorial\q032.0_s028.0_render.mov",
+	                              r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640.png",
+	                              r"C:\qvisten_pipeline\qshot-dev\icons\launcher\launch.png"])
+	app.window = gui
+	app.apply_dark_scheme()
+	gui.show()
+	app.exec_()

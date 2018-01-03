@@ -184,7 +184,8 @@ def load(parent, mediaItems, startAt=0,
 
 	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
-		viewer = GalleryViewer(mainWindow, mediaItems=[''],
+		viewer = GalleryViewer(mainWindow, app=app,
+		                       mediaItems=[''],
 	                           startAt = 0,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
