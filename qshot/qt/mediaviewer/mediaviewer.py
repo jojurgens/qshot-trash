@@ -105,6 +105,7 @@ class MediaViewer(QtGui.QWidget):
 		layout.addWidget(self.toolbar)
 
 		self.vlcPlayer = vlc.PlayerWidget(self, self.app)
+		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 
 		if STACKLAYOUT:
 			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
@@ -118,7 +119,9 @@ class MediaViewer(QtGui.QWidget):
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		return ToolBar(self, self._imageViewer, self._parentWindow)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow)
+		tb.toggleFullscreen.connect(self.toggleFullscreen)
+		return tb
 
 	def _attachToMainWindow(self):
 		self._log.debug('')
@@ -131,6 +134,8 @@ class MediaViewer(QtGui.QWidget):
 		window.setUpdatesEnabled(False)
 		if window.isFullScreen():
 			window.showNormal()
+			window.setUpdatesEnabled(True)
+			return
 		window.pages.widget.show()
 		window.gui.widget.show()
 		self.hide()
@@ -253,7 +258,28 @@ class MediaViewer(QtGui.QWidget):
 		if not self._firstShow:
 			self._imageViewer.fitToWindow(force=True)
 			self._firstShow = True
+
+	def hideEvent(self, event):
+		super(MediaViewer, self).hideEvent(event)
+
+	def toggleFullscreen(self, escape=False):
+		if self._parentWindow is not None:
+			if self.app.window.isFullScreen():
+				self.app.window.showNormal()
+			else:
+				self.app.window.showFullScreen()
+
+		elif escape and self.closeOnEscapePressed:
+			self.parent().close() # hacky
+			return
+
+		if self.isFullScreen() or escape:
+			self.showNormal()
+			self._imageViewer.fitToWindow(True)
+		else:
+			self.showFullScreen()
 	# ------------------------------------------------------------------
+
 
 	#overriden events
 
@@ -319,14 +345,25 @@ class ToolBar(QtGui.QToolBar):
 	def _addZoomButtons(self):
 		viewer = self._viewer
 		ac = self._actions
-		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',  viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
-		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out', viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
-		ac['actualSize']  = qth.makeAction(self, 'Actual Size', viewer.actualSize, None, 'Shortcut: A')
-		ac['fitToWindow'] = qth.makeAction(self, 'Fit to Window', lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
-		ac['fitWidth']    = qth.makeAction(self, 'Fit Width', viewer.fitWidth,   None, 'Shortcut: W')
-		ac['fitHeight']   = qth.makeAction(self, 'Fit Height', viewer.fitHeight, None, 'Shortcut: H')
+		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',
+		                                   viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
+		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out',
+		                                   viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
+		ac['actualSize']  = qth.makeAction(self, 'Actual Size',
+		                                   viewer.actualSize, None, 'Shortcut: A')
+		ac['fitToWindow'] = qth.makeAction(self, 'Fit to Window',
+		                                   lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
+		ac['fitWidth']    = qth.makeAction(self, 'Fit Width',
+		                                   viewer.fitWidth, None, 'Shortcut: W')
+		ac['fitHeight']   = qth.makeAction(self, 'Fit Height',
+		                                   viewer.fitHeight, None, 'Shortcut: H')
 		self.addSeparator()
-		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen', viewer.toggleFullscreen, None, 'Shortcut: Enter')
+		def jsdhsjhdjsdjh():
+			self.toggleFullscreen.emit()
+		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen',
+		                                        #lambda x: self.toggleFullscreen.emit(),
+		                                        jsdhsjhdjsdjh,
+		                                        None, 'Shortcut: Enter')
 
 	def _returnToParentButton(self):
 		"""This only makes sense when viewer is shown full size inside a parent gui"""

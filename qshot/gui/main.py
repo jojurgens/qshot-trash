@@ -477,14 +477,21 @@ class QshotWindow(qtwindow.MainWindow):
 				page._on_hotkey_pressed(key)
 
 		def escPressed(*x):
+			print 'escPressed'
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
-			for k in ('gallery','note'):
+			for k in ('gallery','note','explorer'):
 				imgViewer = self._imageViewers[k]
 				if imgViewer and imgViewer.isVisible():
 					imgViewer._restoreMainWindow()
 			else:
 				hotkey_pressed('esc')
+
+		def enterPressed(*x):
+			for k in ('gallery','note','explorer'):
+				imgViewer = self._imageViewers[k]
+				if imgViewer and imgViewer.isVisible():
+					imgViewer.toggleFullscreen()
 
 		def clear_grid_selection():
 			page = self.current_page()
@@ -534,6 +541,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
+		    ('Enter', enterPressed, 'adfasdfasdf'),
 		    #('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
 		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),

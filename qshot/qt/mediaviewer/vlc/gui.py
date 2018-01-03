@@ -66,6 +66,7 @@ import player_ui
 class PlayerWidget(QtGui.QWidget):
 	"""A simple Media Player using VLC and Qt
 	"""
+	toggledFullScreen = QtCore.Signal(bool)
 
 	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
@@ -241,9 +242,13 @@ class PlayerWidget(QtGui.QWidget):
 
 	def toggleFullScreen(self):
 		if self.isFullScreen():
+			#if hasattr(self,'_defaultLayout'):
+			#	self._defaultLayout
 			self.showNormal()
+			self.toggledFullScreen.emit(False)
 		else:
 			self.showFullScreen()
+			self.toggledFullScreen.emit(True)
 
 ##	def mousePressEvent(self, event):
 ##		print event.pos()
