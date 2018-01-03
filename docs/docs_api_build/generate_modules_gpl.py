@@ -487,6 +487,7 @@ if __name__ == '__main__':
                      notoc = None),
 	             [('qshot/api', 'qshot.api'),
 	              ('qshot/apps/schedule', 'qshot.apps.schedule'),
+	              ('qshot/core', 'qshot.core'),
 	              #('qshot/apps/export_shots_to_mov', 'qshot.apps.export_shots_to_mov'),
 	              #('qshot/apps/ms_project_sync', 'qshot.apps.ms_project_sync'),
 	              #('qshot/apps/published', 'QLoad'),
@@ -499,15 +500,15 @@ if __name__ == '__main__':
 	              ('qshot/sql', 'qshot.sql')
 		])
 
-	recurse_tree(qshot.ROOT_PACKAGE, [],
-                 sdict(
-                     dryrun = None,
-                     suffix = 'rst',
-                     destdir = destdir,
-                     header = 'Qshot',
-                     maxdepth = 5,
-                     force = None,
-                     notoc = None),
-	             [('qshot/entities', 'qshot.entities'),
-	              ('qshot/gui', 'qshot.gui')
-		])
+##	recurse_tree(qshot.ROOT_PACKAGE, [],
+##                 sdict(
+##                     dryrun = None,
+##                     suffix = 'rst',
+##                     destdir = destdir,
+##                     header = 'Qshot',
+##                     maxdepth = 5,
+##                     force = None,
+##                     notoc = None),
+##	             [('qshot/entities', 'qshot.entities'),
+##	              ('qshot/gui', 'qshot.gui')
+##		])

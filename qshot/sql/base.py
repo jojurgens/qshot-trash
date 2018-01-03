@@ -354,11 +354,12 @@ class Base(object):
 	def commit(cls, auto_reconnect=True, quiet=False,
 	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS,
 	           events = None):
-		"""""
+		"""
 		Shortcut to ``session.commit`` - with some basic error handling that
 		will create a new session if the commit fails. This is pretty important
 		when running in a web app or desktop gui, since nothing will work as long
-		as we have a dirty session."""
+		as we have a dirty session.
+		"""
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
 			import qshot.sql.events
@@ -663,16 +664,17 @@ class Base(object):
 
 	@classmethod
 	def find_columns(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!
-		"""Returns a list of dicts with column names/values from records matching filters.::
+		"""
+		Returns a list of dicts with column names/values from records matching filters.::
 
-			>>> Q = Sequence
-			>>> Q.find_columns(Q.code,
-			...                Q.projectname=='big_buck_bunny')
-			[u'08_a-team', u'09_tree_trunk']
-			>>> Q.find_columns([Q.code, Q.title],
-			...                [Q.projectname=='big_buck_bunny',
-			Q.code.like('%08%')])
-			[{'code': u'08_a-team', 'title': None}]
+		   >>> Q = Sequence
+		   >>> Q.find_columns(Q.code,
+		   ...                Q.projectname=='big_buck_bunny')
+		   [u'08_a-team', u'09_tree_trunk']
+		   >>> Q.find_columns([Q.code, Q.title],
+		   ...                [Q.projectname=='big_buck_bunny',
+		   Q.code.like('%08%')])
+		   [{'code': u'08_a-team', 'title': None}]
 
 		"""
 		tm = time.time()
@@ -711,11 +713,11 @@ class Base(object):
 		'''Return dict of column names and ColumnProperty instances.
 		::
 
-			>>> column = Asset.columns()['code']
-			>>> column
-			<sqlalchemy.orm.properties.ColumnProperty object at 0x030D8770>
-			>>> column.columns
-			[Column('code', String(length=256), table=<Asset>)]
+		   >>> column = Asset.columns()['code']
+		   >>> column
+		   <sqlalchemy.orm.properties.ColumnProperty object at 0x030D8770>
+		   >>> column.columns
+		   [Column('code', String(length=256), table=<Asset>)]
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
@@ -750,23 +752,23 @@ class Base(object):
 		Returns dict with various info about each column on the table, or for
 		one specific column. ::
 
-			>>> m.Asset._get_column_info('code')
-			{'name': 'code', 'type': 'String'}
-			...
-			>>> m.Asset._get_column_info('shots')
-			{'name': 'shots',
-			'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
-			'type': 'many_to_many'}
-			...
-			>>> m.Asset._get_column_info('shots', detailed=True)
-			{'collection': 'list',
-			'default': None,
-			'many_to_many': True,
-			'name': 'shots',
-			'nullable': False,
-			'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
-			'type': 'RelationshipProperty',
-			'uselist': True}
+		   >>> m.Asset._get_column_info('code')
+		   {'name': 'code', 'type': 'String'}
+		   ...
+		   >>> m.Asset._get_column_info('shots')
+		   {'name': 'shots',
+		   'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
+		   'type': 'many_to_many'}
+		   ...
+		   >>> m.Asset._get_column_info('shots', detailed=True)
+		   {'collection': 'list',
+		   'default': None,
+		   'many_to_many': True,
+		   'name': 'shots',
+		   'nullable': False,
+		   'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
+		   'type': 'RelationshipProperty',
+		   'uselist': True}
 		'''
 		if print_:
 			import pprint

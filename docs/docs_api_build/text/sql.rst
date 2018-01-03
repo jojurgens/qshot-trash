@@ -3,7 +3,7 @@ Database Model
 
 .. contents::
     :local:
-    
+
 This tutorial is divided into several sections that get progressively more advanced
 
 You can read `Using the Model`_ first if you want to get a general idea of how to use Qshot's model, but please read the `Introduction`_ carefully before you start writing any actual scripts.
@@ -39,13 +39,12 @@ The solution is to either have a local install of MySQL, and work with a mirror 
 
 Whereas a local MySQL setup will let you interact with all the data that exists in Qshot, every time you run a script while using SqLite, it starts with an empty database. It only exists in memory, and disappears into the ether, never to be seen again, the moment the script finishes.
 
-To switch from MySQL to SqLite, simply change the standard import statement ::
+To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules: ::
 
-  import qshot.sql.model
+  import qshot
+  qshot.database_config.init(sqlite=True)
 
-to ::
-
-  import qshot.sql.model_sqlite
+To use a local version of the MySql database, hack the ``_qshot_bootstrap.DatabaseConfig`` class.
 
 
 SqlAlchemy Introduction

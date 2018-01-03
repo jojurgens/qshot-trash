@@ -64,6 +64,8 @@ if 'pythonw' in sys.executable.lower():
 # ------------------------------------------------------------------------------
 
 _SQLITE = os.getenv('QSHOT_SQLITE') in ('True','1')
+_SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False','0')
+_SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
 
 class DatabaseConfig:
 	__borg = {}
@@ -73,7 +75,12 @@ class DatabaseConfig:
 	def __init__(self):
 		self.__dict__ = DatabaseConfig.__borg
 
-	def init(self, caller='', refresh=False, sqlite=None, sqlite_events=None):
+	def init(self, caller='',
+	         refresh = False,
+	         sqlite = _SQLITE,
+	         sqlite_events = None,
+	         sqlite_in_memory = _SQLITE_IN_MEMORY,
+	         sqlite_file = _SQLITE_FILE):
 		if DatabaseConfig.__borg and not refresh:
 			if sqlite and not self._DATABASE=='sqlite':
 				raise RuntimeError("This class has already been inited.")

@@ -29,7 +29,7 @@ else:
 ##	return entity
 
 
-def create(firstname, lastname='', code='', assert_unique=True, commit=True, **kwargs):
+def create(firstname, lastname='', code='', shortname='', assert_unique=True, commit=True, **kwargs):
 	name = kwargs.pop('name', '%s %s' % (firstname, lastname))
 	U = User
 	if not code:
@@ -42,6 +42,8 @@ def create(firstname, lastname='', code='', assert_unique=True, commit=True, **k
 			raise UniqueNameError("A user with code '%s' already exists" % code)
 		if U.find(U.name==name):
 			raise UniqueNameError("A user with name '%s' already exists" % name)
+		if shortname and U.find(U.shortname==shortname):
+			raise UniqueNameError("A user with shortname '%s' already exists" % shortname)
 
 	if U.find(U.code==code):
 		raise UniqueNameError("A user with code '%s' already exists" % code)
@@ -50,7 +52,7 @@ def create(firstname, lastname='', code='', assert_unique=True, commit=True, **k
 	#if U.find(U.email==email):
 	#	raise UniqueNameError("A user with email '%s' already exists" % email)
 
-	shortname = firstname.lower()
+	shortname = shortname.lower() or firstname.lower()
 	if U.find(U.shortname==shortname):
 		shortname += '.'+lastname[0].lower()
 		if U.find(U.shortname==shortname):

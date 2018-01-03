@@ -11,7 +11,7 @@ import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug
 
-CACHE = Path(Path(__file__).parent, '/_cache/pickle_%s_%s.pcl')
+CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True
 

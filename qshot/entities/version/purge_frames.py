@@ -33,20 +33,19 @@ RESULT_CODES = {
          'Either a usage error or an error due to insufficient access privileges '
          'on the source or destination directories. ')
 }
-"""
 
-    * 0×01   1     One or more files were copied successfully (that is, new files have arrived).
-    * 0×02   2     Some Extra files or directories were detected. No files were copied
-                   Examine the output log for details.
-    * 0×04   4     Some Mismatched files or directories were detected.
-                   Examine the output log. Some housekeeping may be needed.
-    * 0×08   8     Some files or directories could not be copied
-                   (copy errors occurred and the retry limit was exceeded).
-                   Check these errors further.
-    * 0×10  16     Serious error. Robocopy did not copy any files.
-                   Either a usage error or an error due to insufficient access privileges
-                   on the source or destination directories.
-"""
+#    * 0×01   1     One or more files were copied successfully (that is, new files have arrived).
+#    * 0×02   2     Some Extra files or directories were detected. No files were copied
+#                   Examine the output log for details.
+#    * 0×04   4     Some Mismatched files or directories were detected.
+#                   Examine the output log. Some housekeeping may be needed.
+#    * 0×08   8     Some files or directories could not be copied
+#                   (copy errors occurred and the retry limit was exceeded).
+#                   Check these errors further.
+#    * 0×10  16     Serious error. Robocopy did not copy any files.
+#                   Either a usage error or an error due to insufficient access privileges
+#                   on the source or destination directories.
+
 
 def purge_version(action, entity):
 	tm = time.time()

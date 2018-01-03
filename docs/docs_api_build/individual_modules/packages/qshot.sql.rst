@@ -10,13 +10,24 @@ qshot.sql
 .. toctree::
    :maxdepth: 1
 
+   ../modules/qshot.sql.api
    ../modules/qshot.sql.base
+   ../modules/qshot.sql.create
    ../modules/qshot.sql.events
    ../modules/qshot.sql.helpers
+   ../modules/qshot.sql.save
    ../modules/qshot.sql.schema
    ../modules/qshot.sql.session
 
 
+api
+---
+
+
+.. automodule:: qshot.sql.api
+    :members:
+    :undoc-members:
+    :show-inheritance:
 
 
 base
@@ -24,6 +35,16 @@ base
 
 
 .. automodule:: qshot.sql.base
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+create
+------
+
+
+.. automodule:: qshot.sql.create
     :members:
     :undoc-members:
     :show-inheritance:
@@ -49,59 +70,28 @@ helpers
     :show-inheritance:
 
 
+save
+----
+
+
+.. automodule:: qshot.sql.save
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 schema
 ------
 
-Auto generated dict with all the stuff you want to know. Run qshot.sql.util.introspect to update it.
 
-Example... ::
-
- 'Shot': {'_cache_parent_child': {'default': '',
-                                  'length': 1024,
-                                  'name': '_cache_parent_child',
-                                  'type': 'String'},
-          '_thumbnail': {'length': 1500,
-                         'name': '_thumbnail',
-                         'type': 'VARCHAR'},
-          'assets': {'name': 'assets',
-                     'nullable': False,
-                     'relationship': {'back_populates': 'shots',
-                                      'primaryjoin': [['Shot', 'id'],
-                                                      ['x_Shot_Asset',
-                                                       'Shot_id']],
-                                      'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
-                                      'secondary': 'x_Shot_Asset',
-                                      'uselist': True},
-                     'relationship_type': 'm2m',
-                     'type': 'RelationshipProperty'},
-          ...
-          'children': {'name': 'children',
-                       'nullable': False,
-                       'relationship': {'back_populates': 'parent',
-                                        'primaryjoin': [['Shot', 'id'],
-                                                        ['Shot', 'id']],
-                                        'primaryjoin_str': 'Shot.id>Shot.id',
-                                        'uselist': True},
-                       'relationship_type': 'o2m',
-                       'type': 'RelationshipProperty'},
-          ...
-          'created_by': {'name': 'created_by',
-                         'relationship': {'primaryjoin': [['Shot',
-                                                           'created_by_id'],
-                                                          ['User', 'id']],
-                                          'primaryjoin_str': 'Shot.created_by_id>User.id',
-                                          'uselist': False},
-                         'relationship_type': 'one_sided',
-                         'type': 'RelationshipProperty'},
-
-And so on
-
+.. automodule:: qshot.sql.schema
+    :members:
+    :undoc-members:
+    :show-inheritance:
 
 
 session
 -------
-
-Sitty old SqlAlchemy sessions system. This is being replaced. Goodbye and good riddance
 
 
 .. automodule:: qshot.sql.session

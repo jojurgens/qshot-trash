@@ -28,6 +28,9 @@ qshot.programs.maya
    ../modules/qshot.programs.maya.sequencer
    ../modules/qshot.programs.maya.sequencer_setup
    ../modules/qshot.programs.maya.shotPlaylistPanel
+   ../modules/qshot.programs.maya.scene.archive
+   ../modules/qshot.programs.maya.scene.read_ascii
+   ../modules/qshot.programs.maya.scene.scene
 
 
 audio
@@ -205,6 +208,40 @@ shotPlaylistPanel
 
 
 .. automodule:: qshot.programs.maya.shotPlaylistPanel
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+qshot.programs.maya.scene
+============================
+
+
+archive
+-------
+
+
+.. automodule:: qshot.programs.maya.scene.archive
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+read_ascii
+----------
+
+
+.. automodule:: qshot.programs.maya.scene.read_ascii
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+scene
+-----
+
+
+.. automodule:: qshot.programs.maya.scene.scene
     :members:
     :undoc-members:
     :show-inheritance:

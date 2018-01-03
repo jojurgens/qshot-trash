@@ -398,7 +398,6 @@ def format_query(statement, bind=None, pretty=True):
 		FROM `Project`
 		WHERE `Project`.retired = 0
 			AND `Project`.code = 'big_buck_bunny'
-
 		# or simply:
 		print self.query.statement.compile(compile_kwargs={"literal_binds": True})
 

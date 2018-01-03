@@ -83,30 +83,30 @@ class DuplicateEntity(object):
 		relations = {'shot': ('Shot', kwargs.pop('shot', None)),
 		             'sequence': ('Sequence', kwargs.pop('sequence', None))}
 
-		"""
-		TODO: We really need to deal with relations, particularly on shots
-		'assets',
-		'tasks',
-		'versions'
-		#'audio_file',
-		#'children',
-		##'created_by',
-		#'files',
-		#'media',
-		#'movies',
-		#'notes',
-		#'parent',
-		#'playlistentries',
-		#'playlists',
-		##'project',
-		#'project_files',
-		#'publish_events',
-		#'scene',
-		##'sequence',
-		#'shotgroup',
-		#'takes',
-		##'updated_by',
-		"""
+
+		# TODO: We really need to deal with relations, particularly on shots
+		# 'assets',
+		# 'tasks',
+		# 'versions'
+		# #'audio_file',
+		# #'children',
+		# ##'created_by',
+		# #'files',
+		# #'media',
+		# #'movies',
+		# #'notes',
+		# #'parent',
+		# #'playlistentries',
+		# #'playlists',
+		# ##'project',
+		# #'project_files',
+		# #'publish_events',
+		# #'scene',
+		# ##'sequence',
+		# #'shotgroup',
+		# #'takes',
+		# ##'updated_by',
+
 		if entity.entity_type=='Shot' \
 		   and 'assets' not in self.columns_ignore and 'assets' not in kwargs:
 			relations['assets'] = ('Asset', self.original.assets)

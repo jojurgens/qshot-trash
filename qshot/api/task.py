@@ -127,21 +127,21 @@ def create(entity,
 			raise qshot.ArgumentError('step is empty')
 
 	# Auto-set code unless it's been passed
-	if kw.get('code') in (-1, '', None):
+	if code in (-1, ''):
 		raise qshot.ArgumentError('code')
-	elif kw.get('code') is NULL:
+	elif code is NULL:
 		# TODO: Should just raise if creating new task and equivalent task
 		# already exist for given entity/kw['step']?
 		if pipeline_task:
 			# Code can be set automatically on default pipeline tasks
-			kw['code'] = entity.code+'_'+kw['step'].lower()
+			code = entity.code+'_'+kw['step'].lower()
 		else:
 			raise qshot.ArgumentError('code missing')
 
 	#---------------------------------------------------------------------------
 
 	# Create the task
-	task = Task(code = kw.pop('code'),
+	task = Task(code = code,
 	            project = kw.pop('project', None),
 	            step = kw.pop('step', ''))
 

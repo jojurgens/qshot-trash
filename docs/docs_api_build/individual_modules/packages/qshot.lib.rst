@@ -13,10 +13,12 @@ qshot.lib
    ../modules/qshot.lib.debug
    ../modules/qshot.lib.dicts
    ../modules/qshot.lib.error_handling
+   ../modules/qshot.lib.error_reporting
    ../modules/qshot.lib.helpers
    ../modules/qshot.lib.image
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
+   ../modules/qshot.lib.qrender_util
 
 
 debug
@@ -49,6 +51,16 @@ error_handling
     :show-inheritance:
 
 
+error_reporting
+---------------
+
+
+.. automodule:: qshot.lib.error_reporting
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 helpers
 -------
 
@@ -64,6 +76,16 @@ image
 
 
 .. automodule:: qshot.lib.image
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+qrender_util
+------------
+
+
+.. automodule:: qshot.lib.qrender_util
     :members:
     :undoc-members:
     :show-inheritance:

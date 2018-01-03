@@ -35,7 +35,7 @@ from qshot.qt import QtGui
 
 
 def get_assetpath(SELF, selectedRows=None):
-	"""Figure out asset path based on qgrid selection"""
+	"""Figure out asset path based on qgrid selection, using ``qshot.projectpaths.assetpath``"""
 	assetdirs = []
 	selectedRows = selectedRows or SELF.selected
 
@@ -374,7 +374,17 @@ def _explorerInsideMaya_open_Command(self, fnames):
 
 
 def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
-	"""Called by assetmenu.taskmenu_asset_commands"""
+	"""
+	Called by assetmenu.taskmenu_asset_commands.
+
+	**operation:**
+
+	 * open_rootdir
+	 * open_folder
+	 * open
+	 * reference
+	 * open_single_folder
+	"""
 	if operation == 'open_rootdir':
 		openAssetFolders(self)
 		return
@@ -439,6 +449,17 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 
 
 def explorer_load(operation, files):
+	"""
+	Called by explorer_widget._override_create_file_manage_actions.
+
+	**operation:**
+
+	 * image
+	 * launch
+	 * open
+	 * reference
+	 * import
+	"""
 	print "explorer_load('%s', %s)" % (operation, files)
 	for path in [files[0]]: # load image unto poly plane - only when inside Maya
 		path = Path(path)
