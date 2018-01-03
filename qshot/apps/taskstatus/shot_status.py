@@ -163,7 +163,10 @@ class ShotStatus(object):
 			                                 for e in self._query.entities)
 
 		for t in self._query.tasks:
-			tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
+			if t['entity_id'] in tasks_by_entity_id:
+				tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
+			else:
+				print 'Unknown task:', t
 
 		return tasks_by_entity_id
 

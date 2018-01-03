@@ -784,14 +784,14 @@ class StatusWidget(QtGui.QWidget):
 		#self.loadDetails(rows[0].sourcedata['step'])
 		if rows:
 			steps = list(set([x.sourcedata['step'] for x in rows]))
-			weekdata = self.app.get_details(steps)
+			weekdata = self.app.get_details(self._projectname, steps)
 			self.detailsPanel.load(weekdata)
 		else:
 			items = self.grid.selectedItems()
 			if items and items[0].isGroupingRow:
 				step = items[0].itemData[0]['value'].lower()
 				step = step.split('>')[1].split('<')[0]
-				weekdata = self.app.get_details(step)
+				weekdata = self.app.get_details(self._projectname, step)
 				self.detailsPanel.load(weekdata)
 			else:
 				self.detailsPanel.grid.clear()
