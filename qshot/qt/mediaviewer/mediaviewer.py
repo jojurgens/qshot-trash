@@ -11,8 +11,9 @@ import qshot.icons as qicons
 import qshot.configg.gui
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
-ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 
+ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
+PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
 
 STACKLAYOUT = 1
 if STACKLAYOUT:
@@ -115,6 +116,8 @@ class MediaViewer(QtGui.QWidget):
 		self.stackedLayout.switchedViewer.connect(self.toolbar.switchedViewer)
 
 		self.eventCounter = 0
+		if setMedia:
+			self.setMedia(startAt)
 
 	# ------------------------------------------------------------------
 
@@ -193,7 +196,10 @@ class MediaViewer(QtGui.QWidget):
 		# that great with Note attachments
 		self.currentImage = num
 		self.currentEntity = self.mediaItems[num] # Gallery view only needs this
-
+		if isinstance(self.currentEntity, basestring):
+			self.currentEntity = {
+			    'path': self.currentEntity
+			}
 		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
@@ -211,7 +217,7 @@ class MediaViewer(QtGui.QWidget):
 				self.vlcPlayer.openFile(path)
 			else:
 				self._log.debug('Show Vlc placeholder')
-				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
+				pix1 = QtGui.QPixmap(PLACEHOLDER)
 				thumbnail = self.currentEntity['thumbnail']
 				if thumbnail:
 					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
@@ -228,7 +234,7 @@ class MediaViewer(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 
-		if self.currentEntity['entity_type']=='Assetfile':
+		if self.currentEntity.get('entity_type')=='Assetfile':
 			try:
 				# Gallery view only - use signal for this
 				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
@@ -317,6 +323,7 @@ class MediaViewer(QtGui.QWidget):
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):
 	wheelChange = QtCore.pyqtSignal(int)
+	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
 	def __init__(self, parent, viewer, parentWindow=None):

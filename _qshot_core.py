@@ -107,8 +107,11 @@ class Application(object):
 	             parent_widget=None,
 	             projectname='',
 	             errorlogger='',
-	             save_settings_on_close=False):
-		if not self.__id__:
+	             save_settings_on_close=False,
+	             application_id = None):
+		if application_id:
+			self.__id__ = application_id
+		elif not self.__id__:
 			raise Exception('Application.__id__ not set')
 
 		# notebranch
