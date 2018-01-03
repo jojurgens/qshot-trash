@@ -73,23 +73,27 @@ def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 	return ([x[1] for x in sorted(ms_orphans)],
 	        [x[2] for x in sorted(ms_id_mismatch)])
 
-##def find_duplicates():
-##	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
-##	ms_tasks_dict = {}
-##	for t in ms_tasks:
-##		qs_id = t.qs_id
-##		ms_tasks_dict.setdefault(qs_id, [])
-##		ms_tasks_dict[qs_id].append(t)
-##	dupes = [x for x in ms_tasks_dict.values() if len(x)>1]
-##	for dupe_set in dupes:
-##		for d in dupe_set:
-##			d.Text5='dupe'
+def find_duplicates():
+	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
+	ms_tasks_dict = {}
+	for t in ms_tasks:
+		qs_id = t.qs_id
+		ms_tasks_dict.setdefault(qs_id, [])
+		ms_tasks_dict[qs_id].append(t)
+	dupes = [x for x in ms_tasks_dict.values() if len(x)>1]
+	for dupe_set in dupes:
+		for d in dupe_set:
+			d.Text5='dupe'
+	dupes
 
 if __name__=='__main__':
+	find_duplicates()
 	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
 
 	no_task = add_qs_task_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
 	orphans, mismatch = validate_qs_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
+	for orph in orphans:
+		orph.Text5='orphan'
 	mismatch
 """
 .\footage\*\shots\*\plate
