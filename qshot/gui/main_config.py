@@ -1,12 +1,15 @@
 import time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
+
 
 
 DRAGDROP_HACK_USJA_BUSJA = {}
@@ -368,3 +371,42 @@ class Config(DictMixin):
 ##			except:
 ##				pass
 ##		recurseWidgets(self.widget)
+
+class SettingsMenu(QtGui.QMenu):
+	_what = 'playback'
+	settingChanged = QtCore.Signal()
+
+	def __init__(self, parent, config_global, config_page):
+		super(SettingsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.setTearOffEnabled(True)
+		self.config_global = config_global
+		self.config_page = config_page
+		self.actions = {}
+		self.build()
+
+	def settings(self):
+		return getattr(self.config_global, self._what)
+
+	def setValue(self, what, value, blockSignals=False):
+		self.settings()[what] = value
+		if not blockSignals:
+			self.update()
+		self.settingChanged.emit()
+
+	def showEvent(self, event):
+		##import pprint
+		##pprint.pprint(self.settings())
+		self.update()
+
+	def createAction(self, label, key, actionGroup, callback, enabled=True,
+	                  checked=False, tooltip='', parent=None):
+		parent = parent or self
+		action = qth.makeAction(parent, label, callback, checkable=True,
+	                            checked=checked, tooltip=tooltip)
+		self.actions[key] = action
+		if actionGroup:
+			actionGroup.addAction(action)
+		#parent.addAction(action)
+		action.setEnabled(enabled)
+		return action

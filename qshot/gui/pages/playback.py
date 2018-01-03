@@ -250,176 +250,154 @@ class PlaybackMixin(object):
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 
-class PlaybackOptionsMenu(QtGui.QMenu):
-	playbackMenuChanged = QtCore.Signal()
-
-	def addFuckAction(self, label, rv_options_key, action_group, callback, enabled=True,
-	                  checked=False, tooltip='', parent=None):
-		parent = parent or self
-		action = qth.makeAction(parent, label, callback, checkable=True,
-	                            checked=checked, tooltip=tooltip)
-		self.actions[rv_options_key] = action
-		if action_group:
-			action_group.addAction(action)
-		#parent.addAction(action)
-		action.setEnabled(enabled)
-
-		return action
-
-	def __init__(self, parent, config_global, config_page):
-		super(PlaybackOptionsMenu, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.setTearOffEnabled(True)
-		self.config_global = config_global
-		self.config_page = config_page
-
-		self.actions = {}
-
+from qshot.gui.main_config import SettingsMenu
+class PlaybackSettingsMenu(SettingsMenu):
+	def build(self):
 		self._actions_rvpush()
 		self.addSeparator()
 
-		self._actions_playWithQuicktime(parent)
+		self._actions_playWithQuicktime()
 		self.addSeparator()
 
-		if CONFIG.devoptions.RV_FULLSCREEN:
-			self.addFuckAction('Play Fullscreen', 'fullscreen', None,
-				       lambda x: self.set_rv_option('fullscreen', x),
-				       tooltip='Gooba gooba gooba.')
-			self.addSeparator()
+##		if CONFIG.devoptions.RV_FULLSCREEN:
+##			self.createAction('Play Fullscreen', 'fullscreen', None,
+##				       lambda x: self.setValue('fullscreen', x),
+##				       tooltip='Gooba gooba gooba.')
+##			self.addSeparator()
 
 		# audio
-		self.addFuckAction('Load Audio', 'play_audio', None,
-		           lambda x: self.set_rv_option('play_audio', x),
+		self.createAction('Load Audio', 'play_audio', None,
+		           lambda x: self.setValue('play_audio', x),
 		           tooltip='Rv will load much faster when audio playback is off.')
 
-		self.actions['set_audio_offset'] = \
-		    qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset,
+		self.actions['setAudioOffset'] = \
+		    qth.makeAction(self, 'Set Audio Offset...', self.setAudioOffset,
 		                   tooltip='Set audio offset in frames')
 		self.addSeparator()
 
 		self._actions_playbackFormat()
 
-		if parent.project['code'] in ("solan2","solan3","hakkebakke"):
+		if self.config_page['project'] in ("solan2","solan3","hakkebakke"):
 			self._actions_dragonTakes()
 			self._actions_matte()
 
 ##		self._actions_overlay()
 		self.addSeparator()
-		self._actions_handles(parent)
+		self._actions_handles()
 		self.addSeparator()
 
 
 		# audio
-		self.addFuckAction('Skip Omitted', 'skip_omit', None,
-		           lambda x: self.set_rv_option('skip_omit', x),
+		self.createAction('Skip Omitted', 'skip_omit', None,
+		           lambda x: self.setValue('skip_omit', x),
 		           tooltip="Don't play shots with status Omit.",
 		           checked = self.config_global.playback.get('skip_omit'))
-		self.addFuckAction('Skip SubShots', 'skip_subshots', None,
-		           lambda x: self.set_rv_option('skip_subshots', x),
+		self.createAction('Skip SubShots', 'skip_subshots', None,
+		           lambda x: self.setValue('skip_subshots', x),
 		           tooltip="Don't play subshots.",
 		           checked = self.config_global.playback.get('skip_subshots'))
 
 
 		# quicktime_in_rv
-##		if parent.project['code']=="odd" and 'qshot-dev' in __file__:
-##			quicktime = self.addFuckAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
-##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
+##		if self.config_page['project']=="odd" and 'qshot-dev' in __file__:
+##			quicktime = self.createAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
+##				                   lambda x: self.setValue('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
 ##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
 
-	def _actions_handles(self, parent):
+	def _actions_handles(self):
 		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_range.setExclusive(True)
-		projectname = parent.project['code']
+		projectname = self.config_page['project']['code']
 
 		qth.makeAction(self, 'Play Shot In/Out',
-	                   lambda *x: self.set_playback_range('cuts', projectname),
+	                   lambda *x: self.setPlaybackRange('cuts', projectname),
 	                   actionGroup = actionGroup_range,
 	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='cuts',
+	                   checked = self.playbackRange(projectname)=='cuts',
 		               tooltip = ("Plays the shot's exact frame range - as set in"
 		                         " the shots's Cut In/Out fields"))
 
 		qth.makeAction(self, 'Play Whole Range',
-	                   lambda *x: self.set_playback_range('all', projectname),
+	                   lambda *x: self.setPlaybackRange('all', projectname),
 	                   actionGroup = actionGroup_range,
 	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='all',
+	                   checked = self.playbackRange(projectname)=='all',
 		               tooltip = ("Play all frames that exist on disk for the"
 		                          " currently loaded version (specified by"
 		                          " the version's Source In/Source Out values)."))
 
 		if projectname not in ('solan2','solan3','hakkebakke'):
 			qth.makeAction(self, 'Play With Handles',
-				           lambda *x: self.set_playback_range('handles', projectname),
+				           lambda *x: self.setPlaybackRange('handles', projectname),
 				           actionGroup = actionGroup_range,
 				           checkable = True,
-				           checked = self.get_playback_range(projectname)=='handles',
+				           checked = self.playbackRange(projectname)=='handles',
 			               tooltip = ("Play the shot's frame range plus a custom number of frames"
 			                          " before and after (if they exist). The handle length is set"
 			                          " by the 'Set Handle Length' command below."))
 
 			qth.makeAction(self, 'Set Handle Length...',
-				           self.set_handles,
+				           self.setHandles,
 				           tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
-		PLAYBACK = self.config_global['playback']
+		PLAYBACK = self.settings()
 		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_rvpush.setExclusive(True)
 
 		# rvpush_new
-		self.addFuckAction('Play in New Player', 'rvpush_new', actionGroup_rvpush,
-	               lambda x: self.set_rv_option('rvpush', ''),
-	               checked = PLAYBACK['rvpush'] == '',
-	               tooltip = 'Launch a new Rv player every time')
+		self.createAction('Play in New Player', 'rvpush_new', actionGroup_rvpush,
+		                  lambda x: self.setValue('rvpush', ''),
+		                  checked = PLAYBACK['rvpush'] == '',
+		                  tooltip = 'Launch a new Rv player every time')
 
 		# rvpush_replace
-		self.addFuckAction('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
-	               lambda x: self.set_rv_option('rvpush', 'set'),
-	               checked = PLAYBACK['rvpush'] == 'set',
-	               tooltip = 'Replace the footage in the last opened Rv player')
+		self.createAction('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
+		                  lambda x: self.setValue('rvpush', 'set'),
+		                  checked = PLAYBACK['rvpush'] == 'set',
+		                  tooltip = 'Replace the footage in the last opened Rv player')
 
 		# rvpush_merge
-		self.addFuckAction('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
-	               lambda x: self.set_rv_option('rvpush', 'merge'),
-	               checked = PLAYBACK['rvpush'] == 'merge',
-	               tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
+		self.createAction('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
+		                  lambda x: self.setValue('rvpush', 'merge'),
+		                  checked = PLAYBACK['rvpush'] == 'merge',
+		                  tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
 
 
-	def _actions_playWithQuicktime(self, parent):
-		PLAYBACK = self.config_global['playback']
+	def _actions_playWithQuicktime(self):
+		PLAYBACK = self.settings()
 
-		if 1:#parent.config_page['page_type'] in ('Shot','Sequence'):
+		if 1:#self.config_page['page_type'] in ('Shot','Sequence'):
 			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
 			if not PLAYBACK.get('play_with'):
 				PLAYBACK['play_with'] = 'rv' # probly dont need
-			if parent.project['code']=="solan2":
-				quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
-		               actionGroup_proxy_quicktime_rv,
-		               lambda x: self.set_rv_option('play_with', 'quicktime'),
-		               checked=PLAYBACK['play_with'] == 'quicktime')
-##			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
-##		               lambda x: self.set_rv_option('play_with', 'rv'),
+			if self.config_page['project']['code']=="solan2":
+				quicktime = self.createAction('Play with Quicktime', 'play_quicktime',
+				                              actionGroup_proxy_quicktime_rv,
+				                              lambda x: self.setValue('play_with', 'quicktime'),
+				                              checked=PLAYBACK['play_with'] == 'quicktime')
+##			rv = self.createAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
+##		               lambda x: self.setValue('play_with', 'rv'),
 ##		               checked=PLAYBACK['play_with'] == 'rv')
 ##			# 2.2.8 djv
-##			djv = self.addFuckAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
-##		               lambda x: self.set_rv_option('play_with', 'djv'),
+##			djv = self.createAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
+##		               lambda x: self.setValue('play_with', 'djv'),
 ##		               checked=PLAYBACK['play_with'] == 'djv')
-##			djv = self.addFuckAction('Auto Select Djv/Rv', 'play_some_djv', actionGroup_proxy_quicktime_rv,
-##		               lambda x: self.set_rv_option('play_with', 'play_some_djv'),
+##			djv = self.createAction('Auto Select Djv/Rv', 'play_some_djv', actionGroup_proxy_quicktime_rv,
+##		               lambda x: self.setValue('play_with', 'play_some_djv'),
 ##		               checked=PLAYBACK['play_with'] == 'play_some_djv')
 			self.addSeparator()
 		else:
 			PLAYBACK['play_with'] = 'rv'
 
 	def _actions_matte(self):
-		PLAYBACK = self.config_global['playback']
+		PLAYBACK = self.settings()
 		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_matte.setExclusive(True)
 
@@ -428,26 +406,26 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			matteMenu.setTitle("Matte")
 			self.addAction(matteMenu.menuAction())
 
-			self.addFuckAction('No Matte', 'matte', actionGroup_matte,
-			                   lambda x: self.set_rv_option('matte', 'none'),
-			                   checked=PLAYBACK['matte']=='none',
-			                   parent=matteMenu)
-			self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
-			                   lambda x: self.set_rv_option('matte', 'matte_185_66'),
-			                   checked=PLAYBACK['matte']=='matte_185_66',
-			                   parent=matteMenu)
-			self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
-			                   lambda x: self.set_rv_option('matte', 'matte_185_100'),
-			                   checked=PLAYBACK['matte']=='matte_185_100',
-			                   parent=matteMenu)
+			self.createAction('No Matte', 'matte', actionGroup_matte,
+			                  lambda x: self.setValue('matte', 'none'),
+			                  checked=PLAYBACK['matte']=='none',
+			                  parent=matteMenu)
+			self.createAction('66% Matte', 'matte_185_66', actionGroup_matte,
+			                  lambda x: self.setValue('matte', 'matte_185_66'),
+			                  checked=PLAYBACK['matte']=='matte_185_66',
+			                  parent=matteMenu)
+			self.createAction('100% Matte', 'matte_185_100', actionGroup_matte,
+			                  lambda x: self.setValue('matte', 'matte_185_100'),
+			                  checked=PLAYBACK['matte']=='matte_185_100',
+			                  parent=matteMenu)
 ##			self.addSeparator()
-##			self.addFuckAction('Crop', 'crop_185', actionGroup_matte,
-##			                   lambda x: self.set_rv_option('matte', 'crop_185'),
+##			self.createAction('Crop', 'crop_185', actionGroup_matte,
+##			                   lambda x: self.setValue('matte', 'crop_185'),
 ##			                   checked=PLAYBACK.get('matte')=='crop_185',
 ##			                   parent=matteMenu)
 
 ##	def _actions_overlay(self):
-##		PLAYBACK = self.config_global['playback']
+##		PLAYBACK = self.settings()
 ##		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
 ##		actionGroup_fontSize.setExclusive(True)
 ##
@@ -458,14 +436,14 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##
 ##			fontSize = PLAYBACK.get('fontSize', 'medium')
 ##			for code in ('medium', 'small', 'tiny'):
-##				self.addFuckAction(code.capitalize(), code, actionGroup_fontSize,
-##				                   lambda x, c=code: self.set_rv_option('fontSize', c),
+##				self.createAction(code.capitalize(), code, actionGroup_fontSize,
+##				                   lambda x, c=code: self.setValue('fontSize', c),
 ##				                   checked=fontSize==code,
 ##				                   parent=matteMenu)
 
 
 	def _actions_dragonTakes(self):
-		PLAYBACK = self.config_global['playback']
+		PLAYBACK = self.settings()
 		actionGroup_1k_5k_raw = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_1k_5k_raw.setExclusive(True)
 
@@ -474,22 +452,22 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			dragonMenu.setTitle("Dragon Takes")
 			self.addAction(dragonMenu.menuAction())
 
-			self.addFuckAction('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
-		               lambda x: self.set_rv_option('take_version', '1k'),
-		               checked=PLAYBACK['take_version']=='1k',
-			           parent=dragonMenu)
-			self.addFuckAction('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
-		               lambda x: self.set_rv_option('take_version', '5k'),
-		               checked=PLAYBACK['take_version']=='5k',
-			           parent=dragonMenu)
-			self.addFuckAction('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
-		                   lambda x: self.set_rv_option('take_version', 'raw'),
-		                   checked=PLAYBACK['take_version']=='raw',
-			               parent=dragonMenu)
+			self.createAction('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
+			                  lambda x: self.setValue('take_version', '1k'),
+			                  checked=PLAYBACK['take_version']=='1k',
+			                  parent=dragonMenu)
+			self.createAction('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
+			                  lambda x: self.setValue('take_version', '5k'),
+			                  checked=PLAYBACK['take_version']=='5k',
+			                  parent=dragonMenu)
+			self.createAction('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
+			                  lambda x: self.setValue('take_version', 'raw'),
+			                  checked=PLAYBACK['take_version']=='raw',
+			                  parent=dragonMenu)
 
 
 	def _actions_playbackFormat(self):
-		PLAYBACK = self.config_global['playback']
+		PLAYBACK = self.settings()
 		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_proxy_fullres.setExclusive(True)
 
@@ -500,44 +478,38 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 
 		# proxy
-		self.addFuckAction(label_proxy,   'proxy', actionGroup_proxy_fullres,
-	           lambda x: self.set_rv_option('format', 'proxy'),
+		self.createAction(label_proxy,   'proxy', actionGroup_proxy_fullres,
+	           lambda x: self.setValue('format', 'proxy'),
 	           checked=PLAYBACK['format']!='fullres',
 	               parent=formatMenu)
 
 		# fullres
-		self.addFuckAction(label_fullres, 'fullres', actionGroup_proxy_fullres,
-	               lambda x: self.set_rv_option('format', 'fullres'),
+		self.createAction(label_fullres, 'fullres', actionGroup_proxy_fullres,
+	               lambda x: self.setValue('format', 'fullres'),
 	               checked=PLAYBACK['format']=='fullres',
 	               parent=formatMenu)
 		self.addAction(formatMenu.menuAction())
 
-	def set_audio_offset(self, *x):
+	def setAudioOffset(self, *x):
 		text, ok = QtGui.QInputDialog.getText(self, 'Audio Offset',
 	                                          'Enter number of frames:')
 		if ok:
-			self.config_global['playback']['audio_offset'] = int(text)
+			self.settings()['audio_offset'] = int(text)
 
-	def set_handles(self):
+	def setHandles(self):
 		self._handlesDialog = _HandlesDialog(self)
 		self._handlesDialog.show()
 
-	def set_playback_range(self, what, projectname):
-		playback_range = self.config_global['playback']['playback_range']
+	def setPlaybackRange(self, what, projectname):
+		playback_range = self.settings()['playback_range']
 		playback_range[projectname] = what
 
-	def get_playback_range(self, projectname):
-		playback_range = self.config_global['playback']['playback_range']
+	def playbackRange(self, projectname):
+		playback_range = self.settings()['playback_range']
 		return playback_range.get(projectname, 'cuts')
 
-	def set_rv_option(self, what, value, blockSignals=False):
-		self.config_global['playback'][what] = value
-		if not blockSignals:
-			self.update()
-		self.playbackMenuChanged.emit()
-
 	def update(self):
-		options = self.config_global['playback']
+		options = self.settings()
 
 		if CONFIG.devoptions.RV_FULLSCREEN:
 			self.actions['fullscreen'].setChecked(options['fullscreen'])
@@ -546,7 +518,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.actions['play_audio'].setChecked(options['play_audio'])
 
 		play_in_rv = options['play_with'] not in ('djv','quicktime')
-		for k in ['matte_185_66','rvpush_new', 'set_audio_offset',
+		for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
 	              'rvpush_replace','raw','matte','rvpush_merge',
 	              'matte_185_100', 'crop_185',]:
 			if k in self.actions:
@@ -557,7 +529,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##			self.actions['rvpush_new'].setChecked(True)
 ##			self.actions['rvpush_replace'].setDisabled(True)
 ##			self.actions['rvpush_merge'].setDisabled(True)
-##			self.set_rv_option('rvpush', '', blockSignals=True)
+##			self.setValue('rvpush', '', blockSignals=True)
 ##		else:
 ##			self.actions['rvpush_replace'].setEnabled(True)
 ##			self.actions['rvpush_merge'].setEnabled(True)
@@ -570,12 +542,10 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.actions['skip_omit'].setChecked(options.get('skip_omit') is True)
 		self.actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 
-	def showEvent(self, event):
-		self.update()
-
 
 	def __commands():
 		pass
+
 
 
 class PlaybackButtons(object):
