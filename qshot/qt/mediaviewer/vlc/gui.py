@@ -66,9 +66,11 @@ import player_ui
 class PlayerWidget(QtGui.QWidget):
 	"""A simple Media Player using VLC and Qt
 	"""
-	def __init__(self, parent=None):
+
+	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.app = app
 		self.setWindowTitle("Media Player")
 
 		# creating a basic vlc instance
@@ -92,6 +94,12 @@ class PlayerWidget(QtGui.QWidget):
 		self.setMouseTracking(True)
 		self.build()
 		self.isPaused = False
+		settings = self.settings()
+		if settings.get('volume'):
+			self.gui.volumeSlider.setValue(settings['volume'])
+
+	def settings(self):
+		return self.app.global_config.mediaviewer
 
 	def build(self):
 		"""Set up the user interface, signals & slots
@@ -116,9 +124,13 @@ class PlayerWidget(QtGui.QWidget):
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
 
+		self.settingsMenu = SettingsMenu(self, self.app)
+		self.gui.tolsButton.setMenu(self.settingsMenu)
+
 		self.timer = QTimer(self)
 		self.timer.setInterval(50)
 		self.timer.timeout.connect(self.updateUI)
+		self.gui.volumeSlider.valueChanged.connect(self.volumeChanged)
 		#self.mediaPlayer.audio_set_volume(0)
 
 	def togglePlay(self):
@@ -189,12 +201,18 @@ class PlayerWidget(QtGui.QWidget):
 			self.mediaPlayer.set_hwnd(self.gui.videoFrame.winId())
 		elif sys.platform == "darwin": # for MacOS
 			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
-		self.togglePlay()
 
-	def setVolume(self, Volume):
+		if self.settings()['auto_play']:
+			self.togglePlay()
+
+	def setVolume(self, volume):
 		"""Set the volume
 		"""
-		self.mediaPlayer.audio_set_volume(Volume)
+		self.mediaPlayer.audio_set_volume(volume)
+
+	def volumeChanged(self, value):
+		self.settings()['volume'] = value
+		self.setVolume(value)
 
 	def setPosition(self, position):
 		"""Set the position
@@ -251,6 +269,25 @@ def _sliderMousePress(parent, slider, event):
 		#sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 	sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 	QtGui.QSlider.mousePressEvent(slider, event)
+
+
+
+import qshot.gui.main_config as main_config
+class SettingsMenu(main_config.SettingsMenu):
+	_what = 'mediaviewer'
+	def __init__(self, parent, app):
+		self.app = app
+		super(SettingsMenu, self).__init__(parent, app.global_config, None)
+
+	def build(self):
+		settings = self.settings()
+		self.createAction('Auto Play', 'auto_play', None,
+		           lambda x: self.setValue('auto_play', x),
+		           checked=settings.get('auto_play'))
+##		self.createAction('Loop', 'loop', None,
+##		           lambda x: self.setValue('loop', x),
+##		           checked=settings.get('loop'))
+
 
 if __name__ == "__main__":
 	app = QApplication(sys.argv)

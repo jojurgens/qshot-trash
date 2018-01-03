@@ -28,6 +28,12 @@ class Config(DictMixin):
             'geometry': None,
             'state': None
         },
+	    'mediaviewer': {
+	        'volume': 50,
+	        'play_audio': True,
+	        'auto_play': True,
+	        'loop': True
+	    },
         'playback': {
 	        'play_with':       'rv',
             'fullscreen':      False,
