@@ -6,7 +6,7 @@ from qshot.qgrid.columns import Column, ColumnConfig
 import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-#import qshot.gui.columns.entity_columns as entity_columns
+import qshot.gui.columns.entity_columns as entity_columns
 
 
 IS_DEV = False
@@ -30,6 +30,7 @@ class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 		                                                    #'delegate': 'shot'
 															}),
 
+			('production_order','Order',   'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate}),
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),

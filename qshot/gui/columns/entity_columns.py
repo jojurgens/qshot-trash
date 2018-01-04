@@ -1,7 +1,42 @@
+import qshot
 from qshot.qt import QtGui,Qt,QtCore
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
+
+
+
+class PriorityDelegate(qgrid_delegates.BaseDelegate):
+	_colorRange = []
+	def defineColors(self):
+		try:
+			from colour import Color
+		except:
+			import sys
+			sys.path.append(qshot.ROOT_EXTERNAL)
+			try:
+				from colour import Color
+			except:
+				self._colorRange.append(QtGui.QColor('pink'))
+		red = Color("yellow")
+		colorRange = list(red.range_to(Color("brown"),101))
+		for c in colorRange:
+			self._colorRange.append(c.get_hex())
+
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		PriorityDelegate._colorRange = []
+		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors(self, painter, option, index, data)
+		data = data or index.internalPointer().itemData[index.column()]
+		#if not self._colorRange:
+		self.defineColors()
+
+		try:
+			priorityColor = self._colorRange[int(data.value)]
+		except:
+			priorityColor = self._colorRange[0]
+
+		fontColor = QtGui.QColor(priorityColor)
+		return fontColor, bgColor
 
 
 class _SeqColorDelegate(qgrid_delegates.BaseDelegate):
@@ -88,7 +123,7 @@ class _SeqColorDelegate_BoldAgainstWhite(qgrid_delegates.BaseDelegate):
 
 
 class ShotNameDelegate(qgrid_delegates.BaseDelegate):
-	_colors = {}
+	_colorRange = {}
 	def paint(self, painter, option, index):
 ##		import qshot.entities.qgrid
 ##		qshot.entities.qgrid.paint(self, painter, option, index)
