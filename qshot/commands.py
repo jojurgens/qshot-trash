@@ -209,6 +209,16 @@ def export_excel(what, headers, data, callback=None):
 
 
 
+def snapshot_history(path=''):
+	import qshot.apps.published.publishevents_panel as pubpanel
+	reload(pubpanel)
+	if qshot.MAYA:
+		import pymel.all as p
+		path = p.sceneName().parent
+		return pubpanel.standalone_maya(path)
+	else:
+		return pubpanel.standalone(path)
+
 if __name__=='__main__':
 	# STATUS/STEP
 	"""Each status and step is an object that includes the display name, the code

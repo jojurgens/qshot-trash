@@ -14,7 +14,7 @@ if __name__=='__main__':
 
 import qshot
 from qshot import Path
-from qshot.qt import QtGui,QtCore,Qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger, get_logname
 from qshot.config import default_projects as _default_projects
@@ -240,17 +240,44 @@ def _standalone(filepath, parent=None, config_global=None):
 	app.window.resize(500, 700)
 	return page
 
-def standalone(filepath, parent=None, config_global=None, splashscreen=_SPLASHSCREEN):
+
+def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=None):
+	import qshot, qshot.qt
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	page = _standalone(filepath, None, None)
+
+	page = _standalone(filepath, parent, config_global)
 	page.GRID.view().show()
 	page.widget.show()
-	page.widget.setWindowTitle('Snapshot Log')
+	page.widget.setWindowTitle('Snapshot History')
 	page.widget.setWindowIcon(qicons.actions.save_grey.QIcon)
+	qshot.qt.set_windows_app_id('SnapshotHistory')
 	if splashscreen:
 		splashscreen.hide()
 		splashscreen.deleteLater()
 	sys.exit(qapp.exec_())
+
+
+def standalone_maya(filepath, config_global=None):
+	import qshot, qshot.qt
+	parent = qshot.qt.getWindowParent()
+
+	dialog = QtGui.QDialog(parent)
+	dialog.setWindowTitle('Snapshot History')
+	dialog.setWindowIcon(qicons.actions.save_grey.QIcon)
+	dialog.resize(500, 700)
+	lay = QtGui.QVBoxLayout(dialog)
+
+	page = _standalone(filepath, dialog, config_global)
+	page.GRID.view().show()
+	lay.addWidget(page.widget)
+	dialog.show()
+
+	if not hasattr(parent, '_SNAPSHOT_HISTORY'):
+		parent._SNAPSHOT_HISTORY = []
+	# todo: test how to parent/weakref dialogs like this, where user may open 
+	# multiple at the same time
+	parent._SNAPSHOT_HISTORY.append(dialog)
+	return dialog
 
 if __name__=='__main__':
 	standalone(sys.argv[-1])
