@@ -208,7 +208,7 @@ def _init_qt(get_qt_modules=False):
 		QtGui.QSplashScreen = QtWidgets.QSplashScreen
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
-		QtGui.QApplication = QtWidgets.QtGui
+		QtGui.QApplication = QtWidgets.QApplication
 	else:
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
