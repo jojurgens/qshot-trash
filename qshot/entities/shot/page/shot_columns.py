@@ -90,7 +90,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    titsEditor.Column('assets', hidden=K4),
 
 		    ('set',       'Set',       'str',      False,    {'hidden': options['show_set'],
-		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
+		                                                      'textColor': Color2(look.colors.asset.set2)}),
 		    ('location',       'Location',       'str',      True,    {'hidden': SM or K4,
 		                                                               'private': SM or K4,
 		                                                               'multiEdit': True}),

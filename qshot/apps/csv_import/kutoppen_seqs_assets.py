@@ -72,12 +72,15 @@ if __name__=='__main__':
 	db_seqs = dict((x.code,x) for x in db_seqs)
 
 	for seqname in sorted(seqs_csvdata):
+		if seqname not in db_seqs:
+			print 'UNKNOWN SEQ', seqname
+			continue
 		seq_assets = []
 		seq_csv_entry = seqs_csvdata[seqname]
 		if seq_csv_entry['db_assets']:
 			for assname in seq_csv_entry['db_assets']:
 				if assname not in db_assets:
-					print 'UNKNOWN', seqname, assname
+					print 'UNKNOWN ASSET', seqname, assname
 				else:
 					seq_assets.append(db_assets[assname])
 		print db_seqs[seqname], seq_assets

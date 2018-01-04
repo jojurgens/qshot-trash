@@ -203,3 +203,4 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 	for t, ids in tags.items():
 		values.append({'count': len(ids), 'value': t})
 	return sorted([x['value'] for x in values], key=lambda x: x.lower())
+

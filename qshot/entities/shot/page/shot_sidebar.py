@@ -604,7 +604,10 @@ class Box_SmShotData(Box_FilterRows):
 	def entries(self):
 		"""Config for what combos to show in box"""
 		if self._projectname=='kutoppen':
-			entries = []
+			entries = [
+				['sm_puppet',      'Char',        ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
+				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True]]
 		elif self._projectname=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
