@@ -36,8 +36,9 @@
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
     <link rel="top" title="Qshot 3.0-beta30 documentation" href="../../index.html"/>
+        <link rel="up" title="Stuff" href="../../toc_misc.html"/>
         <link rel="next" title="qshot.lib.qpath" href="qshot.lib.qpath.html"/>
-        <link rel="prev" title="API - Util" href="../../api-util.html"/> 
+        <link rel="prev" title="Commands" href="_commands.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -91,33 +92,32 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tuts.html">Tutorials</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../api-util.html">API - Util</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">API and cock</a></li>
 </ul>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">qshot.lib</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.debug">debug</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.dicts">dicts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_misc.html">Stuff</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="_commands.html">Commands</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.lib</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.debug">debug</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_reporting">error_reporting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#qshot-programs-maya-scene">qshot.programs.maya.scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+</ul>
+</li>
 </ul>
 
             
@@ -162,6 +162,8 @@
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
         
+          <li><a href="../../toc_misc.html">Stuff</a> &raquo;</li>
+        
       <li>qshot.lib</li>
     
     
@@ -190,118 +192,150 @@
 <span id="debug"></span><h2>debug<a class="headerlink" href="#module-qshot.lib.debug" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.lib.debug.ErrorLogger">
-<em class="property">class </em><code class="descclassname">qshot.lib.debug.</code><code class="descname">ErrorLogger</code><span class="sig-paren">(</span><em>environment</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#ErrorLogger"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.ErrorLogger" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.debug.</code><code class="descname">ErrorLogger</code><span class="sig-paren">(</span><em>environment</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.ErrorLogger" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
-<p>Log errors and messages to RollBar.</p>
+<p>RollBar is an online error logging eror tracking tool, that Qvisten currently
+has a subscription to. We can use this to log errors and messages from any program.</p>
+<p>Support for other loggers may be added in the future</p>
+<p>This class is a simplified version of Qshot’s RollBar implementation.
+This does not replace sys.excepthook, and allows multiple instances with
+different names. Feel free to roll your own (ha!) if yo dont’t wanna depend
+on the Qshot version.</p>
 <dl class="method">
 <dt id="qshot.lib.debug.ErrorLogger.report_exception">
-<code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>ignore_if_attached=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#ErrorLogger.report_exception"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.ErrorLogger.report_exception" title="Permalink to this definition">¶</a></dt>
+<code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>return_all_data=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.ErrorLogger.report_exception" title="Permalink to this definition">¶</a></dt>
 <dd><p>Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())</p>
-<p>exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
-request: optional, a WebOb or Werkzeug-based request object.
-extra_data: optional, will be included in the ‘custom’ section of the payload
-payload_data: optional, dict that will override values in the final payload</p>
-<blockquote>
-<div>(e.g. ‘level’ or ‘fingerprint’)</div></blockquote>
-<p>kw: provided for legacy purposes; unused.</p>
-<p>rollbar.init(access_token=’YOUR_PROJECT_ACCESS_TOKEN’)
-try:</p>
-<blockquote>
-<div>do_something()</div></blockquote>
-<dl class="docutils">
-<dt>except:</dt>
-<dd>rollbar.report_exc_info(sys.exc_info(), request, {‘foo’: ‘bar’}, {‘level’: ‘warning’})</dd>
-</dl>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>exc_info</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional, should be the result of calling sys.exc_info().
+If omitted, sys.exc_info() will be called here.</li>
+<li><strong>request</strong> (<em>object</em>) – Optional, a WebOb or Werkzeug-based request object.</li>
+<li><strong>extra_data</strong> (<em>dict</em>) – Optional, will be included in the ‘custom’ section of the payload</li>
+<li><strong>payload_data</strong> (<em>dict</em>) – Optional, dict that will override values in the final payload
+(e.g. ‘level’ or ‘fingerprint’)</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">do_something</span><span class="p">()</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">report_exception</span><span class="p">()</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.debug.ErrorLogger.report_message">
-<code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#ErrorLogger.report_message"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.ErrorLogger.report_message" title="Permalink to this definition">¶</a></dt>
+<code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>return_all_data=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.ErrorLogger.report_message" title="Permalink to this definition">¶</a></dt>
 <dd><p>Reports an arbitrary string message to Rollbar.</p>
-<p>message: the string body of the message
-level: level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’
-request: the request object for the context of the message
-extra_data: dictionary of params to include with the message. ‘body’ is reserved.
-payload_data: param names to pass in the ‘data’ level of the payload; overrides defaults.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>message</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
+<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>request</strong> – Optional, the request object for the context of the message</li>
+<li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
+<li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<dl class="docutils">
+<dt>::</dt>
+<dd>logger = ErrorLogger(‘Test’)
+logger.report_message(‘Hey there, Boogie Bear’, level=’info’)</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.build_debug_button">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_debug_button</code><span class="sig-paren">(</span><em>what</em>, <em>parent</em>, <em>parentLayout</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#build_debug_button"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.build_debug_button" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_debug_button</code><span class="sig-paren">(</span><em>what</em>, <em>parent</em>, <em>parentLayout</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.build_debug_button" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create Qt buttons that can be added to any gui for Wing debug, reloading
+scripts and showing the log window.</p>
+</dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.build_reload_button">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_reload_button</code><span class="sig-paren">(</span><em>parent</em>, <em>parentLayout=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#build_reload_button"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.build_reload_button" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_reload_button</code><span class="sig-paren">(</span><em>parent</em>, <em>parentLayout=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.build_reload_button" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.build_wing_button">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_wing_button</code><span class="sig-paren">(</span><em>parent</em>, <em>parentLayout=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#build_wing_button"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.build_wing_button" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">build_wing_button</code><span class="sig-paren">(</span><em>parent</em>, <em>parentLayout=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.build_wing_button" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.list_callable">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">list_callable</code><span class="sig-paren">(</span><em>filename</em>, <em>public_only=False</em>, <em>print_names=False</em>, <em>all_string=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#list_callable"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.list_callable" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">list_callable</code><span class="sig-paren">(</span><em>filename</em>, <em>public_only=False</em>, <em>print_names=False</em>, <em>all_string=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.list_callable" title="Permalink to this definition">¶</a></dt>
 <dd><p><a class="reference external" href="http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module">http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module</a></p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.lib.debug.list_pyfiles">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">list_pyfiles</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#list_pyfiles"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.list_pyfiles" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
 <dt id="qshot.lib.debug.pprintTooltip">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">pprintTooltip</code><span class="sig-paren">(</span><em>widget</em>, <em>data</em>, <em>hello</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#pprintTooltip"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.pprintTooltip" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">pprintTooltip</code><span class="sig-paren">(</span><em>widget</em>, <em>data</em>, <em>hello</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.pprintTooltip" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a prettyprinted tooltip to Qt widget.</p>
+</dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.reload_scripts">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">reload_scripts</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#reload_scripts"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.reload_scripts" title="Permalink to this definition">¶</a></dt>
-<dd><blockquote>
-<div>Check for edited python files for modules that are live in the system. If one
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">reload_scripts</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.reload_scripts" title="Permalink to this definition">¶</a></dt>
+<dd><p>Check for edited python files for modules that are live in the system. If one
 or more are found, reload the module in such a way that its new class and
 function definitions are used by all pre-existing objects in the system. This
 differs from a simple reload(module) which makes no attempt to provide the
 freshly loaded implementations of classes to objects created with a previous
-(outdated) version of the class.</div></blockquote>
+(outdated) version of the class.</p>
 <p>This feature allows you to make edits to a module while a program is
 running and not have to restart the program to get the new behavior in
 the system. It is particularly handy when working on large GUI
 applications where you want to update the core code in the system without
 a lengthy restart.</p>
-<blockquote>
-<div><p>Note that this very often fails to work when refreshing modules that contain
+<p>Note that this very often fails to work when refreshing modules that contain
 parent classes that live in different modules. This is partuclarly the case
 with PyQt/PySide derrived classes.</p>
-<p>Copyright (c) 2005, Enthought, Inc. - BSD License</p>
-</div></blockquote>
+<p><em>Copyright (c) 2005, Enthought, Inc. - BSD License</em></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.show_logwindow">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">show_logwindow</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#show_logwindow"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.show_logwindow" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">show_logwindow</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.show_logwindow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Show the funky Qt LogWIndow</p>
+</dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.show_stacktrace">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">show_stacktrace</code><span class="sig-paren">(</span><em>parent</em>, <em>err</em>, <em>message2=''</em>, <em>raise_exception=True</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#show_stacktrace"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.show_stacktrace" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">show_stacktrace</code><span class="sig-paren">(</span><em>parent</em>, <em>err</em>, <em>message2=''</em>, <em>raise_exception=True</em>, <em>message=''</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.show_stacktrace" title="Permalink to this definition">¶</a></dt>
+<dd><p>Show a Qt window with stacktrace extracted from given eception</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.debug.simple_traceback">
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">simple_traceback</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.simple_traceback" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.swallow_stdout">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">swallow_stdout</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#swallow_stdout"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.swallow_stdout" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">swallow_stdout</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.swallow_stdout" title="Permalink to this definition">¶</a></dt>
 <dd><p>Disable stdout (printing). This is reccomended when running with Pythonw,
 as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.debug.wing">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">wing</code><span class="sig-paren">(</span><em>ignore_errors=True</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/debug.html#wing"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.debug.wing" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">wing</code><span class="sig-paren">(</span><em>ignore_errors=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.wing" title="Permalink to this definition">¶</a></dt>
+<dd><p>Connect to WingIDE’s debugger.</p>
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.lib.dicts">
@@ -347,121 +381,121 @@ as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 </div>
 <dl class="class">
 <dt id="qshot.lib.dicts.BasicDict">
-<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">BasicDict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">BasicDict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <p>A class that emulates most - but not all - of the functionality of a
 standard dict. Keys are sorted (</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.clear">
-<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.clear" title="Permalink to this definition">¶</a></dt>
+<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.get">
-<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.get" title="Permalink to this definition">¶</a></dt>
+<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.get" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.items">
-<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.items"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.items" title="Permalink to this definition">¶</a></dt>
+<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.items" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.keys">
-<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.keys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.keys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.keys" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.pop">
-<code class="descname">pop</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.pop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.pop" title="Permalink to this definition">¶</a></dt>
+<code class="descname">pop</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.pop" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.setdefault">
-<code class="descname">setdefault</code><span class="sig-paren">(</span><em>key</em>, <em>default=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.setdefault"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.setdefault" title="Permalink to this definition">¶</a></dt>
+<code class="descname">setdefault</code><span class="sig-paren">(</span><em>key</em>, <em>default=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.setdefault" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.update">
-<code class="descname">update</code><span class="sig-paren">(</span><em>other</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.update" title="Permalink to this definition">¶</a></dt>
+<code class="descname">update</code><span class="sig-paren">(</span><em>other</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.update" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.values">
-<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.values" title="Permalink to this definition">¶</a></dt>
+<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict.values" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.dicts.DictMixin">
-<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">DictMixin</code><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">DictMixin</code><a class="headerlink" href="#qshot.lib.dicts.DictMixin" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin_python_orig" title="qshot.lib.dicts.DictMixin_python_orig"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin_python_orig</span></code></a></p>
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.copy">
-<code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin.copy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin.copy" title="Permalink to this definition">¶</a></dt>
+<code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.copy" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.deepcopy">
-<code class="descname">deepcopy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin.deepcopy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin.deepcopy" title="Permalink to this definition">¶</a></dt>
+<code class="descname">deepcopy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.deepcopy" title="Permalink to this definition">¶</a></dt>
 <dd><p>Performs a deep copy of current <code class="docutils literal"><span class="pre">sdict</span></code> object.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.get">
-<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;type 'object'&gt;</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin.get" title="Permalink to this definition">¶</a></dt>
+<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;type 'object'&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.get" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.keys">
-<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin.keys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin.keys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.keys" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.pprint">
-<code class="descname">pprint</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin.pprint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin.pprint" title="Permalink to this definition">¶</a></dt>
+<code class="descname">pprint</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.pprint" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.dicts.DictMixin_python_orig">
-<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">DictMixin_python_orig</code><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">DictMixin_python_orig</code><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.clear">
-<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.clear" title="Permalink to this definition">¶</a></dt>
+<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.items">
-<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.items"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.items" title="Permalink to this definition">¶</a></dt>
+<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.items" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.iteritems">
-<code class="descname">iteritems</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.iteritems"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.iteritems" title="Permalink to this definition">¶</a></dt>
+<code class="descname">iteritems</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.iteritems" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.iterkeys">
-<code class="descname">iterkeys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.iterkeys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.iterkeys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">iterkeys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.iterkeys" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.itervalues">
-<code class="descname">itervalues</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.itervalues"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.itervalues" title="Permalink to this definition">¶</a></dt>
+<code class="descname">itervalues</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.itervalues" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.pop">
-<code class="descname">pop</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.pop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.pop" title="Permalink to this definition">¶</a></dt>
+<code class="descname">pop</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.pop" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.popitem">
-<code class="descname">popitem</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.popitem"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.popitem" title="Permalink to this definition">¶</a></dt>
+<code class="descname">popitem</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.popitem" title="Permalink to this definition">¶</a></dt>
 <dd><p>Destructively iterate over a dictionary, as often
 used in set algorithms. If the dictionary is empty, calling popitem()
 raises a KeyError.</p>
@@ -469,130 +503,130 @@ raises a KeyError.</p>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.setdefault">
-<code class="descname">setdefault</code><span class="sig-paren">(</span><em>key</em>, <em>default=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.setdefault"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.setdefault" title="Permalink to this definition">¶</a></dt>
+<code class="descname">setdefault</code><span class="sig-paren">(</span><em>key</em>, <em>default=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.setdefault" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.update">
-<code class="descname">update</code><span class="sig-paren">(</span><em>other=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.update" title="Permalink to this definition">¶</a></dt>
+<code class="descname">update</code><span class="sig-paren">(</span><em>other=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.update" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.values">
-<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#DictMixin_python_orig.values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.values" title="Permalink to this definition">¶</a></dt>
+<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.values" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.dicts.dict2sdict">
-<code class="descclassname">qshot.lib.dicts.</code><code class="descname">dict2sdict</code><span class="sig-paren">(</span><em>dct</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#dict2sdict"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.dict2sdict" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.dicts.</code><code class="descname">dict2sdict</code><span class="sig-paren">(</span><em>dct</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.dict2sdict" title="Permalink to this definition">¶</a></dt>
 <dd><p>Recursively convert a standard dict to sorted dict</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.dicts.dict_remove">
-<code class="descclassname">qshot.lib.dicts.</code><code class="descname">dict_remove</code><span class="sig-paren">(</span><em>dct</em>, <em>*keys</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#dict_remove"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.dict_remove" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.dicts.</code><code class="descname">dict_remove</code><span class="sig-paren">(</span><em>dct</em>, <em>*keys</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.dict_remove" title="Permalink to this definition">¶</a></dt>
 <dd><p>Remove given keys from dict</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.dicts.dict_update">
-<code class="descclassname">qshot.lib.dicts.</code><code class="descname">dict_update</code><span class="sig-paren">(</span><em>orig</em>, <em>new</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#dict_update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.dict_update" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.dicts.</code><code class="descname">dict_update</code><span class="sig-paren">(</span><em>orig</em>, <em>new</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.dict_update" title="Permalink to this definition">¶</a></dt>
 <dd><p>Add data to dict, exluding keys that already exist</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.dicts.group_by">
-<code class="descclassname">qshot.lib.dicts.</code><code class="descname">group_by</code><span class="sig-paren">(</span><em>data</em>, <em>key</em>, <em>include_orphans=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#group_by"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.group_by" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.dicts.</code><code class="descname">group_by</code><span class="sig-paren">(</span><em>data</em>, <em>key</em>, <em>include_orphans=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.group_by" title="Permalink to this definition">¶</a></dt>
 <dd><p>Given a dict or list of dicts, returns a new dict where items are keyed
 by given key’s value in each sub dict.</p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.dicts.odict">
-<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">odict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">odict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
 <p>Dict-like class that records the order in which items are added. Calling
 keys(), values(), items(), etc. will return results in this order.</p>
 <p>Based on <a class="reference external" href="http://code.activestate.com/recipes/107747/">http://code.activestate.com/recipes/107747/</a></p>
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.clear">
-<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.clear" title="Permalink to this definition">¶</a></dt>
+<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.copy">
-<code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.copy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.copy" title="Permalink to this definition">¶</a></dt>
+<code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.copy" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.items">
-<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.items"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.items" title="Permalink to this definition">¶</a></dt>
+<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.items" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.iterkeys">
-<code class="descname">iterkeys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.iterkeys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.iterkeys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">iterkeys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.iterkeys" title="Permalink to this definition">¶</a></dt>
 <dd><p>An iterator over sorted keys.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.keys">
-<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.keys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.keys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.keys" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.pop">
-<code class="descname">pop</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.pop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.pop" title="Permalink to this definition">¶</a></dt>
+<code class="descname">pop</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;object object&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.pop" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.popitem">
-<code class="descname">popitem</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.popitem"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.popitem" title="Permalink to this definition">¶</a></dt>
+<code class="descname">popitem</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.popitem" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.setdefault">
-<code class="descname">setdefault</code><span class="sig-paren">(</span><em>key</em>, <em>failobj=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.setdefault"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.setdefault" title="Permalink to this definition">¶</a></dt>
+<code class="descname">setdefault</code><span class="sig-paren">(</span><em>key</em>, <em>failobj=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.setdefault" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.update">
-<code class="descname">update</code><span class="sig-paren">(</span><em>dict</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.update" title="Permalink to this definition">¶</a></dt>
+<code class="descname">update</code><span class="sig-paren">(</span><em>dict</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.update" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.values">
-<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#odict.values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.odict.values" title="Permalink to this definition">¶</a></dt>
+<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.values" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.dicts.sdict">
-<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">sdict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#sdict"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.sdict" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">sdict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.sdict" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin" title="qshot.lib.dicts.DictMixin"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin</span></code></a></p>
 <p>Custom dict class where everything is always returned alphabetized by key.</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.sdict.items">
-<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#sdict.items"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.sdict.items" title="Permalink to this definition">¶</a></dt>
+<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.sdict.items" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.sdict.keys">
-<code class="descname">keys</code><span class="sig-paren">(</span><em>lowercase=True</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#sdict.keys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.sdict.keys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">keys</code><span class="sig-paren">(</span><em>lowercase=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.sdict.keys" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns case insensitive sorted list of keys.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.sdict.update">
-<code class="descname">update</code><span class="sig-paren">(</span><em>dct=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#sdict.update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.sdict.update" title="Permalink to this definition">¶</a></dt>
+<code class="descname">update</code><span class="sig-paren">(</span><em>dct=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.sdict.update" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.sdict.values">
-<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#sdict.values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.sdict.values" title="Permalink to this definition">¶</a></dt>
+<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.sdict.values" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -651,17 +685,17 @@ you can analyze more closely what was going on when Python keeled over.</p>
 </div>
 <dl class="function">
 <dt id="qshot.lib.error_handling.ERROR">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">ERROR</code><span class="sig-paren">(</span><em>error</em>, <em>level='strict'</em>, <em>mail=True</em>, <em>exception_type=&lt;type 'exceptions.Exception'&gt;</em>, <em>stack=None</em>, <em>mailto=None</em>, <em>message=''</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#ERROR"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.ERROR" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">ERROR</code><span class="sig-paren">(</span><em>error</em>, <em>level='strict'</em>, <em>mail=True</em>, <em>exception_type=&lt;type 'exceptions.Exception'&gt;</em>, <em>stack=None</em>, <em>mailto=None</em>, <em>message=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.ERROR" title="Permalink to this definition">¶</a></dt>
 <dd><p>Handle errors by passing silently, printing or raising exceptions.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>error</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – The message to print or use in exception - OR an actual exception instance to handle.</li>
-<li><strong>level</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – How to handle the expressions. ‘ignore’, ‘warn’, ‘strict’ or ‘panic’. See below.</li>
-<li><strong>exception_object</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – Optional.</li>
-<li><strong>exception_type</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – Optional. What type of exception to raise. Raises <code class="docutils literal"><span class="pre">Exception</span></code> if not specified.</li>
+<li><strong>error</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The message to print or use in exception - OR an actual exception instance to handle.</li>
+<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – How to handle the expressions. ‘ignore’, ‘warn’, ‘strict’ or ‘panic’. See below.</li>
+<li><strong>exception_object</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional.</li>
+<li><strong>exception_type</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional. What type of exception to raise. Raises <code class="docutils literal"><span class="pre">Exception</span></code> if not specified.</li>
 </ul>
 </td>
 </tr>
@@ -700,17 +734,17 @@ it’s easier to spot when reading the source code.</p>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.a">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">a</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#a"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.a" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">a</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.a" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.b">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">b</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#b"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.b" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">b</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.b" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.error_handling.error_handler">
-<em class="property">class </em><code class="descclassname">qshot.lib.error_handling.</code><code class="descname">error_handler</code><span class="sig-paren">(</span><em>error_level='strict'</em>, <em>mail=True</em>, <em>mailto='jo&#64;qvisten.no'</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#error_handler"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.error_handler" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.error_handling.</code><code class="descname">error_handler</code><span class="sig-paren">(</span><em>error_level='strict'</em>, <em>mail=True</em>, <em>mailto='jo&#64;qvisten.no'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.error_handler" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <p>Decorator to handle errors. Default behaviour is to print
 an error and mail a detailed traceback to the developers.</p>
@@ -726,26 +760,153 @@ exception is raised.</p>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.raise_hell">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">raise_hell</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#raise_hell"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.raise_hell" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">raise_hell</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.raise_hell" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.send_mail">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">send_mail</code><span class="sig-paren">(</span><em>subject=''</em>, <em>message=''</em>, <em>recipients=None</em>, <em>mail_server=None</em>, <em>use_gmail=True</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#send_mail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.send_mail" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">send_mail</code><span class="sig-paren">(</span><em>subject=''</em>, <em>message=''</em>, <em>recipients=None</em>, <em>mail_server=None</em>, <em>use_gmail=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.send_mail" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.stacktrace">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">stacktrace</code><span class="sig-paren">(</span><em>err</em>, <em>stack=None</em>, <em>show_locals=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/error_handling.html#stacktrace"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.error_handling.stacktrace" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">stacktrace</code><span class="sig-paren">(</span><em>err</em>, <em>stack=None</em>, <em>show_locals=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.stacktrace" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.lib.error_reporting">
+<span id="error-reporting"></span><h2>error_reporting<a class="headerlink" href="#module-qshot.lib.error_reporting" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.lib.error_reporting.CatchErrorContext">
+<em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>return_value=None</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="class">
+<dt id="qshot.lib.error_reporting.ErrorLogger">
+<em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">ErrorLogger</code><span class="sig-paren">(</span><em>environment='qshot'</em>, <em>suppress_reinit_warning=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<p>Send error and debug messages to RollBar - an online error logging error
+tracking tool, that Qvisten currently has a subscription to. We can use
+this to log errors and messages from any program.</p>
+<p>Support for other loggers may be added in the future</p>
+<dl class="method">
+<dt id="qshot.lib.error_reporting.ErrorLogger.attach_rollbar">
+<code class="descname">attach_rollbar</code><span class="sig-paren">(</span><em>swallow_stdout=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger.attach_rollbar" title="Permalink to this definition">¶</a></dt>
+<dd><p>Attach to <cite>sys.excepthook</cite>, so that every exception is logged. Not
+reccomended in Maya, since there may be thousands of error mesages per
+session.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.error_reporting.ErrorLogger.report_exception">
+<code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger.report_exception" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reports an exception to Rollbar, using <cite>exc_info</cite> (from calling <code class="docutils literal"><span class="pre">sys.exc_info()</span></code>)</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>exc_info</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional, should be the result of calling sys.exc_info().
+If omitted, sys.exc_info() will be called here.</li>
+<li><strong>request</strong> (<em>object</em>) – Optional, a WebOb or Werkzeug-based request object.</li>
+<li><strong>extra_data</strong> (<em>dict</em>) – Optional, will be included in the ‘custom’ section of the payload</li>
+<li><strong>payload_data</strong> (<em>dict</em>) – Optional, dict that will override values in the final payload
+(e.g. ‘level’ or ‘fingerprint’)</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">do_something</span><span class="p">()</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">report_exception</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.error_reporting.ErrorLogger.report_message">
+<code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>return_all_data=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger.report_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reports an arbitrary string message to Rollbar.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>message</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
+<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>request</strong> – Optional, the request object for the context of the message</li>
+<li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
+<li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">report_message</span><span class="p">(</span><span class="s1">&#39;Hey there, Boogie Bear&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s1">&#39;info&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.error_reporting.ErrorLogger.send_message">
+<code class="descname">send_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>return_all_data=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger.send_message" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reports an arbitrary string message to Rollbar.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>message</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
+<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>request</strong> – Optional, the request object for the context of the message</li>
+<li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
+<li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">report_message</span><span class="p">(</span><span class="s1">&#39;Hey there, Boogie Bear&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s1">&#39;info&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.catch_errors">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">catch_errors</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.catch_errors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Decorator. Print and report an error, then keep on truckin’ without raising the error.</p>
+<p>By default, when exceptions occur in decorated functions,
+the traceback is printed and the error is passed to ErrorLogger.report_exception().</p>
+<p>if <cite>qshot.config.DEBUG_SETTINGS[‘raise_caught_exceptions’]</cite> is True, the
+exception will be raised. This is recommended for dev environments.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.report_errors">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_errors</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_errors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Decorator. Report the error, then raise the exception.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.simple_traceback">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">simple_traceback</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.simple_traceback" title="Permalink to this definition">¶</a></dt>
+<dd><p>Produce a traceback where each frame in the stack is represented by just on eline of text</p>
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.lib.helpers">
 <span id="helpers"></span><h2>helpers<a class="headerlink" href="#module-qshot.lib.helpers" title="Permalink to this headline">¶</a></h2>
-<p>Bunch of general purpose tools. Usually imported straight into the global namespace</p>
+<p>Bunch of general purpose tools.</p>
 <dl class="class">
 <dt id="qshot.lib.helpers.TimeFloat">
-<em class="property">class </em><code class="descclassname">qshot.lib.helpers.</code><code class="descname">TimeFloat</code><span class="sig-paren">(</span><em>value</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#TimeFloat"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.TimeFloat" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.helpers.</code><code class="descname">TimeFloat</code><span class="sig-paren">(</span><em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.TimeFloat" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.lib.helpers.TimeFloat.float" title="qshot.lib.helpers.TimeFloat.float"><code class="xref py py-class docutils literal"><span class="pre">float</span></code></a></p>
 <p>Usage:</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="kn">from</span> <span class="nn">qshot.lib.qpath</span> <span class="k">import</span> <span class="n">Path</span>
@@ -781,7 +942,7 @@ exception is raised.</p>
 
 <dl class="method">
 <dt id="qshot.lib.helpers.TimeFloat.filename">
-<code class="descname">filename</code><span class="sig-paren">(</span><em>format='%Y-%m-%d_%H.%M.%S'</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#TimeFloat.filename"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.TimeFloat.filename" title="Permalink to this definition">¶</a></dt>
+<code class="descname">filename</code><span class="sig-paren">(</span><em>format='%Y-%m-%d_%H.%M.%S'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.TimeFloat.filename" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -791,13 +952,13 @@ exception is raised.</p>
 
 <dl class="method">
 <dt id="qshot.lib.helpers.TimeFloat.format">
-<code class="descname">format</code><span class="sig-paren">(</span><em>formatting=''</em>, <em>separator=' '</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#TimeFloat.format"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.TimeFloat.format" title="Permalink to this definition">¶</a></dt>
+<code class="descname">format</code><span class="sig-paren">(</span><em>formatting=''</em>, <em>separator=' '</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.TimeFloat.format" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.lib.helpers.TimeFloat.str">
 <code class="descname">str</code><a class="headerlink" href="#qshot.lib.helpers.TimeFloat.str" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns time as string, formatted as <code class="docutils literal"><span class="pre">'%Y-%m-%d</span> <span class="pre">%H:%M:%S'</span></code>.</p>
+<dd><p>Returns time as string, formatted as <code class="docutils literal"><span class="pre">'%Y-%m-%d</span> <span class="pre">%H</span> <span class="pre">--</span> <span class="pre">%M</span> <span class="pre">--</span> <span class="pre">%S'</span></code>.</p>
 <p>For alternative formatting, use <a class="reference internal" href="#qshot.lib.helpers.TimeFloat.format" title="qshot.lib.helpers.TimeFloat.format"><code class="xref py py-meth docutils literal"><span class="pre">TimeFloat.format()</span></code></a>.</p>
 </dd></dl>
 
@@ -810,13 +971,13 @@ exception is raised.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.address">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">address</code><span class="sig-paren">(</span><em>obj</em>, <em>address_only=True</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#address"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.address" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">address</code><span class="sig-paren">(</span><em>obj</em>, <em>address_only=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.address" title="Permalink to this definition">¶</a></dt>
 <dd><p>Return object address as a string: ‘&lt;classname &#64; address&gt;’</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.assert_raises">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">assert_raises</code><span class="sig-paren">(</span><em>exception</em>, <em>function</em>, <em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#assert_raises"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.assert_raises" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">assert_raises</code><span class="sig-paren">(</span><em>exception</em>, <em>function</em>, <em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.assert_raises" title="Permalink to this definition">¶</a></dt>
 <dd><p>Assert that calling <code class="docutils literal"><span class="pre">function</span></code> with given arguments results in the
 expected Exception and (optionally) error message.</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">do_something</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">args2</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
@@ -842,12 +1003,12 @@ expected Exception and (optionally) error message.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.date_pretty">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">date_pretty</code><span class="sig-paren">(</span><em>date</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#date_pretty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.date_pretty" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">date_pretty</code><span class="sig-paren">(</span><em>date</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.date_pretty" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.days_in_month">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">days_in_month</code><span class="sig-paren">(</span><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#days_in_month"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.days_in_month" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">days_in_month</code><span class="sig-paren">(</span><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.days_in_month" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns tuple of first and last day in given month. Offsets may be
 applied as number of months. This takes into account 30/31 days per month
 and leap years.</p>
@@ -863,26 +1024,26 @@ and leap years.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.days_in_week">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#days_in_week"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.days_in_week" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.days_in_week" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns the first and last date in week. Use <code class="docutils literal"><span class="pre">offset</span></code> to get week
 relative to the current one. Default is current week.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.dict_remove">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">dict_remove</code><span class="sig-paren">(</span><em>dct</em>, <em>*keys</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#dict_remove"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.dict_remove" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">dict_remove</code><span class="sig-paren">(</span><em>dct</em>, <em>*keys</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.dict_remove" title="Permalink to this definition">¶</a></dt>
 <dd><p>Remove given keys from dict</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.dict_update">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">dict_update</code><span class="sig-paren">(</span><em>orig</em>, <em>new</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#dict_update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.dict_update" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">dict_update</code><span class="sig-paren">(</span><em>orig</em>, <em>new</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.dict_update" title="Permalink to this definition">¶</a></dt>
 <dd><p>Add data to dict, exluding keys that already exist</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.extract_sys_argv">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">extract_sys_argv</code><span class="sig-paren">(</span><em>args=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#extract_sys_argv"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">extract_sys_argv</code><span class="sig-paren">(</span><em>args=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
 <dd><p>Ugly hack to extract keyword arguments from commandline call.</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
 {&#39;arg1&#39;: &#39;val1&#39;, &#39;arg2&#39;: &#39;val2&#39;}
@@ -892,7 +1053,7 @@ relative to the current one. Default is current week.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.flatten">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">flatten</code><span class="sig-paren">(</span><em>x</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#flatten"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.flatten" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">flatten</code><span class="sig-paren">(</span><em>x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.flatten" title="Permalink to this definition">¶</a></dt>
 <dd><p>Flatten a list of lists recursively.</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">flatten</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[[</span><span class="mi">7</span><span class="p">]]])</span>
 <span class="go">[1, 2, 3, 3, 4, 5, 6, 7]</span>
@@ -903,7 +1064,7 @@ relative to the current one. Default is current week.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.group_ranges">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">group_ranges</code><span class="sig-paren">(</span><em>numbers</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#group_ranges"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.group_ranges" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">group_ranges</code><span class="sig-paren">(</span><em>numbers</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.group_ranges" title="Permalink to this definition">¶</a></dt>
 <dd><p>Groups a series of numbers into ranges.:</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">group_ranges</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">11</span><span class="p">])</span>
 <span class="go">[[1, 2, 3], [6, 7, 8], [11]]</span>
@@ -915,7 +1076,7 @@ relative to the current one. Default is current week.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.list_cleanup">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">list_cleanup</code><span class="sig-paren">(</span><em>data</em>, <em>unique=True</em>, <em>remove_none=True</em>, <em>sort=True</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#list_cleanup"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.list_cleanup" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">list_cleanup</code><span class="sig-paren">(</span><em>data</em>, <em>unique=True</em>, <em>remove_none=True</em>, <em>sort=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.list_cleanup" title="Permalink to this definition">¶</a></dt>
 <dd><p>Cleans a <code class="docutils literal"><span class="pre">list</span></code> of duplicates and items with value None or ‘’</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -935,14 +1096,14 @@ relative to the current one. Default is current week.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.list_unique">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">list_unique</code><span class="sig-paren">(</span><em>data</em>, <em>preserve_order=True</em>, <em>idfun=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#list_unique"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.list_unique" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">list_unique</code><span class="sig-paren">(</span><em>data</em>, <em>preserve_order=True</em>, <em>idfun=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.list_unique" title="Permalink to this definition">¶</a></dt>
 <dd><p>Remove duplicate entries from list.</p>
 <p><a class="reference external" href="http://www.peterbe.com/plog/uniqifiers-benchmark">http://www.peterbe.com/plog/uniqifiers-benchmark</a></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.natural_sort">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">natural_sort</code><span class="sig-paren">(</span><em>l</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#natural_sort"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.natural_sort" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">natural_sort</code><span class="sig-paren">(</span><em>l</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.natural_sort" title="Permalink to this definition">¶</a></dt>
 <dd><p>Sort the given list alphanumerically, the way that humans expect.</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="s1">&#39;a01 A002 a3 a0004a a05 a05.5 a06a a7a&#39;</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -956,7 +1117,7 @@ relative to the current one. Default is current week.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.plural">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">plural</code><span class="sig-paren">(</span><em>value</em>, <em>word</em>, <em>plural=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#plural"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.plural" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">plural</code><span class="sig-paren">(</span><em>value</em>, <em>word</em>, <em>plural=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.plural" title="Permalink to this definition">¶</a></dt>
 <dd><p>Prints number of something. Singular if just 1, plural if more.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -964,8 +1125,8 @@ relative to the current one. Default is current week.</p>
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>value</strong> (<em>int</em>) – The value to print</li>
-<li><strong>word</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – The word to print</li>
-<li><strong>plural</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – (optional).
+<li><strong>word</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The word to print</li>
+<li><strong>plural</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – (optional).
 The plural form of the word. If None, an <em>s</em> is just added to the word.</li>
 </ul>
 </td>
@@ -1011,7 +1172,7 @@ expected Exception and (optionally) error message.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.range_str">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">range_str</code><span class="sig-paren">(</span><em>*numbers</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#range_str"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.range_str" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">range_str</code><span class="sig-paren">(</span><em>*numbers</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.range_str" title="Permalink to this definition">¶</a></dt>
 <dd><p>Given a list containing lists of numbers, returns a formatted string.:</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">range_str</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
@@ -1029,14 +1190,18 @@ expected Exception and (optionally) error message.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.run_test">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">run_test</code><span class="sig-paren">(</span><em>module</em>, <em>verbosity=1</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#run_test"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.run_test" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">run_test</code><span class="sig-paren">(</span><em>module</em>, <em>verbosity=1</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.run_test" title="Permalink to this definition">¶</a></dt>
 <dd><p>Execute the tests in a <code class="docutils literal"><span class="pre">unittest</span></code> class.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.sec2str">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">sec2str</code><span class="sig-paren">(</span><em>t</em>, <em>pretty=True</em>, <em>shortname=False</em>, <em>microseconds=None</em>, <em>decimals=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#sec2str"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.sec2str" title="Permalink to this definition">¶</a></dt>
-<dd><p>Convert a float representing seconds to string.</p>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">sec2str</code><span class="sig-paren">(</span><em>t</em>, <em>pretty=True</em>, <em>shortname=False</em>, <em>microseconds=None</em>, <em>decimals=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.sec2str" title="Permalink to this definition">¶</a></dt>
+<dd><blockquote>
+<div>This function is <strong>deprecated</strong> - use <cite>seconds_to_string</cite>. It has a filthy bug
+whereby microseconds with leading zeroes come out wrong. For example,
+6.041 seconds is returned as 6.41.</div></blockquote>
+<p>Convert a float representing seconds to string.</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">)</span>
 <span class="go">&#39;1 hours, 23 minutes, 20 seconds&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">shortname</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1056,30 +1221,35 @@ expected Exception and (optionally) error message.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.helpers.seconds_to_string">
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">seconds_to_string</code><span class="sig-paren">(</span><em>seconds</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.seconds_to_string" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.helpers.str_plural">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_plural</code><span class="sig-paren">(</span><em>word</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#str_plural"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.str_plural" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_plural</code><span class="sig-paren">(</span><em>word</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.str_plural" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.str_random">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_random</code><span class="sig-paren">(</span><em>min_length=5</em>, <em>max_length=12</em>, <em>lowercase=False</em>, <em>prefix=''</em>, <em>suffix=''</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#str_random"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.str_random" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_random</code><span class="sig-paren">(</span><em>min_length=5</em>, <em>max_length=12</em>, <em>lowercase=False</em>, <em>prefix=''</em>, <em>suffix=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.str_random" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.str_safe">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_safe</code><span class="sig-paren">(</span><em>text</em>, <em>replace='_'</em>, <em>allow='_.'</em>, <em>scandinavian=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#str_safe"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.str_safe" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return string with all evil characters removed. Allows <a href="#id5"><span class="problematic" id="id6">azAZ_</span></a>.09</p>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">str_safe</code><span class="sig-paren">(</span><em>text</em>, <em>replace='_'</em>, <em>allow='_.'</em>, <em>scandinavian=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.str_safe" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return string with all evil characters removed. Allows <a href="#id7"><span class="problematic" id="id8">azAZ_</span></a>.09</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.strip_silly">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">strip_silly</code><span class="sig-paren">(</span><em>text</em>, <em>scandinavian=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#strip_silly"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.strip_silly" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">strip_silly</code><span class="sig-paren">(</span><em>text</em>, <em>scandinavian=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.strip_silly" title="Permalink to this definition">¶</a></dt>
 <dd><p>Return string with all none-English letters removed.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.subprocess">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">subprocess</code><span class="sig-paren">(</span><em>cmd</em>, <em>shell=False</em>, <em>communicate=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#subprocess"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.subprocess" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">subprocess</code><span class="sig-paren">(</span><em>cmd</em>, <em>shell=False</em>, <em>communicate=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.subprocess" title="Permalink to this definition">¶</a></dt>
 <dd><p>Helper function to call <code class="docutils literal"><span class="pre">subprocess</span></code>, with the proper arguments set to
 avoid having a command window pop up when called from inside Maya or
 similar. If <code class="docutils literal"><span class="pre">communicate</span></code> is True, returns the process instance, stdin
@@ -1088,7 +1258,7 @@ and stdout. Otheriwse, returns only the process.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.time_ago">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">time_ago</code><span class="sig-paren">(</span><em>when</em>, <em>suffix='ago'</em>, <em>shitFuck_on_one=True</em>, <em>now=None</em>, <em>show_hours_today=''</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#time_ago"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.time_ago" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">time_ago</code><span class="sig-paren">(</span><em>when</em>, <em>suffix='ago'</em>, <em>shitFuck_on_one=True</em>, <em>now=None</em>, <em>show_hours_today=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.time_ago" title="Permalink to this definition">¶</a></dt>
 <dd><p>Get a datetime object or an Epoch timestamp and return a
 pretty string like <em>‘an hour ago’, ‘Yesterday’, ‘3 months ago’,
 ‘just now’</em>, etc</p>
@@ -1097,18 +1267,18 @@ pretty string like <em>‘an hour ago’, ‘Yesterday’, ‘3 months ago’,
 
 <dl class="function">
 <dt id="qshot.lib.helpers.time_pretty">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">time_pretty</code><span class="sig-paren">(</span><em>delta</em>, <em>shortnames=False</em>, <em>h=True</em>, <em>m=True</em>, <em>s=True</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#time_pretty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.time_pretty" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">time_pretty</code><span class="sig-paren">(</span><em>delta</em>, <em>shortnames=False</em>, <em>h=True</em>, <em>m=True</em>, <em>s=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.time_pretty" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns a <code class="docutils literal"><span class="pre">datetime.timedelta</span></code> as days, hours, minutes, seconds.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.unicode_hack">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">unicode_hack</code><span class="sig-paren">(</span><em>text</em>, <em>replace='#'</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#unicode_hack"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.unicode_hack" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">unicode_hack</code><span class="sig-paren">(</span><em>text</em>, <em>replace='#'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.unicode_hack" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.wordwrap">
-<code class="descclassname">qshot.lib.helpers.</code><code class="descname">wordwrap</code><span class="sig-paren">(</span><em>text</em>, <em>width=79</em>, <em>remove_existing_breaks=False</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/helpers.html#wordwrap"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.helpers.wordwrap" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.helpers.</code><code class="descname">wordwrap</code><span class="sig-paren">(</span><em>text</em>, <em>width=79</em>, <em>remove_existing_breaks=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.wordwrap" title="Permalink to this definition">¶</a></dt>
 <dd><blockquote>
 <div>A word-wrap function that preserves existing line breaks and most spaces in
 the text. Expects that existing line breaks are posix newlines (</div></blockquote>
@@ -1122,12 +1292,12 @@ the text. Expects that existing line breaks are posix newlines (</div></blockquo
 <span id="image"></span><h2>image<a class="headerlink" href="#module-qshot.lib.image" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.lib.image.batch_convert">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">batch_convert</code><span class="sig-paren">(</span><em>sourcedir</em>, <em>destdir</em>, <em>resize=None</em>, <em>prnt=2</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/image.html#batch_convert"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.image.batch_convert" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.image.</code><code class="descname">batch_convert</code><span class="sig-paren">(</span><em>sourcedir</em>, <em>destdir</em>, <em>resize=None</em>, <em>prnt=2</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.batch_convert" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.image.convert">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">convert</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>define=''</em>, <em>resize=None</em>, <em>flagstring=''</em>, <em>prnt=True</em>, <em>overwrite=False</em>, <em>overwrite_older=True</em>, <em>errors='strict'</em>, <em>mogrify=False</em>, <em>all_layers=False</em>, <em>**flags</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/image.html#convert"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.image.convert" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.image.</code><code class="descname">convert</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>define=''</em>, <em>resize=None</em>, <em>flagstring=''</em>, <em>prnt=True</em>, <em>overwrite=False</em>, <em>overwrite_older=True</em>, <em>errors='strict'</em>, <em>mogrify=False</em>, <em>all_layers=False</em>, <em>**flags</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.convert" title="Permalink to this definition">¶</a></dt>
 <dd><p>ImageMagick front end</p>
 <ul>
 <li><p class="first"><strong>resize</strong></p>
@@ -1144,13 +1314,13 @@ at least on Linux.</p>
 
 <dl class="function">
 <dt id="qshot.lib.image.identify">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">identify</code><span class="sig-paren">(</span><em>img</em>, <em>errors='strict'</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/image.html#identify"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.image.identify" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.image.</code><code class="descname">identify</code><span class="sig-paren">(</span><em>img</em>, <em>errors='strict'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.identify" title="Permalink to this definition">¶</a></dt>
 <dd><p><a class="reference external" href="http://www.imagemagick.org/script/identify.php">http://www.imagemagick.org/script/identify.php</a></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.image.immagick_convert">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">immagick_convert</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/image.html#immagick_convert"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.image.immagick_convert" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.image.</code><code class="descname">immagick_convert</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.immagick_convert" title="Permalink to this definition">¶</a></dt>
 <dd><p>Decorator for converting images to temporary png file.</p>
 <p>This uses ImageMagick to convert formats that PIL has trouble with - such as
 tif, dpx and exr before they’re processed by PIL. The temporary file is
@@ -1165,20 +1335,93 @@ pil.</p>
 
 <dl class="function">
 <dt id="qshot.lib.image.pil_resize">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">pil_resize</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/image.html#pil_resize"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.image.pil_resize" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.image.</code><code class="descname">pil_resize</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.pil_resize" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.lib.qrender_util">
+<span id="qrender-util"></span><h2>qrender_util<a class="headerlink" href="#module-qshot.lib.qrender_util" title="Permalink to this headline">¶</a></h2>
+<p>Various utility functions for submitting renders. Note that more such
+functions are available in <code class="xref py py-mod docutils literal"><span class="pre">renderargs</span></code></p>
+<dl class="function">
+<dt id="qshot.lib.qrender_util.extract_sys_argv">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">extract_sys_argv</code><span class="sig-paren">(</span><em>lst</em>, <em>dct</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dirt ugly hack to extract keyword arguments from commandline call.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
+</pre></div>
+</div>
+<p>{‘arg1’: ‘val1’, ‘arg2’: ‘val2’}</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qrender_util.get_reservations">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">get_reservations</code><span class="sig-paren">(</span><em>project=''</em>, <em>reservations=None</em>, <em>**args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.get_reservations" title="Permalink to this definition">¶</a></dt>
+<dd><p>Project specific overrides for Knerten and Jotun. <strong>DEPRECATEd</strong>.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qrender_util.notes">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">notes</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>cmd=''</em>, <em>notes=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.notes" title="Permalink to this definition">¶</a></dt>
+<dd><p>Append source and output paths to the notes. Just to make the Qube properties
+panel easier to use. <strong>DEPRECATEd</strong>.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qrender_util.pad">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">pad</code><span class="sig-paren">(</span><em>num</em>, <em>pad=4</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.pad" title="Permalink to this definition">¶</a></dt>
+<dd><p>Pads given number (int, float or str). Returns <code class="docutils literal"><span class="pre">str</span></code>. Uses first
+digit when given a range string.:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="s1">&#39;1-22&#39;</span><span class="p">)</span>
+<span class="go">&#39;0001&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">&#39;0001&#39;</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qrender_util.refresh">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">refresh</code><span class="sig-paren">(</span><em>*modules</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.refresh" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reloads <code class="docutils literal"><span class="pre">modules</span></code> and calls the <code class="docutils literal"><span class="pre">refresh</span></code> function on each one.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qrender_util.splitrange">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">splitrange</code><span class="sig-paren">(</span><em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.splitrange" title="Permalink to this definition">¶</a></dt>
+<dd><p>Split a frame range string into separate numbers.:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">splitrange</span><span class="p">(</span><span class="s1">&#39;8-2&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>[8, 2]
+&gt;&gt;&gt; splitrange(‘8-12, 18-19, 20’)
+[8, 12, 18, 19, 20]</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qrender_util.to_unc">
+<code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">to_unc</code><span class="sig-paren">(</span><em>pth</em>, <em>drivemap=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.to_unc" title="Permalink to this definition">¶</a></dt>
+<dd><blockquote>
+<div>Replaces drive letters in given path with corresponding unc path on Windows.</div></blockquote>
+<p>Uses <a href="#id1"><span class="problematic" id="id2">``</span></a>config.drivemap` if no mapping passed.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;p:&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server/projects&#39;</span><span class="p">})</span>
+<span class="go">\server\projects\myProject</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;P&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server\projects&#39;</span><span class="p">})</span>
+<span class="go">\server\projects\myProject</span>
+</pre></div>
+</div>
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.lib.timedate">
 <span id="timedate"></span><h2>timedate<a class="headerlink" href="#module-qshot.lib.timedate" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.lib.timedate.datetime_to_epoch">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">datetime_to_epoch</code><span class="sig-paren">(</span><em>datetime_</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#datetime_to_epoch"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.datetime_to_epoch" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">datetime_to_epoch</code><span class="sig-paren">(</span><em>datetime_</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.datetime_to_epoch" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.epoch_to_datetime">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">epoch_to_datetime</code><span class="sig-paren">(</span><em>epoch</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#epoch_to_datetime"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.epoch_to_datetime" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">epoch_to_datetime</code><span class="sig-paren">(</span><em>epoch</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.epoch_to_datetime" title="Permalink to this definition">¶</a></dt>
 <dd><div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">epoch</span> <span class="o">=</span> <span class="mf">1366972117.4811699</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">struct</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">struct</span>
@@ -1186,7 +1429,7 @@ pil.</p>
 </div>
 <p>time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)
 …
-&gt;&gt;&gt; dt.datetime.combine(dt.datetime(<a href="#id1"><span class="problematic" id="id2">*</span></a>struct[0:3]), dt.time(<a href="#id3"><span class="problematic" id="id4">*</span></a>struct[3:7]))
+&gt;&gt;&gt; dt.datetime.combine(dt.datetime(<a href="#id3"><span class="problematic" id="id4">*</span></a>struct[0:3]), dt.time(<a href="#id5"><span class="problematic" id="id6">*</span></a>struct[3:7]))
 datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
 …
 &gt;&gt;&gt; dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds
@@ -1198,7 +1441,7 @@ datetime.datetime(2013, 4, 26, 12, 28, 37, 4)</p>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.get_dates">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_dates</code><span class="sig-paren">(</span><em>files=None</em>, <em>epochs=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#get_dates"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.get_dates" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_dates</code><span class="sig-paren">(</span><em>files=None</em>, <em>epochs=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.get_dates" title="Permalink to this definition">¶</a></dt>
 <dd><div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="n">get_dates</span><span class="p">([</span><span class="s1">&#39;imseq.py&#39;</span><span class="p">,</span> <span class="s1">&#39;qpath.py&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
@@ -1222,39 +1465,39 @@ as returned by <code class="docutils literal"><span class="pre">os.path.getmtime
 
 <dl class="function">
 <dt id="qshot.lib.timedate.get_days_in_month">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_days_in_month</code><span class="sig-paren">(</span><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#get_days_in_month"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.get_days_in_month" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_days_in_month</code><span class="sig-paren">(</span><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.get_days_in_month" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.get_days_in_week">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#get_days_in_week"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.get_days_in_week" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.get_days_in_week" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns the first and last dt.date in week. Use <code class="docutils literal"><span class="pre">offset</span></code> to get week
 relative to the current one. Default is current week.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.is_last_week">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">is_last_week</code><span class="sig-paren">(</span><em>day</em>, <em>today=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#is_last_week"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.is_last_week" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">is_last_week</code><span class="sig-paren">(</span><em>day</em>, <em>today=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.is_last_week" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.is_next_week">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">is_next_week</code><span class="sig-paren">(</span><em>day</em>, <em>today=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#is_next_week"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.is_next_week" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">is_next_week</code><span class="sig-paren">(</span><em>day</em>, <em>today=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.is_next_week" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.is_this_week">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">is_this_week</code><span class="sig-paren">(</span><em>day</em>, <em>today=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#is_this_week"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.is_this_week" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">is_this_week</code><span class="sig-paren">(</span><em>day</em>, <em>today=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.is_this_week" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.pretty_day">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">pretty_day</code><span class="sig-paren">(</span><em>day</em>, <em>h=False</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#pretty_day"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.pretty_day" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">pretty_day</code><span class="sig-paren">(</span><em>day</em>, <em>h=False</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.pretty_day" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.timedate.sec2str">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">sec2str</code><span class="sig-paren">(</span><em>t</em>, <em>pretty=True</em>, <em>shortname=False</em>, <em>microseconds=None</em>, <em>decimals=None</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#sec2str"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.sec2str" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">sec2str</code><span class="sig-paren">(</span><em>t</em>, <em>pretty=True</em>, <em>shortname=False</em>, <em>microseconds=None</em>, <em>decimals=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.sec2str" title="Permalink to this definition">¶</a></dt>
 <dd><p>Convert a float representing seconds to string.
 For example <code class="docutils literal"><span class="pre">'1</span> <span class="pre">hr,</span> <span class="pre">2</span> <span class="pre">min,</span> <span class="pre">3</span> <span class="pre">sec'</span></code> or <code class="docutils literal"><span class="pre">'01:02:03'</span></code>.</p>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">)</span>
@@ -1277,7 +1520,7 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 
 <dl class="function">
 <dt id="qshot.lib.timedate.time_ago">
-<code class="descclassname">qshot.lib.timedate.</code><code class="descname">time_ago</code><span class="sig-paren">(</span><em>when</em>, <em>shortnames=False</em>, <em>h=True</em>, <em>m=True</em>, <em>s=True</em>, <em>now=None</em>, <em>suffix_past='ago'</em>, <em>suffix_future='from now'</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/timedate.html#time_ago"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.timedate.time_ago" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">time_ago</code><span class="sig-paren">(</span><em>when</em>, <em>shortnames=False</em>, <em>h=True</em>, <em>m=True</em>, <em>s=True</em>, <em>now=None</em>, <em>suffix_past='ago'</em>, <em>suffix_future='from now'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.time_ago" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns a <code class="docutils literal"><span class="pre">datetime.timedelta</span></code> as days, hours, minutes, seconds.</p>
 </dd></dl>
 
@@ -1286,7 +1529,7 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 <span id="video"></span><h2>video<a class="headerlink" href="#module-qshot.lib.video" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.lib.video.MediaInfo">
-<em class="property">class </em><code class="descclassname">qshot.lib.video.</code><code class="descname">MediaInfo</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/video.html#MediaInfo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.video.MediaInfo" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.lib.video.</code><code class="descname">MediaInfo</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.video.MediaInfo" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
 <p>Returns dict of info about video file.</p>
 <p>Requires <code class="docutils literal"><span class="pre">mediainfo</span></code>. <a class="reference external" href="http://mediainfo.sourceforge.net/en/Download">http://mediainfo.sourceforge.net/en/Download</a></p>
@@ -1318,34 +1561,34 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 </ul>
 <dl class="method">
 <dt id="qshot.lib.video.MediaInfo.iterkeys">
-<code class="descname">iterkeys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/video.html#MediaInfo.iterkeys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.video.MediaInfo.iterkeys" title="Permalink to this definition">¶</a></dt>
+<code class="descname">iterkeys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.video.MediaInfo.iterkeys" title="Permalink to this definition">¶</a></dt>
 <dd><p>An iterator over sorted keys.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.video.MediaInfo.pprint">
-<code class="descname">pprint</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/video.html#MediaInfo.pprint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.video.MediaInfo.pprint" title="Permalink to this definition">¶</a></dt>
+<code class="descname">pprint</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.video.MediaInfo.pprint" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.video.bitrate_to_float">
-<code class="descclassname">qshot.lib.video.</code><code class="descname">bitrate_to_float</code><span class="sig-paren">(</span><em>dct</em>, <em>key</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/video.html#bitrate_to_float"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.video.bitrate_to_float" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.video.</code><code class="descname">bitrate_to_float</code><span class="sig-paren">(</span><em>dct</em>, <em>key</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.video.bitrate_to_float" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.video.create_video_thumbnail">
-<code class="descclassname">qshot.lib.video.</code><code class="descname">create_video_thumbnail</code><span class="sig-paren">(</span><em>video</em>, <em>imagePath=None</em>, <em>imageFileName=None</em>, <em>appendDate_created=False</em>, <em>appendDate_now=False</em>, <em>overwrite=False</em>, <em>timecode='00:00:01'</em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/qshot/lib/video.html#create_video_thumbnail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.video.create_video_thumbnail" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.video.</code><code class="descname">create_video_thumbnail</code><span class="sig-paren">(</span><em>video</em>, <em>imagePath=None</em>, <em>imageFileName=None</em>, <em>appendDate_created=False</em>, <em>appendDate_now=False</em>, <em>overwrite=False</em>, <em>timecode='00:00:01'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.video.create_video_thumbnail" title="Permalink to this definition">¶</a></dt>
 <dd><p>Builds and executes ffmpeg command to make single png file from an avi or mov file.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>video</strong> (<a class="reference internal" href="qshot.api.html#qshot.api.entitylist.SequenceEntity.path" title="qshot.api.entitylist.SequenceEntity.path"><em>path</em></a>) – Path to video file to extract thumbnail for.</li>
-<li><strong>imagePath</strong> (<a class="reference internal" href="qshot.api.html#qshot.api.entitylist.SequenceEntity.path" title="qshot.api.entitylist.SequenceEntity.path"><em>path</em></a>) – Path to folder to save image in. Uses video file’s folder if None (default).</li>
-<li><strong>imageFileName</strong> (<a class="reference internal" href="#qshot.lib.helpers.TimeFloat.str" title="qshot.lib.helpers.TimeFloat.str"><em>str</em></a>) – Name of image that will be generated. Uses video file’s name if None (default).</li>
+<li><strong>video</strong> (<a class="reference internal" href="../../packages/api-main.html#qshot.api.entitylist.SequenceEntity.path" title="qshot.api.entitylist.SequenceEntity.path"><em>path</em></a>) – Path to video file to extract thumbnail for.</li>
+<li><strong>imagePath</strong> (<a class="reference internal" href="../../packages/api-main.html#qshot.api.entitylist.SequenceEntity.path" title="qshot.api.entitylist.SequenceEntity.path"><em>path</em></a>) – Path to folder to save image in. Uses video file’s folder if None (default).</li>
+<li><strong>imageFileName</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Name of image that will be generated. Uses video file’s name if None (default).</li>
 <li><strong>appendDate_created</strong> (<em>bool</em>) – Append video’s creation date to image file name. Default False.</li>
 <li><strong>appendDate_now</strong> (<em>bool</em>) – Append image creation date to image file name. Default False.</li>
 <li><strong>overwrite</strong> (<em>bool</em>) – Overwrite existing image file. Default False. Note that when using video’s
@@ -1389,7 +1632,7 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
         <a href="qshot.lib.qpath.html" class="btn btn-neutral float-right" title="qshot.lib.qpath" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="../../api-util.html" class="btn btn-neutral" title="API - Util" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="_commands.html" class="btn btn-neutral" title="Commands" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   

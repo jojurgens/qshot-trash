@@ -89,19 +89,13 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tuts.html">Tutorials</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">API and cock</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_misc.html">Stuff</a></li>
 </ul>
 
             
@@ -266,7 +260,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <span id="commands"></span><h2>commands<a class="headerlink" href="#module-qshot.programs.dragon.commands" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.ApproveShoot">
-<em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">ApproveShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">ApproveShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.ApproveShoot.main">
@@ -277,7 +271,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.FinishShoot">
-<em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">FinishShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">FinishShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.FinishShoot.create_task">
@@ -291,7 +285,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 
 <dl class="attribute">
 <dt id="qshot.programs.dragon.commands.FinishShoot.messages">
-<code class="descname">messages</code><em class="property"> = {'conform_error': {'message': &quot;&lt;h3&gt;Conform&lt;/h3&gt;&lt;p&gt;It looks like %i take%s %s not been conformed.&lt;br&gt;&lt;br&gt;You can ignore this message if you know for a fact that everything&lt;br&gt;has been conformed, and you're certain that Qshot is wrong about this.&lt;br&gt;&lt;br&gt;Do you want to finish the shoot without conforming?&quot;, 'title': 'Conform'}, 'finish_shoot': {'message': '&lt;h3&gt;Finish Shoot:&lt;/h3&gt;&lt;p&gt;Do you want to finish shooting {shotname}? This will set the Shoot task to final on the shot, and set all takes (except omitted ones) to Final.&lt;br&gt;&lt;br&gt;Please note that the takes will be sent to denoise immediately, so making any further changes to this shot must be avoided', 'title': 'Finish Shoot'}, 'done': {'message': 'Finished shoot on {shotname}, and submitted move/denoise jobs {job_ids}', 'title': 'Done'}, 'done_but_qube_failed': {'message': 'Finished shoot on {shotname}, but failed to submit move/denoise jobs.&lt;br&gt;&lt;br&gt;{error}', 'title': 'Done'}, 'take_status': {'message': &quot;&lt;h3&gt;Take Status:&lt;/h3&gt;&lt;p&gt;Take '{takename}' has {status} but has {length} frames.&lt;br&gt;Do you want to set its status to 'Shoot Done'?&quot;, 'title': 'Take status'}}</em><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.messages" title="Permalink to this definition">¶</a></dt>
+<code class="descname">messages</code><em class="property"> = {'take_status': {'message': &quot;&lt;h3&gt;Take Status:&lt;/h3&gt;&lt;p&gt;Take '{takename}' has {status} but has {length} frames.&lt;br&gt;Do you want to set its status to 'Shoot Done'?&quot;, 'title': 'Take status'}, 'done_but_qube_failed': {'message': 'Finished shoot on {shotname}, but failed to submit move/denoise jobs.&lt;br&gt;&lt;br&gt;{error}', 'title': 'Done'}, 'submit_denoise': {'message': 'Submitting denoise jobs to Qube. Please wait....', 'title': 'Submit to Qube'}, 'conform_error': {'message': &quot;&lt;h3&gt;Conform&lt;/h3&gt;&lt;p&gt;It looks like %i take%s %s not been conformed.&lt;br&gt;&lt;br&gt;You can ignore this message if you know for a fact that everything&lt;br&gt;has been conformed, and you're certain that Qshot is wrong about this.&lt;br&gt;&lt;br&gt;Do you want to finish the shoot without conforming?&quot;, 'title': 'Conform'}, 'done': {'message': 'Finished shoot on {shotname}, and submitted move/denoise jobs {job_ids}', 'title': 'Done'}, 'finish_shoot': {'message': '&lt;h3&gt;Finish Shoot:&lt;/h3&gt;&lt;p&gt;Do you want to finish shooting {shotname}? This will set the Shoot task to final on the shot, and set all takes (except omitted ones) to Final.&lt;br&gt;&lt;br&gt;Please note that the takes will be sent to denoise immediately, so making any further changes to this shot must be avoided', 'title': 'Finish Shoot'}}</em><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.messages" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">

@@ -36,6 +36,7 @@
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
     <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
+        <link rel="up" title="Tutorials" href="../toc_tuts.html"/>
         <link rel="next" title="Database Model Classes" href="model.html"/>
         <link rel="prev" title="Api Tutorial" href="api.html"/> 
 
@@ -91,81 +92,79 @@
             
             
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Database Model</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#introduction">Introduction</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#using-sqllite-for-testing">Using SqlLite for testing</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_tuts.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Database Model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#introduction">Introduction</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#using-sqllite-for-testing">Using SqlLite for testing</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#sqlalchemy-introduction">SqlAlchemy Introduction</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#qshot-sqlalchemy-differences">Qshot/SqlAlchemy differences</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#database-tables">Database tables</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sessions">Sessions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sqlalchemy-introduction">SqlAlchemy Introduction</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#qshot-sqlalchemy-differences">Qshot/SqlAlchemy differences</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#database-tables">Database tables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sessions">Sessions</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#using-the-model">Using the model</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#creating-records">Creating Records</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#step-by-step">Step by step</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#using-the-model">Using the model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#creating-records">Creating Records</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#step-by-step">Step by step</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#relationships">Relationships</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#complete-example">Complete example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#relationships">Relationships</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#complete-example">Complete example</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#querying">Querying</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#and-or">And/or</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#common-filter-operators">Common Filter Operators</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#relational-queries">Relational queries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#session-query-methods">Session query methods</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#lazy-loading">Lazy loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#querying">Querying</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#and-or">And/or</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#common-filter-operators">Common Filter Operators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#relational-queries">Relational queries</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#session-query-methods">Session query methods</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lazy-loading">Lazy loading</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#sqlalchemy">SqlAlchemy</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#creating-data">Creating Data</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#creating-tables">Creating Tables</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id1">Relationships</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sqlalchemy">SqlAlchemy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#creating-data">Creating Data</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#creating-tables">Creating Tables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id1">Relationships</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#session-state">Session state</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#session-state">Session state</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#sqlalchemy-without-qshot">SqlAlchemy without Qshot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#advanced">Advanced</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#introspection">Introspection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#precommit">Precommit</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#threading">Threading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sqlalchemy-without-qshot">SqlAlchemy without Qshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#advanced">Advanced</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#introspection">Introspection</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#precommit">Precommit</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#threading">Threading</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#api">Api</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id2">Creating records</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#searching">Searching</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#basic-use">Basic use:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#filter-syntax">Filter syntax</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#api">Api</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id2">Creating records</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#searching">Searching</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#basic-use">Basic use:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#filter-syntax">Filter syntax</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="truckertexas.html">Tripletex</a></li>
+</ul>
+</li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">API and cock</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_misc.html">Stuff</a></li>
 </ul>
 
             
@@ -209,6 +208,8 @@
   <ul class="wy-breadcrumbs">
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../toc_tuts.html">Tutorials</a> &raquo;</li>
         
       <li>Database Model</li>
     
@@ -310,14 +311,12 @@
 <p>When using the model, by default, you are interacting directly with Qshot’s official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!</p>
 <p>The solution is to either have a local install of MySQL, and work with a mirror of the Qshot database, or to simply use an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.</p>
 <p>Whereas a local MySQL setup will let you interact with all the data that exists in Qshot, every time you run a script while using SqLite, it starts with an empty database. It only exists in memory, and disappears into the ether, never to be seen again, the moment the script finishes.</p>
-<p>To switch from MySQL to SqLite, simply change the standard import statement</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.sql.model</span>
+<p>To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot</span>
+<span class="n">qshot</span><span class="o">.</span><span class="n">database_config</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">sqlite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>to</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.sql.model_sqlite</span>
-</pre></div>
-</div>
+<p>To use a local version of the MySql database, hack the <code class="docutils literal"><span class="pre">_qshot_bootstrap.DatabaseConfig</span></code> class.</p>
 </div>
 </div>
 <div class="section" id="sqlalchemy-introduction">

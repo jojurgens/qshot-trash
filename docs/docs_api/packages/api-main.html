@@ -1,0 +1,1487 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Api Main &mdash; Qshot 3.0-beta30 documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
+        <link rel="up" title="API and cock" href="../toc_api.html"/>
+        <link rel="next" title="API Entity Types" href="api-entities.html"/>
+        <link rel="prev" title="API and cock" href="../toc_api.html"/> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tuts.html">Tutorials</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">API and cock</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Api Main</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.cache">cache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.db">db</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.entitylist">entitylist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.entitylist_base">entitylist_base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fetch">fetch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.find">find</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.query">query</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#query-condition">query_condition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.query_custom">query_custom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.query_helpers">query_helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.requests">requests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api-entities.html">API Entity Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-util.html">API Util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html">qshot.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.core.html#other-apps">Other Apps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_misc.html">Stuff</a></li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../toc_api.html">API and cock</a> &raquo;</li>
+        
+      <li>Api Main</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/packages/api-main.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="module-qshot.api.__init__">
+<span id="api-main"></span><h1>Api Main<a class="headerlink" href="#module-qshot.api.__init__" title="Permalink to this headline">¶</a></h1>
+<p><strong>Modules:</strong></p>
+<div class="toctree-wrapper compound">
+</div>
+<div class="section" id="module-qshot.api.cache">
+<span id="cache"></span><h2>cache<a class="headerlink" href="#module-qshot.api.cache" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.api.cache.CachedEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.cache.</code><code class="descname">CachedEntity</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.CachedEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../individual_modules/packages/qshot.lib.html#qshot.lib.dicts.BasicDict" title="qshot.lib.dicts.BasicDict"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.BasicDict</span></code></a></p>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.cache.ProjectCache">
+<em class="property">class </em><code class="descclassname">qshot.api.cache.</code><code class="descname">ProjectCache</code><a class="headerlink" href="#qshot.api.cache.ProjectCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.cache.ProjectCache.active_projects">
+<code class="descname">active_projects</code><em class="property"> = None</em><a class="headerlink" href="#qshot.api.cache.ProjectCache.active_projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.cache.ProjectCache.count">
+<code class="descname">count</code><span class="sig-paren">(</span><em>entity_type</em>, <em>refresh=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ProjectCache.count" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.cache.ProjectCache.count_users">
+<code class="descname">count_users</code><span class="sig-paren">(</span><em>refresh=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ProjectCache.count_users" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.ProjectCache.get">
+<em class="property">classmethod </em><code class="descname">get</code><span class="sig-paren">(</span><em>code_or_id</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ProjectCache.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.ProjectCache.get_active_projects">
+<em class="property">classmethod </em><code class="descname">get_active_projects</code><span class="sig-paren">(</span><em>refresh=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ProjectCache.get_active_projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.ProjectCache.get_active_projects_with_tasks">
+<em class="property">classmethod </em><code class="descname">get_active_projects_with_tasks</code><span class="sig-paren">(</span><em>refresh=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ProjectCache.get_active_projects_with_tasks" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns main columns for active projects that have tasks</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.cache.ProjectCache.project_config">
+<code class="descname">project_config</code><a class="headerlink" href="#qshot.api.cache.ProjectCache.project_config" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.cache.ProjectCache.projects">
+<code class="descname">projects</code><em class="property"> = {}</em><a class="headerlink" href="#qshot.api.cache.ProjectCache.projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.cache.ProjectCache.projects_by_id">
+<code class="descname">projects_by_id</code><em class="property"> = {}</em><a class="headerlink" href="#qshot.api.cache.ProjectCache.projects_by_id" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.cache.SequenceCache">
+<em class="property">class </em><code class="descclassname">qshot.api.cache.</code><code class="descname">SequenceCache</code><a class="headerlink" href="#qshot.api.cache.SequenceCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="method">
+<dt id="qshot.api.cache.SequenceCache.clear">
+<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.SequenceCache.clear" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.SequenceCache.in_project">
+<em class="property">classmethod </em><code class="descname">in_project</code><span class="sig-paren">(</span><em>class_</em>, <em>project_id=None</em>, <em>scoped_session=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.SequenceCache.in_project" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.cache.ShotCache">
+<em class="property">class </em><code class="descclassname">qshot.api.cache.</code><code class="descname">ShotCache</code><a class="headerlink" href="#qshot.api.cache.ShotCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="method">
+<dt id="qshot.api.cache.ShotCache.clear">
+<code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ShotCache.clear" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.ShotCache.in_project">
+<em class="property">classmethod </em><code class="descname">in_project</code><span class="sig-paren">(</span><em>class_</em>, <em>project_id=None</em>, <em>sequence_id=None</em>, <em>scoped_session=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.ShotCache.in_project" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.cache.TagCache">
+<em class="property">class </em><code class="descclassname">qshot.api.cache.</code><code class="descname">TagCache</code><a class="headerlink" href="#qshot.api.cache.TagCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="classmethod">
+<dt id="qshot.api.cache.TagCache.add">
+<em class="property">classmethod </em><code class="descname">add</code><span class="sig-paren">(</span><em>class_</em>, <em>entity_type</em>, <em>project_id</em>, <em>tags</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.TagCache.add" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.TagCache.clear">
+<em class="property">classmethod </em><code class="descname">clear</code><span class="sig-paren">(</span><em>class_</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.TagCache.clear" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.TagCache.get">
+<em class="property">classmethod </em><code class="descname">get</code><span class="sig-paren">(</span><em>class_</em>, <em>entity_type</em>, <em>project_id</em>, <em>refresh=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.TagCache.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.TagCache.get_tags">
+<em class="property">classmethod </em><code class="descname">get_tags</code><span class="sig-paren">(</span><em>class_</em>, <em>entity_type</em>, <em>project_id</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.TagCache.get_tags" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.cache.TagCache.insert">
+<em class="property">classmethod </em><code class="descname">insert</code><span class="sig-paren">(</span><em>class_</em>, <em>entity_type</em>, <em>project_id</em>, <em>values</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.TagCache.insert" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.cache.GigaCache">
+<em class="property">class </em><code class="descclassname">qshot.api.cache.</code><code class="descname">GigaCache</code><a class="headerlink" href="#qshot.api.cache.GigaCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="classmethod">
+<dt id="qshot.api.cache.GigaCache.get_columnvalues">
+<em class="property">classmethod </em><code class="descname">get_columnvalues</code><span class="sig-paren">(</span><em>entity_type</em>, <em>column</em>, <em>project_id=None</em>, <em>extra_key=None</em>, <em>key=None</em>, <em>case_sensitive=False</em>, <em>refresh=False</em>, <em>scoped_session=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.cache.GigaCache.get_columnvalues" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get a list of all values on given column in given project.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">GigaCache</span><span class="o">.</span><span class="n">get_columnvalues</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="s1">&#39;type&#39;</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="go">[Char&#39;, Prop&#39;, Set&#39;, Vehicle&#39;]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.db">
+<span id="db"></span><h2>db<a class="headerlink" href="#module-qshot.api.db" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.api.db.ConnectionWrapper">
+<em class="property">class </em><code class="descclassname">qshot.api.db.</code><code class="descname">ConnectionWrapper</code><span class="sig-paren">(</span><em>connection=None</em>, <em>session=None</em>, <em>_timing=None</em>, <em>auto_close=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.ConnectionWrapper" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<p>Execute a query using standard SQL instead of SqlAlchemy.
+The query string is executed by compiling <code class="docutils literal"><span class="pre">self._queryset.query</span></code>
+to a SELECT statement.</p>
+<p>Result is a list of dicts.</p>
+<ul class="simple">
+<li><strong>expire</strong> (bool):
+If True, immediately delete session and do not store
+any SqlAlchemy objects in Entity object.</li>
+<li><strong>query_name</strong>:
+Used for debug and logging</li>
+<li><strong>session</strong>:
+Execute query on given session, rather than opening a new
+MySQLdb session. Note that the session will not be auto committed.</li>
+</ul>
+<dl class="method">
+<dt id="qshot.api.db.ConnectionWrapper.close">
+<code class="descname">close</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.ConnectionWrapper.close" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.db.ConnectionWrapper.commit">
+<code class="descname">commit</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.ConnectionWrapper.commit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.db.ConnectionWrapper.connect">
+<code class="descname">connect</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.ConnectionWrapper.connect" title="Permalink to this definition">¶</a></dt>
+<dd><p>Connecting with MySQLdb is slightly faster than using an SqlALchemy
+session. At least I think so</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.db.ConnectionWrapper.cursor">
+<code class="descname">cursor</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.ConnectionWrapper.cursor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.db.ConnectionWrapper.execute">
+<code class="descname">execute</code><span class="sig-paren">(</span><em>query=''</em>, <em>query_name=''</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.ConnectionWrapper.execute" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.db.batch_update">
+<code class="descclassname">qshot.api.db.</code><code class="descname">batch_update</code><span class="sig-paren">(</span><em>entity_type</em>, <em>changes</em>, <em>activity=None</em>, <em>declarative=True</em>, <em>events=None</em>, <em>callback=None</em>, <em>commit_for_real=None</em>, <em>batch_update_activity=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.batch_update" title="Permalink to this definition">¶</a></dt>
+<dd><p>Makes database updates to any number of entities of the same type.</p>
+<p>Changing relational columns has not been tested, and probably won’t work.</p>
+<p><code class="docutils literal"><span class="pre">commit_for_real</span></code> and <code class="docutils literal"><span class="pre">batch_update_activity</span></code> are temporary argument
+names (for debug purposes).</p>
+<blockquote>
+<div><blockquote>
+<div>The updates are done with SqlAlchemy, so that all relevant validators are
+run and EventLog records are created.</div></blockquote>
+<dl class="docutils">
+<dt>batch_update(‘Shot’, [{‘entity_type’: ‘Shot’, ‘id’: 1,</dt>
+<dd><blockquote class="first">
+<div><p>‘description’: ‘New description 1’},
+{‘entity_type’: ‘Shot’, ‘id’: 2,</p>
+<blockquote>
+<div>‘description’: ‘New description 2’}],</div></blockquote>
+</div></blockquote>
+<dl class="docutils">
+<dt>activity = {‘group’:’update_desciption’,</dt>
+<dd>‘projectname’: ‘my_movie’,
+‘text’: ‘Updated descriptions on My Movie’,
+‘project_id’: 123},</dd>
+</dl>
+<p class="last">events = False,
+callback = &lt;function after_descriptions_changed at 0x02EFA470&gt;,
+commit_for_real = True)</p>
+</dd>
+</dl>
+</div></blockquote>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.db.batch_update2">
+<code class="descclassname">qshot.api.db.</code><code class="descname">batch_update2</code><span class="sig-paren">(</span><em>changes</em>, <em>activity=''</em>, <em>declarative=True</em>, <em>events=None</em>, <em>callback=None</em>, <em>commit_for_real=True</em>, <em>batch_update_activity=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.batch_update2" title="Permalink to this definition">¶</a></dt>
+<dd><p>Same as <code class="docutils literal"><span class="pre">batch_update()</span></code>, but can make changes to entities of different
+types in one go, rather than requiring entity type to be specified, as
+<code class="docutils literal"><span class="pre">batch_update()</span></code> does. These two functions will eventually be merged.</p>
+<p><code class="docutils literal"><span class="pre">changes</span></code> is list of dicts containing the updates to be made. For example:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">[{</span><span class="s1">&#39;entity_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Task&#39;</span><span class="p">,</span>
+  <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+      <span class="s1">&#39;status&#39;</span><span class="p">:</span> <span class="s1">&#39;ip&#39;</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">&#39;entity_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Task&#39;</span><span class="p">,</span>
+  <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+      <span class="s1">&#39;comment&#39;</span><span class="p">:</span> <span class="s1">&#39;hello&#39;</span><span class="p">,</span>
+      <span class="s1">&#39;status&#39;</span><span class="p">:</span> <span class="s1">&#39;wtg&#39;</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">&#39;entity_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Shot&#39;</span><span class="p">,</span>
+  <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">221</span><span class="p">,</span>
+      <span class="s1">&#39;cut_in&#39;</span><span class="p">:</span> <span class="mi">22</span><span class="p">}]</span>
+</pre></div>
+</div>
+<p>or simply a list of <code class="docutils literal"><span class="pre">[entity_type,</span> <span class="pre">id,</span> <span class="pre">key,</span> <span class="pre">value]</span></code> -
+for example:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">[[</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="mi">671</span><span class="p">,</span> <span class="s1">&#39;code&#39;</span><span class="p">,</span> <span class="s1">&#39;bunny&#39;</span><span class="p">],</span>
+ <span class="p">[</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="mi">672</span><span class="p">,</span> <span class="s1">&#39;code&#39;</span><span class="p">,</span> <span class="s1">&#39;squirrel&#39;</span><span class="p">],</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.db.connect">
+<code class="descclassname">qshot.api.db.</code><code class="descname">connect</code><span class="sig-paren">(</span><em>dictcursor=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.connect" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.db.execute">
+<code class="descclassname">qshot.api.db.</code><code class="descname">execute</code><span class="sig-paren">(</span><em>statement</em>, <em>query_name=''</em>, <em>connection=None</em>, <em>cursor=None</em>, <em>caller=''</em>, <em>commit=None</em>, <em>_kdowbfpo2bfol=False</em>, <em>inject=None</em>, <em>record_class=None</em>, <em>print_query=False</em>, <em>_PRINT_TIMING=False</em>, <em>scoped_session=None</em>, <em>timing=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.execute" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes SELECT, INSERT, or UPDATE statements.</p>
+<p>Returns…</p>
+<blockquote>
+<div><ul class="simple">
+<li>SELECT: List of dicts</li>
+<li>INSERT: Last row id</li>
+<li>UPDATE: Number of rows affected</li>
+</ul>
+</div></blockquote>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.db.set_value">
+<code class="descclassname">qshot.api.db.</code><code class="descname">set_value</code><span class="sig-paren">(</span><em>entity_type</em>, <em>ids</em>, <em>column</em>, <em>value</em>, <em>return_type</em>, <em>_secret_arg=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.db.set_value" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set a value on a record in the database. This is only for simple operations
+- for more complex updates involving multiple columns and entities, use <cite>batch_update2()</cite></p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>entity_type</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Shot, Asset, Task etc
+ids (int/list): A single database id or a lost of ids for records to update.
+column (string): Name of column to update.
+value (mixed): Value to save on <cite>column</cite> in database</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">set_value</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="mi">312</span><span class="p">,</span> <span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;ip&#39;</span><span class="p">)</span>
+<span class="n">set_value</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[</span><span class="mi">312</span><span class="p">,</span> <span class="mi">313</span><span class="p">,</span> <span class="mi">314</span><span class="p">],</span> <span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;ip&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.entitylist">
+<span id="entitylist"></span><h2>entitylist<a class="headerlink" href="#module-qshot.api.entitylist" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.api.entitylist.AssetEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">AssetEntity</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.AssetEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._TaskMixin</span></code>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._ShotParentMixin</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.AssetEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Asset'</em><a class="headerlink" href="#qshot.api.entitylist.AssetEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.AssetEntity.path">
+<code class="descname">path</code><a class="headerlink" href="#qshot.api.entitylist.AssetEntity.path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.AssetEntity.path_meta">
+<code class="descname">path_meta</code><a class="headerlink" href="#qshot.api.entitylist.AssetEntity.path_meta" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.AssetList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">AssetList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.AssetList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._TaskMixin</span></code>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._ShotParentMixin</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.AssetList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Asset'</em><a class="headerlink" href="#qshot.api.entitylist.AssetList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.ConfigEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">ConfigEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ConfigEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ConfigEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Config'</em><a class="headerlink" href="#qshot.api.entitylist.ConfigEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.ConfigList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">ConfigList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ConfigList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ConfigList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Config'</em><a class="headerlink" href="#qshot.api.entitylist.ConfigList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.GalleryEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">GalleryEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.GalleryEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.GalleryEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Assetfile'</em><a class="headerlink" href="#qshot.api.entitylist.GalleryEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.GalleryList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">GalleryList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.GalleryList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.GalleryList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Assetfile'</em><a class="headerlink" href="#qshot.api.entitylist.GalleryList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.MovieEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">MovieEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.MovieEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.MovieEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Movie'</em><a class="headerlink" href="#qshot.api.entitylist.MovieEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.MovieEntity.info">
+<code class="descname">info</code><a class="headerlink" href="#qshot.api.entitylist.MovieEntity.info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.MovieEntity.set_movie_info">
+<code class="descname">set_movie_info</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.MovieEntity.set_movie_info" title="Permalink to this definition">¶</a></dt>
+<dd><p>Uses MediaInfo to store various information about the movie. Equivalent
+to <code class="docutils literal"><span class="pre">api.movie.set_movie_info</span></code>.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.MovieEntity.size">
+<code class="descname">size</code><a class="headerlink" href="#qshot.api.entitylist.MovieEntity.size" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.MovieList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">MovieList</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.MovieList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.MovieList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Movie'</em><a class="headerlink" href="#qshot.api.entitylist.MovieList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.MovieList.set_movie_info">
+<code class="descname">set_movie_info</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.MovieList.set_movie_info" title="Permalink to this definition">¶</a></dt>
+<dd><p>Uses MediaInfo to store various information about the movies in list.
+Same as <code class="docutils literal"><span class="pre">api.movie.set_movie_info</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.NoteEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">NoteEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.NoteEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.NoteEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Note'</em><a class="headerlink" href="#qshot.api.entitylist.NoteEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.NoteList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">NoteList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.NoteList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.NoteList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Note'</em><a class="headerlink" href="#qshot.api.entitylist.NoteList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Just trying out</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.NoteList.fetch_replies">
+<code class="descname">fetch_replies</code><span class="sig-paren">(</span><em>connection=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.NoteList.fetch_replies" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.ProjectEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">ProjectEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ProjectEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ProjectEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Project'</em><a class="headerlink" href="#qshot.api.entitylist.ProjectEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ProjectEntity.get_steps">
+<code class="descname">get_steps</code><span class="sig-paren">(</span><em>entity_type</em>, <em>playable_only=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ProjectEntity.get_steps" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns a list of <code class="docutils literal"><span class="pre">config_tasks.Step</span></code> instances for the
+pipeline steps that are in use for given <code class="docutils literal"><span class="pre">entity_type</span></code> on this project.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">get_steps</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">)</span>
+<span class="go">[design, model, uv, shading, texture, rig, facerig, customrig, skin]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">api</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">get_steps</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">)</span>
+<span class="go">[setup, block, anim, light, vfx, comp]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.ProjectList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">ProjectList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ProjectList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ProjectList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Project'</em><a class="headerlink" href="#qshot.api.entitylist.ProjectList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.SequenceEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">SequenceEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.SequenceEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._TaskMixin</span></code>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._ShotParentMixin</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.SequenceEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Sequence'</em><a class="headerlink" href="#qshot.api.entitylist.SequenceEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.SequenceEntity.path">
+<code class="descname">path</code><a class="headerlink" href="#qshot.api.entitylist.SequenceEntity.path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.SequenceList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">SequenceList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.SequenceList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._TaskMixin</span></code>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._ShotParentMixin</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.SequenceList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Sequence'</em><a class="headerlink" href="#qshot.api.entitylist.SequenceList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.ShotEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">ShotEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._TaskMixin</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Shot'</em><a class="headerlink" href="#qshot.api.entitylist.ShotEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotEntity.get_task_by_status">
+<code class="descname">get_task_by_status</code><span class="sig-paren">(</span><em>status</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotEntity.get_task_by_status" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotEntity.get_task_by_step">
+<code class="descname">get_task_by_step</code><span class="sig-paren">(</span><em>step</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotEntity.get_task_by_step" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotEntity.sequence">
+<code class="descname">sequence</code><a class="headerlink" href="#qshot.api.entitylist.ShotEntity.sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotEntity.takes">
+<code class="descname">takes</code><a class="headerlink" href="#qshot.api.entitylist.ShotEntity.takes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.ShotList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">ShotList</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist._TaskMixin</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Shot'</em><a class="headerlink" href="#qshot.api.entitylist.ShotList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotList.fetch_master_versions">
+<code class="descname">fetch_master_versions</code><span class="sig-paren">(</span><em>step='date'</em>, <em>columns=None</em>, <em>inject=True</em>, <em>inject_thumbnail=False</em>, <em>caller=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotList.fetch_master_versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotList.fetch_movies">
+<code class="descname">fetch_movies</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotList.fetch_movies" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotList.fetch_sequences">
+<code class="descname">fetch_sequences</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotList.fetch_sequences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotList.fetch_takes">
+<code class="descname">fetch_takes</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotList.fetch_takes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.ShotList.fetch_versions">
+<code class="descname">fetch_versions</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.ShotList.fetch_versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotList.frames">
+<code class="descname">frames</code><a class="headerlink" href="#qshot.api.entitylist.ShotList.frames" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotList.movies">
+<code class="descname">movies</code><a class="headerlink" href="#qshot.api.entitylist.ShotList.movies" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotList.takes">
+<code class="descname">takes</code><a class="headerlink" href="#qshot.api.entitylist.ShotList.takes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.ShotList.versions">
+<code class="descname">versions</code><a class="headerlink" href="#qshot.api.entitylist.ShotList.versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.TakeEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">TakeEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TakeEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TakeEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Take'</em><a class="headerlink" href="#qshot.api.entitylist.TakeEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.TakeEntity.master_version">
+<code class="descname">master_version</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TakeEntity.master_version" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TakeEntity.versions">
+<code class="descname">versions</code><a class="headerlink" href="#qshot.api.entitylist.TakeEntity.versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.TakeList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">TakeList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TakeList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TakeList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Take'</em><a class="headerlink" href="#qshot.api.entitylist.TakeList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.TakeList.fetch_versions">
+<code class="descname">fetch_versions</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TakeList.fetch_versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TakeList.versions">
+<code class="descname">versions</code><a class="headerlink" href="#qshot.api.entitylist.TakeList.versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.TaskEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">TaskEntity</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TaskEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskEntity.asset">
+<code class="descname">asset</code><a class="headerlink" href="#qshot.api.entitylist.TaskEntity.asset" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskEntity.entity">
+<code class="descname">entity</code><a class="headerlink" href="#qshot.api.entitylist.TaskEntity.entity" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Task'</em><a class="headerlink" href="#qshot.api.entitylist.TaskEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskEntity.sequence">
+<code class="descname">sequence</code><a class="headerlink" href="#qshot.api.entitylist.TaskEntity.sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskEntity.shot">
+<code class="descname">shot</code><a class="headerlink" href="#qshot.api.entitylist.TaskEntity.shot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskEntity.users">
+<code class="descname">users</code><a class="headerlink" href="#qshot.api.entitylist.TaskEntity.users" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.TaskList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">TaskList</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TaskList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskList.assets">
+<code class="descname">assets</code><a class="headerlink" href="#qshot.api.entitylist.TaskList.assets" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Task'</em><a class="headerlink" href="#qshot.api.entitylist.TaskList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.TaskList.fetch">
+<code class="descname">fetch</code><span class="sig-paren">(</span><em>entity_type</em>, <em>relation_column=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TaskList.fetch" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.TaskList.get_step">
+<code class="descname">get_step</code><span class="sig-paren">(</span><em>step</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.TaskList.get_step" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskList.sequences">
+<code class="descname">sequences</code><a class="headerlink" href="#qshot.api.entitylist.TaskList.sequences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskList.shots">
+<code class="descname">shots</code><a class="headerlink" href="#qshot.api.entitylist.TaskList.shots" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.TaskList.users">
+<code class="descname">users</code><a class="headerlink" href="#qshot.api.entitylist.TaskList.users" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.UserEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">UserEntity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.UserEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.UserEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'User'</em><a class="headerlink" href="#qshot.api.entitylist.UserEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.UserList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">UserList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.UserList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.UserList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'User'</em><a class="headerlink" href="#qshot.api.entitylist.UserList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.VersionEntity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">VersionEntity</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionEntity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.Entity" title="qshot.api.entitylist_base.Entity"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.Entity</span></code></a></p>
+<dl class="method">
+<dt id="qshot.api.entitylist.VersionEntity.edit_info">
+<code class="descname">edit_info</code><span class="sig-paren">(</span><em>separator=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.edit_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.VersionEntity.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Version'</em><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.api.entitylist.VersionEntity.find">
+<em class="property">classmethod </em><code class="descname">find</code><span class="sig-paren">(</span><em>*args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.find" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.VersionEntity.path">
+<code class="descname">path</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.VersionEntity.sequence">
+<code class="descname">sequence</code><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.VersionEntity.shot">
+<code class="descname">shot</code><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.shot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist.VersionEntity.take">
+<code class="descname">take</code><a class="headerlink" href="#qshot.api.entitylist.VersionEntity.take" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist.VersionList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist.</code><code class="descname">VersionList</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.entitylist_base.EntityList" title="qshot.api.entitylist_base.EntityList"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base.EntityList</span></code></a></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist.VersionList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = 'Version'</em><a class="headerlink" href="#qshot.api.entitylist.VersionList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.VersionList.fetch_movies">
+<code class="descname">fetch_movies</code><span class="sig-paren">(</span><em>connection=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionList.fetch_movies" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.VersionList.fetch_shots">
+<code class="descname">fetch_shots</code><span class="sig-paren">(</span><em>connection=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionList.fetch_shots" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist.VersionList.fetch_shots2">
+<code class="descname">fetch_shots2</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.VersionList.fetch_shots2" title="Permalink to this definition">¶</a></dt>
+<dd><p>Refactoring fetch_shots() - this version takes the same arguments as
+api.find() does.</p>
+<p>Fetch the shots that are linked to versions in list. To fetch everything,
+simply use <cite>VersionList.shots</cite> or <cite>VersionEntity.shots</cite> - this method is
+only necessary if filters and columns and shit.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.entitylist.dict_to_entity">
+<code class="descclassname">qshot.api.entitylist.</code><code class="descname">dict_to_entity</code><span class="sig-paren">(</span><em>entity_type</em>, <em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist.dict_to_entity" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.entitylist_base">
+<span id="entitylist-base"></span><h2>entitylist_base<a class="headerlink" href="#module-qshot.api.entitylist_base" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.api.entitylist_base.Entity">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist_base.</code><code class="descname">Entity</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base._basebase</span></code></p>
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.add_tag">
+<code class="descname">add_tag</code><span class="sig-paren">(</span><em>tag</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.add_tag" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.commit">
+<code class="descname">commit</code><span class="sig-paren">(</span><em>events=None</em>, <em>callback=None</em>, <em>commit_for_real=True</em>, <em>batch_update_activity=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.commit" title="Permalink to this definition">¶</a></dt>
+<dd><p>Commits changes to <em>all</em> entities of all types, that have been modified with <code class="docutils literal"><span class="pre">setattr</span></code></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.copy">
+<code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.copy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.copy_data">
+<code class="descname">copy_data</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.copy_data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.extract">
+<code class="descname">extract</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.extract" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.get">
+<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=&lt;NULL&gt;</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.items">
+<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.items" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dict-like method. Yields key and value</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.keys">
+<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.keys" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.set_relationship_attr">
+<code class="descname">set_relationship_attr</code><span class="sig-paren">(</span><em>key</em>, <em>value</em>, <em>use_list=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.set_relationship_attr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.setattr">
+<code class="descname">setattr</code><span class="sig-paren">(</span><em>column</em>, <em>value</em>, <em>commit=False</em>, <em>compare=None</em>, <em>precision=5</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.setattr" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets value on given column to value. Changes are not saved to the
+database until <code class="docutils literal"><span class="pre">commit()</span></code> is called.</p>
+<p>If <code class="docutils literal"><span class="pre">compare</span></code>, the passed value is checked against the current value and
+the change is ignored of changes if they are the same. When comparing
+values, float numbers are rounded to the number of decimals specified by
+<code class="docutils literal"><span class="pre">precision</span></code>.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist_base.Entity.thumbnail">
+<code class="descname">thumbnail</code><a class="headerlink" href="#qshot.api.entitylist_base.Entity.thumbnail" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.thumbnail_path">
+<code class="descname">thumbnail_path</code><span class="sig-paren">(</span><em>size=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.thumbnail_path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.Entity.update_data">
+<code class="descname">update_data</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.Entity.update_data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Similar to <code class="docutils literal"><span class="pre">dict.update</span></code></p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.entitylist_base.EntityList">
+<em class="property">class </em><code class="descclassname">qshot.api.entitylist_base.</code><code class="descname">EntityList</code><span class="sig-paren">(</span><em>queryset=None</em>, <em>initial_args=None</em>, <em>columns=None</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>_timing=None</em>, <em>auto_execute=True</em>, <em>empty=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base._List_BaseClass</span></code>, <code class="xref py py-class docutils literal"><span class="pre">qshot.api.entitylist_base._basebase</span></code></p>
+<dl class="attribute">
+<dt id="qshot.api.entitylist_base.EntityList.codes">
+<code class="descname">codes</code><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.codes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.collate">
+<code class="descname">collate</code><span class="sig-paren">(</span><em>key</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.collate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist_base.EntityList.data">
+<code class="descname">data</code><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist_base.EntityList.entity_type">
+<code class="descname">entity_type</code><em class="property"> = None</em><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.entity_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.execute">
+<code class="descname">execute</code><span class="sig-paren">(</span><em>expire=False</em>, <em>query_name=''</em>, <em>session=None</em>, <em>connection=None</em>, <em>map_to_entity=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.execute" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compile a <code class="docutils literal"><span class="pre">QuerySet</span></code> to a standard Sql SELECT statement and execute it.
+This is significantly faster than using SqlAlchemy.</p>
+<p>By default, a new connection is opened and closed for each query.
+You can save a small amount of time (usually less than a tenth of a second)
+by passing a previosly used connection. If <code class="docutils literal"><span class="pre">connection</span></code> isn’t None, it
+will not be closed, and you have to close it yourself (CHECK THIS)</p>
+<p>If <code class="docutils literal"><span class="pre">expire</span></code> is True, no references to the connection or the
+<code class="docutils literal"><span class="pre">QuerySet</span></code> is kept on the returned <code class="docutils literal"><span class="pre">EntityList</span></code> instance.</p>
+<p>This method uses MySQLdb unless an SqlALchemy <code class="docutils literal"><span class="pre">session</span></code> instance is passed.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.expire">
+<code class="descname">expire</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.expire" title="Permalink to this definition">¶</a></dt>
+<dd><p>Remove references to the <code class="docutils literal"><span class="pre">QuerySet</span></code>, <code class="docutils literal"><span class="pre">ConnectionWrapper</span></code>, close any
+open database connections on object, and clear <code class="docutils literal"><span class="pre">self._records</span></code>’</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.extract">
+<code class="descname">extract</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.extract" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist_base.EntityList.ids">
+<code class="descname">ids</code><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.ids" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.iteritems">
+<code class="descname">iteritems</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.iteritems" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.print_query">
+<code class="descname">print_query</code><span class="sig-paren">(</span><em>pretty=True</em>, <em>separator=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.print_query" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.api.entitylist_base.EntityList.records">
+<code class="descname">records</code><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.records" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.sort_by">
+<code class="descname">sort_by</code><span class="sig-paren">(</span><em>keys=None</em>, <em>data=None</em>, <em>in_place=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.sort_by" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.to_dict">
+<code class="descname">to_dict</code><span class="sig-paren">(</span><em>key='code'</em>, <em>use_list=False</em>, <em>sort_by='code'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.to_dict" title="Permalink to this definition">¶</a></dt>
+<dd><p>Convert an entitylist to a dict ordered by given keys.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.entitylist_base.EntityList.to_dict2">
+<code class="descname">to_dict2</code><span class="sig-paren">(</span><em>keys='code'</em>, <em>use_list=False</em>, <em>sort_by='code'</em>, <em>lowercase=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.entitylist_base.EntityList.to_dict2" title="Permalink to this definition">¶</a></dt>
+<dd><p>Convert an entitylist to a dict ordered by given keys.
+(Attempt at funkier version of <cite>to_dict()</cite> - not properly tested.)</p>
+<p>If more than one entry exists with the same key value, a <cite>KeyError</cite> will
+be raised unless a multi-column key is used, or <cite>use_list</cite> is True.</p>
+<p>For example, when dealing with a list consisting of the following elements (pseudo code):</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">assetlist</span><span class="p">(</span><span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bunny&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+          <span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bunny&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+          <span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;squirrel&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+
+<span class="c1"># The following will fail, since more than one entry has the same code</span>
+<span class="n">assetlist</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s1">&#39;code&#39;</span><span class="p">)</span>
+
+<span class="c1"># While this works:</span>
+<span class="o">&gt;&gt;</span> <span class="n">assetlist</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s1">&#39;code&#39;</span><span class="p">,</span> <span class="n">to_list</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="p">{</span><span class="s1">&#39;bunny&#39;</span><span class="p">:</span> <span class="p">[</span><span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bunny&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bunny&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">2</span><span class="p">)],</span>
+  <span class="s1">&#39;squirrel&#39;</span><span class="p">:</span> <span class="p">[</span><span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;squirrel&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">3</span><span class="p">)]</span>
+
+<span class="c1"># As does this:</span>
+<span class="o">&gt;&gt;</span> <span class="n">assetlist</span><span class="o">.</span><span class="n">to_dict</span><span class="p">([</span><span class="s1">&#39;code&#39;</span><span class="p">,</span><span class="s1">&#39;id&#39;</span><span class="p">])</span>
+<span class="p">{</span><span class="s1">&#39;bunny/1&#39;</span><span class="p">:</span> <span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bunny&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+     <span class="s1">&#39;bunny/2&#39;</span><span class="p">:</span> <span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bunny&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+     <span class="s1">&#39;squirrel/3&#39;</span><span class="p">:</span> <span class="n">Asset</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;squirrel&#39;</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">3</span><span class="p">)}</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="fetch">
+<h2>fetch<a class="headerlink" href="#fetch" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="module-qshot.api.find">
+<span id="find"></span><h2>find<a class="headerlink" href="#module-qshot.api.find" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.api.find.find">
+<code class="descclassname">qshot.api.find.</code><code class="descname">find</code><span class="sig-paren">(</span><em>entity_type</em>, <em>magic=None</em>, <em>fancyfilters=None</em>, <em>conditions=None</em>, <em>text_search=''</em>, <em>qq_linked=None</em>, <em>custom_filters=None</em>, <em>columns=None</em>, <em>qq_group_by=None</em>, <em>order_by=None</em>, <em>joinedload=None</em>, <em>id=&lt;NULL&gt;</em>, <em>code=&lt;NULL&gt;</em>, <em>project=&lt;NULL&gt;</em>, <em>sequences=&lt;NULL&gt;</em>, <em>asset=&lt;NULL&gt;</em>, <em>shot=&lt;NULL&gt;</em>, <em>load_id=None</em>, <em>extract_thumbnails=None</em>, <em>caller='api.find'</em>, <em>query_name=''</em>, <em>secret=''</em>, <em>*expressions</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.find.find" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.find.find_one">
+<code class="descclassname">qshot.api.find.</code><code class="descname">find_one</code><span class="sig-paren">(</span><em>entity_type</em>, <em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.find.find_one" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns a single <code class="docutils literal"><span class="pre">Entity</span></code> matching filters. Raises <code class="docutils literal"><span class="pre">qshot.FindOneError</span></code>
+if no records, or more than one record, is found in database</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.find.repr_">
+<code class="descclassname">qshot.api.find.</code><code class="descname">repr_</code><span class="sig-paren">(</span><em>entity</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.find.repr_" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.query">
+<span id="query"></span><h2>query<a class="headerlink" href="#module-qshot.api.query" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.api.query.QuerySet">
+<em class="property">class </em><code class="descclassname">qshot.api.query.</code><code class="descname">QuerySet</code><span class="sig-paren">(</span><em>entity_type=''</em>, <em>conditions=None</em>, <em>fancyfilters=None</em>, <em>expressions=None</em>, <em>include_ids=None</em>, <em>text_search=None</em>, <em>custom_filters=None</em>, <em>project=None</em>, <em>columns=None</em>, <em>precommit=False</em>, <em>joinedload=None</em>, <em>lazyload=None</em>, <em>qq_linked=None</em>, <em>goddamn_linked_task_cocksucker=False</em>, <em>qq_group_by=None</em>, <em>order_by=None</em>, <em>caller=None</em>, <em>query_name=''</em>, <em>print_query=False</em>, <em>secret_argument=None</em>, <em>query_magic=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.add_expressions">
+<code class="descname">add_expressions</code><span class="sig-paren">(</span><em>query_name</em>, <em>*expressions</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.add_expressions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.add_filter">
+<code class="descname">add_filter</code><span class="sig-paren">(</span><em>*args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.add_filter" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.add_joins">
+<code class="descname">add_joins</code><span class="sig-paren">(</span><em>joins</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.add_joins" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.add_linked">
+<code class="descname">add_linked</code><span class="sig-paren">(</span><em>linked</em>, <em>goddamn_linked_task_cocksucker=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.add_linked" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.add_text_search">
+<code class="descname">add_text_search</code><span class="sig-paren">(</span><em>entity_type</em>, <em>text</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.add_text_search" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.extract">
+<code class="descname">extract</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.extract" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.format_query">
+<code class="descname">format_query</code><span class="sig-paren">(</span><em>pretty=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.format_query" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.group_by">
+<code class="descname">group_by</code><span class="sig-paren">(</span><em>*criterion</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.group_by" title="Permalink to this definition">¶</a></dt>
+<dd><p>apply one or more GROUP BY criterion to the query and return
+the newly resulting <code class="xref py py-class docutils literal"><span class="pre">Query</span></code></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.include_ids">
+<code class="descname">include_ids</code><span class="sig-paren">(</span><em>ids</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.include_ids" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of ids for entities that MUST be loaded, regardless of what other
+entities are returned by the query. This is set by grid.reload(), nuit not
+sure it’s in use</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.order_by">
+<code class="descname">order_by</code><span class="sig-paren">(</span><em>*columns</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.order_by" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.print_query">
+<code class="descname">print_query</code><span class="sig-paren">(</span><em>pretty=True</em>, <em>separator=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.print_query" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.query_all">
+<code class="descname">query_all</code><span class="sig-paren">(</span><em>secret_argument=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.QuerySet.query_all" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execute all() on SqlAlchemy query instance. Only used by EntityList.records</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query.validate_fancyfilters">
+<code class="descclassname">qshot.api.query.</code><code class="descname">validate_fancyfilters</code><span class="sig-paren">(</span><em>fancyfilters</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query.validate_fancyfilters" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="query-condition">
+<h2>query_condition<a class="headerlink" href="#query-condition" title="Permalink to this headline">¶</a></h2>
+<span class="target" id="module-qshot.api.query_condition"></span><dl class="class">
+<dt id="qshot.api.query_condition.DateQuery">
+<em class="property">class </em><code class="descclassname">qshot.api.query_condition.</code><code class="descname">DateQuery</code><span class="sig-paren">(</span><em>query</em>, <em>args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.DateQuery" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.api.query.QuerySet" title="qshot.api.query.QuerySet"><code class="xref py py-class docutils literal"><span class="pre">qshot.api.query.QuerySet</span></code></a></p>
+<p>Used for Task date queries -  change this to work with all tables</p>
+<dl class="method">
+<dt id="qshot.api.query_condition.DateQuery.get_days_in_month">
+<code class="descname">get_days_in_month</code><span class="sig-paren">(</span><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.DateQuery.get_days_in_month" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns tuple of first and last day in given month. Offsets may be
+applied as number of months. This takes into account 30/31 days per month
+and leap years.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">get_days_in_month</span><span class="p">(</span><span class="mi">2014</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">get_days_in_month</span><span class="p">(</span><span class="mi">2014</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">get_days_in_month</span><span class="p">(</span><span class="mi">2014</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">28</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query_condition.do_condition">
+<code class="descclassname">qshot.api.query_condition.</code><code class="descname">do_condition</code><span class="sig-paren">(</span><em>E</em>, <em>condition</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.do_condition" title="Permalink to this definition">¶</a></dt>
+<dd><p><code class="docutils literal"><span class="pre">condition</span></code> can either be a complete CONDITION group:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;rdy&#39;</span><span class="p">]],</span>
+               <span class="p">[</span><span class="s1">&#39;usernames&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="sa">u</span><span class="s1">&#39;Jo&#39;</span><span class="p">]]]}</span>
+</pre></div>
+</div>
+<p>Or just a single condition PREDICATE:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">&#39;usernames&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="sa">u</span><span class="s1">&#39;Jo&#39;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The latter only occurs when this function is called recursively by itself.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query_condition.is_m2o">
+<code class="descclassname">qshot.api.query_condition.</code><code class="descname">is_m2o</code><span class="sig-paren">(</span><em>table</em>, <em>column</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.is_m2o" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if given column is on the many side of a one to many relationship.
+<code class="docutils literal"><span class="pre">table</span></code> can be a model class, instance, or just the name:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">is_m2o</span><span class="p">(</span><span class="s1">&#39;Sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;shots&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>False
+&gt;&gt;&gt; is_m2o(‘Shot’, ‘sequence’)
+True</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query_condition.like">
+<code class="descclassname">qshot.api.query_condition.</code><code class="descname">like</code><span class="sig-paren">(</span><em>field</em>, <em>operator</em>, <em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.like" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query_condition.tag_hack">
+<code class="descclassname">qshot.api.query_condition.</code><code class="descname">tag_hack</code><span class="sig-paren">(</span><em>field</em>, <em>comparison</em>, <em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.tag_hack" title="Permalink to this definition">¶</a></dt>
+<dd><p>Hacky tag clause builder. Tags behave as if they were lists as far as the
+gui is concerned, but are actually just strings where the tags are
+separated by ‘#’</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query_condition.get_days_in_week">
+<code class="descclassname">qshot.api.query_condition.</code><code class="descname">get_days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.get_days_in_week" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the first and last date in week. Use <code class="docutils literal"><span class="pre">offset</span></code> to get week
+relative to the current one. Default is current week.</p>
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.query_custom">
+<span id="query-custom"></span><h2>query_custom<a class="headerlink" href="#module-qshot.api.query_custom" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.api.query_custom.filter_shots_by_assets">
+<code class="descclassname">qshot.api.query_custom.</code><code class="descname">filter_shots_by_assets</code><span class="sig-paren">(</span><em>filters</em>, <em>project_id</em>, <em>previous_result=None</em>, <em>caller=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_custom.filter_shots_by_assets" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.query_helpers">
+<span id="query-helpers"></span><h2>query_helpers<a class="headerlink" href="#module-qshot.api.query_helpers" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.api.query_helpers.date_condition">
+<code class="descclassname">qshot.api.query_helpers.</code><code class="descname">date_condition</code><span class="sig-paren">(</span><em>column</em>, <em>clause</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_helpers.date_condition" title="Permalink to this definition">¶</a></dt>
+<dd><p>Takes a column name and a string containing a week day, previous_week,
+this_week or next_week - and constructs a condition for date queries</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.query_helpers.resolve_project_argument">
+<code class="descclassname">qshot.api.query_helpers.</code><code class="descname">resolve_project_argument</code><span class="sig-paren">(</span><em>project</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_helpers.resolve_project_argument" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.api.requests">
+<span id="requests"></span><h2>requests<a class="headerlink" href="#module-qshot.api.requests" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="module-qshot.api.scratch">
+<span id="scratch"></span><h2>scratch<a class="headerlink" href="#module-qshot.api.scratch" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.api.scratch.text_search">
+<code class="descclassname">qshot.api.scratch.</code><code class="descname">text_search</code><span class="sig-paren">(</span><em>self</em>, <em>entity_type</em>, <em>text</em>, <em>hacky_args=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.scratch.text_search" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="api-entities.html" class="btn btn-neutral float-right" title="API Entity Types" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="../toc_api.html" class="btn btn-neutral" title="API and cock" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2016, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'3.0-beta30',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

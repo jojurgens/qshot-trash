@@ -1,10 +1,5 @@
 import os, sys, time
 from sphinx import main
-
-# http://www.sphinx-doc.org/en/1.5/theming.html
-
-print sys.version
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import qshot
 
@@ -12,7 +7,7 @@ from qshot.lib.qpath import Path
 docroot = os.path.dirname(__file__)
 
 SOURCE = docroot
-TARGET = qshot.ROOT_PACKAGE + '/docs_api'
+TARGET = qshot.ROOT_PACKAGE + '/docs/docs_api'
 
 
 def build(**kwargs):

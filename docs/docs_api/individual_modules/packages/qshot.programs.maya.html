@@ -8,9 +8,11 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.programs.maya &mdash; Qshot 3.0_alpha_2 documentation</title>
+  <title>qshot.programs.maya &mdash; Qshot 3.0-beta30 documentation</title>
   
 
+  
+  
   
   
 
@@ -30,10 +32,13 @@
   
 
   
-    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/>
-        <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
-        <link rel="next" title="qshot.programs.maya.sequencer" href="qshot.programs.maya.sequencer.html"/>
-        <link rel="prev" title="qshot.programs.dragon" href="qshot.programs.dragon.html"/> 
+        <link rel="index" title="Index"
+              href="../../genindex.html"/>
+        <link rel="search" title="Search" href="../../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../../index.html"/>
+        <link rel="up" title="Stuff" href="../../toc_misc.html"/>
+        <link rel="next" title="qshot.projectpaths" href="qshot.projectpaths.html"/>
+        <link rel="prev" title="qshot.lib.qpath" href="qshot.lib.qpath.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -42,30 +47,32 @@
 
 <body class="wy-body-for-nav" role="document">
 
+   
   <div class="wy-grid-for-nav">
 
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-nav-search">
-        
-
-        
-          <a href="../../index.html" class="icon icon-home"> Qshot
-        
-
-        
-        </a>
-
-        
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
           
-          
-            <div class="version">
-              3.0 alpha 2
-            </div>
-          
-        
 
-        
+          
+            <a href="../../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta30
+              </div>
+            
+          
+
+          
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -74,53 +81,73 @@
   </form>
 </div>
 
-        
-      </div>
+          
+        </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
-        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
           
-          
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
+            
+            
+              
+            
+            
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tuts.html">Tutorials</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">API and cock</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_misc.html">Stuff</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="_commands.html">Commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.programs.maya</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#audio">audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#capture">capture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.gui">gui</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#menus">menus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#menus2">menus2</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.playback">playback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#playblast">playblast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#playblast-gui">playblast_gui</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#playblast-qube">playblast_qube</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#playlist">playlist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#screengrab">screengrab</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sequencer">sequencer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#shotplaylistpanel">shotPlaylistPanel</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.sequencer.html">qshot.programs.maya.sequencer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#qshot-programs-maya-scene">qshot.programs.maya.scene</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.scene.archive">archive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.scene.read_ascii">read_ascii</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.maya.scene.scene">scene</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.qgrid.html">qshot.qgrid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.qt.html">qshot.qt</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.qt.widgets.html">qshot.qt.widgets</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html">qshot.gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
 </ul>
 
+            
           
-        
+        </div>
       </div>
-      &nbsp;
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
 
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
-        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../../index.html">Qshot</a>
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Qshot</a>
+        
       </nav>
 
 
@@ -133,21 +160,38 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <div role="navigation" aria-label="breadcrumbs navigation">
+
   <ul class="wy-breadcrumbs">
-    <li><a href="../../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="../../package_qshot.html">Qshot modules</a> &raquo;</li>
-      
-    <li>qshot.programs.maya</li>
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../../toc_misc.html">Stuff</a> &raquo;</li>
+        
+      <li>qshot.programs.maya</li>
+    
+    
       <li class="wy-breadcrumbs-aside">
         
-          
-            <a href="../../_sources/individual_modules/packages/qshot.programs.maya.txt" rel="nofollow"> View page source</a>
+            
+            <a href="../../_sources/individual_modules/packages/qshot.programs.maya.rst.txt" rel="nofollow"> View page source</a>
           
         
       </li>
+    
   </ul>
+
+  
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
@@ -157,116 +201,509 @@
 <span id="qshot-programs-maya"></span><h1>qshot.programs.maya<a class="headerlink" href="#module-qshot.programs.maya.__init__" title="Permalink to this headline">¶</a></h1>
 <p><strong>Modules:</strong></p>
 <div class="toctree-wrapper compound">
-<ul class="simple">
+</div>
+<div class="section" id="audio">
+<h2>audio<a class="headerlink" href="#audio" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="capture">
+<h2>capture<a class="headerlink" href="#capture" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="module-qshot.programs.maya.commands">
+<span id="commands"></span><h2>commands<a class="headerlink" href="#module-qshot.programs.maya.commands" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.programs.maya.commands.NodeList">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">NodeList</code><span class="sig-paren">(</span><em>initlist=None</em>, <em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">UserList.UserList</span></code></p>
+<dl class="attribute">
+<dt id="qshot.programs.maya.commands.NodeList.animated">
+<code class="descname">animated</code><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.animated" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return nodes in current list that are animated.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.commands.NodeList.by_namespace">
+<code class="descname">by_namespace</code><span class="sig-paren">(</span><em>flat=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.by_namespace" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.commands.NodeList.by_type">
+<code class="descname">by_type</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.by_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.commands.NodeList.filter_local">
+<code class="descname">filter_local</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.filter_local" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.commands.NodeList.filter_referenced">
+<code class="descname">filter_referenced</code><span class="sig-paren">(</span><em>ref=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.filter_referenced" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.programs.maya.commands.NodeList.joints">
+<em class="property">classmethod </em><code class="descname">joints</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.joints" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.programs.maya.commands.NodeList.ls">
+<em class="property">classmethod </em><code class="descname">ls</code><span class="sig-paren">(</span><em>pymel=False</em>, <em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.ls" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.commands.NodeList.print_">
+<code class="descname">print_</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.print_" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.programs.maya.commands.NodeList.selected">
+<code class="descname">selected</code><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.selected" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return nodes in current list that are currently selected, in selection order</p>
+</dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.programs.maya.commands.NodeList.sl">
+<em class="property">classmethod </em><code class="descname">sl</code><span class="sig-paren">(</span><em>pymel=False</em>, <em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.sl" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.programs.maya.commands.NodeList.transforms">
+<em class="property">classmethod </em><code class="descname">transforms</code><span class="sig-paren">(</span><em>pymel=False</em>, <em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.NodeList.transforms" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.disableIsolate">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">disableIsolate</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.disableIsolate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Disable the unbelievably annoying feature in Maya, whereby isolate select
+is turned on for each camera when imagePlanes are showing.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.doShit">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">doShit</code><span class="sig-paren">(</span><em>cutData</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.doShit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.enableIsolate">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">enableIsolate</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.enableIsolate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Enable the unbelievably annoying feature in Maya, whereby isolate select
+is turned on for each camera when imagePlanes are showing.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.findShot">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">findShot</code><span class="sig-paren">(</span><em>**filters</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.findShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.fixNames">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">fixNames</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.fixNames" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getAllShotData">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getAllShotData</code><span class="sig-paren">(</span><em>skipMuted=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getAllShotData" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getClip">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getClip</code><span class="sig-paren">(</span><em>s</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getClip" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns imagePlane connected to given shot</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getCurrentShots">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getCurrentShots</code><span class="sig-paren">(</span><em>sequenceTime=False</em>, <em>frame=None</em>, <em>name_range=False</em>, <em>shots=None</em>, <em>include_handles=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getCurrentShots" title="Permalink to this definition">¶</a></dt>
+<dd><p>List shots at given time. Returns <code class="docutils literal"><span class="pre">NodeList</span></code> of PyMel <code class="docutils literal"><span class="pre">Shot</span></code> nodes.</p>
+<p>This returns list of <em>all</em> shots on given frame; use getCurrentShot to only
+return a single shot node.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>sequenceTime</strong> (<em>bool</em>) – If True, returns shot at current frame in sequenceTime. If False (default)
+returns shot in standard Maya timeline.</li>
+<li><strong>frame</strong> (<em>int</em>) – The frame to look at. Default is currentTime - or CameraSequencer’s
+currentTime if <code class="docutils literal"><span class="pre">sequenceTime</span></code> is True.</li>
+<li><strong>name_range</strong> (<em>bool</em>) – Return list of dicts containing shot, startFrame and endFrame.
+Default is returning <code class="docutils literal"><span class="pre">NodeList</span></code>. DEPRECATE?</li>
+<li><strong>shots</strong> (<em>list</em>) – Subset of shots to look at, Default is all shots.</li>
+<li><strong>track</strong> (<em>int</em>) – Not implemented. Track to return shots from. Default is all tracks (-1).
+Count starts from 1, top to bottom.</li>
+<li><strong>include_handles</strong> (<em>bool</em>) – Include handles when figuring out if a certain frame (in the Maya timeline)
+includes a certain shot.</li>
 </ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Returns list of pymel Shot nodes (unless <code class="docutils literal"><span class="pre">name_range</span></code> is True).</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getHandles">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getHandles</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getHandles" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns user preference for handles in Timeline. If handles is 1, for
+example, the Maya timeline will have been set to one frame before til one
+frame after the selected shot.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getNextShot">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getNextShot</code><span class="sig-paren">(</span><em>currentShot</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getNextShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getPreviousShot">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getPreviousShot</code><span class="sig-paren">(</span><em>currentShot</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getPreviousShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getSelectedShots">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getSelectedShots</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getSelectedShots" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getShotData">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getShotData</code><span class="sig-paren">(</span><em>shotNode</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getShotData" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns dict of all attr values on given shotNode</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getShotIndex">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getShotIndex</code><span class="sig-paren">(</span><em>shot=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getShotIndex" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getShotNodes">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getShotNodes</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getShotNodes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getShots">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getShots</code><span class="sig-paren">(</span><em>skipMuted=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getShots" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getShotsAtSeqTime">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getShotsAtSeqTime</code><span class="sig-paren">(</span><em>startFrame=None</em>, <em>shots=None</em>, <em>track=-1</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getShotsAtSeqTime" title="Permalink to this definition">¶</a></dt>
+<dd><p>List the shots passed that start <em>exactly</em> on given frame.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>startFrame</strong> (<em>int</em>) – The frame to look at. Default is sequenceManager’s currentTime</li>
+<li><strong>shots</strong> (<em>list</em>) – Subset of shots to look at, Default is all shots.</li>
+<li><strong>track</strong> (<em>int</em>) – Track to return shots from. Default is all tracks (-1). Count starts
+from 1, top to bottom.
+1. on track <code class="docutils literal"><span class="pre">track</span></code>  (note: <code class="docutils literal"><span class="pre">track</span></code> &lt; 0 implies accepting all tracks)
+2. beginning at time $time
+3. not named <code class="docutils literal"><span class="pre">exclude</span></code></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Exposes proc in <code class="docutils literal"><span class="pre">C:\Program</span> <span class="pre">Files\Autodesk\Maya2012\scripts\others\sequenceEditorPanel.mel</span></code>.
+Returns list of pymel Shot nodes.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.getTimelineShot">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">getTimelineShot</code><span class="sig-paren">(</span><em>pymel=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.getTimelineShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.goToShot">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">goToShot</code><span class="sig-paren">(</span><em>whichShot</em>, <em>startEnd</em>, <em>blockScriptJobs=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.goToShot" title="Permalink to this definition">¶</a></dt>
+<dd><p>Go to first or last frame of current shot, last frame of previous shot,
+or first frame of next. Used by those buttons at the bottom of qPlayList.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.hasShots">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">hasShots</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.hasShots" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.loadShotAudio">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">loadShotAudio</code><span class="sig-paren">(</span><em>shotNode</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.loadShotAudio" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setAspectRatio">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setAspectRatio</code><span class="sig-paren">(</span><em>value=1.777777777</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setAspectRatio" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets the aspect ratio on all shot cameras.</p>
+<ul class="simple">
+<li><code class="docutils literal"><span class="pre">1.7777</span></code> is the correct setting for 16:9</li>
+<li><code class="docutils literal"><span class="pre">1.85</span></code> for 1:1.85 widescreen.</li>
+<li>Ask your mother about other aspect ratios.</li>
+</ul>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setGlobalRange">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setGlobalRange</code><span class="sig-paren">(</span><em>start</em>, <em>end</em>, <em>currentTime=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setGlobalRange" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setLocalRange">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setLocalRange</code><span class="sig-paren">(</span><em>start</em>, <em>end</em>, <em>currentTime=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setLocalRange" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setPreferredCameraPanel">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setPreferredCameraPanel</code><span class="sig-paren">(</span><em>panel=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setPreferredCameraPanel" title="Permalink to this definition">¶</a></dt>
+<dd><p>Tells the Sequencer which panel to use for playback. Click the desired panel first.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setShot">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setShot</code><span class="sig-paren">(</span><em>shotName</em>, <em>timeLineRange=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setTimelineHandles">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setTimelineHandles</code><span class="sig-paren">(</span><em>handleLength=None</em>, <em>state=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setTimelineHandles" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.setTimelineRange">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">setTimelineRange</code><span class="sig-paren">(</span><em>shotName</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.setTimelineRange" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set timeLine range to given shot</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.sourceMel">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">sourceMel</code><span class="sig-paren">(</span><em>openWindow=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.sourceMel" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.commands.tempIsolateSelectNoneHack">
+<code class="descclassname">qshot.programs.maya.commands.</code><code class="descname">tempIsolateSelectNoneHack</code><span class="sig-paren">(</span><em>onOff</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.commands.tempIsolateSelectNoneHack" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.programs.maya.create_shot">
+<span id="create-shot"></span><h2>create_shot<a class="headerlink" href="#module-qshot.programs.maya.create_shot" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">CreateShotWindow</code><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dl class="attribute">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow.ann">
+<code class="descname">ann</code><em class="property"> = {'use_globalTime': &quot;Set the current frame in the Sequence Manager as the shot's last frame&quot;, 'use_localTime': &quot;Set the current frame in the standard timeline as the shot's last frame&quot;}</em><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow.ann" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow.getValues">
+<code class="descname">getValues</code><span class="sig-paren">(</span><em>warn=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow.getValues" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow.goBaby">
+<code class="descname">goBaby</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow.goBaby" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow.refresh">
+<code class="descname">refresh</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow.refresh" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow.renumberShotsCB">
+<code class="descname">renumberShotsCB</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow.renumberShotsCB" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.create_shot.CreateShotWindow.syncTimelineToSeqmanCB">
+<code class="descname">syncTimelineToSeqmanCB</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.CreateShotWindow.syncTimelineToSeqmanCB" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.create_shot.createCamera">
+<code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">createCamera</code><span class="sig-paren">(</span><em>name</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.createCamera" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.create_shot.createShot">
+<code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">createShot</code><span class="sig-paren">(</span><em>shotName</em>, <em>camera</em>, <em>cut_in</em>, <em>cut_out</em>, <em>edit_in</em>, <em>edit_out</em>, <em>parentCamera=True</em>, <em>**discard</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.createShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.create_shot.duplicateCamera">
+<code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">duplicateCamera</code><span class="sig-paren">(</span><em>cam</em>, <em>name</em>, <em>inputs=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.duplicateCamera" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.create_shot.getNewShotValues">
+<code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">getNewShotValues</code><span class="sig-paren">(</span><em>seqName</em>, <em>seqStart=1001</em>, <em>useLocalTime=False</em>, <em>warn=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.getNewShotValues" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.create_shot.getSelectedCamera">
+<code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">getSelectedCamera</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.getSelectedCamera" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.create_shot.renumberShots">
+<code class="descclassname">qshot.programs.maya.create_shot.</code><code class="descname">renumberShots</code><span class="sig-paren">(</span><em>seqName</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.create_shot.renumberShots" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.programs.maya.gui">
+<span id="gui"></span><h2>gui<a class="headerlink" href="#module-qshot.programs.maya.gui" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.programs.maya.gui.getVisiblePanels">
+<code class="descclassname">qshot.programs.maya.gui.</code><code class="descname">getVisiblePanels</code><span class="sig-paren">(</span><em>panelType=''</em>, <em>PySide=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.gui.getVisiblePanels" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns list of panels that are
+currently visible in the main window’s panel layout - as PyMel or PySide objects.
+This does <em>not</em> include torn off panels.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">getVisiblePanels</span><span class="p">(</span><span class="s1">&#39;modelEditor&#39;</span><span class="p">)</span>
+<span class="go">[ui.ModelEditor(&#39;MayaWindow|formLayout1|viewPanes|modelPanel1&#39;)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">getVisiblePanels</span><span class="p">(</span><span class="s1">&#39;modelEditor&#39;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="go">[&lt;PySide.QtGui.QWidget object at 0x0000000051DEF9C8&gt;]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.gui.grabWindow">
+<code class="descclassname">qshot.programs.maya.gui.</code><code class="descname">grabWindow</code><span class="sig-paren">(</span><em>filepath=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.gui.grabWindow" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="class">
+<dt id="qshot.programs.maya.gui.toggleWindows">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.gui.</code><code class="descname">toggleWindows</code><span class="sig-paren">(</span><em>hide</em>, <em>setOpacity=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.gui.toggleWindows" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<p>Hide and restore visible windows.
+If <code class="docutils literal"><span class="pre">setOpacity</span></code> is True, window Z order will be preserved when restoring.</p>
+<dl class="method">
+<dt id="qshot.programs.maya.gui.toggleWindows.hide">
+<code class="descname">hide</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.gui.toggleWindows.hide" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.gui.toggleWindows.restore">
+<code class="descname">restore</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.gui.toggleWindows.restore" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </div>
 <div class="section" id="module-qshot.programs.maya.hud">
 <span id="hud"></span><h2>hud<a class="headerlink" href="#module-qshot.programs.maya.hud" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.programs.maya.hud.Huds">
-<em class="property">class </em><tt class="descclassname">qshot.programs.maya.hud.</tt><tt class="descname">Huds</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#Huds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.Huds" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.hud.</code><code class="descname">Huds</code><a class="headerlink" href="#qshot.programs.maya.hud.Huds" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.maya.hud.Huds.hideDefaultHuds">
-<tt class="descname">hideDefaultHuds</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#Huds.hideDefaultHuds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.Huds.hideDefaultHuds" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hideDefaultHuds</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.Huds.hideDefaultHuds" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.Huds.refresh">
-<tt class="descname">refresh</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#Huds.refresh"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.Huds.refresh" title="Permalink to this definition">¶</a></dt>
+<code class="descname">refresh</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.Huds.refresh" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.Huds.restore">
-<tt class="descname">restore</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#Huds.restore"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.Huds.restore" title="Permalink to this definition">¶</a></dt>
+<code class="descname">restore</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.Huds.restore" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.Huds.showDefaultHuds">
-<tt class="descname">showDefaultHuds</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#Huds.showDefaultHuds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.Huds.showDefaultHuds" title="Permalink to this definition">¶</a></dt>
+<code class="descname">showDefaultHuds</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.Huds.showDefaultHuds" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.maya.hud.hud_shotTime">
-<tt class="descclassname">qshot.programs.maya.hud.</tt><tt class="descname">hud_shotTime</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#hud_shotTime"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.hud_shotTime" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.programs.maya.hud.</code><code class="descname">hud_shotTime</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.hud_shotTime" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.maya.hud.qHuds">
-<em class="property">class </em><tt class="descclassname">qshot.programs.maya.hud.</tt><tt class="descname">qHuds</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.programs.maya.hud.Huds" title="qshot.programs.maya.hud.Huds"><tt class="xref py py-class docutils literal"><span class="pre">qshot.programs.maya.hud.Huds</span></tt></a></p>
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.hud.</code><code class="descname">qHuds</code><a class="headerlink" href="#qshot.programs.maya.hud.qHuds" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.programs.maya.hud.Huds" title="qshot.programs.maya.hud.Huds"><code class="xref py py-class docutils literal"><span class="pre">qshot.programs.maya.hud.Huds</span></code></a></p>
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.create">
-<tt class="descname">create</tt><big>(</big><em>main_only=True</em>, <em>size='small'</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.create" title="Permalink to this definition">¶</a></dt>
+<code class="descname">create</code><span class="sig-paren">(</span><em>main_only=True</em>, <em>size='small'</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.create" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.doFuck">
-<tt class="descname">doFuck</tt><big>(</big><em>section</em>, <em>block</em>, <em>command</em>, <em>align</em>, <em>size</em>, <em>attachToRefresh=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.doFuck"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.doFuck" title="Permalink to this definition">¶</a></dt>
+<code class="descname">doFuck</code><span class="sig-paren">(</span><em>section</em>, <em>block</em>, <em>command</em>, <em>align</em>, <em>size</em>, <em>attachToRefresh=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.doFuck" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.getSvnRevision">
-<tt class="descname">getSvnRevision</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.getSvnRevision"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.getSvnRevision" title="Permalink to this definition">¶</a></dt>
+<code class="descname">getSvnRevision</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.getSvnRevision" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_aspect_ratio">
-<tt class="descname">hud_aspect_ratio</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_aspect_ratio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_aspect_ratio" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_aspect_ratio</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_aspect_ratio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_camera">
-<tt class="descname">hud_camera</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_camera"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_camera" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_camera</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_camera" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_mayaTime">
-<tt class="descname">hud_mayaTime</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_mayaTime"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_mayaTime" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_mayaTime</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_mayaTime" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_sceneName">
-<tt class="descname">hud_sceneName</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_sceneName"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_sceneName" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_sceneName</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_sceneName" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_seqTime">
-<tt class="descname">hud_seqTime</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_seqTime"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_seqTime" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_seqTime</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_seqTime" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_shotName">
-<tt class="descname">hud_shotName</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_shotName"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_shotName" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_shotName</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_shotName" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_shotTime">
-<tt class="descname">hud_shotTime</tt><big>(</big><em>currentShot=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_shotTime"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_shotTime" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_shotTime</code><span class="sig-paren">(</span><em>currentShot=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_shotTime" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.hud_userDate">
-<tt class="descname">hud_userDate</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.hud_userDate"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_userDate" title="Permalink to this definition">¶</a></dt>
+<code class="descname">hud_userDate</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.hud_userDate" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.refresh">
-<tt class="descname">refresh</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.refresh"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.refresh" title="Permalink to this definition">¶</a></dt>
+<code class="descname">refresh</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.refresh" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.hud.qHuds.remove">
-<tt class="descname">remove</tt><big>(</big><em>restoreDefaults=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#qHuds.remove"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.remove" title="Permalink to this definition">¶</a></dt>
+<code class="descname">remove</code><span class="sig-paren">(</span><em>restoreDefaults=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.qHuds.remove" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.maya.hud.showHideHuds">
-<tt class="descclassname">qshot.programs.maya.hud.</tt><tt class="descname">showHideHuds</tt><big>(</big><em>create_main</em>, <em>create_all</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/hud.html#showHideHuds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.hud.showHideHuds" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.programs.maya.hud.</code><code class="descname">showHideHuds</code><span class="sig-paren">(</span><em>create_main</em>, <em>create_all</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.hud.showHideHuds" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -274,36 +711,36 @@
 <span id="maya-overrides"></span><h2>maya_overrides<a class="headerlink" href="#module-qshot.programs.maya.maya_overrides" title="Permalink to this headline">¶</a></h2>
 <dl class="data">
 <dt id="qshot.programs.maya.maya_overrides.DONT_CREATE_IF_NO_TASK">
-<tt class="descclassname">qshot.programs.maya.maya_overrides.</tt><tt class="descname">DONT_CREATE_IF_NO_TASK</tt><em class="property"> = False</em><a class="headerlink" href="#qshot.programs.maya.maya_overrides.DONT_CREATE_IF_NO_TASK" title="Permalink to this definition">¶</a></dt>
-<dd><p>sys.path.append(r&#8217;C:UsersjojuSkyDrivepipelineqscriptsqscripts_jj2qscriptspackagesqshotqshot_2_1&#8217;)
+<code class="descclassname">qshot.programs.maya.maya_overrides.</code><code class="descname">DONT_CREATE_IF_NO_TASK</code><em class="property"> = False</em><a class="headerlink" href="#qshot.programs.maya.maya_overrides.DONT_CREATE_IF_NO_TASK" title="Permalink to this definition">¶</a></dt>
+<dd><p><em>sys.path.append(r’C</em> – UsersjojuSkyDrivepipelineqscriptsqscripts_jj2qscriptspackagesqshotqshot_2_1’)
 import qshot.programs.maya.maya_overrides as maya_overrides
 maya_overrides.performFileDropAction()</p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.maya.maya_overrides.FakePymel">
-<em class="property">class </em><tt class="descclassname">qshot.programs.maya.maya_overrides.</tt><tt class="descname">FakePymel</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/maya_overrides.html#FakePymel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.maya_overrides.</code><code class="descname">FakePymel</code><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.maya.maya_overrides.FakePymel.confirmDialog">
-<tt class="descname">confirmDialog</tt><big>(</big><em>t</em>, <em>m</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/maya_overrides.html#FakePymel.confirmDialog"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel.confirmDialog" title="Permalink to this definition">¶</a></dt>
+<code class="descname">confirmDialog</code><span class="sig-paren">(</span><em>t</em>, <em>m</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel.confirmDialog" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.maya_overrides.FakePymel.createReference">
-<tt class="descname">createReference</tt><big>(</big><em>path</em>, <em>namespace</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/maya_overrides.html#FakePymel.createReference"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel.createReference" title="Permalink to this definition">¶</a></dt>
+<code class="descname">createReference</code><span class="sig-paren">(</span><em>path</em>, <em>namespace</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel.createReference" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.maya.maya_overrides.FakePymel.eval">
-<tt class="descname">eval</tt><big>(</big><em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/maya_overrides.html#FakePymel.eval"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel.eval" title="Permalink to this definition">¶</a></dt>
+<code class="descname">eval</code><span class="sig-paren">(</span><em>text</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.maya_overrides.FakePymel.eval" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.maya.maya_overrides.performFileDropAction">
-<tt class="descclassname">qshot.programs.maya.maya_overrides.</tt><tt class="descname">performFileDropAction</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/maya_overrides.html#performFileDropAction"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.maya_overrides.performFileDropAction" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.programs.maya.maya_overrides.</code><code class="descname">performFileDropAction</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.maya_overrides.performFileDropAction" title="Permalink to this definition">¶</a></dt>
 <dd><p>Override drops from file system</p>
 <p>This little hack lets us drop entities from Qshot, in order to open the
 corresponding asset or animation files in Maya. If the drop is a normal file,
@@ -312,93 +749,441 @@ Maya will just use her default behaviour, which is to import the file.</p>
 
 <dl class="function">
 <dt id="qshot.programs.maya.maya_overrides.qshotDrop">
-<tt class="descclassname">qshot.programs.maya.maya_overrides.</tt><tt class="descname">qshotDrop</tt><big>(</big><em>mimedata</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/maya_overrides.html#qshotDrop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.maya_overrides.qshotDrop" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.programs.maya.maya_overrides.</code><code class="descname">qshotDrop</code><span class="sig-paren">(</span><em>mimedata</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.maya_overrides.qshotDrop" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
 <div class="section" id="menus">
 <h2>menus<a class="headerlink" href="#menus" title="Permalink to this headline">¶</a></h2>
 </div>
-<div class="section" id="menus2">
-<h2>menus2<a class="headerlink" href="#menus2" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="module-qshot.programs.maya.playback">
+<span id="playback"></span><h2>playback<a class="headerlink" href="#module-qshot.programs.maya.playback" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.programs.maya.playback.goToEnd">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">goToEnd</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.goToEnd" title="Permalink to this definition">¶</a></dt>
+<dd><p>Jump to last frame.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.goToStart">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">goToStart</code><span class="sig-paren">(</span><em>keepPlaying=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.goToStart" title="Permalink to this definition">¶</a></dt>
+<dd><p>Jump back to first frame and go on playing.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.go_to_end">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">go_to_end</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.go_to_end" title="Permalink to this definition">¶</a></dt>
+<dd><p>Jump to the last frame in the timeline.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.play">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">play</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.play" title="Permalink to this definition">¶</a></dt>
+<dd><p>Start/stop playback. Maya will use the timeline or the Sequence Editor,
+depending on which panel has is selected</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.set_playback_range_to_selected">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">set_playback_range_to_selected</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.set_playback_range_to_selected" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets the playback range to the area that is selected (highlighted in red)
+in the graphEditor.</p>
+<p>When nothing si selected, the Split Polygon Tool is activated instead. It is
+highly recommended that you assign this command to the alt-s hotkey, since
+that’s a pretty obvious place for both commands.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">python</span><span class="p">(</span><span class="s2">&quot;apps.maya.anim.commands.setPlaybackRangeToSelected()&quot;</span><span class="p">)</span>
+</pre></div>
 </div>
-<div class="section" id="module-qshot.programs.maya.scene">
-<span id="scene"></span><h2>scene<a class="headerlink" href="#module-qshot.programs.maya.scene" title="Permalink to this headline">¶</a></h2>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.stepFrame">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">stepFrame</code><span class="sig-paren">(</span><em>direction=1</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.stepFrame" title="Permalink to this definition">¶</a></dt>
+<dd><p>Overrides Maya standard <code class="docutils literal"><span class="pre">NextFrame/PreviousFrame</span></code> command, to make
+hotkey work in all panels.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.step_frame_next">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">step_frame_next</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.step_frame_next" title="Permalink to this definition">¶</a></dt>
+<dd><p>Go to the next frame. Maya will use the timeline or the Sequence Editor,
+depending on which panel has is selected</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.step_frame_previous">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">step_frame_previous</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.step_frame_previous" title="Permalink to this definition">¶</a></dt>
+<dd><p>Go to the previous frame. Maya will use the timeline or the Sequence Editor,
+depending on which panel has is selected</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.step_key_or_shot_next">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">step_key_or_shot_next</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.step_key_or_shot_next" title="Permalink to this definition">¶</a></dt>
+<dd><p>Go to the previous shot (if the Sequence Editor is active) OR the previous keyframe.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.playback.step_key_or_shot_previous">
+<code class="descclassname">qshot.programs.maya.playback.</code><code class="descname">step_key_or_shot_previous</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.playback.step_key_or_shot_previous" title="Permalink to this definition">¶</a></dt>
+<dd><p>Go to the next shot (if the Sequence Editor is active) OR the next keyframe.</p>
+</dd></dl>
+
+</div>
+<div class="section" id="playblast">
+<h2>playblast<a class="headerlink" href="#playblast" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="playblast-gui">
+<h2>playblast_gui<a class="headerlink" href="#playblast-gui" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="playblast-qube">
+<h2>playblast_qube<a class="headerlink" href="#playblast-qube" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="playlist">
+<h2>playlist<a class="headerlink" href="#playlist" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="module-qshot.programs.maya.publish_shots">
+<span id="publish-shots"></span><h2>publish_shots<a class="headerlink" href="#module-qshot.programs.maya.publish_shots" title="Permalink to this headline">¶</a></h2>
+<p>Publish shot lists from Maya to Qshot, based on data in the Camera Sequencer.
+We normally run this by calling <code class="docutils literal"><span class="pre">mayaPublish()</span></code> which handles the whole process.</p>
+<p>The <code class="docutils literal"><span class="pre">MayaPublish()</span></code> class saves shot data from Maya to a cache file.</p>
+<p>The shotlist is submitted to the database by <code class="docutils literal"><span class="pre">Cutlist_to_Qshot()</span></code>. This can also be
+called commandline with the path to an existing shotlist file.</p>
+<p>This system is currently separate from <code class="docutils literal"><span class="pre">qpublish</span></code> and does not use <code class="docutils literal"><span class="pre">Pyblish</span></code>.
+This will be changed in Qshot 3.0.</p>
 <dl class="class">
-<dt id="qshot.programs.maya.scene.FileInfo">
-<em class="property">class </em><tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">FileInfo</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
-<p>DEPRECATED! Just use default PyMel functionality.
-Front end to Pymel&#8217;s FileInfo class.</p>
+<dt id="qshot.programs.maya.publish_shots.CachedShots">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">CachedShots</code><span class="sig-paren">(</span><em>seqName</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.CachedShots" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.all">
-<tt class="descname">all</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.all" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.publish_shots.CachedShots.read">
+<code class="descname">read</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.CachedShots.read" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.get">
-<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.get" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.has_key">
-<tt class="descname">has_key</tt><big>(</big><em>key</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.has_key"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.has_key" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.programs.maya.scene.FileInfo.id">
-<tt class="descname">id</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.id"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.id" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.isShot">
-<tt class="descname">isShot</tt><big>(</big><em>name</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.isShot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.isShot" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.items">
-<tt class="descname">items</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.items"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.items" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.keys">
-<tt class="descname">keys</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.keys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.keys" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.programs.maya.scene.FileInfo.name">
-<tt class="descname">name</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.name"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.name" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.pop">
-<tt class="descname">pop</tt><big>(</big><em>*args</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.pop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.pop" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfo.values">
-<tt class="descname">values</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfo.values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfo.values" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.publish_shots.CachedShots.write">
+<code class="descname">write</code><span class="sig-paren">(</span><em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.CachedShots.write" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
-<dt id="qshot.programs.maya.scene.FileInfoRead">
-<em class="property">class </em><tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">FileInfoRead</tt><big>(</big><em>pth</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfoRead"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfoRead" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></tt></a></p>
+<dt id="qshot.programs.maya.publish_shots.Cutlist_to_Qshot">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">Cutlist_to_Qshot</code><span class="sig-paren">(</span><em>project</em>, <em>sequence</em>, <em>cutlist</em>, <em>commit=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.Cutlist_to_Qshot" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
 <dl class="method">
-<dt id="qshot.programs.maya.scene.FileInfoRead.all">
-<tt class="descname">all</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#FileInfoRead.all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.FileInfoRead.all" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.publish_shots.Cutlist_to_Qshot.commit">
+<code class="descname">commit</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.Cutlist_to_Qshot.commit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.Cutlist_to_Qshot.find">
+<code class="descname">find</code><span class="sig-paren">(</span><em>table</em>, <em>*filters</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.Cutlist_to_Qshot.find" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find entities matching filters.
+If any matching record is retired, unretire it.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.Cutlist_to_Qshot.update_shots">
+<code class="descname">update_shots</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.Cutlist_to_Qshot.update_shots" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
-<dt id="qshot.programs.maya.scene.MayaScene">
-<em class="property">class </em><tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">MayaScene</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.Path" title="qshot.lib.qpath.qpath.Path"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.qpath.qpath.Path</span></tt></a></p>
+<dt id="qshot.programs.maya.publish_shots.MayaPublish">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">MayaPublish</code><span class="sig-paren">(</span><em>seqName=''</em>, <em>sceneName=''</em>, <em>scenePath=''</em>, <em>replaceCache=False</em>, <em>writeCache=True</em>, <em>print_=True</em>, <em>lazy=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<p>Saves shot data from Maya to a cache file. This file can then be submitted to
+the database by <code class="docutils literal"><span class="pre">Cutlist_to_Qshot()</span></code>. We do it this way, rather than
+submitting directly from Maya to the database, in case MySQLdb doesnt work
+inside Maya (which      may not be a problem, but it used to back in the day).</p>
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.getShots">
+<code class="descname">getShots</code><span class="sig-paren">(</span><em>prnt=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.getShots" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get list of shots in current scene and merge with cached list, so that
+Maya shots replace cache shots.</p>
+<p>For shots that have been deleted or exist in other scenes, we are currently
+using the cached shot entries. This is being deprecated BIGTIME!</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.main">
+<code class="descname">main</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.onCancel">
+<code class="descname">onCancel</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.onCancel" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.onContinue">
+<code class="descname">onContinue</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.onContinue" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.prnt">
+<code class="descname">prnt</code><span class="sig-paren">(</span><em>shots</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.prnt" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.showMessage">
+<code class="descname">showMessage</code><span class="sig-paren">(</span><em>message</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.showMessage" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.publish_shots.MayaPublish.updateShot">
+<code class="descname">updateShot</code><span class="sig-paren">(</span><em>s</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.MayaPublish.updateShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.get_db_project">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">get_db_project</code><span class="sig-paren">(</span><em>project</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.get_db_project" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.get_logname">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">get_logname</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.get_logname" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.mayaPublish">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">mayaPublish</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.mayaPublish" title="Permalink to this definition">¶</a></dt>
+<dd><p>Helper function that handles the whole publishing process.</p>
+<p>It first calls <code class="docutils literal"><span class="pre">MayaPublish()</span></code>, which saves shot data from Maya to a cache
+file.</p>
+<p>The shotlist is then submitted to the database by <code class="docutils literal"><span class="pre">Cutlist_to_Qshot()</span></code>.
+We call this directly from here, but if the MySql connection fails (sometimes
+MySQLdb isn’t working, or the SqlAlchemy session is locked), we try again by
+calling this file command line.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.path_to_sceneName">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">path_to_sceneName</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.path_to_sceneName" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.seq_from_path">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">seq_from_path</code><span class="sig-paren">(</span><em>path=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.seq_from_path" title="Permalink to this definition">¶</a></dt>
+<dd><p>Think I was trying to be fancy here - can’t remember</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.validateShotNames">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">validateShotNames</code><span class="sig-paren">(</span><em>shotNames</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.validateShotNames" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.validateUniqueNames">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">validateUniqueNames</code><span class="sig-paren">(</span><em>shotNames</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.validateUniqueNames" title="Permalink to this definition">¶</a></dt>
+<dd><p>Assert that given list of shot names has no duplicates.
+Show <code class="docutils literal"><span class="pre">confirmDialog</span></code> if it does.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.publish_shots.publishCommand">
+<code class="descclassname">qshot.programs.maya.publish_shots.</code><code class="descname">publishCommand</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.publish_shots.publishCommand" title="Permalink to this definition">¶</a></dt>
+<dd><p>Use this when calling mayaPublish from Maya guis. Shows a confirmDialog first,
+and sets the waitCursor</p>
+</dd></dl>
+
+</div>
+<div class="section" id="screengrab">
+<h2>screengrab<a class="headerlink" href="#screengrab" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="sequencer">
+<h2>sequencer<a class="headerlink" href="#sequencer" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="module-qshot.programs.maya.sequencer_setup">
+<span id="sequencer-setup"></span><h2>sequencer_setup<a class="headerlink" href="#module-qshot.programs.maya.sequencer_setup" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.addCustomShotAttrs">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">addCustomShotAttrs</code><span class="sig-paren">(</span><em>shotNodes=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.addCustomShotAttrs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.clearImagePlaneCache">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">clearImagePlaneCache</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.clearImagePlaneCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set the length of the frameCache for each imagePlane to 0.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.connectAudio">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">connectAudio</code><span class="sig-paren">(</span><em>shotNode</em>, <em>audioNode</em>, <em>audioType='Sequence'</em>, <em>setOffset=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.connectAudio" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.connectLockedAttr">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">connectLockedAttr</code><span class="sig-paren">(</span><em>first</em>, <em>second</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.connectLockedAttr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.hasAttr">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">hasAttr</code><span class="sig-paren">(</span><em>node</em>, <em>attr</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.hasAttr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.setClipTransparency">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">setClipTransparency</code><span class="sig-paren">(</span><em>value=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.setClipTransparency" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets transparency to some value (default: 0.999). This stops Maya from
+setting the active panel to isolateSelect when using the SequenceManager.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.setImagePlaneCache">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">setImagePlaneCache</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.setImagePlaneCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set the length of the frameCache for each imagePlane to the length of the
+corresponding shot.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.sequencer_setup.setLockedAttr">
+<code class="descclassname">qshot.programs.maya.sequencer_setup.</code><code class="descname">setLockedAttr</code><span class="sig-paren">(</span><em>attr</em>, <em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.sequencer_setup.setLockedAttr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="shotplaylistpanel">
+<h2>shotPlaylistPanel<a class="headerlink" href="#shotplaylistpanel" title="Permalink to this headline">¶</a></h2>
+</div>
+</div>
+<div class="section" id="qshot-programs-maya-scene">
+<h1>qshot.programs.maya.scene<a class="headerlink" href="#qshot-programs-maya-scene" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="module-qshot.programs.maya.scene.archive">
+<span id="archive"></span><h2>archive<a class="headerlink" href="#module-qshot.programs.maya.scene.archive" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.programs.maya.scene.archive.Archiver">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.scene.archive.</code><code class="descname">Archiver</code><span class="sig-paren">(</span><em>exclude_mask=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.archive.Archiver" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<p>Archives a Maya scene for external use.</p>
+<p>This utility class can flatten a Maya scene including all its references in
+to a default maya project folder structure and can retrieve and connect the
+references to the original ones when the files is returned back.</p>
+<p>This works differently directly on Maya ASCII files, with no need to load
+them in Maya. It only exports references, and should not be confused with
+the Archive Scene tool in Maya (<code class="docutils literal"><span class="pre">maya.app.general.zipScene</span></code>).</p>
+<p>Adapted from the Archiver class in Anima by Erkan Ozgur Yilmaz -
+<a class="reference external" href="https://github.com/eoyilmaz/anima/blob/master/anima/env/mayaEnv/archive.py">https://github.com/eoyilmaz/anima/blob/master/anima/env/mayaEnv/archive.py</a></p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">Copyright</span> <span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="mi">2012</span><span class="o">-</span><span class="mi">2015</span><span class="p">,</span> <span class="n">Anima</span> <span class="n">Istanbul</span>
+<span class="n">This</span> <span class="n">module</span> <span class="ow">is</span> <span class="n">part</span> <span class="n">of</span> <span class="n">anima</span><span class="o">-</span><span class="n">tools</span> <span class="ow">and</span> <span class="ow">is</span> <span class="n">released</span> <span class="n">under</span> <span class="n">the</span> <span class="n">BSD</span> <span class="mi">2</span>
+<span class="n">License</span><span class="p">:</span> <span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">www</span><span class="o">.</span><span class="n">opensource</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">licenses</span><span class="o">/</span><span class="n">BSD</span><span class="o">-</span><span class="mi">2</span><span class="o">-</span><span class="n">Clause</span>
+</pre></div>
+</div>
+<dl class="classmethod">
+<dt id="qshot.programs.maya.scene.archive.Archiver.archive">
+<em class="property">classmethod </em><code class="descname">archive</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.archive.Archiver.archive" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a zip file containing the given directory.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>path</strong> – Path to the archived directory.</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Returns:</th><td class="field-body"></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.programs.maya.scene.archive.Archiver.create_default_project">
+<em class="property">classmethod </em><code class="descname">create_default_project</code><span class="sig-paren">(</span><em>path</em>, <em>name='DefaultProject'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.archive.Archiver.create_default_project" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates default maya project structure along with a suitable
+workspace.mel file.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>path</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The path that the default project structure will be
+created.</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Returns:</th><td class="field-body"></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.programs.maya.scene.archive.Archiver.default_project_structure">
+<code class="descname">default_project_structure</code><em class="property"> = 'assets\nautosave\ncache\ncache/nCache\ncache/nCache/fluid\ncache/particles\nclips\ndata\nimages\nmovies\nrenderData\nrenderData/depth\nrenderData/fur\nrenderData/fur/furAttrMap\nrenderData/fur/furEqualMap\nrenderData/fur/furFiles\nrenderData/fur/furImages\nrenderData/fur/furShadowMap\nrenderData/iprImages\nrenderData/shaders\nscenes\nscenes/edits\nscenes/refs\nscripts\nsound\nsourceimages\nsourceimages/3dPaintTextures'</em><a class="headerlink" href="#qshot.programs.maya.scene.archive.Archiver.default_project_structure" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.programs.maya.scene.archive.Archiver.default_workspace_content">
+<code class="descname">default_workspace_content</code><em class="property"> = '// Anima Archiver Default Project Definition\n\nworkspace -fr &quot;translatorData&quot; &quot;data&quot;;\nworkspace -fr &quot;offlineEdit&quot; &quot;scenes/edits&quot;;\nworkspace -fr &quot;renderData&quot; &quot;renderData&quot;;\nworkspace -fr &quot;scene&quot; &quot;scenes&quot;;\nworkspace -fr &quot;3dPaintTextures&quot; &quot;sourceimages/3dPaintTextures&quot;;\nworkspace -fr &quot;eps&quot; &quot;data&quot;;\nworkspace -fr &quot;OBJexport&quot; &quot;data&quot;;\nworkspace -fr &quot;mel&quot; &quot;scripts&quot;;\nworkspace -fr &quot;furShadowMap&quot; &quot;renderData/fur/furShadowMap&quot;;\nworkspace -fr &quot;particles&quot; &quot;cache/particles&quot;;\nworkspace -fr &quot;audio&quot; &quot;sound&quot;;\nworkspace -fr &quot;scripts&quot; &quot;scripts&quot;;\nworkspace -fr &quot;sound&quot; &quot;sound&quot;;\nworkspace -fr &quot;DXF_FBX export&quot; &quot;data&quot;;\nworkspace -fr &quot;furFiles&quot; &quot;renderData/fur/furFiles&quot;;\nworkspace -fr &quot;depth&quot; &quot;renderData/depth&quot;;\nworkspace -fr &quot;autoSave&quot; &quot;autosave&quot;;\nworkspace -fr &quot;furAttrMap&quot; &quot;renderData/fur/furAttrMap&quot;;\nworkspace -fr &quot;diskCache&quot; &quot;data&quot;;\nworkspace -fr &quot;fileCache&quot; &quot;cache/nCache&quot;;\nworkspace -fr &quot;ASS Export&quot; &quot;data&quot;;\nworkspace -fr &quot;FBX export&quot; &quot;data&quot;;\nworkspace -fr &quot;sourceImages&quot; &quot;sourceimages&quot;;\nworkspace -fr &quot;FBX&quot; &quot;data&quot;;\nworkspace -fr &quot;DAE_FBX export&quot; &quot;data&quot;;\nworkspace -fr &quot;movie&quot; &quot;movies&quot;;\nworkspace -fr &quot;Alembic&quot; &quot;data&quot;;\nworkspace -fr &quot;DAE_FBX&quot; &quot;data&quot;;\nworkspace -fr &quot;iprImages&quot; &quot;renderData/iprImages&quot;;\nworkspace -fr &quot;mayaAscii&quot; &quot;scenes&quot;;\nworkspace -fr &quot;furImages&quot; &quot;renderData/fur/furImages&quot;;\nworkspace -fr &quot;furEqualMap&quot; &quot;renderData/fur/furEqualMap&quot;;\nworkspace -fr &quot;illustrator&quot; &quot;data&quot;;\nworkspace -fr &quot;DXF_FBX&quot; &quot;data&quot;;\nworkspace -fr &quot;mayaBinary&quot; &quot;scenes&quot;;\nworkspace -fr &quot;move&quot; &quot;data&quot;;\nworkspace -fr &quot;images&quot; &quot;images&quot;;\nworkspace -fr &quot;fluidCache&quot; &quot;cache/nCache/fluid&quot;;\nworkspace -fr &quot;clips&quot; &quot;clips&quot;;\nworkspace -fr &quot;ASS&quot; &quot;data&quot;;\nworkspace -fr &quot;OBJ&quot; &quot;data&quot;;\nworkspace -fr &quot;templates&quot; &quot;assets&quot;;\nworkspace -fr &quot;shaders&quot; &quot;renderData/shaders&quot;;\n'</em><a class="headerlink" href="#qshot.programs.maya.scene.archive.Archiver.default_workspace_content" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.scene.archive.Archiver.flatten">
+<code class="descname">flatten</code><span class="sig-paren">(</span><em>scenepath</em>, <em>target_folder=''</em>, <em>project_name=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.archive.Archiver.flatten" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flattens the given maya scene in to a new default project externally
+that is without opening it and returns the project path.</p>
+<p>It will also flatten all the referenced files, textures, image planes
+and Arnold Scene Source files.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>path</strong> – The path to the file which wanted to be flattened</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Returns:</th><td class="field-body"></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.programs.maya.scene.read_ascii">
+<span id="read-ascii"></span><h2>read_ascii<a class="headerlink" href="#module-qshot.programs.maya.scene.read_ascii" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.programs.maya.scene.read_ascii.readCameras">
+<code class="descclassname">qshot.programs.maya.scene.read_ascii.</code><code class="descname">readCameras</code><span class="sig-paren">(</span><em>path</em>, <em>max_lines=1000</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.read_ascii.readCameras" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.scene.read_ascii.readNodes">
+<code class="descclassname">qshot.programs.maya.scene.read_ascii.</code><code class="descname">readNodes</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.read_ascii.readNodes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.scene.read_ascii.readRange">
+<code class="descclassname">qshot.programs.maya.scene.read_ascii.</code><code class="descname">readRange</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.read_ascii.readRange" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.scene.read_ascii.readReferences">
+<code class="descclassname">qshot.programs.maya.scene.read_ascii.</code><code class="descname">readReferences</code><span class="sig-paren">(</span><em>path</em>, <em>max_lines=1000</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.read_ascii.readReferences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt>
+<code class="descclassname">qshot.programs.maya.scene.read_ascii.</code><code class="descname">readReferences</code><span class="sig-paren">(</span><em>path</em>, <em>max_lines=1000</em><span class="sig-paren">)</span></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.scene.read_ascii.readRequires">
+<code class="descclassname">qshot.programs.maya.scene.read_ascii.</code><code class="descname">readRequires</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.read_ascii.readRequires" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.programs.maya.scene.scene">
+<span id="scene"></span><h2>scene<a class="headerlink" href="#module-qshot.programs.maya.scene.scene" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.programs.maya.scene.scene.mayaFileErrors">
+<code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">mayaFileErrors</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.mayaFileErrors" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="class">
+<dt id="qshot.programs.maya.scene.scene.MayaScene">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">MayaScene</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.Path" title="qshot.lib.qpath.qpath.Path"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.qpath.qpath.Path</span></code></a></p>
 <p>Represents a Maya scene file.</p>
-<p>mf = pf.MayaScene(&#8216;N:/knerten_03/footage/q003.0/s015.0/anim/q003.0_s015.0_anim.ma&#8217;)
+<p>mf = pf.MayaScene(‘N:/knerten_03/footage/q003.0/s015.0/anim/q003.0_s015.0_anim.ma’)
 mf.all(False)
 mf.isOpen()
 mf.getRange()
@@ -407,38 +1192,38 @@ mf.getNodes()
 mf.getCameras()
 mf.fileInfo.all()</p>
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.all">
-<tt class="descname">all</tt><big>(</big><em>nodes=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.all" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.all">
+<code class="descname">all</code><span class="sig-paren">(</span><em>nodes=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.programs.maya.scene.MayaScene.fileInfo">
-<tt class="descname">fileInfo</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.fileInfo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.fileInfo" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.fileInfo">
+<code class="descname">fileInfo</code><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.fileInfo" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.fileTest">
-<tt class="descname">fileTest</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.fileTest"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.fileTest" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.fileTest">
+<code class="descname">fileTest</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.fileTest" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getCameras">
-<tt class="descname">getCameras</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getCameras"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getCameras" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns cameras in scene by reading Maya Ascii file as text.
-Can be run from outside Maya.</p>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.getCameras">
+<code class="descname">getCameras</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.getCameras" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets cameras in scene, as list of tuples with transform and shape node.
+This is done by by reading the Maya Ascii file as text. Can be run from outside Maya.</p>
 </dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getFileInfo">
-<tt class="descname">getFileInfo</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getFileInfo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getFileInfo" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.getFileInfo">
+<code class="descname">getFileInfo</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.getFileInfo" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getNodes">
-<tt class="descname">getNodes</tt><big>(</big><em>read=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getNodes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getNodes" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.getNodes">
+<code class="descname">getNodes</code><span class="sig-paren">(</span><em>read=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.getNodes" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns all nodes in scene.</p>
 <p>If this is called on current scene inside Maya, returns list of nodes that
-exist in scene. If <tt class="docutils literal"><span class="pre">read</span></tt> is True, file isn&#8217;t open in Maya or this is
+exist in scene. If <code class="docutils literal"><span class="pre">read</span></code> is True, file isn’t open in Maya or this is
 called from standalone Python, reads Maya ascii file to extract list of nodes.</p>
 <p>Return is list of tuples containing (type, name, parent).</p>
 <p>This method will take some time with big files (for example,
@@ -446,173 +1231,178 @@ called from standalone Python, reads Maya ascii file to extract list of nodes.</
 </dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getRange">
-<tt class="descname">getRange</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getRange"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getRange" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.getRange">
+<code class="descname">getRange</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.getRange" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getReferences">
-<tt class="descname">getReferences</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getReferences"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getReferences" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.getReferences">
+<code class="descname">getReferences</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.getReferences" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns all references in scene by reading Maya Ascii as text.
 Can be run from outside Maya.</p>
 </dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getRequires">
-<tt class="descname">getRequires</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getRequires"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getRequires" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.getRequires">
+<code class="descname">getRequires</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.getRequires" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.getShots">
-<tt class="descname">getShots</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.getShots"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.getShots" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.isOpen">
+<code class="descname">isOpen</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.isOpen" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.isOpen">
-<tt class="descname">isOpen</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.isOpen"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.isOpen" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.openFile">
-<tt class="descname">openFile</tt><big>(</big><em>force=False</em>, <em>loadReferenceDepth='default'</em>, <em>returnNewNodes=False</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.openFile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.openFile" title="Permalink to this definition">¶</a></dt>
-<dd><p>Open this file in Maya.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>loadReferenceDepth</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) &#8211; <p>Used to specify which references should be loaded. Valid types are:</p>
-<blockquote>
-<div><ul>
-<li><em>default</em>: Use Maya preference setting.</li>
-<li><em>all</em>: Load all references.</li>
-<li><em>none</em>: Load no references.</li>
-<li><em>topOnly</em>: Load top-level references only.</li>
-</ul>
-</div></blockquote>
-<p>When <tt class="docutils literal"><span class="pre">loadReference</span></tt> is <em>none</em>, only path validation is performed.
-This can be used to replace a reference without triggering reload.</p>
-</li>
-<li><strong>force</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#bool" title="(in Python v2.7)"><em>bool</em></a>) &#8211; Open the file without saving the current one first.</li>
-<li><strong>returnNewNodes</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#bool" title="(in Python v2.7)"><em>bool</em></a>) &#8211; Return a list of new nodes added to the current scene.</li>
-<li><strong>type</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) &#8211; Set the type of this file.  By default this can be any one of: mayaAscii,
-mayaBinary, mel,  OBJ, directory, plug-in, audio, move, EPS, Adobe(R)
-Illustrator(R), image plug-ins may define their own types as well.
-Return a string array of file types that match this file.</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.programs.maya.scene.MayaScene.parent">
-<tt class="descname">parent</tt><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.parent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.parent" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.parent">
+<code class="descname">parent</code><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.parent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.prnt">
-<tt class="descname">prnt</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.prnt"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.prnt" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.prnt">
+<code class="descname">prnt</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.prnt" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.save">
-<tt class="descname">save</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.save"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.save" title="Permalink to this definition">¶</a></dt>
-<dd><p>Ask to save file IF it needs saving and it isn&#8217;t a new scene
+<dt id="qshot.programs.maya.scene.scene.MayaScene.save">
+<code class="descname">save</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.save" title="Permalink to this definition">¶</a></dt>
+<dd><p>Ask to save file IF it needs saving and it isn’t a new scene
 (ie untitled, containing only default nodes).</p>
-<p>If <tt class="docutils literal"><span class="pre">svn</span></tt> is True, uses <tt class="docutils literal"><span class="pre">svnSave</span></tt> for files that are version controlled.</p>
+<p>If <code class="docutils literal"><span class="pre">svn</span></code> is True, uses <code class="docutils literal"><span class="pre">svnSave</span></code> for files that are version controlled.</p>
 </dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.sceneName">
-<tt class="descname">sceneName</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.sceneName"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.sceneName" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.sceneName">
+<code class="descname">sceneName</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.sceneName" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.programs.maya.scene.MayaScene.startFile">
-<tt class="descname">startFile</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#MayaScene.startFile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.MayaScene.startFile" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.MayaScene.startFile">
+<code class="descname">startFile</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.MayaScene.startFile" title="Permalink to this definition">¶</a></dt>
 <dd><p>Launches Maya and loads file.</p>
 </dd></dl>
 
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.programs.maya.scene.get_svn_revision">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">get_svn_revision</tt><big>(</big><em>scene=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#get_svn_revision"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.get_svn_revision" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.sceneName">
+<code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">sceneName</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.sceneName" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
-<dt id="qshot.programs.maya.scene.isEmptyScene">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">isEmptyScene</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#isEmptyScene"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.isEmptyScene" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.isEmptyScene">
+<code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">isEmptyScene</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.isEmptyScene" title="Permalink to this definition">¶</a></dt>
 <dd><p>Checks if current scene is empty - ie it only contains 4 cameras and at
 most 100 nodes.</p>
 </dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.mayaFileErrors">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">mayaFileErrors</tt><big>(</big><em>func</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#mayaFileErrors"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.mayaFileErrors" title="Permalink to this definition">¶</a></dt>
+<dl class="class">
+<dt id="qshot.programs.maya.scene.scene.FileInfo">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">FileInfo</code><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<p>DEPRECATED! Just use default PyMel functionality.
+Front end to Pymel’s FileInfo class.</p>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.all">
+<code class="descname">all</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.readCameras">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">readCameras</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#readCameras"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.readCameras" title="Permalink to this definition">¶</a></dt>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.get">
+<code class="descname">get</code><span class="sig-paren">(</span><em>key</em>, <em>default=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.get" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.readNodes">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">readNodes</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#readNodes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.readNodes" title="Permalink to this definition">¶</a></dt>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.has_key">
+<code class="descname">has_key</code><span class="sig-paren">(</span><em>key</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.has_key" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.readRange">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">readRange</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#readRange"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.readRange" title="Permalink to this definition">¶</a></dt>
+<dl class="attribute">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.id">
+<code class="descname">id</code><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.id" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.readReferences">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">readReferences</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#readReferences"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.readReferences" title="Permalink to this definition">¶</a></dt>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.isShot">
+<code class="descname">isShot</code><span class="sig-paren">(</span><em>name</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.isShot" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.readRequires">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">readRequires</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#readRequires"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.readRequires" title="Permalink to this definition">¶</a></dt>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.items">
+<code class="descname">items</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.items" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.readShots">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">readShots</tt><big>(</big><em>*args</em>, <em>**kw</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#readShots"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.readShots" title="Permalink to this definition">¶</a></dt>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.keys">
+<code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.keys" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="function">
-<dt id="qshot.programs.maya.scene.savePrompt">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">savePrompt</tt><big>(</big><em>ignoreEmptyScene=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#savePrompt"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.savePrompt" title="Permalink to this definition">¶</a></dt>
-<dd><p>Save command that behaves just like standard save in Maya gui. Checks if
-scene needs saving, then asks user if he wants to save. Does Svn Save/commit
-where applicable.</p>
-<p>Unlike Maya, this does not ask about saving when scene is empty (ie it has 4
-cameras and less than 100 nodes).</p>
+<dl class="attribute">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.name">
+<code class="descname">name</code><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.pop">
+<code class="descname">pop</code><span class="sig-paren">(</span><em>*args</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.pop" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfo.values">
+<code class="descname">values</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfo.values" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.programs.maya.scene.scene.FileInfoRead">
+<em class="property">class </em><code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">FileInfoRead</code><span class="sig-paren">(</span><em>pth</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfoRead" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
+<dl class="method">
+<dt id="qshot.programs.maya.scene.scene.FileInfoRead.all">
+<code class="descname">all</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.FileInfoRead.all" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.programs.maya.scene.sceneName">
-<tt class="descclassname">qshot.programs.maya.scene.</tt><tt class="descname">sceneName</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/maya/scene.html#sceneName"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.maya.scene.sceneName" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.programs.maya.scene.scene.savePrompt">
+<code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">savePrompt</code><span class="sig-paren">(</span><em>ignoreEmptyScene=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.savePrompt" title="Permalink to this definition">¶</a></dt>
+<dd><p>Save command that behaves just like standard save in Maya gui. Checks if
+scene needs saving, then asks user if he wants to save. Does Svn Save/commit
+where applicable.</p>
+<p>Unlike Maya, this does not ask about saving when scene is empty (meaning it
+has four cameras and less than 100 nodes).</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.scene.scene.get_svn_revision">
+<code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">get_svn_revision</code><span class="sig-paren">(</span><em>scene=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.get_svn_revision" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.maya.scene.scene.openFile">
+<code class="descclassname">qshot.programs.maya.scene.scene.</code><code class="descname">openFile</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.maya.scene.scene.openFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Uses Maya’s standard <code class="docutils literal"><span class="pre">performFileAction</span></code>, so that all
+preferences are respected (reference loading, for example)</p>
+</dd></dl>
 
 </div>
 </div>
 
 
            </div>
+           <div class="articleComments">
+            
+           </div>
           </div>
           <footer>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="qshot.programs.maya.sequencer.html" class="btn btn-neutral float-right" title="qshot.programs.maya.sequencer" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="qshot.projectpaths.html" class="btn btn-neutral float-right" title="qshot.projectpaths" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="qshot.programs.dragon.html" class="btn btn-neutral" title="qshot.programs.dragon" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="qshot.lib.qpath.html" class="btn btn-neutral" title="qshot.lib.qpath" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -621,12 +1411,11 @@ cameras and less than 100 nodes).</p>
 
   <div role="contentinfo">
     <p>
-    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
-  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
 
 </footer>
 
@@ -644,10 +1433,11 @@ cameras and less than 100 nodes).</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0_alpha_2',
+            VERSION:'3.0-beta30',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
-            HAS_SOURCE:  true
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
         };
     </script>
       <script type="text/javascript" src="../../_static/jquery.js"></script>

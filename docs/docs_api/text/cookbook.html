@@ -36,7 +36,8 @@
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
     <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
-        <link rel="next" title="Submitting Renders" href="submit_arnold.html"/>
+        <link rel="up" title="Tutorials" href="../toc_tuts.html"/>
+        <link rel="next" title="Debugging" href="debugging.html"/>
         <link rel="prev" title="Database Model Classes" href="model.html"/> 
 
   
@@ -91,30 +92,35 @@
             
             
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Cookbook</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#creating-a-new-project">Creating a new project</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#project-root-folder">Project root folder</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_tuts.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Cookbook</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#using-sqllite-for-testing">Using SqlLite for testing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#creating-a-new-project">Creating a new project</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#project-root-folder">Project root folder</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#adding-assets">Adding Assets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-tasks">Create Tasks</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#create-sequence-from-edl">Create Sequence from EDL</a></li>
 </ul>
 </li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="truckertexas.html">Tripletex</a></li>
+</ul>
+</li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">API and cock</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_misc.html">Stuff</a></li>
 </ul>
 
             
@@ -159,6 +165,8 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
+          <li><a href="../toc_tuts.html">Tutorials</a> &raquo;</li>
+        
       <li>Cookbook</li>
     
     
@@ -180,37 +188,78 @@
             
   <div class="section" id="cookbook">
 <h1>Cookbook<a class="headerlink" href="#cookbook" title="Permalink to this headline">¶</a></h1>
+<p>Her are a few quick tutorials and exmples showing how to create a Qshot
+project, and add assets, sequences, shots etc. You should read the <strong>Database Model</strong>
+tutorial first. Knowing a litttle bit about databases in general and SqlAlchemy in particular helps too.</p>
+<p>The following examples <em>mostly</em> use Qshot’s SqlAlchemy classes.
+The Qshot API - which provides a more high level and user riendly interface to the database, only supports creating some entity types.</p>
+<div class="section" id="using-sqllite-for-testing">
+<h2>Using SqlLite for testing<a class="headerlink" href="#using-sqllite-for-testing" title="Permalink to this headline">¶</a></h2>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">If you dont’t read the following, you may DESTROY Qshot. Seriously. So please read it:</p>
+</div>
+<p>When using the model, by default, you are interacting directly with Qshot’s official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!</p>
+<p>The simplest way to avoid this is to use SqLite while trying out the examples
+in this tutorial. An SqLite database simply exists in memory while the script
+is running. The next time you run the script, an empty new database will be
+created.:</p>
+<p>To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot</span>
+<span class="n">qshot</span><span class="o">.</span><span class="n">database_config</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">sqlite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To use a local version of the MySql database, hack the <code class="docutils literal"><span class="pre">_qshot_bootstrap.DatabaseConfig</span></code> class.</p>
+</div>
 <div class="section" id="creating-a-new-project">
 <h2>Creating a new project<a class="headerlink" href="#creating-a-new-project" title="Permalink to this headline">¶</a></h2>
-<p>When creating a new project, we only need to specify the <em>name</em> and/or  the <em>code</em>.</p>
+<p>When creating a new project, we only need to specify the <em>name</em> and/or the <em>code</em>.</p>
 <blockquote>
 <div><ul class="simple">
 <li><code class="docutils literal"><span class="pre">Project.name</span></code> is a human readable string. There are no restrictions on how this may be formatted.</li>
 <li><code class="docutils literal"><span class="pre">Project.code</span></code> is used internally by Qshot. It must be lower case, and may only contain ascii letters, underscores and digits.</li>
 </ul>
 </div></blockquote>
-<p>If you only pass a single string as argument to <code class="docutils literal"><span class="pre">create</span></code>, Qshot will set that as the project’s name, and convert the string into a properly formatted code.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;My Pr?ject&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
-<span class="go">Project(name=&#39;My Pr?ject&#39;, code=&#39;my_project&#39;, id=897)</span>
+<p>If you only pass a single string as argument to <code class="docutils literal"><span class="pre">create</span></code>, Qshot will set that
+as the project’s name, and convert the string into a properly formatted code.</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">os</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">qshot</span><span class="o">.</span><span class="n">database_config</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">sqlite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot</span> <span class="k">import</span> <span class="n">api</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.sql.model</span> <span class="k">as</span> <span class="nn">m</span>
+<span class="go">sqlite:///:memory:</span>
 </pre></div>
 </div>
-<p>When you create anything with the api, it is saved to the database automatically. The returned <code class="docutils literal"><span class="pre">Project</span></code> object is an SqlAlchemy object that represents a single record in the database - in this case the Project table. It has many more attributes (database columns), which you can set directly:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="s1">&#39;feature_film&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;stop_motion&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">due_date</span> <span class="o">=</span> <span class="s1">&#39;2040-04-07&#39;</span>
+<p>Create a user:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">username</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s1">&#39;USER&#39;</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s1">&#39;USERNAME&#39;</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">usr</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">user</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">firstname</span><span class="o">=</span><span class="s1">&#39;Billy&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                      <span class="n">lastname</span><span class="o">=</span><span class="s1">&#39;Boing&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                      <span class="n">shortname</span><span class="o">=</span><span class="n">username</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">usr</span>
+<span class="go">User(code=&#39;Jo&#39;, id=1)</span>
+</pre></div>
+</div>
+<p>And then the project:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;movie&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                    <span class="n">name</span><span class="o">=</span><span class="sa">u</span><span class="s1">&#39;My Movie&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                    <span class="n">project_type</span><span class="o">=</span><span class="s1">&#39;Feature Film&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">(</span><span class="n">commit</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
+<span class="go">Project(name=&#39;My Movie&#39;, code=&#39;movie&#39;, id=1)</span>
+</pre></div>
+</div>
+<p>You can keep modifying all properties on the project instance after it’s been created.
+Just don’t forget to call <code class="docutils literal"><span class="pre">commit()</span></code> on it at some point:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;3d&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">fps</span> <span class="o">=</span> <span class="mi">24</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Note the call to <code class="docutils literal"><span class="pre">project.commit()</span></code> at the end. No data is written to the database on any table class until you call <code class="docutils literal"><span class="pre">commit()</span></code></p>
-<p>You can pass any of the attributes on <em>Project</em> when you call <code class="docutils literal"><span class="pre">create()</span></code>:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;myProject&#39;</span><span class="p">,</span>
-                             <span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;My Project&#39;</span><span class="p">,</span>
-                             <span class="nb">type</span> <span class="o">=</span> <span class="s1">&#39;feature_film&#39;</span><span class="p">,</span>
-                             <span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;stop_motiion&#39;</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>Note the call to <code class="docutils literal"><span class="pre">add_to_session()</span></code> for each new entity that is created,
+and the call to <code class="docutils literal"><span class="pre">commit()</span></code> at the end. at the end. No data is written to
+the database on any table class until you call <code class="docutils literal"><span class="pre">commit()</span></code>, and only entity
+instances that have been added to the session are actually committed. So try
+not to forget.</p>
 <div class="section" id="project-root-folder">
 <h3>Project root folder<a class="headerlink" href="#project-root-folder" title="Permalink to this headline">¶</a></h3>
 <p>You really really should set the <em>root_dir</em> value when creating a project.</p>
@@ -218,7 +267,63 @@
 <span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Qshot has an extensive path template system, which uses the project’s root folder a lot. If <em>root_dir</em> isn’t set, you won’t be able to get the correct path to folders and shit.</p>
+<p>Qshot has an extensive path template system, which uses the project’s root folder
+a lot. If <em>root_dir</em> isn’t set, you won’t be able to get the correct path to folders and shit.</p>
+</div>
+<div class="section" id="adding-assets">
+<h3>Adding Assets<a class="headerlink" href="#adding-assets" title="Permalink to this headline">¶</a></h3>
+<p>Let’s create a few assets and assign them to the project</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">billy</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">asset</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;billy&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Char&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">billy</span>
+<span class="go">Asset(code=&#39;billy&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bobby</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">asset</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;bobby&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Char&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">larry</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">asset</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;larry&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Char&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">house</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">asset</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;house&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Set&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">thing</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">asset</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;thing&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;Prop&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each asset has a link to the project, and the project has a link to all
+assets belonging to it:</p>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">thing</span>
+<span class="go">Asset(code=&#39;thing&#39;, id=5)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">thing</span><span class="o">.</span><span class="n">project</span>
+<span class="go">Project(name=&#39;My Movie&#39;, code=&#39;movie&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">thing</span><span class="o">.</span><span class="n">project_id</span>
+<span class="go">1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">assets</span>
+<span class="go">[Asset(code=&#39;billy&#39;, id=1),</span>
+<span class="go"> Asset(code=&#39;bobby&#39;, id=2),</span>
+<span class="go"> Asset(code=&#39;larry&#39;, id=3),</span>
+<span class="go"> Asset(code=&#39;house&#39;, id=4),</span>
+<span class="go"> Asset(code=&#39;thing&#39;, id=5)]</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="create-tasks">
+<h3>Create Tasks<a class="headerlink" href="#create-tasks" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.config_tasks</span> <span class="k">import</span> <span class="n">get_steps</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">steps</span> <span class="o">=</span> <span class="n">get_steps</span><span class="p">(</span><span class="s1">&#39;Asset&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">code</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">steps</span>
+<span class="go">[design, model, look, shapes, rig]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">asset</span> <span class="ow">in</span> <span class="p">(</span><span class="n">billy</span><span class="p">,</span> <span class="n">bobby</span><span class="p">,</span> <span class="n">larry</span><span class="p">,</span> <span class="n">house</span><span class="p">,</span> <span class="n">thing</span><span class="p">):</span>
+<span class="gp">... </span>  <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+<span class="gp">... </span>          <span class="n">api</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">asset</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s1">&#39;wtg&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">billy</span><span class="o">.</span><span class="n">tasks</span>
+<span class="go">[Task(code=&#39;billy_design&#39;, id=1),</span>
+<span class="go"> Task(code=&#39;billy_model&#39;, id=2),</span>
+<span class="go"> Task(code=&#39;billy_look&#39;, id=3),</span>
+<span class="go"> Task(code=&#39;billy_shapes&#39;, id=4),</span>
+<span class="go"> Task(code=&#39;billy_rig&#39;, id=5)]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="section" id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></h2>
+<p>Bunch of examples, yo</p>
+<div class="section" id="create-sequence-from-edl">
+<h3>Create Sequence from EDL<a class="headerlink" href="#create-sequence-from-edl" title="Permalink to this headline">¶</a></h3>
 <div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot</span> <span class="k">import</span> <span class="n">Path</span>
 <span class="kn">import</span> <span class="nn">datetime</span> <span class="k">as</span> <span class="nn">dt</span>
 <span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="k">import</span> <span class="n">EditList</span>
@@ -330,7 +435,7 @@
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="submit_arnold.html" class="btn btn-neutral float-right" title="Submitting Renders" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="debugging.html" class="btn btn-neutral float-right" title="Debugging" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="model.html" class="btn btn-neutral" title="Database Model Classes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>

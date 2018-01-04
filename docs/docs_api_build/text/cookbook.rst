@@ -1,36 +1,83 @@
 Cookbook
 **************************
 
+Her are a few quick tutorials and exmples showing how to create a Qshot
+project, and add assets, sequences, shots etc. You should read the **Database Model**
+tutorial first. Knowing a litttle bit about databases in general and SqlAlchemy in particular helps too.
+
+The following examples *mostly* use Qshot's SqlAlchemy classes.
+The Qshot API - which provides a more high level and user riendly interface to the database, only supports creating some entity types.
+
+
+Using SqlLite for testing
+=========================
+
+.. WARNING::
+   If you dont't read the following, you may DESTROY Qshot. Seriously. So please read it:
+
+When using the model, by default, you are interacting directly with Qshot's official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!
+
+The simplest way to avoid this is to use SqLite while trying out the examples
+in this tutorial. An SqLite database simply exists in memory while the script
+is running. The next time you run the script, an empty new database will be
+created.::
+
+To switch from MySQL to SqLite, simply include the following at the beginning of your script - before you import any other Qshot modules: ::
+
+  import qshot
+  qshot.database_config.init(sqlite=True)
+
+To use a local version of the MySql database, hack the ``_qshot_bootstrap.DatabaseConfig`` class.
+
+
 Creating a new project
 =========================
 
-When creating a new project, we only need to specify the *name* and/or  the *code*.
+When creating a new project, we only need to specify the *name* and/or the *code*.
 
   * ``Project.name`` is a human readable string. There are no restrictions on how this may be formatted.
   * ``Project.code`` is used internally by Qshot. It must be lower case, and may only contain ascii letters, underscores and digits.
 
-If you only pass a single string as argument to ``create``, Qshot will set that as the project's name, and convert the string into a properly formatted code. ::
+If you only pass a single string as argument to ``create``, Qshot will set that
+as the project's name, and convert the string into a properly formatted code. ::
 
-   >>> import qshot.api.all as api
-   >>> project = api.project.create('My Prøject')
-   >>> project
-   Project(name='My Prøject', code='my_project', id=897)
+ >>> import os
+ >>> import qshot
+ >>> qshot.database_config.init(sqlite=True)
+ >>> from qshot import api
+ >>> import qshot.sql.model as m
+ sqlite:///:memory:
 
-When you create anything with the api, it is saved to the database automatically. The returned ``Project`` object is an SqlAlchemy object that represents a single record in the database - in this case the Project table. It has many more attributes (database columns), which you can set directly: ::
+Create a user: ::
 
-   >>> project.type = 'feature_film'
-   >>> project.technique = 'stop_motion'
-   >>> project.due_date = '2040-04-07'
-   >>> project.commit()
+  >>> username = os.getenv('USER', os.getenv('USERNAME'))
+  >>> usr = api.user.create(firstname='Billy',
+  ...                       lastname='Boing',
+  ...                       shortname=username)
+  >>> usr
+  User(code='Jo', id=1)
 
-Note the call to ``project.commit()`` at the end. No data is written to the database on any table class until you call ``commit()``
+And then the project: ::
 
-You can pass any of the attributes on *Project* when you call ``create()``: ::
+  >>> project = m.Project(code='movie',
+  ...                     name=u'My Movie',
+  ...                     project_type='Feature Film')
+  >>> project.add_to_session(commit=True)
+  >>> project
+  Project(name='My Movie', code='movie', id=1)
 
-   project = api.project.create(code = 'myProject',
-                                code = 'My Project',
-                                type = 'feature_film',
-                                technique = 'stop_motiion')
+You can keep modifying all properties on the project instance after it's been created.
+Just don't forget to call ``commit()`` on it at some point: ::
+
+  >>> project.technique = '3d'
+  >>> project.fps = 24
+  >>> project.commit()
+
+Note the call to ``add_to_session()`` for each new entity that is created,
+and the call to ``commit()`` at the end. at the end. No data is written to
+the database on any table class until you call ``commit()``, and only entity
+instances that have been added to the session are actually committed. So try
+not to forget.
 
 Project root folder
 -------------------
@@ -40,14 +87,68 @@ You really really should set the *root_dir* value when creating a project. ::
    project.root_dir= 'N:/my_project'
    project.commit()
 
-Qshot has an extensive path template system, which uses the project's root folder a lot. If *root_dir* isn't set, you won't be able to get the correct path to folders and shit.
+Qshot has an extensive path template system, which uses the project's root folder
+a lot. If *root_dir* isn't set, you won't be able to get the correct path to folders and shit.
+
+
+Adding Assets
+-------------------
+
+Let's create a few assets and assign them to the project
+
+>>> billy = api.asset.create(code='billy', type='Char', project=project)
+>>> billy
+Asset(code='billy', id=1)
+>>> bobby = api.asset.create(code='bobby', type='Char', project=project)
+>>> larry = api.asset.create(code='larry', type='Char', project=project)
+>>> house = api.asset.create('house', type='Set', project=project)
+>>> thing = api.asset.create('thing', type='Prop', project=project)
+
+Each asset has a link to the project, and the project has a link to all
+assets belonging to it: ::
+
+  >>> thing
+  Asset(code='thing', id=5)
+  >>> thing.project
+  Project(name='My Movie', code='movie', id=1)
+  >>> thing.project_id
+  1
+  >>> project.assets
+  [Asset(code='billy', id=1),
+   Asset(code='bobby', id=2),
+   Asset(code='larry', id=3),
+   Asset(code='house', id=4),
+   Asset(code='thing', id=5)]
+
+Create Tasks
+-------------------
+::
+
+  >>> from qshot.config_tasks import get_steps
+  >>> steps = get_steps('Asset', project.code)
+  >>> steps
+  [design, model, look, shapes, rig]
+  ...
+  >>> for asset in (billy, bobby, larry, house, thing):
+  ... 	for step in steps:
+  ... 		api.task.create(asset, step=step, status='wtg')
+  >>> billy.tasks
+  [Task(code='billy_design', id=1),
+   Task(code='billy_model', id=2),
+   Task(code='billy_look', id=3),
+   Task(code='billy_shapes', id=4),
+   Task(code='billy_rig', id=5)]
+
+
+Examples
+=========================
+
+Bunch of examples, yo
 
 
 
-
-
-
-
+Create Sequence from EDL
+------------------------
 ::
 
     from qshot import Path

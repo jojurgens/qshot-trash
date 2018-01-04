@@ -1,4 +1,4 @@
-API - Main
+Api Main
 =========
 
 
@@ -12,16 +12,13 @@ API - Main
 
    ../modules/qshot.api.cache
    ../modules/qshot.api.db
-   ../modules/qshot.api.duplicate
    ../modules/qshot.api.entitylist
    ../modules/qshot.api.entitylist_base
    ../modules/qshot.api.fetch
    ../modules/qshot.api.find
-   ../modules/qshot.api.mail
    ../modules/qshot.api.query
    ../modules/qshot.api.query_condition
    ../modules/qshot.api.requests
-   ../modules/qshot.api.retire
 
 cache
 -----
@@ -38,16 +35,6 @@ db
 
 
 .. automodule:: qshot.api.db
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-duplicate
----------
-
-
-.. automodule:: qshot.api.duplicate
     :members:
     :undoc-members:
     :show-inheritance:
@@ -88,17 +75,6 @@ find
 
 
 .. automodule:: qshot.api.find
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-
-mail
-----
-
-
-.. automodule:: qshot.api.mail
     :members:
     :undoc-members:
     :show-inheritance:
@@ -151,16 +127,6 @@ requests
 
 
 .. automodule:: qshot.api.requests
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-retire
-------
-
-
-.. automodule:: qshot.api.retire
     :members:
     :undoc-members:
     :show-inheritance:
