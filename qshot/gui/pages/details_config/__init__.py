@@ -13,8 +13,10 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.gui.pages.details_config.details_config_elias as pageConfig
 	elif 'kutoppen' in projectname:
 		import qshot.gui.pages.details_config.details_config_kutoppen as pageConfig
-	else:
+	elif projectname=='odd':
 		import qshot.gui.pages.details_config.details_config_odd as pageConfig
+	else:
+		import qshot.gui.pages.details_config.details_config_hitler as pageConfig
 	if refresh:
 		reload(pageConfig)
 	return pageConfig
