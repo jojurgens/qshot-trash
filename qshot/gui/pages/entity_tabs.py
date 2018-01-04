@@ -30,7 +30,9 @@ from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+import qshot.config.projects as config_projects
 from qshot.configg.gui import scheme
+
 
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -249,12 +251,6 @@ class EntityTabWidget(TearOffableTabWidget):
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
 
-	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen','elias',
-	                  'kutoppen',
-                      u'pombar_2010_watermonster', u'solan', u'solan2', u'solan3',
-	                  'odd', u'solan2_animatic35', u'test_project', 'hakkebakke',
-	                  'hakkebakke_purgatory','elias']
-
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
@@ -285,10 +281,10 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Shot/Asset
 		if page_type == 'Shot':
-			if self.config_page['projectname'] in ('knutsen','elias','kutoppen'):
+			if self.config_page['projectname'] in config_projects.link_asset_seq:
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
 				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
-			elif self.config_page['projectname'] in self.has_asset_shot:
+			elif self.config_page['projectname'] in config_projects.link_asset_shot:
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Shot', self.config_page)
 				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
 			if 'qshot-dev' in __file__ and 'Asset' in self.tabs:
@@ -307,12 +303,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		# Sequence > Shot
 		# Sequence > Asset
 		if page_type == 'Sequence':
-			if self.config_page['projectname'] in ('knutsen','elias','kutoppen'):
+			if self.config_page['projectname'] in config_projects.link_asset_seq:
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
 				if 'qshot-dev' in __file__:
 					self.tabs['Asset'].setToolTip('LinkedAssetsTab')
 				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
-			elif self.config_page['projectname'] in self.has_asset_shot:
+			elif self.config_page['projectname'] in config_projects.link_asset_shot:
 				self.tabs['Asset'] = SeqTab_Linked_Assets(self, self.config_page)
 				if 'qshot-dev' in __file__:
 					self.tabs['Asset'].setToolTip('SeqTab_Linked_Assets')
@@ -347,13 +343,14 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# linked seqs/shots
 		if page_type == 'Asset':
-			if self.config_page['projectname'] in self.has_asset_shot:
+			if (self.config_page['projectname'] in config_projects.link_asset_shot
+			    or self.config_page['projectname'] in config_projects.link_asset_seq):
 				self.tabs['Linked_Asset_to_Seqs'] =  Linked_Asset_to_Seqs_Tab(self, self.config_page)
 				ADD_TAB(self.tabs['Linked_Asset_to_Seqs'], qicons2.shotgun.Shot.getQIcon(), 'Sequences')
 				if 'qshot-dev' in __file__:
 					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Seqs_Tab')
 
-				if self.config_page['projectname'] not in ('knutsen', 'elias', 'kutoppen'):
+				if self.config_page['projectname'] not in config_projects.link_asset_seq:
 					self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
 					ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 				if 'qshot-dev' in __file__:
@@ -915,7 +912,7 @@ class Linked_Asset_to_Seqs_Tab(EntityTab):
 		# VERSION TAB REFACTOR THIS, MAN!
 		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
-		if data[0]['projectname'] in ('knutsen','elias','kutoppen'): # if track_assets_on=='Sequence'
+		if data[0]['projectname'] in config_projects.link_asset_seq:
 			SHITTY_HACK = """
 			    SELECT Asset.id AS asset_id,
 			           Asset.code AS asset_code,
@@ -962,7 +959,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		# VERSION TAB REFACTOR THIS, MAN!
 		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
-		if data[0]['projectname'] not in ('knutsen','elias','kutoppen'): # if track_assets_on=='Sequence'
+		if data[0]['projectname'] not in config_projects.link_asset_seq: # if track_assets_on=='Sequence'
 			warnings.warn('knutsen/elias dont have asset/shot')
 			return
 
