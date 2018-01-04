@@ -2,7 +2,8 @@
 from __future__ import print_function
 __all__ = ('SCHEME','AppRegistry','Application',
            'Gui','Api','Commands', 'Cache','ErrorLogger',
-           'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
+           'connect_to_app', 'connect_to_app2', 'connect_to_app2',
+           'get_app_from_parent', 'restart_app')
 
 
 import os, sys, time
@@ -10,7 +11,7 @@ import inspect
 import warnings
 import imp
 from _qshot_bootstrap import QT_VERSION, MAYA, __detailed_version__
-from support import ErrorLogger
+from support import ErrorLogger, Debug
 
 # ------------------------------------------------------------------------------
 # Core gui configs
@@ -1093,37 +1094,6 @@ class Cache(object):
 
 	def get(self, what):
 		return self.tags
-
-def __startup_stuff(): pass
-
-
-class Debug(object):
-	def __init__(self, app):
-		self.app = app
-
-	def show_logwindow(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.show_logwindow()
-		#except UserWarning:
-
-	def wing_debug(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.wing()
-
-	def reload_scripts(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.reload_scripts()
-
-	def _add_errorlogger(self, which='rollbar', attach=False,
-	                     swallow_stdout=False, **kwargs):
-		errorlogger = ErrorLogger(**kwargs)
-		if attach:
-			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
-		elif swallow_stdout:
-			import qshot
-			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
-		return errorlogger
-
 
 def __helpers(): pass
 
