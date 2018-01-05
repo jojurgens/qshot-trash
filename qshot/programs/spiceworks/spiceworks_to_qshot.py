@@ -28,7 +28,6 @@ def main():
 				if k != 'last_boot_up_time':					
 					qshot.PRINT('qshot.PRINT %s %s: %s > %s' % (code, k, old, new),
 					            '%s %s: ? > ?' % (code, k))
-					#print code,'%s: %s > %s' % (k, old, new)
 				setattr(db_cmp, k, spice_cmp[k])
 		db_cmp.spiceworks_id = spice_cmp.id
 		if code in PRODUCTION_MACHINES:

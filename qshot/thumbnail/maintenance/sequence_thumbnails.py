@@ -1,6 +1,7 @@
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
+import warnings
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -8,7 +9,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-
+import qshot
 from qshot import Path, _extract_thumbnail
 import datetime
 import qshot.api as api
@@ -27,14 +28,19 @@ def go_baby(projectname):
 		seq_thumbnail = seq.thumbnail
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
-		read3.add_master_version_to_shot(seq.shots, 'date',
+		try:
+			read3.add_master_version_to_shot(seq.shots, 'date',
 			                            caller='maintenance.sequence_thumbnail',
-			                            inject=True, inject_thumbnail=False)
+			                            inject=True, inject_thumbnail=False,)
+		except (qshot.FUCK_THIS_SHIT, qshot.DebugError) as err:
+			warnings.warn(repr(err))
+			continue
+
 		shot_thumbnails = []
 		for s in seq.shots:
 			if s.version_latest:
 				if s.version_latest['_thumbnail']:
-					shot_thumbnails.append(_extract_thumbnail(s.version_lates))
+					shot_thumbnails.append(_extract_thumbnail(s.version_latest))
 			if s.code == seqthumb_sourceshot and s.version_latest['_thumbnail']:
 				seq_thumbnail = _extract_thumbnail(s.version_latest)
 			if len(shot_thumbnails)<3:

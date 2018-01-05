@@ -190,19 +190,23 @@ def calculate_host_average(agendas, table=True):
 	return table
 
 
-def extract_from_arnold_logs(ids=None, start_at=None, force_ids=False):
+def extract_from_arnold_logs(cached_jobs=None, ids=None, start_at=None, force_ids=False):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
-	if force_ids:
-		querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
-		            " WHERE id IN (%s)") % ','.join(map(str, force_ids))
+	if cached_jobs:
+		jobs = cached_jobs
 	else:
-		querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
-		        " WHERE name LIKE '%arnold%' "
-		        " AND dirty=1 AND id>90000 AND arnold_log=0")
-		if ids:
-			querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+		if force_ids:
+			querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+				        " WHERE id IN (%s)") % ','.join(map(str, force_ids))
+		else:
+			querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+				        " WHERE name LIKE '%arnold%' "
+				        " AND dirty=1 AND id>90000")
+			# 3.0 beta 30: AND arnold_log=0
+			if ids:
+				querystr += " AND id IN (%s)" % ','.join(map(str, ids))
 
-	jobs = sqh.execute(querystr)
+		jobs = sqh.execute(querystr)
 
 	#print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
 	#for j in jobs:
@@ -285,7 +289,7 @@ def _getjobs(jobs):
 	return jobs
 
 
-def main(jobs=None, print_=True):
+def main(jobs=None, print_=True): # Updates the Qube job name with memory requirements
 	import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
 	jobs = _getjobs(jobs)
 	result = []
@@ -293,7 +297,9 @@ def main(jobs=None, print_=True):
 		if print_:
 			print '-'*70
 		timing = qube_jobinfo2.calculate_durations(job)
-		info = extract_arnold_info_from_agenda(job)
+		info = extract_arnold_info_from_agenda(job)	
+		if not info:	
+			continue
 		new_name = ''
 		host_memory = 0
 		if 'host.memory' in job['reservations']:

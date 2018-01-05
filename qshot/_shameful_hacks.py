@@ -22,7 +22,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	assert isinstance(id, (int,long))
 	thumbdir = storage / 'thumbnails/{entity_type}/{id}/'.format(**locals())
 
-	if entity_type in ('Note', qshot.ASSETFILE):
+	if entity_type in ('Note', 'Assetfile'):
 		if not source:
 			raise Exception('Need source argument when entity_type is Note or Assetfile')
 		thumbname = Path(source).stem
