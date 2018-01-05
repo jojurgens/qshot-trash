@@ -9,6 +9,7 @@ COLORS = QGRID_CONFIG2.colors
 class PriorityDelegate(qgrid_delegates.BaseDelegate):
 	_colorRange = []
 	def defineColors(self):
+		self._grey = QtGui.QColor(150,150,150)
 		try:
 			from colour import Color
 		except:
@@ -30,10 +31,13 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 		#if not self._colorRange:
 		self.defineColors()
 
-		try:
-			priorityColor = self._colorRange[int(data.value)]
-		except:
-			priorityColor = self._colorRange[0]
+		if int(data.value) > 100:
+			priorityColor = self._grey
+		else:
+			try:
+				priorityColor = self._colorRange[int(data.value)]
+			except:
+				priorityColor = self._colorRange[0]
 
 		fontColor = QtGui.QColor(priorityColor)
 		return fontColor, bgColor
