@@ -197,6 +197,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                           'isFileName': True,
 		                                                           #'cellContextMenu': AssetPathMenu,
 		                                                           'cellClass': path_columns.AssetPathCell}),
+
+			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
+		                                                           'html':True,
+		                                                           'hidden': True,
+		                                                           #'cellContextMenu': AssetPathMenu,
+		                                                           'cellClass': path_columns.AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),
