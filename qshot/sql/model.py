@@ -526,6 +526,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	seconds     = sq.Column(sq.Integer, nullable=True)
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
+	production_order = sq.Column(sq.Integer, default=0)
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):

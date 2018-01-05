@@ -41,13 +41,8 @@ class Box_SeqList(sidebar_box2.Box2):
 		super(Box_SeqList, self).build()
 
 		settings = self.boxSettings()
-		step = settings.get('step', 'all')
-		self._solan3hack = settings.get('solan3hack')
-		#self._solan3hack = False
-		if self.config_page['projectname']=='solan3' and not self._solan3hack:
-			step = 'shoot'
-
-		order_by = settings.get('order_by', 'name')
+		step = settings.get('step', 'all') or 'all'
+		order_by = settings.get('order_by', 'name') or 'name'
 
 		self.content = SeqListWidget(self,
 		                             config_page=self.config_page,
@@ -82,10 +77,10 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.gui.bottomButtons.button_step.setText(value.capitalize())
 			self.content.step = value
 		else:
-			if value=='description':
-				self.gui['button_sort'].setText('Prod')
+			if value=='production_order':
+				self.gui['bottomButtons'].button_sort.setText('Prod')
 			else:
-				self.gui['button_sort'].setText(value.capitalize())
+				self.gui['bottomButtons'].button_sort.setText(value.capitalize())
 			self.content.order_by = value
 		self.content.load()
 
@@ -187,10 +182,25 @@ class SeqListButtons(QtGui.QWidget):
 		self.buttonLayout.addWidget(self.button_step)
 
 
+	def __buildSelectionButton(self):
+		butt = self._makeButton('Select', 45, None)
+
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Select All',
+		               lambda *x: self.select_all())
+		qth.makeAction(menu, 'Clear Selection',
+		               lambda *x: self.clear_selection())
+		qth.makeAction(menu, 'Production Seqs')
+		qth.makeAction(menu, 'In Progress Seqs')
+		butt.setMenu(menu)
+		self.gui['button_select'] = butt
+
 	def _buildStepButton(self, step):
 		name = self.objectName()+'/stepButton'
-		butt = self._makeButton(step.capitalize(), 55, None,
+		butt = self._makeButton(step.capitalize(), 65, None,
 		                        'Set what statuses to show', name)
+		butt.setIcon(qicons2.qshot.sg_task.QIcon)
+
 		menu = QtGui.QMenu(self)
 		menu.setObjectName(name+'-menu')
 
@@ -220,16 +230,17 @@ class SeqListButtons(QtGui.QWidget):
 
 	def _buildSortButton(self, order_by):
 		name = self.objectName()+'/sortButton'
-
-		order_by_label = order_by.capitalize()
-		order_by_tip = 'Order list by name or status'
-		if order_by_label=='Description':
+		if order_by=='production_order':
 			order_by_label = 'Prod'
-			order_by_tip = 'Order list by name, status or production order'
+		else:
+			order_by_label = order_by.capitalize()
+		order_by_tip = 'Order list by name, status or production order'
 
-		butt = self._makeButton(order_by_label, 55, None,
+		butt = self._makeButton(order_by_label, 70, None,
 		                        order_by_tip,
 		                        name)
+		butt.setIcon(qicons2.actions.sort_az.QIcon)
+
 		menu = QtGui.QMenu(self)
 		menu.setObjectName(name+'-menu')
 
@@ -241,10 +252,9 @@ class SeqListButtons(QtGui.QWidget):
 		               lambda *x: self.DADDY.load('order_by', 'status'),
 		               qicons2.actions.sort_az,
 		               objectName=name+'-order_by_status_action')
-		if self.config_page['projectname'] == 'elias':
-			qth.makeAction(menu, 'Production Order',
-				           lambda *x: self.load('order_by', 'description'),
-				           qicons2.actions.sort_az)
+		qth.makeAction(menu, 'Production Order',
+	                   lambda *x: self.DADDY.load('order_by', 'production_order'),
+	                   qicons2.actions.sort_az)
 		butt.setMenu(menu)
 		return butt
 
@@ -356,11 +366,13 @@ class SeqListWidget(QtGui.QListWidget):
 		                                 show_omit = show_omit,
 		                                 caller='SeqListWidget.fetch')
 
-		nicesort = h.natural_sort([x['code'] for x in self.sequences])
-		seqs = dict((q['code'], q) for q in self.sequences)
-		self.sequences = [seqs[q] for q in nicesort]
+		if order_by == 'production_order':
+			self.sequences.reverse()
+		elif order_by in ('code','','name'):
+			nicesort = h.natural_sort([x['code'] for x in self.sequences])
+			seqs = dict((q['code'], q) for q in self.sequences)
+			self.sequences = [seqs[q] for q in nicesort]
 		return self.sequences
-
 
 	def load(self, sequences=None, step='', order_by=''):
 		self._debug('load 1')
@@ -389,10 +401,14 @@ class SeqListWidget(QtGui.QListWidget):
 
 			self.items.append(item)
 
+
 			if seq['title']:
-				self.item(i).setText('%s - %s' % (seq['code'], seq['title']))
+				text = ('%s - %s' % (seq['code'], seq['title']))
 			else:
-				self.item(i).setText(seq['code'])
+				text = seq['code']
+			##if order_by=='production_order':
+			##	text += (' - %s' % (seq['production_order'] or 0))
+			self.item(i).setText(text)
 
 		# remember EntityList selection hack 38k39x
 		if self._previousSelection:
@@ -480,18 +496,21 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 
-if __name__ == '__main__':
-	app = QtGui.QApplication([])
-	widget = SeqListWidget(None, config_page={'projectname': 'elias',
-	                                          'page_type':'Sequence'})
-	widget.show()
-	app.exec_()
+##if __name__ == '__main__':
+##	app = QtGui.QApplication([])
+##	widget = SeqListWidget(None, config_page={'projectname': 'elias',
+##	                                          'page_type':'Sequence'})
+##	widget.show()
+##	app.exec_()
 
 
 if __name__ == '__main__':
 	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 	import qshot.gui.pages.sidebar as sidebar
-	sidebar._demo(shot_sidebar.SideBar,{'projectname': 'solan2',
-	                                    'project': {'code':'solan2','id':408},
-	                                    'name':'solan2',
-	                                    'page_type':'Shot'})
+	from qshot import sdict
+	conf = sdict(**{'projectname': 'solan2',
+	                'project': {'code':'solan2','id':408,
+	                            'technique':'Stop Motion'},
+	                'name':'solan2',
+	                'page_type':'Shot'})
+	sidebar._demo(shot_sidebar.SideBar, conf)

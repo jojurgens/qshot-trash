@@ -14,6 +14,7 @@ from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.config2.gui as guiconfig
+import qshot.config.projects as config_projects
 from qshot.configg.gui import scheme
 import qshot.lib.spyder.icon_manager as ima
 
@@ -228,11 +229,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
-
-	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
-		              u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
-		              u'solan2_animatic35', u'test_project', 'hakkebakke',
-	                  'hakkebakke_purgatory','elias'] # dbconfig
 
 	""" 2.6.7 render/seqtask tab
 
@@ -1149,7 +1145,7 @@ class SeqList_on_AssPage(EntityTab):
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [x['id'] for x in data])
-		if data[0]['projectname'] in ('knutsen','elias'): # if track_assets_on=='Sequence'
+		if data[0]['projectname'] in config_projects.link_asset_seq:
 			SHITTY_HACK = """
 			    SELECT Asset.id AS asset_id,
 			           Asset.code AS asset_code,
@@ -1197,7 +1193,7 @@ class SeqTab_Linked_Assets(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		if data[0]['projectname'] in ('knutsen','elias'): # if track_assets_on=='Sequence'
+		if data[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
 			warnings.warn('knutsen/elias dont have asset/shot')
 			return
 

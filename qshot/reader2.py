@@ -185,8 +185,8 @@ def get_seqnames(project, title=True, status=True, task_status='',
 		fields.append(Q.title)
 	if status:
 		fields.append(Q.status)
-	if projectname=='elias':
-		fields.append(Q.description)
+	if order_by not in ('code','name','',None):
+		fields.append(getattr(Q, order_by))
 
 	if show_omit:
 		seq_query = Q.find_columns(fields,
@@ -404,25 +404,31 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 """
 
 
-def shot_fetch_assets(shots, callback):
-	shot_ids = ','.join([str(x['id']) for x in shots])
-	tm = time.time()
-##	query = """
-##SELECT Asset_1.id AS "Asset.id",
-##       Asset_1.code AS "Asset.code",
-##       Asset_1.type AS "Asset.type",
-##       Shot.id AS "Shot.id",
-##       Shot.code AS "Shot.code"
-##FROM Shot
-##LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-##                 INNER JOIN Asset AS Asset_1
-##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id)
-##	        ON Shot.id = x_Shot_Asset_1.Shot_id
-##WHERE Shot.retired = 0
-##  AND Asset_1.retired = 0
-##  AND Shot.id IN (%s) """ % shot_ids
+_SEQ_ASSET_QUERY = """
+SELECT Asset_1.id AS "Asset.id",
+       Asset_1.code AS "Asset.code",
+       Asset_1.shortname AS "Asset.shortname",
+       Asset_1.type AS "Asset.type",
+       Sequence.id AS "Sequence.id"
+FROM Sequence
+LEFT OUTER JOIN (`x_sequence_asset` AS x_Seq_Asset_1
+                 INNER JOIN Asset AS Asset_1 ON Asset_1.id = x_Seq_Asset_1.Asset_id)
+	            ON Sequence.id = x_Seq_Asset_1.Sequence_id
+WHERE Sequence.retired = 0
+  AND Asset_1.retired = 0
+  AND Sequence.id IN  (%s)
+ORDER BY Asset_1.type, Asset_1.code"""
+# Related query made by `query_custom.filter_shots_by_assets()`:
+##	SELECT Sequence.id, Sequence.code FROM Sequence
+##	    INNER JOIN x_Sequence_Asset AS x_Sequence_Asset_1 ON Sequence.id = x_Sequence_Asset_1.Sequence_id
+##	    INNER JOIN Asset ON Asset.id = x_Sequence_Asset_1.Asset_id
+##	 WHERE Sequence.retired = 0
+##	    AND Sequence.project_id=999
+##	    AND `Asset`.id = 7496
+##	 GROUP BY Sequence.id ORDER BY Sequence.code
 
-	query = """
+
+_SHOT_ASSET_QUERY = """
 SELECT Asset_1.id AS "Asset.id",
        Asset_1.code AS "Asset.code",
        Asset_1.shortname AS "Asset.shortname",
@@ -430,31 +436,59 @@ SELECT Asset_1.id AS "Asset.id",
        Shot.id AS "Shot.id"
 FROM Shot
 LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-                 INNER JOIN Asset AS Asset_1
-
-                     ON Asset_1.id = x_Shot_Asset_1.Asset_id)
+                 INNER JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id)
 	        ON Shot.id = x_Shot_Asset_1.Shot_id
 WHERE Shot.retired = 0
   AND Asset_1.retired = 0
   AND Shot.id IN (%s)
-  ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
+  ORDER BY Asset_1.type, Asset_1.code"""
+# Similar query made by query_custom.filter_shots_by_assets():
 
-	result = db.execute(query)#, inject={'entitytype': 'Asset'})
+
+def _shot_asset_entry(ass):
+	return {
+	    'entity_type': 'Asset',
+	    'hello': 'e32-w3039',
+	    'id': ass['Asset.id'],
+	    'code': ass['Asset.code'],
+	    'shortname': ass['Asset.shortname'],
+	    'type': ass['Asset.type']}
+
+def shot_fetch_assets(shots, callback):
+	tm = time.time()
+	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+		ids = ','.join([str(x['sequence_id']) for x in shots])
+		querystr =  _SEQ_ASSET_QUERY % ids
+	else:
+		ids = ','.join([str(x['id']) for x in shots])
+		querystr =  _SHOT_ASSET_QUERY % ids
+
+	result = sqh.execute(querystr)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
-	for x in result:
-		assets.setdefault(x['Shot.id'], [])
-		assets[x['Shot.id']].append({
-		                   'entity_type': 'Asset',
-		                   'hello': 'w30ejke309',
-		                   'id': x['Asset.id'],
-		                   'code': x['Asset.code'],
-		                   'shortname': x['Asset.shortname'],
-		                   'type': x['Asset.type']})
+	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
+		assets_by_seq_id = {}
+		for ass in result:
+			assets_by_seq_id.setdefault(ass['Sequence.id'], [])
+			assets_by_seq_id[ass['Sequence.id']].append(ass)
+
+		for s in shots:
+			if s['sequence_id'] in assets_by_seq_id:
+				assets.setdefault(s['id'], [])
+				for ass in assets_by_seq_id[s['sequence_id']]:
+					assets[s['id']].append(_shot_asset_entry(ass))
+	else:
+		for x in result:
+			assets.setdefault(x['Shot.id'], [])
+			assets[x['Shot.id']].append({
+				               'entity_type': 'Asset',
+				               'hello': 'w30ejke309',
+				               'id': x['Asset.id'],
+				               'code': x['Asset.code'],
+				               'shortname': x['Asset.shortname'],
+				               'type': x['Asset.type']})
 	#print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
-
 	callback(assets)
-
 
 
 def asset_fetch_shotcount(projectname, assets, callback):

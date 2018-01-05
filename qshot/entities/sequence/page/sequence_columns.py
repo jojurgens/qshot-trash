@@ -4,7 +4,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.current_step as current_step
-#import qshot.gui.columns.entity_columns as entity_columns
+import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
@@ -34,6 +34,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
+			('production_order','Order',   'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate}),
 			('cut_duration',   'Frames',    'int',  DEV, {}),
 			('seconds',        '',          'int',  DEV, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),

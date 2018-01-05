@@ -36,9 +36,11 @@ default_page_config = {
 ##if 'qshot-dev' in __file__:
 ##	pages['has_retire'].append('Sequence')
 
+
+
 projects = {
     'has_takes': ['solan', 'solan2', 'solan3', 'knerten4',
-                  'hakkebakke_pilot', 'hakkebakke']
+                  'hakkebakke_pilot', 'hakkebakke'],
 }
 
 def hasMainTabs(config_page):

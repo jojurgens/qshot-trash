@@ -35,6 +35,7 @@ import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 ##import qshot.gui.pages.filterwidgets as filterwidgets
+import qshot.config.projects as config_projects
 
 import qshot.config as CONFIG
 import qshot._shameful_hacks as shame
@@ -62,7 +63,6 @@ class SideBarGui(sidebar.SideBarGui):
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
-		# self.config_page['project']['technique'] == 'Stop Motion'
 		if self.config_page['stopMotion']:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
@@ -74,7 +74,7 @@ class SideBarGui(sidebar.SideBarGui):
 			scratch.elias_boxes(DADDY, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(DADDY, boxes) # easier merge to 3.0
-		elif self.config_page['projectname']=='kutoppen':
+		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
 		if self.config_page['projectname'] in ('elias','kutoppen'):
@@ -244,8 +244,10 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(_Box_ShotData, self).__init__(parent, name, config_page, **kwargs)
+		self._project = parent.config_page['project']
 		self._project_id = parent.config_page['project']['id']
 
+		#self._stopmotion = self._project['technique'] == 'Stop Motion'
 
 	def __build(self):
 		self._debug('')
@@ -290,13 +292,14 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
-		if self.config_page['projectname'] in ('kutoppen','knerten4'):
+		prj = self.config_page['project']
+		if prj['code']=='kutoppen':
 			filterRowConfigs = []
-		elif self.config_page['projectname']=='elias':
+		elif prj['code']=='elias':
 			filterRowConfigs =  [
 				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
 			     'values': self.dconfig.PUPPETS2 }]
-		else:
+		elif prj['technique'] == 'Stop Motion':
 			filterRowConfigs =  [
 				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },
 				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2 },
@@ -305,6 +308,11 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.LAYERS },
 				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
 			]
+		else:
+			filterRowConfigs = [
+				['sm_puppet',      'Char',        ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
+				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True]]
 		self._applyRowDefaults(filterRowConfigs)
 		return filterRowConfigs
 

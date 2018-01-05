@@ -505,8 +505,10 @@ class GridLoader(object):
 
 		if self.projectname.startswith('solan'):
 			for sn, values in puppets.items():
-				self.parent.gridUpdater.injectColumn2017(sn, values,
-				                                         'GridLoader.injectAssets_callback')
+				self.parent.gridUpdater.injectColumn2017(sn, values, 'GridLoader.injectAssets_callback')
+			self.parent.gridUpdater.injectColumn2017('set', locations, 'GridLoader.injectAssets_callback')
+		else:
+			self.parent.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
 		self.parent.gridUpdater.updateChangedColumn(inject.values())
 		self.parent.CONTROLLER.refreshGrouping()

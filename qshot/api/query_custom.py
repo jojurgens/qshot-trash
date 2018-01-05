@@ -15,12 +15,9 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 		print_queries = False
 
 	for flter in filters:
-		if 1:#for entry in flter[2]:
-			##operator1 = ['!=', '='][flter[1]=='contains']
-			##operator2 = ['NOT IN', 'IN'][flter[1]=='contains']
-			##operator1 = '='
-			##operator2 = 'IN'
-
+		if 1:
+			# Fixme: Fails on Kutoppen Bucket C
+			print_queries = True
 			# When printing these queries, we search by asset code instead of
 			# asset id, since it's easier to tell what we're actually doing then
 			if print_queries:
@@ -36,8 +33,8 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 					values = map(str, [x['id'] for x in flter[2]])
 					asset_clause = "AND `Asset`.id IN (%s)" % (','.join(values))
 
-			if project_id==1001:
-				# Some projects - eg Elias, Knutsen - only have assets linked,
+			if project_id in (408, 999, 1001):
+				# Some projects - eg Kutoppen, Elias, Knutsen - only have assets linked,
 				# so first get the seqs containing given assets, then filter by sequence_id
 				# todo: dbconfig
 				seq_query = (
@@ -50,8 +47,14 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				    '\n\t GROUP BY Sequence.id ORDER BY Sequence.code'
 				    ).format(project_id = project_id,
 				             asset_clause = asset_clause)
+
 				seqs = execute(seq_query.replace('\t','').replace('\n',''))
 				seqs = [x['id'] for x in seqs]
+				if not seqs:
+					# hack: Query result is nada, so fuck up the query made by
+					# caller in order to return nada zip ingenting
+					shots_include = [-1]
+					return
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
 				if print_queries:
 					print('\nfilter_shots_by_assets 1:\n%s\n%s' % (seq_query, shot_query))
@@ -80,6 +83,8 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 					filter_count += 1
 				else:
 					shots_exclude.append(result)
+			else:
+				shots_include = [-1]
 
 	def shots_that_match_all(all_shots):
 		if len(all_shots)==1:

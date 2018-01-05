@@ -113,10 +113,10 @@ class StatusApp(qshot.core.Application):
 		displaydata = reader.get_display_data(flatdata)
 		return sourcedata, flatdata, displaydata
 
-	def get_details(self, steps):
+	def get_details(self, projectname, steps):
 		if isinstance(steps, basestring):
 			steps = [steps]
-		weeks = self.weeks()
+		weeks = self.weeks(projectname)
 		# move this to reader?
 		weekdata = []
 		for week in weeks.data: # week = weeks.data[0]
@@ -176,14 +176,14 @@ class StatusApp(qshot.core.Application):
 		else:
 			return tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
 
-	def weeks(self):
+	def weeks(self, projectname):
 		#if not self._weeks:
-		self._weeks = Weeks('Shot', self.project['code'], self)
+		self._weeks = Weeks('Shot', projectname, self)
 		return self._weeks
 
-	def days(self):
+	def days(self, projectname):
 		if not self._days:
-			self._days = Days('Shot', self.project['code'], self)
+			self._days = Days('Shot', projectname, self)
 		return self._days
 
 	def refresh(self):
@@ -702,7 +702,7 @@ if __name__=='__main__':
 	app = StatusApp()
 	app.get_data('Shot','elias')
 	tm = time.time()
-	weeks = app.weeks()
+	weeks = app.weeks('elias')
 	weeks.save_csv()
 	print round(time.time()-tm, 3)
 	weeks

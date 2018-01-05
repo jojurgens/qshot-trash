@@ -163,7 +163,10 @@ class ShotStatus(object):
 			                                 for e in self._query.entities)
 
 		for t in self._query.tasks:
-			tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
+			if t['entity_id'] in tasks_by_entity_id:
+				tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
+			else:
+				print 'Unknown task:', t
 
 		return tasks_by_entity_id
 
@@ -707,8 +710,8 @@ def main(projectname, snapshot_dir):
 		cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
 	else:
 		# Save a snapshot for the status of everything at this moment.
-		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
-		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot.pcl' ).append_date(now=True)
+		cache_status = Path(snapshot_dir + r'\status_snapshot.pcl').append_date(now=True)
+		cache_tasks  = Path(snapshot_dir + r'\tasks_snapshot.pcl' ).append_date(now=True)
 
 	cache_status.write(data, pickle=True)
 	cache_tasks.write(tasks, pickle=True)
