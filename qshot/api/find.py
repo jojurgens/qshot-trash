@@ -136,6 +136,13 @@ def find(entity_type,
 		# TASK SPECIFIC sanity check
 		_filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE)
 
+	if REFACTOR['raise_on_unknown_kwargs']: # default True
+		# f18 debug - Make sure we know what args are used by find(), and passed
+		#             to _make_binary_expressions_from_keyword_args
+		column_kwargs = _raise_on_unknown_kwargs(v, k, ARGS, TABLE)
+	else:
+		column_kwargs = ARGS
+
 
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type,
@@ -157,6 +164,19 @@ def find(entity_type,
 	result = queryresult_class(queryset, initial_args, columns,
 	                           load_id, extract_thumbnails)
 	return result
+
+def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
+	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails', 'v',
+	              'goddamn_linked_task_cocksucker','query_magic', 'include_ids']
+	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
+
+	for k, v in column_kwargs.items():
+		tname = TABLE.__name__
+		if (tname,k) not in [('Task','dates')]:
+			if k not in TABLE.columns():
+				raise qshot.DebugError("No column named '%s.%s'" % (tname,k))
+	return column_kwargs
+
 
 def _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs):
 	# f18: Deprecated passing SqlA expressions as positional args. Too much magic
