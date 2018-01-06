@@ -4,7 +4,10 @@ LAZY_EXECUTE = True
 REFACTOR = {
     # Deprecated passing SqlA expressions as positional args. Too much magic
     'expressions_as_args': False,
+
+    # Resolve kwargs -ie find(code='blargh')
     'keywords_to_expressions': True,
+
     # Make sure we know what args are used by find(), and passed to
     # _make_binary_expressions_from_keyword_args()
     'raise_on_unknown_kwargs': True
