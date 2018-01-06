@@ -1,6 +1,12 @@
 import time, os, sys
 RETURN_TYPE = 2
 LAZY_EXECUTE = True
+REFACTOR = {
+    # Deprecated passing SqlA expressions as positional args. Too much magic
+    'expressions_as_args': False,
+    'keywords_to_expressions': True,
+    'raise_on_unknown_kwargs': True
+}
 
 __prnt__ = False
 if __prnt__:

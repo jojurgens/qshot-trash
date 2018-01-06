@@ -13,6 +13,7 @@ import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import db
+from _all import REFACTOR
 import query as _api_query
 import cache as api_cache
 from _base import Keywords
@@ -43,6 +44,7 @@ def find(entity_type,
          text_search = '',
          qq_linked = None,
          custom_filters = None,
+         expressions = None,
 
          columns    = None,
          qq_group_by   = None,
@@ -66,14 +68,18 @@ def find(entity_type,
          caller         = 'api.find',
          query_name     = '',
          secret         = '',
-
-
-         *expressions,
          **kwargs
          ):
+	if not REFACTOR['expressions_as_args']:
+		# f18: Deprecated passing SqlA expressions as positional args. Too much magic
+		for v in locals().values():
+			if ('BinaryExpression' in str(type(v))
+				or 'BooleanClauseList' in str(type(v))):
+				raise qshot.FilterError('SqlAlchemy expresions must be passed in list, not positional arguments')
 	tm = time.time()
 
-	magic, qq_linked, custom_filters = _check_arguments(magic, qq_linked, custom_filters, kwargs)
+	magic, expressions, qq_linked, custom_filters = \
+	    _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs)
 
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
@@ -130,7 +136,6 @@ def find(entity_type,
 		# TASK SPECIFIC sanity check
 		_filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE)
 
-	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type,
@@ -153,8 +158,15 @@ def find(entity_type,
 	                           load_id, extract_thumbnails)
 	return result
 
-
-def _check_arguments(magic, qq_linked, custom_filters, kwargs):
+def _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs):
+	# f18: Deprecated passing SqlA expressions as positional args. Too much magic
+	if 'expression' in kwargs:
+		raise qshot.ArgumentError("'expressions', not 'expression'")
+	elif expressions is None:
+		expressions = []
+	elif not isinstance(expressions, (list,tuple)):
+		raise TypeError("'expressions' must be list")
+	# /f18
 	for x in ('group_by','linked','column_names'):
 		if x in kwargs:
 			raise QueryRefactorError(x)
@@ -174,7 +186,8 @@ def _check_arguments(magic, qq_linked, custom_filters, kwargs):
 		if custom_filters and 'custom_filters' in magic:
 			raise FilterError('custom_filters')
 		custom_filters = custom_filters or magic.pop('custom_filters', None)
-	return magic, qq_linked, custom_filters
+	return magic, expressions, qq_linked, custom_filters
+
 
 def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search):
 	"""
@@ -188,10 +201,10 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 	if magic is None:
 		return expressions, fancyfilters, conditions, text_search
 
-	if 'BinaryExpression' in str(magic):
+	if 'BinaryExpression' in str(magic): # f18, deprecated. Will be caught upstairs
 		expressions.append(magic)
 
-	elif 'BooleanClauseList' in str(type(magic)):
+	elif 'BooleanClauseList' in str(type(magic)): # f18, deprecated. Will be caught upstairs
 		expressions.append(magic)
 
 	elif isinstance(magic, (int, long)):
