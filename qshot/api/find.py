@@ -272,6 +272,18 @@ def _sanitize_find_arguments(args):
 	if args['fancyfilters']:
 		import query_condition
 		# Todo: Merge this with query_condition._check_comparision_argument
+
+		# f18: fix_un_nested_filters
+		#      Fix wrongly formatted single filters - ie ['a','is',1] > [['a','is',1]]
+		if (len(args['fancyfilters'])==3
+		    and isinstance(args['fancyfilters'][0],basestring)
+		    and isinstance(args['fancyfilters'][1],basestring)):
+			if REFACTOR['fix_un_nested_filters']: # default True
+				args['fancyfilters'] = [args['fancyfilters']]
+				warnings.warn('filters should be a list of lists')
+			else:
+				raise qshot.FilterError('fix_un_nested_filters')
+
 		for entry in args['fancyfilters']:
 			if not isinstance(entry, (list, tuple)): # FixMe 2018
 				raise qshot.FilterError("All members of 'filters' must be lists")

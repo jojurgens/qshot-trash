@@ -10,7 +10,10 @@ REFACTOR = {
 
     # Make sure we know what args are used by find(), and passed to
     # _make_binary_expressions_from_keyword_args()
-    'raise_on_unknown_kwargs': True
+    'raise_on_unknown_kwargs': True,
+
+    # Fix wrongly formatted single filters - ie ['a','is',1] > [['a','is',1]]
+     'fix_un_nested_filters': True
 }
 
 __prnt__ = False
