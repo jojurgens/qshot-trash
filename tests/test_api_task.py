@@ -28,7 +28,7 @@ class TestApi_CreateTask(unittest.TestCase):
 
 		# entity must be shot or asset
 		user = m.User('bobby')
-		assert_raises(api.SchemaError, self.create, entity=user)
+		assert_raises(qshot.SchemaError, self.create, entity=user)
 
 		# no step
 		ass = m.Asset('billy')
@@ -37,7 +37,7 @@ class TestApi_CreateTask(unittest.TestCase):
 		assert_raises(qshot.ArgumentError, self.create, ass, step=None,
 		              error_message='step is empty')
 
-		assert_raises(api.SchemaError, self.create, ass, step='x',
+		assert_raises(qshot.SchemaError, self.create, ass, step='x',
 		              none_existing_column=123,
 		              error_message = "Task has no column named 'none_existing_column'")
 
@@ -209,12 +209,12 @@ class TestApi_task__old_test(unittest.TestCase):
 
 
 	def test_binary_expressions(self): # move to QuerySet test?
-		anim = api.find('Task', m.Task.step=='anim')
+		anim = api.find('Task', expressions=[m.Task.step=='anim'])
 		anim.execute()
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
-		anim_frank = api.find('Task', m.Task.step=='anim', m.Task.usernames=='frank')
-		anim_ollie = api.find('Task', m.Task.step=='anim', m.Task.usernames=='ollie')
+		anim_frank = api.find('Task', expressions=[m.Task.step=='anim', m.Task.usernames=='frank'])
+		anim_ollie = api.find('Task', expressions=[m.Task.step=='anim', m.Task.usernames=='ollie'])
 		assert len(anim_frank) == 2
 		assert len(anim_ollie) == 1
 		assert anim_frank[0].id == self.tasks['s1_anim'].id
@@ -231,8 +231,9 @@ class TestApi_task__old_test(unittest.TestCase):
 
 
 	def test_mix_keywords_binary(self): # move to QuerySet test?
-		anim_frank = api.find('Task', m.Task.usernames=='frank',
-		                        step='anim',)
+		anim_frank = api.find('Task',
+		                      expressions=[m.Task.usernames=='frank'],
+		                      step='anim',)
 		assert len(anim_frank) == 2
 		assert anim_frank[0].id is self.tasks['s1_anim'].id
 

@@ -52,7 +52,7 @@ def _test_assert_is_one_to_many(obj):
 	# on the other side
 
 	shot._fetch_one_to_many('User', backref_attr_on_parent = 'created_by')
-	assert_raises(api.SchemaError,
+	assert_raises(qshot.SchemaError,
 		  shot._fetch_one_to_many, 'User',
 		  backref_attr_on_parent = 'created_by',
 		  error_message=("'Shot.assets' is a 'many to many' relationship"))
@@ -62,23 +62,23 @@ def _test_assert_is_one_to_many(obj):
 	# ensure that we get exception when trying to fetch on none-o2m columns
 	# This uses qshot.sql.inspect.is_one_to_many(), so should be considered
 	# test for that as well
-	err = assert_raises(api.SchemaError,
+	err = assert_raises(qshot.SchemaError,
                         obj._fetch_one_to_many, 'code',
                         error_message_match = 'Found no property named*on table*')
 
-	err = assert_raises(api.SchemaError,
+	err = assert_raises(qshot.SchemaError,
                         obj._fetch_one_to_many, 'Sequence',
                         backref_attr_on_parent = 'boom_bada_bing',
                         error_message=("Found no property named 'boom_bada_bing'"
                                        " on table 'Shot'"))
 
-	err = assert_raises(api.SchemaError,
+	err = assert_raises(qshot.SchemaError,
                         obj._fetch_one_to_many, 'Sequence',
                         backref_attr_on_parent = 'sequence',
                         error_message=("'Shot.sequence' is on the 'many' side of"
                                        " a one-to-many relationship"))
 
-	assert_raises(api.SchemaError,
+	assert_raises(qshot.SchemaError,
                   obj._fetch_one_to_many, 'Asset',
                   error_message=("'Shot.assets' is a 'many to many' relationship"))
 

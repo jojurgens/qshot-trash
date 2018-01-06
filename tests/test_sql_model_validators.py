@@ -8,6 +8,7 @@ from qshot.lib.helpers import assert_raises, run_test
 
 class test_Naming_Validators(unittest.TestCase):
 
+	# broken? @393839
 	def test_set_project_code(self):
 		project = m.Project(code='bobby')
 		project.commit()
@@ -33,4 +34,7 @@ def run():
 	run_test(test_Naming_Validators)
 
 if __name__=='__main__':
+	project = m.Project('bobby')
+	project.commit()
+	assert project.name=='bobby'
 	run()
