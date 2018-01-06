@@ -126,8 +126,10 @@ class PathStr(_base):
 		args = list(args)
 
 		for i, arg in enumerate(args):
-			if i > 0 and (arg.startswith('\\') or arg.startswith('/')):
-				# Python is stupid
+			if (i > 0 and isinstance(arg, basestring)
+			    and (arg.startswith('\\')
+			         or arg.startswith('/'))):
+				# os.path behaviour on Windows is stupid
 				raise qshot.ArgumentError(("'%s' starts with slash. This is interpreted "
 				                           "wrongly on Windows, so it is not allowed") % arg)
 

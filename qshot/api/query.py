@@ -301,8 +301,8 @@ class QuerySet(object):
 	def include_ids(self, ids):
 		"""
 		List of ids for entities that MUST be loaded, regardless of what other
-		entities are returned by the query. This is set by grid.reload(), nuit not
-		sure it's in use"""
+		entities are returned by the query. This is set by grid.reload(), but
+		not sure it's in use"""
 		raise RuntimeError('include_ids')
 ##		self.args['include_ids'].append(ids)
 ##		query_ids = self.table.query().filter(self.table.id.in_(ids))

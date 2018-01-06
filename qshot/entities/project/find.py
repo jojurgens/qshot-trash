@@ -86,5 +86,6 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
 
-	projects = api.find('Project', query_name=query_name, *expressions)
+	projects = api.find('Project', query_name=query_name,
+	                    expressions=expressions)
 	return projects

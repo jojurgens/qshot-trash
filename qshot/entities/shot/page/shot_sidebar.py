@@ -310,10 +310,10 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 			]
 		else:
 			filterRowConfigs = [
-				['sm_puppet',      'Char',        ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
-				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
-				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True]]
-		self._applyRowDefaults(filterRowConfigs)
+				{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
+				{'code': 'sm_prop_anim',   'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
+				{'code': 'location',       'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2}]
+			self._applyRowDefaults(filterRowConfigs)
 		return filterRowConfigs
 
 

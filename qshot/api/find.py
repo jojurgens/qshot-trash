@@ -36,7 +36,6 @@ def find_one(entity_type, *args, **kwargs):
 		                   % (len(entitylist), entity_type.lower()))
 	return entitylist[0]
 
-
 def find(entity_type,
          magic = None,
          fancyfilters = None,
@@ -143,7 +142,8 @@ def find(entity_type,
 	else:
 		column_kwargs = ARGS
 
-	if REFACTOR['keywords_to_expressions']:
+	if REFACTOR['keywords_to_expressions']: # default True
+		# f1: Resolve kwargs -ie find(code='blargh')
 		_make_binary_expressions_from_keyword_args(column_kwargs, TABLE, QUERY_ARGS, entity_type)
 	elif column_kwargs:
 		raise qshot.DebugError('Unknown columns: %s' % ','.join(column_kwargs))

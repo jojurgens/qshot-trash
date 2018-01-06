@@ -463,7 +463,7 @@ def shot_fetch_assets(shots, callback):
 		ids = ','.join([str(x['id']) for x in shots])
 		querystr =  _SHOT_ASSET_QUERY % ids
 
-	result = sqh.execute(querystr)#, inject={'entitytype': 'Asset'})
+	result = db.execute(querystr)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
 	if shots[0]['projectname'] in ('elias','kutoppen','knutsen'): #dbconfig
