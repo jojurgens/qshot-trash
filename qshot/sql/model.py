@@ -159,6 +159,12 @@ class Project(_b.EntityBase, DeclarativeBase,
 		if value=='default':
 			raise qshot.ArgumentError("A project's code cannot be 'default'")
 
+		if not self.id:
+			if not value:
+				raise qshot.SchemaError('Project code is empty')
+			if not self.name:
+				self.name = value
+
 		from qshot.sql.schema import SCHEMA
 		import qshot.sql.events as ev
 		events = ev.NO_EVENTS2
@@ -1033,7 +1039,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	def set_task_step(self, step, auto_create_tasks=False):
 		self.DONT_SET_THUMBNAIL =  True
-		if not step: 
+		if not step:
 			# set Note.tasks to None if step is None. # Fixme: too much magic?
 			self.tasks = []
 			self.step = None
