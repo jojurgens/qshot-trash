@@ -19,13 +19,14 @@ from delegates_base import BaseDelegate, GridDelegate
 from delegates_base import TIMING as DELEGATE_TIMING
 import pprint
 
-___t  = qshot._timing.OPTIONS['filmstrip_timing']
-TNEW = qshot._timing.OPTIONS['FilmStripDelegate-newTiming']
-if TNEW:
-	TNEW = qshot._timing.TIMING_DELEGATES['FilmStripDelegate-newTiming']
+if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
+	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
+else:
+	TNEW = None
 
+___t  = qshot._timing.OPTIONS['filmstrip_timing']
 if ___t:
-	TIMING = qshot._timing.TIMING_DELEGATES['filmstrip']
+	TIMING = qshot._timing.MAIN_TIMING['filmstrip']
 
 TRANS_ICON = qicons.gui.windows7_maximize
 LOCAL_CACHE = True
@@ -47,6 +48,9 @@ class _PixmapThread(QtCore.QThread):
 					continue
 				key = (pathTemplate, thumbSize)
 				if key not in self.LOADED:
+					if TNEW:
+						TNEW['tm'] = ttime()
+
 					if '%' in pathTemplate:
 						path = pathTemplate % thumbSize
 					else:
@@ -58,15 +62,15 @@ class _PixmapThread(QtCore.QThread):
 
 					"""
 					QImageReader is a specialized class which gives you more control when
-					reading images. For example, you can read an image into a specific size by
-					calling setScaledSize(), and you can select a clip rect, effectively loading
-					only parts of an image, by calling setClipRect(). Depending on the underlying
-					support in the image format, this can save memory and speed up loading of
-					images."""
+					reading images. For example, you can read an image into a specific size
+					by calling setScaledSize(), and you can select a clip rect, effectively
+					loading only parts of an image, by calling setClipRect(). Depending on
+					the underlying support in the image format, this can save memory and
+					speed up loading of images.
 					##imageReader = QtGui.QImageReader(path)
 					##imageReader.setScaledSize(QtCore.QSize(320,240))
 					##pixmap = imageReader.read()
-
+					"""
 					#print '     THREAD LOAD', Path(str(path)).name
 					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
@@ -86,6 +90,8 @@ class _PixmapThread(QtCore.QThread):
 							else:
 								self.LOADED[key] = pathTemplate
 
+					if TNEW:
+						do_timing_stuff('tt_PixmapThread', TNEW['tm'])
 					time.sleep(0.005)
 			else:
 				try:
@@ -102,7 +108,7 @@ class _FilmStripMixin(BaseDelegate):
 		self._loadedPixmaps2 = {}
 		if qshot.qt.PIXMAP_THREAD:
 			self._pixmapThread = _PixmapThread(self)
-			self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
 			self._pixmapThread.start()
 			self._loadedPixmaps = self._pixmapThread.LOADED
 		else:
@@ -132,10 +138,10 @@ class _FilmStripMixin(BaseDelegate):
 			# thumbnails, so keep banging the model
 			dooba(index)
 			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				QtCore.QTimer.singleShot(250, lambda: dooba(index))
 				QtCore.QTimer.singleShot(500, lambda: dooba(index))
 				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
 			else:
-				QtCore.QTimer.singleShot(250, lambda: dooba(index))
 				QtCore.QTimer.singleShot(500, lambda: dooba(index))
 				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
 				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
@@ -358,13 +364,12 @@ class FilmStripDelegate(_FilmStripMixin):
 		                itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail)
 		self.drawGrid(painter, option, index, colConfigX,
 		              drawTopGridLine=False, drawBottomLine=True)
+
 		if TNEW:
-			tm_entry[0] += 1
-			tm_entry[1] += ttime() - tm
-			print_every = qshot._timing.OPTIONS['FilmStripDelegate-newTiming-print_every']
-			if print_every and tm_entry[0] > 0 and tm_entry[0] % print_every == 0:
-				qshot._timing._print_table('FilmStripDelegate-newTiming', TNEW)
-				pprint.pprint(TIMING)
+			do_timing_stuff('tt_PAINT_TOTAL', tm)
+##			tm_entry = TNEW['tt_PAINT_TOTAL']
+##			if print_every and tm_entry[0] > 0 and tm_entry[0] % print_every == 0:
+##				print 'PAINT', TNEW
 
 
 
@@ -556,8 +561,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self.cachedHtmlColors()
 		COLORS = self._cachedColorsHtmlBox
 
-		HOVER = self.delegateConfig['hoverRows']\
-			and (option.state & QtGui.QStyle.State_MouseOver)
+		HOVER = (self.delegateConfig['hoverRows']\
+		         and (option.state & QtGui.QStyle.State_MouseOver))
 		SELECTED = option.state & QtGui.QStyle.State_Selected
 
 		if SELECTED and self.delegateConfig['highlightSelectedRow']:
@@ -618,9 +623,10 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		rowdata = item.sourceData()
 
 		if rowdata.get('entity_type')=='Version':
-			args = {'master_icon':'', 'spacer':''}
-			args['shot'], args['step'], args['name'] = \
-			    rowdata['shot']['code'], rowdata['step'], rowdata['name']
+			args = {'master_icon':'', 'spacer':'',
+			        'shot': rowdata['shot']['code'],
+			        'step': rowdata['step'],
+			        'name': rowdata['name']}
 
 			if rowdata['master']:
 				if args['step']=='comp':
@@ -690,21 +696,24 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
 			addWidth=100
-		elif entity_type==qshot.constants.GALLERY \
-		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
+
+		elif (entity_type==qshot.constants.GALLERY \
+		      and self.parent().CONTROLLER.viewManager.currentViewType=='cardView'):
 			addWidth = self.ADD_WIDTH_FUCKER
-		elif entity_type == 'Sequence' \
-		     and projectname in ('knutsen','solan2')\
-		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
-			minimumHeight = {'knutsen':170, 'solan2':115}
-			if self.totalHeight < minimumHeight[projectname]:
-				addHeight = minimumHeight[projectname] - self.totalHeight
-		elif entity_type == 'Shot' \
-		     and projectname in ('knutsen','solan2')\
-		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
-			minimumHeight = {'knutsen':190, 'solan2':142}
-			if self.totalHeight < minimumHeight[projectname]:
-				addHeight = minimumHeight[projectname] - self.totalHeight
+
+##		elif (entity_type == 'Sequence' \
+##		      and projectname in ('knutsen','solan2')\
+##		      and self.parent().CONTROLLER.viewManager.currentViewType=='cardView'):
+##			minimumHeight = {'knutsen':170, 'solan2':115}
+##			if self.totalHeight < minimumHeight[projectname]:
+##				addHeight = minimumHeight[projectname] - self.totalHeight
+##
+##		elif (entity_type == 'Shot' \
+##		      and projectname in ('knutsen','solan2')\
+##		      and self.parent().CONTROLLER.viewManager.currentViewType=='cardView'):
+##			minimumHeight = {'knutsen':190, 'solan2':142}
+##			if self.totalHeight < minimumHeight[projectname]:
+##				addHeight = minimumHeight[projectname] - self.totalHeight
 
 		if self.FISKEFEST:
 			width = self.totalWidth + self.delegateConfig['cardWidth'] + self.ADD_WIDTH_FUCKER
@@ -716,7 +725,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			                    self.totalHeight - 24 + addHeight)
 
 		try:
-			if  'ExportMovieWindow' in self.parent().topLevelWidget()\
+			if 'ExportMovieWindow' in self.parent().topLevelWidget()\
 			    and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
 				return QtCore.QSize(self.totalWidth+200, self.totalHeight + addHeight)
 		except:
@@ -805,9 +814,9 @@ class ImageDelegate(BaseDelegate):
 		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
 
 		# Aligned top/middle
-		left = ((option.rect.width() - pixmap.width())
-		        / 2 + option.rect.x() + (self.columnSingle.offsetLeft or 3))
-		top = option.rect.y() + (self.columnSingle.offsetTop or 3)
+		r = option.rect
+		left = ((r.width() - pixmap.width()) / 2 + r.x() + (self.columnSingle.offsetLeft or 3))
+		top = r.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
 		if DELEGATE_TIMING:
 			DELEGATE_TIMING['paintIcon'][1] += ttime()-tm
@@ -961,15 +970,14 @@ if 1:
 
 	def __PAINT(): pass
 
+if 1:
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
 	                    showQuicktimeIcon=False):
-		_times = {}
-		if ___t:
-			_times['total'] = ttime()
-			_times['tm_ix_in_dt'] = ttime()
-			TIMING['calls_paintFilmStrip'] += 1
+		if TNEW:
+			T = TNEW['_timing']
+			T['t_PAINT_FILMSTRIP'] = ttime()
 
 		if parentIsWidget:
 			VIEW_TYPE = None
@@ -1009,8 +1017,8 @@ if 1:
 			return
 		#-----------------------------------------------------------------------
 
-		if ___t:
-			_times['tm_b'] = ttime()
+		if TNEW:
+			T['tm_b'] = ttime()
 
 		# Decide border (how much space around thumbnail in cell). This varies
 		# depending on whether this is grid, box or card view
@@ -1045,8 +1053,8 @@ if 1:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
 
-		if ___t:
-			TIMING['_paintFilmStrip-B'] += ttime()-_times['tm_b']
+		if TNEW:
+			do_timing_stuff('_paintFilmStrip-B', T['tm_b'])
 
 ##		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
 ##			raise Exception(pixmap = QtImageClass(TEST_IMAGE) # deprecate
@@ -1071,13 +1079,10 @@ if 1:
 
 		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 		if pixmap:
-			if ___t:
-				_times['tm_c'] = ttime()
+			if TNEW:
+				T['tm_c'] = ttime()
 
 			pixmap_width = pixmap.width()
-			if ___t:
-				TIMING['pixmap_width'] += ttime() - _times['tm_c']
-				_times['tm_c'] = ttime()
 
 			if thumbOrigWidth == thumbOrigHeight:
 				# square thumbnail
@@ -1093,7 +1098,9 @@ if 1:
 					centerImageOffset = 0
 
 			if TNEW:
-				time_rect = time.time()
+				do_timing_stuff('_paintFilmStrip-C', T['tm_c'])
+				T['rect'] = ttime()
+
 			# Comment from 2014:
 			# I don't think offsetting with bordeX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
@@ -1108,19 +1115,17 @@ if 1:
 			painter.setClipRect(clipRect)
 
 			if TNEW:
-				do_timing_stuff('tt_setRect', time_rect)
-
-			if ___t:
-				TIMING['_paintFilmStrip-C'] += ttime() - _times['tm_c']
-				_times['tm_c'] = ttime()
+				do_timing_stuff('tt_setRect', T['rect'])
+				T['_paintFilmStrip-D'] = ttime()
 
 			if QIMAGE:
 				painter.drawImage(imageRect, pixmap)
 			else:
 				painter.drawPixmap(imageRect, pixmap)
-			if ___t:
-				TIMING['drawPixmap'] += ttime() - _times['tm_c']
-				_times['tm_c'] = ttime()
+
+			if TNEW:
+				do_timing_stuff('_paintFilmStrip-D', T['_paintFilmStrip-D'])
+				T['_paintFilmStrip-E'] = ttime()
 
 		##if TCNF['tooltip']:
 		##	loc = locals().copy()
@@ -1168,14 +1173,20 @@ if 1:
 ##													itemX.get('status'),
 ##													66,
 ##													x, y, w, -1, RECT)"""
+
+		if TNEW:
+			do_timing_stuff('_paintFilmStrip-E', T['_paintFilmStrip-E'])
+			T['_paintFilmStrip-F'] = ttime()
+
 		painter.restore()
 
 		if index:
 			self.drawGrid(painter, option, index, colConfigX)
 
-		if ___t:
-			TIMING['_paintFilmStrip-C'] += ttime() - _times['tm_c']
-			TIMING['total'] += ttime() - _times['total']
+		if TNEW:
+			do_timing_stuff('_paintFilmStrip-F', T['_paintFilmStrip-F'])
+			do_timing_stuff('t_PAINT_FILMSTRIP', T['t_PAINT_FILMSTRIP'])
+
 
 
 
@@ -1359,7 +1370,7 @@ if 1:
 
 
 	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
-		if ___t:
+		if TNEW:
 			tm = ttime()
 		try:
 			thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
@@ -1391,7 +1402,7 @@ if 1:
 
 		imageHeight = thumbOrigHeight / scaleFactor
 
-		if ___t:
+		if TNEW:
 			TIMING['get_thumbnail_size'] += ttime() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 

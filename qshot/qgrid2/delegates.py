@@ -43,8 +43,8 @@ class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
 	_manualWordWrap = WORDWRAP
-	_timing = (qshot.loggers.TIMING_DELEGATES['HtmlDelegate'] \
-	           if qshot.loggers.TIMING_DELEGATES['HtmlDelegate_timing']\
+	_timing = (qshot.loggers.MAIN_TIMING['HtmlDelegate'] \
+	           if qshot.loggers.MAIN_TIMING['HtmlDelegate_timing']\
 	           else None)
 
 	def __init__(self, *args, **kwargs):

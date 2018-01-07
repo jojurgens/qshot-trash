@@ -43,8 +43,8 @@ if LOAD_LOGGING:
 def showTimingInfoDialog(parent):
 	from qshot.qt import QtGui,Qt,QtCore
 	#from qshot.qgrid.delegates_filmstrip import MAIN_TIMING, TIMING_PIXMAPS
-	#TIMING_PIXMAPS = TIMING_DELEGATES['filmstrip_pixmaps']
-	TIMING_PIXMAPS = TIMING_DELEGATES['filmstrip_pixmaps']
+	#TIMING_PIXMAPS = MAIN_TIMING['filmstrip_pixmaps']
+	TIMING_PIXMAPS = MAIN_TIMING['filmstrip_pixmaps']
 	pixmaps = []
 	for k in sorted(TIMING_PIXMAPS):
 		tm = str(round(TIMING_PIXMAPS[k], 4)).rjust(5)
@@ -66,7 +66,7 @@ def showTimingInfoDialog(parent):
 	dialog.resize(1800, 900)
 	import copy
 	timing = copy.deepcopy(MAIN_TIMING)
-	fuckyou = __delegate_timing(TIMING_DELEGATES)
+	fuckyou = __delegate_timing(MAIN_TIMING)
 
 	timing_query = copy.deepcopy(TIMING_QUERY2)
 	for i, entry in enumerate(timing_query):
@@ -140,7 +140,7 @@ if __name__=='__main__':
 
 
 """
-TIMING_DELEGATES:
+MAIN_TIMING:
 {'HtmlDelegate': {'calls': 26299,
                   'doc-calls': 7514,
                   'doc-total': 1.9160029888153076,
@@ -202,7 +202,7 @@ Got 78570 cells eagerly: 0.266 sec
      TaskSummaryCell          task:render:     19  0.019
      TaskSummaryCell           task:water:     15  0.015
                 Cell           created_at:     12  0.012
-TIMING_DELEGATES
+MAIN_TIMING
 ----------------------------------------
                        time  calls   avg
            getColors  5.763 172861   0.0

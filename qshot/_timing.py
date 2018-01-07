@@ -4,22 +4,27 @@ import pprint
 
 OPTIONS = {
 
-    'tx_qgrid.data':              False,
-    'tx_qgrid.data-print_every':  0,
-    'tx_delegates':               False,
-    'tx_delegates-getColor':      False,
-    'tx-task_summary':            False,
-    'tx-tasksummary-getColor':    False,
+    'tx_qgrid.data':              True,
+    'tx_delegates':               True,
+    'tx_delegates-getColor':      True,
+    'tx-task_summary':            True,
+    'tx-tasksummary-getColor':    True,
+    'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
     'time_entity_grid_load':      False,
     'print_entity_grid_load':     False,
     'time_task_sidebar':          False ,
-    'filmstrip_timing':            False,
-    'FilmStrip._getData':          False,
-    'FilmStripDelegate-newTiming': False,
-    'FilmStripDelegate-newTiming-print_every': 0,
+    'filmstrip_timing':            1,
+    'FilmStrip._getData':          1,
+    'FilmStripDelegate-newTiming': 1,
+    'FilmStripDelegate-newTiming-print_every': 1000,
 }
+
+
+TIMING_QUERY = []
+TIMING_QUERY2 = []
+TIMING_LOAD = []
 
 
 MAIN_TIMING = {
@@ -83,6 +88,7 @@ MAIN_TIMING = {
         'ASSTOOL_TEST': [0,0],
         'mouseHovering': [0,0]
         },
+
     'tx-task_summary': {
         'paint_total': 0,
         'paint_days_remaining': 0,
@@ -113,23 +119,28 @@ MAIN_TIMING = {
         'ASSTOOL_TEST': [0,0],
         'mouseHovering': [0,0]
         },
-}
-
-TIMING_QUERY = []
-TIMING_QUERY2 = []
-TIMING_LOAD = []
-
-TIMING_DELEGATES = {
+#}
+#TIMING_DELEGATES = {
     #'filmstrip_timing': True,
     'HtmlDelegate_timing': True,
+
     'FilmStripDelegate-newTiming': {
+        '_timing': {},
         'tt_PAINT_TOTAL': [0,0],
+        't_PAINT_FILMSTRIP': [0,0],
+        '_paintFilmStrip-B': [0,0],
+        '_paintFilmStrip-C': [0,0],
+        '_paintFilmStrip-D': [0,0],
+        '_paintFilmStrip-E': [0,0],
+        '_paintFilmStrip-F': [0,0],
+        'tt_PixmapThread': [0,0],
         'tt_getPixmap': [0,0],
         'tt_scalePixmap': [0,0],
         'tt_scaleThumbnail': [0,0],
         'tt_getData': [0,0],
         'tt_setRect': [0,0]
     },
+
     'HtmlDelegate': {
         'calls': 0,
         'doc-total': 0,
@@ -138,7 +149,9 @@ TIMING_DELEGATES = {
         'wrap-calls': 0,
         'getWrapText': 0,
         },
+
     'filmstrip': {
+        'tm': {},
         'calls_paintFilmStrip': 0,
         'total': 0,
         'get_thumbnail_size': 0,
@@ -283,7 +296,7 @@ def printTiming2016(app, do_print=True):
 				print 'Cant find timing data for', name
 			else:
 				_print_table(name, MAIN_TIMING[name], do_print=do_print)
-	return
+"""
 ####	print 'LONGEST QUERIES:'
 ####	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
 ####	pprint.pprint(queries[-3:])
@@ -334,7 +347,7 @@ def printTiming2016(app, do_print=True):
 				                              show_calls=True, do_print=do_print)
 
 	return result
-
+"""
 
 def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	"""
