@@ -803,7 +803,7 @@ if 1:
 			                    RECT.width()-20, RECT.height()-20)
 
 		if is_filmstrip:
-			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = \
+			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
 			    _get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
 
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
@@ -936,8 +936,8 @@ if 1:
 		##	self._drawDebugTooltip(option, **loc)
 		##	del(loc)
 
-		if is_filmstrip and DRAW_FILMSTRIP_DATA:
-			_draw_filmstrip_data(self, painter, x, y, locals().copy())
+		if is_filmstrip and self.globalGridOptions['show_filmstrip_overlay']:
+			_drawFilmstripDebugOverlay(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
@@ -1154,7 +1154,9 @@ if 1:
 		'''Figure out scale and offset amount in order to show the correct
 		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
-		crop, scaleFactor = _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
+		# fixme 2018-01-07: Combine _get_filmstrip_ShizeSHIT/_getFilmstripCropScale?
+		crop, scaleFactor, filmstripDebug =\
+		    _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
 
 		if scaleFactor is None:
 			# appearantly no filmstrip of given size exists? OR GODDAMN QT IS BEING A CUNT
@@ -1169,7 +1171,7 @@ if 1:
 		pixmap = pixmap.copy(*crop)
 		thumbOrigHeight = 180 # oh lordie lord
 		thumbOrigWidth = 320
-		return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
+		return (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 
 
 	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
@@ -1385,7 +1387,8 @@ if 1:
 			offset = 0
 
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
-		return crop, scaleFactor
+		del(filmstrip, deprecated_pixmap_arg, self, stupidArgumentWeDontNeed)
+		return crop, scaleFactor, locals()
 
 
 	def _paintImage(self, painter, option, index, cell, pth=''):
@@ -1429,30 +1432,35 @@ if 1:
 ##		Process terminated with an exit code of -1073741819
 
 
-	def _draw_filmstrip_data(self, painter, x, y, kw):
+	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
 		font = QtGui.QFont('courier')
 		fontColor = QtGui.QColor('yellow')
-		painter.setFont(font)
-		painter.setPen(fontColor.toRgb())
 
-		def line(title, text):
-			return (title + ':').rjust(23) + ' ' + str(text)
+		with PainterSaveRestore(painter):
+			painter.setFont(font)
+			painter.setPen(fontColor.toRgb())
 
-		debug_text = [
-		    line('thumbOrig', '%sx%s' % (kw['thumbOrigWidth'], kw['thumbOrigHeight'])),
-		    line('imageHeight', int(kw['imageHeight'])),
-		    ## line('crop', '%ix%i %ix%i'%kw['crop']),
-		    line('scaleFactor', kw['scaleFactor']),
-		    line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
-		    line('centerImageOffset', kw['centerImageOffset']),
-		    ''
-		]
-##		for k in sorted(kw['cropLocals'].keys()):
-##			debug_text.append(line(k, kw['cropLocals'][k]))
+			def line(title, text):
+				return (title + ':').rjust(8) + ' ' + str(text)
 
-		debug_text = '\n'.join(debug_text)
-		painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
-		                 Qt.AlignLeft|Qt.AlignTop, debug_text)
+			debug_text = [
+				line('w/h', '{w}x{h} ({thumbOrigWidth}x{thumbOrigHeight})'.format(**kw)),
+				line('mouse x',     kw['filmstripDebug']['mouseLocalX']),
+				line('offset',      kw['filmstripDebug']['offset']),
+				line('scale',       round(kw['scaleFactor'], 3)),
+				line('crop',        kw['filmstripDebug']['crop']),
+				#line('centerImageOffset', kw['centerImageOffset']),
+				#line('x/y','{x}/{y}'.format(**kw)),
+				#line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
+				''
+			]
+##			for k in 'rowDataX self VIEW_TYPE is_filmstrip T filmstrip'.split(' '):
+##				kw.pop(k)
+##			print pprint.pformat(kw)
+
+			debug_text = '\n'.join(debug_text)
+			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
+				             Qt.AlignLeft|Qt.AlignTop, debug_text)
 
 
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
