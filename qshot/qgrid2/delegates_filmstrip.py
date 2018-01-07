@@ -28,6 +28,7 @@ if ___t:
 	TIMING = qshot._timing.TIMING_DELEGATES['filmstrip']
 
 TRANS_ICON = qicons.gui.windows7_maximize
+LOCAL_CACHE = True
 
 class _PixmapThread(QtCore.QThread):
 	PENDING = []
@@ -50,6 +51,10 @@ class _PixmapThread(QtCore.QThread):
 						path = pathTemplate % thumbSize
 					else:
 						path = pathTemplate
+
+					if LOCAL_CACHE and '/kutoppen/' in path:
+						path = path.replace('S:/pipeline/qshot_storage2',
+						                    'C:/qvisten_pipeline/qshot_storage')
 
 					"""
 					QImageReader is a specialized class which gives you more control when
@@ -847,9 +852,6 @@ TEST_IMAGE = r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9
 PLACEHOLDER_IMAGE = TRANSPARENT#r"S:\pipeline\qshot_storage\placeholders\gray_290.png"
 
 REPLACE_IMAGE = False
-LOCAL_CACHE = False
-LOCAL_HAKKEBAKKE_HACK = False
-
 
 def _useThreading(self):
 	if not qshot.qt.PIXMAP_THREAD:
@@ -1328,8 +1330,8 @@ if 1:
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
-		if LOCAL_CACHE:
-			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
+		if LOCAL_CACHE and '/kutoppen/' in filmstrip_path:
+			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage2',
 			                                        'C:/qvisten_pipeline/qshot_storage')
 
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
@@ -1366,8 +1368,8 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if LOCAL_CACHE or (LOCAL_HAKKEBAKKE_HACK and 'hakkebakke' in thumbnail_path):
-			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+		if LOCAL_CACHE and '/kutoppen/' in thumbnail_path:
+			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
 			                                        'C:/qvisten_pipeline/qshot_storage')
 
 		if thumbnail_path:
