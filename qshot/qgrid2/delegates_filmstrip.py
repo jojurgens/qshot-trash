@@ -24,7 +24,6 @@ else:
 	TNEW = None
 
 TRANS_ICON = qicons.gui.windows7_maximize
-LOCAL_CACHE = True
 
 class _PixmapThread(QtCore.QThread):
 	PENDING = []
@@ -101,7 +100,8 @@ class _FilmStripMixin(BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
 		self._loadedPixmaps2 = {}
-		if qshot.qt.PIXMAP_THREAD:
+		self.globalGridOptions = parent.globalGridOptions
+		if self.globalGridOptions['pixmap_thread']:
 			self._pixmapThread = _PixmapThread(self)
 			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
 			self._pixmapThread.start()
@@ -112,54 +112,11 @@ class _FilmStripMixin(BaseDelegate):
 		self._placeholderImage = QtImageClass(PLACEHOLDER_IMAGE)
 
 	# 02-07  - before crash
-	if qshot.qt.PIXMAP_THREAD:
-		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
-			if '%' in pathTemplate:
-				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
-			else:
-				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
-
-			#self.parent().model().layoutChanged.emit()
-			#self.parent().repaint()
-
-			def dooba(index):
-				self.parent().model().layoutChanged.emit()
-				#self.parent().repaint()
-				#self.parent().model().dataChanged.emit(index, index)
-
-			index = self.parent().model().index(row, column)
-
-			# model.layoutChanged emits may be swallowed if Qt is busy processing
-			# thumbnails, so keep banging the model
-			dooba(index)
-			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-				QtCore.QTimer.singleShot(250, lambda: dooba(index))
-				QtCore.QTimer.singleShot(500, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-			else:
-				QtCore.QTimer.singleShot(500, lambda: dooba(index))
-				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
-				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
-				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
-				QtCore.QTimer.singleShot(5000, lambda: dooba(index))
-
-
+	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+		if '%' in pathTemplate:
+			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
-			mapToGlobal = option.rect
-			text += ('<br>option.rect: %s').format(**kwargs)
-			text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
-
-
-		mousePos = self.parent().mapToGlobal(self.parent().cursor().pos())
-		cell.tooltip = text
-		#QtGui.QToolTip.showText(QtCore.QPoint(1,2), text, self.parent())
-		#self.parent().setToolTip(text)
-
-
-
+			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
 		#self.parent().model().layoutChanged.emit()
 		#self.parent().repaint()
@@ -179,40 +136,15 @@ class _FilmStripMixin(BaseDelegate):
 			QtCore.QTimer.singleShot(500, lambda: dooba(index))
 			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
 		else:
+			QtCore.QTimer.singleShot(500, lambda: dooba(index))
+			#QtCore.QTimer.singleShot(750, lambda: dooba(index))
+			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+			#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
+			QtCore.QTimer.singleShot(1500, lambda: dooba(index))
+			QtCore.QTimer.singleShot(2000, lambda: dooba(index))
+			QtCore.QTimer.singleShot(3000, lambda: dooba(index))
+			QtCore.QTimer.singleShot(5000, lambda: dooba(index))
 
-		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
-			if '%' in pathTemplate:
-				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
-			else:
-				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
-			#print Path(pathTemplate).name
-
-			index = self.parent().model().index(row, column)
-			if self._emitDelayedSignal:
-				self._emitDataChanged.emit(index)
-			elif self._emitLotsaSignals:
-				index = self.parent().model().index(row, column)
-
-				# model.layoutChanged emits may be swallowed if Qt is busy processing
-				# thumbnails, so keep banging the model
-				emit = self.emitDataChanged
-				emit(index)
-				QtCore.QTimer.singleShot(250, lambda: emit(index))
-				if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-					QtCore.QTimer.singleShot(500, lambda: emit(index))
-					QtCore.QTimer.singleShot(1000, lambda: emit(index))
-				else:
-					QtCore.QTimer.singleShot(250, lambda: emit(index))
-					QtCore.QTimer.singleShot(500, lambda: emit(index))
-					#QtCore.QTimer.singleShot(750, lambda: emit(index))
-					QtCore.QTimer.singleShot(1000, lambda: emit(index))
-					#QtCore.QTimer.singleShot(1250, lambda: emit(index))
-					QtCore.QTimer.singleShot(1500, lambda: emit(index))
-					QtCore.QTimer.singleShot(2000, lambda: emit(index))
-					QtCore.QTimer.singleShot(3000, lambda: emit(index))
-					QtCore.QTimer.singleShot(5000, lambda: emit(index))
-			else:
-				self.qt5_emit.emit(index)
 
 import pprint
 class FilmStripDelegate(_FilmStripMixin):

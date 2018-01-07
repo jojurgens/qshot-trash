@@ -28,7 +28,6 @@ class GuiConfig(object):
 	        'geometry': None,
 	        'state': None
 	        },
-	    'qgrid': {'singleClickEdit': False},
 	    'playback': {
 	        'play_with':       'rv',
 	        'fullscreen':      False,
@@ -74,6 +73,20 @@ class GuiConfig(object):
 	        'Version': 'nukeReadNode', # nukeReadNode
 	        'Take':    'thumbnail_240',
 	        'Movie':   'movie',
+	    },
+	    'qgrid': {
+	        'singleclick_edit': False,
+	        'pixmap_thread': True,
+	        'show_filmstrip_overlay': False,
+	        #'pixmap_thread_mousedown': True,
+	        #'pixmap_thread_scrollwheel': True,
+	        'local_cache': False,
+	        #'thumbnail_quality_high':
+	        #'thumbnail_quality_high':
+	        #'scale_thumnbnails':
+	        #'use_test_image':
+	        #'show_tooltip'
+
 	    }
     }
 
@@ -207,6 +220,9 @@ class GuiConfig(object):
 			settings.pop('initial_project', None)
 			settings.pop('initial_page', None)
 
+##		# Clear saved settings whose format has changed
+##		if len(settings.get('qgrid',{}))==1:
+##			settings.pop('qgrid')
 
 		self.savedQsettings = settings
 
@@ -227,6 +243,7 @@ class GuiConfig(object):
 					sttngs[k] = v
 			return sttngs
 		set_values(self.savedQsettings, self._defaults)
+		set_values(self.savedQsettings['qgrid'], self._defaults['qgrid'])
 
 		if 'pages' not in self.savedQsettings:
 			self.savedQsettings['pages'] = {}
@@ -279,7 +296,7 @@ class GuiConfig(object):
 			if SAVE['initial_page']=='Candidate':
 				# Avoid getting password question when starting Qshot
 				SAVE['initial_page'] = 'Task'
-			
+
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']
 				                           if self._parent.project else '')

@@ -264,7 +264,7 @@ class ViewMenu(_BaseMenu):
 			qth.makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
-			menu = DebugMenu(self)
+			menu = DebugMenu(self, self.APP_HACK.global_config.savedQsettings['qgrid'])
 			menu.setTitle('Thumbnail Debug')
 			menu.setTearOffEnabled(True)
 			self.addAction(menu.menuAction())
@@ -312,8 +312,6 @@ class ViewMenu(_BaseMenu):
 ##		self.VIEW.model().layoutChanged.emit()
 
 	def showEvent(self, event):
-		qth.makeAction(self, 'debug',
-	               lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 		self.TIMING['build'] = round(time.time()-self.TIMING['build'], 3)
 		qth.makeAction(self, 'init: {init}, build: {build}, calls: {calls}'.format(**self.TIMING))
 		super(ViewMenu, self).showEvent(event)
@@ -651,48 +649,56 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
-	def __init__(self, parent):
+	def __init__(self, parent, config):
 		super(DebugMenu, self).__init__(parent)
-		return
-		from qshot.config import THUMBNAIL_CONFIG as TCNF
+		self.config = config
 
 		qth.makeAction(self, 'Thumbnail Threading',
-		               lambda *x: self.setOption('thread', not TCNF['thread']),
+		               lambda *x: self.setOption('pixmap_thread'),
 		               checkable=True,
-		               checked=TCNF['thread'])
-		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
-		               lambda *x: self.setOption('mouseDown', not TCNF['mouseDown']),
+		               checked=config['pixmap_thread'])
+		qth.makeAction(self, 'Local Cache',
+		               lambda *x: self.setOption('local_cache'),
 		               checkable=True,
-		               checked=TCNF['mouseDown'])
-		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel',
-		               lambda *x: self.setOption('scrollWheel', not TCNF['scrollWheel']),
+		               checked=config['local_cache'])
+		qth.makeAction(self, 'Show Filmstrip Overlay',
+		               lambda *x: self.setOption('show_filmstrip_overlay'),
 		               checkable=True,
-		               checked=TCNF['scrollWheel'])
-		self.addSeparator()
+		               checked=config['show_filmstrip_overlay'])
 
-		qth.makeAction(self, 'Debug Thumbnails: High Quality',
-		               lambda *x: self.setOption('quality', [Qt.IgnoreAspectRatio,
-		                                                     Qt.SmoothTransformation]),
-		               checkable=True, checked=len(TCNF['quality'])==2)
-		qth.makeAction(self, 'Debug Thumbnails: Low Quality',
-		               lambda *x: self.setOption('quality', [Qt.IgnoreAspectRatio]),
-		               checkable=True, checked=len(TCNF['quality'])==1)
+##		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
+##		               lambda *x: self.setOption('mouseDown', not TCNF['mouseDown']),
+##		               checkable=True,
+##		               checked=TCNF['mouseDown'])
+##		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel',
+##		               lambda *x: self.setOption('scrollWheel', not TCNF['scrollWheel']),
+##		               checkable=True,
+##		               checked=TCNF['scrollWheel'])
+##		self.addSeparator()
+##
+##		qth.makeAction(self, 'Debug Thumbnails: High Quality',
+##		               lambda *x: self.setOption('quality', [Qt.IgnoreAspectRatio,
+##		                                                     Qt.SmoothTransformation]),
+##		               checkable=True, checked=len(TCNF['quality'])==2)
+##		qth.makeAction(self, 'Debug Thumbnails: Low Quality',
+##		               lambda *x: self.setOption('quality', [Qt.IgnoreAspectRatio]),
+##		               checkable=True, checked=len(TCNF['quality'])==1)
+##
+##		qth.makeAction(self, 'Debug Thumbnails: Scale',
+##		               lambda *x: self.setOption('scale', not TCNF['scale']),
+##		               checkable=True, checked=TCNF['scale'])
+##		self.addSeparator()
+##		qth.makeAction(self, 'Debug Thumbnails: Test Image',
+##		               lambda *x: self.setOption('testImage', not TCNF['testImage']),
+##		               checkable=True, checked=TCNF['testImage'])
+##		qth.makeAction(self, 'Debug Thumbnails: ToolTip',
+##		               lambda *x: self.setOption('tooltip', not TCNF['tooltip']),
+##		               checkable=True, checked=TCNF['tooltip'])
 
-		qth.makeAction(self, 'Debug Thumbnails: Scale',
-		               lambda *x: self.setOption('scale', not TCNF['scale']),
-		               checkable=True, checked=TCNF['scale'])
-		self.addSeparator()
-		qth.makeAction(self, 'Debug Thumbnails: Test Image',
-		               lambda *x: self.setOption('testImage', not TCNF['testImage']),
-		               checkable=True, checked=TCNF['testImage'])
-		qth.makeAction(self, 'Debug Thumbnails: ToolTip',
-		               lambda *x: self.setOption('tooltip', not TCNF['tooltip']),
-		               checkable=True, checked=TCNF['tooltip'])
-
-	def setOption(key, value):
-		TCNF[key] = value
-		if key=='testScaling' and value is True:
-			TCNF['single'] = True
+	def setOption(self, key, value=-1):
+		if value==-1:
+			value = not self.config[key]
+		self.config[key] = value
 
 	def makeAction2(self, parent, *args, **kwargs):
 		self.__debug('')
