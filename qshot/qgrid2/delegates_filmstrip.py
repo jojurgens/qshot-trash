@@ -101,15 +101,20 @@ class _FilmStripMixin(BaseDelegate):
 		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
 		self._loadedPixmaps2 = {}
 		self.globalGridOptions = parent.globalGridOptions
+		self._pixmapThread = None
 		if self.globalGridOptions['pixmap_thread']:
-			self._pixmapThread = _PixmapThread(self)
-			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
-			self._pixmapThread.start()
-			self._loadedPixmaps = self._pixmapThread.LOADED
+			self._setupPixmapThread()
 		else:
 			self._loadedPixmaps = {}
 
 		self._placeholderImage = QtImageClass(PLACEHOLDER_IMAGE)
+
+	def _setupPixmapThread(self):
+		if self._pixmapThread is None:
+			self._pixmapThread = _PixmapThread(self)
+			self._pixmapThread.loadedPixmap.connect(lambda *x: self._onPixmapLoaded(*x))
+			self._pixmapThread.start()
+			self._loadedPixmaps = self._pixmapThread.LOADED
 
 	# 02-07  - before crash
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):

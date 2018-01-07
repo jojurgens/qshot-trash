@@ -699,6 +699,12 @@ class DebugMenu(QtGui.QMenu):
 		if value==-1:
 			value = not self.config[key]
 		self.config[key] = value
+		if key=='pixmap_thread' and value:
+			# hack
+			for d in self.parent().VIEW	.delegates.values():
+				if hasattr(d, '_setupPixmapThread'):
+					d._setupPixmapThread()
+
 
 	def makeAction2(self, parent, *args, **kwargs):
 		self.__debug('')
