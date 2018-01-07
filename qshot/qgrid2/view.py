@@ -38,7 +38,8 @@ import qshot._compat as compat
 import data as qg_data
 import menus
 import delegates
-from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS, DELEGATE_DRAW_GRID
+from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS,
+                    DELEGATE_DRAW_GRID, GLOBAL_GRID_OPTIONS)
 from model import TreeModel
 import columns
 import methods
@@ -847,6 +848,12 @@ class _ViewBase(_DragDropMixin):
 			self.setObjectName('%s-%s' % (objectName, self.__class__.__name__))
 		qtdb.monitor_qobject_lifetime(self)
 
+		if APPX:
+			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
+			self.globalGridOptions = APPX.global_config.savedQsettings['qgrid']
+		else:
+			self.APP_HACK = None
+			self.globalGridOptions =  GLOBAL_GRID_OPTIONS
 
 		self.CONTROLLER = controller
 		self.viewManager = viewManager
@@ -1441,10 +1448,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		_ViewBase.__init__(self, **loc)
 
 		self.__debug('')
-		if APPX:
-			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
-		else:
-			self.APP_HACK = None
 		self.DELEGATE_WITH_EDITOR = None
 
 		self.setModel(model)
