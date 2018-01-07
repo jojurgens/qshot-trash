@@ -3,7 +3,7 @@
 __all__ = ['NoteRowDelegate', 'NoteSummaryDelegate']
 import os
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui, Qt, PainterSaveRestore
 from qshot.qt.QtCore import QSize
 from qshot.qt.QtGui import QColor, QPen, QBrush
 from qshot.qt.color import Color2
@@ -196,23 +196,6 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 ##		else:
 ##			return self._cachedColors
 
-
-class PainterSaveRestore():
-	_state = False
-	def __init__(self, painter):
-		self.painter = painter
-
-	def __enter__(self):
-		if PainterSaveRestore._state:
-			print Exception('Painter already saved')
-		PainterSaveRestore._state = True
-		self.painter.save()
-
-	def __exit__(self, *args):
-		if not PainterSaveRestore._state:
-			print Exception('Painter already restored')
-		PainterSaveRestore._state = False
-		self.painter.restore()
 
 
 from qshot import config_tasks

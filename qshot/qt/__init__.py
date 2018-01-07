@@ -224,6 +224,23 @@ class BlockAppSignals():
 		BlockAppSignals._state = False
 
 
+class PainterSaveRestore():
+	_state = False
+	def __init__(self, painter):
+		self.painter = painter
+
+	def __enter__(self):
+		if PainterSaveRestore._state:
+			print Exception('Painter already saved')
+		PainterSaveRestore._state = True
+		self.painter.save()
+
+	def __exit__(self, *args):
+		if not PainterSaveRestore._state:
+			print Exception('Painter already restored')
+		PainterSaveRestore._state = False
+		self.painter.restore()
+
 def isdeleted(widget):
 	if qshot.QT_VERSION.startswith('PySide'):
 		if qshot.QT_VERSION =='PySide':
