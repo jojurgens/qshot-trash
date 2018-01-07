@@ -25,13 +25,30 @@ else:
 
 TRANS_ICON = qicons.gui.windows7_maximize
 
+def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
+	if '%' in pathTemplate:
+		path = pathTemplate % thumbSize
+	else:
+		path = pathTemplate
+	if (globalGridOptions['local_cache']
+	    and '/kutoppen/' in path
+	    and thumbSize!=720
+	    and 'filmstrip' not in path):
+		path = path.replace('S:/pipeline/qshot_storage2',
+		                    'C:/qvisten_pipeline/qshot_storage')
+	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
+	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
+	return path
+
 class _PixmapThread(QtCore.QThread):
 	PENDING = []
 	LOADED = {}
 	loadedPixmap = QtCore.Signal(str, int, int, int)
+
 	def __init__(self, parent):
 		assert parent is not None
 		super(_PixmapThread, self).__init__(parent)
+		self.globalGridOptions = parent.globalGridOptions
 
 	def run(self):
 		while 1:
@@ -45,15 +62,7 @@ class _PixmapThread(QtCore.QThread):
 					if TNEW:
 						TNEW['tm'] = ttime()
 
-					if '%' in pathTemplate:
-						path = pathTemplate % thumbSize
-					else:
-						path = pathTemplate
-
-					if LOCAL_CACHE and '/kutoppen/' in path:
-						path = path.replace('S:/pipeline/qshot_storage2',
-						                    'C:/qvisten_pipeline/qshot_storage')
-
+					path = _getThumbnailPath(pathTemplate, thumbSize, self.globalGridOptions)
 					"""
 					QImageReader is a specialized class which gives you more control when
 					reading images. For example, you can read an image into a specific size
@@ -65,8 +74,7 @@ class _PixmapThread(QtCore.QThread):
 					##imageReader.setScaledSize(QtCore.QSize(320,240))
 					##pixmap = imageReader.read()
 					"""
-					#print '     THREAD LOAD', Path(str(path)).name
-					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
+					pixmap = QtGui.QImage(path)#str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
 						self.loadedPixmap.emit(None, 0, row, col)
@@ -714,25 +722,27 @@ if 1:
 		if self._guiType == 'QStyledItemDelegate':
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread
-			useThreading = _useThreading(self)
+			##useThreading = _useThreading(self)
 
-			if not useThreading:
+			if not self.globalGridOptions['pixmap_thread']:
 				# Threaded loading is disabled, so instance QImage directly. Caching is
 				# currently disabled in Qt5, due to insane amounts of crashing when running
 				# on Python27. To implement this properly, we should use QPixmap when threaded
 				# load is disabled, as QImage is at least 10 slower than QPIxmap.
-				if '%' in path_template:
-					pth = path_template % thumbOrigWidth
- 					##tm = time.time()
-					img = QtImageClass(pth) # set QtImageClass to QPixMap
-					##img = QtGui.QImage(path_template % thumbOrigWidth)
-					##SLOWFUCK['QImage'] += time.time()-tm
-
-					##tm = time.time()
-					##pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
-					##SLOWFUCK['QPixmap'] += time.time()-tm
-				else:
-					img = QtImageClass(path_template) # os.path.exists(path_template)
+				path = _getThumbnailPath(path_template, thumbOrigWidth, self.globalGridOptions)
+##				if '%' in path_template:
+##					pth = path_template % thumbOrigWidth
+## 					##tm = time.time()
+##					img = QtImageClass(pth) # set QtImageClass to QPixMap
+##					##img = QtGui.QImage(path_template % thumbOrigWidth)
+##					##SLOWFUCK['QImage'] += time.time()-tm
+##
+##					##tm = time.time()
+##					##pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
+##					##SLOWFUCK['QPixmap'] += time.time()-tm
+##				else:
+##					img = QtImageClass(path_template) # os.path.exists(path_template)
+				img = QtImageClass(path) # os.path.exists(path_template)
 				if key not in self._loadedPixmaps:
 					self._loadedPixmaps[key] = img
 
@@ -740,23 +750,31 @@ if 1:
 
 				if key in self._loadedPixmaps:
 					if QIMAGE:
+						# Use the QImage that already has been instanced by _PixmapThread
 						img = self._loadedPixmaps[key]
 					else:
 						# QPixMap can't be created in a thread, so the cache
-						# only contains QImage instances.
-##						tm = time.time()
+						# only contains QImage instances. Create the QPixmap now.
+						# Presumably this *may* still be faster because the image has
+						# already been loaded (or perhaps cached by the server's
+						# file system, but haven't really tested this)
+						##TNEW['] = time.time()
 						img = QtGui.QPixmap(self._loadedPixmaps[key])
 ##						SLOWFUCK['QPixmap'] += time.time()-tm
 				else:
 					self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
 					                                      index.row(), index.column()])
-					if path_template and QCONFIG.THUMBNAIL_PROXY:
-						if '%' in path_template:
-							img = QtImageClass(path_template % 64)
-						else:
-							img = QtImageClass(path_template)
-					else:
-						img = QtImageClass(TRANSPARENT)
+					# Show a 64 pixel proxy while loading the one we actually want.
+					# Doubtful that this helps much, since filesystem
+					# access is the bottleneck
+					##if path_template and QCONFIG.THUMBNAIL_PROXY:
+					##	if '%' in path_template:
+					##		img = QtImageClass(path_template % 64)
+					##	else:
+					##		img = QtImageClass(path_template)
+					##else:
+					# Show a transparent image until the real one is ready
+					img = self._placeholderImage
 		else:
 			# Used in widget; no threaded image loading
 			if QCONFIG.THUMBNAIL_PROXY \
@@ -1149,10 +1167,6 @@ if 1:
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
-		if LOCAL_CACHE and '/kutoppen/' in filmstrip_path:
-			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage2',
-			                                        'C:/qvisten_pipeline/qshot_storage')
-
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
 		pixmap = QtGui.QImage(filmstrip_path)
 
@@ -1189,9 +1203,10 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if LOCAL_CACHE and '/kutoppen/' in thumbnail_path:
-			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
-			                                        'C:/qvisten_pipeline/qshot_storage')
+##		#if (self.globalGridOptions['local_cache'] \
+##		#   and '/kutoppen/' in thumbnail_path):
+##		#	thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
+##		#	                                        'C:/qvisten_pipeline/qshot_storage')
 
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
