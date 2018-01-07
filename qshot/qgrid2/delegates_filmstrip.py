@@ -16,17 +16,12 @@ import qshot.loggers
 import qshot._timing
 import qshot.config2.gui as confgui
 from delegates_base import BaseDelegate, GridDelegate
-from delegates_base import TIMING as DELEGATE_TIMING
 import pprint
 
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
-
-___t  = qshot._timing.OPTIONS['filmstrip_timing']
-if ___t:
-	TIMING = qshot._timing.MAIN_TIMING['filmstrip']
 
 TRANS_ICON = qicons.gui.windows7_maximize
 LOCAL_CACHE = True
@@ -804,8 +799,6 @@ class ImageDelegate(BaseDelegate):
 
 
 	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
-		if DELEGATE_TIMING:
-			tm = ttime()
 		if isinstance(pixmap, basestring):
 			pixmap = QtGui.QPixmap(pixmap)
 
@@ -818,9 +811,6 @@ class ImageDelegate(BaseDelegate):
 		left = ((r.width() - pixmap.width()) / 2 + r.x() + (self.columnSingle.offsetLeft or 3))
 		top = r.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
-		if DELEGATE_TIMING:
-			DELEGATE_TIMING['paintIcon'][1] += ttime()-tm
-			DELEGATE_TIMING['paintIcon'][0] += 1
 
 
 	def sizeHint(self, option, index):
@@ -1386,10 +1376,6 @@ if 1:
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
 
-			if ___t:
-				TIMING['get_thumbnail_size'] += ttime() - tm
-				tm = ttime()
-
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
 				return
@@ -1401,9 +1387,6 @@ if 1:
 			thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
 
 		imageHeight = thumbOrigHeight / scaleFactor
-
-		if TNEW:
-			TIMING['get_thumbnail_size'] += ttime() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 

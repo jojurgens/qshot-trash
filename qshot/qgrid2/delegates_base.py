@@ -652,14 +652,14 @@ class BaseDelegate(GridDelegate):
 ##		TIMING_COLOR['mouseHovering'][0] += 1
 ##		tm1 = time.time()
 
-		if TIMING:
+		if TIMING or TIMING_COLOR:
 			tm1 = time.time()
 		HOVER = self.delegateConfig['hoverRows']\
 			and (option.state & QtGui.QStyle.State_MouseOver)
 		self._hover2020 = HOVER
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
-		if TIMING:
+		if TIMING_COLOR:
 			TIMING_COLOR['option.state'][1] += time.time()-tm1
 			TIMING_COLOR['option.state'][0] += 1
 			tm1 = time.time()
@@ -686,7 +686,7 @@ class BaseDelegate(GridDelegate):
 					backgroundColor = COLORS['rowSelected_hover']
 
 			self.__colorWhere = 2
-			if TIMING:
+			if TIMING_COLOR:
 				TIMING_COLOR['highlightSelectedRow'][0] += 1
 				TIMING_COLOR['highlightSelectedRow'][1] += time.time()-tm1
 
@@ -705,7 +705,8 @@ class BaseDelegate(GridDelegate):
 			else:
 				backgroundColor = COLORS['rowHover']
 			self.__colorWhere = 8
-			if TIMING:
+
+			if TIMING_COLOR:
 				TIMING_COLOR['hover'][1] += time.time()-tm1
 				TIMING_COLOR['hover'][0] += 1
 
@@ -739,7 +740,7 @@ class BaseDelegate(GridDelegate):
 					# no alternating colors in boxView
 					backgroundColor = COLORS['rowLightRefactor']
 					self.__colorWhere = 10
-				if TIMING:
+				if TIMING_COLOR:
 					TIMING_COLOR['default backgroundColor'][1] += time.time()-tm1
 					TIMING_COLOR['default backgroundColor'][0] += 1
 			else:

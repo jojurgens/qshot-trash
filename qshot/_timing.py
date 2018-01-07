@@ -4,18 +4,18 @@ import pprint
 
 OPTIONS = {
 
-    'tx_qgrid.data':              True,
+    'tx_qgrid.data':              False,
     'tx_delegates':               True,
-    'tx_delegates-getColor':      True,
-    'tx-task_summary':            True,
-    'tx-tasksummary-getColor':    True,
+    'tx_delegates-getColor':      False,
+    'tx-task_summary':            False,
+    'tx-tasksummary-getColor':    False,
     'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
     'time_entity_grid_load':      False,
     'print_entity_grid_load':     False,
     'time_task_sidebar':          False ,
-    'filmstrip_timing':            1,
+    'filmstrip_timing':            'DEPRECTAED',
     'FilmStrip._getData':          1,
     'FilmStripDelegate-newTiming': 1,
     'FilmStripDelegate-newTiming-print_every': 1000,
@@ -119,9 +119,7 @@ MAIN_TIMING = {
         'ASSTOOL_TEST': [0,0],
         'mouseHovering': [0,0]
         },
-#}
-#TIMING_DELEGATES = {
-    #'filmstrip_timing': True,
+
     'HtmlDelegate_timing': True,
 
     'FilmStripDelegate-newTiming': {
@@ -148,31 +146,7 @@ MAIN_TIMING = {
         'wrap-total': 0,
         'wrap-calls': 0,
         'getWrapText': 0,
-        },
-
-    'filmstrip': {
-        'tm': {},
-        'calls_paintFilmStrip': 0,
-        'total': 0,
-        'get_thumbnail_size': 0,
-        'init_pixmap': 0,
-        'init_pixmap_count': 0,
-        #'index>item>data': 0,
-        '_paintFilmStrip-A': 0,
-        '_paintFilmStrip-B': 0,
-        '_paintFilmStrip-C': 0,
-        #'_paintFilmStrip-D': 0,
-        #'_paintFilmStrip-E': 0,
-        'drawPixmap': 0,
-        'pixmap_width': 0,
-        'scale': 0},
-    'filmstrip_pixmaps': {
-        'init_pixmap': 0,
-        'init_pixmap_count': 0,
-        'scale_1': 0,
-        'scale_2': 0,
-        'scale_count': 0
-        },
+        }
 }
 
 INCLUDE = []
