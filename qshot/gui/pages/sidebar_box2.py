@@ -173,24 +173,27 @@ class Box_FilterRows(Box2):
 			self._filterRowConfigs = self._getFilterRowConfigs()
 		return self._filterRowConfigs
 
-	def _applyRowDefaults(self, filterRowConfigs, defaults=None, **default_overrides):
+	def _applyRowDefaults(self, filterRowConfigs):##, defaults=None, **default_overrides):
+		##if defaults:
+		##	raise qshot.DebugError('defaults')
+		##if default_overrides:
+		##	raise qshot.DebugError('default_overrides')
 		if isinstance(filterRowConfigs, dict):
 			filterRowConfigs = [filterRowConfigs]
-		if not defaults:
-			defaults = {'widgetType': 'combo',
-			            'checkableCombo': True,
-			            'anyNoneClauses': True,
-			            'showClearButton': True,
-			            'operator': ['is','is_not'],
-			            'showOperatorButton': True}
+		##if not defaults:
+		defaults = {'widgetType': 'combo',
+	                'checkableCombo': True,
+	                'anyNoneClauses': True,
+	                'showClearButton': True,
+	                'operator': ['is','is_not'],
+	                'showOperatorButton': True}
 		for entry in filterRowConfigs:
-			for k, v in default_overrides.items():
-				if k not in entry:
-					entry[k] = v
+			##for k, v in default_overrides.items():
+			##	if k not in entry:
+			##		entry[k] = v
 			for k, v in defaults.items():
 				if k not in entry:
 					entry[k] = v
-
 
 			if entry['widgetType'] == 'combo':
 				entry['width'] = 135
@@ -226,11 +229,11 @@ class Box_FilterRows(Box2):
 		filterRowConfigs = self.filterRowConfigs()
 		for entry in filterRowConfigs:
 			if isinstance(entry, dict) and entry['widgetType'] == 'date':
-					dateFilter = sbwidgets.DateFilter(self, entry)
-					self.mainLayout.addWidget(dateFilter)
-					dateFilter.signal_changed.connect(
-							lambda *x: self.onChanged())
-					setattr(self, 'f_'+entry['code'], dateFilter)
+				dateFilter = sbwidgets.DateFilter(self, entry)
+				self.mainLayout.addWidget(dateFilter)
+				dateFilter.signal_changed.connect(
+			            lambda *x: self.onChanged())
+				setattr(self, 'f_'+entry['code'], dateFilter)
 			else:
 				self._buildComboWidget(entry)
 		self._debug2('Box_FilterRows.build DONE')
