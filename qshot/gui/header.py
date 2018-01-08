@@ -104,6 +104,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._debug_stuff()
 		self._setStyleSheet()
 
+		# Hide bunch'a buttons
+		self.projectChanged('')
+
 		if SHOW_MENUBAR:
 			self.menuWidget.layout().addWidget(self.menuBar)
 			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
@@ -223,6 +226,18 @@ QMenu::indicator {
 			self.pushButton_3.hide()
 			self.pushButton_4.hide()
 			self.pushButton_5.hide()
+
+# junior version, no top header
+##		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
+##			self.top_navBar_scrollArea.hide()
+##			self.widget.setMaximumHeight(30)
+##			self.nextButton.hide()
+##			self.previousButton.hide()
+##			self.linkButton.hide()
+##			#self.horizontalLayout_4.addWidget(self.loginButton)
+##			self.horizontalLayout_4.addWidget(self.toolButton)
+##			self.toolButton.setIcon(qicons.actions.config.QIcon)
+##			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -530,30 +545,18 @@ QMenu::indicator {
 
 
 	def projectChanged(self, projectname):
-		hideTabs = ['Home', 'Task', 'Scene', 'PlayList', 'Cut',]
-		hideTabs = []
-		if projectname not in config_projects.has_movie:
-			hideTabs.append('Movie')
-		if projectname not in config_projects.has_takes:
-			hideTabs.append('Take')
+		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
+		showTabs = []
+		if projectname in config_projects.has_movie:
+			showTabs.append('Movie')
+		if projectname in config_projects.has_takes:
+			showTabs.append('Take')
 ##		if projectname not in config_projects.has_scene:
 ##			hideTabs.append('Scene')
-		for x in hideTabs:
+		for x in hideTabs + showTabs:
 			for y in ('pageLink_'+x,'pageLinkSep_'+x):
 				if y in self.__dict__:
-					self.__dict__[y].hide()
-
-# junior version, no top header
-##		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-##			self.top_navBar_scrollArea.hide()
-##			self.widget.setMaximumHeight(30)
-##			self.nextButton.hide()
-##			self.previousButton.hide()
-##			self.linkButton.hide()
-##			#self.horizontalLayout_4.addWidget(self.loginButton)
-##			self.horizontalLayout_4.addWidget(self.toolButton)
-##			self.toolButton.setIcon(qicons.actions.config.QIcon)
-##			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
+					self.__dict__[y].setVisible(x in showTabs)
 
 
 	def _setStyleSheet(self):

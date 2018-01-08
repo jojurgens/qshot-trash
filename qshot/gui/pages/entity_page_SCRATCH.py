@@ -73,68 +73,6 @@ if 1:
 		selected = selected[0]
 
 
-##	def _after_grid_selection_changed_DATA(self, view, rows,
-##	                                       thisSuckerIsCalledByDetailsTab=False):
-##		if hasattr(self, '_afterSelectionChanged_DATA'):
-##			# reroute calls to another method - this is just so we can set
-##			# breakpoints in one place
-##			self._afterSelectionChanged_DATA(view, rows,
-##			                                 thisSuckerIsCalledByDetailsTab)
-##			return
-##		if self.GUI.detailsTabActive():#
-##			if not thisSuckerIsCalledByDetailsTab:
-##				# 3i93jd QuickScrub
-##				import qshot.gui.pages.details_scratch as details_scratch
-##				details_scratch._after_grid_selection_changed(self, view, rows)
-##				return
-##		try:
-##			self.set_load_id([x['sourcedata'] for x in rows])
-##		except Exception as err:
-##			print 'Failed to set load_id', repr(err)
-##			self.LOAD_ID = None
-##
-##		if self.GUI.sub_tabs is not None:
-##			if self.page_type=='PublishFile':
-##				#print 'HACK: self.loadManager.loadSubtabs(rows)'
-##				return
-##			self.loadManager.loadSubtabs(rows)
-##
-##		if rows:
-##			if hasattr(rows[0], 'sourcedata'):
-##				sourcedata = rows[0].sourcedata
-##			else:
-##				sourcedata = rows[0]
-##		else:
-##			sourcedata = []
-##
-##		if self.notePanel() and self.notePanel().isVisible() and self.notePanel().width() > 10:
-##			if sourcedata:
-##				self.loadManager.loadNotes(sourcedata)
-##			else:
-##				#self.note_widget.clearNotes()
-##				self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
-##
-##		"""
-##		if self.notePanel() and self.notePanel().width() > 10:
-##			if sourcedata:
-##				# 2.6 if not sourcedata: self.notePanel().clearNotes()
-##				self.loadManager.loadNotes(sourcedata)
-##			else:
-##				self.notePanel().clearNotes()
-##		if self.notePanel() and self.notePanel().width() > 10:
-##			# how to know is visible ASK FOR CURRENT TAB BITCH
-##			self.loadManager.loadNotes(sourcedata)
-##		"""
-##
-##		self.loadManager.loadWhatever(sourcedata)
-##
-##		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
-##			self.loadManager.loadCutInfo(sourcedata)
-##
-##		if self.panels['movieView'] and self.panels['movieView'].isVisible():
-##			self.loadManager.loadMoviePanel(sourcedata)
-
-
 	def _on_received_drop(self, view, cell, dropped): # anchor
 		import qshot._compat.qgrid_dragdrop
 		qshot._compat.qgrid_dragdrop.EntityPage_mainWidget_on_received_drop(self, view, cell, dropped)

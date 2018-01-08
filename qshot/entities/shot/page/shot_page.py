@@ -152,30 +152,31 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 
 			text = '%i %s' % (count_all, what)
 			approx = ''
-			if items and count_all!=count_selected:
-				text = '%i/%s %s' % (count_selected, count_all, what)
-				frames = 0
-				for x in items:
-					if x[length_key]:
-						frames += x[length_key]
-					else:
-						approx = 'At least '
-				if frames >  0:
-					seconds = sec_or_min(frames)
-					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+			if self.pageType=='Shot':
+				if items and count_all!=count_selected:
+					text = '%i/%s %s' % (count_selected, count_all, what)
+					frames = 0
+					for x in items:
+						if x[length_key]:
+							frames += x[length_key]
+						else:
+							approx = 'At least '
+					if frames >  0:
+						seconds = sec_or_min(frames)
+						text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 
-			elif self.ENTITY_LIST2:
-				frames = 0
-				for x in self.ENTITY_LIST2:
-					if x[length_key]:
-						frames += x[length_key]
-					else:
-						approx = 'At least '
-				if frames >  0:
-					seconds = sec_or_min(frames)
-					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
-			else:
-				text = 'xxx'
+				elif self.ENTITY_LIST2:
+					frames = 0
+					for x in self.ENTITY_LIST2:
+						if x[length_key]:
+							frames += x[length_key]
+						else:
+							approx = 'At least '
+					if frames >  0:
+						seconds = sec_or_min(frames)
+						text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+				else:
+					text = 'xxx'
 			self.__log.debug(text)
 
 			if CONFIG.IS_DEV:

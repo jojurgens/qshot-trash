@@ -17,8 +17,7 @@ __id__ = ['qshot', '3.0']
 ##__id_previous__ = ['qshot', __previous_version__]
 
 if not any([x in sys.executable.lower() for x in ('python','wing')]):
-	__id__ = ['qshot-'+EXECUTABLE, '3.0']
-##	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
+	__id__ = ['qshot-'+sys.executable.lower(), '3.0']
 
 __qscripts_version__ = 'release'
 if 'qshot-dev' in __file__.lower():

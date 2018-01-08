@@ -1,7 +1,7 @@
 import sys
 from qshot.sql.model import Movie, or_
 from qshot import api
-
+# kutoppen layout,block,anim,outout_cache,render,comp
 
 if __name__=='__main__':
 	#if 'qshot-dev' in __file__:

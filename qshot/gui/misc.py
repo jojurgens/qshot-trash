@@ -360,7 +360,6 @@ def show_junior(window):
 
 
 class DebugMenu(QtGui.QMenu):
-	_log = register_logger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, parent, APPX):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -372,6 +371,7 @@ class DebugMenu(QtGui.QMenu):
 		self._actions = _DebugMenuActions(self, parent, self.appx)
 
 class _DebugMenuActions(object):
+	_log = register_logger(_LOGNAME+'.ConfigMenu')
 	def __init__(self, menu, parent, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
 		self.menu = menu
@@ -541,7 +541,7 @@ class _DebugMenuActions(object):
 		self._log.warn('warn')
 		self._log.error('error')
 		self._log.critical('critical')
-		qth.addWidgetToolTips(self.parent().parent())
+		qth.addWidgetToolTips(self.parent.parent())
 
 ##	def findByAddress(self):
 ##		w = qth.findByAddress(self.parent().parent())
