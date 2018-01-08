@@ -304,6 +304,19 @@ def sequence(path):
 		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
 
+def shotname(path):
+	"""Lordie Lord, I'm pretty sure I've written this already, but forgot where"""
+	tokens = Path(path).splitall()
+	from fnmatch import fnmatch
+	for t in tokens:
+		if fnmatch(t, 'q*.*_s*.*'):
+			return '_'.join(t.split('_')[:2])
+	raise ResolveError("Fuck if I know")
+
+def seqname(path):
+	return shotname(path).split('_')[0]
+
+#path = ('N:/kutoppen/editorial/sequences/q001.0/shots/anim/q001.0_s001.0_anim.mov')
 
 def shot(path):
 	"""Extracts the shot name from a path.
