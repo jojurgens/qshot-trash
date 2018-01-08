@@ -19,7 +19,6 @@ class QueryThread(QtCore.QThread):
 		self._query_string = query_string
 
 	def run(self):
-		print '\nRUN', self._query_string
 		result = api.execute(self._query_string,
 		                     query_name='BoxLoader',
 		                     scoped_session=True)
@@ -63,7 +62,7 @@ class BoxLoader(QtCore.QObject):
 		self._query = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues,
 		                                                   scoped_session=True)
 
-		print '\nLOADER', self._what, self, self._query
+##		print '\nLOADER', self._what, self, self._query
 
 		querystr =  self._query.format_query()
 		thread = QueryThread(self.parent(), querystr)

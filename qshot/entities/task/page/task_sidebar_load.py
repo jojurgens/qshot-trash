@@ -121,13 +121,12 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 
 	SELF._log.debug("[%s] FIND - api.find('Task', **args)" % what)
 	query = api.find('Task', **args)
+	isinstance(query, api.TaskList) # Wing
 
 	if SELF._log.debug_printing:
 		print '-'*100
 		print '#BuildBoxQuery.find  %s' % what
 		query.print_query()
-	else:
-		print '     # BuildBoxQuery.find %s - ' % what,
 
 	if scoped_session:
 		# This is a bit clunky, I know, but we've never bothered with threaded

@@ -61,6 +61,7 @@ else:
 	class __EntityTabWidgetBase(QtGui.QTabWidget):
 		pass
 
+
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
 	_log = loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -336,8 +337,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		                      'seqname':seqname, 'what':what}
 
 		visibleTabs = self.visibleTabs()
-		if not visibleTabs:
-			self.visibleTabs()
+##		if not visibleTabs:
+##			self.visibleTabs()
 
 		if not visibleTabs \
 		   or isinstance(visibleTabs, LazyWidget) \
@@ -363,7 +364,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 ##		except:
 ##			self.debugLabelHack.setText('FuckFail')
 
-		if LOAD_FIRST:
+		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
 		elif LOAD_LAST:
 			loadData = [data[-1]]
@@ -372,15 +373,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		allData = data
 
 		for tab in visibleTabs:
-			tab_name = tab._widget_namex
+			tabName = tab._widget_namex
 
 			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
 
-			if tab_name == 'Explore':
+			if tabName == 'Explore':
 				self.loadExploreTab(page_type, what, loadData)
 
-			elif page_type=='Task' and tab_name=='Version':
+			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
 				steps    = list(set([d['step'] for d in loadData]))
 				shot_ids = list(set([d['shot_id'] for d in loadData]))
@@ -400,7 +401,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				          filters, clear=False,
 				          caller='EntityTabWidget', load_secret='ejdiejd2')
 
-			elif tab_name == 'ShotCardTab':
+			elif tabName == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
 			else:
 				self.LOAD(tab.load, allData)
@@ -819,19 +820,13 @@ class TabConfig(object):
 			if 'qshot-dev' in __file__:
 				tab.setToolTip(tip)
 		project = self.config_page['project']
-		try:
-			track_asset_shot     = project['config'].get('track_asset_shot', True)
-			track_asset_sequence = project['config'].get('track_asset_sequence', True)
-		except:
-			# qshot hackiness
-			track_asset_shot = False
-			track_asset_sequence = False
-			warnings.warn("project['config'].get('track_asset_shot', True)")
+		link_asset_shot = project['code'] in config_projects.link_asset_shot
+		link_asset_seq  = project['code'] in config_projects.link_asset_seq
 
 		if self.parentPageType == 'Shot':
 			# Shot page Asset tab
-			linked_entity_type = ['Sequence','Shot'][track_asset_shot]
-			if track_asset_shot or track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
+			linked_entity_type = ['Sequence','Shot'][link_asset_shot]
+			if link_asset_shot or link_asset_seq:#self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['ASSLIST_ON_SHOTPAGE'],
 				             {'class': LinkedAssetsTab,
 				              'code': TABNAMES['ASSLIST_ON_SHOTPAGE'],
@@ -842,14 +837,14 @@ class TabConfig(object):
 
 		elif self.parentPageType == 'Sequence':
 			# Seq page Asset tab
-			if self.config_page['projectname'] == 'knutsen':
+			if link_asset_seq:
 				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': LinkedAssetsTab,
 								                  'code': TABNAMES['ASSLIST_ON_SEQPAGE'],
 								                  'name': 'Assets (seq)',
 								                  'icon': qicons2.shotgun.Asset.QIcon,
 								                  'args': {'linked_entity_type': 'Sequence'}}])
 
-			elif track_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
+			elif link_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': SeqTab_Linked_Assets,
 								                  'code': TABNAMES['ASSSHOTLIST_ON_SEQPAGE'],
 								                  'name': 'Assets (shot)',
@@ -863,13 +858,13 @@ class TabConfig(object):
 ##		                           'icon': qicons2.qshot.load4.QIcon}])
 
 			# Asset page Seq/Shot tabs 'Sequences'
-			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
+			if link_asset_seq:#self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['SEQLIST_ON_ASSPAGE'], {'class': SeqList_on_AssPage,
 								                  'code': TABNAMES['SEQLIST_ON_ASSPAGE'],
 								                  'name': 'Sequences',
 								                  'icon': qicons2.qshot.Sequence.QIcon}])
 
-			if track_asset_shot:
+			if link_asset_shot:
 				TABS.append([TABNAMES['SHOTLIST_ON_ASSPAGE'], {'class': ShotList_on_AssPage,
 				                                               'code': TABNAMES['SHOTLIST_ON_ASSPAGE'],
 				                                               'name': 'Shots',
@@ -1304,7 +1299,7 @@ class LinkedTasksTab(EntityTab):
 	def load(self, data):
 		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
-		self._last_loaded_data = data # 2.6.6
+		self._last_loaded_data = data
 		from qshot.sql.model import Task, _or
 
 		ids = [e['id'] for e in data]

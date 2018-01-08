@@ -331,7 +331,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'festlig.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.0.jpg'
 def show_splashscreen(filename=_SPLASHSCREEN_PATH):
 	with open(ROOTDIR+'/version.txt', 'r') as f:
 		_text = f.read().split('\n')

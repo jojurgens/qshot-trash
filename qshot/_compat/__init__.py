@@ -239,7 +239,6 @@ class SavedSettings(object):
 			                for k in qsettings.allKeys()
 			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
 
-		print 'GRID SAVE', self.DADDY._name, saveSettings
 
 
 # grouping2017 -----------------------------------------------------------------

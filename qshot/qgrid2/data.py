@@ -76,11 +76,9 @@ class Row(DictMixin):
 		return getRowData2017(self, *args, **kwargs)
 
 if 1:
-	def getRowData2017(self, index, item, colConfigX=None, colName=''):
+	def getRowData2017(self, index, item, colConfigX=None):
 		# index: Required if colConfigX isnt passed, suxch as from delegate.
 		# But is an optional argument at the end
-		if colName:
-			raise DeprecationWarning('colName')
 
 		if _TIMING:
 			tt = _TIMING['Row.getRowDataX']

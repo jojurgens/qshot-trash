@@ -51,6 +51,7 @@ import qshot.loggers
 NAG = qshot.loggers.annoying_logging
 
 CRAZYPRINT = False
+
 def _DEBUG(text):
 	if CRAZYPRINT:
 		tits(text)
@@ -837,7 +838,7 @@ class _ViewBase(_DragDropMixin):
 	}
 
 	def __init__(self, controller, viewManager, gridConfig, classes,
-	             groupBy, sortBy, objectName='', **swallow):
+	             groupBy, sortBy, objectName='', APPX=None, **swallow):
 
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
@@ -850,7 +851,10 @@ class _ViewBase(_DragDropMixin):
 
 		if APPX:
 			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
-			self.globalGridOptions = APPX.global_config.savedQsettings['qgrid']
+			if hasattr(self.APP_HACK, 'global_config'): # eh...
+				self.globalGridOptions = APPX.global_config.savedQsettings['qgrid']
+			else:
+				self.globalGridOptions =  GLOBAL_GRID_OPTIONS
 		else:
 			self.APP_HACK = None
 			self.globalGridOptions =  GLOBAL_GRID_OPTIONS

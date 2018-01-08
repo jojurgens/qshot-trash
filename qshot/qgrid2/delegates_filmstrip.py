@@ -16,7 +16,6 @@ import qshot.loggers
 import qshot._timing
 import qshot.config2.gui as confgui
 from delegates_base import BaseDelegate, GridDelegate
-import pprint
 
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
@@ -36,8 +35,8 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	    and 'filmstrip' not in path):
 		path = path.replace('S:/pipeline/qshot_storage2',
 		                    'C:/qvisten_pipeline/qshot_storage')
-	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
-	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
+##	print ('{thumbSize}; local_cache:{local_cache}, pixmap_thread:{pixmap_thread} - {path}'
+##	       .format(thumbSize=thumbSize, path=path, **globalGridOptions))
 	return path
 
 class _PixmapThread(QtCore.QThread):
@@ -46,7 +45,6 @@ class _PixmapThread(QtCore.QThread):
 	loadedPixmap = QtCore.Signal(str, int, int, int)
 
 	def __init__(self, parent):
-		assert parent is not None
 		super(_PixmapThread, self).__init__(parent)
 		self.globalGridOptions = parent.globalGridOptions
 
@@ -700,22 +698,12 @@ def _useThreading(self):
 
 
 if 1:
-	##SLOWFUCK = {
-	##    'calls': 0,
-	##    'total': 0,
-	##    'QImage': 0,
-	##    'QPixmap': 0
-    ##
-	##}
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if TCNF['testImage']:
 			return  QtGui.QImage(TEST_IMAGE) # haaa haaa haaa - see above
 		if TNEW:
 			tm = ttime()
-##		total_time = time.time()
-##		SLOWFUCK['calls'] += 1
-##		if SLOWFUCK['calls'] % 100 == 0:
-##			print SLOWFUCK
+
 		# path template is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (path_template, thumbOrigWidth)
 
@@ -760,7 +748,6 @@ if 1:
 						# file system, but haven't really tested this)
 						##TNEW['] = time.time()
 						img = QtGui.QPixmap(self._loadedPixmaps[key])
-##						SLOWFUCK['QPixmap'] += time.time()-tm
 				else:
 					self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
 					                                      index.row(), index.column()])
@@ -953,12 +940,6 @@ if 1:
 				do_timing_stuff('_paintFilmStrip-D', T['_paintFilmStrip-D'])
 				T['_paintFilmStrip-E'] = ttime()
 
-		##if TCNF['tooltip']:
-		##	loc = locals().copy()
-		##	del(loc['self'], loc['option'])
-		##	self._drawDebugTooltip(option, **loc)
-		##	del(loc)
-
 		if is_filmstrip and self.globalGridOptions['show_filmstrip_overlay']:
 			_drawFilmstripDebugOverlay(self, painter, x, y, locals().copy())
 
@@ -1013,16 +994,6 @@ if 1:
 			do_timing_stuff('_paintFilmStrip-F', T['_paintFilmStrip-F'])
 			do_timing_stuff('t_PAINT_FILMSTRIP', T['t_PAINT_FILMSTRIP'])
 
-
-
-
-	THUMBNAIL_TIMING = {'count': 0,
-                        'calls': 0,
-                        'all': 0,
-                        'extract': 0,
-                        'get_data': 0,
-                        'print': False}
-
 	def _getData(self, index):
 		"""
 		Get itemX, colConfigX, rowDataX, cellDataX from index, and the
@@ -1032,38 +1003,22 @@ if 1:
 		transparent.png"""
 		if TNEW:
 			__tm_all = ttime()
-		if THUMBNAIL_TIMING:
-			__tm_all = ttime()
-			THUMBNAIL_TIMING['count'] += 1
-			THUMBNAIL_TIMING['calls'] += 1
 
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-##		if (colConfigX, rowDataX, cellDataX) == (None, None, None):
-##			if itemX.isGroupingRow:
-##				# Bug: delegate is being caled while we're switching to BoxView
-##				return (itemX, None, None, None, None, None)
-
-		if THUMBNAIL_TIMING:
-			THUMBNAIL_TIMING['get_data'] += ttime()-__tm_all
-
 		if 'thumbnail' not in rowDataX:
 			# todo: thumbnail placeholder data MUST be set by the reader
 			rowDataX['thumbnail'] = 'not_extracted'
 
 		if rowDataX['thumbnail'] in ('deferred',None,'not_extracted'):
-			if THUMBNAIL_TIMING:
-				__tm_extract = ttime()
-			thumbnailData = qshot._extract_thumbnail(rowDataX, sql=True)
-			if THUMBNAIL_TIMING:
-				THUMBNAIL_TIMING['extract'] += ttime()-__tm_extract
+			thumbnailData = qshot._extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']
-
-		if THUMBNAIL_TIMING:
-			THUMBNAIL_TIMING['all'] += ttime()-__tm_all
-			if THUMBNAIL_TIMING['count'] > 0 and THUMBNAIL_TIMING['count'] % 1000 == 0:
-				print(('FilmStrip._getData() CALLS: {calls}, get data: {get_data:.3f},'
-				       ' extract thumb: {extract:.3f} - total: {all:.3f}').format(**THUMBNAIL_TIMING))
+##
+##		if THUMBNAIL_TIMING:
+##			THUMBNAIL_TIMING['all'] += ttime()-__tm_all
+##			if THUMBNAIL_TIMING['count'] > 0 and THUMBNAIL_TIMING['count'] % 1000 == 0:
+##				print(('FilmStrip._getData() CALLS: {calls}, get data: {get_data:.3f},'
+##				       ' extract thumb: {extract:.3f} - total: {all:.3f}').format(**THUMBNAIL_TIMING))
 
 		if TNEW:
 			do_timing_stuff('tt_getData', __tm_all)

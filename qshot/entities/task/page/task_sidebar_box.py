@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # 3.0
 import datetime as dt
+import warnings
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -314,8 +315,12 @@ class TaskFilterBox(QtGui.QFrame):
 		box_chrome = 25
 		if self.what==BOXNAMES.status:
 			box_chrome = 50
-		rowCunt = len(self.records)
-		grid_height = (rowCunt*row_height)
+		if not hasattr(self, 'records'):
+			# new bug 2018-01-07
+			warnings.warn("TaskFilterBox has no attribute 'records'")
+			return
+		rowCount = len(self.records)
+		grid_height = (rowCount*row_height)
 		#grid_height = self.grid.VIEW.viewport().sizeHint().height()
 
 		if grid_height < self._minimumHeight:
@@ -325,12 +330,12 @@ class TaskFilterBox(QtGui.QFrame):
 
 		self.hide()
 		extra_height = 20 if self._SHOW_DEBUG_WIDGETS else 0
-		if rowCunt == 2: extra_height += 12
-		if rowCunt == 3: extra_height += 5
-		if rowCunt == 4: extra_height += 10
-		if rowCunt == 5: extra_height += 10
-		if rowCunt == 6: extra_height += 10
-		if rowCunt == 7: extra_height += 5
+		if rowCount == 2: extra_height += 12
+		if rowCount == 3: extra_height += 5
+		if rowCount == 4: extra_height += 10
+		if rowCount == 5: extra_height += 10
+		if rowCount == 6: extra_height += 10
+		if rowCount == 7: extra_height += 5
 
 		self.setMinimumHeight(grid_height + box_chrome + extra_height)
 		self.setMaximumHeight(grid_height + box_chrome + extra_height)

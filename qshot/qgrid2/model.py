@@ -121,7 +121,7 @@ class TreeItem(object):
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;
 		itemX, colConfigX, rowDataX, cellDataX = \
-		    qgrid_data.getRowData2017(self.rowObject, index2017, self, colConfigX, colName)
+		    qgrid_data.getRowData2017(self.rowObject, index2017, self, colConfigX)
 		assert itemX == self
 		if returnWhat=='dict':
 			return {'item': self,

@@ -16,6 +16,7 @@ from qshot import sdict as _sdict
 from find import find as _find
 from find import find_one as _find_one
 import qshot.config_tasks as config_tasks
+from query import QuerySet
 try:
 	import cache as _api_cache
 except:
@@ -762,6 +763,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 		self._queryset = queryset
 		if queryset is not None: # bug: using 'if queryset' calls __len__
+			assert isinstance(self._queryset, QuerySet)
 			self.entity_type = self._queryset.entity_type
 		else:
 			self.entity_type = self.__class__.__name__.replace('List','')

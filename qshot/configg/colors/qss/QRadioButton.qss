@@ -1,9 +1,10 @@
 QRadioButton
 {
-    spacing: 5px;
+    spacing: 2px;
     outline: none;
     color: #eff0f1;
     margin-bottom: 2px;
+   /*background-color:red;*/
 }
 
 QRadioButton:disabled
@@ -12,8 +13,9 @@ QRadioButton:disabled
 }
 QRadioButton::indicator
 {
-    width: 21px;
+    width: 18px;
     height: 21px;
+    /*background-color:yellow;*/
 }
 
 QRadioButton::indicator:unchecked
