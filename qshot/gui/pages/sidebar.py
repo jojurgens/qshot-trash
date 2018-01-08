@@ -244,6 +244,7 @@ class SideBar(stateful.StatefulScrollArea):
 		if 'seqlist' in self.boxes:
 			sequences = self.boxes['seqlist'].content.selectedEntities()
 			if sequences:
+				filters['seqlist-hack-2018'] = True
 				filters['sequences'] = sequences
 
 		return filters

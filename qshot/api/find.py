@@ -246,8 +246,11 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 			conditions = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
 		if any([x not in ('uuid', 'url') for x in magic.keys()]):
-			# fixme 2018
-			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
+			if sorted(magic.keys()) == ['seqlist-hack-2018', 'sequences']:
+				# fixme 2018 - seems sequences condition is ONLY passed by Movie page
+				fancyfilters = [['sequence_id','is', [x['id'] for x in magic['sequences']]]]
+			else:
+				raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
 
 	elif isinstance(magic, list):
 		fancyfilters = magic
