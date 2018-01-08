@@ -1435,23 +1435,17 @@ class LinkedAssetsTab(EntityTab):
 			else:
 				ids = [x['id'] for x in data]
 
-			assets = Asset.query(joinedload=['tasks'])\
-				.filter(Asset.sequences.any(Sequence.id.in_(ids))).all()
+			assets = Asset.query(Asset.id)\
+				          .filter(Asset.sequences.any(Sequence.id.in_(ids))).all()
 		else:
 			ids = [d['id'] for d in data]
-			assets = Asset.query(joinedload=['tasks'])\
-				.filter(Asset.shots.any(Shot.id.in_(ids))).all()
+			assets = Asset.query(Asset.id)\
+				          .filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
-		# no, you twat
-		##self.content.loadManager.megaLoad(
-		##    [[self.linked_entity_type.lower()+'_id','is',ids]])
-
-		assets = [a.extract() for a in assets]
-		import qshot.api.entitylist
-		asset_entities = map(api.entitylist.AssetEntity, assets)
-		assetlist = api.entitylist.AssetList()
-		assetlist._inject_data(asset_entities)
-		self.content.GRID.LOADER.fillGrid(assetlist, caller='LinkedAssetsTab.load')
+		asset_id = [x[0] for x in assets]
+		conndition = {'conditions': {'conditions': [['id', 'is', asset_id]],
+		                             'operator': 'and'}}
+		self.content.GRID.LOADER.load17(conndition)
 
 
 
