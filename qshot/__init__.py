@@ -527,70 +527,60 @@ try:
 	import ujson as _json
 except:
 	import json as _json
+THUMBNAIL_JSON = False
+THUMBNAIL_COMPARE = False
 
-##def _extract_thumbnail(entity, sql=False, inject=True):
-##	if isinstance(entity, basestring):
-##		text = entity
-##	# Todo: thumbnail placeholder data MUST be set by the reader
-##	if entity['_thumbnail2'] in (None,{},'deferred','','None'):
-##		if inject:
-##			entity['thumbnail'] = 'deferred'
-##			return {}
-##	else:
-##		data = _json.loads(entity['_thumbnail2'])
-##
-##	# Moved from sql.base.extract_thumbnail
-##	if sql:
-##		if ',' in data.get('thumbnail_sizes', ''):
-##			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-##
-##		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##		                         for k,v in data.items() if k.startswith('filmstrip_'))
-##		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##		                         for k,v in data.items() if k.startswith('thumbnail_'))
-##	if inject:
-##		entity['thumbnail'] = data
-##	return data
+def _eval_old_thumbnail(text):
+	if text.startswith('{') and text.endswith('}'):
+		return eval(text)
+	else:
+		raise DebugError('thumbnail')
 
-
-
-def _extract_thumbnail(entity, sql=False):
+def _extract_thumbnail(entity, sql=False, inject=False):
 	"""Old version from Qshot 2 - creating thumbnails broke"""
 	if isinstance(entity, basestring):
 		text = entity
-	elif entity['_thumbnail'] in (None,{},'deferred',''):
-		return {}
+
+	# Todo: thumbnail placeholder data MUST be set by the reader
+	thumbnail = entity['_thumbnail2'] if THUMBNAIL_JSON else entity['_thumbnail']
+	if THUMBNAIL_COMPARE:
+		compare   = entity['_thumbnail'] if THUMBNAIL_JSON else entity['_thumbnail2']
 	else:
-		data = None
-##		if isinstance(entity, dict):
-##			if entity.get('_thumbnail2'):
-##				data = _json.loads(entity['_thumbnail2'])
-##		elif getattr(entity, '_thumbnail2'):
-##			data = _json.loads(entity._thumbnail2)
-##
-##		if not data and entity['entity_type'] in ('Assetfile','Version'):
-##			# go for it!
-##			return {}
+		compare = None
 
-		if not data:
-			text = entity['_thumbnail']
-			if text in ('',None,'None'):
-				return {}
-			elif text.startswith('{') and text.endswith('}'):
-				data = eval(text)
-			elif text not in ('','None'):
-				raise Exception('thumbnail')
+	if thumbnail in (None,{},'deferred',''):
+		##if inject:
+		##	  entity['thumbnail'] = 'deferred'
+		return {}
 
-	# Moved from sql.base.extract_thumbnail
+	if compare in (None,{},'deferred',''):
+		compare = ''
+
+	if THUMBNAIL_JSON:
+		thumbnail = _json.loads(thumbnail)
+		if compare:
+			compare = _eval_old_thumbnail(compare)
+	else:
+		# old school eval
+		thumbnail = _eval_old_thumbnail(thumbnail)
+		if compare:
+			compare = _json.loads(compare)
+
+	if compare:
+		print('%s\n%s' % (thumbnail['thumbnail_path'], compare['thumbnail_path']))
+		assert unicode(thumbnail['thumbnail_path']) == unicode(compare['thumbnail_path'])
+
 	if sql:
-		if ',' in data.get('thumbnail_sizes', ''):
-			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+		if ',' in thumbnail.get('thumbnail_sizes', ''):
+			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
 
-		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-		                         for k,v in data.items() if k.startswith('filmstrip_'))
-		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-		                         for k,v in data.items() if k.startswith('thumbnail_'))
-	return data
+		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))
+		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
+	if inject:
+		entity['thumbnail'] = thumbnail
+	return thumbnail
 
 
 if __name__=='__main__':
