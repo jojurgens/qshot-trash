@@ -62,12 +62,13 @@ def add_master_version_to_shot(entities,
 			if 1:
 				if 1:
 					if inject_thumbnail:
-						raise qshot.FUCK_THIS_SHIT('inject_thumbnail')
+						raise qshot.DebugError('inject_thumbnail')
 
 					# Careful with argument order; ShotList.fetch_master_versions is different
 					if 'ShotList.fetch_master_versions' not in caller\
-					   and caller not in ('_loadVersions','maintenance.sequence_thumbnail'):
-						raise qshot.FUCK_THIS_SHIT('add_master_version_to_shot')
+					   and caller not in ('_loadVersions','maintenance.sequence_thumbnail',
+					                      'export_shots_to_mov2'):
+						raise qshot.DebugError('add_master_version_to_shot')
 					caller += 'reader_new.add_master_version_to_shot >'
 
 					if isinstance(step, basestring) and '{' in step:
@@ -78,7 +79,7 @@ def add_master_version_to_shot(entities,
 
 					if not entities:
 						#return []
-						raise qshot.FUCK_THIS_SHIT('entities=[]')
+						raise qshot.DebugError('entities=[]')
 
 	# --------------------------------------------------------------------------
 
@@ -166,7 +167,7 @@ def add_master_version_to_shot(entities,
 			if 1:
 				if 1:
 					if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
-						raise qshot.FUCK_THIS_SHIT('all versions are None') # bug 38721 breakpoint
+						raise qshot.DebugError('all versions are None') # bug 38721 breakpoint
 
 	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)

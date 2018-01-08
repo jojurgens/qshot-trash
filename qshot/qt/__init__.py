@@ -298,6 +298,7 @@ def getWindowParent():
 			import sip
 			mainWindow = apiUI.MQtUtil.mainWindow()
 			return sip.wrapinstance(long(mainWindow), QtGui.QObject)
+mayaWindow = getWindowParent
 
 def assertParent(parent):
 	if parent=='noparent':

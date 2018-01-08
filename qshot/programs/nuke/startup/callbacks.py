@@ -43,8 +43,8 @@ def onScriptLoad():
 	if filepath=='N:/knerten4/footage/templates/knerten4_comp_template.nk':
 		return
 	log(2, 'Opened Nuke file: '+filepath)
-	if qshot.USERNAME=='jo':
-		wing()
+	##if qshot.USERNAME=='jo':
+	##	wing()
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
 
@@ -125,7 +125,7 @@ def load_qshot_template():
 	if template:
 		if template[0]['q_footage_loaded'].value():
 			qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
-			if qWrite_master[0]['file'].value().lower().endswith('.dpx'):
+			if qWrite_master and qWrite_master[0]['file'].value().lower().endswith('.dpx'):
 				import qshot.projects.hakkebakke.rerender_exr as rerender_exr
 				rerender_exr.main()
 			# TODO: Replace cleanup_paths w
@@ -156,7 +156,6 @@ def load_qshot_template():
 
 def onScriptSave():
 	filepath = nuke.root().knob('name').value()
-	from PySide import QtCore, QtGui
 	if '_template' in filepath:
 		if not nuke.ask('This appears to be a template file.'
 		               '\nAre you sure you want to save this'):

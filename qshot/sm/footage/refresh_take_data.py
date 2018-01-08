@@ -27,7 +27,7 @@
 """
 # ------------------------------------------------------------------------------
 # set sys.path
-import imp, os, sys
+import imp, os, sys, time
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -128,12 +128,12 @@ def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 		def do_it():
 			import qshot.programs.dragon.scan_scene as scan
 			scan.scan_takedir(None,
-		                      database_records = {'project': t.project,
-		                                          'shot': t.shots[0],
-		                                          'take': t},
-		                      refresh_thumbnail = 'maybe',
-		                      thumbnail_subprocess = False,
-		                      housekeeping = True)
+			                  database_records = {'project': t.project,
+			                                      'shot': t.shots[0],
+			                                      'take': t},
+			                  refresh_thumbnail = 'maybe',
+			                  thumbnail_subprocess = False,
+			                  housekeeping = True)
 		do_it()
 	m.Take.commit()
 
@@ -187,6 +187,38 @@ def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, *
 if __name__=='__main__':
 	set_shot_takeinfo('solan3')
 
+# 3.0 b29:
+"""
+def main():
+	import qshot,time
+	#qshot.attach_rollbar(swallow_stdout=False)
+	tm = time.time()
+	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9258')
+	if len(sys.argv)==1:
+		print ('Warning: not enough arguments, using defaults')
+		projectname = 'solan3'
+		in_progress = True
+		ignore_task_status = False
+	else:
+		projectname = sys.argv[1]
+		in_progress = sys.argv[2] in ('1','True')
+		if len(sys.argv)>3:
+			ignore_task_status = sys.argv[3] in ('1','True')
+		else:
+			ignore_task_status = False
+
+	refresh_takes(projectname, in_progress, ignore_task_status=ignore_task_status)
+	TM = int(time.time()-tm)
+	if TM < 120:
+		print 'Finished in %s seconds' % TM
+	else:
+		print 'Finished in %s minutes' % round(TM / 60, 1)
+
+if __name__=='__main__':
+	while 1:
+		main()
+		time.sleep(6000)
+"""
 if __name__=='__main__':
 	import qshot,time
 	#qshot.attach_rollbar(swallow_stdout=False)

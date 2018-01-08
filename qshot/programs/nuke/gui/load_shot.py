@@ -1,38 +1,7 @@
 # -*- coding: utf-8-*-
 # [22:15.53] ERROR: qRead_master.Read1: Error reading pixel data from image file "N:/pelle2/footage/q017.0/shots/q017.0_s001.0/output_render/2012-10-05_14.34/q017.0_s001.0-beauty.1013.exr". Unexpected tile x coordinate.
-
-"""
-import qshot.programs.nuke.qread as qread
-import qshot.programs.nuke.gui.load_shot as load_shot
-reload(load_shot)
-load_shot.QreadGui()
-
-
-import sys
-sys.path.append(r'C:\Program Files (x86)\Wing IDE 4.1')
-import wingdbstub
-wingdbstub.Ensure()
-wingdbstub.debugger.ConnectToClient()
-
-import sys
-sys.path.append(r'C:\Program Files (x86)\Wing IDE 4.1.14-1')
-import wingdbstub
-wingdbstub.Ensure()
-wingdbstub.debugger.ConnectToClient()
-
-
-import sys
-sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-import wingdbstub
-wingdbstub.Ensure()
-wingdbstub.debugger.ConnectToClient()
-
-
-# print '\n'.join([n.name() for n in nuke.allNodes() if n.Class()=='Read'])
-
-"""
-
 import qshot.loggers as qlog
+from qshot.lib.debug import wing
 
 def refresh(window=None):
 	if window:
@@ -49,28 +18,9 @@ IS_NUKE = 'nuke' in sys.executable.lower()
 IS_NUKE2 = IS_NUKE
 DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
 
-def wing():
-	if DEV:
-		try:
-			import wing
-			wing.wing()
-		except Exception as err:
-			print err
 
+from qshot.qt import QtCore, QtGui
 
-# import PySide, with fallback to PyQt in standalone
-if IS_NUKE:
-	#sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
-	from PySide import QtCore, QtGui
-	QtCore.pyqtSignal = QtCore.Signal
-	QtCore.pyqtSlot = QtCore.Slot
-	QtCore.QString = unicode
-	QtCore.Slot = QtCore.pyqtSlot
-	QtCore.pyqtProperty = QtCore.Property
-	QtCore.PYSIDE = True
-else:
-	from qshot.qt import QtCore, QtGui
-	QtCore.PYSIDE = False
 try:
 	import nuke
 except:
@@ -192,9 +142,10 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.projectComboBox = QtGui.QComboBox(self.centralwidget)
 		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.projectComboBox)
+		self.projectComboBox.addItem('kutoppen')
 		self.projectComboBox.addItem('elias')
 		self.projectComboBox.addItem('knerten4')
-		self.projectComboBox.setCurrentIndex(1)
+		self.projectComboBox.setCurrentIndex(0)
 
 
 		pos += 1
