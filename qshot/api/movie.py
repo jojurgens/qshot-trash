@@ -15,6 +15,7 @@ import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, or_
 from qshot.programs.dragon.paths import get_paths
+import qshot.projectpaths.resolve_path2 as res
 
 if qshot._API_ORGANIZE:
 	from .. import db
@@ -30,7 +31,7 @@ else:
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-	entity = _base.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
+	entity = api.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
@@ -50,11 +51,14 @@ def create_or_update(entity, step='', moviefile='', is_master=False, commit=True
 		              step = step,
 		              link_type = entity.entity_type,
 		              path_base = moviefile,
-		              project_id = entity.project_id)
+		              project_id = entity.project_id,
+		              projectname = entity.projectname)
 		print 'CREATE MOVIE ENTRY', movie
 		movie.add_to_session()
 		movie.NEW = True
 
+		# set entity name/id explicitely on movie; since entities may eventually be
+		# api.Entity instances, not SqlAlchemy records
 		if entity.entity_type=='Sequence':
 			movie.sequence_id = entity.id
 			movie.seqname = entity.code
@@ -150,7 +154,7 @@ def _batch_update_solan():
 	return MOVIES
 
 
-def scan_movies(projectname, master_only=None):
+def scan_movies(projectname, steps, master_only=None):
 	import time
 	tm = TM = time.time()
 	master_only = master_only or projectname != 'knutsen'
@@ -212,6 +216,7 @@ def scan_movies(projectname, master_only=None):
 
 
 def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
+	# FIXME: In 2.x, we walk seqmov_dir and resolve the steps, here we check each step folder
 	if not seq.shots:
 		return
 	path_template = seq.shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"
@@ -228,7 +233,7 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 		movs = stepdir.movies()
 
 		for mov in movs: # match movie to shot by partsing the filename
-			shotname = mov.stem[:13]# @SHOTNAME_FAIL
+			shotname = res.shotname(mov)
 			shot = seqshots.get(shotname)
 			if shot:
 				is_master = mov.stem == '%s_%s' % (shotname, step) # master does not have version number in name - eg s001_comp.mov; not s001_comp_v001.mov
