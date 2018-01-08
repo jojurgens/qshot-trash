@@ -146,7 +146,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 
 	tm = time.time()
 	shots = api.find('Shot', filters)
-	PRINT('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
+	PRINT('# Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
 	                                     round(time.time()-tm, 3)))
 
 	tm = time.time()
@@ -154,9 +154,8 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	for step in steps:
 		_found = 0
 		_step_shots = [s.copy() for s in shots]
-		read.add_master_version_to_shot(_step_shots,
-		                                step,
-		                                inject=True)
+		read.add_master_version_to_shot(_step_shots, step, inject=True,
+		                                caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:
 			if s['version_latest']:
@@ -166,7 +165,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 				s # breakpoint
 
 
-		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
+		PRINT('# Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
 		                                                    round(time.time()-tm, 3)))
 
 	return shots_w_versions
@@ -184,11 +183,16 @@ def export_quicktime(entity_type,
 	#print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
 	kwargs.pop('entities')
-	prnt = dict((k, kwargs[k]) for k in ('entity_type batch qube create_new '
-	                                     'update_changed overwrite_unchanged').split(' '))
-	prnt['entities'] = '<%i entities>' % len(entities)
-	PRINT('\nexport_quicktime(**%s)' % prnt)
 
+	print ("""
+ex.export_quicktime('{etyp}', {ent_ids},
+                 output_dir = '{output_dir}',
+                 create_new = {create_new},
+                 update_changed = {update_changed},
+                 overwrite_unchanged = {overwrite_unchanged},
+                 qube = {qube}"""
+	       .format(etyp=entity_type, ent_ids=map(int, [x['id'] for x in entities]), **locals()))
+	# playback_settings = {playback_settings})
 	if batch is None:
 		batch = len(entities)>1
 
@@ -227,10 +231,13 @@ def export_quicktime(entity_type,
 	project_id = entities[0].project_id
 
 	if NEW:
-		print '\nNEW\n', '\n'.join(['%s > %s' % (x['version_code'],x['movie']) for x in NEW])
-	if NEW:
-		print '\nUPDATE\n', '\n'.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE])
+		PRINT('\n# NEW\n#  ' +
+		      '\n#  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in NEW]))
+	if UPDATE:
+		PRINT('\n# UPDATE\n#  ' +
+		      '\n#  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
 
+	print '-' * 100
 	if not kwargs['qube']:
 		movs = []
 		if NEW and kwargs['create_new']:
@@ -300,7 +307,7 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
 
-	# goddamn fps hack
+	# goddamn fps hack, oh my
 	fps = 25 if ('olsenbanden'  in entity['projectname']
 	            or 'kongsberg' in entity['projectname']
 	            or 'knerten4'  in entity['projectname']) else 24
@@ -329,7 +336,7 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	         'movie': outpath,
 	         'movie_date': None,
 	         'command': cmd,
-	         'delete_existing': False, # not implemented
+	         'delete_existing': False,
 	         'edit_info': version.edit_info()}
 
 	# add to NEW, UPDATE or SAME, depending on whether file exists etc
@@ -460,12 +467,12 @@ if __name__=='__main__':
 		PROJECT = 'knerten4'
 		STEPS = ['shoot']
 		SEQNAMES = []
-		SHOTNAMES = ['q002.0_s020.0']
+		SHOTNAMES = []
 		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
 	else:
 		print '\n"%s"' % sys.argv[1]
 		# when am i going to learn argparse?
 		#if len(sys.argv)==2:
 		print '\n"%s"' % sys.argv[1]
-		args = eval(sys.argv[1])
+		args = eval(sys.argv[1]) # oh no, you didn't do THAT!
 		result = main(**args)
