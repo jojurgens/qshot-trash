@@ -288,7 +288,7 @@ class SideBar(sidebar.SideBar):
 	def _afterBuild(self):
 		#with BlockAppSignals('TaskSideBar._afterBuild'):
 		#self._fillBoxesAfterBuild()
-		if self.SAVED_SETTINGS_2017.get('guiF2ilters'):
+		if self.SAVED_SETTINGS_2017.get('guiFilters'):
 			self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
 		else:
 			self.loadDefaults()
@@ -468,9 +468,8 @@ class SideBar(sidebar.SideBar):
 		box.loadTaskBox(guiValues, blockSignals=False)
 
 	# ==========================================================================
-	def __stuff(self): pass
+	def __settings(self): pass
 	# ==========================================================================
-
 
 	def sidebarSettings(self):
 		settings = super(SideBar, self).sidebarSettings()
@@ -481,22 +480,22 @@ class SideBar(sidebar.SideBar):
 
 	def saveSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
-		qsettings, save = scr.saveSidebarSettings_2019(self, caller)
-		save_text = pprint.pformat(save)
+		qsettings, settings = scr.saveSidebarSettings_2019(self, caller)
+		save_text = pprint.pformat(settings)
 		self.setToolTip(save_text)
-		print save_text
-		self.SAVED_SETTINGS_2017 = save
-		return qsettings, save
+		self.SAVED_SETTINGS_2017 = settings
+
+		qsettings.setValue('widgets///'+self.objectName(), settings)
+		return qsettings, settings # settings['guiFilters']
 
 	def restoreSidebarSettings_2019(self, caller=''):
-		self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
+		return#self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
 
 
 	def applySidebarSettings(self):
 		# This is called by SideBar.build(), but at the moment, this is handled
 		# by self._fillBoxesAfterBuild
-		##self.restoreSidebarSettings_2019('applySidebarSettings')
-		pass
+		self.restoreSidebarSettings_2019('applySidebarSettings')
 
 	def _setupBoxSignals(self):
 		# Overrides the original SideBar method, which normally adds

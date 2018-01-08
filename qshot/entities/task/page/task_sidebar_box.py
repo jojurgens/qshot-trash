@@ -414,7 +414,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 		elif gui_values.get(BOXNAMES.shot_only):
 			self.show_shot.setChecked(True)
 		elif gui_values.get(BOXNAMES.other_only):
-			self.show_shot.setChecked(True)
+			self.show_other.setChecked(True)
 		else:
 			self.show_all.setChecked(True)
 
@@ -422,8 +422,9 @@ class ShowWhatBoxes(QtGui.QFrame):
 	def setUserTasksOnly(self, gui_values, blockSignals=False):
 		self._log.debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
-		self.show_my_tasks.setChecked(gui_values.get(BOXNAMES.user_tasks_only) is not False)
-		if gui_values.get(BOXNAMES.user_tasks_only) is False:
+		user_tasks_only = gui_values.get(BOXNAMES.user_tasks_only)
+		self.show_my_tasks.setChecked(user_tasks_only is not False)
+		if user_tasks_only is False:
 			self.showMyTasksToggled(False, blockSignals=blockSignals)
 		self.show_my_tasks.blockSignals(False)
 
