@@ -12,8 +12,12 @@ class Page(Page):
 	        'GridContextMenuX': movie_menu.ViewContextMenu,
 	        'GridContextMenuX_module': movie_menu
 	    },
-	    'config': {
-	        'config overrides hello': __file__,
+	    'pageConfig2017': {
+	        'sidebar_width': 300
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
+	        'defaultGrouping': 'seqname'
 	    }
 	}
 	__log = _loggers.register_logger(_LOGNAME+'.Page')

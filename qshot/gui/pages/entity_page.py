@@ -230,17 +230,6 @@ class LoadManager(object):
 				self.__log.debug('Clear NoteApp context')
 				self.page.noteApp.clear_context()
 
-	def loadCutInfo(self, sourcedata):
-		self.__log.info('loadCutInfo')
-		self._loadlog('loadCutInfo')
-		if 'cutInfo' in  self.page.panels:
-			self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
-
-	def loadMoviePanel(self, sourcedata):
-		self.__log.info('loadMoviePanel')
-		self._loadlog('loadMoviePanel')
-		self.page.panels['movieView'].load(sourcedata)# 2.37 load refactor
-
 	def loadWhatever(self, sourcedata):
 		pass
 
@@ -1220,11 +1209,10 @@ class EntityPage(__PageDeprecated):
 
 		self.loadManager.loadWhatever(firstrow)
 
-		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
-			self.loadManager.loadCutInfo(firstrow)
-
-		if self.panels['movieView'] and self.panels['movieView'].isVisible():
-			self.loadManager.loadMoviePanel(firstrow)
+		if ('Movie' in self.sidePane.tabs \
+		   and self.sidePane.tabs['Movie'].isVisible()\
+		   and self.sidePane.tabs['Movie'].width() > 30):
+			self.sidePane.tabs['Movie'].load(firstrow)
 
 
 	def _on_received_drop(self, view, cell, dropped):
