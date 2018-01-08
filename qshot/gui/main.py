@@ -840,7 +840,7 @@ class PageLoader(object):
 		w.project = project
 
 		w.gui._update_projectbutton(project)
-		w.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
+		w.gui.projectChanged(project['code'])
 
 		if setPage:
 			#self._log.debug('call self.x_page().setPage(%s, %s)' % (project['code'], curentPage.page_type))

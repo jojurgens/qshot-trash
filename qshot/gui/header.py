@@ -11,6 +11,7 @@ import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
+import qshot.config.projects as config_projects
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
@@ -101,7 +102,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setup_chrome()
 		self._setupWindowDragging()
 		self._debug_stuff()
-		self._hide_stuff()
 		self._setStyleSheet()
 
 		if SHOW_MENUBAR:
@@ -284,16 +284,16 @@ QMenu::indicator {
 	def copyPasteUrlCommand(self, what):
 		self._parent.page()._command_delegator(what, {})
 
-	def _showTakesLink(self, state):
-		state = False
-		self.pageLink_Take.setVisible(state)
-		self.pageLinkSep_Take.setVisible(state)
-		self.pageLink_Cut.setVisible(state)
-		self.pageLinkSep_Cut.setVisible(state)
-		self.pageLink_Playlist.hide()
-		self.pageLinkSep_Playlist.hide()
-		self.pageLink_Movie.hide()
-		self.pageLinkSep_Movie.hide()
+##	def _showTakesLink(self, state):
+##		state = False
+##		self.pageLink_Take.setVisible(state)
+##		self.pageLinkSep_Take.setVisible(state)
+##		self.pageLink_Cut.setVisible(state)
+##		self.pageLinkSep_Cut.setVisible(state)
+##		self.pageLink_Playlist.hide()
+##		self.pageLinkSep_Playlist.hide()
+##		self.pageLink_Movie.hide()
+##		self.pageLinkSep_Movie.hide()
 
 
 	def _setup_login_button(self):
@@ -529,35 +529,31 @@ QMenu::indicator {
 			self.horizontalLayout_2.insertWidget(0, QtGui.QLabel('gui.horizontalLayout_2'))
 
 
-	def _hide_stuff(self):
-		for c in ('pageLink_Home', 'pageLinkSep_Home', 'pageLink_Take', 'pageLinkSep_Take',
-				  'pageLink_Task', 'pageLinkSep_Task'):
-			if c in self.__dict__:
-				self.__dict__[c].hide()
+	def projectChanged(self, projectname):
+		hideTabs = ['Home', 'Task', 'Scene', 'PlayList', 'Cut',]
+		hideTabs = []
+		if projectname not in config_projects.has_movie:
+			hideTabs.append('Movie')
+		if projectname not in config_projects.has_takes:
+			hideTabs.append('Take')
+##		if projectname not in config_projects.has_scene:
+##			hideTabs.append('Scene')
+		for x in hideTabs:
+			for y in ('pageLink_'+x,'pageLinkSep_'+x):
+				if y in self.__dict__:
+					self.__dict__[y].hide()
 
-		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-			self.top_navBar_scrollArea.hide()
-			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
-				hideTabs = hideTabs = ('Overview', 'Asset', qshot.constants.GALLERY, 'Playlist', 'Cut', 'Movie')
-			else:#elif qshot.EXECUTABLE == 'maya':
-				hideTabs = ('Overview','Version','Playlist','Cut','Movie')
-			for k in hideTabs:
-				if hasattr(self, 'pageLinkSep_'+k):
-					getattr(self, 'pageLinkSep_'+k).hide()
-				if hasattr(self, 'pageLink_'+k):
-					getattr(self, 'pageLink_'+k).hide()
-
-			self.widget.setMaximumHeight(30)
-			self.nextButton.hide()
-			self.previousButton.hide()
-			self.linkButton.hide()
-			#self.horizontalLayout_4.addWidget(self.loginButton)
-			self.horizontalLayout_4.addWidget(self.toolButton)
-			self.toolButton.setIcon(qicons.actions.config.QIcon)
-			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
-
-		self.pageLink_Scene.hide()
-		self.pageLinkSep_Scene.hide()
+# junior version, no top header
+##		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
+##			self.top_navBar_scrollArea.hide()
+##			self.widget.setMaximumHeight(30)
+##			self.nextButton.hide()
+##			self.previousButton.hide()
+##			self.linkButton.hide()
+##			#self.horizontalLayout_4.addWidget(self.loginButton)
+##			self.horizontalLayout_4.addWidget(self.toolButton)
+##			self.toolButton.setIcon(qicons.actions.config.QIcon)
+##			self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 
 	def _setStyleSheet(self):
