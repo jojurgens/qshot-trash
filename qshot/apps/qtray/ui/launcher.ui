@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>272</width>
-    <height>537</height>
+    <height>553</height>
    </rect>
   </property>
   <property name="palette">
@@ -1026,7 +1026,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/wiki.png</normaloff>../../../../icons/logos/wiki.png</iconset>
+               <normaloff>../../../../icons/launcher/help-bubble.png</normaloff>../../../../icons/launcher/help-bubble.png</iconset>
              </property>
              <property name="iconSize">
               <size>
