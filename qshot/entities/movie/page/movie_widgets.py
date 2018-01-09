@@ -1,17 +1,29 @@
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot.qt.widgets.stateful import StatefulSplitter
+from qshot.qt.mediaviewer.vlc import gui
 from qshot import Path
 
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent=None, config_page=None):
+	def __init__(self, parent=None, APP=None, objectName='MoviePanel'):
 		super(MoviePanel, self).__init__(parent)
+		self.setObjectName(objectName)
+		self.APP = APP
 
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
+
+		self.splitter = StatefulSplitter(self, self.objectName()+'-splitter')
+		self.splitter.setOrientation(Qt.Vertical)
+		mainLayout.addWidget(self.splitter)
+
+		self.moviePanel = gui.PlayerWidget(self, self.APP)
 		self.webView = MovieView(self)
-		mainLayout.addWidget(self.webView)
+		self.splitter.addWidget(self.moviePanel)
+		self.splitter.addWidget(self.webView)
 
 	def load(self, entity):
 		self.webView.load(entity)
+		self.moviePanel.openFile(entity['path_base'])
 
 
 class MovieView(QtWebKit.QWebView):
@@ -74,24 +86,24 @@ class MovieView(QtWebKit.QWebView):
 		    'video_info': '\n'.join(video_info),
 		}
 
+##	        <!--<embed src="file:///{movie_path}"
+##	               width="{width}" height="{height}"
+##	               scale=tofit
+##	               controller=true
+##	               loop={loop}
+##	               {starttime}
+##	               volume={volume}
+##	               showlogo=false
+##	               margin=0
+##	               padding=0
+##	               BGCOLOR = #444444
+##	               autoplay={autoplay}></embed>
+##		    <br>
+##		    <br>-->
 		html = """
 	        <body bgcolor="#444444"
 		          style="font-size:small; color:rgb(200,200,200); font-family:arial"
 		          padding=0 border=0 margin=0>
-	        <embed src="file:///{movie_path}"
-	               width="{width}" height="{height}"
-	               scale=tofit
-	               controller=true
-	               loop={loop}
-	               {starttime}
-	               volume={volume}
-	               showlogo=false
-	               margin=0
-	               padding=0
-	               BGCOLOR = #444444
-	               autoplay={autoplay}></embed>
-		    <br>
-		    <br>
 		    <b style="font-size:normal; color:white">{movie_name}</b>
 		    <br>
 		    {movie_dir}

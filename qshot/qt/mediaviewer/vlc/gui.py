@@ -21,6 +21,7 @@
 
 import sys
 import os.path
+import vlc
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import QPalette, QColor
@@ -75,7 +76,6 @@ class PlayerWidget(QtGui.QWidget):
 		self.setWindowTitle("Media Player")
 
 		# creating a basic vlc instance
-		import vlc
 		self.instance = vlc.Instance(['vlc',
                                       '--plugin-path=C:\\Program Files\\VideoLAN\\VLC',
                                       '--input-repeat=999999'])
@@ -295,14 +295,19 @@ class SettingsMenu(main_config.SettingsMenu):
 
 
 if __name__ == "__main__":
-	app = QApplication(sys.argv)
+	qapp = QtGui.QApplication([])
+	from _qshot_core import Application
+	import qshot.gui.main_config as main_config
+	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	conf = main_config.Config(None, APP=app)
+	app.global_config = conf
+
 	#app.installEventFilter(SomeFilter(app))
 	#from qshot.qt.darkscheme import applyScheme
-	player = PlayerWidget()
+	player = PlayerWidget(app=app)
 	#applyScheme(player)
 	player.show()
 	player.resize(640, 480)
 
-	if sys.argv[1:]:
-		player.openFile(sys.argv[1])
-	sys.exit(app.exec_())
+	player.openFile(r"N:\kutoppen\editorial\q032.0_s028.0_render.mov")
+	sys.exit(qapp.exec_())

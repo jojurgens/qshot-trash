@@ -191,8 +191,9 @@ class EntityPage_Gui(object):
 
 		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 			if self.page_type != 'Task':
-				import qshot.entities.movie.page.movie_widgets as movie_widgets
-				self.movie_view = movie_widgets.MoviePanel()
+				from qshot.entities.movie.page.movie_widgets import MoviePanel
+				self.movie_view = MoviePanel(self.widget, self.APP,
+				                             self.objectName()+'/MoviePanel')
 				TAB.addTab(self.movie_view,
 					       qicons.apps.quicktime_grey.getQIcon(),
 					       'Movie')
