@@ -343,8 +343,9 @@ class GridLoader(object):
 		if self.projectname.startswith('solan'):
 			for sn, values in puppets.items():
 				self.inject_column(sn, values)
-
-		self.inject_column('set', locations)
+			self.inject_column('set', locations)
+		else:
+			self.inject_column('location', locations)
 
 		self.CONTROLLER.refreshGrouping()
 		self.CONTROLLER.signal_delayedLoad.emit('assets', data)

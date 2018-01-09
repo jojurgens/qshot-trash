@@ -27,6 +27,7 @@ import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 import qshot.gui.pages.filterwidgets as filterwidgets
+import qshot.config.projects as config_projects
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -59,13 +60,10 @@ class SideBar(sidebar.SideBar):
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
-		# self.config_page['project'].get('technique') == 'Stop Motion'
 		if self._stopMotion:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
-			#if self.config_page['projectname'] == 'solan2':
-			#	boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='elias':
@@ -74,7 +72,7 @@ class SideBar(sidebar.SideBar):
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
-		elif self.config_page['projectname']=='kutoppen':
+		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
 		if self.config_page['projectname'] in ('elias','kutoppen'):
@@ -575,8 +573,10 @@ class Box_SmShotData(Box_FilterRows):
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmShotData'
+		self._project = parent.config_page['project']
 		self._project_id = parent.config_page['project']['id']
 		self._projectname = parent.config_page['projectname']
+		#self._stopmotion = self._project['technique'] == 'Stop Motion'
 		super(Box_SmShotData, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
@@ -587,7 +587,7 @@ class Box_SmShotData(Box_FilterRows):
 		super(Box_SmShotData, self).build()
 
 		# Text search combo/lineEdit
-		if self._projectname != 'kutoppen':
+		if self._projectname != 'kutoppen': # kutoppen-hack
 			self._build_textSearchj_field()
 			self.mainLayout.addWidget(Separator())
 
@@ -605,14 +605,12 @@ class Box_SmShotData(Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		if self._projectname=='kutoppen':
-			entries = []
-		elif self._projectname=='elias':
+		if self._projectname=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
 		elif self._projectname=='knerten4':
 			entries =  []
-		else:
+		elif self._project['technique'] == 'Stop Motion':
 			#    code              label          operator                         values                 checkable
 			entries =  [
 				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
@@ -624,6 +622,11 @@ class Box_SmShotData(Box_FilterRows):
 				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, True],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
+		else:
+			entries = [
+				['sm_puppet',      'Char',        ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
+				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True]]
 		return entries # self._add_any_none_to_entries(entries)
 
 

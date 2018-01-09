@@ -581,6 +581,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
+	production_order = sq.Column(sq.Integer, default=0)
 ##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 ##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 

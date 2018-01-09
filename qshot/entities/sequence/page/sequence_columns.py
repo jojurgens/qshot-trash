@@ -6,14 +6,14 @@ from qshot.qgrid.columns import Column, ColumnConfig
 import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-#import qshot.gui.columns.entity_columns as entity_columns
+import qshot.gui.columns.entity_columns as entity_columns
 
 
 IS_DEV = False
 class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
-		SOLAN = 'solan2' in projectname
+		SM = projectname.startswith('solan') or projectname=='hakkebakke'
 		KNUTSEN = projectname == 'knutsen'
 		_columns_config = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
@@ -30,6 +30,8 @@ class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 		                                                    #'delegate': 'shot'
 															}),
 
+			('production_order','Order',   'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
+		                                                  'visible': not SM}),
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
@@ -41,7 +43,7 @@ class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
-		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
+		    ('char_names',    ['Chars','Puppets'][SM],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
@@ -67,7 +69,7 @@ class ColumnConfig(ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 			task_column = TaskSummaryColumn('task:'+step,
 			                         step.capitalize(),
 			                         editable = False,
-			                         width = [66,30][SOLAN],
+			                         width = [66,30][SM],
 			                         step = step,
 			                         hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
 			                         headerIcon = headerIcon)

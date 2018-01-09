@@ -1,0 +1,64 @@
+"Qshot Seq","Prod Order",Location,Chars,Props
+q001.0,14,"kutoppen, kitchen","rosa, mosk, fobetron","apple, apple_cake, apple_cake_box, apple_cake_box_closed, "
+q006.0,40,stage_int,klara,"top_hat, magic_wand, bib"
+q007.0,41,stage_int,"klara, zebragutten, zebrajenta",
+q008.0,42,shakebar,"klara, kari","car1, makeup_bag_kari, makeup_mirror, lipstick, handbag_klara, milkshake_cup_w_lid, letter_w_envelope, pamphlets"
+q009.0,43,"shakebar, stage",,
+q010.0,44,shakebar,klara,
+q010.5,45,bus,klara,scrapbook
+q011.0,8,kutoppen,"klara, fobetron","handbag_klara, bus"
+q012.0,2,kutoppen,"klara, rosa",apple
+q014.0,25,barn_int,"klara, mosk","traktor, sunglasses"
+q015.0,16,kutoppen,"klara, chickolina, mosk","handbag_klara, basket_w_eggs, eggs, eggs_broken"
+q016.0,18,livingroom,"klara, chickolina","teacup_w_saucer, "
+q017.0,46,kutoppen,"klara, chickolina, fobetron, mosk, pauline","handbag_pauline, segway"
+q018.0,31,livingroom,"klara, rosa","handbag_klara, photo_klara"
+q019.0,11,barn_int,"klara, chickolina, mosk",magazine
+q020.0,19,bedroom,"klara, fobetron",handbag_klara
+q023.0,23,seter,"bernt, gaute","flower_bernt, bucket_of_shit, scissors, tweezers, sheep_droppings"
+q024.0,6,kutoppen,"klara, rosa, fobetron","saw, apple_tree_cut"
+q025.0,3,livingroom,"chickolina, mosk","mat_yoga, radio_livingroom, "
+q026.0,7,kutoppen,"klara, rosa, fobetron","saw, apple_tree_cut"
+q027.0,4,livingroom,"chickolina, mosk","radio_livingroom, mat_yoga"
+q028.0,5,kutoppen,"klara, fobetron, rosa","apple, saw"
+q029.0,34,kutoppen,"mosk, bernt","saw, binoculars"
+q030.0,13,"kutoppen, setra","mosk, bernt",sunglasses
+q031.0,10,barn_int,"klara, gaute","sunglasses, beach_ball, wheelbarrow, lamp_shade, photo_moskband, guitar"
+q032.0,9,kutoppen,"klara, rosa, gaute, fobetron","saw, apple, apples_for_wheelbarrow, wheelbarrow, ladder, "
+q035.0,15,seter,"bernt, gaute","hammer, tin_can_w_nails, nails"
+q036.0,24,kutoppen,"klara, mosk, fobetron","binoculars, wheelbarrow"
+q037.0,48,kutoppen,"fobetron, rosa, mosk","traktor, wheelbarrow, start_cable"
+q038.0,21,kutoppen,"chickolina, mosk, klara, rosa",
+q039.0,12,kutoppen,"klara, rosa, gaute","apple, wheelbarrow, traktor"
+q041.0,39,carousel,"klara, gaute, rosa","raspberries, raspberry_bush, straw_wheat"
+q043.0,1,kitchen,"klara, gaute","raspberries, buckets_w_raspberries"
+q046.0,17,kitchen,"klara, gaute","raspberries, mixing_bowl, milk_churn"
+q047.0,32,"kutoppen, grain_silo_int","klara, gaute",
+q048.0,49,"kutoppen, kitchen","gaute, klara, mosk, chickolina, fobetron","radio_livingroom, mat_yoga, scythe, sickle, raspberries, raspberry_cake, ?apple_cake_box or raspberry_cake_box?, hessian_sack_w_straw, mixing_bowl, milk_churn, butter_churn, wooden_spoon_baking, basket_w_eggs, rolling_pin, eggs, eggs_broken, dough_for_bowl, dough_for_rolling, baking_mess_kitchen_q048.0"
+q053.0,27,kutoppen,"chickolina,mosk, klara","radio_livingroom, mat_yoga, sunglasses"
+q054.0,26,kitchen,"klara, mosk","raspberry_cake_smashed_w_pieces
+, raspberry_cake_box_broken
+, straws_from_fobetron, glass_bowl, broken_raspberry_mess_q054"
+q055.0,20,livingroom,"mosk, klara, fobetron","straws_from_fobetron, handbag_klara"
+q056.0,50,bedroom,"mosk, gaute, klara, chickolina, bernt","guitar, scrapbook, handbag_klara, hardanger_fiddle, cardboard_box_accordian, accordion"
+q058.0,47,kutoppen,"klara, gaute","handbag_klara, scrapbook"
+q059.0,33,kutoppen,"gaute, fobetron, klara, bernt","rope_coil, rope_lassoo, rope_knot_shitbucket, rope_special, bucket_of_shit, scissors"
+q060.0,35,seter,"gaute, fobetron, klara, bernt","rope_coil, rope_lassoo, rope_knot_shitbucket, rope_special, bucket_of_shit, scissors"
+q061.0,28,"barn_int, kutoppen","klara, fobetron","sunglasses_broken, binoculars, rope_coil, apple, "
+q062.0,29,"kutoppen, barn_int","mosk, klara, fobetron","traktor with busted tire, tire_wrench, apple, pliers"
+q063.0,30,kutoppen,"mosk, klara, fobetron",
+q065.0,36,grain_silo_int,"mosk, klara, fobetron",
+q066.0,22,seter,"bernt, gaute, chickolina","basket_w_eggs, eggs, fence_parts, hammer, tin_can_w_nails, nails, "
+q067.0,37,"grain_silo_int, kutoppen","mosk, klara, gaute","rope_coil, rope_lassoo, rope_around_klara, rope_special"
+q067.5,38,,,
+q068.0,51,"livingroom, kitchen",fobetron,radio_livingroom
+q069.0,52,kutoppen,"mosk, gaute, klara, fobetron, chickolina, bernt",", "
+q071.0,53,kitchen,fobetron,"eggs, eggs_broken, "
+q073.0,54,kutoppen,"mosk, gaute, klara, fobetron, chickolina, bernt",
+q074.0,55,kutoppen,"mosk, gaute, klara, fobetron, chickolina, bernt, kari, pauline",suitcases
+q074.7,56,,,
+q075.0,57,kitchen,"mosk, gaute, klara, fobetron, chickolina, bernt, kari, pauline",milkeshake_star
+q076.0,58,kutoppen,"mosk, gaute, klara, fobetron, chickolina, bernt, kari, pauline",
+q077.0,59,kutoppen,"mosk, gaute, klara, fobetron, chickolina, bernt, kari, pauline",
+q078.0,60,"kutoppen, shakebar_barn_int","mosk, gaute, klara, fobetron, chickolina, bernt, kari, pauline",
+q078.0,,"mosk,gaute,klara,fobetron,chickolina,bernt,kari,pauline",,

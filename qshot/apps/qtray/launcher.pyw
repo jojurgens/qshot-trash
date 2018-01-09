@@ -21,8 +21,10 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
-
-import qshot.apps.qtray.ui.launcher_ui as ui
+if 'qshot-dev' in __file__:
+	import qshot.apps.qtray.ui.launcher3_ui as ui
+else:
+	import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
@@ -71,7 +73,7 @@ PROGRAMS  = {
             'execute': NUKE_BAT + ' nuke9 --nukex'},
 
         'NukeX 9 Assist': {
-            'buttonLabel': 'N9 Assist',
+            'buttonLabel': 'Assist 9',
             'icon': qicons.logos.nuke9,
             'execute': NUKE_BAT + ' nuke9 --nukeassist'},
 
@@ -89,6 +91,7 @@ PROGRAMS  = {
             'execute': NUKE_BAT + ' nuke10 --nukex'},
 
         'NukeX 10 Assist': {
+            'buttonLabel': 'Assist 10',
             'icon': qicons.logos.nuke9,
             'execute': NUKE_BAT + ' nuke10 --nukeassist'},
 
@@ -116,6 +119,7 @@ PROGRAMS  = {
             'execute': NUKE_BAT + ' nuke11beta --nukex'},
 
         'NukeX 11 Assist': {
+            'buttonLabel': 'Assist 11',
             'icon': qicons.logos.nuke7,
             'execute': NUKE_BAT + ' nuke11beta --nukeassist'},
 
@@ -125,8 +129,6 @@ PROGRAMS  = {
             'execute': NUKE_BAT + ' nuke11beta --safe -V'},
 
       },
-
-
     'houdini': {
         'Houdini 15.0 Elias': {
             'buttonLabel': 'Hou 15.0',
@@ -147,7 +149,9 @@ PROGRAMS  = {
         'Qshot 3 alpha':[qicons.launcher.qshot,
                          r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw'],
         'Qshot Notes':  [qicons.launcher.qshot,
-                            r'C:\qvisten_pipeline\qshot_testing\qshot_notes\qshot_main.pyw'],
+                         r'C:\qvisten_pipeline\qshot_testing\qshot_notes\qshot_main.pyw'],
+        'Qshot Previous Version':  [qicons.launcher.qshot,
+                         r"S:\pipeline\qscripts\deploy\qshot_2_6_10\qshot_main.pyw"],
         'Qshot Dev':    [qicons.launcher.qshot,
                          r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw'],
         },
@@ -162,20 +166,24 @@ PROGRAMS  = {
         },
 
     'web': {
-        'qWiki':      [qicons.logos.wiki,
+        'qWiki':      [qicons.logos.google_sites_16,
                        'https://sites.google.com/a/qvisten.no/qwiki/'],
         'Install':    [qicons.actions.install,
                        'http://install.qvisten.no/'],
         'Licenses':   [qicons.icons.info_12,
                        'http://license_usage.qvisten.no/'],
-        'Kutoppen Wiki': [qicons.qvisten.elias,
+        'Kutoppen Wiki': [qicons.qvisten.kutoppen,
                           'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
         'Elias Wiki': [qicons.qvisten.elias,
                        'https://sites.google.com/a/qvisten.no/elias-wiki/'],
         'Rv Docs': [qicons.apps.rv,
-                    'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html']
+                    'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html'],
+        'Qube Docs': [qicons.apps.qube,
+                    'http://docs.pipelinefx.com/display/QUBE/Qube%21+Documentation'],
+        'Tripletex': [qicons.logos.tripletex,
+                    'https://www.tripletex.no/']
     },
-    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki']
+    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki','-','Tripletex']
 }
 
 class QLaunch(_base):
@@ -200,7 +208,6 @@ class QLaunch(_base):
 
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
-		self.gui.label.hide()
 ##
 ##		#self.layout().setMargin(10)
 
@@ -225,8 +232,9 @@ class QLaunch(_base):
 			self._dialogButton.hide()
 			self._closeButton.hide()
 		else:
-			self.gui.b_tearoff.hide()
-			self.gui.b_close.hide()
+			if hasattr(self.gui, 'b_tearoff'):
+				self.gui.b_tearoff.hide()
+				self.gui.b_close.hide()
 			set_windows_app_id('QLaunch')
 
 		self.gui.l_qlaunch.setToolTip(('<font color=black>'
@@ -243,7 +251,8 @@ class QLaunch(_base):
 		if OMNIBAR:
 			self._setup_omnibar()
 		self._setup_app_buttons()
-		self.gui.b_tearoff.clicked.connect(self.tearoff)
+		if hasattr(self.gui, 'b_tearoff'):
+			self.gui.b_tearoff.clicked.connect(self.tearoff)
 
 		self._setup_nuke_menu()
 		self._setup_houdini_menu()
@@ -275,8 +284,7 @@ class QLaunch(_base):
 	def _setup_qshot_menu(self):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug',
-		                  'Qshot Notes', 'Qshot 3 alpha']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', '-', 'Qshot Previous Version']
 
 
 
@@ -291,7 +299,7 @@ class QLaunch(_base):
 			if version not in self.config['qshot']:
 				continue
 			icon, path = self.config['qshot'][version]
-			if Path(path).exists():
+			if Path(path.split(' ')[0]).exists():
 				if i == 0:
 					action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
 				else:
@@ -542,6 +550,10 @@ class QLaunch(_base):
 		self.raise_()
 		self.setFocus()
 
+	if 'qshot-dev' in __file__:
+		def closeEvent(self, e):
+			self.showMinimized()
+			e.ignore()
 
 	def _setup_omnibar(self):
 		import qshot.qt.omnibar.omnibar_shots as omnibar
@@ -744,7 +756,10 @@ def main(cx_freeze=False):
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
-	#window.setWindowIcon(qicons.launcher.launch.QIcon)
+	if 'qshot-dev' in __file__:
+		#window.setWindowFlags(Qt.CustomizeWindowHint | Qt.Popup);
+		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
+	#window.setWindowIcon(qicons.launcher.qlaunch.QIcon)
 	window.show()
 	#print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
 	app.exec_()

@@ -311,7 +311,7 @@ def nativestring(val, encodings=None):
         return decoded(val)
 
 
-def __joinWords(text, separator=''):
+def joinWords(text, separator=''):
     """
     Collects all the words from a text and joins them together
     with the inputted separator.
@@ -790,7 +790,7 @@ def __toUtf8(text):
     return encoded(text, 'utf-8')
 
 
-def __underscore(text, lower=True):
+def underscore(text, lower=True):
     """
     Splits all the words from the inputted text into being
     separated by underscores
@@ -840,7 +840,7 @@ def __wordcount(text):
     return len(re.findall('\w+', nativestring(text)))
 
 
-def __words(text):
+def words(text):
     """
     Extracts a list of words from the inputted text, parsing
     out non-alphanumeric characters and splitting camel
