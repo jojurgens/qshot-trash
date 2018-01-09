@@ -233,7 +233,11 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 		movs = stepdir.movies()
 
 		for mov in movs: # match movie to shot by partsing the filename
-			shotname = res.shotname(mov)
+			try:
+				shotname = res.shotname(mov)
+			except:
+				print 'ERROR resolving shotname', mov
+				continue
 			shot = seqshots.get(shotname)
 			if shot:
 				is_master = mov.stem == '%s_%s' % (shotname, step) # master does not have version number in name - eg s001_comp.mov; not s001_comp_v001.mov
@@ -436,18 +440,18 @@ if __name__=='__main__':
 
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
-		if 'solan' in projectname or 'solan' in projectname:
-			_batch_update_solan()
-			movs = Movie.find(Movie._info==None,
-			                  or_(Movie.info_date==None,
-			                      Movie.info_date < Movie.file_date),
-			                  Movie.projectname=='solan2')
-		else:
-			scan_movies(projectname)
-			movs = Movie.query().filter(or_(Movie._info==None,
-			                                Movie.info_date==None,
-			                                Movie.info_date < Movie.file_date),
-			                            Movie.projectname==projectname).all()
+##		if 'solan' in projectname or 'solan' in projectname:
+##			_batch_update_solan()
+##			movs = Movie.find(Movie._info==None,
+##			                  or_(Movie.info_date==None,
+##			                      Movie.info_date < Movie.file_date),
+##			                  Movie.projectname=='solan2')
+##		else:
+		scan_movies(projectname)
+		movs = Movie.query().filter(or_(Movie._info==None,
+	                                    Movie.info_date==None,
+	                                    Movie.info_date < Movie.file_date),
+	                                Movie.projectname==projectname).all()
 ##			movs2 = find('Movie', [['info', 'is', None],
 ##			                           ['info_date', 'smaller', Movie.file_date],
 ##			                           )

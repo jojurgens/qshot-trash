@@ -2,6 +2,7 @@ import sys
 from qshot.sql.model import Movie, or_
 from qshot import api
 # kutoppen layout,block,anim,outout_cache,render,comp
+# solan3 shoot,denoise,cleanup,comp
 
 if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
@@ -15,18 +16,18 @@ if __name__=='__main__':
 		projectname = sys.argv[1]
 		if len(sys.argv)>2:
 			steps = sys.argv[2].split(',')
-		if 'solan' in projectname or 'solan' in projectname:
-			_batch_update_solan()
-			movs = Movie.find(Movie._info==None,
-			                  or_(Movie.info_date==None,
-			                      Movie.info_date < Movie.file_date),
-			                  Movie.projectname=='solan2')
-		else:
-			api.movie.scan_movies(projectname, steps)
-			movs = Movie.query().filter(or_(Movie._info==None,
-			                                Movie.info_date==None,
-			                                Movie.info_date < Movie.file_date),
-			                            Movie.projectname==projectname).all()
+##		if 'solan' in projectname or 'solan' in projectname:
+##			_batch_update_solan()
+##			movs = Movie.find(Movie._info==None,
+##			                  or_(Movie.info_date==None,
+##			                      Movie.info_date < Movie.file_date),
+##			                  Movie.projectname=='solan2')
+##		else:
+		api.movie.scan_movies(projectname, steps)
+		movs = Movie.query().filter(or_(Movie._info==None,
+	                                    Movie.info_date==None,
+	                                    Movie.info_date < Movie.file_date),
+	                                Movie.projectname==projectname).all()
 ##			movs2 = find('Movie', [['info', 'is', None],
 ##			                           ['info_date', 'smaller', Movie.file_date],
 ##			                           )

@@ -311,7 +311,7 @@ def shotname(path):
 	for t in tokens:
 		if fnmatch(t, 'q*.*_s*.*'):
 			return '_'.join(t.split('_')[:2])
-	raise ResolveError("Fuck if I know")
+	raise ResolveError("Failed to extract shot name from path '%s'" % path)
 
 def seqname(path):
 	return shotname(path).split('_')[0]
