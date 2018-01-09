@@ -29,7 +29,7 @@ class Config(DictMixin):
             'state': None
         },
 	    'mediaviewer': {
-	        'volume': 50,
+	        'volume': 0,
 	        'play_audio': True,
 	        'auto_play': True,
 	        'loop': True

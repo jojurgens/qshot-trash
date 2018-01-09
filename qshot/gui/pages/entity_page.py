@@ -127,7 +127,12 @@ class LoadManager(object):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
 
 	def loadMoviePanel(self, sourcedata):
-		self.page.movie_view.load(sourcedata)# 2.37 load refactor
+		if hasattr(self.page, 'noteApp') and sourcedata:
+			self.page.noteApp.set_context(sourcedata)
+			notes = self.page.noteApp.context.notes
+		else:
+			notes = []
+		self.page.movie_view.load(sourcedata, notes)
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}

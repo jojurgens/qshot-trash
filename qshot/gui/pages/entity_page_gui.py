@@ -23,6 +23,7 @@ import qshot.qt.widgets.stateful
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as GUI_CONFIG
+import qshot.config.projects as config_projects
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
@@ -189,14 +190,15 @@ class EntityPage_Gui(object):
 			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
-		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
-			if self.page_type != 'Task':
+		if not hasattr(self, 'HACKSHIT_EntityTab'):
+			if config_projects.show_movie(self.pageType, config.get('projectname')):
+				#if self.page_type != 'Task':
 				from qshot.entities.movie.page.movie_widgets import MoviePanel
 				self.movie_view = MoviePanel(self.widget, self.APP,
-				                             self.objectName()+'/MoviePanel')
+			                                 self.objectName()+'/MoviePanel')
 				TAB.addTab(self.movie_view,
-					       qicons.apps.quicktime_grey.getQIcon(),
-					       'Movie')
+			               qicons.apps.quicktime_grey.getQIcon(),
+			               'Movie/Info')
 
 		if config['page_type']=='Candidate':
 			import qshot.entities.candidate.form.candidate_form as form
