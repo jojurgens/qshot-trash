@@ -66,12 +66,58 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
 
-	def load(self, entity, resize_only=False):
+	def load(self, entity, notes=None):
+		if not entity:
+			self.webView.setHtml('')
+		elif entity and ['entity_type']=='Movie':
+			self.loadMovieInfo(entity)
+		else:
+			note_html = []
+			if notes:
+				notes = [x for x in notes if not x['closed']]
+				closed = [x for x in notes if x['closed']]
+				if notes:
+					#note_html = ['<div style="font-size:14px;'
+					#             'font-weight:bold; margin-bottom:5px">Notes:</div>']
+					for note in notes:
+						icon = {'sticky': qicons.qshot.sticky.url,
+						        'comment': qicons.qshot.info.url,
+						        'todo': qicons.qshot.todo.url}
+						note_html.append(('<img src="{icon}"> <font color=lightgreen><b>{subject}</b>'
+							              ' </font><font color=lightgrey>{author} ({date}) </font>')
+							             .format(icon = icon[note['type']],
+							                     subject = note['subject'] or note[content][:100],
+							                     author = note['author'] or 'Unknown',
+							                     date = note['created_at'].strftime('%b %d')))
+					if closed:
+						note_html.append('%i closed notes' % len(closed))
+##					note_html.append('<hr style="border-color: rgb(55,55,55);'
+##				                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
+##			note_html.append('<div style="font-size:14px;'
+##			                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
+
+			import qshot.api.activity as api_activity
+			activity_html = api_activity.get_html(entity['entity_type'], [entity])
+			html = []
+			if note_html:
+				note_html = '<br>'.join(note_html)
+				html = [
+				    '<span style="font-size:14px;font-weight:bold;">Notes:</span>',
+				    '<div style="padding:10px">%s</div>' % note_html,
+				    ('<hr style="border-color: rgb(55,55,55);'
+				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')]
+			html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
+			             '<div style="padding:10px">%s</div>' % activity_html])
+
+			self.webView.setHtml('\n'.join(html))
+			print '\n'.join(html)
+
+
+	def loadMovieInfo(self):
 		if not entity \
 		   or (entity['entity_type']=='Movie' and not entity['path_base'])\
 		   or (entity['entity_type']=='Cut' and not entity['movie']):
 			self.setHtml('')
-			self._current_quicktime = ''
 			return
 
 		if entity['entity_type']=='Task' and entity['projectname'] != 'odd':
