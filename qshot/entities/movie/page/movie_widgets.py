@@ -1,14 +1,19 @@
+import time
+from qshot import Path
+import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.mediaviewer.vlc import gui
-from qshot import Path
+import qshot.projectpaths.projectpaths as prp
 
+
+#class MovieSplitterPanel(QtGui.QWidget)
 class MoviePanel(QtGui.QWidget):
 	def __init__(self, parent=None, APP=None, objectName='MoviePanel'):
 		super(MoviePanel, self).__init__(parent)
 		self.setObjectName(objectName)
 		self.APP = APP
-
+		tm = time.time()
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
 
@@ -16,15 +21,38 @@ class MoviePanel(QtGui.QWidget):
 		self.splitter.setOrientation(Qt.Vertical)
 		mainLayout.addWidget(self.splitter)
 
-		self.moviePanel = gui.PlayerWidget(self, self.APP)
+		self.moviePanel = APP.vlc_widget()
 		self.webView = MovieView(self)
 		self.splitter.addWidget(self.moviePanel)
 		self.splitter.addWidget(self.webView)
+		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
 
-	def load(self, entity):
-		self.webView.load(entity)
-		self.moviePanel.openFile(entity['path_base'])
+	def showEvent(self, event):
+		if self.moviePanel not in self.splitter.children():
+			self.splitter.insertWidget(0, self.moviePanel)
+		super(MoviePanel, self).showEvent(event)
 
+	def load(self, entity, notes=None):
+		if entity and isinstance(entity, (list,tuple)):
+			entity = entity[0]
+
+		self.webView.load(entity, notes)
+		if entity:
+			movie = self.getMovie(entity)
+			self.moviePanel.openFile(movie)
+		else:
+			self.moviePanel.openFile('')
+
+	def getMovie(self, entity):
+		return r"N:\kutoppen\editorial\q032.0_s028.0_render.mov"
+		if entity['entity_type']=='Movie':
+			return entity['path_base']
+		elif entity['entity_type']=='Shot':
+			ppaths = prp.ProjectPaths(entity['projectname'],
+			                          entity['code'][:6],
+			                          entity['code'][:13], # ok
+			                          step=entity['version_latest']['step'])
+			return ppaths.movie_shot
 
 class MovieView(QtWebKit.QWebView):
 	def __init__(self, parent=None, config_page=None):

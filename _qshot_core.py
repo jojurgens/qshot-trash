@@ -701,6 +701,13 @@ class Application(object):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_wing_button(parent or self.window)
 
+	_vlc_widget = None
+	def vlc_widget(self):
+		if not self._vlc_widget:
+			import qshot.qt.mediaviewer.vlc.gui as vlcgui
+			self.__class__._vlc_widget = vlcgui.PlayerWidget(self.window, self)
+		return self._vlc_widget
+
 # notebranch
 # 3.0 downport
 class ApiConnector(object):
@@ -728,7 +735,6 @@ class ApiConnector(object):
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find(*args, **kwargs)
-
 
 	def find_one(self, *args, **kwargs):
 		self._registry_find.append([args, kwargs])
@@ -1064,6 +1070,8 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 		qapp.processEvents()
 		qapp.SPLASH_SCREEN_FUCK = True
 	return SPLASH
+
+
 
 
 
