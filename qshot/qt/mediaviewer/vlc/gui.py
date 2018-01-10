@@ -96,7 +96,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.build()
 		self.isPaused = False
 		settings = self.settings()
-		if settings.get('volume'):
+		if 'volume' in settings:
 			self.gui.volumeSlider.setValue(settings['volume'])
 
 	def settings(self):
@@ -170,10 +170,10 @@ class PlayerWidget(QtGui.QWidget):
 		"""Open a media file in a MediaPlayer
 		"""
 		import vlc
-		if not filename:
-			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
-		if not filename:
-			return
+##		if not filename:
+##			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
+##		if not filename:
+##			return
 
 		# create the media
 		if sys.version < '3':
