@@ -118,8 +118,9 @@ class NoteContext(_qshot_core.Context):
 	def _note_text(self, note=None):
 		note = note or self.current_note
 		if note:
-
-			return 'Note %s/%s on %s' % (note['id'], note['subject'][:66], self._entity_text())
+			subject = note['subject'] or note['step']
+			return 'Note %s/%s on %s' % (note['id'], subject[:66],
+			                             self._entity_text())
 		return 'None'
 
 
@@ -281,8 +282,8 @@ class NoteApplication(_qshot_core.Application):
 			for k in ('versions','tasks','assetfiles'):
 				if n.get(k):
 					n['content'] = n['content'] or ''
-					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
-					n['content'] += ' #xeftt1'
+##					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
+##					n['content'] += ' #xeftt1'
 
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
@@ -332,12 +333,12 @@ class NoteApplication(_qshot_core.Application):
 
 	def play(self):
 		note = self.context.current_note
-		if 'assetfiles' in note:
+		if note.get('assetfiles'):
 			# This overlaps with notewidgets.ThumbnailButton.onClicked
 			# Refactor needed
 			import qshot.entities.assetfile.page.gallery_viewer as viewer
 			viewer.load(self.window, note['assetfiles'])
-		elif note['linked_entity_type'] == 'Shot':
+		elif note.get('versions'):
 			version = note['versions'][0]
 			import qshot.fs as fs
 			versionpath = fs.versionpath(version)
