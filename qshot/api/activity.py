@@ -900,80 +900,98 @@ def _get_step_name(code):
 
 
 class TaskStatus(object):
+	_eventlog_query = """
+	SELECT 	EventLog.projectname,
+	        EventLog.id,
+	        EventLog.created_at,
+	        EventLog.user,
+	        EventLog.old_value,
+	        EventLog.new_value,
+	        EventLog.entity_id,
+	        Task.shot_id AS shot_id,
+	        Task.code    AS task_code,
+	        Task.step    AS task_step
+	FROM EventLog, Task
+	WHERE EventLog.entity_type    = 'Task'
+	  AND EventLog.attribute_name = 'status'
+	  AND EventLog.entity_id      = Task.id
+	  AND Task.shot_id IS NOT NULL
+	 {project}{latest}
+	""" # AND Task.code LIKE 'q012.0_s001.0%'
 	def __init__(self, projectname, dry_run=False):
-		self.projectname = projectname
+		if projectname:
+			self.project = ProjectCache().get_project(projectname)
+		else:
+			self.project = None
 		self.dry_run = dry_run
-		self.latest_logged_id = None
 		self.events = None
 		self.result = {'activity_count': 0, 'event_count': 0}
 
-	def _get_latest_activity_id(self):
-		if self.projectname:
-			projectname_clause = " AND projectname='%s' " % self.projectname
+
+	def get_latest_activity_id(self):
+		"""
+		Get the EventLog id for the latest event that has been saved as an Activity.
+		We will create Activity entries for all events newr than that one.
+		"""
+		if self.project:
+			project_clause = " AND project_id='%s' " % self.project['id']
 		else:
-			projectname_clause = ''
-		self._activities_query = ("SELECT event_id FROM Activity"
-		                          " WHERE `group`='task_status'%s"
-		                          " ORDER BY event_id DESC LIMIT 1" % projectname_clause)
-		latest_logged = execute(self._activities_query)
+			project_clause = ''
+		querystr = ("SELECT event_id FROM Activity"
+		            " WHERE `group`='task_status'%s"
+		            " ORDER BY event_id DESC LIMIT 1"
+		            % (" AND project_id=%i " % self.project['id']
+		               if self.project else ''))
+		latest_logged = execute(querystr)
 
-		#if latest_logged:
-		#	latest_logged = 'AND EventLog.id > %i' % latest_logged[0]['event_id']
-		#else:
-		#	latest_logged = ''
+		self.start_at_id = (latest_logged[0]['event_id']
+		                            if latest_logged else None)
+		return self.start_at_id
 
-		self.latest_logged_id_id = latest_logged[0]['event_id'] if latest_logged else None
-		return self.latest_logged_id_id
+	def get_events(self, start_at=None):
+		"""
+		Get all task EventLog records whose id is higher than the latest one that
+		has been registered as an Activity.
+		"""
+		start_at = start_at or self.get_latest_activity_id()
 
-	def get_events(self):
-		if self.latest_logged_id is None:
-			latest_logged_id = self._get_latest_activity_id()
-		latest_logged = (('AND EventLog.id > %i' % latest_logged_id)
-		                 if latest_logged_id else '')
-
-		if self.projectname:
-			projectname_clause = " AND EventLog.projectname='%s' " % self.projectname
-		else:
-			projectname_clause = ''
-
-		querystr = ("""
-			SELECT 	EventLog.projectname,
-			        EventLog.id,
-			        EventLog.created_at,
-			        EventLog.user,
-			        EventLog.old_value,
-			        EventLog.new_value,
-			        EventLog.entity_id,
-			        Task.shot_id AS shot_id,
-			        Task.code    AS task_code,
-			        Task.step    AS task_step
-			FROM EventLog,Task
-			WHERE EventLog.entity_type    = 'Task'
-			  AND EventLog.attribute_name = 'status'
-			  AND EventLog.entity_id      = Task.id
-			  AND Task.shot_id IS NOT NULL
-			  %s%s""" % (projectname_clause, latest_logged))
+		querystr = self._eventlog_querystr(start_at)
 		events = execute(querystr.strip())
 
 		self.events = events
-		self._events_query = querystr
 		return events
 
-	def execute(self):
-		events = self.events or self.get_events()
+	def _eventlog_querystr(self, start_at):
+		project = (" AND EventLog.project_id=%i " % self.project['id']
+		           if self.project else '')
+		latest = (('AND EventLog.id > %i' % start_at)
+		          if start_at else '')
+		querystr = self._eventlog_query.format(project=project, latest=latest)
+		return '\n'.join([x.replace('\t', '', 1) for x in querystr.split('\n')])
+
+	def execute(self, start_at=None):
+		if start_at:
+			activities = execute('SELECT event_id FROM Activity WHERE project_id=%i'
+			                     % self.project['id'])
+			activities = [x['event_id'] for x in activities]
+		else:
+			activities = None
+
+		events = self.events or self.get_events(start_at)
 		if not events:
 			print 'TaskStatus: No new events'
 			return
 		new_activities = []
-
+		booger = 0
 		for i,e in enumerate(events):
-			project = ProjectCache().get_project(e['projectname'])
-			if not project:
-				project
-			#e['new_status'] = e['new_status_name'] = ''
-			e['step_name'] = _get_step_name(e['task_step'])
+			if activities and e['id'] in activities:
+				# An Activity entry already exists for this event
+				continue
 
+			project = ProjectCache().get_project(e['projectname'])
+			e['step_name'] = _get_step_name(e['task_step'])
 			e['User'] = e['user'].capitalize()
+
 			if e['old_value']:
 				e['old_value'] = e['old_value'].replace("'",'')
 			if e['new_value']:
@@ -1003,7 +1021,7 @@ class TaskStatus(object):
 
 			for k in ('new_status_name','projectname','step_name','User'):
 				activity.data.pop(k,'')
-			#print '\n%s\n    %s'% (activity, text)
+			print '\n%s\n    %s'% (activity, text)
 			if self.dry_run:
 				print '\n%s\n    %s'% (activity, text)
 			else:
@@ -1030,6 +1048,7 @@ def main():
 	import qshot.sql.model as m
 	DRY_RUN = False
 	active_projects = ['olsenbanden_2017', 'knerten4', 'elias', 'solan3']
+	active_projects = ['kutoppen']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
 	    'take_shoot':          ['solan3'],
@@ -1037,8 +1056,7 @@ def main():
 	    'version_created':     active_projects,#['kongsberg_protector', 'knerten4'],
 	    'version_updated':     active_projects,#['kongsberg_protector', 'knerten4'],
 	    #'take_shoot':          [],
-	    #'shot_created':        [],
-	    #'version_created':     [],
+	    #'shot_created':        [], #'version_created':     [],
 	    'shot_length_changed': active_projects}
 
 	result = dict((k, {}) for k in CONFIG.keys())
@@ -1052,7 +1070,8 @@ def main():
 		         result['task_status'].result['activity_count'])
 		m.Activity._replace_sessions(print_=False)
 
-
+	project
+	return
 	# take_shoot
 	for project in CONFIG['take_shoot']:
 		tm = time.time()
@@ -1107,6 +1126,8 @@ def main():
 ##	tm = time.time()
 
 if __name__=='__main__':
+	#doobah = TaskStatus('kutoppen')
+	#doobah.execute(start_at=1)
 	while 1:
 		print 'RUN ACTIVITY'
 		main()
