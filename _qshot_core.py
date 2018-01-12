@@ -980,7 +980,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-_SPLASHCREEN_FILENAME = 'qshot_notes.jpg'
+_SPLASHCREEN_FILENAME = 'qshot_notes.png'
 def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')

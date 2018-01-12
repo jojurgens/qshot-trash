@@ -547,6 +547,16 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.set_project(project, blockSignals=True)
+		if project['code']=='qshot_test_project':
+			if not hasattr(self, 'movieLabel'):
+				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
+				self.verticalLayout_4.insertWidget(0, self.movieLabel)
+			self.movieLabel.show()
+			self.logoButton.hide()
+		else:
+			if hasattr(self, 'movieLabel'):
+				self.movieLabel.hide()
+				self.logoButton.show()
 
 		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 		if 'pelle' in project['code'].lower():
@@ -777,6 +787,32 @@ class Linkmenu(QtGui.QMenu):
 		#self.addAction(ac1)
 		#self.addAction(ac2)
 
+class QTextMovieLabel(QtGui.QLabel):
+	def __init__(self, text, fileName, w, h):
+		QtGui.QLabel.__init__(self)
+		m = QtGui.QMovie(fileName)
+		m.setScaledSize(QtCore.QSize(w,h))
+		m.start()
+		self.setMovie(m)
+
+	def setMovie(self, movie):
+		QtGui.QLabel.setMovie(self, movie)
+		s=movie.currentImage().size()
+		self._movieWidth = s.width()
+		self._movieHeight = s.height()
+
+	def paintEvent(self, evt):
+		QtGui.QLabel.paintEvent(self, evt)
+		p = QtGui.QPainter(self)
+		p.setFont(self.font())
+		x = self._movieWidth + 6
+		y = (self.height() + p.fontMetrics().xHeight()) / 2
+		##p.drawText(x, y, self._text)
+		p.end()
+
+	def sizeHint(self):
+		##fm = QtGui.QFontMetrics(self.font()) # fm.width(self._text)
+		return QtCore.QSize(self._movieWidth + 6, self._movieHeight)
 
 def setup_restart_button(parent, APP):
 	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)

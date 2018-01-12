@@ -27,7 +27,6 @@ from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import QPalette, QColor
 from qshot.qt.QtGui import QMainWindow, QWidget, QFrame, QSlider, QHBoxLayout, QPushButton, \
      QVBoxLayout, QAction, QFileDialog, QApplication
-import player_ui
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -105,6 +104,7 @@ class PlayerWidget(QtGui.QWidget):
 	def build(self):
 		"""Set up the user interface, signals & slots
 		"""
+		import player_ui
 		self.gui = player_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -129,7 +129,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.gui.tolsButton.setMenu(self.settingsMenu)
 
 		self.timer = QTimer(self)
-		self.timer.setInterval(50)
+		self.timer.setInterval(10)
 		self.timer.timeout.connect(self.updateUI)
 		self.gui.volumeSlider.valueChanged.connect(self.volumeChanged)
 		#self.mediaPlayer.audio_set_volume(0)
@@ -174,7 +174,8 @@ class PlayerWidget(QtGui.QWidget):
 ##			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
 ##		if not filename:
 ##			return
-
+		if not filename or not os.path.exists(filename):
+			filename = r"S:\pipeline\qshot_storage2\placeholders\jelly.cow.mov"
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
@@ -204,7 +205,7 @@ class PlayerWidget(QtGui.QWidget):
 			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
 
 		if self.settings()['auto_play']:
-			self.togglePlay()
+			self.mediaPlayer.play()
 
 	def setVolume(self, volume):
 		"""Set the volume
@@ -275,6 +276,19 @@ def _sliderMousePress(parent, slider, event):
 	sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 	QtGui.QSlider.mousePressEvent(slider, event)
 
+class ControlBar(QtGui.QWidget):
+	def __init__(self, parent):
+		super(ControlBar, self).__init__(parent)
+##		self.setAutoFillBackground(False);
+##		##setWindowFlags(Qt::FramelessWindowHint);
+##		self.setAttribute(Qt.WA_TranslucentBackground)
+
+##	def paintEvent(self, event):
+##		painter = QtGui.QPainter(self)
+##		painter.setRenderHint(QtGui.QPainter.Antialiasing);
+##		painter.setPen(Qt.NoPen);
+##		painter.setBrush(QtGui.QColor(100,100,100));
+##		painter.drawRect(0, 0, self.width(),  self.height());
 
 
 import qshot.gui.main_config as main_config

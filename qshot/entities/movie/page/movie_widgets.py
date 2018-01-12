@@ -32,6 +32,11 @@ class MoviePanel(QtGui.QWidget):
 			self.splitter.insertWidget(0, self.moviePanel)
 		super(MoviePanel, self).showEvent(event)
 
+	def hideEvent(self, event):
+		if self.moviePanel in self.splitter.children():
+			self.moviePanel.openFile('')
+		super(MoviePanel, self).hideEvent(event)
+
 	def load(self, entity, notes=None):
 		if entity and isinstance(entity, (list,tuple)):
 			entity = entity[0]
@@ -44,7 +49,6 @@ class MoviePanel(QtGui.QWidget):
 			self.moviePanel.openFile('')
 
 	def getMovie(self, entity):
-		return r"N:\kutoppen\editorial\q032.0_s028.0_render.mov"
 		if entity['entity_type']=='Movie':
 			return entity['path_base']
 		elif entity['entity_type']=='Shot':
@@ -83,10 +87,11 @@ class MovieView(QtWebKit.QWebView):
 						icon = {'sticky': qicons.qshot.sticky.url,
 						        'comment': qicons.qshot.info.url,
 						        'todo': qicons.qshot.todo.url}
+						subject = (note['subject'] or note['content'][:100]).encode('ascii', 'xmlcharrefreplace')
 						note_html.append(('<img src="{icon}"> <font color=lightgreen><b>{subject}</b>'
 							              ' </font><font color=lightgrey>{author} ({date}) </font>')
 							             .format(icon = icon[note['type']],
-							                     subject = note['subject'] or note[content][:100],
+							                     subject = subject,
 							                     author = note['author'] or 'Unknown',
 							                     date = note['created_at'].strftime('%b %d')))
 					if closed:
@@ -110,7 +115,6 @@ class MovieView(QtWebKit.QWebView):
 			             '<div style="padding:10px">%s</div>' % activity_html])
 
 			self.webView.setHtml('\n'.join(html))
-			print '\n'.join(html)
 
 
 	def loadMovieInfo(self):

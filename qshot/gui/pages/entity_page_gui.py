@@ -191,7 +191,7 @@ class EntityPage_Gui(object):
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if not hasattr(self, 'HACKSHIT_EntityTab'):
-			if config_projects.show_movie(self.pageType, config.get('projectname')):
+			if config_projects.show_movie(self.page_type, config.get('projectname')):
 				#if self.page_type != 'Task':
 				from qshot.entities.movie.page.movie_widgets import MoviePanel
 				self.movie_view = MoviePanel(self.widget, self.APP,

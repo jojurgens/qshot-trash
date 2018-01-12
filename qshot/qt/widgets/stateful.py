@@ -114,7 +114,11 @@ if not QtGui.qt5:
 			self.setPalette(palette)
 
 
-	##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
+	# Alternative splitter that gives us extra arrows one each side of the
+	# handle to collapse or maximize the pane. Loosk ugly and we don't need
+	# those arrows, but might be useful in the future
+	##import qshot.qt.projexui
+	##from projexui.widgets.xsplitter import XSplitter, XSplitter
 
 	class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
@@ -128,8 +132,8 @@ if not QtGui.qt5:
 			QtGui.QSplitter.__init__(self, parent)
 			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
-		def createHandle(self):
-			return SplitterHandle(self.orientation(), self)
+##		def createHandle(self):
+##			return SplitterHandle(self.orientation(), self)
 
 		def showEvent(self, event):
 			if self._strethFactor:
