@@ -104,8 +104,8 @@ class PlayerWidget(QtGui.QWidget):
 	def build(self):
 		"""Set up the user interface, signals & slots
 		"""
-		import player_ui
-		self.gui = player_ui.Ui_Form()
+		import qshot.qt.mediaviewer.vlc.player_ui as ui
+		self.gui = ui.Ui_Form()
 		self.gui.setupUi(self)
 
 		# In this widget, the video will be drawn

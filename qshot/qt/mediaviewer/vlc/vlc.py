@@ -44,7 +44,7 @@ from ctypes.util import find_library
 import os
 import sys
 import functools
-
+import qshot
 # Used by EventManager in override.py
 from inspect import getargspec
 
@@ -125,22 +125,26 @@ def find_lib():
     elif sys.platform.startswith('win'):
         p = find_library('libvlc.dll')
         if p is None:
-            try:  # some registry settings
-                # leaner than win32api, win32con
-                if PYTHON3:
-                    import winreg as w
-                else:
-                    import _winreg as w
-                for r in w.HKEY_LOCAL_MACHINE, w.HKEY_CURRENT_USER:
-                    try:
-                        r = w.OpenKey(r, 'Software\\VideoLAN\\VLC')
-                        plugin_path, _ = w.QueryValueEx(r, 'InstallDir')
-                        w.CloseKey(r)
-                        break
-                    except w.error:
-                        pass
-            except ImportError:  # no PyWin32
-                pass
+            if qshot.EXECUTABLE=='python27-32': # qvisten hack
+                plugin_path = r"C:\qvisten_pipeline\programfiles\video\vlc-win32"
+            else:
+                try:  # some registry settings
+                    # leaner than win32api, win32con
+                    if PYTHON3:
+                        import winreg as w
+                    else:
+                        import _winreg as w
+                    for r in w.HKEY_LOCAL_MACHINE, w.HKEY_CURRENT_USER:
+                        try:
+                            r = w.OpenKey(r, 'Software\\VideoLAN\\VLC')
+                            plugin_path, _ = w.QueryValueEx(r, 'InstallDir')
+                            w.CloseKey(r)
+                            break
+                        except w.error:
+                            pass
+                except ImportError:  # no PyWin32
+                    pass
+
             if plugin_path is None:
                  # try some standard locations.
                 for p in ('Program Files\\VideoLan\\', 'VideoLan\\',
