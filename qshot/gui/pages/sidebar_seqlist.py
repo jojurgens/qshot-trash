@@ -338,9 +338,7 @@ class SeqListWidget(QtGui.QListWidget):
 		                                 show_omit = show_omit,
 		                                 caller='SeqListWidget.fetch')
 
-		if order_by == 'production_order':
-			self.sequences.reverse()
-		elif order_by in ('code','','name'):
+		if order_by in ('code','','name'):
 			nicesort = h.natural_sort([x['code'] for x in self.sequences])
 			seqs = dict((q['code'], q) for q in self.sequences)
 			self.sequences = [seqs[q] for q in nicesort]
