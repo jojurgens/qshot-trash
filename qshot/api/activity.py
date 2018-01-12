@@ -639,38 +639,58 @@ def _add_shot_data(activity, shot):
 			data[k] = v
 	return data
 
-TEMPLATE_2_W_THUMBNAIL = """
-	{typethumb} <FONT COLOR=#B3CFFF><B>{name}</B></FONT><BR>
-	<table STYLE="color:rgb(230,230,230); margin-left:10px;">
+STYLE = {
+    'headline': 'color:#B3CFFF; font-weight:bold',
+    'light': 'color:rgb(230,230,230);',
+    'greyspan': '<span style="color:#b7b7bb">',
+    'nowrap': '<span style="white-space: nowrap;">',
+    'box': '<div style="margin-bottom:10px;">',
+    'box2': ('<div style="margin-bottom:10px; padding:5px;'+
+            'border:1px solid rgb(80,80,80);">')
+}
+TEMPLATE_VERSION_W_THUMBNAIL = """
+	%(box)s
+    %(nowrap)s {typethumb} <SPAN STYLE="%(headline)s">{name}</SPAN>
+    %(greyspan)s({ago})</span><BR>
+	<table STYLE="%(light)s; margin-left:10px;">
 	    <TR>
 	        <TD valign=top>
 	            {thumbnail}
 	        </TD>
 	        <TD STYLE="font-family:arial; font-size:12px">
-	            <B>{shotname---entity_name}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT><BR>
-	            <SPAN STYLE="font-size:11px"> {text} </SPAN>
+	            %(nowrap)s <B>{shotname---entity_name}</B></span>
+                <!--%(greyspan)s {created_by_str} - {prettyday}</SPAN>-->
+                <BR>
+	            <SPAN STYLE="font-size:11px; white-space: nowrap;">{text}</SPAN>
 	        </TD>
 	    </TR>
-	</table><BR>"""
+	</table></div>""" % STYLE
 
 TEMPLATE_1 = """
-	{typethumb} <FONT COLOR=#B3CFFF><B>{name}</B></FONT><BR>
-	<div STYLE="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    <B>{shotname---entity_name}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT><BR>
-	    <SPAN STYLE="color:rgb(230,230,230);; font-size:11px"> {text} </SPAN>
-	    <BR><BR>
-	</div>"""
+	%(box)s
+	%(nowrap)s
+      {typethumb} <SPAN STYLE="%(headline)s">{name}</SPAN>
+       %(greyspan)s({ago})<BR></span></span>
+	<div style="%(light)s; font-family:arial; font-size:12px; margin-left:10px; white-space: wrap;">
+	    <B>{shotname---entity_name}</B> - %(greyspan)s{created_by_str} - {prettyday}</FONT><BR>
+	    <SPAN STYLE="%(light)s; font-size:11px"> {text} </SPAN>
+	</div></div>""" % STYLE
 
 TEMPLATE_TASK = """
+	%(box)s
 	<!--<IMG SRC="{task_icon}">-->
-	<FONT COLOR=#B3CFFF><B>Changed <i>{step}</i> status</B></FONT>
+	%(nowrap)s
+      <SPAN STYLE="%(headline)s">Changed <i>{step}</i> status</SPAN>
+      %(greyspan)s({ago})<SPAN>
+    </span>
 	<BR>
-	<DIV STYLE="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    {step_icon} <B>{entity_code}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT>
+	<DIV STYLE="%(light)s; font-family:arial;
+                font-size:12px; margin-left:10px; white-space: nowrap;">
+	    {step_icon} <B>{entity_code}</B> -
+        %(greyspan)s{created_by_str} - {prettyday}</span>
 	    <BR>
 	  {status_icon} {new_status_name}
-	</div>
-	<BR>"""
+	</div></div>""" % STYLE
 
 
 def get_html(entity_type, entities, options=None):
@@ -696,30 +716,7 @@ def get_html(entity_type, entities, options=None):
 	#print query
 	#print round(time.time()-tm, 3)
 	#print '-'*80
-	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
-	# merge mess
-
-	# merge mess
-
-
-##	TEMPLATE_TASK = """
-##	#3<IMG SRC="{task_icon}">
-##	<font color=#B3CFFF><b>{headline}</b></font><BR>
-##	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-##	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
-##	    <BR>
-##	</div>"""
-
-	# merge mess
-
-	#  <IMG SRC="{transparent}"  width=16>
-##		if 'qshot-dev' in __file__:
-##			TEMPLATE_1 = TEMPLATE_1.replace('<hr style="color:grey">',
-##			                                ('<BR><font color=grey>{created_at}/{id}</font><BR><BR>'))
-##		if 'qshot-dev' in __file__:
-##			TEMPLATE_1 = TEMPLATE_1.replace('<hr style="color:grey">',
-##			                                (''))
 	html = []
 	import datetime
 	task_fuckers = {}
@@ -727,6 +724,7 @@ def get_html(entity_type, entities, options=None):
 	SKIP_SETTING_WTG = True
 
 	for x in result:
+		x['created_by_str'] = x['created_by_str'].capitalize()
 		if x['group'] == 'task_status':
 			_unpickle(x)
 			if not x['data']:
@@ -751,6 +749,9 @@ def get_html(entity_type, entities, options=None):
 	filterered.reverse()
 
 	for x in filterered:
+		x['datestr'] = x['created_at'].strftime
+		x['prettyday'], x['ago'] = prettyday(x['created_at'])
+
 		if x['group'] == 'task_status':
 			#_unpickle(x)
 			x.update({
@@ -788,16 +789,13 @@ def get_html(entity_type, entities, options=None):
 		if x['name'] == 'Created Version (shoot)':
 			continue
 
-		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-			thumbnail = ''
-			if x['_thumbnail']:
-				thumbnail = qshot._extract_thumbnail(x)
-				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
-			else:
-				x['thumbnail'] = ''
-
-		x['datestr'] =x['created_at'].strftime
-		x['prettyday'] = nice_day_lalala(x['created_at'])
+##		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
+##			thumbnail = ''
+##			if x['_thumbnail']:
+##				thumbnail = qshot._extract_thumbnail(x)
+##				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+##			else:
+##				x['thumbnail'] = ''
 
 		# Refactoring this so that eventually all activity types use templates;
 		# not whatever is set on the record for `name` and `text`
@@ -834,8 +832,15 @@ def get_html(entity_type, entities, options=None):
 
 			#x['time_ago'] = time_ago(x['created_at'])
 
-			if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-				html.append(TEMPLATE_2_W_THUMBNAIL.format(**x))
+			if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
+				#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
+				if x['_thumbnail']:
+					thumbnail = qshot._extract_thumbnail(x)
+					x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+				else:
+					x['thumbnail'] = ''
+				x['text'] = x['text'].split(' - ')[-1] # dont show step name
+				html.append(TEMPLATE_VERSION_W_THUMBNAIL.format(**x))
 			elif x['group'] == 'task_status':
 				html.append(TEMPLATE_TASK.format(**x))
 			else:
@@ -843,8 +848,8 @@ def get_html(entity_type, entities, options=None):
 
 	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
 	#print 'GENERATED HTML', round(time.time()-tm, 3)
-	#if 'qshot-dev' in __file__:
-	#	html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
+	if 'qshot-dev' in __file__:
+		html.append('<i>Generated in %s seconds</i>' % round(time.time()-tm, 3))
 	return header + '\n'.join(html)
 
 def _unpickle(x):
@@ -876,6 +881,36 @@ def nice_day_lalala(day):
 		return day.strftime('%A last week')# - %H:%M
 	else:
 		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
+
+_TODAY = dt.date.today()
+def prettyday(day):
+	import datetime as dt
+	from qshot.lib.helpers import time_ago
+	def is_yesterday(day):
+		return day.isocalendar()[1] == (_TODAY - dt.timedelta(days=1)).isocalendar()[1]
+	def is_this_week(day):
+		return day.isocalendar()[1] == _TODAY.isocalendar()[1]
+	def is_last_week(day):
+		return day.isocalendar()[1] == _TODAY.isocalendar()[1]-1
+	def is_this_year(day):
+		return day.isocalendar()[0] == _TODAY.isocalendar()[0]
+
+	date = '%i' % int(day.strftime('%d'))
+	ago = time_ago(day)
+	timeofday = day.strftime('%H:%M')
+
+	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap
+		return 'Today, %s' % timeofday,  ago
+	elif is_yesterday(day):
+		return day.strftime('%b {0}, %H:%M').format(date), 'Yesterday'
+	elif is_this_week(day):
+		return day.strftime('%b {0}, %H:%M').format(date), day.strftime('%A')
+	elif is_last_week(day):
+		return day.strftime('%b {0}').format(date), day.strftime('%A last week')
+	elif is_this_year(day):
+		return day.strftime('%b {0}').format(date), time_ago(day)
+	else:
+		return day.strftime('%b {0} %Y').format(date), time_ago(day)
 
 
 def _event_cleanup(event):
