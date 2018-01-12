@@ -208,6 +208,8 @@ class QLaunch(_base):
 
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+		if hasattr(self.gui, 'label'):	
+			self.gui.label.hide() #beta label
 ##
 ##		#self.layout().setMargin(10)
 

@@ -1,6 +1,9 @@
 ﻿2.6.11
 =============
 
+**2.6.11b** 2018-01-12: 
+SeqList FilterBox sorting, Qtray tweaks
+
 * Fixed File Explorer on Solan.
 * 2.6.11 - Menu commands to copy Nuke file/folder paths to clipboard
 * Kutoppen Qube cache
