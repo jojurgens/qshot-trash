@@ -99,9 +99,6 @@ ACTIONS = {
     # version_created
     # version_move
 }
-"""
-UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
-"""
 
 """Dict of available activities. For example:
 ::
@@ -120,6 +117,7 @@ UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
     }}
 
 """
+# UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
 
 
 def create_batch_update_activity(changes, result, what, uuid='', entities=None):
@@ -165,7 +163,7 @@ def shot_created(projectname=''):
 
 	new_records = []
 	for shot in shots:
-		if shot['id'] in activities: # shot_id in import_shot_acvtvs
+		if shot['id'] in activities: ## shot_id in import_shot_acvtvs
 			continue
 		code = action['code'].format(projectname=projectname,
 				                     code=shot['code'], id=shot['id'])
@@ -194,7 +192,7 @@ def shot_created(projectname=''):
 	return new_records
 
 
-def shot_renamed(projectname='', events=False):
+def __shot_renamed(projectname='', events=False):
 	"""
 	Create Activity records for cases where shots are renamed.
 
@@ -268,7 +266,7 @@ def shot_renamed(projectname='', events=False):
 	return new_records
 
 
-def version_fix_newest(projectname=''):
+def __version_fix_newest(projectname=''):
 	qshot.sql.events .NO_EVENTS2 = True
 	# hack fix, sync Activity.updated, Version.newest
 	from qshot.sql.model import Activity
@@ -296,7 +294,6 @@ def version_fix_newest(projectname=''):
 				print i, len(activities)
 	print i, len(activities)
 	ac.commit()
-	print 'COCKSHIT'
 
 ##	activities = execute('SELECT version_id,  FROM activity '
 ##		                 "WHERE `group`='%s' %s" % (group, projectname))
@@ -323,18 +320,13 @@ def version_created(projectname=''):
 
 	new_records = []
 	for version in versions:
-		#version = sdict(**version)
 		if version['id'] not in activities:
-			data = version.copy()
-			#for k in ('project','shot','ID'):
-			#	data.pop(k, None)
-
-			version_data = dict((x, data[x]) for x in ['newest', 'step', 'length'])
-			day ='%i' % int(version['newest'].strftime('%d'))
-			#version_data['newest_str'] = version['newest'].strftime('%d')
-			version_data['newest_str'] = version['newest'].strftime('%B ')+day+version['newest'].strftime(', %Y')
+			version_data = dict((x, version[x]) for x in ['newest', 'step', 'length'])
+			version_data['newest_str'] = \
+			    '{newest} {day}, {year}'.format(newest = version['newest'].strftime('%B'),
+			                                    day = int(version['newest'].strftime('%d')),
+			                                    year = version['newest'].strftime('%Y'))
 			version_data['activity_created_by'] = 'batch %s' %qshot.__detailed_version__
-
 
 			activity = 	Activity(action['code'].format(**version),
 						            group       = group,
@@ -355,102 +347,64 @@ def version_created(projectname=''):
 						            created_at     = version['created_at'],
 						            created_by_id  = version['created_by_id'],
 						            )
-			version_data.pop('length')
 			activity.add_to_session()
 			new_records.append(activity)
 
-	Activity.commit()
+	if new_records:
+		Activity.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records
 
 
-
 def version_updated(projectname=''):
 	"""Extract activities from EventLog"""
+	# We don't create a new Activity for Version updates, since this would
+	# just give us thousand of nearly identical activities. instead, we simply
+	# update the existing Activity with the date and current length of the
+	# version
+
+	# fixme: What's date1?
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'version_created'
 	action = ACTIONS[group]
-##	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
-##		                        'newest','created_by_str','created_at','created_by_id',
-##		                        'projectname','step', '_thumbnail', 'length'])
-	versions = execute(("SELECT code, id, step, created_at, newest, newest, length"
-	                    " FROM VERSION"
-	                    " WHERE projectname='%s'"
-	                    " AND newest > created_at") % projectname)
+	if projectname:
+		project_clause = " AND projectname='%s'" % projectname
+	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
+		                        'newest','created_by_str','created_at','created_by_id',
+		                        'projectname','step', '_thumbnail', 'length'])
+
+	versions = execute(("SELECT %s FROM VERSION WHERE newest > created_at %s")
+	                   % (version_columns, project_clause))
 
 	activities = Activity.find(Activity.projectname==projectname,
 	                           Activity.group=='version_created')
 	activities = dict((x.version_id, x) for x in activities)
 
 	updated = []
-	for version in versions:
+	for version in versions: ## version=versions[0]
 		ac = activities.get(version['id'])
-		if ac:
-			if ac.date1 == version['newest']:
-				continue
+		if ac and ac.date1 != version['newest']:
+			print 'update %s, %s - %s, %s' % (ac.name, version['newest'], ac.date1, ac.text)
+
 			ac.name = ac.name.replace('Created ','Updated ')
 			ac.code = ac.code.replace('created ','updated ')
-			if ac.date1:
-				print ac.name, version['newest'] -  ac.date1, ac.text
-			else:
-				print ac.name, ac.text
 			ac.date1 = version['newest'] #
 			updated.append(ac)
 
-##			#version_data = dict((x, version[x]) for x in ['newest', 'step', 'length'])
-##			day ='%i' % int(version['newest'].strftime('%d'))
-##			newest_str = '{newest} {day}, {year}'.format(newest=version['newest'].strftime('%B'),
-##			                                             day = int(version['newest'].strftime('%d')),
-##			                                             year = version['newest'].strftime('%Y'))
-			ac.text = ('{step} - {length} frames, Newest frame: {newest} {day}, {year}'\
-					.format(step = version['step'],
-			                length = version['length'],
-			                newest=version['newest'].strftime('%B'),
-			                day = int(version['newest'].strftime('%d')),
-			                year = version['newest'].strftime('%Y')))
+			version_data = dict((x, version[x]) for x in ['step', 'length'])
+			version_data['newest_str'] = \
+			    '{newest} {day}, {year}'.format(newest = version['newest'].strftime('%B'),
+			                                    day = int(version['newest'].strftime('%d')),
+			                                    year = version['newest'].strftime('%Y'))
+			version_data['activity_created_by'] = 'batch %s' %qshot.__detailed_version__
+
+			ac.text = ('{step} - {length} frames,'
+			          ' Newest frame: {newest_str}').format(**version_data)
 			print ac.name, ac.text
 
-##			        version['newest'].strftime('%B ')+day+version['newest'].strftime(', %Y')
-##
-##			version_data['newest_str'] = version['newest'].strftime('%B ')+day+version['newest'].strftime(', %Y')
-##			version_data['activity_created_by'] = 'batch %s' %qshot.__detailed_version__
-##			text = '{step} - {length} frames, Newest frame: {newest_str}'\
-##			    .format(step = version['step'],
-##
-##			            .format(**version_data)
-##
-##			version_data = dict((x, data[x]) for x in ['newest', 'step', 'length'])
-##			day ='%i' % int(version['newest'].strftime('%d'))
-##			#version_data['newest_str'] = version['newest'].strftime('%d')
-##			version_data['newest_str'] = version['newest'].strftime('%B ')+day+version['newest'].strftime(', %Y')
-##			version_data['activity_created_by'] = 'batch %s' %qshot.__detailed_version__
-
-
-##			activity = 	Activity(action['code'].format(**version),
-##						            group       = group,
-##						            name        = ACTIONS[group]['name'].format(**version),
-##						            _thumbnail  = version['_thumbnail'],
-##						            entity_type = 'Version',
-##						            entity_code = version['code'],
-##						            entity_id   = version['id'],
-##						            project_id  = version['project_id'],
-##						            projectname = version['projectname'],
-##						            shot_code   = version['shotname'],
-##						            shotname    = version['shotname'],
-##						            shot_id     = version['shot_id'],
-##						            version_code= version['code'],
-##						            version_id  = version['id'],
-##						            text        = ACTIONS[group]['text'].format(**version_data),
-##						            created_by_str = version['created_by_str'],
-##						            created_at     = version['created_at'],
-##						            created_by_id  = version['created_by_id'],
-##						            )
-##			version_data.pop('length')
-##			activity.add_to_session()
-##			new_records.append(activity)
-
-	Activity.commit()
+	if updated:
+		Activity.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return updated
 
@@ -588,6 +542,7 @@ def shot_length_changed(projectname):
 		                  'WHERE projectname="%s" '
 		                  'AND `group` = "%s"') % (projectname, group))
 	activities = [(x['created_at'],x['shot_id']) for x in activities]
+
 	new_records = []
 	for event in events:
 		code = ACTION['code'].format(**event)
@@ -702,7 +657,11 @@ def get_html(entity_type, entities, options=None):
 		ids = [x['shot_id'] for x in entities]
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		         ' created_at, data, shotname'
-		         ' FROM Activity WHERE shot_id IN (%s) AND `group`="task_status"'
+		         ' FROM Activity'
+		         ' WHERE shot_id IN (%s) '
+		         '   AND `group`="task_status"'
+		         '   AND `name` NOT LIKE "%editorial%"'
+		         '   AND `name` NOT LIKE "%animatic%"'
 		         ' ORDER BY created_at DESC') % ','.join(map(str, ids))
 		task_step = entities[0]['step']
 	else:
@@ -1083,15 +1042,15 @@ def main():
 	import qshot.sql.model as m
 	DRY_RUN = False
 	active_projects = ['olsenbanden_2017', 'knerten4', 'elias', 'solan3']
-	active_projects = ['kutoppen']
+	active_projects = ['kutoppen', 'solan3']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
 	    'take_shoot':          ['solan3'],
 	    'shot_created':        active_projects,
 	    'version_created':     active_projects,#['kongsberg_protector', 'knerten4'],
 	    'version_updated':     active_projects,#['kongsberg_protector', 'knerten4'],
-	    #'take_shoot':          [],
-	    #'shot_created':        [], #'version_created':     [],
+	    ##'take_shoot':          [],
+	    ##'shot_created':        [], #'version_created':     [],
 	    'shot_length_changed': active_projects}
 
 	result = dict((k, {}) for k in CONFIG.keys())
@@ -1105,8 +1064,6 @@ def main():
 		         result['task_status'].result['activity_count'])
 		m.Activity._replace_sessions(print_=False)
 
-	project
-	return
 	# take_shoot
 	for project in CONFIG['take_shoot']:
 		tm = time.time()
@@ -1145,20 +1102,12 @@ def main():
 		        % (project, round(time.time()-tm, 3), len(result['version_updated']))
 		m.Activity._replace_sessions(print_=False)
 
-	# shot_length_changed
-	for project in CONFIG['shot_length_changed']:
-		tm = time.time()
-		result['shot_length_changed'] = shot_length_changed(project)
-		print "shot_length_changed('%s'): %s sec - %i entries" \
-	          % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
-		tm = time.time()
-
-
-
-##	result['shot_renamed'] = shot_renamed(PROJECT)
-##	print "shot_renamed('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
-##	tm = time.time()
+##	# Dont use this yet - creates way too maby records on Solan/Knerten
+##	for project in CONFIG['shot_length_changed']:
+##		result['shot_renamed'] = shot_renamed(project)
+##		print "shot_renamed('%s'): %s sec - %i entries" \
+##			  % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
+##		tm = time.time()
 
 if __name__=='__main__':
 	#doobah = TaskStatus('kutoppen')
