@@ -442,34 +442,6 @@ class EntityPage_Gui(object):
 			self.tab_details.hide()
 		return self.tab_details
 
-	# notebranch
-	def _build_note_panel(self):
-		# TOTAL GODDAMN REFACTOR 2016-09-14
-		tm = ttm()
-		if self.page_type == 'Cut':
-			# the cut page shows notes for shots
-			config_page = self.config_page.copy()
-			config_page['page_type'] = 'Shot'
-		else:
-			config_page = self.config_page
-
-		import qshot.entities.note.note_application as note_application
-		# hacky - when on note page, pass the main app, in order to do reload and stuff
-		# maybe apps hould just be QObject and pass signals. Nooo
-		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
-		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
-		                                           parent_app = self.APP,
-		                                           parent_widget = self.widget)
-		self.note_widget = self.noteApp.build(self.widget)
-		loggers.time_build(tm, 'note widget')
-
-		if self.page_type=='Note':
-			def _onNoteUpdated(self, action, data):
-				self.GRID.injectRows([x.extract() for x in data])
-			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
-		return self.note_widget
-
-
 
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__log.debug('')
@@ -709,6 +681,30 @@ class EntityPage_Gui(object):
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
 
+def initNoteApp(self):
+	import qshot.entities.note.note_application as note_application
+	# hacky - when on note page, pass the main app, in order to do reload and stuff
+	# maybe apps hould just be QObject and pass signals. Nooo
+	#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+	noteApp = note_application.NoteGuiApp(config_page = self.config_page,
+	                                      parent_app = self.APP,
+	                                      parent_widget = self.widget)
+	return noteApp
+
+# extracted some methods for easier merge to 3.0
+def buildNotePanel(self):
+	# TOTAL GODDAMN REFACTOR 2016-09-14
+	tm = ttm()
+	if not hasattr(self, 'noteApp'):
+		self.noteApp = initNoteApp(self)
+	self.note_widget = self.noteApp.build(self.widget)
+	loggers.time_build(tm, 'note widget')
+
+	if self.page_type=='Note':
+		def _onNoteUpdated(self, action, data):
+			self.GRID.injectRows([x.extract() for x in data])
+		self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+	return self.note_widget
 
 def  buildFunkyMoviePanel(self, TAB):
 	if not hasattr(self, 'HACKSHIT_EntityTab'):
