@@ -702,10 +702,15 @@ class Application(object):
 		return qshot.lib.debug.build_wing_button(parent or self.window)
 
 	_vlc_widget = None
-	def vlc_widget(self):
-		if not self._vlc_widget:
+	_destroy_vlc = True
+	def vlc_widget(self, parent):
+		parent = self.window#.centralWidget()
+		if self._destroy_vlc:
 			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			parent = self.window.centralWidget()
+			widget = vlcgui.PlayerWidget(parent, self)
+			return widget
+		elif not self._vlc_widget:
+			import qshot.qt.mediaviewer.vlc.gui as vlcgui
 			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
 		return self._vlc_widget
 
@@ -1042,21 +1047,9 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
-	if filename=='qshot_2.6.6.jpg' \
+	if filename=='qshot_notes.png' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 700,
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.7.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(500, 557,
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.8.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(550, 668,
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.10.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(750, 500,
+		splash_pix = splash_pix.scaled(650, 500,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	#if filename=='qshot_2.6.9.jpg' \
 	#   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:

@@ -42,7 +42,6 @@ class NoteApplicationSignals(QtCore.QObject):
 
 class NoteContext(_qshot_core.Context):
 	_log = register_logger(_LOGNAME+'NoteContext')
-	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, entity, notes=None, current_note=None, app=None, force_include_notes=None):
 		self._log.important('NoteContext: %s' % entity['_STR'])
@@ -66,7 +65,7 @@ class NoteContext(_qshot_core.Context):
 		return text
 
 	def get_notes(self, closed=False):
-		self._nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
+		self._log.nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
 		notes = self.app.find_notes_by_linked_entity(self.entity_type,
 		                                             self.entity,
 		                                             force_include_notes=self._force_include_notes)
@@ -77,7 +76,7 @@ class NoteContext(_qshot_core.Context):
 
 	@property
 	def notes(self):
-		self._nag('')
+		self._log.nag2('')
 		if self._notes is None:
 			self._notes = self.get_notes(closed=True)
 			if self._force_include_notes:
@@ -142,7 +141,6 @@ class NoteContext(_qshot_core.Context):
 class NoteApplication(_qshot_core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 	_log = register_logger(_LOGNAME+'.NoteApplication')
-	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent_app=None, parent_widget=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
@@ -281,7 +279,6 @@ class NoteApplication(_qshot_core.Application):
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-##			self._nag('')
 ##			if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
@@ -528,9 +525,8 @@ class NoteGuiApp(NoteApplication):
 		# Save note/reply if required
 		if self.window.form.this_fucking_save_travesty():
 			return
-
+		self._log.debug('')
 		self.context.set_current_note(note)
-
 		if not note:
 			self.window.box.clearNoteEdit()
 		else:
@@ -541,9 +537,6 @@ class NoteGuiApp(NoteApplication):
 	             caller='', force_refresh_gui=False, notes=None):
 		self._log.debug("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
 		                    % (panel, grid, form, caller))
-		if notes and not grid:
-			raise Exception('stupid fuckmonkey')
-
 		self.window.setBusy(True)
 		if panel:
 			self._log.important('Load NotePanel - context: %s' % self.context)
@@ -551,7 +544,7 @@ class NoteGuiApp(NoteApplication):
 		if grid:
 			self._log.important('Load Grid (%i notes)' % len(notes))
 			self.window.GRID.loadNotesGrid2(notes,
-			                          self.context.current_note)
+			                                self.context.current_note)
 		if form:
 			self._log.important('Load Form: %s' % self.context._note_text())
 			self.window.form.loadNoteForm2(self.context,
@@ -588,17 +581,18 @@ class NoteGuiApp(NoteApplication):
 			super(NoteGuiApp, self).execute_command(what, args)
 
 
-	def clear_context(self):
+	def clear_context(self, refresh_gui=True):
 		# todo: Check if we need saving
-		super(NoteGuiApp, self).clear_context()
-		#self.context = None
-		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-		#       from firing set_current_note so that we end up with multiple calls
-		self.window.loadingGrid_blockSignals = True
-		self.window.GRID.CONTROLLER.clear()
-		self.window.box.clearNoteEdit(force_refresh_gui=True)
-		# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-		del(self.window.loadingGrid_blockSignals)
+		NoteApplication.clear_context(self) # super
+		if refresh_gui:
+			#self.context = None
+			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+			#       from firing set_current_note so that we end up with multiple calls
+			self.window.loadingGrid_blockSignals = True
+			self.window.GRID.CONTROLLER.clear()
+			self.window.box.clearNoteEdit(force_refresh_gui=True)
+			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+			del(self.window.loadingGrid_blockSignals)
 
 	def copy_note(self):
 		self._log.info('')
@@ -902,7 +896,7 @@ def demoWindow():
 
 		def addToc(self):
 			import qshot.qt.projexui.xtreewidget as xtreewidget
-			self.tocWidget = widget = xtreewidget.assetList('elias', cached=True)
+			self.tocWidget = widget = xtreewidget.assetList('kutoppen', cached=True)
 			widget.setMinimumWidth(150)
 			widget.setMaximumWidth(200)
 			widget.itemClicked.connect(self.onTocClicked)

@@ -63,6 +63,8 @@ from qshot.qt.QtGui import QMainWindow, QWidget, QFrame, QSlider, QHBoxLayout, Q
 ##			print("Event filtering ok", obj.objectName())
 ##		return False
 
+
+# FixMe: --qt-system-tray=0
 class PlayerWidget(QtGui.QWidget):
 	"""A simple Media Player using VLC and Qt
 	"""
@@ -73,10 +75,9 @@ class PlayerWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 		self.app = app
 		self.setWindowTitle("Media Player")
-
 		# creating a basic vlc instance
 		self.instance = vlc.Instance(['vlc',
-                                      '--plugin-path=C:\\Program Files\\VideoLAN\\VLC',
+                                      '--plugin-path='+vlc.plugin_path,
                                       '--input-repeat=999999'])
 		# creating an empty vlc media player
 		self.mediaPlayer = self.instance.media_player_new()
@@ -179,12 +180,12 @@ class PlayerWidget(QtGui.QWidget):
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
-		self.media = self.instance.media_new(filename,  '--input-repeat=999999')
+		self.media = self.instance.media_new(filename)##,  '--input-repeat=999999')
 		isinstance(self.media, vlc.Media)
 		# put the media in the media player
 		self.mediaPlayer.set_media(self.media)
 
-		self.media.add_option('--input-repeat=999999')
+##		self.media.add_option('--input-repeat=999999')
 		self.instance.vlm_set_loop(self.media.get_mrl(), True)
 
 		# parse the metadata of the file
@@ -250,6 +251,9 @@ class PlayerWidget(QtGui.QWidget):
 		else:
 			self.showFullScreen()
 			self.toggledFullScreen.emit(True)
+
+##	def destroy(self):
+##		self
 
 ##	def mousePressEvent(self, event):
 ##		print event.pos()

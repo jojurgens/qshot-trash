@@ -10,7 +10,6 @@ import qshot.projectpaths.projectpaths as prp
 import qshot.entities.note.note_sidepanel__refactor as note
 
 
-#class MovieSplitterPanel(QtGui.QWidget)
 class MoviePanel(QtGui.QWidget):
 	def __init__(self, parent, app18, noteApp18, objectName='MoviePanel'):
 		super(MoviePanel, self).__init__(parent)
@@ -82,9 +81,14 @@ class MoviePanel(QtGui.QWidget):
 		self.webView.load(entity, notes)
 		if entity:
 			movie = self.getMovie(entity)
-			self.moviePanel.openFile(movie)
+			self.vlcWidget.openFile(movie)
 		else:
-			self.moviePanel.openFile('')
+			self.vlcWidget.openFile('')
+
+	def clear(self):
+		if self.vlcWidget:
+			self.vlcWidget.openFile('')
+		self.noteApp18.clear_context(refresh_gui=False)
 
 	def getMovie(self, entity):
 		if entity['entity_type']=='Movie':

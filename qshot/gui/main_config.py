@@ -302,7 +302,7 @@ class Config(DictMixin):
 			entitylists = []
 			widgets = []
 			def recurse_children(widget):
-				if hasattr(widget, 'save_settings'):
+				if hasattr(widget, 'save_settings') or hasattr(widget, 'save_settings'):
 					widgets.append(widget)
 				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)

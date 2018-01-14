@@ -1476,6 +1476,7 @@ class Instance(_Ctype):
       - a list of strings as first parameters
       - the parameters given as the constructor parameters (must be strings)
 
+    http://www.olivieraubert.net/vlc/python-ctypes/doc/vlc.Instance-class.html
     '''
 
     def __new__(cls, *args):

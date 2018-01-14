@@ -79,7 +79,6 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def loadNotePanel2(self, context):
 		self._log.info('LOAD %s' % context)
-
 		# Check visibility state of panel. If it's been hidden because
 		# nothing was selected in main grid, we want to show it again.
 		# On the other hand, it may be hidden because user has minimized panel
@@ -253,7 +252,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		# visible. Select next in list?
 
 	def setBusy(self, state):
-		self._nag('')
+		self._log.nag('')
 		if state:
 			self.setUpdatesEnabled(False)
 			self.setCursor(Qt.BusyCursor)
@@ -344,7 +343,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		return self.show_closed_notes_checkBox.isChecked()
 
 	def _build_header(self): # gui
-		self._nag('')
+		self._log.nag('')
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
@@ -385,7 +384,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _build_editbox(self): # gui
-		self._nag('')
+		self._log.nag('')
 		self.form = note_edit.NoteFormController(self, self, self.config_page, self.NoteApp)
 		self.edit_area = self.box = self.form._form
 
@@ -446,7 +445,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _refreshClosedNotesCheckbox(self, closed_notes_count):
-		self._nag('')
+		self._log.nag('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
 			self.show_closed_notes_checkBox.setText(
@@ -459,7 +458,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __state(): pass
 
 	def toggleShowClosedNotes(self, on_off):
-		self._log.debug('')
+		self._log.nag('')
 ##		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
@@ -468,7 +467,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.reloadNotes(note_id, caller='signal_reply_saved')
 
 	def set_focus_to_grid(self):
-		self._log.debug('')
+		self._log.nag('')
 		self.GRID.CONTROLLER.VIEW.setFocus()
 
 	def _debug_info(self, detailed=True):
@@ -510,7 +509,7 @@ class NoteGrid(grid.Grid):
 
 	def loadNotesGrid2(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Called from App.set_context() ONLY"""
-		self._log.debug('')
+		self._log.info('Load %i notes in grid (current note: %i' % (len(notes), current_note['id']))
 		assert notes
 ##		if not context:
 ##			#self.CONTROLLER.clear()
@@ -535,6 +534,7 @@ class NoteGrid(grid.Grid):
 		self._afterLoad(notes, caller='NONONONONONO.grid_load')
 
 		if current_note:
+			# wh... Why are we doing both?
 			self.select_rows_by_id(ids=[current_note['id']],
 			                       emit_selection_changed=False,
 			                       highlight=False)
