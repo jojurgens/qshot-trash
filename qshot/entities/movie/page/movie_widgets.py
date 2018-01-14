@@ -1,28 +1,35 @@
 import time
+import qshot
 from qshot import Path
-import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
-from qshot.qt.widgets.stateful import StatefulSplitter
+import qshot.icons2 as qicons
+from qshot.qt.widgets.stateful import StatefulSplitter2
+import qshot.config_tasks as config_tasks
 from qshot.qt.mediaviewer.vlc import gui
 import qshot.projectpaths.projectpaths as prp
+import qshot.entities.note.note_sidepanel__refactor as note
 
 
 #class MovieSplitterPanel(QtGui.QWidget)
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent=None, APP=None, objectName='MoviePanel'):
+	def __init__(self, parent, app18, noteApp18, objectName='MoviePanel'):
 		super(MoviePanel, self).__init__(parent)
+		assert parent is not None
 		self.setObjectName(objectName)
-		self.APP = APP
+		self.app18 = qshot.connect_to_app(self, app18)
+		#self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+
 		tm = time.time()
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
 
-		self.splitter = StatefulSplitter(self, self.objectName()+'-splitter')
+		self.splitter = StatefulSplitter2(self, self.objectName()+'-splitter1',
+		                                  initialSize = [None, 200])
 		self.splitter.setOrientation(Qt.Vertical)
 		mainLayout.addWidget(self.splitter)
 
-		self.moviePanel = APP.vlc_widget()
-		self.webView = MovieView(self)
+		self.moviePanel = app18.vlc_widget()
+		self.webView = GigaPanel(self, noteApp18)
 		self.splitter.addWidget(self.moviePanel)
 		self.splitter.addWidget(self.webView)
 		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
@@ -58,6 +65,43 @@ class MoviePanel(QtGui.QWidget):
 			                          step=entity['version_latest']['step'])
 			return ppaths.movie_shot
 
+class GigaPanel(QtGui.QWidget):
+	def __init__(self, parent, noteApp18):
+		super(GigaPanel, self).__init__(parent)
+		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+
+		# Pass the NoteApp to NewNoteBox, NOT the main app18!
+		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
+		#self.newNoteWidget.setStyleSheet('background:pink')
+		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
+		self.newNoteWidget.saveBitch.connect(self.saveNote)
+		#self.newNoteWidget._defaultHeight = None
+
+		self.webView = MovieView(self)
+
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.addWidget(self.newNoteWidget)
+		self.mainLayout.addWidget(self.webView)
+
+	def load(self, entity, notes=None):
+		self._current = (entity, notes)
+		self.newNoteWidget.reset()
+		self.newNoteWidget.fillStepCombo(entity)
+		tm = time.time()
+		self.webView.load(entity, notes)
+		print 'Load panel:', round(time.time()-tm, 3)
+	def saveNote(self):
+		data = {'author':    qshot.LoggedInUser.name.capitalize(),
+		        'link_type': self.noteApp18.context.entity_type,
+		        'link_ids':  self.noteApp18.context['id'],
+		        'subject':   self.newNoteWidget.f_subject.text(),
+		        'content':   self.newNoteWidget.f_content.toPlainText(),
+		        'step':      self.newNoteWidget.nb2_stepCombo.get_value()
+		        }
+		self.noteApp18.SAVE(**data)
+		self.load(self._current[0], self.noteApp18.context.notes)
+
+
 class MovieView(QtWebKit.QWebView):
 	def __init__(self, parent=None, config_page=None):
 		super(MovieView, self).__init__(parent)
@@ -68,7 +112,6 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-
 
 	def load(self, entity, notes=None):
 		if not entity:
@@ -81,18 +124,22 @@ class MovieView(QtWebKit.QWebView):
 				notes = [x for x in notes if not x['closed']]
 				closed = [x for x in notes if x['closed']]
 				if notes:
-					#note_html = ['<div style="font-size:14px;'
-					#             'font-weight:bold; margin-bottom:5px">Notes:</div>']
 					for note in notes:
-						icon = {'sticky': qicons.qshot.sticky.url,
-						        'comment': qicons.qshot.info.url,
-						        'todo': qicons.qshot.todo.url}
-						subject = (note['subject'] or note['content'][:100]).encode('ascii', 'xmlcharrefreplace')
-						note_html.append(('<img src="{icon}"> <font color=lightgreen><b>{subject}</b>'
+##						typeIcon = {'sticky': qicons.qshot.sticky.url,
+##						            'comment': qicons.qshot.info.url,
+##						            'todo': qicons.qshot.todo.url}
+						stepConfig = config_tasks.STEPS.get(note['step'])
+						if stepConfig and stepConfig.icon:
+							icon = '<IMG SRC="%s">' % stepConfig.icon.url
+						else:
+							icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+
+						note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
 							              ' </font><font color=lightgrey>{author} ({date}) </font>')
-							             .format(icon = icon[note['type']],
-							                     subject = subject,
-							                     author = note['author'] or 'Unknown',
+							             .format(icon = icon,
+							                     subject = ((note['subject'] or note['content'][:100])\
+						                                    .encode('ascii', 'xmlcharrefreplace')),
+						                         author = note['author'] or 'Unknown',
 							                     date = note['created_at'].strftime('%b %d')))
 					if closed:
 						note_html.append('%i closed notes' % len(closed))

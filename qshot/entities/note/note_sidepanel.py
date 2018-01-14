@@ -310,8 +310,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.widgets['edit_area'] = self.edit_area
 
-		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new2=True))
+		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
+		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName(self.name+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
