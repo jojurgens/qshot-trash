@@ -501,7 +501,9 @@ class NoteGuiApp(NoteApplication):
 		if (refresh_gui or force_refresh_gui) and self.window:
 			tm = time.time()
 
-			notes = self.context._open_notes if show_closed else self.context.notes
+			notes = self.context.notes if show_closed else self.context._open_notes
+			self._log.debug('$Found %i notes to show in gui. Showing closed notes: %s'
+			              % (len(notes), show_closed)) # debug log helper
 			if notes:
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
