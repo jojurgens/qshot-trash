@@ -3,7 +3,7 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
-from qshot.qt.widgets.stateful import StatefulSplitter2
+from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.config_tasks as config_tasks
 from qshot.qt.mediaviewer.vlc import gui
 import qshot.projectpaths.projectpaths as prp
@@ -15,34 +15,53 @@ class MoviePanel(QtGui.QWidget):
 	def __init__(self, parent, app18, noteApp18, objectName='MoviePanel'):
 		super(MoviePanel, self).__init__(parent)
 		assert parent is not None
+		self._shown = False
+		tm = time.time()
 		self.setObjectName(objectName)
 		self.app18 = qshot.connect_to_app(self, app18)
-		#self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+		self._vlcHeight = self.settings().get('vlcHeight', 200)
 
-		tm = time.time()
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
+		self.setContentsMargins(0, 0, 0, 0)
+		mainLayout.setContentsMargins(0, 0, 0, 0)
 
-		self.splitter = StatefulSplitter2(self, self.objectName()+'-splitter1',
-		                                  initialSize = [None, 200])
+		self.splitter = _SplitterWithCustomHandle(self)
 		self.splitter.setOrientation(Qt.Vertical)
 		mainLayout.addWidget(self.splitter)
 
-		self.moviePanel = app18.vlc_widget()
+		self.vlcWidget = app18.vlc_widget(self)
 		self.webView = GigaPanel(self, noteApp18)
-		self.splitter.addWidget(self.moviePanel)
+		self.splitter.addWidget(self.vlcWidget)
 		self.splitter.addWidget(self.webView)
 		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
 
 	def showEvent(self, event):
-		if self.moviePanel not in self.splitter.children():
-			self.splitter.insertWidget(0, self.moviePanel)
+		if self.app18._destroy_vlc:
+			if self.vlcWidget is None:
+				self.vlcWidget = self.app18.vlc_widget(self)
+				self.splitter.insertWidget(0, self.vlcWidget)
+		elif self.vlcWidget not in self.splitter.children():
+			self.splitter.insertWidget(0, self.vlcWidget)
+
+		if not self._shown:
+			height = self.height()
+			if self._vlcHeight > height:
+				self._vlcHeight = height - 150
+			self.splitter.setSizes([self._vlcHeight,
+			                        height-self._vlcHeight])
 		super(MoviePanel, self).showEvent(event)
 
 	def hideEvent(self, event):
-		if self.moviePanel in self.splitter.children():
-			self.moviePanel.openFile('')
+		self._vlcHeight = self.vlcWidget.height()
+		if self.app18._destroy_vlc and self.vlcWidget:
+			self.destroyVlcWidget()
+		elif self.vlcWidget in self.splitter.children():
+			self.vlcWidget.openFile('')
+			self.vlcWidget.hide()
 		super(MoviePanel, self).hideEvent(event)
+
 
 	def load(self, entity, notes=None):
 		if entity and isinstance(entity, (list,tuple)):
@@ -64,6 +83,19 @@ class MoviePanel(QtGui.QWidget):
 			                          entity['code'][:13], # ok
 			                          step=entity['version_latest']['step'])
 			return ppaths.movie_shot
+
+	def save_settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		if self.vlcWidget:
+			self._vlcHeight = self.vlcWidget.height()
+		data = {'vlcHeight': self._vlcHeight}
+		qsettings.setValue('widgets///'+self.objectName(), data)
+		return qsettings, data
+
+	def settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self.objectName(), {})
+
 
 class GigaPanel(QtGui.QWidget):
 	def __init__(self, parent, noteApp18):

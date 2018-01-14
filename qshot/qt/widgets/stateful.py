@@ -103,7 +103,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		super(SplitterHandle, self).mouseDoubleClickEvent(event)
 		splitter = self.splitter()
 		index = splitter.indexOf(self)
-		splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
+		splitter.doubleClicked.emit(SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
 
 	def setPaintaDoodle(self, color=None, default=False):
 		palette = self.palette()
@@ -123,7 +123,11 @@ class SplitterHandle(QtGui.QSplitterHandle):
 ##import qshot.qt.projexui
 ##from projexui.widgets.xsplitter import XSplitter, XSplitter
 
-class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
+class _SplitterWithCustomHandle(QtGui.QSplitter):
+	def createHandle(self):
+		return SplitterHandle(self.orientation(), self)
+
+class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
@@ -134,9 +138,6 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-
-##	def createHandle(self):
-##		return SplitterHandle(self.orientation(), self)
 
 	def showEvent(self, event):
 		if self._strethFactor:
@@ -154,6 +155,55 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 ##					prinxt 'StatefulSplitter: collapse failed'
 	def _settings_get(self):
 		return super(StatefulSplitter, self)._settings_get()
+
+
+# Used by movie_widgets, buit doesnt work properly:
+##class StatefulSplitter2(StatefulSplitter):
+##	"""Trying to improve setting initial size"""
+##	#__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##	_lazyInit = True
+##
+##	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
+##                 initialSize=None, config_page=None, collapse=False):
+##		self._strethFactor = stretchFactor
+##		self._initialSize = initialSize
+##		self._collapse = collapse
+##		QtGui.QSplitter.__init__(self, parent)
+##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+##
+##	def createHandle(self):
+##		return SplitterHandle(self.orientation(), self)
+##
+##	def showEvent(self, event):
+##		# FixMe: restoring state is problematic if window was larger at the time
+##		# state was saved than it is now.
+##		if not self._settingsApplied and not self.hasState() and self._initialSize:
+##			# this currently only works with 2 splitter children
+##			a, b = self._initialSize
+##			if a and not b:
+##				b = self.height()-a
+##			elif b and not a:
+##				a = self.height()-b
+##			if a > self.height()-50:
+##				a = self.height() - 100
+##			self.setSizes([a, b])
+##		elif self._strethFactor:
+##			for factor in self._strethFactor:
+##				self.setStretchFactor(*factor)
+##		use_saved_settings = self._settings_apply()
+##		super(StatefulSplitter, self).showEvent(event)
+##
+##	##	if self._collapse and not use_saved_settings:
+##	##		if self.orientation()==QtCore.Qt.Horizontal:
+##	##			try:
+##	##				state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
+##	##				self.restoreState(state_horizontal)
+##	##			except:
+##	##				prinxt 'StatefulSplitter: collapse failed'
+##
+##	def _settings_get(self):
+##		return super(StatefulSplitter, self)._settings_get()
+
 
 
 class StatefulFrame(QtGui.QFrame, StatefulWidget):
