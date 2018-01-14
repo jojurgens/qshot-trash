@@ -323,14 +323,6 @@ class NoteApplication(_qshot_core.Application):
 		return self.context.current_note
 
 
-	def create_note(self, data, callback=None, error_callback=None):
-		self._log.debug('')
-		# should use context for this maybe?
-		import qshot.api.note as api_note
-		note = api_note.create(**data)
-		return note
-
-
 	def play(self):
 		note = self.context.current_note
 		if note.get('assetfiles'):
@@ -356,7 +348,6 @@ class NoteApplication(_qshot_core.Application):
 		                             error_callback = error_callback,
 		                             comment = comment)
 		return mailer
-
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
 	self._log.info('')
@@ -497,16 +488,8 @@ class NoteGuiApp(NoteApplication):
 		# TODO: Select correct row after toggling showing closed notes
 		if (refresh_gui or force_refresh_gui) and self.window:
 			tm = time.time()
-##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
-##			if self.context._notes:  self.context.current_note = self.context._notes[0]
-##			closed_notes_count = 0
-			if show_closed:
-				notes = self.context.notes
-			else:
-##				notes = [x for x in self.context.notes if not x['closed']]
-				notes = self.context._open_notes
-##				closed_notes_count = len(self.context._closed_notes)
 
+			notes = self.context._open_notes if show_closed else self.context.notes
 			if notes:
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
@@ -527,13 +510,6 @@ class NoteGuiApp(NoteApplication):
 
 
 	def set_current_note(self, note):
-		""" FUCK YOU# ehhh...
-		# Super calls self.context.set_current_note(note)
-		# Maybe this is too complicated, having separate gui and controller methods
-		reload(note_scratch)
-		note_scratch.APP_gui_set_current_note(self, note)
-
-		super(NoteGuiApp, self).set_current_note(note)"""
 		# Save note/reply if required
 		if self.window.form.this_fucking_save_travesty():
 			return
@@ -543,18 +519,7 @@ class NoteGuiApp(NoteApplication):
 		if not note:
 			self.window.box.clearNoteEdit()
 		else:
-			#self.window.box.load_note_in_form(note)
 			self.load_gui(form=True, caller='set_current_note')
-		"""
-		if self.window.box.hasUnsaved Changes():
-			self.window.box.save_note(set_focus_to_grid=False, refresh_context=False) # crea2ting_new?
-
-		super(NoteGuiApp, self).set_current_note(note)
-		if not note:
-			self.window.box.clearNoteEdit()
-		else:
-			self.window.box.load_note_in_form(note)
-		"""
 
 
 	def load_gui(self, panel=False, grid=False, form=False,
@@ -662,26 +627,16 @@ class NoteGuiApp(NoteApplication):
 
 		data = dict((k,data[k]) for k in ('subject','content','status','step','type') if k in data)
 		linked = self.context.entity
-		#data[linked['entity_type'].lower()+'s'] = [linked] # context!
-
 
 		note = self.SAVE(id=None,
 		                 link_type=linked['entity_type'],
 		                 link_ids=[self.context.entity['id']],
 		                 auto_create_tasks = True, **data)
-		# linked_entity, data, step, callback=None, error_callback
-		#note = self.create_note(data)
-
-		#form.JUST_SHUT_THE_FUCK_UP = True
-		#form._reload_grid_after_save(creating_new=True, note=note, step=note.step)
-		#form.JUST_SHUT_THE_FUCK_UP = False
 
 		if attachments:
 			for att in attachments:
 				path = att[-1]['thumbnail_source']
 				form._on_received_drop(path)
-
-		#form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 
 	def restart_app(self):

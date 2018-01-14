@@ -483,6 +483,16 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1920x1160',
 		               lambda x: parent.resize_window(1920, 1160))
 
+# old command used for debugging db reconnecting
+##			def dbErrorCommand():
+##				from qshot.sql.model import Shot
+##				shot = Shot(code=[1,2,3])
+##				shot.add_to_session()
+##				shot.commit(auto_reconnect=False)
+##
+##			reconnect = button(qicons.actions.link_break.QIcon,
+##				               'Reconnect to Database', dbErrorCommand)
+##			buttonLayout.addWidget(reconnect)
 
 		def angelsQuickFix():
 			import qshot.gui.pages.details_scratch

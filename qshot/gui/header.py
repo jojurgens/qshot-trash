@@ -293,17 +293,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
-			def dbErrorCommand():
-				from qshot.sql.model import Shot
-				shot = Shot(code=[1,2,3])
-				shot.add_to_session()
-				shot.commit(auto_reconnect=False)
-
-			reconnect = button(qicons.actions.link_break.QIcon,
-				               'Reconnect to Database', dbErrorCommand)
-			buttonLayout.addWidget(reconnect)
-
-
 		if SHOW_RESTARTBUTT:
 			restartButtn = setup_restart_button(self.parent(), self.APP)
 			buttonLayout.addWidget(restartButtn)

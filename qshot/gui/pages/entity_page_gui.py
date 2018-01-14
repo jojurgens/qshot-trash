@@ -190,15 +190,7 @@ class EntityPage_Gui(object):
 			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
-		if not hasattr(self, 'HACKSHIT_EntityTab'):
-			if config_projects.show_movie(self.page_type, config.get('projectname')):
-				#if self.page_type != 'Task':
-				from qshot.entities.movie.page.movie_widgets import MoviePanel
-				self.movie_view = MoviePanel(self.widget, self.APP,
-			                                 self.objectName()+'/MoviePanel')
-				TAB.addTab(self.movie_view,
-			               qicons.apps.quicktime_grey.getQIcon(),
-			               'Movie/Info')
+		buildFunkyMoviePanel(self, TAB)
 
 		if config['page_type']=='Candidate':
 			import qshot.entities.candidate.form.candidate_form as form
@@ -716,3 +708,17 @@ class EntityPage_Gui(object):
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
+
+
+def  buildFunkyMoviePanel(self, TAB):
+	if not hasattr(self, 'HACKSHIT_EntityTab'):
+		if config_projects.show_movie(self.page_type, self.config_page.get('projectname')):
+			# Needs testing: Each page has a NoteApp belonging to the Notepanel
+			# This is used by the InfoPanel as well. We also have a NoteApp
+			# on the main App
+			from qshot.entities.movie.page.movie_widgets import MoviePanel
+			self.movie_view = MoviePanel(self.widget, self.APP, self.noteApp,
+				                         self.objectName()+'/MoviePanel')
+			TAB.addTab(self.movie_view,
+				       qicons.apps.quicktime_grey.getQIcon(),
+				       'Movie/Info')

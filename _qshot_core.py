@@ -705,7 +705,8 @@ class Application(object):
 	def vlc_widget(self):
 		if not self._vlc_widget:
 			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			self.__class__._vlc_widget = vlcgui.PlayerWidget(self.window, self)
+			parent = self.window.centralWidget()
+			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
 		return self._vlc_widget
 
 # notebranch

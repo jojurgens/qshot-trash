@@ -196,7 +196,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.editing_something = None
 		self.reply_boxes = []
 		self.DICT = self.__dict__
-		##self.JUST_SHUT_THE_FUCK_UP = False
 
 		self.build()
 		self._emailer = Emailer(self)
@@ -584,6 +583,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __create(): pass
 
 	def add_note(self):
+		"""Call ``set_create_note_mode()`` in order to set visibility and enabled
+		state of various widgets, fill the combos, and a bunch more."""
 		self._log.info('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 
@@ -634,9 +635,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          ##set_focus_to_new_note = True,
 		          caller = ''):
 		self._log.info('save'+'Note called by %s' % caller)
-		##self.JUST_SHUT_THE_FUCK_UP = True
-##		data = {'type': type,
-##				'step': step}
 
 		gui = self.gui
 
@@ -719,15 +717,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			    (note.id, 'author', note.author)])
 ##			return
 
-		self.set_create_note_mode(False, 'NoteEditArea.save_note', hide_reply_boxes=True)
+		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)
 
 		if creating_new_note:
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self._after_save_new_note(note)
 		else:
 			self.DADDY.set_focus_to_grid()
-
-		##self.JUST_SHUT_THE_FUCK_UP = False
 
 
 	def _after_save_new_note(self, note):
@@ -743,22 +739,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.NoteApp.context.set_current_note(current_notes[i])
 				break
 		else:
-			raise Exception('skjskdjskjd')
+			raise Exception('Is this ever reached? 2018-01-14')
 
-# Dec 2, 2015
-##		if self.is_note_page or self.config_page['page_type']=='Note':
-##		 reload notes in main grid
-##		self.DADDY.GRID.reload()
-##		self.signal_note_saved.emit([note.id], '_reload_grid_after_save')
-##	else:
-##			 reload notes sin Note Panel's grid
-##			if self.config_page['page_type']=='Note':
-##				self.signal_request_parentgrid_reload.emit(note.id)
-##			else:
 		self.DADDY.newNoteBox.reset()
-		#self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
-##		if not self.JUST_SHUT_THE_FUCK_UP:
-##			self.DADDY.GRID.select_rows_by_id([note.id])
 
 		if not note.step:
 			self._highlightStepNotSet(note)
@@ -769,10 +752,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
-
-		# no need, this is done when self.DADDY.GRID.load_notes selects
-		# a note and signal is emitted:
-		##self.load_note_in_form(note.extract())
 
 	def _highlightStepNotSet(self, note):
 		self._log.debug('')

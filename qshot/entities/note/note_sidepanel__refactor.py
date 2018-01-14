@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import CSS
@@ -47,11 +47,10 @@ class NewNoteBox(QtGui.QFrame):
 		lay.setContentsMargins(0,0,0,0)
 ##		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
 ##		                  QtGui.QSizePolicy.Minimum)
-		self.setEditingDisabled('__init__')
+		self.setEditingDisabled('build')
 
 ##		self.f_subject.setStyleSheet(note_init.INPUT_WIDGETS_STYLE)
 ##		self.f_content.setStyleSheet(note_init.INPUT_WIDGETS_STYLE)
-
 
 	def reset(self, enable=False, caller=None):
 		self.log.debug2('caller=%s'%caller)
@@ -61,12 +60,12 @@ class NewNoteBox(QtGui.QFrame):
 
 		context = self.notePanel.context
 		enable = enable or (context is not None and context.entity is not None)
-
 		self.f_subject.setText('')
 		self.f_subject._currentValue = ''
 		self.f_subject.setEnabled(True if enable else False)
 		self.f_subject.setPlaceholderText(['','Write Note...'][enable])
 		self.f_subject.setStyleSheet('')
+
 
 		self.f_content.hide()
 		self.f_content.setPlainText('')
