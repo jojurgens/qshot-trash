@@ -100,7 +100,7 @@ if 1:
 		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)
 
-		if self.movie_view and self.movie_view.isVisible():
+		if self.infoPanel and self.infoPanel.isVisible():
 			self._loadManager.loadMoviePanel(sourcedata)
 
 

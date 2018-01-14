@@ -122,17 +122,19 @@ class LoadManager(object):
 			self.__log.debug('Clear NoteApp context')
 			self.page.noteApp.clear_context()
 
-
 	def loadCutInfo(self, sourcedata):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
 
 	def loadMoviePanel(self, sourcedata):
-		if hasattr(self.page, 'noteApp') and sourcedata:
-			self.page.noteApp.set_context(sourcedata)
-			notes = self.page.noteApp.context.notes
+		if sourcedata is None:
+			self.page.infoPanel.clear()
 		else:
-			notes = []
-		self.page.movie_view.load(sourcedata, notes)
+			if hasattr(self.page, 'noteApp') and sourcedata:
+				self.page.noteApp.set_context(sourcedata, refresh_gui=False)
+				notes = self.page.noteApp.context.notes
+			else:
+				notes = []
+			self.page.infoPanel.load(sourcedata, notes)
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
@@ -359,7 +361,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _onSwitchTabsRight(self, tabnum):
 		activeTab = self.sidebar_right_tabwidget.currentWidget()
 		selected = self.get_selected_entities(quiet=True)
-		if activeTab.__class__.__name__ == 'NoteWidget':
+		className = activeTab.__class__.__name__
+		if className == 'NoteWidget':
 			if selected:
 				# stupid ugly hack shit
 				self._loadManager.loadNotes(selected[0])
@@ -367,6 +370,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.noteApp.clear_context()
 				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
 			#self.note_widget.headerWidget.titleLabel.show()
+		elif className=='MoviePanel':
+			if selected:
+				self._loadManager.loadMoviePanel(selected[0])
+			else:
+				activeTab.clear()
 		elif activeTab.__class__.__name__=='DetailsForm':
 			self
 		else:
