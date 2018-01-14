@@ -332,7 +332,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		cntx = self.NoteApp.context
 
 		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = get_link_type(entity)
+		link_type = cntx.get_link_type(entity)
 
 		steps = config_tasks.get_steps3(link_type, projectname)
 ##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
@@ -868,18 +868,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
-
-def get_link_type(entity):
-	entity_type = entity['entity_type']
-	if entity_type in ('Cut', 'Version'):
-		step_type = 'Shot'
-	elif entity_type == 'Note':
-		step_type = entity['linked_entity_type']
-	elif entity_type in ('Task', 'Assetfile'):
-		step_type = entity['link_type']
-	else:
-		step_type = entity['entity_type']
-	return step_type
 
 
 

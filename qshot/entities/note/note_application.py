@@ -124,6 +124,21 @@ class NoteContext(_qshot_core.Context):
 		return 'None'
 
 
+	def get_link_type(self, entity=None):
+		entity = entity or self.entity
+		assert entity is self.entity # fixme: would we ever want to pass entity as argument?
+		entity_type = self.entity['entity_type']
+		if entity_type in ('Cut', 'Version'):
+			linktype = 'Shot'
+		elif entity_type == 'Note':
+			linktype = entity['linked_entity_type']
+		elif entity_type in ('Task', 'Assetfile'):
+			linktype = entity['link_type']
+		else:
+			linktype = entity['entity_type']
+		return linktype
+
+
 class NoteApplication(_qshot_core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 	_log = register_logger(_LOGNAME+'.NoteApplication')
