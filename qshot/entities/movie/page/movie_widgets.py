@@ -62,6 +62,18 @@ class MoviePanel(QtGui.QWidget):
 			self.vlcWidget.hide()
 		super(MoviePanel, self).hideEvent(event)
 
+	def destroyVlcWidget(self):
+		"""
+		Delete the Vlc widget. We do this each time the parent widget is
+		hidden, since it messes with the preview when hovering over the Qshot
+		icon in Windows TaskBar"""
+		# Oh lordie Lord, I hope this works...
+		print 'DESTROYED', self.vlcWidget.mediaPlayer
+		self.vlcWidget.hide()
+		self.vlcWidget.mediaPlayer.release()
+		self.vlcWidget.deleteLater()
+		self.vlcWidget =  None
+
 
 	def load(self, entity, notes=None):
 		if entity and isinstance(entity, (list,tuple)):
