@@ -579,7 +579,16 @@ class NoteGuiApp(NoteApplication):
 		# todo: Check if we need saving
 		NoteApplication.clear_context(self) # super
 		if refresh_gui:
+			# NO you twat, there's still an entity that we want to be able
+			#to write notes on, so don't clear whole thing
 			self.window.clearWholeShit()
+##			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+##			#       from firing set_current_note so that we end up with multiple calls
+##			self.window.loadingGrid_blockSignals = True
+##			self.window.GRID.CONTROLLER.clear()
+##			self.window.box.clearNoteEdit(force_refresh_gui=True)
+##			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+##			del(self.window.loadingGrid_blockSignals)
 
 	def copy_note(self):
 		self._log.info('')
