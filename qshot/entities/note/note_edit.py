@@ -300,6 +300,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
 			_debugWidget(self, self.NoteApp)
+		else:
+			gui.scrollArea.hide() # debug box
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):

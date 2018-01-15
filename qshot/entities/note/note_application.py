@@ -509,7 +509,7 @@ class NoteGuiApp(NoteApplication):
 				              form=True, caller='set_context')
 			else:
 				self.window.clearWholeShit(caller='set_current_note')
-
+			self.window.headerWidget.setText(self.context.entity_type, self.context.entity) # setEntity
 			self.window._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
 		return self.context

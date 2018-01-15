@@ -272,15 +272,14 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
-		print 'keyPressEvent'
 		if event.type() == QtCore.QEvent.KeyPress \
 		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			print 'ENTER'
 			self.enterKeyPressed.emit()
 		super(NewNoteLineEdit, self).keyPressEvent(event)
 
 	def editingFinished(self, *x):
 		super(NewNoteLineEdit, self).editingFinished(*x)
+
 	def returnPressed(self, *x):
 		super(NewNoteLineEdit, self).returnPressed(*x)
 
