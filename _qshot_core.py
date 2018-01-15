@@ -1096,13 +1096,11 @@ class ErrorLogger(object):
 			raise RuntimeError('Rollbar already inited')
 		import qshot
 		try:
-			version = __version__
-
 			if qshot.ROOT_EXTERNAL not in sys.path:
 				sys.path.append(qshot.ROOT_EXTERNAL)
 
 			import rollbar
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__.split('-')[0])
 			cls._rollbar = rollbar
 		except Exception as err:
 			print repr(err)
@@ -1175,7 +1173,8 @@ class ErrorLogger(object):
 				extra_data.pop(k,'')
 			extra_data['qshot_version'] = extra_data.pop('qshot_version_details')
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
-		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		instance = self.rollbar
+		instance.report_exc_info(exc_info, extra_data=extra_data)
 
 
 	def report_rollbar_message(self, message, level='debug', extra_data=None,

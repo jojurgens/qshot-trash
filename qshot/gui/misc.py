@@ -516,7 +516,7 @@ class DebugMenu(QtGui.QMenu):
 		raise OverflowError('Oh my GODD3!')
 
 	def reportException(self):
-		self.APP.report_exception((qshot.FUCK_THIS_SHIT, 'fittehelvete'))
+		self.APP.report_exception((qshot.DebugError, 'Faen!'))
 
 	def showStackTrace(self):
 		try:
