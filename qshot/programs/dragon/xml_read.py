@@ -204,19 +204,25 @@ def _extract_camera(data):
     if isinstance(captureSource, dict):
         # quick hack
         captureSource = captureSource['captureSource']
-    # copy relevant camera info. If there is more than one exposure, use the
+    # Copy relevant camera info. If there is more than one exposure, use the
     # first one if 2; second one if 3 or more
     exposure = data['X1']
+    # FixMe: Need to decide better which take to grab f-stop from
     if 'X3' in data:
-        exposure = data['X2']
-    elif 'X3' in data:
-        exposure = data['X3']
+        if 'X2' in data:  
+            exposure = data['X2']  
+        else: 
+            # This bug has been there all the time, but only showed up after 
+            # this function has been run for 3 years on 5600 takes on Solan 2, 
+            # Hakkebakke and Solan 3 (q016-0_s027-0_Take_anim1-t1). 
+            # At least it's fixed now...
+            exposure = data['X1']
 
 ##    for exposure in [v for k,v in data.items() if k.startswith('X')]:
 ##        for cam in exposure['cameraSettings']:
 
     try:
-        # This failed on solan3 when extractig xsheets
+        # This failed on solan3 when extracting xsheets
         # captureSource = 'Live! Cam Chat HD VF0790'
         camera = [x for x in exposure['cameraSettings'] \
                   if x['camera']==captureSource][0]
