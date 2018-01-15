@@ -25,7 +25,7 @@ if 'maya' not in sys.executable:
 FASTWALK = True
 
 import qshot
-from qshot import Path 
+from qshot import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
@@ -62,10 +62,6 @@ def _timing(func):
 
 PRINT(__file__    , flush=False)
 PRINT(sys.argv[1:], flush=True)
-
-def _debug_raise(message):
-	raise DeprecationWarning(message)
-	warnings.warn(message)
 
 #@_timing
 def CODE(projectname, step, shotname, path):

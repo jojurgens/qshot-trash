@@ -116,7 +116,7 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 				    lambda x: self.DADDY.sidebar_filters_changed.emit())
 
 	def _addItems2017(self):
-		raise qshot.DebugError('bah')
+		qshot.raise_debug_exception('bah')
 
 
 class SideBar(sidebar.SideBar):

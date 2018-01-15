@@ -327,9 +327,9 @@ def set_value(entity_type, ids, column, value, return_type, _secret_arg=None):
 	_log.info(u"entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 
 	if entity_type=='Version' and column=='errors':
-		raise qshot.DebugError('_errors') # fuckit
+		qshot.raise_debug_exception('_errors') # fuckit
 	if _secret_arg != '3jkedjeie':
-		raise qshot.DebugError('api.request.select called') # breakpoint 2016-03-12
+		qshot.raise_debug_exception('api.request.select called') # breakpoint 2016-03-12
 
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')

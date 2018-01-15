@@ -166,6 +166,10 @@ def fuckface(func):
 		return res
 	return goddamn_idiot
 
+def raise_debug_exception(message):
+	if _DIE_ON_ALL:
+		raise DebugError(message)
+
 def get_rollbar():
 	import qshot.core
 	return qshot.core.ErrorLogger.rollbar

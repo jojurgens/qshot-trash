@@ -62,24 +62,18 @@ def add_master_version_to_shot(entities,
 			if 1:
 				if 1:
 					if inject_thumbnail:
-						raise qshot.DebugError('inject_thumbnail')
+						qshot.raise_debug_exception('inject_thumbnail')
 
 					# Careful with argument order; ShotList.fetch_master_versions is different
 					if 'ShotList.fetch_master_versions' not in caller\
 					   and caller not in ('_loadVersions','maintenance.sequence_thumbnail',
 					                      'export_shots_to_mov2'):
-						raise qshot.DebugError('add_master_version_to_shot')
+						qshot.raise_debug_exception('add_master_version_to_shot')
 					caller += 'reader_new.add_master_version_to_shot >'
-
-					if isinstance(step, basestring) and '{' in step:
-						raise qshot.ArgumentError('This is NOT supposed to happen any longer')
-
-					if isinstance(step, dict):
-						raise qshot.ArgumentError('This is NOT supposed to happen any longer')
 
 					if not entities:
 						#return []
-						raise qshot.DebugError('entities=[]')
+						raise qshot.raise_debug_exception('entities=[]')
 
 	# --------------------------------------------------------------------------
 
