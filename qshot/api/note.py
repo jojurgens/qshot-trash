@@ -76,8 +76,8 @@ def create_note( subject        = '',
 	if assets and shots:
 		raise qshot.SchemaError('Cannot link to assets and shots at the same time')
 	if takes: raise NotImplementedError('tasks cant be linked to takes')
-	if versions: raise NotImplementedError('tasks cant be linked to versions')
-	if assetfiles: raise NotImplementedError('tasks cant be linked to gallery items')
+	##if versions: raise NotImplementedError('tasks cant be linked to versions')
+	##if assetfiles: raise NotImplementedError('tasks cant be linked to gallery items')
 
 	if not subject and not content:
 		# gui should already have checked for this - I think
@@ -110,7 +110,7 @@ def create_note( subject        = '',
 	    shots      = base.resolve_entities('Shot',      shots,      project),
 	    #takes      = base.resolve_entities('Take',      takes,      project),
 	    #versions   = base.resolve_entities('Version',   versions,   project),
-	    #assetfiles = base.resolve_entities('Assetfile', assetfiles, project)
+	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project)
 	)
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	linked = dict((k,v) for k,v in linked.items() if v)
@@ -125,7 +125,7 @@ def create_note( subject        = '',
 	# parent shot or asset as well.
 	#    TODO: Should probably be a model validator
 	#    TODO: Comnfig for what types Task can be linked to *or just use schema?)
-	link_attrs = ['assets','sequences','shots']
+	link_attrs = ['assets','sequences','shots','assetfiles','versions']
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
 	   and not any([linked.get(x) for x in link_attrs]):
 		linked = _get_linked_entity_from_tasks(tasks, linked)

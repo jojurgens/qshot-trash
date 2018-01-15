@@ -508,6 +508,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	_log = register_logger(_LOGNAME+'.ThumbnailButton')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
+	_nag2 = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)

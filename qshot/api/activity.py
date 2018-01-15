@@ -658,11 +658,11 @@ def get_html(entity_type, entities, options=None):
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		         ' created_at, data, shotname'
 		         ' FROM Activity'
-		         ' WHERE shot_id IN (%s) '
+		         ' WHERE shot_id IN ({0}) '
 		         '   AND `group`="task_status"'
 		         '   AND `name` NOT LIKE "%editorial%"'
 		         '   AND `name` NOT LIKE "%animatic%"'
-		         ' ORDER BY created_at DESC') % ','.join(map(str, ids))
+		         ' ORDER BY created_at DESC').format(','.join(map(str, ids)))
 		task_step = entities[0]['step']
 	else:
 		ids = [x['id'] for x in entities]

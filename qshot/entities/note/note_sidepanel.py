@@ -268,10 +268,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		# FixMe: Move this dowenstairs
 		self._log.debug('$No notes - clear grid and form')
 		self.loadingGrid_blockSignals = True
-		self.box._hideAttachmentPreviews()
 		self.GRID.CONTROLLER.clear()
 		self.box.clearNoteEdit(force_refresh_gui=True, caller='clearWholeShit')
 		self.headerWidget.setText('','')
+		self.box._hideAttachmentPreviews()
 		del(self.loadingGrid_blockSignals)
 
 	def __build(): pass
@@ -441,8 +441,6 @@ class NoteWidget(note_widgets._NoteWidget):
 			# multiselection is allowed on the the Note page. Display the last
 			# selected note, since usually the user will be dragging downwards
 			note = rows[-1].sourcedata
-##		else:
-##			self.clear-Notes('PANEL__after_paren t_grid_selection_changed') #  breakpoint
 		self.note_signal.emit('set_current_note', note)
 
 

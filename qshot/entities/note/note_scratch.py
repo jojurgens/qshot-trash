@@ -72,7 +72,8 @@ def APP_save(self,
 		CREATE_ARGS.update({
 	        'subject': _strip_step_from_subject(self, kwargs['subject'],
 	                                            all_steps_hack),
-	        'project': self.context.project['ID'],
+	        'project': {'type':'Project',
+		                'id':self.context.project['id']}, # ID isnt set on task page,
 	        'commit': commit,
 	        'auto_create_tasks': auto_create_tasks
 	    })
