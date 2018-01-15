@@ -20,8 +20,10 @@ import uuid
 import wsgiref.util
 
 import requests
-import six
-
+try:
+    import six
+except ImportError:
+    from . import _six as six
 from rollbar.lib import dict_merge, parse_qs, text, transport, urljoin, iteritems
 
 __version__ = '0.13.17'

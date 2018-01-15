@@ -1,3 +1,6 @@
+import sys
+import warnings
+import qshot
 class ErrorLogger(object):
 	"""
 	**Rollbar** is an online error tracking tool that Qvisten currently has a
@@ -35,21 +38,21 @@ class ErrorLogger(object):
 	def init_rollbar(cls):
 		if cls._rollbar:
 			warnings.warn('Rollbar already inited')
-		import qshot
-		try:
-			if qshot.ROOT_EXTERNAL not in sys.path:
-				sys.path.append(qshot.ROOT_EXTERNAL)
 
-			import rollbar
-			# Todo: `environnment` may be a bit clunky as long as this is a classmethod
-			# and the value needs to be set on the class. We *may* want to have multiple
-			# Rollbars, like when running inside Maya
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f',
-			             cls.environment or qshot.__version__)
-			cls._rollbar = rollbar
-		except Exception as err:
-			print(repr(err))
-			cls._rollbar = False
+		#try:
+		if qshot.ROOT_EXTERNAL not in sys.path:
+			sys.path.append(qshot.ROOT_EXTERNAL)
+
+		import rollbar
+		# Todo: `environnment` may be a bit clunky as long as this is a classmethod
+		# and the value needs to be set on the class. We *may* want to have multiple
+		# Rollbars, like when running inside Maya
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f',
+	                 cls.environment or qshot.__version__)
+		cls._rollbar = rollbar
+		#except Exception as err:
+			#print(repr(err))
+			#cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
 		if self._rollbar is False:
@@ -98,9 +101,8 @@ class ErrorLogger(object):
 				extra_data.pop(k,'')
 			#extra_data['qshot_version'] = extra_data.pop('qshot_version')
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
-		#import qshot.lib.debug
-		#qshot.lib.debug.wing()
-		result = self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+			instance = self.rollbar
+			result = instance.report_exc_info(exc_info, extra_data=extra_data)
 		return result
 
 
@@ -115,7 +117,8 @@ class ErrorLogger(object):
 		extra_data: dictionary of params to include with the message. 'body' is reserved.
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
-		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		instance = self.rollbar
+		result = instance.report_message(message, 'error', request, extra_data, payload_data)
 		return result
 
 

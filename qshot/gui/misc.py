@@ -458,7 +458,7 @@ class _DebugMenuActions(object):
 		               qicons.icons.firebug)
 
 		qth.makeAction(menu, 'RollBar: Send Message',
-		               lambda *x: self.appx.report_message('hello', test=True),
+		               lambda *x: self.appx.report_message('hello'),
 		               qicons.icons.firebug)
 
 		qth.makeAction(menu, 'Show StackTrace',
@@ -522,7 +522,10 @@ class _DebugMenuActions(object):
 		raise OverflowError('Oh my GODD!')
 
 	def reportException(self):
-		self.appx.report_exception((qshot.FUCK_THIS_SHIT, 'ljhljkhlkjhlujhuih'))
+		try:
+			self.raiseException()
+		except:
+			self.appx.report_exception()
 
 	def showStackTrace(self):
 		try:
