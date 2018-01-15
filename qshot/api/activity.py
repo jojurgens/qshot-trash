@@ -1041,7 +1041,6 @@ def task_status(projectname, dry_run=False):
 def main():
 	import qshot.sql.model as m
 	DRY_RUN = False
-	active_projects = ['olsenbanden_2017', 'knerten4', 'elias', 'solan3']
 	active_projects = ['kutoppen', 'solan3']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
@@ -1115,4 +1114,5 @@ if __name__=='__main__':
 	while 1:
 		print 'RUN ACTIVITY'
 		main()
+		print 'Done, sleeping for 10 minutes'
 		time.sleep(600)
