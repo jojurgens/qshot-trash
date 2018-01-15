@@ -508,18 +508,7 @@ class NoteGuiApp(NoteApplication):
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
 			else:
-				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-				#       from firing set_current_note so that we end up with multiple calls
-				# FixMe: Move this dowenstairs
-				self._log.debug('$No notes - clear grid and form')
-				self.window.loadingGrid_blockSignals = True
-				self.window.box._hideAttachmentPreviews()
-				self.window.GRID.CONTROLLER.clear()
-				self.window.box.clearNoteEdit(force_refresh_gui=True)
-				self.window.headerWidget.setText(entity['entity_type'], entity) # setEntity
-				self.window.edit_area.fillStepCombo(self.context.entity) # setEntity
-				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-				del(self.window.loadingGrid_blockSignals)
+				self.window.clearWholeShit(caller='set_current_note')
 
 			self.window._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
@@ -590,14 +579,7 @@ class NoteGuiApp(NoteApplication):
 		# todo: Check if we need saving
 		NoteApplication.clear_context(self) # super
 		if refresh_gui:
-			#self.context = None
-			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-			#       from firing set_current_note so that we end up with multiple calls
-			self.window.loadingGrid_blockSignals = True
-			self.window.GRID.CONTROLLER.clear()
-			self.window.box.clearNoteEdit(force_refresh_gui=True)
-			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-			del(self.window.loadingGrid_blockSignals)
+			self.window.clearWholeShit()
 
 	def copy_note(self):
 		self._log.info('')
