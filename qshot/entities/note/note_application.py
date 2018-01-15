@@ -510,7 +510,10 @@ class NoteGuiApp(NoteApplication):
 			else:
 				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 				#       from firing set_current_note so that we end up with multiple calls
+				# FixMe: Move this dowenstairs
+				self._log.debug('$No notes - clear grid and form')
 				self.window.loadingGrid_blockSignals = True
+				self.window.box._hideAttachmentPreviews()
 				self.window.GRID.CONTROLLER.clear()
 				self.window.box.clearNoteEdit(force_refresh_gui=True)
 				self.window.headerWidget.setText(entity['entity_type'], entity) # setEntity

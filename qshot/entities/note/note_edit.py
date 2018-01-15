@@ -481,7 +481,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.load_replies(note.get('replies',[]))
 
 		# Load and show/hide widgets for attachments and linked versions and gallery items
-		self._load_images(note)
+		self._loadAttachmentPreviews(note)
 		self._loadVersionGalleryLinkButtons(note)
 
 	def _loadVersionGalleryLinkButtons(self, note):
@@ -817,46 +817,36 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __attachments(): pass
 
-	def _load_images(self, note):
+	def _loadAttachmentPreviews(self, note):
 		self._nag('')
-		for box in self.picture_boxes:
-			box.hide()
+		self._hideAttachmentPreviews()
 
 		if note and note['attachment']:
 			if isinstance(note['attachment'], basestring):
-				try:
-					note['attachment'] = eval(note['attachment'])
-				except:
-					# only happened during debug
-					pass
+				note['attachment'] = eval(note['attachment'])
+##				except: # only happened during debug
+
 			for i, attached in enumerate(note['attachment']):
 				if i == len(self.picture_boxes):
 					# we've run out of boxes; add another one
+					self._log.debug('Add another Attachment box')
 					self._addAttachmentButton(i)
 				button = self.picture_boxes[i]
 				button.setThumbnail(attached, note['attachment'])
-##				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
-##				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
-##				button.THUMBNAIL = attached
-##				button.THUMBNAILSSSS = note['attachment']
-##				button.PIXMAP = pixmap
-##				button.resizeThumbnail()
-##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
-##				self.gui.noteAttachmentsWidget.setStyle-Sheet('background-color:green')
-##			self._log.debug('Showed %i attachments' % len(note['attachment']))
-		else:
-			self.gui.noteAttachmentsWidget.hide()
+			self._log.debug('Showed %i attachments' % len(note['attachment']))
+
+	def _hideAttachmentPreviews(self):
+		for box in self.picture_boxes:
+			box.hide()
+		self.gui.noteAttachmentsWidget.hide()
 
 	def __misc(): pass
 
 	def is_writing_reply(self):
 		self._nag('')
 		return self.gui.add_reply_textedit.isVisible()
-
-
-	def __shit():pass
 
 	def _debug_info(self, detailed=True):
 		#note = self._note_values.copy()
