@@ -585,7 +585,7 @@ class NoteGrid(grid.Grid):
 			if v.width()-x < clickRight:
 				# clicking right side of cell - show type menu
 				self.menu_type.exec_(pos)
-			elif v.width()-x < clickRight + 20:
+			elif note_init.ENABLE_NOTE_STATUS and v.width()-x < clickRight + 20:
 				# clicking right side of cell - show type menu
 				self.menu_status.exec_(pos)
 			elif x <= 20:

@@ -214,6 +214,9 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		#	parent.updateNote(key=what, value=value)
 		self._nag('%s %s %s %s' % (pageType, button_status, button_type, button_step))
 		self.button_status = button_status
+		if not note_init.ENABLE_NOTE_STATUS:
+			button_status.hide()
+
 		self.button_type = button_type
 		self.button_step = button_step
 
