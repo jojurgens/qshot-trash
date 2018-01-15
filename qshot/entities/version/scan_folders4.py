@@ -25,7 +25,7 @@ if 'maya' not in sys.executable:
 FASTWALK = True
 
 import qshot
-from qshot.lib.qpath import Path
+from qshot import Path 
 from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
@@ -330,15 +330,12 @@ def	find_versions_on_disk(step,
 	  {'exclude_filetypes': None,
 	   'get_dates': True,
 	   'get_size': True,
-	   'metadata': {'cut_in': 1562,
-	  	            'cut_out': 1650,
-	  	            'path_template': '',
+	   'metadata': {'path_template': '',
 	  	            'projectname': u'hakkebakke',
 	  	            'seqname': u'q001.0',
 	  	            'shotname': u'q001.0_s004.0',
 	  	            'step': 'comp'},
 	   'minimum_length': 1,
-	   'prnt': True, # not in use
 	   'render_subdirs': [Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/backup'),
 	  	                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001'),
 	  	                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy')],
@@ -346,7 +343,7 @@ def	find_versions_on_disk(step,
 	"""
 	for k in ('cut_in','cut_out','prnt'):
 		if swallow.get(k):
-			_debug_raise('Deprecated argument to find_versions_on_disk: %s' % k)
+			qshot.raise_debug_exception('Deprecated argument to find_versions_on_disk: %s' % k)
 
 	if not render_subdirs:
 		return [], []
