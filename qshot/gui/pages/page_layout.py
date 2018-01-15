@@ -177,7 +177,7 @@ class PageLayout(qWidget):
 				self.splitter_main_vertical = \
 				    _StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
 				                      stretchFactor = [(0,1),(1,0)],
-				                      initialSize = (500, 100),
+				                      initialSize = (None, 200),
 				                      collapse = True)
 				TIP(self.splitter_main_vertical, 'splitter_main_vertical 39232')
 

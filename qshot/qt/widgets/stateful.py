@@ -140,10 +140,14 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
 	def showEvent(self, event):
+		if self._initialSize and not self._settings_get():
+			self
 		if self._strethFactor:
 			for factor in self._strethFactor:
 				self.setStretchFactor(*factor)
-		use_saved_settings = self._settings_apply()
+		applySettings = use_saved_settings = self._settings_apply()
+		if not applySettings and self._initialSize:
+			self.setDefaultSize()
 		super(StatefulSplitter, self).showEvent(event)
 
 ##		if self._collapse and not use_saved_settings:
@@ -153,6 +157,20 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 ##					self.restoreState(state_horizontal)
 ##				except:
 ##					prinxt 'StatefulSplitter: collapse failed'
+
+	def setDefaultSize(self):
+		NAME = self._WIDGETNAMEX
+		a, b = self._initialSize
+		widgetSize = (self.height() if self.orientation()==QtCore.Qt.Vertical
+		            else self.width())
+		if a and not b:
+			b = widgetSize-a
+		elif b and not a:
+			a = widgetSize-b
+		if a > widgetSize-50:
+			a = widgetSize - 100
+		self.setSizes([a, b])
+
 	def _settings_get(self):
 		return super(StatefulSplitter, self)._settings_get()
 
