@@ -72,12 +72,12 @@ def create_note( subject        = '',
 					  'versions': 64550})
 	'''
 	_log.info('create NOTE')
+	# 2018-01-15
 	if assets and shots:
 		raise qshot.SchemaError('Cannot link to assets and shots at the same time')
-
-	##if tasks:
-	##	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
-	##	pass
+	if takes: raise NotImplementedError('tasks cant be linked to takes')
+	if versions: raise NotImplementedError('tasks cant be linked to versions')
+	if assetfiles: raise NotImplementedError('tasks cant be linked to gallery items')
 
 	if not subject and not content:
 		# gui should already have checked for this - I think
@@ -108,16 +108,30 @@ def create_note( subject        = '',
 	    assets     = base.resolve_entities('Asset',     assets,     project),
 	    sequences  = base.resolve_entities('Sequence',  sequences,  project),
 	    shots      = base.resolve_entities('Shot',      shots,      project),
-	    takes      = base.resolve_entities('Take',      takes,      project),
-	    versions   = base.resolve_entities('Version',   versions,   project),
-	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project))
+	    #takes      = base.resolve_entities('Take',      takes,      project),
+	    #versions   = base.resolve_entities('Version',   versions,   project),
+	    #assetfiles = base.resolve_entities('Assetfile', assetfiles, project)
+	)
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	linked = dict((k,v) for k,v in linked.items() if v)
 
-	# Each shot may only have a single sticky note
-	# Todo: Handle this in gui first, or provide an error callback
-	##if type=='sticky':
-	##	_check_sticky_count(assets, shots, tasks)
+##	# Each shot may only have a single sticky note
+##	# Todo: Handle this in gui first, or provide an error callback
+##	if type=='sticky':
+##		_check_sticky_count(assets, shots, tasks)
+
+	# 2018-01-15
+	# If note is assigned to a task, but not an entity, link it to the task's
+	# parent shot or asset as well.
+	#    TODO: Should probably be a model validator
+	#    TODO: Comnfig for what types Task can be linked to *or just use schema?)
+	link_attrs = ['assets','sequences','shots']
+	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
+	   and not any([linked.get(x) for x in link_attrs]):
+		linked = _get_linked_entity_from_tasks(tasks, linked)
+
+	if not linked:
+		raise qshot.DebugError('no linked entity') # compare to 2.x
 
 	# Assert that we're not linking the note to multiple entities of the same
 	# type. This is in fact perfectly possible, but not supported in the gui
@@ -125,17 +139,8 @@ def create_note( subject        = '',
 	for typ, entries in linked.items():
 		if len(entries)>1:
 			raise qshot.SchemaError(
-			    'Notes can be only be linked to a single %s' % typ.lower()[:-1])
+		        'Notes can be only be linked to a single %s' % typ.lower()[:-1])
 	del(typ, entries)
-
-	# If note is assigned to a task, but not an entity, link it to the task's
-	# parent shot or asset as well.
-	#    TODO: This needs to be implemented for Sequences
-	#    TODO: Should probably be a model validator
-	#    TODO: We'll need to support sequence as well here.
-	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
-	   and not linked['assets'] and not linked['shots']:
-		_get_linked_entity_from_tasks(tasks, linked)
 
 	if not ticket and not any([len(x) for x in linked.values()]):
 		# todo 2017-04:: Allow notes that are only linked to project, user etc
@@ -252,7 +257,7 @@ def _get_linked_entity_from_tasks(tasks, linked):
 			linked['assets'] = [task_parent]
 		else:
 			raise TypeError('Unable to resolve linked entity on task')
-
+	return linked
 ##		if linked['assets']:
 ##			linked = NOTE.linked['assets'] = linked['assets']
 ##			#NOTE.linked_entity_type = 'Asset'
