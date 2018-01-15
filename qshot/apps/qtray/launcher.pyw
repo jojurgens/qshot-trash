@@ -147,7 +147,7 @@ PROGRAMS  = {
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          r'%s\gui\main.py log' % qshot.ROOT],
         'Qshot 2.7':   [qicons.film.clapper_red,
-                         r'C:\qvisten_pipeline\qshot_testing\qshot_2.7'],
+                         r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
         'Qshot Previous Version':  [qicons.film.clapper_green,
                                     r"S:\pipeline\qscripts\deploy\qshot_2_6_10\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
