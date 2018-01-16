@@ -641,12 +641,11 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
 	            metadata       = None,
-	            cut_in         = 1,
-	            cut_out        = TAKE.length_real,
+	            ##cut_in         = 1,
+	            ##cut_out        = TAKE.length_real,
 	            minimum_length = 1,
 	            get_dates      = True,
 	            get_size       = True,
-	            prnt           = True,
 	            exclude_filetypes = ['dng','xmp'])
 	# todo 2.3.7 - exclude +300 files
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
