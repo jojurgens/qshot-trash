@@ -115,6 +115,10 @@ class WeekPivotTable(QubePivotTable):
         super(WeekPivotTable, self).__init__(pivot_columns, slider_columns, show)
         self.options['week'] = week
         self.options_original['week'] = week
+    def __filter_df(self):
+        df2 = df[ df['week'] >= self.options['week'][0]]
+        df2 = df2[df2['week']<= self.options['week'][1]]
+        return df2
 
 class ShotPivot(QubePivotTable):
     def _filter_df(self):
