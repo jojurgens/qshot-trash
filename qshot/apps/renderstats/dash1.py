@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-import qshot.projects.elias.qube_statistics3 as qbpiv
+import qshot.projects.elias.qube_statistics2 as qbpiv
 import os, sys
 import pandas as pd
 import numpy as np
