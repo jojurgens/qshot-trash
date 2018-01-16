@@ -14,3 +14,7 @@ trash
 /qshot/scripts/ipython/cache
 /work
 * - Copy*
+/docs_api-2017-01-04/.doctrees/text/*.doctree
+/splashscreens/kuk
+/splashscreens/georg
+/qshot/apps/taskstatus/taskstatus_snapshots-old

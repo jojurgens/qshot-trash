@@ -352,7 +352,7 @@ def get_paths(projectname = '',
 			args[k] = Path(v)
 
 	for k in ('seq-name',
-	          'shotname',
+	          #'shotname',
 	          'tm'):
 		args.pop(k)
 

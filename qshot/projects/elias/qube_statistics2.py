@@ -1,5 +1,6 @@
 import os, sys
-import pandas as pd, matplotlib.pyplot as plt, numpy as np
+import pandas as pd
+import numpy as np
 from ipywidgets import interact, interactive, fixed, interact_manual,IntRangeSlider
 from ipywidgets import IntRangeSlider, Dropdown
 import ipywidgets as widgets

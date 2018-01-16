@@ -104,7 +104,7 @@ def replace_sessions(caller='', print_=True, exception=None):
 	if print_:
 		print 'Replacing old sessions: %s' % session.SESSION
 
-	_sessions = [session.SESSION, session.EVENTLOG_SESSION]
+##	_old_sessions = [session.SESSION, session.EVENTLOG_SESSION]
 
 	try:
 		session.SESSION.close_all()

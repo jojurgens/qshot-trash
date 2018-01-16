@@ -1111,13 +1111,12 @@ class Thumbnail_mixin(object):
 
 	@sq.orm.validates('_thumbnail')
 	def _validate_thumbnail(self, key, value):
-		if value in ('',{}):
+		if value in ('',{},'None'):
 			self._thumbnail2 = None
 			return None
 		if value is None:
 			self._thumbnail2 = None
 			return None
-
 		if not value.startswith('{') \
 		   or not value.endswith('}'):
 			raise Exception('THUMBNAIL FUCK: %s, %s' % (self.__tablename__, self.id))

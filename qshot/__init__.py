@@ -169,6 +169,9 @@ def fuckface(func):
 def raise_debug_exception(message):
 	if _DIE_ON_ALL:
 		raise DebugError(message)
+	else:
+		import warnings
+		warnings.warn(message)
 
 def get_rollbar():
 	import qshot.core
