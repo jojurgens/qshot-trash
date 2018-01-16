@@ -16,7 +16,9 @@ from qshot import Path
 import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 import qshot.sql.events
+import qshot.sql._maintenance.maintenance_legacy as legacy
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03'
@@ -51,6 +53,10 @@ _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
 SKIP_PROJECT_IDS = [int(e['id']) for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
 
+def PRINT(x):
+	print x
+	sys.stdout.flush()
+	
 
 _DEBUG_RAISE_ON_ALL = False
 class MaintenanceError(Exception):
@@ -83,8 +89,9 @@ class MaintenanceApp(qshot.core.Application):
 	def task_set_note_count(self, events=False):
 		return task_set_note_count(events=events)
 
-	def cleanup_task_users(self, projectname='', events=True, print_=True):
-		return cleanup_task_users(**self._args(locals()))
+	def cleanup_task_users(self, events=True, print_=True):
+		for prj in self.projectnames:
+			return cleanup_task_users(prj, events=events)
 
 	def update_sequence_summaries(self, events=True):
 		for prj in self.projectnames:
@@ -103,8 +110,9 @@ class MaintenanceApp(qshot.core.Application):
 
 	def task_set_thumbnail_shot(self, projectname='', events=False):
 		for prj in self.projectnames:
-			task_set_thumbnail_shot(events=events)
-
+			task_set_thumbnail_shot(prj, events=events)
+			sqh.replace_sessions()		
+			
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:
 			version_set_shotseqname(prj, events=events)
@@ -119,15 +127,14 @@ class MaintenanceApp(qshot.core.Application):
 		maintenance_sm.set_sm_animator_dop(projectname or 'solan3')
 		
 
-
-
 def timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
 		tm = time.time()
+		PRINT('RUN %s' % name)
 		result = func(*args, **kwargs)
 		_TIMING[(name, args)] = round(time.time()-tm, 3)
-		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		PRINT('%s: %s seconds' % (name, round(time.time()-tm, 3)))
 		return result
 	return wrapper
 
@@ -143,7 +150,7 @@ def _cleanup_task_users_get_stuff(projectname):
 	                        #m.Task.usernames != None,
 	                        #m.Task.usernames != '',
 	                        joinedload=['users'])
-	print 'Found %i db  tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+	PRINT('Found %i db  tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3)))
 
 
 	if _TASK_USERS_API_TEST:
@@ -153,7 +160,7 @@ def _cleanup_task_users_get_stuff(projectname):
 		else:
 			api_tasks  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
 		api_tasks.execute()
-		print 'Found %i api tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+		PRINT('Found %i api tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3)))
 
 		api_tasks._fetch_many_to_many('User')
 		api_tasks.users
@@ -176,15 +183,11 @@ def _cleanup_task_users_get_stuff(projectname):
 		return tasks, users, [], []
 
 
-#@timing
+@timing
 def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	"""This makes a really big and heavy query, oh man"""
 	qshot.sql.events.NO_EVENTS2 = not events
 	tasks, users, api_tasks, api_users = _cleanup_task_users_get_stuff(projectname)
-
-	def prent(x):
-		if print_:
-			print x
 
 	changed = []
 	errors = []
@@ -207,12 +210,12 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 ##						t2.setattr('usernames', t2.users[0].shortname)
 				elif t.usernames:
 					if task_usernames not in users:
-						prent('UNKNOWN username %s, on %s/%s' % (t.usernames, t.projectname, t.code))
+						PRINT('UNKNOWN username %s, on %s/%s' % (t.usernames, t.projectname, t.code))
 						errors.append(t)
 
 					else:
 						if task_usernames != t.users[0].shortname.lower():
-							prent('MISMATCH: %s usernames:%s,  user_shortname:%s - was %s'\
+							PRINT('MISMATCH: %s usernames:%s,  user_shortname:%s - was %s'\
 								  % (t.projectname, t.usernames, users.get(task_usernames).shortname, t.users))
 
 						user_records = users.get(task_usernames)
@@ -227,7 +230,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 ##								t2.setattr('users', [])
 						changed.append(t)
 				else:
-					prent('ERROR: %s %s %s' % (t.projectname,  t, t.users))
+					PRINT('ERROR: %s %s %s' % (t.projectname,  t, t.users))
 					errors.append(t)
 		elif t.usernames:
 			if 'Day' in t.usernames or t.step=='shoot':
@@ -252,18 +255,18 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 			changed.append(t)
 
 	if changed:
-		print '%i changes' % len(changed)
+		PRINT('%i changes' % len(changed))
 		if commit:
 			_commit()
 	else:
-		print 'No Changes'
+		PRINT('No Changes')
 
 	qshot.sql.events.NO_EVENTS2 = False
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('cleanup_task_users')
 
 
-#@timing
+@timing
 def cleanup_projectname(events=False, commit=True):
 	def clean(table):
 		changed = 0
@@ -281,18 +284,18 @@ def cleanup_projectname(events=False, commit=True):
 		for e in entities:
 			if e['project']:
 				if e['projectname'] != e['project']['code']:
-					print "%s('%s', %s) - '%s'/'%s'" \
+					PRINT("%s('%s', %s) - '%s'/'%s'" \
 						  % (e['entity_type'], e['code'][:20], e['id'],
-							 e['projectname'], e['project']['code'])
+							 e['projectname'], e['project']['code']))
 					CHANGED.append([e['entity_type'], e['project']['code'], e['id']])
 
 		if CHANGED:
-			print '-' * 80
+			PRINT('-' * 80)
 			statements = []
 			for entity_type, projectname, id in CHANGED:
 				statements.append("UPDATE %s SET projectname='%s' WHERE id=%i;" \
 								  % (entity_type, projectname, id))
-			print '\n'.join(statements)
+			PRINT('\n'.join(statements))
 			if commit:
 				for statement in statements:
 					db.execute(statement)
@@ -305,7 +308,7 @@ def cleanup_projectname(events=False, commit=True):
 
 
 
-#@timing
+@timing
 def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 	# when user sets note step, tasks are passed. When running maintenance,
@@ -322,17 +325,17 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 	for t in tasks:
 		if not t.notes:
 			if t._note_count is not None:
-				t._note_count = None
+				setattr(t, '_note_count', None)
 				changed.append(t)
 			continue
 
 		closed_notes = [n for n in t.notes if n.closed]
 		open_notes = [n for n in t.notes if not n.closed]
 		count = {
-			'closed': len(closed_notes),
-			'open': len(open_notes),
-			'open_todo': len([n for n in open_notes if n.type=='todo']),
-			'open_sticky': len([n for n in open_notes if n.type=='sticky']),
+			'closed':       len(closed_notes),
+			'open':         len(open_notes),
+			'open_todo':    len([n for n in open_notes if n.type=='todo']),
+			'open_sticky':  len([n for n in open_notes if n.type=='sticky']),
 			'open_comment': len([n for n in open_notes if n.type=='comment'])}
 
 		if t.note_count:
@@ -341,11 +344,11 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 				continue
 ##		 [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
 
-##		print t.projectname,t.code
-##		if t.note_count and count:
-##			print [t.note_count[x] for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
-##			print [count[x]        for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
-		t._note_count = str(count)
+		PRINT('task_set_note_count %s %s' % (t.projectname,t.code))
+		#if t.note_count and count:
+		PRINT('    old: %s' % [t.note_count.get(x) for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')])
+		PRINT('    new: %s' % [count.get(x)        for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')])
+		setattr(t, '_note_count', str(count))
 ##		if prnt:
 ##			try:
 ##				prinxt t, count
@@ -353,17 +356,15 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 ##				prinxt 'UNICODE', t.id, count
 		changed.append(t)
 
-	if prnt:
-		print 'Updated note_count on %i tasks in %i seconds' % (len(changed), time.time()-tm)
-		tm = time.time()
+	PRINT('Updated note_count on %i tasks in %i seconds' % (len(changed), time.time()-tm))
+	tm = time.time()
 
 	if commit and changed:
 		_commit()
-
-		if prnt:
-			print 'Comitted in %i seconds' % (time.time()-TM)
+		PRINT('Comitted in %i seconds' % (time.time()-TM))
 
 	qshot.sql.events.NO_EVENTS2 = False
+
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('task_set_note_count')
 
@@ -379,7 +380,7 @@ def set_task_code(projectname):
 		if entity:
 			code = entity.code+'_'+t.step
 			if t.code != code:
-				print 'set_task_code:', t.code, '>', code
+				PRINT( 'set_task_code: %s > %s' % (t.code, code))
 				mismatch.append({'task': t, 'entity': entity,
 				                 'old_name': t.code, 'new_name': code})
 				t.setattr('code', code)
@@ -387,7 +388,7 @@ def set_task_code(projectname):
 		t.commit()
 	return mismatch
 
-#@timing
+@timing
 def _project_tasks_query(projectname, precommit=True):
 	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
 		              '\nCOUNT(Task.id) AS task_count, Project.status'
@@ -419,7 +420,7 @@ def _get_projects(projectname='', skip_projects=None):
 
 ####
 
-#@timing
+@timing
 def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = _project_tasks_query(projectname)
@@ -430,11 +431,11 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	for ass in assets:
 		for t in ass.tasks:
 			if t._thumbnail != ass._thumbnail:
-				t._thumbnail = ass._thumbnail
+				setattr(t, '_thumbnail', ass._thumbnail)
 				try:
-					print t.code, ass.thumbnail['thumbnail_path']
+					PRINT( t.code, ass.thumbnail['thumbnail_path'])
 				except:
-					print t.id
+					PRINT( t.id)
 
 	if commit:
 		_commit()
@@ -443,8 +444,8 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 		raise MaintenanceError('task_set_thumbnail_asset')
 
 
-# HEAVY!
-#@timing
+# HEAVY! - maybe use limits and clear session?
+@timing
 def task_set_thumbnail_shot(projectname = '',
                             skip_projects = None,
                             declarative = False,
@@ -557,7 +558,7 @@ def task_set_thumbnail_shot(projectname = '',
 			                    #'_thumbnail_old': task['_thumbnail'],
 			                    '_thumbnail': str(version_thumb)})
 				if printt:
-					print 'Set version thumbnail on', api.repr_(task)
+					PRINT( 'Set version thumbnail on', api.repr_(task))
 
 ##			elif SHOT_HAS_THUMBNAIL and shot['_thumbnail']:
 ##				shot_thumb = eval_thumbstr(shot['_thumbnail'])
@@ -579,9 +580,9 @@ def task_set_thumbnail_shot(projectname = '',
 ##					if printt:
 ##						print 'Set shot thumbnail on', api_find.repr_(task)
 			elif printt:
-				print 'NO THUMBNAIL', api.repr_(task)
+				PRINT( 'NO THUMBNAIL %s' % api.repr_(task))
 				NO_THUMBNAILS.append(task.id)
-	print 'LEN CHANGES 2',len(CHANGES)
+	PRINT( 'LEN CHANGES 2 %s' %len(CHANGES))
 
 ##	from qshot import Path
 ##	import pprint
@@ -589,12 +590,12 @@ def task_set_thumbnail_shot(projectname = '',
 ##	f.write(pprint.pformat(CHANGES))
 
 	if CHANGES and (declarative or commit or execute_raw_sql):
-		update('Task', CHANGES,
-			   declarative = declarative,
-			   execute_raw_sql = execute_raw_sql,
-			   events = False,
-			   return_records = return_records,
-			   commit = True)
+		legacy.update('Task', CHANGES,
+		              declarative = declarative,
+		              execute_raw_sql = execute_raw_sql,
+		              events = False,
+		              return_records = return_records,
+		              commit = True)
 
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('task_set_thumbnail_shot')
@@ -602,7 +603,7 @@ def task_set_thumbnail_shot(projectname = '',
 
 
 
-#@timing
+@timing
 def note_set_thumbnail(notes=None,
                        projectname='',
                        skip_projects=None,
@@ -701,7 +702,7 @@ def __cleanup_files(projectname, commit=True, events=False):
 
 
 
-#@timing
+@timing
 def note_set_links(projectname='', skip_projects=None,
                    commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -718,9 +719,9 @@ def note_set_links(projectname='', skip_projects=None,
 	                    joinedload=['tasks','shots','assets'])
 
 ##	if projectname:
-	print 'GIGA QUERY - %i notes, %s sec - projects: %s' \
+	PRINT( 'GIGA QUERY - %i notes, %s sec - projects: %s' \
 	      % (len(notes), round(time.time()-tm, 3),
-	         ' '.join([p.code for p in projects]))
+	         ' '.join([p.code for p in projects])))
 
 	# find notes that are missing links
 	no_entity,no_tasks,no_project = [], [], []
@@ -760,7 +761,8 @@ def note_set_links(projectname='', skip_projects=None,
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n, print_=print_)
 		elif print_:
-			qshot.PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n),
+			qshot.PRINT('Not linked to task %s %s %s %s'
+			            % (n.link_code, n.step, n.projectname, n),
 			            error_text='Not linked to task %s' % n.id)
 
 	for n in no_project:
@@ -802,7 +804,7 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 				            m.Task.step==note.step)
 		if not tasks:
 			if print_:
-				print 'WARNING: No tasks exist for parent entity'
+				PRINT( 'WARNING: No tasks exist for parent entity')
 		else:
 			note.tasks = tasks
 
@@ -812,7 +814,7 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 ##	    'WHERE path_root IS NOT NULL GROUP BY projectname ORDER BY projectname'))
 ##	for prj in PROJECTS:
 ##		cleanup_files(prj['projectname'])
-#@timing
+@timing
 def update_sequence_summaries(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 
@@ -823,22 +825,22 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 		framecount = 0
 		for s in seq.shots:
 			if s.seqname != seq.code:
-				print 'seqname mismatch', s.seqname, seq.code
+				PRINT( 'seqname mismatch %s %s' % (s.seqname, seq.code))
 			if s.cut_duration:
 				framecount += s.cut_duration
 			else:
 				has_frames = False
 		if has_frames:
 			if seq.cut_duration != framecount:
-				print 'Change frame_count on %s/%s from %s to %s' \
-					  % (seq.projectname, seq.code, seq.cut_duration, framecount)
+				PRINT( 'Change frame_count on %s/%s from %s to %s' \
+					  % (seq.projectname, seq.code, seq.cut_duration, framecount))
 				setattr(seq, 'cut_duration', framecount)
 				setattr(seq, 'seconds', str(framecount // 24))
 
 		shot_count = len(seq.shots)
 		if seq.shot_count != shot_count:
-			print 'Change shot_count on %s/%s from %s to %s' \
-				  % (seq.projectname, seq.code, seq.shot_count, shot_count)
+			PRINT( 'Change shot_count on %s/%s from %s to %s' \
+				  % (seq.projectname, seq.code, seq.shot_count, shot_count))
 			setattr(seq, 'shot_count', len(seq.shots))
 		#print seq, seq.shot_count, seq.frame_count
 
@@ -862,14 +864,14 @@ def __set_seqtask_biddays():
 		                      Task.step==t.step)
 		for st in shottasks:
 			if round(bid_days,3) != round(st.bid_days,3):
-				print '   ',st, st.bid_days, '>', bid_days
+				PRINT( '   %s %s > %s' % (st, st.bid_days, bid_days))
 				st.bid_days = bid_days
 
 	for t in tasks:
 		bid_days = t.sequence.cut_duration / 24 / trip.SEC_PER_DAY[t.step]
 		if t.bid_days:
 			if round(bid_days,3) != round(t.bid_days,3):
-				print t.code, t.bid_days, '>', bid_days
+				PRINT( '%s %s > %s' % (t.code, t.bid_days, bid_days))
 				t.bid_days = bid_days
 				_update_shots(t, bid_days)
 				#print 'UPDATE Task SET bid_days=%s WHERE id=%i;' % (bid_days, t.id)
@@ -877,7 +879,7 @@ def __set_seqtask_biddays():
 
 		else:
 			if t.bid_days != bid_days:
-				print t.code, t.bid_days, '>', bid_days
+				PRINT( '%s %s > %s' % (t.code, t.bid_days, bid_days))
 				t.bid_days = bid_days
 				_update_shots(t, bid_days)
 
@@ -885,7 +887,7 @@ def __set_seqtask_biddays():
 	Task.commit()
 
 
-#@timing
+@timing
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	from qshot.entities.version.version import get_latest_version
@@ -932,7 +934,7 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 
 
 
-#@timing
+@timing
 def version_set_shotseqname(projectname, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	shots = m.Shot.find(m.Shot.projectname==projectname,
@@ -947,15 +949,15 @@ def version_set_shotseqname(projectname, events=False):
 					v.code = v.shotname + '_animatic4'
 			if v.seqname != s.seqname:# or s.code!=v.shotname:
 				#print "UPDATE Version SET seqname='%s' where id=%i;" % (s.seqname, v.id)
-				print "Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname)
+				PRINT( "Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname))
 				v.seqname = s.seqname
 			if v.shotname != s.code:
 				#print "UPDATE Version SET shotname='%s' where id=%i;" % (s.code, v.id)
-				print "Version.shotname: %s - '%s' > '%s'" % (v.code, v.shotname, s.code)
+				PRINT( "Version.shotname: %s - '%s' > '%s'" % (v.code, v.shotname, s.code))
 				v.shotname = s.code
 			if v.projectname != s.projectname:
 				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
-				print "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname)
+				PRINT( "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname))
 				v.projectname = s.projectname
 
 	m.Shot.commit()
@@ -997,17 +999,17 @@ def find_dupe_tasks(app=None):
 		except:
 			app.report_exception()
 		
-		print 'Found duplicate tasks'
+		PRINT( 'Found duplicate tasks')
 		#print '\t' + '\n\t'.join(dupe_names)
 		for dupe_set in dupes:
-			print dupe_set
+			PRINT( dupe_set)
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
-		print MaintenanceError('%i duplicate tasks' % len(dupe_ids))
+		PRINT(MaintenanceError('%i duplicate tasks' % len(dupe_ids)))
 	else:
-		print 'Found no dupe tasks'
+		PRINT('Found no dupe tasks')
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('find_dupe_tasks')
 
@@ -1036,12 +1038,12 @@ def find_dupe_tasks(app=None):
 			dupes.append(str(c['CODE']))
 	shots = m.Task.find(m.Task.projectname=='elias', m.Task.code.in_(dupes))
 	if dupes:
-		print '-'*50
-		print 'DUPLICATE TASKS:'
-		print '\n'.join(dupes)
-		raise Exception('Found duplicate tasks')
-	else:
-		print 'No dupes'
+		pri nt '-'*50
+		pri nt 'DUPLICATE TASKS:'
+		pri nt '\n'.join(dupes)
+		rai se Exception('Found duplicate tasks')
+	else:   
+		pri nt 'No dupes'
 		#
 
 	from qshot.lib.gmail import GMail, Message
@@ -1105,7 +1107,7 @@ def update(entity_type, changes,
 		else:
 			ids = list(set([x['id'] for x in changes]))
 			result['records'] = api.find(entity_type, id=ids).records
-			print [r._thumbnail for r in result['records']]
+			PRINT( [r._thumbnail for r in result['records']])
 	return result
 
 def _update_raw(changes, columns, table, commit):

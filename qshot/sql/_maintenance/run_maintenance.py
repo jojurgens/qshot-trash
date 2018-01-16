@@ -17,9 +17,9 @@ import qshot.sql.helpers as sqh
 
 def LOG(text):
 	print 'executing', text
+	sys.stdout.flush()
 	
-
-if __name__=='__main__':
+def main():
 	print sys.argv
 	tm = None
 	TM = time.time()
@@ -39,49 +39,47 @@ if __name__=='__main__':
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		LOG('\n%s - %s'  % (now, ' '.join(what))) 
 
-##	if 'find_dupe_tasks' in what or what==['all']:
-##		LOG('find_dupe_tasks')
-##		APP.find_dupe_tasks()
+	if 'find_dupe_tasks' in what or what==['all']:
+		LOG('find_dupe_tasks')
+		APP.find_dupe_tasks()
 
-##	if 'cleanup_projectname' in what or what==['all']:
-##		LOG('cleanup_projectname')
-##		APP.cleanup_projectname()
-##		replace_sessions()
+	if 'cleanup_projectname' in what or what==['all']:
+		LOG('cleanup_projectname')
+		APP.cleanup_projectname()
+		replace_sessions()
 
-##	if 'task_set_note_count' in what or what==['all']:
-##		LOG('task_set_note_count')
-##		APP.task_set_note_count()
-##		replace_sessions()
-####
-####	# heavy!
-##	if 'cleanup_task_users' in what or what==['all']: # ok
-##		LOG('cleanup_task_users')
-##		from qshot.sql.model import re
-##		APP.cleanup_task_users(projectname=PROJECTNAME)
-##		replace_sessions()
-##
-##	if 'update_sequence_summaries' in what or what==['all']:
-##		LOG('update_sequence_summaries:')
-##		APP.update_sequence_summaries()
-##		replace_sessions()
+	if 'task_set_note_count' in what or what==['all']:
+		LOG('task_set_note_count')
+		APP.task_set_note_count()
+		replace_sessions()
 
-##	# one project at a time motafuckas
-##	if 'note_set_thumbnail' in what or what==['all']:
-##		LOG('note_set_thumbnail')
-##		APP.note_set_thumbnail()
-##		replace_sessions()
+	# heavy!
+	if 'cleanup_task_users' in what or what==['all']: # ok
+		LOG('cleanup_task_users')
+		APP.cleanup_task_users()
+		replace_sessions()
 
-##	if 'note_set_links' in what or what==['all']:
-##		LOG('note_set_links')
-##		APP.note_set_links(PROJECTNAME)
-##		replace_sessions()
+	if 'update_sequence_summaries' in what or what==['all']:
+		LOG('update_sequence_summaries:')
+		APP.update_sequence_summaries()
+		replace_sessions()
+
+	if 'note_set_thumbnail' in what or what==['all']:
+		LOG('note_set_thumbnail')
+		APP.note_set_thumbnail()
+		replace_sessions()
+
+	if 'note_set_links' in what or what==['all']:
+		LOG('note_set_links')
+		APP.note_set_links()
+		replace_sessions()
 		
 	if 'task_set_thumbnail_asset' in what or what==['all']:
 		LOG('task_set_thumbnail_asset')
 		APP.task_set_thumbnail_asset()
 		replace_sessions()
 		
-	if 'task_set_thumbnail_shot' in what or what==['all']:
+	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
 		LOG('task_set_thumbnail_asset')
 		APP.task_set_thumbnail_shot()
 		replace_sessions()
@@ -93,24 +91,24 @@ if __name__=='__main__':
 	if ('set_seq_tasks' in what or what==['all']) and PROJECTNAME:
 		LOG('set_seq_tasks')
 		APP.set_seq_tasks(PROJECTNAME)
-##
-##	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
-##		LOG('set_shot_thumbnail')
-##		import maintenance_files
-##		maintenance_files.set_shot_thumbnail('elias')
-##
-##	#if 'cleanup_files' in what or what==['all']:
-##	#	LOG('cleanup_files')
-##	#	maint.cleanup_files('knutsen', events=True)
-##
-##	if 'set_sm_dop_animator' in what or what==['all']:
-##		LOG('set_sm_dop_animator')
-##		APP.set_sm_dop_animator(PROJECTNAME)
-##
-##	if 'set_sm_shoot_dates' in what or what==['all']:
-##		LOG('set_sm_shoot_dates')
-##		import qshot.sm.footage.set_shoot_dates as setdates
-##		setdates.main()
+
+	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
+		LOG('set_shot_thumbnail')
+		import maintenance_files
+		maintenance_files.set_shot_thumbnail('elias')
+
+	#if 'cleanup_files' in what or what==['all']:
+	#	LOG('cleanup_files')
+	#	maint.cleanup_files('knutsen', events=True)
+
+	if 'set_sm_dop_animator' in what or what==['all']:
+		LOG('set_sm_dop_animator')
+		APP.set_sm_dop_animator(PROJECTNAME)
+
+	#if 'set_sm_shoot_dates' in what or what==['all']:
+	#	LOG('set_sm_shoot_dates')
+	#	import qshot.sm.footage.set_shoot_dates as setdates
+	#	setdates.main()
 
 	#if 'sm_set_hakke_shoot_week' in what or what==['all']:
 	#	maint.sm_set_hakke_shoot_'week()
@@ -120,22 +118,21 @@ if __name__=='__main__':
 	#	import qshot.apps.sm_footage.set_main_take as maintake
 	#	maintake.set_main_take()
 
-##	if 'solan_puppet_count' in what or what==['all']:
-##		#LOG('solan_puppet_count')
-##		maint.solan_puppet_count()
+	#if 'solan_puppet_count' in what or what==['all']:
+	#	#LOG('solan_puppet_count')
+	#	maint.solan_puppet_count()
 
-##	if 'solan_set_master' in what or what==['all']:
-##		maint.solan_set_master()
-
+	#if 'solan_set_master' in what or what==['all']:
+	#	maint.solan_set_master()
 
 
 	if 'refresh_takes_in_progress' in what or what==['all']:
 		import qshot.sm.footage.refresh_take_data as refresh
 		refresh.refresh_takes('solan3', ignore_task_status=False);
 
-	if 'refresh_all_takes' in what or what==['all']:
-		import qshot.sm.footage.refresh_take_data as refresh
-		refresh.refresh_takes('solan3', ignore_task_status=True);
+##	if 'refresh_all_takes' in what or what==['all']:
+##		import qshot.sm.footage.refresh_take_data as refresh
+##		refresh.refresh_takes('solan3', ignore_task_status=True);
 
 ##		import qshot.programs.dragon.scan_scene as scan
 ##		errors = []
@@ -156,3 +153,7 @@ if __name__=='__main__':
 ##	for k, v in TIMING.items():
 ##		print v, k
 ##	print '-'*80
+	
+if __name__=='__main__':
+	while 1:
+		main()
