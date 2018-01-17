@@ -18,7 +18,7 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
-import qshot.sql._maintenance.maintenance_legacy as legacy
+import qshot.sql._maintenance.maintenance_deprecated as legacy
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03'
@@ -30,25 +30,12 @@ SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerte
                  ' coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds slipphaminn'
                  ' jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster boblemix aukrust_maaneferd'
                  ' aukrust_maaneferd atkins_2012_advantage pelle1_kill'
-                 ' elias_animatic olsenbanden_2016 stratos_melky').split(' ')
-SKIP_PROJECTS.extend([u'elias',
-                      u'festlig_film',
-                      u'fps_test',
-                      u'knerten4',
-                      u'solan2_animatic2x',
-                      u'knutsen2_pitch',
-                      u'kongsberg_protector',
-                      u'nsb_app_2017',
-                      u'olsenbanden_2017',
-                      #u'pode',
-                      u'pondus',
-                      #u'qshot_test_project',
-                      u'qvisten',
-                      #u'sabeltann',
-                      u'skyggeprosjekt',
-                      u'prj',
-                      u'solan3_purgatory',
-                      u'tmp'])
+                 ' elias_animatic olsenbanden_2016 stratos_melky'
+                 ' elias festlig_film fps_test knerten4 solan2_animatic2x knutsen2_pitch'
+                 ' kongsberg_protector nsb_app_2017 olsenbanden_2017 pondus qvisten'
+                 ' elias festlig_film fps_test knerten4 solan2_animatic2x knutsen2_pitch'
+                 ' skyggeprosjekt prj solan3_purgatory tmp'
+                 ).split(' ')
 _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
 SKIP_PROJECT_IDS = [int(e['id']) for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
@@ -57,7 +44,6 @@ def PRINT(x):
 	print x
 	sys.stdout.flush()
 	
-
 _DEBUG_RAISE_ON_ALL = False
 class MaintenanceError(Exception):
 	pass
@@ -464,32 +450,6 @@ def task_set_thumbnail_shot(projectname = '',
 	shots = api.find('Shot', project_id=project_ids)
 	shots.tasks
 	shots.versions
-##	print 'QUERY 2:\n%s\n\n' % sqh.format_query(query_shot)
-	#shots = query_shot.execute()
-
-##	query_tasks = api.find('Task',
-##	                       m.Task.shot_id != None,
-##	                       project_id=project_ids)
-##	tasks = query_tasks.execute()
-##
-##	query_versions = api.find('Version',
-##	                                    m.Version.shot_id != None,
-##	                                    project_id=project_ids)
-##	versions = query_versions.execute()
-##	shots_by_id = dict((s['id'],s) for s in shots)
-##
-##	for s in shots:
-##		s['tasks'] = []
-##		s['versions'] = []
-##	for t in tasks:
-##		t['shot'] = shots_by_id.get(t['shot_id'], [])
-##		if t['shot']:
-##			t['shot']['tasks'].append(t)
-##
-##	for v in versions:
-##		v['shot'] = shots_by_id.get(v['shot_id'], [])
-##		if v['shot']:
-##			v['shot']['versions'].append(v)
 
 	# --------------------------------------------------------------------------
 
@@ -559,35 +519,10 @@ def task_set_thumbnail_shot(projectname = '',
 			                    '_thumbnail': str(version_thumb)})
 				if printt:
 					PRINT( 'Set version thumbnail on', api.repr_(task))
-
-##			elif SHOT_HAS_THUMBNAIL and shot['_thumbnail']:
-##				shot_thumb = eval_thumbstr(shot['_thumbnail'])
-##
-##				if task_thumb and shot_thumb:
-##					for k in task_thumb.keys():
-##						if task_thumb[k] != shot_thumb[k]:
-##							print 'mismatch',task['code'], k
-##
-##				if task_thumb != shot_thumb:
-##					CHANGES.append({'id': task['id'],
-##					                '__code': task['code'],
-##					                '__projectname': task['projectname'],
-##					                #'__record': task,
-##					                #'__hello': 'b',
-##					                #'_thumbnail_old': task['_thumbnail'],
-##					                '_thumbnail': shot['_thumbnail']})
-##					print '%s\n%s\n' % (task['_thumbnail'],shot['_thumbnail'])
-##					if printt:
-##						print 'Set shot thumbnail on', api_find.repr_(task)
 			elif printt:
 				PRINT( 'NO THUMBNAIL %s' % api.repr_(task))
 				NO_THUMBNAILS.append(task.id)
 	PRINT( 'LEN CHANGES 2 %s' %len(CHANGES))
-
-##	from qshot import Path
-##	import pprint
-##	f = Path(__file__).parent / 'task_set_thumbnail_shot.py'
-##	f.write(pprint.pformat(CHANGES))
 
 	if CHANGES and (declarative or commit or execute_raw_sql):
 		legacy.update('Task', CHANGES,
@@ -807,13 +742,6 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 				PRINT( 'WARNING: No tasks exist for parent entity')
 		else:
 			note.tasks = tasks
-
-
-##if __name__=='__main__':
-##	PROJECTS = db.execute(('SELECT projectname FROM Asset '
-##	    'WHERE path_root IS NOT NULL GROUP BY projectname ORDER BY projectname'))
-##	for prj in PROJECTS:
-##		cleanup_files(prj['projectname'])
 @timing
 def update_sequence_summaries(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -1013,187 +941,6 @@ def find_dupe_tasks(app=None):
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('find_dupe_tasks')
 
-	# Delete dupes
-	"""
-		# Delete dupes
-		ids = []
-		for bunch in dupes:
-			for t in bunch[1:]:
-				print t.code, t.sequence_id, t.shot_id, t.link_type, t.status, t.usernames
-				ids.append(t.id)
-		raw_input(recs = m.Task.find(m.Task.id.in_(ids)))
-		import qshot.api.retire as ret
-		for rec in recs:
-			ret.retire_task(rec)
-	"""
-	# Alternative solution:
-	"""
-	check_dupes = db.execute(("SELECT COUNT(CODE), CODE FROM  task "
-	                           "WHERE projectname='elias' AND LINK_TYPE='Shot' "
-	                           "AND shot_id IS NOT NULL "
-	                           "GROUP BY CODE"))
-	dupes = []
-	for c in check_dupes:
-		if c['COUNT(CODE)'] > 1:
-			dupes.append(str(c['CODE']))
-	shots = m.Task.find(m.Task.projectname=='elias', m.Task.code.in_(dupes))
-	if dupes:
-		pri nt '-'*50
-		pri nt 'DUPLICATE TASKS:'
-		pri nt '\n'.join(dupes)
-		rai se Exception('Found duplicate tasks')
-	else:   
-		pri nt 'No dupes'
-		#
-
-	from qshot.lib.gmail import GMail, Message
-	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-	message = Message(to = 'jo@qvisten.no,jojurgens@gmail.com', subject = 'QSHOT ERROR: Duplicate Tasks',
-		              text = ('This is an auto generated massage from your friend Python.\n\n' 'There are duplicate tasks in the database. Please do something!\n\n'+\
-	                          '\n'.join(dupes)), sender = 'Qshot <qshotmail@gmail.com>')
-	gmail.send(message)
-	"""
-
 
 def _commit():
 	m.Project.commit()
-
-def update(entity_type, changes,
-           commit=None,
-           declarative=True,
-           execute_raw_sql = False,
-           events=None,
-           return_records=False):
-	if declarative and execute_raw_sql:
-		raise qshot.ArgumentError('declarative and execute_raw_sql cannot both be True')
-	if not declarative and not execute_raw_sql:
-		raise qshot.ArgumentError('declarative and execute_raw_sql cannot both be False')
-	# etc
-
-	if not declarative and events:
-		raise qshot.ArgumentError('events cannot be used when declarative is False')
-
-	result = {'columns': [], 'changed': {}, 'unchanged': [], 'records': None}
-	if not changes:
-		return result
-
-	table = m.TABLES[entity_type]
-	columns = table.columns().keys()
-
-	if declarative:
-		entities_by_id = _update_declarative(changes, entity_type, columns, result, commit, events)
-	elif execute_raw_sql:
-		_update_raw(changes, columns, table, commit)
-
-##	else:
-##		for change in changes:
-##			for k, value in change.items():
-##				if k == 'id' or k.startswith('__'):# not in columns:
-##					continue
-##				if k in columns:
-##					update = table.__table__.update()\
-##				        .where(table.id==change['id'])\
-##				        .values({'_thumbnail': 'asdasd'})#k: value,
-##						#.values(_thumbnail='asssdd23d')#k: value,
-##						#.values({'_thumbnail': 'asdasd'})#k: value,
-##					print update
-##				else:
-##					print 'Not a column:', k
-
-
-	if return_records:
-		if declarative:
-			result['records'] = entities_by_id.values()
-		else:
-			ids = list(set([x['id'] for x in changes]))
-			result['records'] = api.find(entity_type, id=ids).records
-			PRINT( [r._thumbnail for r in result['records']])
-	return result
-
-def _update_raw(changes, columns, table, commit):
-	statements = []
-	for change in changes:
-		for k, value in change.items():
-			if k == 'id' or k.startswith('__'):# not in columns:
-				continue
-			if k in columns:
-				statement = ('UPDATE {tablename} SET '
-							 '{column}="{value}" '
-							 'WHERE id={id};').format(tablename=table.__tablename__,
-								                      column=k, value=value,
-								                      id=change['id'])
-			statements.append(statement)
-	#print '\n'.join(statements)
-	if commit:
-		for statement in statements:
-			db.execute(statement)
-
-def _update_declarative(changes, entity_type, columns, result, commit, events):
-	ids = sorted(set([c['id'] for c in changes]))
-	query = api.find(entity_type, id=ids)
-	entities_by_id = dict((t.id,t) for t in query.records)
-
-	for change in changes:
-		for k, value in change.items():
-			if k == 'id' or k.startswith('__'):# not in columns:
-				continue
-			if k in columns:
-				print '%s\n%s\n%s\n' % (entity.code, value_orig, value)
-				ID = (entity.projectname, entity.link_type, entity.code)
-				setattr(entity, k, value)
-				#result['records'].append(entity)
-				result['columns'].append([entity.id, k, value_orig, value, ID])
-				result['changed'].setdefault(entity.id, {})
-				result['changed'][entity.id][k] = [value_orig, value, ID]
-			else:
-				result['unchanged'].append([entity.id, k, value_orig, ID])
-
-	if commit:
-		current_events_setting = qshot.sql.events.NO_EVENTS2
-		qshot.sql.events.NO_EVENTS2 = not events
-		_commit()
-		qshot.sql.events.NO_EVENTS2 = current_events_setting
-	return entities_by_id
-
-
-##
-##for change in changes:
-##	table.__table__.update().where(table.id==change['id'])\
-##	    .values(_thumbnail = 'asdasdasd')#k: value,
-##result['records'] = api.find(entity_type, id=ids).records
-##print [r._thumbnail for r in result['records']]
-
-PROJECT_COMMANDS = [
-    'cleanup_task_users',
-    'task_set_thumbnail_asset',
-    'c',
-    'note_set_thumbnail',
-    'note_set_links', # slow
-    'update_sequence_summaries',
-    'version_set_shotseqname',# fuck slow
-    'set_seq_tasks',
-]
-
-
-if __name__=='__main__':
-	set_task_code('kutoppen')
-	find_dupe_tasks()
-	cleanup_task_users('olsenbanden_2017')
-	task_set_thumbnail_asset('olsenbanden_2017')
-	task_set_thumbnail_shot('olsenbanden_2017')
-	task_set_thumbnail_shot('olsenbanden_2017')
-	note_set_thumbnail('olsenbanden_2017')
-	version_set_shotseqname('olsenbanden_2017')
-	#version_set_shotseqname('solan3')
-	#for prj in ('elias','hakkebakke'):
-	#	cleanup_task_users(prj)
-	#	note_set_thumbnail(projectname=prj)
-	#	task_set_thumbnail_asset(prj)
-	#	task_set_thumbnail_shot(prj) # slow
-	#	update_sequence_summaries(prj)
-	#	note_set_links('elias') # slow
-	#	version_set_shotseqname(prj) # fuck slow
-
-	cleanup_task_users('olsenbanden_2016') # fast
-	#task_set_note_count() # slow but important
-	##	#cleanup_files() # skip this

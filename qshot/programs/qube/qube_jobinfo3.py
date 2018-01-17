@@ -538,7 +538,9 @@ def get_jobtype(x):
 
 
 IDS = None # manual hack - eg '173958 173911'
-UPDATED_AFTER = dt.datetime(2017, 8, 27, 21, 0, 0)
+UPDATED_AFTER = dt.datetime(2018, 1, 1, 0, 0, 0)
+UPDATED_AFTER = dt.datetime(2017, 8, 27, 0, 0, 0)
+
 
 def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
 	"""Main entry point"""

@@ -1,6 +1,18 @@
-import os, sys, time, datetime
+import subprocess, os, time
+import run_maintenance
+
+if __name__=='__main__':
+	while 1:
+		prcess = os.system(r'c:\python27\python.exe c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\run_maintenance.py')
+		print 'Done, sleeping'
+		for i in range(10):
+			print 'sleep',i+1
+			time.sleep(1)
+
 
 """
+import os, sys, time, datetime
+
 maintenace.py:
 
 cleanup_task_users
@@ -13,7 +25,9 @@ note_set_links
 update_sequence_summaries
 version_set_shotseqname
 __find_dupe_tasks
-"""
+
+
+
 COMMANDS = [
     #'refresh_takes_in_progress',
     'set_shot_thumbnail',
@@ -104,3 +118,5 @@ if __name__=='__main__':
 		os.system(pycmd)
 
 	sys.exit(0)
+
+"""

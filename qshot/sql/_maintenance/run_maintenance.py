@@ -74,15 +74,15 @@ def main():
 		APP.note_set_links()
 		replace_sessions()
 		
-	if 'task_set_thumbnail_asset' in what or what==['all']:
-		LOG('task_set_thumbnail_asset')
-		APP.task_set_thumbnail_asset()
-		replace_sessions()
-		
-	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
-		LOG('task_set_thumbnail_asset')
-		APP.task_set_thumbnail_shot()
-		replace_sessions()
+##	if 'task_set_thumbnail_asset' in what or what==['all']:
+##		LOG('task_set_thumbnail_asset')
+##		APP.task_set_thumbnail_asset()
+##		replace_sessions()
+##		
+##	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
+##		LOG('task_set_thumbnail_asset')
+##		APP.task_set_thumbnail_shot()
+##		replace_sessions()
 
 	if 'version_set_shotseqname' in what or what==['all']:
 		LOG('version_set_shotseqname')
