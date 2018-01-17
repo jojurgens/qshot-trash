@@ -185,8 +185,8 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 	if not jobids:
 		# Get ids from qb.query for jobs updated last 1 hour (or any other value)
 		tm = time.time()
-		updatedAfter = dt.datetime(2017, 6, 1)
-		#updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
+		#updatedAfter = dt.datetime(2017, 6, 1)
+		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
 		try:
 			jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
 		except:

@@ -1,3 +1,6 @@
+""" Various Qube commands, partly based on original Qube API code. These are
+used by the Rrender Page """
+
 import time
 try:
 	import qb

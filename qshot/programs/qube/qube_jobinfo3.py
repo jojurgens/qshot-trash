@@ -62,43 +62,64 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	tm = time.time()
 	fields = ['agenda'] if agenda else []
 
+	# --------------------------------------------------------------------------
 	tm = time.time()
 	if not jobs:
 		if status:
+			# Fetch jobs with given `status`
 			jobs = qb.jobinfo(status=status, fields=fields)
 		elif all([isinstance(j, (int,long)) for j in jobs]):
+			# If `jobs` is list of ids; fetch jobs corresponding jobs
 			jobs = qb.jobinfo(id=jobs, fields=fields)
-		print 'found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
+		print 'Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
 
+	jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]
+	# --------------------------------------------------------------------------
+
+	# Convert Qube timestamps to datetime. `convert_timestamps()`.
+	# Also calculate total CPU time (which doesn't belong in that function at all, but hey).
 	tm = time.time()
 	for job in jobs:
-		tm = time.time()
 		convert_timestamps('job', job, in_place=True)
-	#print 'convert_timestamps: %s sec' % (round(time.time()-tm, 1))
+	print 'convert_timestamps: %s sec' % (round(time.time()-tm, 1))
 
+	# --------------------------------------------------------------------------
+
+	# Add more info (taken from Qshot) about each host - comprank_group and
+	# comprank_group. Cheap hack to get this data into the pivot table
 	tm = time.time()
 	for job in jobs:
-		tm = time.time()
 		if 'agenda' in job:
 			add_hostinfo(HOSTS, job['agenda'], in_place=True)
-	#print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
+	print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
 
+	# --------------------------------------------------------------------------
+
+	#  Parse the job's agenda to extract values for cumulative,
+	#  workers_cumulative, worker_average. This data may not be completely
+	#  precise due to stupid bugs in Qube
 	tm = time.time()
 	for job in jobs:
 		job['_agenda_summary'] = calculate_durations(job)
-		arninf.extract_arnold_info_from_agenda(job, tables=False)
+		##arninf.extract_arnold_info_from_agenda(job, tables=False)
 		if job['timecomplete']:
 			job['week'] = job['timecomplete'].isocalendar()[1]
-	#print 'calculate_durations: %s sec' % (round(time.time()-tm, 1))
+	print 'calculate_durations: %s sec' % (round(time.time()-tm, 1))
 
+	# --------------------------------------------------------------------------
+
+	# Extract the *machine utilization* and *total peak* entries from Arnold logs
 	tm = time.time()
 	for job in jobs:
-		job['_agenda_summary'] = calculate_durations(job)
+		##job['_agenda_summary'] = calculate_durations(job)
 		arninf.extract_arnold_info_from_agenda(job, tables=False)
 		if job['timecomplete']:
 			job['week'] = job['timecomplete'].isocalendar()[1]
-	#print 'extract_arnold_info: %s sec' % (round(time.time()-tm, 1))
+	print 'extract_arnold_info: %s sec' % (round(time.time()-tm, 1))
 
+	# --------------------------------------------------------------------------
+
+	# Some final Qvisten/Qshot hacking shit
 	tm = time.time()
 	for job in jobs:
 		for ag in job['agenda']:
@@ -134,6 +155,11 @@ def get_jobs(jobs=None, agenda=True, status=''):
 # deprecated def _qb_joblist_calcTimeElapsed(job, data):
 
 def calculate_durations(job):
+	"""
+	Parse the job's agenda to extract values for cumulative,
+	workers_cumulative, worker_average. This data may not be completely precise
+	due to stupid bugs in Qube
+	"""
 	# Use either Tasks or Subjobs if no tasks
 	if job['todo'] > 0:   # Use Tasks
 		#itemField = 'agenda'
@@ -175,6 +201,7 @@ def calculate_durations(job):
 				##              mins = int(ag['timecumulative_min']))
 
 				agenda_data['workers_cumulative'].setdefault(ag['host'], [0, 0])
+				#agenda_data['worker_average'].setdefault(ag['host'], [0, 0]) # removed in 3
 				agenda_data['workers_cumulative'][ag['host']][0] += ag['timecumulative']
 				agenda_data['workers_cumulative'][ag['host']][1] += 1
 			else:
@@ -211,7 +238,7 @@ def calculate_durations(job):
 
 	else:
 		# eh, I dont think this works at all with incomplete jobs
-		# but havent tested it, so have no proof for that
+		# but havent tested it, so have no proof for that...
 		# what DO i know
 
 		# eh? - 3992i8c
@@ -237,26 +264,38 @@ def calculate_durations(job):
 
 def convert_timestamps(typ, entry, in_place=False):
 	"""
-	Converts Qube timestamps to datetime. Also calculates total CPU time.
-	Why in heavens name should that be done in this function? Thats just stupid.
+	Converts Qube timestamps to datetime.
+
+	This comment says: "Also calculates total CPU time", but I dont think thats correct.
 	"""
 	if typ=='agenda':
-		JOBNAME = entry['status'], entry['job']['name']# debug
+		JOBNAME = entry['status'], entry['job']['name'] # debug
+		time_columns = ('timestart','timecomplete','lastupdate')
 	else:
-		JOBNAME = entry['status'], entry['name']# debug
+		JOBNAME = entry['status'], entry['name'] # debug
+		time_columns = ('timesubmit','timestart','timecomplete','lastupdate')
 
-	timings = {}
-	if in_place:
-		timings = entry
-	timings['timestamps'] = {}
-	for k in ('timesubmit','timestart','timecomplete','lastupdate'):
-		if k in entry and isinstance(entry[k],(int,long)):
-			timings['timestamps'][k] = entry[k]
-			if entry[k] != 946702800:
-				timings[k] = dt.datetime.fromtimestamp(entry[k])
-			else:
+	timings = entry if in_place else {}
+	# Store the original timestapms in a dict; the original entries will
+	# be replaced by datetime instances
+	timings['timestamps'] = dict((k,entry[k]) for k in time_columns)
+
+	# --------------------------------------------------------------------------
+	##print(('timesubmit:{timesubmit},timestart:{timestart},timecomplete:{timecomplete},'
+	##       'lastupdate:{lastupdate}').format(**entry))
+	for k in time_columns:
+		if k in entry and isinstance(entry[k], (int, long)):
+			if entry[k] == 946702800:
+				# one jobs have the date set to 2000-01-01. We just ignore those
 				timings[k] = None
+			else:
+				timings[k] = dt.datetime.fromtimestamp(entry[k])
+	##print(('timesubmit:{timesubmit},timestart:{timestart},timecomplete:{timecomplete},'
+	##       'lastupdate:{lastupdate}').format(**entry))
 
+	# --------------------------------------------------------------------------
+
+	# Set total time
 	if entry['status'] in ('failed', 'killed', 'badlogin'):
 		if timings['timecomplete']:
 			timings['timetotal'] = timings['timecomplete'] - timings['timestart']
@@ -265,11 +304,14 @@ def convert_timestamps(typ, entry, in_place=False):
 	elif timings['timecomplete']:
 		timings['timetotal'] = timings['timecomplete'] - timings['timestart']
 	elif timings['timestart'] and entry['status'] == 'running':
+		# On running jobs, we will set time run up to this point
 		timings['timetotal'] = dt.datetime.now() - timings['timestart']
 	else:
 		if entry['status'] not in ('pending','blocked'):
-			entry
+			entry # breakpoint
 		timings['timetotal'] = 0
+
+	# --------------------------------------------------------------------------
 
 	# eh? - 3992i8c
 ##	if not entry['timecomplete'] and not entry['timestart']:
@@ -282,9 +324,12 @@ def convert_timestamps(typ, entry, in_place=False):
 ##			##else:
 ##			##	print 'job KUK timecumulative',entry['id'], entry['timecumulative']/60
 
+	# Set week number
 	if timings['timecomplete']:
+		# Set week to when job was finished for completed jobs
 		timings['week'] = timings['timecomplete'].isocalendar()[1]
 	elif entry['status'] in ('killed','failed'):
+		# Set week to time started or time submitted (if it never started) for jobs
 		if typ == 'agenda':
 			if entry['timestart']:
 				timings['week'] = timings['timestart'].isocalendar()[1]
@@ -298,6 +343,7 @@ def convert_timestamps(typ, entry, in_place=False):
 			else:
 				timings['week'] = entry['timesubmit'].isocalendar()[1]
 	elif entry['status'] in ('pending','blocked','running'):
+		# Set to current week for active jobs
 		timings['week'] = dt.datetime.now().isocalendar()[1]
 	else:
 		timings['week'] = -1
@@ -433,6 +479,10 @@ def get_hosts_agendas(hostinfo=True, all_hosts=True):
 	return result
 
 def add_hostinfo(hosts, agendas, in_place=True): # jadda jadda - this does stuff that only reader should do
+	"""
+	Add more info (taken from Qube as well as Qshots SpiceWorks cache table)
+	about each host - comprank_group and comprank_group. Cheap hack to get this
+	data into the pivot table"""
 	for ag in agendas:
 		host = HOSTS.get(ag['host'].lower())
 		if host:
@@ -445,7 +495,7 @@ def add_hostinfo(hosts, agendas, in_place=True): # jadda jadda - this does stuff
 		if in_place:
 			ag['hostinfo'] = host
 		else:
-			host
+			return host
 ##if __name__=='__main__':
 ##	fuckdolly = read()
 ##	fuckdolly
@@ -468,29 +518,75 @@ def filter_jobs_by_agenda(agendas):
 	"""skdjskdj"""
 
 
+def get_jobtype(x):
+	if 'preview' in x:
+		return 'preview'
+	elif 'still' in x:
+		return 'preview'
+	elif 'main' in x:
+		return 'main'
+	elif 'still' in x:
+		return 'still'
+	elif 'custom' in x:
+		x = x.split(' - custom_')[1]
+		return x.split(' v0')[0]
+	else:
+		return 'other'
+##for j in qubejobs:
+##	if 'kutoppen' in j['name'] and 'arnold' in j['name']:
+##		print get_jobtype(j['name']), '   ',j['name']
 
-def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
-	IDS = False
-	if not jobs:
-		updated_after = dt.datetime(2017, 9, 1, 0, 0, 0)
+
+IDS = None # manual hack - eg '173958 173911'
+UPDATED_AFTER = dt.datetime(2017, 8, 27, 21, 0, 0)
+
+def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
+	"""Main entry point"""
+	if updated_after:
+		assert isinstance(updated_after, dt.datetime), TypeError
+	else:
+		updated_after = UPDATED_AFTER
+	ids = ids or IDS
+
+	if not qubejobs:
+		# If no Qube job dicts passed, fetch jobs with given ids, or updated since whenever
 		if IDS:
-			ids = '173958 173911 173618 173907 169937 169943 173041 172425 173963 169961 170177 169054 172416 169955 172422 172209 172166 172169 172378 173715 170318 169063 172437 170360 172212 172413 172152 168390 172434 173666 171389 171392 173174 169072 169964 174236 169967 172206 173966 169946 173645 173691 173886 173929 171474 169057 169976 173531 173612 173697 173883 173942 174444 173044 173653 174457 173707 172361 173594 173700 173891 174436 170288 172431 170192 169970 171969 173019 174182 168387 168437 168381 169949 172419 172440 171454 172829 173609 173704 174128 174440 173487 172868 173467 170912 172428 170926 173663 171471 172633 172871 173181 173660 173932 169060 168375 169973 174158 168372 171451 173860 169958 173217 169952 171381 172172 172218 173470 174170 174191 174088 172874 173476 173657 171378 171478 174176 174149 174152 174155 174131 174212 174233 173925 174185 174143 171481 174115 174179 174221 170579 168396 170573 174081 173022 174197 174206 173163 174200 174203 170603 168404 168401 170552 171656 171641 173269 170555 174137 170570 172227 172889 170539 170591 173083 173276 173283 173380 174489 168378 168590 169066 169819 170276 170536 170558 170576 170585 170600 170963 171564 172215 172249 172252 172823 172892 173025 173106 173308 173383 173414 173417 173553 173919 173960 174078 174084 174091 174094 174107 174126 174395 174485 168452 168466 169802 169866 170597 170618 171644 172179 172221 172224 172230 172233 172236 172239 172242 172261 172264 172267 172270 172358 172832 172835 172852 172855 172877 172883 172886 172901 172959 172983 173028 173053 173068 173072 173086 173090 173098 173102 173116 173120 173177 173229 173238 173302 173305 173311 173315 173377 173386 173389 173392 173399 173402 173405 173411 173420 173432 173440 173444 173459 173463 173483 173494 173498 173502 173506 173510 173514 173518 173522 173526 173543 173550 173571 173575 173586 173621 173625 173629 173633 173637 173641 173683 173694 173702 173720 173725 173730 173736 173741 173745 173749 173753 173757 173761 173769 173773 173777 173781 173785 173789 173793 173797 173801 173805 173809 173813 173817 173821 173825 173856 173935 173936 174097 174101 174109 174113 174209 174218 174239 174241 174250 174254 174258 174262 174289 174296 174300 174315 174329 174341 174345 174349 174353 174356 174359 174368 174374 174377 174392 174414 174428 174467 174471 174475 174479 174482 174496 168384 168407 168410 168440 168443 168460 168912 168918 168924 168933 170327 170561 170564 170567 170588 170606 170612 170642'
-			ids = sorted(set(map(int, ids.split(' '))))
-			jobs = qb.jobinfo(id=ids, fields=['agenda'])
+			ids = sorted(set(map(int, IDS.split(' '))))
+			qubejobs = qb.jobinfo(id=ids, fields=['agenda'])
 		else:
-			jobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])
-		jobs = get_jobs(jobs)
+			qubejobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])
+		jobs = get_jobs(qubejobs)
+
+
+
 
 	rows = []
-	columns = ('frame job.id job.name job.status job job.projectname'
-		       ' job.seq job.shot job.type job.frame_avg'
-		       ' host host_group'
-		       ' status cpu peak'
-		       ' completed date time elapsed elapsed_hrs cpu_mins').split(' ')
+	columns = ['week',
+	           'frame',
+	           'job.id',
+	           'job.type',
+	           'job.name',
+	           'job.status',
+	           #'job',
+	           #'job.projectname',
+	           'job.seq',
+	           'job.shot',
+	           'job.frame_avg',
+	           'host',
+	           'host_group',
+	           'status',
+	           'cpu',
+	           'peak',
+	           'completed',
+	           'date',
+	           #'time',
+	           'elapsed',
+	           'elapsed_hrs',
+	            'cpu_mins'
+	           ]
 	# work.name work.id
 	jobs = sorted(jobs, key=lambda x: x['id'])
 	for job in jobs:
-
 		for wrk in job['agenda']:
 			if 'arnold' not in job['name']:
 				continue
@@ -513,9 +609,11 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 				continue
 
 			rows.append({
-				'job.id':        job['id'],
+			    'week':          job['week'],
+			    'job.id':        job['id'],
 				'job.name':      job['name'],
-			    'job':           '%s/%i' % (job['name'].replace('elias: ','')\
+			    'job.type':      get_jobtype(job['name']),
+			    'job':           '%s/%i' % (job['name'].replace('kutoppen: ','')\
 			                                           .split('(arn')[0]\
 			                                           .replace('whitewater','whwtr'), job['id']),
 				'job.status':    job['status'],
@@ -524,7 +622,7 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 				'job.seq':       job['_seqname'],
 				'job.shot':      job['_shotname'],
 				#'job.user':      job['user'],
-				'job.type':      job['_rendertype'],
+				#'job.type':      job['_rendertype'],
 				'job.projectname': prj.get(job['_projectname'],job['_projectname']) or 'kardemomme',
 
 				'host':          wrk['host'] or 'nada',
@@ -575,7 +673,9 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 
 
 	for csvfile in filepaths:
+		Path(csvfile).parent.mkdir()
 		with open(csvfile, 'w') as csvfile:
+			# csvfile = r'\\qfile01\feature\kutoppen\.config\qube_agendas\agendas.csv'
 			writer = csv.DictWriter(csvfile, columns)
 			writer.writeheader()
 			for row in rows:
@@ -586,5 +686,5 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 if __name__=='__main__':
 	tm = time.time()
 	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-stable-3\qshot\apps\pivot\static\flexmonster\agendas.csv',
-	                                 Path(r'\\qfile01\feature\elias\.config\qube_agendas\agendas.csv').append_date(now=True)])
+	                                 Path(r'\\qfile01\feature\kutoppen\.config\qube_agendas\agendas.csv').append_date(now=True)])
 	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))

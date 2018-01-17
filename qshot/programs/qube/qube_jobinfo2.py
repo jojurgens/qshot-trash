@@ -4,6 +4,16 @@ import datetime as dt
 import csv
 import datetime as dt
 TM = time.time()
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
 """
 frame_pid = 151013
 frame_id = 1
@@ -62,7 +72,8 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	tm = time.time()
 	for job in jobs:
 		tm = time.time()
-		add_hostinfo(job['agenda'], in_place=True)
+		if 'agenda' in job:
+			add_hostinfo(job['agenda'], in_place=True)
 	print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
 
 	tm = time.time()
@@ -79,7 +90,7 @@ def get_jobs(jobs=None, agenda=True, status=''):
 		arninf.extract_arnold_info_from_agenda(job, tables=False)
 		if job['timecomplete']:
 			job['week'] = job['timecomplete'].isocalendar()[1]
-	print 'calculate_durations: %s sec' % (round(time.time()-tm, 1))
+	print 'extract_arnold_info: %s sec' % (round(time.time()-tm, 1))
 
 	tm = time.time()
 	for job in jobs:
@@ -142,22 +153,22 @@ def calculate_durations(job):
 	}
 
 	if job[tally_key]['complete'] > 0:
-		for wrk in job['agenda']:
-			if wrk['status'] != 'complete':
-				#print wrk['name'], dt.timedelta(seconds = wrk['timecumulative'])
-				##if (wrk['timecomplete'] - wrk['timestart']) !=  wrk['timecumulative']:
-				##	raise Ewrkception('cockative')
-				agenda_data['cumulative'] += wrk['timecumulative']
-				wrk['timecumulative_min'] = wrk['timecumulative'] / 60
+		for ag in job['agenda']:
+			if ag['status'] != 'complete':
+				#print ag['name'], dt.timedelta(seconds = ag['timecumulative'])
+				##if (ag['timecomplete'] - ag['timestart']) !=  ag['timecumulative']:
+				##	raise Exception('wat da fook')
+				agenda_data['cumulative'] += ag['timecumulative']
+				ag['timecumulative_min'] = ag['timecumulative'] / 60
 				##elapsedSeconds_avg += elapsedSeconds
 				##print '{name}: {host} {mins}'\
-				##      .format(name=wrk['name'], host=wrk['host'].rjust(15),
-				##              mins = int(wrk['timecumulative_min']))
+				##      .format(name=ag['name'], host=ag['host'].rjust(15),
+				##              mins = int(ag['timecumulative_min']))
 
-				agenda_data['workers_cumulative'].setdefault(wrk['host'], [0, 0])
-				#agenda_data['worker_average'].setdefault(wrk['host'], [0, 0])
-				agenda_data['workers_cumulative'][wrk['host']][0] += wrk['timecumulative']
-				agenda_data['workers_cumulative'][wrk['host']][1] += 1
+				agenda_data['workers_cumulative'].setdefault(ag['host'], [0, 0])
+				#agenda_data['worker_average'].setdefault(ag['host'], [0, 0])
+				agenda_data['workers_cumulative'][ag['host']][0] += ag['timecumulative']
+				agenda_data['workers_cumulative'][ag['host']][1] += 1
 			else:
 				continue
 
@@ -195,15 +206,14 @@ def calculate_durations(job):
 		# eh, I dont think this works at all with incomplete jobs
 		timings = {}
 		for k in ['agenda_average',
-		          'agenda_average_hrs',
-		          'agenda_average_min',
-		          'agenda_average_sec',
-		          'agenda_cumulative',
-		          'agenda_cumulative_hrs',
-		          'agenda_cumulative_min',
-		          'agenda_cumulative_sec',
-		          'agenda_worker_average'
-		          ]:
+				  'agenda_average_hrs',
+				  'agenda_average_min',
+				  'agenda_average_sec',
+				  'agenda_cumulative',
+				  'agenda_cumulative_hrs',
+				  'agenda_cumulative_min',
+				  'agenda_cumulative_sec',
+				  'agenda_worker_average']:
 			timings[k] = 0
 		for wrk in job['agenda']:
 			wrk['timecumulative_min'] = 0
@@ -213,7 +223,10 @@ def calculate_durations(job):
 
 
 def convert_timestamps(job, in_place=False):
-	'''Converts Qube timestamps to datetime. Also calculates total CPU time'''
+	"""
+	Converts Qube timestamps to datetime. Also calculates total CPU time.
+	Why in heavens name should that be done in this function? Thats just stupid.
+	"""
 	#print 'convert_timestamps', job['id'], job['name']
 	JOBNAME = job['status'], job['name']# debug
 	timings = {}

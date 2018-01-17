@@ -191,7 +191,7 @@ def calculate_host_average(agendas, table=True):
 
 
 def extract_from_arnold_logs(cached_jobs=None, ids=None, start_at=None, force_ids=False):
-	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
+	"""Extract the *machine utilization* and *total peak* entries from Arnold logs """
 	if cached_jobs:
 		jobs = cached_jobs
 	else:

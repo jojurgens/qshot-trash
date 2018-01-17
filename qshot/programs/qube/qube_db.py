@@ -22,6 +22,7 @@ from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_st
                       qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
 import MySQLdb
 import MySQLdb.cursors
+import qshot
 
 QUBE_STATUS = {
     336: 'running',
@@ -54,10 +55,10 @@ def execute_query(querystr, db='qube'):
 	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
 	dbconfig = qshot.database_config
 	dbconfig.init('qube_db.execute_query')
-	db = MySQLdb.connect(host   = dbconfig.mysql_hostname,
-	                     port   = dbconfig.mysql_port,
-	                     user   = dbconfig.mysql_user,
-	                     passwd = dbconfig.mysql_password,
+	db = MySQLdb.connect(host   = dbconfig._mysql_hostname,
+	                     port   = dbconfig._mysql_port,
+	                     user   = dbconfig._mysql_user,
+	                     passwd = dbconfig._mysql_password,
 	                     db     = db,
 	                     cursorclass = MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
