@@ -1,5 +1,5 @@
-3.0-PySide2-beta7b
-3.0-PySide2-beta7b
+3.0-PySide2-beta7c
+3.0-PySide2-beta7c
 doc:3.0-beta17x
 released:2016-11-07
 
