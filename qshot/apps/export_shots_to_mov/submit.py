@@ -112,6 +112,8 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 	  'version_code': u'q001.0_s001.0_shoot_SC1A_2S001',
 	  'version_id': 67498L},
 	"""
+	print("submit_batch_command('{what}', '{projectname}', qube={qube}, entries=<{num} commands>)"
+	      .format(num=len(entries), **locals()))
 	if not entries:
 		print 'WARNING: No jobs defined. Aborting.'
 		return None, None, None
@@ -157,7 +159,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 			'groups':        'rvio',
 			'omitgroups':    'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
 			'kind':          'rvio',
-			'notes':         '\n'.join([x['movie'] for x in entries]),
+			'notes':         '\n'.join([x['output'] for x in entries]),
 			#'hosts': 'rb25,Stasjon78',
 			'reservations':  'host.processors=1+,global.rvio=1',
 			'package' : {
@@ -176,6 +178,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 			}
 		}
 		job = qb.submit(ARGS)[0]
+		print("# Submit batch file to Qube: '%s'" % batchfile)
 		return batchfile, job
 	else:
 		return batchfile, None
