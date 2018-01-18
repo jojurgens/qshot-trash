@@ -534,7 +534,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = r"c:\qvisten_pipeline\qshot_beta\qshot\thumbnail\maintenance\sequence_thumbnails.py"
+				py = r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\thumbnail\maintenance\sequence_thumbnails.py"
 				os.startfile(py)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \

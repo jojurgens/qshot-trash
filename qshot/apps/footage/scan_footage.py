@@ -425,7 +425,7 @@ class BatchGuiApp(_qshot_core.Application):
 	def compile_command(self):
 		values = self.window.getValues()
 		if self.WHAT=='export_movie_dialog':
-			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
+			pyscript = r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
 			commands = [[pyscript, str(values)]]
 			return commands
 		else:
