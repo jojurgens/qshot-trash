@@ -307,10 +307,14 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
 
-	# goddamn fps hack, oh my
-	fps = 25 if ('olsenbanden'  in entity['projectname']
-	            or 'kongsberg' in entity['projectname']
-	            or 'knerten4'  in entity['projectname']) else 24
+	# Frames per second hack, oh my
+	try:	
+		fps = entity['project']['fps']
+	except:
+		fps = 25 if ('olsenbanden'  in entity['projectname']
+			        or 'kongsberg' in entity['projectname']
+			        or 'knerten4'  in entity['projectname']) \
+		    else qshot.constants.FPS_DEFAULT
 
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
