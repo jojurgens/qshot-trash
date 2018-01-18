@@ -2,6 +2,7 @@
 import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+import qshot.gui.tagEditor2 as tagEditor
 from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, \
      ProjectStatusColumn, ProjectFileSizeCell, ProjectFileCountCell
 
@@ -38,7 +39,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('fps',               '',           'int',       True,  {'hidden': False}),
 
 
-			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
+		    #('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
+		    ('properties',           '',        'str',      True,  {'wordwrap':True}),
+		    #tagEditor.Column('tag_str', nicename='Tags'),
+		    #tagEditor.Column('properties', nicename='Properties'),
+		    
 			('description',       '',            'str',      True,  {'wordwrap':True,
 		                                                             'lineBreaks': False}),
 
