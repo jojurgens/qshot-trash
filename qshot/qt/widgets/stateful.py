@@ -74,7 +74,7 @@ class StatefulWidget(object):
 		if self._settingsApplied:
 			# Dont apply settings over and over again -it resets the layout
 			# when going back to a previously shown page
-			return
+			return None
 		self._settingsApplied = True
 
 		try:
@@ -140,14 +140,17 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
 	def showEvent(self, event):
-		if self._initialSize and not self._settings_get():
-			self
-		if self._strethFactor:
-			for factor in self._strethFactor:
-				self.setStretchFactor(*factor)
-		applySettings = use_saved_settings = self._settings_apply()
-		if not applySettings and self._initialSize:
-			self.setDefaultSize()
+		# Only apply settings once gui has been built and we actually need to show
+		# this widget, since we will need to know the size of the widget
+		if not self._settingsApplied:
+			if self._strethFactor:
+				for factor in self._strethFactor:
+					self.setStretchFactor(*factor)
+			settingsApplied = self.applySettings()
+			if not settingsApplied and self._initialSize:
+				# We've *probably* never shown this widget before,
+				# so set the initial size
+				self.setDefaultSize()
 		super(StatefulSplitter, self).showEvent(event)
 
 ##		if self._collapse and not use_saved_settings:
