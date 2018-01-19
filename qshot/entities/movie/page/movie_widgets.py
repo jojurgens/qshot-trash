@@ -196,8 +196,8 @@ class MovieView(QtWebKit.QWebView):
 ##			note_html.append('<div style="font-size:14px;'
 ##			                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
 
-			import qshot.api.activity as api_activity
-			activity_html = api_activity.get_html(entity['entity_type'], [entity])
+			import qshot.apps.activity.activity_html as activity_html
+			activity_html = activity_html.html(entity['entity_type'], [entity])
 			html = []
 			if note_html:
 				note_html = '<br>'.join(note_html)
