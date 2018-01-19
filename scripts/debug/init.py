@@ -1,5 +1,6 @@
 import os, sys, imp
 from os.path import dirname
+
 def add_to_syspath(print_=False):
 	import imp;
 	qshotdir = dirname(dirname(dirname(__file__)))+'/qshot'

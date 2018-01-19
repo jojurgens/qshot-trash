@@ -26,8 +26,6 @@ else:
 	import _all as api
 	from _all import find, find_one
 
-
-
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
@@ -154,12 +152,20 @@ def _batch_update_solan():
 	return MOVIES
 
 
-def scan_movies(projectname, steps, master_only=None):
+def scan_movies(projectname, steps, master_only=None, print_=None):
+	"""
+	Check all movies in editorial folder on given project and with given steps,
+	then update database info on modified movies, and add new ones.
+	"""
+	print locals()
+	print_ = True if print_ is None else print_
+	return
 	import time
 	tm = TM = time.time()
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
-	print 'Fetching %s shots from database' % projectname
+	if print_:
+		print 'Fetching %s shots from database' % projectname
 	seqs = find('Sequence', [['status','is_not','omt'],
 	                         ['projectname','is',projectname]])
 	# hack until we have join along path
@@ -177,7 +183,8 @@ def scan_movies(projectname, steps, master_only=None):
 	y = 1
 	for seq in seqs:
 		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS) # separate _scan_moviedir merge down to 2.6
-	print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
+	if print_:
+		print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
 
 	# --------------------------------------------------------------------------
 	# got all new movies, now update or create database records
@@ -202,12 +209,14 @@ def scan_movies(projectname, steps, master_only=None):
 			Shot.commit()
 			previous_commit = len(RECORDS_new)
 
-	print 'Updated shit in %s sec' % round(time.time()-tm, 3)
-	tm = time.time()
+	if print_:
+		print 'Updated shit in %s sec' % round(time.time()-tm, 3)
+		tm = time.time()
 	Shot.commit()
-	print 'Comitted shit in %s sec' % round(time.time()-tm, 3)
-	print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
-	print
+	if print_:
+		print 'Comitted shit in %s sec' % round(time.time()-tm, 3)
+		print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
+		print
 
 	return {'new':       RECORDS_new,
 	        'updated':   RECORDS_update,

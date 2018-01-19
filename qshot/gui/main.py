@@ -23,21 +23,20 @@ if __name__=='__main__':
 	_qapp, _splashscreen = _show_splashscreen()
 # ------------------------------------------------------------------------------
 
+
+
+_tm = time.time()
+from _qshot_bootstrap import SPLASHSCREEN
+SPLASHSCREEN.showMessage('Loading Scripts', True)
+
 import qshot
 qshot.QGRID_ENTITY = False
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
+
 import qshot.startup
 import qshot.application
-
-_tm = time.time()
-import qshot
-import qshot.startup
-
-from _qshot_bootstrap import SPLASHSCREEN
-SPLASHSCREEN.showMessage('Loading Scripts', True)
-
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.gui.header as header

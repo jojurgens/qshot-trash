@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-import qshot.projects.elias.qube_statistics2 as qbpiv
+import pandas_helpers as qbpiv
 import os, sys
 import pandas as pd
 import numpy as np
@@ -9,13 +9,13 @@ START_WEEK = 1
 END_WEEK = 25
 
 def dataframe(start_week=START_WEEK, end_week=None, mainonly=True, bgonly=False):
-    df = qbpiv.read_csv()
-    df = df.rename(index=str, columns={"shotname": "ShotCount",
+    df = qbpiv.get_jobs()
+    df = df.rename(index=str, columns={"shotname": "JobCount",
                                        "frames": "Frames",
                                        'work_avg':'Avg/frame'})
     #df = df[df['projectname']] == 'elias'
 
-    df = df[df['week'] >= start_week]
+    #df = df[df['week'] >= start_week]
     # if end_week:
     #     df = df[df['week'] <= end_week]
     # if mainonly:
@@ -29,23 +29,24 @@ def dataframe(start_week=START_WEEK, end_week=None, mainonly=True, bgonly=False)
     return df
 
 def week_framecount():
-    piv = qbpiv.make_pivot(None, 'week', ['shotname', 'work_avg', 'frames'])
+    df = qbpiv.get_jobs()
+    piv = qbpiv.make_pivot(df, 'week', ['shotname', 'work_avg', 'frames'])
     piv = piv.round({'work_avg':1})
     piv.index.rename('Week', inplace=True)
     columnnames = {'work_avg': 'Avg/frame',
-                   'shotname': 'ShotCount', 'frames': 'Frames'}
+                   'shotname': 'JobCount', 'frames': 'Frames'}
     piv.columns = [columnnames[x] for x in piv.columns.values]
     flattened = pd.DataFrame(piv.to_records())
     return piv
-print week_framecount()
+#print week_framecount()
 
 df = dataframe(start_week=START_WEEK, mainonly=True)
 
 piv1 = pd.pivot_table(df, index=['seqname'],
-                      values=['Avg/frame', 'Frames', 'ShotCount', 'layertype'],
+                      values=['Avg/frame', 'Frames', 'JobCount', 'layertype'],
                       aggfunc={'Avg/frame':np.mean,
                                'Frames':np.sum,
-                               'ShotCount':'count'}).round({'Avg/frame':1})
+                               'JobCount':'count'}).round({'Avg/frame':1})
 flattened = pd.DataFrame(piv1.to_records())
 
 over_3000_frames = flattened.loc[flattened['Frames'] > 3000]
@@ -53,19 +54,19 @@ over_200_frames = flattened.loc[flattened['Frames'] > 3000]
 
 
 piv2 = pd.pivot_table(df, index=['seqname'],
-                      values=['Avg/frame', 'Frames', 'ShotCount', 'layertype'],
+                      values=['Avg/frame', 'Frames', 'JobCount', 'layertype'],
                       aggfunc={'Avg/frame':np.mean,
                                'Frames':np.sum,
-                               'ShotCount':'count'}).round({'Avg/frame':1})
+                               'JobCount':'count'}).round({'Avg/frame':1})
 weeks = pd.DataFrame(piv1.to_records())
 
-WEEK_FRAMECOUNT = week_framecount()
+##WEEK_FRAMECOUNT = week_framecount()
 
 ##piv2 = pd.pivot_table(df, index=['seqname'],
-##                      values=['Avg/frame', 'Frames', 'ShotCount', 'layertype'],
+##                      values=['Avg/frame', 'Frames', 'JobCount', 'layertype'],
 ##                      aggfunc={'Avg/frame':np.mean,
 ##                               'Frames':np.sum,
-##                               'ShotCount':'count'}).round({'Avg/frame':1})
+##                               'JobCount':'count'}).round({'Avg/frame':1})
 ## [('%s-%s' % (x.left, x.right) if isinstance(x, float) else 'huh') for x in df2['time_range'] ]
 ##weeks = pd.DataFrame(piv1.to_records())
 
