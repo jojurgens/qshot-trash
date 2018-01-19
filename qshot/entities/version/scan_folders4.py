@@ -468,7 +468,7 @@ def extract_filesystem_version(imseqs, step='',
 	else:
 		name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 
-	if step in ('light', 'render'):
+	if step in ('light', 'render', 'preview'):
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
 			imseqsss = imseqs[:]
