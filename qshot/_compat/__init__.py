@@ -4,6 +4,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
+import qshot.gui.main_config as sdiksjdiwjisjdo9wjd
 
 class SavedSettings(object):
 	_log = lambda *x: x
@@ -123,6 +124,7 @@ class SavedSettings(object):
 			   and self.DADDY._name == 'elias-Assetfile/elias':
 				settings['currentView'] = 'gridView'
 
+		sdiksjdiwjisjdo9wjd._fix_string_bools(settings)
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 

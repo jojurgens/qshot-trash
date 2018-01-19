@@ -226,10 +226,11 @@ class ViewMenu(_BaseMenu):
 				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
 
-				qth.makeAction(self, 'Auto Collapse Groups',
-				               self.CONTROLLER.savedSettings.setAutoCollapseGroups,
-				               checkable = True,
-				               checked = self.CONTROLLER.savedSettings.autoCollapseGroups)
+			# fixMe: Only show if Grouping enabled on grid
+			qth.makeAction(self, 'Auto Collapse Groups',
+		                   self.CONTROLLER.savedSettings.setAutoCollapseGroups,
+		                   checkable = True,
+		                   checked = self.CONTROLLER.savedSettings.autoCollapseGroups)
 
 			self.addSeparator()
 

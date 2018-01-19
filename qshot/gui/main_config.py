@@ -223,7 +223,7 @@ class GuiConfig(object):
 ##		# Clear saved settings whose format has changed
 ##		if len(settings.get('qgrid',{}))==1:
 ##			settings.pop('qgrid')
-
+		_fix_string_bools(settings)
 		self.savedQsettings = settings
 
 		#self.__dict__.update(settings)
@@ -457,6 +457,20 @@ class GuiConfig(object):
 		self._RESTORED_DEFAULTS = True
 
 
+
+def _fix_string_bools(x):
+	if isinstance(x, dict):
+		for k,v in x.items():
+			if v in ('true','True'):
+				print 'SETTING',k,v, '>', True
+				x[k] = True
+			elif v in ('false','False'):
+				print 'SETTING',k,v, '>', False
+				x[k] = False
+			elif isinstance(v, dict):
+				_fix_string_bools(v)
+
+
 class __DbSettings(object):
 
 	def save(self):
@@ -492,3 +506,14 @@ class __DbSettings(object):
 ##			except:
 ##				pass
 ##		recurseWidgets(self.widget)
+
+## We must have a nested function (function inside a function).
+## The nested function must refer to a value defined in the enclosing function.
+## The enclosing function must return the nested function.
+## def a():
+## 	x = 1
+## 	def b():
+## 		print x
+## 	return b
+## func = a()
+## func()
