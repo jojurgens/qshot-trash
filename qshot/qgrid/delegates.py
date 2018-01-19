@@ -566,8 +566,8 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		img_datatype = type(img) # debug
 		if isinstance(img, dict):
 			# moviedrop bug
-			if 'thumbnail_path' not in img and 'thumbnail' in img:
-				img = img['thumbnail']['path']
+			if 'thumbnail_path' not in img:
+				img = img['thumbnail'].get('path','')
 			else:
 				img = img['thumbnail_path']
 

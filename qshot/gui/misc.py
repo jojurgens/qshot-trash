@@ -870,8 +870,8 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 	grid = Controller(histWindow,
 		              lazy = False,
-		              name = 'qshot_eventlog2',
-		              app_id = ['qshot', 'eventlog2'],
+		              name = 'qshot_eventlog3',
+		              app_id = ['qshot', 'eventlog3'],
 		              columnConfig = columns,
 		              data = data)
 	histWindow.setCentralWidget(grid.VIEW)
@@ -883,6 +883,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	histWindow.resize(1200, 400)
 	histWindow.setWindowTitle('Task History')
 	histWindow.show()
+	grid.MODEL.sort(0,0,False) # Randi's weird bug
 
 	if standalone:
 		app.exec_()

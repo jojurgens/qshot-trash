@@ -105,6 +105,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 	online_verified=sq.Column(sq.Boolean,        default=False)
 	tag_str        = sq.Column(sq.Unicode(512),  default=u'') #uc
+	properties     = sq.Column(sq.Unicode(2048),   default=u'')
 ##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 ##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
