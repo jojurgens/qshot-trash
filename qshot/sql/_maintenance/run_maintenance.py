@@ -1,5 +1,17 @@
-import sys, time
+import os, sys, time, imp
 import datetime as dt
+
+# ------------------------------------------------------------------------------
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+print ' '.join(sys.argv)
+print "User: '%s'\n%s" % (os.getenv('USERNAME'), dt.datetime.now().strftime('%A %d %b, %H:%M:%S'))
+print ','.join(sys.path)
+print '-'*100
+# ------------------------------------------------------------------------------
 
 # set sys.path
 import os,sys,imp
@@ -16,9 +28,10 @@ import qshot.sql._maintenance.maintenance as maint
 import qshot.sql.helpers as sqh
 
 def LOG(text):
+	print '*' * 100
 	print 'executing', text
 	sys.stdout.flush()
-	
+
 def main():
 	print sys.argv
 	tm = None
@@ -33,11 +46,11 @@ def main():
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:
-			sqh.replace_sessions()			
+			sqh.replace_sessions()
 
 	if what!=['all']:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-		LOG('\n%s - %s'  % (now, ' '.join(what))) 
+		LOG('\n%s - %s'  % (now, ' '.join(what)))
 
 	if 'find_dupe_tasks' in what or what==['all']:
 		LOG('find_dupe_tasks')
@@ -73,12 +86,12 @@ def main():
 		LOG('note_set_links')
 		APP.note_set_links()
 		replace_sessions()
-		
+
 ##	if 'task_set_thumbnail_asset' in what or what==['all']:
 ##		LOG('task_set_thumbnail_asset')
 ##		APP.task_set_thumbnail_asset()
 ##		replace_sessions()
-##		
+##
 ##	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
 ##		LOG('task_set_thumbnail_asset')
 ##		APP.task_set_thumbnail_shot()
@@ -88,9 +101,9 @@ def main():
 		LOG('version_set_shotseqname')
 		APP.version_set_shotseqname()
 
-	if ('set_seq_tasks' in what or what==['all']) and PROJECTNAME:
+	if ('set_seq_tasks' in what or what==['all']):
 		LOG('set_seq_tasks')
-		APP.set_seq_tasks(PROJECTNAME)
+		APP.set_seq_tasks()
 
 	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
 		LOG('set_shot_thumbnail')
@@ -103,7 +116,7 @@ def main():
 
 	if 'set_sm_dop_animator' in what or what==['all']:
 		LOG('set_sm_dop_animator')
-		APP.set_sm_dop_animator(PROJECTNAME)
+		APP.set_sm_dop_animator()
 
 	#if 'set_sm_shoot_dates' in what or what==['all']:
 	#	LOG('set_sm_shoot_dates')
@@ -130,9 +143,9 @@ def main():
 		import qshot.sm.footage.refresh_take_data as refresh
 		refresh.refresh_takes('solan3', ignore_task_status=False);
 
-##	if 'refresh_all_takes' in what or what==['all']:
-##		import qshot.sm.footage.refresh_take_data as refresh
-##		refresh.refresh_takes('solan3', ignore_task_status=True);
+	if 'refresh_all_takes' in what or what==['all']:
+		import qshot.sm.footage.refresh_take_data as refresh
+		refresh.refresh_takes('solan3', ignore_task_status=True);
 
 ##		import qshot.programs.dragon.scan_scene as scan
 ##		errors = []
@@ -153,7 +166,6 @@ def main():
 ##	for k, v in TIMING.items():
 ##		print v, k
 ##	print '-'*80
-	
+
 if __name__=='__main__':
-	while 1:
-		main()
+	main()

@@ -1,13 +1,17 @@
-import os,sys,time
+import os, sys, time, imp
 import datetime
 import datetime as dt
+
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+print ' '.join(sys.argv)
+print "User: '%s'\n%s\n" % (os.getenv('USERNAME'), dt.datetime.now().strftime('%A %d %b, %H:%M:%S'))
+print ','.join(sys.path)
+print '-'*100
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -99,7 +103,7 @@ def setvalue(qjob, cjob, k):
 def _do_update_jobs_api(qjob, cjob):
 	tm = time.time()
 	if isinstance(qjob, (int, long)):
-		# Usuaslly qjob will be the result from qb.jobinfo already, but in case we\re just passing job ids here
+		# Usually qjob will be the result from qb.jobinfo already, but in case we\re just passing job ids here
 		qjob = qb.jobinfo(id=qjob, fields=['agenda']) 
 		if qjob:
 			qjob = qjob[0]
@@ -185,7 +189,7 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 	if not jobids:
 		# Get ids from qb.query for jobs updated last 1 hour (or any other value)
 		tm = time.time()
-		#updatedAfter = dt.datetime(2017, 6, 1)
+		#updatedAfter = dt.datetime(2018, 1, 1)
 		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
 		try:
 			jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
@@ -251,18 +255,20 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 ##	for chunk in chunks:
 ##
 ##		arnie.extract_arnold_info_from_agenda(chunk)
-
+##
+##if __name__=='__main__':
+##	if len(sys.argv)>1:
+##		if sys.argv[1]=='hours':
+##			main(hours=int(sys.argv[2]), force_arnold_update=True)
+##		else:
+##			main(sys.argv[1:])
+##	else:
+##		while 1:
+##			main()
+##			print 'qube_cache', datetime.datetime.now()
+##			print 'Happy FuckMonkey'
+##			time.sleep(60)
+		
 if __name__=='__main__':
-	if len(sys.argv)>1:
-		if sys.argv[1]=='hours':
-			main(hours=int(sys.argv[2]), force_arnold_update=True)
-		else:
-			main(sys.argv[1:])
-	else:
-		while 1:
-			main()
-			print 'qube_cache', datetime.datetime.now()
-			print 'Happy FuckMonkey'
-			time.sleep(60)
-		
-		
+	main()
+	

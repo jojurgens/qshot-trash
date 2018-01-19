@@ -1,12 +1,10 @@
 from __future__ import division
-import time, sys
+import os, time, sys, imp
 import datetime as dt
 import csv
 import datetime as dt
 TM = time.time()
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

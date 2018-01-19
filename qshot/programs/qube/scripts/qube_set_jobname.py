@@ -1,19 +1,22 @@
+import os, sys, time, imp
 import datetime as dt
-import time
-tm = time.time()
+
 # ------------------------------------------------------------------------------
-# set sys.path
-if __name__=='__main__':
-	import os,sys,imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+print ' '.join(sys.argv)
+print "User: '%s'\n%s\n" % (os.getenv('USERNAME'), dt.datetime.now().strftime('%A %d %b, %H:%M:%S'))
+print ','.join(sys.path)
+print '-'*100
 # ------------------------------------------------------------------------------
 
 import qshot.programs.qube.arnold_info as arnold_info
 import qb
 import qshot
+tm = time.time()
 
 def doSHITBANG(jobids):
 	piss = arnold_info.main(jobids, print_=False)
@@ -25,13 +28,14 @@ def doSHITBANG(jobids):
 			current_note = ''
 		update = {}
 
-		if job['notes'].split('\n\n')[-1] != info['more_text'].split('\n\n')[-1]:
-			print 'Set note', job['name']
-			update['notes'] = '{text}\n{updated}\n\n{more_text}'.format(**info)
+##		if job['notes'].split('\n\n')[-1] != info['more_text'].split('\n\n')[-1]:
+##			print 'Set note', job['name']
+##			update['notes'] = '{text}\n{updated}\n\n{more_text}'.format(**info)
 
 		if job['name'] != info['new_name']:
 			update['name'] = info['new_name']
-			print 'Set name', job['name']
+			print job['name'] ,'\n', info['new_name'],'\n'
+			#print 'Set name', job['name']
 
 		if update:
 			qb.modify(update, job['id'])

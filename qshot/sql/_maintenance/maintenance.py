@@ -43,7 +43,21 @@ _TIMING = {}
 def PRINT(x):
 	print x
 	sys.stdout.flush()
-	
+
+
+def timing(func):
+	def wrapper(*args, **kwargs):
+		name = str(func).split(' ')[1]
+		tm = time.time()
+		result = func(*args, **kwargs)
+		if len(args)>1:
+			_TIMING[(name, args[0])] = round(time.time()-tm, 3)
+		else:
+			_TIMING[(name, args)] = round(time.time()-tm, 3)
+		PRINT('%s: %s seconds\n' % (name, round(time.time()-tm, 3)))
+		return result
+	return wrapper
+
 _DEBUG_RAISE_ON_ALL = False
 class MaintenanceError(Exception):
 	pass
@@ -66,63 +80,63 @@ class MaintenanceApp(qshot.core.Application):
 		del(_locals['self'])
 		return _locals
 
+	@timing
 	def find_dupe_tasks(self):
 		return find_dupe_tasks(self)
 
+	@timing
 	def cleanup_projectname(self, events=True):
 		return cleanup_projectname(events=events)
 
+	@timing
 	def task_set_note_count(self, events=False):
 		return task_set_note_count(events=events)
 
+	@timing
 	def cleanup_task_users(self, events=True, print_=True):
 		for prj in self.projectnames:
 			return cleanup_task_users(prj, events=events)
 
+	@timing
 	def update_sequence_summaries(self, events=True):
 		for prj in self.projectnames:
 			update_sequence_summaries(prj, events=events)
 
+	@timing
 	def note_set_thumbnail(self, events=False):
 		return note_set_thumbnail(events=events)
 
+	@timing
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
 			return note_set_links(prj, events=events)
 
+	@timing
 	def task_set_thumbnail_asset(self, events=False):
 		for prj in self.projectnames:
 			task_set_thumbnail_asset(prj, events=events)
 
+	@timing
 	def task_set_thumbnail_shot(self, projectname='', events=False):
 		for prj in self.projectnames:
 			task_set_thumbnail_shot(prj, events=events)
-			sqh.replace_sessions()		
-			
+			sqh.replace_sessions()
+
+	@timing
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:
 			version_set_shotseqname(prj, events=events)
 
-	def set_seq_tasks(self, projectname):
+	@timing
+	def set_seq_tasks(self):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
 		for prj in self.projectnames:
-			set_seq_tasks2.run(projectname)
+			set_seq_tasks2.run(prj)
 
-	def set_sm_dop_animator(self, projectname):
+	@timing
+	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
-		maintenance_sm.set_sm_animator_dop(projectname or 'solan3')
-		
-
-def timing(func):
-	def wrapper(*args, **kwargs):
-		name = str(func).split(' ')[1]
-		tm = time.time()
-		PRINT('RUN %s' % name)
-		result = func(*args, **kwargs)
-		_TIMING[(name, args)] = round(time.time()-tm, 3)
-		PRINT('%s: %s seconds' % (name, round(time.time()-tm, 3)))
-		return result
-	return wrapper
+		maintenance_sm.set_sm_animator_dop(projectname)
 
 _TASK_USERS_API_TEST = False
 def _cleanup_task_users_get_stuff(projectname):
@@ -169,7 +183,6 @@ def _cleanup_task_users_get_stuff(projectname):
 		return tasks, users, [], []
 
 
-@timing
 def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	"""This makes a really big and heavy query, oh man"""
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -251,8 +264,8 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('cleanup_task_users')
 
+TEST_QUERIES = False
 
-@timing
 def cleanup_projectname(events=False, commit=True):
 	def clean(table):
 		changed = 0
@@ -265,7 +278,14 @@ def cleanup_projectname(events=False, commit=True):
 		#entities = table.find(m._not(table.projectname.in_(SKIP_PROJECTS)))
 		#print 'cleanup_projectname', table.__tablename__, len(entities)
 		#print ','.join(sorted(set([e['projectname'] for e in entities])))
-		print
+
+#		if TEST_QUERIES:
+#			result2 = api.find(table.__tablename__, [['projectname','is', ''],
+#		                                         ['project_id','is_not', SKIP_PROJECT_IDS]])
+#
+#			entities2 = result2.execute()
+#			assert len(entities) == len(entities2)
+
 		CHANGED = []
 		for e in entities:
 			if e['project']:
@@ -294,7 +314,6 @@ def cleanup_projectname(events=False, commit=True):
 
 
 
-@timing
 def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 	# when user sets note step, tasks are passed. When running maintenance,
@@ -374,7 +393,6 @@ def set_task_code(projectname):
 		t.commit()
 	return mismatch
 
-@timing
 def _project_tasks_query(projectname, precommit=True):
 	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
 		              '\nCOUNT(Task.id) AS task_count, Project.status'
@@ -386,7 +404,7 @@ def _project_tasks_query(projectname, precommit=True):
 				                                "WHERE projectname='%s'\n\tGROUP BY"%projectname)
 	else:
 		projects_query = projects_query.replace('GROUP BY',
-				                                "WHERE Task.project_id NOT IN (%s)\n\tGROUP BY" 
+				                                "WHERE Task.project_id NOT IN (%s)\n\tGROUP BY"
 		                                        % str(SKIP_PROJECT_IDS)[1:-1])
 
 	projects = db.execute(projects_query, scoped_session=precommit)
@@ -406,7 +424,6 @@ def _get_projects(projectname='', skip_projects=None):
 
 ####
 
-@timing
 def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = _project_tasks_query(projectname)
@@ -431,7 +448,6 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 
 
 # HEAVY! - maybe use limits and clear session?
-@timing
 def task_set_thumbnail_shot(projectname = '',
                             skip_projects = None,
                             declarative = False,
@@ -537,8 +553,6 @@ def task_set_thumbnail_shot(projectname = '',
 	return CHANGES
 
 
-
-@timing
 def note_set_thumbnail(notes=None,
                        projectname='',
                        skip_projects=None,
@@ -637,7 +651,6 @@ def __cleanup_files(projectname, commit=True, events=False):
 
 
 
-@timing
 def note_set_links(projectname='', skip_projects=None,
                    commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -667,7 +680,7 @@ def note_set_links(projectname='', skip_projects=None,
 			no_entity.append(n)
 		if not n.tasks:
 			no_tasks.append(n)
-	no_entity		
+	no_entity
 	for n in no_entity:
 		# if no entity link, use task's entity if note is linked to task
 		if len(n.tasks)==1:
@@ -742,7 +755,8 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 				PRINT( 'WARNING: No tasks exist for parent entity')
 		else:
 			note.tasks = tasks
-@timing
+
+
 def update_sequence_summaries(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 
@@ -862,7 +876,6 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 
 
 
-@timing
 def version_set_shotseqname(projectname, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	shots = m.Shot.find(m.Shot.projectname==projectname,
@@ -919,14 +932,14 @@ def find_dupe_tasks(app=None):
 				for x in tt:
 					dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
 				dupes_dict[key] = tt
-				
+
 	dupe_ids = {}
 	if dupes:
 		try:
 			raise MaintenanceError('Maintenance: %i Duplicate tasks' % len(dupes))
 		except:
 			app.report_exception()
-		
+
 		PRINT( 'Found duplicate tasks')
 		#print '\t' + '\n\t'.join(dupe_names)
 		for dupe_set in dupes:

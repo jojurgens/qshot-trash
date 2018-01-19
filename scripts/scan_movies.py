@@ -1,4 +1,17 @@
 import sys
+import os, sys, imp
+
+from os.path import dirname
+def add_to_syspath(print_=False):
+	import imp;
+	qshotdir = dirname(dirname(__file__))+'/qshot'
+	module = imp.load_module('startup', *imp.find_module('startup', [qshotdir]))
+	module.startup()
+	return module
+
+add_to_syspath()
+
+
 from qshot.sql.model import Movie, or_
 from qshot import api
 # kutoppen layout,block,anim,outout_cache,render,comp
@@ -28,16 +41,16 @@ if __name__=='__main__':
 	                                    Movie.info_date==None,
 	                                    Movie.info_date < Movie.file_date),
 	                                Movie.projectname==projectname).all()
-##			movs2 = find('Movie', [['info', 'is', None],
-##			                           ['info_date', 'smaller', Movie.file_date],
-##			                           )
-##	else:
-##		#_batch_update_solan()
-##		scan_movies()
-##		#print 'Set info on %i movies' % len(movs)
-##		movs = Movie.find(Movie.projectname==projectname,
-##		                  or_(Movie.info_date==None,
-##			                  Movie.info_date < Movie.file_date))
+		
+	else:
+		api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		api.movie.scan_movies('pode', ['shoot', 'denoise', 'cleanup', 'comp'])
+		
+		movs = Movie.query().filter(or_(Movie._info==None,
+	                                    Movie.info_date==None,
+	                                    Movie.info_date < Movie.file_date),
+	                                Movie.projectname.in_(['pode', 'kutoppen', 'pode'])).all()
 
 	api.movie.set_movie_info(movs)
 	print 'Done'
