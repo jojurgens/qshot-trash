@@ -139,12 +139,14 @@ class NoteContext(_qshot_core.Context):
 
 
 class NoteApplication(_qshot_core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
+	#__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 	_log = register_logger(_LOGNAME+'.NoteApplication')
 
-	def __init__(self, parent_app=None, parent_widget=None):
+	def __init__(self, parent_app, parent_widget, projectname):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
-		_qshot_core.Application.__init__(self, parent_app, parent_widget)
+		assert projectname not in (None,'')
+		_qshot_core.Application.__init__(self, parent_app, parent_widget,
+		                                 app_id_2018='NoteApp-%s' % projectname)
 
 		if parent_widget:
 			self.signals = NoteApplicationSignals(parent_widget)
@@ -420,8 +422,8 @@ class NoteGuiApp(NoteApplication):
 	_log = register_logger(_LOGNAME+'NoteGuiApp')
 
 	def __init__(self, config_page=None, parent_app=None,
-	             parent_widget=None):
-		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
+	             parent_widget=None, projectname=''):
+		super(NoteGuiApp, self).__init__(parent_app, parent_widget, projectname)
 		self._preserve_attrs.extend(['form','config_page'])
 		self._threads = []
 		self.config_page = config_page

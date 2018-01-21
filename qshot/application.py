@@ -10,7 +10,8 @@ class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
-	name = 'Qshot'
+	#name = 'Qshot'
+	_app_id_2018 = 'QshotApp'
 
 	_beta = {
 	    'use_view_under_mouse': False
@@ -331,6 +332,7 @@ viewManager() viewManager
 		QtGui.QApplication.processEvents()
 		try:
 			qsettings = self.window.config_global.save()
+			self.preferences2018.save()
 			if not exit:
 				qsettings.setValue('OVERRIDE_offset_window', True)
 			_qshot._update_session_info('result','restart')

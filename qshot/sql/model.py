@@ -512,6 +512,18 @@ class Config(_b.EntityBase, DeclarativeBase):
 	#ADD COLUMN `project_config` TINYINT(1) DEFAULT 0 NULL AFTER `qshot`,
 	#ADD COLUMN `environment` TINYINT(1) DEFAULT 0 NULL AFTER `project_config`;
 
+
+##class Preferences(_b.EntityBase, DeclarativeBase):
+##	__tablename__ =  'Preferences'
+##
+##	projectname      = sq.Column(sq.String(256), default='')
+##	widgetname       = sq.Column(sq.String(256), default='')
+##	datatype         = sq.Column(sq.String(16),  default='')
+##	key              = sq.Column(sq.String(256), default='')
+##	value            = sq.Column(sq.PickleType)
+##	user_id          = sq.Column(sq.Integer)
+##	version          = sq.Column(sq.String(16))
+
 # ==============================================================================
 
 class Computer(_b.EntityBase, DeclarativeBase):

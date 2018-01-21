@@ -307,7 +307,8 @@ class Details(QtGui.QWidget):
 	            config_global  = self.config_page['config_global'],
 	            config_page    = config_page,
 		        parentPage     = self.DADDY,
-		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
+		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage',
+
 	            )
 
 		self.entity_page = shot_page.Page(self, **args)

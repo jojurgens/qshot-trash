@@ -763,6 +763,7 @@ class QshotWindow(qtwindow.MainWindow):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
 		by ``Config``'''
 		self.config_global.save()
+		self.APP.save_preferences()
 
 
 	@qshot.catch_errors

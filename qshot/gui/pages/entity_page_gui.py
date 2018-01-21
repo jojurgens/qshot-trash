@@ -688,7 +688,8 @@ def initNoteApp(self):
 	#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
 	noteApp = note_application.NoteGuiApp(config_page = self.config_page,
 	                                      parent_app = self.APP,
-	                                      parent_widget = self.widget)
+	                                      parent_widget = self.widget,
+	                                      projectname = self.projectname)
 	return noteApp
 
 # extracted some methods for easier merge to 3.0

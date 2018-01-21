@@ -171,6 +171,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	             config_global = None,
 	             initialView = '',
 	             widget_name = '',
+	             objectName2018 = '',
 	             parentPage = None, # PARENT GRID HACK
 	             select_initial_entity = None,
 	             is_subtab = False,
@@ -202,7 +203,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._pageWindows = {}
 		self._loadFromSubtabsKaboohm = False
 
-		self._setObjectName(project, projectname, widget_name)
+		self._setObjectName(project, projectname, widget_name, objectName2018)
 		self._setPageId(projectname)
 		self.APP.PAGES_COMPLETE[self._pageId] = self
 
@@ -552,7 +553,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if self.hasMainTabs():
 			return self.tab_details
 
-	def _setObjectName(self, project, projectname, widget_name):
+	def _setObjectName(self, project, projectname, widget_name, objectName2018):
+		# God, 3 refactors stacked on top of each other. This is such shit
+		if objectName2018:
+			self._NAME = objectName2018
+			#pageId = (self.page_type, projectname, objectName2018)
+			#assert pageId not in
+			return
 		if project:
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 			pageId = [self.page_type, projectname]

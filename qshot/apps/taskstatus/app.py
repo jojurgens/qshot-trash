@@ -50,10 +50,10 @@ def timing(func):
 	return wrapper
 
 class StatusApp(_qshot_core.Application):
-	__id__ = ('qScripts','StatusApp_%s%s' \
-		      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-
-	name = 'StatusApp'
+	#__id__ = ('qScripts','StatusApp_%s%s' \
+	#	      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	#name = 'StatusApp'
+	app_id_2018 = 'StatusApp'
 	_log = _loggers.register_logger(_LOGNAME+'.StatusApp')
 
 	def __init__(self, *args, **kwargs):

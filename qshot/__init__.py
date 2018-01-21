@@ -784,10 +784,10 @@ def storage(what=''):
 # APP/ENGINE/BUNDLE
 MEGA = True
 
-def _get_app_from_parent(parent):
+def _get_app_from_parent(widget):
 	if not MEGA:
 		return False
-	upstairs = parent
+	upstairs = widget
 	i = 0
 	while 1:
 		if hasattr(upstairs, 'APP'):
@@ -795,12 +795,20 @@ def _get_app_from_parent(parent):
 			if not APP:
 				raise RuntimeError('APP')
 			return APP
-		if not upstairs:
+		if  upstairs is None:
 			return None
 		upstairs = upstairs.parent()
 		i += 1
 		if i==100:
 			raise RuntimeError('APP')
+
+
+def connect_app2018(widget, app=None):
+	if not app:
+		import qshot
+		app = qshot._get_app_from_parent(widget)
+	app._connected_widgets.append(widget)
+	return app
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 

@@ -108,21 +108,20 @@ class Application(object):
 	             projectname='',
 	             errorlogger='',
 	             save_settings_on_close=False,
-	             application_id = None):
-		if application_id:
-			self.__id__ = application_id
-		elif not self.__id__:
-			raise Exception('Application.__id__ not set')
+	             application_id = None,
+	             app_id_2018 = None):
+		loc = locals().copy()
+		import qshot._compat.app_compat as app_compat
+		app_compat.App__init__(**loc)
 
-		# notebranch
 		self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
 		                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
 		                        '_styled_widgets', 'window', 'project',
 		                        '_connected_widgets']
-		# /notebranch
-
 		if app:
 			self._parent_app = app
+			self._parent_app.__dict__.setdefault('_child_apps', [])
+			self._parent_app._child_apps.append(self)
 			self.engine = app.engine
 		else:
 			self._parent_app = None
@@ -144,21 +143,14 @@ class Application(object):
 		self._connected_widgets = []
 		self._dbconfig = None
 		self._commands = {}
-
 		self.window = None
 
 		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname or 'kutoppen')
-
 		self.context = None
 		self.cache = Cache(self)
 		self._install_commands()
 
-		if save_settings_on_close:
-			# notebranch
-			def widgetCloseEvent(app, event):
-				app.saveSettings(window=True)
-			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 
 	@property
@@ -170,6 +162,10 @@ class Application(object):
 ##			import qshot.api.config2 as api_config2
 ##			self._dbconfig = api_config2.Config2()
 ##		return self._dbconfig
+
+
+	def _save_preferences(self):
+		self.preferences2018.save()
 
 
 	def _install_commands(self):
@@ -563,6 +559,10 @@ class Application(object):
 
 	def __settings(): pass
 
+	def save_preferences(self):
+		import qshot._compat.app_compat as app_compat
+		app_compat.App_save_preferences(self)
+
 	def saveSettings(self, window=False):
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
@@ -599,15 +599,15 @@ class Application(object):
 
 
 	def _startup_get_project(self, projectname):
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		if not projectname:
-			if qsettings.value('app'):
-				# notebranch
-				try:
-					projectname = qsettings.value('app')['projectname']
-				except TypeError: # PySide QVariant
-					projectname = ''
+##		from qshot.qt import QtCore
+##		qsettings = QtCore.QSettings(*self.__id__)
+##		if not projectname:
+##			if qsettings.value('app'):
+##				# notebranch
+##				try:
+##					projectname = qsettings.value('app')['projectname']
+##				except TypeError: # PySide QVariant
+##					projectname = ''
 
 		self.project = None
 		if isinstance(projectname, basestring):
@@ -986,7 +986,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-_SPLASHCREEN_FILENAME = 'qshot_notes.png'
+_SPLASHCREEN_FILENAME = 'qshot_2.7.jpg'
 def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
@@ -1093,7 +1093,7 @@ class ErrorLogger(object):
 	@classmethod
 	def init_rollbar(cls):
 		if cls._rollbar:
-			raise RuntimeError('Rollbar already inited')
+			print('Rollbar already inited')
 		import qshot
 		try:
 			if qshot.ROOT_EXTERNAL not in sys.path:
