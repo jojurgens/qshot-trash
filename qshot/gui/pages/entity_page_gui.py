@@ -87,39 +87,6 @@ class EntityPage_Gui(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 
-
-	if CONFIG.debug2.tab_navigation:
-		def _setCustomTabOrder(self):
-			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
-			   and self.page_type == 'Shot':
-				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
-				                        self.sidebar.boxes['seqlist'].content)
-				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-				                        self.GRID.view())
-				subTabWhat = self.sub_tabs.mainShitWidget()
-				if subTabWhat:
-					kuk = self.GRID.view()
-					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
-					                        self.sub_tabs.mainShitWidget())
-					#except:
-					#	pass # fixme
-
-		def focused(self):
-			mainShit = self.sub_tabs.mainShitWidget()
-			if mainShit and mainShit.hasFocus():
-				return mainShit
-			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
-			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
-				return self.sidebar.SEARCH_FIELD_UGLY_HACK
-			elif self.GRID.view().hasFocus():
-				return self.GRID.view()
-			else:
-				mainShit = self.sub_tabs.mainShitWidget()
-				if mainShit and mainShit.hasFocus():
-					return self.sub_tabs.mainShitWidget()
-
-
 	def _import_module(self, what, default=None):
 		return self._get_module(self.projectname, what, default)
 
@@ -387,8 +354,6 @@ class EntityPage_Gui(object):
 ##			    lambda: on_subtabs_tearoff(parent_widget))
 ##			sub_tabs.signal_restore_panel.connect(
 ##			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
-			if CONFIG.debug2.tab_navigation:
-				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
 			_loggers.timing('Build SubTabs', '_buildSubTabs', tm)
 			return sub_tabs
@@ -610,15 +575,8 @@ class EntityPage_Gui(object):
 		self.CONTROLLER = self.GRID.CONTROLLER
 
 
-	def _afterBuild(self): # signal?
-		self.__log.debug('')
-		#self._after_build__apply_settings()
-		#self._init_slots()
-		if CONFIG.debug2.tab_navigation:
-			try:
-				self._setCustomTabOrder()
-			except:
-				pass
+	def _afterBuild(self):
+		self
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------

@@ -1,5 +1,101 @@
-class __DETAILS_WIDGETS: pass
+class CustomTabNavigation:
+	"""Deprecated old custom tab navigation. Never worked all that great, and now completely broken"""
+	class _QshotWindow:
+		def _setupHotkeys(self):
+			if CONFIG.debug2.tab_navigation:
+				# Control-tab navigation between pages. Don't do it while gui is
+				# disabled (meaning another page is already loading).
+				def cyclePages(direction):
+					if self.gui._active:
+						self.pages.cyclePages(direction)
+				self._hotkeyActions.extend([
+					('Ctrl+Tab',       lambda: cyclePages(1),'Cycle pages'),
+					('Ctrl+Shift+Tab', lambda: cyclePages(-1),'Cycle pages')])
 
+
+	class _EntityPage_Gui:
+
+		def _afterBuild(self): # signal?
+			self.__log.debug('')
+			#self._after_build__apply_settings()
+			#self._init_slots()
+			if CONFIG.debug2.tab_navigation:
+				try:
+					self._setCustomTabOrder()
+				except:
+					pass
+
+		def _setCustomTabOrder(self):
+			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+			   and self.page_type == 'Shot':
+				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+				                        self.sidebar.boxes['seqlist'].content)
+				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+				                        self.GRID.view())
+				subTabWhat = self.sub_tabs.mainShitWidget()
+				if subTabWhat:
+					kuk = self.GRID.view()
+					fitte = self.sub_tabs.mainShitWidget()
+					self.widget.setTabOrder(self.GRID.view(),
+					                        self.sub_tabs.mainShitWidget())
+					#except:
+					#	pass # fixme
+
+		def focused(self):
+			mainShit = self.sub_tabs.mainShitWidget()
+			if mainShit and mainShit.hasFocus():
+				return mainShit
+			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+				return self.sidebar.SEARCH_FIELD_UGLY_HACK
+			elif self.GRID.view().hasFocus():
+				return self.GRID.view()
+			else:
+				mainShit = self.sub_tabs.mainShitWidget()
+				if mainShit and mainShit.hasFocus():
+					return self.sub_tabs.mainShitWidget()
+
+		def _buildSubTabs(self):
+			if CONFIG.debug2.tab_navigation:
+				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
+
+
+	class _EntityTabs:
+		def _setCustomTabOrder(self):
+			"""Some tab navigation hack"""
+			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+			   and self.page_type == 'Shot':
+				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+					                    self.sidebar.boxes['seqlist'].content)
+				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+					                    self.GRID.view())
+				subTabWhat = self.sub_tabs.mainShitWidget()
+				if subTabWhat:
+					kuk = self.GRID.view()
+					fitte = self.sub_tabs.mainShitWidget()
+					self.widget.setTabOrder(self.GRID.view(),
+						                    self.sub_tabs.mainShitWidget())
+
+		def focused(self):
+			mainShit = self.sub_tabs.mainShitWidget()
+			if mainShit and mainShit.hasFocus():
+				return mainShit
+			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+				 and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+				return self.sidebar.SEARCH_FIELD_UGLY_HACK
+			elif self.GRID.view().hasFocus():
+				return self.GRID.view()
+			else:
+				mainShit = self.sub_tabs.mainShitWidget()
+				if mainShit and mainShit.hasFocus():
+					return self.sub_tabs.mainShitWidget()
+
+
+
+
+
+class __DETAILS_WIDGETS: pass
+# some old stupidity from Solan2 for drag dropping shot data to buttons - I think
 class DragDataBitch(Qg.QPushButton):
 	def __init__(self, parent, DADDY_PANEL):
 		super(DragDataBitch, self).__init__(parent)
