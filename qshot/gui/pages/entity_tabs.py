@@ -290,8 +290,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 
 	def visibleTabs(self):
-		visibleTabs =  [t for t in self.tabs.values() if t.isVisible()]
-		return visibleTabs
+		tabs =  [t for t in self.tabs.values()
+		         if t.isVisible()
+		         and not isinstance(t, LazyWidget)
+		         and (t.height() > 50 or t.width() > 50)]
+		return tabs
 
 ##	def focusInEvent(self):
 ##		tab = self.visibleTabs()
@@ -301,13 +304,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 ##			tab.setFocus()
 
 	def mainShitWidget(self):
-		tab = self.visibleTabs()
-		if tab:
-			try:
-				return tab.mainShitWidget()
-			except:
-				warnings.warn('SubTqabs found no mainShitWidget')
-				return tab
+		tabs = self.visibleTabs()
+		if tabs:
+			return tabs[0].mainShitWidget()
+			#except:
+			#	warnings.warn('SubTqabs found no mainShitWidget')
+			#	return tab
 
 	def clearTabs(self):
 		self.__log.debug('EntityTabWidget.clearTabs() start')
@@ -337,15 +339,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		                      'seqname':seqname, 'what':what}
 
 		visibleTabs = self.visibleTabs()
-##		if not visibleTabs:
-##			self.visibleTabs()
-
-		if not visibleTabs \
-		   or isinstance(visibleTabs, LazyWidget) \
-		   or self.height() < 50 \
-		   or self.width() < 50:
-			self.__log.debug('no entity_tabs visible')
-			return
 
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
@@ -1008,6 +1001,48 @@ class SidebarRight(EntityTabWidget):
 
 	def _getTabConfig(self):
 		return self.SidebarRight_TabConfig(self)
+
+
+	def initNoteApp(self):
+		import qshot.entities.note.note_application as note_application
+		# hacky - when on note page, pass the main app, in order to do reload and stuff
+		# maybe apps hould just be QObject and pass signals. Nooo
+		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+		noteApp = note_application.NoteGuiApp(config_page = self.config_page,
+			                                  parent_app = self.APP,
+			                                  parent_widget = self.widget)
+		return noteApp
+
+	# extracted some methods for easier merge to 3.0
+	def buildNotePanel(self):
+		# TOTAL GODDAMN REFACTOR 2016-09-14
+		tm = ttm()
+		if not hasattr(self, 'noteApp'):
+			self.noteApp = initNoteApp(self)
+		self.note_widget = self.noteApp.build(self.widget)
+		loggers.time_build(tm, 'note widget')
+
+		if self.page_type=='Note':
+			def _onNoteUpdated(self, action, data):
+				self.GRID.injectRows([x.extract() for x in data])
+			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+		return self.note_widget
+
+	def  buildFunkyMoviePanel(self, TAB):
+		if not hasattr(self, 'HACKSHIT_EntityTab'):
+			if config_projects.show_movie(self.page_type,
+				                          self.config_page.get('projectname')):
+				# Needs testing: Each page has a NoteApp belonging to the Notepanel
+				# This is used by the InfoPanel as well. We also have a NoteApp
+				# on the main App
+				if not hasattr(self, 'noteApp'):
+					self.noteApp = initNoteApp(self)
+
+				from qshot.entities.movie.page.movie_widgets import MoviePanel
+				panel = MoviePanel(self.widget, self.APP, self.noteApp,
+					                         self.objectName()+'/MoviePanel')
+				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
+				return panel
 
 
 class QTakeTab(EntityTab):
