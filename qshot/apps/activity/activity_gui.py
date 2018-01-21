@@ -79,7 +79,7 @@ class ActivityLoadThread(QtCore.QThread):
 
 	def run(self):
 		import qshot.apps.activity.activity_html as activity_html
-		html = activity_html.get_html(self.entity_type, self.entities)
+		html = activity_html.html(self.entity_type, self.entities)
 		self.result.emit(self, html)
 
 if __name__=='__main__':
