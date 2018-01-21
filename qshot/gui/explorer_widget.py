@@ -250,7 +250,7 @@ class ExplorerWidget(QtGui.QWidget):
 ##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
 
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.appx.__id__)
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.APP)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)

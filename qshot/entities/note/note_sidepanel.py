@@ -80,7 +80,6 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def loadNotePanel2(self, context):
 		self._log.info('LOAD %s' % context)
-
 		# Check visibility state of panel. If it's been hidden because
 		# nothing was selected in main grid, we want to show it again.
 		# On the other hand, it may be hidden because user has minimized panel
@@ -254,7 +253,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		# visible. Select next in list?
 
 	def setBusy(self, state):
-		self._nag('')
+		self._log.nag('')
 		if state:
 			self.setUpdatesEnabled(False)
 			self.setCursor(Qt.BusyCursor)
@@ -264,15 +263,17 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.setCursor(Qt.ArrowCursor)
 
 
-	def clearNotes(self, caller=''):
-		self._log.debug('')
-		self.GRID.ENTITY_LIST2 = None
-		self.GRID.view2().clear()
-##		self.setNoNote()
-##
-##	def setNoNote(self):
-		self.headerWidget.titleLabel.setText(' ')
-		self.box.clearNoteEdit()
+	def clearWholeShit(self, caller=''):
+		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+		#       from firing set_current_note so that we end up with multiple calls
+		# FixMe: Move this dowenstairs
+		self._log.debug('$No notes - clear grid and form')
+		self.loadingGrid_blockSignals = True
+		self.GRID.CONTROLLER.clear()
+		self.box.clearNoteEdit(force_refresh_gui=True, caller='clearWholeShit')
+		self.headerWidget.setText('','')
+		self.box._hideAttachmentPreviews()
+		del(self.loadingGrid_blockSignals)
 
 	def __build(): pass
 
@@ -311,8 +312,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.widgets['edit_area'] = self.edit_area
 
-		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new2=True))
+		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
+		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName(self.name+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
@@ -345,7 +346,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		return self.show_closed_notes_checkBox.isChecked()
 
 	def _build_header(self): # gui
-		self._nag('')
+		self._log.nag('')
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
@@ -384,7 +385,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _build_editbox(self): # gui
-		self._nag('')
+		self._log.nag('')
 		self.form = note_edit.NoteFormController(self, self.NoteApp,
 				                                 daddy=self, config_page=self.config_page)
 		self.edit_area = self.box = self.form._form
@@ -440,13 +441,11 @@ class NoteWidget(note_widgets._NoteWidget):
 			# multiselection is allowed on the the Note page. Display the last
 			# selected note, since usually the user will be dragging downwards
 			note = rows[-1].sourcedata
-##		else:
-##			self.clearNotes('PANEL__after_paren t_grid_selection_changed') #  breakpoint
 		self.note_signal.emit('set_current_note', note)
 
 
 	def _refreshClosedNotesCheckbox(self, closed_notes_count):
-		self._nag('')
+		self._log.nag('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
 			self.show_closed_notes_checkBox.setText(
@@ -459,7 +458,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __state(): pass
 
 	def toggleShowClosedNotes(self, on_off):
-		self._log.debug('')
+		self._log.nag('')
 ##		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
@@ -468,7 +467,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.reloadNotes(note_id, caller='signal_reply_saved')
 
 	def set_focus_to_grid(self):
-		self._log.debug('')
+		self._log.nag('')
 		self.GRID.CONTROLLER.VIEW.setFocus()
 
 	def _debug_info(self, detailed=True):
@@ -514,7 +513,7 @@ class NoteGrid(grid.PageGrid):
 
 	def loadNotesGrid2(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Called from App.set_context() ONLY"""
-		self._log.debug('')
+		self._log.info('Load %i notes in grid (current note: %i' % (len(notes), current_note['id']))
 		assert notes
 ##		if not context:
 ##			#self.CONTROLLER.clear()
@@ -540,6 +539,7 @@ class NoteGrid(grid.PageGrid):
 		self.LOADER.fillGrid(notes, caller='NONONONONONO.grid_load')
 
 		if current_note:
+			# wh... Why are we doing both?
 			self.select_rows_by_id(ids=[current_note['id']],
 			                       emit_selection_changed=False,
 			                       highlight=False)
@@ -591,7 +591,7 @@ class NoteGrid(grid.PageGrid):
 			if v.width()-x < clickRight:
 				# clicking right side of cell - show type menu
 				self.menu_type.exec_(pos)
-			elif v.width()-x < clickRight + 20:
+			elif note_init.ENABLE_NOTE_STATUS and v.width()-x < clickRight + 20:
 				# clicking right side of cell - show type menu
 				self.menu_status.exec_(pos)
 			elif x <= 20:

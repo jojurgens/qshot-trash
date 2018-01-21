@@ -320,6 +320,7 @@ QMenu::indicator {
 		self._on_user_selected(self.loginMenu.user, True)
 
 
+
 	def _on_user_selected(self, user, blockSignals=False):
 
 		self.signal_command.emit('showPopupThing',
@@ -399,7 +400,8 @@ QMenu::indicator {
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
-		if _OPTIONS['button_reconnect']:
+		# DEPRECATED in 2.7
+		"""if _OPTIONS['button_reconnect']:
 			def dbErrorCommand():
 				from qshot.sql.model import Shot
 				shot = Shot(code=[1,2,3])
@@ -409,7 +411,7 @@ QMenu::indicator {
 			reconnect = button(qicons.actions.link_break.QIcon,
 						       'Reconnect to Database', dbErrorCommand)
 			lay.addWidget(reconnect)
-
+		"""
 		if _OPTIONS['button_restart']:
 			restartButtn = setup_restart_button(self.parent(), self.appx)
 			lay.addWidget(restartButtn)
@@ -547,9 +549,9 @@ QMenu::indicator {
 	def projectChanged(self, projectname):
 		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
 		showTabs = []
-		if projectname in config_projects.has_movie:
+		if 1:#projectname and 1:#projectname in config_projects.show_movie(self.pagety):
 			showTabs.append('Movie')
-		if projectname in config_projects.has_takes:
+		if 1:#projectname in config_projects.has_takes:
 			showTabs.append('Take')
 ##		if projectname not in config_projects.has_scene:
 ##			hideTabs.append('Scene')
@@ -593,6 +595,16 @@ QMenu::indicator {
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
+		if project['code']=='qshot_test_project':
+			if not hasattr(self, 'movieLabel'):
+				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
+				self.verticalLayout_4.insertWidget(0, self.movieLabel)
+			self.movieLabel.show()
+			self.logoButton.hide()
+		else:
+			if hasattr(self, 'movieLabel'):
+				self.movieLabel.hide()
+				self.logoButton.show()
 		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
@@ -945,6 +957,35 @@ class NoteCountThread(QtCore.QThread):
 
 
 
+
+class QTextMovieLabel(QtGui.QLabel):
+	def __init__(self, text, fileName, w, h):
+		QtGui.QLabel.__init__(self)
+		m = QtGui.QMovie(fileName)
+		m.setScaledSize(QtCore.QSize(w,h))
+		m.start()
+		self.setMovie(m)
+
+	def setMovie(self, movie):
+		QtGui.QLabel.setMovie(self, movie)
+		s=movie.currentImage().size()
+		self._movieWidth = s.width()
+		self._movieHeight = s.height()
+
+	def paintEvent(self, evt):
+		QtGui.QLabel.paintEvent(self, evt)
+		p = QtGui.QPainter(self)
+		p.setFont(self.font())
+		x = self._movieWidth + 6
+		y = (self.height() + p.fontMetrics().xHeight()) / 2
+		##p.drawText(x, y, self._text)
+		p.end()
+
+	def sizeHint(self):
+		##fm = QtGui.QFontMetrics(self.font()) # fm.width(self._text)
+		return QtCore.QSize(self._movieWidth + 6, self._movieHeight)
+
+
 def setup_restart_button(parent, APPX):
 	# egg, will this mapped to correct app on restart?
 	button = qtw.PushButton(parent,
@@ -974,7 +1015,6 @@ def setup_new_qshot_button(parent, APPX):
 	##                    lambda *x: APPX.restart(exit=False, pyw=True))
 	button.clicked.connect(lambda *x: APPX.restart(exit=False, pyw=True))
 	return button
-
 
 def _setupRestartWarning(window):
 	SLEEP = 300

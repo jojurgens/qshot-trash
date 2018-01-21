@@ -196,7 +196,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.editing_something = None
 		self.reply_boxes = []
 		self.DICT = self.__dict__
-		##self.JUST_SHUT_THE_FUCK_UP = False
 
 		self.build()
 		self._emailer = Emailer(self)
@@ -300,8 +299,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		gui._frame_add_reply.setStyleSheet(note_init.CSS['_row4_noteContent'])
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
-			if self.parent().parent()._showDebugWidget:
-				_debugWidget(self, self.NoteApp)
+			_debugWidget(self, self.NoteApp)
+		else:
+			gui.scrollArea.hide() # debug box
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
@@ -335,7 +335,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		cntx = self.NoteApp.context
 
 		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = get_link_type(entity)
+		link_type = cntx.get_link_type(entity)
 
 		steps = config_tasks.get_steps3(link_type, projectname)
 ##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
@@ -484,7 +484,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.load_replies(note.get('replies',[]))
 
 		# Load and show/hide widgets for attachments and linked versions and gallery items
-		self._load_images(note)
+		self._loadAttachmentPreviews(note)
 		self._loadVersionGalleryLinkButtons(note)
 
 	def _loadVersionGalleryLinkButtons(self, note):
@@ -552,7 +552,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			gui.f_content.setText(reply['content'])
 
 
-	def clearNoteEdit(self, force_refresh_gui=False):
+	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.info('Clear NoteEdit')
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
@@ -582,6 +582,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __create(): pass
 
 	def add_note(self):
+		"""Call ``set_create_note_mode()`` in order to set visibility and enabled
+		state of various widgets, fill the combos, and a bunch more."""
 		self._log.info('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
 
@@ -632,9 +634,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          ##set_focus_to_new_note = True,
 		          caller = ''):
 		self._log.info('save'+'Note called by %s' % caller)
-		##self.JUST_SHUT_THE_FUCK_UP = True
-##		data = {'type': type,
-##				'step': step}
 
 		gui = self.gui
 
@@ -723,15 +722,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			    (note.id, 'author', note.author)])
 ##			return
 
-		self.set_create_note_mode(False, 'NoteEditArea.save_note', hide_reply_boxes=True)
+		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)
 
 		if creating_new_note:
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self._after_save_new_note(note)
 		else:
 			self.DADDY.set_focus_to_grid()
-
-		##self.JUST_SHUT_THE_FUCK_UP = False
 
 
 	def _after_save_new_note(self, note):
@@ -747,22 +744,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.NoteApp.context.set_current_note(current_notes[i])
 				break
 		else:
-			raise Exception('skjskdjskjd')
+			raise Exception('Is this ever reached? 2018-01-14')
 
-# Dec 2, 2015
-##		if self.is_note_page or self.config_page['page_type']=='Note':
-##		 reload notes in main grid
-##		self.DADDY.GRID.reload()
-##		self.signal_note_saved.emit([note.id], '_reload_grid_after_save')
-##	else:
-##			 reload notes sin Note Panel's grid
-##			if self.config_page['page_type']=='Note':
-##				self.signal_request_parentgrid_reload.emit(note.id)
-##			else:
 		self.DADDY.newNoteBox.reset()
-		#self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
-##		if not self.JUST_SHUT_THE_FUCK_UP:
-##			self.DADDY.GRID.select_rows_by_id([note.id])
 
 		if not note.step:
 			self._highlightStepNotSet(note)
@@ -773,10 +757,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
-
-		# no need, this is done when self.DADDY.GRID.load_notes selects
-		# a note and signal is emitted:
-		##self.load_note_in_form(note.extract())
 
 	def _highlightStepNotSet(self, note):
 		self._log.debug('')
@@ -841,46 +821,36 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __attachments(): pass
 
-	def _load_images(self, note):
+	def _loadAttachmentPreviews(self, note):
 		self._nag('')
-		for box in self.picture_boxes:
-			box.hide()
+		self._hideAttachmentPreviews()
 
 		if note and note['attachment']:
 			if isinstance(note['attachment'], basestring):
-				try:
-					note['attachment'] = eval(note['attachment'])
-				except:
-					# only happened during debug
-					pass
+				note['attachment'] = eval(note['attachment'])
+##				except: # only happened during debug
+
 			for i, attached in enumerate(note['attachment']):
 				if i == len(self.picture_boxes):
 					# we've run out of boxes; add another one
+					self._log.debug('Add another Attachment box')
 					self._addAttachmentButton(i)
 				button = self.picture_boxes[i]
 				button.setThumbnail(attached, note['attachment'])
-##				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
-##				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
-##				button.THUMBNAIL = attached
-##				button.THUMBNAILSSSS = note['attachment']
-##				button.PIXMAP = pixmap
-##				button.resizeThumbnail()
-##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
-##				self.gui.noteAttachmentsWidget.setStyle-Sheet('background-color:green')
-##			self._log.debug('Showed %i attachments' % len(note['attachment']))
-		else:
-			self.gui.noteAttachmentsWidget.hide()
+			self._log.debug('Showed %i attachments' % len(note['attachment']))
+
+	def _hideAttachmentPreviews(self):
+		for box in self.picture_boxes:
+			box.hide()
+		self.gui.noteAttachmentsWidget.hide()
 
 	def __misc(): pass
 
 	def is_writing_reply(self):
 		self._nag('')
 		return self.gui.add_reply_textedit.isVisible()
-
-
-	def __shit():pass
 
 	def _debug_info(self, detailed=True):
 		#note = self._note_values.copy()
@@ -892,18 +862,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
-
-def get_link_type(entity):
-	entity_type = entity['entity_type']
-	if entity_type in ('Cut', 'Version'):
-		step_type = 'Shot'
-	elif entity_type == 'Note':
-		step_type = entity['linked_entity_type']
-	elif entity_type in ('Task', 'Assetfile'):
-		step_type = entity['link_type']
-	else:
-		step_type = entity['entity_type']
-	return step_type
 
 
 

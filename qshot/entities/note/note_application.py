@@ -43,7 +43,6 @@ class NoteApplicationSignals(QtCore.QObject):
 
 class NoteContext(qshot.context.Context):
 	_log = register_logger(_LOGNAME+'NoteContext')
-	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, entity, notes=None, current_note=None,
 	             app=None, force_include_notes=None):
@@ -87,7 +86,7 @@ class NoteContext(qshot.context.Context):
 		return text
 
 	def get_notes(self, closed=False):
-		self._nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
+		self._log.nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
 		notes = self.appx.find_notes_by_linked_entity(self.entity_type,
 		                                             self.entity,
 		                                             force_include_notes=self._force_include_notes)
@@ -98,7 +97,7 @@ class NoteContext(qshot.context.Context):
 
 	@property
 	def notes(self):
-		self._nag('')
+		self._log.nag2('')
 		if self._notes is None:
 			self._notes = self.get_notes(closed=True)
 			if self._force_include_notes:
@@ -139,15 +138,30 @@ class NoteContext(qshot.context.Context):
 	def _note_text(self, note=None):
 		note = note or self.current_note
 		if note:
-
-			return 'Note %s/%s on %s' % (note['id'], note['subject'][:66], self._entity_text())
+			subject = note['subject'] or note['step']
+			return 'Note %s/%s on %s' % (note['id'], subject[:66],
+			                             self._entity_text())
 		return 'None'
+
+
+	def get_link_type(self, entity=None):
+		entity = entity or self.entity
+		assert entity is self.entity # fixme: would we ever want to pass entity as argument?
+		entity_type = self.entity['entity_type']
+		if entity_type in ('Cut', 'Version'):
+			linktype = 'Shot'
+		elif entity_type == 'Note':
+			linktype = entity['linked_entity_type']
+		elif entity_type in ('Task', 'Assetfile'):
+			linktype = entity['link_type']
+		else:
+			linktype = entity['entity_type']
+		return linktype
 
 
 class NoteApplication(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 	_log = register_logger(_LOGNAME+'.NoteApplication')
-	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent_app=None, parent_widget=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
@@ -285,7 +299,6 @@ class NoteApplication(qshot.core.Application):
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-##			self._nag('')
 ##			if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
@@ -301,8 +314,8 @@ class NoteApplication(qshot.core.Application):
 			for k in ('versions','tasks','assetfiles'):
 				if n.get(k):
 					n['content'] = n['content'] or ''
-					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
-					n['content'] += ' #xeftt1'
+##					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
+##					n['content'] += ' #xeftt1'
 
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
@@ -342,22 +355,14 @@ class NoteApplication(qshot.core.Application):
 		return self.context.current_note
 
 
-	def create_note(self, data, callback=None, error_callback=None):
-		self._log.debug('')
-		# should use context for this maybe?
-		import qshot.api.note as api_note
-		note = api_note.create(**data)
-		return note
-
-
 	def play(self):
 		note = self.context.current_note
-		if 'assetfiles' in note:
+		if note.get('assetfiles'):
 			# This overlaps with notewidgets.ThumbnailButton.onClicked
 			# Refactor needed
 			import qshot.entities.assetfile.page.gallery_viewer as viewer
 			viewer.load(self.window, note['assetfiles'])
-		elif note['linked_entity_type'] == 'Shot':
+		elif note.get('versions'):
 			version = note['versions'][0]
 			import qshot.fs as fs
 			versionpath = fs.versionpath(version)
@@ -375,7 +380,6 @@ class NoteApplication(qshot.core.Application):
 		                             error_callback = error_callback,
 		                             comment = comment)
 		return mailer
-
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
 	self._log.info('')
@@ -516,74 +520,37 @@ class NoteGuiApp(NoteApplication):
 		# TODO: Select correct row after toggling showing closed notes
 		if (refresh_gui or force_refresh_gui) and self.window:
 			tm = time.time()
-##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
-##			if self.context._notes:  self.context.current_note = self.context._notes[0]
-##			closed_notes_count = 0
-			if show_closed:
-				notes = self.context.notes
-			else:
-##				notes = [x for x in self.context.notes if not x['closed']]
-				notes = self.context._open_notes
-##				closed_notes_count = len(self.context._closed_notes)
 
+			notes = self.context.notes if show_closed else self.context._open_notes
+			self._log.debug('$Found %i notes to show in gui. Showing closed notes: %s'
+			              % (len(notes), show_closed)) # debug log helper
 			if notes:
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
 			else:
-				# todo: move this down to
-				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-				#       from firing set_current_note so that we end up with multiple calls
-				self.window.loadingGrid_blockSignals = True
-				self.window.GRID.CONTROLLER.clear()
-				self.window.box.clearNoteEdit(force_refresh_gui=True)
-				self.window.headerWidget.setText(entity['entity_type'], entity) # setEntity
-				self.window.edit_area.fillStepCombo(self.context.entity) # setEntity
-				# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-				del(self.window.loadingGrid_blockSignals)
-				##self.window._setHeaderTitle('', None)
-
+				self.window.clearWholeShit(caller='set_current_note')
+			self.window.headerWidget.setText(self.context.entity_type, self.context.entity) # setEntity
 			self.window._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
 		return self.context
 
 
 	def set_current_note(self, note):
-		""" FUCK YOU# ehhh...
-		# Super calls self.context.set_current_note(note)
-		# Maybe this is too complicated, having separate gui and controller methods
-		note_scratch.APP_gui_set_current_note(self, note)
-
-		super(NoteGuiApp, self).set_current_note(note)"""
 		# Save note/reply if required
 		if self.window.form.this_fucking_save_travesty():
 			return
-
+		self._log.debug('')
 		self.context.set_current_note(note)
-
 		if not note:
 			self.window.box.clearNoteEdit()
 		else:
-			#self.window.box.load_note_in_form(note)
 			self.load_gui(form=True, caller='set_current_note')
-		"""
-		if self.window.box.hasUnsaved Changes():
-			self.window.box.save_note(set_focus_to_grid=False, refresh_context=False) # crea2ting_new?
-
-		super(NoteGuiApp, self).set_current_note(note)
-		if not note:
-			self.window.box.clearNoteEdit()
-		else:
-			self.window.box.load_note_in_form(note)
-		"""
 
 
 	def load_gui(self, panel=False, grid=False, form=False,
 	             caller='', force_refresh_gui=False, notes=None):
 		self._log.debug("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
 		                    % (panel, grid, form, caller))
-		if notes and not grid:
-			raise Exception('stupid fuckmonkey')
-
 		self.window.setBusy(True)
 		if panel:
 			self._log.important('Load NotePanel - context: %s' % self.context)
@@ -591,7 +558,7 @@ class NoteGuiApp(NoteApplication):
 		if grid:
 			self._log.important('Load Grid (%i notes)' % len(notes))
 			self.window.GRID.loadNotesGrid2(notes,
-			                          self.context.current_note)
+			                                self.context.current_note)
 		if form:
 			self._log.important('Load Form: %s' % self.context._note_text())
 			self.window.form.loadNoteForm2(self.context,
@@ -628,17 +595,20 @@ class NoteGuiApp(NoteApplication):
 			super(NoteGuiApp, self).execute_command(what, args)
 
 
-	def clear_context(self):
+	def clear_context(self, refresh_gui=True):
 		# todo: Check if we need saving
-		super(NoteGuiApp, self).clear_context()
-		#self.context = None
-		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-		#       from firing set_current_note so that we end up with multiple calls
-		self.window.loadingGrid_blockSignals = True
-		self.window.GRID.CONTROLLER.clear()
-		self.window.box.clearNoteEdit(force_refresh_gui=True)
-		# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-		del(self.window.loadingGrid_blockSignals)
+		NoteApplication.clear_context(self) # super
+		if refresh_gui:
+			# NO you twat, there's still an entity that we want to be able
+			#to write notes on, so don't clear whole thing
+			self.window.clearWholeShit()
+##			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+##			#       from firing set_current_note so that we end up with multiple calls
+##			self.window.loadingGrid_blockSignals = True
+##			self.window.GRID.CONTROLLER.clear()
+##			self.window.box.clearNoteEdit(force_refresh_gui=True)
+##			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+##			del(self.window.loadingGrid_blockSignals)
 
 	def copy_note(self):
 		self._log.info('')
@@ -682,26 +652,16 @@ class NoteGuiApp(NoteApplication):
 
 		data = dict((k,data[k]) for k in ('subject','content','status','step','type') if k in data)
 		linked = self.context.entity
-		#data[linked['entity_type'].lower()+'s'] = [linked] # context!
-
 
 		note = self.SAVE(id=None,
 		                 link_type=linked['entity_type'],
 		                 link_ids=[self.context.entity['id']],
 		                 auto_create_tasks = True, **data)
-		# linked_entity, data, step, callback=None, error_callback
-		#note = self.create_note(data)
-
-		#form.JUST_SHUT_THE_FUCK_UP = True
-		#form._reload_grid_after_save(creating_new=True, note=note, step=note.step)
-		#form.JUST_SHUT_THE_FUCK_UP = False
 
 		if attachments:
 			for att in attachments:
 				path = att[-1]['thumbnail_source']
 				form._on_received_drop(path)
-
-		#form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 
 	def restart_app(self):
@@ -968,7 +928,7 @@ def demoWindow():
 	                              'thumbnailRatio': 1.7777777699999999},
 	               'name': 'NotePanel',
 	               'page_type': 'Shot',
-	               'projectname': 'elias'
+	               'projectname': 'kutoppen'
 	               }
 
 

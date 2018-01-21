@@ -21,12 +21,12 @@
 
 import sys
 import os.path
+import vlc
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import QPalette, QColor
 from qshot.qt.QtGui import QMainWindow, QWidget, QFrame, QSlider, QHBoxLayout, QPushButton, \
      QVBoxLayout, QAction, QFileDialog, QApplication
-import player_ui
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -63,18 +63,21 @@ import player_ui
 ##			print("Event filtering ok", obj.objectName())
 ##		return False
 
+
+# FixMe: --qt-system-tray=0
 class PlayerWidget(QtGui.QWidget):
 	"""A simple Media Player using VLC and Qt
 	"""
-	def __init__(self, parent=None):
+	toggledFullScreen = QtCore.Signal(bool)
+
+	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.app = app
 		self.setWindowTitle("Media Player")
-
 		# creating a basic vlc instance
-		import vlc
 		self.instance = vlc.Instance(['vlc',
-                                      '--plugin-path=C:\\Program Files\\VideoLAN\\VLC',
+                                      '--plugin-path='+vlc.plugin_path,
                                       '--input-repeat=999999'])
 		# creating an empty vlc media player
 		self.mediaPlayer = self.instance.media_player_new()
@@ -92,11 +95,18 @@ class PlayerWidget(QtGui.QWidget):
 		self.setMouseTracking(True)
 		self.build()
 		self.isPaused = False
+		settings = self.settings()
+		if 'volume' in settings:
+			self.gui.volumeSlider.setValue(settings['volume'])
+
+	def settings(self):
+		return self.app.global_config.mediaviewer
 
 	def build(self):
 		"""Set up the user interface, signals & slots
 		"""
-		self.gui = player_ui.Ui_Form()
+		import qshot.qt.mediaviewer.vlc.player_ui as ui
+		self.gui = ui.Ui_Form()
 		self.gui.setupUi(self)
 
 		# In this widget, the video will be drawn
@@ -116,9 +126,13 @@ class PlayerWidget(QtGui.QWidget):
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
 
+		self.settingsMenu = SettingsMenu(self, self.app)
+		self.gui.tolsButton.setMenu(self.settingsMenu)
+
 		self.timer = QTimer(self)
-		self.timer.setInterval(50)
+		self.timer.setInterval(10)
 		self.timer.timeout.connect(self.updateUI)
+		self.gui.volumeSlider.valueChanged.connect(self.volumeChanged)
 		#self.mediaPlayer.audio_set_volume(0)
 
 	def togglePlay(self):
@@ -157,20 +171,21 @@ class PlayerWidget(QtGui.QWidget):
 		"""Open a media file in a MediaPlayer
 		"""
 		import vlc
-		if not filename:
-			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
-		if not filename:
-			return
-
+##		if not filename:
+##			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
+##		if not filename:
+##			return
+		if not filename or not os.path.exists(filename):
+			filename = r"S:\pipeline\qshot_storage2\placeholders\jelly.cow.mov"
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
-		self.media = self.instance.media_new(filename,  '--input-repeat=999999')
+		self.media = self.instance.media_new(filename)##,  '--input-repeat=999999')
 		isinstance(self.media, vlc.Media)
 		# put the media in the media player
 		self.mediaPlayer.set_media(self.media)
 
-		self.media.add_option('--input-repeat=999999')
+##		self.media.add_option('--input-repeat=999999')
 		self.instance.vlm_set_loop(self.media.get_mrl(), True)
 
 		# parse the metadata of the file
@@ -189,12 +204,18 @@ class PlayerWidget(QtGui.QWidget):
 			self.mediaPlayer.set_hwnd(self.gui.videoFrame.winId())
 		elif sys.platform == "darwin": # for MacOS
 			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
-		self.togglePlay()
 
-	def setVolume(self, Volume):
+		if self.settings()['auto_play']:
+			self.mediaPlayer.play()
+
+	def setVolume(self, volume):
 		"""Set the volume
 		"""
-		self.mediaPlayer.audio_set_volume(Volume)
+		self.mediaPlayer.audio_set_volume(volume)
+
+	def volumeChanged(self, value):
+		self.settings()['volume'] = value
+		self.setVolume(value)
 
 	def setPosition(self, position):
 		"""Set the position
@@ -223,9 +244,16 @@ class PlayerWidget(QtGui.QWidget):
 
 	def toggleFullScreen(self):
 		if self.isFullScreen():
+			#if hasattr(self,'_defaultLayout'):
+			#	self._defaultLayout
 			self.showNormal()
+			self.toggledFullScreen.emit(False)
 		else:
 			self.showFullScreen()
+			self.toggledFullScreen.emit(True)
+
+##	def destroy(self):
+##		self
 
 ##	def mousePressEvent(self, event):
 ##		print event.pos()
@@ -252,15 +280,52 @@ def _sliderMousePress(parent, slider, event):
 	sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 	QtGui.QSlider.mousePressEvent(slider, event)
 
+class ControlBar(QtGui.QWidget):
+	def __init__(self, parent):
+		super(ControlBar, self).__init__(parent)
+##		self.setAutoFillBackground(False);
+##		##setWindowFlags(Qt::FramelessWindowHint);
+##		self.setAttribute(Qt.WA_TranslucentBackground)
+
+##	def paintEvent(self, event):
+##		painter = QtGui.QPainter(self)
+##		painter.setRenderHint(QtGui.QPainter.Antialiasing);
+##		painter.setPen(Qt.NoPen);
+##		painter.setBrush(QtGui.QColor(100,100,100));
+##		painter.drawRect(0, 0, self.width(),  self.height());
+
+
+import qshot.gui.main_config as main_config
+class SettingsMenu(main_config.SettingsMenu):
+	_what = 'mediaviewer'
+	def __init__(self, parent, app):
+		self.app = app
+		super(SettingsMenu, self).__init__(parent, app.global_config, None)
+
+	def build(self):
+		settings = self.settings()
+		self.createAction('Auto Play', 'auto_play', None,
+		           lambda x: self.setValue('auto_play', x),
+		           checked=settings.get('auto_play'))
+##		self.createAction('Loop', 'loop', None,
+##		           lambda x: self.setValue('loop', x),
+##		           checked=settings.get('loop'))
+
+
 if __name__ == "__main__":
-	app = QApplication(sys.argv)
+	qapp = QtGui.QApplication([])
+	from _qshot_core import Application
+	import qshot.gui.main_config as main_config
+	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	conf = main_config.Config(None, APP=app)
+	app.global_config = conf
+
 	#app.installEventFilter(SomeFilter(app))
 	#from qshot.qt.darkscheme import applyScheme
-	player = PlayerWidget()
+	player = PlayerWidget(app=app)
 	#applyScheme(player)
 	player.show()
 	player.resize(640, 480)
 
-	if sys.argv[1:]:
-		player.openFile(sys.argv[1])
-	sys.exit(app.exec_())
+	player.openFile(r"N:\kutoppen\editorial\q032.0_s028.0_render.mov")
+	sys.exit(qapp.exec_())

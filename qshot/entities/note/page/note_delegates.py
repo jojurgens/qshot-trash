@@ -10,7 +10,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.configg.gui as config_gui
-
+from  qshot.entities.note import ENABLE_NOTE_STATUS
 
 if qshot.QSHOT_3:
 	import qshot.entities.qgrid_entities as qgrid_entities
@@ -66,7 +66,7 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 		super(NoteRowDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
-			icon_status = icon_status.get(note['status'])
+##			icon_status = icon_status.get(note['status'])
 
 		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
@@ -214,8 +214,9 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		self._steps['Assetfile'].update(self._steps['Shot'])
 		self._steps['Take'] = [self._steps['Shot']['shoot']]
 
-		self._statusIcons = dict((x.code, x.icon.QPixmap)
-		                         for x in config_tasks.get_statuses('Note', ''))
+		if ENABLE_NOTE_STATUS:
+			self._statusIcons = dict((x.code, x.icon.QPixmap)
+			                         for x in config_tasks.get_statuses('Note', ''))
 
 		self.subjectFont = QtGui.QFont()
 		self.subjectFont.setWeight(75)
@@ -268,10 +269,6 @@ class NoteSummaryDelegate(NoteRowDelegate):
 				             rightTextOffset-2, 20,
 				             Qt.AlignRight|Qt.AlignTop,
 				             rowDataX['author'])
-		return
-
-##		#if rowdata['status']!='rdy':
-##		#	step = self._paintStatusIcon(painter, rowdata, rightTextStart-20, x)
 
 
 	def _paintStepIcon(self, painter, rowdata, y, x):
@@ -299,10 +296,11 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		else:
 			rightIconOffset = 0
 
-		if rowdata['status']:
-			painter.drawPixmap(r-rightIconOffset-16, y,
-				               self._statusIcons[rowdata['status']])
-		rightIconOffset += 18
+		if ENABLE_NOTE_STATUS:
+			if rowdata['status']:
+				painter.drawPixmap(r-rightIconOffset-16, y,
+					               self._statusIcons[rowdata['status']])
+			rightIconOffset += 18
 		return rightIconOffset
 
 

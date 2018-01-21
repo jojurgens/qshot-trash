@@ -1,22 +1,161 @@
-from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+import time
+import warnings
+import qshot
 from qshot import Path
+from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+import qshot.icons2 as qicons
+from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
+import qshot.config_tasks as config_tasks
+from qshot.qt.mediaviewer.vlc import gui
+import qshot.projectpaths.projectpaths as prp
+import qshot.entities.note.note_sidepanel__refactor as note
+
 
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent, APPX, config_page=None):
+	def __init__(self, parent, app18, noteApp18=None, objectName='MoviePanel', **swallow):
 		super(MoviePanel, self).__init__(parent)
+		assert parent is not None
+		if swallow:
+			warnings.warn('Unknown arguments to MoviePanel: %s' % swallow)
+
+		self._shown = False
+		tm = time.time()
+		self.setObjectName(objectName)
+		self.app18 = qshot.connect_to_app(objectName, self, app18)
+		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+		self._vlcHeight = self.settings().get('vlcHeight', 200)
 
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
-		self.webView = MovieView(self)
-		mainLayout.addWidget(self.webView)
+		self.setContentsMargins(0, 0, 0, 0)
+		mainLayout.setContentsMargins(0, 0, 0, 0)
 
-	def load(self, entity):
-		self.webView.load(entity)
+		self.splitter = _SplitterWithCustomHandle(self)
+		self.splitter.setOrientation(Qt.Vertical)
+		mainLayout.addWidget(self.splitter)
+
+		self.vlcWidget = app18.vlc_widget(self)
+		self.webView = GigaPanel(self, noteApp18)
+		self.splitter.addWidget(self.vlcWidget)
+		self.splitter.addWidget(self.webView)
+		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
+
+	def showEvent(self, event):
+		if self.app18.gui._destroy_vlc:
+			if self.vlcWidget is None:
+				self.vlcWidget = self.app18.vlc_widget(self)
+				self.splitter.insertWidget(0, self.vlcWidget)
+		elif self.vlcWidget not in self.splitter.children():
+			self.splitter.insertWidget(0, self.vlcWidget)
+
+		if not self._shown:
+			height = self.height()
+			if self._vlcHeight > height:
+				self._vlcHeight = height - 150
+			self.splitter.setSizes([self._vlcHeight,
+			                        height-self._vlcHeight])
+		super(MoviePanel, self).showEvent(event)
+
+	def hideEvent(self, event):
+		self._vlcHeight = self.vlcWidget.height()
+		if self.app18._destroy_vlc and self.vlcWidget:
+			self.destroyVlcWidget()
+		elif self.vlcWidget in self.splitter.children():
+			self.vlcWidget.openFile('')
+			self.vlcWidget.hide()
+		super(MoviePanel, self).hideEvent(event)
+
+	def destroyVlcWidget(self):
+		"""
+		Delete the Vlc widget. We do this each time the parent widget is
+		hidden, since it messes with the preview when hovering over the Qshot
+		icon in Windows TaskBar"""
+		# Oh lordie Lord, I hope this works...
+		print 'DESTROYED', self.vlcWidget.mediaPlayer
+		self.vlcWidget.hide()
+		self.vlcWidget.mediaPlayer.release()
+		self.vlcWidget.deleteLater()
+		self.vlcWidget =  None
+
+
+	def load(self, entity, notes=None):
+		if entity and isinstance(entity, (list,tuple)):
+			entity = entity[0]
+
+		self.webView.load(entity, notes)
+		if entity:
+			movie = self.getMovie(entity)
+			self.vlcWidget.openFile(movie)
+		else:
+			self.vlcWidget.openFile('')
+
+	def clear(self):
+		if self.vlcWidget:
+			self.vlcWidget.openFile('')
+		self.noteApp18.clear_context(refresh_gui=False)
+
+	def getMovie(self, entity):
+		if entity['entity_type']=='Movie':
+			return entity['path_base']
+		elif entity['entity_type']=='Shot':
+			ppaths = prp.ProjectPaths(entity['projectname'],
+			                          entity['code'][:6],
+			                          entity['code'][:13], # ok
+			                          step=entity['version_latest']['step'])
+			return ppaths.movie_shot
+
+	def save_settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		if self.vlcWidget:
+			self._vlcHeight = self.vlcWidget.height()
+		data = {'vlcHeight': self._vlcHeight}
+		qsettings.setValue('widgets///'+self.objectName(), data)
+		return qsettings, data
+
+	def settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self.objectName(), {})
+
+
+class GigaPanel(QtGui.QWidget):
+	def __init__(self, parent, noteApp18):
+		super(GigaPanel, self).__init__(parent)
+		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+
+		# Pass the NoteApp to NewNoteBox, NOT the main app18!
+		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
+		#self.newNoteWidget.setStyleSheet('background:pink')
+		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
+		self.newNoteWidget.saveBitch.connect(self.saveNote)
+		#self.newNoteWidget._defaultHeight = None
+
+		self.webView = MovieView(self)
+
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.addWidget(self.newNoteWidget)
+		self.mainLayout.addWidget(self.webView)
+
+	def load(self, entity, notes=None):
+		self._current = (entity, notes)
+		self.newNoteWidget.reset()
+		self.newNoteWidget.fillStepCombo(entity)
+		tm = time.time()
+		self.webView.load(entity, notes)
+		print 'Load panel:', round(time.time()-tm, 3)
+	def saveNote(self):
+		data = {'author':    qshot.LoggedInUser.name.capitalize(),
+		        'link_type': self.noteApp18.context.entity_type,
+		        'link_ids':  self.noteApp18.context['id'],
+		        'subject':   self.newNoteWidget.f_subject.text(),
+		        'content':   self.newNoteWidget.f_content.toPlainText(),
+		        'step':      self.newNoteWidget.nb2_stepCombo.get_value()
+		        }
+		self.noteApp18.SAVE(**data)
+		self.load(self._current[0], self.noteApp18.context.notes)
 
 
 class MovieView(QtWebKit.QWebView):
-	def __init__(self, parent, config_page=None):
-		assert parent is not None
+	def __init__(self, parent=None, config_page=None):
 		super(MovieView, self).__init__(parent)
 		self.config_page = config_page
 		self._webView_current_size = (0,0)
@@ -26,13 +165,62 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
+	def load(self, entity, notes=None):
+		if not entity:
+			self.webView.setHtml('')
+		elif entity and ['entity_type']=='Movie':
+			self.loadMovieInfo(entity)
+		else:
+			note_html = []
+			if notes:
+				notes = [x for x in notes if not x['closed']]
+				closed = [x for x in notes if x['closed']]
+				if notes:
+					for note in notes:
+##						typeIcon = {'sticky': qicons.qshot.sticky.url,
+##						            'comment': qicons.qshot.info.url,
+##						            'todo': qicons.qshot.todo.url}
+						stepConfig = config_tasks.STEPS.get(note['step'])
+						if stepConfig and stepConfig.icon:
+							icon = '<IMG SRC="%s">' % stepConfig.icon.url
+						else:
+							icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
 
-	def load(self, entity, resize_only=False):
+						note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
+							              ' </font><font color=lightgrey>{author} ({date}) </font>')
+							             .format(icon = icon,
+							                     subject = ((note['subject'] or note['content'][:100])\
+						                                    .encode('ascii', 'xmlcharrefreplace')),
+						                         author = note['author'] or 'Unknown',
+							                     date = note['created_at'].strftime('%b %d')))
+					if closed:
+						note_html.append('%i closed notes' % len(closed))
+##					note_html.append('<hr style="border-color: rgb(55,55,55);'
+##				                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
+##			note_html.append('<div style="font-size:14px;'
+##			                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
+
+			import qshot.apps.activity.activity_html as activity_html
+			activity_html = activity_html.html(entity['entity_type'], [entity])
+			html = []
+			if note_html:
+				note_html = '<br>'.join(note_html)
+				html = [
+				    '<span style="font-size:14px;font-weight:bold;">Notes:</span>',
+				    '<div style="padding:10px">%s</div>' % note_html,
+				    ('<hr style="border-color: rgb(55,55,55);'
+				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')]
+			html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
+			             '<div style="padding:10px">%s</div>' % activity_html])
+
+			self.webView.setHtml('\n'.join(html))
+
+
+	def loadMovieInfo(self):
 		if not entity \
 		   or (entity['entity_type']=='Movie' and not entity['path_base'])\
 		   or (entity['entity_type']=='Cut' and not entity['movie']):
 			self.setHtml('')
-			self._current_quicktime = ''
 			return
 
 		if entity['entity_type']=='Task' and entity['projectname'] != 'odd':
@@ -75,24 +263,24 @@ class MovieView(QtWebKit.QWebView):
 		    'video_info': '\n'.join(video_info),
 		}
 
+##	        <!--<embed src="file:///{movie_path}"
+##	               width="{width}" height="{height}"
+##	               scale=tofit
+##	               controller=true
+##	               loop={loop}
+##	               {starttime}
+##	               volume={volume}
+##	               showlogo=false
+##	               margin=0
+##	               padding=0
+##	               BGCOLOR = #444444
+##	               autoplay={autoplay}></embed>
+##		    <br>
+##		    <br>-->
 		html = """
 	        <body bgcolor="#444444"
 		          style="font-size:small; color:rgb(200,200,200); font-family:arial"
 		          padding=0 border=0 margin=0>
-	        <embed src="file:///{movie_path}"
-	               width="{width}" height="{height}"
-	               scale=tofit
-	               controller=true
-	               loop={loop}
-	               {starttime}
-	               volume={volume}
-	               showlogo=false
-	               margin=0
-	               padding=0
-	               BGCOLOR = #444444
-	               autoplay={autoplay}></embed>
-		    <br>
-		    <br>
 		    <b style="font-size:normal; color:white">{movie_name}</b>
 		    <br>
 		    {movie_dir}

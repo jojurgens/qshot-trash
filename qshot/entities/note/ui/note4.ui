@@ -499,8 +499,8 @@
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset>
-                    <normaloff>../../../../icons/shotgun/status/icon_ip.png</normaloff>../../../../icons/shotgun/status/icon_ip.png</iconset>
+                   <iconset resource="../../../ui/icons/qrc.qrc">
+                    <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
                   </property>
                   <property name="flat">
                    <bool>true</bool>
@@ -535,8 +535,8 @@
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset>
-                    <normaloff>icons/info.png</normaloff>icons/info.png</iconset>
+                   <iconset resource="../../../ui/icons/qrc.qrc">
+                    <normaloff>:/note/info</normaloff>:/note/info</iconset>
                   </property>
                   <property name="flat">
                    <bool>true</bool>
@@ -571,8 +571,8 @@
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset>
-                    <normaloff>../../../../icons/qshot/step/sg_task.png</normaloff>../../../../icons/qshot/step/sg_task.png</iconset>
+                   <iconset resource="../../../ui/icons/qrc.qrc">
+                    <normaloff>:/step/focus</normaloff>:/step/focus</iconset>
                   </property>
                   <property name="flat">
                    <bool>true</bool>
@@ -811,7 +811,7 @@ background-color: rgb(60, 60, 60);</string>
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../../icons/icons/film/camera_negative.png</normaloff>../../../../../../icons/icons/film/camera_negative.png</iconset>
+                   <normaloff>../../../../../../qshot/icons/icons/film/camera_negative.png</normaloff>../../../../../../qshot/icons/icons/film/camera_negative.png</iconset>
                  </property>
                  <property name="flat">
                   <bool>true</bool>
@@ -956,7 +956,7 @@ QPushButton::menu-indicator {
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../icons/icons/actions/hammer_wrench.png</normaloff>../../../../../../icons/icons/actions/hammer_wrench.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/icons/actions/hammer_wrench.png</normaloff>../../../../../../qshot/icons/icons/actions/hammer_wrench.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -994,7 +994,7 @@ QPushButton::menu-indicator {
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../icons/icons/film/camera_negative.png</normaloff>../../../../../../icons/icons/film/camera_negative.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/icons/film/camera_negative.png</normaloff>../../../../../../qshot/icons/icons/film/camera_negative.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -1038,7 +1038,7 @@ QPushButton::menu-indicator {
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../icons/icons/actions/mail.png</normaloff>../../../../../../icons/icons/actions/mail.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/icons/actions/mail.png</normaloff>../../../../../../qshot/icons/icons/actions/mail.png</iconset>
                </property>
                <property name="checkable">
                 <bool>false</bool>

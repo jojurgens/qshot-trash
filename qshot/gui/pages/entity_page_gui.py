@@ -167,6 +167,7 @@ class EntityPage_Gui(object):
 
 	def objectName(self):
 		return self.page.objectName()
+
 	def clear(self):
 		return self.page.clear()
 
@@ -208,7 +209,6 @@ class EntityPage_Gui(object):
 			pg._widget_right.hide()
 			return
 		"""
-		##############if pageConfig['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 

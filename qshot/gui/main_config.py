@@ -2,6 +2,8 @@ import os, time, sys
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.loggers import register_logger, get_logname
@@ -28,6 +30,12 @@ class GuiConfig(object):
 	        'geometry': None,
 	        'state': None
 	        },
+	    'mediaviewer': {
+	        'volume': 0,
+	        'play_audio': True,
+	        'auto_play': True,
+	        'loop': True
+	    },
 	    'playback': {
 	        'play_with':       'rv',
 	        'fullscreen':      False,
@@ -471,11 +479,50 @@ def _fix_string_bools(x):
 				_fix_string_bools(v)
 
 
+class SettingsMenu(QtGui.QMenu):
+	_what = 'playback'
+	settingChanged = QtCore.Signal()
+
+	def __init__(self, parent, config_global, config_page):
+		super(SettingsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.setTearOffEnabled(True)
+		self.config_global = config_global
+		self.config_page = config_page
+		self.actions = {}
+		self.build()
+
+	def settings(self):
+		return self.config_global.savedQsettings[self._what]
+
+	def setValue(self, what, value, blockSignals=False):
+		self.settings()[what] = value
+		if not blockSignals:
+			self.update()
+		self.settingChanged.emit()
+
+	def showEvent(self, event):
+		##import pprint
+		##pprint.pprint(self.settings())
+		self.update()
+
+	def createAction(self, label, key, actionGroup, callback, enabled=True,
+	                  checked=False, tooltip='', parent=None):
+		parent = parent or self
+		action = qth.makeAction(parent, label, callback, checkable=True,
+	                            checked=checked, tooltip=tooltip)
+		self.actions[key] = action
+		if actionGroup:
+			actionGroup.addAction(action)
+		#parent.addAction(action)
+		action.setEnabled(enabled)
+		return action
+
 class __DbSettings(object):
 
 	def save(self):
 		# Save color settings on a per project and per user basis, although
-		# this hasnt actually beeen implemented yet
+		# this hasn't actually beeen implemented yet
 		data = {
 		    'user': {
 		        'project': {

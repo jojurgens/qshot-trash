@@ -488,3 +488,34 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 		text = "%02d:%02d:%02d" % (h,m,s)
 
 	return text
+
+
+#_TODAY = dt.date.today()
+def nice_day_lalala2(day):
+	import datetime as dt
+	from qshot.lib.helpers import time_ago
+	def is_yesterday(day):
+		return day.isocalendar()[1] == (_TODAY - dt.timedelta(days=1)).isocalendar()[1]
+	def is_this_week(day):
+		return day.isocalendar()[1] == _TODAY.isocalendar()[1]
+	def is_last_week(day):
+		return day.isocalendar()[1] == _TODAY.isocalendar()[1]-1
+	def is_this_year(day):
+		return day.isocalendar()[0] == _TODAY.isocalendar()[0]
+
+	date = '%i' % int(day.strftime('%d'))
+	ago = time_ago(day)
+	timeofday = day.strftime('%H:%M')
+
+	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap
+		return 'Today, %s' % timeofday,  ago
+	elif is_yesterday(day):
+		return day.strftime('%b {0}, %H:%M').format(date), 'Yesterday'
+	elif is_this_week(day):
+		return day.strftime('%b {0}, %H:%M').format(date), day.strftime('%A')
+	elif is_last_week(day):
+		return day.strftime('%b {0}').format(date), day.strftime('%A last week')
+	elif is_this_year(day):
+		return day.strftime('%b {0}').format(date), time_ago(day)
+	else:
+		return day.strftime('%b {0} %Y').format(date), time_ago(day)

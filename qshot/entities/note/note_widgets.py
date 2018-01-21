@@ -108,7 +108,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	i = 0
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
-		self._log.debug('')
+		self._nag('')
 		self._defaultText = ''
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
@@ -189,7 +189,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
-		self._log.debug('')
+		self._nag('')
 		self.setAcceptDrops(True)
 
 ##	def focusOutEvent(self, event):
@@ -211,8 +211,11 @@ class StepStatusTypeButtons(QtGui.QWidget):
 	def _setupButtonMenus(self, pageType, button_status, button_type, button_step):
 		#def callback(what, value):
 		#	parent.updateNote(key=what, value=value)
-		self._log.debug('%s %s %s %s' % (pageType, button_status, button_type, button_step))
+		self._nag('%s %s %s %s' % (pageType, button_status, button_type, button_step))
 		self.button_status = button_status
+		if not note_init.ENABLE_NOTE_STATUS:
+			button_status.hide()
+
 		self.button_type = button_type
 		self.button_step = button_step
 
@@ -308,7 +311,7 @@ class ButtonMenu(QtGui.QMenu):
 
 	def __init__(self, parent, what, page_type):
 		QtGui.QMenu.__init__(self, parent)
-		self._log.debug('')
+		self._log.nag('')
 		self.what = what
 		self.page_type = page_type
 		self.DICT = self.__dict__
@@ -462,7 +465,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(_ThumbnailMenu, self).__init__(parent)
 		from qshot import Path
-		self._log.debug('')
+		self._nag('')
 
 		qth.makeAction(self, 'Annotate Image',
 		               lambda *x: parent.show_scribble_window(),
@@ -507,11 +510,11 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	_log = register_logger(_LOGNAME+'.ThumbnailButton')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
+	_nag2 = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
-		self._log.debug('')
-##		self.clicked[bool].connect(self.onClicked)
+		self._nag('')
 		self.DICT = self.__dict__
 		self.PIXMAP = None
 		self.THUMBNAIL = None
@@ -530,7 +533,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		}
 
 	def contextMenuEvent(self, event):
-		self._log.debug('')
+		self._nag('')
 		self.menu = _ThumbnailMenu(self)
 		self.menu.exec_(event.globalPos())
 
@@ -646,18 +649,17 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):
-		self._nag('')
+		self._nag2('')
 		self.mouseIsOver = True
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def leaveEvent(self, event):
-		self._nag('')
+		self._nag2('')
 		self.mouseIsOver = False
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def mouseMoveEvent(self, event):
-		self._nag('')
-		print( event.x(), event.y())
+		self._nag2('')
 		super(ThumbnailButton, self).mouseMoveEvent(event)
 
 	def mousePressEvent(self, event):
@@ -667,7 +669,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		rect = self.rect()
 		w,y = rect.width(), rect.y()
 		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
-		print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
+		##print('x/w: %i/%i - w-x: %i' % (x,w, (w-x)))
 
 		if x >= w-20 and y <= 25:
 			self._log.debug('show_scribble_window')
@@ -742,7 +744,6 @@ class ThumbnailButton(QtGui.QPushButton):
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
 		if not self.THUMBNAIL:
-			# huh
 			return
 		painter = QtGui.QPainter()
 		if self.mouseIsOver:
@@ -838,7 +839,7 @@ class NotePanelHeader(QtGui.QWidget):
 			text = ("Notes on %s\n'%s'" % (linked_entity['entity_type'],
 		                                   linked_entity['code']))
 		self.titleLabel.setText(text)
-		self._log.nag(text)
+		self._log.debug(text)
 
 
 class EllideLabel(QtGui.QLabel):
@@ -866,6 +867,7 @@ class CreateNoteDialog(QtGui.QDialog):
 
 	def __init__(self, parent, shot, task):
 		super(CreateNoteDialog, self).__init__(parent)
+		self._log.nag('')
 		import qshot.entities.note.ui.create_note_dialog_ui as ui
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
@@ -873,6 +875,7 @@ class CreateNoteDialog(QtGui.QDialog):
 		self.task = task
 
 	def accept(self):
+		self._log.debug('')
 		if qshot.USERNAME.lower() == 'unit':
 			user = None
 		else:
@@ -949,6 +952,7 @@ _COLORS = ColorConfig2.accordion()
 
 class LinkedVersionButton(QtGui.QPushButton):
 	playLinkedVersion = QtCore.Signal(object)
+	_log = register_logger(_LOGNAME+'.LinkedVersionButton')
 
 	config = {'dayLabelHeight': 30,
 		      'emptySucker': 20,
@@ -966,6 +970,7 @@ class LinkedVersionButton(QtGui.QPushButton):
 
 	def __init__(self, parent):
 		super(LinkedVersionButton, self).__init__(parent)
+		self._log.nag('')
 		self._version = None
 		self._hover = False
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
@@ -990,16 +995,19 @@ class LinkedVersionButton(QtGui.QPushButton):
 		}
 
 	def load(self, version):
+		self._log.nag('')
 		self.show()
 		self._version = version
 ##		self.repaint()
 
 	def clear(self):
+		self._log.nag('')
 		self.hide()
 		self._version = None
 
 
 	def playCommand(self):
+		self._log.debug('')
 		import qshot.gui.main_config as main_config
 		import qshot.programs.rv.rv as rv
 		import qshot.reader2 as read2

@@ -300,6 +300,7 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 class ImageViewer(QtGui.QFrame):
 	"""Image Viewer than can pan & zoom images (|QPixmap|\ s)."""
 	_QGraphicsView_class = SynchableGraphicsView
+	toggleFullscreen = QtCore.Signal()
 
 	def __init__(self, parent, pixmap=None, name=None, parentedToMainWindow=False):
 		""":param pixmap: |QPixmap| to display
@@ -711,36 +712,35 @@ class ImageViewer(QtGui.QFrame):
 			"&Zoom To...", self,
 			shortcut="Z"
 		)
-
-		self.actions['maximiseToggle'] = QtGui.QAction(
-			"&Zoom To...", self,
-			shortcut="enter",
-			triggered=self.toggleFullscreen
-		)
-
-		if not self._parentedToMainWindow:
-			self.actions['maximiseOff'] = QtGui.QAction(
-			    "&Zoom To...", self,
-			    shortcut="Esc",
-			    triggered=lambda: self.toggleFullscreen(True)
-			)
+##		self.actions['maximiseToggle'] = QtGui.QAction(
+##			"&Zoom To...", self,
+##			shortcut="enter",
+##			triggered=lambda x: self.toggleFullscreen
+##		)
+##
+##		if not self._parentedToMainWindow:
+##			self.actions['maximiseOff'] = QtGui.QAction(
+##			    "&Zoom To...", self,
+##			    shortcut="Esc",
+##			    triggered=lambda: self.toggleFullscreen(True)
+##			)
 
 		for ac in self.actions.values():
 			self.addAction(ac)
 
-	def toggleFullscreen(self, escape=False):
-		if self._parentedToMainWindow:
-			appi = qshot._get_app_from_parent(self)
-			if appi.window.isFullScreen():
-				appi.window.showNormal()
-			else:
-				appi.window.showFullScreen()
-
-		elif escape and self.parent().closeOnEscapePressed:
-			self.parent().close() # hacky
-			return
-		if self.parent().isFullScreen() or escape:
-			self.parent().showNormal()
-			self.fitToWindow(True)
-		else:
-			self.parent().showFullScreen()
+##	def toggleFullscreen(self, escape=False):
+##	if self._parentedToMainWindow:
+##			appi = qshot._get_app_from_parent(self)
+##			if appi.window.isFullScreen():
+##				appi.window.showNormal()
+##			else:
+##				appi.window.showFullScreen()
+##
+##		elif escape and self.parent().closeOnEscapePressed:
+##			self.parent().close() # hacky
+##			return
+##		if self.parent().isFullScreen() or escape:
+##			self.parent().showNormal()
+##			self.fitToWindow(True)
+##		else:
+##			self.parent().showFullScreen()

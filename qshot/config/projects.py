@@ -7,7 +7,7 @@ link_asset_seq = ['knutsen','elias', 'kutoppen','qshot_test_project']
 has_takes = ['solan', 'solan2', 'solan3', 'knerten4',
              'hakkebakke_pilot', 'hakkebakke']
 
-has_movie = ['elias','kutoppen','hakkebakke', 'solan3',
-             'knerten4','knutsen','odd','olsenbanden_2016','solan2']
-
-has_scene = ['elias','kutoppen']
+def show_movie(pagetype, projectname):
+	if pagetype=='Shot':
+		return True
+	return False

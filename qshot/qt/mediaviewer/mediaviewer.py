@@ -14,7 +14,7 @@ import imageviewer
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 ICONDIR = os.path.dirname(__file__) + '/mediaviewer/icons/'
-
+PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
 
 STACKLAYOUT = 1
 if STACKLAYOUT:
@@ -74,12 +74,13 @@ class MediaViewer(QtGui.QWidget):
 	             parentWindow = None,
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
-	             app_id=None):
+	             app=None,
+	             setMedia=False):
 		self._log.debug('')
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-		self._app_id = app_id
+		self.app = app
 		self._parentWindow = parentWindow
 		self.currentImage = startAt
 		self._firstShow = False
@@ -105,7 +106,8 @@ class MediaViewer(QtGui.QWidget):
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
-		self.vlcPlayer = vlc.PlayerWidget(self)
+		self.vlcPlayer = vlc.PlayerWidget(self, self.app)
+		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 
 		if STACKLAYOUT:
 			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
@@ -115,11 +117,15 @@ class MediaViewer(QtGui.QWidget):
 		self.stackedLayout.switchedViewer.connect(self.toolbar.switchedViewer)
 
 		self.eventCounter = 0
+		if setMedia:
+			self.setMedia(startAt)
 
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		return ToolBar(self, self._imageViewer, self._parentWindow)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow)
+		tb.toggleFullscreen.connect(self.toggleFullscreen)
+		return tb
 
 	def _attachToMainWindow(self):
 		self._log.debug('')
@@ -132,6 +138,8 @@ class MediaViewer(QtGui.QWidget):
 		window.setUpdatesEnabled(False)
 		if window.isFullScreen():
 			window.showNormal()
+			window.setUpdatesEnabled(True)
+			return
 		window.pages.widget.show()
 		window.gui.widget.show()
 		self.hide()
@@ -189,7 +197,10 @@ class MediaViewer(QtGui.QWidget):
 		# that great with Note attachments
 		self.currentImage = num
 		self.currentEntity = self.mediaItems[num] # Gallery view only needs this
-
+		if isinstance(self.currentEntity, basestring):
+			self.currentEntity = {
+			    'path': self.currentEntity
+			}
 		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
@@ -200,14 +211,14 @@ class MediaViewer(QtGui.QWidget):
 			isImSeq = False
 
 		if ext.lower() not in imageFormats or isImSeq:
-			import qshot.qt.vlc
-			if ext.lower() in qshot.qt.vlc.VLC_FORMATS:
+			import qshot.qt.mediaviewer.vlc as vlc
+			if ext.lower() in vlc.VLC_FORMATS:
 				self._log.debug('Show in Vlc')
 				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
 			else:
 				self._log.debug('Show Vlc placeholder')
-				pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
+				pix1 = QtGui.QPixmap(PLACEHOLDER)
 				thumbnail = self.currentEntity['thumbnail']
 				if thumbnail:
 					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
@@ -224,7 +235,7 @@ class MediaViewer(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 
-		if self.currentEntity['entity_type']=='Assetfile':
+		if self.currentEntity.get('entity_type')=='Assetfile':
 			try:
 				# Gallery view only - use signal for this
 				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
@@ -254,7 +265,28 @@ class MediaViewer(QtGui.QWidget):
 		if not self._firstShow:
 			self._imageViewer.fitToWindow(force=True)
 			self._firstShow = True
+
+	def hideEvent(self, event):
+		super(MediaViewer, self).hideEvent(event)
+
+	def toggleFullscreen(self, escape=False):
+		if self._parentWindow is not None:
+			if self.app.window.isFullScreen():
+				self.app.window.showNormal()
+			else:
+				self.app.window.showFullScreen()
+
+		elif escape and self.closeOnEscapePressed:
+			self.parent().close() # hacky
+			return
+
+		if self.isFullScreen() or escape:
+			self.showNormal()
+			self._imageViewer.fitToWindow(True)
+		else:
+			self.showFullScreen()
 	# ------------------------------------------------------------------
+
 
 	#overriden events
 
@@ -292,6 +324,7 @@ class MediaViewer(QtGui.QWidget):
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):
 	wheelChange = QtCore.pyqtSignal(int)
+	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
 	def __init__(self, parent, viewer, parentWindow=None):
@@ -320,14 +353,25 @@ class ToolBar(QtGui.QToolBar):
 	def _addZoomButtons(self):
 		viewer = self._viewer
 		ac = self._actions
-		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',  viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
-		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out', viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
-		ac['actualSize']  = qth.makeAction(self, 'Actual Size', viewer.actualSize, None, 'Shortcut: A')
-		ac['fitToWindow'] = qth.makeAction(self, 'Fit to Window', lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
-		ac['fitWidth']    = qth.makeAction(self, 'Fit Width', viewer.fitWidth,   None, 'Shortcut: W')
-		ac['fitHeight']   = qth.makeAction(self, 'Fit Height', viewer.fitHeight, None, 'Shortcut: H')
+		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',
+		                                   viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
+		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out',
+		                                   viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
+		ac['actualSize']  = qth.makeAction(self, 'Actual Size',
+		                                   viewer.actualSize, None, 'Shortcut: A')
+		ac['fitToWindow'] = qth.makeAction(self, 'Fit to Window',
+		                                   lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
+		ac['fitWidth']    = qth.makeAction(self, 'Fit Width',
+		                                   viewer.fitWidth, None, 'Shortcut: W')
+		ac['fitHeight']   = qth.makeAction(self, 'Fit Height',
+		                                   viewer.fitHeight, None, 'Shortcut: H')
 		self.addSeparator()
-		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen', viewer.toggleFullscreen, None, 'Shortcut: Enter')
+		def jsdhsjhdjsdjh():
+			self.toggleFullscreen.emit()
+		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen',
+		                                        #lambda x: self.toggleFullscreen.emit(),
+		                                        jsdhsjhdjsdjh,
+		                                        None, 'Shortcut: Enter')
 
 	def _returnToParentButton(self):
 		"""This only makes sense when viewer is shown full size inside a parent gui"""
@@ -346,14 +390,27 @@ class ToolBar(QtGui.QToolBar):
 				action.setEnabled(which=='image')
 
 
+
 def WITH(x):
 	return True
 
 if __name__ == '__main__':
+	qapp = QtGui.QApplication([])
 	from qshot import Path
 	from qshot.qt.launch import launch
-	launch(MediaViewer, parent=None,
-		   mediaItems=[r"C:\qvisten_pipeline\qshot-dev\icons\670.jpg",
-	                   r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640.png",
-	                   r"C:\qvisten_pipeline\qshot-dev\icons\sheep.jpg"],
-		   dark=True)
+	from _qshot_core import Application
+	import qshot.gui.main_config as main_config
+	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	conf = main_config.Config(None, APP=app)
+	app.global_config = conf
+
+	gui = MediaViewer(parent=None,
+	                  setMedia=True,
+	                  app=app,
+	                  mediaItems=[r"N:\kutoppen\editorial\q032.0_s028.0_render.mov",
+	                              r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640.png",
+	                              r"C:\qvisten_pipeline\qshot-dev\icons\launcher\launch.png"])
+	app.window = gui
+	app.apply_dark_scheme()
+	gui.show()
+	app.exec_()

@@ -230,9 +230,21 @@ class LoadManager(object):
 				self.__log.debug('Clear NoteApp context')
 				self.page.noteApp.clear_context()
 
+
+
 	def loadWhatever(self, sourcedata):
 		pass
 
+	def loadMoviePanel(self, sourcedata):
+		if sourcedata is None:
+			self.page.infoPanel.clear()
+		else:
+			if hasattr(self.page, 'noteApp') and sourcedata:
+				self.page.noteApp.set_context(sourcedata, refresh_gui=False)
+				notes = self.page.noteApp.context.notes
+			else:
+				notes = []
+			self.page.infoPanel.load(sourcedata, notes)
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
@@ -2121,3 +2133,33 @@ def __SidebarRightTabs(*args, **kwargs):
 		def __init__(self, parent, *args, **kwargs):
 			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
 	return SidebarRightTabs(*args, **kwargs)
+
+
+def __onSwitchTabsRight(self, tabnum):
+	activeTab = self.sidebar_right_tabwidget.currentWidget()
+	selected = self.get_selected_entities(quiet=True)
+	className = activeTab.__class__.__name__
+	if className == 'NoteWidget':
+		if selected:
+			# stupid ugly hack shit
+			self._loadManager.loadNotes(selected[0])
+		else:
+			self.noteApp.clear_context()
+			self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
+		#self.note_widget.headerWidget.titleLabel.show()
+	elif className=='MoviePanel':
+		if selected:
+			self._loadManager.loadMoviePanel(selected[0])
+		else:
+			activeTab.clear()
+	elif activeTab.__class__.__name__=='DetailsForm':
+		self
+	else:
+		if 'project_details_form' in str(activeTab):
+			warnings.warn('project_details_form.DetailsForm has no load method')
+			return
+		activeTab.load(selected)
+		try:
+			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
+		except:
+			pass

@@ -269,12 +269,3 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
 		return toolbar
-
-##	def _after_grid_selection_changed_DATA(self, view, rows,
-##	                                       thisSuckerIsCalledByDetailsTab=False):
-####		if len(rows) > 1:
-####			self.note_widget.clearNotes()
-####			self.note_widget.setDisabled(True)
-####		else:
-####			self.note_widget.setDisabled(False)
-##		super(Page, self)._after_grid_selection_changed_DATA(view, rows, thisSuckerIsCalledByDetailsTab)
