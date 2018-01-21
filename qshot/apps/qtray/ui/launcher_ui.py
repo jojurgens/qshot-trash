@@ -240,13 +240,12 @@ class Ui_MainWindow(object):
 		self.widget_2.setObjectName(_fromUtf8("widget_2"))
 
 		self.verticalLayout_16 = QtGui.QVBoxLayout(self.widget_2)
-		self.verticalLayout_16.setSpacing(6)
 		self.verticalLayout_16.setContentsMargins(11, 0, 11, 0)
+		self.verticalLayout_16.setSpacing(6)
 		self.verticalLayout_16.setObjectName(_fromUtf8("verticalLayout_16"))
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setSpacing(12)
-		self.horizontalLayout_4.setMargin(0)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.widget_qshot = QtGui.QWidget(self.widget_2)
@@ -254,8 +253,8 @@ class Ui_MainWindow(object):
 		self.widget_qshot.setObjectName(_fromUtf8("widget_qshot"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.widget_qshot)
-		self.verticalLayout_3.setSpacing(0)
 		self.verticalLayout_3.setContentsMargins(5, 0, 0, 0)
+		self.verticalLayout_3.setSpacing(0)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.b_qshot = QtGui.QPushButton(self.widget_qshot)
@@ -420,7 +419,7 @@ class Ui_MainWindow(object):
 "}"))
 		self.b_qwiki.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/wiki.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/help-bubble.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qwiki.setIcon(icon7)
 		self.b_qwiki.setIconSize(QtCore.QSize(64, 64))
 		self.b_qwiki.setFlat(True)

@@ -66,6 +66,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	status       = sq.Column(sq.String(32),    nullable=True)
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),  default=u'')
+	properties     = sq.Column(sq.Unicode(2048),   default=u'')
 
 	# production info
 	start_date  = sq.Column(sq.Date) # default can't be '' because SqLite will fail
@@ -101,6 +102,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
 	_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
+	properties     = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo          = sq.Column(sq.String(256))  #lc
 	report         = sq.Column(sq.String(256))

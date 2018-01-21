@@ -175,13 +175,12 @@ class ConfigMenu(QtGui.QMenu):
 			os.startfile(pyfile)
 
 		def run_alpha_script(what):
-			root = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\qshot\\'
-			pyfile = root + what
+			pyfile = qshot.ROOT + '\\' + what
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
 		def run_ipython():
-			os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\scripts\_START_JUPYTER.py")
+			raise qshot.DebugError(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\scripts\_START_JUPYTER.py")
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
@@ -945,7 +944,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 	grid = qgrid_controller.Controller(histWindow,
 	                                   lazy = False,
-	                                   name = 'qshot_eventlog2',
+	                                   name = 'qshot_eventlog3',
 	                                   #app_id = ['qshot', 'eventlog2'],
 	                                   columnConfig = columns,
 	                                   data = data)
@@ -958,6 +957,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	histWindow.resize(1200, 400)
 	histWindow.setWindowTitle('Task History')
 	histWindow.show()
+	#grid.MODEL.sort(0,0,False) # Randi's weird bug
 
 	if standalone:
 		qapp.exec_()

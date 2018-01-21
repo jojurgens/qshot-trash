@@ -371,14 +371,16 @@ if 1:
 
 		for k in keys:
 			if k[0] is None:
-				warnings.warn('key is None')
+				# FIXME: Ugly sort bug on Asset._path_meta when value is None
+				warnings.warn('model sort: key is None')
 				# This bug SUCKS!
 				# ADD ROLLBAR WARNING
-				continue
+				#k = ('sort bug',k[1])				
 			if isinstance(k[0],(int,long)):
 				warnings.warn('sort value is int')
 				sortedList.append(sortedItems[k])
-			elif column.datatype not in ('int','id','float') and k[0].startswith('zzzzzz'):
+			elif (column.datatype not in ('int','id','float') 
+			      and k[0] and k[0].startswith('zzzzzz')):
 				# push rows with no value to bottom
 				sortedList_None.append((k, sortedItems[k]))
 			else:

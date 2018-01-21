@@ -90,7 +90,7 @@ def CODE(projectname, step, shotname, path):
 	# projectconfig NEW LAYER NAME STYLE
 	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
 		layer = 'master'
-		code = name
+		code = name # preview
 	elif projectname == 'hakkebakke':
 		# old school layer naming - pre-knutsen
 		layer = 'main'
@@ -99,7 +99,10 @@ def CODE(projectname, step, shotname, path):
 	else:
 		layer = extract_layer_name(projectname, step, shotname, path, versiondir)
 
-	code = '%s_%s_%s' % (shotname, step, versiondir)
+	if versiondir.startswith(step+'-v'):
+		code = '%s_%s' % (shotname, versiondir)
+	else:
+		code = '%s_%s_%s' % (shotname, step, versiondir)
 
 ##		if layer=='main' and not versiondir[-1].isdigit()\
 ##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
@@ -234,18 +237,25 @@ class SearchShotFolder(object):
 			else:
 				if not self.path_template:
 					# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
+					step = 'render' if self.step=='preview' else self.step # chea ugly hack
 					tpl = qversion.get_path_template(self.projectname,
 					                                 self.seqname,
 					                                 self.shotname,
-					                                 self.step,
+					                                 step,
 					                                 projectdir=self.project.path_root)
+
+					if self.step=='preview':
+						# cheap hack, fix soon!
+						tpl = tpl.replace('/render/','/preview/')
 					self.path_template = tpl
+
 				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
 				self.metadata['path_template'] = self.path_template
 				#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		LOG.info('Renderdir: %s' % renderdir)
+
 		if not renderdir.exists():
 			# parent of version dir doesn't exist, abort
 			return None
@@ -451,7 +461,7 @@ def extract_filesystem_version(imseqs, step='',
 	else:
 		name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 
-	if step in ('light', 'render'):
+	if step in ('light', 'render', 'preview'):
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
 			imseqsss = imseqs[:]
@@ -581,7 +591,7 @@ def _path_banana(projectdir, path_full):
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
 
-
+RENAME_VERSIONS = False
 @_timing
 def save_versions(projectdir,
                   versions_on_disk,
@@ -663,7 +673,12 @@ def save_versions(projectdir,
 			if commit:
 				Version.session.add(db_version)
 		else:
-			# solan 5k version name fi
+			if RENAME_VERSIONS and 'preview' in db_version.code:
+				name, code, layer = CODE(v.metadata['projectname'], step,
+				                         v.metadata['shotname'], v.path_base)
+				db_version.code = code
+
+			# solan 5k version name fix
 			if '5k' in db_version.code and '5k' not in v.path_base:
 				db_version.code = db_version.code.replace('_5k','')
 

@@ -28,6 +28,18 @@ A lot of cleaning and task sidebar improvements
 2.6.11
 =============
 
+**2.6.11 d-c** 2018-01-19: 
+* Added Preview step to Kutoppen
+* Added 'properties' column to Project (tags)
+* Use qshot_3_0_pyside2, not old beta, for Eport Mov and Seq Thumbnails
+* Randi bugfix (Task History)
+* QLaucnh Qshot menu: Added 2.7 to menu; added icons, cleaned
+* Reverse sidebar_seqlist Production Order sorting
+
+
+**2.6.11b** 2018-01-12: 
+SeqList FilterBox sorting, Qtray tweaks
+
 * Fixed File Explorer on Solan.
 * 2.6.11 - Menu commands to copy Nuke file/folder paths to clipboard
 * Kutoppen Qube cache

@@ -110,6 +110,8 @@ statuses['render'].insert(-4, 'redo')
 #statuses['render'].insert(index+2, 'cloud_run')
 statuses['render'].pop(statuses['render'].index('ip'))
 
+statuses['preview'] = statuses['render'][:]
+
 #statuses['water'].insert(-3, 'redo')
 statuses['comp'].insert(-4, 'redo')
 
@@ -134,6 +136,7 @@ PIPELINE_STEPS = _(
                           'cache_anim',
                           'vfx',
                           'light',
+                          'preview',
                           'render',
                           'comp'),
               Sequence = ('layout',
@@ -143,6 +146,7 @@ PIPELINE_STEPS = _(
                           'cache_anim',
                           'vfx',
                           'light',
+                          'preview',
                           'render',
                           'comp'
                           ),

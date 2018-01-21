@@ -38,7 +38,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('fps',               '',           'int',       True,  {'hidden': False}),
 
 
-			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
+		    #('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
+		    ('properties',           '',        'str',      True,  {'wordwrap':True}),
+		    #tagEditor.Column('tag_str', nicename='Tags'),
+		    #tagEditor.Column('properties', nicename='Properties'),
+		    
 			('description',       '',            'str',      True,  {'wordwrap':True,
 		                                                             'lineBreaks': False}),
 

@@ -20,7 +20,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.projectname, self.gridConfig
-		SOLAN = 'solan2' in projectname
+		SM = projectname.startswith('solan') or projectname=='hakkebakke'
 		KNUTSEN = projectname == 'knutsen'
 		columns = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
@@ -34,7 +34,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
-			('production_order','Order',   'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate}),
+			('production_order','Order',   'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
+		                                                  'visible': not SM}),
 			('cut_duration',   'Frames',    'int',  DEV, {}),
 			('seconds',        '',          'int',  DEV, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
@@ -46,7 +47,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
-		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
+		    ('char_names',    ['Chars','Puppets'][SM],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
 			('description',   '',          'str',  True,   {'wordwrap': True,
