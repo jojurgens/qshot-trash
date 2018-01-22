@@ -47,6 +47,32 @@ TEMPLATE_1 = """
 	    <SPAN STYLE="%(light)s; font-size:11px"> {text} </SPAN>
 	</div></div>""" % STYLE
 
+PUBLISHED_ASSET = """
+	%(box)s
+	%(nowrap)s
+      {typethumb} <SPAN STYLE="%(headline)s">{name}</SPAN>
+       %(greyspan)s({ago})<BR></span></span>
+
+	<div style="%(light)s; font-family:arial; font-size:12px; margin-left:10px; white-space: wrap;">
+	    <B>{shotname---entity_name}</B> <br> %(greyspan)s{created_by_str} - {prettyday}</FONT>
+        <BR>
+	    {thumbnail}
+    </div><br>""" % STYLE
+
+##<!-->
+##	<table STYLE="%(light)s; margin-left:10px;">
+##		<TR>
+##			<TD valign=top>
+##				{thumbnail}
+##			</TD>
+##			<TD STYLE="font-family:arial; font-size:12px">
+##				%(nowrap)s <B>{shotname---entity_name}</B></span>
+##			<!--%(greyspan)s {created_by_str} - {prettyday}</SPAN>-->
+##			<BR>
+##				<SPAN STYLE="font-size:11px; white-space: nowrap;">{text}</SPAN>
+##			</TD>
+##		</TR>
+##	</table> <--!></div>
 TEMPLATE_TASK = """
 	%(box)s
 	<!--<IMG SRC="{task_icon}">-->
@@ -93,6 +119,8 @@ def html(entity_type, entities, options=None):
 			     % (entity_type.lower(), ','.join(map(str, ids))))
 
 	result = execute(query, scoped_session=True)
+	if not result:
+		return 'x'
 	#print query
 	#print round(time.time()-tm, 3)
 	#print '-'*80
@@ -101,11 +129,18 @@ def html(entity_type, entities, options=None):
 	import datetime
 	task_fuckers = {}
 	other_fuckers = []
+	publishes = {}
 	SKIP_SETTING_WTG = True
-
-	for x in result:
+	for i, x in enumerate(result):
 		x['created_by_str'] = x['created_by_str'].capitalize()
-		if x['group'] == 'task_status':
+		if x['group']=='asset_published':
+			_unpickle(x)
+			key = x['data']['filename']
+			if key not in publishes:
+				publishes[key] = x
+
+		elif x['group'] == 'task_status':
+			# Task Status: Show ALL activities for current step, latest one for other steps
 			_unpickle(x)
 			if not x['data']:
 				print 'NO DATA', x
@@ -124,9 +159,10 @@ def html(entity_type, entities, options=None):
 		else:
 			other_fuckers.append(x)
 
-	filterered = task_fuckers.values() + other_fuckers
-	filterered = sorted(filterered, key=lambda x: x['created_at'])
-	filterered.reverse()
+		filterered = task_fuckers.values() + other_fuckers
+		filterered.extend(publishes.values())
+		filterered = sorted(filterered, key=lambda x: x['created_at'])
+		filterered.reverse()
 
 	for x in filterered:
 		x['datestr'] = x['created_at'].strftime
@@ -169,6 +205,8 @@ def html(entity_type, entities, options=None):
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
 
+		# ----------------------------------------------------------------------
+
 		if x['name'] == 'Created Version (shoot)':
 			continue
 
@@ -195,6 +233,20 @@ def html(entity_type, entities, options=None):
 				x['text'] = ''
 			x['shotname---entity_name'] = x['entity_code']
 			html.append(TEMPLATE_1.format(**x))
+		# ----------------------------------------------------------------------
+		elif x['group']=='asset_published':
+			x['typethumb'] = '<img src="file:///C:/qvisten_pipeline/qshot_testing/qshot_3_0_pyside2/icons/qshot/qpublish16.png">'
+			x['name'] = ('Published %s') % x['data']['step'].capitalize()
+			x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
+
+			if x['_thumbnail']:
+				thumbnail = qshot._extract_thumbnail(x)
+				x['thumbnail'] = '<IMG SRC="file:///%s" width=250 height=141>' % (thumbnail['thumbnail_path'])
+				x['thumbnail'] = '<IMG SRC="file:///%s" width=200 height=113>' % (thumbnail['thumbnail_path'])
+			else:
+				x['thumbnail'] = ''
+			html.append(PUBLISHED_ASSET.format(**x))
+		# ----------------------------------------------------------------------
 		else:
 			name = x['name'].lower()
 			x['typethumb'] = ACTIONS.get(x['group'], {}).get('icon', '')
@@ -214,6 +266,7 @@ def html(entity_type, entities, options=None):
 				x['text'] = ''
 
 			#x['time_ago'] = time_ago(x['created_at'])
+			# ------------------------------------------------------------------
 
 			if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
 				#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
@@ -224,8 +277,10 @@ def html(entity_type, entities, options=None):
 					x['thumbnail'] = ''
 				x['text'] = x['text'].split(' - ')[-1] # dont show step name
 				html.append(TEMPLATE_VERSION_W_THUMBNAIL.format(**x))
+
 			elif x['group'] == 'task_status':
 				html.append(TEMPLATE_TASK.format(**x))
+
 			else:
 				html.append(TEMPLATE_1.format(**x))
 
@@ -296,6 +351,7 @@ def _unpickle(x):
 	if x['data']:
 		if isinstance(x['data'], str):
 			x['data'] = cPickle.loads(x['data'])
-			x['text'] = x['text'].format(**x['data'])
+			if x['text']:
+				x['text'] = x['text'].format(**x['data'])
 ##		except:
 ##			x['data'] = None
