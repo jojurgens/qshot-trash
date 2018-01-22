@@ -32,7 +32,9 @@ def show_movie_panel(pagetype, projectname):
 
 
 def show_activity_panel(pagetype, project_id):
-	if pagetype not in ('Asset','Sequence','Shot','Version'):
+	if pagetype=='Task':
+		return True
+	if pagetype not in ('Asset','Sequence','Shot','Version','Version'):
 		return False
 	if 'show_activity_panel' not in _CHECK_DB_STUFF:
 		ids = [x['project_id'] for x in sqh.execute('SELECT project_id FROM Activity GROUP BY project_id')]

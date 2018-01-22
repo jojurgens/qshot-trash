@@ -1877,6 +1877,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	entity_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
+	asset_id     = sq.Column(sq.Integer, nullable=True)
 	sequence_code= sq.Column(sq.String(64), default='')
 	sequence_id  = sq.Column(sq.Integer, nullable=True)
 	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})

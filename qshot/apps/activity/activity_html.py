@@ -1,7 +1,12 @@
 import time
+import cPickle
 import datetime as dt
+import qshot
+import qshot.icons2 as qicons
 from qshot.sql.helpers import execute
 from  qshot.api.activity import ACTIONS, _get_status_name
+from qshot.config_tasks import STATUSES, get_steps_all
+STEPS = get_steps_all()
 
 _TODAY = dt.date.today()
 
@@ -65,16 +70,21 @@ def html(entity_type, entities, options=None):
 	if isinstance(entities, (int,long)):
 		entities = [entities] # bah
 	if entity_type=='Task':
-		ids = [x['shot_id'] for x in entities]
-		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
-		         ' created_at, data, shotname'
-		         ' FROM Activity'
-		         ' WHERE shot_id IN ({0}) '
-		         '   AND `group`="task_status"'
-		         '   AND `name` NOT LIKE "%editorial%"'
-		         '   AND `name` NOT LIKE "%animatic%"'
-		         ' ORDER BY created_at DESC').format(','.join(map(str, ids)))
-		task_step = entities[0]['step']
+		#task = entities[0]
+		#ids = [x['shot_id'] for x in entities]
+		#link_type =
+		task = entities[0]
+		link_id = task[task['link_type'].lower()+'_id']
+		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+		          '\n       created_by_str, created_at, data'
+		          '\n  FROM Activity'
+		          '\n  WHERE {link_type}_id = {link_id}'
+		          '\n    AND `group`="task_status"'
+		          #'\n    AND `entity_code` LIKE "%{step}%"'
+		          '\n    AND `entity_code` NOT LIKE "%editorial%"'
+		          '\n    AND `entity_code` NOT LIKE "%animatic%"')
+		         .format(link_id=link_id, **task))
+		#task_step = task['step']
 	else:
 		ids = [x['id'] for x in entities]
 		query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
@@ -104,7 +114,7 @@ def html(entity_type, entities, options=None):
 				                         and x['data']['new_value'] in ('',None,'wtg')):
 					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
-				if entity_type=='Task' and x['data']['task_step']==task_step:
+				if entity_type=='Task' and x['data']['task_step']==task['step']:
 					# If the Activity panel is showing on the Task page, we'll want
 					# to show *all* activities for selected step, and the latest
 					# activity for other steps
@@ -137,6 +147,14 @@ def html(entity_type, entities, options=None):
 				x['step'] = stepConfig.name
 			else:
 				x['step_icon'] = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+				#x['step'] = x['step'].capitalize()
+
+			if entity_type=='Task' and x['data']['task_step'] == task['step']:
+				# Since we're showing *all* activities on current step, and the latest
+				# activity on other step, highlight the step for those entries that are
+				# for current step
+				x['step'] = '<font color=yellow>%s</font>' % x['step'].capitalize()
+			else:
 				x['step'] = x['step'].capitalize()
 
 			if not x['status']:
@@ -145,16 +163,11 @@ def html(entity_type, entities, options=None):
 			else:
 				x['new_status_name']
 				x['status_icon'] = '<IMG SRC="%s">' % STATUSES.get(x['status']).icon.url
+
 			x['headline'] = ('Changed status on {step_icon} {step}'
 			                 ' to {status_icon} {new_status_name}').format(**x)
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
-##			    .format(task_icon = qicons.shotgun.Task.url,
-##			            step_icon = STEPS.get(x['data']['task_step']),
-##			            status    = STATUSES.get(x['data']['new_value']),
-##			            step      = STEPS.get(x['data']['task_step']),
-##			            status_icon = STATUSES.get('Shot', x['data']['new_value']))
-# /end x['group'] == 'task_status':
 
 		if x['name'] == 'Created Version (shoot)':
 			continue
@@ -281,8 +294,8 @@ def prettyday(day):
 
 def _unpickle(x):
 	if x['data']:
-		try:
+		if isinstance(x['data'], str):
 			x['data'] = cPickle.loads(x['data'])
 			x['text'] = x['text'].format(**x['data'])
-		except:
-			x['data'] = None
+##		except:
+##			x['data'] = None
