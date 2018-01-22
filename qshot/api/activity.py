@@ -1,3 +1,4 @@
+import sys
 import time
 import datetime as dt
 import cPickle
@@ -10,7 +11,7 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
-del(os,sys,imp, startup)
+del(os, imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -643,6 +644,7 @@ class TaskStatus(object):
       AND Task.{link_type}_id IS NOT NULL
      {project}{latest}
     """ # AND Task.code LIKE 'q012.0_s001.0%'
+
 	def __init__(self, projectname, link_type, dry_run=False):
 		if projectname:
 			self.project = ProjectCache().get_project(projectname)
@@ -718,7 +720,8 @@ class TaskStatus(object):
 
 		if not events:
 			print 'TaskStatus: No new events'
-			return
+			return []
+
 		new_activities = []
 		booger = 0
 		for i,e in enumerate(events):
@@ -782,19 +785,6 @@ class TaskStatus(object):
 		    'event_count': len(events)}
 		return new_activities
 
-def task_status(projectname, entity_type, dry_run=False):
-	if entity_type:
-		doobah = TaskStatus(projectname, entity_type, dry_run)
-		doobah.execute()
-	else:
-		doobah = {}
-		doobah['Shot'] = TaskStatus(projectname, 'Shot', dry_run)
-		doobah['Shot'].execute()
-		doobah['Asset'] = TaskStatus(projectname, 'Asset', dry_run)
-		doobah['Asset'].execute()
-	return doobah
-
-def main():
 
 def asset_published():
 	qshot.sql.events.NO_EVENTS2 = True
@@ -853,66 +843,92 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 	return new_records
 
 
+def main(what):
 	import qshot.sql.model as m
 	DRY_RUN = False
-	active_projects = ['kutoppen', 'solan3']
+	active_projects = ['kutoppen', 'solan3', 'pode', 'qshot_test_project']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
+	    'asset_published':     active_projects,
 	    'take_shoot':          ['solan3'],
 	    'shot_created':        active_projects,
 	    'version_created':     active_projects,#['kongsberg_protector', 'knerten4'],
 	    'version_updated':     active_projects,#['kongsberg_protector', 'knerten4'],
 	    ##'take_shoot':          [],
 	    ##'shot_created':        [], #'version_created':     [],
-	    'shot_length_changed': active_projects}
+	    ##'shot_length_changed': ['kutoppen', 'pode', 'qshot_test_project']
+	}
 
 	result = dict((k, {}) for k in CONFIG.keys())
 
-	# task_status
-	for project in CONFIG['task_status']:
-		tm = time.time()
-		result['task_status'] = task_status(project, DRY_RUN)
-		print "\nACTIVITY: task_status(): %s sec - %i entries" \
-		      % (round(time.time()-tm, 3),
-		         result['task_status'].result['activity_count'])
-		m.Activity._replace_sessions(print_=False)
+	if what==['all'] or 'task_status' in what:
+		tm_task_status = time.time()
+		for project in CONFIG['task_status']:
+			tm = time.time()
 
-	# take_shoot
-	for project in CONFIG['take_shoot']:
-		tm = time.time()
-		result['take_shoot'] = take_shoot(project)
-		print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
-		      % (project, round(time.time()-tm, 3),
-		         len(result['take_shoot'][0]),
-		         len(result['take_shoot'][1]))
-		m.Activity._replace_sessions(print_=False)
+			ts = TaskStatus(project, 'Shot', DRY_RUN)
+			result['task_status/%s/Shot' % project] = ts.execute()
+			m.Activity._replace_sessions(print_=False)
+
+			print "\nACTIVITY: task_status('%s', 'Shot'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), ts.result['activity_count'])
+			tm = time.time()
+
+			ts = TaskStatus(project, 'Asset', DRY_RUN)
+			result['task_status/%s/Asset' % project] = ts.execute()
+			m.Activity._replace_sessions(print_=False)
+
+			print "\nACTIVITY: task_status('%s', 'Asset'): %s sec - %i entries" \
+				      % (project, round(time.time()-tm, 3), ts.result['activity_count'])
+		print "\nACTIVITY: task_status total: %s" % round(time.time()-tm_task_status, 3)
+
+	if what==['all'] or 'take_shoot' in what:
+		for project in CONFIG['take_shoot']:
+			tm = time.time()
+			result['take_shoot'] = take_shoot(project)
+			print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
+				  % (project, round(time.time()-tm, 3),
+				     len(result['take_shoot'][0]),
+				     len(result['take_shoot'][1]))
+			m.Activity._replace_sessions(print_=False)
 
 
 	# shot_created
-	for project in CONFIG['shot_created']:
-		tm = time.time()
-		result['shot_created'] = shot_created(project)
-		print "\nACTIVITY: shot_created('%s'): %s sec - %i entries" \
-		      % (project, round(time.time()-tm, 3), len(result['shot_created']))
-		m.Activity._replace_sessions(print_=False)
+	if what==['all'] or 'shot_created' in what:
+		for project in CONFIG['shot_created']:
+			tm = time.time()
+			result['shot_created'] = shot_created(project)
+			print "\nACTIVITY: shot_created('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['shot_created']))
+			m.Activity._replace_sessions(print_=False)
 
 
 	# version_created
-	for project in CONFIG['version_created']:
-		tm = time.time()
-		result['version_created'] = version_created(project)
-		print "\nACTIVITY: version_created('%s'): %s sec - %i entries" \
-		      % (project, round(time.time()-tm, 3), len(result['version_created']))
-		m.Activity._replace_sessions(print_=False)
+	if what==['all'] or 'version_created' in what:
+		for project in CONFIG['version_created']:
+			tm = time.time()
+			result['version_created'] = version_created(project)
+			print "\nACTIVITY: version_created('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['version_created']))
+			m.Activity._replace_sessions(print_=False)
 
 
 	# version_updated
-	for project in CONFIG['version_updated']:
+	if what==['all'] or 'version_updated' in what:
+		for project in CONFIG['version_updated']:
+			tm = time.time()
+			result['version_updated'] = version_updated(project)
+			print round(time.time()-tm, 3)
+			print "\nACTIVITY: version_updated('%s'): %s sec - %i entries" \
+				  % (project, round(time.time()-tm, 3), len(result['version_updated']))
+			m.Activity._replace_sessions(print_=False)
+
+
+	if what==['all'] or 'asset_published' in what:
 		tm = time.time()
-		result['version_updated'] = version_updated(project)
-		print round(time.time()-tm, 3)
-		print "\nACTIVITY: version_updated('%s'): %s sec - %i entries" \
-		      % (project, round(time.time()-tm, 3), len(result['version_updated']))
+		result['asset_published'] = asset_published()
+		print "\nACTIVITY: asset_published(): %s sec - %i entries" \
+			  % (round(time.time()-tm, 3), len(result['asset_published']))
 		m.Activity._replace_sessions(print_=False)
 
 ##	# Dont use this yet - creates way too maby records on Solan/Knerten
@@ -922,11 +938,7 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 ##			  % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
 ##		tm = time.time()
 
+
 if __name__=='__main__':
-	#doobah = TaskStatus('kutoppen')
-	#doobah.execute(start_at=1)
-	while 1:
-		print 'RUN ACTIVITY'
-		main()
-		print 'Done, sleeping for 10 minutes'
-		time.sleep(600)
+	what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
+	main(what)
