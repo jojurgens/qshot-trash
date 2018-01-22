@@ -109,7 +109,7 @@ from qshot.lib.dicts import sdict, odict
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 from qshot.core.exceptions import *
-from qshot.core import connect_to_app, SCHEME, get_app_from_parent
+from qshot.core import connect_to_app, SCHEME, get_app_from_parent, connect_app2018
 
 def _get_app_from_parent(x):
 	return get_app_from_parent(x)

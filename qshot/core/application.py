@@ -3,7 +3,7 @@ from __future__ import print_function
 __all__ = ('SCHEME','AppRegistry','Application',
            'Gui','Api','Commands', 'Cache','ErrorLogger',
            'connect_to_app', 'connect_to_app2', 'connect_to_app2',
-           'get_app_from_parent', 'restart_app')
+           'get_app_from_parent', 'restart_app', 'connect_app2018')
 
 
 import os, sys, time
@@ -70,20 +70,26 @@ class Application(object):
 	             save_settings_on_close=False,
 	             overrides = None,
 	             application_name='',
-	             application_id=''):
+	             application_id='',
+	             app_id_2018 = None):
 		super(Application, self).__init__()
-		if not self.__id__:
-			if application_id:
-				self.__id__ = application_id
-			else:
-				raise Exception('Application.__id__ not set')
 
-		if application_name:
-			self.__name__ = application_name
-		elif not self.__name__:
-			tempname = str(self).split('<')[-1].split(' ')[0]
-			warnings.warn('Application.__name__ not set on <%s>' % tempname)
-			self.__class__.__name__ = tempname
+		loc = locals().copy()
+		import qshot._compat.app_compat as app_compat
+		app_compat.App__init__(**loc)
+
+##		if not self.__id__:
+##			if application_id:
+##				self.__id__ = application_id
+##			else:
+##				raise Exception('Application.__id__ not set')
+
+##		if application_name:
+##			self.__name__ = application_name
+##		elif not self.__name__:
+##			tempname = str(self).split('<')[-1].split(' ')[0]
+##			warnings.warn('Application.__name__ not set on <%s>' % tempname)
+##			self.__class__.__name__ = tempname
 
 		# Things from Note branch for restarting apps. Currently not supported
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
@@ -92,6 +98,9 @@ class Application(object):
 		##                        '_connected_widgets']
 
 		self._parent_app = parent_app
+		if parent_app:
+			self._parent_app.__dict__.setdefault('_child_apps', [])
+			self._parent_app._child_apps.append(self)
 
 		self.debug = _init_class('debug', self)
 		isinstance(self.debug, Debug)
@@ -124,6 +133,7 @@ class Application(object):
 		self._dbconfig = None
 		self._commands = {}
 		self.context = None
+		self._connected_widgets = []
 
 		if self._gui_class:
 			self.gui = self._gui_class(self)
@@ -418,6 +428,10 @@ class Application(object):
 
 
 	def __settings(): pass
+
+	def save_preferences(self):
+		import qshot._compat.app_compat as app_compat
+		app_compat.App_save_preferences(self)
 
 	def saveSettings(self, window=False): # note branch
 		from qshot.qt import QtCore
@@ -1153,6 +1167,32 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	app.register_widget(name, widget, persistent)
 	return app
 
+def _get__app_from_parent_2_7(widget):
+	upstairs = widget
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+		elif hasattr(upstairs, 'appx'):
+			appx = upstairs.appx
+			if not appx:
+				raise RuntimeError('appx')
+			return appx
+		if  upstairs is None:
+			return None
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError
+
+def connect_app2018(widget, app=None):
+	if not app:
+		app = _get__app_from_parent_2_7(widget)
+	app._connected_widgets.append(widget)
+	return app
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application

@@ -1344,7 +1344,7 @@ if 1:
 
 		if filmstrip['imageWidth']==0:
 			# file probably missing
-			return None, None
+			return None, None, None
 
 		unitsPerFrame = frameWidth / filmstrip['frames']##12#config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
