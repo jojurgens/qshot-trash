@@ -795,6 +795,64 @@ def task_status(projectname, entity_type, dry_run=False):
 	return doobah
 
 def main():
+
+def asset_published():
+	qshot.sql.events.NO_EVENTS2 = True
+	group = 'asset_published'
+
+	# PublishEvent.query(joinedload=['assets']).filter(PublishEvent.message=='publish', PublishEvent.link_type=='Asset')
+	querystr = """
+SELECT `Asset_1`.id AS asset_id, `Asset_1`.code AS asset_code, `publishevent`.*
+FROM   `publishevent`
+       LEFT OUTER JOIN (`x_asset_publishevent` AS `x_Asset_PublishEvent_1`
+                        INNER JOIN `asset` AS `Asset_1`
+                                ON `Asset_1`.id = `x_Asset_PublishEvent_1`.`asset_id`)
+                    ON `publishevent`.id = `x_Asset_PublishEvent_1`.`publishevent_id`
+WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
+       AND `publishevent`.message = 'publish'
+       AND `publishevent`.link_type = 'Asset'"""
+	publishes = execute(querystr)
+
+	activities = execute("SELECT publishevent_id FROM Activity WHERE publishevent_id IS NOT NULL")
+	activities = [x['publishevent_id'] for x in activities]
+
+	new_records = []
+	for pub in publishes: # pub=publishes[0]
+		#if 'zebrajenta' not in pub['filename']:
+		#	continue
+		if pub['id'] not in activities:
+			text = 'Published %s' % pub['filename']
+			##_unpickle(pub)
+			new_records.append(pub['data'])
+			print 'published %s' % pub['code']
+
+			pubdata = dict((k,pub[k]) for k in ('sourcefile_date','step','message','filename',
+			                                    'software', 'path_base','snapshot_dir'))
+
+			data  = dict(code       = 'published %s' % pub['code'],
+			             #text        = 'Published %s' % qshot.Path(pub['path_full']).name,
+			             group       = group,
+			             data        = pubdata,
+			             _thumbnail  = pub['_thumbnail'],
+			             entity_type = 'PublishEvent',
+			             entity_code = pub['code'],
+			             entity_id   = pub['id'],
+			             publishevent_id = pub['id'],
+			             asset_id    = pub['asset_id'],
+			             projectname = pub['projectname'],
+			             created_by_str = pub['created_by_str'],
+			             created_at     = pub['created_at'],
+			             created_by_id  = pub['created_by_id'])
+			activity = 	Activity(**data)
+			activity.add_to_session()
+			new_records.append(activity)
+
+	if new_records:
+		Activity.commit()
+	qshot.sql.events.NO_EVENTS2 = False
+	return new_records
+
+
 	import qshot.sql.model as m
 	DRY_RUN = False
 	active_projects = ['kutoppen', 'solan3']
