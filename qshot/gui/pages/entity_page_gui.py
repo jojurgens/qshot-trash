@@ -190,6 +190,18 @@ class EntityPage_Gui(object):
 				if self.sidebar:
 					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar)
 
+			# 2.7
+			"""
+			import qshot.gui.pages.entity_tabs as entity_tabs # avoid circular import
+			self.infoPanel = entity_tabs.buildFunkyMoviePanel(self, TAB)
+			if config.get('has_notes'):
+				# notebranch
+				notewidget = entity_tabs.buildNotePanel(self)
+				if GUI_CONFIG.note_space:
+					notewidget.setContentsMargins(5,0,5,5) # ltrb
+				else:
+					notewidget.setContentsMargins(5,5,5,5) # ltrb
+			"""
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._buildSubTabs()
 			else:

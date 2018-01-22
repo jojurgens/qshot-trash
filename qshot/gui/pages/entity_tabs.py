@@ -1079,7 +1079,8 @@ class NoteTab(EntityTab):
 		import qshot.entities.note.note_application as note_application
 		self.noteApp = note_application.NoteGuiApp(parent_app = self.appx,
 		                                           parent_widget = self,
-		                                           config_page = config_page)
+		                                           config_page = config_page,
+		                                           projectname = config_page['projectname'])
 		noteWidget = self.noteApp.build(self)
 		noteWidget.setContentsMargins(9,4,9,9)# ltrb
 		self.content = noteWidget
@@ -1784,6 +1785,51 @@ class ProjectFileSizes(_base):
 			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))
 		else:
 			self.clear()
+
+if 1:
+
+
+	def initNoteApp(self):
+		import qshot.entities.note.note_application as note_application
+		# hacky - when on note page, pass the main app, in order to do reload and stuff
+		# maybe apps hould just be QObject and pass signals. Nooo
+		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+		noteApp = note_application.NoteGuiApp(config_page = self.config_page,
+			                                  parent_app = self.APP,
+			                                  parent_widget = self.widget,
+			                                  projectname = self.projectname)
+		return noteApp
+
+	# extracted some methods for easier merge to 3.0
+	def buildNotePanel(self):
+		# TOTAL GODDAMN REFACTOR 2016-09-14
+		tm = time.time()
+		if not hasattr(self, 'noteApp'):
+			self.noteApp = initNoteApp(self)
+		self.note_widget = self.noteApp.build(self.widget)
+		loggers.time_build(tm, 'note widget')
+
+		if self.page_type=='Note':
+			def _onNoteUpdated(self, action, data):
+				self.GRID.injectRows([x.extract() for x in data])
+			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+		return self.note_widget
+
+	def  buildFunkyMoviePanel(self, TAB):
+		if not hasattr(self, 'HACKSHIT_EntityTab'):
+			if config_projects.show_movie_panel(self.page_type,
+				                                self.config_page['project']['id']):
+				# Needs testing: Each page has a NoteApp belonging to the Notepanel
+				# This is used by the InfoPanel as well. We also have a NoteApp
+				# on the main App
+				if not hasattr(self, 'noteApp'):
+					self.noteApp = initNoteApp(self)
+
+				from qshot.entities.movie.page.movie_widgets import MoviePanel
+				panel = MoviePanel(self.widget, self.APP, self.noteApp,
+					                         self.objectName()+'/MoviePanel')
+				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
+				return panel
 
 
 ##def demo():

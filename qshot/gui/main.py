@@ -588,6 +588,7 @@ class QshotWindow(qtwindow.MainWindow):
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
 		self.config_global.save()
+		self.APP.save_preferences()
 
 	@qshot.catch_errors
 	def restore_settings(self):

@@ -403,7 +403,9 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 import qshot.core
 class BatchGuiApp(qshot.core.Application):
-	__id__ = ('qshot', 'scan_versions')
+	##__id__ = ('qshot', 'scan_versions')
+	_app_id_2018 = 'BatchGuiApp'
+
 	def __init__(self, parent_app, parent_widget, project, what,
 	             seqs=None, shots=None):
 		self._initial_args = {'project':project,

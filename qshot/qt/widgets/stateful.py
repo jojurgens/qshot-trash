@@ -26,7 +26,6 @@ class StatefulWidget(object):
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug(_WIDGETNAMEX)
-		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
 
 		if not hasattr(self, 'config_page'):
@@ -228,11 +227,14 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 			if self._strethFactor:
 				for factor in self._strethFactor:
 					self.setStretchFactor(*factor)
-			settingsApplied = self.applySettings()
-			if not settingsApplied and self._initialSize:
+
+			if self.hasState():
+				self.applySettings()
+			elif self._initialSize:
 				# We've *probably* never shown this widget before,
 				# so set the initial size
 				self.setDefaultSize()
+
 		super(StatefulSplitter, self).showEvent(event)
 
 ##		if self._collapse and not use_saved_settings:
@@ -335,6 +337,7 @@ class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 		super(StatefulScrollArea, self).showEvent(event)
 
 
+import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
@@ -343,16 +346,27 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
+		self.app2018 = qshot.connect_app2018(self)
+		self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
+		self.currentChanged.connect(self._currentChanged)
 
-	def _settings_apply(self):
-		if not self._beingTornOff:
-			settings = self.get_qsettings()
-			if settings:
-				self.setCurrentIndex(settings['currentIndex'])
+		isinstance(self.app2018, qshot.core.Application) # WingIde
+
+	def applySettings2018(self):
+		if not self._beingTornOff and self.preferences2018:
+			self.setCurrentIndex(self.preferences2018['currentIndex'])
+			self.setToolTip('Applied settings: currentIndex %i'
+			                % self.preferences2018['currentIndex'])
+			self._settingsApplied = True
+
+	def _currentChanged(self, index):
+		if self.isVisible():
+			self.preferences2018['currentIndex'] = index
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
-		self._settings_apply()
+		if not self._settingsApplied:
+			self.applySettings2018()
 		super(StatefulTabWidget, self).showEvent(event)
 
 

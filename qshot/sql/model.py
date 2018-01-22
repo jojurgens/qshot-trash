@@ -482,6 +482,17 @@ class Config(_b.EntityBase, DeclarativeBase):
 	                              lazy='select')
 
 
+
+##class Preferences(_b.EntityBase, DeclarativeBase):
+##	__tablename__ =  'Preferences'
+##
+##	projectname      = sq.Column(sq.String(256), default='')
+##	widgetname       = sq.Column(sq.String(256), default='')
+##	datatype         = sq.Column(sq.String(16),  default='')
+##	key              = sq.Column(sq.String(256), default='')
+##	value            = sq.Column(sq.PickleType)
+##	user_id          = sq.Column(sq.Integer)
+##	version          = sq.Column(sq.String(16))
 # =============================================================================
 
 
@@ -1617,6 +1628,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	take_id      = sq.Column(sq.Integer,                  info={'no_events': True})
 	version_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	version_id   = sq.Column(sq.Integer,                  info={'no_events': True})
+	publishevent_id = sq.Column(sq.Integer,              info={'no_events': True})
 	event_id     = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	group        = sq.Column(sq.String(256),              info={'no_events': True})

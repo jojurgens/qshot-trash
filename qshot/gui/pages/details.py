@@ -326,7 +326,7 @@ class Details(QtGui.QWidget):
 		                                                    'task:comp', 'task:light', 'frames',
 		                                                    'version_latest','version_latest']},
 		            },
-		        name2017 = self.config_page['projectname']+'/ShotForm-ShotSubPage'
+		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
 		self.entity_page = shot_page.Page(self, self.appx, **args)

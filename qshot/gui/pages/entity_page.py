@@ -369,7 +369,7 @@ class EntityPage(__PageDeprecated):
 		         beta = None,
 		         config_page = None,
 		         config_global = None,
-		         pageObjectName = '',
+	             objectName2018 = '',
 		         parentPage = None, # PARENT GRID HACK
 		         select_initial_entity = None,
 		         is_subtab = False,
@@ -414,7 +414,7 @@ class EntityPage(__PageDeprecated):
 		self._pageWindows = {}
 		self._loadFromSubtabsKaboohm = False
 
-		self._setObjectName(objectName, pageObjectName, project, projectname)
+		self._setObjectName(objectName2018, pageObjectName, project, projectname)
 		self._setPageId(projectname)
 
 		self.appx.registry.pages_complete[self._pageId] = self
@@ -455,7 +455,7 @@ class EntityPage(__PageDeprecated):
 	def objectName(self):
 		return self._NAME
 
-	def _setObjectName(self, objectName, pageObjectName, project, projectname):
+	def _setObjectName(self, objectName2018, project, projectname):
 		# trashy merge mess SHIT
 		if objectName:
 			raise Exception('pageObjectName - not objectName')
@@ -1674,7 +1674,7 @@ class EntityPage2(EntityPage):
 	             subTab = None,
 	             initialView = None,
 	             parentPage = None,
-	             name2017 = '',
+	             objectName2018 = '',
 
 	             # Additional arguments that may also be passed through config_page
 	             # The argument passed here takes precedence over values set in comfig_page
@@ -1710,7 +1710,7 @@ class EntityPage2(EntityPage):
 		pageArguments = \
 		    dict((k,v) for k,v in locals().items()
 		         if k not in ('self','parent','APPX','project','app_id','config_page',
-		                      'gridConfig','subTab',   'initialView','parentPage','name2017'))
+		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
 		tm = time.time()
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
@@ -1735,7 +1735,7 @@ class EntityPage2(EntityPage):
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
 
-		self._NAME = name2017
+		self._NAME = objectName2018
 		self.project = project
 		self.projectname = project['code']
 
