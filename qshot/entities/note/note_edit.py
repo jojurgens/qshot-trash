@@ -294,9 +294,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 						                   note_widgets.DroppableFrame,)):
 				self.widgets[name] = widget
 
-		# set colors
-##		gui._row4_noteContent.setStyleSheet(note_init.CSS['_row4_noteContent'])
-##		gui._frame_add_reply.setStyleSheet(note_init.CSS['_row4_noteContent'])
+		# set stylesheet on edit widgets (subject QLineEdit, content AutoSizeEdit)
+		gui._row4_noteContent.setStyleSheet(note_init.CSS['textEditFrame'])
+		gui.css_inheritance_driving_me_crazy.setStyleSheet(note_init.CSS['textWidgets'])
+		gui.f_content_edit.setStyleSheet(note_init.CSS['textWidgets'])
+		gui.add_reply_textedit.setStyleSheet(note_init.CSS['textWidgets'])
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
 			_debugWidget(self, self.NoteApp)
@@ -531,7 +533,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
-				#box.gui.f_content.setStyleSheet(note_init.INPUT_WIDGETS_STYLE)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)

@@ -16,37 +16,47 @@ def get_logname(path):
 	return 'notes.' +  _Path(path).stem
 
 
+# -----------------------------------------------------------------------------
+
+#from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, COLORS3
+TEXTEDIT_COLOR = 'rgb(49, 49, 49)'
 CSS = _qshot.sdict({
     'borderGrey': 'border: 1px solid grey',
-    '_row4_noteTextWidgets': ('background-color: rgb(57, 57, 57);'
-                              'border: 1px solid rgb(50,50,50);'),
-    '_row3_saveCancel_newNote1': 'border: 1px solid rgb(40,40,40);',
+    'textWidgets': ('background-color: %s;'
+                    'border: 1px solid transparent;') % TEXTEDIT_COLOR,
+    'textEditFrame': ('background-color: %s;'
+                      'border: 1px solid rgb(30, 30, 30);') % TEXTEDIT_COLOR,
+    '_row3_saveCancel_newNote1': 'border: 1px solid rgb(40, 40, 40);',
     '_row3_saveCancel_newNote2': 'border: 1px solid yellow;',
     'subjectEdit': {
         'default': '',
-        'textTooLong': 'border: 1px solid rgb(100,100,100);color: red',
-        'textChanged': 'border: 1px solid rgb(100,100,100)'
+        'textTooLong': 'border: 1px solid rgb(100, 100, 100); color: red',
+        'textChanged': 'border: 1px solid rgb(100, 100, 100)'
     }
     #'_row24_noteTextWidgets': ''
     })
 
 
-# 3.0
-##INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
-##                       'border: 1px solid rgb(50,50,50);')
-##if _qshot.SCHEME=='darkest': # rv
-##	INPUT_WIDGETS_STYLE = ('background-color: rgb(30, 30, 30);'
-##	                       'border: 1px solid rgb(50,50,50);')
-##INPUT_FRAME_STYLE = ('background-color: rgb(157, 57, 222);'
-##                     'border: 1px solid rgb(50,50,50);')
 
+# .............................................................................
 
-from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, COLORS3
-
-INPUT_FRAME_STYLE = ('background-color: rgb({0},{0},{0});'
-                     'border: 1px solid rgb({1},{1},{1})').format(_BASE, _BASE-10)
-INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 255);'
-                       'border: 1px solid rgb(250,50,50);') # ReplyWidget only
+# debug colors
+##CSS = _qshot.sdict({
+##    'borderGrey': 'border: 1px solid red',
+##    'textWidgets': ('background-color: rgb(62, 81, 114);'
+##                              'border: 1px solid rgb(248, 108, 59);'),
+##    'textEditFrame': ('background-color: rgb(74, 103, 41);'
+##                                       'border: 1px solid rgb(253, 221, 109);'),
+##    '_row3_saveCancel_newNote1': 'border: 1px solid rgb(44, 70, 85);',
+##    '_row3_saveCancel_newNote2': 'border: 1px solid yellow;',
+##    'subjectEdit': {
+##        'default': '',
+##        'textTooLong': 'border: 1px solid rgb(113, 78, 43);color: red',
+##        'textChanged': 'border: 1px solid rgb(226, 232, 237)'
+##    }
+##    #'_row24_noteTextWidgets': ''
+##    })
+# -----------------------------------------------------------------------------
 
 # debug colors
 """

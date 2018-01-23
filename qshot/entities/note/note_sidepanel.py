@@ -281,9 +281,8 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._log.debug('')
 		self.headerWidget = note_widgets.NotePanelHeader(self)
 		if DEBUG_COLORS:
-			self.headerWidget.setStyleSheet('background:pink')
-			self.setStyleSheet('background:grey')
-			self.headerWidget.setStyleSheet('background:yellow')
+			self.headerWidget.setStyleSheet('background: rgb(43, 65, 26)')
+			self.setStyleSheet('background: rgb(85, 76, 61)')
 
 		self.GRID = self._build_grid()
 
@@ -297,7 +296,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			splitterTopFrame.setContentsMargins(0,0,0,0)
 			splitterTopLayout.setContentsMargins(0,0,0,0)
 			if DEBUG_COLORS:
-				splitterTopFrame.setStyleSheet('background-color:orange')
+				splitterTopFrame.setStyleSheet('background-color: rgb(70, 95, 57)')
 
 			cb = note_widgets.ClosedNotesCheckBox('Show Closed Notes')
 			self.show_closed_notes_checkBox = cb
