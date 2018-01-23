@@ -3569,17 +3569,17 @@ QPushButton::pressed {
   <customwidget>
    <class>ComboBox</class>
    <extends>QComboBox</extends>
-   <header>qshot.gui.pages.details_widgets</header>
+   <header>qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.gui.pages.details_widgets</header>
+   <header location="global">qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.gui.pages.details_widgets</header>
+   <header>qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>GridSelectCombo</class>
@@ -3594,7 +3594,7 @@ QPushButton::pressed {
   <customwidget>
    <class>WebView</class>
    <extends>QWidget</extends>
-   <header>qshot.gui.pages.details_moviepanel</header>
+   <header>qshot.sm.gui.shotform_moviepanel</header>
    <container>1</container>
   </customwidget>
   <customwidget>
@@ -3606,13 +3606,13 @@ QPushButton::pressed {
   <customwidget>
    <class>_AutoResizeScrollArera</class>
    <extends>QScrollArea</extends>
-   <header>qshot.gui.pages.details_moviepanel</header>
+   <header>qshot.sm.gui.shotform_moviepanel</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>MovieAgeWarning</class>
    <extends>QLabel</extends>
-   <header>qshot.gui.pages.details_moviepanel</header>
+   <header>qshot.sm.gui.shotform_moviepanel</header>
   </customwidget>
  </customwidgets>
  <tabstops>
