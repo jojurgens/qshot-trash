@@ -104,8 +104,8 @@ class EntityPage_Gui(object):
 
 	def _get_module(self, projectname, what):
 		if self.page_type=='Shot' and what=='details':
-			import qshot.gui.pages.details
-			return qshot.gui.pages.details
+			import qshot.sm.gui.shotform
+			return qshot.sm.gui.shotform
 		if what in self.config_page['classes2']:
 			return self.config_page['classes2'][what]
 		elif what.capitalize() in self.config_page['classes2']:

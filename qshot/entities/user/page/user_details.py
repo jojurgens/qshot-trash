@@ -1,9 +1,9 @@
-import qshot.gui.pages.details
+import qshot.sm.gui.details as details
 import qshot.entities.project.page.ui.project_details_ui as project_details_ui
 
 _LOGNAME = 'qshot.entities.user.page.user_details'
 
-class Details(qshot.gui.pages.details.Details):
+class Details(details.Details):
 	page_type = 'User'
 	_thumbnail_format = 'square'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug

@@ -495,9 +495,9 @@ class DebugMenu(QtGui.QMenu):
 ##			buttonLayout.addWidget(reconnect)
 
 		def angelsQuickFix():
-			import qshot.gui.pages.details_scratch
-			reload(qshot.gui.pages.details_scratch)
-			self.x = qshot.gui.pages.details_scratch.AngelsQuickFix(parent.mainWindow())
+			import qshot.sm.gui.shotform_scratch
+			reload(qshot.sm.gui.shotform_scratch)
+			self.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(parent.mainWindow())
 
 		qth.makeAction(submenu, "Angel's WidthFix",
 	                   lambda x: angelsQuickFix())

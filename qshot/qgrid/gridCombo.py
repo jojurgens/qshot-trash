@@ -3,7 +3,6 @@ from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
 from qshot.loggers import register_logger, get_logname
 import qshot.configg.gui as gui
 _LOGNAME = get_logname(__file__)
-#_LOGNAME = 'qshot.gui.pages.details.Details.gridCombo'
 
 
 HAKKE_REFACTOR = True

@@ -226,13 +226,6 @@ class PageLayout(qWidget):
 							if WITH(self._splitter_center):
 								self._splitter_center.setOrientation(Qt.Vertical)
 								self._layout_left.addWidget(self._splitter_center)
-								#self._layout_left.addWidget(QtGui.QPushButton('anal is fun'))
-
-##								# Tried ShotForm embedded in main page. Sucked
-##								import qshot.gui.pages.details as pdet
-##								if self.page.projectname=='kutoppen' and self.page.page_type=='Shot' and self.page.isMainTab():
-##									self.form = pdet.Details(self, 'Shot', 'kutoppen', self.page, MEGA=self.page.APP)
-##									self._layout_left.addWidget(self.form)
 
 								silly1 = _silly_frame(self,
 								    u'_splitter_center__top_frame', self._splitter_center)

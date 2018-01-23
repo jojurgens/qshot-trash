@@ -1,5 +1,5 @@
 import time
-from qshot.gui.pages.details_config import *
+from qshot.sm.gui.shotform_config import *
 
 TIME_OF_DAY = time_of_day('solan3')
 CUSTOM_LIGHT= custom_light('solan3')

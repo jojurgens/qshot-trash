@@ -12,10 +12,10 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.qt.delayedSignalProxy
 import qshot.gui.tagEditor2 as tagEditor2
-import qshot.gui.pages.details_widgets as details_widgets
-import qshot.gui.pages.details_moviepanel as details_moviepanel
-from qshot.gui.pages.details_config import getPageConfig
-import qshot.gui.pages.details_scratch as scratch
+import qshot.sm.gui.shotform_widgets as details_widgets
+import qshot.sm.gui.shotform_moviepanel as details_moviepanel
+from qshot.sm.gui.shotform_config  import getPageConfig
+import qshot.sm.gui.shotform_scratch as scratch
 import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
 
@@ -118,16 +118,16 @@ class Details(QtGui.QWidget):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 		if self.projectname == 'knerten4':
-			import qshot.ui.sm.shot_form_knerten4_ui as shot_form_ui
+			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname == 'kutoppen':
-			import qshot.ui.sm.shot_form_kutoppen_ui as shot_form_ui
+			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			if CONFIG.SHITBANG_SPLITTER:
-				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
+				import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
 			else:
-				import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
+				import qshot.sm.gui.ui.shot_form_odd_ui as shot_form_ui
 		else:
-			import qshot.ui.sm.shot_form_ui as shot_form_ui
+			import qshot.sm.gui.ui.shot_form_ui as shot_form_ui
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)

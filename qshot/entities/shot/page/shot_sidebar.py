@@ -24,7 +24,7 @@ from qshot.gui.pages.filterwidgets import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
-import qshot.gui.pages.details_config as dconfig
+import qshot.sm.gui.shotform_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 import qshot.gui.pages.filterwidgets as filterwidgets
 import qshot.config.projects as config_projects
@@ -507,7 +507,7 @@ class Box_SmShoot(Box_FilterRows):
 
 	def build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
 		super(Box_SmShoot, self).build()
@@ -581,7 +581,7 @@ class Box_SmShotData(Box_FilterRows):
 
 	def build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self._projectname)
 
 		super(Box_SmShotData, self).build()
@@ -733,11 +733,11 @@ class Box_SmVfx(sidebar_box2.Box):
 
 	def build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
 		super(Box_SmVfx, self).build()
-		import qshot.ui.sm.search_vfx_box_ui as ui
+		import qshot.sm.gui.ui.search_vfx_box_ui as ui
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)

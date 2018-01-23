@@ -1332,7 +1332,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		elif what=='save_multiple':
 			if self.page_type=='Shot':
-				import qshot.gui.pages.details_scratch as scratch
+				import qshot.sm.gui.shotform_scratch as scratch
 				scratch.save_MULTI_SHITBANG(self, **args)
 			else:
 				data = []

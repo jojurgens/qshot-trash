@@ -8,8 +8,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
 import qshot.sql.model as m
-#import qshot.gui.pages.details_config as cnf
-import qshot.gui.pages.details_widgets as details_widgets
+#import qshot.sm.gui.shotform_config as cnf
+import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.gui.tagEditor as tagEditor
 #from copy import deepcopy
 import pprint
