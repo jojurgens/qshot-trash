@@ -357,7 +357,8 @@ class NoteWidget(note_widgets._NoteWidget):
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
-				    name           = 'TaskNotes',
+				    #name           = 'TaskNotes',
+		            objectName2018 = self.objectName()+'/grid-e6y',
 				    gridConfig     = {
 				        'showGridLines': False,
 				        'fiskeFett': 3242342,

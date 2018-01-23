@@ -25,7 +25,7 @@ class ViewManager(object):
 	             gridConfig = None,
 	             setupLayout = True,
 	             initialView = 'gridView',
-	             objectName = '',
+	             parentName2018 = '',
 	             **kwargs):
 		self.__debug('')
 		#assert parent is not None # oh but why
@@ -39,7 +39,7 @@ class ViewManager(object):
 		self.which = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
-		self._objectName = objectName
+		self._parentName2018 = parentName2018
 
 		self.setupTreeViews(APPX, **kwargs)
 
@@ -60,15 +60,14 @@ class ViewManager(object):
 			'classes': self.classes,
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig,
-		    'objectName': self._objectName,
 		    'APPX': APPX}
 		klass = self.classes['View']
-		self.gridView = klass(**args)
+		self.gridView = klass(objectName2018=self._parentName2018+'/TreeView-8b4', **args)
 
 		self.controller.MODEL.initialLoad = False
 		self.gridView._updateThumbnailSize()
 
-		self.boxView = qgrid_view.ListView(**args)
+		self.boxView = qgrid_view.ListView(objectName2018=self._parentName2018+'/ListView-8b5', **args)
 		self.boxView.setModel(self.controller.MODEL)
 
 

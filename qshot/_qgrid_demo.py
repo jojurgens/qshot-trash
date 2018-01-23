@@ -44,7 +44,7 @@ def _demo(standalone=False):
 
 	grid = Controller(None,
 	                  lazy = False,
-	                  name = 'gs2gsdhw',
+	                  objectName2018 = 'qgrid-demo',
 	                  columnConfig = [
 	                                  {'code': ' ',  'nicename':'...','width':20},
 	                                  {'code': 'id',     'nicename':'ID', 'width':30},

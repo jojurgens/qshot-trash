@@ -54,7 +54,6 @@ class DataLoader(_base_class):
 
 
 class Controller(QtCore.QObject):
-	__version__ = 2
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
 
@@ -157,16 +156,17 @@ class Controller(QtCore.QObject):
 	             columnWidth_overrideShitbang = qshot.NULL,
 	             #overrides = qshot.NULL,
 
-
+	             objectName2018 = '',
 	             **swallow
 		         ):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
-		if swallow.get('app_id'):
-			raise qshot.FUCK_THIS_SHIT('app_id')
-		if swallow.get('app_id_REFACTOR_2015'):
-			raise qshot.FUCK_THIS_SHIT('app_id_REFACTOR_2015')
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+
+		for k in ('app', 'app_id','app_id_REFACTOR_2015','name','objectName'):
+			if swallow.get(k):
+				qshot.raise_debug_exception(k)
 
 		if APPX:
 			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
@@ -180,7 +180,6 @@ class Controller(QtCore.QObject):
 		if not name:
 			print ValueError('You must define a unique name for this group of views')
 
-		self._name = name
 		self._subtabNameHack = subtabNameHack
 		self.gridView = None
 		self.boxView = None
@@ -329,8 +328,7 @@ class Controller(QtCore.QObject):
 		                      darkScheme = True, # fix!
 		                      caller = caller,
 		                      GROUPING_2015 = self.grouping(),
-		                      objectName = self._name
-		)
+		                      objectName2018 = self.objectName2018+'/Model-8e9')
 
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
 
@@ -409,7 +407,7 @@ class Controller(QtCore.QObject):
 			sortBy = self.getSort(),
 			groupBy = self.savedSettings.grouping(),
 			gridConfig = self.gridConfig, # merge
-		    objectName = self._name,
+		    parentName2018 = self.objectName2018,
 		    APPX = self.appx
 		)
 		if self.savedSettings.get('currentView'):

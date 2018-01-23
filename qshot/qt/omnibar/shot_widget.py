@@ -325,11 +325,11 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		    }]
 
 		self.grid = qgrid_controller.Controller(self,
-		                                              lazy = False,
-		                                              name = 'ShotGroupDialog',
-		                                              app_id = self._app_id,
-		                                              thumbnailRatio = 1.77777,
-		                                              columnConfig = columns)
+		                                        lazy = False,
+		                                        name = 'ShotGroupDialog',
+		                                        app_id = self._app_id,
+		                                        thumbnailRatio = 1.77777,
+		                                        columnConfig = columns)
 
 	def showEvent(self, event):
 		self.__debug('showEvent > emit signal_gui_show')

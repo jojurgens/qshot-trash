@@ -39,9 +39,8 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	TISSEFANT = QtCore.Signal()
 
 
-	def __init__(self, parent, page):
+	def __init__(self, parent, page, objectName2018):
 		super(EntityPage_mainWidget, self).__init__(parent)
 		self.config_page = page.config_page# or self.__class__.__name__
 		self.page = page
-		self._NAME = page.objectName()+'/widget'
-		self.setObjectName(self._NAME)
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)

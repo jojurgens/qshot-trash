@@ -60,9 +60,11 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
 
-	def __init__(self, page, APPX):
+	def __init__(self, page, APPX, parentName2018):
 		self.page = page
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityPage_Gui')
+		self.parentName2018 = parentName2018
+		self.objectName2018 = QtGui.setObjectName2018(self, parentName2018 + '/PageGui-t60')
+		self.appx = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
 		isinstance(self.appx, qshot.application.QshotApp)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
@@ -133,7 +135,7 @@ class EntityPage_Gui(object):
 	def __build():pass
 
 	def objectName(self):
-		return self.page.objectName()
+		return self.objectName2018
 
 	def clear(self):
 		return self.page.clear()
@@ -149,7 +151,7 @@ class EntityPage_Gui(object):
 		pageConfig = self.config_page
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.appx,
-		                                          parentName    = pageConfig['name'],
+		                                          parentName    = self.parentName2018,
 		                                          projectname   = pageConfig['projectname'],
 		                                          page_type     = pageConfig['page_type'],
 		                                          sidebar_width = pageConfig['sidebar_width'],
@@ -574,10 +576,11 @@ class EntityPage_Gui(object):
 		            page_type      = self.config_page['page_type'],
 		            project        = self.config_page['project'],
 		            projectname    = self.config_page['projectname'],
-		            name           = self.config_page['name'],
+		            #name           = self.config_page['name'],
 		            parent_widget  = self.widget,
 		            modules        = self.config_page.classes,
-		            gridConfig     = self.config_page['gridConfig']
+		            gridConfig     = self.config_page['gridConfig'],
+		            objectName2018 = self.parentName2018+'/grid-df7'
 		            )
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 

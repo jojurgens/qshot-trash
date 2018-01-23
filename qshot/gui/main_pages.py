@@ -213,14 +213,6 @@ class PageManager(QtGui.QWidget):
 		else:
 			page_module = self._get_module(entity_type, project['code'])
 
-		# default_args
-		args = {
-		    'app_id': self._app_id,
-		    'project': project,
-		    'projectname': project['code'],
-		    'config_global': self.config_global}
-		args.update(kwargs)
-
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
 		# Refactor Page.__init__ @934034
@@ -231,14 +223,23 @@ class PageManager(QtGui.QWidget):
 			             APPX        = self.appx,
 			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
 			             app_id      = self._app_id, # deprecating
-			             config_page = args.get('config_page', None),
-			             gridConfig  = args.get('gridConfig'),
+			             config_page = kwargs.get('config_page', None),
+			             gridConfig  = kwargs.get('gridConfig'),
 			             subTab      = False,
 			             initialView = 'card',
 			             parentPage  = None,
-			             name2017    = 'MainTaskPage')
+			             objectName2018 = '%s/%s-dx2' % (project['code'], entity_type))
 			page = page_module.Page(**args2)
 		else:
+			args = {
+				'app_id': self._app_id,
+				'project': project,
+				'projectname': project['code'],
+				'config_global': self.config_global,
+				'objectName2018': '%s/%s' % (project['code'], entity_type)
+
+			}
+			args.update(kwargs)
 			page = page_module.Page(self.gui.centralwidget, self.appx, **args)
 		self.__debug('add_entity_page done')
 		return page

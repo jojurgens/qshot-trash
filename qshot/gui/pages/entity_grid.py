@@ -23,16 +23,16 @@ class PageGrid(qgrid_controller.Controller):
 	             page_type = '',
 	             project = None,
 	             projectname = '',
-	             name = '',
 	             parent_widget = None,
 	             modules = None,
 	             gridConfig = None,
 	             subtabNameHack = None,
-	             columnConfig = None):
+	             columnConfig = None,
+	             objectName2018  = None,
+	             **swallow):
 		import qshot.api
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
-		assert isinstance(name, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
 		assert gridConfig is None or isinstance(gridConfig, dict)
 		assert modules is None or isinstance(modules, dict)
@@ -58,7 +58,6 @@ class PageGrid(qgrid_controller.Controller):
 		self.page_type = page_type
 		self.projectname = project
 		self.projectname = projectname
-		self._name = name
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
 		self.ENTITY_LIST2 = []
@@ -87,20 +86,18 @@ class PageGrid(qgrid_controller.Controller):
 			# this shit, man - classes is passing the module, not the class. Need to refactor
 			columnConfig = columnClass(projectname=self.projectname,
 			                           gridConfig = self.gridConfig)
-			parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
+			#parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
 
-		super(PageGrid, self).__init__(
-		    #self.CONTROLLER = qgrid_controller.Controller(
-		    name = '%s/%s' % (self._name, self.projectname),
-		    APPX = self.appx,
-		    parent = self._parent_widget,
-		    classes = self.modules,
-		    columnConfig = columnConfig.columns,
-		    #subtabNameHack = self._subtabNameHack,
-		    **self.gridConfig)
+		qgrid_controller.Controller.__init__(self, # super
+		                                     APPX = self.appx,
+		                                     parent = self._parent_widget,
+		                                     classes = self.modules,
+		                                     columnConfig = columnConfig.columns,
+		                                     #subtabNameHack = self._subtabNameHack,
+		                                     objectName2018 = objectName2018,
+		                                     **self.gridConfig)
 		self.CONTROLLER = self
 		self.CONTROLLER.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
-
 		self._views = self.CONTROLLER.viewManager
 		self.select_rows_by_id = self.CONTROLLER.viewManager.selectRowsById
 ##		for x in dir(self.CONTROLLER):

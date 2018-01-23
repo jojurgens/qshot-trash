@@ -74,22 +74,20 @@ class SavedSettings(object):
 		return self.__dict__[key]
 
 	def qsettings(self):
-		qsettings = QtCore.QSettings(*self.appx.__id__)
-		qsettings.beginGroup('views:'+self.DADDY._name)
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.beginGroup('views:'+self.DADDY.objectName2018)
 		return qsettings
 
 	def savedSettings(self):
 		tm = time.time()
 		if not self.appx:
 			return {}
-		if self.DADDY._name=='TaskNotes/bolla': # incompatibility w 2.4
-			settings = {}
-		else:
-			qsettings = self.qsettings()
-			# grouping2017 - get rid of old settings
-			settings = dict((k, qsettings.value(k))
-			                for k in qsettings.allKeys()
-			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
+
+		qsettings = self.qsettings()
+		# grouping2017 - get rid of old settings
+		settings = dict((k, qsettings.value(k))
+	                    for k in qsettings.allKeys()
+	                    if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
 
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
@@ -99,7 +97,7 @@ class SavedSettings(object):
 		settings.setdefault('autoCollapseGroups', False)# grouping2017
 
 		if not settings.get('task_status_changed_columns'):
-			if 'task' in self.DADDY._name.lower():
+			if 'task' in self.DADDY.objectName2018.lower():
 				for k in ('status_changed','status_changed_by'):
 					for settingkey in ('columnOrder','columnsHidden'):
 						if settingkey in settings:
@@ -117,12 +115,6 @@ class SavedSettings(object):
 		   and isinstance(settings['grouping2017'], basestring):
 			settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
 		# /end grouping
-
-		if hasattr(self.DADDY.appx, 'page'):
-			page = self.DADDY.appx.page()
-			if page and getattr(page, '_NAME', None) == u'elias-Shot' \
-			   and self.DADDY._name == 'elias-Assetfile/elias':
-				settings['currentView'] = 'gridView'
 
 		sdiksjdiwjisjdo9wjd._fix_string_bools(settings)
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
@@ -181,7 +173,7 @@ class SavedSettings(object):
 
 
 	def save(self): # move to qtlib_window
-		#self._log('write settings to views:'+self.DADDY._name)
+		#self._log('write settings to views:'+self.DADDY.objectName2018)
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults, so don't write the
@@ -232,7 +224,6 @@ class SavedSettings(object):
 			else:
 				qsettings.setValue(k, v)
 
-		NAME = self.DADDY._name
 		settings1 = dict((k, qsettings.value(k))
 			                for k in qsettings.allKeys()
 			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])

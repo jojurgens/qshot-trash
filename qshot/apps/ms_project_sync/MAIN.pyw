@@ -98,7 +98,7 @@ def launch(parent=None, splashscreen=None):
 	# First initialize the application
 	errorlogger = None if qshot.DEV else 'rollbar'
 	if appconfig.SEPARATE_APP:
-		APPX = MsGuiApp(parent, errorlogger=errorlogger)
+		APPX = MsGuiApp(parent, app_id_2018='MsSync', errorlogger=errorlogger)
 	else:
 		APPX = app.MsSyncApp(parent, errorlogger=errorlogger)
 

@@ -944,7 +944,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 	grid = qgrid_controller.Controller(histWindow,
 	                                   lazy = False,
-	                                   name = 'qshot_eventlog3',
+	                                   objectName2018 = 'qshot_eventlog3',
 	                                   #app_id = ['qshot', 'eventlog2'],
 	                                   columnConfig = columns,
 	                                   data = data)

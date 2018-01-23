@@ -138,7 +138,7 @@ class Page(EntityPage):
 				                 projectname = config_page['projectname'],
 				                 app_id      = config_page['app_id'],
 				                 initialView = 'boxView',
-				                 pageObjectName  = config_page['name']+'/assetfileHACKSCHMACK',
+				                 objectName2018= config_page['objectName2018']+'/assetfileHACKSCHMACK',
 				                 #hide_toolbar = False,
 				                 subtab = True,
 				                 config_global = self.config_global,

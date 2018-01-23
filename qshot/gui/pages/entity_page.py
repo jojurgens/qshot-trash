@@ -366,7 +366,6 @@ class EntityPage(__PageDeprecated):
 		         project = None,
 		         projectname = '', # redundant, should be taken from App, or that changes? PageApp something
 		         app_id = None,
-		         beta = None,
 		         config_page = None,
 		         config_global = None,
 	             objectName2018 = '',
@@ -374,7 +373,6 @@ class EntityPage(__PageDeprecated):
 		         select_initial_entity = None,
 		         is_subtab = False,
 		         gridConfig = None,
-		         objectName = '',
 	             initialView = 'deprecated',
 		         **swallow):
 		# The `project` argument is still needed - in theory we could take it from
@@ -385,7 +383,7 @@ class EntityPage(__PageDeprecated):
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 		if swallow:
-			print 'Swallowed args to page:',swallow
+			warnings.warn('Unknown arguments to EntityPage: %s' % swallow)
 
 		#if initialView:
 		#	raise qshot.ArgumentError('initialView must be passed in gridConfig dict')
@@ -414,7 +412,7 @@ class EntityPage(__PageDeprecated):
 		self._pageWindows = {}
 		self._loadFromSubtabsKaboohm = False
 
-		self._setObjectName(objectName2018, pageObjectName, project, projectname)
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 		self._setPageId(projectname)
 
 		self.appx.registry.pages_complete[self._pageId] = self
@@ -442,7 +440,7 @@ class EntityPage(__PageDeprecated):
 
 		# ----------------------------------------------------------------------
 
-		self.widget = _stuff.EntityPage_mainWidget(parent, self)
+		self.widget = _stuff.EntityPage_mainWidget(parent, self, self.objectName2018+'/mainWidget-ef2')
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
@@ -453,65 +451,84 @@ class EntityPage(__PageDeprecated):
 		return self.widget.parent()
 
 	def objectName(self):
-		return self._NAME
+		return self.objectName2018
 
-	def _setObjectName(self, objectName2018, project, projectname):
-		# trashy merge mess SHIT
-		if objectName:
-			raise Exception('pageObjectName - not objectName')
-		if pageObjectName:
-			self._NAME = pageObjectName # breakpoint? 2016-02-02
-			if self._NAME in self._PAGES_BY_NAMES:
-				raise Exception('pageObjectName %s already registered')
-		elif project:
-			self._NAME = '%s-%s' % (projectname, self.page_type)
-			if self._NAME in self._PAGES_BY_NAMES:
-				print 'widget name %s already registered' # breakpoint 2016-02-02
-			else:
-				self._PAGES_BY_NAMES[self._NAME] = self
-		else:
-			self._NAME = 'x-%s' % (self.page_type)
-
-##		# 2.6 _setObjectName(self, project, projectname, widget_name):
-##		if project:
+##	def _setObjectName(self, objectName2018, project, projectname):
+##		# trashy merge mess SHIT
+##		if object Name:
+##			raise Exception('pageObjectName - not object Name')
+##		if pageObjectName:
+##			self._NAME = pageObjectName # breakpoint? 2016-02-02
+##			if self._NAME in self._PAGES_BY_NAMES:
+##				raise Exception('pageObjectName %s already registered')
+##		elif project:
 ##			self._NAME = '%s-%s' % (projectname, self.page_type)
-##			pageId = [self.page_type, projectname]
+##			if self._NAME in self._PAGES_BY_NAMES:
+##				print 'widget name %s already registered' # breakpoint 2016-02-02
+##			else:
+##				self._PAGES_BY_NAMES[self._NAME] = self
 ##		else:
 ##			self._NAME = 'x-%s' % (self.page_type)
-##			pageId = [self.page_type, None]
 ##
-##		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
-##		                if x[0]==pageId[0] and x[1]==pageId[1]]
-##		pageId.append(len(siblingPages))
-##		self._pageId = tuple(pageId)
-##		self.appx.registry.pages_complete[self._pageId] = self
+####		# 2.6 _setObjectName(self, project, projectname, widget_name):
+####		if project:
+####			self._NAME = '%s-%s' % (projectname, self.page_type)
+####			pageId = [self.page_type, projectname]
+####		else:
+####			self._NAME = 'x-%s' % (self.page_type)
+####			pageId = [self.page_type, None]
+####
+####		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
+####		                if x[0]==pageId[0] and x[1]==pageId[1]]
+####		pageId.append(len(siblingPages))
+####		self._pageId = tuple(pageId)
+####		self.appx.registry.pages_complete[self._pageId] = self
 
 
 	def objectName(self):
-		return self._NAME
+		return self.objectName2018
 
 
 	def build(self, subtabNameHack=False):
 		guiClass = self._config_overrides.get('classes',{}).get('gui')\
 			or entity_page_gui.EntityPage_Gui
-		self.GUI = guiClass(self, APPX=self.appx)
+		self.GUI = guiClass(self, APPX=self.appx, parentName2018=self.objectName2018)
 		self.gui = self.GUI
 		self.GUI.build()
+
+		self._widget = dict
 
 		self.GRID = self.GUI.GRID
 
 		self.CONTROLLER = self.GUI.CONTROLLER
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
-		self.sidePanel = self.GUI.sidePanel
 		self.sidebar = self.GUI.sidebar
 		self.details = self.GUI.details
 		self.panels = self.GUI.panels
 
 		# rename stuff to this
+		self.sidePanel = self.GUI.sidePanel
 		self.sidePane   = self.GUI.sidePanel
 		self.bottomPane = self.GUI.sub_tabs
 		self.detailsTab = self.GUI.details
+
+		self._mainWidgets = dict((k, self.__dict__[k]) for k in ['GRID',
+		                                                         'bottomPane',
+		                                                         'details',
+		                                                         'detailsTab',
+		                                                         'sidePane',
+		                                                         'sidebar',
+		                                                         'toolBar'])
+		for k, widget in self._mainWidgets.items():
+			if not widget:
+				print 'No %s widget' % k
+			elif not widget.objectName():
+				print 'no objectName', k
+			elif widget.objectName() == self.objectName():
+				print 'dupe objectName', k
+			elif not widget.objectName().startswith(self.objectName()):
+				print 'objectName mismatch', k
 
 		self._init_slots_after_build()
 		self._afterBuild()
@@ -1154,7 +1171,7 @@ class EntityPage(__PageDeprecated):
 		selectedEntities = selectedEntities[0]
 		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
 		self.LOAD_ID = '%s/%s(%s) %s/%s %s' % (self.config_page['page_type'],
-				                               self._NAME,
+				                               self.objectName2018,
 		                                       page_or_tab,
 				                               selectedEntities['entity_type'],
 				                               selectedEntities['id'],
@@ -1722,6 +1739,8 @@ class EntityPage2(EntityPage):
 		isinstance(APPX, qshot.application.QshotApp)
 
 		self._app_id = app_id # deprecating
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+
 
 		# Don't think this matters - self.appx.global_config will have changed after restart
 		##if config_global and config_global is not self.appx.global_config:
@@ -1735,11 +1754,10 @@ class EntityPage2(EntityPage):
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
 
-		self._NAME = objectName2018
 		self.project = project
 		self.projectname = project['code']
 
-		self.appx.registry.pages_complete[self._NAME] = self
+		self.appx.registry.pages_complete[self.objectName2018] = self
 		self._parentPage = parentPage
 
 		# _internal['built'] will be set to True when page contents
@@ -1756,7 +1774,8 @@ class EntityPage2(EntityPage):
 
 		# ----------------------------------------------------------------------
 
-		self.widget = _stuff.EntityPage_mainWidget(parent, self)
+		self.widget = _stuff.EntityPage_mainWidget(parent, self,
+		                                           self.objectName2018+'/MainWidget-38d')
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 		self._loadFromSubtabsKaboohm = False
@@ -1773,11 +1792,6 @@ class EntityPage2(EntityPage):
 		                              config_overrides = self._config_overrides,
 		                              pageArguments = pageArguments,
 		                              NEW_FUCKSTYLE = True)
-
-
-
-	def _setObjectName(self, *args, **kwargs):
-		raise qshot.FUCK_THIS_SHIT('_setObjectName')
 
 	def _setPageId(self, *args, **kwargs):
 		raise qshot.FUCK_THIS_SHIT('_setPageId')
@@ -1826,6 +1840,14 @@ class PageConfig(sdict):
 			                  config_overrides=config_overrides)
 			self._SHITTY_OLD_SHIT = True
 
+	def __getattr__(self, key):
+		if key=='name':
+			# Debug hack: name property has been renamed for easier tracking.
+			return self.objectName2018
+		else:
+			return self.__dict__[key]
+	__getitem__ = __getattr__
+
 
 	def newFuckStyle(self, owner, config_page_passed, subTab,
 	                 gridConfig, config_overrides, pageArguments):
@@ -1860,7 +1882,7 @@ class PageConfig(sdict):
 		self.page_type = owner.page_type
 		self.project = owner.project
 		self.projectname = owner.projectname
-		self.name = owner._NAME
+		self.objectName2018 = owner.objectName2018
 		self.config_global = owner.config_global
 		del(owner)
 
@@ -1903,9 +1925,6 @@ class PageConfig(sdict):
 
 		self.setLoadLimit()
 		self.has_details = self._setHasDetails()
-
-
-
 
 	def setLoadLimit(self, limit=None):
 		if limit is not None:
@@ -1983,7 +2002,7 @@ class PageConfig(sdict):
 		config_page.update({
 			'page_type':    owner.page_type,
 			'app_id':       owner._app_id,
-			'name':         owner._NAME,
+			'objectName2018': owner.objectName2018,
 			#'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
 			#                                if projectname else self.page_type),
 			'project':      owner.project,
@@ -2092,7 +2111,7 @@ def __SidebarRightTabs(*args, **kwargs):
 	#circular import issue
 	"""
 			TAB = SidebarRightTabs(self.widget,
-								   self.objectName()+'/rightSidebar',
+								   self.object Name()+'/rightSidebar',
 								   paintTearoffButton=False)
 			TAB.setTabPosition(QtGui.QTabWidget.East)
 			TAB.setDocumentMode(GUI_CONFIG.look('documentMode'))

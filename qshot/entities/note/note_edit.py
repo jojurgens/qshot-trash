@@ -970,7 +970,6 @@ def _debugWidget(parent, APPX):
 
 	dbw.button_reload = parent.NoteApp.gui.build_reload_button()
 	lay.addWidget(dbw.button_reload)
-	# parent.parent().parent() <qshot.gui.pages._stuff.EntityPage_mainWidget object at 0x0D1D87B0>
 	dbw.button_wing = parent.NoteApp.gui.build_wing_button()
 	lay.addWidget(dbw.button_wing)
 

@@ -838,15 +838,15 @@ class _ViewBase(_DragDropMixin):
 	}
 
 	def __init__(self, controller, viewManager, gridConfig, classes,
-	             groupBy, sortBy, objectName='', APPX=None, **swallow):
+	             groupBy, sortBy, objectName2018='', APPX=None, **swallow):
+
+		for k in ('name','objectName'):
+			if swallow.get(k):
+				qshot.raise_debug_exception(k)
 
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
-		if not objectName:
-			print 'WARNING: View has no objectName'
-			self.setObjectName(str(self))
-		else:
-			self.setObjectName('%s-%s' % (objectName, self.__class__.__name__))
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 		qtdb.monitor_qobject_lifetime(self)
 
 		if APPX:
@@ -1441,7 +1441,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		         #uniformRowHeights = True,
 
 		         gridConfig = None,
-	             objectName = '',
+	             objectName2018 = '',
 		         #acceptDrops = False
 		         ):
 		self.__all_instances.append(self)
@@ -1454,7 +1454,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.__debug('')
 		self.DELEGATE_WITH_EDITOR = None
 
-		self.setModel(model)
+		self.setModel(model) # FixMe: This is messy, should be done upstairs
 		model.underCursor = {'index': None, 'data': None}
 
 ##		self.viewConfig = locals().copy()
@@ -2137,21 +2137,31 @@ class ListView(QtGui.QListView, _ViewBase):
 	def __init__(self, parent,
 	             controller = None,
 	             viewManager = None,
+	             model = None,
 	             classes = None,
 	             gridConfig = None,
 	             columnConfig = None,
-	             objectName = '',
-	             APPX = None,
-	             **swallow):
-		loc = locals().copy()
-		del(loc['self'])
+	             objectName2018 = '',
+	             APPX = None):
+		import qshot.qgrid2.controller, qshot.qgrid2.view_manager, qshot.qgrid2.model, qshot.core
+		assert isinstance(parent, QtGui.QWidget)
+		assert isinstance(controller, qshot.qgrid2.controller.Controller)
+		assert isinstance(viewManager, qshot.qgrid2.view_manager.ViewManager)
+		assert isinstance(model, qshot.qgrid2.model.TreeModel)
+		assert isinstance(gridConfig, dict)
+		assert isinstance(objectName2018, basestring)
+		assert isinstance(APPX, qshot.core.Application)
+
 		QtGui.QListView.__init__(self, parent)
+		loc = locals().copy(); del(loc['self'])
 		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
 
 		if APPX:
 			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ListView')
 		else:
+			qshot.raise_debug_exception('no app')
 			self.APP_HACK = None
+
 		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
 

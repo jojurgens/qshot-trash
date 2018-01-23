@@ -140,14 +140,14 @@ class TaskHistory(QtGui.QWidget):
 		    })
 
 		from qshot.qgrid2.controller import Controller # Must construct a QApplication before a QPaintDevice
-		self.grid = Controller(None,
-	                      lazy = False,
-		                  APPX = self.appx,
-	                      name = 'qshot_eventlog-'+self.what,
-	                      columnConfig = columns,
-	                      classes = {
-	                          'GridContextMenuX': TaskHistoryContextMenu
-	                          })
+		self.grid = Controller(self,
+		                       lazy = False,
+		                       APPX = self.appx,
+		                       objectName2018 = 'qshot_eventlog-'+self.what,
+		                       columnConfig = columns,
+		                       classes = {
+		                           'GridContextMenuX': TaskHistoryContextMenu
+		                           })
 		#data = data)
 
 	def query(self, **kwargs):

@@ -309,6 +309,18 @@ def assertParent(parent):
 		raise TypeError("parent isn't QWidget instance")
 	return parent
 
+_OBJECTNAMES = []
+def _setObjectName2018(widget, name):
+	if not name:
+		qshot.raise_debug_exception('objectName2018 missing')
+	if name in _OBJECTNAMES:
+		raise qshot.DebugError("Duplicate objectName: '%s'" % objectName2018)
+	widget.objectName2018 = name
+	if hasattr(widget, 'setObjectName'):
+		widget.setObjectName(name)
+	return name
+QtGui.setObjectName2018 = _setObjectName2018
+
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash
 # PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled

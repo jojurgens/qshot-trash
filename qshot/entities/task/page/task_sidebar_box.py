@@ -122,7 +122,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 		self.grid = Controller(parent = self,
 		                       APPX = self.appx,
-				               name = 'asdfasf',
+				               objectName2018 = self.objectName()+'/grid-75b',
 				               columnConfig = self._columns,
 				               showGridLines = False,
 				               prettyBlue = True,

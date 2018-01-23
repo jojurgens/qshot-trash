@@ -561,7 +561,7 @@ class TreeModel(_TreeModelCore):
 		         parent=None,
 		         darkScheme = False,
 	             caller = '',
-	             objectName = ''):
+	             objectName2018 = ''):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
 		self.DICT = self.__dict__
@@ -580,7 +580,7 @@ class TreeModel(_TreeModelCore):
 		self.ORIG_ROWS_NO_GROUP = None
 		self.savedSettings = savedSettings
 
-		self.setObjectName(objectName+'-Model' or str(self))
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 		qtdb.monitor_qobject_lifetime(self)
 
 		self.modelGroupBy2 = modelGroupByFORFUCKSSAKE

@@ -111,6 +111,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 				EntityPage2.__init__
 				import qshot.gui.main_config as main_config
 				self.taskPage = Page(self, self.appx,
+				                     objectName2018='MsSync/TaskTab',
 					                 project = qshot.config.default_projects['NO_PROJECT'])
 				self.taskPage.build()
 				self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
@@ -472,7 +473,7 @@ class Grid(Controller):
 		                           classes = {
 		                               'GridContextMenuX': ViewContextMenu,},
 		                           lazy = False,
-		                           name = 'MsSync',
+		                           objectName2018 = 'MsSync/grid-msy',
 		                           APPX = appx,
 		                           columnConfig = columns)
 

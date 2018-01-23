@@ -711,7 +711,7 @@ class ExportMovieWindow(MainWindow):
 		args = dict(
 		    parent = self.gui.centralwidget,
 			app_id = self._app_id,
-			name = 'export_gui',
+			objectName2018 = 'export_gui/grid-0nb',
 			#window = self,
 			#data = [],
 			dark = DARK,
