@@ -277,6 +277,9 @@ class AssetPath(_AssetPathBase):
 	def sculpt(self):
 		return AssetSculpt(**self._get_data('sculpt'))
 	@property
+	def mockup(self):
+		return AssetSculpt(**self._get_data('mockup'))
+	@property
 	def model(self):
 		return AssetModel(**self._get_data('model'))
 	@property
@@ -296,7 +299,7 @@ class AssetPath(_AssetPathBase):
 		return AssetLook(**self._get_data('hair'))
 	@property
 	def cloth(self):
-		return AssetLook(**self._get_data('cloth'))
+		return AssetCloth(**self._get_data('cloth'))
 	@property
 	def shading(self):
 		return AssetLook(**self._get_data('shading'))
@@ -518,6 +521,11 @@ class AssetShapes(AssetStepDir):
 
 class AssetTexture(AssetStepDir):
 	TYPE = 'AssetTexture'
+	def default_files(self):
+		return []
+
+class AssetCloth(AssetStepDir):
+	TYPE = 'AssetCloth'
 	def default_files(self):
 		return []
 

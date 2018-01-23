@@ -128,6 +128,7 @@ if not _os.path.exists(PYTHON):
 
 _DIE_ON_ALL  = USERNAME in ('jo','joju')
 _DIE_ON_ALL2 = USERNAME in ('jo','joju')
+from qshot.lib.error_reporting import report_exception, report_message
 def catch_errors(func):
 	def catch_errors_wrapper(*args, **kw):
 		try:

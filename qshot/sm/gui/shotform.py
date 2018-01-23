@@ -131,6 +131,7 @@ class Details(QtGui.QWidget):
 			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
+			import qshot.sm.gui.ui.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.sm.gui.ui.shot_form_ui as shot_form_ui
 

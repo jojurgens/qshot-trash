@@ -523,7 +523,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 
-import qshot.sm.gui.shotform as details
+import qshot.sm.gui.shotform as shotform
 class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
