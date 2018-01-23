@@ -189,6 +189,7 @@ class DebugError(QshotError):
 class SchemaError(QshotError):
 	pass
 
+from qshot.lib.error_reporting import report_exception, report_message
 def swallow(func):
 	def wrapper(*args, **kw):
 		try:
@@ -198,23 +199,6 @@ def swallow(func):
 			return
 		return res
 	return wrapper
-
-
-def get_rollbar():
-	global ROLLBAR
-	if ROLLBAR:
-		import rollbar
-		return rollbar
-	else:
-		environment = get_environment()
-		version = __detailed_version__
-
-		if ROOT_EXTERNAL not in _sys.path:
-			_sys.path.append(ROOT_EXTERNAL)
-		import rollbar
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-		ROLLBAR = True
-	return rollbar
 
 _DIE_ON_ALL  = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
 _DIE_ON_ALL2 = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
@@ -241,6 +225,7 @@ def swallow(func):
 			return
 		return res
 	return wrapper
+
 
 def fuckface(func):
 	def goddamn_idiot(*args, **kw):

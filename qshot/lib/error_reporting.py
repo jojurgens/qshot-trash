@@ -206,6 +206,78 @@ class CatchErrorContext():
 			if self.return_value:
 				return self.return_value
 
+
+# ------------------------------------------------------------------------------
+
+# Stupid shit functions that just repeat existing functionality
+# These report to the Qshot project, though - not Qscripts. Gotta fix support for both
+
+
+
+def _get_rollbar():
+	global ROLLBAR
+	if ROLLBAR:
+		import rollbar
+		return rollbar
+	else:
+		environment = get_environment()
+		version = __detailed_version__
+
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+		ROLLBAR = True
+	return rollbar
+
+
+def _get_error_reporter(): # closure
+	import qshot
+	ROLLBAR = {'inited': False,
+	           'module': None}
+	def _get_rollbar():
+		if ROLLBAR['inited']:
+			import rollbar
+			return rollbar
+		else:
+			environment = qshot.get_environment()
+			version = qshot.__version__.split('-')[0]
+
+			if qshot.ROOT_EXTERNAL not in sys.path:
+				sys.path.append(qshot.ROOT_EXTERNAL)
+			import rollbar
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+			ROLLBAR['inited'] = True
+			ROLLBAR['module'] = rollbar
+		return rollbar
+	return _get_rollbar
+get_error_reporter = _get_error_reporter()
+
+def report_exception():
+	rollbar = get_error_reporter()
+	rollbar.report_exc_info()
+
+def report_message():
+	rollbar = get_error_reporter()
+	rollbar.report_exc_info()
+
+##class report_exception2():
+##	_rollbar = False
+##
+##	def __init__(self):
+##		if not self._rollbar:
+##			self._connect()
+##		self._rollbar.report_exc_info()
+##
+##	def _connect(self):
+##		environment = get_environment()
+##		version = __version__.split('-')[0]
+##
+##		if ROOT_EXTERNAL not in _sys.path:
+##			_sys.path.append(ROOT_EXTERNAL)
+##		import rollbar
+##		self._rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+
 if __name__=='__main__':
 	@catch_errors
 	def _make_mistake():

@@ -90,7 +90,7 @@ TEMPLATE_TASK = """
 	</div></div>""" % STYLE
 
 
-def html(entity_type, entities, options=None):
+def html(entity_type, entities, options=None, APP=None):
 	options = options or {}
 	tm = time.time()
 	if isinstance(entities, (int,long)):
@@ -113,7 +113,7 @@ def html(entity_type, entities, options=None):
 		#task_step = task['step']
 	else:
 		ids = [x['id'] for x in entities]
-		query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 			      ' created_at, data, shotname'
 			      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
 			     % (entity_type.lower(), ','.join(map(str, ids))))
@@ -222,6 +222,7 @@ def html(entity_type, entities, options=None):
 		# not whatever is set on the record for `name` and `text`
 		if x['group'] in ('version_purge',):
 			_unpickle(x)
+
 			action = ACTIONS[x['group']]
 			x['typethumb'] = action['icon']
 			if x['typethumb']:
@@ -347,10 +348,18 @@ def prettyday(day):
 
 
 
-def _unpickle(x):
+def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 	if x['data']:
 		if isinstance(x['data'], str):
-			x['data'] = cPickle.loads(x['data'])
+			try:
+				x['data'] = cPickle.loads(x['data'])
+			except EOFError as err:
+				x['data'] = None
+				try:
+					raise cPickle.UnpicklingError('EOFError on Activity %s (%i)' % (x['group'], x['id']))
+				except:
+					qshot.report_exception()
+				return
 			if x['text']:
 				x['text'] = x['text'].format(**x['data'])
 ##		except:
