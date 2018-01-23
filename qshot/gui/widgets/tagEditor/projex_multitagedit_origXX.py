@@ -817,7 +817,7 @@ TAGS = TAGS.replace('\n', ' ').split(' ')
 TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
 
 if __name__=='__main__':
-	import qshot.gui.pages.details_widgets as dw
+	import qshot.sm.gui.shotform_widgets as dw
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
 	widget = XMultiTagEdit(None)

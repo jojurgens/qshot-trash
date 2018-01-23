@@ -1,6 +1,6 @@
 from qshot.qt import QtGui
-import qshot.gui.pages.details_widgets as details_widgets
-import qshot.gui.pages.details_scratch as scratch
+import qshot.sm.gui.shotform_widgets as details_widgets
+import qshot.sm.gui.shotform_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 

@@ -490,8 +490,8 @@ class _DebugMenuActions(object):
 
 
 		def angelsQuickFix():
-			import qshot.gui.pages.details_scratch
-			menu.x = qshot.gui.pages.details_scratch.AngelsQuickFix(self.mainWindow())
+			import qshot.sm.gui.shotform_scratch
+			menu.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(self.mainWindow())
 
 		qth.makeAction(menu, "Angel's WidthFix",
 	                   lambda x: angelsQuickFix())

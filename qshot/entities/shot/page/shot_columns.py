@@ -241,7 +241,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		SM = 'solan' in self.projectname or 'hakkebakke' in self.projectname
 		if SM:# and 'jj' in __file__:
 			columns_by_name  = self.columns_by_name
-			import qshot.gui.pages.details_widgets as det
+			import qshot.sm.gui.shotform_widgets as det
 			contextmenus = {
 	            'sm_custom_light': det.AssetContextMenu ,
 			    'sm_mattepaint':   det.AssetContextMenu,
@@ -259,12 +259,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
 			if self.gridConfig.get('thisIsGoddamnFormGrid'):
-				from qshot.gui.pages.details_config import GRID_VISIBLE_COLUMNS
+				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
 				for c in self.columns:
 					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
 
 		elif 'knutsen' in self.projectname:
-			import qshot.gui.pages.details_widgets as det
+			import qshot.sm.gui.shotform_widgets as det
 			contextmenus = {
 			    'sm_breakdown_status': det.AssetContextMenu
 			}
@@ -649,7 +649,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				columns[code]['headerTooltip'] = TIPS[code]
 
 		if 'solan' in self.projectname:
-			from qshot.gui.pages.details_config import CONFIG as sm
+			from qshot.sm.gui.shotform_config import CONFIG as sm
 			for code, coldata in columns.items():
 				tip = ''
 				entry = sm.get(code, sm.get('f_'+code))
@@ -696,7 +696,7 @@ are used in the Maya Camera Sequencer.'''
 
 
 		if 'solan' in self.projectname:
-			import qshot.gui.pages.details_config as cnf
+			import qshot.sm.gui.shotform_config as cnf
 			for code, col in self.columns_by_name.items():
 				if 'f_'+code in cnf.CONFIG:
 					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')

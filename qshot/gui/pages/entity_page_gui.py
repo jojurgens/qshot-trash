@@ -118,8 +118,8 @@ class EntityPage_Gui(object):
 			return module
 
 		if self.page_type=='Shot' and what=='details':
-			import qshot.gui.pages.details
-			return qshot.gui.pages.details
+			import qshot.sm.gui.shotform
+			return qshot.sm.gui.shotform
 
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]

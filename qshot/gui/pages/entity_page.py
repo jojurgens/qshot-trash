@@ -1044,7 +1044,7 @@ class EntityPage(__PageDeprecated):
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
-			self.notePanel().clearNotes()
+			self.notePanel().clearWholeShit()
 		crashprint('tagcrash', '_on_sidebar_filters_changed 3')
 
 		if not filters or self.empty_filters(filters):
@@ -1191,7 +1191,7 @@ class EntityPage(__PageDeprecated):
 		if self.GUI.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
-				import qshot.gui.pages.details_scratch as details_scratch
+				import qshot.sm.gui.shotform_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, data['selected'])
 				return
 		try:
@@ -1427,10 +1427,10 @@ class EntityPage(__PageDeprecated):
 		elif what=='reloadPage':
 			self.reloadGrid(**args)
 		elif what=='rename_shots':
-			import qshot.gui.pages.details_scratch as details_scratch
+			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.rename_shots(self)
 		elif what=='move_shots':
-			import qshot.gui.pages.details_scratch as details_scratch
+			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.move_shots(self)
 
 		elif what == 'open_dir':
@@ -1452,7 +1452,7 @@ class EntityPage(__PageDeprecated):
 
 		elif what=='save_multiple':
 			if self.page_type=='Shot':
-				import qshot.gui.pages.details_scratch as scratch
+				import qshot.sm.gui.shotform_scratch as scratch
 				scratch.save_MULTI_SHITBANG(self, **args)
 			else:
 				data = []
@@ -1474,7 +1474,7 @@ class EntityPage(__PageDeprecated):
 
 		elif what=='save_multiple_jan2017':
 			##if self.page_type=='Shot':
-			##	import qshot.gui.pages.details_scratch as scratch
+			##	import qshot.sm.gui.shotform_scratch as scratch
 			##	scratch.save_MULTI_SHITBANG(self, **args)
 			self.GRID._onDataChanged(caller='save_multiple_jan2017', **args)
 			if 'tm' in args:

@@ -320,7 +320,7 @@ class EmbeddedPage(Page):
 	def _after_grid_selection_changed_DATA(self, view, rows):
 		#if self.config_page['main_area_tabs_for_fucks_sake']:
 		#	raise Exception('main_area_tabs_for_fucks_sake')
-		import qshot.gui.pages.details_scratch as details_scratch
+		import qshot.sm.gui.shotform_scratch as details_scratch
 		details_scratch._after_grid_selection_changed(self, view, rows)
 
 if __name__=='__main__':

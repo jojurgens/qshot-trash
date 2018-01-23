@@ -28,7 +28,7 @@ import qshot.qt.widgets.separator as sep
 import qshot.apps.conform.load_edl as load_edl
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.entities.cut.page.cut_toolbar as cut_toolbar
-#from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
+#from qshot.sm.gui.shotform_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 _LOGNAME = get_logname(__file__)

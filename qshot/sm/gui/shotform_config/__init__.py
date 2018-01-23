@@ -4,19 +4,19 @@ import qshot.api.db as db
 
 def getPageConfig(projectname, refresh=False):
 	if 'solan3' in projectname:
-		import qshot.gui.pages.details_config.details_config_solan3 as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as pageConfig
 	elif 'solan' in projectname:
-		import qshot.gui.pages.details_config.details_config_solan2 as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_solan2 as pageConfig
 	elif 'hakke' in projectname:
-		import qshot.gui.pages.details_config.details_config_hakke as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_hakke as pageConfig
 	elif 'elias' in projectname:
-		import qshot.gui.pages.details_config.details_config_elias as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_elias as pageConfig
 	elif 'kutoppen' in projectname:
-		import qshot.gui.pages.details_config.details_config_kutoppen as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_kutoppen as pageConfig
 	elif projectname=='odd':
-		import qshot.gui.pages.details_config.details_config_odd as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_odd as pageConfig
 	else:
-		import qshot.gui.pages.details_config.details_config_hitler as pageConfig
+		import qshot.sm.gui.shotform_config.shotform_cnf_hitler as pageConfig
 	if refresh:
 		reload(pageConfig) # ok
 	return pageConfig

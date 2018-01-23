@@ -4,7 +4,7 @@ from qshot.loggers import register_logger, get_logname
 import qshot.configg.gui as gui
 import qshot.config2.color as colorconf
 _LOGNAME = get_logname(__file__)
-#_LOGNAME = 'qshot.gui.pages.details.Details.gridCombo'
+#_LOGNAME = 'qshot.sm.gui.shotform.Details.gridCombo'
 
 
 HAKKE_REFACTOR = True

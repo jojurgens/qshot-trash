@@ -156,8 +156,8 @@ def _obfuscate_ShotDetails__connect_valueChanged_to_save(widget, name, DADDY):
 
 
 def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
-	import qshot.gui.pages.details_widgets as details_widgets
-	import qshot.gui.pages.details_scratch as scratch
+	import qshot.sm.gui.shotform_widgets as details_widgets
+	import qshot.sm.gui.shotform_scratch as scratch
 	import qshot.gui.tagEditor2 as tagEditor2
 	for name, widget in self.widgets().items():
 		if 'thumbnail' in name:

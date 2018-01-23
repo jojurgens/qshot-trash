@@ -32,7 +32,7 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
-import qshot.gui.pages.details_config as dconfig
+import qshot.sm.gui.shotform_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 ##import qshot.gui.pages.filterwidgets as filterwidgets
 import qshot.config.projects as config_projects
@@ -251,7 +251,7 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 
 	def __build(self):
 		self._debug('')
-		import qshot.gui.pages.details_config as dconfig
+		import qshot.sm.gui.shotform_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.config_page['projectname'])
 
 		super(_Box_ShotData, self).build()
@@ -432,7 +432,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def build(self):
 		self._debug2('')
 		super(_Box_SmVfx, self).build()
-		import qshot.ui.sm.search_vfx_box_ui as ui
+		import qshot.sm.gui.ui.search_vfx_box_ui as ui
 
 		Frame = q.QWidget()
 		self.mainLayout.addWidget(Frame)

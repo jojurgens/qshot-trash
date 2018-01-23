@@ -171,7 +171,7 @@ class Ui_Form(object):
 		self.combo_comparison.setItemText(1, _translate("Form", "is not", None))
 
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-from qshot.gui.pages.details_widgets import ComboBox
+from qshot.sm.gui.shotform_widgets import ComboBox
 
 if __name__ == "__main__":
 	import sys

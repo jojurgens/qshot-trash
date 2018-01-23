@@ -585,7 +585,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			#app_id      = parent_page_config['app_id'],
 			config_global = parent_page_config['config_global'],
 			initialView = initialView,
-			widget_name = self._WIDGETNAMEX + '/subtab_page',
+			objectName2018 = self._WIDGETNAMEX + '/subtab_page',
 			config_page = config_page,
 			is_subtab = True
 		)
@@ -657,7 +657,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			            gridConfig  = self.args['config_page'].get('gridConfig'),
 			            subTab      = True,
 			            parentPage  = self.HACKSHIT_EntityTabWidget_Page,
-			            name2017    = self._WIDGETNAMEX + '/subtab_page')
+			            objectName2018 = self._WIDGETNAMEX + '/subtab_page')
 			self.content = page_module.Page(**args)
 		else:
 			self.content = page_module.Page(self, self.appx, **self.args)

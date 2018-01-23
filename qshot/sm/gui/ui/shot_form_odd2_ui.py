@@ -1712,8 +1712,8 @@ class Ui_Form(object):
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.thumbnail.widgets import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
-from qshot.gui.pages.details_widgets import CompletionTextEdit, ComboBox, TagWidget, LineEdit
-from qshot.gui.pages.details_moviepanel import _AutoResizeScrollArera, MovieAgeWarning, WebView
+from qshot.sm.gui.shotform_widgets import CompletionTextEdit, ComboBox, TagWidget, LineEdit
+from qshot.sm.gui.shotform_moviepanel import _AutoResizeScrollArera, MovieAgeWarning, WebView
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 

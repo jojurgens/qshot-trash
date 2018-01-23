@@ -124,7 +124,7 @@ class _SeqColorDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
 		import qshot.qt.color3 as color3
-		import qshot.gui.pages.details_config.details_config_solan3 as config_solan3
+		import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as config_solan3
 
 		seqname = data.value
 		if seqname in config_solan3.SEQ_COLORS:
@@ -161,7 +161,7 @@ class _SeqColorDelegate_BoldAgainstWhite(qgrid_delegates.BaseDelegate):
 		painter.setFont(font)
 
 		import qshot.qt.color3 as color3
-		import qshot.gui.pages.details_config.details_config_solan3 as config_solan3
+		import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as config_solan3
 
 		if value in config_solan3.SEQ_COLORS:
 			colorName = config_solan3.SEQ_COLORS[value]

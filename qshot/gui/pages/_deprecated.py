@@ -151,7 +151,7 @@ class DroppableButt(Qg.QPushButton):
 	def dropEvent(self, e):
 		data = e.mimeData().data('entity')
 		data = eval(str(data))
-		import qshot.gui.pages.details_scratch as scratch
+		import qshot.sm.gui.shotform_scratch as scratch
 		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
 		self.setStyleSheet(self.styleSheet)
 
@@ -202,7 +202,7 @@ class DroppableLabel(QtGui.QLabel):
 		print 'DROP'
 		#data = e.mimeData().data('entity')
 		#data = eval(str(data))
-		#import qshot.gui.pages.details_scratch as scratch
+		#import qshot.sm.gui.shotform_scratch as scratch
 		#scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
 		self.setStyleSheet('')
 		super(DroppableLabel, self).dropEvent(e)
