@@ -49,6 +49,7 @@ import qshot.configg.step_status_config_ODD as conf_odd
 import qshot.configg.step_status_config_knerten4 as conf_k4
 import qshot.configg.step_status_config_elias as conf_elias
 import qshot.configg.step_status_config_kutoppen as conf_kutoppen
+import qshot.configg.step_status_config_sabeltann as conf_sabeltann
 import qshot.configg.step_status_config_olsenbanden_2016 as conf_olsen
 
 CLEAN = 'cleanup'
@@ -300,10 +301,11 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
-        odd      = conf_odd.ODD_PIPELINE_STEPS,
-        knerten4 = conf_k4.K4_PIPELINE_STEPS,
-        elias    = conf_elias.ELIAS_PIPELINE_STEPS,
-        kutoppen = conf_kutoppen.PIPELINE_STEPS,
+        odd       = conf_odd.ODD_PIPELINE_STEPS,
+        knerten4  = conf_k4.K4_PIPELINE_STEPS,
+        elias     = conf_elias.ELIAS_PIPELINE_STEPS,
+        kutoppen  = conf_kutoppen.PIPELINE_STEPS,
+        sabeltann = conf_sabeltann.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
@@ -499,6 +501,7 @@ def get_step_icon(step):
 	    'model':    qicons2.qshot.model,
 	    'sculpt':   qicons2.qshot.sculpt,
 	    'proxy':    qicons2.qshot.proxy,
+	    'mockup':   qicons2.qshot.proxy,
 	    'texture':  qicons2.qshot.texture,
 	    'shading':  qicons2.qshot.shading,
 	    'look':     qicons2.qshot.shading,

@@ -57,7 +57,7 @@ class AppPrefs(object):
 
 		name = widget.objectName()
 		if name in self._widget_registry and self._widget_registry[name] is not widget:
-			raise ArithmeticError('DUPE WIDGET NAME 2018')
+			print('DUPE WIDGET NAME 2018')
 
 		self._widget_registry[name] = widget
 		self.widgets.setdefault(name, {})
