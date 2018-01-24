@@ -167,7 +167,6 @@ class TaskFilters(QtGui.QWidget):
 	def getCondition(self, caller='?', newStyleBitch=False):
 		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
 		# if Solan QuickFilters are being used
-		qshot.crashprint('tagcrash', 'TaskFilters.getCondition START')
 		values = []
 
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
@@ -221,7 +220,6 @@ class TaskFilters(QtGui.QWidget):
 		        'conditions': conditions}
 		if newStyleBitch:
 			result['gui'] = guishit
-		qshot.crashprint('tagcrash', 'TaskFilters.getCondition END')
 		return result
 
 	def hasFilters(self):

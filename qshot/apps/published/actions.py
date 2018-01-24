@@ -14,7 +14,7 @@ import integrator
 import lib
 import qshot.loggers as _loggers
 import publish_scratch
-##__crashprint = qshot.crashprint
+## crashprint = qshot.crashprint
 
 ##def refresh():
 ##	reload(integrator)
@@ -507,11 +507,10 @@ class _SnapShot_Register_base(Command):
 					# We need a little bit of time to hide the main gui, so run the remaining
 					# with a QTimer that waits a tenth of a second before doing anything
 					def grab():
-						##__crashprint('qload_thumbnail', 'dlg.grabImage')
 						dlg.grabImage()
 						self._on_end_grab(dlg)
 						self.logEntry('show SaveSnapShotDialog')
-						##__crashprint('qload_thumbnail', 'dlg.grabImage done')
+
 					# Grab a default screenshot of the whole screen, or the Maya/Nuke window
 					# First Hide parent gui, this dialog and Maya/Nuke windows (when applicable)
 					self._on_start_grab(dlg)
@@ -533,14 +532,10 @@ class _SnapShot_Register_base(Command):
 		if not self.SCREENGRAB:
 			return
 		self.__log.debug('')
-		##__crashprint('qload_thumbnail', '_on_start_grab 1')
 		dialog.hide()
-		##__crashprint('qload_thumbnail', '_on_start_grab 2')
 		self.parent().hide()
 		self.parent().setWindowOpacity(0)
-		##__crashprint('qload_thumbnail', '_on_start_grab 4')
 		QtGui.QApplication.processEvents()
-		##__crashprint('qload_thumbnail', '_on_start_grab 5')
 
 ##		import qshot.programs.maya.playblast as blast
 ##		blast.blastSetup(hud=False,
@@ -550,12 +545,10 @@ class _SnapShot_Register_base(Command):
 
 	def _on_end_grab(self, dialog):
 		self.__log.debug('')
-		##__crashprint('qload_thumbnail', '_on_end_grab 1')
 		self.parent().show()
 		self.parent().setWindowOpacity(100)
 		dialog.show()
 		dialog._gui.commit_message.setFocus()
-		##__crashprint('qload_thumbnail', '_on_end_grab 5')
 
 ##		import qshot.programs.maya.playblast as blast
 ##		blast.blastRestore()
@@ -607,7 +600,6 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.__log.debug('accept SaveSnapShotDialog')
 		self.appx.gui.setBusyCursor()
 
-		##__crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 		from qshot.lib.qpath import FILETYPES_IMAGE
 		if not thumbnail_path and os.path.splitext(self.filepath)[1][1:] in FILETYPES_IMAGE:
 			thumbnail_path = self.filepath
@@ -661,7 +653,6 @@ class SnapShotCommand(_SnapShot_Register_base):
 			                                    ' before snapshots can be saved.'
 			                                    ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
-				##__crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 				reload(publish_scratch)
 
 				publish_scratch.register_new_workfile(filepath, context,
