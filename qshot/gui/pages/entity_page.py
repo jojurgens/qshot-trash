@@ -1039,12 +1039,13 @@ class EntityPage(__PageDeprecated):
 
 		crashprint('tagcrash', '_on_sidebar_filters_changed 2')
 
+		# Clear all panels before loading new stuff
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm'].clear()
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
-			self.notePanel().clearWholeShit()
+			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
 		crashprint('tagcrash', '_on_sidebar_filters_changed 3')
 
 		if not filters or self.empty_filters(filters):
