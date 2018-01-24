@@ -1112,7 +1112,7 @@ def runPageTest(window):
 ##				pass
 ##			try:
 			# attempt to make RightTab visible by setting QSplitter sizes
-			splitter = page.GUI.page_layout.splitter_main_vertical
+			splitter = page.GUI.page_layout.mainSplitter
 			vSplitSize = splitter.sizes()
 			QtGui.QApplication.processEvents()
 			if vSplitSize[1] < 40:

@@ -2098,7 +2098,7 @@ class __Wrapper(object):
 		self.grid = page.GRID
 		self.gridController = page.CONTROLLER
 		self.toolBar = page.toolBar
-		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_rightLayout
+		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_contentRightLayout
 
 		if p.appx:
 			key = '%s/%s' % (p.projectname, p.page_type)

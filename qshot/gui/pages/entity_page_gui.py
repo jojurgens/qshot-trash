@@ -183,9 +183,9 @@ class EntityPage_Gui(object):
 
 		if pageConfig['is_subtab'] or pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebarParent.hide()
-			pg.mainSplitter_rightWidget.hide()
+			pg.mainSplitter_contentRight.hide()
 			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
-			pg.centerSplitter_bottomWidget.hide()
+			pg.centerSplitter_bottomContentWidget.hide()
 		else:
 			if pageConfig['has_sidebar']:
 				self.sidebar = self._build_sidebar()
@@ -207,7 +207,7 @@ class EntityPage_Gui(object):
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._buildSubTabs()
 			else:
-				pg.centerSplitter_bottomWidget.hide()
+				pg.centerSplitter_bottomContentWidget.hide()
 
 			if any([pageConfig.get(x) for x in ('has_details', 'has_notes',
 			                                    'has_movie', 'side_tabs',
@@ -229,7 +229,7 @@ class EntityPage_Gui(object):
 		                                           'config_global': self.config_global},
 		                                          HACK_SHIT_daddy_Page = self)
 		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
-		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
+		self.page_layout.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 
 		import qshot.qt.widgets.stateful as stateful
 		self.page_layout.mainSplitter_right_horSplitter = \
@@ -240,7 +240,7 @@ class EntityPage_Gui(object):
 
 		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
 		rightSplitter.addWidget(self.sidePanel)
-		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
+		self.page_layout.mainSplitter_contentRightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
 	"""
@@ -287,7 +287,7 @@ class EntityPage_Gui(object):
 				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('deprecate _splitter_center__top_layout'))
 			else:
-				self.page_layout.centerSplitter_topWidget.hide()
+				self.page_layout.centerSplitter_topContentWidget.hide()
 
 		if self.toolBar: # cocketi cock
 			self.page_layout.insertToolbar(self.toolBar)
@@ -310,7 +310,7 @@ class EntityPage_Gui(object):
 		if not self.sidebar:
 			self.page_layout.sidebarParent.hide()
 		if not self.sub_tabs:
-			self.page_layout.centerSplitter_bottomWidget.hide()
+			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 
 	def _buildSubTabs(self):
@@ -328,8 +328,8 @@ class EntityPage_Gui(object):
 
 		tm = ttm()
 		pg = self.page_layout
-		parent_layout = self.page_layout.centerSplitter_bottomLayout
-		parent_widget = self.page_layout.centerSplitter_bottomWidget
+		parent_layout = self.page_layout.centerSplitter_bottomContentLayout
+		parent_widget = self.page_layout.centerSplitter_bottomContentWidget
 
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 			SUBTAB_ARGS = {'projectname': self.projectname,
@@ -633,8 +633,8 @@ class EntityPage_Gui(object):
 		lay = self.page_layout
 		return {'sideBarX': lay.sidebarParent,
 		        'detailsX': None,
-		        'editPaneX': lay.mainSplitter_rightWidget,
-		        'subTabsX': lay.centerSplitter_bottomWidget}
+		        'editPaneX': lay.mainSplitter_contentRight,
+		        'subTabsX': lay.centerSplitter_bottomContentWidget}
 
 	def _paneContainer(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		containers = self._paneContainers()

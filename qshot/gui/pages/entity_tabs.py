@@ -491,7 +491,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
 		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter
-		frame = pageLayout.centerSplitter_topWidget
+		frame = pageLayout.centerSplitter_topContentWidget
 		if not self.hasState():
 			splitterHeight = splitter.height()
 			frame.setMinimumHeight(splitterHeight-350)
