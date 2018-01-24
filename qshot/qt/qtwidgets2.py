@@ -65,6 +65,16 @@ class Base(object):
 		return not (self.width() < minimumWidthHeight or self.height() < minimumWidthHeight)
 
 
+
+class HBoxLayout(Base, QtGui.QHBoxLayout):
+	pass
+
+class VBoxLayout(Base, QtGui.QVBoxLayout):
+	pass
+
+class Widget(Base, QtGui.QWidget):
+	pass
+
 class Combo(QtGui.QComboBox, Base):
 	def __init__(self, parent,
 	             items=None,
