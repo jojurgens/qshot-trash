@@ -87,7 +87,7 @@ class PageLayout(_Widget):
 
 	def __init__(self, parent, APPX,
 	             classes = None,
-	             parentName = '',
+	             objectName2018 = '',
 	             projectname = 'ViggoVaskerTissen',
 	             page_type = '',
 	             has_text_search = False,
@@ -98,10 +98,11 @@ class PageLayout(_Widget):
 		self.__debug('')
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageLayout')
+		QtGui.setObjectName2018(self, objectName2018)
 		_debugColor(self)
 
 		self.DICT = self.__dict__
-		self._config = {'name': parentName,
+		self._config = {#'name': parentName,
 		                'projectname': projectname,
 		                'page_type': page_type,
 		                'has_text_search': has_text_search,
@@ -131,7 +132,7 @@ class PageLayout(_Widget):
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = \
-			    stfl.StatefulTabWidget(self, self._config['name']+'/centerTabWidget')
+			    stfl.StatefulTabWidget(self, self.objectName2018+'/centerTabWidget')
 			self.centerTabWidget.setDocumentMode(True)
 
 		if WITH(self.mainPageLayout):
@@ -142,7 +143,7 @@ class PageLayout(_Widget):
 			                                         self._config['projectname'],
 			                                         self._config['has_text_search'],
 			                                         self._config['sidebar_width'],
-			                                         self._config['name']+'/SidebarParentWidget')
+			                                         self.objectName2018+'/SidebarParentWidget')
 			TIP(self.sidebarParent, 'sidebarParent #7182')
 			_debugColor(self.sidebarParent)
 
@@ -160,7 +161,7 @@ class PageLayout(_Widget):
 
 	def _add_splitter_main_vertical(self):
 		self.mainSplitter = \
-		    stfl.StatefulSplitter(self, self._config['name']+'/mainSplitter',
+		    stfl.StatefulSplitter(self, self.objectName2018+'/mainSplitter',
 		                          stretchFactor = [(0,1),(1,0)],
 		                          initialSize = _GUI_DEFAULTS['mainSplitter'],
 		                          collapse = True)
@@ -215,7 +216,7 @@ class PageLayout(_Widget):
 						# centerSplitter contains the upper grid and the lower subtabs
 						self.centerSplitter = \
 						    stfl.StatefulSplitter(self,
-						                          self._config['name']+'/centerSplitter',
+						                          self.objectName2018+'/centerSplitter',
 						                          initialSize = _GUI_DEFAULTS['centerSplitter'],
 						                          stretchFactor = [(0,1),(1,0)])
 						TIP(self.centerSplitter, self.centerSplitter.objectName() +' #292s')

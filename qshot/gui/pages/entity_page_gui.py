@@ -64,8 +64,9 @@ class EntityPage_Gui(object):
 		self.page = page
 		self.parentName2018 = parentName2018
 		self.objectName2018 = QtGui.setObjectName2018(self, parentName2018 + '/PageGui-t60')
-		self.appx = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
-		isinstance(self.appx, qshot.application.QshotApp)
+		self.app2018 = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
+
+		isinstance(self.app2018, qshot.application.QshotApp)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
@@ -149,14 +150,20 @@ class EntityPage_Gui(object):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		pageConfig = self.config_page
-		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.appx,
-		                                          parentName    = self.parentName2018,
-		                                          projectname   = pageConfig['projectname'],
-		                                          page_type     = pageConfig['page_type'],
-		                                          sidebar_width = pageConfig['sidebar_width'],
-		                                          hasMainTabs   = self.hasMainTabs(),
-		                                          has_text_search = pageConfig['has_text_search'],)
+		pg = self.page_layout = page_layout.PageLayout(self.widget, self.app2018,
+		                                               objectName2018 = self.objectName2018+'/pageLayout-7f2',
+		                                               projectname    = pageConfig['projectname'],
+		                                               page_type      = pageConfig['page_type'],
+		                                               sidebar_width  = pageConfig['sidebar_width'],
+		                                               hasMainTabs    = self.hasMainTabs(),
+		                                               has_text_search = pageConfig['has_text_search'],)
+##		for k, v in self.page_layout.__dict__.items():
+##			if v and hasattr(v, '__dict__'):
+##				print k.ljust(40,'.'),v
+##				#if v and hasattr(v, '__dict__'):# isinstance(v, (basestring, bool)):
+##				for kk, vv in v.__dict__.items():
+##					if kk!='DICT':
+##						print ' '*44, kk.ljust(40,'.'),vv
 
 		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
