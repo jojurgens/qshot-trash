@@ -41,6 +41,11 @@ def _debugColor(widget):
 SPACE_ABOVE = 10
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
+_GUI_DEFAULTS = {
+    'mainSplitter': (None, 300), # grid/notes
+    'centerSplitter': (None, None), # grid/subtabs
+    'searchBoxSpace': (10, 0, 5, 0)
+}
 
 def WITH(x):
 	return True
@@ -157,7 +162,7 @@ class PageLayout(_Widget):
 		self.mainSplitter = \
 		    stfl.StatefulSplitter(self, self._config['name']+'/mainSplitter',
 		                          stretchFactor = [(0,1),(1,0)],
-		                          initialSize = (None, 200),
+		                          initialSize = _GUI_DEFAULTS['mainSplitter'],
 		                          collapse = True)
 		_debugColor(self.mainSplitter)
 
@@ -211,7 +216,7 @@ class PageLayout(_Widget):
 						self.centerSplitter = \
 						    stfl.StatefulSplitter(self,
 						                          self._config['name']+'/centerSplitter',
-						                          initialSize = (None, 100),
+						                          initialSize = _GUI_DEFAULTS['centerSplitter'],
 						                          stretchFactor = [(0,1),(1,0)])
 						TIP(self.centerSplitter, self.centerSplitter.objectName() +' #292s')
 

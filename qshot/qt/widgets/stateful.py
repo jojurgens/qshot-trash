@@ -215,6 +215,29 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
                  initialSize=None, config_page=None, collapse=False):
+		# STRETCHFACTOR:
+		# stretch is not the effective stretch factor; the effective stretch factor
+		# is calculated by taking the initial size of the widget and multiplying it
+		# with stretch.
+
+		# SIZES
+		# Sets the child widgets respective sizes to the values given in the list.
+
+		# If the splitter is horizontal, the values set the widths of each widget
+		# in pixels, from left to right. If the splitter is vertical, the heights
+		# of each widget is set, from top to bottom.
+
+		# Extra values in the list are ignored. If list contains too few values,
+		# the result is undefined but the program will still be well-behaved.
+
+		# The overall size of the splitter widget is not affected. Instead, any
+		# additional/missing space is distributed amongst the widgets according to
+		# the relative weight of the sizes.
+
+		# If you specify a size of 0, the widget will be invisible. The size
+		# policies of the widgets are preserved. That is, a value smaller then the
+		# minimal size hint of the respective widget will be replaced by the value
+		# of the hint.
 		self._strethFactor = stretchFactor
 		self._initialSize = initialSize
 		self._collapse = collapse
