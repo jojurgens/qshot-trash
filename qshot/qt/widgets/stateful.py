@@ -209,6 +209,7 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
+##	_instances = []
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
@@ -219,6 +220,28 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+##		self._instances.append(self)
+
+	def createHandle(self):
+		return SplitterHandle(self.orientation(), self)
+
+##	def enterEvent(self, event):
+##		print 'enter', self.objectName()
+##		for spl in self._instances:
+##			spl.setStyleSheet('border: 1px solid transparent;')
+##
+##		self.setStyleSheet('border: 1px solid yellow;')
+##		for c in self.children():
+##			if hasattr(c, 'setStyleSheet'):
+##				c.setStyleSheet('border: transparent;')
+##		super(StatefulSplitter, self).enterEvent(event)
+##		QtGui.QApplication.processEvents()
+##
+##	def leaveEvent(self, event):
+##		print 'leave', self.objectName()
+##		self.setStyleSheet('border: 1px solid transparent;')
+##		super(StatefulSplitter, self).leaveEvent(event)
+##		QtGui.QApplication.processEvents()
 
 	def showEvent(self, event):
 		# Only apply settings once gui has been built and we actually need to show
@@ -256,7 +279,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 			a = widgetSize-b
 		if a > widgetSize-50:
 			a = widgetSize - 100
-		self.setSizes([a, b])
+		self.setSizes([a, b]) # QtGui.QApplication.processEvents()
 
 	def _settings_get(self):
 		return super(StatefulSplitter, self)._settings_get()

@@ -17,9 +17,10 @@ _LOGNAME = get_logname(__file__)
 _MAINTAB_DOCUMENTMODE = True
 TIP = CONFIG._set_tooltip
 
-_DEBUGLABEL = False
+_DEBUG_LABEL = False
 _DEBUG_COLORS = False
-if _DEBUGLABEL:
+#_DEBUG_BORDER = True
+if _DEBUG_LABEL:
 	from qshot.qt.widgets.misc import RotatedLabel
 
 from qshot.qt.color import namedColors as nc
@@ -44,13 +45,37 @@ SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 def WITH(x):
 	return True
 
-class PageLayout(qtw.qWidget):
+class _Widget(qtw.qWidget):
+	_instances = []
+	def __init__(self, *args, **kwargs):
+		super(_Widget, self).__init__(*args, **kwargs)
+##		if _DEBUG_BORDER:
+##			self._instances.append(self)
+##
+##	if _DEBUG_BORDER:
+##		def enterEvent(self, event):
+##			print 'enter _Widget', self.objectName()
+##			for spl in self._instances:
+##				spl.setStyleSheet('border: 1px solid transparent;')
+##
+##			self.setStyleSheet('border: 1px solid green; background-color: rgb(157, 97, 53);')
+##			for c in self.children():
+##				if hasattr(c, 'setStyleSheet'):
+##					c.setStyleSheet('border: transparent;')
+##			super(_Widget, self).enterEvent(event)
+##
+##		def leaveEvent(self, event):
+##			print 'leave _Widget', self.objectName()
+##			self.setStyleSheet('border: 1px solid transparent;')
+##			super(_Widget, self).leaveEvent(event)
+
+class PageLayout(_Widget):
 	"""
 	Builds the layout and default widgets in a Qshot page. This is probably the
 	messiest class in all of Qshot, but it's too much work to refactor, so leave
 	it as is for now.
 
-	Note that if you set `page_layout._DEBUGLABELS` to `True`, this class adds
+	Note that if you set `page_layout._DEBUG_LABEL` to `True`, this class adds
 	groupBoxes around most widgets, which makes it easier to figure out what goes where.
 	"""
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
