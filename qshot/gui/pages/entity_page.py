@@ -1027,14 +1027,14 @@ class EntityPage(__PageDeprecated):
 				self._internal['is_loading'] = False
 			QtCore.QTimer.singleShot(1000, self_loading_false)
 
-		if self.page_type in ('Take','Version','Movie')\
-		   and not self.sidebar.hasFilters():
-			# suddenly got this bug 2015-02-03
-			self._loadlog('no filters - clear grid')
-			self.clear()
-			return
-		crashprint('tagcrash', '_on_sidebar_filters_changed 1')
-		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+		# 2015-02-03 - avoid loading EVERYTHING when actually
+		# nothing is selected in SideBar. Seems to have been fixed
+		# at some point in the last 3 years, so try to disable this
+		##if self.page_type in ('Take','Version','Movie')\
+		##   and not self.sidebar.hasFilters():
+		##	self._loadlog('no filters - clear grid')
+		##	self.clear()
+		##	return
 
 		crashprint('tagcrash', '_on_sidebar_filters_changed 2')
 
