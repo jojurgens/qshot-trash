@@ -300,9 +300,6 @@ class EntityPage_Gui(object):
 		if self.toolBar: # cocketi cock
 			self.page_layout.insertToolbar(self.toolBar)
 
-		# this too must be done after, which is silly and should be changed
-		if self.page_type=='Asset' and self.projectname=='hakkebakke':
-			tab = self._addShitTab()
 		if self.hasMainTabs() and not self.isFormTab():
 			tab = self._build_details_tab()
 		self._hide_stuff()
@@ -468,39 +465,10 @@ class EntityPage_Gui(object):
 			self.tab_details.hide()
 		return self.tab_details
 
-
-	def _addShitTab(self):
-		self.__log.debug('')
-		what = 'taskApproval'
-		def _updateTaskPanelOnSelectionChanged(mainTabPage, selected):
-			import qshot.entities.hakketasks.page.hakketasks_page as hakketasks_page; reload(hakketasks_page);print 'reload hakketasks_page'
-			return hakketasks_page._updateTaskPanelOnSelectionChanged(mainTabPage, selected)
-
-		def lazy_build(what, _JUNIOR_SOLAN_HACK=False):
-			tm = ttm()
-			import qshot.entities.hakketasks.page.hakketasks_page as page
-			widget = page.Page(self.widget, self.app2018, config_page = None,
-			                   config_global = self.config_global)
-			widget.build()
-			widget.TAB_NAME = what
-			self.mainTabs[what] = None
-			widget.loadManager.load()
-			widget.widget.afterGridSelectionChanged2017_FUCK_FAIL_BOBBY.connect(
-			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self.page, slected))
-			return widget
-
-		lazy = LazyWidget(self.widget, lambda: lazy_build(what))
-		self.lazyWidgets[what] = lazy
-		self.mainTabs[what] = None
-		lazy.TAB_NAME = what
-
-		if CONFIG.ASSET_SUBTASKS:
-			self.page_layout.insertMainTab(lazy, 'Task Approval',
-				                           qicons.qshot.sg_task.QIcon)
-		return self.tab_details
-
-
 	def _onSwitchMainTab(self, tabnum):
+		# Some kind'a thing for switching back and forth between grid and details tabs.
+		# I think...
+		# Doesnt sem to be in use at the emoment
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasnt been built?
