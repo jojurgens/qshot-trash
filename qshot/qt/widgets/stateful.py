@@ -36,7 +36,7 @@ class StatefulWidget(object):
 		self._settingsApplied = False
 
 
-	def _setWidgetName(self, _WIDGETNAMEX):
+	def _setWidgetName(self, _WIDGETNAMEX): # deprecated - use objName2018
 		if not getattr(self, '_WIDGETNAMEX', None):
 			if not _WIDGETNAMEX:
 				if self._lazyInit:
@@ -209,16 +209,62 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
+##	_instances = []
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
                  initialSize=None, config_page=None, collapse=False):
+		# STRETCHFACTOR:
+		# stretch is not the effective stretch factor; the effective stretch factor
+		# is calculated by taking the initial size of the widget and multiplying it
+		# with stretch.
+
+		# SIZES
+		# Sets the child widgets respective sizes to the values given in the list.
+
+		# If the splitter is horizontal, the values set the widths of each widget
+		# in pixels, from left to right. If the splitter is vertical, the heights
+		# of each widget is set, from top to bottom.
+
+		# Extra values in the list are ignored. If list contains too few values,
+		# the result is undefined but the program will still be well-behaved.
+
+		# The overall size of the splitter widget is not affected. Instead, any
+		# additional/missing space is distributed amongst the widgets according to
+		# the relative weight of the sizes.
+
+		# If you specify a size of 0, the widget will be invisible. The size
+		# policies of the widgets are preserved. That is, a value smaller then the
+		# minimal size hint of the respective widget will be replaced by the value
+		# of the hint.
 		self._strethFactor = stretchFactor
 		self._initialSize = initialSize
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+##		self._instances.append(self)
+
+	def createHandle(self):
+		return SplitterHandle(self.orientation(), self)
+
+##	def enterEvent(self, event):
+##		print 'enter', self.objectName()
+##		for spl in self._instances:
+##			spl.setStyleSheet('border: 1px solid transparent;')
+##
+##		self.setStyleSheet('border: 1px solid yellow;')
+##		for c in self.children():
+##			if hasattr(c, 'setStyleSheet'):
+##				c.setStyleSheet('border: transparent;')
+##		super(StatefulSplitter, self).enterEvent(event)
+##		QtGui.QApplication.processEvents()
+##
+##	def leaveEvent(self, event):
+##		print 'leave', self.objectName()
+##		self.setStyleSheet('border: 1px solid transparent;')
+##		super(StatefulSplitter, self).leaveEvent(event)
+##		QtGui.QApplication.processEvents()
 
 	def showEvent(self, event):
 		# Only apply settings once gui has been built and we actually need to show
@@ -231,23 +277,15 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 			if self.hasState():
 				self.applySettings()
 			elif self._initialSize:
-				# We've *probably* never shown this widget before,
-				# so set the initial size
+				# We've *probably* never shown this widget before, so set to default size
 				self.setDefaultSize()
-
 		super(StatefulSplitter, self).showEvent(event)
-
-##		if self._collapse and not use_saved_settings:
-##			if self.orientation()==Qt.Horizontal:
-##				try:
-##					state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
-##					self.restoreState(state_horizontal)
-##				except:
-##					prinxt 'StatefulSplitter: collapse failed'
 
 	def setDefaultSize(self):
 		NAME = self._WIDGETNAMEX
 		a, b = self._initialSize
+		if not a and not b:
+			return
 		widgetSize = (self.height() if self.orientation()==Qt.Vertical
 		            else self.width())
 		if a and not b:
@@ -256,7 +294,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 			a = widgetSize-b
 		if a > widgetSize-50:
 			a = widgetSize - 100
-		self.setSizes([a, b])
+		self.setSizes([a, b]) # QtGui.QApplication.processEvents()
 
 	def _settings_get(self):
 		return super(StatefulSplitter, self)._settings_get()
@@ -346,9 +384,11 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
+		self.currentChanged.connect(self._currentChanged)
+
 		self.app2018 = qshot.connect_app2018(self)
 		self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
-		self.currentChanged.connect(self._currentChanged)
+		QtGui.setObjectName2018(self, self.objectName())
 
 		isinstance(self.app2018, qshot.core.Application) # WingIde
 

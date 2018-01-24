@@ -230,8 +230,6 @@ class LoadManager(object):
 				self.__log.debug('Clear NoteApp context')
 				self.page.noteApp.clear_context()
 
-
-
 	def loadWhatever(self, sourcedata):
 		pass
 
@@ -490,9 +488,10 @@ class EntityPage(__PageDeprecated):
 
 
 	def build(self, subtabNameHack=False):
-		guiClass = self._config_overrides.get('classes',{}).get('gui')\
-			or entity_page_gui.EntityPage_Gui
-		self.GUI = guiClass(self, APPX=self.appx, parentName2018=self.objectName2018)
+		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
+		            or entity_page_gui.EntityPage_Gui)
+		self.GUI = guiClass(self, APPX=self.appx,
+		                    parentName2018=self.objectName2018)
 		self.gui = self.GUI
 		self.GUI.build()
 
@@ -1022,7 +1021,7 @@ class EntityPage(__PageDeprecated):
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
 		if self.page_type == 'Shot':
 			if self._internal['is_loading']:
-				raise Exception('so now we know')
+				raise Exception('Page is already loading')
 			self._internal['is_loading'] = True
 			def self_loading_false():
 				self._internal['is_loading'] = False
@@ -1039,12 +1038,13 @@ class EntityPage(__PageDeprecated):
 
 		crashprint('tagcrash', '_on_sidebar_filters_changed 2')
 
+		# Clear all panels before loading new stuff
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm'].clear()
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
-			self.notePanel().clearWholeShit()
+			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
 		crashprint('tagcrash', '_on_sidebar_filters_changed 3')
 
 		if not filters or self.empty_filters(filters):
@@ -2098,7 +2098,7 @@ class __Wrapper(object):
 		self.grid = page.GRID
 		self.gridController = page.CONTROLLER
 		self.toolBar = page.toolBar
-		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_rightLayout
+		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_contentRightLayout
 
 		if p.appx:
 			key = '%s/%s' % (p.projectname, p.page_type)

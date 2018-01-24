@@ -47,7 +47,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 ##		import qshot.entities.note.note_edit as note_edit
 ####		self.note_edit_widget = note_edit.NoteEditArea(self.widget,
 ####		                                               self.config_page, self)
-##		self.GUI.page_layout.mainSplitter_rightWidget.show()
+##		self.GUI.page_layout.mainSplitter_contentRight.show()
 ##		TAB.addTab(self.note_edit_widget, 'filla')
 ##		#self.GUI.page_layout.title_label.setFixedHeight(27)
 

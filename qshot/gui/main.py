@@ -23,8 +23,6 @@ if __name__=='__main__':
 	_qapp, _splashscreen = _show_splashscreen()
 # ------------------------------------------------------------------------------
 
-
-
 _tm = time.time()
 from _qshot_bootstrap import SPLASHSCREEN
 SPLASHSCREEN.showMessage('Loading Scripts', True)
@@ -306,7 +304,7 @@ class QshotWindow(qtwindow.MainWindow):
 		page_layout = self.page().GUI.page_layout
 		showhide = not self.parts_of_gui_hidden
 
-		for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
+		for name in ('centerSplitter_bottomContent', 'mainSplitter_contentRight'):
 			widget = page_layout[name]
 			if widget:
 				if self.parts_of_gui_hidden:

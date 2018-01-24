@@ -60,7 +60,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
 				layout.addWidget(self.panels['cutInfo'])
 				#self.panels['cutInfo'].build()
-				pg.mainSplitter_rightWidget.hide()
+				pg.mainSplitter_contentRight.hide()
 		except:
 			pass
 

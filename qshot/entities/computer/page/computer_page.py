@@ -107,7 +107,7 @@ class Window(QtGui.QMainWindow):
 		self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(66, 66, 66)))
 
 		# why is right tabs showing up. just fix it
-		#self.GUI.mainSplitter_rightWidget.hide()
+		#self.GUI.mainSplitter_contentRight.hide()
 
 	def view(self):
 		return self.page.GRID.view2()

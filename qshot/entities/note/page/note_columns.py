@@ -12,37 +12,47 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def _config(self, gridConfig):
 		#from qshot.qt.color import Color2
 		config = [
-		    (' ',               '',             'str',    False,    {'private':True}),
-			('id',              '',             'id',     False,    {'hidden':True}),
-		    ('thumbnail',       '',             'thumbnail',False,  {'width': 88,
-		                                                             'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
-			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
-		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell}),
-		    ('author_date',     'Auth/Date',    'str',    True,    {'html': True,
-		                                                             'cellClass': note_cell.AuthorDateSummary}),
-		    ('author',          '',             'str',    False,    {}),
-			('created_at',      'Date',         'datetime',False,   {'cellClass': note_cell.DateCell}),
+		    (' ',               '',                 'str',      False,      {'private':True}),
+			('id',              '',                 'id',       False,      {'hidden':True}),
+		    ('thumbnail',       '',                 'thumbnail',False,      {'width': 88,
+		                                                                     'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
+			('type',            '',                 'str',      False,      {'cellClass': note_cell.NoteIconCell}),
+		    ('project_entity',  'Project/Entity',   'str',      False,      {'cellClass': note_cell.ProjectEntityCell}),
+		    ('summary',         'Summary',      'str',    False,    {'cellClass': note_cell.NoteSummaryCell,
+		                                                             ##'customGridColors': {
+		                                                             ##    'id': 398938398,
+		                                                             ##    'gridLines':   Color2([45,45,45]),
+		                                                             ##    'rowDark':     Color2([57,57,57]),
+		                                                             ##    'rowLight':    Color2([53,53,53]),
+		                                                             ##    #'rowSelected': Color2([255,1,255]),
+		                                                             ##    #'rowSelectedBlue': Color2([1,255,255]),
+		                                                             ##    'rowHover':    Color2([36,50,87]),
+		                                                             ##    'hoverCells':  Color2([62,76,52])
+		                                                             ##},
+		                                                             'cellDelegateClass': note_cell.NoteSummaryDelegate}),
+		    ('author_date',     'Auth/Date',        'str',      True,       {'html': True,
+		                                                                     'cellClass': note_cell.AuthorDateSummary}),
+		    ('author',          '',                 'str',      False,      {}),
+			('created_at',      'Date',             'datetime', False,      {'cellClass': note_cell.DateCell}),
 
-		    ('projectname',     'Project',      'str',    False,    {'hidden': True}),
+		    ('projectname',     'Project',          'str',      False,      {'hidden': True}),
 
-			('link_code',       'Entity',       'str',    False,    {'cellClass': note_cell.EntityCell}),
-		    task_columns.TaskStepColumn(gridConfig=666,
-				                        width = 20,
-				                        hidden = True),
-		    ('author',          '',             'str',    False,    {}),
+			('link_code',       'Entity',           'str',      False,      {'cellClass': note_cell.EntityCell}),
+		    task_columns.TaskStepColumn(gridConfig=666, width = 20, hidden = True),
+		    ('author',          '',                 'str',      False,      {}),
 
-			('status',          '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
+			('status',          '',                 'str',      False,      {'cellClass': note_cell.NoteIconCell}),
 
-			('closed',          '',             'bool',   False,    {}),
-		    ('reply_count',     'Replies',      'int',    False,    {'cellClass': note_cell.ReplyCell}),
-			('created_at',      'Date',         'date',   False,    {}),
+			('closed',          '',                 'bool',     False,      {}),
+		    ('reply_count',     'Replies',          'int',      False,      {'cellClass': note_cell.ReplyCell}),
+			('created_at',      'Date',             'date',     False,      {}),
 
-			('subject',         '',             'str',    True,     {}),
-			('content',         '',             'str',    True,     {'wordwrap': True,
-		                                                             'html': True,
-		                                                             'cellClass': note_cell.ContentCell,
-		                                                             'lineBreaks': True,
-		                                                             'showCellTooltip': True}),
+			('subject',         '',                 'str',      True,       {}),
+			('content',         '',                 'str',      True,       {'wordwrap': True,
+		                                                                     'html': True,
+		                                                                     'cellClass': note_cell.ContentCell,
+		                                                                     'lineBreaks': True,
+		                                                                     'showCellTooltip': True}),
 			]
 		return config
 

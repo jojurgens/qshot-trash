@@ -24,6 +24,7 @@ import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
 import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
+import qshot.qt.qtwidgets2 as qtw2
 import qshot.lib.debug as debug
 from qshot.entities.task.page.task_columns import TaskStepColumn3
 import __init__
@@ -541,7 +542,6 @@ class Grid(Controller):
 		Controller.updateView(self, data, **kwargs) # super
 
 
-import qshot.qt.qtwidgets2 as qtw2
 _greenButton = """
     QPushButton {
         padding: 7px;
