@@ -4,17 +4,17 @@ __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget', 'spacer']
 
 import sys
 import qshot
+from qshot.loggers import get_logname, register_logger
+import qshot.config as CONFIG
+import qshot.configg.gui as CONFIG2
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful as stfl
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-from qshot.gui.widgets.searchField import SearchField, omniShotSearch
-from qshot.loggers import get_logname, register_logger
+from ..widgets.searchField import SearchField, omniShotSearch
+
 _LOGNAME = get_logname(__file__)
-_MAINTAB_DOCUMENTMODE = True
 TIP = CONFIG._set_tooltip
 
 _DEBUG_LABEL = False
@@ -38,8 +38,6 @@ def _debugColor(widget):
 		                     % ','.join(map(str, color)))
 		_COLORS['color_index'] += 1
 
-SPACE_ABOVE = 10
-SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
 _GUI_DEFAULTS = {
     'mainSplitter': (None, 300), # grid/notes
@@ -138,7 +136,6 @@ class PageLayout(_Widget):
 		if WITH(self.mainPageLayout):
 			if _DEBUG_LABEL:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
-
 			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
 			                                         self._config['projectname'],
 			                                         self._config['has_text_search'],
@@ -239,44 +236,6 @@ class PageLayout(_Widget):
 
 							self.spacer(self.mainSplitter_contentLeftLayout, 1, 10)
 
-			"""
-				if WITH(self.mainSplitter_contentLeft):
-					if WITH(self.mainSplitter_contentLeftLayout):
-						self.mainSplitter_contentLeftLayout.setSpacing(10)
-						self.mainSplitter_contentLeft.setLayout(self.mainSplitter_contentLeftLayout)
-
-						# centerSplitter contains the upper grid and the lower subtabs
-##						self.centerSplitter = \
-##						    stfl.StatefulSplitter(self,
-##						                          self._config['name']+'/centerSplitter',
-##						                          initialSize = (None, 100),
-##						                          stretchFactor = [(0,1),(1,0)])
-##						TIP(self.centerSplitter, self.centerSplitter.objectName() +' #292s')
-
-						self.centerSplitter, self.centerSplitter_layout = \
-							_silly_frame(self, u'centerSplitter',
-										 self.mainSplitter_contentLeftLayout, 'vertical',
-										 tip='centerSplitter #2edw3')
-
-						if WITH(self.centerSplitter):
-							import qshot
-##							self.centerSplitter.setOrientation(Qt.Vertical)
-##
-##							self.mainSplitter_contentLeftLayout.addWidget(self.centerSplitter)
-
-							self.centerSplitter_topContentWidget, self.centerSplitter_topContentLayout = \
-						        _silly_frame(self, u'centerSplitter_topContent',
-							                 parentLayout = self.centerSplitter_layout,
-						                     tip = 'centerSplitter_topContent #2wr')
-
-							self.centerSplitter_bottomContentWidget, self.centerSplitter_bottomContentLayout = \
-						        _silly_frame(self, u'centerSplitter_bottomContent',
-							                 parentLayout = self.centerSplitter_layout,
-						                     tip = 'centerSplitter_bottomContent #5f1')
-
-							self.spacer(self.mainSplitter_contentLeftLayout, 1, 10)
-			"""
-
 	def _setup_subtabs(self, cls=None):
 		self.__debug('')
 		if cls is None and self._classes.get('subtabs'):
@@ -362,7 +321,6 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 	if direction=='vertical':
 		lab = QtGui.QLabel(text+arrow)
 		lab.setMaximumHeight(20)
-		#lab.setStyleSheet('background-color:darkgrey; color:black')
 		lab.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
 		parentLayout.addWidget(lab)
 	else:
@@ -415,16 +373,15 @@ class SidebarParentWidget(_Widget):
                          tip = 'search_frame #034j')
 
 		# add a little space under search line to line up with grid
-		#self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
+		## self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
 		qHbox = self.search_layout
 
 		# spacer that controls the padding of the search icon button
 		spacer(self.search_layout, 5, 35)
 
 		if WITH(self.search_layout):
-			#self._sidebar_layout.addLayout(qHbox)
 			if not _DEBUG_LABEL:
-				self.search_layout.setContentsMargins(*SPACE_AROUND_SEARCHBOX) # searchField area
+				self.search_layout.setContentsMargins(*_GUI_DEFAULTS['searchBoxSpace']) # searchField area
 
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
@@ -451,12 +408,11 @@ class SidebarParentWidget(_Widget):
 		else:
 			self.search_lineedit_UGLY = SearchField(self)
 
-		# deprecating auto search with delay - fow noe, anyway
+		# deprecating auto search with delay - fow now, anyway
 		##if CONFIG.debug2.text_search_delay is not None:
 		##	delay = cnf['textsearch_delay']
 		##	self.search_lineedit_UGLY.setDelay(
 		##	    delay.get(prj, delay['default']))
-	##
 		##	minLength = cnf['textsearch_minimumLength']
 		##	self.search_lineedit_UGLY.setMinimumLength(
 		##	    minLength.get(prj, minLength['default']))
@@ -488,14 +444,6 @@ class _MainSplitterRight(_Widget):
 			layout.setContentsMargins(5,5,5,5)
 
 			_debugLabel(layout, objectName, direction)
-##			arrow = u'→' if direction=='vertical' else u'↓'
-##			label = self._stuff['_DEBUG_LABEL'] = QtGui.QLabel(arrow+objectName, self)
-##
-##			if direction=='vertical':
-##				label.setMaximumHeight(20)
-##			else:
-##				label.setMaximumWidth(20)
-##			layout.addWidget(label)
 		else:
 			self.setContentsMargins(0,0,0,0)
 			layout.setContentsMargins(0,0,0,0)
@@ -508,19 +456,6 @@ class _MainSplitterRight(_Widget):
 		self.tabWidget.setTabPosition(tabPosition)
 		return self.tabWidget
 
-##	def _uglyHack_injectSplitter(self, pageLayout, objectName):
-##		"""
-##		Unbelievably ugly hack: Creating the splitter for right side panel here.
-##		This makes no sense, but the whole pageLayout class just gives me nose bleeds,
-##		so leave as is for now"""
-##		self._splitter = \
-##		    stfl.StatefulSplitter(pageLayout, objectName,
-##		                              initialSize = (None, 100),
-##		                              stretchFactor = [(0,1),(1,0)])
-##
-##		self._splitter.addWidget(self.tabWidget)
-##		pageLayout.mainSplitter_contentRightLayout.addWidget(self._splitter)
-
 
 def spacer(layout, width, height):
 	spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
@@ -531,8 +466,6 @@ def spacer(layout, width, height):
 
 
 class SearchIconButton(QtGui.QPushButton):
-
-
 	def __init__(self, parent):
 		super(SearchIconButton, self).__init__(parent)
 		self.setMaximumWidth(16)
@@ -548,6 +481,7 @@ class SearchIconButton(QtGui.QPushButton):
                     subcontrol-position: right bottom;
                     left: 116px;
                 }""")
+
 
 class _UrlMenu(QtGui.QMenu):
 	copyLink_all = QtCore.Signal()

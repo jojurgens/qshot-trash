@@ -1036,14 +1036,14 @@ class _ViewBase(_DragDropMixin):
 		if self._isEditingCell:
 			raise Exception('_isEditingCell')
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
-			print('View._selectionChanged Dragging; cancel selectionChanged')
+			##print('View._selectionChanged Dragging; cancel selectionChanged')
 			return
-		print  'View._selectionChanged mouseDown:%s, isDragging:%s'% (self._drag['mouseDown'], self._drag['isDragging'])
+		##print  'View._selectionChanged mouseDown:%s, isDragging:%s'% (self._drag['mouseDown'], self._drag['isDragging'])
 		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			print 'View._selectionChanged mouseButton down'
+			##print 'View._selectionChanged mouseButton down'
 			self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
-		else:
-			print 'View._selectionChanged no mouse, cancel'
+		##else:
+		##	print 'View._selectionChanged no mouse, cancel'
 
 	if qshotConfig.ASSTOOL_TEST:
 		def setActiveCell(self, index):

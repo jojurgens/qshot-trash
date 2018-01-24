@@ -230,8 +230,6 @@ class LoadManager(object):
 				self.__log.debug('Clear NoteApp context')
 				self.page.noteApp.clear_context()
 
-
-
 	def loadWhatever(self, sourcedata):
 		pass
 
@@ -490,9 +488,10 @@ class EntityPage(__PageDeprecated):
 
 
 	def build(self, subtabNameHack=False):
-		guiClass = self._config_overrides.get('classes',{}).get('gui')\
-			or entity_page_gui.EntityPage_Gui
-		self.GUI = guiClass(self, APPX=self.appx, parentName2018=self.objectName2018)
+		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
+		            or entity_page_gui.EntityPage_Gui)
+		self.GUI = guiClass(self, APPX=self.appx,
+		                    parentName2018=self.objectName2018)
 		self.gui = self.GUI
 		self.GUI.build()
 
@@ -1022,7 +1021,7 @@ class EntityPage(__PageDeprecated):
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
 		if self.page_type == 'Shot':
 			if self._internal['is_loading']:
-				raise Exception('so now we know')
+				raise Exception('Page is already loading')
 			self._internal['is_loading'] = True
 			def self_loading_false():
 				self._internal['is_loading'] = False

@@ -217,7 +217,7 @@ class BlockAppSignals():
 
 	def __exit__(self, *args):
 		if not BlockAppSignals._state:
-			raise Exception('Signals already restored by contex')
+			raise Exception('Signals already restored by context')
 		if not self.qapp.signalsBlocked():
 			raise Exception('Signals not blocked')
 		self.qapp.blockSignals(False)

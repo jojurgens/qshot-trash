@@ -8,26 +8,29 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _loggers._time_load
 
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, BlockAppSignals
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
+from qshot import Path
 import qshot.application
 import qshot.config_tasks as config_tasks
+import qshot.configg.gui as GUI_CONFIG
+import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.stateful
 from qshot.qt.color import Color2
-import qshot.configg.gui as GUI_CONFIG
+import qshot.icons2 as qicons
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
-import qshot.qt.widgets.stateful
-from qshot.lib.qpath import Path
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-import qshot.icons2 as qicons
-import qshot.gui.pages.entity_grid as entity_grid
-LABELS = False
-SPACE = 0
+import entity_grid
+import page_layout
+#from entity_page_SCRATCH import DEBUGINFO, dbprint
+##DEBUGINFO = []
+##def dbprint(msg):
+##	DEBUGINFO.append(msg)
+##	print msg
 
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -40,6 +43,7 @@ class LazyWidget(QtGui.QWidget):
 		self._JUNIOR_SOLAN_HACK = False
 
 	def build(self, load=False):
+		SPACE = 20
 		if not self._built:
 			self.__log.debug('Build lazy widget')
 			self.child_widget = self._build_method()
@@ -56,6 +60,7 @@ class LazyWidget(QtGui.QWidget):
 				self.child_widget._initialLoad(force=True)
 
 		return self.child_widget
+
 
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
@@ -166,11 +171,8 @@ class EntityPage_Gui(object):
 ##						print ' '*44, kk.ljust(40,'.'),vv
 
 		if self.hasMainTabs() and self.isMainTab():
-			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
-			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
-			self.page_layout.centerTabWidget.blockSignals(False)
-
-		pg = self.page_layout
+			with BlockAppSignals():
+				self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
 
 
 		# 2.6 refactor - hide task sright panel in subtab
@@ -228,7 +230,7 @@ class EntityPage_Gui(object):
 	def _buildSidePanel(self):
 		self.__log.debug('')
 		import qshot.gui.pages.entity_tabs as entity_tabs
-		self.sidePanel = entity_tabs.SidebarRight(self.widget, self.appx,
+		self.sidePanel = entity_tabs.SidebarRight(self.widget, self.app2018,
 		                                          {'config_page':self.config_page,
 		                                           'projectname': self.config_page['projectname'],
 		                                           'page_type': self.config_page['page_type'],
@@ -242,8 +244,7 @@ class EntityPage_Gui(object):
 		self.page_layout.mainSplitter_right_horSplitter = \
 		    stateful.StatefulSplitter(self.page_layout,
 		                              self.config_page['name']+'/splitter_center',
-		                              initialSize = (None, 100),
-		                              stretchFactor = [(0,1),(1,0)])
+		                              initialSize = (None, 100))
 
 		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
 		rightSplitter.addWidget(self.sidePanel)
@@ -346,7 +347,7 @@ class EntityPage_Gui(object):
 				           'config_global': self.config_global}
 
 			module = self._import_module('entity_tabs')
-			sub_tabs = module.EntityTabWidget(self.widget, self.appx, SUBTAB_ARGS,
+			sub_tabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
 			                                  HACK_SHIT_daddy_Page = self.page,
 			                                  hideOnTearOff = parent_widget,
 			                                  parentLayout = parent_layout,
@@ -390,7 +391,7 @@ class EntityPage_Gui(object):
 		sidebar = module.SideBar(self.widget,
 		                         config_page=self.config_page,
 		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
-		                         APPX=self.appx)
+		                         APPX=self.app2018)
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
@@ -425,7 +426,7 @@ class EntityPage_Gui(object):
 			self.__log.debug('lazy build details tab')
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
-			tab_details = module.DetailsTab(self.widget, self.appx,
+			tab_details = module.DetailsTab(self.widget, self.app2018,
 			                                self.project, self.page)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
@@ -478,7 +479,7 @@ class EntityPage_Gui(object):
 		def lazy_build(what, _JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
 			import qshot.entities.hakketasks.page.hakketasks_page as page
-			widget = page.Page(self.widget, self.appx, config_page = None,
+			widget = page.Page(self.widget, self.app2018, config_page = None,
 			                   config_global = self.config_global)
 			widget.build()
 			widget.TAB_NAME = what
@@ -518,7 +519,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(self.widget, self.appx, self.page,
+			toolbar = toolbar_module.ToolBar(self.widget, self.app2018, self.page,
 			                                 page_type = self.page_type,
 			                                 project = {'code': self.projectname},
 			                                 config_global = self.config_global,
@@ -529,7 +530,7 @@ class EntityPage_Gui(object):
 			                                 ) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(self.widget, self.appx, self.page,
+			toolbar = tb3.ToolBar(self.widget, self.app2018, self.page,
 			                      config_page = self.config_page,
 			                      view_controller=self.CONTROLLER)# todo: self.classes
 
@@ -579,7 +580,7 @@ class EntityPage_Gui(object):
 		module = self._get_module(self.projectname, 'grid', entity_grid)
 
 		args = dict(DADDY          = self,
-		            APPX           = self.appx,
+		            APPX           = self.app2018,
 		            page_type      = self.config_page['page_type'],
 		            project        = self.config_page['project'],
 		            projectname    = self.config_page['projectname'],
@@ -849,10 +850,10 @@ class EntityPage_Gui(object):
 		return self.page.selectedEntities()
 
 	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
-		self.appx.gui.showPopupThing('# x1923: Built %s' % label, 3000,
+		self.app2018.gui.showPopupThing('# x1923: Built %s' % label, 3000,
 		                        underMouse=True, closable=True,
 		                        dev=True)
 		# self.widget.signal_command.emit('subTabs_lazyWidgetBuilt', locals())
 		# @8474874 goddamm laziness: Connect signals later
 		args = locals().copy(); del(args['self'])
-		self.appx.execute_command('subTabs_lazyWidgetBuilt', args)
+		self.app2018.execute_command('subTabs_lazyWidgetBuilt', args)

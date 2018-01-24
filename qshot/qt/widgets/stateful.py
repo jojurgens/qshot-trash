@@ -36,7 +36,7 @@ class StatefulWidget(object):
 		self._settingsApplied = False
 
 
-	def _setWidgetName(self, _WIDGETNAMEX):
+	def _setWidgetName(self, _WIDGETNAMEX): # deprecated - use objName2018
 		if not getattr(self, '_WIDGETNAMEX', None):
 			if not _WIDGETNAMEX:
 				if self._lazyInit:
@@ -277,23 +277,15 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 			if self.hasState():
 				self.applySettings()
 			elif self._initialSize:
-				# We've *probably* never shown this widget before,
-				# so set the initial size
+				# We've *probably* never shown this widget before, so set to default size
 				self.setDefaultSize()
-
 		super(StatefulSplitter, self).showEvent(event)
-
-##		if self._collapse and not use_saved_settings:
-##			if self.orientation()==Qt.Horizontal:
-##				try:
-##					state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
-##					self.restoreState(state_horizontal)
-##				except:
-##					prinxt 'StatefulSplitter: collapse failed'
 
 	def setDefaultSize(self):
 		NAME = self._WIDGETNAMEX
 		a, b = self._initialSize
+		if not a and not b:
+			return
 		widgetSize = (self.height() if self.orientation()==Qt.Vertical
 		            else self.width())
 		if a and not b:
@@ -392,9 +384,11 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
+		self.currentChanged.connect(self._currentChanged)
+
 		self.app2018 = qshot.connect_app2018(self)
 		self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
-		self.currentChanged.connect(self._currentChanged)
+		QtGui.setObjectName2018(self, self.objectName())
 
 		isinstance(self.app2018, qshot.core.Application) # WingIde
 
