@@ -429,17 +429,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
-		if note_init.DISABLE_INACTIVE_PROJECTS \
-	       and 'project' in note \
-	       and note['project']['status'].lower() not in ('active', 'test'):
+		if (note_init.DISABLE_FORM_ON_CLOSED_NOTES
+	       and 'project' in note
+	       and note['project']['status'].lower() not in ('active', 'test')):
 			self._log.debug('   Note belongs to inactive project; disable form')
 			vis.setFormDisabled(self, True)
-		elif not note or note['closed']:
+		elif (note_init.DISABLE_FORM_ON_INACTIVE_PROJECTS
+		      and (not note or note['closed'])):
 			self._log.debug('   Note is closed; disable form')
 			vis.setFormDisabled(self, True)
 		else:
-			if not self.isEnabled():
-				self._log.debug('   Note is open; enable form')
+			#if not self.isEnabled():
+			#	self._log.debug('   Note is open; enable form')
 			vis.setFormDisabled(self, False)
 
 		# ----------------------------------------------------------------------

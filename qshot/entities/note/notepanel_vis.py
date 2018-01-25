@@ -23,7 +23,6 @@ if 1:
 	def set_create_note_mode(self, state, hide_reply_boxes):
 		self._nag("set_create_note_mode - state='%s'" % state)
 
-
 		panel, gui = self.DADDY, self.gui
 		isNotePage = self.config_page['page_type']=='Note'
 
@@ -93,7 +92,7 @@ if 1:
 			panel.newNoteBox.reset(caller='set_create_note_mode 2')
 
 		gui._row8_writeReply.setVisible(state in ('read_note','add_reply','edit_note'))
-		gui._row8_writeReply.setDisabled(state=='edit_note')
+		gui._row8_writeReply.setEnabled(state!='edit_note')
 
 		gui._row6_toolsEditClose.setVisible(state in ('read_note','add_reply'))
 		#gui._row4_noteContent.setVisible('read_note' in state)# or state=='create_note')
@@ -144,6 +143,8 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state
+		if 'qshot-dev' in __file__:
+			panel.setToolTip('state: '+state)
 
 
 # state - just an experiment

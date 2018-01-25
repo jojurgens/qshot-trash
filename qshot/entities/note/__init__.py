@@ -1,12 +1,13 @@
 import qshot.loggers as _loggers
 LOTSALOG = _loggers.LOGLEVEL <= _loggers._LEVELS['NAG']
 
-DISABLE_INACTIVE_PROJECTS = False
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
 SET_FOCUS_NOTE_GRID = False
 ENABLE_NOTE_STATUS = False
 
+DISABLE_FORM_ON_CLOSED_NOTES = False
+DISABLE_FORM_ON_INACTIVE_PROJECTS = False
 SHOW_PENCIL_ICON = False #'qshot-dev' in __file__
 
 import qshot as _qshot
