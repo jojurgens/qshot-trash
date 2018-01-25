@@ -138,17 +138,19 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __build():pass
+	def __build(self):pass
+
+##	def clear(self):
+##		return self.page.clear()
+
+##	@property
+##	def step(self):
+##		return self.page.step
 
 	def objectName(self):
 		return self.objectName2018
 
-	def clear(self):
-		return self.page.clear()
 
-	@property
-	def step(self):
-		return self.page.step
 
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
@@ -731,72 +733,72 @@ class EntityPage_Gui(object):
 
 
 
-	def notePanel(self):
-		return self.note_widget
-	#---------------------------------------------------------------------------
+##	def notePanel(self):
+##		return self.note_widget
+##	#---------------------------------------------------------------------------
+##
+##	def __controller():pass
+##
+####	def views(self):
+####		return self.CONTROLLER.views
+####	def view(self):
+####		return self.CONTROLLER.VIEW
+####	def data(self):
+####		data = self.CONTROLLER.DATA
+####		isinstance(data, qshot.qgrid.data.DisplayData)
+####		return data
+####	def model(self):
+####		return self.CONTROLLER.MODEL
+####	def columns(self):
+####		return self.CONTROLLER.COLUMNS
+##	def view2(self):
+##		return self.CONTROLLER.views.currentView
 
-	def __controller():pass
 
-	def views(self):
-		return self.CONTROLLER.views
-	def view(self):
-		return self.CONTROLLER.VIEW
-	def data(self):
-		data = self.CONTROLLER.DATA
-		isinstance(data, qshot.qgrid.data.DisplayData)
-		return data
-	def model(self):
-		return self.CONTROLLER.MODEL
-	def columns(self):
-		return self.CONTROLLER.COLUMNS
-	def view2(self):
-		return self.CONTROLLER.views.currentView
-
-
-	def __SETTINGS():pass
-
-	def __view_Qsettings(self, etype='', projectname=''):
-		self.__log.debug('')
-		etype = etype or self.page_type
-		projectname = projectname or getattr(self, 'projectname', '')
-		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup('views')
-		settings.beginGroup('%s/%s' % (etype, projectname))
-		return settings
-
-	def __get_setting(self, what):
-		self.__log.debug('')
-		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup(self.page_type)
-
-		if what=='seqname':
-			warnings.warn('storing seqname disabled')
-			return ''
-		elif what=='step':
-			default_steps = config_tasks.get_steps('Shot', self.projectname)
-			step = settings.value(self.projectname+'/step') # hmm
-			if not step:
-				step = default_steps[0]
-			return step
-		raise ValueError('Unknown QSettings key: %s' % what)
-
-	def __settings_save(self):
-		self.__log.debug('')
-		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup(self.page_type)
-
-		if hasattr(self, 'step'):
-			prefix = self.projectname+'/step'
-			settings.setValue(prefix, self.page.step)
-			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
-		else:
-			self.__log.debug("%sPage has no steps" % self.page_type)
-
-	def _after_build__apply_settings(self):
-		SPLASH.showMessage('Loading settings 1')
-		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup(self.page_type)
-		SPLASH.showMessage('Loading settings')
+##	def __SETTINGS():pass
+##
+##	def __view_Qsettings(self, etype='', projectname=''):
+##		self.__log.debug('')
+##		etype = etype or self.page_type
+##		projectname = projectname or getattr(self, 'projectname', '')
+##		settings = QtCore.QSettings(*self._app_id)
+##		settings.beginGroup('views')
+##		settings.beginGroup('%s/%s' % (etype, projectname))
+##		return settings
+##
+##	def __get_setting(self, what):
+##		self.__log.debug('')
+##		settings = QtCore.QSettings(*self._app_id)
+##		settings.beginGroup(self.page_type)
+##
+##		if what=='seqname':
+##			warnings.warn('storing seqname disabled')
+##			return ''
+##		elif what=='step':
+##			default_steps = config_tasks.get_steps('Shot', self.projectname)
+##			step = settings.value(self.projectname+'/step') # hmm
+##			if not step:
+##				step = default_steps[0]
+##			return step
+##		raise ValueError('Unknown QSettings key: %s' % what)
+##
+##	def __settings_save(self):
+##		self.__log.debug('')
+##		settings = QtCore.QSettings(*self._app_id)
+##		settings.beginGroup(self.page_type)
+##
+##		if hasattr(self, 'step'):
+##			prefix = self.projectname+'/step'
+##			settings.setValue(prefix, self.page.step)
+##			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
+##		else:
+##			self.__log.debug("%sPage has no steps" % self.page_type)
+##
+##	def _after_build__apply_settings(self):
+##		SPLASH.showMessage('Loading settings 1')
+##		settings = QtCore.QSettings(*self._app_id)
+##		settings.beginGroup(self.page_type)
+##		SPLASH.showMessage('Loading settings')
 
 	# get stuff from Page object
 	def selectedEntities(self, *args, **kwargs):
