@@ -1120,34 +1120,83 @@ def _logTwTidx(tw, tidx):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	viggo = QtGui.QWidget(None)
+
 	main_and_right = QtGui.QHBoxLayout(viggo)
 	viggo.setLayout(main_and_right)
 	#
 	#main_and_right.addWidget(
-	main_and_subtabs = QtGui.QVBoxLayout()
-	main_and_right.addLayout(main_and_subtabs)
-	main = QtGui.QPushButton('MAIN')
-	main.setMinimumHeight(300)
-	main_and_subtabs.addWidget(main)
+	main_and_bottomTabs = QtGui.QVBoxLayout()
+	main_and_right.addLayout(main_and_bottomTabs)
 
-	subtabs = SplitTabWidget(viggo)
-	subtabs.setOrientation(QtCore.Qt.Horizontal)
-	subtabs.addTab(_TabWidget(subtabs),'Assets')
-	subtabs.addTab(_TabWidget(subtabs),'Versions')
-	subtabs.addTab(_TabWidget(subtabs),'Tasks')
-	subtabs.addTab(_TabWidget(subtabs),'Gallery')
-	main_and_subtabs.addWidget(subtabs)
+	saveButton = QtGui.QPushButton('Save')
+	saveButton.setMinimumHeight(150)
+	main_and_bottomTabs.addWidget(saveButton)
 
+	restoreButton = QtGui.QPushButton('restore')
+	restoreButton.setMinimumHeight(150)
+	main_and_bottomTabs.addWidget(restoreButton)
 
-	rightTabs = SplitTabWidget()
+	bottomTabs = SplitTabWidget(viggo, 'bottomTabs')
+	bottomTabs.setOrientation(QtCore.Qt.Horizontal)
+	main_and_bottomTabs.addWidget(bottomTabs)
+
+	rightTabs = SplitTabWidget(viggo, 'RightTabs')
 	main_and_right.addWidget(rightTabs)
 
-	rightTabs.addTab(_TabWidget(rightTabs),'Notes')
-	rightTabs.addTab(_TabWidget(rightTabs),'Details')
-	rightTabs.addTab(_TabWidget(rightTabs),'Movie')
+	# -------------------------------------------------------------------------
+	# Hacky state saving
 
+	def saveState():
+		bottomTabs.STATE = bottomTabs.saveState()
+		rightTabs.STATE = rightTabs.saveState()
+		states = {'bottomTabs': bottomTabs.STATE, 'rightTabs': rightTabs.STATE}
+		import pprint
+		pprint.pprint(states)
+
+	def restoreFactory(name, title):
+		return TABS[title]
+
+	def restoreState():
+		bottomTabs.removeTabWidgets(delete=False)
+		rightTabs.removeTabWidgets(delete=False)
+		bottomTabs.restoreState(bottomTabs.STATE, restoreFactory)
+		rightTabs.restoreState(rightTabs.STATE, restoreFactory)
+
+	saveButton.clicked.connect(saveState)
+	restoreButton.clicked.connect(restoreState)
+
+	# -------------------------------------------------------------------------
+
+	# Create the actual tabs and set up layout
+	TABS = {'Assets':    _TabWidget(bottomTabs),
+	        'Versions':  _TabWidget(bottomTabs),
+	        'Tasks':     _TabWidget(bottomTabs),
+	        'Gallery':   _TabWidget(bottomTabs),
+	        'Notes':     _TabWidget(bottomTabs),
+	        'Details':   _TabWidget(bottomTabs),
+	        'Movie':     _TabWidget(bottomTabs),
+	        'AutoMoved': _TabWidget(bottomTabs)}
+
+
+	state1 = (None, [(0, [(u'', u'Assets'),
+	                      (u'', u'Versions'),
+	                      (u'', u'Tasks'),
+	                      (u'', u'Gallery')])])
+	state2 = (None,[(0, [(u'', u'Notes'),
+	                     (u'', u'Details'),
+	                     (u'', u'AutoMoved'),
+	                     (u'', u'Movie')])])
+
+	bottomTabs.restoreState(state1, restoreFactory)
+	rightTabs.restoreState(state2, restoreFactory)
+	# -------------------------------------------------------------------------
+
+	# Show the widget
+	import qshot.qt.darkscheme as schm
+	schm.applyScheme(viggo)
+	from  qshot.config2.color import BUTTON_CSS
+	saveButton.setStyleSheet(BUTTON_CSS['greyButton2'])
+	restoreButton.setStyleSheet(BUTTON_CSS['greyButton2'])
 	viggo.resize(800, 600)
 	viggo.show()
-
-
 	qapp.exec_()
