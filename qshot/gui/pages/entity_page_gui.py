@@ -251,55 +251,40 @@ class EntityPage_Gui(object):
 		self.page_layout.mainSplitter_contentRightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
-	"""
-		if config['page_type']=='Candidate':
-			import qshot.entities.candidate.form.candidate_form as form
-			self.form = form.Form(self.widget, self.APP)
-			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
-			TAB.addTab(self.form.widget,
-		               qicons.shotgun.User.getQIcon(),
-		               'Details')
-	"""
 
 	#@qshot.catch_errors # window load will die if initial page fails
 	def build(self, subtabNameHack=''):
 		tm = ttm()
 		self.__log.info('Build %sPage' % self.page_type)
 
-		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
-		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
-		self.main_layoutX.setSpacing(0)
-
-		# add qgrid views
-		self._pageGui_buildGrid(subtabNameHack)
+		self.mainLayout = qtw2.HBoxLayout(self.widget, self.objectName2018+'/mainLayout',
+		                                  contentsMargins = (0, 0, 10, 0),
+		                                  spacing = 0)
 
 		self._build_pagelayout()
 		self.page_layout_widget = self.page_layout
-		self.main_layoutX.addWidget(self.page_layout_widget)
+		self.mainLayout.addWidget(self.page_layout_widget)
 
-		self.view2().show()
-
-		if self.config_page['has_toolbar']:
-			self.toolBar = self._set_toolbar()
-
+		self._pageGui_buildGrid(subtabNameHack)
 		self.page_layout.insert_grid(self.CONTROLLER)
+		self.CONTROLLER.views.currentView.show()
 
 		self._built = True
 		self.__log.debug('parent views to layout')
 
 		# we're inserting the toolbar into the grid's mainLayout, so do that last
-		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page
+		# FixMe: maybe we should do the toolbar WITH the grid?
+		#        ...No, I think it needs stuff from page
 		if not self.toolBar:
 			if self.config_page['has_toolbar']:
 				self.toolBar = self._set_toolbar()
-				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
-				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('deprecate _splitter_center__top_layout'))
 			else:
 				self.page_layout.centerSplitter_topContentWidget.hide()
 
 		if self.toolBar: # cocketi cock
 			self.page_layout.insertToolbar(self.toolBar)
 
+		# The Details tab must be built last - which is silly and should be changed
 		if self.hasMainTabs() and not self.isFormTab():
 			tab = self._build_details_tab()
 		self._hide_stuff()
