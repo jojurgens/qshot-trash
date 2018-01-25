@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicon
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import CSS
 import qshot.entities.note.note_widgets as note_widgets
@@ -31,23 +32,40 @@ class NewNoteBox(QtGui.QFrame):
 		self.build()
 
 	def build(self):
+		self.f_subject = NewNoteLineEdit(self)
+		self.f_subject.setObjectName('f_subject')
+		self.f_subject.textEdited.connect(self.startedEditing)
+		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
+
+		self.f_content = note_widgets.AutoSizeTextEdit(self)
+		self.f_content.setObjectName('f_content')
+
 		lay = self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
 
-		self.f_subject = NewNoteLineEdit(self)
-		self.f_content = note_widgets.AutoSizeTextEdit(self)
+		if note_init.SHOW_PENCIL_ICON:
+			subjectLineLayout = QtGui.QHBoxLayout()
+			lay.addLayout(subjectLineLayout)
+			#icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\YPS__pencil_art_draw_graphic_tool.png")
+			#icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\pikk.png")
+			icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\pikk-bw.png")
+			label = QtGui.QPushButton(self)
+			label.setFlat(True)
+			label.setIcon(icon.QIcon)
+			label.setIconSize(QtCore.QSize(20, 20))
+			label.setFixedSize(QtCore.QSize(20, 20))
 
-		self.f_subject.textEdited.connect(self.startedEditing)
-		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
-		self.f_subject.setObjectName('f_subject')
-		self.f_content.setObjectName('f_content')
-		lay.addWidget(self.f_subject)
+			subjectLineLayout.addWidget(label)
+			subjectLineLayout.addWidget(self.f_subject)
+			self.f_subject.setFixedHeight(22)
+		else:
+			lay.addWidget(self.f_subject)
 		lay.addWidget(self.f_content)
 
 		self.f_subject.enterKeyPressed.connect(self.enterKeyPressed)
 		self.f_content.enterKeyPressed.connect(self.enterKeyPressed)
 
-		self.setContentsMargins(0,0,10,10)
+		self.setContentsMargins(0,0,0,10) # ltrb
 		lay.setContentsMargins(0,0,0,0)
 ##		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
 ##		                  QtGui.QSizePolicy.Minimum)
@@ -65,7 +83,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.setText('')
 		self.f_subject._currentValue = ''
 		self.f_subject.setEnabled(True if enable else False)
-		self.f_subject.setPlaceholderText(['','Write Note...'][enable])
+		self.f_subject.setPlaceholderText(['','Write New Note...'][enable])
 		self.f_subject.setStyleSheet('')
 
 
@@ -206,6 +224,8 @@ class NewNoteBox2(NewNoteBox):
 		if currentValue \
 		   and currentValue['code'] in [st.code for st in steps]:
 			self.nb2_stepCombo.set_value(currentValue['code'])
+
+
 
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()

@@ -7,6 +7,8 @@ SUBJECT_MAX_LENGTH = 40
 SET_FOCUS_NOTE_GRID = False
 ENABLE_NOTE_STATUS = False
 
+SHOW_PENCIL_ICON = False #'qshot-dev' in __file__
+
 import qshot as _qshot
 from qshot import Path as _Path
 BETA3 = _qshot.__version__.startswith('3')
@@ -27,7 +29,6 @@ CSS = _qshot.sdict({
         'textTooLong': 'border: 1px solid rgb(100,100,100);color: red',
         'textChanged': 'border: 1px solid rgb(100,100,100)'
     }
-    #'_row24_noteTextWidgets': ''
     })
 INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 255);'
                        'border: 1px solid rgb(250,50,50);')
