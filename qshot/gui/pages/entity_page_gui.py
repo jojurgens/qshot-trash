@@ -12,25 +12,16 @@ from qshot.qt import QtCore, QtGui, BlockAppSignals
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
-from qshot import Path
 import qshot.application
-import qshot.config_tasks as config_tasks
 import qshot.configg.gui as GUI_CONFIG
-import qshot.config as CONFIG
-import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful
-from qshot.qt.color import Color2
+import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
-import qshot.gui.toolbar3 as toolbar
 import entity_grid
 import page_layout
-#from entity_page_SCRATCH import DEBUGINFO, dbprint
-##DEBUGINFO = []
-##def dbprint(msg):
-##	DEBUGINFO.append(msg)
-##	print msg
+
 
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -43,7 +34,7 @@ class LazyWidget(QtGui.QWidget):
 		self._JUNIOR_SOLAN_HACK = False
 
 	def build(self, load=False):
-		SPACE = 20
+		SPACE = 0
 		if not self._built:
 			self.__log.debug('Build lazy widget')
 			self.child_widget = self._build_method()
@@ -77,9 +68,8 @@ class EntityPage_Gui(object):
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
 			setattr(self, k, getattr(page, k))
 
-		for k in ('sidePanel', 'sidebar_right_tabwidget',
-		          'toolBar','sub_tabs','sidebar','sidebar_right','details',
-		          'tab_details'):
+		for k in ('sidePanel', 'sidebar_right_tabwidget', 'tab_details',
+		          'toolBar','sub_tabs','sidebar','sidebar_right','details'):
 			setattr(self, k, None)
 
 		self.mainTabs = {'main': self}
@@ -95,46 +85,6 @@ class EntityPage_Gui(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 
-	def _import_module(self, what, default=None):
-		return self._get_module(self.projectname, what, default)
-
-	def _get_module(self, projectname, what, default=None):
-		"""
-		Most imports of other modules are done through this method, to make it
-		easy to override what modules should be used for different Page
-		classes - eg change what EntityTabs or Sidebar class to use.
-
-		Note that for project specific overrides, we use qshot.get_module() which
-		will look in qshot/projects/projectname/gui for a corresponding script with
-		the same name as the one we want to import."""
-		# There are many ways to do this, but we want to delay importing modules
-		# until it really is needed, in order to make initial loading faster
-
-		# 2015-06-09
-		# Maybe this should be a central config, or per pageType config or something.
-		# Really ought to be much more automatic - at least for EntityTabs
-
-		import qshot # wtf
-		modules = self.config_page.classes
-		if what=='entity_tabs':
-			module = qshot._get_page_module(self.page_type, projectname,
-			                                what, default, modules)
-			if not module:
-				import qshot.gui.pages.entity_tabs as module
-			return module
-
-		if self.page_type=='Shot' and what=='details':
-			import qshot.sm.gui.shotform
-			return qshot.sm.gui.shotform
-
-		if what in self.config_page.classes:
-			return self.config_page.classes[what]
-		elif what.capitalize() in self.config_page.classes:
-			print 'WARNING: Capitalized class name'
-			return self.config_page.classes[what.capitalize()]
-
-		return qshot._get_page_module(self.page_type, projectname, what, default)
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -147,8 +97,6 @@ class EntityPage_Gui(object):
 ##	def step(self):
 ##		return self.page.step
 
-	def objectName(self):
-		return self.objectName2018
 
 
 
@@ -157,13 +105,14 @@ class EntityPage_Gui(object):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		pageConfig = self.config_page
-		pg = self.page_layout = page_layout.PageLayout(self.widget, self.app2018,
-		                                               objectName2018 = self.objectName2018+'/pageLayout-7f2',
-		                                               projectname    = pageConfig['projectname'],
-		                                               page_type      = pageConfig['page_type'],
-		                                               sidebar_width  = pageConfig['sidebar_width'],
-		                                               hasMainTabs    = self.hasMainTabs(),
-		                                               has_text_search = pageConfig['has_text_search'],)
+		pg = page_layout.PageLayout(self.widget, self.app2018,
+		                            objectName2018 = self.objectName2018+'/pageLayout-7f2',
+		                            projectname    = pageConfig['projectname'],
+		                            page_type      = pageConfig['page_type'],
+		                            sidebar_width  = pageConfig['sidebar_width'],
+		                            hasMainTabs    = self.hasMainTabs(),
+		                            has_text_search = pageConfig['has_text_search'],)
+		self.page_layout = pg
 ##		for k, v in self.page_layout.__dict__.items():
 ##			if v and hasattr(v, '__dict__'):
 ##				print k.ljust(40,'.'),v
@@ -174,21 +123,9 @@ class EntityPage_Gui(object):
 
 		if self.hasMainTabs() and self.isMainTab():
 			with BlockAppSignals():
-				self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
+				self.page_layout.centerTabWidget.currentChanged.connect(
+				    lambda *x: self._onSwitchMainTab(*x))
 
-
-		# 2.6 refactor - hide task sright panel in subtab
-		"""
-				if not hasattr(self, 'HACKSHIT_EntityTab')\
-		   and (pageConfig['has_details'] \
-		        or pageConfig.get('has_notes') \
-		        or pageConfig.get('has_movie')):
-			layout, TAB = self._hacky_sidebar_right_tabs(pg)
-			self.sidebar_right_tabwidget = TAB
-		else:
-			pg._widget_right.hide()
-			return
-		"""
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
@@ -203,18 +140,6 @@ class EntityPage_Gui(object):
 				if self.sidebar:
 					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar)
 
-			# 2.7
-			"""
-			import qshot.gui.pages.entity_tabs as entity_tabs # avoid circular import
-			self.infoPanel = entity_tabs.buildFunkyMoviePanel(self, TAB)
-			if config.get('has_notes'):
-				# notebranch
-				notewidget = entity_tabs.buildNotePanel(self)
-				if GUI_CONFIG.note_space:
-					notewidget.setContentsMargins(5,0,5,5) # ltrb
-				else:
-					notewidget.setContentsMargins(5,5,5,5) # ltrb
-			"""
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._buildSubTabs()
 			else:
@@ -499,13 +424,13 @@ class EntityPage_Gui(object):
 		def releoelel(*x):
 			raise NotImplemented('sdksjkdjkskdjks')
 		if self._parentPage:
-			toolbar.signal_reload_grid.connect(releoelel)
+			toolbar.signal_reload_grid.connect(releoelel) # okay... so?
 			#toolbar.signal_reload_grid.connect(lambda: \
 			#                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
 			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
-				toolbar.signal_reload_grid.connect(releoelel)
+				toolbar.signal_reload_grid.connect(releoelel) # yes... and then?
 				#toolbar.signal_reload_grid.connect(lambda: self.load())
 			else:
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
@@ -531,7 +456,7 @@ class EntityPage_Gui(object):
 
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):
-		self.__log.debug('')
+		self.__log.debug('Build grids (%s)' % self.parentName2018)
 		module = self._get_module(self.projectname, 'grid', entity_grid)
 
 		args = dict(DADDY          = self,
@@ -548,9 +473,9 @@ class EntityPage_Gui(object):
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
 		self.grid = self.GRID = module.PageGrid(**args)
-		#self.GRID._buildGrid()
 		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
+		self.__log.nag('Building grids done (%s)' % self.parentName2018)
 
 
 	def _afterBuild(self):
@@ -665,8 +590,6 @@ class EntityPage_Gui(object):
 				widget.hide()
 			else:
 				widget.show()
-
-
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -812,3 +735,49 @@ class EntityPage_Gui(object):
 		# @8474874 goddamm laziness: Connect signals later
 		args = locals().copy(); del(args['self'])
 		self.app2018.execute_command('subTabs_lazyWidgetBuilt', args)
+
+
+	def __crapshit(self): pass
+
+	def objectName(self):
+		return self.objectName2018
+
+	def _import_module(self, what, default=None):
+		return self._get_module(self.projectname, what, default)
+
+	def _get_module(self, projectname, what, default=None):
+		"""
+		Most imports of other modules are done through this method, to make it
+		easy to override what modules should be used for different Page
+		classes - eg change what EntityTabs or Sidebar class to use.
+
+		Note that for project specific overrides, we use qshot.get_module() which
+		will look in qshot/projects/projectname/gui for a corresponding script with
+		the same name as the one we want to import."""
+		# There are many ways to do this, but we want to delay importing modules
+		# until it really is needed, in order to make initial loading faster
+
+		# 2015-06-09
+		# Maybe this should be a central config, or per pageType config or something.
+		# Really ought to be much more automatic - at least for EntityTabs
+
+		import qshot # wtf
+		modules = self.config_page.classes
+		if what=='entity_tabs':
+			module = qshot._get_page_module(self.page_type, projectname,
+			                                what, default, modules)
+			if not module:
+				import qshot.gui.pages.entity_tabs as module
+			return module
+
+		if self.page_type=='Shot' and what=='details':
+			import qshot.sm.gui.shotform
+			return qshot.sm.gui.shotform
+
+		if what in self.config_page.classes:
+			return self.config_page.classes[what]
+		elif what.capitalize() in self.config_page.classes:
+			print 'WARNING: Capitalized class name'
+			return self.config_page.classes[what.capitalize()]
+
+		return qshot._get_page_module(self.page_type, projectname, what, default)
