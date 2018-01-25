@@ -159,7 +159,7 @@ class GridLoader(object):
 		_print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm)
 
 		if not entity_list:
-			self.DADDY.clear()
+			self.DADDY.page.clear()
 			return
 		#-----------------------------------------------------------------------
 
@@ -359,7 +359,8 @@ class GridLoader(object):
 			else:
 				columns = read3.LOAD_COLUMNS['Version']['main']
 
-			versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+			versions = read3.add_master_version_to_shot(entity_list,
+			                                            self.DADDY.page.step,
 			                                            inject = False,
 			                                            inject_thumbnail = False,
 			                                            columns = columns,
@@ -637,7 +638,7 @@ class GridLoader(object):
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not
 			# be desired
-			self.DADDY.clear()
+			self.DADDY.page.clear()
 			grid.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):

@@ -749,6 +749,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 class TabConfig(object):
 	def __init__(self, daddy):
 		self.daddy = daddy
+		isinstance(daddy, EntityTabWidget)
 		self.parentPageType = self.daddy.parentPageType
 		self.config_page = self.daddy.config_page
 		tabs = self.TABS = []
@@ -832,16 +833,16 @@ class TabConfig(object):
 			# Seq page Asset tab
 			if link_asset_seq:
 				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': LinkedAssetsTab,
-								                  'code': TABNAMES['ASSLIST_ON_SEQPAGE'],
-								                  'name': 'Assets (seq)',
-								                  'icon': qicons2.shotgun.Asset.QIcon,
-								                  'args': {'linked_entity_type': 'Sequence'}}])
+				                                              'code': TABNAMES['ASSLIST_ON_SEQPAGE'],
+				                                              'name': 'Assets (seq)',
+				                                              'icon': qicons2.shotgun.Asset.QIcon,
+				                                              'args': {'linked_entity_type': 'Sequence'}}])
 
 			elif link_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': SeqTab_Linked_Assets,
-								                  'code': TABNAMES['ASSSHOTLIST_ON_SEQPAGE'],
-								                  'name': 'Assets (shot)',
-								                  'icon': qicons2.shotgun.Asset.QIcon}])
+				                                              'code': TABNAMES['ASSSHOTLIST_ON_SEQPAGE'],
+				                                              'name': 'Assets (shot)',
+				                                              'icon': qicons2.shotgun.Asset.QIcon}])
 
 		elif self.parentPageType == 'Asset':
 ##			import qshot.apps.published.published_tab as tab
@@ -853,16 +854,15 @@ class TabConfig(object):
 			# Asset page Seq/Shot tabs 'Sequences'
 			if link_asset_seq:#self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['SEQLIST_ON_ASSPAGE'], {'class': SeqList_on_AssPage,
-								                  'code': TABNAMES['SEQLIST_ON_ASSPAGE'],
-								                  'name': 'Sequences',
-								                  'icon': qicons2.qshot.Sequence.QIcon}])
+				                                              'code': TABNAMES['SEQLIST_ON_ASSPAGE'],
+				                                              'name': 'Sequences',
+				                                              'icon': qicons2.qshot.Sequence.QIcon}])
 
 			if link_asset_shot:
 				TABS.append([TABNAMES['SHOTLIST_ON_ASSPAGE'], {'class': ShotList_on_AssPage,
 				                                               'code': TABNAMES['SHOTLIST_ON_ASSPAGE'],
 				                                               'name': 'Shots',
 				                                               'icon': qicons2.shotgun.Shot.QIcon}])
-
 
 	def _addExploreTab(self):
 		self.daddy.addLazyTab(ExploreTab, TABNAMES['explore'], 'File Browser',
@@ -873,6 +873,7 @@ class TabConfig(object):
 		self.daddy.addLazyTab(AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self.parentPageType)
+
 	def _addProjectFiles(self):
 		# todo 2015-03-06 make sure tecchnique is included in project dict
 		import qshot.entities.filestructure.page.filestructure_tab as tab
@@ -949,56 +950,58 @@ EntityTabWidget._TabConfig_class = TabConfig
 
 #-------------------------------------------------------------------------------
 
+class SidebarRight_TabConfig(TabConfig):
+	def __init__(self, daddy):
+		self.daddy = daddy
+		self.parentPageType = daddy.parentPageType
+		pageConfig = self.config_page = daddy.config_page
+		self.TABS = []
+
+		if pageConfig['page_type'] == 'Project':
+			self.TABS.append(['Project Details', self._addProjectDetailsTab])
+
+		if pageConfig['page_type'] == 'Qube':
+			self.TABS.append(['Kuk', self._addQubeTab])
+
+		if pageConfig.get('has_notes'):
+			self.TABS.append(['Note', self._addNoteTab])
+
+		if pageConfig.get('has_notes'):
+			self.TABS.append(['Note', self._addNoteTab])
+
+# activity tab
+##		if pageConfig['page_type']=='Shot':
+##			self.TABS.append(['Info', self._addInfoTab])
+
+		if (pageConfig['page_type']=='Shot' and
+		    pageConfig.projectname in ('solan2', 'solan3', 'hakkebakke')):
+			self.TABS.append(['QTake', self._addQTakeTab])
+		##	if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
+		##		import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
+		##		SCRATCH.addDragonframeTab(self, self.TABS)
+
+		if pageConfig.get('side_tabs'):
+			for name, tabCallable in pageConfig['side_tabs']:
+				self.TABS.append([name, tabCallable])
+
+		##self.TABS.append(['AnalSverd', self._addWhateverTab])
+		if self.parentPageType=='PublishFile':
+			# I know - how to actually add tabs is pretty confusing and done in several ways
+			self.TABS.append(['PublishEvent', self._addPublishEventTab])
+
+	def _addPublishEventTab(self):
+		import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
+		self.daddy.addLazyTab(tabs.PublishEventTab,
+	                          'PublishEvent', 'Publish/Save',
+	                          qicons.actions.save_grey.getQIcon())
+
+	def _addProjectDetailsTab(self):
+		import qshot.entities.project.page.project_details as project_details
+		self.daddy.addLazyTab(project_details.ProjectDetails,
+	                          'Fuxk UO', 'Shickamaboing',
+	                          qicons.actions.edit_document.getQIcon())
 
 class SidebarRight(EntityTabWidget):
-
-	class SidebarRight_TabConfig(TabConfig):
-		def __init__(self, daddy):
-			self.daddy = daddy
-			self.parentPageType = daddy.parentPageType
-			pageConfig = self.config_page = daddy.config_page
-			self.TABS = []
-
-			if pageConfig['page_type'] == 'Project':
-				self.TABS.append(['Project Details', self._addProjectDetailsTab])
-
-			if pageConfig['page_type'] == 'Qube':
-				self.TABS.append(['Kuk', self._addQubeTab])
-
-			if pageConfig.get('has_notes'):
-				self.TABS.append(['Note', self._addNoteTab])
-
-			if pageConfig['has_movie'] and not pageConfig['is_subtab']:
-				self.TABS.append(['Movie', self._addMovieTab])
-
-			if pageConfig.projectname in ('solan2','solan3','hakkebakke'):
-				self.TABS.append(['QTake', self._addQTakeTab])
-##				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
-##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-##					SCRATCH.addDragonframeTab(self, self.TABS)
-
-			if pageConfig.get('side_tabs'):
-				for name, tabCallable in pageConfig['side_tabs']:
-					self.TABS.append([name, tabCallable])
-
-			self.TABS.append(['AnalSverd', self._addWhateverTab])
-			if self.parentPageType=='PublishFile':
-				# I know - how to actually add tabs is pretty confusing and done in several ways
-				self.TABS.append(['PublishEvent', self._addPublishEventTab])
-
-		def _addPublishEventTab(self):
-			import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
-			self.daddy.addLazyTab(tabs.PublishEventTab,
-				                  'PublishEvent', 'Publish/Save',
-				                  qicons.actions.save_grey.getQIcon())
-
-
-		def _addProjectDetailsTab(self):
-			import qshot.entities.project.page.project_details as project_details
-			self.daddy.addLazyTab(project_details.ProjectDetails,
-				                  'Fuxk UO', 'Shickamaboing',
-				                  qicons.actions.edit_document.getQIcon())
-
 	def _getTabConfig(self):
 		return self.SidebarRight_TabConfig(self)
 
@@ -1159,7 +1162,6 @@ class NoteTab(EntityTab):
 		note_sidepanel_scratch.PANEL_load_notes(self.content,
 				                                self.parent_page_config,
 				                                sourcedata[0])
-
 
 	def clear(self):
 		#self.__debug('clear notes')
@@ -1725,8 +1727,6 @@ class ExploreTab(_base):
 		self.contextLabel.setText(text)
 
 
-
-
 _base = QtGui.QWidget
 if _SPLITTABWIDGET:
 	_base = _TabWidget
@@ -1770,8 +1770,6 @@ class __ProjectUsersTab(_base):
 ##	def clear(self):
 ##		self.content.GRID.clear()
 
-
-
 ##import qshot.entities.user.page.user_page
 ##class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
 ##	_USER_IN_PROJECT_PAGE_HACK___auto_load = False
@@ -1809,8 +1807,6 @@ class ProjectFileSizes(_base):
 			self.clear()
 
 if 1:
-
-
 	def initNoteApp(self):
 		import qshot.entities.note.note_application as note_application
 		# hacky - when on note page, pass the main app, in order to do reload and stuff
