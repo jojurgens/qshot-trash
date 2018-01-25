@@ -1,10 +1,11 @@
 import os, sys
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
-import qshot.gui.pages.entity_tabs
+from qshot.gui import getTabModule
+tabmodule = getTabModule()
 
 
-class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
+class SmCutsTab(tabmodule.EntityTab):
 	_widget_namex = 'SmCutsTab'
 
 	def __init__(self, parent, config_page, _WIDGETNAMEX2='', APPX=None):

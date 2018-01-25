@@ -56,7 +56,6 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.GRID.LOADER.fillGrid(query)
 
 
-from qshot.gui.pages.entity_tabs import EntityTab
 class PissPanel(QtGui.QWidget):
 	_widget_namex = 'PissPanel'
 	def __init__(self, parent, APPX, **swallow):

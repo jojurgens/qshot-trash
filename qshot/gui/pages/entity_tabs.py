@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+raise Exception('This module is dead. DEAD, I say. Use qshot.gui.pages.tabs!')
+
 import os, time
 import warnings
 import qshot
@@ -1003,7 +1005,7 @@ class SidebarRight_TabConfig(TabConfig):
 
 class SidebarRight(EntityTabWidget):
 	def _getTabConfig(self):
-		return self.SidebarRight_TabConfig(self)
+		return SidebarRight_TabConfig(self)
 
 
 	def initNoteApp(self):

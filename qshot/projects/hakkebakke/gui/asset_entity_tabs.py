@@ -1,8 +1,8 @@
 """This doesnt actually do squad diddley - just testing, man"""
-from qshot.gui.pages.entity_tabs import *
+from qshot.gui import getTabModule
+tabmodule = getTabModule()
 
-
-class EntityTabWidget(EntityTabWidget):
+class EntityTabWidget(tabmodule.EntityTabWidget):
     _widget_namex = 'Task'
     __debug = loggers.register_logger('hakke_asset.EntityTabWidget').debug
 
@@ -12,7 +12,7 @@ class EntityTabWidget(EntityTabWidget):
         self.addTab(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), label)
 
 SHOW_SUBPANEL = False
-class LinkedTasksTab(LinkedTasksTab):
+class LinkedTasksTab(tabmodule.LinkedTasksTab):
     _widget_namex = 'Task'
     __debug = loggers.register_logger('hakke_asset.LinkedTasksTab').debug
 

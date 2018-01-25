@@ -2095,23 +2095,6 @@ class __Wrapper(object):
 			else:
 				p.appx.registry.pages[key] = p, self
 
-def __SidebarRightTabs(*args, **kwargs):
-	#circular import issue
-	"""
-			TAB = SidebarRightTabs(self.widget,
-								   self.object Name()+'/rightSidebar',
-								   paintTearoffButton=False)
-			TAB.setTabPosition(QtGui.QTabWidget.East)
-			TAB.setDocumentMode(GUI_CONFIG.look('documentMode'))
-			TAB.currentChanged.connect(self._onSwitchTabsRight)
-	"""
-
-	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-	class SidebarRightTabs(TearOffableTabWidget):
-		def __init__(self, parent, *args, **kwargs):
-			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
-	return SidebarRightTabs(*args, **kwargs)
-
 
 def __onSwitchTabsRight(self, tabnum):
 	activeTab = self.sidebar_right_tabwidget.currentWidget()

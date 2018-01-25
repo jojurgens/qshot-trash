@@ -1,12 +1,10 @@
-import qshot.gui.pages.entity_tabs
-
-#import application
 import projectfile.projectfile_page as prfpage
+from qshot.gui import getTabModule
+tabmodule = getTabModule()
 
 
 
-
-class ProjectFilesTab(qshot.gui.pages.entity_tabs.EntityTab):
+class ProjectFilesTab(tabmodule.EntityTab):
 	_widget_namex = 'ProjectFilesTab'
 
 	def __init__(self, parent, APPX, config_page, _WIDGETNAMEX2='', **swallow):

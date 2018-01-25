@@ -286,7 +286,6 @@ class Details(QtGui.QWidget):
 
 
 	def _build_entity_subpage(self):
-		import qshot.gui.pages.entity_tabs as entity_tabs
 		self._WIDGETNAMEX = 'sdjksjdkjskjdksjjdskdjksj'
 
 		import qshot.entities.shot.page.shot_page as shot_page

@@ -156,14 +156,14 @@ class EntityPage_Gui(object):
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
-		import qshot.gui.pages.entity_tabs as entity_tabs
-		self.sidePanel = entity_tabs.SidebarRight(self.widget, self.app2018,
-		                                          {'config_page':self.config_page,
-		                                           'projectname': self.config_page['projectname'],
-		                                           'page_type': self.config_page['page_type'],
-		                                           'app_id': self.config_global['app_id'],
-		                                           'config_global': self.config_global},
-		                                          HACK_SHIT_daddy_Page = self)
+		module = self._get_module('entity_tabs')
+		self.sidePanel = module.SidebarRight(self.widget, self.app2018,
+		                                     {'config_page':self.config_page,
+		                                      'projectname': self.config_page['projectname'],
+		                                      'page_type': self.config_page['page_type'],
+		                                      'app_id': self.config_global['app_id'],
+		                                      'config_global': self.config_global},
+		                                     HACK_SHIT_daddy_Page = self)
 		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 
@@ -255,7 +255,7 @@ class EntityPage_Gui(object):
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
 
-			module = self._import_module('entity_tabs')
+			module = self._get_module('entity_tabs')
 			sub_tabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
 			                                  HACK_SHIT_daddy_Page = self.page,
 			                                  hideOnTearOff = parent_widget,
@@ -293,7 +293,7 @@ class EntityPage_Gui(object):
 	def _build_sidebar(self):
 		'''Todo: Make this page and project dependent'''
 		self.__log.debug('')
-		module = self._get_module(self.projectname, 'sidebar')
+		module = self._get_module('sidebar')
 		if not module:
 			raise qshot.FUCK_THIS_SHIT('could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
@@ -334,7 +334,7 @@ class EntityPage_Gui(object):
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
 			self.__log.debug('lazy build details tab')
 			tm = ttm()
-			module = self._get_module(self.projectname, 'details')
+			module = self._get_module('details')
 			tab_details = module.DetailsTab(self.widget, self.app2018,
 			                                self.project, self.page)
 			self.mainTabs['entityForm'] = tab_details
@@ -397,7 +397,7 @@ class EntityPage_Gui(object):
 
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__log.debug('')
-		toolbar_module = self._get_module(self.projectname, 'toolbar')
+		toolbar_module = self._get_module('toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget, self.app2018, self.page,
 			                                 page_type = self.page_type,
@@ -457,7 +457,7 @@ class EntityPage_Gui(object):
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):
 		self.__log.debug('Build grids (%s)' % self.parentName2018)
-		module = self._get_module(self.projectname, 'grid', entity_grid)
+		module = self._get_module('grid', entity_grid)
 
 		args = dict(DADDY          = self,
 		            APPX           = self.app2018,
@@ -742,10 +742,7 @@ class EntityPage_Gui(object):
 	def objectName(self):
 		return self.objectName2018
 
-	def _import_module(self, what, default=None):
-		return self._get_module(self.projectname, what, default)
-
-	def _get_module(self, projectname, what, default=None):
+	def _get_module(self, what, default=None):
 		"""
 		Most imports of other modules are done through this method, to make it
 		easy to override what modules should be used for different Page
@@ -764,10 +761,11 @@ class EntityPage_Gui(object):
 		import qshot # wtf
 		modules = self.config_page.classes
 		if what=='entity_tabs':
-			module = qshot._get_page_module(self.page_type, projectname,
+			module = qshot._get_page_module(self.page_type, self.projectname,
 			                                what, default, modules)
 			if not module:
-				import qshot.gui.pages.entity_tabs as module
+				import qshot.gui
+				module = qshot.gui.getTabModule()
 			return module
 
 		if self.page_type=='Shot' and what=='details':
@@ -780,4 +778,4 @@ class EntityPage_Gui(object):
 			print 'WARNING: Capitalized class name'
 			return self.config_page.classes[what.capitalize()]
 
-		return qshot._get_page_module(self.page_type, projectname, what, default)
+		return qshot._get_page_module(self.page_type, self.projectname, what, default)
