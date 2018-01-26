@@ -356,8 +356,11 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	if MAYA:
 		import pymel.all as p
 		sourcefile = p.sceneName()
-		if '/anim/' not in sourcefile:
-			snap.main(sourcefile, dialog=gui, **kwargs)
+		if not sourcefile:
+			return
+		if '/anim/' in sourcefile and not p.optionVar.get('qload_snapshotAnim'):
+			return
+		snap.main(sourcefile, dialog=gui, **kwargs)
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
 
