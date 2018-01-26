@@ -377,6 +377,13 @@ class PageManager(QtGui.QWidget):
 		if processEvents:
 			print 'DEPRECATTED ARGUMENT: processEvents'
 
+##		if page_type=='Note':
+##			# When debugging the note page, destroy the last one that was build
+##			# and build a new one each time
+##			if self.pages['Note']:
+##				self.pages['Note'].widget.deleteLater()
+##				self.pages['Note'] = None
+
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket', 'Candidate'):
 			if not self.pages[page_type]:
 				page = self.add_page(default_projects['NO_PROJECT'], page_type)

@@ -314,37 +314,7 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
 
-##		Form = self
-##		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Minimum)
-##		sizePolicy.setHorizontalStretch(0)
-##		sizePolicy.setVerticalStretch(0)
-##		sizePolicy.setHeightForWidth(Form.sizePolicy().hasHeightForWidth())
-##		Form.setSizePolicy(sizePolicy)
-
-		#self._verticalLayout = QtGui.QVBoxLayout(Form)
-		#self._verticalLayout.setSpacing(0)
-		#self._verticalLayout.setSizeConstraint(QtGui.QLayout.SetMinimumSize)
-		#self._verticalLayout.setMargin(0)
-
-
 		replybox.gui.label.hide()
 		replybox.gui.label_2.hide()
 		replybox.gui.f_note_id.hide()
 		replybox.gui.f_id.hide()
-
-##class StandaloneNewNoteBox(NewNoteBox):
-##	"""New Note box refactor that allows showing the box in other guis -
-##	wiythout depending on ``NoteApp``"""
-##	@property
-##	def shouldEnable(self):
-##		return True
-
-if __name__=='__main__':
-	def subjectEdited(*x):
-		print 'subjectEdited', x
-	def subjectEdited(*x):
-		print 'subjectEdited', x
-	app = QtGui.QApplication([])
-	widget = StandaloneNewNoteBox(None, None, None)
-	widget.show()
-	app.exec_()

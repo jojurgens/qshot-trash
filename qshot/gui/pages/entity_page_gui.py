@@ -179,10 +179,7 @@ class EntityPage_Gui(object):
 		if config.get('has_notes'):
 			# notebranch
 			notewidget = entity_tabs.buildNotePanel(self)
-			if GUI_CONFIG.note_space:
-				notewidget.setContentsMargins(5,0,5,5) # ltrb
-			else:
-				notewidget.setContentsMargins(5,5,5,5) # ltrb
+			notewidget.setContentsMargins(5,0,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.headerWidget)
 			notewidget.setContentsMargins(0,0,10,0)

@@ -106,6 +106,8 @@ class SideBar(sidebar.SideBar):
 
 	def add_items(self):
 		self.__debug2('')
+		def emit(*x):
+			self.sidebar_filters_changed.emit()
 
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)
@@ -116,31 +118,21 @@ class SideBar(sidebar.SideBar):
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(Form)
 		layout.addWidget(Form)
-		self.gui.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
-		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
-		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.getQIcon())
-
-		if config_gui.SCHEME=='motif':
-			for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
-			             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
-			             self.gui.pushButton_type_all, self.gui.pushButton_type_todo,
-			             self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
-				butt.setStyleSheet('')
-
+		self.gui.pushButton_type_todo.setIcon(qicons.qshot.todo.QIcon)
+		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.QIcon)
+		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.QIcon)
 
 		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
 		             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
 		             self.gui.pushButton_type_todo, self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
-			butt.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+			butt.clicked.connect(emit)
 
 		for lineEdit in (self.gui.f_subject, self.gui.f_author, self.gui.f_project,
 		                 self.gui.f_link_code, self.gui.f_step):
-			lineEdit.textEditDone.connect(
-			    lambda x: self.sidebar_filters_changed.emit())
+			lineEdit.textEditDone.connect(emit)
 			if CONFIG.devoptions.TEXT_SEARCH_DELAY:
 				lineEdit.setDelay(1)
-				lineEdit.textEditedDelayed.connect(
-				    lambda x: self.sidebar_filters_changed.emit())
+				lineEdit.textEditedDelayed.connect(emit)
 
 
 	def get_filters(self, caller='?'):

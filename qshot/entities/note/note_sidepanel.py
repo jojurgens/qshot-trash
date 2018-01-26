@@ -4,22 +4,14 @@ from __future__ import print_function
 
 import time, sys, warnings
 from datetime import datetime
-
 import qshot
 from qshot import sdict
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.sql.model import Note
-import qshot.api.note as api_note
 import qshot.config as CONFIG
-import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
-
-from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
-import qshot.icons2 as qicons
-import qshot.qt.qthelpers as qth
 import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
@@ -54,28 +46,25 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)
 		self.name = config_page['name']+'/NoteWidget'
-		self.setObjectName(self.name+'-kwu78')
+		self.setObjectName(self.name+'-6w7')
 
 		self.NoteApp = qshot.connect_to_app(self, MEGA)
-
 		import qshot.entities.note.note_application as note_application
-		isinstance(self.NoteApp, note_application.NoteApplication)
+		assert isinstance(self.NoteApp, note_application.NoteApplication)
 
 		self.DICT = self.__dict__
 		self.widgets = sdict()
 		self.state = ''
-		#self.context.entity = None
 		self.DEMO = DEMO
 		self.config_page = config_page
 
 		self.mainLayout = qvBoxLayout(self, 'mainLayout')
-		#if qgui.note_space:
 		self.setContentsMargins(0,0,0,0)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.mainLayout)
 		self.build()
 
-	def __LOAD(): pass
+	def __LOAD(self): pass
 
 	def loadNotePanel2(self, context):
 		self._log.info('LOAD %s' % context)
@@ -141,19 +130,19 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if self.config_page['page_type']=='Note':
 			QtGui.QMessageBox.critical(self, 'Error',
-						               ('Notes cannot be added from the main Note page, because \n'
-						                'they have to connected to a Shot, Asset, Task etc.\n\n'
-						                'Please go to the page for the item you want to add a Note to,\n'
-						                'and do it there'),
-						               QtGui.QMessageBox.Ok)
+			        ('Notes cannot be added from the main Note page, because \n'
+			         'they have to be connected to a Shot, Asset, Task etc.\n\n'
+			         'Please go to the page for the item you want to add a Note to,\n'
+			         'and do it there'),
+			        QtGui.QMessageBox.Ok)
 			return
 
 		if not self.context.entity:
 			typ = self.config_page['page_type'].lower()
 			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])] # a thing, an otter
 			QtGui.QMessageBox.critical(self, "Nothing selected",
-						               'Please select %s %s before creating a note' % (a_an, typ),
-						               QtGui.QMessageBox.Ok)
+			            'Please select %s %s before creating a note' % (a_an, typ),
+			            QtGui.QMessageBox.Ok)
 			return
 
 		self.headerWidget.titleLabel.setText(
@@ -248,8 +237,8 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.NoteApp.refresh_context()
 ##		self.setBusy(False)
 ##
-##		# todo: What if reloading after closing notes and closed notes aren't
-##		# visible. Select next in list?
+	# todo: What if reloading after closing notes and closed notes aren't visible.
+	# Select next in list?
 
 	def setBusy(self, state):
 		self._log.nag('')
@@ -274,7 +263,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.box._hideAttachmentPreviews()
 		del(self.loadingGrid_blockSignals)
 
-	def __build(): pass
+	def __build(self): pass
 
 	def build(self): # gui
 		self._log.debug('')
@@ -326,6 +315,8 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
 			self.mainLayout.addWidget(self.edit_area)
+			self.GRID.CONTROLLER.gridView.hide()
+			#self.box.gui._mainWidget.hide()
 		else:
 			self.splitter = note_widgets._Splitter(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView
@@ -344,10 +335,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._log.debug('')
 		return self.show_closed_notes_checkBox.isChecked()
 
-	def _build_header(self): # gui
-		self._log.nag('')
-		self.headerWidget = NotePanelHeader(self)
-		self.mainLayout.addWidget(self.headerWidget)
+##	def _build_header(self): # gui
+##		self._log.nag('')
+##		self.headerWidget = NotePanelHeader(self)
+##		self.mainLayout.addWidget(self.headerWidget)
 
 	def _build_grid(self): # gui
 		self._log.debug('')
@@ -395,7 +386,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.form._form.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 		#return noteEditArea
 
-	def __slots(): pass
+	def __slots(self): pass
 
 	def _on_hotkey_pressed(self, hotkey):
 		self._log.debug(hotkey)
@@ -455,7 +446,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			# It was being hidden by showhide_all() when all notes are closed
 			self.show_closed_notes_checkBox.setVisible(True)
 
-	def __state(): pass
+	def __misc(self): pass
 
 	def toggleShowClosedNotes(self, on_off):
 		self._log.nag('')
@@ -578,8 +569,9 @@ class NoteGrid(grid.Grid):
 		pos = v.viewport().mapToGlobal(event.pos())
 		visualRect = self.view2().visualRect(selectedIndexes[0])
 
-		is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
-			                       and event.pos().y() <= visualRect.y() + 20)
+		is_in_upper_part_of_row = (visualRect.y() <= event.pos().y() <= visualRect.y() + 20)
+		#is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
+		#	                       and event.pos().y() <= visualRect.y() + 20)
 		if is_in_upper_part_of_row:
 			clickRight = 47 if v.verticalScrollBar().isVisible() else 27
 			if v.width()-x < clickRight:
