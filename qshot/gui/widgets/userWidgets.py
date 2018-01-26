@@ -5,6 +5,26 @@ from qshot.gui.tagEditor import Editor
 import qshot.entities.user.find as user_find
 
 
+def SgTag_UserWidget(self, layout):
+	import qshot.lib.debug
+	import qshot.qt.tank.tk_framework_qtwidgets.tags_completer as tktag
+
+	class EmailCompleterWidget(tktag.SgTagsEditorWidget):
+		_users = None
+		def enterEvent(self, event):
+			if not self._users:
+				EmailCompleterWidget._users = _fetchUsers()
+				completer = UserCompleter(sorted(self._users.keys()), self)
+				super(EmailCompleterWidget, self).setCompleter(completer)
+			super(EmailCompleterWidget, self).enterEvent(event)
+
+	self.tagWidget = EmailCompleterWidget(self)
+	#completer = QtGui.QCompleter(qshot.lib.debug.ANIMALS, self.tagWidget)
+	#self.tagWidget.setCompleter(completer)
+	self.tagWidget.setFixedHeight(50)
+	layout.addWidget(QtGui.QLabel('Mail Address beta'))
+	layout.addWidget(self.tagWidget)
+
 class UserCompleter(QtGui.QCompleter):
 	def __init__(self, usernames, parent):
 		super(UserCompleter, self).__init__(usernames, parent)
@@ -18,19 +38,7 @@ class UserTagWidget(Editor):
 
 	def enterEvent(self, event):
 		if not self._users:
-			user_cache = user_find.CachedQueries()
-
-			if any(['email_private' not in usr for usr in user_cache.active]):
-				user_cache.clear()
-				user_cache.get_users(extra_columns=['email_private'])
-
-			self._users = {}
-			for usr in user_cache.active:
-				if not usr['email']:
-					usr['email'] = usr['email_private']
-				if usr['email']:
-					self._users[usr['shortname']] = usr
-
+			self._users = _fetchUsers()
 			completer = UserCompleter(sorted(self._users.keys()), self)
 
 			super(Editor, self).setCompleter(completer)
@@ -54,6 +62,22 @@ class UserTagWidget(Editor):
 				else:
 					raise qshot.ArgumentError('Invalid email address: %s' % usr)
 		return users
+
+
+def _fetchUsers():
+	user_cache = user_find.CachedQueries()
+
+	if any(['email_private' not in usr for usr in user_cache.active]):
+		user_cache.clear()
+		user_cache.get_users(extra_columns=['email_private'])
+
+	users = {}
+	for usr in user_cache.active:
+		if not usr['email']:
+			usr['email'] = usr['email_private']
+		if usr['email']:
+			users[usr['shortname']] = usr
+	return users
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

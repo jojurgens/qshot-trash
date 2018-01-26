@@ -923,7 +923,5 @@ def demoWindow():
 	demoWidget.show()
 	qapp.exec_()
 
-
-import qshot.qt.tank.tk_framework_qtwidgets.tags_completer_test as tktag
 if __name__=='__main__':
 	demoWindow()

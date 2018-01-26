@@ -877,6 +877,19 @@ class Emailer(object):
 		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
 		self.gui.button_send_mail.clicked.connect(self.sendMail)
 
+
+		if 'qshot-dev' in __file__:
+			import qshot.gui.widgets.userWidgets as userwidgets
+			self.sgWidget = userwidgets.SgTag_UserWidget(parent, parent.gui.verticalLayout_6)
+##			import qshot.qt.tank.tk_framework_qtwidgets.tags_completer_test as tktag
+##			self.tagWidget = tktag.SgTagsEditorWidget(self)
+##			import qshot.lib.debug
+##			completer = QtGui.QCompleter(qshot.lib.debug.ANIMALS, self.tagWidget)
+##			self.tagWidget.setCompleter(completer)
+##
+##			parent.gui.verticalLayout_6.addWidget('Mail Address beta')
+##			parent.gui.verticalLayout_6.addWidget(self.tagWidget)
+
 	def showMailWidget(self):
 		self.mailWidget.show()
 		self.mailWidget.setEnabled(True)
