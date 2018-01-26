@@ -174,6 +174,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('')
 		self.setObjectName('NoteEditArea')
 
+		import qshot # stupid Python
 		self.NoteApp = qshot.connect_to_app(self, app)
 		import qshot.entities.note.note_application as napp
 		isinstance(self.NoteApp, napp.NoteApplication)
@@ -200,7 +201,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.build()
 		self._emailer = Emailer(self)
 		self._connectSignals()
-
 
 	def _connectSignals(self):
 		gui = self.gui

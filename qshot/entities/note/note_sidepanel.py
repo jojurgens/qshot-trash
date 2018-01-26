@@ -50,7 +50,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.NoteApp = qshot.connect_to_app(self, MEGA)
 		import qshot.entities.note.note_application as note_application
-		assert isinstance(self.NoteApp, note_application.NoteApplication)
+		isinstance(self.NoteApp, note_application.NoteApplication)
 
 		self.DICT = self.__dict__
 		self.widgets = sdict()

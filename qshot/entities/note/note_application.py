@@ -868,7 +868,9 @@ def demoWindow():
 	class NoteDemoWindow(QtGui.QWidget):
 		def __init__(self, parent=None, app=None):
 			super(NoteDemoWindow, self).__init__(parent)
-			self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
+			self.APP = NoteGuiApp(parent_widget=self,
+			                      config_page=config_page,
+			                      projectname='elias')
 			self.addToc()
 			self.noteWidget = self.APP.build(self)
 
@@ -922,5 +924,6 @@ def demoWindow():
 	qapp.exec_()
 
 
+import qshot.qt.tank.tk_framework_qtwidgets.tags_completer_test as tktag
 if __name__=='__main__':
 	demoWindow()
