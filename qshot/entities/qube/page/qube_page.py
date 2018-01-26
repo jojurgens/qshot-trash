@@ -12,7 +12,6 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 import qshot.core
 from qshot.qt import QtGui,QtCore, Qt
 import qshot.gui.pages.entity_page
-import qshot.gui.pages.entity_tabs
 import qshot.entities.qube.page.qube_menu as qube_menu
 #import qshot.entities.qube.page._testdata as _testdata
 

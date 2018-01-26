@@ -31,7 +31,6 @@ import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _loggers._time_load
-crashprint = qshot.crashprint
 
 class LoadObject(object):
 	def __init__(self,
@@ -93,20 +92,16 @@ class LoadManager(object):
 
 	def megaLoad(self, *args, **kwargs):
 		self._loadlog2("%s.megaLoad()" % (self.__class__.__name__))
-		crashprint('tagcrash', "%s.megaLoad(1)" % (self.__class__.__name__))
 		h = self.page.CONTROLLER.VIEW.header()
 		h.setStyleSheet('color:grey')
 		self.setLoadId('main')
-		crashprint('tagcrash', "%s.megaLoad(2)" % (self.__class__.__name__))
 		if not kwargs['load_secret']:
 			raise Exception('raisin')
-		#self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
-		crashprint('tagcrash', "%s.megaLoad(3)" % (self.__class__.__name__))
+		##self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
 
 		# does emitting megaLoad serve any purpose?
 		# not, not at the moment. Its just bumped all the way ip to App
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
-		crashprint('tagcrash', "%s.megaLoad(4)" % (self.__class__.__name__))
 
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
@@ -118,9 +113,7 @@ class LoadManager(object):
 			result = note_page_scratch.loadNotes(widget=None, filters=filters, **kwargs)
 			self.page.GRID.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
-			crashprint('tagcrash', "%s.megaLoad(5)" % (self.__class__.__name__))
 			self.load(MEGALOAD=self.loadId, *args, **kwargs)
-			crashprint('tagcrash', "%s.megaLoad(6)" % (self.__class__.__name__))
 		h.setStyleSheet('')
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
@@ -164,7 +157,6 @@ class LoadManager(object):
 		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
-		crashprint('tagcrash', ""+self.__class__.__name__+".load() done")
 
 	def _doLoadGrid(self, *args, **kwargs):
 		self.page.GRID.LOADER.load17(*args, **kwargs)
@@ -1027,16 +1019,16 @@ class EntityPage(__PageDeprecated):
 				self._internal['is_loading'] = False
 			QtCore.QTimer.singleShot(1000, self_loading_false)
 
-		if self.page_type in ('Take','Version','Movie')\
-		   and not self.sidebar.hasFilters():
-			# suddenly got this bug 2015-02-03
-			self._loadlog('no filters - clear grid')
-			self.clear()
-			return
-		crashprint('tagcrash', '_on_sidebar_filters_changed 1')
-		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+		# 2015-02-03 - avoid loading EVERYTHING when actually
+		# nothing is selected in SideBar. Seems to have been fixed
+		# at some point in the last 3 years, so try to disable this
+		##if self.page_type in ('Take','Version','Movie')\
+		##   and not self.sidebar.hasFilters():
+		##	self._loadlog('no filters - clear grid')
+		##	self.clear()
+		##	return
 
-		crashprint('tagcrash', '_on_sidebar_filters_changed 2')
+		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
 
 		# Clear all panels before loading new stuff
 		if self.GUI.mainTabs.get('entityForm'):
@@ -1045,7 +1037,6 @@ class EntityPage(__PageDeprecated):
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
 			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
-		crashprint('tagcrash', '_on_sidebar_filters_changed 3')
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
@@ -1060,13 +1051,10 @@ class EntityPage(__PageDeprecated):
 			else:
 				self._loadlog('call views clear()')
 				self.GRID.views.clear()
-				crashprint('tagcrash', '_on_sidebar_filters_changed 4')
 		else:
-			crashprint('tagcrash', '_on_sidebar_filters_changed 5')
 			self.loadManager.megaLoad(filters=filters,
 						              caller=caller,
 						              load_secret='e39uirejd')
-			crashprint('tagcrash', '_on_sidebar_filters_changed 6')
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False
@@ -2106,23 +2094,6 @@ class __Wrapper(object):
 				p.appx.gui.registry.subpages[key] = p, self
 			else:
 				p.appx.registry.pages[key] = p, self
-
-def __SidebarRightTabs(*args, **kwargs):
-	#circular import issue
-	"""
-			TAB = SidebarRightTabs(self.widget,
-								   self.object Name()+'/rightSidebar',
-								   paintTearoffButton=False)
-			TAB.setTabPosition(QtGui.QTabWidget.East)
-			TAB.setDocumentMode(GUI_CONFIG.look('documentMode'))
-			TAB.currentChanged.connect(self._onSwitchTabsRight)
-	"""
-
-	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-	class SidebarRightTabs(TearOffableTabWidget):
-		def __init__(self, parent, *args, **kwargs):
-			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
-	return SidebarRightTabs(*args, **kwargs)
 
 
 def __onSwitchTabsRight(self, tabnum):

@@ -450,7 +450,7 @@ class _MainSplitterRight(_Widget):
 
 	def insertTabWidget(self, config, HACK_SHIT_daddy_Page=None,
 	                    tabPosition=QtGui.QTabWidget.North):
-		import qshot.gui.pages.entity_tabs as entity_tabs
+		import qsh2ot.gui.pages.entity_tabs as entity_tabs
 		self.tabWidget = entity_tabs.SidebarRight(self, self.appx, config,
 		                                          HACK_SHIT_daddy_Page)
 		self.tabWidget.setTabPosition(tabPosition)

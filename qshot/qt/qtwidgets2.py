@@ -3,11 +3,20 @@ from qshot.qt import QtGui, QtCore, Qt
 
 
 class Base(object):
-	def __init__(self, parentLayout=None, tip='', signals=None, **kwargs):
+	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, **kwargs):
+		if objectName:
+			assert isinstance(objectName, basestring)
+		if parentLayout:
+			assert isinstance(parentLayout, (QtGui.QWidget,QtGui.QLayout))
+		if tip:
+			assert isinstance(tip, basestring)
+##		assert signals is None
 
 		for a, b in [('objectname','objectName')]:
 			if a in kwargs:
 				raise AttributeError('%s - did you mean %s?' % (a,b))
+
+		# ---------------------------------------------------------------------
 
 		if parentLayout is not None:
 			print 'add widget'
@@ -16,7 +25,6 @@ class Base(object):
 			print 'set tip'
 			self.setToolTip(tip)
 			self.setStatusTip(tip)
-
 
 		if signals:
 			if len(signals)==2 and not isinstance(signals[1], (list, tuple)):
@@ -51,7 +59,15 @@ class Base(object):
 			else:
 				print '%s.%s(%s)' % (self.__class__.__name__, 'set'+K, v)
 
-			func(v)
+			if isinstance(v, (list,tuple)):
+				# Just stupidly attempt to call methods that may or may not take
+				# a single tuple OR a list of ints (or similar) as argument
+				try:
+					func(v)
+				except TypeError:
+					func(*v)
+			else:
+				func(v)
 
 	def __enter__(self):
 		return self
@@ -66,11 +82,15 @@ class Base(object):
 
 
 
-class HBoxLayout(Base, QtGui.QHBoxLayout):
-	pass
+class HBoxLayout(QtGui.QHBoxLayout, Base):
+	def __init__(self, parent=None, objectName='', **kwargs):
+		QtGui.QHBoxLayout.__init__(self, parent)
+		Base.__init__(self, objectName='', **kwargs)
 
-class VBoxLayout(Base, QtGui.QVBoxLayout):
-	pass
+class VBoxLayout(QtGui.QVBoxLayout, Base):
+	def __init__(self, parent=None, objectName='', **kwargs):
+		QtGui.QVBoxLayout.__init__(self, parent)
+		Base.__init__(self, objectName='', **kwargs)
 
 class Widget(Base, QtGui.QWidget):
 	pass

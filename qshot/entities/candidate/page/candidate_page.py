@@ -38,11 +38,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			elif self.widget.DIALOG_HACK=='wrong':
 				pass
 			else:
-				self.main_layoutX = QtGui.QHBoxLayout(self.widget)
+				self.mainLayout = QtGui.QHBoxLayout(self.widget)
 				butt = QtGui.QLabel('shit ass')
 				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\boohoo.jpg")
 				butt.setPixmap(icon)
-				self.main_layoutX.addWidget(butt)
+				self.mainLayout.addWidget(butt)
 				self.PW_FAIL = True
 				return False
 

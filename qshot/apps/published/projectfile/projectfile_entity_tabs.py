@@ -1,16 +1,17 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
-from qshot.gui.pages.entity_tabs import *
-import qshot.gui.pages.entity_tabs as tabs
 import qshot.icons2 as qicons
 import qshot.entities.filestructure.page.filestructure_page as filestructure_page
 from qshot.config import default_projects
 import qshot.lib.spyder.icon_manager as ima
 from qshot.qgrid2.controller import Controller
 
+from qshot.gui import getTabModule
+tabmodule = getTabModule()
 
-class ProjectFile_TabConfig(TabConfig):
+
+class ProjectFile_TabConfig(tabmodule.TabConfig):
 
 	def _tabConfig(self):
 		self.TABS.append([TABNAMES['explore'], self._addExploreTab])
@@ -31,10 +32,10 @@ class ProjectFile_TabConfig(TabConfig):
 		                      ima.icon('database'))
 
 
-EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
+tabmodule.EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
 
 
-class ChildFilesTab(EntityTab):
+class ChildFilesTab(tabmodule.EntityTab):
 	_widget_namex = 'ProjectFile2'
 
 	def __init__(self, parent, APPX, config_page):
@@ -72,7 +73,7 @@ class ChildFilesTab(EntityTab):
 		                                  caller='ChildFilesTab.load')
 
 
-class PublishEventTab(EntityTab):
+class PublishEventTab(tabmodule.EntityTab):
 	_widget_namex = 'PublishEvent'
 
 	def __init__(self, parent, APPX, config_page):
@@ -80,7 +81,7 @@ class PublishEventTab(EntityTab):
 		super(PublishEventTab, self).__init__(parent, APPX, 'PublishEvent', config_page)
 
 
-class LogTab(EntityTab):
+class LogTab(tabmodule.EntityTab):
 	_widget_namex = 'EventLog'
 
 	def __init__(self, parent, APPX, config_page):

@@ -1,7 +1,9 @@
 from qshot.qt import QtGui,QtCore, Qt
 import qshot.gui.pages.entity_page
-import qshot.gui.pages.entity_tabs
 import qshot.entities.render.page.render_menu as render_menu
+
+from qshot.gui import getTabModule
+tabmodule = getTabModule()
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Render'
@@ -51,7 +53,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 
-class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
+class RenderTab(tabmodule.EntityTab):
 	_widget_namex = 'RenderTab'
 
 	def __init__(self, parent, config_page, _WIDGETNAMEX2='', **swallow):

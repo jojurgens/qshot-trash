@@ -15,6 +15,10 @@ import qshot
 from qshot.qt import QtCore, QtGui, isdeleted
 
 Signal = QtCore.Signal
+import qshot.loggers as _loggers
+
+_LOGGING = True
+_CRAZY_LOGGING = False
 
 
 class SplitTabWidget(QtGui.QSplitter):
@@ -40,6 +44,9 @@ class SplitTabWidget(QtGui.QSplitter):
 	_HS_WEST = -6
 	_HS_OUTSIDE = -7
 
+	_log = (_loggers.register_logger('SplitTabWidget')
+		    if _LOGGING else _loggers._fake_logger)
+
 	def __init__(self, parent, objectName='SplitTabWidget'):#jj
 		""" Initialise the instance. """
 		QtGui.QSplitter.__init__(self, parent)#jj
@@ -52,9 +59,9 @@ class SplitTabWidget(QtGui.QSplitter):
 		self._qApp.focusChanged.connect(lambda *x: self._focus_changed(*x))
 
 
-	def removeTabWidgets(self):
+	def removeTabWidgets(self, delete=True):
 		""" Restore the widget to its pristine state. """
-
+		self._log.debug('')
 		w = None
 		for i in range(self.count()):
 			w = self.widget(i)
@@ -74,11 +81,13 @@ class SplitTabWidget(QtGui.QSplitter):
 		""" Returns a Python object containing the saved state of the widget.
 		Widgets are saved only by their object name.
 		"""
+		self._log.debug('')
 		return self._save_qsplitter(self)
 
 	def _save_qsplitter(self, qsplitter):
 		# A splitter state is a tuple of the QSplitter state (as a string) and
 		# the list of child states.
+		#self._log.debug('')
 		sp_ch_states = []
 
 		# Save the children.
@@ -113,6 +122,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		name of the widget that is in the state and needs to be restored.  The
 		callable returns the restored widget.
 		"""
+		self._log.debug('')
 
 		# Ensure we are not restoring to a non-empty widget.
 		assert self.count() == 0
@@ -120,6 +130,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		self._restore_qsplitter(state, factory, self)
 
 	def _restore_qsplitter(self, state, factory, qsplitter):
+		#self._log.debug('')
 		sp_qstate, sp_ch_states = state
 
 		# Go through each child state which will consist of a tuple of two
@@ -160,10 +171,12 @@ class SplitTabWidget(QtGui.QSplitter):
 
 		# Restore the QSplitter state (being careful to get the right
 		# implementation).
-		QtGui.QSplitter.restoreState(qsplitter, sp_qstate)
+		if sp_qstate is not None:
+			QtGui.QSplitter.restoreState(qsplitter, sp_qstate)
 
 	def addTab(self, w, *args):#jj
 		""" Add a new tab to the main tab widget. """
+		self._log.debug('')
 		# jj: make this work same way as equivalent QTabWidget method
 
 		# Find the first tab widget going down the left of the hierarchy.  This
@@ -189,6 +202,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def _close_tab_request(self, w):
 		""" A close button was clicked in one of out _TabWidgets """
+		self._log.debug('')
 
 		self.tab_close_request.emit(w)
 
@@ -196,6 +210,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		""" Make the given widget current. """
 
 		tw, tidx = self._tab_widget(w)
+		self._log.debug(_logTwTidx(tw, tidx))
 
 		if tw is not None:
 			self._set_current_tab(tw, tidx)
@@ -204,6 +219,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		""" Set the active icon on a widget. """
 
 		tw, tidx = self._tab_widget(w)
+		self._log.debug(_logTwTidx(tw, tidx))
 
 		if tw is not None:
 			if icon is None:
@@ -215,6 +231,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		""" Set the tab text color on a particular widget w
 		"""
 		tw, tidx = self._tab_widget(w)
+		self._log.debug(_logTwTidx(tw, tidx))
 
 		if tw is not None:
 			if color is None:
@@ -225,7 +242,8 @@ class SplitTabWidget(QtGui.QSplitter):
 	def setWidgetTitle(self, w, title):
 		""" Set the title for the given widget. """
 
-		tw, idx = self._tab_widget(w)
+		tw, tidx = self._tab_widget(w)
+		self._log.debug(_logTwTidx(tw, tidx))
 
 		if tw is not None:
 			tw.setTabText(idx, title)
@@ -237,8 +255,10 @@ class SplitTabWidget(QtGui.QSplitter):
 			idx = tw.indexOf(w)
 
 			if idx >= 0:
+				self._log.debug(_logTwTidx(tw, idx))
 				return (tw, idx)
 
+		self._log.debug(_logTwTidx(None, None))
 		return (None, None)
 
 	def _set_current_tab(self, tw, tidx):
@@ -249,7 +269,10 @@ class SplitTabWidget(QtGui.QSplitter):
 			return
 
 		if tw is not None:
+			self._log.debug(_logTwTidx(tw, tidx))
 			tw.setCurrentIndex(tidx)
+		elif _LOGGING:
+			self._log.nag(_logTwTidx(tw, tidx))
 
 		# Save the new current widget.
 		self._current_tab_w = tw
@@ -257,6 +280,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def _set_focus(self):
 		""" Set the focus to an appropriate widget in the current tab. """
+		self._log.debug('')
 
 		# Only try and change the focus if the current focus isn't already a
 		# child of the widget.
@@ -290,6 +314,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def _focus_changed(self, old, new):
 		""" Handle a change in focus that affects the current tab. """
+		if _CRAZY_LOGGING: self._log.nag2('')
 
 		# It is possible for the C++ layer of this object to be deleted between
 		# the time when the focus change signal is emitted and time when the
@@ -335,12 +360,15 @@ class SplitTabWidget(QtGui.QSplitter):
 				w = tw.widget(tidx)
 
 				if w is not None and w.isAncestorOf(target):
+					self._log.debug(_logTwTidx(tw, tidx))
 					return (tw, tidx)
 
+		if _CRAZY_LOGGING: self._log.nag('None/None')
 		return (None, None)
 
 	def _move_left(self, tw, tidx):
 		""" Move the current tab to the one logically to the left. """
+		self._log.debug('')
 
 		tidx -= 1
 
@@ -363,6 +391,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def _move_right(self, tw, tidx):
 		""" Move the current tab to the one logically to the right. """
+		self._log.debug('')
 
 		tidx += 1
 
@@ -384,6 +413,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		tw.setFocus()
 
 	def _select(self, pos):
+		if _CRAZY_LOGGING: self._log.nag('')
 		tw, hs, hs_geom = self._hotspot(pos)
 
 		# See if the hotspot has changed.
@@ -406,6 +436,7 @@ class SplitTabWidget(QtGui.QSplitter):
 			self._selected_hotspot = hs
 
 	def _drop(self, pos, stab_w, stab):
+		self._log.debug('')
 		if not hasattr(self, '_rband') \
 		   or self._rband is None:
 			print 'SplitTabWidget drop fail - attr _rband not set'
@@ -530,6 +561,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
 			spl = new_spl
 
+		self._log.debug('%s/%i' % (spl, idx))
 		return (spl, idx)
 
 	def _vertical_split(self, spl, idx, hs):
@@ -559,12 +591,14 @@ class SplitTabWidget(QtGui.QSplitter):
 
 			spl = new_spl
 
+		self._log.debug('%s/%i' % (spl, idx))
 		return (spl, idx)
 
 	def _remove_tab(self, tab_w, tab):
 		""" Remove a tab from a tab widget and return a tuple of the icon,
 		label text and the widget so that it can be recreated.
 		"""
+		self._log.info('_remove_tab tab_w=%s, tab=%s' % (tab_w.objectName(), tab))
 
 		icon = tab_w.tabIcon(tab)
 		text = tab_w.tabText(tab)
@@ -575,6 +609,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		return (icon, text, text_color, w)
 
 	def setTabPosition(self, position):
+		self._log.debug(str(position))
 		import qshot.configg.gui
 		if qshot.configg.gui.SCHEME != 'light':
 			from qshot.configg.colors.dark_stylesheet import DARK_TABS
@@ -770,8 +805,13 @@ class _TabWidget(QtGui.QTabWidget):
 	# The active icon.  It is created when it is first needed.
 	_active_icon = None
 
+	_log = (_loggers.register_logger('_TabWidget')
+		    if _LOGGING else _loggers._fake_logger)
+
 	def __init__(self, root, *args):
 		""" Initialise the instance. """
+		self._log.nag('')
+		assert isinstance(root, SplitTabWidget)
 
 		QtGui.QTabWidget.__init__(self, *args)
 		self.DICT = self.__dict__ # jj
@@ -784,10 +824,11 @@ class _TabWidget(QtGui.QTabWidget):
 
 		self._root = root
 
-		# We explicitly pass the parent to the tab bar ctor to work round a bug
 		# in PyQt v4.2 and earlier.
 		TAB_BAR = _DragableTabBar(self._root, self)
-		TAB_BAR.mouseReleased.connect(lambda x: self._root._onTabMouseClick(x))
+		if hasattr(self._root, '_onTabMouseClick'):
+			# We explicitly pass the parent to the tab bar in order to work round a bug
+			TAB_BAR.mouseReleased.connect(lambda x: self._root._onTabMouseClick(x))
 		self.setTabBar(TAB_BAR)
 
 		self.setTabsClosable(CLOSABLE)
@@ -795,6 +836,7 @@ class _TabWidget(QtGui.QTabWidget):
 
 	def active_icon(self):
 		""" Return the QIcon to be used to indicate an active tab page. """
+		self._log.debug('')
 
 		if _TabWidget._active_icon is None:
 			# The gradient start and stop colours.
@@ -835,6 +877,7 @@ class _TabWidget(QtGui.QTabWidget):
 		""" Delete the tab widget (and any relevant parent splitters) if it is
 		no longer needed.
 		"""
+		self._log.debug('')
 
 		if self.count() == 0:
 			prune = self
@@ -853,6 +896,7 @@ class _TabWidget(QtGui.QTabWidget):
 		""" Reimplemented to update the record of the current tab if it is
 		removed.
 		"""
+		self._log.debug('')
 
 		self._still_needed()
 
@@ -869,9 +913,14 @@ class _DragableTabBar(QtGui.QTabBar):
 	""" The _DragableTabBar class is a QTabBar that can be dragged around. """
 	mouseReleased = QtCore.Signal(object)
 
+	_log = (_loggers.register_logger('_DragableTabBar')
+		    if _LOGGING else _loggers._fake_logger)
+
 	def __init__(self, root, parent):
 		""" Initialise the instance. """
-
+		self._log.nag('')
+		assert isinstance(root, SplitTabWidget)
+		assert isinstance(parent, _TabWidget)
 		QtGui.QTabBar.__init__(self, parent)
 
 		# XXX this requires Qt > 4.5
@@ -891,6 +940,7 @@ class _DragableTabBar(QtGui.QTabBar):
 
 	def keyPressEvent(self, e):
 		""" Reimplemented to handle traversal across different tab widgets. """
+		self._log.debug('')
 
 		if e.key() == QtCore.Qt.Key_Left:
 			self._root._move_left(self.parent(), self.currentIndex())
@@ -901,6 +951,7 @@ class _DragableTabBar(QtGui.QTabBar):
 
 	def mousePressEvent(self, e):
 		""" Reimplemented to handle mouse press events. """
+		self._log.debug('')
 
 		# There is something odd in the focus handling where focus temporarily
 		# moves elsewhere (actually to a View) when switching to a different
@@ -931,6 +982,7 @@ class _DragableTabBar(QtGui.QTabBar):
 
 	def mouseMoveEvent(self, e):
 		""" Reimplemented to handle mouse move events. """
+		if _CRAZY_LOGGING: self._log.nag2('')
 
 		QtGui.QTabBar.mouseMoveEvent(self, e)
 
@@ -949,6 +1001,7 @@ class _DragableTabBar(QtGui.QTabBar):
 
 	def mouseReleaseEvent(self, e):
 		""" Reimplemented to handle mouse release events. """
+		self._log.debug('')
 		#print '_DraggableTabBar.mouseReleaseEvent', e.pos()
 		self.mouseReleased.emit(e.pos())
 		QtGui.QTabBar.mouseReleaseEvent(self, e)
@@ -964,6 +1017,7 @@ class _DragableTabBar(QtGui.QTabBar):
 
 	def _tab_at(self, pos):
 		""" Return the index of the tab at the given point. """
+		self._log.debug('')
 
 		for i in range(self.count()):
 			if self.tabRect(i).contains(pos):
@@ -975,8 +1029,12 @@ class _DragableTabBar(QtGui.QTabBar):
 class _DragState(object):
 	""" The _DragState class handles most of the work when dragging a tab. """
 
+	_log = (_loggers.register_logger('_DragState')
+		    if _LOGGING else _loggers._fake_logger)
+
 	def __init__(self, root, tab_bar, tab, start_pos):
 		""" Initialise the instance. """
+		self._log.debug('')
 
 		self.dragging = False
 
@@ -986,8 +1044,13 @@ class _DragState(object):
 		self._start_pos = QtCore.QPoint(start_pos)
 		self._clone = None
 
+		assert isinstance(root, SplitTabWidget)
+		assert isinstance(tab_bar, _DragableTabBar)
+		assert isinstance(tab, int)
+
 	def start_dragging(self, pos):
 		""" Start dragging a tab. """
+		self._log.nag('')
 
 		if (pos - self._start_pos).manhattanLength() <= QtGui.QApplication.startDragDistance():
 			return
@@ -1028,6 +1091,7 @@ class _DragState(object):
 
 	def drag(self, pos):
 		""" Handle the movement of the cloned tab during dragging. """
+		if _CRAZY_LOGGING: self._log.nag2('')
 		if not self._clone:
 			return
 		self._clone.move(self._tab_bar.mapToGlobal(pos) + self._clone_offset)
@@ -1036,6 +1100,7 @@ class _DragState(object):
 
 	def drop(self, pos):
 		""" Handle the drop of the cloned tab. """
+		self._log.debug('')
 
 		self.drag(pos)
 		self._clone = None
@@ -1045,37 +1110,93 @@ class _DragState(object):
 
 		self.dragging = False
 
+
+def _logTwTidx(tw, tidx):
+	if tw and tidx:
+		return '%s/%i' % (tw.objectName(),tidx)
+	return 'None/None'
+
+
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	viggo = QtGui.QWidget(None)
+
 	main_and_right = QtGui.QHBoxLayout(viggo)
 	viggo.setLayout(main_and_right)
 	#
 	#main_and_right.addWidget(
-	main_and_subtabs = QtGui.QVBoxLayout()
-	main_and_right.addLayout(main_and_subtabs)
-	main = QtGui.QPushButton('MAIN')
-	main.setMinimumHeight(300)
-	main_and_subtabs.addWidget(main)
+	main_and_bottomTabs = QtGui.QVBoxLayout()
+	main_and_right.addLayout(main_and_bottomTabs)
 
-	subtabs = SplitTabWidget(viggo)
-	subtabs.setOrientation(QtCore.Qt.Horizontal)
-	subtabs.addTab(_TabWidget(subtabs),'Assets')
-	subtabs.addTab(_TabWidget(subtabs),'Versions')
-	subtabs.addTab(_TabWidget(subtabs),'Tasks')
-	subtabs.addTab(_TabWidget(subtabs),'Gallery')
-	main_and_subtabs.addWidget(subtabs)
+	saveButton = QtGui.QPushButton('Save')
+	saveButton.setMinimumHeight(150)
+	main_and_bottomTabs.addWidget(saveButton)
 
+	restoreButton = QtGui.QPushButton('restore')
+	restoreButton.setMinimumHeight(150)
+	main_and_bottomTabs.addWidget(restoreButton)
 
-	rightTabs = SplitTabWidget()
+	bottomTabs = SplitTabWidget(viggo, 'bottomTabs')
+	bottomTabs.setOrientation(QtCore.Qt.Horizontal)
+	main_and_bottomTabs.addWidget(bottomTabs)
+
+	rightTabs = SplitTabWidget(viggo, 'RightTabs')
 	main_and_right.addWidget(rightTabs)
 
-	rightTabs.addTab(_TabWidget(rightTabs),'Notes')
-	rightTabs.addTab(_TabWidget(rightTabs),'Details')
-	rightTabs.addTab(_TabWidget(rightTabs),'Movie')
+	# -------------------------------------------------------------------------
+	# Hacky state saving
 
+	def saveState():
+		bottomTabs.STATE = bottomTabs.saveState()
+		rightTabs.STATE = rightTabs.saveState()
+		states = {'bottomTabs': bottomTabs.STATE, 'rightTabs': rightTabs.STATE}
+		import pprint
+		pprint.pprint(states)
+
+	def restoreFactory(name, title):
+		return TABS[title]
+
+	def restoreState():
+		bottomTabs.removeTabWidgets(delete=False)
+		rightTabs.removeTabWidgets(delete=False)
+		bottomTabs.restoreState(bottomTabs.STATE, restoreFactory)
+		rightTabs.restoreState(rightTabs.STATE, restoreFactory)
+
+	saveButton.clicked.connect(saveState)
+	restoreButton.clicked.connect(restoreState)
+
+	# -------------------------------------------------------------------------
+
+	# Create the actual tabs and set up layout
+	TABS = {'Assets':    _TabWidget(bottomTabs),
+	        'Versions':  _TabWidget(bottomTabs),
+	        'Tasks':     _TabWidget(bottomTabs),
+	        'Gallery':   _TabWidget(bottomTabs),
+	        'Notes':     _TabWidget(bottomTabs),
+	        'Details':   _TabWidget(bottomTabs),
+	        'Movie':     _TabWidget(bottomTabs),
+	        'AutoMoved': _TabWidget(bottomTabs)}
+
+
+	state1 = (None, [(0, [(u'', u'Assets'),
+	                      (u'', u'Versions'),
+	                      (u'', u'Tasks'),
+	                      (u'', u'Gallery')])])
+	state2 = (None,[(0, [(u'', u'Notes'),
+	                     (u'', u'Details'),
+	                     (u'', u'AutoMoved'),
+	                     (u'', u'Movie')])])
+
+	bottomTabs.restoreState(state1, restoreFactory)
+	rightTabs.restoreState(state2, restoreFactory)
+	# -------------------------------------------------------------------------
+
+	# Show the widget
+	import qshot.qt.darkscheme as schm
+	schm.applyScheme(viggo)
+	from  qshot.config2.color import BUTTON_CSS
+	saveButton.setStyleSheet(BUTTON_CSS['greyButton2'])
+	restoreButton.setStyleSheet(BUTTON_CSS['greyButton2'])
 	viggo.resize(800, 600)
 	viggo.show()
-
-
 	qapp.exec_()

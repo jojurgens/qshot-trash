@@ -1189,6 +1189,7 @@ def _get__app_from_parent_2_7(widget):
 			raise RuntimeError
 
 def connect_app2018(widget, app=None):
+	isinstance(app, Application)
 	if not app:
 		app = _get__app_from_parent_2_7(widget)
 	app._connected_widgets.append(widget)
