@@ -5,25 +5,49 @@ from qshot.gui.tagEditor import Editor
 import qshot.entities.user.find as user_find
 
 
-def SgTag_UserWidget(self, layout):
-	import qshot.lib.debug
-	import qshot.qt.tank.tk_framework_qtwidgets.tags_completer as tktag
+##def SgTag_UserWidget(parent):
+##	import qshot.lib.debug
 
-	class EmailCompleterWidget(tktag.SgTagsEditorWidget):
-		_users = None
-		def enterEvent(self, event):
-			if not self._users:
-				EmailCompleterWidget._users = _fetchUsers()
-				completer = UserCompleter(sorted(self._users.keys()), self)
-				super(EmailCompleterWidget, self).setCompleter(completer)
-			super(EmailCompleterWidget, self).enterEvent(event)
+class _Base(object):
 
-	self.tagWidget = EmailCompleterWidget(self)
-	#completer = QtGui.QCompleter(qshot.lib.debug.ANIMALS, self.tagWidget)
-	#self.tagWidget.setCompleter(completer)
-	self.tagWidget.setFixedHeight(50)
-	layout.addWidget(QtGui.QLabel('Mail Address beta'))
-	layout.addWidget(self.tagWidget)
+	def getValue(self, error_level='warn'):
+		if hasattr(self, 'get_value'):
+			values = self.get_value()
+		else:
+			values = self.tags()
+		usernames = self.get_value()
+		users = []
+		for usr in values:
+			if usr in self._users:
+				usr = self._users[usr]
+				users.append(usr)
+				print {'id': usr['id'], 'shortname': usr['shortname'], 'email': usr['email']}
+			elif '@' in usr:
+				print usr
+				users.append({'email': usr})
+				#if usr not in self.completer()._users:
+			else:
+				if error_level=='warn':
+					warnings.warn('Invalid email address: %s' % usr)
+				else:
+					raise qshot.ArgumentError('Invalid email address: %s' % usr)
+		return users
+
+	def _fetchUsers(self):
+		user_cache = user_find.CachedQueries()
+
+		if any(['email_private' not in usr for usr in user_cache.active]):
+			user_cache.clear()
+			user_cache.get_users(extra_columns=['email_private'])
+
+		users = {}
+		for usr in user_cache.active:
+			if not usr['email']:
+				usr['email'] = usr['email_private']
+			if usr['email']:
+				users[usr['shortname']] = usr
+		return users
+
 
 class UserCompleter(QtGui.QCompleter):
 	def __init__(self, usernames, parent):
@@ -31,14 +55,35 @@ class UserCompleter(QtGui.QCompleter):
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.popup().setMinimumWidth(150)
 
-class UserTagWidget(Editor):
+def SgTag_UserWidget(*args, **kwargs):
+	"""
+	A tag widget with completer for selecting users. Derrived from Shotgun's
+	`TagsEditorWidget`. You need to comply with the **SHOTGUN PIPELINE TOOLKIT
+	SOURCE CODE LICENSE**, which is why no original Shotgun code is distributed
+	with Qshot. I leave it to you to figure out how to use this widget."""
+	import qshot.qt.tank.tk_framework_qtwidgets.tags_completer as tktag
+	class SgTag_UserWidget(tktag.SgTagsEditorWidget, _Base):
+		_users = None
+		def enterEvent(self, event):
+			if not self._users:
+				SgTag_UserWidget._users = self._fetchUsers()
+				completer = UserCompleter(sorted(self._users.keys()), self)
+				super(SgTag_UserWidget, self).setCompleter(completer)
+			super(SgTag_UserWidget, self).enterEvent(event)
+	return SgTag_UserWidget(*args, **kwargs)
+
+
+class UserTagWidget(Editor, _Base):
+	"""
+	A tag widget with completer for selecting users.
+	Derrived from `projectui.XMultiTagEdit`. No license restrictions."""
 	def __init__(self, parent):
 		super(UserTagWidget, self).__init__(parent)
 		self._users = False
 
 	def enterEvent(self, event):
 		if not self._users:
-			self._users = _fetchUsers()
+			self._users = self._fetchUsers()
 			completer = UserCompleter(sorted(self._users.keys()), self)
 
 			super(Editor, self).setCompleter(completer)
@@ -64,29 +109,38 @@ class UserTagWidget(Editor):
 		return users
 
 
-def _fetchUsers():
-	user_cache = user_find.CachedQueries()
-
-	if any(['email_private' not in usr for usr in user_cache.active]):
-		user_cache.clear()
-		user_cache.get_users(extra_columns=['email_private'])
-
-	users = {}
-	for usr in user_cache.active:
-		if not usr['email']:
-			usr['email'] = usr['email_private']
-		if usr['email']:
-			users[usr['shortname']] = usr
-	return users
 
 if __name__=='__main__':
+	import pprint
+	import qshot.qt.qtwidgets2 as qtw2
 	app = QtGui.QApplication([])
-	mainWidget = QtGui.QWidget()
-	layout = QtGui.QVBoxLayout(mainWidget)
-	tagWidget = UserTagWidget(mainWidget)
-	butt = QtGui.QPushButton('Get Values')
-	butt.clicked.connect(tagWidget.getValue)
-	layout.addWidget(tagWidget)
-	layout.addWidget(butt)
+	def showValues(tagw, textEd):
+		values = pprint.pformat(tagw.getValue())
+		textEd.setPlainText(values)
+
+	with qtw2.Widget(darkScheme=True) as mainWidget:
+		with qtw2.HBoxLayout(mainWidget) as mainLayout:
+			mainWidget.setLayout(mainLayout)
+
+			with qtw2.VBoxLayout(parentLayout=mainLayout) as layout1:
+				tagWidget1 = UserTagWidget(mainWidget)
+				layout1.addWidget(tagWidget1)
+
+				with qtw2.HBoxLayout(parentLayout=layout1) as layout1a:
+					butt1 = QtGui.QPushButton('Get Values 1')
+					textEditor1 = QtGui.QTextEdit()
+					butt1.clicked.connect(lambda: showValues(tagWidget1, textEditor1))
+					layout1a.addWidgets(butt1, textEditor1)
+
+			with qtw2.VBoxLayout(parentLayout=mainLayout) as layout2:
+				tagWidget2 = SgTag_UserWidget(mainWidget)
+				layout2.addWidget(tagWidget2)
+
+				with qtw2.HBoxLayout(parentLayout=layout2) as layout2a:
+					butt2 = QtGui.QPushButton('Get Values 1')
+					textEditor2 = QtGui.QTextEdit()
+					butt2.clicked.connect(lambda: showValues(tagWidget2, textEditor2))
+					layout2a.addWidgets(butt2, textEditor2)
+
 	mainWidget.show()
 	app.exec_()

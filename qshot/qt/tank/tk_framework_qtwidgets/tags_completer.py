@@ -51,25 +51,25 @@ class SgTagsEditorWidget(tags_widget.TagsEditorWidget):
 		return "".join(char_list)
 
 	def focusInEvent(self, event):
-		if self.completer:
+		if getattr(self, 'completer'):
 			self.completer.setWidget(self);
 		QtGui.QTextEdit.focusInEvent(self, event)
 
 	def keyPressEvent(self, event):
 		if event.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
-			self.add_tag(self.get_typed_text())
+			#self.add_tag(self.get_typed_text())
+			text = self.get_typed_text()
 			self.clear_typed_text()
 			event.ignore()
 			return
-
 
 		if self.completer and self.completer.popup().isVisible():
 			if event.key() in (
                 QtCore.Qt.Key_Enter,
                 QtCore.Qt.Key_Return,
-            QtCore.Qt.Key_Escape,
-            QtCore.Qt.Key_Tab,
-            QtCore.Qt.Key_Backtab):
+			    QtCore.Qt.Key_Escape,
+			    QtCore.Qt.Key_Tab,
+			    QtCore.Qt.Key_Backtab):
 				event.ignore()
 				return
 
@@ -77,28 +77,20 @@ class SgTagsEditorWidget(tags_widget.TagsEditorWidget):
 		isShortcut = (event.modifiers() == QtCore.Qt.ControlModifier and
                       event.key() == QtCore.Qt.Key_E)
 
-		if (not self.completer or not isShortcut):
-			QtGui.QTextEdit.keyPressEvent(self, event)
+##		if (not self.completer or not isShortcut):
+		QtGui.QTextEdit.keyPressEvent(self, event)
 
 		## ctrl or shift key on it's own??
 		ctrlOrShift = event.modifiers() in (QtCore.Qt.ControlModifier ,
                                             QtCore.Qt.ShiftModifier)
-		if ctrlOrShift and event.text().isEmpty():
+		if ctrlOrShift and not event.text():
 			# ctrl or shift key on it's own
 			return
-
 
 		hasModifier = ((event.modifiers() != QtCore.Qt.NoModifier) and
                        not ctrlOrShift)
 
 		completionPrefix = self.textUnderCursor()
-		print completionPrefix
-##        print event.text().isEmpty(), event.text(), completionPrefix.length()
-##        print 'hasModifier',hasModifier
-##        print 'event.text().isEmpty()',event.text().isEmpty()
-##        print 'completionPrefix.length()',completionPrefix.length()
-##        print 'eow.contains(event.text().right(1))', eow.contains(event.text().right(1))
-##        print '-'*100
 
 		# not isShortcut
 		if API2:
@@ -126,6 +118,24 @@ class SgTagsEditorWidget(tags_widget.TagsEditorWidget):
 		cr.setWidth(self.completer.popup().sizeHintForColumn(0)
                     + self.completer.popup().verticalScrollBar().sizeHint().width())
 		self.completer.complete(cr) ## popup it up!
+
+##class Completeter(QtGui.QCompleter ):
+##	def splitPath(self, *args):
+##		gakk = super(Completeter, self).splitPath(*args)
+##		print gakk
+##		return ['aard','bea']
+
+
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	widget = QtGui.QLineEdit()
+##
+##	import qshot.lib.debug
+##	completer = QtGui.QCompleter(qshot.lib.debug.ANIMALS, widget)
+##	widget.setCompleter(completer)
+##	widget.show()
+##	app.exec_()
+
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
