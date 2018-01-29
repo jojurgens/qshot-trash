@@ -131,15 +131,29 @@ class StatusApp(_qshot_core.Application):
 					     'change_percent': 0, 'change_frames': 0,
 				         'frames_done': 0, 'shot_count': 0}
 				if work:
-					entry['work_percent']   = work[0]['status_percent_frames']
-					entry['work_shotcount'] = work[0]['status_entity_count']
+					if 'status_percent_frames' in work[0]:
+						entry['work_percent']   = work[0]['status_percent_frames']
+						entry['work_shotcount'] = work[0]['status_entity_count']
+					else:
+						# Fixme @29393: Task steps added or removed after project started,
+						# so steps vary between snapshots
+						entry['work_percent']   = 0
+						entry['work_shotcount'] = 0
 				if done:
 					entry.update({
-					    'done_percent':   round(done[0]['status_percent_frames'],1),
-					    'done_shotcount': done[0]['status_entity_count'],
 					    'change_percent': round(done[0]['change_percent'], 1),
 					    'change_frames':  done[0]['change_frames'],
 					    'frames_done':    done[0]['frames_done']})
+
+					if 'status_percent_frames' in work[0]:
+						entry.update({
+							'done_percent':   round(done[0]['status_percent_frames'],1),
+							'done_shotcount': done[0]['status_entity_count']})
+					else:
+						# Fixme @29393: Task steps added or removed after project started,
+						# so steps vary between snapshots
+						entry.update({'done_percent': 0, 'done_shotcount': 0})
+
 				try:
 					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
 						                                           week['data'].get('total_frames'))
@@ -352,19 +366,25 @@ class Reader(object):
 				     if x.code not in ('animatic','editorial')]
 
 		for stepcode in stepcodes:
-			stepdata = sourcedata['tasks_by_step'][stepcode]
-			# Use project's task status config to decide what to show - not just
-			# those statuses that are set on the tasks. Otherwise, the number
-			# of rows will change whenever one switches betweent snapshots, which
-			# makes the sourcedata harder to read
-			status_config = config_tasks.get_statuses('Task', '',  '')
-			statuscodes = [x.code for x in config_tasks.get_statuses('Task', self._projectname,  stepcode)]
-			statuscodes.extend(['NONE','WORK','DONE'])
-			if stepcode == 'light':
-				statuscodes.insert(-4, 'wish')
+			stepdata = sourcedata['tasks_by_step'].get(stepcode, [])
+			if not stepdata and stepcode=='preview':
+				# Fixme @29393: Task steps added or removed after project started,
+				# so steps vary between snapshots
+				statusdata = {'pissekule':1}
+			else:
+				# Use project's task status config to decide what to show - not just
+				# those statuses that are set on the tasks. Otherwise, the number
+				# of rows will change whenever one switches betweent snapshots, which
+				# makes the sourcedata harder to read
+				status_config = config_tasks.get_statuses('Task', '',  '')
+				statuscodes = [x.code for x in config_tasks.get_statuses('Task', self._projectname,  stepcode)]
+				statuscodes.extend(['NONE','WORK','DONE'])
+				if stepcode == 'light':
+					statuscodes.insert(-4, 'wish')
 
-			statusdata = dict((status, statusdata)
-						      for status, statusdata in stepdata['tasks_by_status'].items())
+				statusdata = dict((status, statusdata)
+				                    for status, statusdata in stepdata['tasks_by_status'].items())
+
 			for st in statusdata.keys():
 				if st not in statuscodes:# and st != 'wish':
 					warnings.warn('Unkown status: %s' % st)
@@ -638,7 +658,14 @@ class Weeks(object):
 			for done in done_statuses:
 				done['weeknum']       = weekdata['weeknum']
 				done['date']          = weekdata['date']
-				done['frames_done']  = done['status_frames']
+
+				if done['_STEP'] == 'preview' and not done.get('status_frames'):
+					# Fixme @29393: Task steps added or removed after project started,
+					# so steps vary between snapshots
+					done['frames_done']  = 0
+				else:
+					done['frames_done']  = done['status_frames']
+
 				by_step.setdefault(done['_STEP'], [])
 				by_step[done['_STEP']].append(done)
 
@@ -664,7 +691,10 @@ class Weeks(object):
 					entry['change_percent2'] = 0
 				else:
 					previous = data[i-1]
-					diff_frames = entry['status_frames'] - previous['status_frames']
+					# Fixme @29393: Task steps added or removed after project started,
+					# so steps vary between snapshots
+					##diff_frames = entry['status_frames'] - previous['status_frames']
+					diff_frames = entry.get('status_frames',0) - previous.get('status_frames',0)
 					entry['change_frames'] = diff_frames
 					entry['change_percent'] = 100 * diff_frames / total_frames
 					entry['change_percent2'] = 100 * diff_frames / total_frames2
