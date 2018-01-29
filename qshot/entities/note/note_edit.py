@@ -891,6 +891,9 @@ class Emailer(object):
 			import qshot.gui.widgets.userWidgets as userwidgets
 			self.sgWidget = userwidgets.SgTag_UserWidget(parent)
 			self.sgWidget.setFixedHeight(50)
+		from widgets.spinner_overlay import Overlay
+		self.overlay = Overlay(self)
+		self.overlay.hide()
 
 			parent.gui.verticalLayout_6.insertWidget(1, self.sgWidget)
 			parent.gui.email_recipients.hide()
@@ -966,16 +969,18 @@ class Emailer(object):
 	def _sendingMail(self, state):
 		self._restoreTimer = \
 		    QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
-		for widget in ('label_email_to', 'email_recipients', 'email_comment',
-				       'button_send_mail'):
-			getattr(self.gui, widget).setDisabled(state)
+##		for widget in ('label_email_to', 'email_recipients', 'email_comment',
+##				       'button_send_mail'):
+##			getattr(self.ui, widget).setDisabled(state)
 
 		if state:
-			self.gui.spinnerWidget.show()
-			self.gui.spinnerWidget.startAnimation()
+			self.overlay.show()
+			#self.ui.spinnerWidget.show()
+			#self.ui.spinnerWidget.startAnimation()
 		else:
-			self.gui.spinnerWidget.hide()
-			self.gui.spinnerWidget.stopAnimation()
+			self.overlay.hide()
+			#self.ui.spinnerWidget.hide()
+			#self.ui.spinnerWidget.stopAnimation()
 
 	def _onMailSent(self):
 		self.mailWidget.hide()
