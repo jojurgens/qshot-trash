@@ -70,9 +70,9 @@ def taskmenu_asset_commands(self, parent_menu=None):
 		assact.create_assetfiles(slef.parent(), slef.selected)
 
 	qth.makeAction(parent_menu,
-               'Create Files && Folders',
-               lambda *x: create_files(self),
-               icon = qicons2.filetypes.folder)
+	               'Create Files && Folders',
+	               lambda *x: create_files(self),
+	               icon = qicons2.filetypes.folder)
 
 
 def assetmenu_file_operations(self):

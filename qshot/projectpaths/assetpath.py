@@ -124,12 +124,15 @@ class _AssetPathBase(Path):
 		kwargs['stepdir'] = ''
 		step = kwargs.get('step')
 		if step:
-			if step in ('fur','hair','cloth','sim','shading'):
-				kwargs['stepdir'] = '/look'
-			elif step=='proxy':
-				kwargs['stepdir'] = '/model'
-			elif step=='skin':
-				kwargs['stepdir'] = '/rig'
+			if kwargs['projectname']=='knutsen': # projet specific config
+				if step in ('fur','hair','cloth','sim','shading'):
+					kwargs['stepdir'] = '/look'
+				elif step=='proxy':
+					kwargs['stepdir'] = '/model'
+				elif step=='skin':
+					kwargs['stepdir'] = '/rig'
+				else:
+					kwargs['stepdir'] = '/'+step
 			else:
 				kwargs['stepdir'] = '/'+step
 
@@ -453,7 +456,8 @@ class AssetStepDir(_AssetPathBase):
 	def default_files(self):
 		files = map(MayaScene, [
 			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
+			#'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)
+		])
 		return self._apply_dict(files)
 
 
@@ -502,13 +506,16 @@ class AssetLook(AssetStepDir):
 
 	def default_files(self):
 		#return self.master, + self.published()
-		files = [
-			AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
-			MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
-			AssetFile('{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
-			AssetFile('{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
-			MayaScene('{root}/look/{code}_materials.mb'.format(**self.__dict__)),
-			AssetFile('{root}/look/{code}_pref.py'.format(**self.__dict__))]
+		if self.projectname == 'knutsen':
+			files = [
+				AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
+				MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
+				AssetFile('{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
+				AssetFile('{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
+				MayaScene('{root}/look/{code}_materials.mb'.format(**self.__dict__)),
+				AssetFile('{root}/look/{code}_pref.py'.format(**self.__dict__))]
+		else:
+			return [MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__))]
 		return self._apply_dict(files)
 
 	def default_dirs(self):

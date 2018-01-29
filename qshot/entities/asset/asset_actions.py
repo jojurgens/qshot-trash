@@ -142,47 +142,30 @@ def openAssetFolders(self, paths=None):
 				f[2].startfile()
 
 
+def executeScriptNode(command):
+	if command=='initialAssetLoad':
+		"""
+		Depending on the pipeline step and project, do various initial setup
+		of virgin Maya scenes - such as referencing the model into look files
+		"""
+		from qload import initial_asset_load
+		initial_asset_load(p.sceneName())
+	elif command=='showQcacheGui':
+		import qcache.ui.log_consol as qui
+		reload(qui)
+		qui.run()
+
+# def create_mayafile(step, projectdir, filepath, assetdata=None):
+def create_assetfiles_folders_2018(step, projectdir, filepaths, assetdata):
+	import qshot.projectpaths.create_files as cr
+	for pth in filepaths:
+		if pth.endswith('.ma'):
+			cr.create_mayafile(step, projectdir, pth, assetdata)
+		else:
+			print pth.create()
+
 def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # move to asset_commands
 	for entry in files_create:
-		print entry.create()
-##		#if row.sourcedata['step'] != 'design':
-##		if force_svn_add \
-##		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-##			svn_add.append(entry)
-
-##	if svn_add:
-##		#if 'XX' in __file__:
-##		rootdir.startfile()
-##		try:
-##			revision = add_to_svn(svn_add)
-##		except ImportError as err:
-##			raise ImportError, ('Failed to load Subversion extension. '
-##			                    'Please add and commit manually'), sys.exc_info()[2]
-##		except Exception as err:
-##			raise type(err), ('Adding files to Subversion failed. '
-##			                  'Please add and commit manually'), sys.exc_info()[2]
-##
-####		else:
-####			import qshot.programs.subversion as qsvn
-####			svnpath = Path(qsvn.__file__).parent / 'svn.py'
-####			#start "" "P:/kongsberg_ics/asset/test/testtt/model"
-####			#C:\qvisten_pipeline\qshot\qshot\programs\subversion\svn.py "Qshot add" P:/kongsberg_ics/asset/test/testtt/model/dev/testtt_model.ma P:/kongsberg_ics/asset/test/testtt/model/testtt_model.mb
-####			#svn = qshot.ROOT +  r"/packages/qsvn/svn.py"
-####			cmd = 'start "" "%s"\n' % rootdir
-####			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-####
-####			try:
-####				clipboard = QtGui.QApplication.clipboard()
-####				clipboard.setText(cmd)
-####			except:
-####				pass
-####
-####			bat = Path().tempfile(suffix='.bat').write(cmd)
-####			print bat
-####			print cmd
-####			bat.startfile()
-##	else:
-##		rootdir.startfile()
 
 
 
@@ -228,8 +211,8 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		return
 
 	try:
-		rootdir = assetpath.assetdir(assetdata['project_id'],
-		                             assetdata['id'], step)
+		step_rootdir = assetpath.assetdir(assetdata['project_id'],
+		                                  assetdata['id'], step)
 	except Exception as err:
 		qshot.lib.debug.show_stacktrace(widget, err)
 
@@ -280,7 +263,10 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		try:
 			if widget:
 				widget.setCursor(Qt.BusyCursor)
-			create_assetfiles_folders(rootdir, files_create)
+			#if assetdata['project']['code'] in  ('kuktoppen','qshot_test_project','pipple'):
+			create_assetfiles_folders_2018(step, assetdata['project']['path_root'], files_create, assetdata)
+			#else:
+			#	create_assetfiles_folders(step_rootdir, files_create)
 		except Exception as err:
 			if widget:
 				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
@@ -322,9 +308,9 @@ def _create_assetfiles_validate(asset, step): # migrate to asset_commands
 ##		return 0, message, ''
 
 	if not asset['type'] and not asset['path_root']:
-			message = ("Asset type has not been set. "
-			           "Can't figure out path to asset folder.")
-			return False, message, 'type'
+		message = ("Asset type has not been set. "
+		           "Can't figure out path to asset folder.")
+		return False, message, 'type'
 
 ##	elif 'subasset' in asset['type'].lower(): # knutsen only
 ##		_show_error(parent, "The selected assets is a SubAssets. "
@@ -481,11 +467,11 @@ def explorer_load(operation, files):
 
 			if operation == 'reference':
 				command = ('file -r -type "{fileType}" -gl '
-					       '-loadReferenceDepth "{loadReferenceDepth}" '
-					       '-mergeNamespacesOnClash false '
-					       '-namespace "{namespace}" '
-					       '-options "{options}" '
-					       '"{path}"').format(**locals())
+				           '-loadReferenceDepth "{loadReferenceDepth}" '
+				           '-mergeNamespacesOnClash false '
+				           '-namespace "{namespace}" '
+				           '-options "{options}" '
+				           '"{path}"').format(**locals())
 			else:
 				import qshot.programs.maya.scene as scene
 				save = scene.savePrompt()
