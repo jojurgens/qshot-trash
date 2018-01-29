@@ -309,9 +309,20 @@ class Reader(object):
 			# deprecate this?
 			self._insert_snapshot_data(data, summary_statuses)
 
+
+	_SNAPSHOT_CACHE = {'data': {},
+	                   'flattened': {}}
 	@timing
-	def load_snapshot(self, snapshot_filename, flatten, summary_statuses):
+	def load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
 		self._log.debug('load_snapshot: %s' % snapshot_filename)
+
+		if use_cache:
+			if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
+				return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
+				        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
+			elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
+				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
+
 		tm = time.time()
 ##		if isinstance(snapshot, int):
 ##			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
@@ -329,10 +340,13 @@ class Reader(object):
 		self._do_combination_statuses(snapshot, summary_statuses)
 		self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
 
+		self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
 		if flatten:
 			tm = time.time()
 			flattened = self.flatten(snapshot)
 			self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
+
+			self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
 			return snapshot, flattened
 		return snapshot
 
