@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>551</width>
-    <height>1010</height>
+    <height>1025</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -49,7 +49,7 @@
            <x>0</x>
            <y>0</y>
            <width>516</width>
-           <height>903</height>
+           <height>918</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="_verticalLayout_7">
@@ -1157,172 +1157,6 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
-           <widget class="QWidget" name="_row7_sendMail" native="true">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>124</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>91</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="verticalLayout_6">
-             <property name="margin">
-              <number>0</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="label_email_to">
-               <property name="minimumSize">
-                <size>
-                 <width>55</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="text">
-                <string>To:</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="UserTagWidget" name="email_recipients">
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>47</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>47</height>
-                </size>
-               </property>
-               <property name="verticalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="horizontalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLineEdit" name="email_comment">
-               <property name="maxLength">
-                <number>80</number>
-               </property>
-               <property name="placeholderText">
-                <string>Short Comment</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QWidget" name="mailButtonsWidget" native="true">
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>35</height>
-                </size>
-               </property>
-               <layout class="QHBoxLayout" name="horizontalLayout_11">
-                <property name="spacing">
-                 <number>0</number>
-                </property>
-                <property name="leftMargin">
-                 <number>0</number>
-                </property>
-                <property name="topMargin">
-                 <number>0</number>
-                </property>
-                <property name="rightMargin">
-                 <number>0</number>
-                </property>
-                <property name="bottomMargin">
-                 <number>6</number>
-                </property>
-                <item>
-                 <spacer name="horizontalSpacer_4">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>266</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-                <item>
-                 <widget class="Busy_Indicator_Widget" name="spinnerWidget" native="true">
-                  <property name="minimumSize">
-                   <size>
-                    <width>20</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>20</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="button_send_mail">
-                  <property name="minimumSize">
-                   <size>
-                    <width>69</width>
-                    <height>27</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>27</height>
-                   </size>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: #4479BA;
-    color:  white;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::disabled {
-    background:  rgb(85,85,85);
-	color:  rgb(125,125,125);
- }</string>
-                  </property>
-                  <property name="text">
-                   <string>Send</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../../../ui/icons/qrc.qrc">
-                    <normaloff>:/misc/mail</normaloff>:/misc/mail</iconset>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
            <widget class="QWidget" name="noteAttachmentsWidget" native="true">
             <property name="minimumSize">
              <size>
@@ -1695,7 +1529,6 @@ border: 1px solid rgb(45,45,45);</string>
          <zorder>verticalSpacer_2</zorder>
          <zorder>verticalSpacer_5</zorder>
          <zorder>verticalSpacer_6</zorder>
-         <zorder>_row7_sendMail</zorder>
         </widget>
        </widget>
       </item>
@@ -1982,17 +1815,6 @@ border: 1px solid rgb(45,45,45);</string>
    <class>EntityCombo</class>
    <extends>QComboBox</extends>
    <header location="global">qshot.gui.widgets</header>
-  </customwidget>
-  <customwidget>
-   <class>UserTagWidget</class>
-   <extends>QListWidget</extends>
-   <header>qshot.gui.widgets.userWidgets</header>
-  </customwidget>
-  <customwidget>
-   <class>Busy_Indicator_Widget</class>
-   <extends>QWidget</extends>
-   <header>qshot.qt.widgets.busySpinner</header>
-   <container>1</container>
   </customwidget>
   <customwidget>
    <class>_NoteButton</class>

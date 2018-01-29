@@ -199,9 +199,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.DICT = self.__dict__
 
 		self.build()
-		self._emailer = Emailer(self)
 		self._connectSignals()
-		self.gui._row7_sendMail.setMinimumHeight(150)
 
 	def _connectSignals(self):
 		gui = self.gui
@@ -303,6 +301,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			_debugWidget(self, self.NoteApp)
 		else:
 			gui.scrollArea.hide() # debug box
+
+		# ---------------------------------------------------------------------
+
+		# Email Widget
+		self.emailForm = EmailForm(self, self.NoteApp)
+		lay = self.gui._scrollAreaWidgetContents.layout()
+		lay.insertWidget(8, self.emailForm)
+		self.emailForm.hide()
+
+		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
+		self.gui.button_show_mail.clicked.connect(self.emailForm.showMailWidget)
+
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
@@ -583,7 +593,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			qth.setValue(self.gui.f_task_id, '', blockSignals=True)
 			self.set_create_note_mode('no_entity', 'NoteEditArea.clearNoteEdit 1')
 		self.load_replies([])
-		self._emailer.clear()
+		self.emailForm.clear()
 
 	def __create(): pass
 
@@ -866,44 +876,38 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 SG_TAG_WIDGET = True
-class Emailer(object):
-	def __init__(self, parent):
-		self.parent = parent
-		# Lazy ass hack - email widgets are part of the main gui, clean up later (2018-01-29)
-		self.gui = parent.gui
-		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
-		self.mailWidget = self.gui._row7_sendMail
+class EmailForm(QtGui.QWidget):
 	sig2018_sendMail = QtCore.Signal(dict) # @093 Signals to App experiment
 
-		self.mailWidget.hide()
-		self.gui.spinnerWidget.hide()
 	def __init__(self, parent, noteApp2018):
 		super(EmailForm, self).__init__(parent)
 		self.noteApp2018 = qshot.connect_app2018(
 		    self, noteApp2018, signals=[['sign2018_send_note_mail',
 		                                 self.sig2018_sendMail]])
 
-		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
-		self.gui.button_send_mail.clicked.connect(self.sendMail)
+		import qshot.entities.note.ui.mailwidget_ui as ui
+		self.ui = ui.Ui_Form()
+		self.ui.setupUi(self)
+		self.ui.button_send_mail.clicked.connect(self.sendMail)
+		self.ui.spinnerWidget.hide()
 
-		if SG_TAG_WIDGET:
-			# Use new Shotgun tag widget, instead of the buggy old ProjexUi one
-			import qshot.gui.widgets.userWidgets as userwidgets
-			self.sgWidget = userwidgets.SgTag_UserWidget(parent)
-			self.sgWidget.setFixedHeight(50)
 		from widgets.spinner_overlay import Overlay
 		self.overlay = Overlay(self)
 		self.overlay.hide()
 
-			parent.gui.verticalLayout_6.insertWidget(1, self.sgWidget)
-			parent.gui.email_recipients.hide()
+	def resizeEvent(self, event):
+		self.overlay.resize(event.size())
+		event.accept()
+
+	def currentNoteId(self):
+		return self.noteApp2018.context.current_note['id']
 
 	def showMailWidget(self):
-		self.mailWidget.show()
-		self.mailWidget.setEnabled(True)
+		self.show()
+		self.setEnabled(True)
 
 		from qshot.api._base import resolve_one_entity
-		note = resolve_one_entity('Note', self.parent._note_values)
+		note = resolve_one_entity('Note', self.currentNoteId())
 		recipients = {}
 		for t in note.tasks:
 			recipients.update(dict((usr.id,usr) for usr in t.users))
@@ -915,32 +919,27 @@ class Emailer(object):
 			names.append(qshot.LoggedInUser.user.shortname)
 
 		if SG_TAG_WIDGET:
-			[self.sgWidget.add_tag(x) for x in names]
+			[self.ui.email_recipients.add_tag(x) for x in names]
 		else:
-			self.gui.email_recipients.setValue(names)
+			self.ui.email_recipients.setValue(names)
 
 	def sendMail(self):
 		"""
-		Send a mail to given recipients containing the current note's contents, and
-		(optionally) and extra `comment`.
+		Send a mail to given recipients containing the current note's contents,
+		and (optionally) an extra `comment`.
 
 		A similar method exists on the Note App, but this adds additional gui
-		feedback, and uses QThread to avoid gui hangs, and success and error
+		feedback, and uses QThread to avoid gui hangs - plus success and error
 		callbacks."""
 		try:
-			if SG_TAG_WIDGET:
-				recipients = self.sgWidget.getValue()
-			else:
-				recipients = self.gui.email_recipients.getValue(error_level='critical')
+			recipients = self.ui.email_recipients.getValue(error_level='critical')
 		except Exception as err:
-			QtGui.QMessageBox.warning(self.parent,
-				                       'Error', err.message,
-			                           QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(self, 'Error', err.message,
+			                          QtGui.QMessageBox.Ok)
 			return
 
 		if not recipients: # merge to notes
-			QtGui.QMessageBox.critical(self.parent,
-				                       'Error', 'Please add recipients',
+			QtGui.QMessageBox.critical(self, 'Error', 'Please add recipients',
 				                       QtGui.QMessageBox.Ok)
 			return
 
@@ -958,13 +957,8 @@ class Emailer(object):
 		thread = mail.send_note_mail(**args)
 		self.noteApp2018._threads.append(weakref.proxy(thread))
 
-		comment = self.gui.email_comment.text()
-
-	@property
-	def current_note(self):
-		assert self.parent._note_values['id'] \
-		       == self.parent.NoteApp.context.current_note['id']
-		return self.parent.NoteApp.context.current_note
+		# @093 Signals to App experiment
+		self.sig2018_sendMail.emit(args)
 
 	def _sendingMail(self, state):
 		self._restoreTimer = \
@@ -983,10 +977,11 @@ class Emailer(object):
 			#self.ui.spinnerWidget.stopAnimation()
 
 	def _onMailSent(self):
-		self.mailWidget.hide()
-		self.daddy.newNoteBox.f_subject.setFocus()
-		self.gui.email_comment.setText('')
+		self.hide()
+		#self.parent().newNoteBox.f_subject.setFocus()
+		self.ui.email_comment.setText('')
 		self._sendingMail(False)
+		self.hide()
 
 	def _onMailSendError(self, error): # merge to notes
 		self._sendingMail(False)
@@ -994,10 +989,8 @@ class Emailer(object):
 		                           QtGui.QMessageBox.Ok)
 
 	def clear(self):
-		if SG_TAG_WIDGET:
-			recipients = self.sgWidget.clear()
-		self.gui.email_comment.setText('')
-		self.mailWidget.hide()
+		recipients = self.ui.email_recipients.clear()
+		self.ui.email_comment.setText('')
 
 
 def _debugWidget(parent, app):
@@ -1035,3 +1028,9 @@ def _debugWidget(parent, app):
 		                          QtGui.QSizePolicy.Minimum))
 
 	lay.addWidget(parent.gui.combo_state)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	mail = EmailForm(None)
+	mail.show()
+	app.exec_()
