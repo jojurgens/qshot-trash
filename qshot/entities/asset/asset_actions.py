@@ -1,5 +1,7 @@
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
+Question, Yes, No = QtGui.QMessageBox.question, QtGui.QMessageBox.Yes, QtGui.QMessageBox.No
+Critical = QtGui.QMessageBox.critical
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 from qshot import Path
@@ -23,12 +25,12 @@ from qshot.qt import QtGui
 		if asspath.exists():
 			asspath.startfile()
 		else:
-			reply = QtGui.QMessageBox.question(self.parent(),
+			reply = Question(self.parent(),
 			            'Error' + ['',' tw72'][CONFIG.LOCATE],
 			            'No folder found. Do you want to create %s now?' % asspath,
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.Yes:
+			            Yes | No,
+			            No)
+			if reply==Yes:
 				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
 """
 
@@ -66,9 +68,8 @@ def get_assetpath(SELF, selectedRows=None):
 	selectedRows = selectedRows or SELF.selected
 
 	if len(selectedRows) > 1:
-		QtGui.QMessageBox.critical(SELF, 'Error',
-	                           'Please select only one row',
-	                           QtGui.QMessageBox.Ok, )
+		Critical(SELF, 'Error', 'Please select only one row',
+		         QtGui.QMessageBox.Ok, )
 		return None, None, None, None
 
 	asset = selectedRows[0].sourcedata
@@ -101,12 +102,10 @@ def openAssetFolders(self, paths=None):
 	paths = getAssetPath2(self)
 
 	if len(paths)>10:
-		reply = QtGui.QMessageBox.question(self.parent(),
-			            'That\'s a lot',
-			            'Are you sure you want to open %i folders?' % len(paths),
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.Yes)
-		if reply == QtGui.QMessageBox.No:
+		reply = Question(self.parent(), 'That\'s a lot',
+		                 'Are you sure you want to open %i folders?' % len(paths),
+		                 Yes | No, Yes)
+		if reply == No:
 			return
 
 	missing = []
@@ -124,19 +123,17 @@ def openAssetFolders(self, paths=None):
 	if missing:
 		message = {
 		    'missing_str': '\n'.join([miss[2] for miss in missing]),
-		    'message':     ('Some folders could not be found:' if exists\
-		                    else 'No folder found:'),
+		    'message':     ('Some folders could not be found:'
+		                    if exists else 'No folder found:'),
 		    's':           ['','s'][len(missing)>1],
 		    'it_them':     ['it','them'][len(missing)>1]}
 		message_str = ('{message}:\n{missing_str}\n\n'
-		           'Do you want to create {it_them} now?').format(**message)
+		               'Do you want to create {it_them} now?').format(**message)
 		#if len(missing) == 1:
-		reply = QtGui.QMessageBox.question(self,
-	                'Error' + ['',' tw72'][CONFIG.LOCATE],  message_str,
-	                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                QtGui.QMessageBox.Yes)
+		reply = Question(self, 'Error' + ['',' tw72'][CONFIG.LOCATE],  message_str,
+		                 Yes | No, Yes)
 
-		if reply==QtGui.QMessageBox.Yes:
+		if reply==Yes:
 			for f in missing:
 				f[2].mkdir()
 				f[2].startfile()
@@ -182,7 +179,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:
-		#_show_error(widget, 'Please only select only one row')
+		#Critical(widget, 'Error', 'Please only select only one row')
 		for row in rows:
 			create_assetfiles(widget, [row], create_rootdir=create_rootdir,
 			                  error_callback=error_callback)
@@ -206,8 +203,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
 		except:
 			pass
-		QtGui.QMessageBox.critical(widget, 'Error', message,
-		                           QtGui.QMessageBox.Ok)
+		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
 	try:
@@ -221,15 +217,15 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	# --------------------------------------------------------------------------
 	# Error warning, return
 	if not files_create and not files_exist:
-		_show_error(widget, ('Couldn\'t figure out what needs to be created. '
-		                     'Please complain to Jo', error_callback))
+		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
+		                           'Please complain to Jo', error_callback))
 		return
 
 	# All files exist, return
 	if not files_create:
 		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
 		if widget:
-			_show_warning(widget, message, error_callback)
+			QtGui.QMessageBox.warning(widget, 'Warning', message, error_callback)
 		else:
 			print(message)
 		return
@@ -238,24 +234,24 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	if task:
 		if task['status'] in ('',None,'wtg'):
 			message += ('<font color=yellow>The selected task has not started yet. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font>')
+			            'Please double check that you\'ve selected the '
+			            'right asset and step.</font>')
 		elif task['status'] == ('omt'):
 			message += ('<font color=yellow>The selected task is set to Omit. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font>')
+			            'Please double check that you\'ve selected the '
+			            'right asset and step.</font>')
 
 	space = 6
 	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
 	            '<br><br>'
 	            '<font color="white">'+(' '*space)) % assetdata['code']
-	message += ('<br>'+' '*space).join(sorted(files_create))
+	filenames = [x.replace('\\','/') for x in files_create]
+	message += ('<br>'+' '*space).join(sorted(filenames))
 
 	if widget:
-		reply = QtGui.QMessageBox.question(widget,
-                        'Create Files & Folders',  message,
-	                    QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-                        QtGui.QMessageBox.Ok)
+		reply = Question(widget, 'Create Files & Folders',  message,
+		                 QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+		                 QtGui.QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	error = None
@@ -313,7 +309,7 @@ def _create_assetfiles_validate(asset, step): # migrate to asset_commands
 		return False, message, 'type'
 
 ##	elif 'subasset' in asset['type'].lower(): # knutsen only
-##		_show_error(parent, "The selected assets is a SubAssets. "
+##		Critical(parent, 'Error', "The selected assets is a SubAssets. "
 ##		     "These do not have their own files; they are simply part of the "
 ##		     "main asset. Please only select real assets")
 ##
@@ -338,8 +334,8 @@ def _create_assetfiles_validate(asset, step): # migrate to asset_commands
 
 	if step == 'proxy':
 		message = ("The Proxy step is simply the first "
-				   "part of the model workflow, so there are no separate proxy files. "
-				   "Create files on the Model step if they don't exist.")
+		           "part of the model workflow, so there are no separate proxy files. "
+		           "Create files on the Model step if they don't exist.")
 		return False, message, 'task:proxy'
 
 	if step == 'sim':
@@ -357,12 +353,11 @@ def _explorerInsideMaya_open_Command(self, fnames):
 
 	if fnames[0].endswith('.mb'):
 		from qshot.qt import QtGui
-		question = QtGui.QMessageBox.question(self,
-                        'Load Maya File' + ['','2323d'][CONFIG.LOCATE],
-				        'Maya MB files should never be altered. Do you want to reference it into the current scene instead?',
-		                QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-		                QtGui.QMessageBox.Yes)
-		if question==QtGui.QMessageBox.Yes:
+		question = Question(self, 'Load Maya File' + ['','2323d'][CONFIG.LOCATE],
+		                    ('Maya MB files should never be altered.'
+		                     'Do you want to reference it into the current scene instead?'),
+		                    No | Yes, Yes)
+		if question==Yes:
 			explorer_load('reference', fnames)
 		else:
 			print 'Suit yourself'
@@ -401,10 +396,9 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 		if not isinstance(masterfile, basestring):
 			print masterfile # https://rollbar.com/Svinehuset/Qshot/items/1855/
 		if not masterfile.exists():
-			QtGui.QMessageBox.critical(self.parent(),
-			                'Error' + ['',' d231'][CONFIG.LOCATE],
-			                "The default dev file - %s - could not be found"%masterfile,
-			        QtGui.QMessageBox.Ok)
+			Critical(self.parent(), 'Error' + ['',' d231'][CONFIG.LOCATE],
+			         "The default dev file - %s - could not be found"%masterfile,
+			         QtGui.QMessageBox.Ok)
 		else:
 
 ##			QtGui.QMessageBox.information(self.parent(), 'Fuck Yeah',
@@ -419,9 +413,9 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 	elif operation == 'reference':
 		publishfile = asspath.published
 		if not publishfile.exists():
-			QtGui.QMessageBox.critical(self.parent(), 'Error',
-			            "The default published file - %s - could not be found",
-			            QtGui.QMessageBox.Ok)
+			Critical(self.parent(), 'Error',
+			         "The default published file - %s - could not be found",
+			         QtGui.QMessageBox.Ok)
 		else:
 ##			QtGui.QMessageBox.information(self.parent(),
 ##			                              'Fuck Yeah', publishfile,
@@ -434,10 +428,9 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 		elif asspath.exists():
 			asspath.startfile()
 		else:
-			QtGui.QMessageBox.critical(self.parent(),
-			                           'Error' + ['',' 22op'][CONFIG.LOCATE],
-			                           'No folder found:\n%s' % asspath,
-			                           QtGui.QMessageBox.Ok)
+			Critical(self.parent(), 'Error' + ['',' 22op'][CONFIG.LOCATE],
+			         'No folder found:\n%s' % asspath,
+			         QtGui.QMessageBox.Ok)
 
 
 
@@ -487,12 +480,3 @@ def explorer_load(operation, files):
 			print 'Qshot referenced %s' % path
 			print command
 			print '-' * 80
-
-
-
-
-def _show_error(parent, text, callback=None):
-	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
-
-def _show_warning(parent, text, callback=None):
-	QtGui.QMessageBox.warning(parent, 'Warning', text, QtGui.QMessageBox.Ok)
