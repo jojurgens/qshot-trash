@@ -33,6 +33,12 @@ if 1:
 		else:
 			panel.setEnabled(True)
 
+		if state=='email':
+			self.emailForm.showMailWidget()
+			return
+		elif self.emailForm.isVisible():
+			self.emailForm.hide()
+
 		# validate state and set combo
 		if isinstance(state, bool):
 			raise TypeError('state')

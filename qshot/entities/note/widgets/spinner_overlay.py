@@ -38,9 +38,9 @@ class Overlay(QWidget):
     def timerEvent(self, event):
         self.counter += 1
         self.update()
-        if self.counter == 60:
-            self.killTimer(self.timer)
-            self.hide()
+##        if self.counter == 1000:
+##            self.killTimer(self.timer)
+##            self.hide()
 
 
 class MainWindow(QMainWindow):

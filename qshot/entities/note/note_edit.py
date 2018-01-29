@@ -308,11 +308,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Email Widget
 		self.emailForm = emailwidget.EmailForm(self, self.NoteApp)
 		lay = self.gui._scrollAreaWidgetContents.layout()
-		lay.insertWidget(8, self.emailForm)
+		lay.insertWidget(7, self.emailForm)
 		self.emailForm.hide()
 
 		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
-		self.gui.button_show_mail.clicked.connect(self.emailForm.showMailWidget)
+		self.gui.button_show_mail.clicked.connect(
+		    lambda: self.set_create_note_mode('email'))
 
 
 

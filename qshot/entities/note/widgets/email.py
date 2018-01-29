@@ -4,6 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 SG_TAG_WIDGET = True
 class EmailForm(QtGui.QWidget):
 	sig2018_sendMail = QtCore.Signal(dict) # @093 Signals to App experiment
+	sentMail = QtCore.Signal()
 
 	def __init__(self, parent, noteApp2018):
 		super(EmailForm, self).__init__(parent)
@@ -69,15 +70,15 @@ class EmailForm(QtGui.QWidget):
 				                       QtGui.QMessageBox.Ok)
 			return
 
-		self._sendingMail(True)
-		recipients = [{'email':'jo@qvisten.no'},
-		              {'email':'jojurgens@gmail.com'}]
+		self.setSendingMailState(True)
+		##recipients = [{'email':'jo@qvisten.no'},
+		##              {'email':'jojurgens@gmail.com'}]
 
 		args = {'note_id': self.currentNoteId(),
 		        'recipients': recipients,
 		        'comment': self.ui.email_comment.text(),
 		        'qt_widget': self,
-		        'callback': self._onMailSent,
+		        'callback': lambda: self.setSendingMailState(False),
 		        'error_callback': self._onMailSendError}
 		import qshot.api.mail as mail
 		thread = mail.send_note_mail(**args)
@@ -86,31 +87,28 @@ class EmailForm(QtGui.QWidget):
 		# @093 Signals to App experiment
 		self.sig2018_sendMail.emit(args)
 
-	def _sendingMail(self, state):
-		self._restoreTimer = \
-		    QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
-##		for widget in ('label_email_to', 'email_recipients', 'email_comment',
-##				       'button_send_mail'):
-##			getattr(self.ui, widget).setDisabled(state)
+
+	def setSendingMailState(self, state):
+##		self._restoreTimer = \
+##		    QtCore.QTimer.singleShot(10000, lambda: self.setSendingMailState(False))
+####		for widget in ('label_email_to', 'email_recipients', 'email_comment',
+####				       'button_send_mail'):
+####			getattr(self.ui, widget).setDisabled(state)
 
 		if state:
 			self.overlay.show()
 			#self.ui.spinnerWidget.show()
 			#self.ui.spinnerWidget.startAnimation()
 		else:
+			self.hide()
 			self.overlay.hide()
+			self.overlay.killTimer(self.overlay.timer)
+			self.ui.email_comment.setText('')
 			#self.ui.spinnerWidget.hide()
 			#self.ui.spinnerWidget.stopAnimation()
 
-	def _onMailSent(self):
-		self.hide()
-		#self.parent().newNoteBox.f_subject.setFocus()
-		self.ui.email_comment.setText('')
-		self._sendingMail(False)
-		self.hide()
-
 	def _onMailSendError(self, error): # merge to notes
-		self._sendingMail(False)
+		self.setSendingMailState(False)
 		QtGui.QMessageBox.critical(self.parent, 'Error', repr(error),
 		                           QtGui.QMessageBox.Ok)
 
