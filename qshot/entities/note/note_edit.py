@@ -873,9 +873,15 @@ class Emailer(object):
 		self.gui = parent.gui
 		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
 		self.mailWidget = self.gui._row7_sendMail
+	sig2018_sendMail = QtCore.Signal(dict) # @093 Signals to App experiment
 
 		self.mailWidget.hide()
 		self.gui.spinnerWidget.hide()
+	def __init__(self, parent, noteApp2018):
+		super(EmailForm, self).__init__(parent)
+		self.noteApp2018 = qshot.connect_app2018(
+		    self, noteApp2018, signals=[['sign2018_send_note_mail',
+		                                 self.sig2018_sendMail]])
 
 		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
 		self.gui.button_send_mail.clicked.connect(self.sendMail)
@@ -938,14 +944,16 @@ class Emailer(object):
 		self._sendingMail(True)
 		recipients = [{'email':'jo@qvisten.no'},
 		              {'email':'jojurgens@gmail.com'}]
+
+		args = {'note_id': self.currentNoteId(),
+		        'recipients': recipients,
+		        'comment': self.ui.email_comment.text(),
+		        'qt_widget': self,
+		        'callback': self._onMailSent,
+		        'error_callback': self._onMailSendError}
 		import qshot.api.mail as mail
-		thread = mail.send_note_mail(self.current_note,
-		                             recipients,
-		                             comment = self.gui.email_comment.text(),
-		                             qt_widget = self.parent,
-		                             callback = self._onMailSent,
-		                             error_callback = self._onMailSendError)
-		self.parent.NoteApp._threads.append(weakref.proxy(thread))
+		thread = mail.send_note_mail(**args)
+		self.noteApp2018._threads.append(weakref.proxy(thread))
 
 		comment = self.gui.email_comment.text()
 
