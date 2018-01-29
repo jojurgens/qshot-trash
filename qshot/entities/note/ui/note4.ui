@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>561</width>
-    <height>1012</height>
+    <width>551</width>
+    <height>1010</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -48,8 +48,8 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>526</width>
-           <height>905</height>
+           <width>516</width>
+           <height>903</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="_verticalLayout_7">
@@ -93,7 +93,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>517</width>
+               <width>507</width>
                <height>20</height>
               </rect>
              </property>
@@ -1157,34 +1157,6 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
-           <widget class="QWidget" name="noteAttachmentsWidget" native="true">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">border: solid 1px red</string>
-            </property>
-            <layout class="QVBoxLayout" name="_verticalLayout_2">
-             <property name="margin">
-              <number>0</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="noteAttachmentsWidget_placeholder">
-               <property name="styleSheet">
-                <string notr="true">border: 1px solid transparent;background-color:yellow</string>
-               </property>
-               <property name="text">
-                <string>noteAttachmentsWidget</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
            <widget class="QWidget" name="_row7_sendMail" native="true">
             <property name="minimumSize">
              <size>
@@ -1307,7 +1279,7 @@ QPushButton::menu-indicator {
                  <widget class="QPushButton" name="button_send_mail">
                   <property name="minimumSize">
                    <size>
-                    <width>53</width>
+                    <width>69</width>
                     <height>27</height>
                    </size>
                   </property>
@@ -1338,9 +1310,41 @@ QPushButton::disabled {
                   <property name="text">
                    <string>Send</string>
                   </property>
+                  <property name="icon">
+                   <iconset resource="../../../ui/icons/qrc.qrc">
+                    <normaloff>:/misc/mail</normaloff>:/misc/mail</iconset>
+                  </property>
                  </widget>
                 </item>
                </layout>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QWidget" name="noteAttachmentsWidget" native="true">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border: solid 1px red</string>
+            </property>
+            <layout class="QVBoxLayout" name="_verticalLayout_2">
+             <property name="margin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="noteAttachmentsWidget_placeholder">
+               <property name="styleSheet">
+                <string notr="true">border: 1px solid transparent;background-color:yellow</string>
+               </property>
+               <property name="text">
+                <string>noteAttachmentsWidget</string>
+               </property>
               </widget>
              </item>
             </layout>
@@ -1685,13 +1689,13 @@ border: 1px solid rgb(45,45,45);</string>
          <zorder>_row4_noteContent</zorder>
          <zorder>_row5_saveCancel_editNote</zorder>
          <zorder>_row6_toolsEditClose</zorder>
-         <zorder>_row7_sendMail</zorder>
          <zorder>widget</zorder>
          <zorder>noteAttachmentsWidget</zorder>
          <zorder>verticalSpacer_4</zorder>
          <zorder>verticalSpacer_2</zorder>
          <zorder>verticalSpacer_5</zorder>
          <zorder>verticalSpacer_6</zorder>
+         <zorder>_row7_sendMail</zorder>
         </widget>
        </widget>
       </item>
@@ -1740,7 +1744,7 @@ border: 1px solid rgb(45,45,45);</string>
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>561</width>
+        <width>551</width>
         <height>85</height>
        </rect>
       </property>

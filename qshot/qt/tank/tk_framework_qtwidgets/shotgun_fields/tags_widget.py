@@ -9,6 +9,7 @@
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
 from sgtk.platform.qt import QtCore, QtGui
+import qshot.ui.icons_gui.gui_qrc
 
 from .bubble_widget import BubbleEditWidget, BubbleWidget
 from .label_base_widget import ElidedLabelBaseWidget
@@ -31,9 +32,14 @@ class TagsWidget(ElidedLabelBaseWidget):
         """
         tag_strings = []
         for tag in value:
+##            tag_strings.append(
+##                "<img src='%s'>&nbsp;%s" % (
+##                    ":/qtwidgets-shotgun-fields/tag.png", tag
+##                )
+##            )
             tag_strings.append(
                 "<img src='%s'>&nbsp;%s" % (
-                    ":/qtwidgets-shotgun-fields/tag.png", tag
+                    ":/misc/mail", tag
                 )
             )
 
@@ -81,7 +87,7 @@ class TagsEditorWidget(BubbleEditWidget):
         # create a bubble widget to display the tag
         tag_bubble = BubbleWidget()
         tag_bubble.set_data(tag)
-        tag_bubble.set_image(":/qtwidgets-shotgun-fields/tag.png")
+        tag_bubble.set_image(":/misc/mail")
         tag_bubble.set_text(tag)
         tag_bubble_id = self.add_bubble(tag_bubble)
 

@@ -14,7 +14,7 @@ _fromUtf8 = unicode
 class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(561, 1012)
+		Form.resize(551, 1010)
 
 		self._verticalLayout_9 = QtGui.QVBoxLayout(Form)
 		self._verticalLayout_9.setMargin(0)
@@ -37,7 +37,7 @@ class Ui_Form(object):
 		self._scrollArea.setObjectName(_fromUtf8("_scrollArea"))
 
 		self._scrollAreaWidgetContents = QtGui.QWidget()
-		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 526, 905))
+		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 516, 903))
 		self._scrollAreaWidgetContents.setObjectName(_fromUtf8("_scrollAreaWidgetContents"))
 
 		self._verticalLayout_7 = QtGui.QVBoxLayout(self._scrollAreaWidgetContents)
@@ -54,7 +54,7 @@ class Ui_Form(object):
 		self._row1_typeRadioButtons.setObjectName(_fromUtf8("_row1_typeRadioButtons"))
 
 		self._row1__scrollAreaWidgetContents = QtGui.QWidget()
-		self._row1__scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 517, 20))
+		self._row1__scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 507, 20))
 		self._row1__scrollAreaWidgetContents.setObjectName(_fromUtf8("_row1__scrollAreaWidgetContents"))
 
 		self._horizontalLayout_13 = QtGui.QHBoxLayout(self._row1__scrollAreaWidgetContents)
@@ -573,21 +573,6 @@ class Ui_Form(object):
 		self._horizontalLayout_5.addWidget(self.button_reopen_note)
 		self._verticalLayout_7.addWidget(self._row6_toolsEditClose)
 
-		self.noteAttachmentsWidget = QtGui.QWidget(self._scrollAreaWidgetContents)
-		self.noteAttachmentsWidget.setMinimumSize(QtCore.QSize(0, 0))
-		self.noteAttachmentsWidget.setStyleSheet(_fromUtf8("border: solid 1px red"))
-		self.noteAttachmentsWidget.setObjectName(_fromUtf8("noteAttachmentsWidget"))
-
-		self._verticalLayout_2 = QtGui.QVBoxLayout(self.noteAttachmentsWidget)
-		self._verticalLayout_2.setMargin(0)
-		self._verticalLayout_2.setObjectName(_fromUtf8("_verticalLayout_2"))
-
-		self.noteAttachmentsWidget_placeholder = QtGui.QLabel(self.noteAttachmentsWidget)
-		self.noteAttachmentsWidget_placeholder.setStyleSheet(_fromUtf8("border: 1px solid transparent;background-color:yellow"))
-		self.noteAttachmentsWidget_placeholder.setObjectName(_fromUtf8("noteAttachmentsWidget_placeholder"))
-		self._verticalLayout_2.addWidget(self.noteAttachmentsWidget_placeholder)
-		self._verticalLayout_7.addWidget(self.noteAttachmentsWidget)
-
 		self._row7_sendMail = QtGui.QWidget(self._scrollAreaWidgetContents)
 		self._row7_sendMail.setMinimumSize(QtCore.QSize(0, 124))
 		self._row7_sendMail.setMaximumSize(QtCore.QSize(16777215, 91))
@@ -635,7 +620,7 @@ class Ui_Form(object):
 		self.horizontalLayout_11.addWidget(self.spinnerWidget)
 
 		self.button_send_mail = QtGui.QPushButton(self.mailButtonsWidget)
-		self.button_send_mail.setMinimumSize(QtCore.QSize(53, 27))
+		self.button_send_mail.setMinimumSize(QtCore.QSize(69, 27))
 		self.button_send_mail.setMaximumSize(QtCore.QSize(16777215, 27))
 		self.button_send_mail.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
@@ -653,10 +638,29 @@ class Ui_Form(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
+
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(":/misc/mail")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_send_mail.setIcon(icon9)
 		self.button_send_mail.setObjectName(_fromUtf8("button_send_mail"))
 		self.horizontalLayout_11.addWidget(self.button_send_mail)
 		self.verticalLayout_6.addWidget(self.mailButtonsWidget)
 		self._verticalLayout_7.addWidget(self._row7_sendMail)
+
+		self.noteAttachmentsWidget = QtGui.QWidget(self._scrollAreaWidgetContents)
+		self.noteAttachmentsWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.noteAttachmentsWidget.setStyleSheet(_fromUtf8("border: solid 1px red"))
+		self.noteAttachmentsWidget.setObjectName(_fromUtf8("noteAttachmentsWidget"))
+
+		self._verticalLayout_2 = QtGui.QVBoxLayout(self.noteAttachmentsWidget)
+		self._verticalLayout_2.setMargin(0)
+		self._verticalLayout_2.setObjectName(_fromUtf8("_verticalLayout_2"))
+
+		self.noteAttachmentsWidget_placeholder = QtGui.QLabel(self.noteAttachmentsWidget)
+		self.noteAttachmentsWidget_placeholder.setStyleSheet(_fromUtf8("border: 1px solid transparent;background-color:yellow"))
+		self.noteAttachmentsWidget_placeholder.setObjectName(_fromUtf8("noteAttachmentsWidget_placeholder"))
+		self._verticalLayout_2.addWidget(self.noteAttachmentsWidget_placeholder)
+		self._verticalLayout_7.addWidget(self.noteAttachmentsWidget)
 
 		self.widget = QtGui.QWidget(self._scrollAreaWidgetContents)
 		self.widget.setMinimumSize(QtCore.QSize(0, 66))
@@ -801,9 +805,9 @@ class Ui_Form(object):
 		self._row4_noteContent.raise_()
 		self._row5_saveCancel_editNote.raise_()
 		self._row6_toolsEditClose.raise_()
-		self._row7_sendMail.raise_()
 		self.widget.raise_()
 		self.noteAttachmentsWidget.raise_()
+		self._row7_sendMail.raise_()
 		self._scrollArea.setWidget(self._scrollAreaWidgetContents)
 		self._verticalLayout_8.addWidget(self._scrollArea)
 		self._verticalLayout_9.addWidget(self._mainWidget)
@@ -824,7 +828,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.debugBottom = QtGui.QWidget()
-		self.debugBottom.setGeometry(QtCore.QRect(0, 0, 561, 85))
+		self.debugBottom.setGeometry(QtCore.QRect(0, 0, 551, 85))
 		self.debugBottom.setObjectName(_fromUtf8("debugBottom"))
 
 		self.verticalLayout_9 = QtGui.QVBoxLayout(self.debugBottom)
@@ -918,9 +922,9 @@ class Ui_Form(object):
 		self.button_to.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_to.setText(_fromUtf8(""))
 
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_testing/qshot_2.7/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_to.setIcon(icon9)
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_to.setIcon(icon10)
 		self.button_to.setFlat(True)
 		self.button_to.setObjectName(_fromUtf8("button_to"))
 		self.verticalLayout_9.addWidget(self.button_to)
@@ -951,10 +955,10 @@ class Ui_Form(object):
 		self.button_reply.setText(_translate("Form", "Reply", None))
 		self.button_close_note.setText(_translate("Form", "Close", None))
 		self.button_reopen_note.setText(_translate("Form", "Re-Open Note", None))
-		self.noteAttachmentsWidget_placeholder.setText(_translate("Form", "noteAttachmentsWidget", None))
 		self.label_email_to.setText(_translate("Form", "To:", None))
 		self.email_comment.setPlaceholderText(_translate("Form", "Short Comment", None))
 		self.button_send_mail.setText(_translate("Form", "Send", None))
+		self.noteAttachmentsWidget_placeholder.setText(_translate("Form", "noteAttachmentsWidget", None))
 		self._replyBoxes_placeholder.setText(_translate("Form", "replyBoxes", None))
 		self.xx_lineEdit_6.setText(_translate("Form", "_row6_replies", None))
 		self.button_reply_cancel.setText(_translate("Form", "Cancel", None))

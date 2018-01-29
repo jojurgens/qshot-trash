@@ -32,8 +32,13 @@
     <file alias="watermark">status_qshot/watermark.png</file>
     <file alias="wish">status_qshot/wish.png</file>
     <file alias="wtg">status_qshot/waiting_to_start.png</file>
-
-
+  </qresource>
+  <qresource prefix="entities">
+    <file alias="User">entities/User.png</file>
+    <file alias="Note">entities/Note.png</file>
+  </qresource>
+  <qresource prefix="misc">
+    <file alias="mail">misc/mail.png</file>
   </qresource>
   <qresource prefix="note">
     <file alias="info">info.png</file>
