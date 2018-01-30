@@ -723,12 +723,10 @@ class DirView(QTreeView):
         # OPEN FILE
         if fnames is None:
             fnames = self.get_selected_filenames()
+
         if 'maya' in sys.executable.lower():
-            # asset actions refactor
-            # import qshot.programs.maya.maya_overrides as maya_overrides
-            # maya_overrides.explorer_loadCommand(self, fnames)
-            import qshot.entities.asset.asset_actions as assact
-            assact._explorerInsideMaya_open_Command(self, fnames)
+            import qshot.gui.explorer_widget as expw
+            expw.load_in_maya('open', fnames[0])
             return
 
         for fname in fnames:
