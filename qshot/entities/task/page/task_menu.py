@@ -7,7 +7,7 @@ import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
 import qshot.qgrid.menus
-import qshot.entities.asset.asset_menus as asset_menus
+import qshot.entities.asset.asset_actions as asset_actions
 import qshot.gui.menus
 
 import qshot.loggers
@@ -82,6 +82,7 @@ class _TaskSummaryMenu_base(object):
 			return
 		step = self.columnConfig.step
 		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
+		DATE = False
 		USER = step not in ('breakdown', 'shoot', 'convert')
 
 		tm = time.time()
@@ -112,7 +113,6 @@ class _TaskSummaryMenu_base(object):
 		   and data['link_type'] == 'Asset':
 			asset_actions._taskMenu_assetCommands(self)
 			self.addSeparator()
-
 
 		if DATE:
 			self._build_datewidget()
