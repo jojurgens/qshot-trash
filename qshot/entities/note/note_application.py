@@ -663,7 +663,8 @@ class NoteGuiApp(NoteApplication):
 		if attachments:
 			for att in attachments:
 				path = att[-1]['thumbnail_source']
-				form._on_received_drop(path)
+				#form._on_received_drop(path)
+				self.attachments.attach_image(path)
 
 
 	def restart_app(self):

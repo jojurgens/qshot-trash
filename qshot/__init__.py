@@ -466,6 +466,25 @@ def storage(what=''):
 	return Path(storage)
 
 
+
+
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+# APP/ENGINE/BUNDLE
+
+def connect_app2018(widget, app=None, signals=None):
+	if not app:
+		import qshot
+		app = qshot._get_app_from_parent(widget)
+	app._connected_widgets.append(widget)
+
+	if signals:
+		# @093 Signals to App experiment
+		import qshot._compat.app_compat as compat
+		compat.App_connect_signals(app, signals)
+	return app
+
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if dev and 'qshot-dev' not in __file__:
 		return

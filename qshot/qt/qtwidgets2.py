@@ -19,8 +19,10 @@ class Base(object):
 		# ---------------------------------------------------------------------
 
 		if parentLayout is not None:
-			print 'add widget'
-			parentLayout.addWidget(self)
+			if isinstance(self, (QtGui.QHBoxLayout, QtGui.QVBoxLayout)):
+				parentLayout.addLayout(self)
+			else:
+				parentLayout.addWidget(self)
 		if tip:
 			print 'set tip'
 			self.setToolTip(tip)
@@ -82,18 +84,29 @@ class Base(object):
 
 
 
-class HBoxLayout(QtGui.QHBoxLayout, Base):
+class _LayoutBase(Base):
+	def addWidgets(self, *widgets):
+		if len(widgets)==1 and isinstance(widgets[0], (list,tuple)):
+			widgets = widgets[0]
+		for w in widgets:
+			self.addWidget(w)
+
+
+class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, objectName='', **kwargs):
 		QtGui.QHBoxLayout.__init__(self, parent)
-		Base.__init__(self, objectName='', **kwargs)
+		_LayoutBase.__init__(self, objectName='', **kwargs)
 
-class VBoxLayout(QtGui.QVBoxLayout, Base):
+class VBoxLayout(QtGui.QVBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, objectName='', **kwargs):
 		QtGui.QVBoxLayout.__init__(self, parent)
-		Base.__init__(self, objectName='', **kwargs)
+		_LayoutBase.__init__(self, objectName='', **kwargs)
 
 class Widget(Base, QtGui.QWidget):
-	pass
+	def __init__(self, parent=None, objectName='', **kwargs):
+		QtGui.QWidget.__init__(self, parent)
+		Base.__init__(self, objectName=objectName, **kwargs)
+
 
 class Combo(QtGui.QComboBox, Base):
 	def __init__(self, parent,

@@ -320,6 +320,15 @@ class PageManager(QtGui.QWidget):
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
 
+
+
+##		if page_type=='Note':
+##			# When debugging the note page, destroy the last one that was build
+##			# and build a new one each time
+##			if self.pages['Note']:
+##				self.pages['Note'].widget.deleteLater()
+##				self.pages['Note'] = None
+
 		if page_type in standalone_pages:
 			if not self.pages[page_type]:
 				page = self.add_page({'code': 'NO_PROJECT'}, page_type)

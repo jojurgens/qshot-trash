@@ -780,39 +780,42 @@ class Application(object):
 		import qshot._compat.app_compat as app_compat
 		app_compat.App_save_preferences(self)
 
-	def saveSettings(self, window=False): # note branch
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		# notebranch
-		if window:
-			values = {'size': (self.window.width(),self.window.height()),
-			          'pos': (self.window.pos().x(), self.window.pos().y()),
-			          'geometry': None, 'state': None}
-			if hasattr(self.window, 'saveGeometry'):
-				values['geometry'] = self.window.saveGeometry()
-			if hasattr(self.window, 'saveState'):
-				values['state'] = self.window.saveState(1)
+	def saveSettings(self, window=False):
+		if hasattr(self, '__id__'):
+			from qshot.qt import QtCore
+			qsettings = QtCore.QSettings(*self.__id__)
+			# notebranch
+			if window:
+				values = {'size': (self.window.width(),self.window.height()),
+					      'pos': (self.window.pos().x(), self.window.pos().y()),
+					      'geometry': None, 'state': None}
+				if hasattr(self.window, 'saveGeometry'):
+					values['geometry'] = self.window.saveGeometry()
+				if hasattr(self.window, 'saveState'):
+					values['state'] = self.window.saveState(1)
 
 			qsettings.setValue('main_window', values)
-		try:
-			if getattr(self, 'project', None):
-				qsettings.setValue('app', {'projectname': self.project['code']})
-		except:
-			print 'Application.saveSettings failed'
+			try:
+				if getattr(self, 'project', None):
+					qsettings.setValue('app', {'projectname': self.project['code']})
+			except:
+				print 'Application.saveSettings failed'
 
+	def restoreSettings(self):
+		if getattr(self, '__id__', None):
+			from qshot.qt import QtCore
+			qsettings = QtCore.QSettings(*self.__id__)
+			try:
+				settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
+				if 'main_window' in settings:
+					if hasattr(self.window, 'restoreGeometry'):
+						self.window.restoreGeometry(settings['main_window']['geometry'])
+					else:
+						warnings.warn('restoreSettings not implemented')
+			except Exception as err:
+				warnings.warn(repr(err))
+	# /notebranch ----------------------------------------------------------------------
 
-	def restoreSettings(self): # note branch
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		try:
-			settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
-			if 'main_window' in settings:
-				if hasattr(self.window, 'restoreGeometry'):
-					self.window.restoreGeometry(settings['main_window']['geometry'])
-				else:
-					warnings.warn('restoreSettings not implemented')
-		except Exception as err:
-			warnings.warn(repr(err))
 
 	@property
 	def default_project(self): # move to qshot.app
@@ -842,6 +845,27 @@ class Application(object):
 				from qshot._config import default_projects
 				return default_projects['elias']
 		return self._default_project
+
+	def _startup_get_project(self, projectname):
+##		from qshot.qt import QtCore
+##		qsettings = QtCore.QSettings(*self.__id__)
+##		if not projectname:
+##			if qsettings.value('app'):
+##				# notebranch
+##				try:
+##					projectname = qsettings.value('app')['projectname']
+##				except TypeError: # PySide QVariant
+##					projectname = ''
+
+		self.project = None
+		if isinstance(projectname, basestring):
+			self.project = {'code': projectname}
+		elif projectname:
+			self.project = projectname
+		else:
+			self.project = {'code': 'knutsen'}
+			##	self.project = None
+		return self.project
 
 	def restart(self):
 		pass

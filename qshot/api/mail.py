@@ -129,6 +129,7 @@ class NoteMail(Email):
 			raise Exception('Dont know who wrote this note')
 
 		data = self.note.extract()
+		data['projectname'] = data['project']['name']
 		if data['subject'] is None:
 			data['subject'] = ''
 		if data['content'] is None:

@@ -80,6 +80,7 @@ def exportMovieWindow(shots, widget):
 
 
 def move_to_sequence(project, sequence, shots, error_callback = None):
+	# Better function in api.util.move.move_shot_to_sequence(), minus error handling
 	FAIL = []
 	from qshot.api._base import resolve, NothingFoundError
 

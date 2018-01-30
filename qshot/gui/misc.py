@@ -190,7 +190,7 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		for prj in ('kutoppen','solan3'): # dbconfig
+		for prj in ('kutoppen','solan3','sabeltann','pode'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           lambda x, p=prj: show_history('task', p),
 			               icon=qicons.icons.history.QIcon)

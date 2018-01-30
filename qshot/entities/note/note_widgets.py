@@ -97,7 +97,6 @@ class _Mixin_EditWidget(object):
 		return super(self.__class__, self).keyPressEvent(event)
 
 
-
 class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
@@ -137,14 +136,12 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 				pop = show_popup_message(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
 					                      "characters") % (self.i, note_init.SUBJECT_MAX_LENGTH),
-					                     timeout = 2000,
-				                         move_to = self)
+					                     timeout = 2000)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:
 			self._hidePopup()
 			self.setStyleSheet(note_init.CSS['subjectEdit']['textChanged'])
-
 
 	def focusInEvent(self, event):
 		"""Sets widget border"""
@@ -234,10 +231,10 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		self._log.debug('')
 		import qshot.entities.note.page.note_cell as note_cell
 		stylesheet = """QPushButton::menu-indicator {
-		    subcontrol-origin: padding;
-		    subcontrol-position: right center;
-		    left:21px; /* push ugly pulldown arrow out of the way */
-		}"""
+							subcontrol-origin: padding;
+							subcontrol-position: right center;
+							left:21px; /* push ugly pulldown arrow out of the way */
+						}"""
 		icon_type, icon_status = None, None
 
 		def setEmpty(button):
@@ -1006,18 +1003,18 @@ class LinkedVersionButton(QtGui.QPushButton):
 		self._version = None
 
 
-	def playCommand(self):
-		self._log.debug('')
-		import qshot.gui.main_config as main_config
-		import qshot.programs.rv.rv as rv
-		import qshot.reader2 as read2
-
-		self.config_global = main_config.Config(self)
-		self.page_type = 'Shot'
-		read2.add_master_version_to_shot(shotlist, inject=True)
-
-		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
-		rv.Rv(playlist).play()
+##	def playCommand(self):
+##		self._log.debug('')
+##		import qshot.gui.main_config as main_config
+##		import qshot.programs.rv.rv as rv
+##		import qshot.reader2 as read2
+##
+##		self.config_global = main_config.Config(self)
+##		self.page_type = 'Shot'
+##		read2.add_master_version_to_shot(shotlist, inject=True)
+##
+##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+##		rv.Rv(playlist).play()
 
 
 	def paintEvent( self, event ):

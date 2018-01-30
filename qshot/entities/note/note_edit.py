@@ -23,6 +23,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
+import qshot.entities.note.widgets.email as emailwidget
 
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
@@ -198,9 +199,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.DICT = self.__dict__
 
 		self.build()
-		self._emailer = Emailer(self)
 		self._connectSignals()
-
 
 	def _connectSignals(self):
 		gui = self.gui
@@ -304,6 +303,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			_debugWidget(self, self.NoteApp)
 		else:
 			gui.scrollArea.hide() # debug box
+
+		# ---------------------------------------------------------------------
+
+		# Email Widget
+		self.emailForm = emailwidget.EmailForm(self, self.NoteApp)
+		lay = self.gui._scrollAreaWidgetContents.layout()
+		lay.insertWidget(7, self.emailForm)
+		self.emailForm.hide()
+
+		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
+		self.gui.button_show_mail.clicked.connect(
+		    lambda: self.set_create_note_mode('email'))
+
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
@@ -428,21 +440,22 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _doLoadForm(self, note):
 		self._log.info(u"_doLoadForm: '%s'" % note['code'])
 		# hide email button
-		self.gui._row7_sendMail.hide()
+		#self.gui._row7_sendMail.hide()
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
-		if note_init.DISABLE_INACTIVE_PROJECTS \
-	       and 'project' in note \
-	       and note['project']['status'].lower() not in ('active', 'test'):
+		if (note_init.DISABLE_FORM_ON_CLOSED_NOTES
+	       and 'project' in note
+	       and note['project']['status'].lower() not in ('active', 'test')):
 			self._log.debug('   Note belongs to inactive project; disable form')
 			vis.setFormDisabled(self, True)
-		elif not note or note['closed']:
+		elif (note_init.DISABLE_FORM_ON_INACTIVE_PROJECTS
+		      and (not note or note['closed'])):
 			self._log.debug('   Note is closed; disable form')
 			vis.setFormDisabled(self, True)
 		else:
-			if not self.isEnabled():
-				self._log.debug('   Note is open; enable form')
+			#if not self.isEnabled():
+			#	self._log.debug('   Note is open; enable form')
 			vis.setFormDisabled(self, False)
 
 		# ----------------------------------------------------------------------
@@ -450,7 +463,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Appearently note has replies, but they have not been loaded, so do it now.
 		# Doing this inside gui is silly, perhaps
 		if note.get('reply_count') and 'replies' not in note:
-			self._log.debug('Note has %i replies; fetch from db' % len(note['reply_count']))
+			self._log.debug('Note has %i replies; fetch from db' % note['reply_count'])
 			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 
@@ -579,6 +592,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			qth.setValue(self.gui.f_task_id, '', blockSignals=True)
 			self.set_create_note_mode('no_entity', 'NoteEditArea.clearNoteEdit 1')
 		self.load_replies([])
+		self.emailForm.clear()
 
 	def __create(): pass
 
@@ -866,98 +880,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 
-class Emailer(object):
-	def __init__(self, parent):
-		self.parent = parent
-		self.gui = parent.gui
-		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
-		self.mailWidget = self.gui._row7_sendMail
 
-		self.mailWidget.hide()
-		self.gui.spinnerWidget.hide()
-
-		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
-		self.gui.button_send_mail.clicked.connect(self.sendMail)
-
-	def showMailWidget(self):
-		self.mailWidget.show()
-		self.mailWidget.setEnabled(True)
-
-		from qshot.api._base import resolve_one
-		note = resolve_one('Note', self.parent._note_values)
-
-		recipients = {}
-		for t in note.tasks:
-			recipients.update(dict((usr.id,usr) for usr in t.users))
-		recipients = sorted(recipients.values(), key=lambda x: x.shortname)
-		names = [usr.shortname for usr in recipients if usr.email]
-		# Add current user to list of recipients
-		if qshot.LoggedInUser.user.shortname not in names:
-			names.append(qshot.LoggedInUser.user.shortname)
-		self.gui.email_recipients.setValue(names)
-		#mail.send_note_mail(self._note_values)
-
-	def sendMail(self):
-		"""
-		Send a mail to given recipients containing the current note's contents, and
-		(otionally) and extra `comment`.
-
-		A similar method exists on the Note App, but this adds additional gui
-		feedback, and uses QThread to avoid gui hangs, and success and error
-		callbacks."""
-		try:
-			recipients = self.gui.email_recipients.getValue(error_level='crritical')
-		except Exception as err:
-			QtGui.QMessageBox.warning(self.parent,
-				                       'Error', err.message,
-			                           QtGui.QMessageBox.Ok)
-			return
-
-		if not recipients: # merge to notes
-			QtGui.QMessageBox.critical(self.parent,
-				                       'Error', 'Please add recipients',
-				                       QtGui.QMessageBox.Ok)
-			return
-
-
-		self._sendingMail(True)
-		import qshot.api.mail as mail
-		thread = mail.send_note_mail(self.current_note,
-		                             recipients,
-		                             comment = self.gui.email_comment.text(),
-		                             qt_widget = self.parent,
-		                             callback = self._onMailSent,
-		                             error_callback = self._onMailSendError)
-		self.parent.NoteApp._threads.append(weakref.proxy(thread))
-
-		comment = self.gui.email_comment.text()
-
-	@property
-	def current_note(self):
-		assert self.parent._note_values['id'] == self.parent.NoteApp.context.current_note['id']
-		return self.parent.NoteApp.context.current_note
-
-	def _sendingMail(self, state):
-		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
-		for widget in ('label_email_to', 'email_recipients', 'email_comment',
-				       'button_send_mail'):
-			getattr(self.gui, widget).setDisabled(state)
-		if state:
-			self.gui.spinnerWidget.show()
-			self.gui.spinnerWidget.startAnimation()
-		else:
-			self.gui.spinnerWidget.hide()
-			self.gui.spinnerWidget.stopAnimation()
-
-	def _onMailSent(self):
-		self.mailWidget.hide()
-		self.gui.email_comment.setText('')
-		self._sendingMail(False)
-
-	def _onMailSendError(self, error): # merge to notes
-		self._sendingMail(False)
-		QtGui.QMessageBox.critical(self.parent, 'Error', repr(error),
-		                           QtGui.QMessageBox.Ok)
 
 def _debugWidget(parent, APPX):
 	dbw = parent.debugWidget = QtGui.QWidget(parent)
