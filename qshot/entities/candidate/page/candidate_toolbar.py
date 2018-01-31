@@ -2,17 +2,17 @@ import os
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-import qshot
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
-from qshot.gui.widgets.searchField import SearchField
+import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
 from qshot.gui.pages.filterwidgets import Bobby
 from qshot.api.cache import GigaCache
+_LOGNAME = get_logname(__file__)
+
 DOUBLE_HEIGHT = True
 
-_LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Candidate'
@@ -45,17 +45,17 @@ class ToolBar(tb3.ToolBar):
 			lay.addItem(spacer)
 			self.mainLayout.addWidget(widget)
 
-		searchField = SearchField(self)
-		searchField.setDelay(0.3)
+		searchField = lineEdit2.FunkyLineEdit(self, delay=0.3)
 		searchField.setPlaceholderText('Search...')
 		searchField.setMaximumSize(QtCore.QSize(150, 16777215))
+		searchField.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
+		searchField.textEditDone.connect(lambda *x: self.filtersChanged.emit())
+
 		if DOUBLE_HEIGHT:
 			lay.addWidget(searchField)
 		else:
 			self.mainLayout.addWidget(searchField)
 			self.mainLayout.addWidget(QtGui.QLabel('  '))
-
-		searchField.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
 		self.filterWidgets = {'search': searchField}
 
 		for colname in ('tagstr', 'category', 'position', 'comment'):
