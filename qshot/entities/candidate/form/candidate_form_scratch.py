@@ -1,3 +1,4 @@
+from qshot import Path
 from qshot.qt import QtGui
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.sm.gui.shotform_scratch as scratch
@@ -89,9 +90,28 @@ _THUMBNAILS = {
     'Student': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_date': '2017-10-10 12:35:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_filesize': 86.52, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png', 'thumbnail_date': '2017-10-10 12:36:29', 'thumbnail_source_dimensions': (488, 445)},
     'Internship': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_date': '2017-10-10 12:35:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_filesize': 86.52, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png', 'thumbnail_date': '2017-10-10 12:36:29', 'thumbnail_source_dimensions': (488, 445)},
     'Other Professions': {'thumbnail_source_filesize': 118, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-08-09 15:00:44', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/51/thumbnail_%i.png', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/are.JPG', 'thumbnail_source_date': '2013-08-09 15:00:36', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/51/are.JPG', 'thumbnail_source_dimensions': (657, 634)},
-    'Stop Motion': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17408/sock_puppet_scary.jpg', 'thumbnail_source_date': '2017-10-10 12:13:21', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17408/sock_puppet_scary.jpg', 'thumbnail_source_filesize': 247.17, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17408/sock_puppet_scary_320.png', 'thumbnail_date': '2017-10-10 12:13:26', 'thumbnail_source_dimensions': (820, 500)},
+    'Stop Motion': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'c:/users/jo/appdata/local/temp/wallace-and-gromit_converted-1140x678.jpg', 'thumbnail_source_date': '2018-01-31 17:17:58', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18481/wallace_and_gromit_converted_1140x678.jpg'), 'thumbnail_source_filesize': 132.41, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18481/wallace_and_gromit_converted_1140x678_320.png', 'thumbnail_source_dimensions': (0, 0), 'filmstrip': {}, 'thumbnail_date': '2018-01-31 17:17:59', 'thumbnail_crop': [204, 10, 731, 731], 'thumbnail': {'origin': 'c:/users/jo/appdata/local/temp/wallace-and-gromit_converted-1140x678.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18481/wallace_and_gromit_converted_1140x678.jpg'), 'source_date': '2018-01-31 17:17:58', 'date': '2018-01-31 17:17:59', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18481/wallace_and_gromit_converted_1140x678_320.png', 'source_filesize': 132.41}},
     'Enthusiast': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17410/2017_10_10_12_24_28_chrome.png', 'thumbnail_source_date': '2017-10-10 12:24:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17410/2017_10_10_12_24_28_chrome.png', 'thumbnail_source_filesize': 685.51, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17410/2017_10_10_12_24_28_chrome_320.png', 'thumbnail_date': '2017-10-10 12:24:50', 'thumbnail_source_dimensions': (833, 669)},
+
+    #'Stop Motion
+    'Animator': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'c:/users/jo/appdata/local/temp/MuybridgeHorses.jpg', 'thumbnail_source_date': '2018-01-31 17:10:10', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18479/MuybridgeHorses.jpg'), 'thumbnail_source_filesize': 1294.58, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18479/MuybridgeHorses_320.png', 'thumbnail_source_dimensions': (0, 0), 'filmstrip': {}, 'thumbnail_date': '2018-01-31 17:10:11', 'thumbnail_crop': [46, 24, 950, 950], 'thumbnail': {'origin': 'c:/users/jo/appdata/local/temp/MuybridgeHorses.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18479/MuybridgeHorses.jpg'), 'source_date': '2018-01-31 17:10:10', 'date': '2018-01-31 17:10:11', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18479/MuybridgeHorses_320.png', 'source_filesize': 1294.58}},
+    'Modeller': {'thumbnail_sizes': [(0, 0)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnail_source/Asset/6673/screengrab_jo_2016-05-26_15.40.22.png', 'thumbnail_source_date': '2016-05-26 15:40:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/Asset/6673/screengrab_jo_2016-05-26_15.40.22.png', 'filmstrip': {}, 'thumbnail_source_filesize': 41.95, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18472/screengrab_jo_2016_05_26_15.40.22_320.png', 'thumbnail_date': '2018-01-31 16:50:00', 'thumbnail': {'origin': 'S:/pipeline/qshot_storage2/thumbnail_source/Asset/6673/screengrab_jo_2016-05-26_15.40.22.png', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': 'S:/pipeline/qshot_storage2/thumbnail_source/Asset/6673/screengrab_jo_2016-05-26_15.40.22.png', 'source_date': '2016-05-26 15:40:28', 'date': '2018-01-31 16:50:00', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18472/screengrab_jo_2016_05_26_15.40.22_320.png', 'source_filesize': 41.95}, 'thumbnail_source_dimensions': (0, 0)},
+    'CG Generalist':{'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'c:/users/jo/appdata/local/temp/large-frontal.jpg', 'thumbnail_source_date': '2018-01-31 17:04:48', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18478/large_frontal.jpg'), 'thumbnail_source_filesize': 70.28, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18478/large_frontal_320.png', 'thumbnail_source_dimensions': (0, 0), 'filmstrip': {}, 'thumbnail_date': '2018-01-31 17:04:48', 'thumbnail_crop': [99, 0, 881, 881], 'thumbnail': {'origin': 'c:/users/jo/appdata/local/temp/large-frontal.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18478/large_frontal.jpg'), 'source_date': '2018-01-31 17:04:48', 'date': '2018-01-31 17:04:48', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18478/large_frontal_320.png', 'source_filesize': 70.28}},
+	'Compositor': {'thumbnail_sizes': [(0, 0)], 'thumbnail_origin': 'c:/users/jo/appdata/local/temp/Explosion-Nuclear-Bomb.jpg', 'thumbnail_source_date': '2018-01-31 16:54:29', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18474/Explosion_Nuclear_Bomb.jpg'), 'filmstrip': {}, 'thumbnail_source_filesize': 2925.84, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18474/Explosion_Nuclear_Bomb_320.png', 'thumbnail_date': '2018-01-31 16:54:31', 'thumbnail': {'origin': 'c:/users/jo/appdata/local/temp/Explosion-Nuclear-Bomb.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': 'c:/users/jo/appdata/local/temp/Explosion-Nuclear-Bomb.jpg', 'source_date': '2018-01-31 16:54:29', 'date': '2018-01-31 16:54:31', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18474/Explosion_Nuclear_Bomb_320.png', 'source_filesize': 2925.84}, 'thumbnail_source_dimensions': (0, 0)},
+    'Lighter': {'thumbnail_sizes': [(0, 0)], 'thumbnail_origin': 'c:/users/jo/appdata/local/temp/dance-floor.jpg', 'thumbnail_source_date': '2018-01-31 16:56:20', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18475/dance_floor.jpg'), 'filmstrip': {}, 'thumbnail_source_filesize': 118.71, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18475/dance_floor_320.png', 'thumbnail_date': '2018-01-31 16:56:22', 'thumbnail': {'origin': 'c:/users/jo/appdata/local/temp/dance-floor.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': 'c:/users/jo/appdata/local/temp/dance-floor.jpg', 'source_date': '2018-01-31 16:56:20', 'date': '2018-01-31 16:56:22', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18475/dance_floor_320.png', 'source_filesize': 118.71}, 'thumbnail_source_dimensions': (0, 0)},
+    'Production Designer': {'thumbnail_sizes': [(0, 0)], 'thumbnail_origin': 'C:/Users/jo/Downloads/7.jpg', 'thumbnail_source_date': '2018-01-31 16:59:03', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18476/7.jpg'), 'filmstrip': {}, 'thumbnail_source_filesize': 1618.75, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18476/7_320.png', 'thumbnail_date': '2018-01-31 16:59:11', 'thumbnail': {'origin': 'C:/Users/jo/Downloads/7.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': 'C:/Users/jo/Downloads/7.jpg', 'source_date': '2018-01-31 16:59:03', 'date': '2018-01-31 16:59:11', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18476/7_320.png', 'source_filesize': 1618.75}, 'thumbnail_source_dimensions': (0, 0)},
+    'Look': {'thumbnail_sizes': [(0, 0)], 'thumbnail_origin': 'c:/users/jo/appdata/local/temp/t-edwina_joel-lighting_and_shading_with_arnold_for_maya-wk1-1405750059-thumb.jpg', 'thumbnail_source_date': '2018-01-31 17:01:27', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18477/t_edwina_joel_lighting_and_shading_with_arnold_for_maya_wk1_1405750059_thumb.jpg'), 'filmstrip': {}, 'thumbnail_source_filesize': 14.32, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18477/t_edwina_joel_lighting_and_shading_with_arnold_for_maya_wk1_1405750059_thumb_320.png', 'thumbnail_date': '2018-01-31 17:01:28', 'thumbnail': {'origin': 'c:/users/jo/appdata/local/temp/t-edwina_joel-lighting_and_shading_with_arnold_for_maya-wk1-1405750059-thumb.jpg', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': 'c:/users/jo/appdata/local/temp/t-edwina_joel-lighting_and_shading_with_arnold_for_maya-wk1-1405750059-thumb.jpg', 'source_date': '2018-01-31 17:01:27', 'date': '2018-01-31 17:01:28', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18477/t_edwina_joel_lighting_and_shading_with_arnold_for_maya_wk1_1405750059_thumb_320.png', 'source_filesize': 14.32}, 'thumbnail_source_dimensions': (0, 0)},
+    'Illustrator': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'C:/Users/jo/Downloads/unnamed.png', 'thumbnail_source_date': '2018-01-31 17:14:56', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18480/unnamed.png'), 'thumbnail_source_filesize': 245.47, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18480/unnamed_320.png', 'thumbnail_source_dimensions': (0, 0), 'filmstrip': {}, 'thumbnail_date': '2018-01-31 17:14:58', 'thumbnail_crop': [250, 2, 1331, 1331], 'thumbnail': {'origin': 'C:/Users/jo/Downloads/unnamed.png', 'fit': 'square', 'sizes': [(0, 0)], 'source_dimensions': (0, 0), 'source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18480/unnamed.png'), 'source_date': '2018-01-31 17:14:56', 'date': '2018-01-31 17:14:58', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18480/unnamed_320.png', 'source_filesize': 245.47}}
 }
+# teeapot: _THUMBNAILS['Animation Director'] = _THUMBNAILS['Animator']
+_THUMBNAILS['Animation Supervisor'] = _THUMBNAILS['Animator']
+_THUMBNAILS['Animator, senior'] = _THUMBNAILS['Animator']
+_THUMBNAILS['Animator 2d'] = _THUMBNAILS['Animator']
+_THUMBNAILS['Lighter, Compositor'] = _THUMBNAILS['Lighter']
+_THUMBNAILS['Lighting Artist'] = _THUMBNAILS['Lighter']
+_THUMBNAILS['Texture / Look Dev Artist'] = _THUMBNAILS['Look']
+
+
 for thumb in _THUMBNAILS.values():
 	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
@@ -183,7 +203,7 @@ def afterLoad(entities):
 	for e in entities:
 		e['entity_type'] = 'Candidate'
 		e['projectname'] = 'Candidate-hack #9302'
-		e['thumbnail'] = _THUMBNAILS.get(e['category'],
+		e['thumbnail'] = _THUMBNAILS.get(e['position'],
 	                                     _THUMBNAILS['anonymous'])
 		e['_thumbnail'] = str(e['thumbnail'])
 	return entities
@@ -219,109 +239,3 @@ def afterLoad(entities):
 ##				query = query.filter(m.Candidate.location==filters['location'])
 ##			if not filters['long_gone']:
 ##				query = query.filter(m.Candidate.long_gone==False)
-
-
-
-{'Current Employee': {
-    'thumbnail_date': '2016-05-26 15:36:23',
-    'thumbnail_fit': 'square',
-    'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png',
-    'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png',
-    'thumbnail_sizes': [(320, 320)],
-    'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png',
-    'thumbnail_source_date': '2016-05-26 15:34:43',
-    'thumbnail_source_dimensions': (291, 259),
-    'thumbnail_source_filesize': 131.87},
- 'Enthusiast': {
-     'thumbnail_date': '2017-10-10 12:24:50',
-     'thumbnail_fit': u'height',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17410/2017_10_10_12_24_28_chrome.png',
-     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17410/2017_10_10_12_24_28_chrome_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17410/2017_10_10_12_24_28_chrome.png',
-     'thumbnail_source_date': '2017-10-10 12:24:28',
-     'thumbnail_source_dimensions': (833, 669),
-     'thumbnail_source_filesize': 685.51},
- 'Former Employee': {
-     'thumbnail_date': '2017-10-10 12:21:38',
-     'thumbnail_fit': u'height',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17409/Mezzanine_258.jpg',
-     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17409/Mezzanine_258_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17409/Mezzanine_258.jpg',
-     'thumbnail_source_date': '2017-10-10 12:21:32',
-     'thumbnail_source_dimensions': (1920, 1080),
-     'thumbnail_source_filesize': 290.73},
- 'Internship': {
-     'thumbnail_date': '2017-10-10 12:36:29',
-     'thumbnail_fit': u'height',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
-     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
-     'thumbnail_source_date': '2017-10-10 12:35:28',
-     'thumbnail_source_dimensions': (488, 445),
-     'thumbnail_source_filesize': 86.52},
- 'Other Professions': {
-     'thumbnail_date': '2013-08-09 15:00:44',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/are.JPG',
-     'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/51/thumbnail_%i.png',
-     'thumbnail_sizes': [(300, 300)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/51/are.JPG',
-     'thumbnail_source_date': '2013-08-09 15:00:36',
-     'thumbnail_source_dimensions': (657, 634),
-     'thumbnail_source_filesize': 118},
- 'Outside Europe': {
-     'thumbnail_date': '2014-08-28 17:33:02',
-     'thumbnail_fit': 'square',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png',
-     'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png',
-     'thumbnail_source_date': '2014-06-02 14:24:01',
-     'thumbnail_source_dimensions': (320, 320),
-     'thumbnail_source_filesize': 65.22},
- 'Professional': {
-     'thumbnail_date': '2013-10-03 15:59:01',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg',
-     'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg',
-     'thumbnail_sizes': [(300, 300)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg',
-     'thumbnail_source_date': '2013-10-03 15:58:57',
-     'thumbnail_source_dimensions': (720, 720),
-     'thumbnail_source_filesize': 134},
- 'Stop Motion': {
-     'thumbnail_date': '2017-10-10 12:13:26',
-     'thumbnail_fit': u'height',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17408/sock_puppet_scary.jpg',
-     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17408/sock_puppet_scary_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17408/sock_puppet_scary.jpg',
-     'thumbnail_source_date': '2017-10-10 12:13:21',
-     'thumbnail_source_dimensions': (820, 500),
-     'thumbnail_source_filesize': 247.17},
- 'Student': {
-     'thumbnail_date': '2017-10-10 12:36:29',
-     'thumbnail_fit': u'height',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
-     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
-     'thumbnail_source_date': '2017-10-10 12:35:28',
-     'thumbnail_source_dimensions': (488, 445),
-     'thumbnail_source_filesize': 86.52},
- 'anonymous': {
-     'thumbnail_date': '2016-05-26 15:35:22',
-     'thumbnail_fit': 'square',
-     'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png',
-     'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png',
-     'thumbnail_sizes': [(320, 320)],
-     'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png',
-     'thumbnail_source_date': '2015-11-02 11:41:53',
-     'thumbnail_source_dimensions': (320, 320),
-     'thumbnail_source_filesize': 69.29}
-}
-
-for thumb in _THUMBNAILS.values():
-	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-	                          for k,v in thumb.items() if k.startswith('thumbnail_'))

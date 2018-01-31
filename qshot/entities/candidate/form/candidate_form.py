@@ -224,7 +224,7 @@ class FormWidget(QtGui.QFrame):
 				widget._defaultValue = None
 				if onOffCheckBox:
 					onOffCheckBox.setChecked(False)
-				return
+			return
 
 		if hasattr(widget, 'setValue'):
 			widget.setValue(value)
