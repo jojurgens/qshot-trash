@@ -118,7 +118,7 @@ if 1:
 
 		# OTHERS
 		else:
-			if entity_type not in ('Asset','Movie','Computer','User'):
+			if entity_type not in ('Asset','Movie','Computer','User','Candidate'):
 				raise Exception('yeah okay') # just checkin'
 			for k in ['custom_search_filter', ]:
 				filters.pop(k, None)

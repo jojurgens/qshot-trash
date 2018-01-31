@@ -262,6 +262,9 @@ class SidebarRight_TabConfig(TabConfig):
 		if pageConfig['page_type'] == 'Project':
 			self.TABS.append(['Project Details', self._addProjectDetailsTab])
 
+		if self.parentPageType == 'Candidate':
+			self.TABS.append(['Candidate', self._addCandidateTab])
+
 		if pageConfig['page_type'] == 'Qube':
 			self.TABS.append(['Kuk', self._addQubeTab])
 
@@ -302,3 +305,8 @@ class SidebarRight_TabConfig(TabConfig):
 		self.daddy.addLazyTab(project_details.ProjectDetails,
 	                          'Fuxk UO', 'Shickamaboing',
 	                          qicons.actions.edit_document.getQIcon())
+
+	def _addCandidateTab(self):
+		import qshot.entities.candidate.form.candidate_form as form
+		self.daddy.addLazyTab(form.Form, 'Candidate', 'Details',
+		                      qicons.shotgun.User.getQIcon())

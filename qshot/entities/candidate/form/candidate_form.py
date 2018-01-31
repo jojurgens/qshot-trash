@@ -19,7 +19,7 @@ from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 from qshot.api.cache import GigaCache
 
 class Form(object):
-	def __init__(self, parent, appx):
+	def __init__(self, parent, appx, **swallow):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
 		self.widget.formChanged.connect(lambda x: self.save(x))

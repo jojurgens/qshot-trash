@@ -16,7 +16,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_config_overrides = {
 	    'config': {
 	        'auto_load': True,
-	        'has_sidebar': True,
+	        'has_right_sidebar': True,
 	        'has_subtabs': False,
 	        'viewLayout_box': False,
 	        'viewLayout_card': False,
@@ -29,6 +29,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def build(self, subtabNameHack=None):
+		if qshot.DEV:
+			return super(Page, self).build()
+
 		self.DIALOG_HACK = ''
 		while 1:
 			dlg = Dialog(self.widget)
@@ -38,14 +41,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			elif self.widget.DIALOG_HACK=='wrong':
 				pass
 			else:
-				self.mainLayout = QtGui.QHBoxLayout(self.widget)
-				butt = QtGui.QLabel('shit ass')
-				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\boohoo.jpg")
-				butt.setPixmap(icon)
-				self.mainLayout.addWidget(butt)
-				self.PW_FAIL = True
-				return False
-
+				return
+##				self.mainLayout = QtGui.QHBoxLayout(self.widget)
+##				butt = QtGui.QLabel('shit ass')
+##				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\no_trespassing.jpg")
+##				butt.setPixmap(icon)
+##				self.mainLayout.addWidget(butt)
+##				self.PW_FAIL = True
+##				return False
 
 	def _init_slots_after_build(self):
 		# todo: mega clean where filters from ToolBar, Left and Right panels are set up

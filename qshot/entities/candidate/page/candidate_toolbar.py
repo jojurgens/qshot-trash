@@ -110,7 +110,7 @@ class ToolBar(tb3.ToolBar):
 		#	#widget.setStyleSheet('background-color:green')
 
 		combo = cb.CheckBoxCombo(self, None)#, completion=True)
-		lineEdit = cb.MyMagicLineEdit(combo)
+		lineEdit = cb._LineEdit(combo)
 		combo.setLineEdit(lineEdit)
 
 		data = map(Bobby, data)
