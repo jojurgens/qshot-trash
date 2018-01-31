@@ -8,22 +8,34 @@ import qshot.config as CONFIG
 class SavedSettings(object):
 	_log = lambda *x: x
 
-	def __init__(self, parent):
+	def __init__(self, parent, columnConfigVersion=None):
 		self.DADDY = parent
-		for k, default in (['columnOrder',    None],
-		                   ['columnsHidden',  None],
-		                   ['columnsHidden',  None],
-		                   ['columnsVisible', None],
-		                   ['currentView',    None],
-		                   ['grouping2017',   None],
-		                   ['defaultGrouping',None],
-		                   ['defaultSorting',None],
-		                   ['sort2016',       None],
-		                   ['columnsWidth',   {}],
-		                   ['selected',       []],
+		for k, default in (['columnOrder',     None],
+		                   ['columnsHidden',   None],
+		                   ['columnsHidden',   None],
+		                   ['columnsVisible',  None],
+		                   ['currentView',     None],
+		                   ['grouping2017',    None],
+		                   ['defaultGrouping', None],
+		                   ['defaultSorting',  None],
+		                   ['sort2016',        None],
+		                   ['columnsWidth',    {}],
+		                   ['selected',        []],
 		                   ['appliedDefaultGrouping', 0]):
 			setattr(self, k, default)
-		settings = self.savedSettings()
+		qsettings = self.qsettings()
+		settings = self.savedSettings(qsettings)
+
+# Restore columns to default. Almost works, but deal with later
+##		savedColumnConfigVersion = settings.get('columnConfigVersion', 0) or 0
+##		if columnConfigVersion and savedColumnConfigVersion < columnConfigVersion:
+##			# Columns have changed - discard saved settings
+##			for k in ['columnOrder', 'columnsHidden', 'columnsHidden', 'columnsVisible']:
+##				settings.pop(k, None)
+##				# Someone somwhere is still reading qsettings rather than this object
+##				qsettings.remove(k)
+##		settings['columnConfigVersion'] = columnConfigVersion
+##		qsettings.setValue('columnConfigVersion', columnConfigVersion)
 		self.__dict__.update(settings)
 
 
@@ -43,12 +55,12 @@ class SavedSettings(object):
 		settings.beginGroup(self.DADDY.name)
 		return settings
 
-	def savedSettings(self):
+	def savedSettings(self, qsettings=None):
 		tm = time.time()
 		if self.DADDY._name=='TaskNotes/bolla': # incompatibility w 2.4
 			settings = {}
 		else:
-			qsettings = self.qsettings()
+			qsettings = qsettings or self.qsettings()
 			# grouping2017 - get rid of old settings
 			settings = dict((k, qsettings.value(k))
 			                for k in qsettings.allKeys()

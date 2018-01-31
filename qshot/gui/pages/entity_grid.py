@@ -91,6 +91,7 @@ class Grid(entity_grid_inject.GridInject,
 		                        parent = self._parent_widget,
 		                        classes = self._classes,
 		                        columnConfig = columnconfig.columns,
+		                        columnConfigVersion = getattr(columnconfig, 'COLUMNCONFIG_VERSION', None),
 		                        **self.gridConfig
 		)
 		self._views = self.CONTROLLER.viewManager
