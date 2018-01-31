@@ -102,11 +102,12 @@ class Form(object):
 		qshot.qt.darkscheme.applyScheme(self.widget)
 		self.widget.show()
 
-	def launch_webpage(self, what):
-		url = self.current_entity['url_'+what]
+	def launch_webpage(self, column):
+		url = self.current_entity[column]
 		if not url:
 			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
 			                              QtGui.QMessageBox.Ok)
+			return
 
 		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
@@ -158,8 +159,8 @@ class FormWidget(QtGui.QFrame):
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
 		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
-		self.gui.b_showreel.clicked.connect(lambda: self.launchWebPage.emit('showreel'))
-		self.gui.b_cv.clicked.connect(lambda: self.launchWebPage.emit('cv'))
+		for b in ('url_showreel','url_cv','imdb','selfie'):
+			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 
 
 	# --------------------------------------------------------------------------
@@ -193,6 +194,7 @@ class FormWidget(QtGui.QFrame):
 				self.setWidgetValue(widget, name, values[name])
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setCursorPosition(0)
+		self.gui.titleLabel.setText(values['name'])
 		self._loadingForm = False
 
 	def fillCombos(self, values):

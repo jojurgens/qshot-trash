@@ -18,6 +18,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    # code            name           type     editable  hidden   html   config
 			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
+		    ('category',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'radioValues': ['NA',
+		                                                                               'Student',
+		                                                                               'Professional',
+		                                                                               'Qvisten',
+		                                                                               'Company',
+		                                                                               'India',
+		                                                                               'Rejected']}),
 			('id',                'Database id',      'id',   False,  {'hidden': True, }),
 		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
 			('name',              '',                 'str',  True,   {                'multiEdit':False}),
@@ -32,14 +40,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('position',          '',                 'str',  True,   {                'multiEdit':True}),
 			('job_ad',            'Job Ad Text',      'str',  True,   {                'multiEdit':True}),
 			('from_when',         'Available From',   'str',  False,  {'hidden': True, 'multiEdit':True}),
-		    ('category',          '',                 'str',  True,   {'multiEdit':True,
-		                                                               'radioValues': ['NA',
-		                                                                               'Student',
-		                                                                               'Professional',
-		                                                                               'Qvisten',
-		                                                                               'Company',
-		                                                                               'India',
-		                                                                               'Rejected']}),
 		    tagEditor2.Column(),
 		    #tagEditor2.Column(code='position_tags',  nicename='COCKSHIT'),
 		    #tagEditor2.Column(code='worked_at_tags', nicename='FUCKYOU'),
@@ -49,7 +49,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('comment',           '',               'str',  True,   {                'multiEdit':True}),
 		    ('sent_mail',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('assign_to',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-		    ('main_text',         '',               'str',  True,   {                'multiEdit':True, 'wordwrap': True}),
+		    ('main_text',         '',               'str',  True,   {                'multiEdit':True}),
 			('url_cv',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('url_showreel',      '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('showreel_password', 'Reel Password',  'str',  True,   {'hidden': True, 'multiEdit':True}),
@@ -70,14 +70,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 ##	imdb              = sq.Column(sq.String(256),    default='')
 ##	selfie            = sq.Column(sq.String(256),    default='')
 
-		columns_width = {'path_cv': 50, 'code': 35, 'updated_at': 50, 'hack': 0, 'id': 35,
-		                 'additional_info': 82, ' ': 30, 'current_positions': 107, 'url_showreel': 66,
-		                 'updated_by_str': 50, 'path_folder': 50, 'how_find': 266, 'from_when': 82,
-		                 'strengths': 217, 'main_text': 217, 'thumbnail': 42,
-		                 'showreel_password': 59, 'tagstr': 118, 'city': 93, 'phone': 101,
-		                 'nationality': 71, 'url_cv': 164, 'created_by_str': 50, 'name': 142,
-		                 'created_at': 50, 'submitted': 82, 'email': 164, 'path_showreel': 104}
+		columns_width = {'work_permit_nor': 50, 'comment': 50, 'code': 35, 'selfie': 50, 'sent_mail': 50, 'imdb': 50, 'hack': 0, 'path_folder': 50,
+		                 'additional_info': 82, 'category': 58, ' ': 0, 'url_showreel': 66, 'updated_by_str': 44, 'id': 35, 'how_find': 266, 'from_when': 82,
+		                 'strengths': 133, 'thumbnail': 42, 'showreel_password': 59, 'tagstr': 118, 'city': 54, 'work_permit_eu': 50, 'job_ad': 115,
+		                 'updated_at': 81, 'phone': 100, 'nationality': 67, 'url_cv': 84, 'assign_to': 50, 'created_by_str': 36, 'path_cv': 50, 'name': 90,
+		                 'language': 49, 'years_experience': 50, 'created_at': 75, 'submitted': 82, 'email': 164, 'path_showreel': 104, 'position': 70,
+		                 'main_text': 290}
 
+		wordwrap = 'category,name,position,job_ad,additional_info,strengths,comment,main_text,how_find'.split(',')
 		self.columns = []
 		columnconfig = []
 		for entry in _columns_config:
@@ -92,6 +92,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
+				    'wordwrap': code in wordwrap,
 					'hidden':   config.get('hidden', False),
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}

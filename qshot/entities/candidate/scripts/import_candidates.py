@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 """
 conda install -y jupyter
 conda install -y sqlalchemy
@@ -20,8 +22,8 @@ sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
 
 def get_csv_data(filepath=CSV, remove_duplicates=True):
-    df = pd.read_csv(filepath)
-
+    df = pd.read_csv(filepath, encoding = 'utf8')
+    #df[df['Name (Last)']=='Stillerud']
     # Merge contents of two columns to new one, to try to weed out duplicates
     df['merge_column'] = df[['Email','Entry Date']].apply(_merge_func, axis=1)
 
@@ -65,16 +67,18 @@ def get_csv_data(filepath=CSV, remove_duplicates=True):
 
 
 def cleanup_csv(df):
-    _merge = lambda x: ' '.join([y for y in x if y])
+    def _merge(x):
+        return u' '.join([y for y in x if y])
     df['name'] = df[['Name (First)', 'Name (Middle)', 'Name (Last)']].apply(_merge, axis=1)
 
     _merge = lambda x: ' - '.join([y for y in x if y])
     df['how_find'] = df[['Where did you hear of us?', 'Where?']].apply(_merge, axis=1)
 
-    # map to bool
+    def _map_to_bool(x):
+        return x!=''
     for k in ('Norwegian Work Permit', 'Eu Work Permit', 'Design', 'Modelling',
               'Texturing', 'Render', 'Compositing (Nuke)'):
-        df[k] = df[k].apply(lambda x: x!='')
+        df[k] = df[k].apply(_map_to_bool)
 
     def set_tags(x):
         tags = []
@@ -89,6 +93,7 @@ def cleanup_csv(df):
                   .apply(set_tags, axis=1))
     #df[['tags', 'Design', 'Modelling', 'Texturing', 'Render', 'Compositing (Nuke)']].to_dict('records')
     return df
+
 
 def map_columns(df):
     # Rename columns
@@ -124,26 +129,52 @@ def map_columns(df):
 #df_csv[['Email','Design']][df_csv['Design']!='']
 
 if __name__=='__main__':
+    import qshot.sql.events
+    qshot.sql.events.NO_EVENTS2 = True
+    from qshot.sql.model import Candidate
+    candidates = Candidate.find()
+##    for c in candidates:
+##        greeting = ['Hi,\n','Hello,\n','Dear Sir/Madam,','Dear Sirs,'
+##    #
+##    #candidatedict = dict((x['code'], x) for x in df_mapped.to_dict('records'))
+##    codes = []
+##    dupefuckers = []
+    for c in candidates:
+        code = '%s/%s' % (c.email, str(c.submitted).split(' ')[0])
+        c.code = code
+        print code
+    Candidate.commit()
+
     df_csv = get_csv_data()
     df_clean = cleanup_csv(df_csv)
     df_mapped = map_columns(df_csv)
     csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
 
 
-from qshot.sql.model import Candidate
-csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
-for c in csvdata:
-    for col in Candidate.columns():
-        if col not in c:
-            print 'Not in csv data:',col
-    for col in c:
-        if col not in Candidate.columns():
-            print 'Not in db table:',col
-    cand = Candidate(**c)
-    cand.add_to_session()
-Candidate.commit()
+    csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
+    for c in csvdata:
+        ##for col in Candidate.columns():
+        ##    if col not in c:
+        ##        print 'Not in csv data:',col
+        ##for col in c:
+        ##    if col not in Candidate.columns():
+        ##        print 'Not in db table:',col
+        print c['years_experience']
+        #if c['years_experience'] in ('',None):
+        #    c['years_experience'] = -1
+        c['email'] =  c['email'].lower()
+        c['nationality'] =  c['nationality'].capitalize()
+        ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']
+        if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil','Canad','Egypt','Iran','Russia')]):
+            c['category'] = 'Outside Europe'
 
-
+        cand = Candidate(**c)
+        if cand.tagstr:
+            cand.tagstr+='#January2018'
+        else:
+            cand.tagstr+='January2018'
+        cand.add_to_session()
+    Candidate.commit()
 
 # DELETE:
 ## [Candidate(code='rahul_patil', email='rahulpatil1@gmail.com', id=138),

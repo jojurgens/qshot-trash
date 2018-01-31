@@ -93,8 +93,9 @@ def App__init__(self, app=None,
 
 def App_save_preferences(self):
 	self.preferences2018.save()
-	for app in self._child_apps:
-		app.preferences2018.save()
+	if hasattr(self, '_child_apps'):
+		for app in self._child_apps:
+			app.preferences2018.save()
 
 # @093 Signals to App experiment
 def App_send_note_mail(data):

@@ -242,7 +242,7 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	showreel_password = sq.Column(sq.String(512),    default='',   doc='Show-reel password if necessary')
 	submitted         = sq.Column(sq.DateTime)
 	from_when         = sq.Column(sq.DateTime,                     doc='From when will you potentially be available?')
-	nationality       = sq.Column(sq.String(64),     default='',   doc='Paste a separate link to your Show-reel here')
+	nationality       = sq.Column(sq.Unicode(64),    default='',   doc='Paste a separate link to your Show-reel here')
 	city              = sq.Column(sq.Unicode(128),   default=u'',  doc='City of residence')
 	how_find          = sq.Column(sq.Unicode(2048),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
 	path_folder       = sq.Column(sq.Unicode(256),   default=u'')
@@ -254,8 +254,8 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 
 	work_permit_nor   = sq.Column(sq.Boolean)
 	work_permit_eu    = sq.Column(sq.Boolean)
-	language          = sq.Column(sq.String(256),    default='')
-	years_experience  = sq.Column(sq.Integer,        default=0)
+	language          = sq.Column(sq.Unicode(256),   default='')
+	years_experience  = sq.Column(sq.Integer,        default=-1)
 	imdb              = sq.Column(sq.String(256),    default='')
 	selfie            = sq.Column(sq.String(256),    default='')
 

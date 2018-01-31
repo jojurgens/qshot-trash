@@ -163,23 +163,6 @@ class Config(DictMixin):
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
-
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/appliedDefaultGrouping',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/columnOrder',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/columnsHidden',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/columnsVisible',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/columnsWidth',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/currentView',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/grouping2017',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/selected',
-		#u'views:NO_PROJECT-Candidate/NO_PROJECT/sort2016',
-		if settings.get('views:NO_PROJECT-Candidate/NO_PROJECT/column_version', 0) < 2.7:
-			for k in [x for x in settings.keys() if x.startswith('views:NO_PROJECT-Candidate')]:
-				print 'pop',k
-				settings.pop(k)
-				qsettings.remove(k)
-		settings['views:NO_PROJECT-Candidate/NO_PROJECT/column_version'] = 2.7
-		qsettings.setValue('views:NO_PROJECT-Candidate/NO_PROJECT/column_version', 2.7)
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
