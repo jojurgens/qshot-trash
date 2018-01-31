@@ -252,7 +252,22 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	sent_mail         = sq.Column(sq.Boolean,        default=False)
 	assign_to         = sq.Column(sq.String(256),    default='')
 
+	work_permit_nor   = sq.Column(sq.Boolean)
+	work_permit_eu    = sq.Column(sq.Boolean)
+	language          = sq.Column(sq.String(256),    default='')
+	years_experience  = sq.Column(sq.Integer,        default=0)
+	imdb              = sq.Column(sq.String(256),    default='')
+	selfie            = sq.Column(sq.String(256),    default='')
 
+"""
+ALTER TABLE `qshot4`.`candidate`
+     ADD COLUMN `work_permit_nor` VARCHAR(32) NULL AFTER `assign_to`,
+	 ADD COLUMN `work_permit_eu` VARCHAR(32) NULL AFTER `work_permit_nor`,
+	 ADD COLUMN `language` VARCHAR(64) NULL AFTER `work_permit_eu`,
+	 ADD COLUMN `years_experience` INT(3) NULL AFTER `language`,
+	 ADD COLUMN `imdb` VARCHAR(256) NULL AFTER `years_experience`,
+	 ADD COLUMN `selfie` VARCHAR(256) NULL AFTER `imdb`;
+"""
 # ==============================================================================
 
 

@@ -16,32 +16,36 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
-			('hack',              '.',              'str',  False,  {'width':15, 'hidden':True, 'private':True}),
+			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',                'Database id',    'id',   False,  {'hidden': True, }),
-		    ('code',              '',               'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('name',              '',               'str',  True,   {                'multiEdit':False}),
-			('email',             '',               'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('phone',             '',               'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('nationality',       '',               'str',  True,   {                'multiEdit':True}),
-			('city',              '',               'str',  True,   {                'multiEdit':True}),
-			('submitted',         '',               'str',  False,  {                'multiEdit':False}),
-			('job_ad',            'Job Ad Text',    'str',  True,   {                'multiEdit':True}),
-			('from_when',         'Available From', 'str',  False,  {'hidden': True, 'multiEdit':True}),
-		    ('category',          '',               'str',  True,   {'multiEdit':True,
-		                                                             'radioValues': ['NA',
-		                                                                             'Student',
-		                                                                             'Professional',
-		                                                                             'Qvisten',
-		                                                                             'Company',
-		                                                                             'India',
-		                                                                             'Rejected']}),
+			('id',                'Database id',      'id',   False,  {'hidden': True, }),
+		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
+			('name',              '',                 'str',  True,   {                'multiEdit':False}),
+			('email',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
+			('phone',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
+			('nationality',       '',                 'str',  True,   {                'multiEdit':True}),
+			('language',          '',                 'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('city',              '',                 'str',  True,   {                'multiEdit':True}),
+			('work_permit_nor',   'Norw Work Permit', 'bool', True,   {                'multiEdit':True}),
+			('work_permit_eu',    'Eu Work Permit',   'bool', True,   {                'multiEdit':True}),
+			('submitted',         '',                 'str',  False,  {                'multiEdit':False}),
+			('position',          '',                 'str',  True,   {                'multiEdit':True}),
+			('job_ad',            'Job Ad Text',      'str',  True,   {                'multiEdit':True}),
+			('from_when',         'Available From',   'str',  False,  {'hidden': True, 'multiEdit':True}),
+		    ('category',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'radioValues': ['NA',
+		                                                                               'Student',
+		                                                                               'Professional',
+		                                                                               'Qvisten',
+		                                                                               'Company',
+		                                                                               'India',
+		                                                                               'Rejected']}),
 		    tagEditor2.Column(),
 		    #tagEditor2.Column(code='position_tags',  nicename='COCKSHIT'),
 		    #tagEditor2.Column(code='worked_at_tags', nicename='FUCKYOU'),
-			('position',          '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('additional_info',   '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('strengths',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+		    ('years_experience',  '',               'int',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('comment',           '',               'str',  True,   {                'multiEdit':True}),
 		    ('sent_mail',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('assign_to',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
@@ -49,11 +53,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('url_cv',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('url_showreel',      '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('showreel_password', 'Reel Password',  'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('imdb',              '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('selfie',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('how_find',          '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('path_folder',       '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-			('path_cv',           '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('path_showreel',     '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('path_cv',           '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		]
+
+
+
+##	work_permit_nor   = sq.Column(sq.Boolean)
+##	work_permit_eu    = sq.Column(sq.Boolean)
+##	language          = sq.Column(sq.String(256),    default='')
+##	years_experience  = sq.Column(sq.Integer,        default=0)
+##	imdb              = sq.Column(sq.String(256),    default='')
+##	selfie            = sq.Column(sq.String(256),    default='')
 
 		columns_width = {'path_cv': 50, 'code': 35, 'updated_at': 50, 'hack': 0, 'id': 35,
 		                 'additional_info': 82, ' ': 30, 'current_positions': 107, 'url_showreel': 66,
