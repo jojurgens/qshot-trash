@@ -266,6 +266,10 @@ class EntityPage_Gui(object):
 			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
 			    lambda *x: self._onLazyWidgetBuilt(*x))
 
+			def signal_subTabBuilt2018(*x):
+				self.page.subTabBuilt2018(*x)
+			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(signal_subTabBuilt2018)
+
 			# 2017-07-18: Yet another way of doing stuff - allow passing signals
 			# from the subtab up to the parent page. I'm sure this has been
 			# implemented in various ways already, but I can't remember

@@ -16,12 +16,12 @@ class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
 	_log = loggers.register_logger(_LOGNAME+'.LazyWidget')
 
-	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
+	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._log.debug('')
 		self._built = False
 		self._build_method = build_method
-		self._whatsThisShit = whatsThisShit
+		self._tabName_tabLabel = tabName_tabLabel
 
 	def showEvent(self, event):
 		self._log.debug('')
@@ -64,17 +64,23 @@ class LazyWidget(__LazyWidgetBase):
 			layout = QtGui.QVBoxLayout(self)
 			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-			layout.addWidget(self.child_widget)
+			if isinstance(self.child_widget, QtGui.QWidget):
+				layout.addWidget(self.child_widget)
+			else:
+				# Damnit fail on Candidate form. Dont make any further
+				# changes to see how it works out
+				layout.addWidget(self.child_widget.widget)
+
 
 			msg = ('Bult lazy tab: %s in %.3f sec'
 			       % (self.child_widget.__class__.__name__, time.time()-tm))
 			self._log.important(msg)
 			print '\n'+msg+'\n'
-			loggers.MAIN_TIMING['subTabs'].setdefault(self._whatsThisShit[0], [])
-			loggers.MAIN_TIMING['subTabs'][self._whatsThisShit[0]].append(time.time()-tm)
+			loggers.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
+			loggers.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)
 
-			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0],
-			                                 self._whatsThisShit[1],
+			self.signal_lazyWidgetBuilt.emit(self._tabName_tabLabel[0],
+			                                 self._tabName_tabLabel[1],
 						                     self, self.child_widget)
 			self._log.debug('LazyWidget.build done')
 		return self.child_widget
@@ -215,6 +221,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.__log.debug('%s %s' % (class_.__name__, tabname))
 
 		def build_method():
+			import qshot.entities.candidate.form.candidate_form
 			self.__log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
 			if hasattr(tab, 'signal_subtab_to_parent_2019'):
@@ -697,22 +704,23 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 
 class SidebarRight(EntityTabWidget):
+
+	def __init__(self, *args, **kwargs):
+		super(SidebarRight, self).__init__(*args, **kwargs)
+
 	def _getTabConfig(self):
 		import tabconfig
 		return tabconfig.SidebarRight_TabConfig(self)
 
-
 	def initNoteApp(self):
-		import qshot.entities.note.note_application as note_application
-		# hacky - when on note page, pass the main app, in order to do reload and stuff
-		# maybe apps hould just be QObject and pass signals. Nooo
-		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+		# Hacky - when on note page, pass the main app, in order to do reload
+		# and stuff. Maybe apps should just be QObject and pass signals?
+		##parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
 		noteApp = note_application.NoteGuiApp(config_page = self.config_page,
 			                                  parent_app = self.APP,
 			                                  parent_widget = self.widget)
 		return noteApp
 
-	# extracted some methods for easier merge to 3.0
 	def buildNotePanel(self):
 		# TOTAL GODDAMN REFACTOR 2016-09-14
 		tm = ttm()
@@ -720,11 +728,16 @@ class SidebarRight(EntityTabWidget):
 			self.noteApp = initNoteApp(self)
 		self.note_widget = self.noteApp.build(self.widget)
 		loggers.time_build(tm, 'note widget')
+##		if GUI_CONFIG.note_space:
+##			notewidget.setContentsMargins(5,0,5,5) # ltrb
+##		else:
+##			notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 		if self.page_type=='Note':
 			def _onNoteUpdated(self, action, data):
 				self.GRID.injectRows([x.extract() for x in data])
 			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+
 		return self.note_widget
 
 	def  buildFunkyMoviePanel(self, TAB):
@@ -742,26 +755,3 @@ class SidebarRight(EntityTabWidget):
 					                         self.objectName()+'/MoviePanel')
 				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
 				return panel
-
-
-"""
-	if config['page_type']=='Candidate':
-		import qshot.entities.candidate.form.candidate_form as form
-		self.form = form.Form(self.widget, self.APP)
-		self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
-		TAB.addTab(self.form.widget,
-				   qicons.shotgun.User.getQIcon(),
-				   'Details')
-"""
-# 2.7
-"""
-import qshot.gui.pages.entity_tabs as entity_tabs # avoid circular import
-self.infoPanel = entity_tabs.buildFunkyMoviePanel(self, TAB)
-if config.get('has_notes'):
-	# notebranch
-	notewidget = entity_tabs.buildNotePanel(self)
-	if GUI_CONFIG.note_space:
-		notewidget.setContentsMargins(5,0,5,5) # ltrb
-	else:
-		notewidget.setContentsMargins(5,5,5,5) # ltrb
-"""

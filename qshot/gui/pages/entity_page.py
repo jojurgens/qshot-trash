@@ -733,6 +733,9 @@ class EntityPage(__PageDeprecated):
 		rows = self.ENTITY_LIST2
 		self.afterGridSelectionChangedSlot(v, rows) # this will fail 2017
 
+	def subTabBuilt2018(self, tabName, tabLabel, lazyWidget, tabWidget):
+		pass
+
 
 	def getPageFilters(self, caller='?'):
 		self.__log.debug('')
