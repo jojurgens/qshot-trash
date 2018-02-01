@@ -198,7 +198,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie')\
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie', 'Candidate',)\
 			and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
