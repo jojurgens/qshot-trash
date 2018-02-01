@@ -181,6 +181,7 @@ class FormWidget(QtGui.QFrame):
 		self._loadingForm = False
 
 	def populate(self, values):
+		self.current_entity = values
 		self._initialValues = values
 		self._loadingForm = True
 		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
@@ -194,7 +195,7 @@ class FormWidget(QtGui.QFrame):
 				self.setWidgetValue(widget, name, values[name])
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setCursorPosition(0)
-		self.gui.w.titleLabel.setText(values['name'])
+		self.gui.titleLabel.setText(values['name'])
 		self._loadingForm = False
 
 	def fillCombos(self, values):
