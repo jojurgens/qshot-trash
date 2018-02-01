@@ -2,10 +2,9 @@ import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
-##import qshot.gui.pages.version.version_columnconfig as columnconfig
-##import qshot.gui.pages.version.version_toolbar as version_toolbar
 import qshot.loggers as loggers
 from qshot.qgrid.columns import Column
+import qshot.entities.candidate.page.candidate_menu as menu
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -14,6 +13,10 @@ _debug = register_logger(_LOGNAME).debug
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Candidate'
 	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': menu.ViewContextMenu,
+	        'GridContextMenuX_module': menu
+	    },
 	    'config': {
 	        'auto_load': True,
 	        'has_sidebar': True,
@@ -29,6 +32,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def build(self, subtabNameHack=None):
+		if qshot.USERNAME=='jo':
+			return super(Page, self).build()
+
 		self.DIALOG_HACK = ''
 		while 1:
 			dlg = Dialog(self.widget)

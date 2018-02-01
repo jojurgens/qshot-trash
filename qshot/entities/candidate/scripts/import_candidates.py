@@ -16,7 +16,7 @@ import sys
 import pandas as pd
 import numpy as np
 CSV = (r'c:\qvisten_pipeline\qshot-dev\qshot\entities\candidate\scripts'
-       r'\job-application-2018-01-29.csv')
+       r'\job-application-2018-01-31.csv')
 
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
@@ -133,17 +133,12 @@ if __name__=='__main__':
     qshot.sql.events.NO_EVENTS2 = True
     from qshot.sql.model import Candidate
     candidates = Candidate.find()
+    candidates = dict((c.code, c) for c in candidates)
 ##    for c in candidates:
-##        greeting = ['Hi,\n','Hello,\n','Dear Sir/Madam,','Dear Sirs,'
-##    #
-##    #candidatedict = dict((x['code'], x) for x in df_mapped.to_dict('records'))
-##    codes = []
-##    dupefuckers = []
-    for c in candidates:
-        code = '%s/%s' % (c.email, str(c.submitted).split(' ')[0])
-        c.code = code
-        print code
-    Candidate.commit()
+##        code = '%s/%s' % (c.email, str(c.submitted).split(' ')[0])
+##        c.code = code
+##        print code
+##    Candidate.commit()
 
     df_csv = get_csv_data()
     df_clean = cleanup_csv(df_csv)
@@ -159,65 +154,27 @@ if __name__=='__main__':
         ##for col in c:
         ##    if col not in Candidate.columns():
         ##        print 'Not in db table:',col
-        print c['years_experience']
         #if c['years_experience'] in ('',None):
         #    c['years_experience'] = -1
-        c['email'] =  c['email'].lower()
-        c['nationality'] =  c['nationality'].capitalize()
-        ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']
-        if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil','Canad','Egypt','Iran','Russia')]):
-            c['category'] = 'Outside Europe'
-
-        cand = Candidate(**c)
-        if cand.tagstr:
-            cand.tagstr+='#January2018'
+        if c['code'] in candidates:
+            pass#print 'EXISTS', c['code']
         else:
-            cand.tagstr+='January2018'
-        cand.add_to_session()
-    Candidate.commit()
-
-# DELETE:
-## [Candidate(code='rahul_patil', email='rahulpatil1@gmail.com', id=138),
-##  Candidate(code='rahul_patil', email='rahulpatil1@gmail.com', id=139)]
+            print 'NEW',c['code']
+##        c['email'] =  c['email'].lower()
+##        c['nationality'] =  c['nationality'].capitalize()
+##        ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']
+##        if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil','Canad','Egypt','Iran','Russia')]):
+##            c['category'] = 'Outside Europe'
 ##
-### ------------------------------------------------------------------------------
-
-##def get_sql_records():
-##    # Read candidates from Qshot
-##    from sqlalchemy import create_engine
-##    from qshot import database_config
-##    url = database_config._get('_mysql_url').split('/qshot')[0]+'/pfx_dw'
-##    engine = create_engine(database_config._mysql_url)
+##        cand = Candidate(**c)
+##        if cand.tagstr:
+##            cand.tagstr+='#January2018'
+##        else:
+##            cand.tagstr+='January2018'
+##        cand.add_to_session()
+##    Candidate.commit()
 ##
-##    df = pd.read_sql_query('SELECT * FROM Candidate WHERE retired=0', engine)
 ##
-##    # Add a merge column to db records, so that we can weed out duplicates from csv list
-##    # We might want to add this as a text key to the db table
-##    df['ID'] = df[['email','submitted']].apply(_merge_func, axis=1)
-##
-##    # Replace numpy.NaN entries with empty string
-##    df = df.astype(object).replace(np.nan, '')
-##
-##    return df
-##
-##sql = get_sql_records()
-##
-##csvdict = dict((x['ID'], x) for x in df_mapped.to_dict('records'))
-##sqldict = dict((x['ID'], x) for x in sql.to_dict('records'))
-##csvdict
-##
-##for key in csvdict.keys():
-##    if key  in sqldict:
-##        print key
-# set code
-##candidates = Candidate.find()
-##candidatedict = dict((x['code'], x) for x in df_mapped.to_dict('records'))
-##codes = []
-##dupefuckers = []
-##for c in candidates:
-##    code = '%s/%s' % (c.email, str(c.submitted).split(' ')[0])
-##    c.code = code
-##Candidate.commit()
 
 
 
@@ -225,65 +182,4 @@ if __name__=='__main__':
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-"""
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-##merged = pd.merge(df_csv, df_sql, on="email")
-
-
-
-
-### Dupes in db
-##recdupes = pd.concat(g for _, g in records.groupby("email") if len(g) > 1)
-##dupe_ids = [x[0] for x in recdupes.groupby('id')['id'].unique()]
-
-
-### Oh, just fuck this
-##data2 = df2.to_dict(orient='records')
-##data2 = dict(((x['Email'],x["Entry Date"].split(' ')[0]),x) for x in data2)
-##
-##for new in data2:
-##	if data2['Email'] in records_by_email:
-##		print data2['Email']
-"""
 

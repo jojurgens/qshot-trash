@@ -26,6 +26,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                                                                               'Company',
 		                                                                               'India',
 		                                                                               'Rejected']}),
+			('position',          '',                 'str',  True,   {                'multiEdit':True}),
 			('id',                'Database id',      'id',   False,  {'hidden': True, }),
 		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
 			('name',              '',                 'str',  True,   {                'multiEdit':False}),
@@ -34,10 +35,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('nationality',       '',                 'str',  True,   {                'multiEdit':True}),
 			('language',          '',                 'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('city',              '',                 'str',  True,   {                'multiEdit':True}),
+			('hidden',             '',                'bool', True,   {'hidden': True, 'multiEdit':True}),
 			('work_permit_nor',   'Norw Work Permit', 'bool', True,   {                'multiEdit':True}),
 			('work_permit_eu',    'Eu Work Permit',   'bool', True,   {                'multiEdit':True}),
 			('submitted',         '',                 'str',  False,  {                'multiEdit':False}),
-			('position',          '',                 'str',  True,   {                'multiEdit':True}),
 			('job_ad',            'Job Ad Text',      'str',  True,   {                'multiEdit':True}),
 			('from_when',         'Available From',   'str',  False,  {'hidden': True, 'multiEdit':True}),
 		    tagEditor2.Column(),
@@ -60,15 +61,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('path_showreel',     '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('path_cv',           '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		]
-
-
-
-##	work_permit_nor   = sq.Column(sq.Boolean)
-##	work_permit_eu    = sq.Column(sq.Boolean)
-##	language          = sq.Column(sq.String(256),    default='')
-##	years_experience  = sq.Column(sq.Integer,        default=0)
-##	imdb              = sq.Column(sq.String(256),    default='')
-##	selfie            = sq.Column(sq.String(256),    default='')
 
 		columns_width = {'work_permit_nor': 50, 'comment': 50, 'code': 35, 'selfie': 50, 'sent_mail': 50, 'imdb': 50, 'hack': 0, 'path_folder': 50,
 		                 'additional_info': 82, 'category': 58, ' ': 0, 'url_showreel': 66, 'updated_by_str': 44, 'id': 35, 'how_find': 266, 'from_when': 82,

@@ -1355,7 +1355,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					                          [e[1] for e in entities], key, args['value'])
 			if 'tm' in args:
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-			if self.page_type == 'Take' and key=='main':
+			if ((self.page_type == 'Take' and key=='main')
+			    or args.get('reloadGrid')):
 				self.reloadGrid(caller='save_multiple_sep2014(take)')
 				if self.subTabParent():
 					self.subTabParent().reloadGrid()

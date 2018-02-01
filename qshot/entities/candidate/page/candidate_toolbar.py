@@ -21,50 +21,57 @@ class ToolBar(tb3.ToolBar):
 
 	def add_items(self):
 		self.titleLabel = qtw.Label(self, value='Candidates  ',
-		                       objectname='candidatesLabel',)
+		                            objectname='candidatesLabel',)
 ##		                       styleSheet='font-size:20;font-weight:bold',
 ##		                       parentLayout=self.mainLayout)
 
-		self.titleLabel.setStyleSheet('font-size:30')
-		font = QtGui.QFont("Arial", 14, QtGui.QFont.Bold)
-		self.titleLabel.setFont(font)
-		#if DOUBLE_HEIGHT:
-		#	#self.titleLabel.setContentsMargins(6,35,6,6)
+		self.titleLabel.setStyleSheet('font-size:15px;font-weight:bold')
+##		font = QtGui.QFont("Arial", 13, QtGui.QFont.Bold)
+##		self.titleLabel.setFont(font)
+##		#if DOUBLE_HEIGHT:
+##		#	#self.titleLabel.setContentsMargins(6,35,6,6)
+
+
+		self.textSearch = lineEdit2.FunkyLineEdit(self, delay=0.3)
+		self.textSearch.setPlaceholderText('Search...')
+		self.textSearch.setMaximumSize(QtCore.QSize(150, 16777215))
+		self.textSearch.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
+		self.textSearch.textEditDone.connect(lambda *x: self.filtersChanged.emit())
 
 		if DOUBLE_HEIGHT:
-			wrapWidgetInWidget(self, [QtGui.QLabel(''), self.titleLabel], self.mainLayout)
+			wrapWidgetInWidget(self, [self.titleLabel, self.textSearch], self.mainLayout)
 			widget = QtGui.QWidget(self)
 			#widget.setStyleSheet('background-color:green')
 			lay = QtGui.QVBoxLayout(widget)
 			widget.setLayout(lay)
 			lay.setContentsMargins(0,0,0,0)
 			widget.setContentsMargins(0,0,0,0)
-			widget.setMaximumHeight(45)
+			widget.setMaximumHeight(48)
 			#qth.createSpacer(lay, 0, 30, False)
 			spacer = QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed)
 			lay.addItem(spacer)
 			self.mainLayout.addWidget(widget)
 
-		searchField = lineEdit2.FunkyLineEdit(self, delay=0.3)
-		searchField.setPlaceholderText('Search...')
-		searchField.setMaximumSize(QtCore.QSize(150, 16777215))
-		searchField.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
-		searchField.textEditDone.connect(lambda *x: self.filtersChanged.emit())
+##		if DOUBLE_HEIGHT:
+##			lay.addWidget(self.textSearch)
+##		else:
+##			self.mainLayout.addWidget(self.textSearch)
+##			self.mainLayout.addWidget(QtGui.QLabel('  '))
+		self.filterWidgets = {'search': self.textSearch}
 
-		if DOUBLE_HEIGHT:
-			lay.addWidget(searchField)
-		else:
-			self.mainLayout.addWidget(searchField)
-			self.mainLayout.addWidget(QtGui.QLabel('  '))
-		self.filterWidgets = {'search': searchField}
-
-		for colname in ('tagstr', 'category', 'position', 'comment'):
+		for colname in ('tagstr', 'category', 'position', 'nationality'):
 			label = 'Tags' if colname=='tagstr' else colname.capitalize()
 			data = GigaCache.get_columnvalues('Candidate', colname)
 			combo = self.buildFilterCombo("  %s: " % label, data)
 			combo.checkStateChanged.connect(lambda *x: self.filtersChanged.emit())
 			combo.finishedEditing.connect(lambda *x: self.filtersChanged.emit())
 			self.filterWidgets[colname] = combo
+
+		self.showHidden = QtGui.QCheckBox('Show Hidden')
+		self.filterWidgets['show_hidden'] = self.showHidden
+		self.showHidden.clicked.connect(lambda *x: self.filtersChanged.emit())
+		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.showHidden], self.mainLayout)
+##		self.mainLayout.addWidget(self.showHidden)
 
 		self.googButton = qtw.FlatHoverButt2(self, '',
 		                                     icon=qicons.logos.google_blue.QIcon,

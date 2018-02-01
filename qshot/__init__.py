@@ -19,6 +19,7 @@ STARTED = _datetime.datetime.now()
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
+JOJU = USERNAME == 'jo'
 
 SESSION_ID = None
 ROLLBAR = False

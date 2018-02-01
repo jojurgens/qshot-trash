@@ -17,7 +17,7 @@ from qshot.config import default_projects
 from qshot.gui.main import *
 import _qshot_core
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = qshot.USERNAME=='jo'
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit

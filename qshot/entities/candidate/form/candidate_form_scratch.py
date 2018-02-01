@@ -134,18 +134,22 @@ def getFilters(self):
 		conditions.append({'operator': 'or', 'conditions': textFilters})
 
 	for name, widget in self.filterWidgets.items():
-		if name != 'search':
+		if name not in ('search', 'show_hidden'):
 			checked = [x.code for x in widget.getCheckedData()]
 			if checked:
 				conditions.append([name,'is',checked])
+
+	if not self.showHidden.isChecked():
+		conditions.append(['hidden','is',False])
 
 	if conditions:
 		# need to wrap in an extra condition dict because the first level gets
 		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
 		# **filters)
 		conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
-		import pprint
-		pprint.pprint(conditions)
+		print '#ed23-3 conditions', conditions
+		#import pprint
+		#pprint.pprint(conditions)
 		return conditions
 	else:
 		return None
