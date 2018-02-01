@@ -1,3 +1,4 @@
+import datetime as dt
 from qshot import Path
 from qshot.qt import QtGui
 import qshot.sm.gui.shotform_widgets as details_widgets
@@ -134,12 +135,15 @@ def getFilters(self):
 		conditions.append({'operator': 'or', 'conditions': textFilters})
 
 	for name, widget in self.filterWidgets.items():
-		if name not in ('search', 'show_hidden'):
+		if name not in ('search', 'show_hidden', 'submitted'):
 			checked = [x.code for x in widget.getCheckedData()]
 			if checked:
 				conditions.append([name,'is',checked])
 
-	if not self.showHidden.isChecked():
+	if self.w.submittedCheckBox.isChecked():
+		submitted = self.w.submitted.date().toPyDate()
+		conditions.append(['submitted', 'larger_or_equal', submitted])
+	if not self.w.showHidden.isChecked():
 		conditions.append(['hidden','is',False])
 
 	if conditions:

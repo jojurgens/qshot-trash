@@ -194,7 +194,7 @@ class FormWidget(QtGui.QFrame):
 				self.setWidgetValue(widget, name, values[name])
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setCursorPosition(0)
-		self.gui.titleLabel.setText(values['name'])
+		self.gui.w.titleLabel.setText(values['name'])
 		self._loadingForm = False
 
 	def fillCombos(self, values):

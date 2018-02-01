@@ -1,5 +1,6 @@
 import os
 from qshot.qt import QtCore, QtGui, Qt
+from qshot import odict
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
@@ -7,12 +8,15 @@ from qshot.loggers import register_logger, get_logname
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
+import qshot.lib.helpers as h
 from qshot.gui.pages.filterwidgets import Bobby
 from qshot.api.cache import GigaCache
 _LOGNAME = get_logname(__file__)
 
 DOUBLE_HEIGHT = True
 
+class _Widgets(object):
+	pass
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Candidate'
@@ -20,45 +24,35 @@ class ToolBar(tb3.ToolBar):
 	filtersChanged = QtCore.Signal()
 
 	def add_items(self):
-		self.titleLabel = qtw.Label(self, value='Candidates  ',
-		                            objectname='candidatesLabel',)
-##		                       styleSheet='font-size:20;font-weight:bold',
-##		                       parentLayout=self.mainLayout)
-
-		self.titleLabel.setStyleSheet('font-size:15px;font-weight:bold')
-##		font = QtGui.QFont("Arial", 13, QtGui.QFont.Bold)
-##		self.titleLabel.setFont(font)
-##		#if DOUBLE_HEIGHT:
-##		#	#self.titleLabel.setContentsMargins(6,35,6,6)
+		self.widgets = self.w = _Widgets()
+		self.w.titleLabel = qtw.Label(self, value='Candidates  ',
+		                            objectname = 'candidatesLabel',
+		                            stylesheet = 'font-size:15px;font-weight:bold')
 
 
-		self.textSearch = lineEdit2.FunkyLineEdit(self, delay=0.3)
-		self.textSearch.setPlaceholderText('Search...')
-		self.textSearch.setMaximumSize(QtCore.QSize(150, 16777215))
-		self.textSearch.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
-		self.textSearch.textEditDone.connect(lambda *x: self.filtersChanged.emit())
+		self.w.textSearch = lineEdit2.FunkyLineEdit(self, delay=0.3)
+		self.w.textSearch.setPlaceholderText('Search...')
+		self.w.textSearch.setMinimumWidth(120)
+		self.w.textSearch.setMaximumSize(QtCore.QSize(170, 16777215))
+		self.w.textSearch.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
+		self.w.textSearch.textEditDone.connect(lambda *x: self.filtersChanged.emit())
 
 		if DOUBLE_HEIGHT:
-			wrapWidgetInWidget(self, [self.titleLabel, self.textSearch], self.mainLayout)
+			wrapWidgetInWidget(self, [self.w.titleLabel, self.w.textSearch], self.mainLayout)
 			widget = QtGui.QWidget(self)
-			#widget.setStyleSheet('background-color:green')
 			lay = QtGui.QVBoxLayout(widget)
 			widget.setLayout(lay)
 			lay.setContentsMargins(0,0,0,0)
 			widget.setContentsMargins(0,0,0,0)
 			widget.setMaximumHeight(48)
-			#qth.createSpacer(lay, 0, 30, False)
 			spacer = QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed)
 			lay.addItem(spacer)
 			self.mainLayout.addWidget(widget)
 
-##		if DOUBLE_HEIGHT:
-##			lay.addWidget(self.textSearch)
-##		else:
-##			self.mainLayout.addWidget(self.textSearch)
-##			self.mainLayout.addWidget(QtGui.QLabel('  '))
-		self.filterWidgets = {'search': self.textSearch}
+		self.filterWidgets = {'search': self.w.textSearch}
 
+		#----------------------------------------------------------------------
+		# Filter combos
 		for colname in ('tagstr', 'category', 'position', 'nationality'):
 			label = 'Tags' if colname=='tagstr' else colname.capitalize()
 			data = GigaCache.get_columnvalues('Candidate', colname)
@@ -66,19 +60,41 @@ class ToolBar(tb3.ToolBar):
 			combo.checkStateChanged.connect(lambda *x: self.filtersChanged.emit())
 			combo.finishedEditing.connect(lambda *x: self.filtersChanged.emit())
 			self.filterWidgets[colname] = combo
+			setattr(self.w, colname, combo)
 
-		self.showHidden = QtGui.QCheckBox('Show Hidden')
-		self.filterWidgets['show_hidden'] = self.showHidden
-		self.showHidden.clicked.connect(lambda *x: self.filtersChanged.emit())
-		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.showHidden], self.mainLayout)
-##		self.mainLayout.addWidget(self.showHidden)
+		#----------------------------------------------------------------------
+		# Show hidden
+		self.w.showHidden = QtGui.QCheckBox('Show Hidden')
+		self.filterWidgets['show_hidden'] = self.w.showHidden
+		self.w.showHidden.clicked.connect(lambda *x: self.filtersChanged.emit())
 
-		self.googButton = qtw.FlatHoverButt2(self, '',
-		                                     icon=qicons.logos.google_blue.QIcon,
-		                                     clicked=self.launchGoogle,
-		                                     objectName='googButton',
-		                                     tip='Load Google page')
-		self.googButton.hide()
+		#----------------------------------------------------------------------
+		# Submitted after
+		self.w.submittedCheckBox = QtGui.QCheckBox('Submitted After')
+
+		previous_monday = h.days_in_week(offset=0)[0]
+		date = self.w.submitted = QtGui.QDateEdit(self)
+		date.setMinimumSize(QtCore.QSize(88, 0))
+		date.setMaximumSize(QtCore.QSize(88, 16777215))
+		date.setDate(QtCore.QDate(previous_monday))
+		date.setCalendarPopup(True)
+		date.setEnabled(False)
+		self.filterWidgets['submitted'] = self.w.submitted
+
+		self.w.submittedCheckBox.clicked.connect(lambda x: self.w.submitted.setEnabled(x))
+		self.w.submittedCheckBox.clicked.connect(lambda *x: self.filtersChanged.emit())
+		date.dateChanged.connect(lambda *x: self.filtersChanged.emit())
+		wrapWidgetInWidget(self, [self.w.submittedCheckBox, self.w.submitted], self.mainLayout)
+
+		#----------------------------------------------------------------------
+		# Chrome button
+		self.w.webButton = qtw.FlatHoverButt2(self, '',
+		                                     icon=qicons.apps.chrome.QIcon,
+		                                     clicked=self.launchWebPage,
+		                                     objectName='WebButton',
+		                                     tip='Load Web Form page')
+		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.showHidden], self.mainLayout)
+		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.webButton], self.mainLayout)
 
 ##		self.syncButton = qtw.FlatHoverButt2(self, '',
 ##		                                     icon=qicons.actions.sync.QIcon,
@@ -90,8 +106,8 @@ class ToolBar(tb3.ToolBar):
 		##wrapWidgetInWidget(self, [QtGui.QLabel(''), self.syncButton], self.mainLayout)
 		qth.createSpacer(self.mainLayout, 1, 1, True)
 
-	def launchGoogle(self):
-		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" https://docs.google.com/spreadsheets/d/1e6v1xaG_z-qwuxvhde9y4FfXvNmwOVKqJM0yfEN0ZR4/edit#gid=0')
+	def launchWebPage(self):
+		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" https://www.qvistenanimation.no/wp-login.php?redirect_to=https%3A%2F%2Fwww.qvistenanimation.no%2Fwp-admin%2Fadmin.php%3Fpage%3Dgf_export%26sucuriscan_lastlogin%3D1&reauth=1')
 
 	# Need Qshot 3 b30 for this to work
 	##def syncGoogle(self):
@@ -106,15 +122,6 @@ class ToolBar(tb3.ToolBar):
 	##	Path().tempfile(suffix='.bat').write(r'%s %s' % (qshot.PYTHON, pyfile)).startfile()
 
 	def buildFilterCombo(self, label, data):
-		#if DOUBLE_HEIGHT:
-		#	widget = QtGui.QWidget(self)
-		#	lay = QtGui.QVBoxLayout(widget)
-		#	widget.setLayout(lay)
-		#	lay.setContentsMargins(0,0,0,0)
-		#	widget.setContentsMargins(10,0,0,0)
-		#	widget.setMaximumHeight(45)
-		#	#widget.setStyleSheet('background-color:green')
-
 		combo = cb.CheckBoxCombo(self, None)#, completion=True)
 		lineEdit = cb.MyMagicLineEdit(combo)
 		combo.setLineEdit(lineEdit)
@@ -122,15 +129,7 @@ class ToolBar(tb3.ToolBar):
 		data = map(Bobby, data)
 		combo.addItems(data)
 		combo.view().setMinimumWidth(150)
-
-		if DOUBLE_HEIGHT:
-			wrapWidgetInWidget(self, [QtGui.QLabel(label), combo], self.mainLayout)
-			#lay.addWidget(QtGui.QLabel(label))
-			#lay.addWidget(combo)
-			#self.mainLayout.addWidget(widget)
-		else:
-			self.mainLayout.addWidget(QtGui.QLabel(label))
-			self.mainLayout.addWidget(combo)
+		wrapWidgetInWidget(self, [QtGui.QLabel(label), combo], self.mainLayout)
 		return combo
 
 	def getFilters(self):

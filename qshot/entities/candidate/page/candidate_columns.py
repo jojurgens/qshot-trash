@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                                                                               'India',
 		                                                                               'Rejected']}),
 			('position',          '',                 'str',  True,   {                'multiEdit':True}),
-			('id',                'Database id',      'id',   False,  {'hidden': True, }),
+			('id',                'Database id',      'int',  False,  {'hidden': True, }),
 		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
 			('name',              '',                 'str',  True,   {                'multiEdit':False}),
 			('email',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),

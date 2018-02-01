@@ -141,7 +141,7 @@ class Config(DictMixin):
 
 		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
-			settings['initial_page'] = 'Task'
+			settings['initial_page'] = 'Help'
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
@@ -244,7 +244,7 @@ class Config(DictMixin):
 		self.initial_page = self._parent.current_page().page_type
 		if self.initial_page=='Candidate':
 			# Avoid getting password question when starting Qshot
-			self.initial_page = 'Task'
+			self.initial_page = 'Help'
 		self.initial_project = self._parent.project
 
 		self.main_window['geometry'] = self._parent.saveGeometry()

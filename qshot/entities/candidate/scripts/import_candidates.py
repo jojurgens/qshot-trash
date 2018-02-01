@@ -147,6 +147,7 @@ if __name__=='__main__':
 
 
     csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
+    new = []
     for c in csvdata:
         ##for col in Candidate.columns():
         ##    if col not in c:
@@ -157,24 +158,30 @@ if __name__=='__main__':
         #if c['years_experience'] in ('',None):
         #    c['years_experience'] = -1
         if c['code'] in candidates:
-            pass#print 'EXISTS', c['code']
+            continue#print 'EXISTS', c['code']
+        ##else:
+        ##    print 'NEW',c['code']
+        c['email'] =  c['email'].lower()
+        c['nationality'] =  c['nationality'].capitalize()
+        ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']
+        if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil','Canad','Egypt','Iran','Russia')]):
+            c['category'] = 'Outside Europe'
+
+        cand = Candidate(**c)
+        if cand.tagstr:
+            cand.tagstr+='#January2018'
         else:
-            print 'NEW',c['code']
-##        c['email'] =  c['email'].lower()
-##        c['nationality'] =  c['nationality'].capitalize()
-##        ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']
-##        if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil','Canad','Egypt','Iran','Russia')]):
-##            c['category'] = 'Outside Europe'
-##
-##        cand = Candidate(**c)
-##        if cand.tagstr:
-##            cand.tagstr+='#January2018'
-##        else:
-##            cand.tagstr+='January2018'
-##        cand.add_to_session()
-##    Candidate.commit()
-##
-##
+            cand.tagstr+='January2018'
+        cand.add_to_session()
+        new.append(cand)
+
+    if new:
+        Candidate.commit()
+        print 'Saved %i new candidates' % len(new)
+    else:
+        print 'No new candidates'
+
+
 
 
 
