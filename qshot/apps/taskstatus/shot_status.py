@@ -415,7 +415,7 @@ class ShotStatus(object):
 					seqnumbers['total_values'][k] = seqnumbers[k][0] if seqnumbers[k] else 0
 
 
-	def _get_steps(self, projectname): # Get all task steps for shots in current project, omitting those specified in DEFAULT_IGNORE (usually animatic and editorial)
+	def _get_steps(self, projectname):
 		steps = get_steps3('Shot', projectname)
 		ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot'.lower()+'_steps',[])
 		#steps = [st for st in steps if st.code not in ignore]
@@ -423,6 +423,7 @@ class ShotStatus(object):
 		return [st.code for st in steps]
 
 
+	def _make_dict(self, prefix):
 		#if prefix == 'step':
 		#	return StepEntry()
 		#else:
@@ -628,7 +629,7 @@ if False:
 
 
 
-def print_table(shotstatus, project_statuses, statuses):
+def print_table(shotstatus, project_statuses, statuses, print_=True):
 	import qshot.lib.prettytable
 	table = qshot.lib.prettytable.PrettyTable(
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
@@ -642,21 +643,14 @@ def print_table(shotstatus, project_statuses, statuses):
 			for status in project_statuses:
 				if status in stepdata['tasks_by_status']:
 					statusdata = stepdata['tasks_by_status'][status]
-					#print ('{step:>10} / {status:<5} / frames: {frames:>6}'
-					#       '  bid: {bid:>4}  adjust: {adjust:>4} '
-					#	   ' worked: {worked:>4}').format(step=step, status=status,
-					#                                   frames = statusdata['status_frames'],
-					#                                   bid = round(statusdata['status_bid_days'],2),
-					#                                   adjust = round(statusdata['status_days_adjust'],2),
-					#                                   worked = round(statusdata['status_worked'],2))
 					table.add_row([step, statuses[status],
 					               statusdata['status_entity_count'],
 					               statusdata['status_frames'],
 					               round(statusdata['status_bid_days'],2),
 					               round(statusdata['status_days_adjust'],2),
 					               round(statusdata['status_worked'],2)])
-				else:
-					print 'status no',status
+##				else:
+##					print 'No data on %s/%s' % (step, status)
 			table.add_row(['', '',
 		                   stepdata['step_entity_count'],
 		                   stepdata['step_frames1'],
@@ -664,10 +658,12 @@ def print_table(shotstatus, project_statuses, statuses):
 		                   round(stepdata['step_days_adjust'],2),
 		                   round(stepdata['step_worked'],2)])
 			table.add_row(['','','','','','',''])
-	print table
+	if print_:
+		print table
+	return table
 
 
-def main(projectname, snapshot_dir):
+def main(projectname, snapshot_dir='', print_=False, return_table=False):
 	"""
 	Get a `ShotStatus` instance for given project and save pickles. We will
 	pickle both `data``, which contains the ShotStatus dict, with the following
@@ -691,40 +687,48 @@ def main(projectname, snapshot_dir):
 	shotstatus = ShotStatus(projectname, summary_statuses=summary_statuses)
 
 	rows = []
-	print_table(shotstatus,
-	            project_statuses = [x.code for x in get_statuses('Task', projectname)],
-	            statuses = dict((x.code, x.name) for x in get_statuses('Task', projectname)))
+	if print_ or return_table:
+		table = print_table(shotstatus,
+			                project_statuses = [x.code for x in get_statuses('Task', projectname)],
+			                statuses = dict((x.code, x.name) for x in get_statuses('Task', projectname)),
+			                print_=print_)
 
-	# make a copy of ShotStatus' dict. This will be saved to a pickle
-	data = shotstatus.__dict__.copy()
-	tasks = {}
-	del(data['_query'])
 
-	for step, stepdata in data['tasks_by_step'].items():
-		# Remove privates
-		[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
+	if snapshot_dir:
+		# make a copy of ShotStatus' dict. This will be saved to a pickle
+		data = shotstatus.__dict__.copy()
+		tasks = {}
+		del(data['_query'])
 
-		for status, statusdata in stepdata['tasks_by_status'].items():
+		for step, stepdata in data['tasks_by_step'].items():
+			# Remove privates
+			[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
 
-			[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
+			for status, statusdata in stepdata['tasks_by_status'].items():
 
-			tasks[(step, status)] = statusdata.pop('tasks')
-			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
+				[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
 
-	if database_config.db_name != 'qshot4':
-		# Looks like we're extracting data from a database snapshot, so save a
-		# separate cache for that.
-		cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config.db_name))
-		cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
+				tasks[(step, status)] = statusdata.pop('status_tasks')
+				#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
+
+		if database_config.db_name != 'qshot4':
+			# Looks like we're extracting data from a database snapshot, so save a
+			# separate cache for that.
+			cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config.db_name))
+			cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
+		else:
+			# Save a snapshot for the status of everything at this moment.
+			cache_status = Path(snapshot_dir + r'\status_snapshot.pcl').append_date(now=True)
+			cache_tasks  = Path(snapshot_dir + r'\tasks_snapshot.pcl' ).append_date(now=True)
+
+		cache_status.write(data, pickle=True)
+		cache_tasks.write(tasks, pickle=True)
+		print 'Saved cache:\n',cache_status,'\n',cache_tasks
+
+	if return_table:
+		return shotstatus, table
 	else:
-		# Save a snapshot for the status of everything at this moment.
-		cache_status = Path(snapshot_dir + r'\status_snapshot.pcl').append_date(now=True)
-		cache_tasks  = Path(snapshot_dir + r'\tasks_snapshot.pcl' ).append_date(now=True)
-
-	cache_status.write(data, pickle=True)
-	cache_tasks.write(tasks, pickle=True)
-	print 'Saved cache:\n',cache_status,'\n',cache_tasks
-
+		return shotstatus
 
 if __name__=='__main__':
 	main('kutoppen', SNAPSHOT_DIR % 'kutoppen')

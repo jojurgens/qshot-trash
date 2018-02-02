@@ -30,7 +30,11 @@ import _qshot_core
 import qshot
 from qshot import Path
 import qshot.apps.taskstatus.gui as gui
-import qshot.apps.taskstatus.shot_status as shot_status
+SHOTSTATUS_VERSION = 2
+if SHOTSTATUS_VERSION==1:
+	import qshot.apps.taskstatus.shot_status as shot_status
+else:
+	import qshot.apps.taskstatus.shot_status2 as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.lib.edl.timecode import time_pretty
 
@@ -48,6 +52,7 @@ def timing(func):
 		LOG.info(msg)
 		return result
 	return wrapper
+
 
 class StatusApp(_qshot_core.Application):
 	__id__ = ('qScripts','StatusApp_%s%s' \
@@ -93,6 +98,7 @@ class StatusApp(_qshot_core.Application):
 		#window.addScheduleBoard()
 
 		self.window = window
+		window.setWindowTitle(window.windowTitle()+'-v%i' % SHOTSTATUS_VERSION)
 		return window
 
 	def get_data(self, entity_type, projectname, snapshot='',
