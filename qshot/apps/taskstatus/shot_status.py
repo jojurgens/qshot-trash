@@ -1,18 +1,13 @@
 import time
 import pprint
 
-
-
 # ------------------------------------------------------------------------------
-# set sys.path
 import os,sys,imp,time
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import database_config
@@ -89,32 +84,44 @@ class ShotStatus(object):
 		self._log.info('')
 		if not summary_statuses:
 			raise qshot.ArgumentError('summary_statuses is None')
-		tm = time.time()
-		self._query = ShotQuery(projectname)
-		print 'ShotStatus query: %s sec, %s tasks/%i linked entities' \
-			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
-
-		self._steps = self._get_steps(projectname)
-		self.tasks_by_step = dict((st, self._make_dict('step')) for st in self._steps)
 
 		self.total_frames = 0
 		self.total_bid_days = 0
 		self.total_days_adjust = 0
 		self.total_worked = 0
+		self.error_messages = []
+		self._projectname = projectname
+
+		# Fetch all shots and tasks from db
+		tm = time.time()
+		self._query = ShotQuery(projectname)
+		print 'ShotStatus query: %s sec, %s tasks/%i linked entities' \
+			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
+
+		# Get all task steps for shots in current project, omitting those
+		# specified in DEFAULT_IGNORE (usually animatic and editorial)
+		self._steps = self._get_steps(projectname)
+		self.tasks_by_step = dict((st, self._make_dict('step')) for st in self._steps)
+
+		# `tasks_by_step`: Organize tasks into dict of `StepEntry` objects, keyed
+		# by step.  Each entry contains the total summmed up numbers for each step:
+		#   [_step_seqnames, _step_sequences, _step_shots, step_bid_days,
+		#    step_days_adjust, step_entity_count, step_entity_ids, step_frames1,
+		#    step_frames2, step_percent_bid, step_percent_frames, step_percent_status,
+		#    step_percent_worked, step_seqnames_short, step_worked, tasks_by_status]
+		## print ','.join(sorted(self.tasks_by_step.values()[0].keys()))
 
 		# summary_statuses - a list of status groups. For example...
 		#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
 		#   'NONE': [u'wtg', u'rdy'],
 		#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
+		# we will organize all tasks into these, depending on their status
 		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
 
-		self.error_messages = []
-		self._projectname = projectname
-
-		# Organize the query result (separate lists for shots and tasks) into temp
-		# dict keyed by entity id, with each entry containing one entity and all
-		# its tasks. This is the reorganised into `self.tasks_by_step` and is of no
-		# use after that
+		# Organize the query result (separate lists for shots and tasks) into
+		# a temp dict keyed by entity id, with each entry containing one entity
+		# and all its tasks. This is the reorganised into `self.tasks_by_step`
+		# and is of no use after that
 		entities_tasks_by_ent_id = self._organise_tasks_by_entity_id()
 
 		# Create placeholders for missing tasks
@@ -140,9 +147,9 @@ class ShotStatus(object):
 
 	def _organise_tasks_by_entity_id(self):
 		"""
-		Organize the query result (separate lists for shots and tasks) into temp dict
-		keyed by entity id, with each entry containing one entity and all its tasks.
-		For example:
+		Organize the query result (separate lists for shots and tasks) into a
+		temp dict keyed by entity id, with each entry containing one entity
+		and all its tasks (keyed by step). For example: ::
 
           {'entity': {'cut_duration': 1432, 'id': 26453, 'seqname': 'q001.0'},
            'tasks': {'anim': {'bid_days': 11.2579,
@@ -159,9 +166,14 @@ class ShotStatus(object):
 
         This is then reorganised into `self.tasks_by_step` and is of no use after that.
 		"""
+		# Make dict with all entity ids as keys. Each dict entry is a subdict
+		# containing the entity and a `tasks` dict that will be filled by the
+		# entity's tasks, keyed by step.
+		# ToDo: Figure out how to deal with multiple tasks per step in the future
 		tasks_by_entity_id = dict((e['id'], {'entity': e, 'tasks': {}})
 			                                 for e in self._query.entities)
 
+		# Fill the entity/task dicts
 		for t in self._query.tasks:
 			if t['entity_id'] in tasks_by_entity_id:
 				tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
@@ -172,13 +184,11 @@ class ShotStatus(object):
 
 
 	def _create_placeholders(self, tasks_by_entity_id):
-		"""Set tasks with no status to 'wtg' and create placeholders for missing tasks"""
-
+		"""For each entity, set tasks with no status to 'wtg' and create
+		placeholders for missing tasks"""
 
 		for ent_id, data in tasks_by_entity_id.items():
-
 			for step in self._steps:
-
 				if step not in data['tasks'].keys():
 					# No task exists for this step/status. Create a placeholder
 					# entry, so that the total task counts will be correct
@@ -259,6 +269,7 @@ class ShotStatus(object):
 				                                                 'seq_bid_days':[]})
 
 
+
 				# Can't just add up values on shots - must go through seqs
 				seq_entry = STATUS['_status_sequences'][seqname]
 				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
@@ -315,7 +326,7 @@ class ShotStatus(object):
 				STATUS['status_entity_ids']     =  [x['id'] for x in STATUS['_status_shots']]
 
 				# Add status values to step entry. This will give us the total values per step
-				STEP['step_entity_count']  += STATUS['status_entity_count']
+				STEP['step_entity_count']   += STATUS['status_entity_count']
 				STEP['step_bid_days']       += STATUS['status_bid_days']
 				STEP['step_days_adjust']    += STATUS['status_days_adjust']
 				STEP['step_frames2']        += STATUS['status_frames']
@@ -404,7 +415,14 @@ class ShotStatus(object):
 					seqnumbers['total_values'][k] = seqnumbers[k][0] if seqnumbers[k] else 0
 
 
-	def _make_dict(self, prefix):
+	def _get_steps(self, projectname): # Get all task steps for shots in current project, omitting those specified in DEFAULT_IGNORE (usually animatic and editorial)
+		steps = get_steps3('Shot', projectname)
+		ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot'.lower()+'_steps',[])
+		#steps = [st for st in steps if st.code not in ignore]
+		steps = sorted(steps, key=lambda st: st.weight)
+		return [st.code for st in steps]
+
+
 		#if prefix == 'step':
 		#	return StepEntry()
 		#else:
@@ -432,14 +450,6 @@ class ShotStatus(object):
 			dct['tasks'] = _ListOfThings()
 			dct['status_frames'] = 0
 		return dct
-
-
-	def _get_steps(self, projectname):
-		steps = get_steps3('Shot', projectname)
-		ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot'.lower()+'_steps',[])
-		#steps = [st for st in steps if st.code not in ignore]
-		steps = sorted(steps, key=lambda st: st.weight)
-		return [st.code for st in steps]
 
 
 class StepEntry(sdict):
@@ -573,7 +583,7 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 ##class _ListOfThings(UserList.UserList):
 ##	def __repr__(self):
 ##		return '<_ListOfThings %i items>' % len(self)
-##
+####
 ##import UserDict
 ##class _DictOfThings(UserDict.UserDict):
 ##	def __repr__(self):
@@ -618,16 +628,16 @@ if False:
 
 
 
-def print_table(piss, project_statuses, statuses):
+def print_table(shotstatus, project_statuses, statuses):
 	import qshot.lib.prettytable
 	table = qshot.lib.prettytable.PrettyTable(
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
 	for h in table._field_names:
 		table.align[h] = 'r'
-	for step in piss._steps:
+	for step in shotstatus._steps:
 		if step not in ('anim','light','render'):
 			continue
-		stepdata = piss['tasks_by_step'].get(step)
+		stepdata = shotstatus['tasks_by_step'].get(step)
 		if stepdata:
 			for status in project_statuses:
 				if status in stepdata['tasks_by_status']:
@@ -658,8 +668,6 @@ def print_table(piss, project_statuses, statuses):
 
 
 def main(projectname, snapshot_dir):
-
-
 	"""
 	Get a `ShotStatus` instance for given project and save pickles. We will
 	pickle both `data``, which contains the ShotStatus dict, with the following
@@ -680,15 +688,15 @@ def main(projectname, snapshot_dir):
 	summary_statuses = tsconfig.summary_statuses()
 
 	# Get the ShotStatus object. This is the main class that does all the funky stuff
-	piss = ShotStatus(projectname, summary_statuses=summary_statuses)
+	shotstatus = ShotStatus(projectname, summary_statuses=summary_statuses)
 
 	rows = []
-	print_table(piss,
+	print_table(shotstatus,
 	            project_statuses = [x.code for x in get_statuses('Task', projectname)],
 	            statuses = dict((x.code, x.name) for x in get_statuses('Task', projectname)))
 
 	# make a copy of ShotStatus' dict. This will be saved to a pickle
-	data = piss.__dict__.copy()
+	data = shotstatus.__dict__.copy()
 	tasks = {}
 	del(data['_query'])
 
