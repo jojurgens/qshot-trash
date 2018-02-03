@@ -248,18 +248,24 @@ def _taskMenu_assetCommands(parent=None):
 ##                   'Open %s dev file FUCK WHORE' % step.capitalize(),
 ##                   lambda *x: assact.taskMenu_assetCommands__doThatShit(parent, 'open'),
 ##                   icon = qicons.apps.maya)
+
+
+	# Set file/folders command to enabled depending on whether things exist or not.
+	# We'll have to see if this gets painfully slow
 	assetpaths = _get_asset_paths(parent.selectedEntities(), step)
-	# asspath = assetpaths[entities[0]['code']][2]
+	files_exist = [x[2].exists() for x in assetpaths.values()]
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: parent.signal_command.emit('open_dir_2018',
 	                                                     {'selected_task_step': step}),
-	               icon = qicons.filetypes.folder)
+	               icon = qicons.filetypes.folder,
+	               enabled = any(files_exist))
 
 	qth.makeAction(parent,
 	               'Create Files && Folders',
 	               lambda *x: create_asset_step_files(parent, parent.selected),
-	               icon = qicons.filetypes.folder)
+	               icon = qicons.filetypes.folder,
+	               enabled = not all(files_exist))
 
 
 
