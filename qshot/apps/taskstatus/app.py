@@ -84,17 +84,19 @@ class StatusApp(_qshot_core.Application):
 		return window
 
 
-	def get_data(self, entity_type, projectname, snapshot='',
+	def get_data(self, entity_type, projectname, snapshot_filename='',
 	             forceRefresh=False, ignore=None):
-		if (entity_type, projectname) not in self._readers:
-			self._readers[(entity_type, projectname)] = Reader(entity_type, projectname, self)
-		reader = self._readers[(entity_type, projectname)]
+		key = (entity_type, projectname)
+		if key not in self._readers:
+			self._readers[key] = Reader(entity_type, projectname, self)
+
+		reader = self._readers[key]
 		isinstance(reader, Reader)
 
 		if ignore is None:
 			ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
 
-		sourcedata, flatdata = reader.get_data(snapshot,
+		sourcedata, flatdata = reader.get_data(snapshot_filename,
 				                               flatten = True,
 				                               forceRefresh = forceRefresh,
 		                                       summary_statuses=self.summary_statuses(),
@@ -235,11 +237,11 @@ class Reader(object):
 			'use_current_shitcount': True
 		}
 
-	def get_data(self, snapshot, flatten=True,
+	def get_data(self, snapshot_filename, flatten=True,
 	             forceRefresh=False, ignore=None, summary_statuses=None):
-		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot,flatten))
-		if snapshot:
-			return self.load_snapshot(snapshot, flatten, summary_statuses)
+		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot_filename, flatten))
+		if snapshot_filename:
+			return self.load_snapshot(snapshot_filename, flatten, summary_statuses)
 		else:
 			if not self._cachedData or forceRefresh:
 				self.get_db_data(ignore, summary_statuses)
@@ -252,7 +254,7 @@ class Reader(object):
 				return self._cachedData, flattened
 			return self._cachedData
 
-	@timing
+	#@timing
 	def get_db_data(self, ignore, summary_statuses):
 		self._log.debug('')
 		if not ignore:
@@ -264,18 +266,20 @@ class Reader(object):
 				                      assume_length=None)
 		self._cachedData = data
 
-	@timing
+	#@timing
 	def load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
 		self._log.debug('load_snapshot: %s' % snapshot_filename)
 
-		if use_cache:
-			if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
-				return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
-				        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
-			elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
-				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
+##		if use_cache:
+##			if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
+##				return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
+##				        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
+##			elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
+##				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
 
 		tm = time.time()
+##		if isinstance(snapshot, int):
+##			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
 
 		if self._projectname=='elias':
 			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
@@ -300,7 +304,7 @@ class Reader(object):
 		return snapshot
 
 
-	@timing
+	#@timing
 	def flatten(self, sourcedata):
 		self._log.debug('')
 
@@ -392,7 +396,7 @@ class Reader(object):
 		return flattened
 
 
-	#@timing
+	##@timing
 	def get_display_data(self, flatdata):
 
 
@@ -471,6 +475,7 @@ class Reader(object):
 
 	def _do_combination_statuses(self, data, summary_statuses):
 		self._log.debug('')
+		# I don't remember what this is for. Called when loading snapshots
 		# Same code as on ShotStatus. Merge this
 		for stepcode, STEP in data['tasks_by_step'].items():
 			for what in summary_statuses.keys():
@@ -499,6 +504,9 @@ class Reader(object):
 
 
 class Weeks(object):
+	"""
+	Collects the per-week status entries in the Details/History panel.
+	"""
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
 	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
 
@@ -513,31 +521,39 @@ class Weeks(object):
 		self.calculate_progress()
 
 	def _get_data(self):
-		for weeknum, date, day, snapshot in self._snapshots[self.projectname]:
-			data, flattened, displaydata = self.get_data(snapshot)
+		# This gets data from the app, at the same time as the app actually
+		# instances this class. Should just pass all weeks from App to this
+		for weeknum, date, day, snapshot_filename in self._snapshots[self.projectname]:
+			(data, flattened, displaydata) = \
+			    self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
+
+##			data, flattened, displaydata = self.get_data(snapshot_filename)
 			self.data.append({
 			    'weeknum':weeknum,
 			    'date':date,
 			    'day':day,
-			    'snapshot':snapshot,
+			    'snapshot':snapshot_filename,
 			    'data':data,
 			    'flattened':flattened,
 			    'displaydata':displaydata})
 
 		# Add current status
-		data, flattened, displaydata = self.get_data(None)
+##		data, flattened, displaydata = self.get_data(None)
+		(data, flattened, displaydata) = \
+		    self.app.get_data(self.entity_type, self.projectname)
+
 		self.data.append({'snapshot':None,
 		                  'weeknum':'now',
 		                  'date': dt.datetime.now().strftime('%Y-%m-%d'),
-		                  'data':data,
+		                  'data': data,
 		                  'flattened':flattened,
 		                  'displaydata':displaydata})
 
 
-	def get_data(self, weeknum, flattened=True, displaydata=False):
-		# FixMe: Make this standalone
-		# FixMe: bah
-		return self.app.get_data(self.entity_type, self.projectname, weeknum)
+##	def get_data(self, snapshot_filename, flattened=True, displaydata=False):
+##		# FixMe: Make this standalone
+##		# FixMe: bah
+##		return self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
 
 
 	def calculate_progress(self):
