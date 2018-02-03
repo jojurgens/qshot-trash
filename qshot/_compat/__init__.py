@@ -233,9 +233,9 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 	if len(ROWDATA) < 2:
 		return {}
 	sourcedata = ROWDATA[0]['id']._rowSourceData
-	if 'percent_frames' in columnNames:
-		import qshot.apps.taskstatus.gui as taskstatus
-		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
+##	if 'percent_frames' in columnNames:
+##		import qshot.apps.taskstatus.gui as taskstatus
+##		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
 
 	if 'cpu_hours' in columnNames:#sourcedata['entity_type']=='Render':
 		if 'cpu_avg' in ROWDATA:

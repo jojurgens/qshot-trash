@@ -96,26 +96,6 @@ class StatusGrid(Controller):
 					    ('entity_ids',     'Shot Ids',         'str',      False,    {'hidden': True}),
 					    ('Sequences',      'Sequences',        'str',      False,    {}),
 					    ('entity_type',    'Entity Type',      'str',      False,    {'hidden': True, 'private': True}),
-
-						#{'nicename': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'delegate': 'ProgressBar'},
-						##{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
-						##{'nicename': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'align': 'right'},
-						##{'nicename': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'align': 'right'},
-						#{'nicename': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'delegate': 'ProgressBar', 'hidden': True},
-
-						##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float'},
-						##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float'},
-						##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float'},
-						##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float'},
-
-						#{'nicename': 'Shots',                       'code': 'entities',       'datatype': 'int'},
-						#{'nicename': 'Frames',                                                'datatype': 'int'},
-						#{'nicename': 'Duration',                                              'datatype': 'str',  'align': 'right'},
-						#{'nicename': 'Shot Ids',                    'code': 'entity_ids',     'datatype': 'str',  'hidden': True},
-						#{'nicename': 'Sequences',                                             'datatype': 'str'},
-						#{'nicename': 'entity_type',                                           'datatype': 'str',  'hidden': True, 'private': True},
-						#{'nicename': 'id',                                                    'datatype': 'str',  'hidden': True, 'private': True},
-						###{'name': 'Sequences','datatype': 'str', 'width': 80}
 					]
 					self.args = {
 					    'gridConfig': {},
@@ -130,11 +110,7 @@ class StatusGrid(Controller):
 					                            'entity_type': 0,
 					                            'id': 0,
 					                            'percent_frames': 75,
-					                            'percent_shots': 0,
-					                            'status': 90,
-					                            'step': 70,
-					                            'week_7': 37,
-					                            'week_8': 36}}
+					                            'percent_shots': 0}}
 					self.do_that_thing()
 					tips = {'percent_frames': 'fuck your face'}
 					for key, text in self._headerTooltips.items():
@@ -163,8 +139,6 @@ class StatusGrid(Controller):
 					self._collapsedGroups.append(text)
 		self._expandedGroups = sorted(set(self._expandedGroups))
 		self._collapsedGroups = sorted(set(self._collapsedGroups))
-		#print '_expandedGroups', self._expandedGroups
-		#print '_collapsedGroups', self._collapsedGroups
 		return self._collapsedGroups
 
 	def setDefaultGrouping(self):
@@ -189,15 +163,6 @@ class StatusGrid(Controller):
 				if text in self._collapsedGroups:
 					print 'COLLAPSE', text
 					self.VIEW.collapse(index)
-##			if QSHOT_3:
-##				text =
-##				if self._collapsedGroups:
-##				if '-light' not in item.groupKey and '-render' not in item.groupKey:
-##					self.VIEW.collapse(index)
-##			else:
-##				text = index.internalPointer().itemData[0]['value'].lower()
-##				if 'light' not in text and 'render' not in text:
-##					self.VIEW.collapse(index)
 
 	def groups(self):
 		groups = []
@@ -218,10 +183,7 @@ class StatusGrid(Controller):
 			text = item.itemData[0]['value'].lower()
 			return text.split('>')[1].split('<')[0]
 
-
-
-def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
-	return {}
+##def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 ##	result = {}
 ##	if len(ROWDATA) < 2:
 ##		return {}
@@ -247,17 +209,12 @@ def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 ####			result[k] = k
 ##	return result
 
-
 class DetailsGrid(StatusGrid):
 	__name = 'DetailsGrid2'
-##	def __init__(self, *args, **kwargs):
-##		super(DetailsGrid, self).__init__(*args, **kwargs)
-##		self.VIEW.header().setStretchLastSection(False)
 
 	def columns(self):
 		import qshot.qgrid.columns
 		class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
-
 			def __init__(self):
 				self._columns_config = [
 				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),
@@ -445,12 +402,10 @@ class ToolBar(QtGui.QWidget):
 			text = ('Week %i - %s %s' % (week, date, label))
 			item = QtGui.QStandardItem(text)
 			item.DATA = (week, date, label, cachefile)
-			#self.model().appendRow(item)
 			model.appendRow(item)
 
 			# dont rememnber how this works so just hack it
 			# item.setData((week, date, label, cachefile))
-
 			self.snapshotCombo.DATA.append([text, week, date, label, cachefile])
 
 		self.snapShotLayout.addWidget(self.snapShotLabel)
@@ -460,15 +415,12 @@ class ToolBar(QtGui.QWidget):
 
 
 	def setSnapShot(self, comboIndex):
-		#if isinstance(name, int):
-		#	name = self.snapshotCombo.currentText()
 		if comboIndex==0:
 			self.parent().refresh(snapshot=None)
 		else:
 			# oh you hackshit man
 			text, week, date, label, cachefile = self.snapshotCombo.DATA[comboIndex]
 			assert self.snapshotCombo.currentText() == text
-			#name = name.split(' ')[-1]
 			self.parent().refresh(snapshot=cachefile)
 
 
@@ -483,17 +435,13 @@ class ToolBar(QtGui.QWidget):
 				label = QtGui.QLabel("Ignore Seqs:", self)
 			else:
 				label = QtGui.QLabel("Ignore %ss:"%self._entity_type, self)
-		##self.ignore_label.setToolTip(tip)
 		fc_layout.addWidget(label)
 
 		ENTITY_TYPE = self._entity_type
 
-		##if self._entity_type == 'Asset':
 		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
 				                            ignore_asset_types)
-		##	entities = [Bobby(q['code']) for q in entities]
-		##else:
-		##	entities = shot_status._combo__get_entities(self._projectname, ignore_asset_types)
+
 		if self._entity_type == 'Asset' and ignore_asset_types:
 			entities2 = [self.Bobby(self._entity_type, q['type']) for q in entities]
 		else:
@@ -541,8 +489,6 @@ class StatusWidget(QtGui.QWidget):
 		self._built = False
 		self._cachedData = None
 		self.app = app
-		#self._reader = Reader(entity_type, projectname)
-
 		self.DICT = self.__dict__
 
 	def showEvent(self, event):
@@ -571,22 +517,7 @@ class StatusWidget(QtGui.QWidget):
 		                         snapshot, forceRefresh=forceRefresh, ignore=ignore)
 		self._sourceData, self._displayData = data[0],data[2]
 
-	"""
-		def getData(self, snapshot='', forceRefresh=False):
-		if hasattr(self, '_toolBar'):
-			ignore =self._toolBar.ignore_combo.getCheckedData()
-		else:
-			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
-		self._sourceData, self._flatData = \
-		    self._reader.get_data(snapshot, flatten=True,
-		                          forceRefresh=forceRefresh, ignore=ignore)
-		self._displayData = self._reader.get_display_data(self._flatData)
-	"""
-
-##	def loadDetails(self, step):
-##		data = self.app.get_details(step)
-##		self.detailsPanel.load(data)
 
 
 	def setupUi(self, *x):
@@ -628,13 +559,6 @@ class StatusWidget(QtGui.QWidget):
 				                               styleSheet = 'color:yellow',
 				                               tooltip='label_totalCount')
 		self._update_total_count()
-
-		"""
-		if SHOW_TEXT:
-			button = QtGui.QPushButton('Show Text')
-			label_hbox.addWidget(button)
-			button.clicked[bool].connect(self.show_text)
-		"""
 		self.verticalLayout.addWidget(self._toolBar)
 
 		self.splitter = QtGui.QSplitter(Qt.Horizontal)
@@ -730,20 +654,6 @@ class StatusWidget(QtGui.QWidget):
 				'Total: %(total_shotfuckers)s assets' % data)
 
 
-	"""
-	if SHOW_TEXT:
-		def show_text(self):
-			from qshot.qt.window import Dialog
-			text = APP.shotcount(self._entity_type, self._projectname)['text']
-
-			win = Dialog(self, title='Updates', text='\n'.join(text),
-						 buttons=False,
-						 width=500, height=650, font='courier',
-						 horizontalLayout=False)
-			win.show()
-			return win
-		"""
-
 	def initSlots(self):
 		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
 		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
@@ -778,10 +688,7 @@ class StatusWidget(QtGui.QWidget):
 				##self.label_shots.setText(('%s assets' % str(shots)).rjust(12))
 		else:
 			self.label_shots.setText('')
-##		self.label_shots.setText('%s shots, '% (str(shots).rjust(5)))
-##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
-		#self.detailsPanel.updateView(self.detailsPanel._randomData())
-		#self.loadDetails(rows[0].sourcedata['step'])
+
 		if rows:
 			steps = list(set([x.sourcedata['step'] for x in rows]))
 			weekdata = self.app.get_details(self._projectname, steps)
@@ -795,24 +702,6 @@ class StatusWidget(QtGui.QWidget):
 				self.detailsPanel.load(weekdata)
 			else:
 				self.detailsPanel.grid.clear()
-
-##		weekdata = []
-##		for week in weeks.data: # week = weeks.data[0]
-##			work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
-##			done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
-##			entry = {'weeknum': week['weeknum'], 'code': week['date'],
-##			         'done_percent': 0, 'done_shotcount': 0,
-##			         'work_percent': 0, 'work_shotcount': 0}
-##			if work:
-##				entry['work_percent']   = work[0]['status_percent_frames']
-##				entry['work_shotcount'] = work[0]['status_entity_count']
-##			if done:
-##				entry['done_percent']   = done[0]['status_percent_frames']
-##				entry['done_shotcount'] = done[0]['status_entity_count']
-##			weekdata.append(entry)
-##		#self.loadDetails(rows[0].sourcedata['step'])
-
-##		self.detailsPanel.load(weekdata)
 
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
@@ -1040,7 +929,6 @@ class SettingsWidget(QtGui.QDialog):
 		self.ui.w_done.setText(' '.join(statuses['DONE']))
 
 	def accept(self):
-		print 'ACCEPT'
 		statuses = {
 		    'NONE': [x for x in self.ui.w_none.text().split(' ') if x],
 		    'WORK': [x for x in self.ui.w_work.text().split(' ') if x],
@@ -1051,43 +939,9 @@ class SettingsWidget(QtGui.QDialog):
 		                       'statuses': statuses})
 		super(SettingsWidget, self).accept()
 
-
 	def reject(self):
-		print 'REJECT'
 		super(SettingsWidget, self).reject()
 
-
-def main(parent=None, show=False):
-	window = StatusWindow(parent,
-		                  defaultWidth=600,
-		                  defaultHeight=800)
-	tabs = [['Asset', 'elias', 'Elias Assets'],
-		    ['Shot',  'elias', 'Elias Shots'],
-		    #['Shot',  'solan3','Solan3 Shots'],
-		    #['Shot',  'knerten4','Knerten4 Shots'],
-		    #['Asset', 'odd', 'Odd Assets'],
-		    #['Shot',  'odd', 'Odd Shots'],
-		    #['Shot',  'hakkebakke',  'Hakke Shots',
-		    ]
-
-	for i, (entity_type, projectname, label) in enumerate(tabs):
-		window.addTab(entity_type, projectname, label)
-	window.addSolanWeeklyOutput()
-	window.addScheduleBoard()
-
-	if show:
-		window.show()
-	return window
-
-##if __name__=='__main__':
-##	window = main()
-##	import qshot.qt.darkscheme as scheme
-##	darkScheme = scheme.DarkScheme()
-##	scheme.applyScheme(window)
-##	if len(sys.argv)>1:
-##		window.tabWidget.setCurrentWidget(window.solanWeekly)
-##	window.show()
-##	qapp.exec_()
 
 if __name__=='__main__':
 	import qshot.apps.taskstatus.app as app

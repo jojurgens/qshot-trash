@@ -1,25 +1,15 @@
 from __future__ import division
 
-"""
-movie =  105143
-done  = 25567
-days_remaining = 72
-print ((movie - done) / days_remaining) * 7
-"""
-
-import sys, time
+import os, sys, imp, time
 import datetime as dt
 import warnings
 # ------------------------------------------------------------------------------
 # set sys.path
-import os,sys,imp,time
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 if __name__=='__main__':
@@ -80,33 +70,21 @@ class StatusApp(_qshot_core.Application):
 		tabs = [
 				['Asset', 'kutoppen', 'Kutoppen Assets'],
 		        ['Shot',  'kutoppen', 'Kutoppen Seqs'],
-		        #['Shot',  'kutoppen', 'Kutoppen Seqs'],
-		        #['Shot',  'solan', 'Solan Seqs'],
 				['Asset', 'elias', 'Elias Assets'],
 				['Shot',  'elias', 'Elias Seqs'],
-				#['Shot',  'solan3','Solan3 Shots'],
-				#['Shot',  'knerten4','Knerten4 Shots'],
-				#['Asset', 'odd', 'Odd Assets'],
-				#['Shot',  'odd', 'Odd Shots'],
-				#['Shot',  'hakkebakke',  'Hakke Shots',
 				]
 
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)
-
-##		from qshot.qt import QtCore, QtWebKit
-##		self.webview = QtWebKit.QWebView(window)
-##		self.webview.setUrl(QtCore.QUrl('file:///N:/elias/.config/statistics/qube_pivot.html'))
-##		window.tabWidget.insertTab(1, self.webview, 'Elias Render')
 		window.addSolanWeeklyOutput()
-		#window.addScheduleBoard()
 
 		self.window = window
-		window.setWindowTitle(window.windowTitle()+'-v%i' % SHOTSTATUS_VERSION)
+		winzdow.setWindowTitle(window.windowTitle()+'-v%i' % SHOTSTATUS_VERSION)
 		return window
 
+
 	def get_data(self, entity_type, projectname, snapshot='',
-		         forceRefresh=False, ignore=None, insert_snapshot_data=True):
+		         forceRefresh=False, ignore=None, insert_snapshot_data_DEPR=True):
 		if (entity_type, projectname) not in self._readers:
 			self._readers[(entity_type, projectname)] = Reader(entity_type, projectname, self)
 		reader = self._readers[(entity_type, projectname)]
@@ -117,11 +95,12 @@ class StatusApp(_qshot_core.Application):
 		sourcedata, flatdata = reader.get_data(snapshot,
 				                               flatten = True,
 				                               forceRefresh = forceRefresh,
-				                               insert_snapshot_data = insert_snapshot_data,
+				                               insert_snapshot_data_DEPR = insert_snapshot_data_DEPR,
 		                                       summary_statuses=self.summary_statuses(),
 				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
 		return sourcedata, flatdata, displaydata
+
 
 	def get_details(self, projectname, steps):
 		if isinstance(steps, basestring):
@@ -194,12 +173,6 @@ class StatusApp(_qshot_core.Application):
 ####			x['code'] = '%03d' % i
 		return weekdata
 
-	def ignored(self, entity_type, projectname):
-		if hasattr(self.window, '_toolBar'):
-			return [item.code for item in ignore]
-		else:
-			return tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
-
 	def weeks(self, projectname):
 		#if not self._weeks:
 		self._weeks = Weeks('Shot', projectname, self)
@@ -215,7 +188,6 @@ class StatusApp(_qshot_core.Application):
 		self._weeks = None
 		self._days = None
 
-
 	def set_summary_statuses(self, args):
 		from qshot.sql.model import Config
 		dbstatuses = Config.find(Config.category=='task_summary_status')
@@ -226,8 +198,7 @@ class StatusApp(_qshot_core.Application):
 				dbstatuses[statuscode].value = ','.join(values)
 			Config.commit()
 		self.refresh()
-		#for reader in self._readers.values():
-		#	reader._cachedData = None
+
 		self._summary_statuses = args['statuses']
 		if args.get('widget'):
 			args['widget'].refresh()
@@ -248,26 +219,6 @@ class StatusApp(_qshot_core.Application):
 
 
 
-##		if not self._summary_statuses:
-##			statuses = Config.find(Config.category=='task_summary_status')
-##			if not statuses:
-##				st_none = Config(code='shot_none', category='task_summary_status',
-##					             value=','.join(tsconfig.SUMMARY_STATUSES['NONE']))
-##				st_work = Config(code='shot_work', category='task_summary_status',
-##					             value=','.join(tsconfig.SUMMARY_STATUSES['WORK']))
-##				st_done = Config(code='shot_work', category='task_summary_status',
-##					             value=','.join(tsconfig.SUMMARY_STATUSES['DONE']))
-##				[x.add_to_session() for x in [st_none,st_work,st_done]]
-##				Config.commit()
-##				statuses = Config.find(Config.category=='task_summary_status')
-##
-##			self._summary_statuses = dict((x.code.split('_')[1].upper(), x.value.split(','))
-##			                              for x in statuses)
-##		return self._summary_statuses
-
-
-
-
 class Reader(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Reader')
 
@@ -282,13 +233,13 @@ class Reader(object):
 		}
 
 	def get_data(self, snapshot, flatten=True, forceRefresh=False, ignore=None,
-		         insert_snapshot_data=True, summary_statuses=None):
+		         insert_snapshot_data_DEPR=True, summary_statuses=None):
 		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot,flatten))
 		if snapshot:
 			return self.load_snapshot(snapshot, flatten, summary_statuses)
 		else:
 			if not self._cachedData or forceRefresh:
-				self.get_db_data(ignore, insert_snapshot_data, summary_statuses)
+				self.get_db_data(ignore, insert_snapshot_data_DEPR, summary_statuses)
 
 			if tsconfig.COUNT_TOTAL_FRAMES:
 				self.current_total_frames = self._cachedData['total_frames']
@@ -299,15 +250,10 @@ class Reader(object):
 			return self._cachedData
 
 	@timing
-	def get_db_data(self, ignore, insert_snapshot_data, summary_statuses):
+	def get_db_data(self, ignore, insert_snapshot_data_DEPR, summary_statuses):
 		self._log.debug('')
 		if not ignore:
 			raise qshot.ArgumentError('ignore')
-##				#
-##				if hasattr(self, '_toolBar'):
-##					ignore = [item.code for item in ignore]
-##				else:
-##					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		assume_length = None
 		data = shot_status.ShotStatus(self._projectname,
 				                      ignore=ignore,
@@ -315,9 +261,9 @@ class Reader(object):
 				                      assume_length=None)
 		self._cachedData = data
 
-		if insert_snapshot_data:
+		if insert_snapshot_data_DEPR:
 			# deprecate this?
-			self._insert_snapshot_data(data, summary_statuses)
+			self._insert_snapshot_data_DEPR(data, summary_statuses)
 
 
 	_SNAPSHOT_CACHE = {'data': {},
@@ -334,10 +280,7 @@ class Reader(object):
 				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
 
 		tm = time.time()
-##		if isinstance(snapshot, int):
-##			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
 
-		from qshot.apps.taskstatus.shot_status import _DictOfThings, _ListOfThings
 		if self._projectname=='elias':
 			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
 		else:
@@ -359,20 +302,6 @@ class Reader(object):
 			self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
 			return snapshot, flattened
 		return snapshot
-
-##		self._reduce_cachesize_hack(cachepath, snapshot)
-##		return snapshot
-##
-##	def _reduce_cachesize_hack(self, cachepath, data):
-##		if 'tasks' in get_status(data, 'anim', 'ip'):
-##			tasks = {}
-##			for step, stepdata in data['tasks_by_step'].items():
-##				for status, statusdata in stepdata['tasks_by_status'].items():
-##					#if 'tasks' in statusdata:
-##					tasks[(step,status)] = statusdata.pop('tasks',None)
-##		Path(cachepath.replace('taskstatus','reduced')).write(data, pickle=True)
-##		Path(cachepath.replace('taskstatus','taskdata')).write(tasks, pickle=True)
-
 
 
 	@timing
@@ -413,16 +342,6 @@ class Reader(object):
 				if st not in statuscodes:# and st != 'wish':
 					warnings.warn('Unkown status: %s' % st)
 
-##				if tsconfig.COUNT_TOTAL_FRAMES:
-##					total_frames = self._cachedData['total_frames']
-##				else:
-				# Only use movie's current framecount to calculate percentages
-##				if self.options['use_current_shitcount']:
-##					total_frames = self._cachedData['total_frames']
-##				else:
-##					# wont work w display data just yet
-##					raise Exception("total_frames = sourcedata['total_frames']")
-
 			total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
 			for statuscode in statuscodes:
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
@@ -436,16 +355,8 @@ class Reader(object):
 						self._placeholder_row(stepcode, statuscode))
 				else:
 					status_entry = status_entry.copy()
-##					status_entry['_step'] = stepcode
-##					status_entry['_status'] = statuscode
 					percent_frames = 100 * status_entry['status_frames'] / total_frames
 					status_entry['status_percent_frames'] = percent_frames
-##					'_sortcolumn': code_sort_			hack,
-##					percent_frames = 100 * status_entry['status_frames'] / self._cachedData['total_frames']
-##					status_entry['status_percent_frames'] = percent_frames
-##
-##					percent_frames2 = 100 * status_entry['status_frames'] / tsconfig.TOTAL_FRAMES[self._projectname]
-##					status_entry['status_percent_frames2'] = percent_frames2
 
 					if '_STATUS' not in status_entry:
 						# I think this is stripped away in pickled snapshots
@@ -468,11 +379,6 @@ class Reader(object):
 					    'days_adjust':    round(status_entry['status_days_adjust'],1),
 					    'worked':         round(status_entry['status_worked'],1),
 					}
-##					for week in (7,8):
-##						week_entry = status_entry.get('_snapshot_week%i' % week)
-##						if week_entry:
-##							week_percent = 100 * week_entry['status_frames'] / total_frames
-##							row_data['week_%i' % week] = tsconfig._float_to_int(week_percent)
 
 					if self._entity_type=='Shot':
 						row_data.update({
@@ -522,20 +428,12 @@ class Reader(object):
 						'Sequences': ','.join(row['status_seqnames_short'])})
 				else:
 					raise NotImplementedError('Asset')
-
-##			for week in (7,8):
-##				week_entry = row.get('_snapshot_week%i' % week)
-##				if week_entry:
-##					#week_percent = 100 * week_entry['status_frames_percent'] / total_frames
-##					row_data['week_%i' % week] = tsconfig._float_to_int(week_entry['status_frames_percent'])
-##				else:
-##					row_data['week_%i' % week] = None
 			displayrows.append(row_data)
 		return displayrows
 
 
 	#@timing
-	def _insert_snapshot_data(self, currentdata, summary_statuses, weeks=None):
+	def _insert_snapshot_data_DEPR(self, currentdata, summary_statuses, weeks=None):
 		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
 		return
 		# DEPRECATED
@@ -552,7 +450,6 @@ class Reader(object):
 		for weeknum in (8,7):
 			(weeknum, date, label, snapshot_filename) = snapshots[weeknum]
 
-			#snapshot_filename = tsconfig.DATABASE_SNAPSHOTS[weeknum].split(' ')[-1]
 			snapshot = self.get_data(snapshot_filename, flatten=False,
 			                         summary_statuses=summary_statuses)
 
@@ -563,6 +460,7 @@ class Reader(object):
 						current_status_entry['_snapshot_week%i' % weeknum] = snapshot_statusdata
 						week_percent = 100 * snapshot_statusdata['status_frames'] / total_frames
 						snapshot_statusdata['status_frames_percent'] = week_percent
+
 
 	def _placeholder_row(self, stepcode, statuscode):
 		##self._log.debug('')
@@ -619,7 +517,8 @@ class Reader(object):
 						for k in ('_status_seqnames', '_status_shots',
 							      'status_entity_ids', 'status_seqnames_short'):
 							if k not in entry and k in ('_status_seqnames','_status_shots'):
-								continue # isnt imcluded in pickle - doesnt matter
+								# Not included in pickle - doesn't matter
+								continue
 							sum_entry[k].extend(entry[k])
 
 				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
@@ -630,7 +529,6 @@ class Reader(object):
 
 
 
-#import UserList
 class Weeks(object):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
 	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
@@ -668,16 +566,15 @@ class Weeks(object):
 
 
 	def get_data(self, weeknum, flattened=True, displaydata=False,
-		         insert_snapshot_data=False): # todo: make this standalone
+		         insert_snapshot_data_DEPR=False): # todo: make this standalone
 		return self.app.get_data(self.entity_type, self.projectname, weeknum)
 
 
 	def calculate_progress(self):
-		"""Calculate amount done per week for each step. This ought to be done with Pandas
-		or something, but I dont have time to learn it now, so just a cheap hack for now"""
+		"""Calculate amount done per week for each step. This should probably
+		be done  Pandas, but no time to refactor it now."""
 		by_step =  {}
 		for weekdata in self.data:
-			#for statusdata in weekdata['flattened']:
 			done_statuses = [x for x in weekdata['flattened'] if x['_STATUS']=='DONE']
 			for done in done_statuses:
 				done['weeknum']       = weekdata['weeknum']
@@ -704,10 +601,6 @@ class Weeks(object):
 		total_frames2 = tsconfig.TOTAL_FRAMES[self.projectname]
 
 		for step, data in by_step.items():
-			##if step!='render':
-			##	entry['change_frames']  = 0
-			##	entry['change_percent'] = 0
-			##	continue
 			for i, entry in enumerate(data):
 				if i==0:
 					entry['change_frames']  = 0
@@ -717,7 +610,6 @@ class Weeks(object):
 					previous = data[i-1]
 					# Fixme @29393: Task steps added or removed after project started,
 					# so steps vary between snapshots
-					##diff_frames = entry['status_frames'] - previous['status_frames']
 					diff_frames = entry.get('status_frames',0) - previous.get('status_frames',0)
 					entry['change_frames'] = diff_frames
 					entry['change_percent'] = 100 * diff_frames / total_frames
@@ -747,11 +639,11 @@ class Days(Weeks):
 		raise KeyError(str(key))
 
 
-def get_step(data, ste): # step='anim';status='ip'
-	return data['tasks_by_step'].get(step, {})
+##def get_step(data, step): # step='anim';status='ip'
+##	return data['tasks_by_step'].get(step, {})
 
-def get_status(data, step, status): # step='anim';status='ip'
-	return data['tasks_by_step'].get(step, {}).get('tasks_by_status',{}).get(status)
+##def get_status(data, step, status): # step='anim';status='ip'
+##	return data['tasks_by_step'].get(step, {}).get('tasks_by_status',{}).get(status)
 
 if __name__=='__main__':
 	app = StatusApp()
