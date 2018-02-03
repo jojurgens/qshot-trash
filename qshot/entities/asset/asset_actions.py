@@ -2,7 +2,7 @@ import sys
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
-import qshot.projectpaths.assetpath as assetpath
+import qshot.projectpaths.assetpath2 as assetpath2
 
 from qshot.qt import QtCore, QtGui, Qt
 Question, Yes, No = QtGui.QMessageBox.question, QtGui.QMessageBox.Yes, QtGui.QMessageBox.No
@@ -31,7 +31,10 @@ def _get_asset_paths(entities, selected_task_step):
 		if step=='sim':
 			step = 'rig'
 
-		path = assetpath.assetdir(entity['project_id'], asset['id'], step)
+		if entity['path_root']:
+			entity['path_root']
+
+		path = assetpath2.assetdir_from_entity(asset['project'], asset, step)
 		paths[asset['code']] = [asset, step, path]
 	return paths
 
