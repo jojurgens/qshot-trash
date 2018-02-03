@@ -166,9 +166,9 @@ class QshotApp(_qshot_core.Application):
 
 		elif (entity_type == 'Asset'
 		      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
-			import qshot.entities.asset.asset_actions as assact
-			assact.open_asset_folders(entities, self.window,
-			                          selected_task_step=args.get('selected_task_step'))
+			import qshot.entities.asset.asset_actions as asset_actions
+			asset_actions.open_asset_folders(entities, self.window,
+			                                 selected_task_step=args.get('selected_task_step'))
 			return
 
 		else:

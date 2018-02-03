@@ -1,7 +1,6 @@
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.menus
-import qshot.entities.asset.asset_actions as assact
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):

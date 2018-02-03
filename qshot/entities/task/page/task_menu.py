@@ -108,9 +108,9 @@ class _TaskSummaryMenu_base(object):
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
-		if data['entity_type'] == 'Asset'\
-		   or data['entity_type'] == 'Task'\
-		   and data['link_type'] == 'Asset':
+		if (data['entity_type'] == 'Asset'\
+		   or (data['entity_type'] == 'Task'\
+		       and data['link_type'] == 'Asset')):
 			asset_actions._taskMenu_assetCommands(self)
 			self.addSeparator()
 

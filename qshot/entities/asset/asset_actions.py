@@ -100,23 +100,23 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:
-		#Critical(widget, 'Error', 'Please only select only one row')
+		# Just call this function multiple times to create files/folders for several entities
 		for row in rows:
 			create_asset_step_files(widget, [row], create_rootdir=create_rootdir,
 			                        error_callback=error_callback)
 		return
 
-	assetdata = rows[0].sourcedata
-
-	if assetdata['entity_type']=='Task':
+	if rows[0].sourcedata['entity_type']=='Task':
 		from qshot.sql.model import Asset
 		assetdata = Asset.find_one(Asset.id==assetdata['asset_id']).extract()
-		task = rows[0].sourcedata
+		task = rows[0].sourcedata # fixme: Get rid og qgrid dependency
 		step = task['step']
 	else:
-		task = rows[0].celldata.value
+		assetdata = rows[0].sourcedata
+		task = rows[0].celldata.value # fixme: Get rid og qgrid dependency
 		step = rows[0].columnConfig.step
 
+	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
 	valid, message, column = _validate_create_stepfiles(assetdata, step)
 	if not valid:
 		try:
@@ -204,7 +204,7 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 
 
 def _validate_create_stepfiles(asset, step): # migrate to asset_commands
-##	if not task and DONT_CREATE_IF_NO_TASK: message = ("Some of the selected assets don't have tasks on the selected step.")
+	"""Assert that asset type has been set, and that asset.path_root is valid if it has been set"""
 	if not asset['type'] and not asset['path_root']:
 		message = ("Asset type has not been set. "
 		           "Can't figure out path to asset folder.")
@@ -233,8 +233,9 @@ def _do_create_stepfiles(step, projectdir, filepaths, assetdata):
 
 
 def _taskMenu_assetCommands(parent=None):
-	"""Asset related commands shown in top of Task summary menu"""
-	# TODO: This menu is defined in several places
+	"""
+	Asset related commands shown in top of Task summary menu.
+	Called by Asset contextmenu when right clicking tasks, and by Task context menu."""
 	entities = parent.selectedEntities()
 	if entities[0]['entity_type']=='Task':
 		task = parent.first.sourcedata
@@ -243,6 +244,7 @@ def _taskMenu_assetCommands(parent=None):
 		task = parent.first.celldata.value
 		step = parent.first.columnConfig.step
 
+# Open dev file command - needs to work with project bat file like Explorer does
 ##	if step not in ('design', 'texture', 'setdress'):
 ##		qth.makeAction(parent,
 ##                   'Open %s dev file FUCK WHORE' % step.capitalize(),
@@ -296,30 +298,3 @@ def _taskMenu_assetCommands(parent=None):
 ##				       lambda *x: assact.taskMenu_assetCommands__doThatShit(self, 'launch'),
 ##				       icon = qicons.apps.maya)
 ##			self.addSeparator()
-
-
-
-# old knutsen stuff
-
-##	elif 'subasset' in asset['type'].lower(): # knutsen only
-##		Critical(parent, 'Error', "The selected assets is a SubAssets. "
-##		     "These do not have their own files; they are simply part of the "
-##		     "main asset. Please only select real assets")
-##
-##		return False
-
-##	if step == 'setdress':
-##		message = "The SetDress step has not been implemented."
-##		return False, message, 'task:setdress'
-##
-##	if step == 'proxy':
-##		message = ("The Proxy step is simply the first "
-##		           "part of the model workflow, so there are no separate proxy files. "
-##		           "Create files on the Model step if they don't exist.")
-##		return False, message, 'task:proxy'
-##
-##	if step == 'sim':
-##		message = ("The Sim step does not have it's own files and folders. "
-##		           "Create files on the Rig step if they don't exist.")
-##		return False, message, 'task:sim'
-
