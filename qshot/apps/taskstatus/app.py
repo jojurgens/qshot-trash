@@ -19,6 +19,9 @@ if __name__=='__main__':
 import _qshot_core
 import qshot
 from qshot import Path
+import qshot.icons2 as qicons
+from qshot.lib.edl.timecode import time_pretty
+import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
 
 SHOTSTATUS_VERSION = 2
@@ -28,9 +31,8 @@ elif SHOTSTATUS_VERSION==2:
 	import qshot.apps.taskstatus.shot_status2 as shot_status
 else:
 	import qshot.apps.taskstatus.shot_status3 as shot_status
+import qshot.apps.taskstatus.shot_status2 as shot_status2
 
-import qshot.apps.taskstatus.config as tsconfig
-from qshot.lib.edl.timecode import time_pretty
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -68,18 +70,17 @@ class StatusApp(_qshot_core.Application):
 				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [
-				['Asset', 'kutoppen', 'Kutoppen Assets'],
-		        ['Shot',  'kutoppen', 'Kutoppen Seqs'],
-				['Asset', 'elias', 'Elias Assets'],
-				['Shot',  'elias', 'Elias Seqs'],
-				]
+				['Asset', 'kutoppen', 'Kutoppen Assets'], ##, qicons.shotgun.Asset.QIcon],
+		        ['Shot',  'kutoppen', 'Kutoppen Seqs'], ##, qicons.shotgun.Shot.QIcon],
+				['Asset', 'elias', 'Elias Assets'], ##, qicons.shotgun.Asset.QIcon],
+				['Shot',  'elias', 'Elias Seqs']] ##, qicons.shotgun.Shot.QIcon]]
 
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)
 		window.addSolanWeeklyOutput()
 
 		self.window = window
-		winzdow.setWindowTitle(window.windowTitle()+'-v%i' % SHOTSTATUS_VERSION)
+		window.setWindowTitle(window.windowTitle()+'-v%i' % SHOTSTATUS_VERSION)
 		return window
 
 
@@ -90,7 +91,8 @@ class StatusApp(_qshot_core.Application):
 		reader = self._readers[(entity_type, projectname)]
 		isinstance(reader, Reader)
 
-		ignore = ignore or self.ignored(entity_type, projectname)
+		if ignore is None:
+			ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
 
 		sourcedata, flatdata = reader.get_data(snapshot,
 				                               flatten = True,
@@ -221,6 +223,8 @@ class StatusApp(_qshot_core.Application):
 
 class Reader(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Reader')
+	_SNAPSHOT_CACHE = {'data': {},
+	                   'flattened': {}}
 
 	def __init__(self, entity_type, projectname, app):
 		self._cachedData = None
@@ -265,9 +269,6 @@ class Reader(object):
 			# deprecate this?
 			self._insert_snapshot_data_DEPR(data, summary_statuses)
 
-
-	_SNAPSHOT_CACHE = {'data': {},
-	                   'flattened': {}}
 	@timing
 	def load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
 		self._log.debug('load_snapshot: %s' % snapshot_filename)
@@ -307,22 +308,22 @@ class Reader(object):
 	@timing
 	def flatten(self, sourcedata):
 		self._log.debug('')
-		import qshot.config_tasks as config_tasks
-		step_config = config_tasks.STEPS3[self._entity_type]
 
 		statusWeights = tsconfig._get_status_weights(self._entity_type)
+		import qshot.config_tasks as config_tasks
+		step_config = config_tasks.STEPS3[self._entity_type]
+		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
+				     if x.code not in ('animatic','editorial')]
+
 		gridData = []
 		flattened = []
 		#self.total_frames = sourcedata['total_frames']
 
-		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', self._projectname)
-				     if x.code not in ('animatic','editorial')]
-
 		for stepcode in stepcodes:
+
 			stepdata = sourcedata['tasks_by_step'].get(stepcode, [])
 			if not stepdata and stepcode=='preview':
-				# Fixme @29393: Task steps added or removed after project started,
-				# so steps vary between snapshots
+				# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
 				statusdata = {'pissekule':1}
 			else:
 				# Use project's task status config to decide what to show - not just
@@ -348,8 +349,10 @@ class Reader(object):
 				# this is just a cheap hack to ensure correct sorting, since Qshot is
 				# stupid and always defaults to sorting by the code value
 ##				code_sort_hack = self._sortcolumn_hack(statuscode, stepcode, statusWeights, step_config),
-
+				row_data = None
 				status_entry = statusdata.get(statuscode)
+				isinstance(status_entry, shot_status2.StatusEntry)
+
 				if not status_entry:
 					flattened.append(
 						self._placeholder_row(stepcode, statuscode))
@@ -359,7 +362,7 @@ class Reader(object):
 					status_entry['status_percent_frames'] = percent_frames
 
 					if '_STATUS' not in status_entry:
-						# I think this is stripped away in pickled snapshots
+						# This is stripped away in pickled snapshots
 						status_entry['_STEP'] = stepcode
 						status_entry['_STATUS'] = statuscode
 
@@ -367,11 +370,10 @@ class Reader(object):
 						# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 						# this is just a cheap hack to ensure correct sorting, since Qshot is
 						# stupid and always defaults to sorting by the code value
-					    ##'_sortcolumn':     code_sort_hack,
 					    'step':           stepcode,
 					    'status':         statuscode,
 					    'entities':       status_entry['status_entity_count'],
-					    #'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
+					    ##'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
 					    'percent_frames': tsconfig._float_to_int(percent_frames),
 					    'Shot Ids':       status_entry['status_entity_ids'],
 					    'entity_type':    self._entity_type,
@@ -397,6 +399,8 @@ class Reader(object):
 
 	#@timing
 	def get_display_data(self, flatdata):
+
+
 		self._log.debug('')
 		displayrows = []
 		for i, row in enumerate(flatdata):
@@ -581,8 +585,7 @@ class Weeks(object):
 				done['date']          = weekdata['date']
 
 				if done['_STEP'] == 'preview' and not done.get('status_frames'):
-					# Fixme @29393: Task steps added or removed after project started,
-					# so steps vary between snapshots
+					# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
 					done['frames_done']  = 0
 				else:
 					done['frames_done']  = done['status_frames']
@@ -608,8 +611,7 @@ class Weeks(object):
 					entry['change_percent2'] = 0
 				else:
 					previous = data[i-1]
-					# Fixme @29393: Task steps added or removed after project started,
-					# so steps vary between snapshots
+					# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
 					diff_frames = entry.get('status_frames',0) - previous.get('status_frames',0)
 					entry['change_frames'] = diff_frames
 					entry['change_percent'] = 100 * diff_frames / total_frames
@@ -631,7 +633,7 @@ class Days(Weeks):
 		for week, date, label, cachefile in self._snapshots[self._projectname]:
 			data, flattened, displaydata = self.get_data(cachefile)
 			self.data[date] = flattened
-		self.data['2017-02-28'] = self.get_data(None)[1]
+##		self.data['2017-02-28'] = self.get_data(None)[1] # huh?
 
 	def __getattr__(self, key):
 		if isinstance(key, (int,long)):

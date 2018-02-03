@@ -26,8 +26,7 @@ class StatusGrid(Controller):
 		#...
 
 		if QSHOT_3:
-			text =
-			if self._collapsedGroups:
+ 			if self._collapsedGroups:
 			if '-light' not in item.groupKey and '-render' not in item.groupKey:
 				self.VIEW.collapse(index)
 		else:

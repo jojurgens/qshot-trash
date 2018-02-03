@@ -73,8 +73,6 @@ class StatusGrid(Controller):
 		                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
 		                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 
-
-
 	def columns(self):
 		if self._entity_type=='Shot':
 			import qshot.qgrid.columns
@@ -172,7 +170,6 @@ class StatusGrid(Controller):
 				groups.append(self.getGroupText(index))
 		return groups
 
-
 	def getGroupText(self, index):
 		item = index.internalPointer()
 		if not item.isGroupingRow:
@@ -242,7 +239,6 @@ class DetailsGrid(StatusGrid):
 				                           'work_shotcount': 38}}
 				self.do_that_thing()
 
-
 		return ColumnConfig()
 
 
@@ -267,68 +263,72 @@ class DetailsGrid(StatusGrid):
 		return data
 
 
+SHOW_FRAME_CALCULATOR_THINGY = False
 class DetailsPanel(QtGui.QWidget):
 	def __init__(self, parent, entity_type, projectname):
 		super(DetailsPanel, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
-		layBottom1 = QtGui.QVBoxLayout(self)
+		if SHOW_FRAME_CALCULATOR_THINGY:
+			layBottom1 = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
 
-		layBottom2 = QtGui.QHBoxLayout()
-		layBottom1.addLayout(layBottom2)
-		_addSpacer(layBottom2)
+		if SHOW_FRAME_CALCULATOR_THINGY:
+			layBottom2 = QtGui.QHBoxLayout()
+			layBottom1.addLayout(layBottom2)
+			_addSpacer(layBottom2)
 
-		layBottom3 = QtGui.QHBoxLayout()
-		layBottom1.addLayout(layBottom3)
-		_addSpacer(layBottom3)
+			layBottom3 = QtGui.QHBoxLayout()
+			layBottom1.addLayout(layBottom3)
+			_addSpacer(layBottom3)
 
 		self.grid =  DetailsGrid(self, None,
 		                         entity_type, projectname,
 		                         ('DetailsGrid', '%s/%s' % (entity_type, projectname)))
 
-		self.label_daysRemaining = QtGui.QLabel(self)
-		self.label_assume = QtGui.QLabel('Assume')
-		self.label_frames_week = QtGui.QLabel('frames a week')
-		self.frames = QtGui.QSpinBox(self)
-		self.frames.valueChanged.connect(self.updateRemaining)
+		if SHOW_FRAME_CALCULATOR_THINGY:
+			self.label_daysRemaining = QtGui.QLabel(self)
+			self.label_assume = QtGui.QLabel('Assume')
+			self.label_frames_week = QtGui.QLabel('frames a week')
+			self.frames = QtGui.QSpinBox(self)
+			self.frames.valueChanged.connect(self.updateRemaining)
 
-		self.label_daysRemaining.hide()
-		self.label_assume.hide()
-		self.label_frames_week.hide()
-		self.frames.hide()
+			self.label_daysRemaining.hide()
+			self.label_assume.hide()
+			self.label_frames_week.hide()
+			self.frames.hide()
 
-		layBottom2.addWidget(self.label_assume)
-		layBottom2.addWidget(self.frames)
-		layBottom2.addWidget(self.label_frames_week)
-		layBottom3.addWidget(self.label_daysRemaining)
-		#_addSpacer(layBottom1)
-		#layBottom1.addWidget(self.label_daysRemaining)
+			layBottom2.addWidget(self.label_assume)
+			layBottom2.addWidget(self.frames)
+			layBottom2.addWidget(self.label_frames_week)
+			layBottom3.addWidget(self.label_daysRemaining)
 
 		lay.addWidget(self.grid.views.gridView)
-		lay.addLayout(layBottom1)
+		if SHOW_FRAME_CALCULATOR_THINGY:
+			lay.addLayout(layBottom1)
 
 	def load(self, data):
 		self.data = data
 		self.grid.load(data)
 		scroll = self.grid.VIEW.verticalScrollBar()
 		scroll.setValue(scroll.maximum())
-		self.frames.setValue(data[-1]['change_frames'])
-		self.frames.setSingleStep(500)
-		self.frames.setMaximum(99999)
-		self.updateRemaining()
+		if SHOW_FRAME_CALCULATOR_THINGY:
+			self.frames.setValue(data[-1]['change_frames'])
+			self.frames.setSingleStep(500)
+			self.frames.setMaximum(99999)
+			self.updateRemaining()
 
-	def updateRemaining(self, change=None):
-		return
-		data = self.data
-##		movie = 105143
-##		if not change:
-##			change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
-##		remaining_frames = movie - data[-1]['frames_done']
-##		remaining_days = int((remaining_frames / change) * 7)
-##		delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
-##		behind = delivery - dt.datetime(2017, 6, 6)
-##		self.label_daysRemaining.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
-##	#def clear(self
+	if SHOW_FRAME_CALCULATOR_THINGY:
+		def updateRemaining(self, change=None):
+			data = self.data
+			movie = 105143
+			if not change:
+				change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
+			remaining_frames = movie - data[-1]['frames_done']
+			remaining_days = int((remaining_frames / change) * 7)
+			delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
+			behind = delivery - dt.datetime(2017, 6, 6)
+			self.label_daysRemaining.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
+
 
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
@@ -491,21 +491,23 @@ class StatusWidget(QtGui.QWidget):
 		self.app = app
 		self.DICT = self.__dict__
 
-	def showEvent(self, event):
-		super(StatusWidget, self).showEvent(event)
-		if not self._built:
-			self.build()
+	def load(self, data, initialLoad=False):
+		if self._toolBar.displayCombo.currentText() == 'Summaries':
+			data = [x for x in data if x['status'] in ('NONE','WORK','DONE')]
+		self.grid.load(data, initialLoad=initialLoad)
 
+	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
+		self.setCursor(Qt.BusyCursor)
 
-	def build(self):
-		self.parent().setCursor(Qt.BusyCursor)
-		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-		##self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
-		#self.data = self.getData()
-		self.setupUi()
-		self._built = True
-		self.parent().setCursor(Qt.ArrowCursor)
+		if self._entity_type=='Shot':
+			self.getData(snapshot=snapshot, forceRefresh=forceRefresh)
+		else:
+			raise NotImplementedError('Asset')
+		tm = time.time()
 
+		self._update_total_count()
+		self.load(self._displayData)
+		self.setCursor(Qt.ArrowCursor)
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if hasattr(self, '_toolBar'):
@@ -517,13 +519,16 @@ class StatusWidget(QtGui.QWidget):
 		                         snapshot, forceRefresh=forceRefresh, ignore=ignore)
 		self._sourceData, self._displayData = data[0],data[2]
 
+	def showEvent(self, event):
+		super(StatusWidget, self).showEvent(event)
+		if not self._built:
+			self.build()
 
 
+	def build(self):
+		self.parent().setCursor(Qt.BusyCursor)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
-	def setupUi(self, *x):
-		##self.mainLayout = QtGui.QVBoxLayout(self)
-		##self.centralwidget = QtGui.QWidget(self)
-		##self.mainLayoutse
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
@@ -531,13 +536,12 @@ class StatusWidget(QtGui.QWidget):
 		self._toolBar.requestReload.connect(lambda: self.refresh(forceRefresh=True))
 
 		self.gridParent = QtGui.QVBoxLayout()
-		#self.setCentralWidget(self.centralwidget)
 
 		self._buildGrids()
 
 		label_hbox = QtGui.QHBoxLayout()
 		if self._entity_type=='Shot':
-			fc_layout = self._build_assume_length(x)
+			fc_layout = self._build_assume_length(self)
 			label_hbox.addLayout(fc_layout)
 
 		self.label_shots = qwidgets.Label(self, objectName='label_shots',
@@ -565,7 +569,6 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsPanel)
-		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
 		self.splitter.setSizes([500, 400])
 
 		self.verticalLayout.addWidget(self.splitter)
@@ -573,13 +576,17 @@ class StatusWidget(QtGui.QWidget):
 		from qshot.qt.widgets.separator import Separator
 		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)
-		##self.verticalLayout.setContentsMargins(0,0,10,121)
-		##self.resize(600, 600)
 
-		self.initSlots()
+		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
+		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
+
+
+		self._built = True
+		self.parent().setCursor(Qt.ArrowCursor)
+
 
 	def _buildGrids(self):
-		self.getData()#'status_qshot4_2017-02-27_12h00m_monday'
+		self.getData()
 		self.grid = StatusGrid(self, self._displayData,
 		                       self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
@@ -609,30 +616,6 @@ class StatusWidget(QtGui.QWidget):
 		self.assume_length_spinBox.hide()
 		return fc_layout
 
-	def load(self, data, initialLoad=False):
-		if self._toolBar.displayCombo.currentText() == 'Summaries':
-			data = [x for x in data if x['status'] in ('NONE','WORK','DONE')]
-		self.grid.load(data, initialLoad=initialLoad)
-
-	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
-		self.setCursor(Qt.BusyCursor)
-
-		if self._entity_type=='Shot':
-			self.getData(snapshot=snapshot, forceRefresh=forceRefresh)
-		else:
-			raise NotImplementedError('Asset')
-			##ignore_types = [item.code for item in self._toolBar.ignore_types_combo.getCheckedData()]
-			##self.data = shot_status.shotcount(self._entity_type, self._projectname,
-			##			              ignore=ignore, ignore_types=ignore_types)
-		tm = time.time()
-
-		self._update_total_count()
-
-		self.load(self._displayData)
-
-		print 'grid refresh', round(time.time()-tm, 3)
-		self.setCursor(Qt.ArrowCursor)
-
 
 	def _update_total_count(self):
 		data = self._sourceData
@@ -652,11 +635,6 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			self.label_totalCount.setText(
 				'Total: %(total_shotfuckers)s assets' % data)
-
-
-	def initSlots(self):
-		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
-		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
 
 
 	def selectionChanged(self, view, rows):
@@ -726,7 +704,6 @@ def _addSpacer(parent, width=1, height=1, expanding=True):
 	spacer = QtGui.QSpacerItem(width, height, sizePolicy, QtGui.QSizePolicy.Minimum)
 	parent.addItem(spacer)
 	return spacer
-
 
 
 _TABWIDGET_STYLESHIT = """
