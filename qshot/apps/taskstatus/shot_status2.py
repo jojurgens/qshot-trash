@@ -24,7 +24,7 @@ _LOGNAME = _loggers.get_logname(__file__)
 
 SNAPSHOT_DIR = r'N:\%s\.config\database_snapshots\weekly'
 TOTAL_FRAMES_DEBUG = False
-STEP_STATUS_CLASSES = False
+STEP_STATUS_CLASSES = True
 
 class ShotStatus(object):
 	"""
@@ -211,7 +211,7 @@ class ShotStatus(object):
         {'_STEP': 'block',
         '_step_seqnames': [],
         '_step_sequences': {},
-        '_step_shots': <_ListOfThings [{'seqname': 'q040.0', 'id': 26651L, 'cut_duration': 87L} ...]>,
+        '_step_shots': [{'seqname': 'q040.0', 'id': 26651L, 'cut_duration': 87L} ...],
         'step_bid_days': 0,
         'step_days_adjust': 0,
         'step_entity_count': 0,
@@ -242,6 +242,9 @@ class ShotStatus(object):
 				# _step_shots: All shots that have tasks for this step. In theory
 				# this should be the same on all step entries. I dont think this is actually in use
 				STEP['_step_shots'].append(data['entity'])
+
+				# step_frames1: Sum of cut_duration on each entity
+				# step_frames2: Sum of status_frames for each status
 				STEP['step_frames1'] += data['entity']['cut_duration']
 
 				# Add to the total amount of frames for whole project. This is done in
@@ -277,11 +280,8 @@ class ShotStatus(object):
 
 
 				seqname = data['entity']['seqname']
-				STATUS['_status_sequences'].setdefault(seqname, {'seq_worked':[],
-				                                                 'seq_days_adjust':[],
-				                                                 'seq_bid_days':[]})
-
-
+				if seqname not in STATUS['_status_sequences']:
+					STATUS['_status_sequences'][seqname] = StatusSeqEntry(seqname)
 
 				# Can't just add up values on shots - must go through seqs
 				seq_entry = STATUS['_status_sequences'][seqname]
@@ -305,22 +305,22 @@ class ShotStatus(object):
 		del(self.tasks_by_step['animatic'], self.tasks_by_step['editorial'])
 
 
-	def _do_calculations(self):
-		# Get total frame number by summing up shots
-		total_frames = sum([x['cut_duration']
-		                    for x in self._query.entities if x['cut_duration']])
-		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
-
-		# Compare the result when summing task entries, just to be on the safe side
-		# assert self.total_frames == total_frames, "total_frames"
-
-		# I really have NO idea..
-##		if not STEP_STATUS_CLASSES:.
-##			sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
+	def _do_calculations(self): # Go through each StatusEntry on each StepEntry
+##		# Get total frame number by summing up shots
+##		total_frames = sum([x['cut_duration']
+##		                    for x in self._query.entities if x['cut_duration']])
+##		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
+##
+##		# Compare the result when summing task entries, just to be on the safe side
+##		# assert self.total_frames == total_frames, "total_frames"
+##
+##		# I really have NO idea..
+####		if not STEP_STATUS_CLASSES:.
+####			sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 
 		for _step, STEP in self.tasks_by_step.items():
-			if TOTAL_FRAMES_DEBUG:
-				assert STEP['step_frames1'] == total_frames, "total_frames"
+##			if TOTAL_FRAMES_DEBUG:
+##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for __status, STATUS in STEP['tasks_by_status'].items():
 				# Bid/adjust/worked is stored by sequence, with one number
@@ -344,8 +344,11 @@ class ShotStatus(object):
 				STEP['step_entity_count']   += STATUS['status_entity_count']
 				STEP['step_bid_days']       += STATUS['status_bid_days']
 				STEP['step_days_adjust']    += STATUS['status_days_adjust']
-				STEP['step_frames2']        += STATUS['status_frames']
 				STEP['step_entity_ids']     += STATUS['status_entity_ids']
+
+				# step_frames1: Sum of cut_duration on each entity
+				# step_frames2: Sum of status_frames for each status
+				STEP['step_frames2'] += STATUS['status_frames']
 
 
 	def _do_combination_statuses(self):
@@ -471,13 +474,15 @@ class ShotStatus(object):
 
 
 class StepEntry(sdict):
+	__track = []
 	def __init__(self, step):
 		# step_entity_count: Sum of entity counts for each status
 		# step_bid_days: Sum of bid_days for each status
 		# step_days_adjust: Sum of days_adjust for each status
+		# step_entity_ids: List of all entity ids for each status
+
 		# step_frames1: Sum of cut_duration on each entity
 		# step_frames2: Sum of status_frames for each status
-		# step_entity_ids: List of all entity ids for each status
 		self._step = step
 		self._step_shots = []
 		self.step_entity_count = 0
@@ -488,13 +493,14 @@ class StepEntry(sdict):
 		self.tasks_by_status = {}
 		self.step_frames1 = 0
 		self.step_frames2 = 0
+		self.__track.append(self)
 
 	def __repr__(self):
-		return "<%s for '%s' at %s>" \
-		       % (self.__class__.__name__, self.step, hex(id(self)))
+		return "<StepEntry for '%s' at %s>" % (self.__class__.__name__, self.step, hex(id(self)))
 
 
 class StatusEntry(sdict):
+	__track = []
 	def __init__(self, step, status):
 		self._step = step
 		self._status = status
@@ -505,15 +511,33 @@ class StatusEntry(sdict):
 		self.status_bid_days = 0
 		self.status_days_adjust = 0
 		self.status_worked = 0
+		self.__track.append(self)
 
 	def __repr__(self):
-		return "<%s for '%s/%s' at %s>" \
-		       % (self.__class__.__name__, self.step, self.status, hex(id(self)))
+		return "<StatusEntry for '%s/%s' at %s>" % (self._step, self.status, hex(id(self)))
 
 	def copy(self):
 		instance = StatusEntry('','')
-		instance = self.__dict__.copy()
+		instance.__dict__ = self.__dict__.copy()
 		return instance
+
+class StatusSeqEntry(sdict):
+	__track = []
+	def __init__(self, seqname):
+		self._seqname = seqname
+		self.seq_worked = []
+		self.seq_days_adjust = []
+		self.seq_bid_days = []
+		self.__track.append(self)
+
+	def __repr__(self):
+		return "<StatusSeqEntry for '%s' at %s>" % (self._seqname, hex(id(self)))
+
+	def copy(self):
+		instance = StatusSeqEntry('')
+		instance.__dict__ = self.__dict__.copy()
+		return instance
+
 
 def _execute_query(querystr):
 	import MySQLdb
@@ -611,52 +635,6 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 			                          'AND retired=0 ORDER BY code') % projectname)
 	return entities
 
-##import UserList
-##class _ListOfThings(UserList.UserList):
-##	def __repr__(self):
-##		return '<_ListOfThings %i items>' % len(self)
-####
-##import UserDict
-##class _DictOfThings(UserDict.UserDict):
-##	def __repr__(self):
-##		k = self.keys()[0]
-##		return "<_DictOfThings [%i items]>" % len(self)
-
-_ListOfThings = list
-_DictOfThings = dict
-
-if False:
-	# The following is a joke. The Swede thinks oneliners are bad
-
-	# WRONG:
-	count_str = ', '.join(sorted(set(map(str, count[k]))))
-
-	#-----------------------------------------------------
-
-	# Better, but still too condensed
-	count_str = []
-	float_to_string = map(str, count[k])
-	remove_duplicates = set(float_to_string)
-	sorted_values = sorted(remove_duplicates)
-	count_str = ', '.join(sorted_values)
-
-	#-----------------------------------------------------
-
-	# Oficially approved Qvisten way
-	float_to_string = []
-	for floatvalue in count[k]:
-		float_to_stringa.append(str(floatvalue))
-
-	remove_duplicates = []
-	for value in float_to_stringa:
-		if value not in remove_duplicates:
-			remove_duplicates.append(value)
-
-	sorted_values = sorted(remove_duplicates)
-
-	count_str = sorted_values[0]
-	for value in sorted_values[1:]:
-		count_str += ', '+value
 
 
 
@@ -694,7 +672,7 @@ def print_table(shotstatus, project_statuses, statuses, print_=True):
 	return table
 
 
-def main(projectname, snapshot_dir='', print_=False, return_table=False):
+def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	"""
 	Get a `ShotStatus` instance for given project and save pickles. We will
 	pickle both `data``, which contains the ShotStatus dict, with the following

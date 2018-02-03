@@ -30,11 +30,15 @@ import _qshot_core
 import qshot
 from qshot import Path
 import qshot.apps.taskstatus.gui as gui
+
 SHOTSTATUS_VERSION = 2
 if SHOTSTATUS_VERSION==1:
 	import qshot.apps.taskstatus.shot_status as shot_status
-else:
+elif SHOTSTATUS_VERSION==2:
 	import qshot.apps.taskstatus.shot_status2 as shot_status
+else:
+	import qshot.apps.taskstatus.shot_status3 as shot_status
+
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.lib.edl.timecode import time_pretty
 
