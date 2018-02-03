@@ -157,3 +157,38 @@ def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 ##					percent_frames2 = 100 * status_entry['status_frames'] / tsconfig.TOTAL_FRAMES[self._projectname]
 ##					status_entry['status_percent_frames2'] = percent_frames2
 """
+
+
+
+if Reader:
+##	called from App.get_db_data:
+##		if insert_snapshot_data_DEPR:
+##			# deprecate this?
+##			self._insert_snapshot_data_DEPR(data, summary_statuses)
+
+	def _insert_snapshot_data_DEPR(self, currentdata, summary_statuses, weeks=None):
+		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
+		# DEPRECATED
+		total_frames = self._cachedData['total_frames']
+		if self._projectname=='elias':
+			snapshots = dict((x[0], x)
+				             for x in tsconfig.DATABASE_SNAPSHOTS[self._projectname] if x[2]=='Tuesday')
+		else:
+			snapshots = dict((x[0], x)
+				             for x in tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname] if x[2]=='Tuesday')
+		weeknums = sorted(snapshots.keys())
+		weeknums.reverse()
+
+		for weeknum in (8,7):
+			(weeknum, date, label, snapshot_filename) = snapshots[weeknum]
+
+			snapshot = self.get_data(snapshot_filename, flatten=False,
+			                         summary_statuses=summary_statuses)
+
+			for step, stepdata in snapshot['tasks_by_step'].items():
+				for status, snapshot_statusdata in stepdata['tasks_by_status'].items():
+					current_status_entry = currentdata['tasks_by_step'][step]['tasks_by_status'].get(status)
+					if current_status_entry:
+						current_status_entry['_snapshot_week%i' % weeknum] = snapshot_statusdata
+						week_percent = 100 * snapshot_statusdata['status_frames'] / total_frames
+						snapshot_statusdata['status_frames_percent'] = week_percent

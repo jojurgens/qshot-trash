@@ -85,7 +85,7 @@ class StatusApp(_qshot_core.Application):
 
 
 	def get_data(self, entity_type, projectname, snapshot='',
-		         forceRefresh=False, ignore=None, insert_snapshot_data_DEPR=True):
+	             forceRefresh=False, ignore=None):
 		if (entity_type, projectname) not in self._readers:
 			self._readers[(entity_type, projectname)] = Reader(entity_type, projectname, self)
 		reader = self._readers[(entity_type, projectname)]
@@ -97,7 +97,6 @@ class StatusApp(_qshot_core.Application):
 		sourcedata, flatdata = reader.get_data(snapshot,
 				                               flatten = True,
 				                               forceRefresh = forceRefresh,
-				                               insert_snapshot_data_DEPR = insert_snapshot_data_DEPR,
 		                                       summary_statuses=self.summary_statuses(),
 				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
@@ -236,14 +235,14 @@ class Reader(object):
 			'use_current_shitcount': True
 		}
 
-	def get_data(self, snapshot, flatten=True, forceRefresh=False, ignore=None,
-		         insert_snapshot_data_DEPR=True, summary_statuses=None):
+	def get_data(self, snapshot, flatten=True,
+	             forceRefresh=False, ignore=None, summary_statuses=None):
 		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot,flatten))
 		if snapshot:
 			return self.load_snapshot(snapshot, flatten, summary_statuses)
 		else:
 			if not self._cachedData or forceRefresh:
-				self.get_db_data(ignore, insert_snapshot_data_DEPR, summary_statuses)
+				self.get_db_data(ignore, summary_statuses)
 
 			if tsconfig.COUNT_TOTAL_FRAMES:
 				self.current_total_frames = self._cachedData['total_frames']
@@ -254,7 +253,7 @@ class Reader(object):
 			return self._cachedData
 
 	@timing
-	def get_db_data(self, ignore, insert_snapshot_data_DEPR, summary_statuses):
+	def get_db_data(self, ignore, summary_statuses):
 		self._log.debug('')
 		if not ignore:
 			raise qshot.ArgumentError('ignore')
@@ -264,10 +263,6 @@ class Reader(object):
 		                              summary_statuses=summary_statuses,
 				                      assume_length=None)
 		self._cachedData = data
-
-		if insert_snapshot_data_DEPR:
-			# deprecate this?
-			self._insert_snapshot_data_DEPR(data, summary_statuses)
 
 	@timing
 	def load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
@@ -436,36 +431,6 @@ class Reader(object):
 		return displayrows
 
 
-	#@timing
-	def _insert_snapshot_data_DEPR(self, currentdata, summary_statuses, weeks=None):
-		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
-		return
-		# DEPRECATED
-		total_frames = self._cachedData['total_frames']
-		if self._projectname=='elias':
-			snapshots = dict((x[0], x)
-				             for x in tsconfig.DATABASE_SNAPSHOTS[self._projectname] if x[2]=='Tuesday')
-		else:
-			snapshots = dict((x[0], x)
-				             for x in tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname] if x[2]=='Tuesday')
-		weeknums = sorted(snapshots.keys())
-		weeknums.reverse()
-
-		for weeknum in (8,7):
-			(weeknum, date, label, snapshot_filename) = snapshots[weeknum]
-
-			snapshot = self.get_data(snapshot_filename, flatten=False,
-			                         summary_statuses=summary_statuses)
-
-			for step, stepdata in snapshot['tasks_by_step'].items():
-				for status, snapshot_statusdata in stepdata['tasks_by_status'].items():
-					current_status_entry = currentdata['tasks_by_step'][step]['tasks_by_status'].get(status)
-					if current_status_entry:
-						current_status_entry['_snapshot_week%i' % weeknum] = snapshot_statusdata
-						week_percent = 100 * snapshot_statusdata['status_frames'] / total_frames
-						snapshot_statusdata['status_frames_percent'] = week_percent
-
-
 	def _placeholder_row(self, stepcode, statuscode):
 		##self._log.debug('')
 		row_data = {#'_sortcolumn': code_sort_hack,
@@ -569,8 +534,9 @@ class Weeks(object):
 		                  'displaydata':displaydata})
 
 
-	def get_data(self, weeknum, flattened=True, displaydata=False,
-		         insert_snapshot_data_DEPR=False): # todo: make this standalone
+	def get_data(self, weeknum, flattened=True, displaydata=False):
+		# FixMe: Make this standalone
+		# FixMe: bah
 		return self.app.get_data(self.entity_type, self.projectname, weeknum)
 
 
