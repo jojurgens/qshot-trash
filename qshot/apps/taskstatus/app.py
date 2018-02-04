@@ -3,6 +3,7 @@ from __future__ import division
 import os, sys, imp, time
 import datetime as dt
 import warnings
+
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':
@@ -24,6 +25,14 @@ from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
 
+# Extracted Reader's snapshot functionality to SnapShotReader. Until some
+# more testing is done, we'll keep the old functionality - so at the moment,
+# there's a lot of identical code and ugly if/else hacks
+SNAPSHOT_READER = True
+
+USE_SNAPSHOT_CACHE = True
+
+# Also big-time refactored ShotStatus. Keeping both versions for a little while
 SHOTSTATUS_VERSION = 2
 if SHOTSTATUS_VERSION==1:
 	import qshot.apps.taskstatus.shot_status as shot_status
@@ -178,7 +187,7 @@ class StatusApp(_qshot_core.Application):
 
 	def weeks(self, projectname):
 		#if not self._weeks:
-		self._weeks = Weeks('Shot', projectname, self)
+		self._weeks = Weeks('Shot', projectname, self, self.summary_statuses())
 		return self._weeks
 
 	def days(self, projectname):
@@ -224,8 +233,8 @@ class StatusApp(_qshot_core.Application):
 
 class Reader(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Reader')
-	_SNAPSHOT_CACHE = {'data': {},
-	                   'flattened': {}}
+	if not SNAPSHOT_READER:
+		_SNAPSHOT_CACHE = {'data': {}, 'flattened': {}}
 
 	def __init__(self, entity_type, projectname, app):
 		self._cachedData = None
@@ -233,6 +242,8 @@ class Reader(object):
 		self._projectname = projectname
 		self._snapshots = {}
 		self.APP = app
+		if SNAPSHOT_READER and not isinstance(self, SnapshotReader):
+			self.snapshot_reader = SnapshotReader(entity_type, projectname, app)
 		self.options = {
 			'use_current_shitcount': True
 		}
@@ -241,7 +252,10 @@ class Reader(object):
 	             forceRefresh=False, ignore=None, summary_statuses=None):
 		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot_filename, flatten))
 		if snapshot_filename:
-			return self.load_snapshot(snapshot_filename, flatten, summary_statuses)
+			if SNAPSHOT_READER:
+				return self.snapshot_reader.load(snapshot_filename, summary_statuses)
+			else:
+				return self.load_snapshot(snapshot_filename, flatten, summary_statuses)
 		else:
 			if not self._cachedData or forceRefresh:
 				self.get_db_data(ignore, summary_statuses)
@@ -266,42 +280,42 @@ class Reader(object):
 				                      assume_length=None)
 		self._cachedData = data
 
-	#@timing
-	def load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
-		self._log.debug('load_snapshot: %s' % snapshot_filename)
+	if not SNAPSHOT_READER:
+		def load_snapshot(self, snapshot_filename, flatten, summary_statuses, use_cache=True):
+			self._log.debug('load_snapshot: %s' % snapshot_filename)
 
-##		if use_cache:
-##			if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
-##				return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
-##				        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
-##			elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
-##				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
+			if USE_SNAPSHOT_CACHE:
+				if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
+					return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
+					        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
+				elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
+					return self._SNAPSHOT_CACHE['data'][snapshot_filename]
 
-		tm = time.time()
-##		if isinstance(snapshot, int):
-##			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
-
-		if self._projectname=='elias':
-			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
-		else:
-			cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
-			                 snapshot_filename + '.pcl')
-
-		import cPickle
-		with open(cachepath, 'r') as f:
-			snapshot = cPickle.load(f)
-		self._do_combination_statuses(snapshot, summary_statuses)
-		self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
-
-		self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
-		if flatten:
 			tm = time.time()
-			flattened = self.flatten(snapshot)
-			self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
+			##if isinstance(snapshot, int):
+			##	snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
 
-			self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
-			return snapshot, flattened
-		return snapshot
+			if self._projectname=='elias':
+				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+			else:
+				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
+					             snapshot_filename + '.pcl')
+
+			import cPickle
+			with open(cachepath, 'r') as f:
+				snapshot = cPickle.load(f)
+			self._do_snapshot_combination_statuses(snapshot, summary_statuses)
+			self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
+
+			self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
+			if flatten:
+				tm = time.time()
+				flattened = self.flatten(snapshot)
+				self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
+
+				self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
+				return snapshot, flattened
+			return snapshot
 
 
 	#@timing
@@ -353,8 +367,7 @@ class Reader(object):
 				isinstance(status_entry, shot_status2.StatusEntry)
 
 				if not status_entry:
-					flattened.append(
-						self._placeholder_row(stepcode, statuscode))
+					flattened.append(PlaceHolderRow(self._entity_type, stepcode, statuscode))
 				else:
 					status_entry = status_entry.copy()
 					percent_frames = 100 * status_entry['status_frames'] / total_frames
@@ -435,15 +448,112 @@ class Reader(object):
 		return displayrows
 
 
-	def _placeholder_row(self, stepcode, statuscode):
-		##self._log.debug('')
-		row_data = {#'_sortcolumn': code_sort_hack,
-				    '_STATUS': statuscode,
-				    '_STEP': stepcode,
-				    '_PLACEHOLDER': True,
-				    'entities': [],
-				    'entity_type': self._entity_type}
-		return row_data
+##	def _placeholder_row(self, stepcode, statuscode):
+##		##self._log.debug('')
+##		row_data = {#'_sortcolumn': code_sort_hack,
+##				    '_STATUS': statuscode,
+##				    '_STEP': stepcode,
+##				    '_PLACEHOLDER': True,
+##				    'entities': [],
+##				    'entity_type': self._entity_type}
+##		return row_data
+
+
+	if not SNAPSHOT_READER:
+		def _make_dict(self, prefix):
+			# Same code as on ShotStatus. Merge this
+			dct = {
+				   '_' + prefix + '_shots': [],
+				   '_' + prefix + '_sequences': {},
+				   '_' + prefix + '_seqnames': [],
+				   prefix + '_seqnames_short': [],
+				   prefix + '_entity_count': 0,
+				   prefix + '_entity_ids': [],
+				   prefix + '_bid_days': 0,
+				   prefix + '_days_adjust': 0,
+				   prefix + '_worked': 0,
+				   prefix + '_percent_status': 0,
+				   prefix + '_percent_bid': 0,
+				   prefix + '_percent_worked': 0,
+				   prefix + '_percent_frames': 0,}
+
+			if prefix=='step':
+				dct['tasks_by_status'] = {}
+				dct['step_frames1'] = 0
+				dct['step_frames2'] = 0
+			else:
+				dct['tasks'] = []
+				dct['status_frames'] = 0
+			return dct
+
+	if not SNAPSHOT_READER:
+		def _do_snapshot_combination_statuses(self, data, summary_statuses):
+			self._log.debug('')
+			# I don't remember what this is for. Called when loading snapshots
+			# Same code as on ShotStatus. Merge this
+			for stepcode, STEP in data['tasks_by_step'].items():
+				for what in summary_statuses.keys():
+					statuses = summary_statuses[what]
+					sum_entry = self._make_dict('status')
+					sum_entry.update({'_STEP': stepcode, '_STATUS': what})
+
+					for status in summary_statuses[what]:
+						if status in STEP['tasks_by_status']:
+							entry = STEP['tasks_by_status'][status]
+							for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
+								sum_entry['status_'+k] += entry['status_'+k]
+							for k in ('_status_seqnames', '_status_shots',
+								      'status_entity_ids', 'status_seqnames_short'):
+								if k not in entry and k in ('_status_seqnames','_status_shots'):
+									# Not included in pickle - doesn't matter
+									continue
+								sum_entry[k].extend(entry[k])
+
+					for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
+						sum_entry[k] = sorted(set(sum_entry[k]))
+
+					assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
+					STEP['tasks_by_status'][what] = sum_entry
+
+
+class SnapshotReader(Reader):
+	_SNAPSHOT_CACHE = {'data': {},
+	                   'flattened': {}}
+
+	def load(self, snapshot_filename, summary_statuses):
+		self._log.debug('load_snapshot: %s' % snapshot_filename)
+
+		if USE_SNAPSHOT_CACHE:
+			if flatten and snapshot_filename in self._SNAPSHOT_CACHE['flattened']:
+				return (self._SNAPSHOT_CACHE['data'][snapshot_filename],
+				        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
+			elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
+				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
+
+		tm = time.time()
+##		if isinstance(snapshot, int):
+##			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
+
+		if self._projectname=='elias':
+			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+		else:
+			cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
+			                 snapshot_filename + '.pcl')
+
+		import cPickle
+		with open(cachepath, 'r') as f:
+			snapshot = cPickle.load(f)
+		self._do_combination_statuses(snapshot, summary_statuses)
+		self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
+
+		self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
+
+		tm = time.time()
+		flattened = self.flatten(snapshot)
+		self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
+
+		self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
+		return snapshot, flattened
 
 
 	def _make_dict(self, prefix):
@@ -502,7 +612,6 @@ class Reader(object):
 				STEP['tasks_by_status'][what] = sum_entry
 
 
-
 class Weeks(object):
 	"""
 	Collects the per-week status entries in the Details/History panel.
@@ -510,12 +619,14 @@ class Weeks(object):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
 	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
 
-	def __init__(self, entity_type, projectname, app):
+	def __init__(self, entity_type, projectname, app, summary_statuses):
 		self.app = app
 		isinstance(app, StatusApp)
 		assert projectname
 		self.entity_type = entity_type
 		self.projectname = projectname
+		self.__summary_statuses = summary_statuses
+		self.snapshot_reader = SnapshotReader(entity_type, projectname, app)
 		self.data = []
 		self._get_data()
 		self.calculate_progress()
@@ -524,30 +635,37 @@ class Weeks(object):
 		# This gets data from the app, at the same time as the app actually
 		# instances this class. Should just pass all weeks from App to this
 		for weeknum, date, day, snapshot_filename in self._snapshots[self.projectname]:
-			(data, flattened, displaydata) = \
-			    self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
+			if SNAPSHOT_READER:
+				load = self.snapshot_reader.load
+				data, flattened = load(snapshot_filename,
+					                   summary_statuses = self.__summary_statuses)
+			else:
+				(data, flattened, displaydata) = \
+				    self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
 
-##			data, flattened, displaydata = self.get_data(snapshot_filename)
 			self.data.append({
-			    'weeknum':weeknum,
-			    'date':date,
-			    'day':day,
-			    'snapshot':snapshot_filename,
-			    'data':data,
-			    'flattened':flattened,
-			    'displaydata':displaydata})
+			    'weeknum': weeknum,
+			    'date': date,
+			    'day': day,
+			    'snapshot': snapshot_filename,
+			    'data': data, # needed for `total_frames` in a few places
+			    #'total_frames': data['total_frames'],
+			    'flattened': flattened,
+			    'displaydata': 1})
 
 		# Add current status
 ##		data, flattened, displaydata = self.get_data(None)
 		(data, flattened, displaydata) = \
 		    self.app.get_data(self.entity_type, self.projectname)
 
-		self.data.append({'snapshot':None,
-		                  'weeknum':'now',
+		self.data.append({'snapshot': None,
+		                  'weeknum': 'now',
 		                  'date': dt.datetime.now().strftime('%Y-%m-%d'),
-		                  'data': data,
-		                  'flattened':flattened,
-		                  'displaydata':displaydata})
+		                  'data': data, # needed for `total_frames` in a few places
+		                  #'total_frames': data['total_frames'],
+		                  'flattened': flattened,
+		                  'displaydata': displaydata})
+		self.last_data_total_frames = data['total_frames']
 
 
 ##	def get_data(self, snapshot_filename, flattened=True, displaydata=False):
@@ -582,8 +700,9 @@ class Weeks(object):
 					print '    {date} {status_percent_frames:.1f} {status_frames}'.format(**entry)
 
 
-		total_frames = self.data[-1]['data']['total_frames']
-		total_frames2 = tsconfig.TOTAL_FRAMES[self.projectname]
+		#total_frames = self.data[-1]['data']['total_frames']
+		#total_frames = self.data[-1]['total_frames']
+		#total_frames2 = tsconfig.TOTAL_FRAMES[self.projectname]
 
 		for step, data in by_step.items():
 			for i, entry in enumerate(data):
@@ -596,8 +715,12 @@ class Weeks(object):
 					# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
 					diff_frames = entry.get('status_frames',0) - previous.get('status_frames',0)
 					entry['change_frames'] = diff_frames
-					entry['change_percent'] = 100 * diff_frames / total_frames
-					entry['change_percent2'] = 100 * diff_frames / total_frames2
+
+					# Percent change based on LAST entry in snapshot data
+					entry['change_percent'] = 100 * diff_frames / self.last_data_total_frames
+
+					# Percent change based on project default length
+					entry['change_percent2'] = 100 * diff_frames / tsconfig.TOTAL_FRAMES[self.projectname]
 
 
 
@@ -621,6 +744,20 @@ class Days(Weeks):
 		if isinstance(key, (int,long)):
 			return self.data[key]
 		raise KeyError(str(key))
+
+
+class PlaceHolderRow(qshot.sdict):
+	def __init__(self, entity_type, stepcode, statuscode):
+		##self._log.debug('')
+		self.__dict__ = {#'_sortcolumn': code_sort_hack,
+		                 '_STATUS': statuscode,
+		                 '_STEP': stepcode,
+		                 '_PLACEHOLDER': True,
+		                 'entities': [],
+		                 'entity_type': entity_type}
+
+	def __repr__(self):
+		return "<PlaceHolderRow for '%s/%s' at %s>" % (self._STEP, self._STATUS, hex(id(self)))
 
 
 ##def get_step(data, step): # step='anim';status='ip'
