@@ -25,6 +25,10 @@ from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
 
+if qshot.ROOT_EXTERNAL not in sys.path:
+	sys.path.append(qshot.ROOT_EXTERNAL)
+import stopwatch
+
 # Extracted Reader's snapshot functionality to SnapShotReader. Until some
 # more testing is done, we'll keep the old functionality - so at the moment,
 # there's a lot of identical code and ugly if/else hacks
@@ -41,17 +45,6 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
 
-def timing(func):
-	def wrapper(*args, **kwargs):
-		name = str(func).split(' ')[1]
-		tm = time.time()
-		result = func(*args, **kwargs)
-		msg = '%s: %s seconds' % (name, round(time.time()-tm, 3))
-		print msg
-		LOG.info(msg)
-		return result
-	return wrapper
-
 
 class StatusApp(_qshot_core.Application):
 	__id__ = ('qScripts','StatusApp_%s%s' \
@@ -66,7 +59,19 @@ class StatusApp(_qshot_core.Application):
 		self._weeks = None
 		self._days = None
 		self._summary_statuses = None
+		self.stopwatch = stopwatch.FakeWatch()
 
+	def load(self, projectname, get_snapshots=True, stopwatch=True):
+		if stopwatch:
+			import stopwatch
+			self.stopwatch = stopwatch.StopWatch()
+
+		with self.stopwatch.timer('main'):
+			sourcedata, flatdata, displaydata = self.get_data('Shot', projectname)
+			result = {'sourcedata': sourcedata, 'flatdata':flatdata, 'displaydata':displaydata}
+			if get_snapshots:
+				result['weeks'] = self.weeks(projectname)
+		return result
 
 	def build_gui(self, parent=None):
 		window = gui.StatusWindow(parent, app=self,
@@ -248,19 +253,30 @@ class Reader(object):
 		if snapshot_filename:
 			if SNAPSHOT_READER:
 				return self.snapshot_reader.load(snapshot_filename, summary_statuses)
+		sw = self.APP.stopwatch
+		with sw.timer('Reader.get_data'):
+			if snapshot_filename:
+				if SNAPSHOT_READER:
+					return self.snapshot_reader.load(snapshot_filename, summary_statuses)
+				else:
+					return self.__load_snapshot(snapshot_filename, flatten, summary_statuses)
 			else:
-				return self.__load_snapshot(snapshot_filename, flatten, summary_statuses)
-		else:
-			if not self._cachedData or forceRefresh:
-				self.get_db_data(ignore, summary_statuses)
+				if not self._cachedData or forceRefresh:
+					with sw.timer('Reader.get_db_data'):
+						self.get_db_data(ignore, summary_statuses)
 
-			if tsconfig.COUNT_TOTAL_FRAMES:
-				self.current_total_frames = self._cachedData['total_frames']
+				if tsconfig.COUNT_TOTAL_FRAMES:
+					self.current_total_frames = self._cachedData['total_frames']
 
-			if flatten:
-				flattened = self.flatten(self._cachedData)
-				return self._cachedData, flattened
-			return self._cachedData
+				if flatten:
+					with sw.timer('Reader.flatten'):
+						flattened = self.flatten(self._cachedData)
+					result = self._cachedData, flattened
+				else:
+					result = self._cachedData
+		#print stopwatch.format_report(sw.get_last_aggregated_report())
+		#print 'PISSPUNK'
+		return result
 
 	#@timing
 	def get_db_data(self, ignore, summary_statuses):
@@ -309,7 +325,6 @@ class Reader(object):
 			return snapshot
 
 
-	#@timing
 	def flatten(self, sourcedata):
 		self._log.debug('')
 
@@ -371,7 +386,6 @@ class Reader(object):
 		return flattened
 
 
-	##@timing
 	def get_display_data(self, flatdata):
 		self._log.debug('')
 		displayrows = []
@@ -479,28 +493,35 @@ class SnapshotReader(Reader):
 				        self._SNAPSHOT_CACHE['flattened'][snapshot_filename])
 			elif not flatten and snapshot_filename in self._SNAPSHOT_CACHE['data']:
 				return self._SNAPSHOT_CACHE['data'][snapshot_filename]
-
 		tm = time.time()
+		sw = self.APP.stopwatch
 
-		if self._projectname=='elias':
-			cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
-		else:
-			cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
-			                 snapshot_filename + '.pcl')
+		with sw.timer('SnapshotReader.load'):
+			if self._projectname=='elias':
+				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+			else:
+				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
+					             snapshot_filename + '.pcl')
 
-		import cPickle
-		with open(cachepath, 'r') as f:
-			snapshot = cPickle.load(f)
-		self._do_combination_statuses(snapshot, summary_statuses)
-		self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
+			with sw.timer('SnapshotReader [read pickle]'):
+				import cPickle
+				with open(cachepath, 'r') as f:
+					snapshot = cPickle.load(f)
+			self._log.debug('Loaded snapshot in %s seconds' % round(time.time()-tm, 3))
 
-		self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
+			with sw.timer('SnapshotReader [combination statuses]'):
+				self._do_combination_statuses(snapshot, summary_statuses)
 
-		tm = time.time()
-		flattened = self.flatten(snapshot)
-		self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
 
-		self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
+			self._SNAPSHOT_CACHE['data'][snapshot_filename] = snapshot
+
+			with sw.timer('SnapshotReader [flatten]'):
+				tm = time.time()
+				flattened = self.flatten(snapshot)
+				self._log.debug('Flattened data in %s seconds' % round(time.time()-tm, 3))
+
+			self._SNAPSHOT_CACHE['flattened'][snapshot_filename] = flattened
+
 		return snapshot, flattened
 
 
@@ -716,10 +737,6 @@ class PlaceHolderRow(qshot.sdict):
 ##	return data['tasks_by_step'].get(step, {}).get('tasks_by_status',{}).get(status)
 
 if __name__=='__main__':
-	app = StatusApp()
-	app.get_data('Shot','elias')
-	tm = time.time()
-	weeks = app.weeks('elias')
-	weeks.save_csv()
-	print round(time.time()-tm, 3)
-	weeks
+	_app = StatusApp()
+	_result = _app.load('kutoppen', stopwatch=0)
+	print stopwatch.format_report(_app.stopwatch.get_last_aggregated_report())
