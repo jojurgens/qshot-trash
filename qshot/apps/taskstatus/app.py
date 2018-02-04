@@ -109,85 +109,19 @@ class StatusApp(_qshot_core.Application):
 		                                       summary_statuses=self.summary_statuses(),
 				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
-		return sourcedata, flatdata, displaydata
-
-
-	def get_details(self, projectname, steps):
-		if isinstance(steps, basestring):
-			steps = [steps]
-		weeks = self.weeks(projectname)
-		# move this to reader?
-		weekdata = []
-		for week in weeks.data: # week = weeks.data[0]
-			# FixMe: Move this to Weeks?
-			for step in steps:
-				work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
-				done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
-				entry = {'weeknum': week['weeknum'],
-				         'date': week['date'],
-					     'step': step, 'entity_type': 'Shot',
-					     'done_percent': 0, 'done_shotcount': 0,
-					     'work_percent': 0, 'work_shotcount': 0,
-					     'change_percent': 0, 'change_frames': 0,
-				         'frames_done': 0, 'shot_count': 0}
-				if work:
-					if 'status_percent_frames' in work[0]:
-						entry['work_percent']   = work[0]['status_percent_frames']
-						entry['work_shotcount'] = work[0]['status_entity_count']
-					else:
-						# Fixme @29393: Task steps added or removed after project started,
-						# so steps vary between snapshots
-						entry['work_percent']   = 0
-						entry['work_shotcount'] = 0
-				if done:
-					entry.update({
-					    'change_percent': round(done[0]['change_percent'], 1),
-					    'change_frames':  done[0]['change_frames'],
-					    'frames_done':    done[0]['frames_done']})
-
-					if 'status_percent_frames' in work[0]:
-						entry.update({
-							'done_percent':   round(done[0]['status_percent_frames'],1),
-							'done_shotcount': done[0]['status_entity_count']})
-					else:
-						# Fixme @29393: Task steps added or removed after project started,
-						# so steps vary between snapshots
-						entry.update({'done_percent': 0, 'done_shotcount': 0})
-
-				try:
-					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-						                                           week['data'].get('total_frames'))
-					entry['total_shotcount'] = week['data']['total_entity_count']
-					entry['total_frames'] = week['data'].get('total_frames')
-				except:
-					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-						                                           week['data']['total_frames'])
-					entry['total_shotcount'] = week['data']['total_entity_count']
-					entry['total_frames'] = week['data']['total_frames']
-
-				weekdata.append(entry)
-
-##		# ---------------------------------------------------------------------
-##		weekdict = {}
-##		for week in weeks.data: # week = weeks.data[0]
-##			weekdict[week['date']] = week
-##			try:
-##				print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-##			                                                   week['data'].get('total_frames'))
-##			except:
-##				print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-##			                                                   week['data']['total_frames'])
-##
-####		weeksort = sorted(weekdata, key=lambda x: (x['step'],x['weeknum']))
-####		weeksort.reverse()
-####		for i, x in enumerate(weeksort):
-####			x['code'] = '%03d' % i
-		return weekdata
+		return [sourcedata, flatdata, displaydata]
 
 	def weeks(self, projectname):
-		#if not self._weeks:
 		self._weeks = Weeks('Shot', projectname, self, self.summary_statuses())
 		return self._weeks
+
+	def weekdata(self, projectname, steps, print_=False):
+		"""
+		Extracts grid data from weekly snapshots to display in the gui.
+		Called by StatusWidget.selectionChanged()
+		"""
+		weeks = self.weeks(projectname)
+		return weeks.extract_display_data(steps, print_)
 
 	def days(self, projectname):
 		if not self._days:
@@ -692,6 +626,75 @@ class Weeks(object):
 					# Percent change based on project default length
 					entry['change_percent2'] = 100 * diff_frames / tsconfig.TOTAL_FRAMES[self.projectname]
 
+	def extract_display_data(self, steps, print_=False):
+		if isinstance(steps, basestring):
+			steps = [steps]
+		weekdata = []
+		for week in self.data: # week = weeks.data[0]
+			# FixMe: Move this to Weeks?
+			for step in steps:
+				work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
+				done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
+				entry = {'weeknum': week['weeknum'],
+				         'date': week['date'],
+					     'step': step, 'entity_type': 'Shot',
+					     'done_percent': 0, 'done_shotcount': 0,
+					     'work_percent': 0, 'work_shotcount': 0,
+					     'change_percent': 0, 'change_frames': 0,
+				         'frames_done': 0, 'shot_count': 0}
+				if work:
+					if 'status_percent_frames' in work[0]:
+						entry['work_percent']   = work[0]['status_percent_frames']
+						entry['work_shotcount'] = work[0]['status_entity_count']
+					else:
+						# Fixme @29393: Task steps added or removed after project started,
+						# so steps vary between snapshots
+						entry['work_percent']   = 0
+						entry['work_shotcount'] = 0
+				if done:
+					entry.update({
+					    'change_percent': round(done[0]['change_percent'], 1),
+					    'change_frames':  done[0]['change_frames'],
+					    'frames_done':    done[0]['frames_done']})
+
+					if 'status_percent_frames' in work[0]:
+						entry.update({
+							'done_percent':   round(done[0]['status_percent_frames'],1),
+							'done_shotcount': done[0]['status_entity_count']})
+					else:
+						# Fixme @29393: Task steps added or removed after project started,
+						# so steps vary between snapshots
+						entry.update({'done_percent': 0, 'done_shotcount': 0})
+
+				try:
+					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
+						                                           week['data'].get('total_frames'))
+					entry['total_shotcount'] = week['data']['total_entity_count']
+					entry['total_frames'] = week['data'].get('total_frames')
+				except:
+					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
+						                                           week['data']['total_frames'])
+					entry['total_shotcount'] = week['data']['total_entity_count']
+					entry['total_frames'] = week['data']['total_frames']
+
+				weekdata.append(entry)
+
+##		# ---------------------------------------------------------------------
+##		weekdict = {}
+##		for week in weeks.data: # week = weeks.data[0]
+##			weekdict[week['date']] = week
+##			try:
+##				print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
+##			                                                   week['data'].get('total_frames'))
+##			except:
+##				print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
+##			                                                   week['data']['total_frames'])
+##
+####		weeksort = sorted(weekdata, key=lambda x: (x['step'],x['weeknum']))
+####		weeksort.reverse()
+####		for i, x in enumerate(weeksort):
+####			x['code'] = '%03d' % i
+		return weekdata
 
 
 class Days(Weeks):
