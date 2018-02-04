@@ -82,7 +82,7 @@ class TimerData(object):
             self.log_name,
         )
 
-def format_report(aggregated_report):
+def format_report(aggregated_report, print_header=True):
     """returns a pretty printed string of reported values"""
     values = aggregated_report.aggregated_values
     root_tr_data = aggregated_report.root_timer_data
@@ -96,12 +96,16 @@ def format_report(aggregated_report):
 
     root = log_names[0]
     root_time_ms, root_count, bucket = values[root]
-    buf = [
-        "************************",
-        "*** StopWatch Report ***",
-        "************************",
-        "%s    %.3fms (%.f%%)" % (root.ljust(20), root_time_ms / root_count, 100),
-    ]
+    if print_header: # joju
+        buf = [
+            "************************",
+            "*** StopWatch Report ***",
+            "************************",
+            "%s    %.3fms (%.f%%)" % (root.ljust(20), root_time_ms / root_count, 100),
+        ]
+    else:
+        buf = []
+
     for log_name in log_names[1:]:
         delta_ms, count, bucket = values[log_name]
         depth = log_name[len(root):].count("#")
@@ -117,7 +121,8 @@ def format_report(aggregated_report):
         ))
 
     annotations = sorted(ann.key for ann in root_tr_data.trace_annotations)
-    buf.append("Annotations: %s" % (', '.join(annotations)))
+    if annotations: # joju
+        buf.append("Annotations: %s" % (', '.join(annotations)))
     return "\n".join(buf)
 
 def default_export_tracing(reported_traces):
