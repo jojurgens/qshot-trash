@@ -377,35 +377,7 @@ class Reader(object):
 						# This is stripped away in pickled snapshots
 						status_entry['_STEP'] = stepcode
 						status_entry['_STATUS'] = statuscode
-
-					row_data = {
-						# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-						# this is just a cheap hack to ensure correct sorting, since Qshot is
-						# stupid and always defaults to sorting by the code value
-					    'step':           stepcode,
-					    'status':         statuscode,
-					    'entities':       status_entry['status_entity_count'],
-					    ##'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
-					    'percent_frames': tsconfig._float_to_int(percent_frames),
-					    'Shot Ids':       status_entry['status_entity_ids'],
-					    'entity_type':    self._entity_type,
-					    'bid_days':       round(status_entry['status_bid_days'],1),
-					    'days_adjust':    round(status_entry['status_days_adjust'],1),
-					    'worked':         round(status_entry['status_worked'],1),
-					}
-
-					if self._entity_type=='Shot':
-						row_data.update({
-							'Frames':    status_entry['status_frames'],
-							'Duration':  time_pretty(status_entry['status_frames']),
-							'Sequences': ','.join(status_entry['status_seqnames_short'])})
-					else:
-						raise NotImplementedError('Asset')
-
 					flattened.append(status_entry)
-					status_entry['piss'] = row_data
-
-				gridData.append(row_data)
 		return flattened
 
 
