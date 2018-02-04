@@ -422,3 +422,11 @@ class StopWatch(object):
 
         return bool(log_name not in self._reported_values or
                     self._reported_values[log_name][1] <= self.MAX_REQUEST_TRACING_SPANS_FOR_PATH)
+
+class FakeWatch(object):
+    @contextlib.contextmanager
+    def timer(self, x):
+        yield None
+
+    def get_last_aggregated_report(self):
+        pass
