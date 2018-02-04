@@ -84,8 +84,6 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [47, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
         [48, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
         [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [50, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-12'],
         [51, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-19'],
         [1,  '2018-01-02', 'Tuesday', 'status_snapshot_2018-01-02_17.04.03'],
     ]

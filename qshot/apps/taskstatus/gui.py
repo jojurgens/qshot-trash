@@ -108,7 +108,9 @@ class StatusGrid(Controller):
 					                            'entity_type': 0,
 					                            'id': 0,
 					                            'percent_frames': 75,
-					                            'percent_shots': 0}}
+					                            'percent_shots': 0,
+					                            'status': 90,
+					                            'step': 70}}
 					self.do_that_thing()
 					tips = {'percent_frames': 'fuck your face'}
 					for key, text in self._headerTooltips.items():
@@ -796,9 +798,9 @@ class StatusWindow(MainWindow):
 
 		import database_config
 		if database_config.mysql_test_database:
-			self.setWindowTitle('Schedule/Status - TEST DB')
+			self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__detailed_version__)
 		else:
-			self.setWindowTitle('Schedule/Status')
+			self.setWindowTitle('Schedule/Status' % qshot.__detailed_version__)
 
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:
