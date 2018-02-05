@@ -1,19 +1,14 @@
-import time
-import pprint
+import os, sys, imp, time
 
-# ------------------------------------------------------------------------------
-import os,sys,imp,time
-if __name__=='__main__':
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
+if __name__=='__main__': # Add Qshot to sys.path hack
+	_x = os.path.dirname(__file__)
+	while os.path.basename(_x) != 'qshot':
+		_x = os.path.dirname(_x)
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	del(_x, imp)
 
 import database_config
 import qshot
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
 from qshot import Path
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
@@ -79,9 +74,10 @@ class ShotStatus(object):
 	"""
 	_log = _loggers.register_logger(_LOGNAME+'.ShotStatus')
 
-	def __init__(self, projectname, total_frames=None, ignore=None,
-	             ignore_types=None, ignore_steps=None, assume_length=None,
-	             summary_statuses = None):
+	def __init__(self, projectname, summary_statuses = None,
+				 ##total_frames=None, ignore=None,
+	             ##ignore_types=None, ignore_steps=None, assume_length=None,
+	             ):
 		self._log.info('')
 		if not summary_statuses:
 			raise qshot.ArgumentError('summary_statuses is None')
@@ -151,6 +147,11 @@ class ShotStatus(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
+	_DEFAULT = object
+	def get(self, key, default=_DEFAULT):
+		if key not in self.__dict__ and default!=self._DEFAULT:
+			return default
+		return self.__dict__(key)
 
 	def _organise_tasks_by_entity_id(self):
 		"""
@@ -408,8 +409,6 @@ class ShotStatus(object):
         we're calculating on a per-seq basis. In the future, we'll
         do something smarter.
 		"""
-
-		status_entry
 		for seqname, seqnumbers in status_entry['_status_sequences'].items():
 			seqnumbers['total_values'] = seqnumbers.copy()
 			for k in ['seq_bid_days', 'seq_days_adjust', 'seq_worked']:
@@ -514,7 +513,7 @@ class StatusEntry(sdict):
 		self.__track.append(self)
 
 	def __repr__(self):
-		return "<StatusEntry for '%s/%s' at %s>" % (self._step, self.status, hex(id(self)))
+		return "<StatusEntry for '%s/%s' at %s>" % (self._step, self._status, hex(id(self)))
 
 	def copy(self):
 		instance = StatusEntry('','')

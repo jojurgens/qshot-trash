@@ -518,7 +518,8 @@ class StatusWidget(QtGui.QWidget):
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
 		data = self.app.get_data(self._entity_type, self._projectname,
-		                         snapshot, forceRefresh=forceRefresh, ignore=ignore)
+		                         snapshot, forceRefresh=forceRefresh,
+		                         ignore=ignore, conform_length=True)
 		self._sourceData, self._displayData = data[0],data[2]
 
 	def showEvent(self, event):

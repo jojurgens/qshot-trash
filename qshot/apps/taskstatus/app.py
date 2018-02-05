@@ -4,14 +4,12 @@ import os, sys, imp, time
 import datetime as dt
 import warnings
 
-# ------------------------------------------------------------------------------
-# set sys.path
-if __name__=='__main__':
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
+if __name__=='__main__': # Add Qshot to sys.path hack
+	_x = os.path.dirname(__file__)
+	while os.path.basename(_x) != 'qshot':
+		_x = os.path.dirname(_x)
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	del(_x, imp)
 
 if __name__=='__main__':
 	from qshot.qt import QtGui
@@ -20,7 +18,6 @@ if __name__=='__main__':
 import _qshot_core
 import qshot
 from qshot import Path
-import qshot.icons2 as qicons
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
@@ -61,13 +58,14 @@ class StatusApp(_qshot_core.Application):
 		self._summary_statuses = None
 		self.stopwatch = stopwatch.FakeWatch()
 
-	def load(self, projectname, get_snapshots=True, stopwatch=True):
+	def load(self, projectname, conform_length=False, get_snapshots=True, stopwatch=True):
 		if stopwatch:
 			import stopwatch
 			self.stopwatch = stopwatch.StopWatch()
 
 		with self.stopwatch.timer('main'):
-			sourcedata, flatdata, displaydata = self.get_data('Shot', projectname)
+			sourcedata, flatdata, displaydata = self.get_data('Shot', projectname,
+			                                                  conform_length=conform_length)
 			result = {'sourcedata': sourcedata, 'flatdata':flatdata, 'displaydata':displaydata}
 			if get_snapshots:
 				result['weeks'] = self.weeks(projectname)
@@ -92,7 +90,8 @@ class StatusApp(_qshot_core.Application):
 
 
 	def get_data(self, entity_type, projectname, snapshot_filename='',
-	             forceRefresh=False, ignore=None):
+	             forceRefresh=False, ignore=None, conform_length=False):
+		# Called by StatusWidget.getData()
 		key = (entity_type, projectname)
 		if key not in self._readers:
 			self._readers[key] = Reader(entity_type, projectname, self)
@@ -109,6 +108,8 @@ class StatusApp(_qshot_core.Application):
 		                                       summary_statuses=self.summary_statuses(),
 				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
+		if conform_length:
+			_conform_length(projectname, displaydata)
 		return [sourcedata, flatdata, displaydata]
 
 	def weeks(self, projectname):
@@ -139,7 +140,7 @@ class StatusApp(_qshot_core.Application):
 		dbstatuses = dict((x.code.split('_')[1].upper(), x) for x in dbstatuses)
 		if args.get('save'):
 			for statuscode, values in args['statuses'].items():
-				print statuscode, dbstatuses[statuscode], values
+				print '#dl3', statuscode, dbstatuses[statuscode], values
 				dbstatuses[statuscode].value = ','.join(values)
 			Config.commit()
 		self.refresh()
@@ -184,9 +185,7 @@ class Reader(object):
 	def get_data(self, snapshot_filename, flatten=True,
 	             forceRefresh=False, ignore=None, summary_statuses=None):
 		self._log.info("get_data = snapshot='%s', flatten=%s" % (snapshot_filename, flatten))
-		if snapshot_filename:
-			if SNAPSHOT_READER:
-				return self.snapshot_reader.load(snapshot_filename, summary_statuses)
+
 		sw = self.APP.stopwatch
 		with sw.timer('Reader.get_data'):
 			if snapshot_filename:
@@ -212,16 +211,13 @@ class Reader(object):
 		#print 'PISSPUNK'
 		return result
 
-	#@timing
 	def get_db_data(self, ignore, summary_statuses):
 		self._log.debug('')
 		if not ignore:
 			raise qshot.ArgumentError('ignore')
-		assume_length = None
 		data = shot_status.ShotStatus(self._projectname,
-				                      ignore=ignore,
-		                              summary_statuses=summary_statuses,
-				                      assume_length=None)
+				                      ##ignore=ignore,
+		                              summary_statuses=summary_statuses)
 		self._cachedData = data
 
 	if not SNAPSHOT_READER:
@@ -301,7 +297,6 @@ class Reader(object):
 				# this is just a cheap hack to ensure correct sorting, since Qshot is
 				# stupid and always defaults to sorting by the code value
 ##				code_sort_hack = self._sortcolumn_hack(statuscode, stepcode, statusWeights, step_config),
-				row_data = None
 				status_entry = statusdata.get(statuscode)
 				isinstance(status_entry, shot_status.StatusEntry)
 
@@ -363,7 +358,6 @@ class Reader(object):
 			# Same code as on ShotStatus. Merge this
 			for stepcode, STEP in data['tasks_by_step'].items():
 				for what in summary_statuses.keys():
-					statuses = summary_statuses[what]
 					sum_entry = self.__make_dict('status')
 					sum_entry.update({'_STEP': stepcode, '_STATUS': what})
 
@@ -466,7 +460,6 @@ class SnapshotReader(Reader):
 		# Old 2017 comment:  'Same code as on ShotStatus. Merge this'
 		for stepcode, STEP in data['tasks_by_step'].items():
 			for what in summary_statuses.keys():
-				statuses = summary_statuses[what]
 				sum_entry = self._make_dict('status')
 				sum_entry.update({'_STEP': stepcode, '_STATUS': what})
 
@@ -597,16 +590,15 @@ class Weeks(object):
 				by_step.setdefault(done['_STEP'], [])
 				by_step[done['_STEP']].append(done)
 
-		for step, data in by_step.items():
-			if step=='render':
-				print step
-				for entry in data:
-					print '    {date} {status_percent_frames:.1f} {status_frames}'.format(**entry)
-
-
-		#total_frames = self.data[-1]['data']['total_frames']
-		#total_frames = self.data[-1]['total_frames']
-		#total_frames2 = tsconfig.TOTAL_FRAMES[self.projectname]
+##		for step, data in by_step.items():
+##			if step=='render':
+##				print step
+##				for entry in data:
+##					print '    {date} {status_percent_frames:.1f} {status_frames}'.format(**entry)
+##
+##		total_frames = self.data[-1]['data']['total_frames']
+##		total_frames = self.data[-1]['total_frames']
+##		total_frames2 = tsconfig.TOTAL_FRAMES[self.projectname]
 
 		for step, data in by_step.items():
 			for i, entry in enumerate(data):
@@ -625,6 +617,7 @@ class Weeks(object):
 
 					# Percent change based on project default length
 					entry['change_percent2'] = 100 * diff_frames / tsconfig.TOTAL_FRAMES[self.projectname]
+
 
 	def extract_display_data(self, steps, print_=False):
 		if isinstance(steps, basestring):
@@ -667,33 +660,19 @@ class Weeks(object):
 						entry.update({'done_percent': 0, 'done_shotcount': 0})
 
 				try:
-					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-						                                           week['data'].get('total_frames'))
+					if print_:
+						print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
+						                                               week['data'].get('total_frames'))
 					entry['total_shotcount'] = week['data']['total_entity_count']
 					entry['total_frames'] = week['data'].get('total_frames')
 				except:
-					print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-						                                           week['data']['total_frames'])
+					if print_:
+						week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
+						                                         week['data']['total_frames'])
 					entry['total_shotcount'] = week['data']['total_entity_count']
 					entry['total_frames'] = week['data']['total_frames']
 
 				weekdata.append(entry)
-
-##		# ---------------------------------------------------------------------
-##		weekdict = {}
-##		for week in weeks.data: # week = weeks.data[0]
-##			weekdict[week['date']] = week
-##			try:
-##				print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-##			                                                   week['data'].get('total_frames'))
-##			except:
-##				print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-##			                                                   week['data']['total_frames'])
-##
-####		weeksort = sorted(weekdata, key=lambda x: (x['step'],x['weeknum']))
-####		weeksort.reverse()
-####		for i, x in enumerate(weeksort):
-####			x['code'] = '%03d' % i
 		return weekdata
 
 
@@ -733,13 +712,36 @@ class PlaceHolderRow(qshot.sdict):
 		return "<PlaceHolderRow for '%s/%s' at %s>" % (self._STEP, self._STATUS, hex(id(self)))
 
 
-##def get_step(data, step): # step='anim';status='ip'
-##	return data['tasks_by_step'].get(step, {})
+def _conform_length(projectname, displaydata):
+	TARGET_FRAMECOUNT = tsconfig.
+	all_statuses = dict((x['step'], {}) for x in displaydata)
+	sum_statuses = dict((x['step'], {}) for x in displaydata)
+	for x in displaydata:
+		if x['status'] in ('NONE','WORK','DONE'):
+			sum_statuses[x['step']][x['status']] = x
+		else:
+			all_statuses[x['step']][x['status']] = x
 
-##def get_status(data, step, status): # step='anim';status='ip'
-##	return data['tasks_by_step'].get(step, {}).get('tasks_by_status',{}).get(status)
+	counts = {'step_framecount': {}, 'step_shotcount': {},
+	          'step_sumr_framecount': {},'step_sumr_shotcount': {},}
+	for step in all_statuses.keys():
+		counts['step_framecount'][step] \
+		    = sum([x.get('Frames',0) for x in all_statuses[step].values()])
+		counts['step_shotcount'][step] \
+		    = sum([len(x.get('Shot Ids',[])) for x in all_statuses[step].values()])
+
+		counts['step_sumr_framecount'][step] \
+			= sum([x.get('Frames',0) for x in sum_statuses[step].values()])
+		counts['step_sumr_shotcount'][step] \
+			= sum([len(x.get('Shot Ids',[])) for x in sum_statuses[step].values()])
+
+	for step, framecount in count
 
 if __name__=='__main__':
 	_app = StatusApp()
-	_result = _app.load('kutoppen', stopwatch=0)
+	_result = _app.load('kutoppen', conform_length=True, get_snapshots=False, stopwatch=False)
+	displaydata, weeks, sourcedata, flatdata \
+	    = [_result[x] for x in ['displaydata', 'weeks', 'sourcedata', 'flatdata']]
+	del(_result)
+	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])
 	print stopwatch.format_report(_app.stopwatch.get_last_aggregated_report())
