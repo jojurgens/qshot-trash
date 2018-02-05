@@ -61,10 +61,10 @@ class StatusGrid(Controller):
 		self._expandedGroups = []
 
 		Controller.__init__(
-			self, parent,
-			name = self.__name,
-			app_id = app_id,
-			columnConfig = self.columns().columns
+		    self, parent,
+		    name = self.__name,
+		    app_id = app_id,
+		    columnConfig = self.columns().columns
 		)
 		import qshot.qgrid.config as qgcnf
 		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
@@ -115,6 +115,9 @@ class StatusGrid(Controller):
 					tips = {'percent_frames': 'fuck your face'}
 					for key, text in self._headerTooltips.items():
 						self.columns_by_name[key]['tooltip'] = text
+
+				def _add_auditing_columns(self, *args, **kwargs):
+					pass
 
 		return ColumnConfig()
 
@@ -217,23 +220,23 @@ class DetailsGrid(StatusGrid):
 			def __init__(self):
 				self._columns_config = [
 				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),
-			        ('id',              'id',               'int',      False,    {'hidden':True}),
-			        ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
-			        ('date',            'Date',             'str',      False,    {}),
-			        ('done_percent',    'Percent\nDone',    'str',      False,    {'delegate': 'ProgressBar'}),
-			        ('change_percent',   'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
-			        ('change_frames',    'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
-			        ('done_shotcount',   'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
-			        ('frames_done',      'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
-			        ('total_shotcount',  'Week\nShotCount',   'int',      False,    {'hidden':False}),
-			        ('total_frames',     'Week\nTotal Frames', 'int',      False,  {'hidden':False}),
-			        ('  ',   ' ',    'int',      False,    {}),
-			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
-			    ]
+				    ('id',              'id',               'int',      False,    {'hidden':True}),
+				    ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
+				    ('date',            'Date',             'str',      False,    {}),
+				    ('done_percent',    'Percent\nDone',    'str',      False,    {'delegate': 'ProgressBar'}),
+				    ('change_percent',   'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+				    ('change_frames',    'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+				    ('done_shotcount',   'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+				    ('frames_done',      'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+				    ('total_shotcount',  'Week\nShotCount',   'int',      False,    {'hidden':False}),
+				    ('total_frames',     'Week\nTotal Frames', 'int',      False,  {'hidden':False}),
+				    ('  ',   ' ',    'int',      False,    {}),
+				    ###{'name': 'Sequences','datatype': 'str', 'width': 80}
+				]
 				self.args = {
-			        'gridConfig': {},
-			        'no_grouping': {},
-			        'defaultColumnWidths':{'date': 70,
+				    'gridConfig': {},
+				    'no_grouping': {},
+				    'defaultColumnWidths':{'date': 70,
 				                           'done_percent': 68,
 				                           'done_shotcount': 47,
 				                           'weeknum': 40,
@@ -384,9 +387,9 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addLayout(fc_layout)
 
 		reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
-				                                   fixedSize=(20,20),
+		                                           fixedSize=(20,20),
 		                                           parentLayout=self.toolBarLayout,
-				                                   clicked=self.requestReload)
+		                                           clicked=self.requestReload)
 		self.toolBarLayout.addWidget(reloadGridButton)
 
 
@@ -442,7 +445,7 @@ class ToolBar(QtGui.QWidget):
 		ENTITY_TYPE = self._entity_type
 
 		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
-				                            ignore_asset_types)
+		                                            ignore_asset_types)
 
 		if self._entity_type == 'Asset' and ignore_asset_types:
 			entities2 = [self.Bobby(self._entity_type, q['type']) for q in entities]
@@ -548,23 +551,23 @@ class StatusWidget(QtGui.QWidget):
 			label_hbox.addLayout(fc_layout)
 
 		self.label_shots = qwidgets.Label(self, objectName='label_shots',
-				                          minimumWidth=60,
-				                          styleSheet = 'color:lightBlue',
-				                          parentLayout = label_hbox,
-				                          tooltip='label_shots')
+		                                  minimumWidth=60,
+		                                  styleSheet = 'color:lightBlue',
+		                                  parentLayout = label_hbox,
+		                                  tooltip='label_shots')
 		self.label_shots.setAlignment(QtCore.Qt.AlignRight)
 
 		self.label_frames = qwidgets.Label(self, objectName='label_frames',
-				                           parentLayout = label_hbox,
-				                           styleSheet = 'color:red',
-				                           tooltip='label_frames')
+		                                   parentLayout = label_hbox,
+		                                   styleSheet = 'color:red',
+		                                   tooltip='label_frames')
 		_addSpacer(label_hbox)
 
 
 		self.label_totalCount = qwidgets.Label(self, objectName='label_totalCount',
-				                               parentLayout = label_hbox,
-				                               styleSheet = 'color:yellow',
-				                               tooltip='label_totalCount')
+		                                       parentLayout = label_hbox,
+		                                       styleSheet = 'color:yellow',
+		                                       tooltip='label_totalCount')
 		self._update_total_count()
 		self.verticalLayout.addWidget(self._toolBar)
 
@@ -592,28 +595,28 @@ class StatusWidget(QtGui.QWidget):
 		self.getData()
 		self.grid = StatusGrid(self, self._displayData,
 		                       self._entity_type, self._projectname,
-				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
+		                       ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self.load(self._displayData)
 		self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
 
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
-			   'calculating how many percent of work are done. '
-			   'Use this when not all shots exist in Qshot yet.')
+		       'calculating how many percent of work are done. '
+		       'Use this when not all shots exist in Qshot yet.')
 		fc_layout = QtGui.QHBoxLayout(self)
 		self.assume_length_checkBox = QtGui.QCheckBox("Assume length:")
 		self.assume_length_checkBox.setToolTip(tip)
 		fc_layout.addWidget(self.assume_length_checkBox)
 
 		self.assume_length_spinBox = \
-			qwidgets.SpinBox(self, value=75, suffix=' min',
-				             maximumWidth=100, disabled=True,
-				             toolTip = tip,
-				             parentLayout = fc_layout,
-				             onChanged = self.refresh)
+		    qwidgets.SpinBox(self, value=75, suffix=' min',
+		                     maximumWidth=100, disabled=True,
+		                     toolTip = tip,
+		                     parentLayout = fc_layout,
+		                     onChanged = self.refresh)
 		self.assume_length_checkBox.clicked[bool].connect(
-			lambda x: self.assume_length_spinBox.setEnabled(x))
+		    lambda x: self.assume_length_spinBox.setEnabled(x))
 		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
 		self.assume_length_checkBox.hide()
 		self.assume_length_spinBox.hide()
@@ -633,11 +636,10 @@ class StatusWidget(QtGui.QWidget):
 
 		if self._entity_type=='Shot':
 			self.label_totalCount.setText(
-				'Total: %(total_entity_count)s shots/%(total_frames)s frames (%(duration)s)'\
-				% data)
+			    'Total: %(total_entity_count)s shots/%(total_frames)s frames (%(duration)s)' % data)
 		else:
 			self.label_totalCount.setText(
-				'Total: %(total_shotfuckers)s assets' % data)
+			    'Total: %(total_shotfuckers)s assets' % data)
 
 
 	def selectionChanged(self, view, rows):
@@ -747,7 +749,7 @@ TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
 
 class _LazyWidget(QtGui.QFrame):
 	def __init__(self, parent, build_method, whatsThisShit='',
-		         scrollable=False):#, widget_class_, **build_arguments):
+	             scrollable=False):#, widget_class_, **build_arguments):
 		super(_LazyWidget, self).__init__(parent)
 		self._built = False
 		self._build_method = build_method
@@ -801,7 +803,7 @@ class StatusWindow(MainWindow):
 		if database_config.mysql_test_database:
 			self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__detailed_version__)
 		else:
-			self.setWindowTitle('Schedule/Status' % qshot.__detailed_version__)
+			self.setWindowTitle('Schedule/Status - Qshot %s' % qshot.__detailed_version__)
 
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:
@@ -857,7 +859,7 @@ class StatusWindow(MainWindow):
 
 		lazyWidget = _LazyWidget(self.tabWidget, lambda: callback())
 		self.tabs.append([' Solan ScheduleBoard ', 'ScheduleBoard',
-				          'hakkebakke', lazyWidget])
+		                  'hakkebakke', lazyWidget])
 		self.tabWidget.addTab(lazyWidget, 'Solan TinyBoard')
 
 

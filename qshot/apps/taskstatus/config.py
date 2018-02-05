@@ -12,6 +12,9 @@ DEFAULT_IGNORE = {
         },
 }
 
+TOTAL_SHOTS = {
+    'kutoppen': 1060
+}
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
     'kutoppen': 89280

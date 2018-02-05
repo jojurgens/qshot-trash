@@ -40,7 +40,6 @@ import qshot.apps.taskstatus.shot_status as shot_status
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
-LOG = _loggers.register_logger(_LOGNAME)
 
 
 class StatusApp(_qshot_core.Application):
