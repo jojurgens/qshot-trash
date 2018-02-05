@@ -108,7 +108,7 @@ class StatusApp(_qshot_core.Application):
 		                                       summary_statuses=self.summary_statuses(),
 				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
-		if conform_length:
+		if conform_length and not snapshot_filename:
 			_conform_length(projectname, displaydata)
 		return [sourcedata, flatdata, displaydata]
 
@@ -713,29 +713,52 @@ class PlaceHolderRow(qshot.sdict):
 
 
 def _conform_length(projectname, displaydata):
-	TARGET_FRAMECOUNT = tsconfig.
-	all_statuses = dict((x['step'], {}) for x in displaydata)
-	sum_statuses = dict((x['step'], {}) for x in displaydata)
+	target_frames = tsconfig.TOTAL_FRAMES.get(projectname)
+	target_shotcount  = tsconfig.TOTAL_SHOTS.get(projectname)
+	STEP, STATUS = DIS.step, DIS.status
+
+	if not target_frames and not target_shotcount:
+		return
+	all_statuses = dict((x[STEP], {}) for x in displaydata)
+	sum_statuses = dict((x[STEP], {}) for x in displaydata)
+
 	for x in displaydata:
-		if x['status'] in ('NONE','WORK','DONE'):
-			sum_statuses[x['step']][x['status']] = x
+		if x[STATUS] in DIS.summary_status_names:
+			sum_statuses[x[STEP]][x[STATUS]] = x
 		else:
-			all_statuses[x['step']][x['status']] = x
+			all_statuses[x[STEP]][x[STATUS]] = x
 
-	counts = {'step_framecount': {}, 'step_shotcount': {},
-	          'step_sumr_framecount': {},'step_sumr_shotcount': {},}
+	(sum_step_framecount, sum_step_shotcount,
+     sum_total_framecount, sum_total_shotcount) = {},{},{},{}
+
 	for step in all_statuses.keys():
-		counts['step_framecount'][step] \
-		    = sum([x.get('Frames',0) for x in all_statuses[step].values()])
-		counts['step_shotcount'][step] \
-		    = sum([len(x.get('Shot Ids',[])) for x in all_statuses[step].values()])
+		for k in DIS.summary_status_names:
+			sum_statuses[step][k][DIS.framecount_orig] = sum_statuses[step][k][DIS.frames]
+			sum_statuses[step][k][DIS.entcount_orig]   = sum_statuses[step][k][DIS.entity_count]
 
-		counts['step_sumr_framecount'][step] \
-			= sum([x.get('Frames',0) for x in sum_statuses[step].values()])
-		counts['step_sumr_shotcount'][step] \
-			= sum([len(x.get('Shot Ids',[])) for x in sum_statuses[step].values()])
+		sum_step_framecount[step] = sum([x.get(DIS.frames, 0)
+	                                     for x in all_statuses[step].values()])
+		sum_step_shotcount[step] = sum([len(x.get(DIS.entity_ids,[]))
+	                                    for x in all_statuses[step].values()])
 
-	for step, framecount in count
+		sum_total_framecount[step] = sum([x.get(DIS.frames, 0)
+	                                      for x in sum_statuses[step].values()])
+		sum_total_shotcount[step] = sum([len(x.get(DIS.entity_ids, []))
+	                                     for x in sum_statuses[step].values()])
+
+
+	# Add uncounted frames to each step's NONE summary status
+	for step, framecount in sum_total_framecount.items():
+		extra_frames = target_frames - framecount
+		if extra_frames > 0:
+			sum_statuses[step][DIS.none][DIS.frames] += extra_frames
+
+	for step, shotcount in sum_total_shotcount.items():
+		extra_shots = target_shotcount - shotcount
+		if extra_frames > 0:
+			sum_statuses[step][DIS.none][DIS.entity_count] += extra_shots
+
+
 
 if __name__=='__main__':
 	_app = StatusApp()
