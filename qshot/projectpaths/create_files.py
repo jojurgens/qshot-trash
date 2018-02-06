@@ -19,7 +19,8 @@ def create_mayafile(step, projectdir, filepath, assetdata=None):
 	if assetdata:
 		header += """\n
 // qshot custom data
-fileInfo "first_time_load" "0";
+fileInfo "metadata_version" "1";
+fileInfo "executed_first_load" "0";
 fileInfo "created_with" "qshot {qshot_version}";
 fileInfo "step" "{step}";
 fileInfo "projectname" "{projectname}";
@@ -36,7 +37,6 @@ fileInfo "entity_id" "{asset_id}";\n
 	else:
 		header += """
 // qshot custom data
-fileInfo "defaultSetupApplied" "0";
 fileInfo "qshot_version" "{qshot_version}";
 fileInfo "entity_type" "Asset";
 fileInfo "step" "{step}";\n
