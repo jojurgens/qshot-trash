@@ -1,9 +1,9 @@
 """
 Much simplified version of ``assetpath``, which just has way too much magic
 """
-
-import os
+import os, time
 from resolve_path import ResolvePathError
+import qshot
 from qshot import Path, constants, ArgumentError
 import qshot.lib.helpers as h
 
@@ -28,37 +28,49 @@ def _resolve(project, asset):
 	connection = db.ConnectionWrapper()
 
 	if qshot.__version__.startswith('2'):
-		project = resolve('Project', project)
-		print 'Fetch project', round(time.time()-tm, 3), project['code']
-		asset =  resolve('Asset', asset, project=project)
-		print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+		if isinstance(project, (int,long)) and not asset:
+			asset = resolve('Asset', project)
+			project = asset.project
+			##print 'Fetch project/asset', round(time.time()-tm, 3), asset['code']
+		else:
+			project = resolve('Project', project)
+			##print 'Fetch project', round(time.time()-tm, 3), project['code']
+			asset =  resolve('Asset', asset, project=project)
+			##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 	else:
 		project = resolve('Project', project, declarative=False, connection=connection)
-		print 'Fetch project', round(time.time()-tm, 3), project['code']
+		##print 'Fetch project', round(time.time()-tm, 3), project['code']
 		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-		print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+		##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 
 	connection.close()
-	print '_resolved -', round(time.time()-tm, 3), asset['code']
+	#print '_resolved -', round(time.time()-tm, 3), asset['code']
 
 	return project, asset
 
 
-def assetdir_from_entity(project, asset, step='', db=True):
-
+def ap2_assetdir_from_entity(project_or_asset, asset=None,
+                             step='', db=True, default_devfile=False, default_pubfile=False):
 	# If project and/or asset are passed as int (presumably database id)
 	# or string (entity code), fetch data for both from the database
-	if (isinstance(project, (basestring, int, long))
-	    or isinstance(asset, (basestring, int, long))):
+	#if isinstance(project_or_asset, (int, long)) and not asset:
+	#	asset =
+	if (isinstance(project_or_asset, (basestring, int, long))
+        or isinstance(asset, (basestring, int, long))):
 		tm = time.time()
-		project, asset = _resolve(project, asset)
-		if 'qshot-dev' in __file__:
-			qshot.PRINT((u'Resolved in %s sec: %s, %s/%i'
-				         % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
+		project, asset = _resolve(project_or_asset, asset)
+		##if 'qshot-dev' in __file__:
+		##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
+		##                 % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
 
-	projectdir = _normpath(project['path_root'] or '').replace('\\','/')
+	projectdir = _normpath(project_or_asset['path_root'] or '').replace('\\','/')
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
+	ARGS = {'projectdir':projectdir,
+	        'type': asset['type'],
+	        'code': asset['code'],
+	        'step': step,
+	        'sep': constants.STEP_SEPARATOR}
 	if asset_root:
 		# If `path_root` is set on asset, check if it is a relative path
 		# and join it with project root if it is
@@ -67,37 +79,61 @@ def assetdir_from_entity(project, asset, step='', db=True):
 	else:
 		if not projectdir:
 			raise ResolvePathError('need projectdir')
-		asset_root = ('{projectdir}/{type}/{code}'
-		              .format(projectdir=projectdir, type=asset['type'], code=asset['code']))
+		asset_root = ('{projectdir}/asset/{type}/{code}'.format(**ARGS))
 
 	if step:
 		# Return the step folder - usually <asset_dir>/<step> -
 		# for example /bbb/asset/char/bunny/model
-		return Path(asset_root, step)
+		stepdir = Path(asset_root, step)
+		if default_pubfile:
+			return Path('{0}/{code}{sep}{step}.mb'.format(stepdir, **ARGS))
+		elif default_devfile:
+			return Path('{0}/dev/{code}{sep}{step}.ma'.format(stepdir, **ARGS))
+		else:
+			return Path(asset_root, step)
 	else:
+		if default_pubfile or default_devfile:
+			raise qshot.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
 		return Path(asset_root)
 
+assetpath_from_entity = ap2_assetdir_from_entity
 
-def default_folders(parent_dir, step, assetname, safe=True):
+
+def ap2_default_folders(parent_dir, step, assetname,
+                        safe=True, default_create=True):
 	parent_dir = _normpath(parent_dir)
 	if not parent_dir.endswith('/'+step):
 		parent_dir = parent_dir+'/'+step
 	if safe:
-		parent_dir = h.str_safe(parent_dir)
 		assetname = h.str_safe(assetname)
+	parent_dir = Path(parent_dir)
+
 	if step=='design':
-		return [Path(parent_dir), Path(parent_dir, 'references')]
+		folders = [parent_dir, parent_dir / 'references']
+	elif step=='texture':
+		# Texture is not an actual pipeline step at the moment, but the modellers
+		# will need to export an fbx manually to the texture folder, so create the
+		# texture folders when creating the model folders.
+		folders = [parent_dir/'dev/fbx',
+		           parent_dir/'v001']
 	else:
-		return [Path(parent_dir, 'dev')]
+		folders = [parent_dir / 'dev']
+
+	if step=='model':
+		texture_folders = ap2_default_folders(parent_dir.replace('/model','/texture'),
+		                                      'texture', assetname,
+		                                      safe=safe, default_create=default_create)
+		folders.extend(texture_folders)
+
+	return sorted(folders)
 
 
-STEP_SEPARATOR = '_'
-def default_files(parent_dir, step, assetname, default_create=True, safe=True):
+def ap2_default_files(parent_dir, step, assetname,
+                      safe=True, default_create=True):
 	parent_dir = _normpath(parent_dir)
 	if not parent_dir.endswith('/'+step):
 		parent_dir = parent_dir+'/'+step
 	if safe:
-		parent_dir = h.str_safe(parent_dir)
 		assetname = h.str_safe(assetname)
 	if step=='design':
 		return []
@@ -106,11 +142,14 @@ def default_files(parent_dir, step, assetname, default_create=True, safe=True):
 		paths = [Path(parent_dir, 'dev/{ass}{sep}{step}.ma'.format(**format_args))]
 		if not default_create:
 			paths.append(Path(parent_dir, '{ass}{sep}{step}.mb'.format(**format_args)))
-		return paths
+		return sorted(paths)
 
 
 if __name__=='__main__':
 	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
 	ASSET = {'code': 'bunny', 'type': 'Char'}
-	assdir = assetdir_from_entity(PROJECT, ASSET)
-	assdir
+	ID = 8219
+	print 'ass root    ', assetpath_from_entity(ID)
+	print 'model       ', assetpath_from_entity(ID, step='model')
+	print 'model mb    ', assetpath_from_entity(ID, step='model', default_pubfile=True)
+	print 'model/dev/ma', assetpath_from_entity(ID, step='model', default_devfile=True)
