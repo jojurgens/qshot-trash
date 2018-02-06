@@ -20,50 +20,48 @@ def _normpath(*tokens):
 		path = path[:-1]
 	return path
 
-def _resolve(project, asset):
+def _resolve(asset):
 	import time
 	from qshot.api._base import resolve
 	tm =  time.time()
 	import qshot.api.db as db
-	connection = db.ConnectionWrapper()
 
 	if qshot.__version__.startswith('2'):
-		if isinstance(project, (int,long)) and not asset:
-			asset = resolve('Asset', project)
-			project = asset.project
-			##print 'Fetch project/asset', round(time.time()-tm, 3), asset['code']
-		else:
-			project = resolve('Project', project)
-			##print 'Fetch project', round(time.time()-tm, 3), project['code']
-			asset =  resolve('Asset', asset, project=project)
-			##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+		asset = resolve('Asset', asset)
 	else:
-		project = resolve('Project', project, declarative=False, connection=connection)
-		##print 'Fetch project', round(time.time()-tm, 3), project['code']
-		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-		##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+		#connection = db.ConnectionWrapper()
+		asset = resolve('Asset', asset)
 
-	connection.close()
+##	if qshot.__version__.startswith('2'):
+##		if isinstance(project, (int,long)) and not asset:
+##			asset = resolve('Asset', project)
+##			project = asset.project
+##			##print 'Fetch project/asset', round(time.time()-tm, 3), asset['code']
+##		else:
+##			project = resolve('Project', project)
+##			##print 'Fetch project', round(time.time()-tm, 3), project['code']
+##			asset =  resolve('Asset', asset, project=project)
+##			##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+##	else:
+##		project = resolve('Project', project, declarative=False, connection=connection)
+##		##print 'Fetch project', round(time.time()-tm, 3), project['code']
+##		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
+##		##print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+
+	#connection.close()
 	#print '_resolved -', round(time.time()-tm, 3), asset['code']
 
-	return project, asset
+	return asset
 
 
-def ap2_assetdir_from_entity(project_or_asset, asset=None,
-                             step='', db=True, default_devfile=False, default_pubfile=False):
-	# If project and/or asset are passed as int (presumably database id)
-	# or string (entity code), fetch data for both from the database
-	#if isinstance(project_or_asset, (int, long)) and not asset:
-	#	asset =
-	if (isinstance(project_or_asset, (basestring, int, long))
-        or isinstance(asset, (basestring, int, long))):
-		tm = time.time()
-		project, asset = _resolve(project_or_asset, asset)
-		##if 'qshot-dev' in __file__:
-		##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
-		##                 % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
+def ap2_assetdir_from_entity(asset, step='', default_devfile=False, default_pubfile=False, db=True):
+	tm = time.time()
+	asset = _resolve(asset)
+	##if 'qshot-dev' in __file__:
+	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
+	##                 % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
 
-	projectdir = _normpath(project_or_asset['path_root'] or '').replace('\\','/')
+	projectdir = _normpath(asset['project']['path_root'] or '').replace('\\','/')
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
 	ARGS = {'projectdir':projectdir,
@@ -150,6 +148,6 @@ if __name__=='__main__':
 	ASSET = {'code': 'bunny', 'type': 'Char'}
 	ID = 8219
 	print 'ass root    ', assetpath_from_entity(ID)
-	print 'model       ', assetpath_from_entity(ID, step='model')
-	print 'model mb    ', assetpath_from_entity(ID, step='model', default_pubfile=True)
-	print 'model/dev/ma', assetpath_from_entity(ID, step='model', default_devfile=True)
+	print 'model       ', assetpath_from_entity(ID, 'model')
+	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
+	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
