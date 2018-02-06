@@ -34,7 +34,7 @@ def _get_asset_paths(entities, selected_task_step):
 		if entity['path_root']:
 			entity['path_root']
 
-		path = assetpath2.assetdir_from_entity(asset['project'], asset, step)
+		path = assetpath2.ap2_assetdir_from_entity(asset['project'], asset, step)
 		paths[asset['code']] = [asset, step, path]
 	return paths
 
@@ -80,18 +80,25 @@ def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_
 				f[2].startfile()
 
 
-def _get_what_to_create(assetdirs):
-	if isinstance(assetdirs, basestring):
-		assetdirs = [assetdirs]
-	files_create, files_exist = [], []
+def _get_what_to_create(assetdir, step, assetname, default_create=True):
+	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
+	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
 
-	for ass in assetdirs:
-		for f in (ass.default_files() + ass.default_dirs()):
-			if f.exists():
-				files_exist.append(f)
-			else:
-				files_create.append(f)
-	return files_create, files_exist
+	# cheap hack to simpifly list
+	if (len(default_folders) == 1
+	    and all([x.startswith(default_folders[0]) for x in default_files])):
+		filesfolders = default_files
+	else:
+		filesfolders = sorted(default_folders + default_files)
+	filesfolders = map(Path, filesfolders)
+
+	create, exists = [], []
+	for f in filesfolders:
+		if f.exists():
+			exists.append(f)
+		else:
+			create.append(f)
+	return create, exists
 
 
 def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=None):
@@ -137,7 +144,7 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 ##		qshot.lib.debug.show_stacktrace(widget, err)
 	paths = _get_asset_paths(assetdata, step)
 	rootdir = paths.values()[0][2]
-	files_create, files_exist = _get_what_to_create(rootdir)
+	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
@@ -231,7 +238,8 @@ def _do_create_stepfiles(step, projectdir, filepaths, assetdata):
 		if pth.endswith('.ma'):
 			cr.create_mayafile(step, projectdir, pth, assetdata)
 		else:
-			pth.create()
+			# cheap temp solution - we will need to know if this is a file or folder
+			pth.mkdir()
 
 
 
