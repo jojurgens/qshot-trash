@@ -1,3 +1,6 @@
+# This would probably use 10 times less code - and be even 10 times harder to
+# understand - if it was done with Pandas
+
 from __future__ import division
 
 import os, sys, imp, time
@@ -273,7 +276,6 @@ class Reader(object):
 		#self.total_frames = sourcedata['total_frames']
 
 		for stepcode in stepcodes:
-
 			stepdata = sourcedata['tasks_by_step'].get(stepcode, [])
 			if not stepdata and stepcode=='preview':
 				# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
@@ -718,9 +720,23 @@ class PlaceHolderRow(qshot.sdict):
 
 
 def _conform_length(projectname, displaydata):
+	"""
+	Adjust numbers for shot and framecount and progress percentages so that
+	they reflect the total shot/frame numbers in a movie, even when not all
+	shots have been created yet.
+
+	This is only done to the final ``displaydata`` values that will be shown in
+	the gui. It would be better to change the actual ``TaskStatus`` data, but
+	that means having to dig much deeper into the code, so this will have to suffice
+	for now."""
 	target_frames = tsconfig.TOTAL_FRAMES.get(projectname)
 	target_shotcount  = tsconfig.TOTAL_SHOTS.get(projectname)
 	STEP, STATUS = DIS.step, DIS.status
+
+	for entry in displaydata:
+		if DIS.frames in entry:
+			entry[DIS.framecount_orig] = entry[DIS.frames]
+			entry[DIS.entcount_orig] = entry[DIS.entity_count]
 
 	if not target_frames and not target_shotcount:
 		return
@@ -737,9 +753,9 @@ def _conform_length(projectname, displaydata):
      sum_total_framecount, sum_total_shotcount) = {},{},{},{}
 
 	for step in all_statuses.keys():
-		for k in DIS.summary_status_names:
-			sum_statuses[step][k][DIS.framecount_orig] = sum_statuses[step][k][DIS.frames]
-			sum_statuses[step][k][DIS.entcount_orig]   = sum_statuses[step][k][DIS.entity_count]
+##		for k in DIS.summary_status_names:
+##			sum_statuses[step][k][DIS.framecount_orig] = sum_statuses[step][k][DIS.frames]
+##			sum_statuses[step][k][DIS.entcount_orig]   = sum_statuses[step][k][DIS.entity_count]
 
 		sum_step_framecount[step] = sum([x.get(DIS.frames, 0)
 	                                     for x in all_statuses[step].values()])
@@ -752,17 +768,78 @@ def _conform_length(projectname, displaydata):
 	                                     for x in sum_statuses[step].values()])
 
 
-	# Add uncounted frames to each step's NONE summary status
+	# Add none-existent frames to each step's NONE summary status
 	for step, framecount in sum_total_framecount.items():
 		extra_frames = target_frames - framecount
 		if extra_frames > 0:
 			sum_statuses[step][DIS.none][DIS.frames] += extra_frames
 
+	# Add number of none-existent shots to NONE summary status
 	for step, shotcount in sum_total_shotcount.items():
 		extra_shots = target_shotcount - shotcount
-		if extra_frames > 0:
-			sum_statuses[step][DIS.none][DIS.entity_count] += extra_shots
+		#if extra_frames > 0:
+		sum_statuses[step][DIS.none][DIS.entity_count] += extra_shots
 
+	# Add number of none-existent frames to each step's Waiting status
+	for step, framecount in sum_step_framecount.items():
+		wtg = all_statuses[step]['wtg']
+##		wtg[DIS.framecount_orig] = wtg[DIS.frames]
+
+		extra_frames = target_frames - framecount
+		wtg[DIS.frames] += extra_frames
+
+	# Add number of none-existent shots to each step's Waiting status
+	for step, shotcount in sum_step_shotcount.items():
+		wtg = all_statuses[step]['wtg']
+		wtg[DIS.entcount_orig] = wtg[DIS.entity_count]
+
+		extra_shots = target_shotcount - shotcount
+		wtg[DIS.entity_count] += extra_shots
+
+	# Recaclulate frame percentages
+##	for step, stepdata in all_statuses.items():
+##		wtg = stepdata['wtg']
+##		if DIS.frames in wtg: # all status entries should have complete dict, including PlaceHolders
+##			percent_frames = int(100 * wtg[DIS.frames] / target_frames) # int'ing should be optional
+##			wtg[DIS.percent_frames] = percent_frames
+
+
+	for step, stepdata in all_statuses.items():
+		for status, statusdata in stepdata.items():
+			if DIS.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
+				percent_frames = round(100 * statusdata[DIS.frames] / target_frames, 1) # int'ing should be optional
+				if percent_frames < 1 and percent_frames > 0:
+					statusdata[DIS.percent_frames] = round(percent_frames, 1)
+				else:
+					statusdata[DIS.percent_frames] = int(percent_frames)
+
+##				if percent_frames>0:
+##					if percent_frames != statusdata[DIS.percent_frames]:
+##						print step, status,  statusdata[DIS.percent_frames], '>', percent_frames
+
+
+	for step, stepdata in sum_statuses.items():
+		none = stepdata['NONE']
+		if DIS.frames in wtg: # all status entries should have complete dict, including PlaceHolders
+			percent_frames = 100 * wtg[DIS.frames] / target_frames # int'ing should be optional
+			if percent_frames < 1:
+				none[DIS.percent_frames] = round(percent_frames, 1)
+			else:
+				none[DIS.percent_frames] = int(percent_frames)
+
+
+##			print step, wtg[DIS.percent_frames], '>', percent_frames
+##		else:
+##			print step,'wtg: no frames'
+
+
+##	for step, stepdata in all_statuses.items():
+##		for status, statusdata in stepdata.items():
+##			if DIS.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
+##				percent_frames = int(100 * statusdata[DIS.frames] / target_frames) # int'ing should be optional
+##				if percent_frames>0:
+##					if percent_frames != statusdata[DIS.percent_frames]:
+##						print step, status,  statusdata[DIS.percent_frames], '>', percent_frames
 
 
 if __name__=='__main__':
