@@ -96,8 +96,41 @@ DATABASE_SNAPSHOTS_WEEKLY = {
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 
+#I really wish I didn't have to turn off "Show Possible Uses" every time i search for usages. This gets a bit annying when i only want to search for a single constant value, and I get
+#Another nice thing would be to limit search to currently open files, or File Sets
 
+class _DISPLAYCOLUMNS:
+	x = ''
+	x21_id          = 'id' # Stupid Wing 'Find Points of Use'
+	x21_code        = 'code' # Stupid Wing 'Find Points of Use'
+	step            = x+'step'
+	status          = x+'status'
+	entity_type     = 'entity_type'
+	frames          = x+'Frames'
+	duration        = x+'Duration'
+	entity_count    = x+'entities'
+	entity_ids      = x+'Shot Ids'
+	framecount_orig = x+'framecount_orig'
+	percent_frames  = x+'percent_frames'
+	entcount_orig   = x+'entcount_orig'
 
+	none = 'NONE'
+	work = 'WORK'
+	done = 'DONE'
+	summary_status_names = (none, work, done)
+
+	w_step = 'step'
+
+	class app_load:
+		sourcedata = 'sourcedata'
+		flatdata = 'flatdata'
+		displaydata = 'displaydata'
+		weeks = 'weeks'
+
+	def __getitem__(self, key):
+		return getattr(_DISPLAYCOLUMNS, key)
+
+DISPLAYCOLUMNS = _DISPLAYCOLUMNS()
 
 
 

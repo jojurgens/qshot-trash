@@ -21,6 +21,7 @@ from qshot import Path
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
+from qshot.apps.taskstatus.config import _DISPLAYCOLUMNS as DIS
 
 if qshot.ROOT_EXTERNAL not in sys.path:
 	sys.path.append(qshot.ROOT_EXTERNAL)
@@ -58,6 +59,7 @@ class StatusApp(_qshot_core.Application):
 		self.stopwatch = stopwatch.FakeWatch()
 
 	def load(self, projectname, conform_length=False, get_snapshots=True, stopwatch=True):
+		C = DIS.app_load
 		if stopwatch:
 			import stopwatch
 			self.stopwatch = stopwatch.StopWatch()
@@ -65,9 +67,13 @@ class StatusApp(_qshot_core.Application):
 		with self.stopwatch.timer('main'):
 			sourcedata, flatdata, displaydata = self.get_data('Shot', projectname,
 			                                                  conform_length=conform_length)
-			result = {'sourcedata': sourcedata, 'flatdata':flatdata, 'displaydata':displaydata}
+			# Using constants here as an experiment
+			result = {C.sourcedata: sourcedata,
+			          C.flatdata: flatdata,
+			          C.displaydata:displaydata,
+			          C.weeks: None}
 			if get_snapshots:
-				result['weeks'] = self.weeks(projectname)
+				result[C.weeks] = self.weeks(projectname)
 		return result
 
 	def build_gui(self, parent=None):
@@ -322,18 +328,18 @@ class Reader(object):
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 				# this is just a cheap hack to ensure correct sorting, since Qshot is
 				# stupid and always defaults to sorting by the code value
-				'id':             i,
-				'code':           '%03d' % i,
-				'step':           row['_STEP'],
-				'status':         row['_STATUS'],
-				'entity_type':    self._entity_type,
+				DIS.x21_id:         i,
+				DIS.x21_code:       '%03d' % i,
+				DIS.step:           row['_STEP'],
+				DIS.status:         row['_STATUS'],
+				DIS.entity_type:    self._entity_type,
 			}
 			if not row.get('_PLACEHOLDER'):
 				row_data.update({
-					'entities':       row['status_entity_count'],
-					#'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
-					'percent_frames': tsconfig._float_to_int(row['status_percent_frames']),
-					'Shot Ids':       row['status_entity_ids'],
+					DIS.entity_count:     row['status_entity_count'],
+					DIS.entity_ids:       row['status_entity_ids'],
+					##'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
+					DIS.percent_frames: tsconfig._float_to_int(row['status_percent_frames']),
 					'bid_days':       round(row['status_bid_days'],1),
 					'days_adjust':    round(row['status_days_adjust'],1),
 					'worked':         round(row['status_worked'],1),
@@ -341,8 +347,8 @@ class Reader(object):
 
 				if self._entity_type=='Shot':
 					row_data.update({
-						'Frames':    row['status_frames'],
-						'Duration':  time_pretty(row['status_frames']),
+						DIS.frames:    row['status_frames'],
+						DIS.duration:  time_pretty(row['status_frames']),
 						'Sequences': ','.join(row['status_seqnames_short'])})
 				else:
 					raise NotImplementedError('Asset')
@@ -629,7 +635,7 @@ class Weeks(object):
 				done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
 				entry = {'weeknum': week['weeknum'],
 				         'date': week['date'],
-					     'step': step, 'entity_type': 'Shot',
+				         DIS.w_step: step, 'entity_type': 'Shot',
 					     'done_percent': 0, 'done_shotcount': 0,
 					     'work_percent': 0, 'work_shotcount': 0,
 					     'change_percent': 0, 'change_frames': 0,
@@ -704,7 +710,7 @@ class PlaceHolderRow(qshot.sdict):
 		                 '_STATUS': statuscode,
 		                 '_STEP': stepcode,
 		                 '_PLACEHOLDER': True,
-		                 'entities': [],
+		                 DIS.entity_count: [],
 		                 'entity_type': entity_type}
 
 	def __repr__(self):
@@ -761,9 +767,13 @@ def _conform_length(projectname, displaydata):
 
 if __name__=='__main__':
 	_app = StatusApp()
+	_snapshots = False
 	_result = _app.load('kutoppen', conform_length=True, get_snapshots=False, stopwatch=False)
+
+
+	C = DIS.app_load
 	displaydata, weeks, sourcedata, flatdata \
-	    = [_result[x] for x in ['displaydata', 'weeks', 'sourcedata', 'flatdata']]
+		    = [_result[x] for x in [C.displaydata, C.weeks, C.sourcedata, C.flatdata]]
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])
 	print stopwatch.format_report(_app.stopwatch.get_last_aggregated_report())

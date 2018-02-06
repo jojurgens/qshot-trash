@@ -36,7 +36,7 @@ import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
-
+from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as DIS
 
 # som bug with grid colors with this specific gui
 import qshot.qgrid.config as qgcnf
@@ -80,37 +80,37 @@ class StatusGrid(Controller):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
 				def __init__(self):
 					self._columns_config = [
+					    (' ',                     ' ',                'int',      False,    {'hidden': True, 'private': True, 'groupHack': True, 'width':30}),
+					    (DIS["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
+					    (DIS["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
+					    task_columns.TaskStepColumn3(editable=False,  code=DIS["step"],  nicename='Step'),
+					    task_columns.TaskStatusColumn(editable=False, code=DIS["status"], nicename='Status'),
+					    (DIS["percent_frames"],  'Percent\nframes',   'int',      False,    { 'delegate': 'ProgressBar'}),
+					    ##('percent_shots',      'Percent\nshots',    'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
+					    (DIS["entity_count"],    'Shots',             'int',      False,    {}),
+					    (DIS["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True, 'yet_another_color_config': Color2((90,90,90))}),
+					    (DIS["frames"],          'Frames',            'int',      False,    {}),
+					    (DIS["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True, 'yet_another_color_config': Color2((90,90,90))}),
+					    (DIS["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
+					    (DIS["entity_ids"],      'Shot Ids',          'str',      False,    {'hidden': True}),
+					    ('Sequences',            'Sequences',         'str',      False,    {}),
+					    ('entity_type',          'Entity Type',       'str',      False,    {'hidden': True, 'private': True}),
+					    ]
 
-					    (' ',              ' ',               'int',      False,    {'hidden': True, 'private': True, 'groupHack': True, 'width':30}),
-					    ('id',             'id',               'int',      False,    {'hidden': True, 'private': True}),
-					    ('code',           'Sort Column',      'str',      False,    {'hidden':True}),
-						task_columns.TaskStepColumn3(editable=False,  nicename='Step'),
-						task_columns.TaskStatusColumn(editable=False, nicename='Status'),
-					    ('percent_frames', 'Percent\nframes',  'int',      False,    { 'delegate': 'ProgressBar'}),
-					    ('percent_shots',  'Percent\nshots',   'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
-					    ('entities',       'Shots',            'int',      False,    {}),
-					    ('Frames',         'Frames',           'int',      False,    {}),
-					    ('Duration',       'Duration',         'str',      False,    {'align': 'right'}),
-					    ('entity_ids',     'Shot Ids',         'str',      False,    {'hidden': True}),
-					    ('Sequences',      'Sequences',        'str',      False,    {}),
-					    ('entity_type',    'Entity Type',      'str',      False,    {'hidden': True, 'private': True}),
-					]
 					self.args = {
-					    'gridConfig': {},
-					    'no_grouping': {},
-					    'defaultColumnWidths': {'Duration': 59,
-					                            'Frames': 46,
-					                            'Sequences': 257,
-					                            'change_week': 79,
-					                            'code': 0,
-					                            'entities': 40,
-					                            'entity_ids': 0,
-					                            'entity_type': 0,
-					                            'id': 0,
-					                            'percent_frames': 75,
-					                            'percent_shots': 0,
-					                            'status': 90,
-					                            'step': 70}}
+				        'gridConfig': {},
+				        'no_grouping': {},
+				        'defaultColumnWidths': {DIS["duration"]: 59,
+				                                DIS["frames"]: 46,
+				                                'Sequences': 257,
+				                                DIS["x21_code"]: 0,
+				                                DIS["entity_count"]: 40,
+				                                DIS["entity_ids"]: 0,
+				                                DIS["entity_type"]: 0,
+				                                DIS["x21_id"]: 0,
+				                                DIS["percent_frames"]: 75,
+				                                DIS["status"]: 90,
+				                                DIS["step"]: 70}}
 					self.do_that_thing()
 					tips = {'percent_frames': 'fuck your face'}
 					for key, text in self._headerTooltips.items():
@@ -157,7 +157,7 @@ class StatusGrid(Controller):
 				                         if x.code not in ['light','render','cache_anim',
 				                                           'anim','water','comp',]]
 
-		self.setGroupingNEW('step', caller='StatusWidget')
+		self.setGroupingNEW(DIS.step, caller='StatusWidget')
 
 		for index in self.VIEW.getIndexes():
 			item = index.internalPointer()
@@ -248,9 +248,9 @@ class DetailsGrid(StatusGrid):
 
 
 	def setDefaultGrouping(self):
-		steps = [x['step'] for x in self.DATA.sourceData]
+		steps = [x[DIS.w_step] for x in self.DATA.sourceData]
 		if len(set(steps)) > 1:
-			self.setGroupingNEW('step', caller='StatusWidget')
+			self.setGroupingNEW(DIS.w_step, caller='StatusWidget')
 		else:
 			self.setGroupingNEW('turnOffMotherFucker', caller='StatusWidget')
 
@@ -498,7 +498,7 @@ class StatusWidget(QtGui.QWidget):
 
 	def load(self, data, initialLoad=False):
 		if self._toolBar.displayCombo.currentText() == 'Summaries':
-			data = [x for x in data if x['status'] in ('NONE','WORK','DONE')]
+			data = [x for x in data if x[DIS.status] in DIS.summary_status_names]
 		self.grid.load(data, initialLoad=initialLoad)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
@@ -646,19 +646,18 @@ class StatusWidget(QtGui.QWidget):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
 			if not r.treeItemx.isGroupingRow:
-				if 'entities' in sourcedata:
-					shots += sourcedata['entities']
+				if DIS.entity_count in sourcedata:
+					shots += sourcedata[DIS.entity_count]
 				else:
 					print 'sdlsjdosjkdjskdjksjkdj'
 				if self._entity_type=='Shot'\
-				   and 'Frames' in sourcedata:
-					frames  += sourcedata['Frames']
+				   and DIS.frames in sourcedata:
+					frames  += sourcedata[DIS.frames]
 				else:
 					print '234234234'
 				#percent += int(sourcedata['Percent'][:-2])
 
-		same_step = all([x.sourcedata['step'] == rows[0].sourcedata['step'] \
-				         for x in rows])
+		same_step = all([x.sourcedata[DIS.step] == rows[0].sourcedata[DIS.step] for x in rows])
 
 		if same_step:
 			if self._entity_type=='Shot':
@@ -673,7 +672,7 @@ class StatusWidget(QtGui.QWidget):
 			self.label_shots.setText('')
 
 		if rows:
-			steps = list(set([x.sourcedata['step'] for x in rows]))
+			steps = list(set([x.sourcedata[DIS.step] for x in rows]))
 			weekdata = self.app.weekdata(self._projectname, steps)
 			self.detailsPanel.load(weekdata)
 		else:
@@ -692,12 +691,13 @@ class StatusWidget(QtGui.QWidget):
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
 		for d in sourcedata:
-			steps_statuses.setdefault(d['step'], [])
-			if d['status'] in ('NONE','WORK','DONE'):
-				steps_statuses[d['step']].extend(
-				    self.app.summary_statuses()[d['status']])
+			steps_statuses.setdefault(DIS.step, [])
+			if d[DIS.status] in DIS.summary_status_names:
+				sumr_status_values = self.app.summary_statuses()[d[DIS.status]]
+				steps_statuses[d[DIS.step]].extend(sumr_status_values)
 			else:
-				steps_statuses[d['step']].append(d['status'])
+				steps_statuses[d[DIS.step]].append(d[DIS.status])
+
 		self.afterSelectionChanged.emit(self._entity_type, self._projectname,
 		                                steps_statuses)
 
