@@ -34,12 +34,18 @@ class Context(object):
 		if path:
 			path =  os.path.normpath(path).replace('\\','/')
 
+		# 2018-02-07
 		self.entity_type = self.entity['entity_type']
+		for key, item in {'entity': self.entity, 'project': self.project,
+		                  'task': self.task, 'version': self.version}.items():
+			qshot.entity_hash(item)
+			if isinstance(item, dict):
+				setattr(self, key, sdict(**item))
 
 		# Snapshot hacks
 		if 'path_root' in self.project:
 			self.project_root = Path(self.project['path_root']).fslash
-			if self.project_root.endswith('/'):		
+			if self.project_root.endswith('/'):
 				self.project_root = self.project_root[-1]
 			self.dirpath_relative = Path(path).parent.fslash.replace(self.project_root+'/','')
 		else:
