@@ -384,29 +384,48 @@ class SceneOperation(object):
 # /tank
 
 
-def create_maya_scene(filepath, context):
+def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	"""Creates a default Maya scene file for an asset.
 
 	If a template file exists in "", that file will be used.
 	If not, it will use the default Maya template file
 	(qshot/projectpaths/resources/asset_startfile.ma|mb).
 
-	Note: A similar method exists in qshot.projectpaths.assetpath.MayaScene.
-	This function and that method will be merged."""
+	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath.MayaScene."""
 	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 
+	# Run folder creation no matter what, so that folders are created even if
+	# the file exists
+	import qshot.projectpaths.assetpath2 as asp
+	asset_root = asp.assetpath_from_entity(context.entity)
+	default_dirs = asp.ap2_default_folders(asset_root, context.step,
+	                                       context.entity.code)
+	for d in default_dirs:
+		d.mkdir()
+
 	if filepath.exists():
-		raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
+		if ignore_file_exists_error:
+			return False
+		else:
+			raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
 
-	# Use the project's default template if any exists
 	if filepath.ext == '.ma':
-		maya_asset_tpl, maya_shot_tpl= '',''
-		templatedir = context.project_root / '.config/templates'
-		maya_asset_tpl = templatedir / 'asset.ma'
+		import qshot.projectpaths.create_files as cr
+		cr.context_create_mayafile(context, filepath)
+	else:
+		raise NotImplemented('Can only create ma files')
+	return True
 
-		if not maya_asset_tpl.exists():
-			# use default template
-			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
-			maya_asset_tpl.copy(filepath)
-		return True
-	raise NotImplemented('create_maya_scene - mb?')
+# Old version, used up til 2.2.0
+##	# Use the project's default template if any exists
+##	if filepath.ext == '.ma':
+##		maya_asset_tpl, maya_shot_tpl= '',''
+##		templatedir = context.project_root / '.config/templates'
+##		maya_asset_tpl = templatedir / 'asset.ma'
+##
+##		if not maya_asset_tpl.exists():
+##			# use default template
+##			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
+##			maya_asset_tpl.copy(filepath)
+##		return True
+##	raise NotImplemented('create_maya_scene - mb?')
