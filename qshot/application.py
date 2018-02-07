@@ -117,9 +117,9 @@ class QshotApp(_qshot_core.Application):
 	#---------------------------------------------------------------------------
 	def __commands(self): pass
 
-	def open_dir(self, entities):
+	def open_dir(self, entities, page=None, **args):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.currentPage()
+		page = page or self.window.currentPage()
 		entity_type = self.get_entity_type(entities)
 
 		if entity_type in ('Shot', 'Version','Cut'):
@@ -164,6 +164,13 @@ class QshotApp(_qshot_core.Application):
 				drpath = dragon_paths.get_paths(**takedata)
 				drpath = dragon_paths.local_machine_hack(drpath)
 				paths.append(drpath['take_dir'])
+
+		elif (entity_type == 'Asset'
+		      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
+			import qshot.entities.asset.asset_actions as asset_actions
+			asset_actions.open_asset_folders(entities, self.window,
+			                                 selected_task_step=args.get('selected_task_step'))
+			return
 
 		else:
 			paths = [e['path_root'] for e in entities]

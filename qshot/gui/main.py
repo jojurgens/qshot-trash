@@ -497,7 +497,6 @@ class QshotWindow(qtwindow.MainWindow):
 			if hasattr(page, 'GRID'):
 				page.GRID.CONTROLLER.clearSelection(True)
 
-
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),

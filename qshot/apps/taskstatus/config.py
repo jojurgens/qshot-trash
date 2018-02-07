@@ -12,6 +12,9 @@ DEFAULT_IGNORE = {
         },
 }
 
+TOTAL_SHOTS = {
+    'kutoppen': 1060
+}
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
     'kutoppen': 89280
@@ -84,8 +87,6 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [47, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
         [48, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
         [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [50, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-12'],
         [51, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-19'],
         [1,  '2018-01-02', 'Tuesday', 'status_snapshot_2018-01-02_17.04.03'],
     ]
@@ -95,8 +96,41 @@ DATABASE_SNAPSHOTS_WEEKLY = {
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 
+#I really wish I didn't have to turn off "Show Possible Uses" every time i search for usages. This gets a bit annying when i only want to search for a single constant value, and I get
+#Another nice thing would be to limit search to currently open files, or File Sets
 
+class _DISPLAYCOLUMNS:
+	x = ''
+	x21_id          = 'id' # Stupid Wing 'Find Points of Use'
+	x21_code        = 'code' # Stupid Wing 'Find Points of Use'
+	step            = x+'step'
+	status          = x+'status'
+	entity_type     = 'entity_type'
+	frames          = x+'Frames'
+	duration        = x+'Duration'
+	entity_count    = x+'entities'
+	entity_ids      = x+'Shot Ids'
+	framecount_orig = x+'framecount_orig'
+	percent_frames  = x+'percent_frames'
+	entcount_orig   = x+'entcount_orig'
 
+	none = 'NONE'
+	work = 'WORK'
+	done = 'DONE'
+	summary_status_names = (none, work, done)
+
+	w_step = 'step'
+
+	class app_load:
+		sourcedata = 'sourcedata'
+		flatdata = 'flatdata'
+		displaydata = 'displaydata'
+		weeks = 'weeks'
+
+	def __getitem__(self, key):
+		return getattr(_DISPLAYCOLUMNS, key)
+
+DISPLAYCOLUMNS = _DISPLAYCOLUMNS()
 
 
 

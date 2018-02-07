@@ -841,6 +841,9 @@ class _Constants:
 	FPS_24 = 24
 	FPS_25 = 25
 	FPS_30 = 30
+
+	STEP_SEPARATOR = '_'
+
 constants = _Constants()
 
 import datetime
