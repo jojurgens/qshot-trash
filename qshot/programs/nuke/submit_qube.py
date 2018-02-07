@@ -107,13 +107,12 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
                                 The path Y:/bar/something.nk0
 """
 
-'''
-import qshot.programs.nuke.submit_qube as sub
-sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
-'''
+# import qshot.programs.nuke.submit_qube as sub
+# sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 
 import os, sys
 import pprint
+import socket
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 IS_NUKE = 'nuke' in sys.executable.lower()
@@ -127,12 +126,11 @@ else:
 
 #-------------------------------------------------------------------------------
 
-
 NUKE_PATH = os.getenv('NUKE_PATH')
 if IS_NUKE and not NUKE_PATH:
 	nuke.message('The NUKE_PATH environment variable has not been set.\n'
-		         'Usually, this should be set to\n'
-		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke3\n')
+	             'Usually, this should be set to\n'
+	             'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke3\n')
 	raise OSError('NUKE_PATH not set')
 
 #-------------------------------------------------------------------------------
@@ -142,14 +140,19 @@ except:
 	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 	import qrender
 
+try:
+	import render_settings as rset
+except:
+	sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0\studio')
+	import render_settings as rset
+NUKECONF = rset.Nuke()
+VRAYCONF = rset.NukeVray()
+
 import qshot
 import qconfig
 import qrender.config as qrender_config1
 import qrender.config2 as qrender_config2
 from qshot import Path
-##from qshot.programs.nuke.main import get_nuke_version
-##import qshot.programs.nuke as qnuke
-##import qshot.programs.nuke.hacks as nuke_hacks
 import qrender.submit.shared as shared
 import qshot.projectpaths.resolve_path as resolve_path
 
@@ -181,9 +184,6 @@ def submit_from_nuke(nukefile = '',
                      UNITTEST = False,
                      vray = False,
                      **swallow):
-	if not submitted_from and UNITTEST:
-		submitted_from = 'unittest'
-
 	debug('submitNuke_render (%s)' % __file__)
 	debug(str(locals()))
 	print __file__
@@ -200,17 +200,13 @@ def submit_from_nuke(nukefile = '',
 			raise ValueError("Argument 'nukefile' not specified")
 	if nukefile=='Root':
 		raise Exception("This file hasn't been saved")
-##	if has_local_paths():
-##		return
 
-	#nuke_exe   = qnuke.main.get_nuke_version()
 	nuke_exe = get_nuke_version(vray)
 
 	name  = get_jobname(name, nukefile)
 	if vray:
 		name = name.replace('(nuke','(nuke/vray')
 
-##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
 	if framerange[0]==framerange[1]:
@@ -234,30 +230,17 @@ def submit_from_nuke(nukefile = '',
 	import qshot
 	env = {'NUKE_PATH': os.getenv('NUKE_PATH'),
 	       'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
-	       #'stupid_var': os.getenv('STUPID_VAR'),
-	       'goddamnit_1_qconfig': foundry_license,
-	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
 	       'show_submit_gui': show_submit_gui,
 	       'qshot_version': qshot.__detailed_version__,
-	       'hello': 'weougrq37849rtpo'
-	       }
-	env.update(get_meta(submitted_from))
-
-
-#'VRAY_FOR_NUKE10_PLUGINS_x64'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_vray'
-#'VRAY_AUTH_CLIENT_FILE_PATH'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/'
-#'PATH'] = 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;' + os.environ['PATH']
-#'NUKE_PATH'] = 'S:/pipeline/plugins/nuke_plugins_11.0/vray/nuke_plugins/;' + os.environ['NUKE_PATH']
+	       'hello': 'e9eger0e3y'}
+	env.update(get_meta(submitted_from, UNITTEST))
 
 	if vray:
 		env.update({'Path': 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;%Path%',
 		            'VRAY_FOR_NUKE10_PLUGINS_x64': os.getenv('VRAY_FOR_NUKE10_PLUGINS_x64',''),
 		            'VRAY_AUTH_CLIENT_FILE_PATH':  os.getenv('VRAY_AUTH_CLIENT_FILE_PATH','')})
 
-
-##	#"%(writeNodes_str)s -X "
-	# "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe" -t -x -m 1 -- QB_CONVERT_PATH(G:/hakkebakke/footage/q022.0/shots/q022.0_s012.0/comp/q022.0_s012.0_comp_v003_alv.nk)  QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP
 	logfile = nukefile.replace('.nk','.log')
 	license = '-ix' if gui_license else '-x'
 	cmdline = [r'"{nuke_exe}" ',
@@ -267,7 +250,6 @@ def submit_from_nuke(nukefile = '',
 	           '--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
 	cmdline = '  '.join(cmdline).format(**locals())
-	#'-x {writeNodes_str}', #  execute the script (rather than edit it)
 
 	qube_args = {
 		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
@@ -304,14 +286,9 @@ def submit_from_nuke(nukefile = '',
 			qube_args[k] = qrender_config1.qube_defaults[k]
 
 
-##	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
-##	               else 'sm')
-##	_omitgroups = 'sm'
 	for i in (1,2): # why running this twice? Must have been some bug at some point
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-##		qube_args.update({'omitgroups':   _omitgroups})
-##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 		#qube_args['reservations'] = qube_args['reservations'].replace('license.nuke', 'license_host.nuke')
 	if vray:
@@ -340,9 +317,9 @@ def submit_from_nuke(nukefile = '',
 		if isinstance(v, unicode):
 			qube_args['package'][k] = str(v)
 
-	for k,v in qube_args['env'].items():
-		# show_submit_gui submits can only take str, so standardise to that
-		# also, stupid Qube doesnt support unicode
+	for k, v in qube_args['env'].items():
+		# Stupid Qube doesnt support unicode, and `show_submit_gui` submits can
+		# only take str, so standardize to that.
 		if v in (None, ''):
 			raise ValueError("env.%s: environment values can't be empty" % k)
 		elif isinstance(v, (unicode,int,float)):
@@ -352,7 +329,6 @@ def submit_from_nuke(nukefile = '',
 		elif not isinstance(v, str):
 			raise TypeError('env.%s unsupported type: %s' % (k, type(v)))
 
-	#if UNITTEST:
 	print 'Nuke submit:'
 	print pprint.pformat(qube_args)
 	print '-'*80
@@ -409,11 +385,12 @@ def get_nuke_version(vray=False):
 def assert_proxy_off():
 	if nuke.root()['proxy'].value():
 		from qshot.qt import QtGui
-		reply = QtGui.QMessageBox.question(QtGui.QApplication.activeWindow(),
-		                'Proxy Mode',
-		                ("Proxy mode is enabled. That won't work on the farm.\n"
-		                 "Do you want to turn off proxy mode and submit the job?"),
-		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+		reply = QtGui.QMessageBox.question(
+		    QtGui.QApplication.activeWindow(), 'Proxy Mode',
+		    ("Proxy mode is enabled. That won't work on the farm.\n"
+		     "Do you want to turn off proxy mode and submit the job?"),
+		    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+
 		if reply==QtGui.QMessageBox.Yes:
 			nuke.root()['proxy'].setValue(False)
 		else:
@@ -441,7 +418,7 @@ def has_local_paths():
 		have_has = ('has','have')[len(nodes)>1]
 		plural = ('','s')[len(nodes)>1]
 		nuke.message("Can't submit to the renderfarm. %s %s local output path.\nPlease fix, or disable the node%s" \
-	                 % (', '.join(nodes), have_has, plural))
+		             % (', '.join(nodes), have_has, plural))
 		return True
 
 	rnodes,  rlocal_nodes,  rempty_nodes  = check_nodes('Read')
@@ -497,6 +474,7 @@ def has_sapphire():
 
 def get_writeNodes(selected_only=False):
 	if not nuke.allNodes('Write'):
+		#
 		nuke.message('No Write nodes found')
 		return
 	if selected_only:
@@ -527,7 +505,6 @@ def get_jobname(name, nukefile, projectname=''): # hackety hop
 	if not projectname:
 		projectname = resolve_path.resolve_path('project', nukefile)
 	return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
-	#return get_jobname(name, projectname=projectname, jobtype='nuke')
 
 
 def get_framerange(start=None, end=None, UNITTEST=False):
@@ -544,17 +521,18 @@ def get_framerange(start=None, end=None, UNITTEST=False):
 	raise Exception('get_framerange')
 
 
-def get_meta(submitted_from):
-	import socket
+def get_meta(submitted_from, UNITTEST=False):
+	if not submitted_from and UNITTEST:
+		submitted_from = 'unittest'
 	writenodes = nuke.allNodes('Write')
 	write_path = writenodes and writenodes[0]['file'].value() or 'unknown'
 
 	meta = {
-		'submitted_from': submitted_from,
-		'hostname': socket.gethostname(),
-		'qrender': qrender.__package_name__,
-		'qshot': 'qshot %s' % qshot.__detailed_version__,
-		'output': write_path
+	    'submitted_from': submitted_from,
+	    'hostname': socket.gethostname(),
+	    'qrender': qrender.__package_name__,
+	    'qshot': 'qshot %s' % qshot.__detailed_version__,
+	    'output': write_path
 	}
 	return meta
 
@@ -588,8 +566,8 @@ def launchgui(qubeguiPath='', submitDict=None, movieDict=None, guiargs=''):
 
 
 	cmdDict = {
-		'qubeguiPath': qubeguiPath,
-		'qubeguiArgString': '',
+	    'qubeguiPath': qubeguiPath,
+	    'qubeguiArgString': '',
 	}
 	if submitDict:
 		cmdDict['qubeguiArgString'] += ' --submitDict "%s"'%submitDict
@@ -597,11 +575,6 @@ def launchgui(qubeguiPath='', submitDict=None, movieDict=None, guiargs=''):
 		cmdDict['qubeguiArgString'] += ' '+guiargs
 
 	cmd = build_command(qubeguiPath, cmdDict)
-
-##	print '-'*80
-##	print cmd
-##	print '-'*80
-
 
 	result = os.system(cmd)
 	if result:
