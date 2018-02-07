@@ -138,29 +138,6 @@ class WriteMeta(object):
 ##		if resolve_error:
 ##			self.data['resolve_error'] = resolve_error
 
-	def _entities_from_path(self):
-		self._log.nag('')
-		project, entity, entity_type, projectname, entity_code, step = {}, {}, '', '', ''
-		try:
-			# This is total shit, waiting for the big .config folder refactor
-			projectname = unicode(res.project(self._sourcefile)) # os.getenv('PROJECT_DIR')
-			if res.is_asset(self._sourcefile):
-				entity_code   = unicode(res.asset(self._sourcefile))
-				entity_type = 'Asset'
-				step = unicode(res.asset_step(self._sourcefile))
-			elif res.is_shot(self._sourcefile):
-				entity_code = unicode(res.shot(self._sourcefile))
-				entity_type = 'Shot'
-				if '/comp/' in self._sourcefile:
-					step = 'comp'
-			elif res.is_sequence(self._sourcefile):
-				entity_code = res.sequence(self._sourcefile)
-				entity_type = 'Sequence'
-		except Exception as err:
-			print('ERROR - _entities_from_path:',repr(err))
-			return project, entity, entity_type, step, repr(err)
-		return project, entity, entity_type, step
-
 	def _get_filedate(self, path):
 		self._log.nag('')
 		if path.exists():
