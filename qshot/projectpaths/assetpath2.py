@@ -117,7 +117,7 @@ def ap2_default_folders(parent_dir, step, assetname,
 		# will need to export an fbx manually to the texture folder, so create the
 		# texture folders when creating the model folders.
 		folders = [parent_dir/'dev/fbx',
-		           parent_dir/'v001']
+		           parent_dir/'_default/v001']
 	else:
 		folders = [parent_dir / 'dev']
 

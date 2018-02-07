@@ -109,7 +109,6 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
 
 '''
 import qshot.programs.nuke.submit_qube as sub
-reload(sub)
 sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 '''
 
@@ -144,7 +143,8 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 	import qrender
-
+sys.path.append(r'\\qfile01\pipeline\pipeline\qscripts\studio\studio_1.0\studio')
+import render_settings as rset
 import qshot
 import qconfig
 import qrender.config as qrender_config1
@@ -306,8 +306,7 @@ def submit_from_nuke(nukefile = '',
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
-	#import wing
-	#reload(wing)
+
 	if gui_license:
 		qube_args['name'] += ' gui_license'
 		qube_args['prototype'] = 'pyCmdrange'
@@ -332,8 +331,8 @@ def submit_from_nuke(nukefile = '',
 		qube_args['reservations'] = ('global.vray,' + \
 		                             qrender_config2.get_setting(jobtype, 'reservations', **qube_args))
 		qube_args['groups'] = ''
-		qube_args['priority'] = 45
-		qube_args['hosts'] = 'SM01,SM04'
+		qube_args['priority'] = rset.nuke_vray_priority
+		qube_args['hosts'] = rset.nuke_vray_hosts
 		qube_args['package']['rangeChunkSize'] = 1
 		qube_args['package']['rangeExecution'] = 'chunks:10'
 
