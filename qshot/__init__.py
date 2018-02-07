@@ -653,7 +653,21 @@ class _Constants:
 	FPS_24 = 24
 	FPS_25 = 25
 	FPS_30 = 30
+	ENTITY_TYPE = 'entity_type'
+	STEP_SEPARATOR = '_'
 constants = _Constants()
+
+def entity_hash(entity, update_entity=True):
+	if entity is None:
+		return
+	hush = {_Constants.ENTITY_TYPE: entity[_Constants.ENTITY_TYPE],
+	        'code': entity['code'],
+	        'id': int(entity['id'])}
+	if 'name' in entity:
+		hush['name'] = entity['name']
+	if update_entity and '_HASH' not in entity:
+		entity['_HASH'] = hush
+	return hush
 
 if __name__=='__main__':
 	import qshot
