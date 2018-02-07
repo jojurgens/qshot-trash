@@ -185,20 +185,36 @@ def _init_qt(get_qt_modules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
-	tm = time.time()
+	global QT_VERSION
 	if QT_VERSION=='PyQt4':
 		try:
-			import sip
-			sip.setapi(u'QDate', 2)
-			sip.setapi(u'QDateTime', 2)
-			sip.setapi(u'QString', 2)
-			sip.setapi(u'QTextStream', 2)
-			sip.setapi(u'QTime', 2)
-			sip.setapi(u'QUrl', 2)
-			sip.setapi(u'QVariant', 2)
+			import PyQt4
+			try:
+				import sip
+				sip.setapi(u'QDate', 2)
+				sip.setapi(u'QDateTime', 2)
+				sip.setapi(u'QString', 2)
+				sip.setapi(u'QTextStream', 2)
+				sip.setapi(u'QTime', 2)
+				sip.setapi(u'QUrl', 2)
+				sip.setapi(u'QVariant', 2)
+			except:
+				# Let's just asume this has already been done; it will fail soon enough otherwise
+				pass
 		except:
-			# Let's just asume this has already been done; it will fail soon enough otherwise
-			pass
+			try:
+				import PyQt5
+				QT_VERSION = 'PyQt5'
+			except:
+				try:
+					import PySide2
+					QT_VERSION = 'PySide2'
+				except:
+					import PySide
+					QT_VERSION = 'PySide'
+
+	tm = time.time()
+	if QT_VERSION=='PyQt4':
 		from PyQt4 import QtCore, QtGui
 		QtWidgets = QtGui
 	elif QT_VERSION=='PyQt5':
