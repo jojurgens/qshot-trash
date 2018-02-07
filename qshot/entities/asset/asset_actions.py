@@ -34,7 +34,7 @@ def _get_asset_paths(entities, selected_task_step):
 		if entity['path_root']:
 			entity['path_root']
 
-		path = assetpath2.ap2_assetdir_from_entity(asset['project'], asset, step)
+		path = assetpath2.ap2_assetdir_from_entity(asset, step)
 		paths[asset['code']] = [asset, step, path]
 	return paths
 
