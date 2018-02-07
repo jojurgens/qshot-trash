@@ -86,21 +86,38 @@ class WriteMeta(object):
 		    'link_code':      '',
 		    'step':           '',
 		    'data':           {},
-		    'metadata':       metadata or {},
+		    'metadata':       metadata,
 		    'software':       '',
 		}
 		if self._extra_files:
 			self.data['extra_files'] = self._extra_files
 
-		project, entity, entity_type, step = self._entities_from_path()
-		if project:
-			self.data['project'] = {'code': project}
 
-		if entity:
-			self.data['entity'] = {'code': entity, 'type': entity_type}
-			self.data['link_type'] = entity_type
-			self.data['link_code'] = entity
-			self.data['step'] = step
+		# 2.2.1 Fix:
+		# Cheap hack to pass along Context from  qload `register_new_workfile` (without chabing any code between)
+		if self._context:
+			#projectname, entity_code, entity_type, step =\
+			#    (self._context.project['code'], self._context.entity['code'],
+			#     self._context.entity_type, self._context.step)
+			self.data['project'] = self._context.project['_HASH']
+			self.data['entity'] = self._context.entity['_HASH']
+			self.data['link_type'] = self._context.entity_type
+			self.data['link_code'] = self._context.entity['code']
+			self.data['step'] = str(self._context.step)
+		else:
+			# Attempt to extract entity info from path. This may very well
+			# fail with paths that are not totally Qvisten standard, so using
+			# a proper Context instance is always better
+			projectname, entity_code, entity_type, step = self._entities_from_path()
+
+			if projectname:
+				self.data['project'] = {'code': projectname}
+
+			if entity_code:
+				self.data['entity'] = {'code': entity_code, 'type': entity_type}
+				self.data['link_type'] = entity_type
+				self.data['link_code'] = entity
+				self.data['step'] = step
 		#else:
 		#	self.data.update(dict((x,None) for x in ('entity','link_type','link_code','step')))
 
