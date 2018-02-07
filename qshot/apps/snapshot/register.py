@@ -39,13 +39,16 @@ class WriteMeta(object):
 		self._log.info('')
 		self._sourcefile = Path(sourcefile).fslash
 		self._extra_files = extra_files
-		self._metadata = metadata
+		metadata = metadata or {}
+		self._context = metadata.pop('context')
+
 		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
 		                      if snapshot_dir else snapshot_compressed.parent)
 		self._snapshot_dir = self._snapshot_dir.fslash
 		snapshot_dir_base = unicode(self._snapshot_dir.replace(self._sourcefile.parent+'/', ''))
+		del(sourcefile, snapshot_dir)
 
 		userdata = self._get_user()
 		##f os.getenv('PROJECT_DIR'):
@@ -118,8 +121,7 @@ class WriteMeta(object):
 				self.data['link_type'] = entity_type
 				self.data['link_code'] = entity
 				self.data['step'] = step
-		#else:
-		#	self.data.update(dict((x,None) for x in ('entity','link_type','link_code','step')))
+		projectname, entity_code, entity_type, step = self._entities_from_path()
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version

@@ -49,6 +49,9 @@ fileInfo "step" "{step}";\n
 	Path(filepath).parent.startfile()
 
 
+def context_create_mayafile(context, filepath):
+	create_mayafile(context.step, context.project_root, filepath, context.entity)
+
 if __name__=='__main__':
 	ASSETDATA = {'code': u'thing2',
 		         'entity_type': 'Asset',

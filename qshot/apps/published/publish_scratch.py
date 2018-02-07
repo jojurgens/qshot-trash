@@ -186,11 +186,11 @@ def register_new_workfile(filepath, context, operation, message='',
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
 	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
-		                                      project = context.project,
-		                                      entity = context.entity,
-		                                      category = 'workfile',
-		                                      step = context.step,
-		                                      workfile = filepath)
+	                                            project = context.project,
+	                                            entity = context.entity,
+	                                            category = 'workfile',
+	                                            step = context.step,
+	                                            workfile = filepath)
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
