@@ -318,7 +318,7 @@ def submit_from_nuke(nukefile = '',
 		qube_args['reservations'] = ('global.vray,host.memory=30116' + \
 		                             qrender_config2.get_setting(jobtype, 'reservations', **qube_args))
 		qube_args['groups'] = 'arnold'
-		qube_args['priority'] = 45
+		#qube_args['priority'] = 45
 		qube_args['omithosts'] = 'stasjon70,stasjon84,qblast,stasjon95,stasjon102,stasjon94'
 		qube_args['package']['rangeChunkSize'] = 1
 		qube_args['package']['rangeExecution'] = 'chunks:10'
