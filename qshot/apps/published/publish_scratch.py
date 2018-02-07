@@ -209,7 +209,8 @@ def register_new_workfile(filepath, context, operation, message='',
 	                         dialog=False,
 	                         thumbnail_data = thumbnail,
 	                         projectfile = projectfile,
-	                         message = message)
+	                         message = message,
+	                         metadata = {'context': context})
 
 	return projectfile, snap
 
