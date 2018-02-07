@@ -25,6 +25,10 @@ def _resolve(asset):
 	from qshot.api._base import resolve
 	tm =  time.time()
 	import qshot.api.db as db
+	if (isinstance(asset, dict)
+	    and asset.get('project',{}).get('path_root')
+	    and asset.get('path_root')):
+		return asset
 
 	if qshot.__version__.startswith('2'):
 		asset = resolve('Asset', asset)
