@@ -233,6 +233,7 @@ def submit_from_nuke(nukefile = '',
 	       'jobtype': jobtype,
 	       'show_submit_gui': show_submit_gui,
 	       'qshot_version': qshot.__detailed_version__,
+	       'submit_version': '2',
 	       'hello': 'e9eger0e3y'}
 	env.update(get_meta(submitted_from, UNITTEST))
 
@@ -344,6 +345,7 @@ def submit_from_nuke(nukefile = '',
 		nuke.scriptSave()
 		print 'Saved',nukefile
 		launchgui(submitDict=qube_args)
+		return qube_args
 	elif UNITTEST:
 		return qube_args
 	else:

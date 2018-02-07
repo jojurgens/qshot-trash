@@ -145,6 +145,7 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0\studio')
 	import render_settings as rset
+reload(rset)
 NUKECONF = rset.Nuke()
 VRAYCONF = rset.NukeVray()
 
@@ -227,7 +228,8 @@ def submit_from_nuke(nukefile = '',
 	       'jobtype': jobtype,
 	       'show_submit_gui': show_submit_gui,
 	       'qshot_version': qshot.__detailed_version__,
-	       'hello': 'e9eger0e3y'}
+	       'submit_version': '3',
+	       'hello': 'dk9dfjdfoeu'}
 	env.update(get_meta(submitted_from, UNITTEST))
 
 	if vray:
@@ -334,6 +336,7 @@ def submit_from_nuke(nukefile = '',
 		nuke.scriptSave()
 		print 'Saved',nukefile
 		launchgui(submitDict=qube_args)
+		return qube_args
 	elif UNITTEST:
 		return qube_args
 	else:

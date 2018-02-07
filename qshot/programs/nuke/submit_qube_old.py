@@ -240,7 +240,8 @@ def submit_from_nuke(nukefile = '',
 	       'jobtype': jobtype,
 	       'show_submit_gui': show_submit_gui,
 	       'qshot_version': qshot.__detailed_version__,
-	       'hello': 'weougrq37849rtpo'
+	       'hello': 'weougrq37849rtpo',
+	       'submit_version': '1',
 	       }
 	env.update(get_meta(submitted_from))
 
@@ -364,11 +365,12 @@ def submit_from_nuke(nukefile = '',
 		for w in writepaths:
 			print 'mkdir', Path(w).parent.mkdir()
 
-	if show_submit_gui:
+	if UNITTEST:
+		return qube_args
+	elif show_submit_gui:
 		nuke.scriptSave()
 		print 'Saved',nukefile
 		launchgui(submitDict=qube_args)
-	elif UNITTEST:
 		return qube_args
 	else:
 		nuke.scriptSave()
@@ -553,7 +555,6 @@ def get_meta(submitted_from):
 		'submitted_from': submitted_from,
 		'hostname': socket.gethostname(),
 		'qrender': qrender.__package_name__,
-		'qshot': 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
 	    'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
 		'output': write_path
 	}
