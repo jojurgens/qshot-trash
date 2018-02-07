@@ -40,7 +40,7 @@ class WriteMeta(object):
 		self._sourcefile = Path(sourcefile).fslash
 		self._extra_files = extra_files
 		metadata = metadata or {}
-		self._context = metadata.pop('context')
+		self._context = metadata.pop('context', None)
 
 		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
