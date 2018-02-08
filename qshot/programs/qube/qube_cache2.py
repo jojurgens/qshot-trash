@@ -157,7 +157,7 @@ def _update_tally(qjob, cjob): # Update tally columns - failed, running, complet
 		if tally[k] != cjob[k]:
 			statement = (("UPDATE renderjob SET %s='%s', dirty=1"
 					      " WHERE id=%i;") % (k , tally[k], qjob['id']))
-			sqh_execute(statement)
+			sqh_execute(statement) #
 			print '    Change `%s` from %s to %s on %s/%s' \
 				  % (k, cjob[k], tally[k], qjob['id'], qjob['name'])
 

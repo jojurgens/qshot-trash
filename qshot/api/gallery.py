@@ -452,17 +452,18 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 def _extract_qube_data(qube_label, start_time, verbosity):
 	def DO_EXTRACT(qube_label, start_time, verbosity):
 		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-		import qshot.programs.qube.qube_jobinfo as qq
+		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
+		import qb
 		#sys.path.pop(0)
-		jobs = qq.qb.jobinfo(fields=['agenda','subjobs'],
-		                     filters={'label': qube_label, 'kind':'arnold'})
+		jobs = qb.jobinfo(fields=['agenda','subjobs'],
+		                  filters={'label': qube_label, 'kind':'arnold'})
 		if jobs:
 			job = jobs[0]
-			dur = qq.calculate_durations(job)
-			ram = qq.get_memory_info(jobs[0])
+			dur = qube_jobinfo.calculate_durations(job)
+			ram = qube_jobinfo.get_memory_info(jobs[0])
 			qube_data = {
-			    'duration': qq.calculate_durations(job),
-			    'memory': qq.get_memory_info(job)}
+			    'duration': qube_jobinfo.calculate_durations(job),
+			    'memory': qube_jobinfo.get_memory_info(job)}
 			for k in ('id','user','label','env','package'):
 				qube_data[k] = job[k]
 			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
