@@ -1,10 +1,9 @@
 import qshot
 from qshot.qt.color import Color2
 from qshot.qgrid.controller import Controller
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.entities.qgrid as qgrid_cells
 import qshot.entities.task.page.task_columns as task_columns
-from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as DIS
+from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 
 # som bug with grid colors with this specific gui
 import qshot.qgrid.config as qgcnf
@@ -47,29 +46,29 @@ class StatusGrid(Controller):
 					    (' ',                     ' ',                'int',      False,    {'hidden': True, 'private': True,
 					                                                                         'groupHack': True, 'width':30}),
 
-					    (DIS["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
-					    (DIS["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
-					    task_columns.TaskStepColumn3(editable=False,  code=DIS["step"],   nicename='Step'),
-					    task_columns.TaskStatusColumn(editable=False, code=DIS["status"], nicename='Status'),
-					    (DIS["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
+					    (COL["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
+					    (COL["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
+					    task_columns.TaskStepColumn3(editable=False,  code=COL["step"],   nicename='Step'),
+					    task_columns.TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
+					    (COL["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'cellClass': qgrid_cells.FloatCell}),
-					    (DIS["percent_orig"],    'Actual Percent\nframes',
+					    (COL["percent_orig"],    'Actual Percent\nframes',
 					                                                  'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'hidden':True,
 					                                                                         'cellClass': qgrid_cells.FloatCell}),
 					    ##('percent_shots',      'Percent\nshots',    'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
-					    (DIS["entity_count"],    'Shots',             'int',      False,    {}),
-					    (DIS["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True,
+					    (COL["entity_count"],    'Shots',             'int',      False,    {}),
+					    (COL["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (DIS["frames"],          'Frames',            'int',      False,    {'cellClass': qgrid_cells.IntCell}),
-					    (DIS["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True,
+					    (COL["frames"],          'Frames',            'int',      False,    {'cellClass': qgrid_cells.IntCell}),
+					    (COL["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90)),
 					                                                                         'cellClass': qgrid_cells.IntCell}),
-					    (DIS["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
-					    (DIS["duration_orig"],   'Actual\nDuration',  'str',      False,    {'hidden':True,
+					    (COL["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
+					    (COL["duration_orig"],   'Actual\nDuration',  'str',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90)),
 					                                                                         'align': 'right'}),
-					    (DIS["entity_ids"],      'Shot Ids',          'str',      False,    {'hidden': True}),
+					    (COL["entity_ids"],      'Shot Ids',          'str',      False,    {'hidden': True}),
 					    ('Sequences',            'Sequences',         'str',      False,    {}),
 					    ('entity_type',          'Entity Type',       'str',      False,    {'hidden': True, 'private': True}),
 					    ]
@@ -78,21 +77,21 @@ class StatusGrid(Controller):
 					self.args = {
 				        'gridConfig': {},
 				        'no_grouping': {},
-				        'defaultColumnWidths': {DIS["duration"]: 60,
-				                                DIS["duration_orig"]: 60,
-				                                DIS["frames"]: 53,
-				                                DIS["framecount_orig"]: 57,
+				        'defaultColumnWidths': {COL["duration"]: 60,
+				                                COL["duration_orig"]: 60,
+				                                COL["frames"]: 53,
+				                                COL["framecount_orig"]: 57,
 					                            'Sequences': 666,
-				                                DIS["x21_code"]: 20,
-				                                DIS["entity_count"]: 50,
-				                                DIS["entcount_orig"]: 40,
-				                                DIS["entity_ids"]: 20,
-				                                DIS["entity_type"]: 20,
-				                                DIS["x21_id"]: 20,
-				                                DIS["percent_frames"]: 75,
-				                                DIS["percent_orig"]: 75,
-				                                DIS["status"]: 90,
-				                                DIS["step"]: 70}}
+				                                COL["x21_code"]: 20,
+				                                COL["entity_count"]: 50,
+				                                COL["entcount_orig"]: 40,
+				                                COL["entity_ids"]: 20,
+				                                COL["entity_type"]: 20,
+				                                COL["x21_id"]: 20,
+				                                COL["percent_frames"]: 75,
+				                                COL["percent_orig"]: 75,
+				                                COL["status"]: 90,
+				                                COL["step"]: 70}}
 					self.do_that_thing()
 					tips = {'percent_frames': 'fuck your face'}
 					for key, text in self._headerTooltips.items():
@@ -139,7 +138,7 @@ class StatusGrid(Controller):
 				                         if x.code not in ['light','render','cache_anim',
 				                                           'anim','water','comp',]]
 
-		self.setGroupingNEW(DIS.step, caller='StatusWidget')
+		self.setGroupingNEW(COL.step, caller='StatusWidget')
 
 		for index in self.VIEW.getIndexes():
 			item = index.internalPointer()
@@ -230,9 +229,9 @@ class DetailsGrid(StatusGrid):
 
 
 	def setDefaultGrouping(self):
-		steps = [x[DIS.w_step] for x in self.DATA.sourceData]
+		steps = [x[COL.w_step] for x in self.DATA.sourceData]
 		if len(set(steps)) > 1:
-			self.setGroupingNEW(DIS.w_step, caller='StatusWidget')
+			self.setGroupingNEW(COL.w_step, caller='StatusWidget')
 		else:
 			self.setGroupingNEW('turnOffMotherFucker', caller='StatusWidget')
 
@@ -248,7 +247,3 @@ class DetailsGrid(StatusGrid):
 			             'done_percent':   randint(1,100),
 			             'done_shotcount': randint(1,1200)})
 		return data
-
-
-class ProgressBarDelegate(qgrid_delegates.ProgressBarDelegate):
-	pass

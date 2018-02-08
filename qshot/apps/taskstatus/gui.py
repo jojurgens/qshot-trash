@@ -33,7 +33,7 @@ from qshot.qt.window import MainWindow
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
-from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as DIS
+from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 import qshot.apps.taskstatus.grids as grids
 
 
@@ -268,7 +268,7 @@ class StatusWidget(QtGui.QWidget):
 
 	def load(self, data, initialLoad=False):
 		if self._toolBar.displayCombo.currentText() == 'Summaries':
-			data = [x for x in data if x[DIS.status] in DIS.summary_status_names]
+			data = [x for x in data if x[COL.status] in COL.summary_status_names]
 		self.grid.load(data, initialLoad=initialLoad)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
@@ -416,25 +416,23 @@ class StatusWidget(QtGui.QWidget):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
 			if not r.treeItemx.isGroupingRow:
-				if DIS.entity_count in sourcedata:
-					shots += sourcedata[DIS.entity_count]
+				if COL.entity_count in sourcedata:
+					shots += sourcedata[COL.entity_count]
 				else:
 					print 'sdlsjdosjkdjskdjksjkdj'
 				if self._entity_type=='Shot'\
-				   and DIS.frames in sourcedata:
-					frames  += sourcedata[DIS.frames]
-				else:
-					print '234234234'
-				#percent += int(sourcedata['Percent'][:-2])
+				   and COL.frames in sourcedata:
+					frames  += sourcedata[COL.frames]
+					percent += sourcedata[COL.percent_frames]
 
-		same_step = all([x.sourcedata[DIS.step] == rows[0].sourcedata[DIS.step] for x in rows])
-
+		same_step = all([x.sourcedata[COL.step] == rows[0].sourcedata[COL.step] for x in rows])
 		if same_step:
 			if self._entity_type=='Shot':
 				shots_str = ('%s shots' % str(shots)).rjust(12)
-				frames_str = ('%s frames' % str(frames)).rjust(20)
+				frames_str = ('%s frames' % str(frames)).rjust(10)
+				percent_str = ('%s %%' % str(percent)).rjust(10)
 				duration = time_pretty(frames)
-				self.label_shots.setText(shots_str+' selected, '+frames_str + '/' + duration)
+				self.label_shots.setText(shots_str+' selected, '+frames_str + '/' + duration + ' - %s percent' % percent)
 			else:
 				raise NotImplementedError('Asset')
 				##self.label_shots.setText(('%s assets' % str(shots)).rjust(12))
@@ -442,7 +440,7 @@ class StatusWidget(QtGui.QWidget):
 			self.label_shots.setText('')
 
 		if rows:
-			steps = list(set([x.sourcedata[DIS.step] for x in rows]))
+			steps = list(set([x.sourcedata[COL.step] for x in rows]))
 			weekdata = self.app.weekdata(self._projectname, steps)
 			self.detailsPanel.load(weekdata)
 		else:
@@ -457,16 +455,18 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
-		#self._toolBar.syncQshot.isChecked
+		# I honestly don't remember if this serves any purpose
+		stat, step = COL.status, COL.step
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
 		for d in sourcedata:
-			steps_statuses.setdefault(DIS.step, [])
-			if d[DIS.status] in DIS.summary_status_names:
-				sumr_status_values = self.app.summary_statuses()[d[DIS.status]]
-				steps_statuses[d[DIS.step]].extend(sumr_status_values)
+			STATUS, STEP = d[COL.status], d[COL.step]
+			steps_statuses.setdefault(STEP, [])
+			if STATUS in COL.summary_status_names:
+				sumr_status_values = self.app.summary_statuses()[STATUS]
+				steps_statuses[STEP].extend(sumr_status_values)
 			else:
-				steps_statuses[d[DIS.step]].append(d[DIS.status])
+				steps_statuses[STEP].append(STATUS)
 
 		self.afterSelectionChanged.emit(self._entity_type, self._projectname,
 		                                steps_statuses)

@@ -110,9 +110,12 @@ class _DISPLAYCOLUMNS:
 	duration        = x+'Duration'
 	entity_count    = x+'entities'
 	entity_ids      = x+'Shot Ids'
-	framecount_orig = x+'framecount_orig'
 	percent_frames  = x+'percent_frames'
+
+	framecount_orig = x+'framecount_orig'
 	entcount_orig   = x+'entcount_orig'
+	duration_orig   = x+'duration_orig'
+	percent_orig     = x+'percent_orig'
 
 	none = 'NONE'
 	work = 'WORK'
@@ -270,11 +273,13 @@ def __asset_query(ignore, ignore_types, projectname):
 ##	return result
 
 
-
+FLOAT_TO_INT = False
 def _float_to_int(value, ndigits=1):
 	"""If float is between 0 and 1 - or 99 and 100, return rounded float. Otherwise, return int"""
 	#	if (value > 99.5 and value < 100) or (value > 100 and value < 101):
 	#		value = 100
+	if not FLOAT_TO_INT:
+		return value
 	if (value > 0 and value < 1)\
 	   or (value > 99.5 and value < 100):
 		return round(value, ndigits)
