@@ -203,21 +203,21 @@ def calculate_host_average(agendas, table=True):
 
 
 
-def _getjobs(jobs):
-	if not isinstance(jobs, (list,tuple)):
-		jobs = [jobs]
-	if jobs and all([isinstance(j, (int,long,basestring))] for j in jobs):
-		jobs = qb.jobinfo(id=jobs, fields=['agenda'])
-	# this fails july 2017
-	##elif not jobs:
-	##	jobs = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%' AND id=166589")
-	##	jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
-	return jobs
 
+	def _getjobs(jobs): # Get jobs with Qube api
+		if not isinstance(jobs, (list,tuple)):
+			jobs = [jobs]
+		if jobs and all([isinstance(j, (int,long,basestring))] for j in jobs):
+			jobs = qb.jobinfo(id=jobs, fields=['agenda'])
+		# this fails july 2017
+		##elif not jobs:
+		##	jobs = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%' AND id=166589")
+		##	jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
+		return jobs
 
 def main(jobs=None, print_=True): # Updates the Qube job name with memory requirements
 	import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
-	jobs = _getjobs(jobs)
+	jobs = _getjobs(jobs) # Get jobs with Qube api
 	result = []
 	for job in jobs:
 		if print_:
