@@ -1,13 +1,15 @@
-""" Various Qube commands, partly based on original Qube API code. These are
-used by the Rrender Page """
+"""
+Various Qube commands, partly based on original Qube API code. These are
+used by the Render Page. Some are deprecated.
+"""
 
 import time
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
+import logging
+from fnmatch import fnmatch
+import qube_db
+import qb
 from qshot import Path
+import qshot.api as api
 
 
 def JobUnblockCB(selectedJobids):
@@ -29,16 +31,8 @@ def JobUnblockCB(selectedJobids):
 	return resultingJobs + resultingJobs2
 
 
-
-
-import logging
-from fnmatch import fnmatch
-import qshot
-import qshot.api as api
-import qshot.programs.qube.qube_jobinfo as qs_jobinfo
-print 'imports:',round(time.time()-tm, 3)
-
 def qube_gui_command(operation, arg, jobids):
+	"""Deprecated"""
 	print( "qshot/qube_gui_command: %s %s, %s" \
 	              % (operation, arg, jobids))
 

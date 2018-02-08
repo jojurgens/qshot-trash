@@ -60,8 +60,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		   or not rows[0].sourcedata['job_id']:
 			self.sidePanel.tabs['QubeFramesTab'].clear()
 		else:
-			import qshot.programs.qube.qube_jobinfo3 as jobinfo
-			agendas = jobinfo.get_agenda(rows[0].sourcedata['job_id'])
+			import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
+			agendas = qube_jobinfo3.get_agenda(rows[0].sourcedata['job_id'])
 			for i, ag in enumerate(agendas):
 				del(ag['job'])
 				ag['entity_type'] = 'Agenda'

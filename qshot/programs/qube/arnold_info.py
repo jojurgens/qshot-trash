@@ -18,10 +18,25 @@ from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
+	"""Extracts data from a job's agenda. For example: ::
+
+	  {'agendas_table': <qshot.lib.prettytable.PrettyTable object at 0x0545B290>,
+	   'average_cpu_use': 90,
+	   'average_peak': 14682,
+	   'highest_cpu_use': 97,
+	   'highest_peak': 15318,
+	   'host_table': <qshot.lib.prettytable.PrettyTable object at 0x05664390>,
+	   'id': 204489,
+	   'lowest_cpu_use': 83,
+	   'lowest_peak': 11722,
+	   'more_text': '+------------+--------+-----+\n| host       | frames | avg |\n+---------- ...',
+	   'name': 'kutoppen: q030.0_s007.0 - custom_fg v001 (arnold, borja) [15.3/15.3]',
+	   'text': '\nHighest peak: 15318\nLowest peak:  11722\nAverage peak: 14682\n\nHighest cpu use: 97\nLowest cpu use:  83\nAverage cpu use: 90'}
+	"""
 	try:
 		job['agenda']
 	except:
-		# 'shutdown Google Cloud' 174499 cmdline
+		# cmdline jobs don't have an agenda - eg 'shutdown Google Cloud' 174499 cmdline
 		return {}
 	agendas = []
 	for work in job['agenda']:
@@ -38,15 +53,13 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			                   'timecumulative_mins': 0,}
 			continue
 
-		##peaks = []
-		##cpu_max = []
 		highlights = work['resultpackage']['highlights']
 		if highlights:
 			# Extract cpu and memory peak from log highlights for a single frame. Use 'Total Peak'
 			# for memory if job has finished; otherwise just the highest number.
 			# Note that we can only get max cpu once the frame is done
 			peak, cpu = _parse_highlights(job, highlights)
-			# WHAT THE FUCK IS UP W TIMECUM - 167154
+
 			work['summary'] = {'host': work['host'].capitalize(),
 			                   'peak': peak or 0,
 			                   'cpu': cpu or 0}
@@ -61,12 +74,12 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 				work['summary']['timecumulative_mins'] = work['timecumulative'] / 60
 
 			agendas.append({'host': work['host'].capitalize(),#.replace('Rb','rb'),
-						    'name': work['name'],
-						    'id': work['id'],
-						    'peak': peak or 0,
+			                'name': work['name'],
+			                'id': work['id'],
+			                'peak': peak or 0,
 			                'titstotal': titstotal,
-						    'timecumulative': work['timecumulative'],
-						    'cpu': cpu or 0})
+			                'timecumulative': work['timecumulative'],
+			                'cpu': cpu or 0})
 		else:
 			work['summary'] = {'host': work['host'].capitalize(),
 			                   'peak': 0, 'cpu': 0, 'timetotal_mins': 0,
@@ -95,19 +108,19 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	cpus = map(int, cpus)
 
 	result = {
-		'id': job['id'],
-		'name': job['name'],
-		#'frames_total': len(job['agenda']),
-		#'frames_counted': counted,
-		'highest_peak': max(peaks),
-		'lowest_peak':  min(peaks),
-		'average_peak': sum(peaks)/len(peaks),#reduce(lambda x, y: x + y, peaks) / len(peaks),
+	    'id': job['id'],
+	    'name': job['name'],
+	    #'frames_total': len(job['agenda']),
+	    #'frames_counted': counted,
+	    'highest_peak': max(peaks),
+	    'lowest_peak':  min(peaks),
+	    'average_peak': sum(peaks)/len(peaks),#reduce(lambda x, y: x + y, peaks) / len(peaks),
 
-		'highest_cpu_use': max(cpus),
-		'lowest_cpu_use':  min(cpus),
-		'average_cpu_use': sum(cpus)/len(cpus),#reduce(lambda x, y: x + y, cpus) / len(cpus),
-		#'median': numpy.median(memory_per_frame),
-		#'frames': peaks
+	    'highest_cpu_use': max(cpus),
+	    'lowest_cpu_use':  min(cpus),
+	    'average_cpu_use': sum(cpus)/len(cpus),#reduce(lambda x, y: x + y, cpus) / len(cpus),
+	    #'median': numpy.median(memory_per_frame),
+	    #'frames': peaks
 	}
 	table = PrettyTable(['name','host','peak','cpu','time'])
 
@@ -204,6 +217,42 @@ def calculate_host_average(agendas, table=True):
 
 
 
+def main(jobs=None, print_=True, timing=True):
+	"""
+	Collects bunch of info. For example: ::
+
+	   204507 kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja) [15.3/16.3]
+	   kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja) [15.3/16.3]
+
+	   Highest peak: 15327
+	   Lowest peak:  7706
+	   Average peak: 14124
+
+	   Highest cpu use: 96
+	   Lowest cpu use:  29
+	   Average cpu use: 87
+	   +------------+--------+-----+
+	   | host       | frames | avg |
+	   +------------+--------+-----+
+	   | RB11       |      5 |  70 |
+	   | RB14       |      7 |  47 |
+	   | RB19       |      9 |  40 |
+	   | RB23       |      9 |  67 |
+	   | RB25       |      1 |  42 |
+	   | RWS06      |      2 | 732 |
+	   +------------+--------+-----+
+
+	   +------+------------+-------+-----+------+
+	   | name | host       |  peak | cpu | time |
+	   +------+------------+-------+-----+------+
+	   | 2801 | Rb23       | 15230 |  91 |  280 |
+	   | 2802 | Stasjon46  | 14270 |  92 |  244 |
+	   | 2803 | Stasjon92  | 15232 |  90 |  128 |
+	   | 2804 | Stasjon92  | 15244 |  89 |   21 |
+	   | 2805 | Rws06      | 15234 |  90 | 1439 |
+	   +------+------------+-------+-----+------+
+	"""
+
 	def _getjobs(jobs): # Get jobs with Qube api
 		if not isinstance(jobs, (list,tuple)):
 			jobs = [jobs]
@@ -215,16 +264,16 @@ def calculate_host_average(agendas, table=True):
 		##	jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
 		return jobs
 
-def main(jobs=None, print_=True): # Updates the Qube job name with memory requirements
 	import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
 	jobs = _getjobs(jobs) # Get jobs with Qube api
 	result = []
 	for job in jobs:
 		if print_:
 			print '-'*70
-		timing = qube_jobinfo2.calculate_durations(job)
-		info = extract_arnold_info_from_agenda(job)	
-		if not info:	
+		if timing:
+			timing = qube_jobinfo2.calculate_durations(job) # inplace
+		info = extract_arnold_info_from_agenda(job)
+		if not info:
 			continue
 		new_name = ''
 		host_memory = 0
@@ -243,7 +292,7 @@ def main(jobs=None, print_=True): # Updates the Qube job name with memory requir
 			else:
 				memory_str = '[-/%s]' % host_memory
 		elif highest_peak:
-				memory_str = '[%s/-]' % highest_peak
+			memory_str = '[%s/-]' % highest_peak
 		else:
 			memory_str = '[-/-]'
 		info['memory_str'] = memory_str
@@ -266,4 +315,5 @@ if __name__=='__main__':
 	else:
 		running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
 		ids = [x['id'] for x in running_cache]
+		ids = [204507]
 		main(ids)

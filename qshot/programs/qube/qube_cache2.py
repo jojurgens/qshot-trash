@@ -37,20 +37,20 @@ def __get_syncpoint():
 	return qube_highest, cache_highest
 
 def UPDATE(qube_jobs):
-	# Fuck Qube's stupid job table
+	# Create new jobs in cache, then run _do_update_jobs_api
 	tm = time.time()
 	def _fetch_cached_jobs(qube_jobs):
 		ids = [x['id'] for x in qube_jobs]
 		cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
 			                % ','.join(map(str,ids)))
-		cached_jobs = sqh.execute(("SELECT * FROM renderjob WHERE id IN (%s)"
-			                       % ','.join(map(str,ids))))
+		cached_jobs = sqh.execute(cached_jobs_query)
 		cached_jobs = dict((x['id'],x) for x in cached_jobs)
 		return cached_jobs, cached_jobs_query
-		
-	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs)	
+
+	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs)
+
 	# --------------------------------------------------------------------------
-	
+
 	# Create new jobs in cache
 	def insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 		new_jobs = False
@@ -68,13 +68,13 @@ def UPDATE(qube_jobs):
 	new_jobs = insert_new_jobs_in_cache(qube_jobs, cached_jobs)
 	# --------------------------------------------------------------------------
 
-	if new_jobs: 
+	if new_jobs:
 		# Get jobs again - including newly inserted ones (lazy bastard)
 		cached_jobs = sqh.execute(cached_jobs_query)
 		cached_jobs = dict((x['id'],x) for x in cached_jobs)
 
 	for i, qjob in enumerate(qube_jobs):
-		if i > 0 and i % 1000 == 0: 
+		if i > 0 and i % 1000 == 0:
 			# Print every now and then
 			print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
 		# Sync cachedjob data to qubejob
@@ -82,11 +82,11 @@ def UPDATE(qube_jobs):
 		_do_update_jobs_api(qjob, cached_job)
 
 
-	
+
 def sqh_execute(statement):
 	#print '  ',statement
 	sqh.execute(statement)
-	
+
 def setvalue(qjob, cjob, k):
 	old_value, new_value = cjob[k], qjob[k]
 	if k in ['timestart', 'timesubmit', 'timecomplete']:
@@ -103,8 +103,8 @@ def setvalue(qjob, cjob, k):
 def _do_update_jobs_api(qjob, cjob):
 	tm = time.time()
 	if isinstance(qjob, (int, long)):
-		# Usually qjob will be the result from qb.jobinfo already, but in case we\re just passing job ids here
-		qjob = qb.jobinfo(id=qjob, fields=['agenda']) 
+		# Usually qjob will be the result from qb.jobinfo already, but in case we're just passing job ids here
+		qjob = qb.jobinfo(id=qjob, fields=['agenda'])
 		if qjob:
 			qjob = qjob[0]
 		else:
@@ -114,28 +114,29 @@ def _do_update_jobs_api(qjob, cjob):
 ##	for i, job in enumerate(cache_jobs):
 ##		qube_job = qube_jobs.get(job['id']); print qube_job['name'],qube_job['status']
 
-	# Call Qube's _time2datetime function. Converts Qube timestamps to datetime. 
+	# Call Qube's _time2datetime function. Converts Qube timestamps to datetime.
 	timing = qbinfo._time2datetime(qjob)
 	for k in ['timestart', 'timesubmit', 'timecomplete']:
 		setvalue(timing, cjob, k)
 
 	# Update tally columns - running, complete, waiting etc
-	_update_tally(qjob, cjob) 
+	_update_tally(qjob, cjob)
 	setvalue(qjob, cjob, 'status')
 	#print 'update_jobs - Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
 	#return updates
 	#sqh.execute("UPDATE renderjob SET api=2 WHERE id=%i;" % qjob['id'])
 
 def _update_tally(qjob, cjob): # Update tally columns - failed, running, complete, waiting, fucked, killed, pending, blocked
-	tally = dict((k,0) for k in ['failed', 'running', 'complete', 'waiting', 'fucked', 'killed', 'pending', 'blocked'])
+	tally = dict((k,0) for k in ['failed', 'running', 'complete', 'waiting',
+	                             'fucked', 'killed', 'pending', 'blocked'])
 	if 'agenda' in qjob:
-		tally = {'blocked': len([x for x in qjob['agenda'] if x['status'] == 'blocked']), 
-		         'pending': len([x for x in qjob['agenda'] if x['status'] == 'pending']),  
+		tally = {'blocked': len([x for x in qjob['agenda'] if x['status'] == 'blocked']),
+		         'pending': len([x for x in qjob['agenda'] if x['status'] == 'pending']),
 		         'running': len([x for x in qjob['agenda'] if x['status'] == 'running']),
 		         'failed': len([x for x in qjob['agenda'] if x['status'] == 'failed']),
 		         'killed': len([x for x in qjob['agenda'] if x['status'] == 'killed']),
 		         'complete':len([x for x in qjob['agenda'] if x['status'] =='complete']),
-		         'fucked':  len([x for x in qjob['agenda'] if x['status']  in ('killed','failed')]), 
+		         'fucked':  len([x for x in qjob['agenda'] if x['status']  in ('killed','failed')]),
 		         'waiting': len([x for x in qjob['agenda'] if x['status'] in ('blocked','pending')]),}
 
 	if qjob['prototype']=='pyCmdline':
@@ -183,19 +184,19 @@ def _calculate_host_average(agendas, table=True):
 			table.add_row([host, count, int(average/60)])
 
 
-#@qshot.fuckface
+
 def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 	jobids = jobids[:] if jobids else None
 	if not jobids:
 		# Get ids from qb.query for jobs updated last 1 hour (or any other value)
 		tm = time.time()
 		#updatedAfter = dt.datetime(2018, 1, 1)
-		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
+		updatedAfter = dt.datetime.now() - dt.timedelta(hours=hours)
 		try:
 			jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
 		except:
-			# Every now and then, `jobinfo` will fail when attempting to query a job
-			# that hasn't been fully updated in db yet (or at least that's my theory).
+			# Every now and then, `jobinfo` will fail when attempting
+			# to query a job that hasn't been fully updated in db yet.
 			# Wait a little, then try again
 			time.sleep(10)
 			try:
@@ -203,12 +204,12 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 			except:
 				time.sleep(60)
 				jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
-				
+
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
 			   % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		          len(jobids), round(time.time()-tm, 3), updatedAfter))
-	else: 
+	else:
 		raise Exception("jobids")
 
 	# Divide fetched job ids into `chunksize` number of jobs to process at a time
@@ -219,13 +220,13 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
 		tm = time.time()
 		jobs = qb.jobinfo(id=chunk, fields=['agenda'])
-		print('QUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)' 
+		print('QUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
-	
+
 		# Update relevant columns in cache. On any job that is changed, dirty is
 		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
 		UPDATE(jobs)
-	
+
 ##	# Extract Arnold info
 ##	#for chunk in chunks:
 ##	import qshot.programs.qube.arnold_info as arnie
@@ -234,7 +235,7 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 ####                             " AND deleted=0"))
 ####	dirtyjobs = [x['id'] for x in dirtyjobs]
 	arnie.extract_from_arnold_logs()
-##	
+##
 ####	# Read Arnold log data.
 ####	# TODO: Extract from Qube's regex highlights instead
 ####	if update_specific_ids:
@@ -268,7 +269,6 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 ##			print 'qube_cache', datetime.datetime.now()
 ##			print 'Happy FuckMonkey'
 ##			time.sleep(60)
-		
+
 if __name__=='__main__':
 	main()
-	

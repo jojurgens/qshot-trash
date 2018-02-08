@@ -1,6 +1,6 @@
 import datetime as dt
 import qshot
-import qshot.programs.qube.qube_jobinfo3 as jobinfo3
+import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 import qshot.programs.qube.resolve as qresolve
 from qshot.api import find, execute
 import qshot.entities.computer.page.computer_load as computer_load
@@ -10,7 +10,7 @@ def load(**filters):
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
 	if qshot.LOCATION not in ('oslo','grini'):
 		return []
-	running = jobinfo3.get_hosts_agendas()
+	running = qube_jobinfo3.get_hosts_agendas()
 
 	filteredjobs = []
 	for entry in running:
