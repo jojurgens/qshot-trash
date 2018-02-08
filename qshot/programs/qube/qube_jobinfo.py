@@ -16,11 +16,8 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
+import qube_db
+import qb
 ##import qb
 ##import datetime as dt
 ##jobs = qb.jobinfo(filters={'name':'[qvisten] elias: cache q067.0_anim.ma'})
@@ -378,7 +375,7 @@ def calculate_durations(job):
 	# todo: also look at jobagendalist.calcTimeElapsed
 
 	# Convert qube timestamps to datetime, and calculate total CPU time
-	timings = _time2datetime(job)
+	timings = qube_db.time_to_datetime(job)
 	#timings['total'] = timings.pop('timetotal')
 	# Use either Tasks or Subjobs if no tasks
 	if job['todo'] > 0:   # Use Tasks
@@ -550,22 +547,6 @@ def calculate_durations(job):
 	                                'subjobs_count', 'prefix', 't', 'tally_key')]
 
 	return timings
-
-
-
-def _time2datetime(job):
-	'''Converts qube timestamps to datetime. Also calculates total CPU time'''
-	timings = {}
-	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
-	timings['timestart'] = dt.datetime.fromtimestamp(job['timestart'])
-	timings['timecomplete'] = dt.datetime.fromtimestamp(job['timecomplete'])
-	if job['status'] in ('complete', 'failed', 'killed', 'badlogin'):
-		timings['timetotal'] = timings['timecomplete'] - timings['timestart']
-	else:
-		timings['timetotal'] = dt.datetime.now() - timings['timestart']
-	return timings
-
-# import numpy
 
 def get_memory_info(job):
 ##	if 'agenda' not in job:

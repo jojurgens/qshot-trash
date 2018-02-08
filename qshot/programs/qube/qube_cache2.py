@@ -17,7 +17,6 @@ print '-'*100
 import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
-import qshot.programs.qube.qube_jobinfo as qbinfo
 import qshot.programs.qube.arnold_info as arnie
 import qb
 import qb.query
@@ -115,7 +114,7 @@ def _do_update_jobs_api(qjob, cjob):
 ##		qube_job = qube_jobs.get(job['id']); print qube_job['name'],qube_job['status']
 
 	# Call Qube's _time2datetime function. Converts Qube timestamps to datetime.
-	timing = qbinfo._time2datetime(qjob)
+	timing = qdb.time_to_datetime(qjob)
 	for k in ['timestart', 'timesubmit', 'timecomplete']:
 		setvalue(timing, cjob, k)
 

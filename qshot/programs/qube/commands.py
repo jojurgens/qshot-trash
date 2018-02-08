@@ -68,8 +68,9 @@ def search_versions(jobs):
 
 
 def set_task_status(status, jobs):
+
 	for job in jobs:
-		timing = qs_jobinfo._time2datetime(job)
+		timing = qube_db.time_to_datetime(job)
 		projectname, shotname, step = entities_from_jobname(job)
 
 		##print

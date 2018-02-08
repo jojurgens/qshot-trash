@@ -50,6 +50,20 @@ QUBE_STATUS = {
 }
 
 
+def time_to_datetime(job):
+	'''Converts qube timestamps to datetime. Also calculates total CPU time'''
+	# Old version from qube_jobinfo.py - probably implemented elsewher as well
+	# Proably deprecated version in c:\qvisten_pipeline\qshot-dev\qshot\gui\datatypes\qube_render.py
+	timings = {}
+	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
+	timings['timestart'] = dt.datetime.fromtimestamp(job['timestart'])
+	timings['timecomplete'] = dt.datetime.fromtimestamp(job['timecomplete'])
+	if job['status'] in ('complete', 'failed', 'killed', 'badlogin'):
+		timings['timetotal'] = timings['timecomplete'] - timings['timestart']
+	else:
+		timings['timetotal'] = dt.datetime.now() - timings['timestart']
+	return timings
+
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Username and password is the same as for
 	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
