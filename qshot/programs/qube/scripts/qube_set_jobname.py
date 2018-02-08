@@ -18,7 +18,7 @@ import qb
 import qshot
 tm = time.time()
 
-def doSHITBANG(jobids):
+def doSHITBANG(jobids, print_=True):
 	piss = arnold_info.main(jobids, print_=False)
 	for job, info in piss:
 		info['updated'] = 'Updated %s:' % dt.datetime.now().strftime('%B %d, %H:%M:%S')
@@ -34,7 +34,8 @@ def doSHITBANG(jobids):
 
 		if job['name'] != info['new_name']:
 			update['name'] = info['new_name']
-			print job['name'] ,'\n', info['new_name'],'\n'
+			if print_:
+				print job['name'] ,'\n', info['new_name'],'\n'
 			#print 'Set name', job['name']
 
 		if update:
