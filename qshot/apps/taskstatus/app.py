@@ -737,6 +737,8 @@ def _conform_length(projectname, displaydata):
 		if DIS.frames in entry:
 			entry[DIS.framecount_orig] = entry[DIS.frames]
 			entry[DIS.entcount_orig] = entry[DIS.entity_count]
+			entry[DIS.duration_orig] = entry[DIS.duration]
+			entry[DIS.percent_orig] = entry[DIS.percent_frames]
 
 	if not target_frames and not target_shotcount:
 		return
@@ -775,10 +777,11 @@ def _conform_length(projectname, displaydata):
 			sum_statuses[step][DIS.none][DIS.frames] += extra_frames
 
 	# Add number of none-existent shots to NONE summary status
-	for step, shotcount in sum_total_shotcount.items():
-		extra_shots = target_shotcount - shotcount
-		#if extra_frames > 0:
-		sum_statuses[step][DIS.none][DIS.entity_count] += extra_shots
+	if target_shotcount:
+		for step, shotcount in sum_total_shotcount.items():
+			extra_shots = target_shotcount - shotcount
+			#if extra_frames > 0:
+			sum_statuses[step][DIS.none][DIS.entity_count] += extra_shots
 
 	# Add number of none-existent frames to each step's Waiting status
 	for step, framecount in sum_step_framecount.items():
@@ -787,14 +790,16 @@ def _conform_length(projectname, displaydata):
 
 		extra_frames = target_frames - framecount
 		wtg[DIS.frames] += extra_frames
+		wtg[DIS.duration] = time_pretty(wtg[DIS.frames])
 
 	# Add number of none-existent shots to each step's Waiting status
-	for step, shotcount in sum_step_shotcount.items():
-		wtg = all_statuses[step]['wtg']
-		wtg[DIS.entcount_orig] = wtg[DIS.entity_count]
+	if target_shotcount:
+		for step, shotcount in sum_step_shotcount.items():
+			wtg = all_statuses[step]['wtg']
+			wtg[DIS.entcount_orig] = wtg[DIS.entity_count]
 
-		extra_shots = target_shotcount - shotcount
-		wtg[DIS.entity_count] += extra_shots
+			extra_shots = target_shotcount - shotcount
+			wtg[DIS.entity_count] += extra_shots
 
 	# Recaclulate frame percentages
 ##	for step, stepdata in all_statuses.items():
@@ -808,10 +813,12 @@ def _conform_length(projectname, displaydata):
 		for status, statusdata in stepdata.items():
 			if DIS.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
 				percent_frames = round(100 * statusdata[DIS.frames] / target_frames, 1) # int'ing should be optional
-				if percent_frames < 1 and percent_frames > 0:
-					statusdata[DIS.percent_frames] = round(percent_frames, 1)
-				else:
-					statusdata[DIS.percent_frames] = int(percent_frames)
+##				if percent_frames < 1 and percent_frames > 0:
+##					statusdata[DIS.percent_frames] = round(percent_frames, 1)
+##				else:
+##					statusdata[DIS.percent_frames] = int(percent_frames)
+				statusdata[DIS.percent_frames] =  tsconfig._float_to_int(percent_frames)
+				wtg[DIS.duration] = time_pretty(wtg[DIS.frames])
 
 ##				if percent_frames>0:
 ##					if percent_frames != statusdata[DIS.percent_frames]:
@@ -820,12 +827,13 @@ def _conform_length(projectname, displaydata):
 
 	for step, stepdata in sum_statuses.items():
 		none = stepdata['NONE']
-		if DIS.frames in wtg: # all status entries should have complete dict, including PlaceHolders
-			percent_frames = 100 * wtg[DIS.frames] / target_frames # int'ing should be optional
-			if percent_frames < 1:
-				none[DIS.percent_frames] = round(percent_frames, 1)
-			else:
-				none[DIS.percent_frames] = int(percent_frames)
+		if DIS.frames in none: # all status entries should have complete dict, including PlaceHolders
+			percent_frames = 100 * none[DIS.frames] / target_frames # int'ing should be optional
+			#if percent_frames < 1:
+			#	none[DIS.percent_frames] = round(percent_frames, 1)
+			#else:
+			#	none[DIS.percent_frames] = int(percent_frames)
+			none[DIS.percent_frames] = tsconfig._float_to_int(percent_frames)
 
 
 ##			print step, wtg[DIS.percent_frames], '>', percent_frames
