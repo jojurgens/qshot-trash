@@ -2,6 +2,7 @@ import qshot
 from qshot.qt.color import Color2
 from qshot.qgrid.controller import Controller
 import qshot.qgrid.delegates as qgrid_delegates
+import qshot.entities.qgrid as qgrid_cells
 import qshot.entities.task.page.task_columns as task_columns
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as DIS
 
@@ -43,35 +44,53 @@ class StatusGrid(Controller):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
 				def __init__(self):
 					self._columns_config = [
-					    (' ',                     ' ',                'int',      False,    {'hidden': True, 'private': True, 'groupHack': True, 'width':30}),
+					    (' ',                     ' ',                'int',      False,    {'hidden': True, 'private': True,
+					                                                                         'groupHack': True, 'width':30}),
+
 					    (DIS["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
 					    (DIS["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
-					    task_columns.TaskStepColumn3(editable=False,  code=DIS["step"],  nicename='Step'),
+					    task_columns.TaskStepColumn3(editable=False,  code=DIS["step"],   nicename='Step'),
 					    task_columns.TaskStatusColumn(editable=False, code=DIS["status"], nicename='Status'),
-					    (DIS["percent_frames"],  'Percent\nframes',   'int',      False,    { 'delegate': 'ProgressBar'}),
+					    (DIS["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
+					                                                                         'cellClass': qgrid_cells.FloatCell}),
+					    (DIS["percent_orig"],    'Actual Percent\nframes',
+					                                                  'int',      False,    {'delegate': 'ProgressBar',
+					                                                                         'hidden':True,
+					                                                                         'cellClass': qgrid_cells.FloatCell}),
 					    ##('percent_shots',      'Percent\nshots',    'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
 					    (DIS["entity_count"],    'Shots',             'int',      False,    {}),
-					    (DIS["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True, 'yet_another_color_config': Color2((90,90,90))}),
-					    (DIS["frames"],          'Frames',            'int',      False,    {}),
-					    (DIS["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True, 'yet_another_color_config': Color2((90,90,90))}),
+					    (DIS["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True,
+					                                                                         'yet_another_color_config': Color2((90,90,90))}),
+					    (DIS["frames"],          'Frames',            'int',      False,    {'cellClass': qgrid_cells.IntCell}),
+					    (DIS["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True,
+					                                                                         'yet_another_color_config': Color2((90,90,90)),
+					                                                                         'cellClass': qgrid_cells.IntCell}),
 					    (DIS["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
+					    (DIS["duration_orig"],   'Actual\nDuration',  'str',      False,    {'hidden':True,
+					                                                                         'yet_another_color_config': Color2((90,90,90)),
+					                                                                         'align': 'right'}),
 					    (DIS["entity_ids"],      'Shot Ids',          'str',      False,    {'hidden': True}),
 					    ('Sequences',            'Sequences',         'str',      False,    {}),
 					    ('entity_type',          'Entity Type',       'str',      False,    {'hidden': True, 'private': True}),
 					    ]
 
+
 					self.args = {
 				        'gridConfig': {},
 				        'no_grouping': {},
-				        'defaultColumnWidths': {DIS["duration"]: 59,
-				                                DIS["frames"]: 46,
-				                                'Sequences': 257,
-				                                DIS["x21_code"]: 0,
-				                                DIS["entity_count"]: 40,
-				                                DIS["entity_ids"]: 0,
-				                                DIS["entity_type"]: 0,
-				                                DIS["x21_id"]: 0,
+				        'defaultColumnWidths': {DIS["duration"]: 60,
+				                                DIS["duration_orig"]: 60,
+				                                DIS["frames"]: 53,
+				                                DIS["framecount_orig"]: 57,
+					                            'Sequences': 666,
+				                                DIS["x21_code"]: 20,
+				                                DIS["entity_count"]: 50,
+				                                DIS["entcount_orig"]: 40,
+				                                DIS["entity_ids"]: 20,
+				                                DIS["entity_type"]: 20,
+				                                DIS["x21_id"]: 20,
 				                                DIS["percent_frames"]: 75,
+				                                DIS["percent_orig"]: 75,
 				                                DIS["status"]: 90,
 				                                DIS["step"]: 70}}
 					self.do_that_thing()
