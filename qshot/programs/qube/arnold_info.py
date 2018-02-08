@@ -42,6 +42,9 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		##cpu_max = []
 		highlights = work['resultpackage']['highlights']
 		if highlights:
+			# Extract cpu and memory peak from log highlights for a single frame. Use 'Total Peak'
+			# for memory if job has finished; otherwise just the highest number.
+			# Note that we can only get max cpu once the frame is done
 			peak, cpu = _parse_highlights(job, highlights)
 			# WHAT THE FUCK IS UP W TIMECUM - 167154
 			work['summary'] = {'host': work['host'].capitalize(),
@@ -138,8 +141,7 @@ Average cpu use: {average_cpu_use}""".format(**result)
 def _parse_highlights(job, highlights):
 	peaks, cpu_uses = [],[]
 	for line in highlights:
-		# I'm sure i should use a regex for this. But I'm just
-		# too stupid to know how to use regex.
+		# I'm sure i should use a regex for this. If only I knew how
 		if 'total peak' in line and not 'INFO: scanning logs' in line:
 			peak = line.split('total peak')[1].strip()
 			peaks.append(float(peak))
@@ -151,14 +153,24 @@ def _parse_highlights(job, highlights):
 				cpu_uses.append(float(use))
 
 	if not peaks:
-		peaks = [None]
+		# Extract highest number from general print statements
+		# eg '00:14:35 15212MB | 75% done - 1680 rays/pixel'
+		memuse = []
+		for line in highlights:
+			tokens = [x for x in line.split(' ') if x] # regex schmegex
+			if (len(tokens) > 1
+			    and tokens[1].endswith('MB')
+			    and all([x.isdigit() for x in tokens[1][:-2]])):
+				memuse.append(int(tokens[1][:-2]))
+		peaks = [sorted(memuse)[-1]]
+
 	if not cpu_uses:
 		cpu_uses = [None]
 
-	if len(peaks) > 1:
-		print 'TOO PEASKY: %s/%s' % (job['id'],job['name'])
+	if len(peaks) > 1: # huh - did this ever happen?
+		raise RuntimeError('TOO PEAKY: %s/%s' % (job['id'],job['name']))
 	if len(cpu_uses) > 2:
-		print 'TOO USEY: %s/%s' % (job['id'],job['name'])
+		raise RuntimeError('TOO USEY: %s/%s' % (job['id'],job['name']))
 	return peaks[0], cpu_uses[-1]
 
 
