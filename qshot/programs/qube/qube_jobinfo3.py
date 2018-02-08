@@ -516,22 +516,6 @@ def get_running_agendas(jobs=None):
 
 def filter_jobs_by_agenda(agendas):
 	"""skdjskdj"""
-
-
-def get_jobtype(x):
-	if 'preview' in x:
-		return 'preview'
-	elif 'still' in x:
-		return 'preview'
-	elif 'main' in x:
-		return 'main'
-	elif 'still' in x:
-		return 'still'
-	elif 'custom' in x:
-		x = x.split(' - custom_')[1]
-		return x.split(' v0')[0]
-	else:
-		return 'other'
 ##for j in qubejobs:
 ##	if 'kutoppen' in j['name'] and 'arnold' in j['name']:
 ##		print get_jobtype(j['name']), '   ',j['name']

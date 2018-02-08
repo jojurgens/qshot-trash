@@ -80,6 +80,23 @@ def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 	#	#return None, None, None, None
 	return projectname, shotname, step, rtype
 
+
+def get_jobtype(x):
+	if 'preview' in x:
+		return 'preview'
+	elif 'still' in x:
+		return 'preview'
+	elif 'main' in x:
+		return 'main'
+	elif 'still' in x:
+		return 'still'
+	elif 'custom' in x:
+		x = x.split(' - custom_')[1]
+		return x.split(' v0')[0]
+	else:
+		return 'other'
+
+
 def _test_entities_from_jobname():
 	testdata = [
 		('elias: q001.0_s001.0 - still v002 (arnold, Borja)',	                  ('elias', 'q001.0_s001.0', 'light', 'arnold_still')),
