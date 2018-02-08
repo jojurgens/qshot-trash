@@ -152,7 +152,7 @@ def calculate_durations(job):
 
 	if job[tally_key]['complete'] > 0:
 		for ag in job['agenda']:
-			if ag['status'] != 'complete':
+			if ag['status'] == 'complete':
 				#print ag['name'], dt.timedelta(seconds = ag['timecumulative'])
 				##if (ag['timecomplete'] - ag['timestart']) !=  ag['timecumulative']:
 				##	raise Exception('wat da fook')
