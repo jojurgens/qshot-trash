@@ -4,8 +4,11 @@ DATA = [{'status': 'wtg', 'percent_orig': 20.529793906810035, 'code': '000', 'en
 # https://plot.ly/python/delete-plots/
 
 import sys
+import datetime as dt
 import pandas as pd
 import numpy as np
+NOW = dt.datetime.now().strftime('%B %m, %H:%M')
+
 from qshot.config_tasks import STATUSES, STEPS3
 STEPS = STEPS3.Shot
 statuses = 'wtg rdy ip rej tchk tfix pend run apr wish fin rev view omt'.split(' ')
@@ -41,7 +44,7 @@ def make_stacked_barchart(title, key, statuses, steps):
                            y=[piv[key][code][x] for x in steps],
                            name=name))
 
-    layout = go.Layout(barmode='stack', title=title)
+    layout = go.Layout(barmode='stack', hovermode='closest', title=title)
     fig = go.Figure(data=data, layout=layout)
     return fig
 
@@ -54,7 +57,7 @@ def make_dash_barchart(title, key, statuses, steps):
                            y=[piv[key][code][x] for x in steps],
                            name=name))
 
-    layout = go.Layout(barmode='stack', title=title)
+    layout = go.Layout(barmode='stack', hovermode='closest', title=title)
     #fig = go.Figure(data=data, layout=layout)
     graph = dcc.Graph(id=title, figure = {'data': data, 'layout': layout,})
     return graph
@@ -69,24 +72,12 @@ app = dash.Dash()
 
 
 app.layout = html.Div(children=[
-    html.H1(children='Hello Dash'),
+    html.H1(children='Task Status'),
 
     html.Div(children='''
-        Dash: A web application framework for Python.
-    '''),
+        Last Updated {date}
+    '''.format(date=NOW)),
 
-    dcc.Graph(
-        id='example-graph',
-        figure={
-            'data': [
-                {'x': [1, 2, 3], 'y': [4, 1, 2], 'type': 'bar', 'name': 'SF'},
-                {'x': [1, 2, 3], 'y': [2, 4, 5], 'type': 'bar', 'name': u'Montreal'},
-            ],
-            'layout': {
-                'title': 'Dash Data Visualization'
-            }
-        }
-    ),
     make_dash_barchart('Shot Count Summary', 'count', ('NONE', 'WORK', 'DONE'), steps),
     make_dash_barchart('Frame Count Summary', 'frames', ('NONE', 'WORK', 'DONE'), steps),
     make_dash_barchart('Shot Count by Status', 'count', statuses, steps),
@@ -94,4 +85,6 @@ app.layout = html.Div(children=[
 ])
 
 if __name__ == '__main__':
+    print 'Running on http://localhost:8050/'
     app.run_server(debug=True)
+

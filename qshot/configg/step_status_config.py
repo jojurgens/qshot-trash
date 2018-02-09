@@ -193,9 +193,10 @@ CONFIG = _(
 
                             'focus', 'sim',
                             # sm specific
-                            'breakdown','xsheet','shoot', 'denoise',
+                            'breakdown', 'xsheet','shoot', 'denoise',
                             # light/render/comp
-                            'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
+                            'preview', 'light','render', 'fx', CLEAN, VFX, 'slap','comp',
+                            ),
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)
             )

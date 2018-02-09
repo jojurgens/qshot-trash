@@ -881,6 +881,8 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 class HelpPage(QtGui.QWidget):
 	project = None
+	_url = 'https://webix.com/widget/charts/'
+	_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
 	_url = 'file:///%s/docs/index.html' % qshot.ROOT_PACKAGE
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
