@@ -214,12 +214,8 @@ def submit_from_nuke(nukefile = '',
 		raise Exception("This file hasn't been saved")
 
 	nuke_exe = get_nuke_version(vray)
+	name  = get_jobname(name, nukefile, heavy=heavy, vray=vray)
 
-	name  = get_jobname(name, nukefile)
-	if vray:
-		name = name.replace('(nuke','(nuke/vray')
-
-	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
 	if framerange[0]==framerange[1]:
 		framerange_str = framerange[0]
@@ -237,17 +233,14 @@ def submit_from_nuke(nukefile = '',
 	import qshot
 	env = {'NUKE_PATH': os.getenv('NUKE_PATH'),
 	       'FOUNDRY_LICENSE': NUKECONF.foundry_license,
-	       'jobtype': jobtype,
-	       'show_submit_gui': show_submit_gui,
-	       'qshot_version': qshot.__detailed_version__,
-	       'submit_version': '3',
+	       #'jobtype': 'nuke',
 	       'hello': 'dk9dfjdfoeu'}
-	env.update(get_meta(submitted_from, UNITTEST))
 
 	if vray:
 		env.update({'Path': 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;%Path%',
 		            'VRAY_FOR_NUKE10_PLUGINS_x64': os.getenv('VRAY_FOR_NUKE10_PLUGINS_x64',''),
-		            'VRAY_AUTH_CLIENT_FILE_PATH':  os.getenv('VRAY_AUTH_CLIENT_FILE_PATH','')})
+		            'VRAY_AUTH_CLIENT_FILE_PATH':  os.getenv('VRAY_AUTH_CLIENT_FILE_PATH',''),
+		            'hello': '0w3id9eu99u'})
 
 	logfile = nukefile.replace('.nk','.log')
 	license = '-ix' if gui_license else '-x'
@@ -255,14 +248,13 @@ def submit_from_nuke(nukefile = '',
 	           '-t ',                    # terminal only (no gui); if <script> is a .py file it will be executed
 	           '{license} "{nukefile}"', # execute the script (rather than edit it)
 	           '--X "{nukefile}"',
-	           '--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
+	           #'--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
 	cmdline = '  '.join(cmdline).format(**locals())
 
 	qube_args = {
-	    'env':          env,
 	    'name':         name,
-
+	    'env':          env,
 	    'cpus':         NUKECONF.cpus,
 	    'max_cpus':     NUKECONF.max_cpus,
 	    'prototype':    NUKECONF.prototype,
@@ -294,10 +286,10 @@ def submit_from_nuke(nukefile = '',
 	        ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 	    }
 	}
+	qube_args['package'].update(get_meta(nukefile, submitted_from, NUKECONF, UNITTEST))
 	for k, v in qube_args['package'].items():
 		if v is None:
 			qube_args['package'].pop(k)
-
 
 	if gui_license:
 		qube_args['name'] += ' gui_license'
@@ -332,10 +324,7 @@ def submit_from_nuke(nukefile = '',
 		# Stupid Qube doesnt support unicode, and `show_submit_gui` submits can
 		# only take str, so standardize to that.
 		if v in (None, ''):
-			if k =='submitted_from':
-				env.pop('submitted_from')
-			else:
-				raise ValueError("env.%s: environment values can't be empty" % k)
+			raise ValueError("env.%s: environment values can't be empty" % k)
 		elif isinstance(v, (unicode,int,float)):
 			qube_args['env'][k] = str(v)
 		elif isinstance(v, bool):
@@ -522,12 +511,18 @@ def get_writeNodes(selected_only=False):
 		return
 	return allEnabledWrites
 
-def get_jobname(name, nukefile, projectname=''): # hackety hop
+
+def get_jobname(name, nukefile, projectname='', heavy=False, vray=False):
 	if not name:
 		name = Path(nukefile).stem
 	if not projectname:
 		projectname = resolve_path.resolve_path('project', nukefile)
-	return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
+	if vray:
+		return '%s: %s (nuke/vray, %s)' % (projectname, name,USERNAME)
+	elif heavy:
+		return '%s: %s (nuke, %s) - Heavy' % (projectname, name,USERNAME)
+	else:
+		return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
 
 
 def get_framerange(start=None, end=None, UNITTEST=False):
@@ -544,19 +539,25 @@ def get_framerange(start=None, end=None, UNITTEST=False):
 	raise Exception('get_framerange')
 
 
-def get_meta(submitted_from, UNITTEST=False):
+def get_meta(nukefile, submitted_from, NUKECONF, UNITTEST=False):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 	writenodes = nuke.allNodes('Write')
 	write_path = writenodes and writenodes[0]['file'].value() or 'unknown'
 
 	meta = {
-	    'submitted_from': submitted_from,
-	    'hostname': socket.gethostname(),
-	    'qrender': qrender.__package_name__,
-	    'qshot': 'qshot %s' % qshot.__detailed_version__,
-	    'output': write_path
+	    '# qshot_version': qshot.__detailed_version__,
+	    '# submitted_with': __file__,
+	    '# fuckdaddy': 'PoopPimper',
+	    '# render_settings': rset.__file__,
+	    '# render config class': NUKECONF.__class__.__name__,
+	    '# submitted_from': submitted_from,
+	    '# hostname': socket.gethostname(),
+	    '# SOURCE': write_path,
+	    '# OUTPUT': write_path
 	}
+	#'qrender': qrender.__package_name__,
+	#'qshot': 'qshot %s' % qshot.__detailed_version__,
 	return meta
 
 
