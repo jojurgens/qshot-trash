@@ -146,8 +146,6 @@ except:
 	sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0\studio')
 	import render_settings as rset
 reload(rset)
-NUKECONF = rset.Nuke()
-VRAYCONF = rset.NukeVray()
 
 import qshot
 import qconfig
@@ -183,11 +181,19 @@ def submit_from_nuke(nukefile = '',
                      gui_license = False,
                      UNITTEST = False,
                      vray = False,
+                     heavy = False,
                      **swallow):
 	debug('submitNuke_render (%s)' % __file__)
 	debug(str(locals()))
 	print __file__
 	print ('submitNuke_render(**%s)' % locals())
+
+	if vray:
+		NUKECONF = rset.NukeVray()
+	elif heavy:
+		NUKECONF = rset.NukeHeavy()
+	else:
+		NUKECONF = rset.Nuke()
 
 	if not assert_proxy_off():
 		return
@@ -257,6 +263,8 @@ def submit_from_nuke(nukefile = '',
 	    'hostorder':    NUKECONF.hostorder,
 	    'priority':     NUKECONF.priority,
 	    'groups':       NUKECONF.groups,
+	    'hosts':        NUKECONF.hosts,
+	    'omithosts':    NUKECONF.omit_hosts,
 	    'reservations': NUKECONF.reservations,
 	    'notes':       'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 	    'retrysubjob':  NUKECONF.retrysubjob,
@@ -267,8 +275,8 @@ def submit_from_nuke(nukefile = '',
 	    'package' : {
 	        'executable':     nuke_exe,
 	        'cmdline':        cmdline,
-	        'useAllCores ':   1,
-	        'simpleCmdType':  'Nuke (cmdline)',
+	        'useAllCores ':   NUKECONF.useAllCores,
+	        'simpleCmdType':  NUKECONF.simpleCmdType,
 	        'script':         nukefile,
 	        'rangeChunkSize': NUKECONF.rangeChunkSize,
 	        'rangeExecution': NUKECONF.rangeExecution,
@@ -282,24 +290,24 @@ def submit_from_nuke(nukefile = '',
 
 	if gui_license:
 		qube_args['name'] += ' gui_license'
-		qube_args['prototype'] = 'pyCmdrange'
+		qube_args['prototype'] = NUKECONF.gui_prototype
 		del(qube_args['package']['simpleCmdType'])
 
-	if vray:
-		qube_args.update({
-		    'reservations': VRAYCONF.reservations,
-		    'groups': VRAYCONF.groups,
-		    'priority': VRAYCONF.priority,
-		    'hosts':  VRAYCONF.hosts,
-		    'omithosts': VRAYCONF.omit_hosts
-		})
-		qube_args['package']['rangeChunkSize'] = VRAYCONF.rangeChunkSize
+##	if vray:
+##		qube_args.update({
+##		    'reservations': VRAYCONF.reservations,
+##		    'groups': VRAYCONF.groups,
+##		    'priority': VRAYCONF.priority,
+##		    'hosts':  VRAYCONF.hosts,
+##		    'omithosts': VRAYCONF.omit_hosts
+##		})
+##		qube_args['package']['rangeChunkSize'] = VRAYCONF.rangeChunkSize
 
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
 
 	if 'solan3' in nukefile:
-		qube_args['agenda_preflights'] = r'G:\solan3\asset\Vfx\grain_plate\copyToProjectsLocal.bat'
+		qube_args['agenda_preflights'] = NUKECONF.solan3_agenda_preflights
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
@@ -390,6 +398,7 @@ def assert_proxy_off():
 			nuke.message('Stubborn, eh? Nothing submitted.')
 			return False
 	return True
+
 
 
 def has_local_paths():
