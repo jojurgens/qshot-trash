@@ -24,7 +24,7 @@ from qshot import Path
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
-from qshot.apps.taskstatus.config import _DISPLAYCOLUMNS as DIS
+from qshot.apps.taskstatus.config import _DISPLAYCOLUMNS as COL
 
 if qshot.ROOT_EXTERNAL not in sys.path:
 	sys.path.append(qshot.ROOT_EXTERNAL)
@@ -62,7 +62,7 @@ class StatusApp(_qshot_core.Application):
 		self.stopwatch = stopwatch.FakeWatch()
 
 	def load(self, projectname, conform_length=False, get_snapshots=True, stopwatch=True):
-		C = DIS.app_load
+		C = COL.app_load
 		if stopwatch:
 			import stopwatch
 			self.stopwatch = stopwatch.StopWatch()
@@ -330,18 +330,18 @@ class Reader(object):
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 				# this is just a cheap hack to ensure correct sorting, since Qshot is
 				# stupid and always defaults to sorting by the code value
-				DIS.x21_id:         i,
-				DIS.x21_code:       '%03d' % i,
-				DIS.step:           row['_STEP'],
-				DIS.status:         row['_STATUS'],
-				DIS.entity_type:    self._entity_type,
+				COL.x21_id:         i,
+				COL.x21_code:       '%03d' % i,
+				COL.step:           row['_STEP'],
+				COL.status:         row['_STATUS'],
+				COL.entity_type:    self._entity_type,
 			}
 			if not row.get('_PLACEHOLDER'):
 				row_data.update({
-					DIS.entity_count:     row['status_entity_count'],
-					DIS.entity_ids:       row['status_entity_ids'],
+					COL.entity_count:     row['status_entity_count'],
+					COL.entity_ids:       row['status_entity_ids'],
 					##'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
-					DIS.percent_frames: tsconfig._float_to_int(row['status_percent_frames']),
+					COL.percent_frames: tsconfig._float_to_int(row['status_percent_frames']),
 					'bid_days':       round(row['status_bid_days'],1),
 					'days_adjust':    round(row['status_days_adjust'],1),
 					'worked':         round(row['status_worked'],1),
@@ -349,8 +349,8 @@ class Reader(object):
 
 				if self._entity_type=='Shot':
 					row_data.update({
-						DIS.frames:    row['status_frames'],
-						DIS.duration:  time_pretty(row['status_frames']),
+						COL.frames:    row['status_frames'],
+						COL.duration:  time_pretty(row['status_frames']),
 						'Sequences': ','.join(row['status_seqnames_short'])})
 				else:
 					raise NotImplementedError('Asset')
@@ -637,7 +637,7 @@ class Weeks(object):
 				done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
 				entry = {'weeknum': week['weeknum'],
 				         'date': week['date'],
-				         DIS.w_step: step, 'entity_type': 'Shot',
+				         COL.w_step: step, 'entity_type': 'Shot',
 					     'done_percent': 0, 'done_shotcount': 0,
 					     'work_percent': 0, 'work_shotcount': 0,
 					     'change_percent': 0, 'change_frames': 0,
@@ -712,7 +712,7 @@ class PlaceHolderRow(qshot.sdict):
 		                 '_STATUS': statuscode,
 		                 '_STEP': stepcode,
 		                 '_PLACEHOLDER': True,
-		                 DIS.entity_count: [],
+		                 COL.entity_count: [],
 		                 'entity_type': entity_type}
 
 	def __repr__(self):
@@ -731,12 +731,14 @@ def _conform_length(projectname, displaydata):
 	for now."""
 	target_frames = tsconfig.TOTAL_FRAMES.get(projectname)
 	target_shotcount  = tsconfig.TOTAL_SHOTS.get(projectname)
-	STEP, STATUS = DIS.step, DIS.status
+	STEP, STATUS = COL.step, COL.status
 
 	for entry in displaydata:
-		if DIS.frames in entry:
-			entry[DIS.framecount_orig] = entry[DIS.frames]
-			entry[DIS.entcount_orig] = entry[DIS.entity_count]
+		if COL.frames in entry:
+			entry[COL.framecount_orig] = entry[COL.frames]
+			entry[COL.entcount_orig] = entry[COL.entity_count]
+			entry[COL.duration_orig] = entry[COL.duration]
+			entry[COL.percent_orig] = entry[COL.percent_frames]
 
 	if not target_frames and not target_shotcount:
 		return
@@ -744,7 +746,7 @@ def _conform_length(projectname, displaydata):
 	sum_statuses = dict((x[STEP], {}) for x in displaydata)
 
 	for x in displaydata:
-		if x[STATUS] in DIS.summary_status_names:
+		if x[STATUS] in COL.summary_status_names:
 			sum_statuses[x[STEP]][x[STATUS]] = x
 		else:
 			all_statuses[x[STEP]][x[STATUS]] = x
@@ -753,18 +755,18 @@ def _conform_length(projectname, displaydata):
      sum_total_framecount, sum_total_shotcount) = {},{},{},{}
 
 	for step in all_statuses.keys():
-##		for k in DIS.summary_status_names:
-##			sum_statuses[step][k][DIS.framecount_orig] = sum_statuses[step][k][DIS.frames]
-##			sum_statuses[step][k][DIS.entcount_orig]   = sum_statuses[step][k][DIS.entity_count]
+##		for k in COL.summary_status_names:
+##			sum_statuses[step][k][COL.framecount_orig] = sum_statuses[step][k][COL.frames]
+##			sum_statuses[step][k][COL.entcount_orig]   = sum_statuses[step][k][COL.entity_count]
 
-		sum_step_framecount[step] = sum([x.get(DIS.frames, 0)
+		sum_step_framecount[step] = sum([x.get(COL.frames, 0)
 	                                     for x in all_statuses[step].values()])
-		sum_step_shotcount[step] = sum([len(x.get(DIS.entity_ids,[]))
+		sum_step_shotcount[step] = sum([len(x.get(COL.entity_ids,[]))
 	                                    for x in all_statuses[step].values()])
 
-		sum_total_framecount[step] = sum([x.get(DIS.frames, 0)
+		sum_total_framecount[step] = sum([x.get(COL.frames, 0)
 	                                      for x in sum_statuses[step].values()])
-		sum_total_shotcount[step] = sum([len(x.get(DIS.entity_ids, []))
+		sum_total_shotcount[step] = sum([len(x.get(COL.entity_ids, []))
 	                                     for x in sum_statuses[step].values()])
 
 
@@ -772,74 +774,80 @@ def _conform_length(projectname, displaydata):
 	for step, framecount in sum_total_framecount.items():
 		extra_frames = target_frames - framecount
 		if extra_frames > 0:
-			sum_statuses[step][DIS.none][DIS.frames] += extra_frames
+			sum_statuses[step][COL.none][COL.frames] += extra_frames
 
 	# Add number of none-existent shots to NONE summary status
-	for step, shotcount in sum_total_shotcount.items():
-		extra_shots = target_shotcount - shotcount
-		#if extra_frames > 0:
-		sum_statuses[step][DIS.none][DIS.entity_count] += extra_shots
+	if target_shotcount:
+		for step, shotcount in sum_total_shotcount.items():
+			extra_shots = target_shotcount - shotcount
+			#if extra_frames > 0:
+			sum_statuses[step][COL.none][COL.entity_count] += extra_shots
 
 	# Add number of none-existent frames to each step's Waiting status
 	for step, framecount in sum_step_framecount.items():
 		wtg = all_statuses[step]['wtg']
-##		wtg[DIS.framecount_orig] = wtg[DIS.frames]
+##		wtg[COL.framecount_orig] = wtg[COL.frames]
 
 		extra_frames = target_frames - framecount
-		wtg[DIS.frames] += extra_frames
+		wtg[COL.frames] += extra_frames
+		wtg[COL.duration] = time_pretty(wtg[COL.frames])
 
 	# Add number of none-existent shots to each step's Waiting status
-	for step, shotcount in sum_step_shotcount.items():
-		wtg = all_statuses[step]['wtg']
-		wtg[DIS.entcount_orig] = wtg[DIS.entity_count]
+	if target_shotcount:
+		for step, shotcount in sum_step_shotcount.items():
+			wtg = all_statuses[step]['wtg']
+			wtg[COL.entcount_orig] = wtg[COL.entity_count]
 
-		extra_shots = target_shotcount - shotcount
-		wtg[DIS.entity_count] += extra_shots
+			extra_shots = target_shotcount - shotcount
+			wtg[COL.entity_count] += extra_shots
 
 	# Recaclulate frame percentages
 ##	for step, stepdata in all_statuses.items():
 ##		wtg = stepdata['wtg']
-##		if DIS.frames in wtg: # all status entries should have complete dict, including PlaceHolders
-##			percent_frames = int(100 * wtg[DIS.frames] / target_frames) # int'ing should be optional
-##			wtg[DIS.percent_frames] = percent_frames
+##		if COL.frames in wtg: # all status entries should have complete dict, including PlaceHolders
+##			percent_frames = int(100 * wtg[COL.frames] / target_frames) # int'ing should be optional
+##			wtg[COL.percent_frames] = percent_frames
 
 
 	for step, stepdata in all_statuses.items():
 		for status, statusdata in stepdata.items():
-			if DIS.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
-				percent_frames = round(100 * statusdata[DIS.frames] / target_frames, 1) # int'ing should be optional
-				if percent_frames < 1 and percent_frames > 0:
-					statusdata[DIS.percent_frames] = round(percent_frames, 1)
-				else:
-					statusdata[DIS.percent_frames] = int(percent_frames)
+			if COL.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
+				percent_frames = round(100 * statusdata[COL.frames] / target_frames, 1) # int'ing should be optional
+##				if percent_frames < 1 and percent_frames > 0:
+##					statusdata[COL.percent_frames] = round(percent_frames, 1)
+##				else:
+##					statusdata[COL.percent_frames] = int(percent_frames)
+				statusdata[COL.percent_frames] =  tsconfig._float_to_int(percent_frames)
+				wtg[COL.duration] = time_pretty(wtg[COL.frames])
 
 ##				if percent_frames>0:
-##					if percent_frames != statusdata[DIS.percent_frames]:
-##						print step, status,  statusdata[DIS.percent_frames], '>', percent_frames
+##					if percent_frames != statusdata[COL.percent_frames]:
+##						print step, status,  statusdata[COL.percent_frames], '>', percent_frames
 
 
 	for step, stepdata in sum_statuses.items():
 		none = stepdata['NONE']
-		if DIS.frames in wtg: # all status entries should have complete dict, including PlaceHolders
-			percent_frames = 100 * wtg[DIS.frames] / target_frames # int'ing should be optional
-			if percent_frames < 1:
-				none[DIS.percent_frames] = round(percent_frames, 1)
-			else:
-				none[DIS.percent_frames] = int(percent_frames)
+		if COL.frames in none: # all status entries should have complete dict, including PlaceHolders
+			percent_frames = 100 * none[COL.frames] / target_frames # int'ing should be optional
+			#if percent_frames < 1:
+			#	none[COL.percent_frames] = round(percent_frames, 1)
+			#else:
+			#	none[COL.percent_frames] = int(percent_frames)
+			none[COL.percent_frames] = tsconfig._float_to_int(percent_frames)
 
 
-##			print step, wtg[DIS.percent_frames], '>', percent_frames
+##			print step, wtg[COL.percent_frames], '>', percent_frames
 ##		else:
 ##			print step,'wtg: no frames'
 
 
 ##	for step, stepdata in all_statuses.items():
 ##		for status, statusdata in stepdata.items():
-##			if DIS.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
-##				percent_frames = int(100 * statusdata[DIS.frames] / target_frames) # int'ing should be optional
+##			if COL.percent_frames in statusdata: # all status entries should have complete dict, including PlaceHolders
+##				percent_frames = int(100 * statusdata[COL.frames] / target_frames) # int'ing should be optional
 ##				if percent_frames>0:
-##					if percent_frames != statusdata[DIS.percent_frames]:
-##						print step, status,  statusdata[DIS.percent_frames], '>', percent_frames
+##					if percent_frames != statusdata[COL.percent_frames]:
+##						print step, status,  statusdata[COL.percent_frames], '>', percent_frames
 
 
 if __name__=='__main__':
@@ -848,9 +856,12 @@ if __name__=='__main__':
 	_result = _app.load('kutoppen', conform_length=True, get_snapshots=False, stopwatch=False)
 
 
-	C = DIS.app_load
+	C = COL.app_load
 	displaydata, weeks, sourcedata, flatdata \
 		    = [_result[x] for x in [C.displaydata, C.weeks, C.sourcedata, C.flatdata]]
+
+	[x.pop('Shot Ids') for x in displaydata]
+
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])
 	print stopwatch.format_report(_app.stopwatch.get_last_aggregated_report())
