@@ -106,7 +106,7 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
                                 The path X:/path/file.nk will be mapped to B:/file.nk
                                 The path Y:/bar/something.nk0
 """
-
+# s:\pipeline\qscripts\qscripts_current\qscripts\apps\nuke3\qube_menu.py
 # import qshot.programs.nuke.submit_qube as sub
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 
@@ -154,6 +154,12 @@ import qrender.config2 as qrender_config2
 from qshot import Path
 import qrender.submit.shared as shared
 import qshot.projectpaths.resolve_path as resolve_path
+
+IGNORE_MISSING_WRITENODES = True
+NO_WRITENODES_WARNING = (
+    "No enabled Write nodes found. That's probably okay if you're submitting from "
+    "Nuke Assist AND the output folder already exists. Otherwise you might wanna "
+    "take a look at your comp before submitting.")
 
 #import qshot.loggers as loggers
 #debug = loggers.register_logger('apps.nuke.menus.qube_menu').debug
@@ -282,11 +288,16 @@ def submit_from_nuke(nukefile = '',
 	        'rangeExecution': NUKECONF.rangeExecution,
 	        'range':          framerange_str,
 	        'executeNodes':   writeNodes_str,
+	        '-m':             NUKECONF.m,
 	        ##'regex_errors': qrender_config2.get_regex_errors('nuke'),
 	        ##'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
 	        ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 	    }
 	}
+	for k, v in qube_args['package'].items():
+		if v is None:
+			qube_args['package'].pop(k)
+
 
 	if gui_license:
 		qube_args['name'] += ' gui_license'
@@ -321,7 +332,10 @@ def submit_from_nuke(nukefile = '',
 		# Stupid Qube doesnt support unicode, and `show_submit_gui` submits can
 		# only take str, so standardize to that.
 		if v in (None, ''):
-			raise ValueError("env.%s: environment values can't be empty" % k)
+			if k =='submitted_from':
+				env.pop('submitted_from')
+			else:
+				raise ValueError("env.%s: environment values can't be empty" % k)
 		elif isinstance(v, (unicode,int,float)):
 			qube_args['env'][k] = str(v)
 		elif isinstance(v, bool):
@@ -335,7 +349,7 @@ def submit_from_nuke(nukefile = '',
 	print 'Command:\n',cmdline
 	print '-'*80
 
-	if not UNITTEST:
+	if not UNITTEST and writenodes:
 		writepaths = [n['file'].value() for n in writenodes]
 		for w in writepaths:
 			print 'mkdir', Path(w).parent.mkdir()
@@ -436,7 +450,9 @@ def has_local_paths():
 		return local_nodes_warning(local_nodes)
 
 	if not wrnodes:
-		return message("No enabled Write nodes found")
+		if not IGNORE_MISSING_WRITENODES:
+			return False # Maybe NukeAssist
+
 	if wrlocal_nodes:
 		return local_nodes_warning(wrlocal_nodes)
 	if wrempty_nodes:
@@ -476,9 +492,12 @@ def has_sapphire():
 
 def get_writeNodes(selected_only=False):
 	if not nuke.allNodes('Write'):
-		#
-		nuke.message('No Write nodes found')
+		if IGNORE_MISSING_WRITENODES:
+			nuke.message(NO_WRITENODES_WARNING)
+		else:
+			nuke.message('No Write nodes found')
 		return
+
 	if selected_only:
 		writenodes = nuke.selectedNodes('Write')
 		disabled = [n.name() for n in writenodes if n['disable'].value()]
@@ -486,9 +505,8 @@ def get_writeNodes(selected_only=False):
 			nuke.message('%s %s disabled. Please fix.' \
 			             % (', '.join(disabled),
 			                ['is','are'][len(disabled)>1]))
-		return
-
-		if not writenodes:
+			return
+		elif not writenodes:
 			nuke.message('No Write nodes selected')
 			return
 		return writenodes
@@ -497,7 +515,10 @@ def get_writeNodes(selected_only=False):
 	                     if not n['disable'].value()]
 
 	if not allEnabledWrites:
-		nuke.message('No enabled Write nodes found')
+		if IGNORE_MISSING_WRITENODES:
+			nuke.message(NO_WRITENODES_WARNING)
+		else:
+			nuke.message('No enabled Write nodes found')
 		return
 	return allEnabledWrites
 
