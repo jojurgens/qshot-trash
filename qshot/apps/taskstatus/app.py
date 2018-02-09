@@ -859,6 +859,9 @@ if __name__=='__main__':
 	C = COL.app_load
 	displaydata, weeks, sourcedata, flatdata \
 		    = [_result[x] for x in [C.displaydata, C.weeks, C.sourcedata, C.flatdata]]
+
+	[x.pop('Shot Ids') for x in displaydata]
+
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])
 	print stopwatch.format_report(_app.stopwatch.get_last_aggregated_report())
