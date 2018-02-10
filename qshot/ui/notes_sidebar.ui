@@ -860,7 +860,7 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
-    <widget class="ClearableLineEdit" name="f_subject">
+    <widget class="FunkyLineEdit" name="f_subject">
      <property name="toolTip">
       <string>Subject/Content</string>
      </property>
@@ -873,7 +873,7 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
-    <widget class="ClearableLineEdit" name="f_author">
+    <widget class="FunkyLineEdit" name="f_author">
      <property name="toolTip">
       <string>Author</string>
      </property>
@@ -886,7 +886,7 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
-    <widget class="ClearableLineEdit" name="f_project">
+    <widget class="FunkyLineEdit" name="f_project">
      <property name="toolTip">
       <string>Project</string>
      </property>
@@ -899,7 +899,7 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
-    <widget class="ClearableLineEdit" name="f_link_code">
+    <widget class="FunkyLineEdit" name="f_link_code">
      <property name="toolTip">
       <string>Linked Entity (Shot/Asset)</string>
      </property>
@@ -912,7 +912,7 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
-    <widget class="ClearableLineEdit" name="f_step">
+    <widget class="FunkyLineEdit" name="f_step">
      <property name="toolTip">
       <string>Step</string>
      </property>
@@ -941,9 +941,9 @@ QPushButton::checked {
  </widget>
  <customwidgets>
   <customwidget>
-   <class>ClearableLineEdit</class>
+   <class>FunkyLineEdit</class>
    <extends>QLineEdit</extends>
-   <header location="global">qshot.qt.widgets.lineEdit</header>
+   <header location="global">qshot.qt.widgets.lineEdit2</header>
   </customwidget>
  </customwidgets>
 

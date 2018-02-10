@@ -47,7 +47,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 			raise TypeError('delay must be a number')
 
 		self._signalProxy_textEdited = \
-	        SignalProxy(self.textEdited, delay=delay,
+	        SignalProxy(self.textChanged, delay=delay,
 		                slot=self.onTextEditedDelayed)
 
 	def setMinimumEmitLength(self, value):
@@ -81,7 +81,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		if len(text) < self._minimumEmitLength and all([x.isdigit() for x in text])\
 		   or len(text) >= self._minimumEmitLength:
 			self.updateClearButton(text)
-			self.textEditedUndelayed.emit(text)
+			self.textEditedDelayed.emit(text)
 
 	def clear(self, blockSignals=False):
 		currentText = self.text()
@@ -97,20 +97,24 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		# not used by the focus-change mechanisms.
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
 		if event.type() == QtCore.QEvent.KeyPress:
-##			print 'event Key_Enter', event.key() == Qt.Key_Enter
-##			print 'event Key_Return', event.key() == Qt.Key_Return
-##			print 'event Key_Tab', event.key() == Qt.Key_Tab
-##			print 'event Key_Escape', event.key() == Qt.Key_Escape
-			if event.key() == Qt.Key_Escape:
+			key = event.key()
+			if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
+				print
+				print 'event Key_Enter', key == Qt.Key_Enter
+				print 'event Key_Return', key == Qt.Key_Return
+				print 'event Key_Tab', key == Qt.Key_Tab
+				print 'event Key_Escape', key == Qt.Key_Escape
+			if key == Qt.Key_Escape:
 				# I don't think this event is caught
 				self.clear()
-			if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
+			if key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
 				self._emit_textEditDone()
-				if event.key() == Qt.Key_Tab:
+				if key == Qt.Key_Tab:
 					return super(FunkyLineEdit, self).event(event)
 				else:
 					event.ignore()
 		return super(FunkyLineEdit, self).event(event)
+
 	def updateClearButton(self, text):
 		if self.clearButton:
 			self.clearButton.setVisible(text not in('',None) \
@@ -175,3 +179,33 @@ class ClearButton(QtGui.QToolButton):
 	def leaveEvent(self, event):
 		super(ClearButton, self).enterEvent(event)
 		self.setCursor(Qt.ArrowCursor)
+
+
+
+
+if __name__=='__main__':
+	#from qshot.qt.window2 import launch
+	app = QtGui.QApplication([])
+	widget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(widget)
+	widget.setLayout(layout)
+
+	clearable = FunkyLineEdit()
+	clearable.setDelay(0.2)
+
+	l1 = QtGui.QLabel()
+	l2 = QtGui.QLabel()
+	l3 = QtGui.QLabel()
+
+	clearable.textEdited.connect(lambda t: l1.setText('textEdited: '+t))
+	clearable.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
+	clearable.textEditDone.connect(lambda t: l3.setText('textEditDone: '+t))
+
+	layout.addWidget(clearable)
+	layout.addWidget(l1)
+	layout.addWidget(l2)
+	layout.addWidget(l3)
+
+	#makeDroppable(gui)
+	widget.show()
+	app.exec_()
