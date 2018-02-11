@@ -83,6 +83,7 @@ class MediaViewer(QtGui.QWidget):
 		self.mediaItems = mediaItems
 		self.app = app
 		self._parentWindow = parentWindow
+		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
 		self._firstShow = False
 		self.closeOnEscapePressed = closeOnEscapePressed
@@ -151,6 +152,7 @@ class MediaViewer(QtGui.QWidget):
 		window.gui.widget.show()
 		self.hide()
 		window.setUpdatesEnabled(True)
+		window.setWindowTitle(self._parentWindowTitle)
 
 	def _showInMainWindow(self):
 		self._log.debug('')
