@@ -284,41 +284,15 @@ class MediaViewer(QtGui.QWidget):
 			self._imageViewer.fitToWindow(True)
 		else:
 			self.showFullScreen()
-	# ------------------------------------------------------------------
-
-
-	#overriden events
 
 	def keyPressEvent(self, keyEvent):
 		if keyEvent.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
 			self.toggleFullscreen()
-##		Overrides to enable panning while dragging.
-##		assert isinstance(keyEvent, QtGui.QKeyEvent)
-##		if keyEvent.key() == QtCore.Qt.Key_Space:
-##			if (not keyEvent.isAutoRepeat() and
-##				not self._imageViewer.handDragging):
-##				self._imageViewer.enableHandDrag(True)
-##			keyEvent.accept()
-##		else:
-##			keyEvent.ignore()
-##			super(MediaViewer, self).keyPressEvent(keyEvent)
+		super(MediaViewer, self).keyPressEvent(keyEvent)
+		# 739b28614d87aeab09073cec054abde115eb4ac8
+		# Removed overrides to enable panning while holding down spacebar.
+		# Not currently needed, but maybe if we'll implement drawing.
 
-##	def keyReleaseEvent(self, keyEvent):
-##		"""Overrides to disable panning while dragging.
-##
-##		:param QKeyEvent keyEvent: instance of |QKeyEvent|"""
-##		assert isinstance(keyEvent, QtGui.QKeyEvent)
-##		if keyEvent.key() == QtCore.Qt.Key_Space:
-##			if not keyEvent.isAutoRepeat() and self._imageViewer.handDragging:
-##				self._imageViewer.enableHandDrag(False)
-##			keyEvent.accept()
-##		else:
-##			keyEvent.ignore()
-##			super(MediaViewer, self).keyReleaseEvent(keyEvent)
-
-
-
-# ====================================================================
 
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):
