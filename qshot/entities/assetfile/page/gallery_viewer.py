@@ -181,7 +181,7 @@ def load(parent, mediaItems, startAt=0,
 	##	import time
 	##	mainWindow._imageViewers[time.time()] = viewer
 	##	return viewer
-
+	assert parent.objectName()
 	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
@@ -189,7 +189,9 @@ def load(parent, mediaItems, startAt=0,
 	                           startAt = 0,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
-	                           launchNewOnDoubleClick=launchNewOnDoubleClick)
+	                           launchNewOnDoubleClick=launchNewOnDoubleClick,
+		                       objectname2018 = parent.objectName()+'/GalleryViewer')
+		#viewer.setToolTip('Right Click to Zoom. Scroll Wheel to change image. Pres Enter for fullscreen')
 		viewer._attachToMainWindow()
 		mainWindow._imageViewers['gallery'] = viewer
 		viewer.toolbar._taskMenu.signal_set_task_value.connect(

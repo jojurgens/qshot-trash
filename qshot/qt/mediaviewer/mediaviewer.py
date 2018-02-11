@@ -74,7 +74,9 @@ class MediaViewer(QtGui.QWidget):
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
 	             app=None,
-	             setMedia=False):
+	             setMedia=False,
+	             tip = None,
+	             objectname2018 = ''):
 		self._log.debug('')
 
 		self.DICT = self.__dict__
@@ -87,6 +89,7 @@ class MediaViewer(QtGui.QWidget):
 
 		super(MediaViewer, self).__init__(parent)
 		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
+		self.setObjectName(objectname2018)
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0,0,0,0)
@@ -118,6 +121,11 @@ class MediaViewer(QtGui.QWidget):
 		self.eventCounter = 0
 		if setMedia:
 			self.setMedia(startAt)
+
+		if tip:
+			self.setStatusTip(tip)
+		elif tip != '':
+			self.setStatusTip('Right Click to Zoom. Scroll Wheel to change image. Press Enter for fullscreen')
 
 	# ------------------------------------------------------------------
 
