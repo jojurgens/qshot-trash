@@ -5,6 +5,102 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qtwidgets2 as qtw2
 
+# Tried to refactor mouseButton stuff, but messed up
+##class _NoChromeGraphicsView(im.SynchableGraphicsView):
+##
+##	def mousePressEvent(self, event):
+##		self.parent().raise_()
+##		self.cursorInResizeArea()
+##		self._mousePressPos = self.mapToScene(event.pos())
+##		if event.button()==Qt.RightButton:
+##			self.rightMousePressPos = event.pos().x()
+####			self.leftMousePressPos = None
+##			self._leftMouseGlobalPressPos = None
+##			self._leftMouseGlobalMovePos = None
+####			self.wheelNotches.emit(event.delta() / 240.0)
+##		else:
+##			self.rightMousePressPos = None
+##			self._leftMouseGlobalPressPos = event.globalPos()
+##			self._leftMouseGlobalMovePos = event.globalPos()
+##			super(_NoChromeGraphicsView, self).mousePressEvent(event)
+#
+### DEPR	def mouseMoveEvent(self, event):
+####		resize = self.cursorInResizeArea()
+####		if resize:
+####			parent = self.parent()
+####			if resize in ('left','right'):
+####				distanceTravelled = event.pos().x() - self.rightMousePressPos
+####				w,h = parent.width(), parent.height()
+####				parent.resize(w+)
+####		if event.button()==Qt.RightButton:
+####		prinxt ('self.rightMousePressPos',self.rightMousePressPos)
+##
+### Alt Left zoom pathetic failure
+####		elif (self.rightMousePressPos is not None
+####		      or (qapp.mouseButtons()==Qt.LeftButton
+####		          and qapp.keyboardModifiers() == Qt.AltModifier)): # right click zoom
+####			mousePos = (self.rightMousePressPos
+####			       if qapp.mouseButtons()==Qt.RightButton else self.leftMousePressPos)
+####			distanceTravelled = event.pos().x() - mousePos
+####			self.wheelNotches.emit(0.02 * distanceTravelled)
+####			self.rightMousePressPos  = event.pos().x()
+##
+##	def mouseMoveEvent(self, event):
+####		resize = self.cursorInResizeArea()
+####		if resize:
+####			parent = self.parent()
+####			if resize in ('left','right'):
+####				distanceTravelled = event.pos().x() - self.mousePressPos
+####				w,h = parent.width(), parent.height()
+####				parent.resize(w+)
+####		if event.button()==Qt.RightButton:
+####		prinxt ('self.mousePressPos',self.mousePressPos)
+##		qapp = QtGui.QApplication
+##		if qapp.mouseButtons() == Qt.LeftButton|Qt.RightButton:
+##			distanceTravelled = (event.globalPos().x() - self._leftMouseGlobalMovePos.x(),
+##			                     event.globalPos().y() - self._leftMouseGlobalMovePos.y())
+##			parent = self.parent()
+##			parent.resize(parent.width()  + distanceTravelled[0],
+##			              parent.height() + distanceTravelled[1],
+##			              )
+##			self._leftMouseGlobalMovePos = event.globalPos()
+##
+##
+##		elif self.rightMousePressPos is not None: # right click zoom
+##			distanceTravelled = event.pos().x() - self.rightMousePressPos
+##			self.wheelNotches.emit(0.02 * distanceTravelled)
+##			self.rightMousePressPos = event.pos().x()
+##
+##
+##		elif (qapp.mouseButtons()==Qt.LeftButton
+##		     and qapp.keyboardModifiers() in (QtCore.Qt.AltModifier, Qt.ControlModifier))\
+##		     or qapp.mouseButtons()==Qt.MiddleButton:
+##			super(_NoChromeGraphicsView, self).mouseMoveEvent(event)
+##
+##		elif (qapp.mouseButtons()==Qt.LeftButton
+##		     and qapp.keyboardModifiers() == Qt.ControlModifier)\
+##		     or qapp.mouseButtons()==Qt.MiddleButton:
+##			super(_NoChromeGraphicsView, self).mouseMoveEvent(event)
+##
+##		elif event.buttons() == QtCore.Qt.LeftButton:
+##			# Adjust offset from clicked point to origin of widget
+##			parent = self.parent()
+##			currPos = parent.mapToGlobal(parent.pos())
+##			globalPos = event.globalPos()
+##			diff = globalPos - self._leftMouseGlobalMovePos
+##			newPos = parent.mapFromGlobal(currPos + diff)
+##			parent.move(newPos)
+##
+##			self._leftMouseGlobalMovePos = globalPos
+####			distanceTravelled = (event.globalPos().x() - self.MOUSEPOSSOSO[0],
+####			                     event.globalPos().y() - self.MOUSEPOSSOSO[1])
+####			print('e.x: %i, start.x:%s' % (event.globalPos().x(),self.MOUSEPOSSOSO[0]))
+####			win = self.parent()
+####			winPos = win.pos()
+####			print (winPos.x(), distanceTravelled[0])
+####			win.move(winPos.x()+distanceTravelled[0],
+####			         winPos.y()+distanceTravelled[1])
+
 class _NoChromeGraphicsView(im.SynchableGraphicsView):
 
 	def mousePressEvent(self, event):
@@ -12,19 +108,15 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 		self.cursorInResizeArea()
 		self._mousePressPos = self.mapToScene(event.pos())
 		if event.button()==Qt.RightButton:
-			self.rightMousePressPos = event.pos().x()
-##			self.leftMousePressPos = None
-			self._leftMouseGlobalPressPos = None
-			self._leftMouseGlobalMovePos = None
+			self.mousePressPos = event.pos().x()
 ##			self.wheelNotches.emit(event.delta() / 240.0)
 		else:
-			self.rightMousePressPos = None
-			self._leftMouseGlobalPressPos = event.globalPos()
-			self._leftMouseGlobalMovePos = event.globalPos()
+			self.__mousePressPos = event.globalPos()
+			self.__mouseMovePos = event.globalPos()
 			super(_NoChromeGraphicsView, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
-		self.rightMousePressPos = None
+		self.mousePressPos = None
 		super(_NoChromeGraphicsView, self).mouseReleaseEvent(event)
 
 	def cursorInResizeArea(self):
@@ -49,27 +141,6 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 		if bottomRect.contains(QtGui.QCursor.pos()):
 			return 'bottom'
 
-# DEPR	def mouseMoveEvent(self, event):
-##		resize = self.cursorInResizeArea()
-##		if resize:
-##			parent = self.parent()
-##			if resize in ('left','right'):
-##				distanceTravelled = event.pos().x() - self.rightMousePressPos
-##				w,h = parent.width(), parent.height()
-##				parent.resize(w+)
-##		if event.button()==Qt.RightButton:
-##		prinxt ('self.rightMousePressPos',self.rightMousePressPos)
-
-# Alt Left zoom pathetic failure
-##		elif (self.rightMousePressPos is not None
-##		      or (qapp.mouseButtons()==Qt.LeftButton
-##		          and qapp.keyboardModifiers() == Qt.AltModifier)): # right click zoom
-##			mousePos = (self.rightMousePressPos
-##			       if qapp.mouseButtons()==Qt.RightButton else self.leftMousePressPos)
-##			distanceTravelled = event.pos().x() - mousePos
-##			self.wheelNotches.emit(0.02 * distanceTravelled)
-##			self.rightMousePressPos  = event.pos().x()
-
 	def mouseMoveEvent(self, event):
 ##		resize = self.cursorInResizeArea()
 ##		if resize:
@@ -82,28 +153,25 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 ##		prinxt ('self.mousePressPos',self.mousePressPos)
 		qapp = QtGui.QApplication
 		if qapp.mouseButtons() == Qt.LeftButton|Qt.RightButton:
-			distanceTravelled = (event.globalPos().x() - self._leftMouseGlobalMovePos.x(),
-			                     event.globalPos().y() - self._leftMouseGlobalMovePos.y())
+			distanceTravelled = (event.globalPos().x() - self.__mouseMovePos.x(),
+			                     event.globalPos().y() - self.__mouseMovePos.y())
 			parent = self.parent()
 			parent.resize(parent.width()  + distanceTravelled[0],
 			              parent.height() + distanceTravelled[1],
 			              )
-			self._leftMouseGlobalMovePos = event.globalPos()
+			self.__mouseMovePos = event.globalPos()
 
-
-		elif self.rightMousePressPos is not None: # right click zoom
-			distanceTravelled = event.pos().x() - self.rightMousePressPos
+		elif self.mousePressPos is not None: # right click zoom
+			distanceTravelled = event.pos().x() - self.mousePressPos
+##			print ('distanceTravelled =',event.pos().x() - self.mousePressPos)
+##			if distanceTravelled > 0:
 			self.wheelNotches.emit(0.02 * distanceTravelled)
-			self.rightMousePressPos = event.pos().x()
-
+##			#else:
+##			   self.wheelNotches.emit(-0.1)
+			self.mousePressPos  = event.pos().x()
 
 		elif (qapp.mouseButtons()==Qt.LeftButton
 		     and qapp.keyboardModifiers() in (QtCore.Qt.AltModifier, Qt.ControlModifier))\
-		     or qapp.mouseButtons()==Qt.MiddleButton:
-			super(_NoChromeGraphicsView, self).mouseMoveEvent(event)
-
-		elif (qapp.mouseButtons()==Qt.LeftButton
-		     and qapp.keyboardModifiers() == Qt.ControlModifier)\
 		     or qapp.mouseButtons()==Qt.MiddleButton:
 			super(_NoChromeGraphicsView, self).mouseMoveEvent(event)
 
@@ -112,11 +180,11 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 			parent = self.parent()
 			currPos = parent.mapToGlobal(parent.pos())
 			globalPos = event.globalPos()
-			diff = globalPos - self._leftMouseGlobalMovePos
+			diff = globalPos - self.__mouseMovePos
 			newPos = parent.mapFromGlobal(currPos + diff)
 			parent.move(newPos)
 
-			self._leftMouseGlobalMovePos = globalPos
+			self.__mouseMovePos = globalPos
 ##			distanceTravelled = (event.globalPos().x() - self.MOUSEPOSSOSO[0],
 ##			                     event.globalPos().y() - self.MOUSEPOSSOSO[1])
 ##			print('e.x: %i, start.x:%s' % (event.globalPos().x(),self.MOUSEPOSSOSO[0]))
@@ -125,6 +193,7 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 ##			print (winPos.x(), distanceTravelled[0])
 ##			win.move(winPos.x()+distanceTravelled[0],
 ##			         winPos.y()+distanceTravelled[1])
+
 
 GREY_BUTTON = """
 QPushButton {
