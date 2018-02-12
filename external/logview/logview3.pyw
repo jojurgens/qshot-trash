@@ -1,10 +1,10 @@
 import os, sys
 import logging
 try:
-	import _qshot_bootstrap
+	import _qshot_core
 except:
 	sys.path.append(__file__.split('external')[0])
-	import _qshot_bootstrap
+	import _qshot_core
 
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
@@ -186,7 +186,7 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			if _qshot_bootstrap.QT_VERSION != 'PyQt5':
+			if _qshot_core.QT_VERSION != 'PyQt5':
 				self.propertySheetModel.reset()
 		finally:
 			self._lock.release()

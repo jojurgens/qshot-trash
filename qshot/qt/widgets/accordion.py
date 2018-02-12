@@ -230,24 +230,18 @@ class AccordionItem(QGroupBox):
 		self._clicked = False
 
 	def __mouseMoveEvent( self, event ):
-		pos = event.pos()
-		posX, posY = pos.x(), pos.y()
-		self.__debug('mouseMoveEvent - x:{0}, y:{1}'.format(posX,posY))
+		##pos = event.pos()
+		##posX, posY = pos.x(), pos.y()
+		##self.__debug('mouseMoveEvent - x:{0}, y:{1}'.format(event.pos.x(), event.pos.y()))
 		if self.clearButton.rect().contains(event.pos()):
 			self.__debug('clearButton.rect().contains(event.pos())')
 		super(AccordionItem, self).mouseMoveEvent(event)
 
 	def mouseEvent( self, event ):
-		pos = event.pos()
-		posX, posY = pos.x(), pos.y()
-
-		rect = self.rect()
-		l,t,r,b = rect.left(),rect.top(), rect.right(),rect.bottom()
-
 		if self.clearButton.rect().contains(event.pos()):
 			x,y,x2,y2 = self.clearButtonArea()
-			self.__debug('clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY))
-		self.__debug('mouseEvent: posX:%i, isWithinClickArea:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea))
+			##self.__debug('clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY))
+		##self.__debug('mouseEvent: posX:%i, isWithinClickArea:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea))
 		super(AccordionItem, self).mouseMoveEvent(event)
 
 
@@ -255,10 +249,10 @@ class AccordionItem(QGroupBox):
 		# handle an internal move
 
 		# Allowed drag area:
-		x,y,x2,y2 = self.dragDropRect().getRect()
 		pos = event.pos()
 		posX, posY = pos.x(), pos.y()
-		isWithinDragArea = (posX >=x and posX <= x2) and (posY >=y and posY <= y2)
+		x,y,w,h = self.dragDropRect().getRect()
+		isWithinDragArea = (posX >=x and posX <= w) and (posY >=y and posY <= h)
 
 		if (event.button() == Qt.LeftButton and isWithinDragArea):
 			self.__debug('dragging')

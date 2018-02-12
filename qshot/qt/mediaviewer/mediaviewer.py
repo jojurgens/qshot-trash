@@ -284,7 +284,6 @@ class MediaViewer(QtGui.QWidget):
 				self.app.window.showNormal()
 			else:
 				self.app.window.showFullScreen()
-
 		elif escape and self.closeOnEscapePressed:
 			self.parent().close() # hacky
 			return

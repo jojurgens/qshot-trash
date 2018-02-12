@@ -218,28 +218,11 @@ class ExplorerWidget(QtGui.QWidget):
 		                          QtGui.QSizePolicy.Expanding)
 		vlayout.addWidget(self.spacer)
 
-# deprecated tabs in sidepanel
-##		self.sub_panel = QtGui.QTabWidget(self)
-##		self.sub_panel.setTabPosition(QtGui.QTabWidget.East)
-##
-##		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-##	                                                       SUBTAB_ARGS['app_id'])
-##		self.tab_svn = None # fileinfo_widget.SvnTab(self.sub_panel)
-##		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
-###		self.tab_debug.hide()
-##		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
-##		#self.sub_panel.addTab(self.tab_svn, 'Svn')
-##		self.sub_panel.addTab(self.tab_debug, 'Debug')
-
-
 		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.APP)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
 		splitter.addWidget(self.tab_fileinfo)
-
-##		self.show_widgets
-##		self.spacer.show()
 
 		self.treewidget.dir_changed.connect(self.set_url_field)
 
@@ -249,8 +232,6 @@ class ExplorerWidget(QtGui.QWidget):
 		vlayout.setContentsMargins(0,0,0,0) # ltrb
 		splitter.setContentsMargins(0,0,0,0)
 		self.setContentsMargins(0,9,0,0)
-
-		import qshot.configg.gui
 
 ##		self.warningLabel = QtGui.QLabel(r'Missing Folder: c:\qvisten_pipeline\qshot-dev\qshot\gui\explorer_widget_scratch.py')
 ##		self.warningLabel.setStyleSheet('background-color:rgb(245,234,178);color:black;margin-left:10px')

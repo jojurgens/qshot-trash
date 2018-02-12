@@ -459,24 +459,27 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
-		def seqPromp(*x):
+		def focusFind(*x):
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'set_focus_searchfield'):
 				page.set_focus_searchfield()
 
 		def open_dir(*x):
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'cmd_open_dir'):
 				page.cmd_open_dir()
 
 		def hotkey_pressed(key):
+			self._log.debug(key)
 			# pass on to current page
 			page = self.current_page()
 			if hasattr(page, '_on_hotkey_pressed'):
 				page._on_hotkey_pressed(key)
 
 		def escPressed(*x):
-			print 'escPressed'
+			self._log.debug('')
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
 			for k in ('gallery','note','explorer'):
@@ -487,10 +490,10 @@ class QshotWindow(qtwindow.MainWindow):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'GRID'):
 				page.GRID.CONTROLLER.clearSelection(True)
-
 
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
@@ -506,17 +509,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Right', lambda: self.pages.history_go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
-		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    #('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    #('O',          open_dir, 'Open folder'),
+		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
-
-##		    ('Alt+1',      lambda: self.current_page().set_step(1), 'Select first pipeline step in step menu'),
-##		    ('Alt+2',      lambda: self.current_page().set_step(2), 'Select second pipeline step in step menu'),
-##		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
-##		    ('-','-','-'),
 
 		    ('Alt+A',      lambda: self.pages.set_page(self.project, 'Asset'),    'Go to Asset page'),
 		    ('Alt+Q',      lambda: self.pages.set_page(self.project, 'Sequence'), 'Go to Sequence page'),

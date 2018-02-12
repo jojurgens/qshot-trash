@@ -106,9 +106,6 @@ class SideBar(sidebar.SideBar):
 
 	def add_items(self):
 		self.__debug2('')
-		def emit(*x):
-			self.sidebar_filters_changed.emit()
-
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)
 		self.mainLayout.insertLayout(0, layout)
@@ -122,6 +119,8 @@ class SideBar(sidebar.SideBar):
 		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.QIcon)
 		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.QIcon)
 
+		def emit(*x):
+			self.sidebar_filters_changed.emit()
 		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
 		             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
 		             self.gui.pushButton_type_todo, self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
