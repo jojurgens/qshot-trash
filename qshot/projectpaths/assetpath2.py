@@ -105,13 +105,17 @@ def ap2_default_folders(parent_dir, step, assetname,
                         safe=True, default_create=True):
 	parent_dir = _normpath(parent_dir)
 	if not parent_dir.endswith('/'+step):
+		asset_root = parent_dir
 		parent_dir = parent_dir+'/'+step
+	else:
+		asset_root = parent_dir.replace('/'+step, '')
+
 	if safe:
 		assetname = h.str_safe(assetname)
 	parent_dir = Path(parent_dir)
 
 	if step=='design':
-		folders = [parent_dir, parent_dir / 'references']
+		folders = [parent_dir, parent_dir / 'reference']
 	elif step=='texture':
 		# Texture is not an actual pipeline step at the moment, but the modellers
 		# will need to export an fbx manually to the texture folder, so create the
@@ -126,6 +130,8 @@ def ap2_default_folders(parent_dir, step, assetname,
 		                                      'texture', assetname,
 		                                      safe=safe, default_create=default_create)
 		folders.extend(texture_folders)
+	if step in ('model','look'):
+		folders.append(Path(asset_root, 'output', step))
 
 	return sorted(folders)
 
@@ -137,7 +143,7 @@ def ap2_default_files(parent_dir, step, assetname,
 		parent_dir = parent_dir+'/'+step
 	if safe:
 		assetname = h.str_safe(assetname)
-	if step=='design':
+	if step in ('design', 'texture', 'sculpt'):
 		return []
 	else:
 		format_args = {'ass': assetname, 'step': step, 'sep': constants.STEP_SEPARATOR}
