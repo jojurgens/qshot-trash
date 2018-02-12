@@ -11,7 +11,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 try:
 	import qtpy
+	import pygments
 except:
+	sys.path.append(r'C:\qvisten_pipeline\qshot\external')
 	sys.path.append(r'C:\qvisten_pipeline\qshot\external\qtpy')
 	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external\qtpy')
 	import qtpy
