@@ -237,7 +237,16 @@ def _do_create_stepfiles(step, projectdir, filepaths, assetdata):
 def _taskMenu_assetCommands(parent=None):
 	"""
 	Asset related commands shown in top of Task summary menu.
-	Called by Asset contextmenu when right clicking tasks, and by Task context menu."""
+	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
+	"""
+	def launch_file(parent, entity, step):
+		mayafile = _get_asset_paths(entities[0], step, default_devfile=True).values()[0][2]
+		if not mayafile.exists():
+			create_asset_step_files(parent, parent.selected)
+		if mayafile.exists():
+			print launch_files.launch_mayafile(entity['project'],
+			                                   mayafile, execute=True)
+
 	entities = parent.selectedEntities()
 	if entities[0]['entity_type']=='Task':
 		task = parent.first.sourcedata
@@ -257,6 +266,11 @@ def _taskMenu_assetCommands(parent=None):
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
+	if step not in ('design', 'texture', 'setdress', 'sculpt'):
+		qth.makeAction(parent,
+		               'Open %s Dev File' % step.capitalize(),
+		               lambda: launch_file(parent, entities[0], step),
+		               icon = qicons.apps.maya)
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: parent.signal_command.emit('open_dir_2018',
