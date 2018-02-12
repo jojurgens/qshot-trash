@@ -144,43 +144,34 @@ def loadFloaters(mediaItems):
 	print command
 
 
+def showFloaters(parent, mediaItems):
+	if not hasattr(parent, 'floaterWindow'):
+		viewer = mediaviewer.FloatersWindow(None, fuckLayout=False)
+		viewer._parent = parent
+		viewer.setAttribute(Qt.WA_TranslucentBackground, True);
+		viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+		viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+		parent.floaterWindow = viewer
+	else:
+		viewer = parent.floaterWindow
+		# Hack to make new image show up, jkust close the FloaterWindow,
+		# then show it again after loading
+		viewer.close(deleteViewers=False)
+
+	for item in mediaItems:
+		viewer.addImage(item['path'])
+	parent.floaterWindow.show()
+	parent.floaterWindow.raise_()
+	return parent.floaterWindow
+
+
 def load(parent, mediaItems, startAt=0,
          closeOnEscapePressed=True, launchNewOnDoubleClick=False,
          floatingImages = True, showGalleryStatusWidgets=True):
+	"""Run Floaters in a separate process"""
 	LOG.info('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
 	app = qshot._get_app_from_parent(parent)
-
-	# WhiteBoard doesnt work when running in same prpocess as Qshot,
-	# so must be launched standalone
 	mainWindow = app.window
-	##FUCK = True
-	##if FUCK:
-	##	if not hasattr(mainWindow, 'kuadro'):
-	##		viewer = mediaviewer.WhiteBoard(None, fuckLayout=True)
-	##		#viewer.setStyleSheet('border-image:none;')
-	##		viewer.setAttribute(Qt.WA_TranslucentBackground, True);
-	##		viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
-	##		viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-	##		mainWindow.kuadro = viewer
-	##	mainWindow.kuadro.show()
-	##	mainWindow.kuadro.raise_()
-	##	print mediaItems[startAt]['path']
-	##	mainWindow.kuadro.addImage(mediaItems[startAt]['path'])
-	##	return mainWindow.kuadro
-	##else:
-	##	viewer = mediaviewer.ImageViewer(mainWindow,
-	##	                                 pixmap = mediaItems[startAt]['path'],
-	##	                                 name = "View 1",
-	##	                                 parentedToMainWindow=False)
-	##	viewer.enableHandDrag(True)
-	##	#viewer.setStyleSheet('border-image:none;')
-	##	viewer.setAttribute(Qt.WA_TranslucentBackground, True);
-	##	viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
-	##	viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-	##	viewer.show()
-	##	import time
-	##	mainWindow._imageViewers[time.time()] = viewer
-	##	return viewer
 	assert parent.objectName()
 	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
