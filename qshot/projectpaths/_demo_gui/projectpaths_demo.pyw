@@ -1,21 +1,29 @@
-import os, sys
+import os, sys, imp
+# ------------------------------------------------------------------------------
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot.qt import QtCore, QtGui
 from qshot.qt.widgets.accordion import AccordionWidget
 
 from qshot.lib.dicts import odict
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
-import ui.projectpaths_demo_ui as ui
-import projectpaths_template#_bbb as projectpaths_template
+import qshot.projectpaths.projectpaths_template as projectpaths_template
 #import projectpaths_template_solan
-import projectpaths
+import qshot.projectpaths.projectpaths as projectpaths
+sys.path.append(os.path.dirname(__file__))
+import projectpaths_demo_ui as ui
 
 try:
 	utf = QtCore.QString.fromUtf8
 except AttributeError:
 	utf = lambda s: s
 
-DARK = 'maya' in sys.executable
+DARK = True
 
 class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 	default_width = QtCore.QSize(1000, 800)
