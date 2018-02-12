@@ -3,6 +3,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.projectpaths.assetpath2 as assetpath2
+import qshot.projectpaths.commands.create_files as create_files
 
 from qshot.qt import QtCore, QtGui, Qt
 Question, Yes, No = QtGui.QMessageBox.question, QtGui.QMessageBox.Yes, QtGui.QMessageBox.No
