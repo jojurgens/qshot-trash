@@ -1,112 +1,52 @@
-import os, sys
-from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
-import qshot.icons2 as qicons2
+import sys
+import qshot
 from qshot import Path
+import qshot.config as CONFIG
+import qshot.projectpaths.assetpath2 as assetpath2
+
+from qshot.qt import QtCore, QtGui, Qt
+Question, Yes, No = QtGui.QMessageBox.question, QtGui.QMessageBox.Yes, QtGui.QMessageBox.No
+Critical = QtGui.QMessageBox.critical
 import qshot.qt.qthelpers as qth
-import qshot.projectpaths.assetpath as assetpath
-import qshot.lib.debug
+import qshot.icons2 as qicons
 
-"""
-from PySide import QtGui
-menu = QtGui.QMenu()
-menu.setTitle('aadsds')
-menu.addAction('Reference')
-menu.addAction('Open')
-menu.addAction('Import')
-menu.exec_(QtGui.QCursor.pos())
-"""
-from qshot.qt import QtGui
 
-"""
-	elif operation == 'open_rootdir':
-		if asspath.exists():
-			asspath.startfile()
-		else:
-			reply = QtGui.QMessageBox.question(self.parent(),
-			            'Error' + ['',' tw72'][CONFIG.LOCATE],
-			            'No folder found. Do you want to create %s now?' % asspath,
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.Yes:
-				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
-"""
-
-def getAssetPath2(self):
+def _get_asset_paths(entities, selected_task_step):
 	paths = {}
-	for row in self.selectedRows():
-		entity = row.sourcedata
+	if not isinstance(entities, (list,tuple)):
+		entities = [entities]
+	for entity in entities:
 		if entity['entity_type']=='Task':
 			import qshot.api.db as db
 			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
+			asset = asset[0]
 			asset['id'] = entity['asset_id']
 			step = entity['step']
 		else:
+			step = selected_task_step
 			asset = entity
-			if 'step' in row.columnConfig:
-				step = row.columnConfig.step
-			else:
-				step = None # when called from none-task cells
-
 		# -------------------------
 		if step=='proxy':
 			step = 'model'
 		if step=='sim':
 			step = 'rig'
 
-		path = assetpath.assetdir(entity['project_id'],
-		                          asset['id'], step)
+		if entity['path_root']:
+			entity['path_root']
+
+		path = assetpath2.ap2_assetdir_from_entity(asset, step)
 		paths[asset['code']] = [asset, step, path]
 	return paths
 
 
-def get_assetpath(SELF, selectedRows=None):
-	"""Figure out asset path based on qgrid selection"""
-	assetdirs = []
-	selectedRows = selectedRows or SELF.selected
+def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_dir_2018
+	paths = _get_asset_paths(entities, selected_task_step)
 
-	if len(selectedRows) > 1:
-		QtGui.QMessageBox.critical(SELF, 'Error',
-	                           'Please select only one row',
-	                           QtGui.QMessageBox.Ok, )
-		return None, None, None, None
-
-	asset = selectedRows[0].sourcedata
-	if asset['entity_type']=='Task':
-		from qshot.sql.model import Asset
-		asset = Asset.find_one(Asset.id==asset['asset_id'])
-		asset = asset.extract()
-		task = selectedRows[0].sourcedata
-		step = task['step']
-	else:
-		task = selectedRows[0].celldata.value
-		if 'step' in selectedRows[0].columnConfig:
-			step = selectedRows[0].columnConfig.step
-		else:
-			step = None # when loading from none-task cells
-
-	# -------------------------
-	if step=='proxy':
-		step = 'model'
-	if step=='sim':
-		step = 'rig'
-
-	fifi = assetpath.assetdir(asset['project_id'], asset['id'], step)
-	return asset, task, step, fifi
-
-
-
-def openAssetFolders(self, paths=None):
-	# refactor of get_assetpath that supports more than one asset at the same time
-	paths = getAssetPath2(self)
-
-	if len(paths)>10:
-		reply = QtGui.QMessageBox.question(self.parent(),
-			            'That\'s a lot',
-			            'Are you sure you want to open %i folders?' % len(paths),
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.Yes)
-		if reply == QtGui.QMessageBox.No:
+	if len(paths)>10 and widget is not None:
+		reply = Question(widget, 'That\'s a lot',
+		                 'Are you sure you want to open %i folders?' % len(paths),
+		                 Yes | No, Yes)
+		if reply == No:
 			return
 
 	missing = []
@@ -124,129 +64,100 @@ def openAssetFolders(self, paths=None):
 	if missing:
 		message = {
 		    'missing_str': '\n'.join([miss[2] for miss in missing]),
-		    'message':     ('Some folders could not be found:' if exists\
-		                    else 'No folder found:'),
+		    'message':     ('Some folders could not be found:'
+		                    if exists else 'No folder found:'),
 		    's':           ['','s'][len(missing)>1],
 		    'it_them':     ['it','them'][len(missing)>1]}
 		message_str = ('{message}:\n{missing_str}\n\n'
-		           'Do you want to create {it_them} now?').format(**message)
+		               'Do you want to create {it_them} now?').format(**message)
 		#if len(missing) == 1:
-		reply = QtGui.QMessageBox.question(self,
-	                'Error' + ['',' tw72'][CONFIG.LOCATE],  message_str,
-	                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                QtGui.QMessageBox.Yes)
+		reply = Question(widget, 'Error' + ['',' tw72'][CONFIG.LOCATE],  message_str,
+		                 Yes | No, Yes)
 
-		if reply==QtGui.QMessageBox.Yes:
+		if reply==Yes:
 			for f in missing:
 				f[2].mkdir()
 				f[2].startfile()
 
 
-def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # move to asset_commands
-	for entry in files_create:
-		print entry.create()
-##		#if row.sourcedata['step'] != 'design':
-##		if force_svn_add \
-##		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-##			svn_add.append(entry)
+def _get_what_to_create(assetdir, step, assetname, default_create=True):
+	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
+	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
 
-##	if svn_add:
-##		#if 'XX' in __file__:
-##		rootdir.startfile()
-##		try:
-##			revision = add_to_svn(svn_add)
-##		except ImportError as err:
-##			raise ImportError, ('Failed to load Subversion extension. '
-##			                    'Please add and commit manually'), sys.exc_info()[2]
-##		except Exception as err:
-##			raise type(err), ('Adding files to Subversion failed. '
-##			                  'Please add and commit manually'), sys.exc_info()[2]
-##
-####		else:
-####			import qshot.programs.subversion as qsvn
-####			svnpath = Path(qsvn.__file__).parent / 'svn.py'
-####			#start "" "P:/kongsberg_ics/asset/test/testtt/model"
-####			#C:\qvisten_pipeline\qshot\qshot\programs\subversion\svn.py "Qshot add" P:/kongsberg_ics/asset/test/testtt/model/dev/testtt_model.ma P:/kongsberg_ics/asset/test/testtt/model/testtt_model.mb
-####			#svn = qshot.ROOT +  r"/packages/qsvn/svn.py"
-####			cmd = 'start "" "%s"\n' % rootdir
-####			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-####
-####			try:
-####				clipboard = QtGui.QApplication.clipboard()
-####				clipboard.setText(cmd)
-####			except:
-####				pass
-####
-####			bat = Path().tempfile(suffix='.bat').write(cmd)
-####			print bat
-####			print cmd
-####			bat.startfile()
-##	else:
-##		rootdir.startfile()
+	# cheap hack to simpifly list
+	if (len(default_folders) == 1
+	    and all([x.startswith(default_folders[0]) for x in default_files])):
+		filesfolders = default_files
+	else:
+		filesfolders = sorted(default_folders + default_files)
+	filesfolders = map(Path, filesfolders)
+
+	create, exists = [], []
+	for f in filesfolders:
+		if f.exists():
+			exists.append(f)
+		else:
+			create.append(f)
+	return create, exists
 
 
-
-##def add_to_svn(svn_add):
-##	import qshot.programs.subversion.svn as svn
-##	client = svn.Client()
-##	client.add_commit(svn_add, 'Qshot')
-##	return client.commit(svn_add, 'Qshot')
-
-
-def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
+def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=None):
+	"""
+	Create asset step folders/files. Called from Task menu and TaskSummary menu.
+	This function has been cleaned a bit, but is still kind of a mess."""
 	if widget:
 		widget.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:
-		#_show_error(widget, 'Please only select only one row')
+		# Just call this function multiple times to create files/folders for several entities
 		for row in rows:
-			create_assetfiles(widget, [row], create_rootdir=create_rootdir,
-			                  error_callback=error_callback)
+			create_asset_step_files(widget, [row], create_rootdir=create_rootdir,
+			                        error_callback=error_callback)
 		return
 
-	assetdata = rows[0].sourcedata
-
-	if assetdata['entity_type']=='Task':
+	if rows[0].sourcedata['entity_type']=='Task':
 		from qshot.sql.model import Asset
 		assetdata = Asset.find_one(Asset.id==assetdata['asset_id']).extract()
-		task = rows[0].sourcedata
+		task = rows[0].sourcedata # fixme: Get rid og qgrid dependency
 		step = task['step']
 	else:
-		task = rows[0].celldata.value
+		assetdata = rows[0].sourcedata
+		task = rows[0].celldata.value # fixme: Get rid og qgrid dependency
 		step = rows[0].columnConfig.step
 
-	valid, message, column = _create_assetfiles_validate(assetdata, step)
+	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
+	valid, message, column = _validate_create_stepfiles(assetdata, step)
 	if not valid:
 		try:
 			item = rows[0].treeItemx
 			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
 		except:
 			pass
-		QtGui.QMessageBox.critical(widget, 'Error', message,
-		                           QtGui.QMessageBox.Ok)
+		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
-	try:
-		rootdir = assetpath.assetdir(assetdata['project_id'],
-		                             assetdata['id'], step)
-	except Exception as err:
-		qshot.lib.debug.show_stacktrace(widget, err)
-
-	files_create, files_exist = _get_what_to_create(rootdir)
+##	try:
+##		step_rootdir = assetpath.assetdir(assetdata['project_id'],
+##		                                  assetdata['id'], step)
+##	except Exception as err:
+##		qshot.lib.debug.show_stacktrace(widget, err)
+	paths = _get_asset_paths(assetdata, step)
+	rootdir = paths.values()[0][2]
+	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
 	if not files_create and not files_exist:
-		_show_error(widget, ('Couldn\'t figure out what needs to be created. '
-		                     'Please complain to Jo', error_callback))
+		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
+		                           'Please complain to Jo', error_callback))
 		return
 
 	# All files exist, return
 	if not files_create:
 		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
 		if widget:
-			_show_warning(widget, message, error_callback)
+			QtGui.QMessageBox.warning(widget, 'Warning', message, error_callback)
 		else:
 			print(message)
 		return
@@ -255,24 +166,24 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	if task:
 		if task['status'] in ('',None,'wtg'):
 			message += ('<font color=yellow>The selected task has not started yet. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font>')
+			            'Please double check that you\'ve selected the '
+			            'right asset and step.</font>')
 		elif task['status'] == ('omt'):
 			message += ('<font color=yellow>The selected task is set to Omit. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font>')
+			            'Please double check that you\'ve selected the '
+			            'right asset and step.</font>')
 
 	space = 6
 	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
 	            '<br><br>'
 	            '<font color="white">'+(' '*space)) % assetdata['code']
-	message += ('<br>'+' '*space).join(sorted(files_create))
+	filenames = [x.replace('\\','/') for x in files_create]
+	message += ('<br>'+' '*space).join(sorted(filenames))
 
 	if widget:
-		reply = QtGui.QMessageBox.question(widget,
-                        'Create Files & Folders',  message,
-	                    QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-                        QtGui.QMessageBox.Ok)
+		reply = Question(widget, 'Create Files & Folders',  message,
+		                 QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+		                 QtGui.QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	error = None
@@ -280,63 +191,38 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		try:
 			if widget:
 				widget.setCursor(Qt.BusyCursor)
-			create_assetfiles_folders(rootdir, files_create)
+			#if assetdata['project']['code'] in  ('kuktoppen','qshot_test_project','pipple'):
+			_do_create_stepfiles(step, assetdata['project']['path_root'],
+			                     files_create, assetdata)
+			#else:
+			#	create_asset_step_files_folders(step_rootdir, files_create)
 		except Exception as err:
 			if widget:
+				import qshot.lib.debug
 				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
 			raise type(err), err, sys.exc_info()[2]
 
-		# Hacky: pretend stuff was selected in order to refresh subtabs,
-		# in case FileBrowser is showing
-		if widget:
-			widget.setCursor(Qt.ArrowCursor)
-			widget._emit_AFTER_selectionChanged()
+##		# Hacky: pretend stuff was selected in order to refresh subtabs,
+##		# in case FileBrowser is showing
+##		if widget:
+##			widget.setCursor(Qt.ArrowCursor)
+##			widget._emit_AFTER_selectionChanged()
 
 	if error:
-		# Something - most likely adding to Subversion - went wrong.
 		# Reraise the original exception
 		raise error.__class__, error.__class__(error), sys.exc_info()[2]
 
-def _get_what_to_create(assetdirs):
-	if isinstance(assetdirs, basestring):
-		assetdirs = [assetdirs]
-	files_create = []
-	files_exist = []
-	files_create = []
-	files_exist = []
-	for ass in assetdirs:
-		all_files_dirs = ass.default_files() + ass.default_dirs()
-		for f in all_files_dirs:
-			if f.exists():
-				files_exist.append(f)
-			else:
-				files_create.append(f)
-	return files_create, files_exist
 
-
-DONT_CREATE_IF_NO_TASK = False
-def _create_assetfiles_validate(asset, step): # migrate to asset_commands
-
-##	if not task and DONT_CREATE_IF_NO_TASK:
-##		message = ("Some of the selected assets don't have tasks on the selected step.")
-##		return 0, message, ''
-
+def _validate_create_stepfiles(asset, step): # migrate to asset_commands
+	"""Assert that asset type has been set, and that asset.path_root is valid if it has been set"""
 	if not asset['type'] and not asset['path_root']:
-			message = ("Asset type has not been set. "
-			           "Can't figure out path to asset folder.")
-			return False, message, 'type'
-
-##	elif 'subasset' in asset['type'].lower(): # knutsen only
-##		_show_error(parent, "The selected assets is a SubAssets. "
-##		     "These do not have their own files; they are simply part of the "
-##		     "main asset. Please only select real assets")
-##
-##		return False
+		message = ("Asset type has not been set. "
+		           "Can't figure out path to asset folder.")
+		return False, message, 'type'
 
 	if asset['path_root']:
-		illegal = [x for x in asset['path_root']
-		           if x in list('<>"|?*')]\
-		    or ':' in asset['path_root'][2:]
+		illegal = ([x for x in asset['path_root'] if x in list('<>"|?*')]
+		           or ':' in asset['path_root'][2:])
 
 		if illegal :
 			message = ("The Root Folder that has been defined in Qshot for\n"
@@ -344,169 +230,82 @@ def _create_assetfiles_validate(asset, step): # migrate to asset_commands
 			           "< > : \" | ? : *\n\n"
 			           "Please correct the Root Folder path, then try again.")
 			return False, message, 'path_root'
-
-	#step = task['step']
-	if step == 'setdress':
-		message = "The SetDress step has not been implemented."
-		return False, message, 'task:setdress'
-
-	if step == 'proxy':
-		message = ("The Proxy step is simply the first "
-				   "part of the model workflow, so there are no separate proxy files. "
-				   "Create files on the Model step if they don't exist.")
-		return False, message, 'task:proxy'
-
-	if step == 'sim':
-		message = ("The Sim step does not have it's own files and folders. "
-		           "Create files on the Rig step if they don't exist.")
-		return False, message, 'task:sim'
-
 	return True, '', ''
 
-
-
-
-def _explorerInsideMaya_open_Command(self, fnames):
-	from qshot import Path
-
-	if fnames[0].endswith('.mb'):
-		from qshot.qt import QtGui
-		question = QtGui.QMessageBox.question(self,
-                        'Load Maya File' + ['','2323d'][CONFIG.LOCATE],
-				        'Maya MB files should never be altered. Do you want to reference it into the current scene instead?',
-		                QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-		                QtGui.QMessageBox.Yes)
-		if question==QtGui.QMessageBox.Yes:
-			explorer_load('reference', fnames)
+def _do_create_stepfiles(step, projectdir, filepaths, assetdata):
+	import qshot.projectpaths.create_files as cr
+	for pth in filepaths:
+		if pth.endswith('.ma'):
+			cr.create_mayafile(step, projectdir, pth, assetdata)
 		else:
-			print 'Suit yourself'
-			explorer_load('open', fnames)
-		return True
-
-	elif fnames[0].endswith('.ma'):
-		explorer_load('open', fnames)
-		return True
-
-	elif Path(fnames[0]).filetype == 'image':
-		explorer_load('texPlane', fnames)
-		return True
+			# cheap temp solution - we will need to know if this is a file or folder
+			pth.mkdir()
 
 
 
-def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
-	"""Called by assetmenu.taskmenu_asset_commands"""
-	if operation == 'open_rootdir':
-		openAssetFolders(self)
-		return
-	if operation == 'open_folder':
-		for row in self.selected:
-			taskmenu_asset_commands__doThatShit(self, 'open_single_folder', [row])
-		return
+def _taskMenu_assetCommands(parent=None):
+	"""
+	Asset related commands shown in top of Task summary menu.
+	Called by Asset contextmenu when right clicking tasks, and by Task context menu."""
+	entities = parent.selectedEntities()
+	if entities[0]['entity_type']=='Task':
+		task = parent.first.sourcedata
+		step = task['step']
+	else:
+		task = parent.first.celldata.value
+		step = parent.first.columnConfig.step
 
-	from qshot.qt import QtGui
+# Open dev file command - needs to work with project bat file like Explorer does
+##	if step not in ('design', 'texture', 'setdress'):
+##		qth.makeAction(parent,
+##                   'Open %s dev file FUCK WHORE' % step.capitalize(),
+##                   lambda *x: assact.taskMenu_assetCommands__doThatShit(parent, 'open'),
+##                   icon = qicons.apps.maya)
 
-	asset, task, step, asspath = get_assetpath(self, selectedRows)
-	if (asset, task, step, asspath) == (None,None,None,None):
-		return
-	print 'explorer_loadCommand_fromEntityPage', operation
 
-	if operation == 'open':
-		masterfile = asspath.master
-		if not isinstance(masterfile, basestring):
-			print masterfile # https://rollbar.com/Svinehuset/Qshot/items/1855/
-		if not masterfile.exists():
-			QtGui.QMessageBox.critical(self.parent(),
-			                'Error' + ['',' d231'][CONFIG.LOCATE],
-			                "The default dev file - %s - could not be found"%masterfile,
-			        QtGui.QMessageBox.Ok)
-		else:
+	# Set file/folders command to enabled depending on whether things exist or not.
+	# We'll have to see if this gets painfully slow
+	assetpaths = _get_asset_paths(parent.selectedEntities(), step)
+	files_exist = [x[2].exists() for x in assetpaths.values()]
+	qth.makeAction(parent,
+	               'Open %s Folder' % step.capitalize(),
+	               lambda *x: parent.signal_command.emit('open_dir_2018',
+	                                                     {'selected_task_step': step}),
+	               icon = qicons.filetypes.folder,
+	               enabled = any(files_exist))
 
-##			QtGui.QMessageBox.information(self.parent(), 'Fuck Yeah',
-##			                              masterfile,
-##			                              QtGui.QMessageBox.Ok)
-
-			if 'maya' in sys.executable.lower():
-				explorer_load('open', [masterfile])
-			else:
-				explorer_load('launch', [masterfile])
-
-	elif operation == 'reference':
-		publishfile = asspath.published
-		if not publishfile.exists():
-			QtGui.QMessageBox.critical(self.parent(), 'Error',
-			            "The default published file - %s - could not be found",
-			            QtGui.QMessageBox.Ok)
-		else:
-##			QtGui.QMessageBox.information(self.parent(),
-##			                              'Fuck Yeah', publishfile,
-##			                              QtGui.QMessageBox.Ok)
-			explorer_load('reference', [publishfile])
-
-	elif operation == 'open_single_folder':
-		if Path(asspath, 'dev').exists():
-			Path(asspath, 'dev').startfile()
-		elif asspath.exists():
-			asspath.startfile()
-		else:
-			QtGui.QMessageBox.critical(self.parent(),
-			                           'Error' + ['',' 22op'][CONFIG.LOCATE],
-			                           'No folder found:\n%s' % asspath,
-			                           QtGui.QMessageBox.Ok)
+	qth.makeAction(parent,
+	               'Create Files && Folders',
+	               lambda *x: create_asset_step_files(parent, parent.selected),
+	               icon = qicons.filetypes.folder,
+	               enabled = not all(files_exist))
 
 
 
+# TaskSummary commands - Show a warning and abort when trying to create folders
+# on steps that have no tasks
+##	if assact.DONT_CREATE_IF_NO_TASK and (not task or not task.get('asset_id')):
+##		def no_task_warning(*x):
+##			from qshot.qt import QtGui
+##			QtGui.QMessageBox.critical(self,
+##			                        'No task' + ['',' f232'][CONFIG.LOCATE],
+##			                        "Please create the task first",
+##			                        QtGui.QMessageBox.Ok)
+##		qth.makeAction(parent_menu, 'Open %s Folder' % step.capitalize(),
+##		               no_task_warning, icon = qicons.filetypes.folder)
+##
+##		qth.makeAction(parent_menu, 'Create Files && Folders',
+##		               no_task_warning, icon = qicons.filetypes.folder)
+##		return
 
-
-
-def explorer_load(operation, files):
-	print "explorer_load('%s', %s)" % (operation, files)
-	for path in [files[0]]: # load image unto poly plane - only when inside Maya
-		path = Path(path)
-		if path.filetype == 'image':
-			import apps.maya.tools.texPlate as texPlate
-			reload(texPlate)
-			texPlate.create(str(path))
-			texPlate.TexPlate()
-
-		elif operation=='launch':
-			os.startfile(path)
-
-		else:
-			fileType = path.ext.lower()[1:]
-			fileType = ('mayaBinary','mayaAscii')[fileType=='ma']
-			loadReferenceDepth = 'all'
-			mergeNamespacesOnClash = 'false'
-			namespace = path.stem
-			options = "v=0"
-
-			if operation == 'reference':
-				command = ('file -r -type "{fileType}" -gl '
-					       '-loadReferenceDepth "{loadReferenceDepth}" '
-					       '-mergeNamespacesOnClash false '
-					       '-namespace "{namespace}" '
-					       '-options "{options}" '
-					       '"{path}"').format(**locals())
-			else:
-				import qshot.programs.maya.scene as scene
-				save = scene.savePrompt()
-				if save==0:
-					return
-				command = ('file -f '
-				           '-options "{options}" '
-				           '-typ "{fileType}" '
-				           '-o "{path}"').format(**locals())
-			import pymel.all as p
-			p.mel.eval(command)
-			print '-' * 80
-			print 'Qshot referenced %s' % path
-			print command
-			print '-' * 80
-
-
-
-
-def _show_error(parent, text, callback=None):
-	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
-
-def _show_warning(parent, text, callback=None):
-	QtGui.QMessageBox.warning(parent, 'Warning', text, QtGui.QMessageBox.Ok)
+# TaskSummary commands - Commands to run inside Maya. Deprecated
+##		if is_maya:
+##			qth.makeAction(parent_menu,
+##				       'Create Reference',
+##				       lambda *x: assact.taskMenu_assetCommands__doThatShit(self, 'reference'),
+##				       icon = qicons.filetypes.mb)
+##			qth.makeAction(parent_menu,
+##				       'Open master in new Maya',
+##				       lambda *x: assact.taskMenu_assetCommands__doThatShit(self, 'launch'),
+##				       icon = qicons.apps.maya)
+##			self.addSeparator()

@@ -228,12 +228,40 @@ class IntCell(qgrid_data.Cell):
 		if self.value is None:
 			self.value_display = ''
 		elif self.value > 9999:
-			self.value_display = self.value_grouping = "{:,}".format(self.value).replace(',',' ')
+			self.value_display = self.value_grouping = "{:,}".format(self.value)#.replace(',',' ')
 		else:
 			self.value_display = self.value_grouping = str(self.value)
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
+class FloatCell(qgrid_data.Cell):
+	"""If float is between 0 and 1 - or 99 and 100, use rounded float.
+	Otherwise, use int. Todo: Support various arguments"""
+	_lazy = True
+	_floatToInt = True
+	_numberOfDigits = 1
+
+	def set_data(self):
+		tm = time.time()
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		if self.value is None:
+			self.value_sort = 'zzzzzzzzzzzzzzzzzzzzzzzz' # dbconfig, empty first or last?
+			self.value_display = ''
+		else:
+			self.value_sort = '{0:20.4f}'.format(self.value)
+
+			if self._floatToInt:
+				if (self.value > 0 and self.value < 1)\
+				   or (self.value > 99.5 and self.value < 100):
+					self.value_display = round(self.value, self._numberOfDigits)
+				else:
+					self.value_display = int(self.value)
+			else:
+				self.value_display = self.value
+
+		self._time = time.time()-tm
+		return self.value_display
 
 
 class HideZeroCell(qgrid_data.Cell):

@@ -29,10 +29,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-
 	def add_items(self):
 		self.__debug('')
-##		self.addSeparator()
 ##		if self.first.columnConfig.code == 'assets':
 ##			import qshot.gui.titsEditor as tits
 ##			self.makeAction("Copy Assets",
@@ -46,12 +44,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            icon = qicons.actions.clear_small)
 ##			self.addSeparator()
 
-		makeAction(self, 'Split Shot...',
-	               lambda: shot_actions.split_shot(self, self.firstEntity()),
-	               qicons.qshot.shot_split.getQIcon())
-
-		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
-		if is_shot:
+		is_shot = self.first.sourcedata['entity_type']=='Shot'
+		if is_shot: # not Cut or something - CutPage hack 38292
 			self.makeAction("Load All Shots in Sequence",
 			                self.load_siblings,
 			                icon = qicons2.arrow.thin_down_12,

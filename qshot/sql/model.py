@@ -225,7 +225,7 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  cap('Candidate')
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
-	phone             = sq.Column(sq.String(32),      default='')
+	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
 	retired           = sq.Column(sq.Boolean,         default=0)
 	job_ad            = sq.Column(sq.Unicode(1024) ,  default=u'',  doc='We currently have these positions available')
 	category          = sq.Column(sq.Unicode(128) ,   default=u'')
@@ -252,13 +252,13 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	sent_mail         = sq.Column(sq.Boolean,        default=False)
 	assign_to         = sq.Column(sq.String(256),    default='')
 
-	work_permit_nor   = sq.Column(sq.Boolean)
-	work_permit_eu    = sq.Column(sq.Boolean)
+	work_permit_nor   = sq.Column(sq.Boolean, default=False)
+	work_permit_eu    = sq.Column(sq.Boolean, default=False)
 	language          = sq.Column(sq.Unicode(256),   default=u'')
 	years_experience  = sq.Column(sq.Integer,        default=-1)
 	imdb              = sq.Column(sq.String(256),    default='')
 	selfie            = sq.Column(sq.String(256),    default='')
-	hidden            = sq.Column(sq.Boolean)
+	hidden            = sq.Column(sq.Boolean, default=False)
 
 """ALTER TABLE `qshot4`.`candidate`
        CHANGE `work_permit_nor` `work_permit_nor` TINYINT(1) NULL,

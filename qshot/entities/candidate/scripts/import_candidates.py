@@ -160,7 +160,7 @@ if __name__=='__main__':
         if c['code'] in candidates:
             continue#print 'EXISTS', c['code']
         ##else:
-        ##    print 'NEW',c['code']
+        print 'NEW',c['code']
         c['email'] =  c['email'].lower()
         c['nationality'] =  c['nationality'].capitalize()
         ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']

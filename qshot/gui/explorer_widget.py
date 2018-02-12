@@ -783,7 +783,6 @@ def _override_create_file_manage_actions(self, fnames):
 	if 'maya' in sys.executable.lower():
 		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
 		import qshot.programs.maya.scene as mscene
-		import qshot.entities.asset.asset_actions as asset_actions
 		#maya_overrides.explorer_contextMenu(self, names)
 		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 
@@ -795,16 +794,16 @@ def _override_create_file_manage_actions(self, fnames):
 		maya_reference = ex.create_action(self,'Import',
 				                          enabled = isMayaFile,
 				                          icon = fileTypeIcon,
-				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+				                          triggered = lambda *x: load_in_maya('reference', fnames))
 
 		maya_reference = ex.create_action(self,'Create Reference',
 				                          enabled = isMayaFile,
 				                          icon = fileTypeIcon,
-				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+				                          triggered = lambda *x: load_in_maya('reference', fnames))
 
 		maya_launch = ex.create_action(self,'Open in New Maya',
 				                       icon = fileTypeIcon,
-				                       triggered = lambda *x: asset_actions.explorer_load('launch', fnames))
+				                       triggered = lambda *x: load_in_maya('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
 
@@ -847,18 +846,49 @@ def _override_create_file_manage_actions(self, fnames):
 	]
 	return actions
 
-def tortoise_svn(operation, path):
-	_log('%s %s' % (operation, path))
-	exe = r"C:\Program Files\TortoiseSVN\bin\TortoiseProc.exe"
-	if not Path(exe).exists():
-		exe = r"C:\Program Files (x86)\TortoiseSVN\bin\TortoiseProc.exe"
 
-	cmd = '"%s" /command:%s /path:"%s"' % (exe, operation, path)
-	print cmd
-	import subprocess
-	process = subprocess.Popen(cmd, shell=False)
-	#print process.communicate()
-	#print 1
+def load_in_maya(operation, files):
+	print "load_in_maya('%s', %s)" % (operation, files)
+	for path in [files[0]]: # load image unto poly plane - only when inside Maya
+		path = Path(path)
+
+		if path.filetype == 'image':
+			import apps.maya.tools.texPlate as texPlate
+			reload(texPlate)
+			texPlate.create(str(path))
+			texPlate.TexPlate()
+
+		elif operation=='launch':
+			os.startfile(path)
+
+		elif operation in ('reference','open'):
+			fileType = path.ext.lower()[1:]
+			fileType = ('mayaBinary','mayaAscii')[fileType=='ma']
+			loadReferenceDepth = 'all'
+			mergeNamespacesOnClash = 'false'
+			namespace = path.stem
+			options = "v=0"
+
+			if operation == 'reference':
+				command = ('file -r -type "{fileType}" -gl '
+				           '-loadReferenceDepth "{loadReferenceDepth}" '
+				           '-mergeNamespacesOnClash false '
+				           '-namespace "{namespace}" '
+				           '-options "{options}" '
+				           '"{path}"').format(**locals())
+			else:
+				import qshot.programs.maya.scene as scene
+				save = scene.savePrompt()
+				if save==0:
+					return
+				command = ('file -f -options "{options}" '
+				           '-typ "{fileType}" -o "{path}"').format(**locals())
+			import pymel.all as p
+			p.mel.eval(command)
+			print '-' * 80
+			print 'Qshot referenced %s' % path
+			print command
+			print '-' * 80
 
 def selectfiles(fnames):
 	for f in fnames:

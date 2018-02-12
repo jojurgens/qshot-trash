@@ -184,7 +184,7 @@ class ToolBar(QtGui.QToolBar):
 				butt.setMenu(self.folderMenu)
 				butt.setFixedWidth(80)
 			else:
-				butt.clicked[bool].connect(self.signal_open_dir)
+				butt.clicked[bool].connect(lambda: self.signal_open_dir.emit())
 			self.mainLayout.addWidget(butt)
 
 

@@ -7,7 +7,7 @@ import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
 import qshot.qgrid.menus
-import qshot.entities.asset.asset_menus as asset_menus
+import qshot.entities.asset.asset_actions as asset_actions
 import qshot.gui.menus
 
 import qshot.loggers
@@ -15,19 +15,8 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 SHOW_EXTRA_SHIT = True
 
-"""
-asset actions refactor
-def file_operations_menu(self, parent_menu=None, task_specific=True):
-	import qshot.programs.maya.maya_overrides as maya_overrides
-	maya_overrides.file_operations_menu(self, parent_menu)
-"""
-
-
-# removed
-##def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
@@ -93,6 +82,7 @@ class _TaskSummaryMenu_base(object):
 			return
 		step = self.columnConfig.step
 		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
+		DATE = False
 		USER = step not in ('breakdown', 'shoot', 'convert')
 
 		tm = time.time()
@@ -118,12 +108,11 @@ class _TaskSummaryMenu_base(object):
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
-		if data['entity_type'] == 'Asset'\
-		   or data['entity_type'] == 'Task'\
-		   and data['link_type'] == 'Asset':
-			asset_menus.taskmenu_asset_commands(self, parent_menu)
+		if (data['entity_type'] == 'Asset'\
+		   or (data['entity_type'] == 'Task'\
+		       and data['link_type'] == 'Asset')):
+			asset_actions._taskMenu_assetCommands(self)
 			self.addSeparator()
-
 
 		if DATE:
 			self._build_datewidget()

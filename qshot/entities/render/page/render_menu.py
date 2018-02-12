@@ -6,24 +6,10 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
-import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-
-SHOW_EXTRA_SHIT = True
-
-"""
-asset actions refactor
-def file_operations_menu(self, parent_menu=None, task_specific=True):
-	import qshot.programs.maya.maya_overrides as maya_overrides
-	maya_overrides.file_operations_menu(self, parent_menu)
-"""
-
-
-# removed
-##def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -70,8 +56,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Copy Job Names(s)', lambda *x: copy('job_name'),
 				        qicons.actions.paste.getQIcon())
 
-
-
 	def qubeCommand(self, what):
 		import qshot.programs.qube.commands as qcmd
 		ids = [x['id'] for x in self.selectedEntities()]
@@ -93,41 +77,41 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_last(self):
 		pass
 
-	# Tried implementing ArtistView plugins, but waaay too much hassle.
-	# Most likely only possible with Python 2.6
-	##def _loadPlugins(self):
-	##	try:
-	##		import qb
-	##	except:
-	##		import sys
-	##		sys.path.append(r'C:\qvisten_pipeline\python\qube_api')
-	##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobBlock as QubeMenuJobBlock
-	##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobKill as QubeMenuJobKill
-	##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobRetryFailedFrames as QubeMenuJobRetryFailedFrames
-	##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobBrowser as QubeMenuJobBrowser
-	##	self._qubePlugins.update({
-	##	    'QubeMenuJobBlock': QubeMenuJobBlock.UserUIPlugin(),
-	##	    'QubeMenuJobKill': QubeMenuJobKill.UserUIPlugin(),
-	##	    'QubeMenuJobRetryFailedFrames': QubeMenuJobRetryFailedFrames.UserUIPlugin(),
-	##	    'QubeMenuJobBrowser': QubeMenuJobBrowser.UserUIPlugin(),
-	##	})
-	##
-	##def executePlugin(self, what):
-	##	if not self._qubePlugins:
-	##		self._loadPlugins()
-	##
-	##	import qb
-	##	jobs = qb.jobinfo(id=[x['id'] for x in self.selectedEntities()], fields=['agenda'])
-	##	jobs[0].frames = jobs[0]['agenda']
-	##
-	##	plugin = self._qubePlugins[what]
-	##
-	##	if hasattr(plugin, 'askUser'):
-	##		ask = plugin.askUser(jobs=jobs)
-	##
-	##		if not self.APP.show_question2(ask['text'],
-	##		                               title = ask['title'],
-	##		                               #detailed_text = ask['detailed_text'],
-	##		                               informative_text = ask['info_text']):
-	##			return
-	##	plugin.run(jobs=jobs)
+# Tried implementing ArtistView plugins, but waaay too much hassle.
+# Most likely only possible with Python 2.6
+##def _loadPlugins(self):
+##	try:
+##		import qb
+##	except:
+##		import sys
+##		sys.path.append(r'C:\qvisten_pipeline\python\qube_api')
+##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobBlock as QubeMenuJobBlock
+##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobKill as QubeMenuJobKill
+##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobRetryFailedFrames as QubeMenuJobRetryFailedFrames
+##	import qshot.entities.render.page.artistview_plugins.QubeMenuJobBrowser as QubeMenuJobBrowser
+##	self._qubePlugins.update({
+##	    'QubeMenuJobBlock': QubeMenuJobBlock.UserUIPlugin(),
+##	    'QubeMenuJobKill': QubeMenuJobKill.UserUIPlugin(),
+##	    'QubeMenuJobRetryFailedFrames': QubeMenuJobRetryFailedFrames.UserUIPlugin(),
+##	    'QubeMenuJobBrowser': QubeMenuJobBrowser.UserUIPlugin(),
+##	})
+##
+##def executePlugin(self, what):
+##	if not self._qubePlugins:
+##		self._loadPlugins()
+##
+##	import qb
+##	jobs = qb.jobinfo(id=[x['id'] for x in self.selectedEntities()], fields=['agenda'])
+##	jobs[0].frames = jobs[0]['agenda']
+##
+##	plugin = self._qubePlugins[what]
+##
+##	if hasattr(plugin, 'askUser'):
+##		ask = plugin.askUser(jobs=jobs)
+##
+##		if not self.APP.show_question2(ask['text'],
+##		                               title = ask['title'],
+##		                               #detailed_text = ask['detailed_text'],
+##		                               informative_text = ask['info_text']):
+##			return
+##	plugin.run(jobs=jobs)
