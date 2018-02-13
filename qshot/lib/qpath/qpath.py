@@ -378,6 +378,11 @@ class PathStr(_base):
 		"""The file extension, for example '.py'."""
 		return os_path.splitext(self)[1]
 
+	@property
+	def ext2(self):
+		"""The file extension, for example '.py'."""
+		return os_path.splitext(self)[1][1:]
+
 	def up(self, levels):
 		what = self
 		for i in range(levels):
