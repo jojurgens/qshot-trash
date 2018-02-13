@@ -56,8 +56,13 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
 	TODO: Fix æøå issues
 	Note """
+	_initial_rags = locals()
+	sizes = dict((k, _initial_rags[k]) for k in
+	             ('source_width', 'source_height', 'target_width', 'target_height'))
+	del source_width, source_height, target_width, target_height
+
 	if entity:
-		# user may pass entity, or entity_type/entity_id.
+		# User may pass entity, or entity_type/entity_id.
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
 	if not entity_type:
@@ -80,7 +85,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 
 
-	target = thumbpaths['path'] % target_width
+	target = thumbpaths['path'] % sizes['target_width']
 
 	# Check for Æ Ø Å etc in file path
 	if entity_type == 'Candidate':
@@ -103,12 +108,12 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 
 	if not source.lower().endswith('.psd'):
-		if not source_width:
-			source_width, source_height = __get_dimensions(source)
+		if not sizes['source_width']:
+			sizes['source_width'], sizes['source_height'] = __get_dimensions(source)
 	else:
 		if fit!= 'square':
 			PRINT('Dont know width/height')
-		source_width, source_height = 0, 0
+		sizes['source_width'], sizes['source_height'] = 0, 0
 
 	# GODDAMN REFACTOR right here
 	# Should have global config for fit, but just do it here for now, and gradually
@@ -123,7 +128,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if format: # 'bah.{0}'.format('jpg')
 		target    = target.format(format)
 	else:
-		if fit=='square' and source_width != source_height:
+		if fit=='square' and sizes['source_width'] != sizes['source_height']:
 			# use png for square thumbs that arent't 1:1; they will need transparency
 			target    = target.format('png')
 		else:
@@ -131,17 +136,17 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 
 	# refactoring fitting
-	if entity_type=='Note':
+	if entity_type in ('Note','Candidate+NONONO'):
 		fit = 'match_source'
 	args = {'source':        source,
 	        'target':        target,
 	        'fit':           fit,
-	        'source_width':  source_width,
-	        'source_height': source_height,
+	        'source_width':  sizes['source_width'],
+	        'source_height': sizes['source_height'],
 	        'fill':          (entity_type=='User' and fit=='square'),
 	        'rotate':        rotate,
-	        'target_width':  target_width,
-	        'target_height': target_height}
+	        'target_width':  sizes['target_width'],
+	        'target_height': sizes['target_height']}
 
 	# DO IT
 	convert = convert_image(**args)
@@ -169,7 +174,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
         'thumbnail_sizes': [size],
         'thumbnail_origin': str(source).replace('//','/'),
         'thumbnail_source': str(source).replace('//','/'),
-        'thumbnail_source_dimensions': (source_width, source_height),
+        'thumbnail_source_dimensions': (sizes['source_width'], sizes['source_height']),
         'thumbnail_source_filesize': source.size_kb(),
         'thumbnail_source_date': source.modified().str
     })
