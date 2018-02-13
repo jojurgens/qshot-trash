@@ -31,9 +31,8 @@ class Form(object):
 		for k in ['job_ad',
 		          'category',
 		          'nationality',
-		          'assign_to',
+		          'interest',
 		          'position',
-		          'comment',
 		          'how_find']:
 			self.formValues[k] = GigaCache.get_columnvalues('Candidate', k)
 
@@ -41,7 +40,8 @@ class Form(object):
 		self.widget.fillCombos(self.formValues)
 
 		# TagWidget completer is populated separately. Note that this can also be
-		# done lazily, so that we only fetch the words to show in the completer
+		# done lazily, so that we only fetch the --
+		#det ers to show in the completer
 		# once the user enters the tag editor
 		self.formValues['tagstr'] = GigaCache.get_columnvalues('Candidate', 'tagstr')
 		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
@@ -56,6 +56,7 @@ class Form(object):
 		else:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
+
 
 	@qshot.catch_errors
 	def columns(self, refresh=False):
@@ -163,6 +164,13 @@ class FormWidget(QtGui.QFrame):
 			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 
 
+		def setDate(date):
+			date = date.toPyDate().strftime('%Y-%m-%d')
+			self.gui.w_interview.setValue(date)
+			self.emitChanged()
+		self.gui.interview_dateEdit.dateChanged.connect(setDate)
+		self.gui.interview_dateEdit.setMaximumWidth(17)
+
 	# --------------------------------------------------------------------------
 	# LOAD FORM
 
@@ -217,7 +225,9 @@ class FormWidget(QtGui.QFrame):
 		onOff = onOffCheckBox.checked() if onOffCheckBox else None
 
 		if value is None:
-			if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			if isinstance(widget, QtGui.QLineEdit):
+				qth.setValue(widget, '')
+			elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 				qth.setValue(widget, -1)
 				widget._defaultValue = None
 			elif isinstance(widget, QtGui.QDateEdit):

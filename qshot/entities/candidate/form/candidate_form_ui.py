@@ -76,7 +76,7 @@ class Ui_Frame(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, -87, 371, 1146))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 371, 1146))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -95,6 +95,34 @@ class Ui_Frame(object):
 
 		self.verticalLayout_8 = QtGui.QVBoxLayout(self.groupBox)
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
+
+		self.horizontalLayout_23 = QtGui.QHBoxLayout()
+		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
+
+		self.l_name_11 = QtGui.QLabel(self.groupBox)
+		self.l_name_11.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name_11.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_11.setFont(font)
+		self.l_name_11.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_11.setObjectName(_fromUtf8("l_name_11"))
+		self.horizontalLayout_23.addWidget(self.l_name_11)
+
+		self.w_interest = ComboBox(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_interest.setFont(font)
+		self.w_interest.setEditable(True)
+		self.w_interest.setObjectName(_fromUtf8("w_interest"))
+		self.horizontalLayout_23.addWidget(self.w_interest)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_23)
 
 		self.horizontalLayout_21 = QtGui.QHBoxLayout()
 		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
@@ -346,76 +374,6 @@ class Ui_Frame(object):
 		self.horizontalLayout_25.addWidget(self.b_url_showreel)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_25)
 
-		self.horizontalLayout_24 = QtGui.QHBoxLayout()
-		self.horizontalLayout_24.setObjectName(_fromUtf8("horizontalLayout_24"))
-
-		self.l_name_13 = QtGui.QLabel(self.groupBox)
-		self.l_name_13.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name_13.setMaximumSize(QtCore.QSize(68, 16777215))
-
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_name_13.setFont(font)
-		self.l_name_13.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name_13.setObjectName(_fromUtf8("l_name_13"))
-		self.horizontalLayout_24.addWidget(self.l_name_13)
-
-		self.w_assign_to = ComboBox(self.groupBox)
-
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_assign_to.setFont(font)
-		self.w_assign_to.setEditable(True)
-		self.w_assign_to.setObjectName(_fromUtf8("w_assign_to"))
-		self.horizontalLayout_24.addWidget(self.w_assign_to)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_24)
-
-		self.horizontalLayout_23 = QtGui.QHBoxLayout()
-		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
-
-		self.l_name_11 = QtGui.QLabel(self.groupBox)
-		self.l_name_11.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name_11.setMaximumSize(QtCore.QSize(68, 16777215))
-
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_name_11.setFont(font)
-		self.l_name_11.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name_11.setObjectName(_fromUtf8("l_name_11"))
-		self.horizontalLayout_23.addWidget(self.l_name_11)
-
-		self.w_comment = ComboBox(self.groupBox)
-
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_comment.setFont(font)
-		self.w_comment.setEditable(True)
-		self.w_comment.setObjectName(_fromUtf8("w_comment"))
-		self.w_comment.addItem(_fromUtf8(""))
-		self.w_comment.setItemText(0, _fromUtf8(""))
-		self.w_comment.addItem(_fromUtf8(""))
-		self.horizontalLayout_23.addWidget(self.w_comment)
-
-		self.w_sent_mail = QtGui.QCheckBox(self.groupBox)
-		self.w_sent_mail.setMaximumSize(QtCore.QSize(70, 17))
-
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_sent_mail.setFont(font)
-		self.w_sent_mail.setObjectName(_fromUtf8("w_sent_mail"))
-		self.horizontalLayout_23.addWidget(self.w_sent_mail)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_23)
-
 		self.horizontalLayout_18 = QtGui.QHBoxLayout()
 		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
 
@@ -547,6 +505,34 @@ class Ui_Frame(object):
 		self.horizontalLayout_11.addItem(spacerItem2)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_11)
 
+		self.horizontalLayout_14 = QtGui.QHBoxLayout()
+		self.horizontalLayout_14.setObjectName(_fromUtf8("horizontalLayout_14"))
+
+		self.l_name_8 = QtGui.QLabel(self.groupBox_4)
+		self.l_name_8.setMinimumSize(QtCore.QSize(73, 0))
+		self.l_name_8.setMaximumSize(QtCore.QSize(73, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_8.setFont(font)
+		self.l_name_8.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_8.setObjectName(_fromUtf8("l_name_8"))
+		self.horizontalLayout_14.addWidget(self.l_name_8)
+
+		self.w_interview = LineEdit(self.groupBox_4)
+		self.w_interview.setObjectName(_fromUtf8("w_interview"))
+		self.horizontalLayout_14.addWidget(self.w_interview)
+
+		self.interview_dateEdit = QtGui.QDateEdit(self.groupBox_4)
+		self.interview_dateEdit.setMaximumSize(QtCore.QSize(18, 16777215))
+		self.interview_dateEdit.setDateTime(QtCore.QDateTime(QtCore.QDate(2018, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.interview_dateEdit.setCalendarPopup(True)
+		self.interview_dateEdit.setObjectName(_fromUtf8("interview_dateEdit"))
+		self.horizontalLayout_14.addWidget(self.interview_dateEdit)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_14)
+
 		self.horizontalLayout_9 = QtGui.QHBoxLayout()
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
@@ -590,6 +576,12 @@ class Ui_Frame(object):
 		self.horizontalLayout_12.addWidget(self.l_name_7)
 
 		self.w_years_experience = QtGui.QSpinBox(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_years_experience.setFont(font)
 		self.w_years_experience.setObjectName(_fromUtf8("w_years_experience"))
 		self.horizontalLayout_12.addWidget(self.w_years_experience)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_12)
@@ -902,6 +894,7 @@ class Ui_Frame(object):
 		self.undoButton.setText(_translate("Frame", "Undo", None))
 		self.hideMessageButton.setText(_translate("Frame", "x", None))
 		self.groupBox.setTitle(_translate("Frame", "Main Info", None))
+		self.l_name_11.setText(_translate("Frame", "Interest", None))
 		self.l_name_10.setText(_translate("Frame", "Category", None))
 		self.l_phone_2.setText(_translate("Frame", "Position", None))
 		self.l_name.setText(_translate("Frame", "Name", None))
@@ -915,10 +908,6 @@ class Ui_Frame(object):
 		self.onlineLabel_5.setText(_translate("Frame", "Reel/passw", None))
 		self.w_url_showreel.setWhatsThis(_translate("Frame", "single_entity_save", None))
 		self.w_showreel_password.setWhatsThis(_translate("Frame", "single_entity_save", None))
-		self.l_name_13.setText(_translate("Frame", "Assign to", None))
-		self.l_name_11.setText(_translate("Frame", "Comment", None))
-		self.w_comment.setItemText(1, _translate("Frame", "Rejected", None))
-		self.w_sent_mail.setText(_translate("Frame", "Sent Mail", None))
 		self.positionLabel_8.setText(_translate("Frame", "Tags", None))
 		self.groupBox_2.setTitle(_translate("Frame", "Application", None))
 		self.positionLabel_2.setText(_translate("Frame", "Application Text", None))
@@ -926,6 +915,9 @@ class Ui_Frame(object):
 		self.l_name_6.setText(_translate("Frame", "Work Permit", None))
 		self.w_work_permit_nor.setText(_translate("Frame", "Norway", None))
 		self.work_permit_eu.setText(_translate("Frame", "Eu", None))
+		self.l_name_8.setText(_translate("Frame", "Interview", None))
+		self.w_interview.setToolTip(_translate("Frame", "Use this format: 2018-01-11 12:53", None))
+		self.w_interview.setStatusTip(_translate("Frame", "Use this format: 2018-01-11 12:53", None))
 		self.l_name_5.setText(_translate("Frame", "City", None))
 		self.l_name_7.setText(_translate("Frame", "Experience", None))
 		self.w_years_experience.setSuffix(_translate("Frame", " Years", None))
@@ -949,9 +941,9 @@ class Ui_Frame(object):
 		self.positionLabel_5.setText(_translate("Frame", "How did you find us", None))
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
-from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 from qshot.sm.gui.shotform_widgets import ComboBox, LineEdit
+from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 
 if __name__ == "__main__":
 	import sys
