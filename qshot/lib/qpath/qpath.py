@@ -1175,7 +1175,7 @@ class orendorff_path(PathStr):
 		return self.__class__(new) #jj
 
 	def renamefile(self, new, remove_existing=False):
-		self.rename(self.parent/new, remove_existing)
+		return self.rename(self.parent/new, remove_existing)
 
 	def renames(self, new):
 		"""
