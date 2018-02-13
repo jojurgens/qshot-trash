@@ -84,6 +84,7 @@ def emitBadaBing(self, saved_changes):
 
 _THUMBNAILS = {
     'Professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
+    'anonymous2':  {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'C:/Users/jo/Downloads/585e4bcdcb11b227491c3396.png', 'thumbnail_source_date': '2018-02-13 23:26:12', 'thumbnail_source': Path(u'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396.png'), 'filmstrip': {}, 'thumbnail_source_filesize': 656.42, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396_320.png', 'thumbnail_date': '2018-02-13 23:42:40', 'thumbnail': {'origin': 'C:/Users/jo/Downloads/585e4bcdcb11b227491c3396.png', 'fit': 'square', 'sizes': [(320, 320)], 'source_dimensions': (2305, 2174), 'source': 'C:/Users/jo/Downloads/585e4bcdcb11b227491c3396.png', 'source_date': '2018-02-13 23:26:12', 'date': '2018-02-13 23:42:40', 'path': u'S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396_320.png', 'source_filesize': 656.42}, 'thumbnail_source_dimensions': (2305, 2174)},
     'anonymous':  {'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
     'Outside Europe': {'thumbnail_source_filesize': 65.22, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png', 'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png', 'thumbnail_date': '2014-08-28 17:33:02', 'thumbnail_source_date': '2014-06-02 14:24:01', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
     'Current Employee':{'thumbnail_source_filesize': 131.87, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:36:23', 'thumbnail_source_date': '2016-05-26 15:34:43', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_source_dimensions': (291, 259)},
@@ -211,9 +212,9 @@ def afterLoad(entities):
 	for e in entities:
 		e['projectname'] = 'Candidate'
 		e['entity_type'] = 'Candidate'
-		#if not e['_thumbnail']:
-		#	e['thumbnail'] = _THUMBNAILS['anonymous']
-		#	e['_thumbnail'] = str(e['thumbnail'])
+		if not e['_thumbnail']:
+			e['thumbnail'] = _THUMBNAILS['anonymous2']
+			e['_thumbnail'] = str(e['thumbnail'])
 	return entities
 
 
