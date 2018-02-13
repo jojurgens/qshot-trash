@@ -229,6 +229,7 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	retired           = sq.Column(sq.Boolean,         default=0)
 	job_ad            = sq.Column(sq.Unicode(1024) ,  default=u'',  doc='We currently have these positions available')
 	category          = sq.Column(sq.Unicode(128) ,   default=u'')
+	interest          = sq.Column(sq.Unicode(128) ,   default=u'')
 	position          = sq.Column(sq.Unicode(1024),   default=u'')
 	#position_tags     = sq.Column(sq.Unicode(1024),   default=u'')
 	#worked_at_tags    = sq.Column(sq.Unicode(1024),   default=u'')
