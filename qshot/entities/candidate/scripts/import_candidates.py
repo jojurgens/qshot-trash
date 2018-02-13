@@ -15,15 +15,14 @@ conda install -y -c conda-forge google-api-python-client
 import sys
 import pandas as pd
 import numpy as np
-CSV = (r'c:\qvisten_pipeline\qshot-dev\qshot\entities\candidate\scripts'
-       r'\job-application-2018-01-31.csv')
+CSV = r"C:\Users\Jo\Downloads\job-application-2018-02-13 (1).csv"
 
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
 
 def get_csv_data(filepath=CSV, remove_duplicates=True):
     df = pd.read_csv(filepath, encoding = 'utf8')
-    #df[df['Name (Last)']=='Stillerud']
+    ## df[df['Name (Last)']=='Mukhanovsky']
     # Merge contents of two columns to new one, to try to weed out duplicates
     df['merge_column'] = df[['Email','Entry Date']].apply(_merge_func, axis=1)
 
@@ -41,26 +40,26 @@ def get_csv_data(filepath=CSV, remove_duplicates=True):
         # Remove duplicates - keep first
         df2 = df.drop_duplicates(subset='merge_column', keep='first', inplace=False)
 
-        #def _check_dupes():
-        #    # just assert we did it correctly
-        #    seen = []
-        #    dupelist = {'1':[],'2':[]}
-        #    data1 = df.to_dict(orient='records')
-        #    for x in data1:
-        #        if x['merge_column'] in seen:
-        #            #print 'df1', x['merge_column']
-        #            dupelist['1'].append(x['merge_column'])
-        #        seen.append(x['merge_column'])
-        #
-        #    seen = []
-        #    data2 = df2.to_dict(orient='records')
-        #    for x in data2:
-        #        if x['merge_column'] in seen:
-        #            #print 'df2', x['merge_column']
-        #            dupelist['2'].append(x['merge_column'])
-        #        seen.append(x['merge_column'])
-        #    assert len(dupelist['2'])==0
-        #_check_dupes()
+        def _check_dupes(df, df2):
+            # just assert we did it correctly
+            seen = []
+            dupelist = {'1':[],'2':[]}
+            data1 = df.to_dict(orient='records')
+            for x in data1:
+                if x['merge_column'] in seen:
+                    #print 'df1', x['merge_column']
+                    dupelist['1'].append(x['merge_column'])
+                seen.append(x['merge_column'])
+
+            seen = []
+            data2 = df2.to_dict(orient='records')
+            for x in data2:
+                if x['merge_column'] in seen:
+                    #print 'df2', x['merge_column']
+                    dupelist['2'].append(x['merge_column'])
+                seen.append(x['merge_column'])
+            assert len(dupelist['2'])==0
+        _check_dupes(df, df2)
         return df2
     else:
         return df
@@ -158,6 +157,7 @@ if __name__=='__main__':
         #if c['years_experience'] in ('',None):
         #    c['years_experience'] = -1
         if c['code'] in candidates:
+            print 'EXISTS', c['code']
             continue#print 'EXISTS', c['code']
         ##else:
         print 'NEW',c['code']
@@ -169,9 +169,9 @@ if __name__=='__main__':
 
         cand = Candidate(**c)
         if cand.tagstr:
-            cand.tagstr+='#January2018'
+            cand.tagstr+='#February2018'
         else:
-            cand.tagstr+='January2018'
+            cand.tagstr+='February2018'
         cand.add_to_session()
         new.append(cand)
 
