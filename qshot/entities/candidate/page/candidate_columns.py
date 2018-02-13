@@ -4,7 +4,8 @@ import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.gui.tagEditor2 as tagEditor2
-
+from qshot.api.cache import GigaCache
+import qshot.entities.candidate
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
@@ -19,21 +20,26 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 		    ('category',          '',                 'str',  True,   {'multiEdit':True,
-		                                                               'radioValues': ['NA',
-		                                                                               'Student',
-		                                                                               'Professional',
-		                                                                               'Qvisten',
-		                                                                               'Company',
-		                                                                               'India',
-		                                                                               'Rejected']}),
-			('position',          '',                 'str',  True,   {                'multiEdit':True}),
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
+		                                                               'showMenuOnDoubleClick': True}),
+		    ('interest',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'values': qshot.entities.candidate.LEVEL_OF_INTEREST},
+		                                                               'showMenuOnDoubleClick': True}),
 			('id',                'Database id',      'int',  False,  {'hidden': True, }),
 		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
 			('name',              '',                 'str',  True,   {                'multiEdit':False}),
 			('email',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
 			('phone',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('nationality',       '',                 'str',  True,   {                'multiEdit':True}),
-			('language',          '',                 'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('nationality',       '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
+		                                                               'showMenuOnDoubleClick': True}),
+			('language',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
+		                                                               'showMenuOnDoubleClick': True}),
 			('city',              '',                 'str',  True,   {                'multiEdit':True}),
 			('hidden',             '',                'bool', True,   {'hidden': True, 'multiEdit':True}),
 			('work_permit_nor',   'Norw Work Permit', 'bool', True,   {                'multiEdit':True}),
@@ -108,3 +114,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+import qshot.gui.menus
+class ContextMenu(qshot.gui.menus.ViewContextMenu):
+	def __init__(self, parent, *args, **kwargs):
+		super(ContextMenu, self).__init__(parent, *args, **kwargs)
+
+	def add_items(self):
+		import qshot.entities.candidate.page.candidate_scratch as scratch
+		reload(scratch)
+		scratch.contextMenuItems(self)
+
+	def add_items_first(self):
+		pass
+##	def add_items_last(self):
+##		pass
+
+	def save_MULTI_SHITBANG(self, colname, value):
+		import qshot.entities.candidate.page.candidate_scratch as scratch
+		reload(scratch)
+		scratch.save_MULTI_SHITBANG(self, colname, value)
