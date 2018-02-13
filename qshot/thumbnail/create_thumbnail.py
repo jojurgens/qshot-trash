@@ -97,7 +97,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			return False
 
 
-	is_movie = source.ext[1:] in ('mov','avi','mpg','mpeg','mv4','mp4')
+	is_movie = source.ext[1:] in qshot.constants.FILETYPES_MOVIE
 	if is_movie:
 		source = _extract_movie_frame(source)
 

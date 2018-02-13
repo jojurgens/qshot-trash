@@ -835,6 +835,8 @@ def PRINT(text, error_text='', flush=False):
 
 # CONSTANTS
 class _Constants:
+	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
+
 	# The following may seem pointless, but it's to make it easier to search through
 	# 100 000 lines of code to find places where the framerate is set explicitely
 	FPS_DEFAULT = 24
