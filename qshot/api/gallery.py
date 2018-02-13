@@ -181,7 +181,7 @@ def create(entity, dropped,
 			# linkname will be wrong - need query, but fix that later
 			link_name    = entity['code']
 
-		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
+		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take', 'Candidate'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
@@ -205,9 +205,9 @@ def create(entity, dropped,
 		records.append(record)
 
 
-	
-	
-	if qube_label:	
+
+
+	if qube_label:
 		# re-add Qube info to existing records;. Temp hack
 		#for f in existing_files:
 		data = _extract_qube_data(qube_label, start_time, verbosity)

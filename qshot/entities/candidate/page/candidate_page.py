@@ -20,7 +20,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    'config': {
 	        'auto_load': True,
 	        'has_sidebar': True,
-	        'has_subtabs': False,
+	        'has_subtabs': True,
 	        'viewLayout_box': False,
 	        'viewLayout_card': False,
 	        ##'gridConfig': {
