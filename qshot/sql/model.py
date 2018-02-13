@@ -221,7 +221,8 @@ class User(_b.EntityBase, DeclarativeBase,
 		return value
 
 
-class Candidate(_b.EntityBase, DeclarativeBase):
+class Candidate(_b.EntityBase, DeclarativeBase,
+                _b.Thumbnail_mixin):
 	__tablename__ =  cap('Candidate')
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
