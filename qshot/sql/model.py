@@ -243,6 +243,7 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	showreel_password = sq.Column(sq.String(512),    default='',   doc='Show-reel password if necessary')
 	submitted         = sq.Column(sq.DateTime)
 	from_when         = sq.Column(sq.DateTime,                     doc='From when will you potentially be available?')
+	interview         = sq.Column(sq.DateTime,                     doc='Date for job interview')
 	nationality       = sq.Column(sq.Unicode(64),    default=u'',  doc='Paste a separate link to your Show-reel here')
 	city              = sq.Column(sq.Unicode(128),   default=u'',  doc='City of residence')
 	how_find          = sq.Column(sq.Unicode(2048),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
