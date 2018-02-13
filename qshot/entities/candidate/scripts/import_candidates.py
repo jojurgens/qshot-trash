@@ -15,7 +15,7 @@ conda install -y -c conda-forge google-api-python-client
 import sys
 import pandas as pd
 import numpy as np
-CSV = r"C:\Users\Jo\Downloads\job-application-2018-02-13 (1).csv"
+CSV = r"c:\qvisten_pipeline\qshot-dev\qshot\entities\candidate\scripts\job-application-2018-02-13 (1).csv"
 
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
@@ -120,14 +120,14 @@ def map_columns(df):
 
                ]
 
-    df = df_csv.rename(columns=dict(x for x in MAPPING))
-    df2 = df[[x[1] for x in MAPPING]]
-    return df2
+    df2 = df.rename(columns=dict(x for x in MAPPING))
+    df3= df2[[x[1] for x in MAPPING]]
+    return df3
 
-# Show suckers that have value
-#df_csv[['Email','Design']][df_csv['Design']!='']
+## Show suckers that have value
+## df_csv[['Email','Design']][df_csv['Design']!='']
 
-if __name__=='__main__':
+def main(dry_run=False):
     import qshot.sql.events
     qshot.sql.events.NO_EVENTS2 = True
     from qshot.sql.model import Candidate
@@ -172,16 +172,21 @@ if __name__=='__main__':
             cand.tagstr+='#February2018'
         else:
             cand.tagstr+='February2018'
-        cand.add_to_session()
+        if not dry_run:
+            cand.add_to_session()
         new.append(cand)
 
     if new:
-        Candidate.commit()
+        if not dry_run:
+            Candidate.commit()
         print 'Saved %i new candidates' % len(new)
     else:
         print 'No new candidates'
 
 
+
+if __name__=='__main__':
+    main()
 
 
 
