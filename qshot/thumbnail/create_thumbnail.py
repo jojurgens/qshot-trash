@@ -83,9 +83,18 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	target = thumbpaths['path'] % target_width
 
 	# Check for Æ Ø Å etc in file path
-	ok = _fix_none_ascii_names(source, error_callback)
-	if not ok:
-		return False
+	if entity_type == 'Candidate':
+		# Cheap hack - only testing on Candidate for now
+		try:
+			str(source)
+		except:
+			name = source.name.encode('ascii', 'xmlcharrefreplace')
+			tempdir = Path.gettempdir
+			source = source.copy(Path.gettempdir()/name)
+	else:
+		ok = _fix_none_ascii_names(source, error_callback)
+		if not ok:
+			return False
 
 
 	is_movie = source.ext[1:] in ('mov','avi','mpg','mpeg','mv4','mp4')
