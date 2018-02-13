@@ -209,11 +209,11 @@ def getFilters(self):
 
 def afterLoad(entities):
 	for e in entities:
+		e['projectname'] = 'Candidate'
 		e['entity_type'] = 'Candidate'
-		e['projectname'] = 'Candidate-hack #9302'
-		e['thumbnail'] = _THUMBNAILS.get(e['position'],
-	                                     _THUMBNAILS['anonymous'])
-		e['_thumbnail'] = str(e['thumbnail'])
+		#if not e['_thumbnail']:
+		#	e['thumbnail'] = _THUMBNAILS['anonymous']
+		#	e['_thumbnail'] = str(e['thumbnail'])
 	return entities
 
 
