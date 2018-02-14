@@ -79,41 +79,11 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 	This function has been cleaned a bit, but is still kind of a mess.
 	"""
 	# TODO: Make it work without gui
+	# FIXME: Validation is done by asset_actions. Fix later
 	from qshot.qt import QtCore, QtGui, Qt
 	Question, Yes, No = QtGui.QMessageBox.question, QtGui.QMessageBox.Yes, QtGui.QMessageBox.No
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
-
-##	if len(assets)>1:
-##		# Just call this function multiple times to create files/folders for several assets
-##		for row in assets:
-##			create_asset_step_files(widget, [row], create_rootdir=create_rootdir)
-##		return
-
-##	if rows[0].sourcedata['entity_type']=='Task':
-##		from qshot.sql.model import Asset
-##		assetdata = Asset.find_one(Asset.id==rows[0].sourcedata['asset_id']).extract()
-##		task = rows[0].sourcedata # fixme: Get rid og qgrid dependency
-##		step = task['step']
-##	else:
-##		assetdata = rows[0].sourcedata
-##		task = rows[0].celldata.value # fixme: Get rid og qgrid dependency
-##		step = rows[0].columnConfig.step
-
-# validation is done by asset_actions. Fix later
-##	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
-##	valid, message, column = _validate_create_stepfiles(assetdata, step)
-##	if not valid:
-####		try:
-####			item = rows[0].treeItemx
-####			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
-####		except:
-####			pass
-##		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
-##		return
-
-	#paths = _get_asset_paths(assetdata, step)
-	#rootdir = paths.values()[0][2]
 
 	rootdir = assetpath2.ap2_assetdir_from_entity(assetdata) #, step, default_devfile=False)
 	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
@@ -160,9 +130,6 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 	error = None
 	if not widget or reply == QtGui.QMessageBox.Ok:
 		try:
-			#if widget:
-			#	widget.setCursor(Qt.BusyCursor)
-
 			for pth in files_create:
 				if pth.endswith('.ma'):
 					create_mayafile(step, assetdata['project']['path_root'],
@@ -170,22 +137,15 @@ def create_asset_step_files(widget, assetdata, step, task=None, create_rootdir=F
 				else:
 					# cheap temp solution - we will need to know if this is a file or folder
 					pth.mkdir()
-
-			#_do_create_stepfiles(step, assetdata['project']['path_root'],
-			#                     files_create, assetdata)
 		except Exception as err:
 			if widget:
 				import qshot.lib.debug
 				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
+
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)
 			raise type(err), err, sys.exc_info()[2]
 
-##		# Hacky: pretend stuff was selected in order to refresh subtabs,
-##		# in case FileBrowser is showing
-##		if widget:
-##			widget.setCursor(Qt.ArrowCursor)
-##			widget._emit_AFTER_selectionChanged()
 
 def _get_what_to_create(assetdir, step, assetname, default_create=True):
 	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)

@@ -106,10 +106,6 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 	Create asset step folders/files. Called from Task menu and TaskSummary menu.
 	This function has been cleaned a bit, but is still kind of a mess.
 	"""
-##	if widget:
-##		widget.setCursor(Qt.BusyCursor)
-##		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
-
 	if len(rows)>1:
 		# Just call this function multiple times to create files/folders for several entities
 		for row in rows:
@@ -120,11 +116,11 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 	if rows[0].sourcedata['entity_type']=='Task':
 		from qshot.sql.model import Asset
 		assetdata = Asset.find_one(Asset.id==rows[0].sourcedata['asset_id']).extract()
-		task = rows[0].sourcedata # fixme: Get rid og qgrid dependency
+		task = rows[0].sourcedata
 		step = task['step']
 	else:
 		assetdata = rows[0].sourcedata
-		task = rows[0].celldata.value # fixme: Get rid og qgrid dependency
+		task = rows[0].celldata.value
 		step = rows[0].columnConfig.step
 
 
@@ -141,71 +137,11 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 
 	create_files.create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
 	widget.setCursor(Qt.ArrowCursor)
-##	paths = _get_asset_paths(assetdata, step)
-##	rootdir = paths.values()[0][2]
-##	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
-##
-##	# --------------------------------------------------------------------------
-##	# Error warning, return
-##	if not files_create and not files_exist:
-##		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
-##		                           'Please complain to Jo', error_callback))
-##		return
-##
-##	# All files exist, return
-##	if not files_create:
-##		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
-##		if widget:
-##			QtGui.QMessageBox.warning(widget, 'Warning', message, error_callback)
-##		else:
-##			print(message)
-##		return
-##
-##	message = ''
-##	if not task or task['status'] in ('',None,'wtg'):
-##		message += ('<font color=yellow>The selected task has not started yet. '
-##	                'Please double check that you\'ve selected the '
-##	                'right asset and step.</font>')
-##	elif task and task['status'] == ('omt'):
-##		message += ('<font color=yellow>The selected task is set to Omit. '
-##	                'Please double check that you\'ve selected the '
-##	                'right asset and step.</font>')
-##
-##	space = 6
-##	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
-##	            '<br><br>'
-##	            '<font color="white">'+(' '*space)) % assetdata['code']
-##	filenames = [x.replace('\\','/') for x in files_create]
-##	message += ('<br>'+' '*space).join(sorted(filenames))
-##
+##	# Hacky: pretend stuff was selected in order to refresh subtabs,
+##	# in case FileBrowser is showing
 ##	if widget:
-##		reply = Question(widget, 'Create Files & Folders',  message,
-##		                 QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-##		                 QtGui.QMessageBox.Ok)
-##	# --------------------------------------------------------------------------
-##
-##	error = None
-##	if not widget or reply == QtGui.QMessageBox.Ok:
-##		try:
-##			if widget:
-##				widget.setCursor(Qt.BusyCursor)
-##			_do_create_stepfiles(step, assetdata['project']['path_root'],
-##			                     files_create, assetdata)
-##		except Exception as err:
-##			if widget:
-##				import qshot.lib.debug
-##				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
-##			raise type(err), err, sys.exc_info()[2]
-##
-####		# Hacky: pretend stuff was selected in order to refresh subtabs,
-####		# in case FileBrowser is showing
-####		if widget:
-####			widget.setCursor(Qt.ArrowCursor)
-####			widget._emit_AFTER_selectionChanged()
-##
-##	if error:
-##		# Reraise the original exception
-##		raise error.__class__, error.__class__(error), sys.exc_info()[2]
+##		widget.setCursor(Qt.ArrowCursor)
+##		widget._emit_AFTER_selectionChanged()
 
 
 def _validate_create_stepfiles(asset, step): # migrate to asset_commands
