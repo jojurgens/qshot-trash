@@ -242,7 +242,10 @@ def _do_query(widget, query_string, scoped_session):
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 	if widget:
-		widget.GRID._afterLoad(result, caller='NooNONONONON.load')
+		if result:
+			widget.GRID._afterLoad(result, caller='NooNONONONON.load')
+		else:
+			widget.GRID.CONTROLLER.clear()
 	return result
 
 ##	def __init__(widget, *args, **kwargs):
