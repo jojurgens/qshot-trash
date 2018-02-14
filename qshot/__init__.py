@@ -109,6 +109,9 @@ testdir = ROOT_PACKAGE + '/tests'
 ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 
+_QVISTEN_PYTHON = r'C:\qvisten_pipeline\python'
+if _QVISTEN_PYTHON not in _sys.path:
+	_sys.path.append(_QVISTEN_PYTHON)
 if ROOT_EXTERNAL not in _sys.path:
 	_sys.path.append(ROOT_EXTERNAL)
 
