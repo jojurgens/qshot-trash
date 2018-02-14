@@ -109,6 +109,9 @@ testdir = ROOT_PACKAGE + '/tests'
 ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 
+if ROOT_EXTERNAL not in _sys.path:
+	_sys.path.append(ROOT_EXTERNAL)
+
 PYTHON = 'C:/python27/python.exe'
 PYTHONW = 'C:/python27/pythonw.exe'
 if not _os.path.exists(PYTHON):
@@ -203,9 +206,6 @@ def get_rollbar():
 	else:
 		environment = get_environment()
 		version = __detailed_version__
-
-		if ROOT_EXTERNAL not in _sys.path:
-			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
 		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 		ROLLBAR = True
@@ -699,12 +699,8 @@ class Command(object):
 			for k in self._extra_report_data:
 				if hasattr(self, k):
 					extra_data[k] = getattr(self, k)
-		try:
-			import rollbar
-		except:
-			sys.path.append('c:/qvisten_pipeline/qshot/external')
-			import rollbar
 
+		import rollbar
 		rollbar.report_message(message, level, None, extra_data)
 
 

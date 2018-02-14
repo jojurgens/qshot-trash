@@ -8,15 +8,15 @@ except:
 
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
+import qshot
 
-try:
-	import qtpy
-	import pygments
-except:
-	sys.path.append(r'C:\qvisten_pipeline\qshot\external')
-	sys.path.append(r'C:\qvisten_pipeline\qshot\external\qtpy')
-	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external\qtpy')
-	import qtpy
+for pth in (qshot._QVISTEN_PYTHON, 
+            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.qt'), 
+            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.core')):
+	if pth not in sys.path:
+		sys.path.append(pth)
+
+import qtpy	
 import logview
 import ui_mainwindow as ui
 

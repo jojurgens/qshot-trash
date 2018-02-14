@@ -875,9 +875,6 @@ class ErrorLogger(object):
 			raise RuntimeError('Rollbar already inited')
 		import qshot
 		try:
-			if qshot.ROOT_EXTERNAL not in sys.path:
-				sys.path.append(qshot.ROOT_EXTERNAL)
-
 			import rollbar
 			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
 			cls._rollbar = rollbar
