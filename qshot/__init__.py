@@ -110,10 +110,14 @@ testdir = ROOT_PACKAGE + '/tests'
 ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 
+_QVISTEN_PYTHON = r'C:\qvisten_pipeline\python'
+if _QVISTEN_PYTHON not in _sys.path:
+	_sys.path.append(_QVISTEN_PYTHON)
+if ROOT_EXTERNAL not in _sys.path:
+	_sys.path.append(ROOT_EXTERNAL)
+
 PYTHON = 'C:/python27/python.exe'
 PYTHONW = 'C:/python27/pythonw.exe'
-if not _os.path.exists(PYTHON):
-	PYTHON = 'C:/python2'+'6/python.exe'
 
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
@@ -185,7 +189,7 @@ class FindOneError(QshotError):
 	pass
 class FUCK_THIS_SHIT(QshotError):
 	pass
-class DebugError(QshotError):
+class DebugError(FUCK_THIS_SHIT):
 	pass
 class SchemaError(QshotError):
 	pass
@@ -694,12 +698,8 @@ class Command(object):
 			for k in self._extra_report_data:
 				if hasattr(self, k):
 					extra_data[k] = getattr(self, k)
-		try:
-			import rollbar
-		except:
-			sys.path.append('c:/qvisten_pipeline/qshot/external')
-			import rollbar
 
+		import rollbar
 		rollbar.report_message(message, level, None, extra_data)
 
 

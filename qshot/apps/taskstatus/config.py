@@ -75,29 +75,29 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
     ],
     'kutoppen': [
-        [38, '2017-09-19', 'Tuesday', 'status_qshot4_2017-09-19'],
-        [39, '2017-09-26', 'Tuesday', 'status_qshot4_2017-09-26'],
-        [40, '2017-10-03', 'Tuesday', 'status_qshot4_2017-10-03'],
-        [41, '2017-10-10', 'Tuesday', 'status_qshot4_2017-10-10'],
-        [42, '2017-10-17', 'Tuesday', 'status_qshot4_2017-10-17'],
-        [43, '2017-10-24', 'Tuesday', 'status_qshot4_2017-10-24'],
-        [44, '2017-10-31', 'Tuesday', 'status_qshot4_2017-10-31'],
-        [45, '2017-11-07', 'Tuesday', 'status_qshot4_2017-11-07'],
-        [46, '2017-11-14', 'Tuesday', 'status_qshot4_2017-11-14'],
-        [47, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
-        [48, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
-        [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [51, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-19'],
-        [1,  '2018-01-02', 'Tuesday', 'status_snapshot_2018-01-02_17.04.03'],
+        [37, '2017-09-19', 'Tuesday', 'status_qshot4_2017-09-19'],
+        [38, '2017-09-26', 'Tuesday', 'status_qshot4_2017-09-26'],
+        [39, '2017-10-03', 'Tuesday', 'status_qshot4_2017-10-03'],
+        [40, '2017-10-10', 'Tuesday', 'status_qshot4_2017-10-10'],
+        [41, '2017-10-17', 'Tuesday', 'status_qshot4_2017-10-17'],
+        [42, '2017-10-24', 'Tuesday', 'status_qshot4_2017-10-24'],
+        [43, '2017-10-31', 'Tuesday', 'status_qshot4_2017-10-31'],
+        [44, '2017-11-07', 'Tuesday', 'status_qshot4_2017-11-07'],
+        [45, '2017-11-14', 'Tuesday', 'status_qshot4_2017-11-14'],
+        [46, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
+        [47, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
+        [48, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
+        [49, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-12'],
+        [51, '2017-12-19', 'Tuesday', 'status_qshot4_2017-12-19'],
+        [ 1, '2018-01-02', 'Tuesday', 'status_qshot4_2018-01-02'],
+        [ 2, '2018-01-09', 'Tuesday', 'status_qshot4_2018-01-09'],
+        [ 3, '2018-01-16', 'Tuesday', 'status_qshot4_2018-01-16'],
+        [ 4, '2018-01-23', 'Tuesday', 'status_qshot4_2018-01-23'],
+        [ 5, '2018-01-30', 'Tuesday', 'status_qshot4_2018-01-30'],
+        [ 6, '2018-02-06', 'Tuesday', 'status_qshot4_2018-02-06'],
+        [ 7, '2018-02-13', 'Tuesday', 'status_qshot4_2018-02-13'],
     ]
 }
-
-
-
-SNAP_DATES =  ['2017-02-21','2017-02-14']
-
-#I really wish I didn't have to turn off "Show Possible Uses" every time i search for usages. This gets a bit annying when i only want to search for a single constant value, and I get
-#Another nice thing would be to limit search to currently open files, or File Sets
 
 class _DISPLAYCOLUMNS:
 	x = ''

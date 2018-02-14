@@ -497,6 +497,15 @@ class StepEntry(sdict):
 	def __repr__(self):
 		return "<StepEntry for '%s' at %s>" % (self.__class__.__name__, self.step, hex(id(self)))
 
+	def to_dict(self):
+		data = self.__dict__.copy()
+		[data.pop(k) for k in data.keys() if k.startswith('_')]
+		data['_STEP'] = self._STEP # not sure if we need this
+		for code, status in data['tasks_by_status'].items():
+			if isinstance(status, StatusEntry):
+				data['tasks_by_status'][code] = status.to_dict()
+		return data
+
 
 class StatusEntry(sdict):
 	__track = []
@@ -515,10 +524,23 @@ class StatusEntry(sdict):
 	def __repr__(self):
 		return "<StatusEntry for '%s/%s' at %s>" % (self._step, self._status, hex(id(self)))
 
+	def __enter__(self, memo):
+		self
+
 	def copy(self):
 		instance = StatusEntry('','')
 		instance.__dict__ = self.__dict__.copy()
 		return instance
+
+	def to_dict(self):
+		data = self.__dict__.copy()
+		[data.pop(k) for k in data.keys()
+		 if k.startswith('_') and k not in ('_STEP','_STATUS')]
+		#data['_STEP'] = self._STEP # not sure if we need this
+		#data['_STATUS'] = self._STATUS # not sure if we need this
+		del data['status_tasks'] # We probably don't need this
+		return data
+
 
 class StatusSeqEntry(sdict):
 	__track = []
@@ -710,14 +732,15 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 
 		for step, stepdata in data['tasks_by_step'].items():
 			# Remove privates
-			[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
+			if isinstance(stepdata, StepEntry):
+				data['tasks_by_step'][step] = stepdata.to_dict()
+			else:
+				[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
 
-			for status, statusdata in stepdata['tasks_by_status'].items():
-
-				[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
-
-				tasks[(step, status)] = statusdata.pop('status_tasks')
-				#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
+				for status, statusdata in stepdata['tasks_by_status'].items():
+					[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
+					tasks[(step, status)] = statusdata.pop('status_tasks')
+					#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
 		if database_config.db_name != 'qshot4':
 			# Looks like we're extracting data from a database snapshot, so save a

@@ -639,7 +639,7 @@ class Application(object):
 		import qshot
 		qshot.ROOT
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		#commands = commands or ['from pprint import pprint']
 		#try:
 		import spyderlib.widgets.internalshell as shell
@@ -1098,9 +1098,6 @@ class ErrorLogger(object):
 			print('Rollbar already inited')
 		import qshot
 		try:
-			if qshot.ROOT_EXTERNAL not in sys.path:
-				sys.path.append(qshot.ROOT_EXTERNAL)
-
 			import rollbar
 			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__.split('-')[0])
 			cls._rollbar = rollbar

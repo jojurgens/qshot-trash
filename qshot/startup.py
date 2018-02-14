@@ -6,7 +6,7 @@ def startup():
 	qscripts_dir = dirname(dirname(dirname(qshot_dir)))
 
 	for i, p in enumerate(sys.path):
-		if 'qshot' in p:
+		if 'qshot' in p and 'external' not in p:
 			sys.path.pop(i)
 
 	sys.path.insert(0, qshot_dir)
@@ -19,6 +19,7 @@ def startup():
 		# oh what the fuck, this no good with new folder strucvture
 		if qscripts_dir != 'C:\\':
 			sys.path.insert(1, qscripts_dir)
+
 
 def check_drive_mapping(mainWindow): # qvisten specific
 	missing = []
