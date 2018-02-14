@@ -80,25 +80,25 @@ def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_
 				f[2].startfile()
 
 
-def _get_what_to_create(assetdir, step, assetname, default_create=True):
-	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
-	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
-
-	# cheap hack to simpifly list
-	if default_files and (len(default_folders) == 1
-	    and all([x.startswith(default_folders[0]) for x in default_files])):
-		filesfolders = default_files
-	else:
-		filesfolders = sorted(default_folders + default_files)
-	filesfolders = map(Path, filesfolders)
-
-	create, exists = [], []
-	for f in filesfolders:
-		if f.exists():
-			exists.append(f)
-		else:
-			create.append(f)
-	return create, exists
+##def _get_what_to_create(assetdir, step, assetname, default_create=True):
+##	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
+##	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
+##
+##	# cheap hack to simpifly list
+##	if default_files and (len(default_folders) == 1
+##	    and all([x.startswith(default_folders[0]) for x in default_files])):
+##		filesfolders = default_files
+##	else:
+##		filesfolders = sorted(default_folders + default_files)
+##	filesfolders = map(Path, filesfolders)
+##
+##	create, exists = [], []
+##	for f in filesfolders:
+##		if f.exists():
+##			exists.append(f)
+##		else:
+##			create.append(f)
+##	return create, exists
 
 
 def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=None):
@@ -106,9 +106,9 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 	Create asset step folders/files. Called from Task menu and TaskSummary menu.
 	This function has been cleaned a bit, but is still kind of a mess.
 	"""
-	if widget:
-		widget.setCursor(Qt.BusyCursor)
-		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
+##	if widget:
+##		widget.setCursor(Qt.BusyCursor)
+##		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:
 		# Just call this function multiple times to create files/folders for several entities
@@ -127,6 +127,7 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 		task = rows[0].celldata.value # fixme: Get rid og qgrid dependency
 		step = rows[0].columnConfig.step
 
+
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
 	valid, message, column = _validate_create_stepfiles(assetdata, step)
 	if not valid:
@@ -138,71 +139,73 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 		Critical(widget, 'Error', message, QtGui.QMessageBox.Ok)
 		return
 
-	paths = _get_asset_paths(assetdata, step)
-	rootdir = paths.values()[0][2]
-	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
-
-	# --------------------------------------------------------------------------
-	# Error warning, return
-	if not files_create and not files_exist:
-		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
-		                           'Please complain to Jo', error_callback))
-		return
-
-	# All files exist, return
-	if not files_create:
-		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
-		if widget:
-			QtGui.QMessageBox.warning(widget, 'Warning', message, error_callback)
-		else:
-			print(message)
-		return
-
-	message = ''
-	if not task or task['status'] in ('',None,'wtg'):
-		message += ('<font color=yellow>The selected task has not started yet. '
-	                'Please double check that you\'ve selected the '
-	                'right asset and step.</font>')
-	elif task and task['status'] == ('omt'):
-		message += ('<font color=yellow>The selected task is set to Omit. '
-	                'Please double check that you\'ve selected the '
-	                'right asset and step.</font>')
-
-	space = 6
-	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
-	            '<br><br>'
-	            '<font color="white">'+(' '*space)) % assetdata['code']
-	filenames = [x.replace('\\','/') for x in files_create]
-	message += ('<br>'+' '*space).join(sorted(filenames))
-
-	if widget:
-		reply = Question(widget, 'Create Files & Folders',  message,
-		                 QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-		                 QtGui.QMessageBox.Ok)
-	# --------------------------------------------------------------------------
-
-	error = None
-	if not widget or reply == QtGui.QMessageBox.Ok:
-		try:
-			if widget:
-				widget.setCursor(Qt.BusyCursor)
-			_do_create_stepfiles(step, assetdata['project']['path_root'],
-			                     files_create, assetdata)
-		except Exception as err:
-			if widget:
-				import qshot.lib.debug
-				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
-			raise type(err), err, sys.exc_info()[2]
-
-##		# Hacky: pretend stuff was selected in order to refresh subtabs,
-##		# in case FileBrowser is showing
+	create_files.create_asset_step_files(widget, assetdata, step, task, create_rootdir=False)
+	widget.setCursor(Qt.ArrowCursor)
+##	paths = _get_asset_paths(assetdata, step)
+##	rootdir = paths.values()[0][2]
+##	files_create, files_exist = _get_what_to_create(rootdir, step, assetdata['code'])
+##
+##	# --------------------------------------------------------------------------
+##	# Error warning, return
+##	if not files_create and not files_exist:
+##		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
+##		                           'Please complain to Jo', error_callback))
+##		return
+##
+##	# All files exist, return
+##	if not files_create:
+##		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
 ##		if widget:
-##			widget.setCursor(Qt.ArrowCursor)
-##			widget._emit_AFTER_selectionChanged()
-
-	if error:
-		# Reraise the original exception
-		raise error.__class__, error.__class__(error), sys.exc_info()[2]
+##			QtGui.QMessageBox.warning(widget, 'Warning', message, error_callback)
+##		else:
+##			print(message)
+##		return
+##
+##	message = ''
+##	if not task or task['status'] in ('',None,'wtg'):
+##		message += ('<font color=yellow>The selected task has not started yet. '
+##	                'Please double check that you\'ve selected the '
+##	                'right asset and step.</font>')
+##	elif task and task['status'] == ('omt'):
+##		message += ('<font color=yellow>The selected task is set to Omit. '
+##	                'Please double check that you\'ve selected the '
+##	                'right asset and step.</font>')
+##
+##	space = 6
+##	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
+##	            '<br><br>'
+##	            '<font color="white">'+(' '*space)) % assetdata['code']
+##	filenames = [x.replace('\\','/') for x in files_create]
+##	message += ('<br>'+' '*space).join(sorted(filenames))
+##
+##	if widget:
+##		reply = Question(widget, 'Create Files & Folders',  message,
+##		                 QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+##		                 QtGui.QMessageBox.Ok)
+##	# --------------------------------------------------------------------------
+##
+##	error = None
+##	if not widget or reply == QtGui.QMessageBox.Ok:
+##		try:
+##			if widget:
+##				widget.setCursor(Qt.BusyCursor)
+##			_do_create_stepfiles(step, assetdata['project']['path_root'],
+##			                     files_create, assetdata)
+##		except Exception as err:
+##			if widget:
+##				import qshot.lib.debug
+##				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
+##			raise type(err), err, sys.exc_info()[2]
+##
+####		# Hacky: pretend stuff was selected in order to refresh subtabs,
+####		# in case FileBrowser is showing
+####		if widget:
+####			widget.setCursor(Qt.ArrowCursor)
+####			widget._emit_AFTER_selectionChanged()
+##
+##	if error:
+##		# Reraise the original exception
+##		raise error.__class__, error.__class__(error), sys.exc_info()[2]
 
 
 def _validate_create_stepfiles(asset, step): # migrate to asset_commands
@@ -224,13 +227,13 @@ def _validate_create_stepfiles(asset, step): # migrate to asset_commands
 			return False, message, 'path_root'
 	return True, '', ''
 
-def _do_create_stepfiles(step, projectdir, filepaths, assetdata):
-	for pth in filepaths:
-		if pth.endswith('.ma'):
-			create_files.create_mayafile(step, projectdir, pth, assetdata)
-		else:
-			# cheap temp solution - we will need to know if this is a file or folder
-			pth.mkdir()
+##def _do_create_stepfiles(step, projectdir, filepaths, assetdata):
+##	for pth in filepaths:
+##		if pth.endswith('.ma'):
+##			create_files.create_mayafile(step, projectdir, pth, assetdata)
+##		else:
+##			# cheap temp solution - we will need to know if this is a file or folder
+##			pth.mkdir()
 
 
 
@@ -262,7 +265,8 @@ def _taskMenu_assetCommands(parent=None):
 	assetpaths = _get_asset_paths(entities, step)
 
 	for assetname, (assetdata, step, stepdir) in  assetpaths.items():
-		create, exists = _get_what_to_create(stepdir, step, assetname, default_create=True)
+		create, exists = create_files._get_what_to_create(stepdir, step, assetname,
+		                                                  default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
