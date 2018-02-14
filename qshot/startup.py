@@ -20,6 +20,7 @@ def startup():
 		if qscripts_dir != 'C:\\':
 			sys.path.insert(1, qscripts_dir)
 
+
 def check_drive_mapping(mainWindow): # qvisten specific
 	import socket
 	missing = []

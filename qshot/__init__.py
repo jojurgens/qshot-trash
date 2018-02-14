@@ -117,8 +117,6 @@ if ROOT_EXTERNAL not in _sys.path:
 
 PYTHON = 'C:/python27/python.exe'
 PYTHONW = 'C:/python27/pythonw.exe'
-if not _os.path.exists(PYTHON):
-	PYTHON = 'C:/python2'+'6/python.exe'
 
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
@@ -188,6 +186,8 @@ class QueryError(Exception):
 class FindOneError(Exception):
 	pass
 class FUCK_THIS_SHIT(Exception):
+	pass
+class DebugError(FUCK_THIS_SHIT):
 	pass
 
 def swallow(func):

@@ -18,6 +18,7 @@ if __name__=='__main__':
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
 
+import stopwatch
 import _qshot_core
 import qshot
 from qshot import Path
@@ -25,10 +26,6 @@ from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
 from qshot.apps.taskstatus.config import _DISPLAYCOLUMNS as COL
-
-if qshot.ROOT_EXTERNAL not in sys.path:
-	sys.path.append(qshot.ROOT_EXTERNAL)
-import stopwatch
 
 # Extracted Reader's snapshot functionality to SnapShotReader. Until some
 # more testing is done, we'll keep the old functionality - so at the moment,

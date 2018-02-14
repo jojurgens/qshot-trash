@@ -3,7 +3,7 @@ import time, sys, os, socket, types
 import qshot
 import qshot.config as CONFIG
 LOG_HACK_2017 = os.getenv('QSHOT_LOGGING','') == '1'
-LOGGING = qshot.LOG_TO_FILE or LOG_HACK_2017 or qshot.USERNAME=='jo'
+LOGGING = qshot.LOG_TO_FILE or LOG_HACK_2017 or qshot.USERNAME=='joX'
 
 LOCALS = False
 LOG_TO_STDOUT = False
