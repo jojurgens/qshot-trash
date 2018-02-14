@@ -137,7 +137,12 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 			query += equals_or_like('Note.step', filters['step'])
 
 		if filters['project']:
-			query += equals_or_like('Note.projectname', filters['project'])
+			if isinstance(filters['project'], basestring):
+				query += equals_or_like('Note.projectname', filters['project'])
+			elif isinstance(filters['project'], (int,long)):
+				query += 'AND Note.project_id=%i\n' % filters['project']
+			else:
+				query += 'AND Note.project_id=%i\n' % filters['project']['id']
 
 		if filters['type'] == 'info':
 			query += "\tAND `note`.type IN ('info','comment')\n"
