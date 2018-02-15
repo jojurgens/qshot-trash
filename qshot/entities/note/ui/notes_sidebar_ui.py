@@ -14,7 +14,7 @@ _fromUtf8 = unicode
 class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(217, 406)
+		Form.resize(217, 696)
 
 		palette = QtGui.QPalette()
 
@@ -201,10 +201,8 @@ class Ui_Form(object):
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_2.setContentsMargins(-1, 0, -1, -1)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
-
-		spacerItem = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_2.addItem(spacerItem)
 
 		self.verticalLayout = QtGui.QVBoxLayout()
 		self.verticalLayout.setSpacing(10)
@@ -414,8 +412,8 @@ class Ui_Form(object):
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.verticalLayout_2.addLayout(self.verticalLayout)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_2.addItem(spacerItem1)
+		spacerItem = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_2.addItem(spacerItem)
 
 		self.checkBox_activeProjectsOnly = QtGui.QCheckBox(Form)
 		self.checkBox_activeProjectsOnly.setChecked(True)
@@ -457,8 +455,8 @@ class Ui_Form(object):
 		self.f_step.setObjectName(_fromUtf8("f_step"))
 		self.verticalLayout_2.addWidget(self.f_step)
 
-		spacerItem2 = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem2)
+		spacerItem1 = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem1)
 
 		self.retranslateUi(Form)
 		QtCore.QObject.connect(self.button_sentNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setDisabled)

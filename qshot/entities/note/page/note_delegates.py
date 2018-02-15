@@ -93,8 +93,8 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 		with PainterSaveRestore(painter):
 			#painter.setBrush(Qt.NoBrush)
 
-			x=100
-			pen = QPen(QColor('white'))
+			x=180
+			pen = QPen(QColor(x,x,x))
 			pen.setWidthF(0.2)
 			painter.setPen(pen)
 

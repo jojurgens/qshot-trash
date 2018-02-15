@@ -133,8 +133,13 @@ if 1:
 				# some kind'a bug with opening/closing notes happening here
 				pass
 			else:
-				self.gui.button_close_note.setVisible(not self._note_values['closed'])
-				self.gui.button_reopen_note.setVisible(self._note_values['closed'] is True)
+				closed = self._note_values['closed'] is True
+				self.gui.button_close_note.setVisible(not closed)
+				self.gui.button_reopen_note.setVisible(closed)
+				self.gui.button_reopen_note.setVisible(closed)
+				self.gui.button_screenGrab.setVisible(not closed)
+				self.gui.button_reply.setVisible(not closed)
+				self.gui.add_reply_textedit.setVisible(not closed)
 		else:
 			self.gui.button_close_note.setVisible(False)
 			self.gui.button_reopen_note.setVisible(False)
@@ -149,9 +154,6 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state
-		if 'qshot-dev' in __file__:
-			panel.setToolTip('state: '+state)
-
 
 # state - just an experiment
 """
