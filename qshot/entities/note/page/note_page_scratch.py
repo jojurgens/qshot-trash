@@ -2,6 +2,7 @@ from __future__ import print_function
 import time
 import warnings
 import qshot
+import qshot.api.shot as api_shot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.configg.gui as CONFIG2
@@ -39,6 +40,18 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`._t
 `Note`.project_id AS `Note_project_id`
 '''.replace('\n',' ')
 
+DEFAULT_FILTERS = {'active_projects': True,
+                   'all': False,
+                   'author': '',
+                   'closed': False,
+                   'link_code': '',
+                   'project': None,
+                   'sent': False,
+                   'step': '',
+                   'subject': '',
+                   'tasks': True,
+                   'text_search': '',
+                   'type': 'all'}
 def equals_or_like(shitbang, value):
 	if '%' in value:
 		return  "AND %s LIKE '%s'\n" % (shitbang, value)
@@ -46,22 +59,16 @@ def equals_or_like(shitbang, value):
 		return  "AND %s = '%s'\n" % (shitbang, value)
 
 
-
-
-def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
-         print_=False, cheap_editorial_hack=False, add_project=False,
-         *args, **kwargs):
-	filters = filters or {}
-	if widget and not filters:
-		filters = widget.get_filters('load')
-	if not widget: # 2016-01-14
-		filters.update(kwargs)
-
-##	if filters.get('conditions'):
-##		ids = filters['conditions']['conditions'][0][2]
-##		query = 'SELECT %s FROM Note WHERE Note.id in (%s)' % (columns, ','.join(ids))
-##		return _do_query(widget, query, scoped_session)
-
+def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
+                print_=False, cheap_editorial_hack=False, add_project=False,
+                *args, **kwargs):
+	"""
+	The main function used by Qshot's gui to find notes.
+	Unlike most other find functionality in Qshot's api, this builds a custom
+	query (without SqlAlchemy), instead of using api.QuerySet.
+	"""
+	if not filters:
+		filters = DEFAULT_FILTERS
 	filters = filters.copy()
 
 	for k in ['active_projects', 'project', 'all', 'tasks', 'closed', 'text_search',
@@ -103,7 +110,6 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if filters['active_projects'] or qshot.LOCATION=='animando':
 		query_select += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
 
-
 	if id_search:
 		query = query_select + ' WHERE Note.id = %s ' % id_search
 	else:
@@ -128,6 +134,9 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 			query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
 
 		if filters['link_code']:
+			shotname = api_shot.shot_searchstring(filters['link_code'])
+			if shotname:
+				filters['link_code'] = shotname.replace('*','%')
 			query += equals_or_like('Note.link_code', filters['link_code'])
 
 		if filters['subject']:
@@ -159,17 +168,7 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		query += "\tAND Project_1.tag_str = 'animando'\n"
 
 	if filters['text_search']:
-		import qshot.api.shot as api_shot
-		text = filters['text_search'].replace('*','%')
-		try:
-			text = api_shot.shot_searchstring(text)
-		except:
-			pass
-		query += ("\tAND (Note.subject LIKE '%{text}%' "
-		          " OR Note.content LIKE '%{text}%'"
-		          " OR Note.projectname LIKE '%{text}%'"
-		          " OR Note.author LIKE '%{text}%'"
-		          " OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
+		query += _text_search(filters['text_search'])
 
 	query += 'GROUP BY Note.id'
 	query = query.replace('\n\n','\n')
@@ -177,32 +176,70 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if not scoped_session:
 		LOG(query)
 	if print_:
-		#import qshot.sql.helpers as sqh
-		#sqh.print_query(query)
 		print(query)
-	tm = time.time()
-	result = _do_query(widget, query, scoped_session)
 
+	result = sqh.execute(query, scoped_session=scoped_session)
 
+##	print('-'*80)
+##	print( query)
+##	print('filters:', filters)
+##	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
+##	print('-'*80)
+
+	result = _editorial_query_hack(filters, columns, scoped_session, result)
 	# --------------------------------------------------------------------------
-	if qshot.LoggedInUser._USERNAME.lower() in ('jo','carl')\
-	   and filters['tasks']:
-		result = _editorial_query_hack(columns, filters, widget, scoped_session, result)
-	# --------------------------------------------------------------------------
+
+	# Rename columns, so that it's `id`, not `Note_id`
+	for rec in result:
+		for k,v in rec.items():
+			rec[k.replace('Note_','')] = rec.pop(k)
+		rec['entity_type'] = 'Note'
 
 	if add_project:
 		from qshot.api.project import ProjectCache
 		projects = ProjectCache()
 		for x in result:
-			try:
-				x['project'] = projects.get_project(x['project_id'])
-			except:
-				warnings.warn('Note %i has no project_id' % x['project_id'])
+			if x['project_id']:
+				try:
+					x['project'] = projects.get_project(x['project_id'])
+				except Exception as err:
+					warnings.warn('injectg project in note error: '+repr(err))
+
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
 
+def _text_search(text):
+	text = text.replace('*','%')
 
-def _editorial_query_hack(columns, filters, widget, scoped_session, result):
+	shotname = api_shot.shot_searchstring(text)
+	if shotname:
+		text = shotname
+		querystr = ("\tAND (Note.subject LIKE '%{text}%' "
+			      " OR Note.content LIKE '%{text}%'"
+			      " OR Note.link_code LIKE '%{text}%'"
+			      " OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
+	else:
+		querystr = ("\tAND (Note.subject LIKE '%{text}%' "
+			      " OR Note.content LIKE '%{text}%'"
+			      " OR Note.projectname LIKE '%{text}%'"
+			      " OR Note.author LIKE '%{text}%'"
+			      " OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
+	return querystr.replace('*','%').replace('%%','%')
+
+
+def _editorial_query_hack(filters, columns, scoped_session, result):
+	if not (qshot.LoggedInUser._USERNAME.lower() in ('kristian.w', 'carl', 'wangen',
+	                                                 'kristian.wangen')
+	        and filters['tasks']
+	        and not any([filters[k] for k in ['link_code',
+	                                          'step',
+	                                          'subject',
+	                                          'author',
+	                                          'text_search',
+	                                          'project',
+	                                          'sent']] )):
+		return result
+
 	args = {'columns':columns, 'join_project':'','project_filter':'','closed':''}
 	if filters['active_projects']:
 		args['join_project'] = ('LEFT OUTER JOIN `Project` AS `Project_1`'
@@ -218,56 +255,24 @@ LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
 {join_project}
 WHERE Note.step='editorial' {project_filter} {closed}
 GROUP BY Note.id""".format(**args)
-	extra_result = _do_query(widget, custom_query, scoped_session)
-	result_ids = [x['id'] for x in result]
+	extra_result = sqh.execute(custom_query, scoped_session=scoped_session)
+	result_ids = [x['Note_id'] for x in result]
 	for extra in extra_result:
-		if extra['id'] not in result_ids:
+		if extra['Note_id'] not in result_ids:
 			result.append(extra)
-##	print('\n' + custom_query)
 	return result
-
-def _do_query(widget, query_string, scoped_session):
-	#print('_do_query()')
-	#print( query_string)
-	result = sqh.execute(query_string, scoped_session=scoped_session)
-
-##	print('-'*80)
-##	print( query)
-##	print('filters:', filters)
-##	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
-##	print('-'*80)
-
-	for rec in result:
-		for k,v in rec.items():
-			rec[k.replace('Note_','')] = rec.pop(k)
-		rec['entity_type'] = 'Note'
-	if widget:
-		if result:
-			widget.GRID._afterLoad(result, caller='NooNONONONON.load')
-		else:
-			widget.GRID.CONTROLLER.clear()
-	return result
-
-##	def __init__(widget, *args, **kwargs):
-##		super(Page, widget).__init__(*args, **kwargs)
-##	def load(widget, *args, **kwargs):
-##		super(Page, widget).load(*args, **kwargs)
-##	def build(widget, *args, **kwargs):
-##		super(Page, widget).build(*args, **kwargs)
-
 
 
 def get_user_note_count(mark_as_read=False):
-	notes = load(None,
-				 {'active_projects': True,
-	              'author': False,
-	              'all': False,
-	              'tasks': True,
-	              'closed': False,
-	              'type': 'all',
-	              'text_search': u''},
-	             scoped_session=True,
-	             cheap_editorial_hack=True)
+	notes = find_notes({'active_projects': True,
+	                     'author': False,
+	                     'all': False,
+	                     'tasks': True,
+	                     'closed': False,
+	                     'type': 'all',
+	                     'text_search': u''},
+	                    scoped_session=True,
+	                    cheap_editorial_hack=True)
 	user = qshot.LoggedInUser
 	note_ids = map(int, [n['id'] for n in notes])
 
@@ -278,9 +283,6 @@ def get_user_note_count(mark_as_read=False):
 		                      scoped_session=True)
 	if not user_record: # OmniPaln set user bug
 		return [], []
-
-##	if not user_record:
-##		return [],[]
 
 	if mark_as_read:
 		value = str(note_ids)
@@ -315,20 +317,3 @@ if __name__=='__main__':
 	qshot.LoggedInUser.set_user('carl')
 	count = get_user_note_count()
 	notes = load(None, id=14785)
-	notes
-##				 {'active_projects': True,
-##	              'author': False,
-##	              'tasks': True,
-##	              'closed': False,
-##	              'all': False,
-##	              'text_search': u''},
-##	             print_=True)
-##	notes
-####
-####	notes = load(None,
-####				 {'active_projects': True,
-####	              'author': False,
-####	              'tasks': True,
-####	              'closed': False,
-####	              'text_search': u''})
-####	notes
