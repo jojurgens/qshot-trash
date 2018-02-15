@@ -755,6 +755,12 @@ class NoteCountThread(QtCore.QThread):
 			import qshot.entities.note.page.note_page_scratch as scratch
 			all_notes, new_notes = scratch.get_user_note_count()
 			self.got_count.emit(all_notes, new_notes)
+
+			if 'qshot-dev' in __file__:
+				import qshot.entities.note.page.note_page_scratch_old as scratch2
+				all_notes2, new_notes2 = scratch2.get_user_note_count()
+				assert all_notes2 == all_notes
+				assert new_notes2 == new_notes
 			time.sleep(60)
 
 

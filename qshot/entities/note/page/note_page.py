@@ -83,8 +83,24 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.load(*args, **kwargs)
 
 	def load(self, *args, **kwargs):
+
 		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self, add_project=True, *args, **kwargs)
+		result = scratch.find_notes(filters=kwargs.get('filters'), add_project=True)
+		if result:
+			self.GRID._afterLoad(result, caller='NotePage.load')
+		else:
+			self.GRID.CONTROLLER.clear()
+
+		if 'qshot-dev' in __file__\
+		   and ('filters' not in kwargs
+		        or (not kwargs['filters']['text_search'] and not kwargs['filters']['link_code'])):
+			# Do extra query using old find notes function, to assert that results are the same
+			import qshot.entities.note.page.note_page_scratch_old as scratch_old
+			result_old = scratch_old.find_notes_old(None, add_project=True, *args, **kwargs)
+			if len(result) == len(result_old):
+				assert sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old])
+			else:
+				print('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
