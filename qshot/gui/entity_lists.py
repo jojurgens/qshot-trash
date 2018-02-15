@@ -1,3 +1,4 @@
+"""Isnt this exactly the same as QLoad idebar?"""
 import time
 import sys, os
 
@@ -172,8 +173,8 @@ def fetch_assets_tasks(projectname):
 		##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
 		##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
 
-		assets_sorted = dict((x['type'], []) for x in assets['records'])
-		for x in assets['records']:
+		assets_sorted = dict((x['type'], []) for x in assets)
+		for x in assets:
 			assets_sorted[x['type']].append(x)
 
 	if USE_CACHE is not False:
@@ -184,11 +185,11 @@ def fetch_assets_tasks(projectname):
 
 if __name__=='__main__':
 	class App:
-		project = {'code': 'elias'}
+		project = {'code': 'kutoppen'}
 	qapp = QtGui.QApplication([])
-	widget = EntityListWidget(None)
+	widget = EntityListWidget(-1)
 	widget.resize(300, 800)
-	widget.load('Asset', 'elias')
+	widget.load('Sequence', 'kutoppen')
 	'odd'
 
 ##	def onClicked(item, colnum):

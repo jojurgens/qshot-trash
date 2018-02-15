@@ -261,20 +261,21 @@ class QCustomDelegate (QtGui.QItemDelegate):
 						painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
 
 if __name__=='__main__':
-	class App:
-		project = {'code': 'elias'}
+	from qshot.core import Application
+	class App(Application):
+		_app_id_2018 = 'AssetListDemo'		
+		project = {'code': 'kutoppen'}
+		_gui_settings = {'multi_select': True,
+		                 'sidebar_show_debug_buttons': qshot.DEV,
+		                 'sidebar_show_workspace_combo': False}
+		
 	qapp = QtGui.QApplication([])
+	app = App()	
 	widget = SideBar(None, App())
 	widget.resize(400, 800)
 	widget.assetList.load('elias')
-	'odd'
-
-##	def onClicked(item, colnum):
-##		print item.text(colnum)
-##		print item.data(0, 0)
-##	widget.itemClicked.connect(onClicked)
-
-	from qshot.qt.darkscheme import applyScheme
-	applyScheme(widget)
+	app.window = widget
+	app.gui.apply_dark_scheme()
+	
 	widget.show()
 	qapp.exec_()
