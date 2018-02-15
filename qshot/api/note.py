@@ -246,6 +246,7 @@ def create_note( subject        = '',
 		real_note.commit()
 
 	return real_note
+create = create_note
 
 def _get_linked_entity_from_tasks(tasks, linked):
 	if len(tasks)==1:
@@ -621,14 +622,12 @@ def find_notes_by_linked_entity(link_type,
 		return query.all()
 
 
-
-
 ##	import imp, sys
 ##	import qshot
 ##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
 ##	test._run()
 
 if __name__=='__main__':
-	create_note('piss', 'punk',
+	create_note('foo', 'bar',
 		   project = 'big_buck_bunny',
 		   assets = ['rabbit'])
