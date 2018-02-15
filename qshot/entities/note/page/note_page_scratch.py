@@ -15,29 +15,29 @@ LOG = _logger.debug
 
 SELECT COUNT(Note.id)
 FROM Note
-LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
-LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
-WHERE `Note`.retired = 0
+LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id
+LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id
+WHERE Note.retired = 0
 	AND (Note.subject LIKE '%rune%' OR Note.content LIKE '%rune%' OR Note.projectname LIKE '%rune%' OR Note.author LIKE '%rune%' OR Reply_1.content LIKE '%rune%')
 
 GROUP BY Note.id
 
-SELECT COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.code AS `Note_code`, `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`, `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`, `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`, `Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`, `Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`, `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`  FROM Note
-LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
-LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
-WHERE `Note`.retired = 0
+SELECT COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note.code AS Note_code, Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at, Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname, Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.type AS Note_type, Note.linked_entity_type AS Note_linked_entity_type, Note.link_code AS Note_link_code, Note.step AS Note_step, Note.subject AS Note_subject, Note.content AS Note_content, Note.attachment AS Note_attachment, Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_id, Note.project_id AS Note_project_id  FROM Note
+LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id
+LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id
+WHERE Note.retired = 0
 	AND (Note.subject LIKE '%rune%' OR Note.content LIKE '%rune%' OR Note.projectname LIKE '%rune%' OR Note.author LIKE '%rune%' OR Reply_1.content LIKE '%rune%')
 GROUP BY Note.id
 """
 
-COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`._thumbnail AS `Note__thumbnail`, `Note`.code AS `Note_code`,
-`Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`,
-`Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`,
-`Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`,
-`Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`,
-`Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`,
-`Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`,
-`Note`.project_id AS `Note_project_id`
+COLUMNS = '''COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note._thumbnail AS Note__thumbnail, Note.code AS Note_code,
+Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at,
+Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname,
+Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.type AS Note_type,
+Note.linked_entity_type AS Note_linked_entity_type, Note.link_code AS Note_link_code, Note.step AS Note_step,
+Note.subject AS Note_subject, Note.content AS Note_content, Note.attachment AS Note_attachment,
+Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_id,
+Note.project_id AS Note_project_id
 '''.replace('\n',' ')
 
 DEFAULT_FILTERS = {'active_projects': True,
@@ -52,6 +52,18 @@ DEFAULT_FILTERS = {'active_projects': True,
                    'tasks': True,
                    'text_search': '',
                    'type': 'all'}
+
+# Look, Mommy: This is how I want it to work
+x ={'path': 'Note.tasks.Task',
+    'conditions': [
+        ['users', 'contain', [{'id': 836,'name': u'Borja Veganzones'}]],
+        ['status', 'is_not', ['wtg', 'fin', 'omt']],
+        ['step', 'is', 'anim'],
+        ['projectname', 'is', 'kutoppen'],
+        ['link_type', 'is', 'Shot']],
+    'operator': 'all'
+    }
+
 def equals_or_like(shitbang, value):
 	if '%' in value:
 		return  "AND %s LIKE '%s'\n" % (shitbang, value)
@@ -101,19 +113,19 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	if not filters['tasks']:
 		query_select += 'FROM Note\n'
 	else:
-		query_select += 'FROM `Task`\n'
-		query_select += 'INNER JOIN `x_Note_Task` AS `x_Note_Task_1` ON `Task`.id = `x_Note_Task_1`.`Task_id`\n'
-		query_select += 'INNER JOIN `Note` ON `Note`.id = `x_Note_Task_1`.`Note_id`\n'
+		query_select += 'FROM Task\n'
+		query_select += 'INNER JOIN x_Note_Task AS x_Note_Task_1 ON Task.id = x_Note_Task_1.Task_id\n'
+		query_select += 'INNER JOIN Note ON Note.id = x_Note_Task_1.Note_id\n'
 
-	query_select += 'LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id\n'
+	query_select += 'LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id\n'
 
 	if filters['active_projects'] or qshot.LOCATION=='animando':
-		query_select += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
+		query_select += 'LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id\n'
 
 	if id_search:
 		query = query_select + ' WHERE Note.id = %s ' % id_search
 	else:
-		query = query_select + 'WHERE `Note`.retired = 0\n'
+		query = query_select + 'WHERE Note.retired = 0\n'
 		if filters['id']:
 			if isinstance(filters['id'], (list, tuple)):
 				query += ' AND Note.id IN (%s) ' % ','.join(map(str, filters['id']))
@@ -122,7 +134,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 		#if not filters['all']:
 			#if filters['author'] and filters['tasks']:
-			#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
+			#	query += "AND ((Task.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
 
 		if filters['sent']:
 			#query += "AND Note.author='%s')\n" % user
@@ -131,7 +143,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 			query += equals_or_like('Note.author', filters['author'])
 
 		elif filters['tasks']:
-			query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
+			query += "\tAND Task.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
 
 		if filters['link_code']:
 			shotname = api_shot.shot_searchstring(filters['link_code'])
@@ -140,7 +152,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 			query += equals_or_like('Note.link_code', filters['link_code'])
 
 		if filters['subject']:
-			query += "\tAND (`note`.subject LIKE '%{0}%' OR `note`.content LIKE '%{0}%')\n".format(filters['subject'])
+			query += "\tAND (Note.subject LIKE '%{0}%' OR Note.content LIKE '%{0}%')\n".format(filters['subject'])
 
 		if filters['step']:
 			query += equals_or_like('Note.step', filters['step'])
@@ -154,9 +166,9 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 				query += 'AND Note.project_id=%i\n' % filters['project']['id']
 
 		if filters['type'] == 'info':
-			query += "\tAND `note`.type IN ('info','comment')\n"
+			query += "\tAND Note.type IN ('info','comment')\n"
 		elif filters['type'] not in ('', 'all', None):
-			query += "\tAND `note`.type='%s'\n" % filters['type']
+			query += "\tAND Note.type='%s'\n" % filters['type']
 
 		if not filters['closed']:
 			query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
@@ -189,7 +201,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	result = _editorial_query_hack(filters, columns, scoped_session, result)
 	# --------------------------------------------------------------------------
 
-	# Rename columns, so that it's `id`, not `Note_id`
+	# Rename columns, so that it's 'id', not 'Note_id'
 	for rec in result:
 		for k,v in rec.items():
 			rec[k.replace('Note_','')] = rec.pop(k)
@@ -242,16 +254,16 @@ def _editorial_query_hack(filters, columns, scoped_session, result):
 
 	args = {'columns':columns, 'join_project':'','project_filter':'','closed':''}
 	if filters['active_projects']:
-		args['join_project'] = ('LEFT OUTER JOIN `Project` AS `Project_1`'
-	                            ' ON `Project_1`.id = `Note`.project_id')
+		args['join_project'] = ('LEFT OUTER JOIN Project AS Project_1'
+	                            ' ON Project_1.id = Note.project_id')
 		args['project_filter'] = "AND Project_1.status = 'active'"
 	if not filters['closed']:
 		args['closed'] = 'AND (Note.closed = 0 OR Note.closed IS NULL)'
 	custom_query = """
 /* CUSTOM NOTE QUERY */
 SELECT {columns}
-FROM `Note`
-LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
+FROM Note
+LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id
 {join_project}
 WHERE Note.step='editorial' {project_filter} {closed}
 GROUP BY Note.id""".format(**args)
