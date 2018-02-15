@@ -727,6 +727,7 @@ class DirView(QTreeView):
 		# OPEN FILE
 		if fnames is None:
 			fnames = self.get_selected_filenames()
+
 		if 'maya' in sys.executable.lower():
 			# asset actions refactor
 			# import qshot.programs.maya.maya_overrides as maya_overrides

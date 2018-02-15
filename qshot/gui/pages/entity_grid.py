@@ -93,6 +93,7 @@ class PageGrid(qgrid_controller.Controller):
 		                                     parent = self._parent_widget,
 		                                     classes = self.modules,
 		                                     columnConfig = columnConfig.columns,
+		                        			 columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
 		                                     #subtabNameHack = self._subtabNameHack,
 		                                     objectName2018 = objectName2018,
 		                                     **self.gridConfig)

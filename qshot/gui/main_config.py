@@ -199,7 +199,7 @@ class GuiConfig(object):
 
 		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
-			settings['initial_page'] = 'Task'
+			settings['initial_page'] = 'Help'
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -303,7 +303,7 @@ class GuiConfig(object):
 			SAVE['initial_page'] = self.appx.page().page_type
 			if SAVE['initial_page']=='Candidate':
 				# Avoid getting password question when starting Qshot
-				SAVE['initial_page'] = 'Task'
+				SAVE['initial_page'] = 'Help'
 
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']

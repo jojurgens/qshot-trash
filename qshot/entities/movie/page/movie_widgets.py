@@ -186,12 +186,16 @@ class MovieView(QtWebKit.QWebView):
 						else:
 							icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
 
+						if note['author']:
+							author = note['author'].encode('ascii', 'xmlcharrefreplace')
+						else:
+							author = 'Unknown Author'
 						note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
 							              ' </font><font color=lightgrey>{author} ({date}) </font>')
 							             .format(icon = icon,
 							                     subject = ((note['subject'] or note['content'][:100])\
 						                                    .encode('ascii', 'xmlcharrefreplace')),
-						                         author = note['author'] or 'Unknown',
+						                         author = author,
 							                     date = note['created_at'].strftime('%b %d')))
 					if closed:
 						note_html.append('%i closed notes' % len(closed))

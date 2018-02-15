@@ -580,7 +580,7 @@ class _DebugMenuActions(object):
 
 	def showDictEditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
 		settings = self.mainWindow().config_global.savedQsettings
@@ -965,6 +965,8 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 class HelpPage(QtGui.QWidget):
 	project = None
+	_url = 'https://webix.com/widget/charts/'
+	_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
 	_url = qshot.ROOT_PACKAGE + '/docs/index.html'
 	_url = 'http://webix.com/skin-builder/06e21231'
 	def __init__(self, parent):

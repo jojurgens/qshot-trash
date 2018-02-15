@@ -1,12 +1,17 @@
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.gui.pages.entity_page import EntityPage
-import qshot.gui.menus
+import qshot.entities.asset.page.asset_menu as asset_menu
+
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 class Page(EntityPage):
 	page_type = 'Asset'
 	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': asset_menu.ViewContextMenu,
+	        'GridContextMenuX_module': asset_menu
+	    },
 	    'config': {
 	        'gridConfig': {
 	            'defaultGrouping': 'type'

@@ -424,12 +424,8 @@ class Command(object):
 			for k in self._extra_report_data:
 				if hasattr(self, k):
 					extra_data[k] = getattr(self, k)
-		try:
-			import rollbar
-		except:
-			sys.path.append('c:/qvisten_pipeline/qshot/external')
-			import rollbar
 
+		import rollbar
 		rollbar.report_message(message, level, None, extra_data)
 
 	def raise_exception(self, err):

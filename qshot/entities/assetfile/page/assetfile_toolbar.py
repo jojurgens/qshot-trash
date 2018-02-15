@@ -7,6 +7,7 @@ import qshot.gui.widgets.combos as combos
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 import qshot.gui.toolbar3 as tb3
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
@@ -101,9 +102,6 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.text_search_path)
 
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		self.mainLayout.addWidget(self.text_search_code)
-
 		self._on_link_type_changed('')
 
 
@@ -196,22 +194,11 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _add_text_search(self):
-		from qshot.gui.widgets.searchField import SearchField
-		self.text_search_path = SearchField(self)
-		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
-		self.text_search_path.setDelay(0.5)
+		self.text_search_path = FunkyLineEdit(self)
+		self.text_search_path.textEditDone.connect(self._emit_filters_changed)
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
-		self.text_search_path.setPlaceholderText('Path')
-##	self.text_search_path.setVisible(not is_shot)
-
-		self.text_search_code = SearchField(self)
-		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
-		self.text_search_code.setDelay(0.5)
-		self.text_search_code.setMaximumWidth(150)
-		self.text_search_code.setEnabled(True) # huh?
-		self.text_search_code.setPlaceholderText('Comment')
-		self.text_search_code.hide()
+		self.text_search_path.setPlaceholderText('File Path')
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':
@@ -265,7 +252,6 @@ class ToolBar(tb3.ToolBar):
 		filters = {
 		    'type':       type,
 			'path':       self.text_search_path.text(),
-			'comment':    self.text_search_code.text(),
 		    'date_added': date_added,
 		    #'hot_id': date_added,
 			#'version':    '',
@@ -338,7 +324,6 @@ class ToolBar(tb3.ToolBar):
 			self.status_combo.setValues3(settings['status'], True)
 
 		qth.setValue(self.text_search_path, settings.get('path',''), True)
-		qth.setValue(self.text_search_code, settings.get('comment',''), True)
 ####		if settings['type']:
 ####			qth.setValue(self.filter_type, settings['type'])
 ####		if settings['status']:
@@ -352,7 +337,6 @@ class ToolBar(tb3.ToolBar):
 			self._on_link_type_changed(settings['link_type'])
 ##
 ##		qth.setValue(self.text_search_path, settings['path'], True)
-##		qth.setValue(self.text_search_code, settings['comment'], True)
 
 
 

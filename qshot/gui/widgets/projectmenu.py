@@ -11,13 +11,13 @@ import qshot.qt.omnibar.constants as constants
 
 _LOGNAME = get_logname(__file__)
 _HACK_NAME_OVERRIDES = {
-                'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
-                'pelle2': u'Pelle Politibil 2: på Sporet',
-                'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
-                'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
+    'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
+    'pelle2': u'Pelle Politibil 2: på Sporet',
+    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
+    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
 class ProjectMenu(QtGui.QMenu):
-	changed = QtCore.pyqtSignal(object)
+	#changed = QtCore.pyqtSignal(object)
 	project_menu_changed = QtCore.pyqtSignal(object)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
@@ -34,6 +34,7 @@ class ProjectMenu(QtGui.QMenu):
 		if button:
 			self.button.setMenu(self)
 		self.projects = {}
+		self._project = None
 
 		#if not QtGui.qt5:
 		self.omnibar = self._build_omnibar()
@@ -150,28 +151,49 @@ class ProjectMenu(QtGui.QMenu):
 		return icon
 
 	def _on_project_selected(self, project, icon):
-		name = project['name'].replace('&','&&')
-		self.button.setText(name+'  ')
-		if icon:
-			self.button.setIcon(icon.getQIcon())
-		self.changed.emit(project)
+		if self.button:
+			name = project['name'].replace('&','&&')
+			self.button.setText(name+'  ')
+			if icon:
+				self.button.setIcon(icon.getQIcon())
+		if isinstance(self.button, ProjectMenuButton2):
+			# Compatibility hack. cant remember how eaxactly this works, but we'll be
+			# getting rid of older versions soon, so don't worry 2018-02-14
+			self._project = project
 		self.project_menu_changed.emit(project)
+
+	def set_project(self, project, blockSignals=True, setButtonText=True):
+		self._project = project
+		if self.button and setButtonText:
+			name = project['name']
+			name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+
+			self.button.setText(name+' ')
+			icon = self._get_icon(project)
+			if icon:
+				self.button.setIcon(icon.getQIcon())
 
 
 	def _build_omnibar(self):
-		loader = DataLoader()
-		omnbar = omnibar.Omnibar(self, loader, objectName=self.objectName()+'/OmniBar')
-		omnbar._view.setMinimumWidth(250)
-		omnbar._view.setMaximumHeight(600)
+		import qshot.qt.omnibar.omnibar as omnibar
+		import qshot.qt.omnibar.loader as loader
+		import qshot.qt.omnibar.constants as constants
+
+		self._omniBarLoader = DataLoader()
+		omnibar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
+		omnibar._view.setMinimumWidth(250)
+		omnibar._view.setMaximumHeight(600)
 
 		def shitSelected(slef, project):
 			icon = slef._get_icon(project)
 			slef._on_project_selected(project, icon)
 			slef.hide()
 
-		omnbar.somethingSelected.connect(lambda x: shitSelected(self, x))
-		omnbar.hide()
-		return omnbar
+		omnibar.somethingSelected.connect(lambda x: shitSelected(self, x))
+		return omnibar
+
+
+
 
 
 class DataLoader(loader.LoaderThread):
@@ -239,30 +261,41 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	"""Same as above, but uses signal from ProjectMenu to change button text"""
 	changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent):
+	def __init__(self, parent, defaultText='Select Project'):
 		assert parent is not None
 		super(ProjectMenuButton2, self).__init__(parent)
 		self.setObjectName('ProjectMenuButton2')
-		self.setText('Select Project')
+		self.setText(defaultText)
+		self._defaultText = defaultText
 
 		self.menu = ProjectMenu(self, self)
 		self.setMenu(self.menu)
-		self.menu.project_menu_changed.connect(self.onChanged)
-		self.menu.project_menu_changed.connect(self.onChanged)
+		self.menu.project_menu_changed.connect(self.setProject)
 
 	def setProject(self, project, blockSignals=False):
-		self.menu.setProject(project)
-		name = project['name']
-		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+		self.menu.set_project(project, blockSignals=True, setButtonText=False)
+		if not project:
+			self.setText(self._defaultText)
+			self.setIcon(QtGui.QIcon())
+		else:
+			name = project['name']
+			name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
-		self.setText(name+' ')
-		icon = self.menu._get_icon(project)
-		if icon:
-			self.setIcon(icon.getQIcon())
-		#project = self.menu.set_project(project)
+			self.setText(name+' ')
+			icon = self.menu._get_icon(project)
+			if icon:
+				self.setIcon(icon.getQIcon())
+
 		if not blockSignals:
-			self.onChanged(project)
+			#self.onChanged(project)
+			self.changed.emit(project)
 		return project
+
+	def clearProject(self, blockSignals=False):
+		self.setProject(None)
+		#self.menu.set_project(None, blockSignals=True, setButtonText=False)
+		#if not blockSignals:
+		#	self.changed.emit({})
 
 	def project(self):
 		return self.menu.project()
@@ -273,22 +306,22 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	def getValue(self):
 		return self.menu.project()
 
-	def onChanged(self, project):
-		self.setText(project.get('name', project['code']))
-		self.changed.emit(project)
-
+##	def onChanged(self, project):
+##		# This is getting called twice in some way
+##		self.setText(project.get('name', project['code']))
+##		self.changed.emit(project)
 
 
 def _demo():
 	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
-	button = ProjectMenuButton(mainWidget)
+	button = ProjectMenuButton2(mainWidget)
 	layout.addWidget(button)
 	label = QtGui.QLabel('knerten_01 preselected')
 	layout.addWidget(label)
 
-	# To set a project programaically, call `button.setProject()` with the project
+	# To set a project programatically, call `button.setProject()` with the project
 	# code (not the same as project name; check Qshot if unsure)
 	button.setProject({'code': 'solan3',
 	                   'id': 1000,
@@ -296,16 +329,20 @@ def _demo():
 
 	# The `changed` signal is triggered when the user selects a project
 	def callback(project):
-		label.setText(project['name']+' selected')
-		assert button.getValue() == project
-	button.changed.connect(callback)
+		if project:
+			label.setText(project['name']+' selected')
+			assert button.getValue()['id'] == project['id']
+		else:
+			label.setText('<no project>')
 
+	button.changed.connect(callback)
+	clearButton = QtGui.QPushButton('x')
+	clearButton.clicked.connect(button.clearProject)
+	layout.addWidget(clearButton)
 	# Use button.project() to find out what is currently selected.
-	project = button.project()
+	#project = button.project()
 
 	mainWidget.show()
 	qapp.exec_()
-
-
 if __name__=='__main__':
 	_demo()

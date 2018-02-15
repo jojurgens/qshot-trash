@@ -1,0 +1,211 @@
+import os, sys
+from qshot.qt import Qt, QtCore, QtGui
+import qshot.qt.qthelpers as qth
+from qshot.qt.delayedSignalProxy import SignalProxy
+import qshot.icons2 as qicons
+
+
+class FunkyLineEdit(QtGui.QLineEdit):
+	'''
+	LineEdit with a clear button. Clicking it will clear the field, or reset
+	the text to ``self.defaultText`` if that has been set.
+
+	Supports delayed signal, to avoid firing textEdited and textEdited for
+	every single character that is typed.
+
+	Partly based on ClearableLineEdit 0.2 - Copyright (C) 2009  Chris Marsh.
+	Original C++ code Copyright (c) 2007 Trolltech ASA <info@trolltech.com>
+	'''
+	textEditedDelayed = QtCore.Signal(unicode)
+	textEditedUndelayed = QtCore.Signal(unicode)
+	textEditDone = QtCore.Signal(unicode)
+
+	def __init__(self, parent=None, minimumEmitLength=3, delay=None, highlight=True):
+		super(FunkyLineEdit, self).__init__(parent)
+		self.defaultText = ''
+		self._setupClearButton()
+		self._textWhenFocused = None
+		self.textEdited.connect(self.onTextEdited)
+		self._minimumEmitLength = 3
+		self._highlight = highlight
+		if highlight:
+			self.highlight(False)
+		if delay:
+			self.setDelay(delay)
+
+	def setValue(self, text, blockSignals=True, setClearButton=True):
+		self.setText(text, blockSignals=blockSignals)
+		if setClearButton:
+			self.updateClearButton(text)
+
+	def setText(self, text, blockSignals=False):
+		self._textWhenFocused = text
+		super(FunkyLineEdit, self).setText(text)
+
+	def setDelay(self, delay):
+		if not isinstance(delay, (int, float)):
+			raise TypeError('delay must be a number')
+
+		self._signalProxy_textEdited = \
+	        SignalProxy(self.textChanged, delay=delay,
+		                slot=self.onTextEditedDelayed)
+
+	def setMinimumEmitLength(self, value):
+		self._minimumEmitLength = value
+
+	def focusInEvent(self, event):
+		super(FunkyLineEdit, self).focusInEvent(event)
+		#self._textWhenFocused = self.text()
+		self.selectAll()
+
+	def focusOutEvent(self, event):
+		self._emit_textEditDone()
+		super(FunkyLineEdit, self).focusOutEvent(event)
+
+	def onTextEdited(self, text):
+		self.updateClearButton(text)
+		self.highlight()
+
+	def _emit_textEditDone(self):
+		# We may be thrown into a loop here if user hits Enter,
+		# something happens and the widget loses focus
+		text = self.text()
+		if self._textWhenFocused != text:
+			self.textEditDone.emit(text)
+		self._textWhenFocused = text
+
+	def onTextEditedDelayed(self, text):
+		if isinstance(text, tuple):# oh, whatever
+			text = text[0]
+		# qshot shot search hackbang - search on first char if digit
+		if len(text) < self._minimumEmitLength and all([x.isdigit() for x in text])\
+		   or len(text) >= self._minimumEmitLength:
+			self.updateClearButton(text)
+			self.textEditedDelayed.emit(text)
+
+	def clear(self, blockSignals=False):
+		currentText = self.text()
+		self.setText(self.defaultText)
+		self.clearButton.hide()
+		self.highlight()
+
+		if not blockSignals:
+			self.textEditDone.emit('')
+
+	def event(self, event):
+		# The Tab and Shift+Tab keys are only passed to the widget if they are
+		# not used by the focus-change mechanisms.
+		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
+		if event.type() == QtCore.QEvent.KeyPress:
+			key = event.key()
+			if key in (Qt.Key_Enter, Qt.Key_Return, Qt.Key_Tab, Qt.Key_Escape):
+				print
+				print 'event Key_Enter', key == Qt.Key_Enter
+				print 'event Key_Return', key == Qt.Key_Return
+				print 'event Key_Tab', key == Qt.Key_Tab
+				print 'event Key_Escape', key == Qt.Key_Escape
+			if key == Qt.Key_Escape:
+				# I don't think this event is caught
+				self.clear()
+			if key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
+				self._emit_textEditDone()
+				if key == Qt.Key_Tab:
+					return super(FunkyLineEdit, self).event(event)
+				else:
+					event.ignore()
+		return super(FunkyLineEdit, self).event(event)
+
+	def updateClearButton(self, text):
+		if self.clearButton:
+			self.clearButton.setVisible(text not in('',None) \
+			                            and text != self.defaultText)
+
+	def _setupClearButton(self):
+		self.clearButton = ClearButton(self)
+		self.clearButton.setIcon(qicons.actions.clear_small.QIcon)
+		self.clearButton.setIconSize(QtCore.QSize(10,10))
+		self.clearButton.setCursor(QtCore.Qt.ArrowCursor)
+		self.clearButton.setToolTip("Clear text")
+		self.clearButton.setStyleSheet("QToolButton {border: none; "
+		                               "padding-top: 2px; padding-bottom: "
+		                               "2px; padding-right: 4px;}")
+		self.clearButton.hide()
+
+		frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+		self.setStyleSheet("QLineEdit { padding-right: %spx;}" % (self.clearButton.sizeHint().width() + frameWidth - 2))
+		msz = self.minimumSizeHint()
+		self.setMinimumSize(max(msz.width(), self.clearButton.sizeHint().width() + frameWidth * 2 + 0),
+				            max(msz.height(), self.clearButton.sizeHint().height() + frameWidth * 2 + 0))
+
+		self.clearButton.clicked[bool].connect(self.clear)
+		return self.clearButton
+
+	def resizeEvent(self,  evt):
+		if self.clearButton:
+			sz = self.clearButton.sizeHint()
+			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
+
+	def highlight(self, state=None):
+		tx, bg, br = '240', '55', '100'
+		if state is None:
+			state = self.text() != ''
+		if state:
+			self.setStyleSheet((
+				    'QLineEdit{color: rgb(TX,TX,TX); '
+				    'background-color: rgb(BG,BG,BG); '
+				    'border: 1px solid rgb(68, 121, 186); '
+				    'padding-left: 5px; '
+				    'padding-right: 20px; '
+				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg))
+
+		else:
+			self.setStyleSheet((
+				    'QLineEdit{color: rgb(TX,TX,TX); '
+				    'background-color: rgb(BG,BG,BG); '
+				    'border: 1px solid rgb(BR,BR,BR); '
+				    'padding-left: 5px; '
+				    'padding-right: 20px; '
+				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg).replace('BR',br))
+
+
+class ClearButton(QtGui.QToolButton):
+	def __init__(self, parent):
+		super(ClearButton, self).__init__(parent)
+		self.setMouseTracking(True)
+	def enterEvent(self, event):
+		super(ClearButton, self).enterEvent(event)
+		self.setCursor(Qt.PointingHandCursor)
+	def leaveEvent(self, event):
+		super(ClearButton, self).enterEvent(event)
+		self.setCursor(Qt.ArrowCursor)
+
+
+
+
+if __name__=='__main__':
+	#from qshot.qt.window2 import launch
+	app = QtGui.QApplication([])
+	widget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(widget)
+	widget.setLayout(layout)
+
+	clearable = FunkyLineEdit()
+	clearable.setDelay(0.2)
+
+	l1 = QtGui.QLabel()
+	l2 = QtGui.QLabel()
+	l3 = QtGui.QLabel()
+
+	clearable.textEdited.connect(lambda t: l1.setText('textEdited: '+t))
+	clearable.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
+	clearable.textEditDone.connect(lambda t: l3.setText('textEditDone: '+t))
+
+	layout.addWidget(clearable)
+	layout.addWidget(l1)
+	layout.addWidget(l2)
+	layout.addWidget(l3)
+
+	#makeDroppable(gui)
+	widget.show()
+	app.exec_()

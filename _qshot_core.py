@@ -894,7 +894,7 @@ class Application(object):
 		import qshot
 		qshot.ROOT
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		#commands = commands or ['from pprint import pprint']
 		#try:
 		import spyderlib.widgets.internalshell as shell
@@ -1360,18 +1360,15 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
-	if filename=='qshot_2.6.6.jpg' \
+	if filename=='qshot_2.7.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 700,
+		splash_pix = splash_pix.scaled(700, 600,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.8.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(550, 668,
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.9.jpg' \
-	   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:
-		splash_pix = splash_pix.scaled(700, 668,
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	#if filename=='qshot_2.6.9.jpg' \
+	#   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:
+	#	splash_pix = splash_pix.scaled(700, 668,
+	#	                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
@@ -1462,14 +1459,11 @@ class ErrorLogger(object):
 	@classmethod
 	def init_rollbar(cls):
 		if cls._rollbar:
-			raise RuntimeError('Rollbar already inited')
+			print('Rollbar already inited')
 		import qshot
 		try:
-			if qshot.ROOT_EXTERNAL not in sys.path:
-				sys.path.append(qshot.ROOT_EXTERNAL)
-
 			import rollbar
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__.split('-')[0])
 			cls._rollbar = rollbar
 		except Exception as err:
 			print repr(err)

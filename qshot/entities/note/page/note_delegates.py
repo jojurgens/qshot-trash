@@ -71,7 +71,7 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
 
-		self._pen = QPen(QColor(100,100,100))
+		self._pen = QPen(QColor(180,180,1))
 		self._pen.setWidthF(0.4)
 
 
@@ -93,7 +93,6 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 			return
 		with PainterSaveRestore(painter):
 			#painter.setBrush(Qt.NoBrush)
-			x=100
 			painter.setPen(self._pen)
 
 			lines = []

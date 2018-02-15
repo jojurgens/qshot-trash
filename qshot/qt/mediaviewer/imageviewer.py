@@ -313,15 +313,21 @@ class ImageViewer(QtGui.QFrame):
 		self._parentedToMainWindow = parentedToMainWindow
 
 		self.SCALED = False
-
-		#self.setFrameStyle(QtGui.QFrame.Sunken | QtGui.QFrame.StyledPanel)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
-		self._relativeScale = 1.0 #scale relative to other ImageViewer instances
+		self._relativeScale = 1.0 # Scale relative to other ImageViewer instances
 		self._zoomFactorDelta = 1.25
 
 		self._scene = QtGui.QGraphicsScene()
 		self._view = self._QGraphicsView_class(self._scene)
+
+		## Failed attempt at adding icon; keep it for reference
+		##item = QtGui.QGraphicsPixmapItem(
+		##    QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\gui\windows7_close.png"))
+		##item.setFlags(QtGui.QGraphicsItem.ItemIsSelectable|QtGui.QGraphicsItem.ItemIsMovable|QtGui.QGraphicsItem.ItemIgnoresTransformations)
+		##self._scene.addItem(item)
+		##item.setZValue(1)
+		##item.setPos(10,10)
 
 		self._view.setInteractive(False)
 		self._view.setCacheMode(QtGui.QGraphicsView.CacheBackground)
@@ -330,8 +336,8 @@ class ImageViewer(QtGui.QFrame):
 		#self._view.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
 		self._view.setTransformationAnchor(QtGui.QGraphicsView.AnchorViewCenter)
 
-##		doesnt work
-##		self._view.setResizeAnchor(QtGui.QGraphicsView.AnchorUnderMouse)
+		## doesnt work
+		## self._view.setResizeAnchor(QtGui.QGraphicsView.AnchorUnderMouse)
 
 		#pass along underlying signals
 		if _SCENE_CHANGED_SIGNAL:
@@ -354,10 +360,8 @@ class ImageViewer(QtGui.QFrame):
 
 		self.mainLayout = layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0, 0, 0, 0)
-		#layout.setSpacing(0)
 
 		layout.addWidget(self._view)
-##		layout.addWidget(self._label, 0, 0, QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
 		self.setLayout(layout)
 
 		self.enableScrollBars(False)

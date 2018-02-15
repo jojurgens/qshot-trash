@@ -130,7 +130,6 @@ class Controller(QtCore.QObject):
 		         MEGA = None,
 		         data = None,
 		         columnConfig = None,
-	             config_page = None,
 
 		         # view arguments
 		         sortBy  = qshot.NULL,
@@ -253,7 +252,7 @@ class Controller(QtCore.QObject):
 				'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = compat.SavedSettings(self)
+		self.savedSettings = compat.SavedSettings(self, columnConfigVersion)
 		self._initialLoadDone = False
 
 		self.args = {

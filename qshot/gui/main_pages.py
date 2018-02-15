@@ -323,7 +323,7 @@ class PageManager(QtGui.QWidget):
 
 
 ##		if page_type=='Note':
-##			# When debugging the note page, destroy the last one that was build
+##			# When debugging the note page, destroy the last one that was built
 ##			# and build a new one each time
 ##			if self.pages['Note']:
 ##				self.pages['Note'].widget.deleteLater()

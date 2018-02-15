@@ -6,6 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+import qshot.entities.asset.asset_actions as asset_actions
 import qshot.gui.menus
 if qshot.QGRID1:
 	import qshot.qgrid.menus as qgrid_menus
@@ -17,42 +18,8 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 SHOW_EXTRA_SHIT = True
 
-"""
-asset actions refactor
-def file_operations_menu(self, parent_menu=None, task_specific=True):
-	import qshot.programs.maya.maya_overrides as maya_overrides
-	maya_overrides.file_operations_menu(self, parent_menu)
-"""
 
-
-# removed
-##def sm_comp_actions(parent_menu_entity_type, menu, data):
-
-""" MOVE TO sm_nuke whatever
-			if qshot.EXECUTABLE == 'nuke':
-				self.addSeparator()
-				qth.makeAction(menu, "Load Footage",
-					           lambda *x: load_footage(self),
-					           icon = qicons.logos.nuke8)
-				qth.makeAction(menu, "Open Template",
-					           lambda *x: open_template('comp'),
-					           icon = qicons.logos.nuke8)
-"""
-
-
-
-"""
-	def load_footage(self):
-		data = self.firstEntity()
-		import qshot.sm.nuke.load_takes_comp as load
-		load.main(data['projectname'], data['code'])
-
-	def open_template(self, what='comp'):
-		import nuke
-		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
-"""
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
@@ -118,6 +85,7 @@ class _TaskSummaryMenu_base(object):
 
 		step = self.columnConfig.step
 		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
+		DATE = False
 		USER = step not in ('breakdown', 'shoot', 'convert')
 
 		tm = time.time()
@@ -143,14 +111,11 @@ class _TaskSummaryMenu_base(object):
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
-		if (data['entity_type'] == 'Asset'
-		    or data['entity_type'] == 'Task'
-		    and data['link_type'] == 'Asset')\
-		   and data['projectname'] != 'hakkebakke':
-			import qshot.entities.asset.asset_menus as asset_menus
-			asset_menus.taskmenu_asset_commands(self, parent_menu)
+		if (data['entity_type'] == 'Asset'\
+		   or (data['entity_type'] == 'Task'\
+		       and data['link_type'] == 'Asset')):
+			asset_actions._taskMenu_assetCommands(self)
 			self.addSeparator()
-
 
 		if DATE:
 			self._build_datewidget()

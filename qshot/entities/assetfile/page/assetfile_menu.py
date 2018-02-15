@@ -19,9 +19,19 @@ debug = register_logger(_LOGNAME).debug
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+
+	def add_items_first(self):
+		filetype = Path(self.first.sourcedata['path']).filetype
+		self.makeAction("Floaters (beta)",
+		                lambda x: showFloaters(self),
+		                icon = qicons.icons.gallery_grey,
+		                enabled = filetype=='image')
+		super(ViewContextMenu, self).add_items_first()
+
 	def add_items(self):
 		self.__debug('')
 		self.addSeparator()
+		filetype = Path(self.first.sourcedata['path']).filetype
 
 		self.status_menu = QtGui.QMenu(self)
 		self.status_menu.setTitle('Set Image Status')
@@ -54,11 +64,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
 		self.addMenu(self.type_menu)
 
-		filetype = Path(self.first.sourcedata['path']).filetype
-		self.makeAction("Show as Floaters",
-		                lambda x: showFloaters(self),
-		                icon = qicons.icons.gallery_grey,
-		                enabled = filetype=='image')
 
 		self.makeAction("Show as Image Sequence",
 		                lambda x: actions.set_show_as_image_sequence(self),
@@ -120,8 +125,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
 
 def showFloaters(self):
+	entities = self.selectedEntities()
 	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-	gallery_viewer.loadFloaters(self.selectedEntities())
+	gallery_viewer.showFloaters(self.APP.window, entities)
 	self.signal__reload_data.emit()
 
 

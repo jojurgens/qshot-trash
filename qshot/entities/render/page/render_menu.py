@@ -6,24 +6,10 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
-import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-
-SHOW_EXTRA_SHIT = True
-
-"""
-asset actions refactor
-def file_operations_menu(self, parent_menu=None, task_specific=True):
-	import qshot.programs.maya.maya_overrides as maya_overrides
-	maya_overrides.file_operations_menu(self, parent_menu)
-"""
-
-
-# removed
-##def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -69,8 +55,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        qicons.actions.paste.getQIcon())
 		self.makeAction('Copy Job Names(s)', lambda *x: copy('job_name'),
 				        qicons.actions.paste.getQIcon())
-
-
 
 	def qubeCommand(self, what):
 		import qshot.programs.qube.commands as qcmd

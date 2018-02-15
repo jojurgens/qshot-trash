@@ -35,6 +35,18 @@ class SavedSettings(object):
 ##		self.defaultSorting = defaultSorting
 
 		settings = self.savedSettings()
+
+
+# Restore columns to default. Almost works, but deal with later
+##		savedColumnConfigVersion = settings.get('columnConfigVersion', 0) or 0
+##		if columnConfigVersion and savedColumnConfigVersion < columnConfigVersion:
+##			# Columns have changed - discard saved settings
+##			for k in ['columnOrder', 'columnsHidden', 'columnsHidden', 'columnsVisible']:
+##				settings.pop(k, None)
+##				# Someone somwhere is still reading qsettings rather than this object
+##				qsettings.remove(k)
+##		settings['columnConfigVersion'] = columnConfigVersion
+##		qsettings.setValue('columnConfigVersion', columnConfigVersion)
 		self.__dict__.update(settings)
 
 ##		if not self.grouping2016 \
@@ -78,12 +90,13 @@ class SavedSettings(object):
 		qsettings.beginGroup('views:'+self.DADDY.objectName2018)
 		return qsettings
 
-	def savedSettings(self):
+	def savedSettings(self, qsettings=None):
 		tm = time.time()
 		if not self.appx:
 			return {}
 
-		qsettings = self.qsettings()
+		qsettings = qsettings or self.qsettings()
+
 		# grouping2017 - get rid of old settings
 		settings = dict((k, qsettings.value(k))
 	                    for k in qsettings.allKeys()
@@ -284,9 +297,9 @@ def doGroupColSummary(columnNames, ROWDATA):
 	if len(ROWDATA) < 2:
 		return {}
 	sourcedata = ROWDATA[0]
-	if 'percent_frames' in columnNames:
-		import qshot.apps.taskstatus.gui as taskstatus
-		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
+##	if 'percent_frames' in columnNames:
+##		import qshot.apps.taskstatus.gui as taskstatus
+##		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
 
 	if 'cpu_hours' in columnNames:#sourcedata['entity_type']=='Render':
 		if 'cpu_avg' in ROWDATA:

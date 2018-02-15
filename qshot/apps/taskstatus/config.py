@@ -12,6 +12,9 @@ DEFAULT_IGNORE = {
         },
 }
 
+TOTAL_SHOTS = {
+    'kutoppen': 1060
+}
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
     'kutoppen': 89280
@@ -72,31 +75,65 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
     ],
     'kutoppen': [
-        [38, '2017-09-19', 'Tuesday', 'status_qshot4_2017-09-19'],
-        [39, '2017-09-26', 'Tuesday', 'status_qshot4_2017-09-26'],
-        [40, '2017-10-03', 'Tuesday', 'status_qshot4_2017-10-03'],
-        [41, '2017-10-10', 'Tuesday', 'status_qshot4_2017-10-10'],
-        [42, '2017-10-17', 'Tuesday', 'status_qshot4_2017-10-17'],
-        [43, '2017-10-24', 'Tuesday', 'status_qshot4_2017-10-24'],
-        [44, '2017-10-31', 'Tuesday', 'status_qshot4_2017-10-31'],
-        [45, '2017-11-07', 'Tuesday', 'status_qshot4_2017-11-07'],
-        [46, '2017-11-14', 'Tuesday', 'status_qshot4_2017-11-14'],
-        [47, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
-        [48, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
-        [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [49, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
-        [50, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-12'],
-        [51, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-19'],
-        [1,  '2018-01-02', 'Tuesday', 'status_snapshot_2018-01-02_17.04.03'],
+        [37, '2017-09-19', 'Tuesday', 'status_qshot4_2017-09-19'],
+        [38, '2017-09-26', 'Tuesday', 'status_qshot4_2017-09-26'],
+        [39, '2017-10-03', 'Tuesday', 'status_qshot4_2017-10-03'],
+        [40, '2017-10-10', 'Tuesday', 'status_qshot4_2017-10-10'],
+        [41, '2017-10-17', 'Tuesday', 'status_qshot4_2017-10-17'],
+        [42, '2017-10-24', 'Tuesday', 'status_qshot4_2017-10-24'],
+        [43, '2017-10-31', 'Tuesday', 'status_qshot4_2017-10-31'],
+        [44, '2017-11-07', 'Tuesday', 'status_qshot4_2017-11-07'],
+        [45, '2017-11-14', 'Tuesday', 'status_qshot4_2017-11-14'],
+        [46, '2017-11-21', 'Tuesday', 'status_qshot4_2017-11-21'],
+        [47, '2017-11-28', 'Tuesday', 'status_qshot4_2017-11-28'],
+        [48, '2017-12-05', 'Tuesday', 'status_qshot4_2017-12-05'],
+        [49, '2017-12-12', 'Tuesday', 'status_qshot4_2017-12-12'],
+        [51, '2017-12-19', 'Tuesday', 'status_qshot4_2017-12-19'],
+        [ 1, '2018-01-02', 'Tuesday', 'status_qshot4_2018-01-02'],
+        [ 2, '2018-01-09', 'Tuesday', 'status_qshot4_2018-01-09'],
+        [ 3, '2018-01-16', 'Tuesday', 'status_qshot4_2018-01-16'],
+        [ 4, '2018-01-23', 'Tuesday', 'status_qshot4_2018-01-23'],
+        [ 5, '2018-01-30', 'Tuesday', 'status_qshot4_2018-01-30'],
+        [ 6, '2018-02-06', 'Tuesday', 'status_qshot4_2018-02-06'],
+        [ 7, '2018-02-13', 'Tuesday', 'status_qshot4_2018-02-13'],
     ]
 }
 
+class _DISPLAYCOLUMNS:
+	x = ''
+	x21_id          = 'id' # Stupid Wing 'Find Points of Use'
+	x21_code        = 'code' # Stupid Wing 'Find Points of Use'
+	step            = x+'step'
+	status          = x+'status'
+	entity_type     = 'entity_type'
+	frames          = x+'Frames'
+	duration        = x+'Duration'
+	entity_count    = x+'entities'
+	entity_ids      = x+'Shot Ids'
+	percent_frames  = x+'percent_frames'
 
+	framecount_orig = x+'framecount_orig'
+	entcount_orig   = x+'entcount_orig'
+	duration_orig   = x+'duration_orig'
+	percent_orig     = x+'percent_orig'
 
-SNAP_DATES =  ['2017-02-21','2017-02-14']
+	none = 'NONE'
+	work = 'WORK'
+	done = 'DONE'
+	summary_status_names = (none, work, done)
 
+	w_step = 'step'
 
+	class app_load:
+		sourcedata = 'sourcedata'
+		flatdata = 'flatdata'
+		displaydata = 'displaydata'
+		weeks = 'weeks'
 
+	def __getitem__(self, key):
+		return getattr(_DISPLAYCOLUMNS, key)
+
+DISPLAYCOLUMNS = _DISPLAYCOLUMNS()
 
 
 
@@ -236,11 +273,13 @@ def __asset_query(ignore, ignore_types, projectname):
 ##	return result
 
 
-
+FLOAT_TO_INT = False
 def _float_to_int(value, ndigits=1):
 	"""If float is between 0 and 1 - or 99 and 100, return rounded float. Otherwise, return int"""
 	#	if (value > 99.5 and value < 100) or (value > 100 and value < 101):
 	#		value = 100
+	if not FLOAT_TO_INT:
+		return value
 	if (value > 0 and value < 1)\
 	   or (value > 99.5 and value < 100):
 		return round(value, ndigits)

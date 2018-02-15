@@ -1227,10 +1227,10 @@ class ProgressBarDelegate(BaseDelegate):
 
 	def paint(self, painter, option, index):
 		cell = self.getData(index, True)
-		if value=='':
-			value = data['value'] = 0
-		elif isinstance(value, basestring):
-			value = data['value'] = int(value)
+		value_display = data['value_display']
+		if value is None:
+			value = 0
+			value_display = 0
 
 		r = option.rect
 
@@ -1255,37 +1255,37 @@ class ProgressBarDelegate(BaseDelegate):
 
 
 		bg = backgroundColor.color()
-		# http://thesmithfam.org/blog/2009/10/13/cool-qprogressbar-stylesheet/
 		rectHeight = r.height()
 		height = 20
-		#fisse = (rectHeight/2)-10
-		fisse = rectHeight - height
+		barHeight = rectHeight - height
 
+		# http://thesmithfam.org/blog/2009/10/13/cool-qprogressbar-stylesheet/
 		bar.setStyleSheet('''
-	    QProgressBar {
-	        border: none;
-	        text-align: top;
-	        padding: 1px;
-	        padding-bottom: %ipx;
-	        background: none;
-	        width: 15px;
-	        background: rgb(%s, %s, %s)
-	    }
-	    QProgressBar::chunk {
-	        background: %s;
-	        border-top-right-radius: 3px;
-	        border-bottom-right-radius: 3px;
-	        border: None;
-	    }
-	    ''' % (fisse,bg.red(), bg.green(), bg.blue(), self._getBarColor(cell)))
+	        QProgressBar {
+	            border: none;
+	            text-align: top;
+	            padding: 1px;
+	            padding-bottom: %ipx;
+	            background: none;
+	            width: 15px;
+	            background: rgb(%s, %s, %s)
+	        }
+	        QProgressBar::chunk {
+	            background: %s;
+	            border-top-right-radius: 3px;
+	            border-bottom-right-radius: 3px;
+	            border: None;
+	        }
+	    ''' % (fisse,bg.red(), bg.green(), bg.blue(), self._getBarColor(data)))
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
 		bar.render(painter);
 		painter.restore()
 
-		self.paintText(painter, option, index, cell, fontColor, value,
-	                  horizontal_align=Qt.AlignHCenter)
+		self.paintText(painter, option, index, fontColor, data, value,
+		               value_display,
+		               horizontal_align=Qt.AlignHCenter)
 
 		self.drawGrid(painter, option, index)
 

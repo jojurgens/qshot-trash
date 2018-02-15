@@ -31,9 +31,8 @@ class Form(object):
 		for k in ['job_ad',
 		          'category',
 		          'nationality',
-		          'assign_to',
+		          'interest',
 		          'position',
-		          'comment',
 		          'how_find']:
 			self.formValues[k] = GigaCache.get_columnvalues('Candidate', k)
 
@@ -41,7 +40,8 @@ class Form(object):
 		self.widget.fillCombos(self.formValues)
 
 		# TagWidget completer is populated separately. Note that this can also be
-		# done lazily, so that we only fetch the words to show in the completer
+		# done lazily, so that we only fetch the --
+		#det ers to show in the completer
 		# once the user enters the tag editor
 		self.formValues['tagstr'] = GigaCache.get_columnvalues('Candidate', 'tagstr')
 		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
@@ -56,6 +56,7 @@ class Form(object):
 		else:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
+
 
 	@qshot.catch_errors
 	def columns(self, refresh=False):
@@ -102,11 +103,12 @@ class Form(object):
 		qshot.qt.darkscheme.applyScheme(self.widget)
 		self.widget.show()
 
-	def launch_webpage(self, what):
-		url = self.current_entity['url_'+what]
+	def launch_webpage(self, column):
+		url = self.current_entity[column]
 		if not url:
 			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
 			                              QtGui.QMessageBox.Ok)
+			return
 
 		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
@@ -158,9 +160,16 @@ class FormWidget(QtGui.QFrame):
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
 		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
-		self.gui.b_showreel.clicked.connect(lambda: self.launchWebPage.emit('showreel'))
-		self.gui.b_cv.clicked.connect(lambda: self.launchWebPage.emit('cv'))
+		for b in ('url_showreel','url_cv','imdb','selfie'):
+			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 
+
+		def setDate(date):
+			date = date.toPyDate().strftime('%Y-%m-%d')
+			self.gui.w_interview.setValue(date)
+			self.emitChanged()
+		self.gui.interview_dateEdit.dateChanged.connect(setDate)
+		self.gui.interview_dateEdit.setMaximumWidth(17)
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -180,6 +189,7 @@ class FormWidget(QtGui.QFrame):
 		self._loadingForm = False
 
 	def populate(self, values):
+		self.current_entity = values
 		self._initialValues = values
 		self._loadingForm = True
 		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
@@ -193,6 +203,7 @@ class FormWidget(QtGui.QFrame):
 				self.setWidgetValue(widget, name, values[name])
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setCursorPosition(0)
+		self.gui.titleLabel.setText(values['name'])
 		self._loadingForm = False
 
 	def fillCombos(self, values):
@@ -214,7 +225,9 @@ class FormWidget(QtGui.QFrame):
 		onOff = onOffCheckBox.checked() if onOffCheckBox else None
 
 		if value is None:
-			if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			if isinstance(widget, QtGui.QLineEdit):
+				qth.setValue(widget, '')
+			elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 				qth.setValue(widget, -1)
 				widget._defaultValue = None
 			elif isinstance(widget, QtGui.QDateEdit):
@@ -222,7 +235,7 @@ class FormWidget(QtGui.QFrame):
 				widget._defaultValue = None
 				if onOffCheckBox:
 					onOffCheckBox.setChecked(False)
-				return
+			return
 
 		if hasattr(widget, 'setValue'):
 			widget.setValue(value)

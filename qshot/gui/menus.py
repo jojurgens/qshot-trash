@@ -163,8 +163,8 @@ class ViewContextMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task'\
 		   and data['link_type']=='Asset':
-			import qshot.entities.asset.asset_menus as asset_menus
-			asset_menus.taskmenu_asset_commands(self)
+			import qshot.entities.asset.asset_actions as asset_actions
+			asset_actions._taskMenu_assetCommands(self)
 
 		def versiontext():
 			if 'version_latest' in data.keys():
@@ -216,7 +216,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 	def _addSelectionMenu(self):
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', qshot.constants.GALLERY, 'Movie')\
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', qshot.constants.GALLERY, 'Movie', 'Candidate')\
 	        and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
@@ -228,19 +228,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
-
 	def add_items(self):
-		self.__debug('')
-		data = self.first.sourcedata
-		if data['entity_type'] == 'Asset':
-			"""
-			asset actions refactor
-			import qshot.programs.maya.maya_overrides as maya_overrides
-			maya_overrides.none_task_file_operations(self)
-			"""
-			import qshot.entities.asset.asset_menus as asset_menus
-			asset_menus.assetmenu_file_operations(self)
-
+		pass
 
 	def add_items_last(self):
 		self.__debug('')

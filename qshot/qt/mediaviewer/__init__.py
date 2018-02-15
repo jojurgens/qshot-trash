@@ -1,3 +1,3 @@
 from imageviewer import ImageViewer
-from floaters import WhiteBoard
+from floaters import FloatersWindow
 from mediaviewer import MediaViewer, ToolBar

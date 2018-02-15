@@ -72,6 +72,11 @@ class _Mixin_EditWidget(object):
 		super(AutoSizeTextEdit2, self).focusOutEvent(event)
 
 	def keyPressEvent(self, event):
+		text = self.toPlainText(ignorePlaceHolderText=False)
+		if text=='Add Reply':
+			self.setPlainText('')
+			self.setStyleSheet('')
+
 		if event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_V:
 				self._log.debug('Control+V')
@@ -95,6 +100,14 @@ class _Mixin_EditWidget(object):
 				return
 
 		return super(self.__class__, self).keyPressEvent(event)
+
+##		text = self.toPlainText()
+##		placeHolderText = 'Add Reply' # temp fix, need to implement properly on AutoSizeTextEdit
+##		print (text, placeHolderText, (placeHolderText in text and len(text)-len(placeHolderText)==1))
+##		print( len(text), len(placeHolderText), len(text)-len(placeHolderText))
+##		if (placeHolderText in text and len(text)-len(placeHolderText)==1):
+##			self.setPlainText(text.replace(placeHolderText,''))
+##		return eventResult
 
 
 class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):

@@ -380,24 +380,27 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
-		def seqPromp(*x):
+		def focusFind(*x):
+			self._log.debug('')
 			page = self.page()
 			if hasattr(page, 'set_focus_searchfield'):
 				page.set_focus_searchfield()
 
 		def open_dir(*x):
+			self._log.debug('')
 			page = self.page()
 			if hasattr(page, 'cmd_open_dir'):
 				page.cmd_open_dir()
 
 		def hotkey_pressed(key):
+			self._log.debug(key)
 			# pass on to current page
 			page = self.page()
 			if hasattr(page, '_on_hotkey_pressed'):
 				page._on_hotkey_pressed(key)
 
 		def escPressed(*x):
-			print 'escPressed'
+			self._log.debug('')
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
 			for k in ('gallery','note','explorer'):
@@ -407,17 +410,11 @@ class QshotWindow(qtwindow.MainWindow):
 			else:
 				hotkey_pressed('esc')
 
-		def enterPressed(*x):
-			for k in ('gallery','note','explorer'):
-				imgViewer = self._imageViewers[k]
-				if imgViewer and imgViewer.isVisible():
-					imgViewer.toggleFullscreen()
-
 		def clear_grid_selection():
+			self._log.debug('')
 			page = self.current_page()
 			if hasattr(page, 'GRID'):
 				page.GRID.CONTROLLER.clearSelection(True)
-
 
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
@@ -433,14 +430,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Right', lambda: self.pageLoader.go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
-		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    #('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    #('O',          open_dir, 'Open folder'),
+		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
-
-
 		    ('Alt+C',         lambda: self.appx.copy_link(),   'Copy Link'),
 		    ('Alt+V',         lambda: self.appx.paste_link(),  'Paste Link'),
 		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
@@ -459,7 +451,6 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
-		    ('Enter', enterPressed, 'adfasdfasdf'),
 		    ('Ctrl+Alt+Backspace',  lambda: self._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
 		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),

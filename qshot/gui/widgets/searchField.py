@@ -8,6 +8,25 @@ class SearchField(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		super(SearchField, self).__init__(parent)
 		self.setHighlight(False) # sets the stylesheet
 
+##	def keyPressEvent(self, event):
+##		if event.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return, QtCore.Qt.Tab):
+##			text = self.get_typed_text()
+##			self.clear_typed_text()
+##			event.ignore()
+##			return
+##
+##		if self.completer and self.completer.popup().isVisible():
+##			if event.key() in (
+##                QtCore.Qt.Key_Enter,
+##                QtCore.Qt.Key_Return,
+##			    QtCore.Qt.Key_Escape,
+##			    QtCore.Qt.Key_Tab,
+##			    QtCore.Qt.Key_Backtab):
+##				event.ignore()
+##				return
+##
+##		QtGui.QTextEdit.keyPressEvent(self, event)
+
 	def onTextChanged(self, text):
 		super(SearchField, self).onTextChanged(text)
 		self.setHighlight(text not in ('',['']))
@@ -25,7 +44,6 @@ class SearchField(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self.setHighlight(False)
 		QtGui.QApplication.processEvents() # ok
 		super(SearchField, self).reset()
-
 
 	def setHighlight(self, state):
 		tx, bg, br = '240', '55', '100'

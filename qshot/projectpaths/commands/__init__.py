@@ -3,7 +3,6 @@ Big messy collection of various path related functionality that is used by
 Qshot's gui"""
 
 from nuke_filecommands import buildNukeMenu
-from maya_filecommands import buildMayaMenu
 from qshot import Path
 
 class FileBrowser(object):

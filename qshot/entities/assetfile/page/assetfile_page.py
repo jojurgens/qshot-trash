@@ -279,8 +279,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
 		self.__log.debug('load %i images in GalleryViewer' % len(images))
-		viewer.load(self, images, startAt)
-		self.appx.window.settingsWrite()
+
+		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
+			viewer.showFloaters(self, [images[startAt]])
+		else:
+			viewer.load(self, images, startAt)
+
+		self.appx.window.settingsWrite() # huh, why here? We probably want to restore window correctly, but I think restore errors have been fixed
 
 
 	def get_info(self):

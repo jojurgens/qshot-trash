@@ -196,7 +196,7 @@ def create(entity, dropped,
 			# linkname will be wrong - need query, but fix that later
 			link_name    = entity['code']
 
-		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
+		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take', 'Candidate'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id

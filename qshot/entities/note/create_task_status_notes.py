@@ -7,7 +7,7 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 	if entity_type=='Task':
 		entity_type = entities[0]['link_type']
 		entities = resolve('Shot', [x['shot_id'] for x in entities if x['shot_id']])
-	if entity_type=='Shot'\
+	if entity_type in ('Shot', 'Asset')\
 	   and values.get('status') in ('rej','tchk','tfix'):
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
@@ -18,7 +18,7 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 	return False
 
 
-def create_taskstatus_note(shot, step, subject, content, notetype):
+def create_taskstatus_note(linked_entity, step, subject, content, notetype):
 	if not content:
 		return
 	if qshot.USERNAME.lower() == 'unit':
@@ -30,14 +30,16 @@ def create_taskstatus_note(shot, step, subject, content, notetype):
 		except Exception as err:
 			print 'USERNAME ERROR:',repr(err)
 			user = None
-	entity, tasks, versions = resolve_entity('Shot', shot, step)
+	enttyp = linked_entity['entity_type']
+	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
 	import qshot.api.note as api_note
 	note = api_note.create(subject = subject.strip(),
 	                       content = content.strip(),
 	                       author = user,
 	                       type = notetype,
 	                       step = step,
-	                       shots = shot,
+	                       shots = linked_entity if enttyp=='Shot' else None,
+	                       assets = linked_entity if enttyp=='Asset' else None,
 	                       tasks = tasks,
 	                       project = entity.project,
 	                       commit = True)

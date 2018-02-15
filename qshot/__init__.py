@@ -72,7 +72,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           DEV, BETA, ALPHA, LOCATION,
+                           DEV, BETA, ALPHA, LOCATION, _QVISTEN_PYTHON,
                            setup_ipython)
 _PY2 = _sys.version_info[0] == 2
 
@@ -117,7 +117,6 @@ def _get_app_from_parent(x):
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
-
 PYTHON  = 'C:/python27/python.exe'
 PYTHONW = 'C:/python27/pythonw.exe'
 if not _os.path.exists(PYTHON):
@@ -399,12 +398,8 @@ class Command(object):
 			for k in self._extra_report_data:
 				if hasattr(self, k):
 					extra_data[k] = getattr(self, k)
-		try:
-			import rollbar
-		except:
-			sys.path.append('c:/qvisten_pipeline/qshot/external')
-			import rollbar
 
+		import rollbar
 		rollbar.report_message(message, level, None, extra_data)
 
 
@@ -533,12 +528,16 @@ def crashprint(category, text):
 
 # CONSTANTS
 class _Constants:
+	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
+
 	# The following may seem pointless, but it's to make it easier to search through
 	# 100 000 lines of code to find places where the framerate is set explicitely
 	FPS_DEFAULT = 24
 	FPS_24 = 24
 	FPS_25 = 25
 	FPS_30 = 30
+
+	STEP_SEPARATOR = '_'
 
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually

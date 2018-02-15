@@ -209,7 +209,7 @@ STEP_STATUS_CONFIG = _(
                             # sm specific
                             'breakdown','xsheet','shoot', 'denoise',
                             # light/render/comp
-                            'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
+                            'preview', 'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
 
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)

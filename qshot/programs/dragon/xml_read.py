@@ -3,10 +3,12 @@
 
 import sys
 import qshot
+from qshot import Path
+
 if qshot.ROOT_EXTERNAL not in sys.path:
     sys.path.append(qshot.ROOT_EXTERNAL)
 import untangle
-from qshot import Path
+
 
 def read(xmlfile):
     from qshot import Path

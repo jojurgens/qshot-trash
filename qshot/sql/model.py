@@ -249,14 +249,16 @@ class User(_b.EntityBase, DeclarativeBase,
 # =============================================================================
 
 
-class Candidate(_b.EntityBase, DeclarativeBase):
+class Candidate(_b.EntityBase, DeclarativeBase,
+                _b.Thumbnail_mixin):
 	__tablename__ =  cap('Candidate')
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
-	phone             = sq.Column(sq.String(32),      default='')
+	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
 	retired           = sq.Column(sq.Boolean,         default=0)
 	job_ad            = sq.Column(sq.Unicode(1024) ,  default=u'',  doc='We currently have these positions available')
 	category          = sq.Column(sq.Unicode(128) ,   default=u'')
+	interest          = sq.Column(sq.Unicode(128) ,   default=u'')
 	position          = sq.Column(sq.Unicode(1024),   default=u'')
 	tagstr            = sq.Column(sq.Unicode(1024),   default=u'')
 	comment           = sq.Column(sq.Unicode(1024),   default=u'')
@@ -268,23 +270,30 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	showreel_password = sq.Column(sq.String(512),    default='',   doc='Show-reel password if necessary')
 	submitted         = sq.Column(sq.DateTime)
 	from_when         = sq.Column(sq.DateTime,                     doc='From when will you potentially be available?')
-	nationality       = sq.Column(sq.String(64),     default='',   doc='Paste a separate link to your Show-reel here')
+	interview         = sq.Column(sq.DateTime,                     doc='Date for job interview')
+	nationality       = sq.Column(sq.Unicode(64),    default=u'',  doc='Paste a separate link to your Show-reel here')
 	city              = sq.Column(sq.Unicode(128),   default=u'',  doc='City of residence')
 	how_find          = sq.Column(sq.Unicode(2048),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
 	path_folder       = sq.Column(sq.Unicode(256),   default=u'')
 	path_cv           = sq.Column(sq.Unicode(256),   default=u'')
 	path_showreel     = sq.Column(sq.Unicode(256),   default=u'')
-	project_id        = sq.Column(sq.Unicode(256),   default=0,    doc='Hack. Not actually conneted to any project')
+	project_id        = sq.Column(sq.Integer,        default=1188)
 	sent_mail         = sq.Column(sq.Boolean,        default=False)
 	assign_to         = sq.Column(sq.String(256),    default='')
+
+	work_permit_nor   = sq.Column(sq.Boolean, default=False)
+	work_permit_eu    = sq.Column(sq.Boolean, default=False)
+	language          = sq.Column(sq.Unicode(256),   default=u'')
+	years_experience  = sq.Column(sq.Integer,        default=-1)
+	imdb              = sq.Column(sq.String(256),    default='')
+	selfie            = sq.Column(sq.String(256),    default='')
+	hidden            = sq.Column(sq.Boolean, default=False)
 
 	def __repr__(self):
 		return u"%s(code='%s', email='%s', id=%s)"\
 	           % (self.__class__.__name__, self.code, self.email, self.id)
 	__str__ = __repr__
-
-
-# =============================================================================
+# ==============================================================================
 
 
 class Asset(_b.EntityBase, DeclarativeBase,
@@ -1820,6 +1829,17 @@ Assetfile.take = sq.orm.relationship(cap('Take'),
                                      primaryjoin='Assetfile.take_id==Take.id',
                                      lazy=True)
 Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
+
+# Gallery > Candidate
+setattr(Candidate, qshot.constants.GALLERY_FILES,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'candidate',
+                            lazy=True))
+Assetfile.candidate = sq.orm.relationship(cap('Candidate'),
+                                           back_populates=qshot.constants.GALLERY_FILES,
+                                           primaryjoin='Assetfile.candidate_id==Candidate.id',
+                                           lazy=True)
+Assetfile.candidate_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Candidate.id')))
 
 # -----------------------------------------------------------------------------
 

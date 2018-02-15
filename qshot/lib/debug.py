@@ -230,6 +230,8 @@ def show_stacktrace(parent, err,
                     raise_exception = True,
                     message = '', **kwargs):
 	"""Show a Qt window with stacktrace extracted from given eception"""
+	# FIXME: Confusing and messy arguments for deciding what text to show, and
+	# whether to show repr of actual error
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	from qshot.lib.error_handling import stacktrace
@@ -362,7 +364,7 @@ if __name__=='__main__':
 # various data used when debugging stuff
 
 ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
-	badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
+	badger bat bear beaver bighorn bison boar buffalo bull bunny burro camel
 	canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
 	coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
 	elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat

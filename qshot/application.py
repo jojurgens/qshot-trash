@@ -34,6 +34,7 @@ class QshotApp(qshot.core.Application):
 		import qshot.gui.main
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
+
 	def thumbnail_command(self, operation, entities):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail_party
@@ -729,6 +730,14 @@ class FuckYourFace:
 				drpath = dragon_paths.get_paths(**takedata)
 				drpath = dragon_paths.local_machine_hack(drpath)
 				paths.append(drpath['take_dir'])
+
+		elif (entity_type == 'Asset'
+		      or entity_type=='Task' and entities[0]['link_type']=='Asset'): # @open_dir_2018
+			  # from 2.7 - not sure if this belongs here
+			import qshot.entities.asset.asset_actions as asset_actions
+			asset_actions.open_asset_folders(entities, self.window,
+			                                 selected_task_step=args.get('selected_task_step'))
+			return
 
 		else:
 			paths = [e['path_root'] for e in entities]

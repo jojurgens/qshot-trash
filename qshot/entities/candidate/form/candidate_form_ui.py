@@ -2,31 +2,36 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+
 _translate = tr
+
 utf8 = unicode
+
 utf = unicode
+
 _fromUtf8 = unicode
 
 class Ui_Frame(object):
 	def setupUi(self, Frame):
 		Frame.setObjectName(_fromUtf8("Frame"))
-
 		Frame.resize(406, 977)
 		Frame.setFrameShape(QtGui.QFrame.NoFrame)
 		Frame.setFrameShadow(QtGui.QFrame.Raised)
+
 		self.verticalLayout_12 = QtGui.QVBoxLayout(Frame)
 		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
 		self.titleLabel = QtGui.QLabel(Frame)
 		self.titleLabel.setMaximumSize(QtCore.QSize(16777215, 19))
+
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		font.setBold(True)
 		font.setWeight(75)
 		self.titleLabel.setFont(font)
 		self.titleLabel.setObjectName(_fromUtf8("titleLabel"))
-
 		self.verticalLayout_12.addWidget(self.titleLabel)
+
 		self.messageBox = QtGui.QWidget(Frame)
 		self.messageBox.setMinimumSize(QtCore.QSize(0, 26))
 		self.messageBox.setMaximumSize(QtCore.QSize(16777215, 26))
@@ -40,36 +45,38 @@ class Ui_Frame(object):
 		self.messageLabel = QtGui.QLabel(self.messageBox)
 		self.messageLabel.setStyleSheet(_fromUtf8("color:black"))
 		self.messageLabel.setObjectName(_fromUtf8("messageLabel"))
-
 		self.horizontalLayout_20.addWidget(self.messageLabel)
+
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_20.addItem(spacerItem)
+
 		self.undoButton = QtGui.QPushButton(self.messageBox)
 		self.undoButton.setMaximumSize(QtCore.QSize(44, 25))
 		self.undoButton.setStyleSheet(_fromUtf8("color:black"))
+
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.undoButton.setIcon(icon)
 		self.undoButton.setIconSize(QtCore.QSize(12, 12))
 		self.undoButton.setFlat(True)
 		self.undoButton.setObjectName(_fromUtf8("undoButton"))
-
 		self.horizontalLayout_20.addWidget(self.undoButton)
+
 		self.hideMessageButton = QtGui.QPushButton(self.messageBox)
 		self.hideMessageButton.setMaximumSize(QtCore.QSize(19, 25))
 		self.hideMessageButton.setStyleSheet(_fromUtf8("color:black"))
 		self.hideMessageButton.setFlat(True)
 		self.hideMessageButton.setObjectName(_fromUtf8("hideMessageButton"))
-
 		self.horizontalLayout_20.addWidget(self.hideMessageButton)
 		self.verticalLayout_12.addWidget(self.messageBox)
+
 		self.scrollArea = QtGui.QScrollArea(Frame)
 		self.scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		self.scrollArea.setWidgetResizable(True)
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 371, 1032))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 371, 1146))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -78,6 +85,7 @@ class Ui_Frame(object):
 
 		self.groupBox = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox.setMaximumSize(QtCore.QSize(16777215, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
@@ -88,270 +96,13 @@ class Ui_Frame(object):
 		self.verticalLayout_8 = QtGui.QVBoxLayout(self.groupBox)
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-
-		self.l_name = QtGui.QLabel(self.groupBox)
-		self.l_name.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_name.setFont(font)
-		self.l_name.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name.setObjectName(_fromUtf8("l_name"))
-
-		self.horizontalLayout_2.addWidget(self.l_name)
-		self.w_name = LineEdit(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_name.setFont(font)
-		self.w_name.setObjectName(_fromUtf8("w_name"))
-
-		self.horizontalLayout_2.addWidget(self.w_name)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_2)
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
-
-		self.l_email = QtGui.QLabel(self.groupBox)
-		self.l_email.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_email.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_email.setFont(font)
-		self.l_email.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_email.setObjectName(_fromUtf8("l_email"))
-
-		self.horizontalLayout_3.addWidget(self.l_email)
-		self.w_email = LineEdit(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_email.setFont(font)
-		self.w_email.setObjectName(_fromUtf8("w_email"))
-
-		self.horizontalLayout_3.addWidget(self.w_email)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_3)
-		self.horizontalLayout_4 = QtGui.QHBoxLayout()
-		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
-
-		self.l_phone = QtGui.QLabel(self.groupBox)
-		self.l_phone.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_phone.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_phone.setFont(font)
-		self.l_phone.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_phone.setObjectName(_fromUtf8("l_phone"))
-
-		self.horizontalLayout_4.addWidget(self.l_phone)
-		self.w_phone = LineEdit(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_phone.setFont(font)
-		self.w_phone.setObjectName(_fromUtf8("w_phone"))
-
-		self.horizontalLayout_4.addWidget(self.w_phone)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_4)
-		self.horizontalLayout_7 = QtGui.QHBoxLayout()
-		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
-
-		self.l_name_3 = QtGui.QLabel(self.groupBox)
-		self.l_name_3.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name_3.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_name_3.setFont(font)
-		self.l_name_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name_3.setObjectName(_fromUtf8("l_name_3"))
-
-		self.horizontalLayout_7.addWidget(self.l_name_3)
-		self.w_nationality = ComboBox(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_nationality.setFont(font)
-		self.w_nationality.setEditable(True)
-		self.w_nationality.setObjectName(_fromUtf8("w_nationality"))
-
-		self.horizontalLayout_7.addWidget(self.w_nationality)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_7)
-		self.horizontalLayout_21 = QtGui.QHBoxLayout()
-		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
-
-		self.l_name_10 = QtGui.QLabel(self.groupBox)
-		self.l_name_10.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name_10.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_name_10.setFont(font)
-		self.l_name_10.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name_10.setObjectName(_fromUtf8("l_name_10"))
-
-		self.horizontalLayout_21.addWidget(self.l_name_10)
-		self.w_category = ComboBox(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_category.setFont(font)
-		self.w_category.setEditable(True)
-		self.w_category.setObjectName(_fromUtf8("w_category"))
-
-		self.horizontalLayout_21.addWidget(self.w_category)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_21)
-		self.horizontalLayout_5 = QtGui.QHBoxLayout()
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
-
-		self.l_phone_2 = QtGui.QLabel(self.groupBox)
-		self.l_phone_2.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_phone_2.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_phone_2.setFont(font)
-		self.l_phone_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_phone_2.setObjectName(_fromUtf8("l_phone_2"))
-
-		self.horizontalLayout_5.addWidget(self.l_phone_2)
-		self.w_position = ComboBox(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_position.setFont(font)
-		self.w_position.setEditable(True)
-		self.w_position.setObjectName(_fromUtf8("w_position"))
-
-		self.horizontalLayout_5.addWidget(self.w_position)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_5)
-		self.horizontalLayout_17 = QtGui.QHBoxLayout()
-		self.horizontalLayout_17.setObjectName(_fromUtf8("horizontalLayout_17"))
-
-		self.onlineLabel_4 = QtGui.QLabel(self.groupBox)
-		self.onlineLabel_4.setMinimumSize(QtCore.QSize(68, 0))
-		self.onlineLabel_4.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.onlineLabel_4.setFont(font)
-		self.onlineLabel_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.onlineLabel_4.setObjectName(_fromUtf8("onlineLabel_4"))
-
-		self.horizontalLayout_17.addWidget(self.onlineLabel_4)
-		self.w_url_cv = LineEdit(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_url_cv.setFont(font)
-		self.w_url_cv.setObjectName(_fromUtf8("w_url_cv"))
-
-		self.horizontalLayout_17.addWidget(self.w_url_cv)
-		self.b_cv = QtGui.QPushButton(self.groupBox)
-		self.b_cv.setMaximumSize(QtCore.QSize(16, 16))
-		self.b_cv.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_cv.setText(_fromUtf8(""))
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/applications/chrome.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_cv.setIcon(icon1)
-		self.b_cv.setFlat(True)
-		self.b_cv.setObjectName(_fromUtf8("b_cv"))
-
-		self.horizontalLayout_17.addWidget(self.b_cv)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_17)
-		self.horizontalLayout_25 = QtGui.QHBoxLayout()
-		self.horizontalLayout_25.setObjectName(_fromUtf8("horizontalLayout_25"))
-
-		self.onlineLabel_5 = QtGui.QLabel(self.groupBox)
-		self.onlineLabel_5.setMinimumSize(QtCore.QSize(68, 0))
-		self.onlineLabel_5.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.onlineLabel_5.setFont(font)
-		self.onlineLabel_5.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.onlineLabel_5.setObjectName(_fromUtf8("onlineLabel_5"))
-
-		self.horizontalLayout_25.addWidget(self.onlineLabel_5)
-		self.w_url_showreel = LineEdit(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_url_showreel.setFont(font)
-		self.w_url_showreel.setObjectName(_fromUtf8("w_url_showreel"))
-
-		self.horizontalLayout_25.addWidget(self.w_url_showreel)
-		self.w_showreel_password = LineEdit(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_showreel_password.setFont(font)
-		self.w_showreel_password.setObjectName(_fromUtf8("w_showreel_password"))
-
-		self.horizontalLayout_25.addWidget(self.w_showreel_password)
-		self.b_showreel = QtGui.QPushButton(self.groupBox)
-		self.b_showreel.setMaximumSize(QtCore.QSize(16, 16))
-		self.b_showreel.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_showreel.setText(_fromUtf8(""))
-		self.b_showreel.setIcon(icon1)
-		self.b_showreel.setFlat(True)
-		self.b_showreel.setObjectName(_fromUtf8("b_showreel"))
-
-		self.horizontalLayout_25.addWidget(self.b_showreel)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_25)
-		self.horizontalLayout_24 = QtGui.QHBoxLayout()
-		self.horizontalLayout_24.setObjectName(_fromUtf8("horizontalLayout_24"))
-
-		self.l_name_13 = QtGui.QLabel(self.groupBox)
-		self.l_name_13.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name_13.setMaximumSize(QtCore.QSize(68, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.l_name_13.setFont(font)
-		self.l_name_13.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name_13.setObjectName(_fromUtf8("l_name_13"))
-
-		self.horizontalLayout_24.addWidget(self.l_name_13)
-		self.w_assign_to = ComboBox(self.groupBox)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_assign_to.setFont(font)
-		self.w_assign_to.setEditable(True)
-		self.w_assign_to.setObjectName(_fromUtf8("w_assign_to"))
-
-		self.horizontalLayout_24.addWidget(self.w_assign_to)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_24)
 		self.horizontalLayout_23 = QtGui.QHBoxLayout()
 		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
 
 		self.l_name_11 = QtGui.QLabel(self.groupBox)
 		self.l_name_11.setMinimumSize(QtCore.QSize(68, 0))
 		self.l_name_11.setMaximumSize(QtCore.QSize(68, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -359,32 +110,270 @@ class Ui_Frame(object):
 		self.l_name_11.setFont(font)
 		self.l_name_11.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_name_11.setObjectName(_fromUtf8("l_name_11"))
-
 		self.horizontalLayout_23.addWidget(self.l_name_11)
-		self.w_comment = ComboBox(self.groupBox)
+
+		self.w_interest = ComboBox(self.groupBox)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
-		self.w_comment.setFont(font)
-		self.w_comment.setEditable(True)
-		self.w_comment.setObjectName(_fromUtf8("w_comment"))
-
-		self.w_comment.addItem(_fromUtf8(""))
-		self.w_comment.setItemText(0, _fromUtf8(""))
-		self.w_comment.addItem(_fromUtf8(""))
-		self.horizontalLayout_23.addWidget(self.w_comment)
-		self.w_sent_mail = QtGui.QCheckBox(self.groupBox)
-		self.w_sent_mail.setMaximumSize(QtCore.QSize(70, 17))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_sent_mail.setFont(font)
-		self.w_sent_mail.setObjectName(_fromUtf8("w_sent_mail"))
-
-		self.horizontalLayout_23.addWidget(self.w_sent_mail)
+		self.w_interest.setFont(font)
+		self.w_interest.setEditable(True)
+		self.w_interest.setObjectName(_fromUtf8("w_interest"))
+		self.horizontalLayout_23.addWidget(self.w_interest)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_23)
+
+		self.horizontalLayout_21 = QtGui.QHBoxLayout()
+		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
+
+		self.l_name_10 = QtGui.QLabel(self.groupBox)
+		self.l_name_10.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name_10.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_10.setFont(font)
+		self.l_name_10.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_10.setObjectName(_fromUtf8("l_name_10"))
+		self.horizontalLayout_21.addWidget(self.l_name_10)
+
+		self.w_category = ComboBox(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_category.setFont(font)
+		self.w_category.setEditable(True)
+		self.w_category.setObjectName(_fromUtf8("w_category"))
+		self.horizontalLayout_21.addWidget(self.w_category)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_21)
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.l_phone_2 = QtGui.QLabel(self.groupBox)
+		self.l_phone_2.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_phone_2.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_phone_2.setFont(font)
+		self.l_phone_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_phone_2.setObjectName(_fromUtf8("l_phone_2"))
+		self.horizontalLayout_5.addWidget(self.l_phone_2)
+
+		self.w_position = ComboBox(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_position.setFont(font)
+		self.w_position.setEditable(True)
+		self.w_position.setObjectName(_fromUtf8("w_position"))
+		self.horizontalLayout_5.addWidget(self.w_position)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_5)
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.l_name = QtGui.QLabel(self.groupBox)
+		self.l_name.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name.setFont(font)
+		self.l_name.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name.setObjectName(_fromUtf8("l_name"))
+		self.horizontalLayout_2.addWidget(self.l_name)
+
+		self.w_name = LineEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_name.setFont(font)
+		self.w_name.setObjectName(_fromUtf8("w_name"))
+		self.horizontalLayout_2.addWidget(self.w_name)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_2)
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.l_email = QtGui.QLabel(self.groupBox)
+		self.l_email.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_email.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_email.setFont(font)
+		self.l_email.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_email.setObjectName(_fromUtf8("l_email"))
+		self.horizontalLayout_3.addWidget(self.l_email)
+
+		self.w_email = LineEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_email.setFont(font)
+		self.w_email.setObjectName(_fromUtf8("w_email"))
+		self.horizontalLayout_3.addWidget(self.w_email)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_3)
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.l_phone = QtGui.QLabel(self.groupBox)
+		self.l_phone.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_phone.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_phone.setFont(font)
+		self.l_phone.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_phone.setObjectName(_fromUtf8("l_phone"))
+		self.horizontalLayout_4.addWidget(self.l_phone)
+
+		self.w_phone = LineEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_phone.setFont(font)
+		self.w_phone.setObjectName(_fromUtf8("w_phone"))
+		self.horizontalLayout_4.addWidget(self.w_phone)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_4)
+
+		self.horizontalLayout_7 = QtGui.QHBoxLayout()
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.l_name_3 = QtGui.QLabel(self.groupBox)
+		self.l_name_3.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name_3.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_3.setFont(font)
+		self.l_name_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_3.setObjectName(_fromUtf8("l_name_3"))
+		self.horizontalLayout_7.addWidget(self.l_name_3)
+
+		self.w_nationality = ComboBox(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_nationality.setFont(font)
+		self.w_nationality.setEditable(True)
+		self.w_nationality.setObjectName(_fromUtf8("w_nationality"))
+		self.horizontalLayout_7.addWidget(self.w_nationality)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_7)
+
+		self.horizontalLayout_17 = QtGui.QHBoxLayout()
+		self.horizontalLayout_17.setObjectName(_fromUtf8("horizontalLayout_17"))
+
+		self.onlineLabel_4 = QtGui.QLabel(self.groupBox)
+		self.onlineLabel_4.setMinimumSize(QtCore.QSize(68, 0))
+		self.onlineLabel_4.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.onlineLabel_4.setFont(font)
+		self.onlineLabel_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.onlineLabel_4.setObjectName(_fromUtf8("onlineLabel_4"))
+		self.horizontalLayout_17.addWidget(self.onlineLabel_4)
+
+		self.w_url_cv = LineEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_url_cv.setFont(font)
+		self.w_url_cv.setObjectName(_fromUtf8("w_url_cv"))
+		self.horizontalLayout_17.addWidget(self.w_url_cv)
+
+		self.b_url_cv = QtGui.QPushButton(self.groupBox)
+		self.b_url_cv.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_url_cv.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_url_cv.setText(_fromUtf8(""))
+
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/applications/chrome.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_url_cv.setIcon(icon1)
+		self.b_url_cv.setFlat(True)
+		self.b_url_cv.setObjectName(_fromUtf8("b_url_cv"))
+		self.horizontalLayout_17.addWidget(self.b_url_cv)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_17)
+
+		self.horizontalLayout_25 = QtGui.QHBoxLayout()
+		self.horizontalLayout_25.setObjectName(_fromUtf8("horizontalLayout_25"))
+
+		self.onlineLabel_5 = QtGui.QLabel(self.groupBox)
+		self.onlineLabel_5.setMinimumSize(QtCore.QSize(68, 0))
+		self.onlineLabel_5.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.onlineLabel_5.setFont(font)
+		self.onlineLabel_5.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.onlineLabel_5.setObjectName(_fromUtf8("onlineLabel_5"))
+		self.horizontalLayout_25.addWidget(self.onlineLabel_5)
+
+		self.w_url_showreel = LineEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_url_showreel.setFont(font)
+		self.w_url_showreel.setObjectName(_fromUtf8("w_url_showreel"))
+		self.horizontalLayout_25.addWidget(self.w_url_showreel)
+
+		self.w_showreel_password = LineEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_showreel_password.setFont(font)
+		self.w_showreel_password.setObjectName(_fromUtf8("w_showreel_password"))
+		self.horizontalLayout_25.addWidget(self.w_showreel_password)
+
+		self.b_url_showreel = QtGui.QPushButton(self.groupBox)
+		self.b_url_showreel.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_url_showreel.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_url_showreel.setText(_fromUtf8(""))
+		self.b_url_showreel.setIcon(icon1)
+		self.b_url_showreel.setFlat(True)
+		self.b_url_showreel.setObjectName(_fromUtf8("b_url_showreel"))
+		self.horizontalLayout_25.addWidget(self.b_url_showreel)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_25)
+
 		self.horizontalLayout_18 = QtGui.QHBoxLayout()
 		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
 
@@ -395,6 +384,7 @@ class Ui_Frame(object):
 		self.positionLabel_8.setEnabled(True)
 		self.positionLabel_8.setMinimumSize(QtCore.QSize(68, 0))
 		self.positionLabel_8.setMaximumSize(QtCore.QSize(68, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -402,27 +392,30 @@ class Ui_Frame(object):
 		self.positionLabel_8.setFont(font)
 		self.positionLabel_8.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.positionLabel_8.setObjectName(_fromUtf8("positionLabel_8"))
-
 		self.verticalLayout_11.addWidget(self.positionLabel_8)
+
 		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_11.addItem(spacerItem1)
 		self.horizontalLayout_18.addLayout(self.verticalLayout_11)
+
 		self.w_tagstr = TagEditor3(self.groupBox)
 		self.w_tagstr.setEnabled(True)
 		self.w_tagstr.setMinimumSize(QtCore.QSize(0, 40))
 		self.w_tagstr.setMaximumSize(QtCore.QSize(16777215, 50))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		self.w_tagstr.setFont(font)
 		self.w_tagstr.setFocusPolicy(QtCore.Qt.ClickFocus)
 		self.w_tagstr.setTabKeyNavigation(True)
 		self.w_tagstr.setObjectName(_fromUtf8("w_tagstr"))
-
 		self.horizontalLayout_18.addWidget(self.w_tagstr)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_18)
 		self.verticalLayout_6.addWidget(self.groupBox)
+
 		self.groupBox_2 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
@@ -437,15 +430,17 @@ class Ui_Frame(object):
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.positionLabel_2 = QtGui.QLabel(self.groupBox_2)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
 		self.positionLabel_2.setFont(font)
 		self.positionLabel_2.setObjectName(_fromUtf8("positionLabel_2"))
-
 		self.verticalLayout_2.addWidget(self.positionLabel_2)
+
 		self.w_main_text = AutoResizingTextEdit(self.groupBox_2)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -453,56 +448,13 @@ class Ui_Frame(object):
 		self.w_main_text.setFont(font)
 		self.w_main_text.setTabChangesFocus(True)
 		self.w_main_text.setObjectName(_fromUtf8("w_main_text"))
-
 		self.verticalLayout_2.addWidget(self.w_main_text)
 		self.verticalLayout_5.addLayout(self.verticalLayout_2)
-		self.verticalLayout_3 = QtGui.QVBoxLayout()
-		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
-
-		self.positionLabel_3 = QtGui.QLabel(self.groupBox_2)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.positionLabel_3.setFont(font)
-		self.positionLabel_3.setObjectName(_fromUtf8("positionLabel_3"))
-
-		self.verticalLayout_3.addWidget(self.positionLabel_3)
-		self.w_additional_info = AutoResizingTextEdit(self.groupBox_2)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_additional_info.setFont(font)
-		self.w_additional_info.setTabChangesFocus(True)
-		self.w_additional_info.setObjectName(_fromUtf8("w_additional_info"))
-
-		self.verticalLayout_3.addWidget(self.w_additional_info)
-		self.verticalLayout_5.addLayout(self.verticalLayout_3)
-		self.positionLabel_9 = QtGui.QLabel(self.groupBox_2)
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.positionLabel_9.setFont(font)
-		self.positionLabel_9.setObjectName(_fromUtf8("positionLabel_9"))
-
-		self.verticalLayout_5.addWidget(self.positionLabel_9)
-		self.w_strengths = AutoResizingTextEdit(self.groupBox_2)
-		self.w_strengths.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_strengths.setFont(font)
-		self.w_strengths.setTabChangesFocus(True)
-		self.w_strengths.setAcceptRichText(False)
-		self.w_strengths.setObjectName(_fromUtf8("w_strengths"))
-
-		self.verticalLayout_5.addWidget(self.w_strengths)
 		self.verticalLayout_6.addWidget(self.groupBox_2)
+
 		self.groupBox_4 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_4.setMaximumSize(QtCore.QSize(16777215, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
@@ -513,11 +465,80 @@ class Ui_Frame(object):
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.groupBox_4)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
+		self.horizontalLayout_11 = QtGui.QHBoxLayout()
+		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
+
+		self.l_name_6 = QtGui.QLabel(self.groupBox_4)
+		self.l_name_6.setMinimumSize(QtCore.QSize(73, 0))
+		self.l_name_6.setMaximumSize(QtCore.QSize(73, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_6.setFont(font)
+		self.l_name_6.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_6.setObjectName(_fromUtf8("l_name_6"))
+		self.horizontalLayout_11.addWidget(self.l_name_6)
+
+		self.w_work_permit_nor = QtGui.QCheckBox(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_work_permit_nor.setFont(font)
+		self.w_work_permit_nor.setObjectName(_fromUtf8("w_work_permit_nor"))
+		self.horizontalLayout_11.addWidget(self.w_work_permit_nor)
+
+		self.work_permit_eu = QtGui.QCheckBox(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.work_permit_eu.setFont(font)
+		self.work_permit_eu.setObjectName(_fromUtf8("work_permit_eu"))
+		self.horizontalLayout_11.addWidget(self.work_permit_eu)
+
+		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_11.addItem(spacerItem2)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_11)
+
+		self.horizontalLayout_14 = QtGui.QHBoxLayout()
+		self.horizontalLayout_14.setObjectName(_fromUtf8("horizontalLayout_14"))
+
+		self.l_name_8 = QtGui.QLabel(self.groupBox_4)
+		self.l_name_8.setMinimumSize(QtCore.QSize(73, 0))
+		self.l_name_8.setMaximumSize(QtCore.QSize(73, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_8.setFont(font)
+		self.l_name_8.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_8.setObjectName(_fromUtf8("l_name_8"))
+		self.horizontalLayout_14.addWidget(self.l_name_8)
+
+		self.w_interview = LineEdit(self.groupBox_4)
+		self.w_interview.setObjectName(_fromUtf8("w_interview"))
+		self.horizontalLayout_14.addWidget(self.w_interview)
+
+		self.interview_dateEdit = QtGui.QDateEdit(self.groupBox_4)
+		self.interview_dateEdit.setMaximumSize(QtCore.QSize(18, 16777215))
+		self.interview_dateEdit.setDateTime(QtCore.QDateTime(QtCore.QDate(2018, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.interview_dateEdit.setCalendarPopup(True)
+		self.interview_dateEdit.setObjectName(_fromUtf8("interview_dateEdit"))
+		self.horizontalLayout_14.addWidget(self.interview_dateEdit)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_14)
+
 		self.horizontalLayout_9 = QtGui.QHBoxLayout()
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
 		self.l_name_5 = QtGui.QLabel(self.groupBox_4)
 		self.l_name_5.setMinimumSize(QtCore.QSize(73, 0))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -525,18 +546,46 @@ class Ui_Frame(object):
 		self.l_name_5.setFont(font)
 		self.l_name_5.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_name_5.setObjectName(_fromUtf8("l_name_5"))
-
 		self.horizontalLayout_9.addWidget(self.l_name_5)
+
 		self.w_city = LineEdit(self.groupBox_4)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
 		self.w_city.setFont(font)
 		self.w_city.setObjectName(_fromUtf8("w_city"))
-
 		self.horizontalLayout_9.addWidget(self.w_city)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_9)
+
+		self.horizontalLayout_12 = QtGui.QHBoxLayout()
+		self.horizontalLayout_12.setObjectName(_fromUtf8("horizontalLayout_12"))
+
+		self.l_name_7 = QtGui.QLabel(self.groupBox_4)
+		self.l_name_7.setMinimumSize(QtCore.QSize(73, 0))
+		self.l_name_7.setMaximumSize(QtCore.QSize(73, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.l_name_7.setFont(font)
+		self.l_name_7.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_7.setObjectName(_fromUtf8("l_name_7"))
+		self.horizontalLayout_12.addWidget(self.l_name_7)
+
+		self.w_years_experience = QtGui.QSpinBox(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_years_experience.setFont(font)
+		self.w_years_experience.setObjectName(_fromUtf8("w_years_experience"))
+		self.horizontalLayout_12.addWidget(self.w_years_experience)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_12)
+
 		self.horizontalLayout_8 = QtGui.QHBoxLayout()
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
@@ -544,6 +593,7 @@ class Ui_Frame(object):
 		self.cb_from_when.setEnabled(False)
 		self.cb_from_when.setMinimumSize(QtCore.QSize(73, 0))
 		self.cb_from_when.setMaximumSize(QtCore.QSize(68, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -552,10 +602,11 @@ class Ui_Frame(object):
 		self.cb_from_when.setFont(font)
 		self.cb_from_when.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.cb_from_when.setObjectName(_fromUtf8("cb_from_when"))
-
 		self.horizontalLayout_8.addWidget(self.cb_from_when)
+
 		self.w_from_when = QtGui.QDateEdit(self.groupBox_4)
 		self.w_from_when.setEnabled(False)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -564,9 +615,9 @@ class Ui_Frame(object):
 		self.w_from_when.setDate(QtCore.QDate(2017, 1, 1))
 		self.w_from_when.setCalendarPopup(True)
 		self.w_from_when.setObjectName(_fromUtf8("w_from_when"))
-
 		self.horizontalLayout_8.addWidget(self.w_from_when)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_8)
+
 		self.horizontalLayout_13 = QtGui.QHBoxLayout()
 		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
 
@@ -574,6 +625,7 @@ class Ui_Frame(object):
 		self.cb_submitted.setEnabled(False)
 		self.cb_submitted.setMinimumSize(QtCore.QSize(73, 0))
 		self.cb_submitted.setMaximumSize(QtCore.QSize(68, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -582,10 +634,11 @@ class Ui_Frame(object):
 		self.cb_submitted.setFont(font)
 		self.cb_submitted.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.cb_submitted.setObjectName(_fromUtf8("cb_submitted"))
-
 		self.horizontalLayout_13.addWidget(self.cb_submitted)
+
 		self.w_submitted = QtGui.QDateEdit(self.groupBox_4)
 		self.w_submitted.setEnabled(False)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -594,15 +647,16 @@ class Ui_Frame(object):
 		self.w_submitted.setDate(QtCore.QDate(2017, 1, 1))
 		self.w_submitted.setCalendarPopup(True)
 		self.w_submitted.setObjectName(_fromUtf8("w_submitted"))
-
 		self.horizontalLayout_13.addWidget(self.w_submitted)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_13)
+
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
 		self.rootFolderLabel = QtGui.QLabel(self.groupBox_4)
 		self.rootFolderLabel.setMinimumSize(QtCore.QSize(68, 0))
 		self.rootFolderLabel.setMaximumSize(QtCore.QSize(68, 16777215))
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -610,52 +664,177 @@ class Ui_Frame(object):
 		self.rootFolderLabel.setFont(font)
 		self.rootFolderLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.rootFolderLabel.setObjectName(_fromUtf8("rootFolderLabel"))
-
 		self.horizontalLayout_10.addWidget(self.rootFolderLabel)
+
 		self.w_path_folder = LineEdit(self.groupBox_4)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
 		self.w_path_folder.setFont(font)
 		self.w_path_folder.setObjectName(_fromUtf8("w_path_folder"))
-
 		self.horizontalLayout_10.addWidget(self.w_path_folder)
+
 		self.b_open_root = QtGui.QPushButton(self.groupBox_4)
 		self.b_open_root.setEnabled(False)
 		self.b_open_root.setMaximumSize(QtCore.QSize(16, 16))
 		self.b_open_root.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_open_root.setText(_fromUtf8(""))
+
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon2)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
-
 		self.horizontalLayout_10.addWidget(self.b_open_root)
+
 		self.b_select_root = QtGui.QPushButton(self.groupBox_4)
 		self.b_select_root.setEnabled(False)
 		self.b_select_root.setMaximumSize(QtCore.QSize(16, 16))
 		self.b_select_root.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_select_root.setText(_fromUtf8(""))
+
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon3)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
-
 		self.horizontalLayout_10.addWidget(self.b_select_root)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_10)
+
+		self.horizontalLayout_19 = QtGui.QHBoxLayout()
+		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
+
+		self.onlineLabel_6 = QtGui.QLabel(self.groupBox_4)
+		self.onlineLabel_6.setMinimumSize(QtCore.QSize(68, 0))
+		self.onlineLabel_6.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.onlineLabel_6.setFont(font)
+		self.onlineLabel_6.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.onlineLabel_6.setObjectName(_fromUtf8("onlineLabel_6"))
+		self.horizontalLayout_19.addWidget(self.onlineLabel_6)
+
+		self.w_imdb = LineEdit(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_imdb.setFont(font)
+		self.w_imdb.setObjectName(_fromUtf8("w_imdb"))
+		self.horizontalLayout_19.addWidget(self.w_imdb)
+
+		self.b_imdb = QtGui.QPushButton(self.groupBox_4)
+		self.b_imdb.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_imdb.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_imdb.setText(_fromUtf8(""))
+		self.b_imdb.setIcon(icon1)
+		self.b_imdb.setFlat(True)
+		self.b_imdb.setObjectName(_fromUtf8("b_imdb"))
+		self.horizontalLayout_19.addWidget(self.b_imdb)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_19)
+
+		self.horizontalLayout_22 = QtGui.QHBoxLayout()
+		self.horizontalLayout_22.setObjectName(_fromUtf8("horizontalLayout_22"))
+
+		self.onlineLabel_7 = QtGui.QLabel(self.groupBox_4)
+		self.onlineLabel_7.setMinimumSize(QtCore.QSize(68, 0))
+		self.onlineLabel_7.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.onlineLabel_7.setFont(font)
+		self.onlineLabel_7.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.onlineLabel_7.setObjectName(_fromUtf8("onlineLabel_7"))
+		self.horizontalLayout_22.addWidget(self.onlineLabel_7)
+
+		self.w_selfie = LineEdit(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_selfie.setFont(font)
+		self.w_selfie.setObjectName(_fromUtf8("w_selfie"))
+		self.horizontalLayout_22.addWidget(self.w_selfie)
+
+		self.b_selfie = QtGui.QPushButton(self.groupBox_4)
+		self.b_selfie.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_selfie.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_selfie.setText(_fromUtf8(""))
+		self.b_selfie.setIcon(icon1)
+		self.b_selfie.setFlat(True)
+		self.b_selfie.setObjectName(_fromUtf8("b_selfie"))
+		self.horizontalLayout_22.addWidget(self.b_selfie)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_22)
+
+		self.verticalLayout_3 = QtGui.QVBoxLayout()
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.positionLabel_3 = QtGui.QLabel(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.positionLabel_3.setFont(font)
+		self.positionLabel_3.setObjectName(_fromUtf8("positionLabel_3"))
+		self.verticalLayout_3.addWidget(self.positionLabel_3)
+
+		self.w_additional_info = AutoResizingTextEdit(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_additional_info.setFont(font)
+		self.w_additional_info.setTabChangesFocus(True)
+		self.w_additional_info.setObjectName(_fromUtf8("w_additional_info"))
+		self.verticalLayout_3.addWidget(self.w_additional_info)
+		self.verticalLayout_4.addLayout(self.verticalLayout_3)
+
+		self.positionLabel_9 = QtGui.QLabel(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.positionLabel_9.setFont(font)
+		self.positionLabel_9.setObjectName(_fromUtf8("positionLabel_9"))
+		self.verticalLayout_4.addWidget(self.positionLabel_9)
+
+		self.w_strengths = AutoResizingTextEdit(self.groupBox_4)
+		self.w_strengths.setMaximumSize(QtCore.QSize(16777215, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_strengths.setFont(font)
+		self.w_strengths.setTabChangesFocus(True)
+		self.w_strengths.setAcceptRichText(False)
+		self.w_strengths.setObjectName(_fromUtf8("w_strengths"))
+		self.verticalLayout_4.addWidget(self.w_strengths)
+
 		self.positionLabel_5 = QtGui.QLabel(self.groupBox_4)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
 		self.positionLabel_5.setFont(font)
 		self.positionLabel_5.setObjectName(_fromUtf8("positionLabel_5"))
-
 		self.verticalLayout_4.addWidget(self.positionLabel_5)
+
 		self.w_how_find = AutoResizingTextEdit(self.groupBox_4)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -663,18 +842,20 @@ class Ui_Frame(object):
 		self.w_how_find.setFont(font)
 		self.w_how_find.setTabChangesFocus(True)
 		self.w_how_find.setObjectName(_fromUtf8("w_how_find"))
-
 		self.verticalLayout_4.addWidget(self.w_how_find)
+
 		self.positionLabel_4 = QtGui.QLabel(self.groupBox_4)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
 		self.positionLabel_4.setFont(font)
 		self.positionLabel_4.setObjectName(_fromUtf8("positionLabel_4"))
-
 		self.verticalLayout_4.addWidget(self.positionLabel_4)
+
 		self.w_job_ad = AutoResizingTextEdit(self.groupBox_4)
+
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -682,23 +863,24 @@ class Ui_Frame(object):
 		self.w_job_ad.setFont(font)
 		self.w_job_ad.setTabChangesFocus(True)
 		self.w_job_ad.setObjectName(_fromUtf8("w_job_ad"))
-
 		self.verticalLayout_4.addWidget(self.w_job_ad)
 		self.verticalLayout_6.addWidget(self.groupBox_4)
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_6.addItem(spacerItem2)
+
+		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_6.addItem(spacerItem3)
 		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_12.addWidget(self.scrollArea)
+
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem3)
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem4)
+
 		self.w_id = QtGui.QLineEdit(Frame)
 		self.w_id.setEnabled(False)
 		self.w_id.setFrame(False)
 		self.w_id.setObjectName(_fromUtf8("w_id"))
-
 		self.horizontalLayout.addWidget(self.w_id)
 		self.verticalLayout_12.addLayout(self.horizontalLayout)
 
@@ -712,12 +894,13 @@ class Ui_Frame(object):
 		self.undoButton.setText(_translate("Frame", "Undo", None))
 		self.hideMessageButton.setText(_translate("Frame", "x", None))
 		self.groupBox.setTitle(_translate("Frame", "Main Info", None))
+		self.l_name_11.setText(_translate("Frame", "Interest", None))
+		self.l_name_10.setText(_translate("Frame", "Category", None))
+		self.l_phone_2.setText(_translate("Frame", "Position", None))
 		self.l_name.setText(_translate("Frame", "Name", None))
 		self.l_email.setText(_translate("Frame", "Email", None))
 		self.l_phone.setText(_translate("Frame", "Phone", None))
 		self.l_name_3.setText(_translate("Frame", "Nationality", None))
-		self.l_name_10.setText(_translate("Frame", "Category", None))
-		self.l_phone_2.setText(_translate("Frame", "Position", None))
 		self.onlineLabel_4.setWhatsThis(_translate("Frame", "single_entity_save", None))
 		self.onlineLabel_4.setText(_translate("Frame", "Cv Link", None))
 		self.w_url_cv.setWhatsThis(_translate("Frame", "single_entity_save", None))
@@ -725,17 +908,19 @@ class Ui_Frame(object):
 		self.onlineLabel_5.setText(_translate("Frame", "Reel/passw", None))
 		self.w_url_showreel.setWhatsThis(_translate("Frame", "single_entity_save", None))
 		self.w_showreel_password.setWhatsThis(_translate("Frame", "single_entity_save", None))
-		self.l_name_13.setText(_translate("Frame", "Assign to", None))
-		self.l_name_11.setText(_translate("Frame", "Comment", None))
-		self.w_comment.setItemText(1, _translate("Frame", "Rejected", None))
-		self.w_sent_mail.setText(_translate("Frame", "Sent Mail", None))
 		self.positionLabel_8.setText(_translate("Frame", "Tags", None))
 		self.groupBox_2.setTitle(_translate("Frame", "Application", None))
 		self.positionLabel_2.setText(_translate("Frame", "Application Text", None))
-		self.positionLabel_3.setText(_translate("Frame", "Additional Info", None))
-		self.positionLabel_9.setText(_translate("Frame", "Strengths", None))
 		self.groupBox_4.setTitle(_translate("Frame", "More Info", None))
+		self.l_name_6.setText(_translate("Frame", "Work Permit", None))
+		self.w_work_permit_nor.setText(_translate("Frame", "Norway", None))
+		self.work_permit_eu.setText(_translate("Frame", "Eu", None))
+		self.l_name_8.setText(_translate("Frame", "Interview", None))
+		self.w_interview.setToolTip(_translate("Frame", "Use this format: 2018-01-11 12:53", None))
+		self.w_interview.setStatusTip(_translate("Frame", "Use this format: 2018-01-11 12:53", None))
 		self.l_name_5.setText(_translate("Frame", "City", None))
+		self.l_name_7.setText(_translate("Frame", "Experience", None))
+		self.w_years_experience.setSuffix(_translate("Frame", " Years", None))
 		self.cb_from_when.setText(_translate("Frame", "Can Start", None))
 		self.cb_submitted.setText(_translate("Frame", "Submitted", None))
 		self.rootFolderLabel.setWhatsThis(_translate("Frame", "single_entity_save", None))
@@ -745,6 +930,14 @@ class Ui_Frame(object):
 		self.b_open_root.setStatusTip(_translate("Frame", "Open Folder", None))
 		self.b_select_root.setToolTip(_translate("Frame", "Select Folder", None))
 		self.b_select_root.setStatusTip(_translate("Frame", "Select Folder", None))
+		self.onlineLabel_6.setWhatsThis(_translate("Frame", "single_entity_save", None))
+		self.onlineLabel_6.setText(_translate("Frame", "Imdb", None))
+		self.w_imdb.setWhatsThis(_translate("Frame", "single_entity_save", None))
+		self.onlineLabel_7.setWhatsThis(_translate("Frame", "single_entity_save", None))
+		self.onlineLabel_7.setText(_translate("Frame", "Selfie", None))
+		self.w_selfie.setWhatsThis(_translate("Frame", "single_entity_save", None))
+		self.positionLabel_3.setText(_translate("Frame", "Additional Info", None))
+		self.positionLabel_9.setText(_translate("Frame", "Strengths", None))
 		self.positionLabel_5.setText(_translate("Frame", "How did you find us", None))
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
@@ -754,8 +947,11 @@ from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 
 if __name__ == "__main__":
 	import sys
+
 	app = QtGui.QApplication(sys.argv)
+
 	Frame = QtGui.QFrame()
+
 	ui = Ui_Frame()
 	ui.setupUi(Frame)
 	Frame.show()

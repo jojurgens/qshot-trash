@@ -30,7 +30,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-##		self.addSeparator()
 ##		if self.first.columnConfig.code == 'assets':
 ##			import qshot.gui.titsEditor as tits
 ##			self.makeAction("Copy Assets",

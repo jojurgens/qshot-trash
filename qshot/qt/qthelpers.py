@@ -2,6 +2,7 @@ __all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue'
            'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
            'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground',
            'showMessageBox']
+import datetime as dt
 
 from qshot.qt import QtCore, QtGui
 import qshot.help
@@ -263,7 +264,14 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 
 	if isinstance(widget, (QtGui.QLineEdit,
 	                       QtGui.QLabel)):
-		widget.setText(to_str(value))
+		if isinstance(value, dt.date):
+			value = value.strftime('%Y-%m-%d')
+		elif isinstance(value, dt.datetime):
+			value = value.strftime('%Y-%m-%d %H:%M:%S')
+		if hasattr(widget, 'setValue'):
+			widget.setValue(to_str(value))
+		else:
+			widget.setText(to_str(value))
 
 	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 		widget.setValue(value)
@@ -283,7 +291,6 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 		widget.setChecked(value)
 
 	elif isinstance(widget, QtGui.QDateEdit):
-		import datetime as dt
 		#if value is None:
 		#	widget.setDate(None)
 		if not isinstance(value, (dt.date, dt.datetime, QtCore.QDateTime, QtCore.QDate)):

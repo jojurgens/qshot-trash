@@ -2,8 +2,10 @@
 from qshot.qgrid.columns import Column
 import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
+from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.gui.tagEditor2 as tagEditor2
-
+from qshot.api.cache import GigaCache
+import qshot.entities.candidate
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
@@ -15,53 +17,67 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
-			('hack',              '.',              'str',   False,  {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',         '',               'thumbnail',False,{}),
-			('id',                'Database id',    'id',    False,  {'hidden': True, }),
-		    ('code',              '',               'str',   True,   {'hidden': True, 'multiEdit':False}),
-			('name',              '',               'str',   True,   {                'multiEdit':False}),
-			('email',             '',               'str',   True,   {'hidden': True, 'multiEdit':False}),
-			('phone',             '',               'str',   True,   {'hidden': True, 'multiEdit':False}),
-			('nationality',       '',               'str',   True,   {                'multiEdit':True}),
-			('city',              '',               'str',   True,   {                'multiEdit':True}),
-			('submitted',         '',               'str',   False,  {                'multiEdit':False}),
-			('job_ad',            'Job Ad Text',    'str',   True,   {                'multiEdit':True}),
-			('from_when',         'Available From', 'str',   False,  {'hidden': True, 'multiEdit':True}),
-		    ('category',          '',               'str',   True,   {'multiEdit':True,
-		                                                             'radioValues': ['NA',
-		                                                                             'Student',
-		                                                                             'Professional',
-		                                                                             'Qvisten',
-		                                                                             'Company',
-		                                                                             'India',
-		                                                                             'Rejected']}),
-		    #tagEditor2.Column(),
+			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
+			ThumbnailColumn(gridConfig=gridConfig),
+		    ('category',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
+		                                                               'showMenuOnDoubleClick': True}),
+		    ('interest',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'values': qshot.entities.candidate.LEVEL_OF_INTEREST},
+		                                                               'showMenuOnDoubleClick': True}),
+			('id',                'Database id',      'int',  False,  {'hidden': True, }),
+		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
+			('name',              '',                 'str',  True,   {                'multiEdit':False}),
+			('email',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
+			('phone',             '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),
+			('nationality',       '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
+		                                                               'showMenuOnDoubleClick': True}),
+			('language',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
+		                                                               'showMenuOnDoubleClick': True}),
+			('city',              '',                 'str',  True,   {                'multiEdit':True}),
+			('hidden',             '',                'bool', True,   {'hidden': True, 'multiEdit':True}),
+			('work_permit_nor',   'Norw Work Permit', 'bool', True,   {                'multiEdit':True}),
+			('work_permit_eu',    'Eu Work Permit',   'bool', True,   {                'multiEdit':True}),
+		    ('submitted',         '',                 'str',  False,  {                'multiEdit':False}),
+		    ('interview',         '',                 'str',  False,  {'hidden': True, 'multiEdit':True}),
+			('job_ad',            'Job Ad Text',      'str',  True,   {                'multiEdit':True}),
+			('from_when',         'Available From',   'str',  False,  {'hidden': True, 'multiEdit':True}),
+
+		    tagEditor2.Column(),
 		    #tagEditor2.Column(code='position_tags',  nicename='COCKSHIT'),
 		    #tagEditor2.Column(code='worked_at_tags', nicename='FUCKYOU'),
-			('position',          '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('additional_info',   '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('strengths',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-		    ('comment',           '',               'str',  True,   {                'multiEdit':True}),
-		    ('sent_mail',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-		    ('assign_to',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-		    ('main_text',         '',               'str',  True,   {                'multiEdit':True, 'wordwrap': True}),
+		    ('years_experience',  '',               'int',  True,   {'hidden': True, 'multiEdit':True}),
+		    #('comment',           '',               'str',  True,   {                'multiEdit':True}),
+		    #('sent_mail',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+		    #('assign_to',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+		    ('main_text',         '',               'str',  True,   {                'multiEdit':True}),
 			('url_cv',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('url_showreel',      '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('showreel_password', 'Reel Password',  'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('imdb',              '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('selfie',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('how_find',          '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('path_folder',       '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-			('path_cv',           '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('path_showreel',     '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+			('path_cv',           '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		]
 
-		columns_width = {'path_cv': 50, 'code': 35, 'updated_at': 50, 'hack': 0, 'id': 35,
-		                 'additional_info': 82, ' ': 30, 'current_positions': 107, 'url_showreel': 66,
-		                 'updated_by_str': 50, 'path_folder': 50, 'how_find': 266, 'from_when': 82,
-		                 'strengths': 217, 'main_text': 217, 'thumbnail': 42,
-		                 'showreel_password': 59, 'tagstr': 118, 'city': 93, 'phone': 101,
-		                 'nationality': 71, 'url_cv': 164, 'created_by_str': 50, 'name': 142,
-		                 'created_at': 50, 'submitted': 82, 'email': 164, 'path_showreel': 104}
+		columns_width = {'work_permit_nor': 50, 'comment': 50, 'code': 35, 'selfie': 50, 'sent_mail': 50, 'imdb': 50, 'hack': 0, 'path_folder': 50,
+		                 'additional_info': 82, 'category': 58, ' ': 0, 'url_showreel': 66, 'updated_by_str': 44, 'id': 35, 'how_find': 266, 'from_when': 82,
+		                 'strengths': 133, 'thumbnail': 42, 'showreel_password': 59, 'tagstr': 118, 'city': 54, 'work_permit_eu': 50, 'job_ad': 115,
+		                 'updated_at': 81, 'phone': 100, 'nationality': 67, 'url_cv': 84, 'assign_to': 50, 'created_by_str': 36, 'path_cv': 50, 'name': 90,
+		                 'language': 49, 'years_experience': 50, 'created_at': 75, 'submitted': 82, 'email': 164, 'path_showreel': 104, 'position': 70,
+		                 'main_text': 290}
 
+		wordwrap = 'category,name,position,job_ad,additional_info,strengths,comment,main_text,how_find'.split(',')
 		self.columns = []
 		columnconfig = []
 		for entry in _columns_config:
@@ -76,6 +92,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
+				    'wordwrap': code in wordwrap,
 					'hidden':   config.get('hidden', False),
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
@@ -99,3 +116,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+import qshot.gui.menus
+class ContextMenu(qshot.gui.menus.ViewContextMenu):
+	def __init__(self, parent, *args, **kwargs):
+		super(ContextMenu, self).__init__(parent, *args, **kwargs)
+
+	def add_items(self):
+		import qshot.entities.candidate.page.candidate_scratch as scratch
+		reload(scratch)
+		scratch.contextMenuItems(self)
+
+	def add_items_first(self):
+		pass
+##	def add_items_last(self):
+##		pass
+
+	def save_MULTI_SHITBANG(self, colname, value):
+		import qshot.entities.candidate.page.candidate_scratch as scratch
+		reload(scratch)
+		scratch.save_MULTI_SHITBANG(self, colname, value)

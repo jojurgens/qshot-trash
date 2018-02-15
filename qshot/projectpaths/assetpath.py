@@ -113,12 +113,15 @@ class _AssetPathBase(Path):
 		kwargs['stepdir'] = ''
 		step = kwargs.get('step')
 		if step:
-			if step in ('fur','hair','cloth','sim','shading'):
-				kwargs['stepdir'] = '/look'
-			elif step=='proxy':
-				kwargs['stepdir'] = '/model'
-			elif step=='skin':
-				kwargs['stepdir'] = '/rig'
+			if kwargs['projectname']=='knutsen': # project specific config
+				if step in ('fur','hair','cloth','sim','shading'):
+					kwargs['stepdir'] = '/look'
+				elif step=='proxy':
+					kwargs['stepdir'] = '/model'
+				elif step=='skin':
+					kwargs['stepdir'] = '/rig'
+				else:
+					kwargs['stepdir'] = '/'+step
 			else:
 				kwargs['stepdir'] = '/'+step
 
@@ -472,12 +475,6 @@ class AssetStepDir(_AssetPathBase):
 			self,
 			Folder(u'{root}/{step}/dev'.format(**self.__dict__))]
 
-		if self.projectname=='kutoppen' and self.step in ('model','look'):
-			# Qvisten project hack
-			files.append(Folder('{root}/texture/dev/fbx'.format(**self.__dict__)))
-			files.append(Folder('{root}/output/model'.format(**self.__dict__)))
-			files.append(Folder('{root}/output/look'.format(**self.__dict__)))
-
 		if '_master' in self.__dict__:
 			KeyError('_master #9790')
 
@@ -486,7 +483,8 @@ class AssetStepDir(_AssetPathBase):
 	def default_files(self):
 		files = map(MayaScene, [
 			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
+			#'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)
+		])
 		return self._apply_dict(files)
 
 
@@ -535,13 +533,16 @@ class AssetLook(AssetStepDir):
 
 	def default_files(self):
 		#return self.master, + self.published()
-		files = [
-			AssetFile(u'{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
-			MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
-			AssetFile(u'{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
-			AssetFile(u'{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
-			MayaScene(u'{root}/look/{code}_materials.mb'.format(**self.__dict__)),
-			AssetFile(u'{root}/look/{code}_pref.py'.format(**self.__dict__))]
+		if self.projectname == 'knutsen':
+			files = [
+				AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
+				MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
+				AssetFile('{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
+				AssetFile('{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
+				MayaScene('{root}/look/{code}_materials.mb'.format(**self.__dict__)),
+				AssetFile('{root}/look/{code}_pref.py'.format(**self.__dict__))]
+		else:
+			return [MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__))]
 		return self._apply_dict(files)
 
 	def default_dirs(self):

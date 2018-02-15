@@ -1427,6 +1427,13 @@ class EntityPage(__PageDeprecated):
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
 
+		elif what == 'open_dir_2018':
+			entities = args.pop('entities', self.selectedEntities())
+			if not entities:
+				self.APP.show_warning('Nothing selected.')
+				return
+			self.APP.open_dir(entities, page=self, **args)
+
 		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
 
@@ -1471,7 +1478,8 @@ class EntityPage(__PageDeprecated):
 			if 'tm' in args:
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
 			# from save_multiple_sep2014
-			##		if self.page_type == 'Take' and key=='main':
+			##		if self.page_type == 'Take' and key=='main'
+			#    or args.get('reloadGrid')):
 			##			self.reloadGridFromPage('saved Take.main')
 			##			if self.GUI.subTabParent():
 			##				self.GUI.subTabParent().reloadGridFromPage()
@@ -1583,6 +1591,9 @@ class EntityPage(__PageDeprecated):
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
 		self.__log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
+		if self.page_type=='Asset':
+			self._command_delegator('open_dir_2018', {})
+			return
 		if paths:
 			raise qshot.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
 

@@ -733,6 +733,6 @@ def find_notes_by_linked_entity(link_type,
 ##	test._run()
 
 if __name__=='__main__':
-	create_note('piss', 'punk',
-		   project = 'big_buck_bunny',
-		   assets = ['rabbit'])
+	create_note('foo', 'bar',
+				project = 'big_buck_bunny',
+				assets = ['rabbit'])

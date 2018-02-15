@@ -75,19 +75,23 @@ class MediaViewer(QtGui.QWidget):
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
 	             app=None,
-	             setMedia=False):
+	             setMedia=False,
+	             tip = None,
+	             objectname2018 = ''):
 		self._log.debug('')
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
 		self.app = app
 		self._parentWindow = parentWindow
+		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
 		self._firstShow = False
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MediaViewer, self).__init__(parent)
 		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
+		self.setObjectName(objectname2018)
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0,0,0,0)
@@ -120,6 +124,11 @@ class MediaViewer(QtGui.QWidget):
 		if setMedia:
 			self.setMedia(startAt)
 
+		if tip:
+			self.setStatusTip(tip)
+		elif tip != '':
+			self.setStatusTip('Right Click to Zoom. Scroll Wheel to change image. Press Enter for fullscreen')
+
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
@@ -144,6 +153,7 @@ class MediaViewer(QtGui.QWidget):
 		window.gui.widget.show()
 		self.hide()
 		window.setUpdatesEnabled(True)
+		window.setWindowTitle(self._parentWindowTitle)
 
 	def _showInMainWindow(self):
 		self._log.debug('')
@@ -275,7 +285,6 @@ class MediaViewer(QtGui.QWidget):
 				self.app.window.showNormal()
 			else:
 				self.app.window.showFullScreen()
-
 		elif escape and self.closeOnEscapePressed:
 			self.parent().close() # hacky
 			return
@@ -285,41 +294,15 @@ class MediaViewer(QtGui.QWidget):
 			self._imageViewer.fitToWindow(True)
 		else:
 			self.showFullScreen()
-	# ------------------------------------------------------------------
 
+	def keyPressEvent(self, keyEvent):
+		if keyEvent.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
+			self.toggleFullscreen()
+		super(MediaViewer, self).keyPressEvent(keyEvent)
+		# 739b28614d87aeab09073cec054abde115eb4ac8
+		# Removed overrides to enable panning while holding down spacebar.
+		# Not currently needed, but maybe if we'll implement drawing.
 
-	#overriden events
-
-##    def keyPressEvent(self, keyEvent):
-##        """Overrides to enable panning while dragging.
-##
-##        :param QKeyEvent keyEvent: instance of |QKeyEvent|"""
-##        assert isinstance(keyEvent, QtGui.QKeyEvent)
-##        if keyEvent.key() == QtCore.Qt.Key_Space:
-##            if (not keyEvent.isAutoRepeat() and
-##                not self._imageViewer.handDragging):
-##                self._imageViewer.enableHandDrag(True)
-##            keyEvent.accept()
-##        else:
-##            keyEvent.ignore()
-##            super(MediaViewer, self).keyPressEvent(keyEvent)
-##
-##    def keyReleaseEvent(self, keyEvent):
-##        """Overrides to disable panning while dragging.
-##
-##        :param QKeyEvent keyEvent: instance of |QKeyEvent|"""
-##        assert isinstance(keyEvent, QtGui.QKeyEvent)
-##        if keyEvent.key() == QtCore.Qt.Key_Space:
-##            if not keyEvent.isAutoRepeat() and self._imageViewer.handDragging:
-##                self._imageViewer.enableHandDrag(False)
-##            keyEvent.accept()
-##        else:
-##            keyEvent.ignore()
-##            super(MediaViewer, self).keyReleaseEvent(keyEvent)
-
-
-
-# ====================================================================
 
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):

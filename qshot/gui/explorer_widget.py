@@ -236,28 +236,11 @@ class ExplorerWidget(QtGui.QWidget):
 		                          QtGui.QSizePolicy.Expanding)
 		vlayout.addWidget(self.spacer)
 
-# deprecated tabs in sidepanel
-##		self.sub_panel = QtGui.QTabWidget(self)
-##		self.sub_panel.setTabPosition(QtGui.QTabWidget.East)
-##
-##		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-##	                                                       SUBTAB_ARGS['app_id'])
-##		self.tab_svn = None # fileinfo_widget.SvnTab(self.sub_panel)
-##		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
-###		self.tab_debug.hide()
-##		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
-##		#self.sub_panel.addTab(self.tab_svn, 'Svn')
-##		self.sub_panel.addTab(self.tab_debug, 'Debug')
-
-
 		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.parent().appx)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
 		splitter.addWidget(self.tab_fileinfo)
-
-##		self.show_widgets
-##		self.spacer.show()
 
 		self.treewidget.dir_changed.connect(self.set_url_field)
 
@@ -267,8 +250,6 @@ class ExplorerWidget(QtGui.QWidget):
 		vlayout.setContentsMargins(0,0,0,0) # ltrb
 		splitter.setContentsMargins(0,0,0,0)
 		self.setContentsMargins(0,9,0,0)
-
-		import qshot.configg.gui
 
 ##		self.warningLabel = QtGui.QLabel(r'Missing Folder: c:\qvisten_pipeline\qshot-dev\qshot\gui\explorer_widget_scratch.py')
 ##		self.warningLabel.setStyleSheet('background-color:rgb(245,234,178);color:black;margin-left:10px')
@@ -834,7 +815,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	if 'maya' in sys.executable.lower():
 		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
 		import qshot.programs.maya.scene as mscene
-		import qshot.entities.asset.asset_actions as asset_actions
 		#maya_overrides.explorer_contextMenu(self, names)
 		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 
@@ -846,16 +826,19 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		maya_reference = ex.create_action(self,'Import',
 				                          enabled = isMayaFile,
 				                          icon = fileTypeIcon,
-				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+				                          ##triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+				                          triggered = lambda *x: load_in_maya('reference', fnames))
 
 		maya_reference = ex.create_action(self,'Create Reference',
 				                          enabled = isMayaFile,
 				                          icon = fileTypeIcon,
-				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+				                          ##triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+				                          triggered = lambda *x: load_in_maya('reference', fnames))
 
 		maya_launch = ex.create_action(self,'Open in New Maya',
 				                       icon = fileTypeIcon,
-				                       triggered = lambda *x: asset_actions.explorer_load('launch', fnames))
+				                       ##triggered = lambda *x: asset_actions.explorer_load('launch', fnames))
+				                       triggered = lambda *x: load_in_maya('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
 
@@ -898,18 +881,49 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	]
 	return actions
 
-def tortoise_svn(operation, path):
-	_log('%s %s' % (operation, path))
-	exe = r"C:\Program Files\TortoiseSVN\bin\TortoiseProc.exe"
-	if not Path(exe).exists():
-		exe = r"C:\Program Files (x86)\TortoiseSVN\bin\TortoiseProc.exe"
 
-	cmd = '"%s" /command:%s /path:"%s"' % (exe, operation, path)
-	print cmd
-	import subprocess
-	process = subprocess.Popen(cmd, shell=False)
-	#print process.communicate()
-	#print 1
+def load_in_maya(operation, files):
+	print "load_in_maya('%s', %s)" % (operation, files)
+	for path in [files[0]]: # load image unto poly plane - only when inside Maya
+		path = Path(path)
+
+		if path.filetype == 'image':
+			import apps.maya.tools.texPlate as texPlate
+			reload(texPlate)
+			texPlate.create(str(path))
+			texPlate.TexPlate()
+
+		elif operation=='launch':
+			os.startfile(path)
+
+		elif operation in ('reference','open'):
+			fileType = path.ext.lower()[1:]
+			fileType = ('mayaBinary','mayaAscii')[fileType=='ma']
+			loadReferenceDepth = 'all'
+			mergeNamespacesOnClash = 'false'
+			namespace = path.stem
+			options = "v=0"
+
+			if operation == 'reference':
+				command = ('file -r -type "{fileType}" -gl '
+				           '-loadReferenceDepth "{loadReferenceDepth}" '
+				           '-mergeNamespacesOnClash false '
+				           '-namespace "{namespace}" '
+				           '-options "{options}" '
+				           '"{path}"').format(**locals())
+			else:
+				import qshot.programs.maya.scene as scene
+				save = scene.savePrompt()
+				if save==0:
+					return
+				command = ('file -f -options "{options}" '
+				           '-typ "{fileType}" -o "{path}"').format(**locals())
+			import pymel.all as p
+			p.mel.eval(command)
+			print '-' * 80
+			print 'Qshot referenced %s' % path
+			print command
+			print '-' * 80
 
 def selectfiles(fnames):
 	for f in fnames:
