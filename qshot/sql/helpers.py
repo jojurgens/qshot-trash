@@ -93,7 +93,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-def replace_sessions(caller='', print_=True):
+def replace_sessions(caller='', print_=True, exception=None):
 	if os.getenv('QSHOT_SQLITE'):
 		return
 	errorlogger = qshot.get_rollbar()

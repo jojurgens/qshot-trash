@@ -119,7 +119,7 @@ class WriteMeta(object):
 			if entity_code:
 				self.data['entity'] = {'code': entity_code, 'type': entity_type}
 				self.data['link_type'] = entity_type
-				self.data['link_code'] = entity
+				self.data['link_code'] = entity_code
 				self.data['step'] = step
 		projectname, entity_code, entity_type, step = self._entities_from_path()
 
