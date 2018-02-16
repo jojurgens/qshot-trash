@@ -52,7 +52,7 @@ class ToolBar(mediaviewer.ToolBar):
 	__log = _loggers.register_logger(_LOGNAME+'.ToolBar')
 
 	def build(self):
-		##self._log.nag('')
+		##self.__log.nag('')
 		self.setMaximumHeight(30)
 		self._returnToParentButton()
 		self._addNavButtons()
@@ -64,7 +64,7 @@ class ToolBar(mediaviewer.ToolBar):
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
 	def _returnToParentButtons(self):
-		##self._log.nag('')
+		##self.__log.nag('')
 		statuses = config_tasks.GALLERY_STATUSES
 		self._statusActions = {}
 		for status, shortcut in (('ign','i'), ('rev','t'),('view','v'),
@@ -102,7 +102,7 @@ class ToolBar(mediaviewer.ToolBar):
 		               icon=None, tooltip='Open in Rv. Shortcut: R', shortcut='r')
 
 	def setCheckedStatusButton(self, status):
-		self._log.debug('')
+		self.__log.debug('')
 		if not status:
 			for ac in self._statusActions.values():
 				ac.setChecked(False)
@@ -112,7 +112,7 @@ class ToolBar(mediaviewer.ToolBar):
 			self._statusActions[status].setChecked(True)
 
 	def setStatus(self, status):
-		self._log.debug('')
+		self.__log.debug('')
 		# hacky shit - store what statuses have been changed, so that
 		# Gallery grid can be updated when Viewer is hidden
 		self.setCheckedStatusButton(status)

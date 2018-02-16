@@ -9,13 +9,14 @@ conda install -y -c conda-forge google-api-python-client
 
 # df['broader_category'] = df['category_slug'].str.split('/').str.get(0)
 # df['created_at'] = pd.to_datetime(df['created_at'])
-
+# %YX7(&KRHifjfiBOXxrH@ZYb
+# https://www.qvistenanimation.no/wp-content/uploads/gravity_forms/
 
 
 import sys
 import pandas as pd
 import numpy as np
-CSV = r"c:\qvisten_pipeline\qshot-dev\qshot\entities\candidate\scripts\job-application-2018-02-13 (1).csv"
+CSV = r"C:\Users\jo\Downloads\job-application-2018-02-16.csv"
 
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
