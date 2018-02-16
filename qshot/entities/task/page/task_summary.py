@@ -847,7 +847,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self.STATUS_ICONS = config_tasks.STATUSES._icons
 		self._html = TaskHtmlSummary()
 
-	def toolTipSetter2019(self, cellDataX):
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		tip = self._html.task_summary(cellDataX['value'])
 		if _TIMING:
 			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
