@@ -9,6 +9,7 @@ To save the form, call Form.get_values(), which collects all input data in any
 import os
 from functools import partial
 import warnings
+import datetime as dt
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -17,6 +18,8 @@ from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 from qshot.api.cache import GigaCache
+
+_STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
 	def __init__(self, parent, appx):
@@ -165,7 +168,7 @@ class FormWidget(QtGui.QFrame):
 
 
 		def setDate(date):
-			date = date.toPyDate().strftime('%Y-%m-%d')
+			date = date.toPyDate().strftime(_STRFTIME)
 			self.gui.w_interview.setValue(date)
 			self.emitChanged()
 		self.gui.interview_dateEdit.dateChanged.connect(setDate)
@@ -223,6 +226,13 @@ class FormWidget(QtGui.QFrame):
 	def setWidgetValue(self, widget, name, value):
 		onOffCheckBox = getattr(self, 'cb_'+name, None)
 		onOff = onOffCheckBox.checked() if onOffCheckBox else None
+
+		if name == 'interview':
+			# hack
+			if isinstance(value, (dt.datetime)):
+				value = value.strftime(_STRFTIME)
+			elif isinstance(value, QtCore.QDateTime):
+				value = value.toPyDate().strftime(_STRFTIME)
 
 		if value is None:
 			if isinstance(widget, QtGui.QLineEdit):
@@ -297,6 +307,23 @@ class FormWidget(QtGui.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
+			values = self.values()
+			if values['interview']:
+				try:
+					dt.datetime.strptime(values['interview'], _STRFTIME)
+				except:
+					try:
+						dt.datetime.strptime(values['interview'], _STRFTIME.split(' ')[0])
+					except:
+						if getattr(self, '_dateError', None) != values['interview']:
+							QtGui.QMessageBox.critical(self, 'Date Format Error',
+								                       ("Text in 'Interview' column is incorrectly formatted. "
+								                       "Please make sure it's something like '2018-02-16 14:50' or '2018-02-16'"),
+								                       QtGui.QMessageBox.Ok)
+							self._dateError = values['interview']
+							values.pop('interview')
+							self.gui.w_interview.setFocus()
+
 			self.formChanged.emit(self.values())
 
 
