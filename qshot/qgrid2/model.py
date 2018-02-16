@@ -632,8 +632,8 @@ class TreeModel(_TreeModelCore):
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
-		import store
-		self.store = store.GroupingStore(self.DATA, self.rootItem,
+		import store2
+		self.store = store2.GroupingStore(self.DATA, self.rootItem,
 	                                     self.modelGroupBy2, self.COLUMNS,
 		                                 self.savedSettings)
 
