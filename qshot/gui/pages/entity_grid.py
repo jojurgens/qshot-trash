@@ -11,6 +11,8 @@ else:
 	import qshot.qgrid2.controller as qgrid_controller
 import entity_grid_load
 
+C = qshot.constants
+
 class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
@@ -383,25 +385,31 @@ class GridInject(object):
 		def update_existing_tasks():
 			log_inject = True
 			for e in self.GRID.ENTITY_LIST2:
-				entity_tasks = e['tasks']
-				if e['tasks']!='deferred_load':
-					raise Exception('not deferred_load')
-				if entity_tasks!='deferred_load':
-					print qshot.FUCK_THIS_SHIT("entity.tasks=='deferred_load'") # breakpoint 2016-06-15
-				entity_tasks = e.get('_tasks')
-				if entity_tasks:
-					# update the tasks that already exist on entity
-					for t in entity_tasks:
-						if t['id'] in saved_tasks:
-							if key=='artist':
-								t['usernames'] = saved_tasks[t['id']]['usernames']
-							else:
-								t[key] = value
-							row = self.GRID.data().find_one('id', e['id'])
-							if 'task:'+step in row._cachedAttributes:
-								old_entry_debug = row._cachedAttributes.pop('task:'+step)
-							del(saved_tasks[t['id']])
-							log_inject = False
+				entity_tasks = e[C._+'tasks'] or []
+				# update the tasks that already exist on entity
+				for t in entity_tasks:
+					if t['id'] in saved_tasks:
+						# Overwrite the value on the task we already have with
+						# the value from the saved task.
+						# FIXME: Why arent't we just replacing the task? Maybe that's
+						#        just a leftover from when we were using entities,
+						#        not dicts. Can't remember
+						if key=='artist':
+							self.__log.nag('Replace username on task')
+							t['usernames'] = saved_tasks[t['id']]['usernames']
+						else:
+							self.__log.nag('Replace %s on task' % key)
+							t[key] = value
+						row = self.GRID.data().find_one('id', e['id'])
+
+						if 'task:'+step in row._cachedAttributes:
+							# Delete the previously cached data for this task
+							row._cachedAttributes.pop('task:'+step)
+
+						# Delete the task from dict of `saved_tasks`, so that only new ones
+						# will remain when we pass `saved_tasks` to `inject_new_tasks()`
+						del saved_tasks[t['id']]
+						log_inject = False
 
 		# ----------------------------------------------------------------------
 
