@@ -1083,6 +1083,16 @@ class _ViewBase(_DragDropMixin):
 			                                            'view': self})
 
 	def __getRows(): pass
+	# Note: The getXXX method naming does not follow the Qt naming convetions.
+	# We will be renaming these, so that methods will be named `indexes()`,
+	# not `getIndexes()`, etc
+
+	def cellUnderMouse(self):
+		indexAt = self.indexAt(self.mapFromGlobal(QtGui.QCursor.pos()))
+		itemAt = indexAt.internalPointer()
+		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt)
+		return {'index': indexAt, 'item': itemAt, 'columnConfig': colConfigX,
+		        'rowData': rowDataX, 'cellData':cellDataX}
 
 	def getIndexes(self):
 		return methods.getViewIndexes(self)
@@ -1097,7 +1107,6 @@ class _ViewBase(_DragDropMixin):
 		if indexes:
 			return self.getIndexes()
 		return self.getRowData()
-
 
 	def visibleIndexes(self):
 		'''Returns QModelIndexes for currenty visible rows'''
