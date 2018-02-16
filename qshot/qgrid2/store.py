@@ -67,36 +67,9 @@ class RowStore(object):
 				_TIMING['init TreeItem'][1] += time.time()-tm
 				tm = time.time()
 			item.rowObject = rowObject
-
-			# Disabled calls from Store.createItems() to each TreeItem's setData()
-			# method. Only sets the same value on Row by column number, althought
-			# it is already set by column name. Seriously, this seems to be
-			# completely redundant!
-			"""
-			+---------------------------+-------+-------+--------+
-			|                       col |  time | calls |    avg |
-			+---------------------------+-------+-------+--------+
-			|       Store.createItems 1 | 0.677 |  4044 | 0.0002 |
-			|           Data.setRowData | 0.381 |  1010 | 0.0004 |
-			|           Row.getRowDataX | 0.093 | 10000 |    0.0 |
-			| Data.setRowData-tupleOnly | 0.059 |  1010 | 0.0001 |
-			|             init TreeItem | 0.009 |  4044 |    0.0 |
-			|       Store.createItems 2 | 0.002 |  4044 |    0.0 |
-			+---------------------------+-------+-------+--------+
-			for num, key in enumerate(self.columnNames):# include hidden
-				# Set data on the item that was just added
-				# ie self.rootItems[0].childData = [Data, Data]
-				cell = rowObject.rowGet(key) # qgrid.data.Row
-				item.setData(num, cell) # qgrid.data.Cell
-			if _TIMING:
-				_TIMING['Store.createItems 1'][0] += 1
-				_TIMING['Store.createItems 1'][1] += time.time()-tm
-				tm = time.time()
-			"""
-
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
-				raise qshot.FUCK_THIS_SHIT('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
+				raise qshot.DebugError('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData
@@ -150,75 +123,6 @@ class RowStore(object):
 					                          cellDataX.get('sort', cellDataX['value']))
 
 				sortDict[sortValue, i] = item
-
-				# NEW SORT
-				#if colConfig.datatype=='str' and not hetattr(colConfigX, 'dataSetter'):
-				#	sortValue =
-				#cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
-				#
-				#if not cell:
-				#	warnings.warn('Sorting on column %s failed' % args['numcol'])
-				#	# notebranch 3 ugly hack - just make note loading work and deal with later
-				#	cell = row.rowGetCell('created_at', eager=True)
-				#
-				#_DEBUG = {'ID': cell._rowSourceData.get('ID'),
-				#          'colName': cell.colName,
-				#          'value': cell.value,
-				#          'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
-
-				# todo: sort value getter function
-				##if args['is_summary_column']:
-				##	if not args['sortConfigRefactoring']:
-				##		raise Exception('is_summary_column and not sortConfigRefactoring')
-				##	# task sort TODO: improve this
-				##	#cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
-				##	if args['sortConfigRefactoring'].get('taskSort') in (None, 'status'):
-				##		value = cell.get_sort_value('status', '')
-				##		PENIS = 1
-				##	else:
-				##		value = cell.get_sort_value('assignees', '')
-				##		PENIS = 2
-				##else:
-				##	value = cellDataX.get('value_sort', cellDataX['value'])
-				##	PENIS = 3
-
-				# todo: list of ok datatypes, html fields need datatype too
-				#if isinstance(value, basestring):
-				#	# sort strings lowercase
-				#	value = value.lower()
-				#	PENIS = 4
-				#elif value in ([],{},()):
-				#	value = ''
-				#	PENIS = 5
-				#elif isinstance(value, (list, tuple)):
-				#	raise Exception('SORT VALUE IS LIST')
-				#elif isinstance(value, dict):
-				#	if 'FilmStripCell' in str(row[args['numcol']]):
-				#		# breakpoint
-				#		# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
-				#		# not called yet. At least known to happen when loading MANY versions
-				#		value = row[args['numcol']].friendly_sort_hack()
-				#		PENIS = 6
-				#	else:
-				#		try:
-				#			raise Exception('SORT VALUE IS DICT IS DICT')
-				#		except:
-				#			value = 'faen i helvete'
-				#			PENIS = 7
-				#elif isinstance(value, (dt.date, dt.datetime)):
-				#	# Just convert date and datetime to str - which is a pretty ugly hack,
-				#	# but otherwise we just get problems if mixing date and datetime,
-				#	# or if some of the values are None
-				#	value = str(value)
-				#	PENIS = 8
-				#elif value is None:
-				#	PENIS = 9
-				#	pass
-				#elif not isinstance(value, (type(None), int, long, float)):
-				#	#value = unicode(value)
-				#	raise TypeError('Cannot sort row of type %s' \
-				#                    % str(type(value)).split("'")[1])
-				# /NEW SORT
 			return sortDict, PENIS
 		#-----------------------------------------------------------------------
 		#-----------------------------------------------------------------------
@@ -246,37 +150,6 @@ class RowStore(object):
 		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
 		sortedList = []
 		sortedList_None = []
-
-		# NEW SORT
-		#if args['sortConfigRefactoring'] and colConfig['datatype'] not in('task','task2'):
-		#	warnings.warn("args['sortConfigRefactoring'] and column['datatype'] not in('task','task2')")
-
-		#if colConfig['datatype'] in('task','task2')\
-		#   and args['sortConfigRefactoring'].get('taskSort')=='status':
-		#	# TASK STATUS OSRTING IS BROKEN (empty statuses show first)
-		#	def taskStatusSort(keys, sortedList, sortedList_None):
-		#		"""Sort Task statuses by weight"""
-		#		# hacky status sorting
-		#		for i, (key, num) in enumerate(keys):
-		#			if key in config_tasks.STATUSES.keys():
-		#				keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
-		#			else:
-		#				keys[i] = ((666, key, num))
-		#
-		#		keys = sorted(keys)
-		#		if args['direction'] == Qt.DescendingOrder:
-		#			keys.reverse()
-		#
-		#		for k in keys:
-		#			if k[1] in (None, ''):
-		#				# push rows with no value to bottom
-		#				sortedList_None.append(sortDict[(k[1],k[2])])
-		#			else:
-		#				sortedList.append(sortDict[(k[1],k[2])])
-		#	taskStatusSort(keys, sortedList, sortedList_None)
-		#
-		#else:
-		# /NEW SORT
 
 		for k in keys:
 			if k[0] in (None, ''):
@@ -356,7 +229,6 @@ class GroupingStore(object):
 		if displayData and not lazy:
 			self.load()
 
-
 	def load(self):
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
 
@@ -369,8 +241,6 @@ class GroupingStore(object):
 					self.rootItem.insertItem(item, self.rootItem, position=i)
 		else:
 			self.setupGrouping()
-		self
-
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
@@ -391,16 +261,6 @@ class GroupingStore(object):
 		items = parent.childItems
 		for it in items:
 			it._store.sort(parent, numcol, direction, is_summary_column)
-
-
-##	def setupNoGrouping(self):
-##		if STORE_REFACTOR:
-##			for item in self.mainStore.items:
-##				item.parentItem = self.rootItem
-##			for i, item in enumerate(self.mainStore.items):
-##				# 2016-01-02 - we DON'T use standard TreeItem.insertChildren method
-##				self.rootItem.insertItem(item, self.rootItem, position=i)
-
 
 	def setupGrouping(self, caller='GroupingStore'):
 ##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
@@ -618,8 +478,6 @@ class _FlatGroupList(object):
 				self.groups[key]['children'][childKey] = entry
 			else:
 				self.groups[key]['children'][id(item)] = item
-
-##			return key, self.groups[key]
 
 
 	def getGroupValue(self, GROUP_COLNAME, item):
