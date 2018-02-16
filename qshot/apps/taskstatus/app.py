@@ -19,7 +19,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
 import stopwatch
-import _qshot_core
+import qshot.core
 import qshot
 from qshot import Path
 from qshot.lib.edl.timecode import time_pretty
@@ -43,7 +43,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 
-class StatusApp(_qshot_core.Application):
+class StatusApp(qshot.core.Application):
 	#__id__ = ('qScripts','StatusApp_%s%s' \
 	#	      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 	#name = 'StatusApp'

@@ -2,14 +2,13 @@ import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.qt.widgets.misc import RotatedLabel
-import qshot.gui.actions as actions
+import qshot.gui.actions as gui_actions
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
@@ -124,21 +123,9 @@ class ToolBar(tb3.ToolBar,
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
 
-		if projectname in ('elias', 'kutoppen') \
-		   or (projectname=='hakkebakke' and self.page_type=='Sequence'):
-			def callback():
-				if hasattr(self, 'scheduleWindow'):
-					self.scheduleWindow.window.show()
-				else:
-					self.scheduleWindow = actions.showScheduleWindow(self.mainWindow(),
-						                                             entity_type='Shot',
-						                                             projectname=projectname,
-						                                             forceTab = True)
-			self.status_gui_button = \
-			    actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
-			                              qicons2.view.bar_chart_grey.QIcon, flat=False,
-			                              objectName=self.objectName()+'/TaskStatusButton')
-			self.appx.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
+		if (projectname in ('elias', 'kutoppen')
+		   and not self.config_page['is_subtab']):
+			self._addTaskStatusButton()
 		super(ToolBar, self).add_items()
 
 
@@ -210,17 +197,17 @@ class EntityCommandsMenu(QtGui.QMenu):
 			mainWindow = parent.config_global.mainwindow_instance
 
 			qth.makeAction(self, 'Show Schedule/Status',
-	                       lambda: actions.showScheduleWindow(
+	                       lambda: gui_actions.showScheduleWindow(
 	                                          window, entity_type='Weekly',
 	                                          projectname='hakkebakke'),
 	                       qicons.view.calendar.getQIcon())
 
 			qth.makeAction(self, "Carlos' Window",
-	                       lambda: actions.showCarlosWindow(window),
+	                       lambda: gui_actions.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
 
 			qth.makeAction(self, "Extract Xsheet Dialogue",
-		                   lambda: actions.extractXsheetDialogue(),
+		                   lambda: gui_actions.extractXsheetDialogue(),
 		                   qicons.filetypes.xml.getQIcon())
 
 			##qth.makeAction(self, 'Schedule Board',

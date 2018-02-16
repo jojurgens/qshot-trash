@@ -1,19 +1,21 @@
 import qshot
 from qshot.qt.color import Color2
-from qshot.qgrid.controller import Controller
-import qshot.entities.qgrid as qgrid_cells
+from qshot.qgrid2.controller import Controller
 import qshot.entities.task.page.task_columns as task_columns
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 
 # som bug with grid colors with this specific gui
 import qshot.qgrid.config as qgcnf
-qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
-                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
-                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
-                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
-                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 
+# 3.0 incompatibility
+##qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
+##                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
+##                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
+##                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
+##                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 
+# import qshot.entities.qgrid as qgrid_cells
+FloatCell, IntCell = None, None # fix later
 
 class StatusGrid(Controller):
 	__name = 'StatusGrid'
@@ -51,19 +53,19 @@ class StatusGrid(Controller):
 					    task_columns.TaskStepColumn3(editable=False,  code=COL["step"],   nicename='Step'),
 					    task_columns.TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
 					    (COL["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
-					                                                                         'cellClass': qgrid_cells.FloatCell}),
+					                                                                         'cellClass': FloatCell}),
 					    (COL["percent_orig"],    'Actual Percent\nframes',
 					                                                  'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'hidden':True,
-					                                                                         'cellClass': qgrid_cells.FloatCell}),
+					                                                                         'cellClass': FloatCell}),
 					    ##('percent_shots',      'Percent\nshots',    'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
 					    (COL["entity_count"],    'Shots',             'int',      False,    {}),
 					    (COL["entcount_orig"],   'Actual\nShots',     'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (COL["frames"],          'Frames',            'int',      False,    {'cellClass': qgrid_cells.IntCell}),
+					    (COL["frames"],          'Frames',            'int',      False,    {'cellClass': IntCell}),
 					    (COL["framecount_orig"], 'Actual\nFrames',    'int',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90)),
-					                                                                         'cellClass': qgrid_cells.IntCell}),
+					                                                                         'cellClass': IntCell}),
 					    (COL["duration"],        'Duration',          'str',      False,    {'align': 'right'}),
 					    (COL["duration_orig"],   'Actual\nDuration',  'str',      False,    {'hidden':True,
 					                                                                         'yet_another_color_config': Color2((90,90,90)),

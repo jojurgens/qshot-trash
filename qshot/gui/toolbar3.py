@@ -114,14 +114,14 @@ class ToolBar(QtGui.QToolBar):
 			print "BUG 2015-04-12 - project['config'] MISSING!!\n"
 			project['config'] = {}
 
-		# show button for opening TaskStatus window (deprecating)
-		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
-		if self.page_type in show_taskstatus_button\
-		   and not self.config_page['is_subtab']:
-			import qshot.gui.actions as actions
-			self.status_gui_button = actions._show_task_status_action(
-			    self.topLevelWidget(), 'button', 'Asset', project['code'])
-			self.addWidget(self.status_gui_button)
+##		# show button for opening TaskStatus window (deprecating)
+##		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
+##		if self.page_type in show_taskstatus_button\
+##		   and not self.config_page['is_subtab']:
+##			import qshot.gui.actions as actions
+##			self.status_gui_button = actions._show_task_status_action(
+##			    self.topLevelWidget(), 'button', 'Asset', project['code'])
+##			self.addWidget(self.status_gui_button)
 
 
 	def topLevelWidget(self):
@@ -136,14 +136,33 @@ class ToolBar(QtGui.QToolBar):
 		if not self.pageIsSubtab():
 			if force or self.config_page['has_add_entity']:
 				b = qtw.PushButton(self,
-				                   objectName = 'createButton-'+self.config_page['page_type'],
-				                   text = 'Add '+self.config_page['page_type'],
+				                   objectName = self.objectName()+'/createButton',
+				                   text = 'Add %s ' % self.config_page['page_type'],
 				                   icon = qicons.actions.new.getQIcon(),
 				                   clicked = lambda *x: self.signal_create.emit(),
 				                   parentLayout = self.mainLayout,
 				                   APPX = self.appx,
-				                   namedStyleSheet = 'greyButton2')
+				                   #namedStyleSheet = 'greyButton2'
+				                   )
 				self.createButton = b
+
+	def _addTaskStatusButton(self):
+		import qshot.gui.actions as gui_actions
+		def callback():
+			if hasattr(self, 'scheduleWindow'):
+				self.scheduleWindow.window.show()
+			else:
+				w = gui_actions.showScheduleWindow(self.mainWindow(),
+				                                   entity_type=self.config_page['page_type'],
+				                                   projectname=self.config_page['projectname'],
+				                                   forceTab = True)
+				self.scheduleWindow = w
+
+		b = gui_actions.makeCommandButton(self.mainLayout, 'Task Status ', callback,
+			                              qicons.view.bar_chart_grey.QIcon, flat=False,
+			                              objectName=self.objectName()+'/TaskStatusButton')
+		self.status_gui_button = b
+		##self.appx.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
 
 

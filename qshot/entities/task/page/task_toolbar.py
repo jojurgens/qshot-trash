@@ -23,22 +23,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		self.play_selected_button.setDisabled(True)
 		self.playback_menu_button.setDisabled(True)
-
-
-		def callback():
-			# this is such shit, but will refactor in Qshot 3
-			if hasattr(self, 'scheduleWindow'):
-				self.scheduleWindow.window.show()
-			else:
-				self.scheduleWindow = actions.showScheduleWindow(self.mainWindow(),
-					                                             entity_type='Shot',
-					                                             projectname='',
-					                                             forceTab = True)
-		self.status_gui_button = \
-	        actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
-	                                  qicons2.view.bar_chart_grey.QIcon, flat=False,
-		                              objectName=self.objectName()+'/TaskStatusButton')
-		self.appx.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
+		self._addTaskStatusButton()
 
 
 	def add_items_last(self):
