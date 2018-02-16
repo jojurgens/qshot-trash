@@ -30,7 +30,6 @@ SIGNALS = True
 OLD_GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
-STORE_REFACTOR = True
 
 if qsconfig.debug2.PYSIDE_CRASH:
 	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
@@ -112,7 +111,7 @@ class TreeItem(object):
 		#isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
 
-		self._store = None # @STORE_REFACTOR
+		self._store = None
 
 	def rowInfo(self, returnWhat='',
 	            colConfigX=None,
@@ -148,10 +147,15 @@ class TreeItem(object):
 			else:
 				return result
 		else:
+			# Cheap hack to help us identify items while debugging
+			try:
+				self.ID = dict((k, rowDataX.get(k)) for k in ('id','code','entity_type'))
+			except:
+				pass
 			return colConfigX, rowDataX, cellDataX
 
 	@property
-	def childItems(self):  # @STORE_REFACTOR
+	def childItems(self):
 		if self._store:
 			return self._store.items
 		return []
@@ -479,8 +483,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			raise TypeError('childItem isnt instance of TreeItem')
 
 		parentItem = childItem.parent()
-		if STORE_REFACTOR and not parentItem:
-			pa2rentItem # store refactor
 		if parentItem == self.rootItem:
 			# make sure that a top level index has a parent that is an invalid
 			# QModelIndex (or did I mean *valid*?)
@@ -602,7 +604,7 @@ class TreeModel(_TreeModelCore):
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
-		if self.rootItem._store: # @STORE_REFACTOR
+		if self.rootItem._store:
 			self.rootItem._store.clear()
 
 		if emitLayoutChanged and SIGNALS:

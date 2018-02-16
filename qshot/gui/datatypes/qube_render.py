@@ -111,7 +111,8 @@ def pelle_render_info(seq):
 		work = {}
 		for id, count in tally.items():
 			work[tally_order[id]] = count
-		def cunt(work, key):
+
+		def show_count(work, key):
 			v = work[key]
 			if v == 0:
 				return '<font color=grey>%s</font>' % v
@@ -127,13 +128,13 @@ def pelle_render_info(seq):
 
 		j['work'] = [
 		    '<table>',
-		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('blocked', cunt(work, 'blocked')),
-		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('pending', cunt(work, 'pending')),
-		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('failed',  cunt(work, 'failed')),
-		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('killed',  cunt(work, 'killed')),
-		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('running', cunt(work, 'running')),
+		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('blocked', show_count(work, 'blocked')),
+		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('pending', show_count(work, 'pending')),
+		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('failed',  show_count(work, 'failed')),
+		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('killed',  show_count(work, 'killed')),
+		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('running', show_count(work, 'running')),
 		    #'<tr><td><b>%s:</b></td><td>%s</td></tr>' % ('blocked', work, 'waiting']),
-		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('complete', cunt(work, 'complete')),
+		    '<tr><td><b>%s:</b></td><td align=right> %s</td></tr>' % ('complete', show_count(work, 'complete')),
 		    '</table>'
 		]
 		j['work'] = '\n'.join(j['work'])

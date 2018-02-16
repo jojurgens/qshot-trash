@@ -414,12 +414,12 @@ class Retired(_b.EntityBase, DeclarativeBase):
 
 
 # Gallery > Take
-setattr(Take, qshot.GALLERY_FILES,
+setattr(Take, qshot.constants.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'take',
                             lazy=True))
 Assetfile.take = sq.orm.relationship(cap('Take'),
-                                     back_populates=qshot.GALLERY_FILES,
+                                     back_populates=qshot.constants.GALLERY_FILES,
                                      primaryjoin='Assetfile.take_id==Take.id',
                                      lazy=True)
 Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))

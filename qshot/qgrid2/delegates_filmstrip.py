@@ -1133,8 +1133,8 @@ if 1:
 		    _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
 
 		if scaleFactor is None:
-			# appearantly no filmstrip of given size exists? OR GODDAMN QT IS BEING A CUNT
-			return None, None, None, None
+			# Appearantly no filmstrip of given size exists?
+			return None, None, None, None, None
 
 		imageHeight = filmstrip['imageHeight'] / scaleFactor
 

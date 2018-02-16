@@ -1900,7 +1900,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		col = self.columns().findOne('step', step)
 		model = self.model()
 		model.modelSortConfig['taskSort'] = what
-		self.header().setSortIndicator(col['num'], Qt.SortOrder.AscendingOrder)
+		self.header().setSortIndicator(col['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
 
 
 	def _setupHeaderMenu(self):

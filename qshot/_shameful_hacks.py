@@ -66,7 +66,7 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 	assert isinstance(source, basestring)
 	storage = qshot.storage(projectname)
 
-	if entity_type in (qshot.ASSETFILE, 'Note'):
+	if entity_type in (qshot.constants.GALLERY, 'Note'):
 		if annotated:
 			source = Path(source)
 			base, ext = source.splitext()
@@ -116,7 +116,7 @@ def _obfuscate_MainWindow_initSlots_setPage(self, typ, button):
 ##		self._page_switch_menu.exec_(event.globalPos())
 ##
 ##	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-##	              'Version', qshot.ASSETFILE, 'Take', 'Movie'):
+##	              'Version', qshot.constants.GALLERY, 'Take', 'Movie'):
 ##		button = getattr(self, 'pageLink_'+thing)
 ##		button.contextMenuEvent = \
 ##	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)

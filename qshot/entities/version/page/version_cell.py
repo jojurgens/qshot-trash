@@ -157,11 +157,10 @@ class VersionColumn(qgrid_columns.Column):
 			    'display': summary_html,
 		        'edit':    None,
 		        'group':   data['code'],
-		        'sort':    data['code'],
+		        'sort':    str(data['version_latest']['newest']),
 		        'hello':   'qewr2r2'
 			}
 		return entry
-
 
 ##	def get_version_summary(self, colConfigX, rowDataX):
 ##		text = ''

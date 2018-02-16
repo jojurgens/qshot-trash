@@ -367,3 +367,24 @@ def buildNukeMenu(parentMenu, shot, subMenu=False, stopMotion=False):
 	nukeMenu._nukeActions.refresh(shot)
 	nukeMenu._nukeActions.build()
 	return nukeMenu
+
+
+"""
+			if qshot.EXECUTABLE == 'nuke':
+				self.addSeparator()
+				qth.makeAction(menu, "Load Footage",
+					           lambda *x: load_footage(self),
+					           icon = qicons.logos.nuke8)
+				qth.makeAction(menu, "Open Template",
+					           lambda *x: open_template('comp'),
+					           icon = qicons.logos.nuke8)
+
+	def load_footage(self):
+		data = self.firstEntity()
+		import qshot.sm.nuke.load_takes_comp as load
+		load.main(data['projectname'], data['code'])
+
+	def open_template(self, what='comp'):
+		import nuke
+		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
+"""

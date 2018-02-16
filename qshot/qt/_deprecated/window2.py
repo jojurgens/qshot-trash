@@ -273,7 +273,7 @@ class FrameLessWindow(MainWindow):
 			if TOOLTIP:
 				tooltiptext = ('global X: %04f, global Y: %04f\n'
 			                   'start X: %i, start Y: %i\n'
-			                   'nigger X: %i, nigger Y: %i\n'
+			                   'initialSize X: %i, initialSize Y: %i\n'
 			                   'current X: %i, current Y: %i\n'
 			                   'width: %i, height: %i\n'
 			                   'resizeWidth/Height: %s/%s\n'

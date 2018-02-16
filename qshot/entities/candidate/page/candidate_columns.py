@@ -1,6 +1,6 @@
 
-from qshot.qgrid.columns import Column
-import qshot.qgrid.columns as qgrid_columns
+from qshot.qgrid2.columns import Column
+import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.gui.tagEditor2 as tagEditor2
@@ -10,7 +10,7 @@ _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 IS_DEV = False
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, gridConfig=None, **swallow):
 		self.__debug('')

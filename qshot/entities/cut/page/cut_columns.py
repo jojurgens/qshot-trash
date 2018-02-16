@@ -51,7 +51,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		versionText = Color2((204,255,102))
 		red = Color2((255,198,100))
 
-		nigger = Color2((44,44,44))
 		niceness = Color2((255,221,178))
 		clr = 'yet_another_color_config'
 

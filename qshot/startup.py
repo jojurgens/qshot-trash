@@ -39,6 +39,7 @@ for k in ('maya','hiero','nuke','rv'):
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)
 ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
+_QVISTEN_PYTHON = r'C:\qvisten_pipeline\python'
 
 HOSTNAME = _socket.gethostname().lower()
 # Qvisten specific - Oslo, Grini or Animando?
@@ -86,6 +87,8 @@ def startup(): # print '\n'.join(sorted(sys.path))
 
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
+	sys.path.insert(3, _QVISTEN_PYTHON)
+
 	if EXECUTABLE == 'python27-64'\
 	   and r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
 		# fuck it for now - this has already been done someplace else, but dont remember

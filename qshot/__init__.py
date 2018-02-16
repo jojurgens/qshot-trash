@@ -543,6 +543,8 @@ class _Constants:
 	# The table and properties will be renamed eventually
 	GALLERY = 'Assetfile'
 	GALLERY_FILES = 'files'
+
+	_ = '_'
 constants = _Constants()
 
 

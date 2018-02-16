@@ -488,7 +488,7 @@ def internalShell(parent, commands=None):
 	import qshot
 	qshot.ROOT
 	if not any(['spyderlib-py26' in p for p in sys.path]):
-		sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+		sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 	#commands = commands or ['from pprint import pprint']
 	#try:
 	import spyderlib.widgets.internalshell as shell

@@ -3,7 +3,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 import qshot.loggers as loggers
-from qshot.qgrid.columns import Column
+from qshot.qgrid2.columns import Column
 import qshot.entities.candidate.page.candidate_menu as menu
 
 from qshot.loggers import register_logger, get_logname

@@ -208,7 +208,7 @@ class EntityPage_Gui(object):
 			else:
 				self.page_layout.centerSplitter_topContentWidget.hide()
 
-		if self.toolBar: # cocketi cock
+		if self.toolBar:
 			self.page_layout.insertToolbar(self.toolBar)
 
 		# The Details tab must be built last - which is silly and should be changed

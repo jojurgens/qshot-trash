@@ -481,9 +481,8 @@ def get_latest_version(step, versions, master_only=False):
 	if not versions:
 		return None
 	if versions[0]['projectname'] in ('solan', 'pelle2'):
-		import qshot.entities.version.version as COCK
 		if step in ('render', 'light', 'comp'):
-			versions = [v for v in versions if COCK.is_versionname(v['code'])]
+			versions = [v for v in versions if is_versionname(v['code'])]
 
 	if step:
 		versions_w_step  = [v for v in versions if v['step']==step]
@@ -519,9 +518,8 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 	# todoL warning if CURRENT is not latest
 	if not versions:
 		return None
-	import qshot.entities.version.version as COCK
 	if versions[0]['projectname'] in ('solan', 'pelle2'):
-		versions_proper = [v for v in versions if COCK.is_versionname(v['code'])]
+		versions_proper = [v for v in versions if is_versionname(v['code'])]
 	else:
 		versions_proper = versions
 	#for v in versions

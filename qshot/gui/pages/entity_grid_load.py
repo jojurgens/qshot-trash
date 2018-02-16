@@ -491,6 +491,7 @@ class GridLoader(object):
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 		for id, shotassets in data.items():
 			inject[id] = {'id':id,
+			              'set': '', 'locations': '',
 			              qshot.RELX+'assets': shotassets}
 
 			sets = [x for x in shotassets if x['type'].lower()=='set']
@@ -504,7 +505,18 @@ class GridLoader(object):
 					inject[id][sn] = sn in shortnames
 					puppets[sn][id] = sn in shortnames
 
+		# Put empty values in any remaining cells. Not really necessary.
+		for ent in self.entityList:
+			if ent['id'] not in data.keys():
+				inject[ent['id']] = {'id':ent['id'],
+				                     'set': '<28912>', 'locations': '<28912>',
+				                     qshot.RELX+'assets': []}
+
+
 		if self.projectname.startswith('solan'):
+			# Per-character checkbox showing which chars are used in each shot.
+			# Only implemented on Solan. We should either deprecate this or improve it.
+			# Probably deprecate...
 			for sn, values in puppets.items():
 				self.parent.gridUpdater.injectColumn2017(sn, values, 'GridLoader.injectAssets_callback')
 			self.parent.gridUpdater.injectColumn2017('set', locations, 'GridLoader.injectAssets_callback')
@@ -514,7 +526,6 @@ class GridLoader(object):
 		self.parent.gridUpdater.updateChangedColumn(inject.values())
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
-
 
 	def _injectShotCount_callback(self, data):
 		self._loadlog('')
