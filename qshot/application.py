@@ -15,7 +15,7 @@ class QshotApp(qshot.core.Application):
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	#name = 'Qshot'
-	_app_id_2018 = 'QshotApp'
+	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {
 	    'use_view_under_mouse': False

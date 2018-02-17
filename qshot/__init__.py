@@ -64,7 +64,7 @@ import sys as _sys
 
 from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
                               __doc_version__, __release_date__, __previous_version__,
-                              __id__,  QT_VERSION, _QT5, _PYSIDE, MAYA,
+                              __id__,  __id2__, QT_VERSION, _QT5, _PYSIDE, MAYA,
                               DatabaseConfig)
 database_config = DatabaseConfig()
 
