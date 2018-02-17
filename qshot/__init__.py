@@ -208,13 +208,14 @@ def assetdir(project, asset, step=''):
 	return assetdir(project, asset, step)
 
 def playlist():
+	print( 'import qshot; qshot.playlist()')
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()
 
 def playblast():
+	print( 'import qshot; qshot.playblast()')
 	import qshot.programs.maya.playblast_gui
 	qshot.programs.maya.playblast_gui.PlayblastGui()
-
 
 def qshot(*args, **kwargs):
 	startup.startup()
@@ -222,8 +223,38 @@ def qshot(*args, **kwargs):
 	return gui.main.main(*args, **kwargs)
 
 def qload():
+	print( 'import qshot; qshot.qload()')
 	import qshot.apps.published.manage as mng
 	return mng.launch()
+
+##def snapshot(sourcefile='', gui=True, **kwargs):
+##	kwargstring = (', **%s' % kwargs) if kwargs else ''
+##	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
+##	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
+##	      "import qshot;qshot.snapshot()")
+##	import qshot.apps.snapshot.snapshot as snap
+##	reload(snap)
+##	snap.refresh()
+##	snap.main(sourcefile, dialog=gui, **kwargs)
+
+def snapshot(sourcefile='', gui=True, **kwargs):
+	kwargstring = (', **%s'%kwargs) if kwargs else ''
+	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
+	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
+	      "import qshot;qshot.snapshot()")
+	import qshot.apps.snapshot.snapshot as snap
+	reload(snap)
+	snap.refresh()
+	if MAYA:
+		import pymel.all as p
+		sourcefile = p.sceneName()
+		if not sourcefile:
+			return
+		if '/anim/' in sourcefile and not p.optionVar.get('qload_snapshotAnim'):
+			return
+		snap.main(sourcefile, dialog=gui, **kwargs)
+	else:
+		snap.main(sourcefile, dialog=gui, **kwargs)
 
 def wing():
 	import qshot.lib.debug
@@ -536,7 +567,7 @@ class _Constants:
 	FPS_24 = 24
 	FPS_25 = 25
 	FPS_30 = 30
-
+	ENTITY_TYPE = 'entity_type'
 	STEP_SEPARATOR = '_'
 
 	# Refactoring Assetfile; Asset.files etc
@@ -546,6 +577,18 @@ class _Constants:
 
 	_ = '_'
 constants = _Constants()
+
+def entity_hash(entity, update_entity=True):
+	if entity is None:
+		return
+	hush = {_Constants.ENTITY_TYPE: entity[_Constants.ENTITY_TYPE],
+	        'code': entity['code'],
+	        'id': int(entity['id'])}
+	if 'name' in entity:
+		hush['name'] = entity['name']
+	if update_entity and '_HASH' not in entity:
+		entity['_HASH'] = hush
+	return hush
 
 
 import datetime

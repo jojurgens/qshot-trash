@@ -209,7 +209,7 @@ class MayaScene(Path):
 
 	def getCameras(self):
 		"""
-		Gets cameras in scene, as list of tuples with transform and shape node. 
+		Gets cameras in scene, as list of tuples with transform and shape node.
 		This is done by by reading the Maya Ascii file as text. Can be run from outside Maya.
 		"""
 		return read_ascii.readCameras(self)
@@ -356,7 +356,8 @@ class FileInfoRead(sdict):
 		self._initing = False
 
 	def all(self):
-		return self.__dict__
+		return dict((k,v) for k,v in self.__dict__.items()
+		            if k not in ('_file','_initing'))
 
 	def __setattr__(self, key, value):
 		if self._initing:
@@ -510,7 +511,15 @@ def openFile(path):
 	# on Maya's function
 	saveOperationMode = p.melGlobals.get('gv_operationMode', 'string')
 	p.melGlobals.set('gv_operationMode', operationMode.capitalize())
-	result = p.mel.performFileAction(path, 1, '')
+	try:
+		result = p.mel.performFileAction(path, 1, '')
+	except p.core.language.MelError as err:
+		from fnmatch import fnmatch
+		if fnmatch(err.message, '*Plug-in, "*", was not found on MAYA_PLUG_IN_PATH*'):
+			# We get these all the time. Pretend like nothing happened
+			result = 1
+		else:
+			raise type(err), err, sys.exc_info()[2]
 	p.melGlobals.set('gv_operationMode', saveOperationMode) # is this necessary?
 	return result
 

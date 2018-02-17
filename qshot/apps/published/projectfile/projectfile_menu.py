@@ -26,9 +26,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
                                **config)
 
 	def add_items(self):
-		from .. import actions
-
-		print self.APP_HACK.context
+		from qshot.apps.published import actions
 		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		entity_arg = {'entities': self.selectedEntities()}
@@ -40,9 +38,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-		                   lambda: emit('integrator_create_thumbnail', entity_arg),
-			               qicons.film.camera_negative,
-			               enabled = self.single and data['id'] is not None)
+                           lambda: emit('integrator_create_thumbnail', entity_arg),
+                           qicons.film.camera_negative,
+                           enabled = self.single and data['id'] is not None)
 			if qshot.USERNAME in ('jo','joju'):
 				self._addThumbnailMenu()
 			self.addSeparator()
@@ -50,7 +48,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not data['dev']['exists']:
 			self.createAction('integrator_create_file', self.single)
 
-		if data['id'] is None:
+		if 1:#data['id'] is None:
 			self.createAction('register_existing_file', self.single)
 			self.addSeparator()
 
@@ -61,34 +59,36 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##dev_exists = data['dev']['exists']
 		##pub_exists = data['pub']['exists']
 		##open_reference_import = [
-	    ##    ['integrator_open_file',          dev_exists, ''],
-	    ##    ['integrator_import_file',        not is_current_file and pub_exists, ''],
-	    ##    #['integrator_reference_file',    not is_current_file],
-	    ##    ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
-	    ##    ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
-	    ##    ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
-	    ##    ['','','']]
+		##    ['integrator_open_file',          dev_exists, ''],
+		##    ['integrator_import_file',        not is_current_file and pub_exists, ''],
+		##    #['integrator_reference_file',    not is_current_file],
+		##    ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
+		##    ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
+		##    ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
+		##    ['','','']]
 		open_reference_import = [
-	        ['integrator_open_file',          None, ''],
-	        ['integrator_import_file',        None, ''],
-		    ['','',''],
-	        ##['integrator_reference_file',    not is_current_file],
-	        ##['integrator_reference_default',  None,  'Reference rig.mb'],
-	        ['integrator_reference_workfile', None, ''],
-	        ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
-	        ['','','']]
+            ['integrator_open_file',          None, ''],
+            ['integrator_import_file',        None, ''],
+            ['','',''],
+            ##['integrator_reference_file',    not is_current_file],
+            ##['integrator_reference_default',  None,  'Reference rig.mb'],
+            ['integrator_reference_workfile', None, ''],
+            ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
+            ['','',''],
+            ['integrator_save_as',  None, 'Save As...'],
+            ['','','']]
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 
 		if lib.is_referenced_in_hostapp(data):
 			if lib.reference_is_loaded(data):
 				open_reference_import.append(['integrator_unload_reference',
-				                              True, 'Unload Reference'])
+                                              True, 'Unload Reference'])
 			else:
 				open_reference_import.append(['integrator_load_reference',
-				                              True, 'Load Reference'])
+                                              True, 'Load Reference'])
 			open_reference_import.append(['integrator_remove_reference',
-			                              True, 'Remove Reference'])
+                                          True, 'Remove Reference'])
 
 		open_reference_import.append(['','',''])
 
@@ -100,45 +100,36 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'Open Parent Folder',
-	                   lambda: self.signal_command.emit('open_parent', {}),
-		               ima.icon('fileopen'),
-		               enabled = self.single)
+                       lambda: self.signal_command.emit('open_parent', {}),
+                       ima.icon('fileopen'),
+                       enabled = self.single)
 		self.addSeparator()
 
-		self.createAction('integrator_save_snapshot', self.single and file_exists)
+		if self.APP_HACK._gui_settings['show_snapshot_action']:
+			self.createAction('integrator_save_snapshot', self.single and file_exists)
 ##		if MAYA:
 ##			self.createAction('integrator_save_as', self.single and not is_current_file)
-		self.addSeparator()
+			self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',
-	                   lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
-	                   ima.icon('editpaste'))
+                       lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
+                       ima.icon('editpaste'))
 		qth.makeAction(self, 'Copy File Path',
-	                   lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
-	                   ima.icon('editpaste'))
+                       lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
+                       ima.icon('editpaste'))
 
-		if qshot.USERNAME in ('jo','joju'):
+		if qshot.DEV:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
-##				qth.makeAction(self, 'ScreenGrab',
-##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
-##					           qicons.gui.thumbnail_refresh)
-
-
-		#conf.code=='thumbnail':
-		#	self._addThumbnailMenu()
-
 
 
 	def add_items_first(self):
 		pass
+
 	def add_items_last(self):
 		pass
-##		conf = self.first.columnConfig
-##		if conf.code!='summary':
-##			super(ViewContextMenu, self).add_items_first()
 
 	def _addCopyMenu(self):
 		pass

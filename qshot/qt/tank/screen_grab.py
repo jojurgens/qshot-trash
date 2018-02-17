@@ -12,6 +12,11 @@ import tempfile
 import sys
 import os
 
+# FIXME:
+# This whole Shotgun screengrab/Qload thumbnail and QSnap dialog system
+# has several versions of similar classes piled on top of each other, so a
+# rewrite is VERY much needed
+
 """
 TODO: ui PySide signals:
 if QtGui.PYSIDE:
@@ -25,9 +30,12 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 # import sgtk
+import qshot.loggers as _loggers
 
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
+LOG = _loggers._fake_logger
 
-def CRASH(x):
+def CRASHPRINT(x):
 	print x
 
 
@@ -40,12 +48,13 @@ class ScreenGrabber(QtGui.QDialog):
 	blit the selected portion of the screen into a pixmap.
 	"""
 
+	log = _loggers.register_logger(_loggers.get_logname(__file__+'.ScreenGrabber'))
 	def __init__(self, parent, restrict_1_1, restrict_16_9):
 		"""
 		Constructor
 		"""
 		assert parent is not None
-		CRASH('ScreenGrabber 1')
+		self.log.debug('ScreenGrabber 1')
 		super(ScreenGrabber, self).__init__(parent)
 		self._restrict_1_1 = restrict_1_1
 		self._restrict_16_9 = restrict_16_9
@@ -54,12 +63,12 @@ class ScreenGrabber(QtGui.QDialog):
 		self._click_pos = None
 		self._capture_rect = QtCore.QRect()
 
-		CRASH('ScreenGrabber 2')
+		##self.log.debug('ScreenGrabber 2')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint |
 	                        QtCore.Qt.WindowStaysOnTopHint |
 	                        QtCore.Qt.CustomizeWindowHint |
 	                        QtCore.Qt.Tool)
-		CRASH('ScreenGrabber 3')
+		##self.log.debug('ScreenGrabber 3')
 		self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
 		self.setCursor(QtCore.Qt.CrossCursor)
 		self.setMouseTracking(True)
@@ -67,7 +76,7 @@ class ScreenGrabber(QtGui.QDialog):
 		desktop = QtGui.QApplication.instance().desktop()
 		desktop.resized.connect(self._fit_screen_geometry)
 		desktop.screenCountChanged.connect(self._fit_screen_geometry)
-		CRASH('ScreenGrabber 4')
+		##self.log.debug('ScreenGrabber 4')
 		self.address = hex(id(self)).upper().replace('X', 'x')
 
 	@property
@@ -182,17 +191,17 @@ class ScreenGrabber(QtGui.QDialog):
 		"""
 		Mouse click event
 		"""
-		CRASH('ScreenGrabber.mousePressEvent 1')
+		##self.log.debug('ScreenGrabber.mousePressEvent 1')
 		if event.button() == QtCore.Qt.LeftButton:
 			# Begin click drag operation
 			self._click_pos = event.globalPos()
-		CRASH('ScreenGrabber.mousePressEvent 2')
+		##self.log.debug('ScreenGrabber.mousePressEvent 2')
 
 	def mouseReleaseEvent(self, event):
 		"""
 		Mouse release event
 		"""
-		CRASH('ScreenGrabber.mouseReleaseEvent 1')
+		##self.log.debug('ScreenGrabber.mouseReleaseEvent 1')
 		if event.button() == QtCore.Qt.LeftButton and self._click_pos is not None:
 			# End click drag operation and commit the current capture rect
 			if self._restrict_16_9:
@@ -205,9 +214,9 @@ class ScreenGrabber(QtGui.QDialog):
 				self._capture_rect = QtCore.QRect(self._click_pos,
 			                                      event.globalPos()).normalized()
 			self._click_pos = None
-		CRASH('ScreenGrabber.mouseReleaseEvent 2')
+		##self.log.debug('ScreenGrabber.mouseReleaseEvent 2')
 		self.close()
-		CRASH('ScreenGrabber.mouseReleaseEvent 3')
+		##self.log.debug('ScreenGrabber.mouseReleaseEvent 3')
 
 	def mouseMoveEvent(self, event):
 		"""
@@ -276,7 +285,7 @@ class ExternalCaptureThread(QtCore.QThread):
 		return self._error
 
 	def run(self):
-		CRASH('ExternalCaptureThread.run 1')
+		LOG.debug('ExternalCaptureThread.run 1')
 		try:
 			if sys.platform == "darwin":
 				# use built-in screenshot command on the mac
@@ -306,7 +315,7 @@ def _external_screenshot():
 	:returns: Captured image
 	:rtype: :class:`~PySide.QtGui.QPixmap`
 	"""
-	CRASH('_external_screenshot 1')
+	LOG.debug('_external_screenshot 1')
 	output_path = tempfile.NamedTemporaryFile(suffix=".png",
 		                                      prefix="screencapture_",
 		                                      delete=False).name
@@ -314,31 +323,31 @@ def _external_screenshot():
 	pm = None
 	try:
 		# do screenshot with thread so we don't block anything
-		CRASH('_external_screenshot 2')
+		LOG.debug('_external_screenshot 2')
 		screenshot_thread = ExternalCaptureThread(output_path)
-		CRASH('_external_screenshot 3')
+		LOG.debug('_external_screenshot 3')
 		screenshot_thread.start()
-		CRASH('_external_screenshot 4')
+		LOG.debug('_external_screenshot 4')
 		while not screenshot_thread.isFinished():
 			screenshot_thread.wait(100)
-			CRASH('_external_screenshot 5')
+			LOG.debug('_external_screenshot 5')
 			QtGui.QApplication.processEvents()
-			CRASH('_external_screenshot 6')
+			LOG.debug('_external_screenshot 6')
 
 		if screenshot_thread.error_message:
 			raise sgtk.TankError("Failed to capture "
 						         "screenshot: %s" % screenshot_thread.error_message)
 
 		# load into pixmap:
-		CRASH('_external_screenshot 7')
+		LOG.debug('_external_screenshot 7')
 		pm = QtGui.QPixmap(output_path)
-		CRASH('_external_screenshot 8')
+		LOG.debug('_external_screenshot 8')
 	finally:
 		# remove the temporary file
-		CRASH('_external_screenshot 9')
+		LOG.debug('_external_screenshot 9')
 		if output_path and os.path.exists(output_path):
 			os.remove(output_path)
-		CRASH('_external_screenshot 10')
+		LOG.debug('_external_screenshot 10')
 
 	return pm
 
@@ -353,11 +362,11 @@ def get_desktop_pixmap(rect):
 	:returns: Captured image
 	:rtype: :class:`~PySide.QtGui.QPixmap`
 	"""
-	CRASH('get_desktop_pixmap 7')
+	LOG.debug('get_desktop_pixmap 7')
 	desktop = QtGui.QApplication.instance().desktop()
 	result = QtGui.QPixmap.grabWindow(desktop.winId(), rect.x(), rect.y(),
 		                              rect.width(), rect.height())
-	CRASH('get_desktop_pixmap 7')
+	LOG.debug('get_desktop_pixmap 7')
 	return result
 
 def screen_capture(restrict_1_1=False, restrict_16_9=False):
@@ -406,10 +415,13 @@ class ScreenGrabButton(QtGui.QPushButton):
 	endGrab = QtCore.Signal()
 	grabbedImage = QtCore.Signal(str)
 	enterKeyPressed = QtCore.Signal()
+	
+	log = _loggers.register_logger(_loggers.get_logname(__file__+'.ScreenGrabButton'))
 
 	def __init__(self, parent,
 		         restrict_1_1=False, restrict_16_9=False):
 		super(ScreenGrabButton, self).__init__(parent)
+		self.log.debug('ScreenGrabButton')
 		self.setFlat(True)
 		self._screenGrabbers = []
 		#self.setText('Capture Screen')
@@ -424,37 +436,37 @@ class ScreenGrabButton(QtGui.QPushButton):
 		if not parent:
 			self._hideParent = False
 
-	def capture(self):
-		CRASH('ScreenGrabButton.capture 1')
+	def capture(self, aspectRatio='16:9'):
+		self.log.debug('capture')
 
-		# shitty aspect ration hack, just get it from parent dialog
-		self._restrict_1_1  = self.parent()._gui.aspect_1_1.isChecked()
-		self._restrict_16_9 = self.parent()._gui.aspect_16_9.isChecked()
+		# shitty aspect ratio hack, just get it from parent dialog
+		self._restrict_1_1  = str(aspectRatio) in ('1','1.0')#self.parent()._gui.aspect_1_1.isChecked()
+		self._restrict_16_9 = str(aspectRatio).startswith('1.7') or aspectRatio=='16:9'
 
 		self.startGrab.emit()
 ####        if self._before_capture:
 ####            self._before_capture()
 ####        #else:
 ##		#self.hide()
-##		CRASH('ScreenGrabButton.capture 2')
+##		self.log.debug('ScreenGrabButton.capture 2')
 ##		self.capturedPixmap = screen_capture(self._restrict_1_1,
 ##				                             self._restrict_16_9)
-##		CRASH('ScreenGrabButton.capture 3')
+##		self.log.debug('ScreenGrabButton.capture 3')
 ##		#if self._hideParent:
 ##		#    self.parent().show()
 ##		#else:
-##		CRASH('ScreenGrabButton.capture 4')
+##		self.log.debug('ScreenGrabButton.capture 4')
 
 
 		tool = ScreenGrabber(self, self._restrict_1_1, self._restrict_16_9)
 		self._screenGrabbers.append(tool)
-		CRASH('EXEC screengrabbber start')
+		self.log.debug('ScreenGrabber.exec_() start')
 		tool.exec_()
-		CRASH('EXEC screengrabbber done')
+		self.log.debug('ScreenGrabber.exec_() done')
 		self.capturedPixmap = get_desktop_pixmap(tool.capture_rect)
 ##		self.capturedPixmap = screen_capture(self._restrict_1_1,
 ##				                             self._restrict_16_9)
-		CRASH('ScreenGrabButton.capture 3')
+		self.log.debug('ScreenGrabButton.capture 3')
 
 
 		self.endGrab.emit()
@@ -470,17 +482,18 @@ class ScreenGrabButton(QtGui.QPushButton):
 			   socket.gethostname(),
 			   datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'))
 
-		CRASH('ScreenGrabButton.capture 5')
+		##self.log.debug('ScreenGrabButton.capture 5')
 		self.capturedPixmap.save(filepath, 'png')
-		CRASH('ScreenGrabButton.capture 6')
+		##self.log.debug('ScreenGrabButton.capture 6')
 		self.grabbedImage.emit(filepath)
-		CRASH('ScreenGrabButton.capture 7')
+		##self.log.debug('ScreenGrabButton.capture 7')
 		self.setImage(self.capturedPixmap)
-		CRASH('ScreenGrabButton.capture 8')
+		##self.log.debug('ScreenGrabButton.capture 8')
 
 
 	def setImage(self, pixmap):
 		#if self._restrict_16_9:
+		self.log.debug('ScreenGrabButton.setImage')
 		scale = (260,146)
 
 		scaled = pixmap.scaled(scale[0],scale[1],
@@ -494,12 +507,12 @@ class ScreenGrabButton(QtGui.QPushButton):
 	def keyPressEvent(self, event):
 		"""
 		Swallow key presses, so that they only act on the parent dialog"""
-		print 'BUTTON key event',event.key()
+		self.log.debug('BUTTON key event %s' % event.key())
 		if event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			if QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier:
-				self.capture()
-			else:
-				self.enterKeyPressed.emit()
+			##if QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier:
+			##	self.capture()
+			##else:
+			self.enterKeyPressed.emit()
 		else:
 			super(ScreenGrabButton, self).keyPressEvent(event)
 
@@ -514,6 +527,9 @@ def _controlKeyDown():
 class ScreenGrabDialog(QtGui.QDialog):
 	grabbedImages = QtCore.Signal(list)
 	_saveFile = None
+
+	log = _loggers.register_logger(_loggers.get_logname(__file__+'.ScreenGrabDialog'))
+
 	def __init__(self, parent,
 		         restrict_1_1 = False,
 		         restrict_16_9 = False,
@@ -569,32 +585,32 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 	def capture(self):
 		#self.hide()
-		CRASH('ScreenGrabDialog.capture 1')
+		self.log.debug('ScreenGrabDialog.capture 1')
 		self._gui.screenGrabButton.capture()
-		CRASH('ScreenGrabDialog.capture 2')
+		self.log.debug('ScreenGrabDialog.capture 2')
 
 	def _onCapture(self, filepath):
-		CRASH('ScreenGrabDialog.capture 1')
+		self.log.debug('ScreenGrabDialog.capture 1')
 		self._images.append(filepath)
 
 	def accept(self):
-		CRASH('ScreenGrabDialog.accept 1')
+		self.log.debug('ScreenGrabDialog.accept 1')
 		self.grabbedImages.emit(self._images)
-		CRASH('ScreenGrabDialog.accept 2')
+		self.log.debug('ScreenGrabDialog.accept 2')
 		super(ScreenGrabDialog, self).accept()
-		CRASH('ScreenGrabDialog.accept 3')
+		self.log.debug('ScreenGrabDialog.accept 3')
 
 	def reject(self):
-		CRASH('ScreenGrabDialog.reject 1')
+		self.log.debug('ScreenGrabDialog.reject 1')
 		from qshot import Path
 		for f in self._images:
 			try:
-				CRASH('ScreenGrabDialog.reject 2')
+				self.log.debug('ScreenGrabDialog.reject 2')
 				Path(f).remove()
-				CRASH('ScreenGrabDialog.reject 3')
+				self.log.debug('ScreenGrabDialog.reject 3')
 			except Exception as err:
 				print 'Error 349389:',repr(err)
-		CRASH('ScreenGrabDialog.reject 4')
+		self.log.debug('ScreenGrabDialog.reject 4')
 		super(ScreenGrabDialog, self).reject()
 
 	def resizeEvent(self, event):

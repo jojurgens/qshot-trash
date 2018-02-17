@@ -105,39 +105,18 @@ class SceneOperation(object):
 		self._log.debug("execute('{operation}', '{filepath}', {context})".format(**locals()))
 		# /tank
 		filepath = Path(filepath).fslash
-		#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
-
-		if operation == "current_path":
-			return self.current_path(filepath, context)
-
-		elif operation == "integrator_open_file":
-			return self.integrator_open_file(filepath, context)
-
-		elif operation == 'save_file':
-			return self.save_file(filepath, context)
-
-		elif operation == 'integrator_create_file':
-			return self.integrator_create_file(filepath, context)
-
-		elif operation == 'integrator_load_reference':
-			return self.integrator_load_reference(filepath, context)
-
-		elif operation == 'integrator_unload_reference':
-			return self.integrator_unload_reference(filepath, context)
-
-		elif operation == 'integrator_remove_reference':
-			return self.integrator_remove_reference(filepath, context)
-
-		elif operation == 'integrator_import_file':
-			return self.integrator_import_file(filepath, context)
-
-		elif operation in ('integrator_reference_file',
-		                   'integrator_reference_default',
-		                   'integrator_reference_workfile',
-		                   'integrator_reference_pubfile'):
+		if operation in ('integrator_reference_file',
+		                 'integrator_reference_default',
+		                 'integrator_reference_workfile',
+		                 'integrator_reference_pubfile'):
 			return self.integrator_reference_file(filepath, context, operation)
 
-		raise NotImplementedError(operation)
+		elif hasattr(self, operation):
+			func = getattr(self, operation)
+			return func(filepath, context)
+
+		else:
+			raise NotImplementedError(operation)
 
 
 	def current_path(self, filepath, context):
@@ -170,7 +149,7 @@ class SceneOperation(object):
 		if NUKE:
 			self._log.debug("# nuke: nuke.scriptOpen('%s')" % filepath)
 			return nuke.scriptOpen(filepath)
-		raise NotImplementedError('open')
+		raise NotImplementedError('open_file')
 
 	def ma_mb_hack(self, filepath, errors='strict'):
 		if filepath.ext2=='ma':
@@ -194,7 +173,8 @@ class SceneOperation(object):
 			pc.importFile(str(filepath),
 			              namespace=filepath.stem,
 			              ignoreVersion=True)
-		return True
+			return True
+		raise NotImplementedError('import_file')
 
 
 	def _get_reference(self, filepath):
@@ -242,7 +222,7 @@ class SceneOperation(object):
 				filepath = files[0]['pub']['path']
 				filepath # breakpoint
 			except:
-				# where the hell does this bug come from, suddenly get_default_paths 
+				# where the hell does this bug come from, suddenly get_default_paths
 				# returns just the pathsl, and not... whatever it used to return
 				filepath = files[0]
 			operation = 'integrator_reference_pubfile'
@@ -312,6 +292,25 @@ class SceneOperation(object):
 		if NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
 			return nuke.scriptSave()
+		raise NotImplementedError('save')
+
+
+	def integrator_save_as(self, targetpath, context):
+		"""Save currently open file as target file"""
+		if MAYA:
+			Path(targetpath).parent.mkdir()
+			p.renameFile(unicode(targetpath))
+			self._log.debug("p.renameFile('%s')" % targetpath)
+			p.saveFile()
+			self._log.debug("# p.saveFile()")
+			return True
+		elif PYTHON:
+			# This has no effect in standalone Python.... though could probably
+			# implement that we COPY the source file instead of doing Save As
+			if qshot.DEV:
+				import __main__
+				Path(__main__.CURRENT_FILE).copy(targetpath)
+				return True
 		raise NotImplementedError('save')
 
 
@@ -385,29 +384,48 @@ class SceneOperation(object):
 # /tank
 
 
-def create_maya_scene(filepath, context):
+def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	"""Creates a default Maya scene file for an asset.
 
 	If a template file exists in "", that file will be used.
 	If not, it will use the default Maya template file
 	(qshot/projectpaths/resources/asset_startfile.ma|mb).
 
-	Note: A similar method exists in qshot.projectpaths.assetpath.MayaScene.
-	This function and that method will be merged."""
+	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath.MayaScene."""
 	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 
+	# Run folder creation no matter what, so that folders are created even if
+	# the file exists
+	import qshot.projectpaths.assetpath2 as asp
+	asset_root = asp.assetpath_from_entity(context.entity)
+	default_dirs = asp.ap2_default_folders(asset_root, context.step,
+	                                       context.entity.code)
+	for d in default_dirs:
+		d.mkdir()
+
 	if filepath.exists():
-		raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
+		if ignore_file_exists_error:
+			return False
+		else:
+			raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
 
-	# Use the project's default template if any exists
 	if filepath.ext == '.ma':
-		maya_asset_tpl, maya_shot_tpl= '',''
-		templatedir = context.project_root / '.config/templates'
-		maya_asset_tpl = templatedir / 'asset.ma'
+		import qshot.projectpaths.create_files as cr
+		cr.context_create_mayafile(context, filepath)
+	else:
+		raise NotImplemented('Can only create ma files')
+	return True
 
-		if not maya_asset_tpl.exists():
-			# use default template
-			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
-			maya_asset_tpl.copy(filepath)
-		return True
-	raise NotImplemented('create_maya_scene - mb?')
+# Old version, used up til 2.2.0
+##	# Use the project's default template if any exists
+##	if filepath.ext == '.ma':
+##		maya_asset_tpl, maya_shot_tpl= '',''
+##		templatedir = context.project_root / '.config/templates'
+##		maya_asset_tpl = templatedir / 'asset.ma'
+##
+##		if not maya_asset_tpl.exists():
+##			# use default template
+##			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
+##			maya_asset_tpl.copy(filepath)
+##		return True
+##	raise NotImplemented('create_maya_scene - mb?')

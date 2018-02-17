@@ -3,6 +3,12 @@ qshot
 
 The pipeline that ate Tokyo
 
+
+3.0-beta31
+-------------------------------------
+*February 2018 - synced with ALL branches*
+Too many changes too mention
+
 3.0-beta30
 -------------------------------------
 *October 2017 - synced with Qshot 2.6.10*
@@ -13,6 +19,9 @@ The pipeline that ate Tokyo
 * Updated MsProject sync for Kutoppen
 * A lot of App refactor; got rid of Engine
 * Experimental Sql session based on Flask module
+
+Released February 2018. Used in Nuke and standalone, not in Maya
+Used on Solan and Kutoppen
 
 3.0-beta29
 -------------------------------------
@@ -38,10 +47,10 @@ Auto submit denoise
 Qshot 2.6.8
 -------------------------------------
 *April/May 2017 - used at end of Elias and Knerten 4*
-* Render Info - subtab that shows info about previous renders on each shot. 
+* Render Info - subtab that shows info about previous renders on each shot.
 * Qube integration: Search shots by their Qube render status.
 * Lots of render statistics tools
- 
+
 Qshot 2.6.7
 -------------------------------------
 *February 2017*

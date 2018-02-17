@@ -1429,25 +1429,31 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
 	name       = sq.Column(sq.String(256))
 
 	path_base  = sq.Column(sq.String(256))
+	filename   = sq.Column(sq.String(256))
+	path_full  = sq.Column(sq.String(256))
 	link_type  = sq.Column(sq.Unicode(32))
 	link_code      = sq.Column(sq.Unicode(256),
                               info={'no_events': True},
                               doc = ('Helper column - this uses actual entity names (at the time the'
                                      'connection is made). Should not be used in production'))
-
-	# pipeline stuff
 	publish        = sq.Column(sq.Boolean,       default=False)
 	master         = sq.Column(sq.Boolean,       default=False)
 	release        = sq.Column(sq.Boolean,       default=False)
 	public         = sq.Column(sq.Boolean,       default=False)
 	snapshot       = sq.Column(sq.Boolean,       default=False)
+	snapshot_dir   = sq.Column(sq.String(256),   default=False)
 	snapshot_file  = sq.Column(sq.String(256),   default=False)
+	snapshot_date  = sq.Column(sq.DateTime)
+	sourcefile_date= sq.Column(sq.DateTime)
 	step           = sq.Column(sq.String(256),   default='')
 	tagstr         = sq.Column(sq.String(2048),  default='')
 	message        = sq.Column(sq.Unicode(9999), default=u'')
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
 	audit          = sq.Column(sq.String(256),   info={'no_events': True})
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
+	qshot_version  = sq.Column(sq.String(256),   info={'no_events': True})
+	software       = sq.Column(sq.String(256),   info={'no_events': True})
+	_thumbnail     = sq.Column(sq.String(128),   info={'no_events': True})
 
 	@sq.orm.validates('message')
 	def _validate_data(self, key, value):
@@ -1521,7 +1527,6 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
                                 primaryjoin   = (id == prfile_2_prfile.c.parent_id),
                                 secondaryjoin = (id == prfile_2_prfile.c.child_id),
                                 backref       = 'parents')
-	publish_event = None
 
 	@sq.orm.validates('code')
 	def _validate_data(self, key, value):
@@ -1533,15 +1538,16 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 			self.path_base = resolve_path.chop_project(value, self.project.path_root)
 		return value
 
-
 # Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
 # It is perhaps overkill for Sequence and Asset, but we'll use m2m there as well for consistency
 sqh.setup_many_to_many(Asset,    PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 sqh.setup_many_to_many(Sequence, PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
+sqh.setup_many_to_many(Scene,    PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 sqh.setup_many_to_many(Shot,     PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 
 sqh.setup_many_to_many(Asset,    ProjectFile, print_=False, second_attr='project_files', lazy='select')
 sqh.setup_many_to_many(Sequence, ProjectFile, print_=False, second_attr='project_files', lazy='select')
+sqh.setup_many_to_many(Scene,    ProjectFile, print_=False, second_attr='project_files', lazy='select')
 sqh.setup_many_to_many(Shot,     ProjectFile, print_=False, second_attr='project_files', lazy='select')
 
 # PublishEvent > ProjectFile must be m2m, since the public mb file may be

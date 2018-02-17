@@ -218,8 +218,8 @@ class Application(object):
 		self.PAGES_COMPLETE = {}
 
 		if MAYA and not parent_widget:
-			from qshot.qt import mayaWindow
-			self._parent_widget = mayaWindow()
+			from qshot.qt import getWindowParent
+			self._parent_widget = getWindowParent()
 		else:
 			self._parent_widget = parent_widget
 
@@ -1411,6 +1411,8 @@ def background_import():
 			self._print_time(qshot.gui.main)
 			import qshot.apps.published.published_window as pub
 			self._print_time(pub)
+			import qshot.apps.snapshot as snapshot
+			self._print_time(snapshot)
 
 			qshot.api.execute('SHOW PROCESSLIST')
 			print ('Qshot background import - API CONNECT: {0:<5} {1:<5}'

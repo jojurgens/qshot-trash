@@ -116,6 +116,9 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 ##			self.raise_exception(err)
 
 def screenGrab(appi, entities):
+	if not entities:
+		appi.gui.show_error('Nothing selected')
+		return
 	if MAYA:
 		import qshot.programs.maya.gui as mayagui
 
@@ -131,11 +134,11 @@ def screenGrab(appi, entities):
 		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
-	def saveImage(images):
+	def saveImage(entities, images):
 		if MAYA:
 			mayagui.toggleWindows(False, True)
 		appi.window.show()
-		grab.hide()
+		dlg.hide()
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
@@ -147,52 +150,69 @@ def screenGrab(appi, entities):
 ##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
-		grab = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
-		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
-		grab._gui.screenGrabButton.startGrab.connect(onStartGrab)
-		grab.grabbedImages.connect(saveImage)
-		grab.rejected.connect(appi.window.show)
-		#appi.window.leftLayout.addWidget(grab)
-##		appi.app_widgets['screen_grab'] = grab
+		dlg = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
+		dlg._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(dlg, x))
+		dlg._gui.screenGrabButton.startGrab.connect(onStartGrab)
+		dlg.grabbedImages.connect(lambda img: saveImage(entities, img))
+		dlg.rejected.connect(appi.window.show)
+		#appi.window.leftLayout.addWidget(dlg)
+##		appi.app_widgets['screen_grab'] = dlg
 
-		grab.capture()
+		#dlg.capture()
+		from qshot.apps.snapshot.screengrab import screengrab
+		image = screengrab()
+
+		# Cheap hacking of the Shotgun screengrab thing. This whole
+		# screengrab/snapshot dialog system has several versions of similar
+		# classes piled on top of each other, so a rewrite is needed. Now we'll
+		# just dig deep into the innards of this thing to make it work.
+		dlg._images.append(image)
+		dlg._gui.screenGrabButton.setImage(QtGui.QPixmap(image))
+		dlg.show()
+		#dlg.grabbedImages.emit(dlg._images)
 
 
-def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
+def register_new_workfile(filepath, context, operation, message='',
+                          screengrab_path='', creating_snapshot=True):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
 	if operation=='register_default_file':
 		message = message or 'Default file created by Qshot Loader'
 	elif operation=='register_existing_file':
-		message = message or 'Registered already existing file'
+		message = message or 'Registered existing file'
 	elif operation=='SaveShitBang':
 		pass
 	else:
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
-	wf_record = api_publish.register_workfile(entity_type = context.entity_type,
-		                                      project = context.project,
-		                                      entity = context.entity,
-		                                      category = 'workfile',
-		                                      step = context.step,
-		                                      workfile = filepath)
+	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
+	                                            project = context.project,
+	                                            entity = context.entity,
+	                                            category = 'workfile',
+	                                            step = context.step,
+	                                            workfile = filepath)
 
-	pub_record = api_publish.register_publish(workfile = wf_record,
-		                                      release_files = None,
-		                                      public_files = None,
-		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-		                                      message = message)
-
-	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
-	#self.loadFileList([self.currentEntity]) # reload
-	if thumbnail_path:
+	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		create_thumbnail(pub_record, wf_record, context, thumbnail_path)
+		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
+		                                            projectname = context.project.code,
+		                                            entity_type = 'ProjectFile',
+		                                            source = screengrab_path,
+		                                            save_to_database = True)
 	else:
-		wf_record._thumbnail = str(_DEFAULT_THUMBNAIL)
-		pub_record._thumbnail = str(_DEFAULT_THUMBNAIL)
+		thumbnail = _DEFAULT_THUMBNAIL
+		projectfile._thumbnail = str(thumbnail)
 
-	return wf_record, pub_record
+	# Create an initial default snapshot of the workfile, using the funky new system
+	import qshot.apps.snapshot as snapshot
+	snap = snapshot.SnapShot(filepath,
+	                         dialog=False,
+	                         thumbnail_data = thumbnail,
+	                         projectfile = projectfile,
+	                         message = message,
+	                         metadata = {'context': context})
+
+	return projectfile, snap
 
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
@@ -219,25 +239,9 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 	return pub_record
 
 
-
-def create_thumbnail(publish_record, workfile, context, thumbnail):
-	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
-		                                        projectname = context.project.code,
-		                                        entity_type = 'PublishEvent',
-		                                        source = thumbnail,
-		                                        save_to_database = True)
-
-	# the thumbnail is created for the api_publishEvent recod. In order to always
-	# show the latest thumbnail on the WorkFile, just copy the data from
-	# api_publish to WorkFile
-	workfile._thumbnail = publish_record._thumbnail
-	workfile.commit()
-	return thumbnail
-
-
 def launch_maya(filepath, context):
-	# Cheap hack - Elias only> Use the correct startup bat
-	startfile = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
+	# Cheap hack - we will need a default Maya bat file, use Kutoppen for now
+	startfile = r"N:\kutoppen\maya2018_kutoppen_current.bat"
 	if 'elias' in filepath:
 		if MAYA:
 			import apps.maya
@@ -247,9 +251,10 @@ def launch_maya(filepath, context):
 				startfile = r"N:\elias\maya2016_elias.bat"
 		else:
 			startfile = r"N:\elias\maya2016_elias.bat"
+	elif 'qshot_test_project' in filepath:
+		startfile = r'S:\pipeline\test_projects\qshot_test_project\maya2018_qshot_test_project_dev.bat'
 
 	# todo: Start with correct environment
-
 	import subprocess
 	subprocess.Popen('%s %s' % (startfile, filepath))
 	return ('%s %s' % (startfile, filepath))
@@ -257,25 +262,9 @@ def launch_maya(filepath, context):
 
 
 def snap(step='', **kwargs):
-	import qshot.programs.maya.capture as capture
-	snop = capture.snap(compression='jpg',
-	                    off_screen=True,
-	                    width=999,
-	                    height=999,
-	                    camera_options=None,
-	                    display_options = {'displayGradient': False,
-	                                       'background': (0.36,0.36,0.36)},
-	                    viewport_options={'wireframeOnShaded':True,
-	                                      'headsUpDisplay': False,
-	                                      'imagePlane': False,
-	                                      'nurbsSurfaces': True,
-	                                      'nurbsCurves': step=='rig',
-	                                      'locators': step=='rig',
-	                                      'ikHandles': step=='rig',
-	                                      'joints': step=='rig'},
-	                    viewport2_options=None,
-	                    **kwargs)
-	return snop
+	# This is supposed to be deprecated, but getting a bizarro bug, so keep it for now
+	import qshot.apps.snapshot.screengrab as screengrab
+	return screengrab.screengrab(step=step, **kwargs)
 
 
 

@@ -1019,7 +1019,9 @@ class CopyMenu(QtGui.QMenu):
 		                checkable=True,
 		                checked=not self.useSelectedRows,
 		                enabled = False)
-		self.copyOptions = QtGui.QActionGroup(self, exclusive=True)
+		
+		self.copyOptions = QtGui.QActionGroup(self)
+		self.copyOptions.setExclusive(True)
 		self.copyOptions.addAction(a1)
 		self.copyOptions.addAction(a2)
 

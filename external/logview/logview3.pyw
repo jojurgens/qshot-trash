@@ -1,11 +1,11 @@
 import os, sys
 import logging
 try:
-	import _qshot_core
+	import _qshot_bootstrap
 except:
 	sys.path.append(__file__.split('external')[0])
-	import _qshot_core
-
+	import _qshot_bootstrap
+	
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 import qshot
@@ -74,7 +74,17 @@ class LogRecordModel(logview.LogRecordModel):
 		logging.NAG: QtGui.QColor(240, 240, 240),
 		logging.NAG2: QtGui.QColor(220, 220, 220),
 	}
-	"""Row background colors"""
+	"""pybranch
+		background_map = {
+		logging.NAG: QtGui.QColor(240, 240, 240),
+		logging.NAG2: QtGui.QColor(220, 220, 220),
+		logging.INFO: QtGui.QColor(255, 255, 192),
+		logging.DEBUG: QtGui.QColor(199, 231, 249),
+		logging.WARNING: QtGui.QColor(220,220,220),
+		logging.ERROR: QtGui.QColor(255, 192, 192),
+		logging.CRITICAL: QtGui.QColor(255, 0, 0),
+	}
+	"""
 
 
 	def data(self, index, role=Qt.DisplayRole):
@@ -188,7 +198,7 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			if _qshot_core.QT_VERSION != 'PyQt5':
+			if _qshot_bootstrap.QT_VERSION != 'PyQt5':
 				self.propertySheetModel.reset()
 		finally:
 			self._lock.release()

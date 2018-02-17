@@ -1,6 +1,7 @@
+import os
 import time
 import qshot
-from qshot import Path, ArgumentError
+from qshot import Path, ArgumentError, sdict
 
 #def resolve_first_argument(entity):
 
@@ -8,36 +9,57 @@ class Context(object):
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
 		if entity and isinstance(entity, list):
-			self.entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
+			self.entity = {qshot.constants.ENTITY_TYPE: entity[0],
+			               'code': entity[1], 'id': entity[2]}
 		else:
 			self.entity = entity
 
 		if project and isinstance(project, list):
-			self.project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
+			self.project = {qshot.constants.ENTITY_TYPE: project[0],
+			                'code': project[1], 'id': project[2]}
 		else:
 			self.project = project
+		qshot.entity_hash(project)
 
 		if task and isinstance(task, list):
-			self.task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
+			self.task = {qshot.constants.ENTITY_TYPE: task[0],
+			             'code': task[1], 'id': task[2], 'step': task[3]}
 		else:
 			self.task = task
+		if self.task:
+			qshot.entity_hash(self.task)
 
 		if version and isinstance(version, list):
-			self.version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+			self.version = {qshot.constants.ENTITY_TYPE: version[0],
+			                'code': version[1], 'id': version[2]}
 		else:
 			self.version = version
 		del(entity, project, task, version)
 
 		if not path and kwargs.get('filepath'):
 			path = kwargs.pop('filepath')
+		if path:
+			path =  os.path.normpath(path).replace('\\','/')
 
+		# 2018-02-07
 		self.entity_type = self.entity['entity_type']
+		for key, item in {'entity': self.entity, 'project': self.project,
+		                  'task': self.task, 'version': self.version}.items():
+			qshot.entity_hash(item)
+			if isinstance(item, dict):
+				setattr(self, key, sdict(**item))
 
+		# Snapshot hacks
 		if 'path_root' in self.project:
 			self.project_root = Path(self.project['path_root']).fslash
+			if self.project_root.endswith('/'):
+				self.project_root = self.project_root[-1]
+			self.dirpath_relative = Path(path).parent.fslash.replace(self.project_root+'/','')
 		else:
 			# hm, should we raise, lookup db, use cache?
-			self.project_root = None
+			self.project_root = ''
+			self.dirpath_relative = ''
+
 		self.path = path or ''
 		self.filepath = self.path
 		self._projectpaths = None

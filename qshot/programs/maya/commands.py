@@ -1,11 +1,11 @@
-__all__ = ['NodeList', 'disableIsolate', 'doShit', 'enableIsolate', 'findShot',
-           'fixNames', 'getAllShotData', 'getClip', 'getCurrentShots', 'getHandles',
+__all__ = ['disableIsolate', 'enableIsolate', 'findShot',
+           'getAllShotData', 'getClip', 'getCurrentShots', 'getHandles',
            'getNextShot', 'getPreviousShot', 'getSelectedShots', 'getShotData',
            'getShotIndex', 'getShotNodes', 'getShots', 'getShotsAtSeqTime',
-           'getTimelineShot', 'goToShot', 'hasShots', 'loadShotAudio', 'setAspectRatio',
+           'getTimelineShot', 'goToShot', 'loadShotAudio', 'setAspectRatio',
            'setGlobalRange', 'setLocalRange', 'setPreferredCameraPanel',
-           'setShot', 'setTimelineHandles',
-           'setTimelineRange', 'sourceMel', 'tempIsolateSelectNoneHack']
+           'setShot', 'setTimelineHandles', 'setTimelineRange', 'sourceMel',
+           'tempIsolateSelectNoneHack']
 
 
 
@@ -26,7 +26,7 @@ if not 'qPlayer_clipTransparency' in p.optionVar:
 	p.optionVar['qPlayer_clipTransparency'] = 0.999
 
 import qshot.loggers as _loggers
-_logger = _loggers.register_logger('qshot.maya.commands')
+_logger = _loggers.register_logger('qshot.programs.maya.commands')
 INFO, DEBUG = _logger.info, _logger.debug
 DEBUG2 = lambda x: x
 
@@ -114,7 +114,7 @@ def getSelectedShots():
 
 def getShotData(shotNode):
 	'''Returns dict of all attr values on given shotNode'''
-	DEBUG("  getShotData('%s'" % shotNode)
+	DEBUG2("  getShotData('%s'" % shotNode)
 	shotNode = p.PyNode(shotNode)
 	data = {'shotNode':shotNode}
 	for k in p.listAttr(shotNode):
@@ -132,13 +132,6 @@ def getShotData(shotNode):
 		data['audio_offset'] = data['audioNode'].offset.get()
 
 	return data
-
-
-def getShotIndex(shot):
-	'''Returns list index for given shot, based on the list that is returned by getShots'''
-	DEBUG("  getShotIndex('%s'" % shot)
-	index = [i for i,s in enumerate(allShots) if s['shot']==thisShot]
-	return index and index[0] or None
 
 
 def getShotsAtSeqTime(startFrame=None, shots=None, track=-1): # getShotsAtSeqTime()
@@ -238,17 +231,9 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 #		result = [s['shot'] for s in result]
 	return NodeList(result)
 
-##def getCurrentShots2(**kwargs):
-##	kwargs['sequencer
-
-##def getCurrentShot(**kwargs):
-##	shot = getCurrentShots(**kwargs)
-##	if shot:
-##		return shot[0]
 
 
-
-def fixNames():
+def __fixNames():
 	warnings.warn('Deprecated function: fixNames()')
 	print 'DEPRECATED: qshot.programs.maya.commands.fixNames()'
 	for n in p.sequenceManager(listShots=True):
@@ -309,7 +294,7 @@ for shot in shots:
 
 """
 
-def hasShots(): # deprecate
+def __hasShots(): # deprecate
 	warnings.warn('Deprecated function: hasShots()')
 	print 'DEPRECATED: qshot.programs.maya.commands.hasShots()'
 	shots = p.ls(type='shot')
@@ -353,11 +338,14 @@ def setShot(shotName, timeLineRange=True):
 
 
 def loadShotAudio(shotNode):
-	if not p.fileInfo.get('audio_per_shot') \
-	   and not p.fileInfo.get('qs_audio_pipeline'):
-		# legacy - needed for Knutsen and Pelle2
-		return _legacy_setSequenceAudioOffset(shotNode)
-
+	"""
+	Load the wav file that is connected to the current shot node.
+	"""
+	DEBUG("setShot(shotNode)" % shotNode)
+	# The audio load system changed on Elias. To load audio on Pelle2 and
+	# Knutsen, there used to be a function named _legacy_setSequenceAudioOffset().
+	# This functionality is currently disabled, and will be moved to some kind
+	# of project specific hook or similar in the future.
 	if not all([('audioPath' in s) for s in getAllShotData()]):
 		return
 
@@ -368,38 +356,36 @@ def loadShotAudio(shotNode):
 
 	if audioNode:
 		p.mel.setSoundDisplay(audioNode[0], 1)
-		DEBUG("loadShotAudio('%s') # %s" % (shotNode,audioNode[0]))
+		DEBUG("   loadShotAudio('%s') # %s" % (shotNode,audioNode[0]))
 	else:
-		DEBUG("loadShotAudio('%s') # No audio found" % shotNode)
+		DEBUG("   loadShotAudio('%s') # No audio found" % shotNode)
 		return None
 	return audioNode[0]
 
 
-def _legacy_setSequenceAudioOffset(shotNode):
-	# legacy - needed for Knutsen and Pelle2
-	if not p.mel.exists('setSoundDisplay'):
-		p.mel.source('updateSoundMenu')
-	start = shotNode.sequenceStartFrame.get()
-	end   = shotNode.sequenceEndFrame.get()
-	offset = shotNode.startFrame.get()
-
-	seqAudio = p.sequenceManager(listSequencerAudio=True)
-	if not seqAudio:
-		return None, start, end, offset
-	seqAudio = seqAudio[0]
-	seqAudio.offset.set(offset-start)
-	p.mel.setSoundDisplay(seqAudio, 1)
-	return seqAudio, start, end, offset
+##def _legacy_setSequenceAudioOffset(shotNode):
+##	# legacy - needed for Knutsen and Pelle2
+##	if not p.mel.exists('setSoundDisplay'):
+##		p.mel.source('updateSoundMenu')
+##	start = shotNode.sequenceStartFrame.get()
+##	end   = shotNode.sequenceEndFrame.get()
+##	offset = shotNode.startFrame.get()
+##
+##	seqAudio = p.sequenceManager(listSequencerAudio=True)
+##	if not seqAudio:
+##		return None, start, end, offset
+##	seqAudio = seqAudio[0]
+##	seqAudio.offset.set(offset-start)
+##	p.mel.setSoundDisplay(seqAudio, 1)
+##	return seqAudio, start, end, offset
 
 
 def setPreferredCameraPanel(panel=''):
 	'''Tells the Sequencer which panel to use for playback. Click the desired panel first.'''
-	DEBUG("  _legacy_setSequenceAudioOffset('%s')" % panel)
-
 	panel = panel or p.getPanel(wf=True)
 	p.melGlobals.initVar( 'string', 'gPreferredCameraPanel')
 	p.melGlobals['gPreferredCameraPanel'] = panel
-	print "setPreferredCameraPanel('%s')" % str(panel)
+	DEBUG("  setPreferredCameraPanel('%s')" % panel)
 
 
 def getHandles():
@@ -407,7 +393,6 @@ def getHandles():
 	example, the Maya timeline will have been set to one frame before til one
 	frame after the selected shot.'''
 	DEBUG2('  getHandles()')
-
 	return p.optionVar.get('qPlayer_timelineHandleSize', 0)
 
 
@@ -619,7 +604,7 @@ def tempIsolateSelectNoneHack(onOff):
 		p.modelEditor(panel, e=True, viewSelected=False)
 
 
-def doShit(cutData): # deprecate
+def __doShit(cutData): # deprecate
 	warnings.warn('Deprecated function: doShit()')
 	print 'DEPRECATED: qshot.programs.maya.commands.doShit()'
 	print pprint.pformat(cutData)

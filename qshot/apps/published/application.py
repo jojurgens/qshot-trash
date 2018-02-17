@@ -32,9 +32,8 @@ import qshot.lib.helpers as h
 _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
-
 class PublishApp(qshot.core.application.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32x'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 	__restarts__= 0
@@ -42,6 +41,9 @@ class PublishApp(qshot.core.application.Application):
 
 	_gui_settings = {
 	    'multi_select': True,
+	    'show_snapshot_action': False,
+	    'show_publish_action': True,
+	    'show_new_asset_action': False,
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False}
 
@@ -154,6 +156,7 @@ class PublishApp(qshot.core.application.Application):
 		self.window.logEntry(operation, data)
 		if operation in ('integrator_create_file',
 		                 'integrator_open_file',
+		                 'integrator_save_as',
 		                 'register_workfile',
 		                 'register_existing_file',
 		                 'integrator_save_snapshot',
@@ -165,9 +168,8 @@ class PublishApp(qshot.core.application.Application):
 		                 'integrator_unload_reference',
 		                 'integrator_load_reference',
 		                 'integrator_remove_reference',
-		                 '',
-		                 ''):
-			# may get two reloads on integrator_create_file/register_workfile
+		                 'shithack_copy_thumbnail'):
+			# FIXME: may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 

@@ -16,7 +16,7 @@ setup.add_qshot_info()
 setup.save_activity()
 
 """
-
+import os
 import qshot
 qshot.QGRID_ENTITY = True
 import qshot.api as api
@@ -58,8 +58,10 @@ class SetupScene(object):
 		if delete_audio:
 			p.delete(p.ls(type='audio'))
 		for shotName, shotdata in self.shots.items():
-			audio_path = ('N:/%s/footage/%s/audio/%s_v%03d.wav'
-			                  % (self.projectname, self.db_seq.code, shotName, audio_version))
+			# Oh man, the utter stupidity of this. Should use Qshot's qaudio data,
+			# or at least the standard template
+			audio_path = ('%s/footage/%s/audio/%s_v%03d.wav'
+			            % (os.getenv('PROJECTDIR'), self.db_seq.code, shotName, audio_version))
 			audio_exists = Path(audio_path).exists()
 
 			if audio_exists:

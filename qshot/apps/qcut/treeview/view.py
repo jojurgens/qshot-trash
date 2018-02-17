@@ -316,7 +316,8 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 		self.setIndentation(kw['indentation'])
 		self.setMouseTracking(kw['mouseTracking'])
 		self.header().setSortIndicatorShown(True)
-		self.header().setClickable(True)
+		if not qshot._PYSIDE:
+			self.header().setClickable(True)
 		self.setExpandsOnDoubleClick(kw['expandsOnDoubleClick'])
 		self.setHorizontalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 		self.setUniformRowHeights(True)

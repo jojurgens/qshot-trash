@@ -174,14 +174,14 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER.format(fuck='oh yeah')
 
-	if ('solan' in cutlist[0]['source']\
-       or 'hakkebakke' in cutlist[0]['source'])\
-		and isinstance(options.get('matte'), str) \
-	    and options['matte'].startswith('matte'):
-			if options['matte']  == 'matte_185_66':
-				header += MATTE.format(aspect='1.85', opacity='0.66')
-			else:
-				header += MATTE.format(aspect='1.85', opacity='1')
+	if (not rvio
+	    and (('solan' in cutlist[0]['source'] or 'hakkebakke' in cutlist[0]['source'])
+	         and isinstance(options.get('matte'), str)
+	         and options['matte'].startswith('matte'))):
+		if options['matte']  == 'matte_185_66':
+			header += MATTE.format(aspect='1.85', opacity='0.66')
+		else:
+			header += MATTE.format(aspect='1.85', opacity='1')
 	header += '\n}'
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))

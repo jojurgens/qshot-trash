@@ -71,9 +71,13 @@ def startup(): # print '\n'.join(sorted(sys.path))
 	if getattr(__main__, '__QSHOT_STARTED__', False):
 		return
 	if os.name=='nt':
+		FAEN = []
 		for i, x in enumerate(sys.path):
-			if '/' in x:
-				sys.path[i] = x.replace('/','\\')
+			if not x:
+				continue
+			#if '/' in x:
+			FAEN.append(x.replace('/','\\'))
+		sys.path = FAEN
 
 # Remove any occurence of qshot from sys.path, in order to reset it
 # DEPRECATED 2017-12-20

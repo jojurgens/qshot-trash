@@ -323,7 +323,7 @@ class Importer(iex.Importer):
 		"""
 		fps = cmds.currentUnit(q=1, time=1)
 		if not fps:
-			fps = 25 # olsenbanden 2016-05-04
+			fps = 24 # olsenbanden 2016-05-04
 		fps = [k for k, v in iex.mayaFrameRates.iteritems() if v == fps][0]
 		elemFPS = elem_info.get("framerate", None)
 		if elemFPS is not None and elemFPS != fps:

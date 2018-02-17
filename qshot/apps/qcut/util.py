@@ -1,3 +1,4 @@
+import os
 from cutlist import *
 
 def apply_sequences(seqlist, shotlist):
@@ -153,18 +154,14 @@ def lockShotNodes():
 
 def saveScene(projectName, seqName):
 	from qshot import Path
-
-	audio = Path('N:/%s/editorial/sequences/%s/audio/%s_v001.wav'
-	             % (projectName, seqName, seqName))
-
-	if projectName=='solan2':
-		projectName = 'solan2_animatic3'
+	audio = Path('%s/editorial/sequences/%s/audio/%s_v001.wav'
+	             % (os.getenv('PROJECTDIR'), seqName, seqName))
 
 ##	if audio.exists(): # this is a fucking absurd place to do this
 ##		p.sequenceManager(addSequencerAudio=str(audio))
 
-	filePath = Path('N:/%s/footage/%s/anim/%s_anim.ma' %
-	                (projectName, seqName, seqName))
+	filePath = Path('%s/footage/%s/anim/%s_anim.ma' %
+	                (os.getenv('PROJECTDIR'), seqName, seqName))
 	print filePath
 	if filePath.exists():
 		p.confirmDialog(t='Error',

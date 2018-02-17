@@ -2,6 +2,8 @@ from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 import config as CONFIG
 import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.lib.debug
+import qshot.qt.qtwidgets as qtw
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -34,8 +36,6 @@ class ToolbarTop(QtGui.QToolBar):
 		self.addWidget(self.projectButton)
 
 		if 'qshot-dev' in __file__:
-			import qshot.lib.debug
-			import qshot.qt.qtwidgets as qtw
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			self.addWidget(self.reloadButton)
 

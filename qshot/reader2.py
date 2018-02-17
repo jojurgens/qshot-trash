@@ -119,7 +119,7 @@ if 1:
 		# OTHERS
 		else:
 			if entity_type not in ('Asset','Movie','Computer','User','Candidate'):
-				raise Exception('yeah okay') # just checkin'
+				raise qshot.DebugError('yeah okay') # just checkin'
 			for k in ['custom_search_filter', ]:
 				filters.pop(k, None)
 			if not filters and not projectname:

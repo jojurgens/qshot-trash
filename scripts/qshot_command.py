@@ -94,6 +94,9 @@ def main():
 		return
 	if len(sys.argv)==1:
 		arg = 'gui'
+	elif sys.argv[1] == 'snapshot':
+		snapshot()
+		return
 	else:
 		arg = sys.argv[1]
 

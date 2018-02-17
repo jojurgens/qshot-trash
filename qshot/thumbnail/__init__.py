@@ -1,5 +1,33 @@
 from config_thumbnail import *
 
+"""
+import os
+DEFAULT_THUMBNAILS = {
+    'maya_file': {'filmstrip': {},
+                  'thumbnail_date': '2016-04-26 17:12:24',
+                  'thumbnail_fit': '16:9',
+                  'thumbnail_origin': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_sizes': [(320, 180)],
+                  'thumbnail_source_date': '2016-04-26 17:12:19',
+                  'thumbnail_source_dimensions': (1679, 944),
+                  'thumbnail_source_filesize': 126.8,
+                  'default_thumbnail': True,
+                  'default_thumbnail_category': 'maya_file'},
+
+}
+DEFAULT_THUMBNAIL_FILES = dict((os.path.basename(x['thumbnail_path']), x) for x in DEFAULT_THUMBNAILS.values())
+
+
+##DEFAULT_THUMBNAIL_STRINGS = {
+##    'maya': ("{'thumbnail_sizes': [(320, 180)], 'thumbnail_origin': 'bofaa_boffa.png',"
+##             " 'thumbnail_source_date': '2016-04-26 17:12:19', 'default_thumbnail': True,"
+##             " 'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',"
+##             " 'thumbnail_source_filesize': 126.8, 'thumbnail_fit': '16:9',"
+##             " 'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',"
+##             " 'thumbnail_source_dimensions': (1679, 944), 'filmstrip': {}, 'thumbnail_date': '2016-04-26 17:12:24'}")
+"""
+
 # This is used while debugging batch convert jobs
 _ERRORS = {
     'filmstrip source missing': [],

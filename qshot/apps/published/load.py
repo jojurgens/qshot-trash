@@ -16,6 +16,7 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 def load_filelist(self, entities, loadWhat, filters):
 	"""Goddamn hack"""
+	LOG.info('')
 	filters = filters or {}
 	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
@@ -126,6 +127,7 @@ def load_filelist(self, entities, loadWhat, filters):
 	return files
 
 def load_custom_filelist(window):
+	LOG.info('')
 	import qshot.api.cache as cache
 	prj = cache.ProjectCache.get('qshot_test_project')
 	entities = [
@@ -164,8 +166,8 @@ def load_custom_filelist(window):
 def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 	if f.get('thumbnail'):
 		current_thumbnail = Path(f['thumbnail']['thumbnail_path'])
-		default_thumbnail = current_thumbnail.name in (Path(_DEFAULT_THUMBNAIL['thumbnail']['path']).name,
-		                                               Path(MISSING_FILES_THUMBNAIL['thumbnail']['path']).name)
+		default_thumbnail = current_thumbnail.name in (Path(_DEFAULT_THUMBNAIL['thumbnail_path']).name,
+		                                               Path(MISSING_FILES_THUMBNAIL['thumbnail_path']).name)
 	else:
 		current_thumbnail, default_thumbnail = None, True
 
@@ -179,7 +181,7 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 if 1:
 	import actions
 	def _onFileListClicked(self, view, selectedRowsData):
-		self._log.debug('')
+		LOG.debug('')
 		publishPage, panel = None, None
 
 		if self.panelVisible('publishEvents'):
@@ -196,34 +198,99 @@ if 1:
 				widget.setEnabled(False)
 			return
 
-		self.appx.set_context(**selectedRowsData[0]['context_data'])
+		sourceData = itemData[0]['sourcedata']
+		self.appx.set_context(**sourceData['context_data'])
 
-		actions._set_actions_enable(self, selectedRowsData[0])
+		actions._set_actions_enable(self, sourceData)
 
-		if selectedRowsData[0]['id'] is None \
-		   or isinstance(selectedRowsData[0]['id'], basestring):
-			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
-##			for k,v in self._toolBar._actions.items():
-##				v.setEnabled(k in enable)
-##				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
-			return
+##		if sourceData['id'] is None \
+##		   or isinstance(sourceData['id'], basestring):
+##			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
+####			for k,v in self._toolBar._actions.items():
+####				v.setEnabled(k in enable)
+####				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
+##			return
+####		else:
+####			for k,v in self._toolBar._actions.items():
+####				v.setEnabled(k != 'integrator_create_file')
+		if qshot.DEV:
+			loadSnapshotList(self, sourceData['full_path'], publishPage)
+		else:
+			loadSnapshotList(self, sourceData, publishPage)
+
+
+	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False):
+		# The old PublishEvents can only be found by looking for any that are
+		# linked to current ProjectFile - which won't work for snapshots that are
+		# made on files that have *not* been registered
+##		if sourceData['id']:
+##			projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
+##			# TODO: Which is faster? Joinedload or another query?
+##			##                                        joinedload=['publish_events'])
+##
+##			# The old PublishEvent can only be found by looking for any that are
+##			# linked to current ProjectFile
+##			publishevents1 = projectfile_db.publish_events
 ##		else:
-##			for k,v in self._toolBar._actions.items():
-##				v.setEnabled(k != 'integrator_create_file')
+##			publishevents1 = []
+		publishevents1 = []
+		dirpath_relative = None
+		path_full = None
 
-		# quickfix with SqlAlchemy
-		# projfile_id = projectfile.sourcedata['id']
-		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==selectedRowsData[0] ['id'])
+		# The new publish events/snapshots (QLoad 2.2) do not need to be
+		# connected to a ProjectFile, since that may not exist at the time the
+		# snapshot is created, or no one has bothered registering the file, or
+		# it's a none-standard file. So we'll just search by path as well. That
+		# will eventually get too slow, but we can live with that for now
+##		if not just_the_path:
+##			dirpath_relative = self.appx.context.dirpath_relative
 
-		# Get ALL the PublishEvents on given file. This is completely stupid,
-		# since normally we only want the LATEST event, but fuckit
-		publishevents = projectfile_db.publish_events
+		# Ugly bugly - we're supporting two ways of loading here
+##		if qshot.DEV or just_the_path:
+##			filepath = sourceData
+##			from qshot import context
+##			context_from_path = context.context_from_path(filepath)
+##			if context_from_path:
+##				if just_the_path:
+##					dirpath_relative = context_from_path.dirpath_relative
+##				else:
+##					assert context_from_path.dirpath_relative==dirpath_relative
+##				LOG.info('loadSnapshotList - dirpath_relative: "%s"' % dirpath_relative)
+##				publishevents2 = m.PublishEvent.find(m.PublishEvent.path_base==dirpath_relative)
+##			else:
+##				if just_the_path:
+##					path_full = filepath
+##				else:
+##					path_full = sourceData['path_full']
+##				LOG.info('loadSnapshotList - path_full: "%s"' % path_full)
+##				path_full = Path(path_full).fslash
+##				if path_full.isfile():
+##					path_full = path_full.parent
+##				publishevents2 = m.PublishEvent.find(
+##				    m.PublishEvent.path_full.like('%s%%' % path_full))
+		if isinstance(sourceData, basestring):
+			path_full = sourceData
+		else:
+			path_full = sourceData['path_full']
+
+		path_full = Path(path_full).fslash
+		if path_full.isfile():
+			path_full = path_full.parent
+		LOG.info('loadSnapshotList - path_full: "%s"' % path_full)
+
+		publishevents2 = m.PublishEvent.find(
+	        m.PublishEvent.path_full.like('%s%%' % path_full))
+
+		#LOG.info('loadSnapshotList - dirpath_relative: "%s"' % dirpath_relative)
+		#publishevents2 = m.PublishEvent.find(m.PublishEvent.path_base==dirpath_relative)
+		publishevents = publishevents1 + publishevents2
 
 		# infinite recurse on extract() - fuck it
 		publishevents = [x.__dict__.copy() for x in publishevents]
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
-
+			if not qshot.DEV:
+				x['PROJECTFILE_WHORE_HACK'] = sourceData
 		#-----------------------------------------------------------------------
 		""" HACKY CODE ALERT - PublishEvents sorting"""
 		# `code` column is replaced with a number counting from newest record and down
@@ -234,21 +301,25 @@ if 1:
 		files2 = []
 		for i, d in enumerate(dates):
 			x = shatapp[d]
+			#x['SORT_FIELD'] = str(d)
 			x['_CODE'] = x['code']
-			x['code'] = i
+			x['code'] = '%05d' % i
 			files2.append(x)
 		files2.reverse()
 		#publishevents =
 		#-----------------------------------------------------------------------
 
 		if publishPage:
+			#pybranch publishPage.GRID._afterLoad(files2, emit_selection_changed=True,		
+			#                            caller='FileStructure Page.load')
 			publishPage.GRID.LOADER.fillGrid(files2,
 			                                 emit_selection_changed=True,
 			                                 caller='FileStructure Page.load')
+		return files2
 
 
 	def load_assetlist(self, projectname):
-		self._log.info("AssetTocWidget.load('%s')" % projectname)
+		LOG.info("AssetTocWidget.load('%s')" % projectname)
 
 		# hackety hock - we set task/asset id on each item, then we'll use
 		# these two dicts to get hold of actual entity data
@@ -309,6 +380,7 @@ if 1:
 		return assets
 
 def load_seqlist(projectname, widget, self):
+	LOG.info('')
 	from qshot.api import find
 	shots = find('Shot', [['status','is_not','omt'],
 	                      ['projectname','is',projectname]])
@@ -353,6 +425,7 @@ def load_seqlist(projectname, widget, self):
 
 USE_CACHE = None
 def fetch_assets_tasks(projectname):
+	LOG.info('')
 	# caching assets, used when developing gui
 	if USE_CACHE:
 		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)

@@ -307,10 +307,14 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
 
-	# goddamn fps hack, oh my
-	fps = 25 if ('olsenbanden'  in entity['projectname']
-	            or 'kongsberg' in entity['projectname']
-	            or 'knerten4'  in entity['projectname']) else 24
+	# Frames per second hack, oh my
+	try:	
+		fps = entity['project']['fps']
+	except:
+		fps = 25 if ('olsenbanden'  in entity['projectname']
+			        or 'kongsberg' in entity['projectname']
+			        or 'knerten4'  in entity['projectname']) \
+		    else qshot.constants.FPS_DEFAULT
 
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
@@ -423,11 +427,16 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 ##	activity.add_to_session()
 ##	activity.commit()
 
-
 def main(project, steps, seqs=None, shots=None,
-         create_new=True, update_changed=True, overwrite_unchanged=True,
+         create_new=True, update_changed=True, overwrite_unchanged=False,
          output_dir = '',
          batch=BATCH, qube=QUBE):
+	if isinstance(shots, basestring):
+		shots = shots.split(',')
+	if isinstance(steps, basestring):
+		steps = steps.split(',')
+	if seqs=='x':
+		seqs = None
 	if project=='odd':
 		for i,step in enumerate(steps):
 			if step=='light':
@@ -457,6 +466,8 @@ ex.main(project = '{project}',
 
 
 # odd  layout  x  x  True  True  False
+# {'project': u'pode', 'overwrite_unchanged': True, 'steps': ['layout', 'cache_anim'], 'output_dir': '', 'shots': [u'q001.0_s001.0', u'q001.0_s002.0', u'q001.0_s003.0', u'q001.0_s007.0', u'q003.0_s001.0', u'q003.0_s002.0', u'q003.0_s003.0', u'q003.0_s004.0', u'q003.0_s005.0', u'q003.0_s006.0', u'q003.0_s007.0'], 'seqs': None, 'update_changed': True, 'create_new': True} 
+# --project hakkebakke --steps  shoot,comp,denoise,cleanup,vfx,animatic  --seqs x  --shots q008.7_s042.0,q008.7_s043.0,q008.7_s044.0 --overwrite_unchanged True
 if __name__=='__main__':
 	print '-'*80
 	print sys.argv[0]
@@ -469,6 +480,15 @@ if __name__=='__main__':
 		SEQNAMES = []
 		SHOTNAMES = []
 		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
+		
+	elif sys.argv[1].startswith('--'):
+		try:
+			import fire
+		except:
+			sys.path.append(r'C:\qvisten_pipeline\python')
+			import fire
+		fire.Fire(main)
+		
 	else:
 		print '\n"%s"' % sys.argv[1]
 		# when am i going to learn argparse?

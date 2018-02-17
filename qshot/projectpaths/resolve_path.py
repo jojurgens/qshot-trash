@@ -11,6 +11,9 @@ import os
 import warnings
 from qshot import Path
 
+class ResolveError(Exception):
+	pass
+
 class ResolvePathError(Exception):
 	pass
 
@@ -50,7 +53,7 @@ def resolve_path(what, path=''):
 	elif what == 'shot':
 		return shot(path)
 	else:
-		raise ResolvePathError(what)
+		raise ResolveError(what)
 
 ##def split_path(what, path):
 ##	what = what.lower()
@@ -63,7 +66,7 @@ def resolve_path(what, path=''):
 ##	elif what == 'sequence':
 ##		return split_sequence(path)
 ##	else:
-##		raise ResolvePathError(what)
+##		raise ResolveError(what)
 ##
 ##def chop_path(what, path):
 ##	what = what.lower()
@@ -76,7 +79,7 @@ def resolve_path(what, path=''):
 ##	elif what == 'sequence':
 ##		return chop_sequence(path)
 ##	else:
-##		raise ResolvePathError(what)
+##		raise ResolveError(what)
 
 
 ##def _api(entity_type, code_or_id, project=None):
@@ -99,7 +102,6 @@ def _normpath(path):
 		path = path[:-1]
 	return path
 
-
 def expand_basepath(project_root, base, entity_root=''):
 	# todo: Fix on Linux, and with UNC paths
 	project_root = _normpath(project_root)
@@ -113,15 +115,6 @@ def expand_basepath(project_root, base, entity_root=''):
 	if project_root and base:
 		return project_root + '/' + base
 	return base
-
-if __name__=='__main__':
-	assert 'c:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar')
-	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar')
-	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar', 'k:/prj')
-	assert 'k:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar', 'k:/prj')
-	assert 'foo/bar' == expand_basepath('', 'foo/bar')
-
-
 
 def project(path, projectdir=''):
 	"""Extracts the projectname from a path. Note that this will maintain the
@@ -161,13 +154,12 @@ def project(path, projectdir=''):
 		return 'solan3'
 
 	if ':/' not in path:
-		raise ResolvePathError('Windows drive letter paths only')
+		raise ResolveError('Windows drive letter paths only')
 	if ':/qvisten/' in path.lower():
 		projectname = path.split('/')[2]
 	else:
 		projectname = path.split('/')[1]
 	return projectname
-
 
 if __name__=='__main__':
 	# how the hell to do this without db or folder lookup for none-standard paths
@@ -176,7 +168,6 @@ if __name__=='__main__':
 	print project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma')
 	#os.environ['PROJECTDIR'] = 'S:/pipeline/test_projects/qshot_test_project'
 	#print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
-
 
 def split_project(path, projectdir=''):
 	"""Splits the path after the project root folder. ::
@@ -197,13 +188,12 @@ def split_project(path, projectdir=''):
 	# That might not work well on Linux
 	if projectdir and projectdir.lower() not in path.lower():
 		if ':' in path:
-			raise ResolvePathError("Could not separate project root '%s' from path '%s'" % (projectdir, path))
+			raise ResolveError("Could not separate project root '%s' from path '%s'" % (projectdir, path))
 		# most likely this is a relative path already
 		return ['', path]
 	projectname = project(path, projectdir)
 	splat = path.partition(projectname)
 	return [Path(splat[0] + splat[1]),  splat[2][1:]]
-
 
 def split_asset_root(path):
 	"""Returns the remainder of the path after the asset root folder. ::
@@ -218,27 +208,29 @@ def split_asset_root(path):
 	elif pathx[1].lower().startswith('assets/'):
 		return [Path(pathx[0], 'assets'), pathx[1][7:]]
 	else:
-		raise ResolvePathError("Could not extract asset root folder from path '%s'" % path)
+		raise ResolveError("Could not extract asset root folder from path '%s'" % path)
 
 	return pathx
-
 
 def asset_type(path):
 	xpath = split_asset_root(path)[1].split('/')
 	if not xpath:
-		raise ResolvePathError("Could not extract asset type from path '%s'" % path)
+		raise ResolveError("Could not extract asset type from path '%s'" % path)
 	return xpath[0]
-
 
 def asset(path):
 	"""Extracts the asset name from a path."""
 	xpath = split_asset_root(path)[1].split('/')
 	if len(xpath) < 2:
-		raise ResolvePathError("Could not extract asset name from path '%s'" % path)
+		raise ResolveError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
-if __name__=='__main__':
-	assert asset('C:/myProject/asset/char/bobby/') == 'bobby'
 
+def is_asset(path):
+	try:
+		asset(path)
+		return True
+	except ResolveError:
+		return False
 
 def split_footage(path):
 	"""Returns the remainder of the path after the footage root folder.::
@@ -249,27 +241,46 @@ def split_footage(path):
 	"""
 	pathx = split_project(path)
 	if not pathx[1].lower().startswith('footage/'):
-		raise ResolvePathError("Failed to split on footage folder in path '%s'" % path)
+		raise ResolveError("Failed to split on footage folder in path '%s'" % path)
 	return [pathx[0] / pathx[1][:7], pathx[1][8:]]
 ##	return '/'.join(pathx.split('/')[1:])
-
 
 def split_sequence(path):
 	# project/footage/seq
 	pathx = split_footage(path)
 	if not pathx[1].startswith('q'):
-		raise ResolvePathError(path)
+		raise ResolveError(path)
 	split_seq = pathx[1].split('/')
 	return [pathx[0] / split_seq[0], '/'.join(split_seq[1:])]
-
 
 def sequence(path):
 	# project/footage/seq
 	pathx = split_footage(path)[1]
 	if not pathx.startswith('q'):
-		raise ResolvePathError("Assumed sequence name does not start with 'q'")
+		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
 
+def is_sequence(path):
+	try:
+		shot(path)
+		return False
+	except ResolveError:
+		try:
+			sequence(path)
+			return True
+		except ResolveError:
+			return False
+	raise ResolveError('shouldnt have made it this far!')
+
+def scene(path):
+	"""Get the scene name from a file name. Given path must be an scene file"""
+	import qshot.config_tasks as config_tasks
+	steps = config_tasks.get_steps3('Shot', '', False)
+	steps = [st['code'] for st in steps]
+	name = Path(path).stem
+	for step in steps:
+		name = name.replace('_'+step, '')
+	return name
 
 def shot(path):
 	"""Extracts the shot name from a path.
@@ -284,19 +295,26 @@ def shot(path):
 	   >>> shot('N:/prj/footage/q001_s001')
 	   Traceback (most recent call last):
 		 ...
-	   qshot.ResolvePathError: N:/prj/footage/q001_s001
+	   qshot.ResolveError: N:/prj/footage/q001_s001
 	"""
 	pathx = split_sequence(path)[1]
 	if not pathx or pathx=='shots':
-		raise ResolvePathError(path)
+		raise ResolveError(path)
 	if pathx.startswith('shots/'):
 		shotname = pathx.split('/')[1]
 	else:
 		shotname = pathx.split('/')[0]
 
 	if not shotname.startswith(('q','s')):
-		raise ResolvePathError("Assumed shot name does not start with 'q' or 's'")
+		raise ResolveError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
+
+def is_shot(path):
+	try:
+		shot(path)
+		return True
+	except ResolveError:
+		return False
 
 # lazy bastards who can't be bothered to type [1]
 def chop_project(path, projectdir=''):

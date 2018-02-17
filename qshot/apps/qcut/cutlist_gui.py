@@ -37,7 +37,7 @@ _LOGNAME = get_logname(__file__)
 
 NAME = '%s %s' % (_init.__name__, qshot.__version__)
 MAYA = 'maya' in sys.executable
-
+PROJECT_CODE = os.getenv('PROJECT_CODE')
 class ProjectShit(object):
 	_log = register_logger(_LOGNAME+'.ProjectShit')
 
@@ -138,8 +138,8 @@ class CutListController(object):
 		self._log.info("CutListController.loadXml('%s')" % filename)
 
 		self.setCursor(self.window, True)
-		if self.appOld:
-			self.appOld.processEvents()
+		#if self.appOld:
+		#	self.appOld.processEvents()
 
 		#def _doLoad(filename):
 		if not filename:
@@ -216,11 +216,13 @@ class CutListController(object):
 		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
 				                                    dbc.mysql_port, dbc.mysql_user)
 
+		# fixme: This fails if scene hasnt been saved, for eample if rescreating
+		# it and scene with same name already exists on disk
 		seq = p.sceneName().name
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
 		seq = seq[:6]
 		reload(setup_maya_scene_01)
-		setup = setup_maya_scene_01.SetupScene('kutoppen',seq)
+		setup = setup_maya_scene_01.SetupScene(PROJECT_CODE, seq)
 		setup.import_shot_audio(audio_version=1, delete_audio=True)
 		setup.add_qshot_info()
 
@@ -238,7 +240,7 @@ class CutListController(object):
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
 		seq = seq[:6]
 		reload(setup_maya_scene_01)
-		setup = setup_maya_scene_01.SetupScene('kutoppen',seq)
+		setup = setup_maya_scene_01.SetupScene(PROJECT_CODE,seq)
 
 		setup.add_qshot_info()
 		setup.save_activity()
@@ -292,7 +294,6 @@ class CutListController(object):
 
 	def getXmlStartDir(self):
 		'''Returns path to start browsing for xml files. todo todo'''
-		#return 'N:/%s/edit/xml' % CONFIG.default_projects[0]
 		xmldir = CONFIG.xml_dir
 		self._log.info(xmldir)
 		return xmldir
@@ -423,7 +424,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 		self.readOnly = readOnly
 		self.CUTLIST = None
-		self.PROJECT = project or {'code': 'kutoppen'}
+		self.PROJECT = project or {'code': PROJECT_CODE}
 		self.xmlFile = xmlFile
 		self.errors = errors
 		self.progressBar = None
@@ -433,6 +434,14 @@ class CutListGui(treeview.TreeGui, CutListController):
 ##		columnOrder = self.getColumnOrder(columnOrder)
 ##		columnHide = columnHide or self._columnHide # blahrrgh, need to translate this as well
 
+
+		# Call init on controller explicitely. Note: This sets projectShit, at least for now
+		CutListController.__init__(self)
+
+		self.appOld = application.QcutApp()
+		self.appx = qshot.core.connect_to_app2(self, self.appOld, 'CutListGui')
+
+		# Call parent class TreeGui which then q_mainWindow constructor
 		# args that will be passed to TreeView gui base
 		winArgs = dict(parent = parent,
 				       data = self.data,
@@ -443,15 +452,9 @@ class CutListGui(treeview.TreeGui, CutListController):
 				       addRemoveRows = False,
 				       width = 1000,
 				       height=600,
-				       class_displaydata = displaydata.DisplayData
+				       class_displaydata = displaydata.DisplayData,
+		               app = self.appOld,
 				       )
-
-		# Call init on controller explicitely. Note: This sets projectShit, at least for now
-		CutListController.__init__(self)
-
-		self.appOld = application.QcutApp()
-		self.appx = qshot.core.connect_to_app2(self, self.appOld, 'CutListGui')
-		# Call parent class TreeGui which then q_mainWindow constructor
 		super(CutListGui, self).__init__(**winArgs)
 		self.appOld._after_build(self)
 
@@ -685,7 +688,19 @@ class CutListGui(treeview.TreeGui, CutListController):
 		return self.textWindow('Cuts', data)
 
 
-def main(projectname='kutoppen', demo=0, fps=24, **kwargs):
+def main(projectname=PROJECT_CODE, demo=0,
+         fps=int(os.getenv('FPS', 24)), **kwargs):
+	mayaFrameRates = {15 : "game",
+                      24 : "film",
+                      25 : "pal",
+                      30 : "ntsc",
+                      48 : "show",
+                      50 : "palf",
+                      60 : "ntscf" }
+	if MAYA:
+		import maya.cmds as m
+		m.currentUnit(time=mayaFrameRates[fps])
+
 	return CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 

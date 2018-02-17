@@ -1,7 +1,7 @@
 import os, sys, socket
 
-__version__ = '3.0-beta30'
-__detailed_version__ = '3.0-beta30'
+__version__ = '3.0-beta31'
+__detailed_version__ = '3.0-beta31'
 __doc_version__ = '3.0-beta17x'
 __release_date__ = '2063-04-05'
 __previous_version__ = '3.0'
@@ -14,7 +14,6 @@ __version_string__ = __version__
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
 __id__ = ['qshot', '3.0']
-##__id_previous__ = ['qshot', __previous_version__]
 
 if not any([x in sys.executable.lower() for x in ('python','wing')]):
 	__id__ = ['qshot-'+sys.executable.lower(), '3.0']
@@ -25,12 +24,12 @@ if 'qshot-dev' in __file__.lower():
 
 # =============================================================================
 
+LOGGING = False
 LOG_TO_FILE = False
 if len(sys.argv) > 1 and sys.argv[1] == 'log'\
    or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
 	LOG_TO_FILE = True
 
-LOGGING = LOG_TO_FILE or 'logging' in sys.argv # or qshot.USERNAME in ('jo','joju')
 """Enable logging over Tcp/Ip"""
 
 # ------------------------------------------------------------------------------
@@ -134,14 +133,14 @@ class DatabaseConfig:
 
 			mysql_test_database = False
 			# Jo's home machine
-			if os.getenv('USERDOMAIN', '').lower() == 'joju': # joju at home
-				# apache: 81/a
-				self._mysql_hostname = 'localhost'
-				self._mysql_user = 'root'
-				self._mysql_password = 'a'
-				self._mysql_port = 3306
-				self._mysql_test_database = True
-				self._TEST_DB = True
+			if os.getenv('USERDOMAIN', '') == 'JOJU': # joju at home
+					# apache: 81/a
+					self._mysql_hostname = 'localhost'
+					self._mysql_user = 'root'
+					self._mysql_password = 'a'
+					self._mysql_port = 3306
+					self._mysql_test_database = True
+					self._TEST_DB = True
 
 			elif self._TEST_DB:
 				# Jo's Qvisten machine
@@ -259,19 +258,36 @@ def _init_qt(get_qt_modules=False):
 	"""
 	global QT_VERSION
 	tm = time.time()
+	global QT_VERSION
 	if QT_VERSION=='PyQt4':
 		try:
-			import sip
-			sip.setapi('QDate', 2)
-			sip.setapi('QDateTime', 2)
-			sip.setapi('QString', 2)
-			sip.setapi('QTextStream', 2)
-			sip.setapi('QTime', 2)
-			sip.setapi('QUrl', 2)
-			sip.setapi('QVariant', 2)
+			import PyQt4
+			try:
+				import sip
+				sip.setapi(u'QDate', 2)
+				sip.setapi(u'QDateTime', 2)
+				sip.setapi(u'QString', 2)
+				sip.setapi(u'QTextStream', 2)
+				sip.setapi(u'QTime', 2)
+				sip.setapi(u'QUrl', 2)
+				sip.setapi(u'QVariant', 2)
+			except:
+				# Let's just asume this has already been done; it will fail soon enough otherwise
+				pass
 		except:
-			# Let's just asume this has already been done; it will fail soon enough otherwise
-			pass
+			try:
+				import PyQt5
+				QT_VERSION = 'PyQt5'
+			except:
+				try:
+					import PySide2
+					QT_VERSION = 'PySide2'
+				except:
+					import PySide
+					QT_VERSION = 'PySide'
+
+	tm = time.time()
+	if QT_VERSION=='PyQt4':
 
 		try:
 			from PyQt4 import QtCore, QtGui
@@ -309,7 +325,7 @@ def _init_qt(get_qt_modules=False):
 
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
-		QtGui.QApplication = QtWidgets.QtGui
+		QtGui.QApplication = QtWidgets.QApplication
 
 	else:
 		from PySide import QtCore, QtGui

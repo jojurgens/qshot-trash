@@ -76,12 +76,15 @@ class MainWindow(QtGui.QMainWindow):
 		from qshot.qt.launch import launch
 		return launch(self, *args, **kwargs)
 
-	def show(self):
-		'''Kill the splashScreen and show window.'''
+	def show(self, force=True):
+		'''Kill the splashScreen and show window. If `force` (default), also
+		calls `raise_() and `showNormal()` on the window.'''
 		#if hasattr(self, 'splashScreen')  and self.splashScreen:
 		#	self.splashScreen.finish(self)
 
 		if self.isVisible():
+			self.showNormal()
+			self.raise_()
 			return
 
 		self.setupUi_after()

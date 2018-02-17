@@ -768,14 +768,19 @@ def assert_raises(exception, function, *args, **kw):
         # AssertionError: Expected RuntimeError; got TypeError
     """
 	error_message = kw.pop('error_message', '')
-	error_message_match = kw.pop('error_message_match', '')
+	if 'error_message_match' in error_message:
+		raise DeprecationWarning('error_message_match - use error_message with `*`')
+	error_message_match = error_message if '*' in error_message else ''
+		
 	def assert_message(err):
-		if error_message and err.args[0] != error_message:
-			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
-						         % (err.args[0], error_message))
-		if error_message_match and not fnmatch(err.args[0], error_message_match):
-			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
-						         % (err.args[0], error_message_match))
+		if error_message_match:
+			if not fnmatch(err.args[0], error_message_match):
+				raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
+					                 % (err.args[0], error_message_match))
+		elif error_message:
+			if err.args[0] != error_message:
+				raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
+					                 % (err.args[0], error_message))
 
 	if isinstance(exception, basestring):
 		# We may pass the name of the exception we want, as isinstance may not
@@ -844,8 +849,10 @@ def subprocess(cmd, shell=False, communicate=False):
 	"""
 	Helper function to call ``subprocess``, with the proper arguments set to
 	avoid having a command window pop up when called from inside Maya or
-	similar. If ``communicate`` is True, returns the process instance, stdin
-	and stdout. Otheriwse, returns only the process."""
+	similar. 
+
+	If ``communicate`` is True, waits until process is done and returns the
+	process instance, stdin and stdout. Otherwise, returns the process immediately."""
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=shell,
 	                           stdin = subprocess.PIPE,

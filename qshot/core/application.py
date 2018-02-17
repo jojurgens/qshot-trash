@@ -18,6 +18,7 @@ from support import ErrorLogger, Debug
 SCHEME = 'dark'
 PLASTIQUE = True
 # ------------------------------------------------------------------------------
+		##if 'pythonw' in sys.executable:
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -1141,7 +1142,6 @@ def get_app_from_parent(widget):
 			raise RuntimeError('APP')
 
 
-
 def connect_to_app(name, widget, app, mega=None):
 	if not app:
 		import qshot
@@ -1159,11 +1159,12 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 		raise TypeError('app is None')
 
 	# this doesnt work properly with restarting:
-	if not isinstance(app, Application) and 'PublishApp' not in str(app):
+	if not isinstance(app, Application) \
+	   and not any([x in str(app) for x in ('PublishApp','QcutApp')]):
 		raise TypeError('app')
 
 	if not name:
-		name = str(widget).split(' ')[0]
+		name = str(widget).split(' ')[0][1:]
 	app.register_widget(name, widget, persistent)
 	return app
 
@@ -1215,8 +1216,18 @@ def restart_app(current):
 
 	return appi
 
+def app_factory(id, window, appplication_class=Application):
+	fuckApp = appplication_class(parent_widget=window,
+	                             id=ConfigTestWindow.__id__)
+	import qshot.gui.main_config as main_config
+	conf = main_config.GuiConfig(None, fuckApp)
+	if window:
+		qshot.core.connect_to_app2(window, fuckApp, name)
+		fuckApp.window = window
+	return fuckApp
 
 def _init_class(name, app, **kwargs):
+# trying out a few things - factory and such
 	if name not in app._classes:
 		if name.capitalize() not in  globals() and name=='registry':
 			cls = app._classes[name] = AppRegistry
@@ -1227,6 +1238,8 @@ def _init_class(name, app, **kwargs):
 	else:
 		cls = app._classes[name]
 	return cls(app, **kwargs)
+##			cls.__id__ = id
+##		return object.__new__(cls)
 
 ##if __name__=='__main__':
 ##	context = Context(['Project', u'elias', 1001],

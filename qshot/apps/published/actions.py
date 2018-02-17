@@ -24,6 +24,8 @@ import publish_scratch
 
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
+if MAYA:
+	import pymel.all as p
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
@@ -117,6 +119,14 @@ _ACTIONS = {
                                  'tooltip': _tooltip('integrator_save_snapshot',
                                                     'Save a snapshot of currently open file')},
 
+    'integrator_save_as': {'label': 'Save As',
+                           #'menulabel':'Save Snapshot',
+                           'icon': qicons.actions.save_blue,
+                           'shortcut': 'Ctrl+S',
+                           'tooltip': _tooltip('integrator_save_as',
+                                              ('Save the currently open file as selected file.\n'
+                                               'If a file already exists in that location, it will be overwritten'))},
+
     'integrator_publish': {'label': 'Publish',
                            'icon': qicons.qshot.qpublish16,
                            'shortcut': 'Ctrl+P',
@@ -159,7 +169,7 @@ class CommandManager(QtCore.QObject):
 		self._open_file          = OpenCommand(operation='integrator_open_file', **args)
 		self._create_file        = CreateCommand(operation='integrator_create_file', **args)
 		self._save_snapshot      = SnapShotCommand(operation='integrator_create_file', **args)
-		self._save_as            = SaveAsCommand(operation='NOT IMPLEMENTED', **args)
+		self._save_as            = SaveAsCommand(operation='integrator_save_as', **args)
 		self._register_file      = RegisterCommand(operation='', **args)
 		self._launch_file        = LaunchFile(operation='integrator_launch_file', **args)
 		self._import_file        = ImportCommand(operation='integrator_import_file', **args)
@@ -209,13 +219,34 @@ class CommandManager(QtCore.QObject):
 			command = self._commands[operation]
 			result = command.execute(filepath, context)
 
+		# This is a bit clunky... After executing the command, we *may* want to
+		# do additional stuff - such as registering something in the db.
+		# Currently, all commands are executed in the main thread, but in the
+		# future, some things may be handled by QThreads. So we need som kind'a
+		# sensible callback system. Just hack it for now...
+		if operation=='integrator_save_as':
+			sourcepath = 'PYTHON BOOBS'
+			if MAYA:
+				sourcepath = p.sceneName()
+
+			# Fixme: Should have a better, standardised way of telling if a file
+			# has been registered
+			workfile = qshot.api.resolve('ProjectFile', filepath,
+			                             project=context.project,
+			                             errors='ignore')
+			if workfile:
+				# TODO: offer saving snapshot at this point
+				pass
+			else:
+				self.register_file(filepath, context, 'register_existing_file',
+			               show_thumbnail_dialog=True,
+			               message='Save as of %s' % sourcepath)
+
 		# todo: Command should have signal that is connected to
 		# CommandManager.something_happened.emit; dont use result from execute method
 		#if result is False:
-		joju_hack = (qshot.USERNAME in ('jo','joju')\
-		             and operation=='integrator_open_file')
 		if result:
-			if joju_hack:
+			if qshot.DEV and not MAYA and operation=='integrator_open_file':
 				# CURRENT_FILE is a hack used while debugging, to pretend that
 				# selected file is loaded in Maya
 				import __main__
@@ -223,15 +254,8 @@ class CommandManager(QtCore.QObject):
 			self.something_happened.emit(operation, {'filepath':filepath,
 			                                         'context':context,
 			                                         'command': command})
-
-			return
-		elif result is False:
-			return
-##			self.something_happened.emit(operation, {'filepath':filepath,
-##						                             'context':context,
-##						                             'command': command})
-		else:
-			raise ValueError('%s excute method returned None' % self._commands[operation])
+		elif result is None:
+			raise ValueError('%s execute method returned None' % self._commands[operation])
 
 
 	def integrator_open_file(self, filepath, context):
@@ -264,10 +288,11 @@ class CommandManager(QtCore.QObject):
 		self.register_file(filepath, context, 'register_default_file')
 
 
-	def register_file(self, filepath, context, operation='register_default_file'):
+	def register_file(self, filepath, context, operation='register_default_file',
+	                  show_thumbnail_dialog=True, message=''):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
-		return command.execute(filepath, context, operation)
+		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
 
 	# --------------------------------------------------------------------------
 	# Just testing the following to see how it looks - not in use yet.
@@ -446,17 +471,23 @@ class _SnapShot_Register_base(Command):
 		self._manager.something_happened.emit('log', args)
 
 
-	def execute(self, filepath, context, operation=''):
+	def execute(self, filepath, context, operation='',
+	            show_thumbnail_dialog=True, message=''):
 		self.__log.info('op=%s %s %s' % (operation, filepath, context))
+		assert show_thumbnail_dialog is None or isinstance(show_thumbnail_dialog, bool)
+		assert message is None or isinstance(message, basestring)
 		self.filepath = filepath
 		self.context = context
 
 		if operation == 'register_default_file':
-			return self._do_it('', '')
-		elif MAYA and Path(p.sceneName()).equal(filepath):
-			self._show_thumbnail_dialog()
+			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
+			return self._do_it(message or 'Register existing file', '')
+		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+			if not message and operation=='register_existing_file':
+				message = 'Registered existing file'
+			self._show_thumbnail_dialog(message)
 		else:
-			self._do_it('', '')
+			self._do_it(message, '')
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
@@ -468,7 +499,7 @@ class _SnapShot_Register_base(Command):
 
 	SCREENGRAB = False
 
-	def _show_thumbnail_dialog(self):
+	def _show_thumbnail_dialog(self, message=''):
 		self.__log.debug('')
 ##		if not MAYA:
 ##			self._do_it('', '')
@@ -488,12 +519,12 @@ class _SnapShot_Register_base(Command):
 				self.appx.registry.things['screenGrabDialog'] = []
 
 			if not self.appx.registry.things['screenGrabDialog']:
-				import snapshot_widget
+				import qshot.apps.snapshot.snapshot_widget as snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,
 					                                     hideParent=True,
 					                                     windowTitle=self._screengrabWindowTitle,
-					                                     message='')
+					                                     message=message)
 				dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
 				dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 				#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
@@ -584,12 +615,15 @@ class RegisterCommand(_SnapShot_Register_base):
 	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
 	_screengrabWindowTitle = 'Register File'
 
-	def execute(self, filepath, context, operation):
+	def execute(self, filepath, context, operation,
+	            show_thumbnail_dialog=True,
+	            message=''):
 		self.__log.info('%s %s %s' % (operation, filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
-		return super(RegisterCommand, self).execute(filepath, context, operation)
+		return _SnapShot_Register_base.execute(self, filepath, context, operation,
+		                                       show_thumbnail_dialog, message) # super
 
 
 	def _do_it(self, message, thumbnail_path, *x):
@@ -766,12 +800,21 @@ class SnapShotCommand(_SnapShot_Register_base):
 	                                           'filepath': self.snapshot_compressed})
 
 
-class SaveAsCommand(_SnapShot_Register_base):
+class SaveAsCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.SaveAsCommand')
-	_screengrabWindowTitle = 'Save As'
 
-	def _do_it(self, message, thumbnail_path, save_file):
-		self.appx.gui.show_info('Not implemented', 'Save As')
+	def execute(self, filepath, context):
+		filepath = Path(filepath)
+		message = "Do you want to save the currently open file as '%s'?" % filepath.name
+		if filepath.exists():
+			message += '\nThe file that currently exists in this location will be overwritten.'
+		else:
+			message += '\nNo file currently exists in this location.'
+
+		if self.appx.gui.show_question(message, "Save As"):
+			self._integrator.execute(self._operation, filepath, context)
+			return True
+		return False
 
 
 class ImportCommand(Command):
@@ -857,6 +900,9 @@ def enabled_actions(projectfile, context):
 		                    'integrator_open_file',
 		                    'integrator_save_as'])
 			enabled.append('integrator_create_file')
+
+	if  qshot.DEV or (MAYA and p.sceneName() != context.filepath):
+		enabled.append('integrator_save_as')
 
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']

@@ -26,15 +26,18 @@ import collections
 import os
 import sys
 
-try:
-    import _py27_win32._scandir as _scandir
-except ImportError as err:
-    print err
+if 'maya' in sys.executable.lower():
+    _scandir = None
+else:
     try:
-        import _py27_win64._scandir as _scandir
+        import _py27_win32._scandir as _scandir
     except ImportError as err:
-        print err
-        _scandir = None
+        print 'scandir:',repr(err)
+        try:
+            import _py27_win64._scandir as _scandir
+        except ImportError as err:
+            print 'scandir:',repr(err)
+            _scandir = None
 
 try:
     import ctypes
