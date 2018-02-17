@@ -591,7 +591,7 @@ class StepCombo(QtGui.QComboBox):
 		self.__debug('')
 		self.page_type = page_type
 
-		self.setStyleSheet(CONFIG.look('stylesheets')['noChromeCombo'])
+		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(78)

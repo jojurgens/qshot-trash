@@ -44,7 +44,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Help',
 				       lambda: self.setPage('Help', None))
 
-		self.setStyleSheet(CONFIG.look('stylesheets')['header_menu'])
+		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 	def setPage(self, pageType, project, newStyleCustomPage2017=False):
 		# Yeah, I know. Use signals for this
