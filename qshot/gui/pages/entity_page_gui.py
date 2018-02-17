@@ -176,6 +176,10 @@ class EntityPage_Gui(object):
 		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
 		rightSplitter.addWidget(self.sidePanel)
 		self.page_layout.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+
+		self.sidePanel.signal_subTabs_lazyWidgetBuilt.connect(
+	        lambda *x: self.page.subTabBuilt2018(*x))
+
 		return self.sidePanel
 
 
