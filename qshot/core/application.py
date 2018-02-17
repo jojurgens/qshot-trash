@@ -73,8 +73,9 @@ class Application(object):
 	             overrides = None,
 	             application_name='',
 	             application_id='',
-	             app_id_2018 = None):
+	             app_id_2018 = None,):
 		super(Application, self).__init__()
+		self._parent_app = parent_app
 
 		loc = locals().copy()
 		import qshot._compat.app_compat as app_compat
@@ -99,7 +100,6 @@ class Application(object):
 		##                        '_styled_widgets', 'window', 'project',
 		##                        '_connected_widgets']
 
-		self._parent_app = parent_app
 		if parent_app:
 			self._parent_app.__dict__.setdefault('_child_apps', [])
 			self._parent_app._child_apps.append(self)

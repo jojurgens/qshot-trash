@@ -26,7 +26,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.DICT = self.__dict__
 		self.notePanel = parent
 		self.setObjectName(parent.objectName()+'/NewNoteBox')
-		self.NoteApp = qshot.connect_to_app(self.objectName(), self, noteApp18)
+		self.NoteApp = qshot.connect_app2018(self, noteApp18)
 		self._disableReset = False
 		self.oldTitleEdit = oldTitleEdit
 		self.oldContentWidget = oldContentWidget

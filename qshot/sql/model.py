@@ -224,8 +224,8 @@ class User(_b.EntityBase, DeclarativeBase,
 	location      = sq.Column(sq.String(64))
 	phone         = sq.Column(sq.String(16))
 	long_gone     = sq.Column(sq.Boolean, default=0)
-	_read_notes     = sq.Column(sq.String(6666))
-
+	_read_notes   = sq.Column(sq.String(6666))
+	settings      = sq.Column(sq.PickleType)
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):

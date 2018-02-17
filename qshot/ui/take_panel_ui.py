@@ -858,7 +858,7 @@ class Ui_ScrollArea(object):
 
 from qshot.gui.widgets.statusWidgets import StatusCombo
 from qshot.thumbnail.widgets import FilmStripButton
-from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit
+from qshot.sm.gui.shotform_widgets import ComboBox, CompletionTextEdit
 
 if __name__ == "__main__":
 	import sys

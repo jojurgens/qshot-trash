@@ -21,6 +21,16 @@ class QshotApp(qshot.core.Application):
 	    'use_view_under_mouse': False
 	}
 
+	_preference_defaults = {
+	    'widgets':{},
+	    'mediaviewer': {
+	        'volume': 0,
+	        'play_audio': True,
+	        'auto_play': True,
+	        'loop': True
+	    },
+	}
+
 	def __init__(self, appx=None, widget=None, projectname='', errorlogger='', name='', **gui_args):
 		self.app_id = self.__id__
 		if name:
@@ -260,7 +270,7 @@ class Gui(qshot.core.Gui):
 			from qshot.qt import QtGui
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
-			print(' .-.-.-. copyLink', round(time.time()-tm), 'done')
+			print(' .-.-.-. copyLink {0:.3f} done'.format(time.time()-tm))
 
 			urlText = url
 			if len(url)>80:
@@ -604,7 +614,7 @@ class EntityWindow(QtGui.QMainWindow):
 
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
-		print('SHOW WINDOW', round(time.time()-self._tm, 3))
+		print('SHOW WINDOW {0:.3f} seconds'.format(time.time()-tm))
 		self.page.loadManager.load()
 
 	@classmethod

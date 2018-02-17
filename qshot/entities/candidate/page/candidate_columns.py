@@ -2,7 +2,6 @@
 from qshot.qgrid2.columns import Column
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers import register_logger
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.gui.tagEditor2 as tagEditor2
 from qshot.api.cache import GigaCache
 import qshot.entities.candidate
@@ -18,7 +17,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
 			('hack',              '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(gridConfig=gridConfig),
+		    ('thumbnail',         '',                 'thumbnail',False,  {'width':128}),
 		    ('category',          '',                 'str',  True,   {'multiEdit':True,
 		                                                               'cellContextMenu': ContextMenu,
 		                                                               'cellContextMenu_args': {'gigacache_refresh': True},

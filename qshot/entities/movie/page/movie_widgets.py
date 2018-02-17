@@ -142,6 +142,8 @@ class GigaPanel(QtGui.QWidget):
 		tm = time.time()
 		self.webView.load(entity, notes)
 		print 'Load panel:', round(time.time()-tm, 3)
+
+
 	def saveNote(self):
 		data = {'author':    qshot.LoggedInUser.name.capitalize(),
 		        'link_type': self.noteApp18.context.entity_type,
@@ -172,33 +174,32 @@ class MovieView(QtWebKit.QWebView):
 			self.loadMovieInfo(entity)
 		else:
 			note_html = []
-			if notes:
-				notes = [x for x in notes if not x['closed']]
-				closed = [x for x in notes if x['closed']]
-				if notes:
-					for note in notes:
-##						typeIcon = {'sticky': qicons.qshot.sticky.url,
-##						            'comment': qicons.qshot.info.url,
-##						            'todo': qicons.qshot.todo.url}
-						stepConfig = config_tasks.STEPS.get(note['step'])
-						if stepConfig and stepConfig.icon:
-							icon = '<IMG SRC="%s">' % stepConfig.icon.url
-						else:
-							icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+			#if notes:
+			notes = [x for x in notes if not x['closed']]
+			closed = [x for x in notes if x['closed']]
+			for note in notes:
+##				typeIcon = {'sticky': qicons.qshot.sticky.url,
+##				            'comment': qicons.qshot.info.url,
+##				            'todo': qicons.qshot.todo.url}
+				stepConfig = config_tasks.STEPS.get(note['step'])
+				if stepConfig and stepConfig.icon:
+					icon = '<IMG SRC="%s">' % stepConfig.icon.url
+				else:
+					icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
 
-						if note['author']:
-							author = note['author'].encode('ascii', 'xmlcharrefreplace')
-						else:
-							author = 'Unknown Author'
-						note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
-							              ' </font><font color=lightgrey>{author} ({date}) </font>')
-							             .format(icon = icon,
-							                     subject = ((note['subject'] or note['content'][:100])\
-						                                    .encode('ascii', 'xmlcharrefreplace')),
-						                         author = author,
-							                     date = note['created_at'].strftime('%b %d')))
-					if closed:
-						note_html.append('%i closed notes' % len(closed))
+				if note['author']:
+					author = note['author'].encode('ascii', 'xmlcharrefreplace')
+				else:
+					author = 'Unknown Author'
+				note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
+			                      ' </font><font color=lightgrey>{author} ({date}) </font>')
+			                     .format(icon = icon,
+			                             subject = ((note['subject'] or note['content'][:100])\
+			                                        .encode('ascii', 'xmlcharrefreplace')),
+			                             author = author,
+			                             date = note['created_at'].strftime('%b %d')))
+			if closed:
+				note_html.append('%i closed notes' % len(closed))
 ##					note_html.append('<hr style="border-color: rgb(55,55,55);'
 ##				                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
 ##			note_html.append('<div style="font-size:14px;'

@@ -384,7 +384,7 @@ def _launch_parented_single_instance(parent):
 		splashscreen = _show_splashscreen('qshot_loader.jpg')
 
 		import qshot.apps.published.application as pub_app
-		print 'QLOAD imports',round(time.time()-tm, 3)
+		print 'QLOAD imports {0:.3f} seconds'.format(time.time()-tm)
 		tm = time.time()
 
 		appx = pub_app.PublishApp()
@@ -394,8 +394,8 @@ def _launch_parented_single_instance(parent):
 		splashscreen.deleteLater()
 		parent._qload2_app = weakref.proxy(appx)
 
-		print 'QLOAD build',round(time.time()-tm, 3)
-		print 'QLOAD total',round(time.time()-tm_total, 3)
+		print 'QLOAD build {0:.3f} seconds'.format(time.time()-tm)
+		print 'QLOAD total {0:.3f} seconds'.format(time.time()-tm)
 	else:
 		parent._qload2_app.show()
 	return parent._qload2_app

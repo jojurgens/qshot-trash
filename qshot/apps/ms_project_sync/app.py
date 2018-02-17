@@ -15,9 +15,9 @@ if __name__=='__main__':
 
 _tm = time.time()
 import qshot.core
-print 'Import qshot.core', round(time.time()-_tm, 3); _tm = time.time()
+print 'Import qshot.core {0:.2f}'.format(time.time()-tm); _tm = time.time()
 import qshot
-print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
+print 'Import qshot {0:.2f}'.format(time.time()-tm); _tm = time.time()
 
 import config as appconfig
 
@@ -56,7 +56,7 @@ class MsSyncApp(_base_class):
 		super(MsSyncApp, self).__init__(*args, **kwargs)
 		self._test = test
 		self._users = {}
-		print 'Init app', round(time.time()-_tm, 3)
+		print 'Init app {0:.2f}'.format(time.time()-tm)
 
 	#@appconfig.cache
 	def get_qshot_users(self, what='users', refresh=False):
@@ -84,8 +84,8 @@ class MsSyncApp(_base_class):
 		db_tasks = dict((t.id, t) for t in db_tasks)
 		#db_tasks = qshot.sdict(db_tasks)
 		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
-		message = ('Found %i Qshot tasks/%i users in %s seconds'
-		           % (len(db_tasks), len(db_users), round(time.time()-tm, 1)))
+		message = ('Found {0} Qshot tasks/{1} users in {2:.1f} seconds'
+		           .format(len(db_tasks), len(db_users), round(time.time()-tm, 1)))
 		#self.log(1, message)
 		return db_tasks
 

@@ -113,7 +113,7 @@
  }
 QPushButton::hover {
     color:  orange;
-    text-decoration: underline; 
+    text-decoration: underline;
  }</string>
             </property>
             <property name="text">
@@ -1810,7 +1810,7 @@ background-color:   transparent;</string>
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.gui.pages.details_widgets</header>
+   <header location="global">qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>StatusCombo</class>

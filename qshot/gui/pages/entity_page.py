@@ -223,6 +223,10 @@ class LoadManager(object):
 				self.page.noteApp.clear_context()
 
 	def loadWhatever(self, sourcedata):
+		"""
+		Generic loader method that can be used to load custom subtabs, without
+		having to add overridden Page.afterGridSelectionChangedSlot() methods.
+		"""
 		pass
 
 	def loadMoviePanel(self, sourcedata):
@@ -777,7 +781,8 @@ class EntityPage(__PageDeprecated):
 			text = '%i/%s %ss' % (count_selected, count_all, what)
 		else:
 			text = '%i %ss' % (count_all, what)
-		self.__log.debug('Got info in %s sec: %s' % (round(time.time()-tm, 3),text))
+		self.__log.debug('Got info in {0:.3f} sec: {1}'.format(time.time()-tm, text))
+
 		return text
 
 
@@ -1418,7 +1423,8 @@ class EntityPage(__PageDeprecated):
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
 		if 'tm' in args:
-			print '_command_delegator',round(time.time()-args['tm'], 3), 'sec:', what, args
+			print '_command_delegator {0:.3f} sec: {1}, {2}'.format(time.time()-tm, what, args)
+
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
 		elif what=='reloadPage':
