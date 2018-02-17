@@ -830,12 +830,10 @@ class NotePanelHeader(QtGui.QWidget):
 		if link_type == 'Task':
 			# fottland request 2014-09-18
 			name = '_'.join(linked_entity['code'].split('_')[:-1])
-			text = ("Notes on %s \n'%s'" \
-		            % (linked_entity['linked_entity']['entity_type'], name))
+			text = ("Notes on %s \n'%s'" % (linked_entity['entity_type'], name))
 
 		elif link_type == 'Note' and linked_entity:
-			text = ("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-		                                    linked_entity['link_code']))
+			text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
 		elif not linked_entity:
 			text = ''
 
@@ -846,8 +844,7 @@ class NotePanelHeader(QtGui.QWidget):
 			text = ("Notes on Gallery item \n'%s'" % (linked_entity['name']))
 
 		else:
-			text = ("Notes on %s\n'%s'" % (linked_entity['entity_type'],
-		                                   linked_entity['code']))
+			text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
 		self.titleLabel.setText(text)
 		self._log.debug(text)
 
