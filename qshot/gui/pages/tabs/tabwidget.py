@@ -13,7 +13,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 
 class LazyWidget(__LazyWidgetBase):
-	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
+	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
 	_log = loggers.register_logger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
@@ -79,7 +79,12 @@ class LazyWidget(__LazyWidgetBase):
 			loggers.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
 			loggers.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)
 
-			self.signal_lazyWidgetBuilt.emit(self._tabName_tabLabel[0],
+			# Emit tabWidget tabName, tabLabel, lazyWidget, tab
+			# Picked up by Page.subTabBuilt2018()
+			tabWidget = self.parent().parent().parent()
+			assert isinstance(tabWidget, EntityTabWidget)
+			self.signal_lazyWidgetBuilt.emit(tabWidget,
+			                                 self._tabName_tabLabel[0],
 			                                 self._tabName_tabLabel[1],
 						                     self, self.child_widget)
 			self._log.debug('LazyWidget.build done')
@@ -236,10 +241,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 
-		def ghgh(*x):
-			self.__log.debug('#837823 Emit signal_subTabs_lazyWidgetBuilt - %s/%s' % (class_.__name__, tabname))
-			self.signal_subTabs_lazyWidgetBuilt.emit(*x)
-		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: ghgh(self, *x))
+		lazyWidget.signal_lazyWidgetBuilt.connect(
+		    lambda *x: self.signal_subTabs_lazyWidgetBuilt.emit(*x))
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget

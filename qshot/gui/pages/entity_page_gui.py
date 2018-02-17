@@ -264,11 +264,7 @@ class EntityPage_Gui(object):
 			parent_layout.addWidget(sub_tabs)
 
 			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
-			    lambda *x: self._onLazyWidgetBuilt(*x))
-
-			def signal_subTabBuilt2018(*x):
-				self.page.subTabBuilt2018(*x)
-			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(signal_subTabBuilt2018)
+			    lambda *x: self.page.subTabBuilt2018(*x))
 
 			# 2017-07-18: Yet another way of doing stuff - allow passing signals
 			# from the subtab up to the parent page. I'm sure this has been
@@ -730,16 +726,6 @@ class EntityPage_Gui(object):
 	# get stuff from Page object
 	def selectedEntities(self, *args, **kwargs):
 		return self.page.selectedEntities()
-
-	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
-		self.app2018.gui.showPopupThing('# x1923: Built %s' % label, 3000,
-		                        underMouse=True, closable=True,
-		                        dev=True)
-		# self.widget.signal_command.emit('subTabs_lazyWidgetBuilt', locals())
-		# @8474874 goddamm laziness: Connect signals later
-		args = locals().copy(); del(args['self'])
-		self.app2018.execute_command('subTabs_lazyWidgetBuilt', args)
-
 
 	def __crapshit(self): pass
 

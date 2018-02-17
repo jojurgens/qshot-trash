@@ -733,8 +733,14 @@ class EntityPage(__PageDeprecated):
 		rows = self.ENTITY_LIST2
 		self.afterGridSelectionChangedSlot(v, rows) # this will fail 2017
 
-	def subTabBuilt2018(self, tabName, tabLabel, lazyWidget, tabWidget):
-		pass
+	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
+		self.appx.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
+		                             underMouse=True, closable=True,
+		                             dev=True)
+		# @8474874 laziness: Connect signals later
+		args = locals().copy(); del(args['self'])
+		self.appx.execute_command('subTabs_lazyWidgetBuilt', args)
+
 
 
 	def getPageFilters(self, caller='?'):
