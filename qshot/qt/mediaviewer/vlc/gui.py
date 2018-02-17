@@ -100,7 +100,7 @@ class PlayerWidget(QtGui.QWidget):
 			self.gui.volumeSlider.setValue(settings['volume'])
 
 	def settings(self):
-		return self.app.global_config.mediaviewer
+		return self.app.preferences2018.mediaviewer
 
 	def build(self):
 		"""Set up the user interface, signals & slots

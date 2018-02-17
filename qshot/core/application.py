@@ -61,6 +61,7 @@ class Application(object):
 	    'registry': AppRegistry,
 	    'debug': 'Debug'
 	}
+	_preferences_default = {}
 
 	def __init__(self,
 	             parent_app=None,

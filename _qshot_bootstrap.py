@@ -14,6 +14,7 @@ __version_string__ = __version__
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
 __id__ = ['qshot', '3.0']
+__id2__ = 3.0
 
 if not any([x in sys.executable.lower() for x in ('python','wing')]):
 	__id__ = ['qshot-'+sys.executable.lower(), '3.0']

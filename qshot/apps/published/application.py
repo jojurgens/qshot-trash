@@ -39,6 +39,7 @@ class PublishApp(qshot.core.application.Application):
 	__restarts__= 0
 	__name__ = 'qload'
 
+	_preference_defaults = None
 	_gui_settings = {
 	    'multi_select': True,
 	    'show_snapshot_action': False,

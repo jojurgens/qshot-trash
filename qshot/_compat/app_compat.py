@@ -1,26 +1,39 @@
+import time
+import warnings
 import qshot
 
-class AppPrefs(object):
-	_defaults = {
-	    'widgets':{}
-	}
-	def __init__(self, app_id_2018):
+class Preferences(object):
+	"""Save user settings to database. Qshot mostly uses QSettings, but we will
+	be changing to saving preferences to db, so that user settings remain the
+	same on all machines"""
+	def __init__(self, app_id_2018, preference_defaults):
+		if isinstance(app_id_2018, basestring):
+			warnings.warn('App has no version number - settings will not be saved')
 		self._app_id_2018 = app_id_2018
-		saved_settings = self.qsettings().value(self._app_id_2018, {})
+
+		name, version = self._app_id_2018 = app_id_2018
+		self._user_settings = qshot.LoggedInUser.user.settings
+		if not self._user_settings:
+			# no data exists yet - first time this is run
+			self._user_settings = {}
+		self._user_settings.setdefault(name, {})
+		self._user_settings[name].setdefault(version, {})
 
 		# The following are changed once we replace `self.__dict__` with
-		# `saved_settings` - we just have it here to get suyntax completion
+		# `self._user_settings` - we just have it here to get syntax completion
 		self.widgets = {}
+		self.mediaviewer = {}
 
-		# Apply `saved_settings` to `self` or use defaults
-		if saved_settings:
-			self.__dict__.update(saved_settings)
-		else:
-			import copy
-			self.__dict__.update(copy.deepcopy(self._defaults))
+		# Apply `self._user_settings` to `self` or use defaults
+		self.__dict__.update(self._user_settings[name][version])
+		self._qshot_version = qshot.__version__
 
 		# debug hack
 		self._widget_registry = {}
+		if preference_defaults:
+			for code, data in preference_defaults.items():
+				if not self.__dict__.get(code):
+					self.__dict__[code] = data.copy()
 
 	def keys(self):
 		return self.__dict__.keys()
@@ -31,23 +44,29 @@ class AppPrefs(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
-	def qsettings(self):
-		from  qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings
-
 	def save(self):
-		qsettings = self.qsettings()
-		values = dict((k,v) for k,v in self.__dict__.items() if not k.startswith('_'))
+		if isinstance(self._app_id_2018, basestring):
+			return
+		data = self.__dict__.copy()
+		[data.pop(k) for k in data.keys() if k.startswith('_')]
 
 		widget_values = {}
 		for k,v in self.widgets.items():
 			if v != {}:
 				widget_values[k] = v
-		values['widgets'] = widget_values
+		data['widgets'] = widget_values
 
-		qsettings.setValue(self._app_id_2018, values)
-		return values
+		name, version = self._app_id_2018
+
+		saved_settings = qshot.LoggedInUser.user.settings
+		if not saved_settings:
+			# no data exists yet - first time this is run
+			saved_settings = {}
+		saved_settings.setdefault(name, {})
+		saved_settings[name][version] = data
+
+		qshot.LoggedInUser.user.settings = saved_settings
+		qshot.LoggedInUser.user.commit()
 
 	def get_widget_pref(self, widget):
 		if hasattr(widget, '_WIDGETNAMEX'):
@@ -75,15 +94,16 @@ def App__init__(self, app=None,
 	elif not self._app_id_2018:
 		raise qshot.ArgumentError('app_id_2018')
 
-	self.preferences2018 = AppPrefs(self._app_id_2018)
+	if self._parent_app:
+		self.preferences2018 = None
+	else:
+		self.preferences2018 = Preferences(self._app_id_2018,
+		                                   self._preference_defaults)
 
 	if application_id:
 		raise Exception('application_id')
 	if application_name:
 		raise Exception('application_name')
-##			self.__id__ = application_id
-##		elif not self.__id__:
-##			raise Exception('Application.__id__ not set')
 
 
 	if save_settings_on_close:
@@ -93,10 +113,13 @@ def App__init__(self, app=None,
 		widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 def App_save_preferences(self):
+	tm = time.time()
 	self.preferences2018.save()
 	if hasattr(self, '_child_apps'):
 		for app in self._child_apps:
-			app.preferences2018.save()
+			if app.preferences2018:
+				app.preferences2018.save()
+	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
 
 
 # @093 Signals to App experiment
