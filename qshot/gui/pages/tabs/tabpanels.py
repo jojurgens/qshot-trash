@@ -577,66 +577,7 @@ _base = qshot.qt.widgets.stateful.StatefulFrame
 if _SPLITTABWIDGET:
 	_base = _TabWidget
 
-import qshot.qt.qtwidgets as qtw
-class ExploreTab(_base):
-	_widget_namex = 'Explore'
-	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
-	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, APPX, config_page):
-		from qshot.gui.explorer_widget import ExplorerWidget
-
-		self.__debug('')
-		self.DICT = self.__dict__
-		self._qtw = {}
-		tm = time.time()
-		self.NAME = self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
-		super(ExploreTab, self).__init__(parent)
-		self.setObjectName(self.NAME)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExploreTab')
-
-		self._qtw['layout'] = QtGui.QVBoxLayout(self)
-		self._qtw['layout'].setMargin(0)
-		self.setLayout(self._qtw['layout'])
-
-		self.content = ExplorerWidget(self, self.appx, SUBTAB_ARGS=config_page,
-		                              objectName=self._WIDGETNAMEX)
-		self.content.signal_subtab_to_parent_2019.connect(
-		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
-		self._qtw['layout'].addWidget(self.content)
-		loggers.timing('Build', 'EntTab built ExploreTab', tm)
-
-		self.contextLabel = qtw.Label(self, 'contextLabel', text=' ',
-		                              parentLayout=self._qtw['layout'])
-		self.contextLabel.setFixedHeight(20)
-		self.content.treewidget.on_selection_changed\
-		                       .connect(self._resolveContextTest)
-
-	def clear(self):
-		self.content.hide_widgets()
-
-	def _resolveContextTest(self, files):
-		if not files:
-			self.contextLabel.setText(' ')
-			return
-		import qshot.context as ctx
-		#reload(ctx)
-		tm = time.time()
-		try:
-			context = ctx.context_from_path(files[0])
-			tmm = round(time.time()-tm, 3)
-			if not context:
-				css = 'color:yellow'
-				text = 'None'
-			else:
-				css = 'color:orange' if not context.step else 'color:lightgrey'
-				text = context.text()
-		except Exception as err:
-			css = 'color:red'
-			text = repr(err)
-			#self.appx.raise_exception(err)
-		self.contextLabel.setStyleSheet(css)
-		self.contextLabel.setText(text)
 
 if 1:
 	def initNoteApp(self):

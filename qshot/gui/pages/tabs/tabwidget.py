@@ -281,7 +281,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			if tabName == 'Explore':
-				self.loadExploreTab(page_type, what, loadData)
+				tab.load(page_type, data, what)
 
 			elif page_type=='Task' and tabName=='Version':
 				# Task > Version
@@ -307,74 +307,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.LOAD(tab.load, allData)
 			else:
 				self.LOAD(tab.load, allData)
-
-
-	def loadExploreTab(self, page_type, what, data, dev=False):
-		tm = time.time()
-		self.__log.info('ExploreTab.load start')
-
-		def LOAD(*args, **kwargs): # breakpoint hack
-			self.tabs[TABNAMES['explore']].content.set_shitfucker(*args, **kwargs)
-
-		import qshot.sql.model as m
-		if page_type=='Task':
-			if data[0]['link_type']=='Shot':
-				if data[0]['shot_id']:
-					# so fokking ugly - query for every click
-					shot = m.Shot.find_one(m.Shot.id==data[0]['shot_id'])
-
-					shotdata = shot.extract()
-				self.current_sequence = shot['seqname']
-
-				LOAD('Shot',
-					 step = data[0]['step'],
-					 what = None,
-					 data = [shotdata],
-					 projectname = shotdata['projectname'],
-					 seqname     = shotdata['seqname'],
-					 shotname    = shotdata['code'],
-					 set_button = True)
-
-			elif data[0]['link_type']=='Asset':
-				if data[0]['asset_id']:
-					# so fokking ugly - query for every click
-					asset = m.Asset.find_one(m.Asset.id==data[0]['asset_id'])
-					assetdata = asset.extract()
-					_HELLO = 16
-					if asset.path_root:
-						LOAD('Asset', None, assetdata,
-							 step=data[0]['step'])
-
-		elif page_type=='Sequence':
-			filters = {'conditions': {
-				'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
-				'operator': 'and'}}
-
-			LOAD('Sequence', what, data,
-				 projectname=self.SUBTAB_ARGS['projectname'],
-				 seqname=data[0]['code'])
-
-		elif page_type == 'Shot':
-			if not data:
-				# when a sequence is selected in gui, this is called from
-				# Page.set_sequence with just project and seq names
-				# seqname = seqname or self.current_sequence')
-				seqname = seqname or self.current_sequence
-				self.current_sequence = seqname
-
-				LOAD('Shot', what, data,
-					 projectname=self.SUBTAB_ARGS['projectname'],
-					 seqname=seqname)
-			else:
-				self.current_sequence  = data[0]['seqname']
-				LOAD('Shot', what, data,
-					 projectname = data[0]['projectname'],
-					 seqname = data[0]['seqname'],
-					 shotname = data[0]['code'])
-
-		else:
-			LOAD(page_type, None, data)
-		self.__log.info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 
 	def setDefaultSize(self, width, height):

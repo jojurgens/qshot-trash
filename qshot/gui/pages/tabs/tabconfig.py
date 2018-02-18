@@ -4,6 +4,7 @@ import qshot.config.projects as config_projects
 import qshot.lib.spyder.icon_manager as ima
 
 import tabpanels as panels
+import tab_explorer
 from  circlejerk import *
 from circlejerk import _GALLERY
 
@@ -122,7 +123,8 @@ class TabConfig(object):
 				                                               'icon': qicons.shotgun.Shot.QIcon}])
 
 	def _addExploreTab(self):
-		self.daddy.addLazyTab(panels.ExploreTab, TABNAMES['explore'], 'File Browser',
+		self.daddy.addLazyTab(tab_explorer.ExploreTab,
+		                      TABNAMES['explore'], 'File Browser',
 		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
