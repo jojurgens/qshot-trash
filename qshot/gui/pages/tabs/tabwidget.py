@@ -258,11 +258,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.load(**self._lastLoadData)
 
 
-	def LOAD(self, func, *args, **kwargs):
-		# just route loads through here so we can set breakpoints in one place
-		func(*args, **kwargs)
-
-
 	def load(self, data, projectname='', seqname='', what='', caller=''):
 		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
@@ -284,6 +279,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			loadData = data
 		allData = data
 
+		def LOAD(func, data):
+			"""Just route calls to tab.load() through here so we can set breakpoints
+			in one place"""
+			func(data)#, **kwargs)
+
 		for tab in visibleTabs:
 			tabName = tab._widget_namex
 
@@ -304,19 +304,17 @@ class EntityTabWidget(__EntityTabWidgetBase):
 					steps.append('render')
 
 				filters = {'conditions': {
-					'conditions': [
-						['shot_id', 'is', shot_ids],
-						['step', 'is', steps]],
-					'operator': 'and'}}
+				    'conditions': [
+				        ['shot_id', 'is', shot_ids],
+				        ['step', 'is', steps]],
+				    'operator': 'and'}}
 
-				self.LOAD(tab.content.loadManager.megaLoad,
-				          filters, clear=False,
-				          caller='EntityTabWidget', load_secret='ejdiejd2')
+				tab.content.loadManager.megaLoad(filters, clear=False,
+				                                 caller='EntityTabWidget',
+				                                 load_secret='ejdiejd2')
 
-			elif tabName == 'ShotCardTab':
-				self.LOAD(tab.load, allData)
 			else:
-				self.LOAD(tab.load, allData)
+				LOAD(tab.load, allData)
 
 
 	def setDefaultSize(self, width, height):
