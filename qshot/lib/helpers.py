@@ -768,19 +768,13 @@ def assert_raises(exception, function, *args, **kw):
         # AssertionError: Expected RuntimeError; got TypeError
     """
 	error_message = kw.pop('error_message', '')
-	if 'error_message_match' in error_message:
+	if 'error_message_match' in kw:
 		raise DeprecationWarning('error_message_match - use error_message with `*`')
-	error_message_match = error_message if '*' in error_message else ''
-		
+
 	def assert_message(err):
-		if error_message_match:
-			if not fnmatch(err.args[0], error_message_match):
-				raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
-					                 % (err.args[0], error_message_match))
-		elif error_message:
-			if err.args[0] != error_message:
-				raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
-					                 % (err.args[0], error_message))
+		if not fnmatch(err.args[0], error_message):
+			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
+		                         % (err.args[0], error_message))
 
 	if isinstance(exception, basestring):
 		# We may pass the name of the exception we want, as isinstance may not
@@ -789,8 +783,9 @@ def assert_raises(exception, function, *args, **kw):
 			function(*args, **kw)
 		except Exception as err:
 			if err.__class__.__name__ == exception:
-				# got the expected exception, now test that the error message is correct
-				assert_message(err)
+				if error_message:
+					# got the expected exception, now test that the error message is correct
+					assert_message(err)
 				return err
 			else:
 				raise AssertionError("Expected %s; caught %s" \
@@ -800,8 +795,9 @@ def assert_raises(exception, function, *args, **kw):
 		try:
 			function(*args, **kw)
 		except exception as err:
-			# got the expected exception, now test that the error message is correct
-			assert_message(err)
+			if error_message:
+				# got the expected exception, now test that the error message is correct
+				assert_message(err)
 			return err
 		except Exception as err:
 			raise AssertionError("expected %s; got %s"
@@ -849,7 +845,7 @@ def subprocess(cmd, shell=False, communicate=False):
 	"""
 	Helper function to call ``subprocess``, with the proper arguments set to
 	avoid having a command window pop up when called from inside Maya or
-	similar. 
+	similar.
 
 	If ``communicate`` is True, waits until process is done and returns the
 	process instance, stdin and stdout. Otherwise, returns the process immediately."""

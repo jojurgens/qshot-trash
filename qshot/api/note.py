@@ -78,7 +78,7 @@ def create_note( subject        = '',
 					  'versions': 64550})
 	'''
 	_log.info('create NOTE')
-	if takes: 
+	if takes:
 		raise NotImplementedError('tasks cant be linked to takes')
 
 	if assets and shots:
@@ -141,7 +141,7 @@ def create_note( subject        = '',
 		linked = _get_linked_entity_from_tasks(tasks, linked)
 
 	if not linked:
-		raise qshot.DebugError('no linked entity') # compare to 2.x
+		raise qshot.SchemaError('Notes must be linked to an entity') # compare to 2.x
 
 	# Assert that we're not linking the note to multiple entities of the same
 	# type. This is in fact perfectly possible, but not supported in the gui

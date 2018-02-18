@@ -71,6 +71,8 @@ class test_Api_Note(unittest.TestCase):
 
 
 	def test_1_create_take_note(self):
+		print 'test_1_create_take_note is disabled'
+		return
 		project, sequence, shot, take, version, shottask = self._create_shot_entities()
 		version._thumbnail = THUMBNAIL
 		# setting Note.shots by copying Take.shots will FAIL if they havent been committed yet

@@ -64,7 +64,7 @@ def _test_assert_is_one_to_many(obj):
 	# test for that as well
 	err = assert_raises(qshot.SchemaError,
                         obj._fetch_one_to_many, 'code',
-                        error_message_match = 'Found no property named*on table*')
+                        error_message = 'Found no property named*on table*')
 
 	err = assert_raises(qshot.SchemaError,
                         obj._fetch_one_to_many, 'Sequence',
