@@ -477,46 +477,12 @@ class LinkedTakesTab(EntityTab):
 			entities = parentPageSelection
 			raise Exception('Take tab AFTER CREATED mismatch')
 
-		# stupid deprecated knerten hack>
-		##if self.parent_page_config['projectname']=='knerten4':
-		##	tb = self.content.toolBar
-		##	if tb.KNERTEN_HACK_CUT.isChecked():
-		##		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
-		##	elif tb.KNERTEN_HACK_NAME.isChecked():
-		##		fancyfilters = [['name','is', [x['title'] for x in entities]],
-		##		                ['status', 'is_not', 'omt']]
-		##	else:
-		##		fancyfilters = [['name','is', [x['title'] for x in entities]],
-		##		                ['cut_in', 'smaller_or_equal', entities[0]['cut_in']],
-		##		                ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
-		##		                ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
-		##else:
 		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
 	                    #['project_id','is', self.parent_page_config['project']['id']],
 	                    ['status','is_not', 'planned']]
 		print 'take fancyfilters #9e494', fancyfilters
 		self.content.GRID.LOADER.load17(fancyfilters)
-
-		##if self.parent_page_config['projectname']=='knerten4':
-		##	tb = self.content.toolBar
-		##	if tb.KNERTEN_HACK_CUT.isChecked():
-		##		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
-		##	elif tb.KNERTEN_HACK_NAME.isChecked():
-		##		fancyfilters = [['name','is', [x['title'] for x in data]],
-		##		                ['status', 'is_not', 'omt']]
-		##	else:
-		##		fancyfilters = [['name','is', [x['title'] for x in data]],
-		##		                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
-		##else:
-		##	# stupid bug: reload signal passed directly to grid, not through this tab
-		##	fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
-		##		            #['project_id','is', self.parent_page_config['project']['id']],
-		##		            ['status','is_not', 'planned']]
-		####	if hasattr(self.content.toolBar, 'subtabLabel'):
-		####		self.content.toolBar.subtabLabel.setText(
-		####			','.join([x['code'] for x in data])[:100])
-		##self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		raise Exception('reload')
@@ -672,86 +638,6 @@ class ExploreTab(_base):
 		self.contextLabel.setStyleSheet(css)
 		self.contextLabel.setText(text)
 
-
-_base = QtGui.QWidget
-if _SPLITTABWIDGET:
-	_base = _TabWidget
-
-class __ProjectUsersTab(_base):
-	_widget_namex = 'ProjectUsers'
-##	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
-##
-##	def __init__(self, parent, page_type, projectname, app_id, config_global):
-##		tm = time.time()
-##		super(ProjectUsersTab, self).__init__(parent)
-##
-##		kwargs = {'projectname': projectname,
-##				  'app_id': app_id,
-##				  'config_global': config_global}
-##
-##		from qshot.entities.user.page.user_page import Page
-##
-##		# build the BASIC version of the user page. This is so hacky that it hurts
-##		self.content = ProjectUserTabGui(self, **kwargs)
-##		self.content.build(subtabNameHack=True)
-##
-##		layout = QtGui.QVBoxLayout(self)
-##		self.setLayout(layout)
-##		layout.setMargin(0)
-##		layout.addWidget(self.content.widget)
-##		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
-##
-##	def load(self, project_id):
-##		import qshot.sql.model as m
-##		# linked='users'
-##		query = m.Project.query().filter(m.Project.id==project_id)
-##		query = query.options(m.sq.orm.joinedload('users'))
-##		entity = query.one()
-##		linked_entities = entity.users
-##		linked_entities = [e.extract() \
-##				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-##		self.content.GRID.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
-##		self._setDebugLabelText(entities)
-##
-##	def clear(self):
-##		self.content.GRID.clear()
-
-##import qshot.entities.user.page.user_page
-##class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
-##	_USER_IN_PROJECT_PAGE_HACK___auto_load = False
-##	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
-
-
-class ProjectFileSizes(_base):
-	_widget_namex = 'ProjectFileSizes'
-	_WIDGETNAMEX = 'ProjectFileSizes'
-	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
-
-	def __init__(self, parent, config_page):
-		tm = time.time()
-		super(ProjectFileSizes, self).__init__(parent)
-		from qshot.qt.QtWebKit import QWebView
-		self.webView = QWebView()
-		self.webView.setUrl(QtCore.QUrl(
-			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
-
-		lay = QtGui.QVBoxLayout(self)
-		lay.addWidget(self.webView)
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
-
-	def clear(self):
-		self.webView.setUrl(QtCore.QUrl(
-			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
-
-	def load(self, project):
-		report = project['report']
-		if os.getenv('USERDOMAIN', '')=='knut' and report:
-			report = report.replace('R:/qshot/foldersizes_reports', 'S:/foldersizes_reports')
-		if report:
-			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))
-		else:
-			self.clear()
-
 if 1:
 	def initNoteApp(self):
 		import qshot.entities.note.note_application as note_application
@@ -794,51 +680,3 @@ if 1:
 					                         self.objectName()+'/MoviePanel')
 				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
 				return panel
-
-
-##def demo():
-##	mainWidget = QtGui.QWidget(None)
-##	layout = QtGui.QVBoxLayout(mainWidget)
-##	tabWidget = EntityTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
-##	tabWidget._WIDGETNAMEX = 'boing'
-##	layout.addWidget(tabWidget)
-##
-##	#(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
-##	#             tabConfig=None, **kwargs):
-##	tabWidget.setContentsMargins(5,5,5,5)
-##	if not _SPLITTABWIDGET:
-##		tabBar = tabWidget.tabBar()
-##		tabBar.setExpanding(True)
-##
-##	qwidget = QtGui.QWidget
-##	if _SPLITTABWIDGET:
-##		qwidget = _TabWidget
-##	#widget.setDocumentMode(True)
-##	for x in ('a','b','c','d','e'):
-##		tab = qwidget(tabWidget)
-##		tabWidget.addTab(tab, x)
-##
-##	ARGS = {'name': 'shotcard',
-##		    'projectname': '',
-##		    'project': {},
-##		    'app_id':('qshit','xxx'),
-##		    'config_global': {}}
-##
-##	args = ARGS.copy(); args['name'] = 'explore'
-##	tab = ExploreTab(tabWidget, args)
-##	tabWidget.addTab(tab, 'Explore')
-##
-##	args = ARGS.copy(); args['name'] = 'shotcard'
-##	tab = ShotCardTab(tabWidget, args)
-##	tabWidget.addTab(tab, 'ShotCards')
-##
-##	return mainWidget
-##
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication([])
-##	from qshot.qt.darkscheme import applyScheme
-##	mainWidget = demo()
-##	applyScheme(mainWidget)
-##	mainWidget.show()
-##	mainWidget.move(100,100)
-##	qapp.exec_()

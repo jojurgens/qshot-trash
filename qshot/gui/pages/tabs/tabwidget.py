@@ -27,12 +27,6 @@ class LazyWidget(__LazyWidgetBase):
 		self._log.debug('')
 		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
-		# PySide keeps doing this silly thing:
-		# TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
-		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
-		# 	Supported signatures:
-		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
-		# Probably doesnt matter
 		try:
 			super(LazyWidget, self).showEvent(event)
 		except TypeError as err:
@@ -142,15 +136,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
-		"""
-		if cnf:
-			def lazyWidgetBuild(*x, **xx):
-				print 'Lazy man', x, xx
-			def factory(name, title):
-				print 'factory:',name, title
-				return LazyWidget(self, lazyWidgetBuild)
-			self.restoreState(cnf, factory)
-		"""
 		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
 
@@ -192,23 +177,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
 
-	""" 2.6.7 render/seqtask tab
-
-		# Sequence > SmCuts
-		if page_type == 'Shot' and projectname in \
-		   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
-		    'olsenbanden_2017','kongsberg_protector','kutoppen'): # dbconfig
-			## or self.config_page['projectname'] == 'odd': what the...?
-			# todo 2015-03-06 make sure tecchnique is included in project dict
-			import qshot.entities.render.page.render_page as page
-			self.tabs['Render'] = page.RenderTab(self, self.config_page)
-			ADD_TAB(self.tabs['Render'],
-		            qicons2.logos.qube_artistview.getQIcon(), 'Render')
-		elif page_type == 'Sequence':
-			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
-
-	"""
 
 	def _buidLazyTabs(self):
 		for code, function_or_config in self._tabConfig.TABS:
@@ -256,13 +224,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		         and (t.height() > 50 or t.width() > 50)]
 		return tabs
 
-##	def focusInEvent(self):
-##		tab = self.visibleTabs()
-##		if hasattr(tab, 'content'):
-##			tab.content.setFocus()
-##		else:
-##			tab.setFocus()
-
 	def mainShitWidget(self):
 		tabs = self.visibleTabs()
 		if tabs:
@@ -303,19 +264,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
 			self.__log.debug('no data; abort entity_tabs.load')
-##			self.debugLabelHack.setText('')
 			return
-
-##		visible_tab = self.getv()
-
-##		try:
-##			self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
-##			                            .format(what=visible_tab.objectName(),
-##			                                    code=data[0]['code'],
-##			                                    id=data[0]['id'],
-##			                                    count=len(data)))
-##		except:
-##			self.debugLabelHack.setText('FuckFail')
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
@@ -554,14 +503,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 
-##	def setFocus(self):
-##		self
-##
-##	def focusInEvent(self):
-##			self.content.setFocus()
-##		else:
-##			self.setFocus()
-
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)
 		if not self._built:#and self.height()>0:
@@ -588,28 +529,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		import qshot.gui.pages.entity_page as entity_page
 		if page_module.Page._refactor_page_constructor:
-			# Refactor Page.__init__ @934034
-##			PISS = dict(
-##			    project     = selfparent_page_config['project'],
-##			    projectname = parent_page_config['projectname'],
-##			    #app_id      = parent_page_config['app_id'],
-##			    config_global = parent_page_config['config_global'],
-##			    initialView = initialView,
-##			    widget_name = self._WIDGETNAMEX + '/subtab_page',
-##			    config_page = config_page,
-##			    is_subtab = True,
-##
-##			)
-##
-##			config_page = {
-##		    'has_sidebar': False,
-##		    'has_details': False,
-##		    'has_subtabs': False,
-##		    'has_notes': False,
-##		    'main_area_tabs': False,
-##		    'gridConfig': gridConfig
-##		}
-
 			args = dict(parent      = self,
 			            APPX        = self.appx,
 			            project     = self.parent_page_config['project'],

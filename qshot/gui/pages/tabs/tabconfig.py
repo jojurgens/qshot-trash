@@ -50,15 +50,6 @@ class TabConfig(object):
 		   and CONFIG.debug2.filestructure_shit:
 			TABS.append([TABNAMES['filestructure'], self._addProjectFiles])
 
-##		# Project > Users/FileSizes
-##		if pageType == 'Project':
-##			# try:
-##			# 	self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
-##			# 	ADD_TAB(self.tabs['User'], "Users")
-##			# except:
-##			# 	print 'PROJECT USERS NADA'
-##			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
-
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
 			TABS.append([TABNAMES['task'], self._addLinkedTasksTab])
@@ -74,47 +65,8 @@ class TabConfig(object):
 		if pageType == 'Shot' and (STOPMOTION or project['code']=='knerten4'): # dbconfig
 			TABS.append([TABNAMES['take'], self._addLinkedTakesTab])
 
-##		# =====================================================================
-##		# RIGHT SIDEBAR
-##
-##		pageConfig = self.config_page = daddy.config_page
-##		self.parentPageType = daddy.parentPageType
-##
-##		if pageConfig['page_type'] == 'Project':
-##			self.TABS.append(['Project Details', self._addProjectDetailsTab])
-##
-##		if pageConfig['page_type'] == 'Qube':
-##			self.TABS.append(['Kuk', self._addQubeTab])
-##
-##		if pageConfig.get('has_notes'):
-##			self.TABS.append(['Note', self._addNoteTab])
-##
-##		if pageConfig.get('has_notes'):
-##			self.TABS.append(['Note', self._addNoteTab])
-##
-### activity tab
-####		if pageConfig['page_type']=='Shot':
-####			self.TABS.append(['Info', self._addInfoTab])
-##
-##		if (pageConfig['page_type']=='Shot' and
-##		    pageConfig.projectname in ('solan2', 'solan3', 'hakkebakke')):
-##			self.TABS.append(['QTake', self._addQTakeTab])
-##		##	if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
-##		##		import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-##		##		SCRATCH.addDragonframeTab(self, self.TABS)
-##
-##		if pageConfig.get('side_tabs'):
-##			for name, tabCallable in pageConfig['side_tabs']:
-##				self.TABS.append([name, tabCallable])
-##
-##		##self.TABS.append(['AnalSverd', self._addWhateverTab])
-##		if self.parentPageType=='PublishFile':
-##			# I know - how to actually add tabs is pretty confusing and done in several ways
-##			self.TABS.append(['PublishEvent', self._addPublishEventTab])
-
 
 	def _tabConfig_addLinkedAssetSeqShot(self, TABS):
-
 		def tooltip(tab, tip):
 			if 'qshot-dev' in __file__:
 				tab.setToolTip(tip)
@@ -271,24 +223,14 @@ class SidebarRight_TabConfig(TabConfig):
 		if pageConfig.get('has_notes'):
 			self.TABS.append(['Note', self._addNoteTab])
 
-# activity tab
 		if pageConfig['page_type'] in ('Shot', 'Asset', 'Task'):
 			self.TABS.append(['Info', self._addMovieTab])
-
-##		if qshot.BETA and (pageConfig['page_type']=='Shot' and
-##	        pageConfig.projectname in ('solan2', 'solan3', 'hakkebakke')):
-##			self.TABS.append(['QTake', self._addQTakeTab])
-##		##	if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
-##		##		import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-##		##		SCRATCH.addDragonframeTab(self, self.TABS)
 
 		if pageConfig.get('side_tabs'):
 			for name, tabCallable in pageConfig['side_tabs']:
 				self.TABS.append([name, tabCallable])
 
-		##self.TABS.append(['AnalSverd', self._addWhateverTab])
 		if self.parentPageType=='PublishFile':
-			# I know - how to actually add tabs is pretty confusing and done in several ways
 			self.TABS.append(['PublishEvent', self._addPublishEventTab])
 
 	def _addPublishEventTab(self):
