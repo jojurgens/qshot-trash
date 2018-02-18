@@ -154,12 +154,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		# FileList (main gui area)
 		self.fileList = projectfile_page.Page(self, APPX = self.appx,
-		                                      app_id = None,
+		                                      objectName2018 = 'fileList',
 		                                      project = self.appx.project,
 		                                      projectname = self.appx.project['code'],
 		                                      config_global = None,
-		                                      gridConfig = {'tiss': 'promp',
-		                                                    'enableDragXXX': 1,
+		                                      gridConfig = {'enableDragXXX': 1,
 		                                                    'acceptDropXXX': 123,})
 		self.fileList.build()
 		#self.fileList.widget.setContentsMargins(0,0,0,22)
@@ -484,10 +483,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _addWidgetToolTips(self):
 		qth._addWidgetToolTips(self)
 
-	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
+	def _onSubtabBuilt(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		# @8474874 goddamm laziness: Connect signals later
 		self._log.debug('')
-		if code == 'log' and hasattr(self, '_logEntriesHACK'):
+		if tabName == 'log' and hasattr(self, '_logEntriesHACK'):
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)

@@ -7,19 +7,32 @@ from qshot.config import default_projects
 import qshot.lib.spyder.icon_manager as ima
 from qshot.qgrid2.controller import Controller
 
-from qshot.gui import getTabModule
-tabmodule = getTabModule()
+import qshot.gui.pages.tabs as tabs
+from qshot.gui.pages.tabs.circlejerk import TABNAMES
+
+class EntityTabWidget(tabs.EntityTabWidget):
+	def tabConfig(self, side='bottom'):
+		if not self._tabConfig:
+			self._tabConfig = ProjectFile_TabConfig(self)
+			if side=='bottom':
+				self._tabConfig.addBottomTabs()
+			else:
+				self._tabConfig.addRightTabs()
+		return self._tabConfig
+
+class SidebarRight(tabs.SidebarRight):
+	pass
 
 
-class ProjectFile_TabConfig(tabmodule.TabConfig):
 
-	def _tabConfig(self):
-		self.TABS.append([TABNAMES['explore'], self._addExploreTab])
-##		self.TABS.append(['cocksucker', self._addChildFilesTab])
-		self.TABS.append(['eventlog', self._addLogTab])
-##		self.TABS.append(['publishEvents', self._addPublishEventTab])
+class ProjectFile_TabConfig(tabs.TabConfig):
+	def addBottomTabs(self):
+		TABS = self.tabs['bottom']
+		TABS.append([TABNAMES['explore'], self._addExploreTab])
+		TABS.append(['eventlog', self._addLogTab])
 
 	def _addExploreTab(self):
+		from  qshot.gui.pages.tabs.tab_explorer import ExploreTab
 		self.daddy.addLazyTab(ExploreTab,  TABNAMES['explore'], 'File Browser',
 		                      ima.icon('folder'))
 
@@ -32,10 +45,10 @@ class ProjectFile_TabConfig(tabmodule.TabConfig):
 		                      ima.icon('database'))
 
 
-tabmodule.EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
+EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
 
 
-class ChildFilesTab(tabmodule.EntityTab):
+class ChildFilesTab(tabs.EntityTab):
 	_widget_namex = 'ProjectFile2'
 
 	def __init__(self, parent, APPX, config_page):
@@ -73,7 +86,7 @@ class ChildFilesTab(tabmodule.EntityTab):
 		                                  caller='ChildFilesTab.load')
 
 
-class PublishEventTab(tabmodule.EntityTab):
+class PublishEventTab(tabs.EntityTab):
 	_widget_namex = 'PublishEvent'
 
 	def __init__(self, parent, APPX, config_page):
@@ -81,7 +94,7 @@ class PublishEventTab(tabmodule.EntityTab):
 		super(PublishEventTab, self).__init__(parent, APPX, 'PublishEvent', config_page)
 
 
-class LogTab(tabmodule.EntityTab):
+class LogTab(tabs.EntityTab):
 	_widget_namex = 'EventLog'
 
 	def __init__(self, parent, APPX, config_page):

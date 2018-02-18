@@ -198,7 +198,7 @@ if 1:
 				widget.setEnabled(False)
 			return
 
-		sourceData = itemData[0]['sourcedata']
+		sourceData = selectedRowsData[0]
 		self.appx.set_context(**sourceData['context_data'])
 
 		actions._set_actions_enable(self, sourceData)
@@ -310,7 +310,7 @@ if 1:
 		#-----------------------------------------------------------------------
 
 		if publishPage:
-			#pybranch publishPage.GRID._afterLoad(files2, emit_selection_changed=True,		
+			#pybranch publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
 			#                            caller='FileStructure Page.load')
 			publishPage.GRID.LOADER.fillGrid(files2,
 			                                 emit_selection_changed=True,

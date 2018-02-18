@@ -9,14 +9,15 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 
-import _qshot_core
+import qshot.core
 import qshot
 from qshot import Path
 from qshot.projectpaths.projectpaths import ProjectPaths
 
-class QcutApp(_qshot_core.Application):
+class QcutApp(qshot.core.Application):
 	__id__ = ('qScripts','QCut_%s%sb' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	_app_id_2018 = ['QcutApp', qshot.__id2__]
 
 	def __init__(self, controller=None):
 		super(QcutApp, self).__init__()
@@ -43,7 +44,8 @@ class QcutApp(_qshot_core.Application):
 ##			#	#sequences.append(xml.stem)
 ##		sequences.insert(0, '')
 ##		return sequences
-		dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
+		projectdir = os.getenv('PROJECTDIR', 'N:\\kutoppen')
+		dirs = Path(projectdir+r'\editorial\qshot_import').dirs()
 		sequences = []
 		for dr in dirs:
 			xml = dr.files('*.xml')
