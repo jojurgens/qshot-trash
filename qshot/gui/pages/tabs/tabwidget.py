@@ -10,7 +10,7 @@ from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-
+TABCONFIG2 = True
 
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
@@ -96,7 +96,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	__log = loggers.register_logger(_LOGNAME+'.EntityTabWidget')
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
-	             tabConfig=None, **kwargs):
+	             tabConfig=None, side='bottom', **kwargs):
 		self.__log.debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
@@ -136,7 +136,17 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
-		self._tabConfig = self._getTabConfig()
+		if TABCONFIG2:
+			import tabconfig2 as tabconfig
+			self._tabConfig = tabconfig.TabConfig(self)
+			if side=='bottom':
+				self._tabConfig.addBottomTabs()
+			else:
+				self._tabConfig.addRightTabs()
+		else:
+			import tabconfig
+			self._tabConfig = tabconfig.TabConfig(self)
+
 		self._buidLazyTabs()
 
 		# @d939 Subtab change NotePanel etc
@@ -169,17 +179,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				QtGui.QApplication.processEvents()
 
 
-	def _getTabConfig(self):
-		import tabconfig
-		return tabconfig.TabConfig(self)
-
-
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
 
 
 	def _buidLazyTabs(self):
-		for code, function_or_config in self._tabConfig.TABS:
+		tabs = self._tabConfig.tabs['bottom'] if TABCONFIG2 else self._tabConfig.TABS
+		for code, function_or_config in tabs:
 			if isinstance(function_or_config, dict):
 				class_ = function_or_config['class']
 				args = function_or_config.get('args',{})
@@ -560,7 +566,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 class SidebarRight(EntityTabWidget):
 
 	def __init__(self, *args, **kwargs):
-		super(SidebarRight, self).__init__(*args, **kwargs)
+		super(SidebarRight, self).__init__(side='right', *args, **kwargs)
 
 	def _getTabConfig(self):
 		import tabconfig
