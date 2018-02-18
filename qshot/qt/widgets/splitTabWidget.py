@@ -1,11 +1,35 @@
-#------------------------------------------------------------------------------
-# Copyright (c) 2008, Riverbank Computing Limited
-# All rights reserved.
-#
-# This software is provided without warranty under the terms of the BSD license.
-# However, when used with the GPL version of PyQt the additional terms described
-# in the PyQt GPL exception also apply
+"""
+https://github.com/enthought/pyface/blob/master/pyface/ui/qt4/workbench/split_tab_widget.py
 
+This software is OSI Certified Open Source Software.
+OSI Certified is a certification mark of the Open Source Initiative.
+
+Copyright (c) 2006, Enthought, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+ * Neither the name of Enthought, Inc. nor the names of its contributors may
+   be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+"""
 #------------------------------------------------------------------------------
 
 # Standard library imports.
@@ -53,9 +77,13 @@ class SplitTabWidget(QtGui.QSplitter):
 		self.setObjectName(objectName)#jj
 		self.DICT = self.__dict__#jj
 		self._tabPosition = None
-		self.removeTabWidgets()
-		self._qApp = QtGui.QApplication.instance()
 
+		# Need to call removeTabWidgets() first, for some reason, or
+		# SplitTabWidget._current_tab_w won't have been set when we move
+		# tabs programatically. Figure out later...
+		self.removeTabWidgets()
+
+		self._qApp = QtGui.QApplication.instance()
 		self._qApp.focusChanged.connect(lambda *x: self._focus_changed(*x))
 
 
@@ -66,7 +94,8 @@ class SplitTabWidget(QtGui.QSplitter):
 		for i in range(self.count()):
 			w = self.widget(i)
 			w.hide()
-			w.deleteLater()
+			if delete:
+				w.deleteLater()
 		del w
 
 		self._repeat_focus_changes = True
@@ -246,7 +275,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		self._log.debug(_logTwTidx(tw, tidx))
 
 		if tw is not None:
-			tw.setTabText(idx, title)
+			tw.setTabText(tidx, title)
 
 	def _tab_widget(self, w):
 		""" Return the tab widget and index containing the given widget. """
@@ -326,7 +355,7 @@ class SplitTabWidget(QtGui.QSplitter):
 ##		if self._repeat_focus_changes:
 ##			self.emit(QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'), old, new)
 
-		if isinstance(new, _DragableTabBar):
+		elif isinstance(new, _DragableTabBar):
 			ntw = new.parent()
 			ntidx = ntw.currentIndex()
 		else:
@@ -641,7 +670,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		# Determine which visible SplitTabWi)dget, if any, is under the cursor
 		# (compensating for the cloned QTabBar that may be rendered over it).
 		split_widget = None
-		for top_widget in QtGui.QApplication.topLevelWidgets():
+		for top_widget in self._qApp.topLevelWidgets():
 			for split_widget in top_widget.findChildren(SplitTabWidget, None):
 				visible_region = split_widget.visibleRegion()
 				widget_pos = split_widget.mapFromGlobal(global_pos)
