@@ -1,20 +1,43 @@
+"""
+Build Qt widgets in a declarative style.
+Supports contexts with auto parenting for layouts. ::
+
+The following... ::
+
+	with VBoxLayout():
+		PushButton('a1')
+		with HBoxLayout):
+			PushButton('b1')
+			PushButton('b2')
+		PushButton('a2')
+
+Will build a layout like this: ::
+
+    .====================.
+    | .----------------. |
+    | |       a1       | |
+    |  ----------------  |
+    | .------.  .------. |
+    | |  b1  |  |  b2  | |
+    |  ------    ------  |
+    | .----------------. |
+    | |       a2       | |
+    |  ----------------  |
+     ====================
+"""
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-
+FUNKY_PARENTING = True
 
 class Base(object):
-	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, **kwargs):
-		if objectName:
-			assert isinstance(objectName, basestring)
-		if parentLayout:
-			assert isinstance(parentLayout, (QtGui.QWidget,QtGui.QLayout))
-		if tip:
-			assert isinstance(tip, basestring)
-##		assert signals is None
+	LAYOUTS = []
 
-		for a, b in [('objectname','objectName')]:
-			if a in kwargs:
-				raise AttributeError('%s - did you mean %s?' % (a,b))
+	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, **kwargs):
+		self._validateArguments()
+		if objectName:
+			self.setObjectName(objectName)
+		self.print_(' # %s' % self)
 
 		# ---------------------------------------------------------------------
 
@@ -23,12 +46,19 @@ class Base(object):
 				parentLayout.addLayout(self)
 			else:
 				parentLayout.addWidget(self)
+		elif FUNKY_PARENTING and self.LAYOUTS:
+			if isinstance(self, QtGui.QLayout):
+				self.LAYOUTS[-1].addLayout(self)
+			else:
+				self.LAYOUTS[-1].addWidget(self)
+
 		if tip:
-			print 'set tip'
 			self.setToolTip(tip)
 			self.setStatusTip(tip)
 
 		if signals:
+			# Signals can be passed as tuples of [signal, slot]
+			# eg [button.clicked, widget.buttonClicked]
 			if len(signals)==2 and not isinstance(signals[1], (list, tuple)):
 				signals = [signals]
 			for signal, slot in signals:
@@ -37,8 +67,11 @@ class Base(object):
 
 		for k,v in kwargs.items():
 			if 'bound signal' in str(getattr(self, k, None)):
+				# If signals are just passed as normal arguments, eg clicked=widget.buttonClicked
+				# we will try our best to figure out that the argument is a signal.
+				# This has not been tested that much
 				signal = getattr(self, k)
-				print '%s.%s.connect(%s)' % (self.__class__.__name__, k, v)
+				self.print_('.%s.connect(%s)' % (k, v), '  ')
 				signal.connect(v)
 				continue
 
@@ -57,9 +90,9 @@ class Base(object):
 			func = getattr(self, 'set'+K)
 
 			if isinstance(v, basestring):
-				print "%s.%s('%s')" % (self.__class__.__name__, 'set'+K, v)
+				self.print_(".set%s('%s')" % (K, v), '   ')
 			else:
-				print '%s.%s(%s)' % (self.__class__.__name__, 'set'+K, v)
+				self.print_(".set%s(%s)" % (K, v), '   ')
 
 			if isinstance(v, (list,tuple)):
 				# Just stupidly attempt to call methods that may or may not take
@@ -71,6 +104,13 @@ class Base(object):
 			else:
 				func(v)
 
+	def print_(self, text='', prefix=''):
+		print("{depth}{prefix}<{className} '{objectName}'>{text}"
+		      .format(prefix=prefix,
+		              depth=('  '*len(self.LAYOUTS)),
+		              className=self.__class__.__name__,
+		              objectName=self.objectName(), text=text))
+
 	def __enter__(self):
 		return self
 
@@ -78,9 +118,24 @@ class Base(object):
 		pass
 
 	def isVisibleEnough(self, minimumWidthHeight=40):
+		"""
+		Returns True if widget is visible *and* is at least as wide or
+		high as given ``minimumWidthHeight`` (default 40)"""
 		if not self.isVisible():
 			return False
 		return not (self.width() < minimumWidthHeight or self.height() < minimumWidthHeight)
+
+	def _validateArguments(self, **kw):
+		for k in ('objectName', 'tip'):
+			if kw.get(k):
+				assert isinstance(kw[k], basestring), TypeError(k)
+
+		for wrong, right in [('objectname','objectName')]:
+			if wrong in kw:
+				raise AttributeError("Incorrectly named argument: '%s'. Please use '%s'" % (wrong, right))
+
+		if kw.get('parentLayout'):
+			assert isinstance(parentLayout, (QtGui.QWidget, QtGui.QLayout)), TypeError('parentLayout')
 
 
 
@@ -91,16 +146,26 @@ class _LayoutBase(Base):
 		for w in widgets:
 			self.addWidget(w)
 
+	def __enter__(self):
+		self.print_(" ENTER (%i layouts)" % len(Base.LAYOUTS))
+		Base.LAYOUTS.append(self)
+
+	def __exit__(self, *x):
+		Base.LAYOUTS.pop(-1)
+		self.print_(" LEAVE (%i layouts)" % len(Base.LAYOUTS))
+
 
 class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, objectName='', **kwargs):
 		QtGui.QHBoxLayout.__init__(self, parent)
-		_LayoutBase.__init__(self, objectName='', **kwargs)
+		_LayoutBase.__init__(self, objectName=objectName, **kwargs)
+
 
 class VBoxLayout(QtGui.QVBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, objectName='', **kwargs):
 		QtGui.QVBoxLayout.__init__(self, parent)
-		_LayoutBase.__init__(self, objectName='', **kwargs)
+		_LayoutBase.__init__(self, objectName=objectName, **kwargs)
+
 
 class Widget(Base, QtGui.QWidget):
 	def __init__(self, parent=None, objectName='', **kwargs):
@@ -138,3 +203,83 @@ class PushButton(QtGui.QPushButton, Base):
 				parent = None
 		QtGui.QPushButton.__init__(self, parent)
 		Base.__init__(self, text=text, **kwargs)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = Widget()
+
+	with VBoxLayout(parent=widget, objectName='1') as lay1:
+		PushButton('a1')
+		with HBoxLayout(objectName='2') as lay1:
+			PushButton('b1')
+			PushButton('b2')
+		PushButton('a2')
+	widget.show()
+	app.exec_()
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = Widget()
+
+	def onClicked(*x):
+		print 'clicked button', x
+
+	with VBoxLayout(parent=widget, objectName='1') as lay1:
+		PushButton('a1', objectName='a1',
+		           styleSheet='background:yellow',
+		           clicked=onClicked)
+		with HBoxLayout(objectName='2') as lay1:
+			PushButton('b1', objectName='b1',
+			           styleSheet='background:orange',
+			           checkable = True,
+			           signals = ['clicked',onClicked])
+			PushButton('b2', objectName='b2',
+			           styleSheet='background:green',
+			           signals = [['clicked',onClicked]])
+		b = PushButton('a2', objectName='a2',
+		               styleSheet='background:lightblue')
+		b.clicked.connect(lambda checked: onClicked(b))
+	widget.show()
+	app.exec_()
+
+
+
+# In the future, we'll implement a funky function that can build
+# a gui from something like this:
+"""
+[
+  {
+    'type': 'VBoxLayout',
+    'objectName': 'layout1',
+    'children': [
+      {
+        'type': 'PushButton',
+        'objectName': 'a1',
+        'text': 'A1',
+        'styleSheet': 'background:yellow'
+      },{
+        'type': 'HBoxLayout',
+        'objectName': 'layout2',
+        'children': [
+          {
+            'type': 'PushButton',
+            'objectName': 'b1',
+            'text': 'B1',
+            'styleSheet': 'background:orange'
+          },{
+            'type': 'PushButton',
+            'objectName': 'b2',
+            'text': 'B2',
+            'styleSheet': 'background:green'
+          }
+        ]
+      },
+      {
+        'type': 'PushButton',
+        'objectName': 'a2',
+        'text': 'A2',
+        'styleSheet': 'background:lightblue'
+      }
+    ]
+  }
+]"""
