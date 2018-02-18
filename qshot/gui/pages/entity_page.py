@@ -745,6 +745,9 @@ class EntityPage(__PageDeprecated):
 		args = locals().copy(); del(args['self'])
 		self.appx.execute_command('subTabs_lazyWidgetBuilt', args)
 
+		# Inject the current NoteApp into InfoTab
+
+
 
 
 	def getPageFilters(self, caller='?'):
@@ -1219,31 +1222,20 @@ class EntityPage(__PageDeprecated):
 ##		else:
 ##			sourcedata = []
 
-		if self.notePanel() and self.notePanel().isVisible() and self.notePanel().width() > 10:
-			if firstrow:
-				self.loadManager.loadNotes(firstrow)
-			else:
-				#self.note_widget.clearNotes()
-				self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
+		notePanel, infoPanel = self.notePanel(), self.infoPanel()
 
-		"""
-			if self.notePanel() and self.notePanel().width() > 10:
-				if sourcedata:
-					# 2.6 if not sourcedata: self.notePanel().clearNotes()
-					self.loadManager.loadNotes(sourcedata)
-				else:
-					self.notePanel().clearNotes()
-			if self.notePanel() and self.notePanel().width() > 10:
-				# how to know is visible ASK FOR CURRENT TAB BITCH
-				self.loadManager.loadNotes(sourcedata)
-			"""
+		if ((notePanel and notePanel.isVisible() and notePanel.width() > 30)
+		    or (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30)):
+			#if firstrow:
+			self.loadManager.loadNotes(firstrow)
+			#else:
+			#	#self.note_widget.clearNotes()
+			#	self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
 
 		self.loadManager.loadWhatever(firstrow)
 
-		if ('Movie' in self.sidePane.tabs \
-		   and self.sidePane.tabs['Movie'].isVisible()\
-		   and self.sidePane.tabs['Movie'].width() > 30):
-			self.sidePane.tabs['Movie'].load(firstrow)
+		if (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30):
+			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
 
 
 	def _on_received_drop(self, view, cell, dropped):
@@ -1675,6 +1667,12 @@ class EntityPage(__PageDeprecated):
 					return panel.content
 				elif lazy:
 					return panel
+
+	def infoPanel(self, lazy=False):
+		if lazy:
+			warnings.warn('infoPanel lazy not implemented')
+		if self.GUI.sidePanel:
+			return self.GUI.sidePanel.tabs.get('Movie')
 
 	def noteApp(self, lazy=False):
 		panel = self.notePanel()

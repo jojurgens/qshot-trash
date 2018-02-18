@@ -445,6 +445,19 @@ viewManager() viewManager
 
 		return True
 
+	_vlc_widget = None
+	_destroy_vlc = True
+	def vlc_widget(self, parent):
+		parent = self.window
+		if self._destroy_vlc:
+			import qshot.qt.mediaviewer.vlc.gui as vlcgui
+			widget = vlcgui.PlayerWidget(parent, self.app)
+			return widget
+		elif not self._vlc_widget:
+			import qshot.qt.mediaviewer.vlc.gui as vlcgui
+			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
+		return self._vlc_widget
+
 QshotApp._gui_class = Gui
 
 class DataReader(QtCore.QObject):

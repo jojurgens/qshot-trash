@@ -272,6 +272,8 @@ class SidebarRight_TabConfig(TabConfig):
 			self.TABS.append(['Note', self._addNoteTab])
 
 # activity tab
+		if pageConfig['page_type'] in ('Shot', 'Asset', 'Task'):
+			self.TABS.append(['Info', self._addMovieTab])
 
 ##		if qshot.BETA and (pageConfig['page_type']=='Shot' and
 ##	        pageConfig.projectname in ('solan2', 'solan3', 'hakkebakke')):

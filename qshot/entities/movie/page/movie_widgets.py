@@ -21,8 +21,7 @@ class MoviePanel(QtGui.QWidget):
 		self._shown = False
 		tm = time.time()
 		self.setObjectName(objectName)
-		self.app18 = qshot.connect_to_app(objectName, self, app18)
-		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+		self.app18 = qshot.connect_app2018(self, app18)
 		self._vlcHeight = self.settings().get('vlcHeight', 200)
 
 		mainLayout = QtGui.QVBoxLayout(self)
@@ -34,8 +33,12 @@ class MoviePanel(QtGui.QWidget):
 		self.splitter.setOrientation(Qt.Vertical)
 		mainLayout.addWidget(self.splitter)
 
-		self.vlcWidget = app18.vlc_widget(self)
-		self.webView = GigaPanel(self, noteApp18)
+		self.vlcWidget = app18.gui.vlc_widget(self)
+
+		# Somewhat hacky way of getting hold of the Note App for the parent page
+		noteApp = self.app18.page().notePanel().NoteApp
+		self.webView = WebViewPanel(self, noteApp)
+
 		self.splitter.addWidget(self.vlcWidget)
 		self.splitter.addWidget(self.webView)
 		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
@@ -43,7 +46,7 @@ class MoviePanel(QtGui.QWidget):
 	def showEvent(self, event):
 		if self.app18.gui._destroy_vlc:
 			if self.vlcWidget is None:
-				self.vlcWidget = self.app18.vlc_widget(self)
+				self.vlcWidget = self.app18.gui.vlc_widget(self)
 				self.splitter.insertWidget(0, self.vlcWidget)
 		elif self.vlcWidget not in self.splitter.children():
 			self.splitter.insertWidget(0, self.vlcWidget)
@@ -57,12 +60,13 @@ class MoviePanel(QtGui.QWidget):
 		super(MoviePanel, self).showEvent(event)
 
 	def hideEvent(self, event):
-		self._vlcHeight = self.vlcWidget.height()
-		if self.app18._destroy_vlc and self.vlcWidget:
-			self.destroyVlcWidget()
-		elif self.vlcWidget in self.splitter.children():
-			self.vlcWidget.openFile('')
-			self.vlcWidget.hide()
+		if self.vlcWidget:
+			self._vlcHeight = self.vlcWidget.height()
+			if self.app18.gui._destroy_vlc and self.vlcWidget:
+				self.destroyVlcWidget()
+			elif self.vlcWidget in self.splitter.children():
+				self.vlcWidget.openFile('')
+				self.vlcWidget.hide()
 		super(MoviePanel, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
@@ -117,10 +121,10 @@ class MoviePanel(QtGui.QWidget):
 		return qsettings.value('widgets///'+self.objectName(), {})
 
 
-class GigaPanel(QtGui.QWidget):
+class WebViewPanel(QtGui.QWidget):
 	def __init__(self, parent, noteApp18):
-		super(GigaPanel, self).__init__(parent)
-		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+		super(WebViewPanel, self).__init__(parent)
+		self.noteApp18 = qshot.connect_app2018(self, noteApp18)
 
 		# Pass the NoteApp to NewNoteBox, NOT the main app18!
 		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)

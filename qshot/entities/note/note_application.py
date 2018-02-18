@@ -146,7 +146,7 @@ class NoteContext(qshot.context.Context):
 
 	def get_link_type(self, entity=None):
 		entity = entity or self.entity
-		assert entity is self.entity # fixme: would we ever want to pass entity as argument?
+		assert entity == self.entity # fixme: would we ever want to pass entity as argument?
 		entity_type = self.entity['entity_type']
 		if entity_type in ('Cut', 'Version'):
 			linktype = 'Shot'
@@ -160,7 +160,6 @@ class NoteContext(qshot.context.Context):
 
 
 class NoteApplication(qshot.core.Application):
-	#__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 	_log = register_logger(_LOGNAME+'.NoteApplication')
 
 	def __init__(self, parent_app, parent_widget, projectname):
@@ -933,7 +932,6 @@ def demoWindow():
 	               'page_type': 'Shot',
 	               'projectname': 'kutoppen'
 	               }
-
 
 	def on_note_updated(action, note):
 		print('on_note_updated', action, note)
