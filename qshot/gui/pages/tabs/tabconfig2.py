@@ -152,7 +152,8 @@ class TabConfig(object):
 				              'Shots', qicons.shotgun.Shot.getQIcon())
 
 	def _addShotCardstab(self):
-		self.daddy.addLazyTab(panels.ShotCardTab, TABNAMES['shotcards'],
+		from qshot.sm.shotcards.shotcard_widget import ShotCardWidget
+		self.daddy.addLazyTab(ShotCardWidget, TABNAMES['shotcards'],
 				              'ShotCards', qicons.view.shotcard_form.getQIcon())
 
 	def _addLinkedVersionsTab(self):
