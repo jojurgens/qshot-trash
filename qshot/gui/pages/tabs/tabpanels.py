@@ -247,9 +247,8 @@ WHERE `Asset`.retired = 0
 		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
 
 
-
-SHOW_SUBPANEL = True
 class LinkedVersionsTab(EntityTab):
+	_showSubPanel = True
 	_widget_namex = TABNAMES['version']
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
@@ -259,7 +258,7 @@ class LinkedVersionsTab(EntityTab):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['version']
 		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES['version'], config_page)
 
-		if SHOW_SUBPANEL:
+		if self._showSubPanel:
 			self.sub_panel = VersionSubPanel(self, config_page)
 			#self.sub_panel.setContentsMargins(35,35,35,35)
 
@@ -288,7 +287,6 @@ class LinkedVersionsTab(EntityTab):
 			self.load(parentPageSelected)
 
 
-SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
 	_widget_namex = 'Task'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug

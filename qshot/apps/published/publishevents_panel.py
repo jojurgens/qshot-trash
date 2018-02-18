@@ -82,7 +82,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		columnConfig = [
 		    ('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 		    ('id',            '',         'id',    False,  {'width':15, 'hidden':True}), # stupid qgrid needs it}),
-		    ('thumbnail',     '',         'thumbnail',False,  {'width':40},
+		    ('thumbnail',     '',         'thumbnail',False,  {'width':40}),
 		    # `code` column shows  publish/snapshot state - not actual code column.
 		    # Just a cheap hack in order to get default sort working
 		    # broken in 2.2
@@ -271,7 +271,7 @@ def standalone_maya(filepath, config_global=None):
 
 	if not hasattr(parent, '_SNAPSHOT_HISTORY'):
 		parent._SNAPSHOT_HISTORY = []
-	# todo: test how to parent/weakref dialogs like this, where user may open 
+	# todo: test how to parent/weakref dialogs like this, where user may open
 	# multiple at the same time
 	parent._SNAPSHOT_HISTORY.append(dialog)
 	return dialog

@@ -97,8 +97,8 @@ def App__init__(self, app=None,
 	if self._parent_app:
 		self.preferences2018 = None
 	else:
-		self.preferences2018 = Preferences(self._app_id_2018,
-		                                   self._preference_defaults)
+		defaults = getattr(self, '_preference_defaults', {})
+		self.preferences2018 = Preferences(self._app_id_2018, defaults)
 
 	if application_id:
 		raise Exception('application_id')

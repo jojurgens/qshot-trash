@@ -171,7 +171,8 @@ def find(entity_type,
 
 def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
 	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails', 'v',
-	              'goddamn_linked_task_cocksucker','query_magic', 'include_ids']
+	              'goddamn_linked_task_cocksucker','query_magic', 'include_ids',
+	              '_secret_arg']
 	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
 
 	for k, v in column_kwargs.items():

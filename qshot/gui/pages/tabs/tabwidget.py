@@ -65,7 +65,6 @@ class LazyWidget(__LazyWidgetBase):
 				# changes to see how it works out
 				layout.addWidget(self.child_widget.widget)
 
-
 			msg = ('Bult lazy tab: %s in %.3f sec'
 			       % (self.child_widget.__class__.__name__, time.time()-tm))
 			self._log.important(msg)
@@ -101,7 +100,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
-
+		self._side = side
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
@@ -136,17 +135,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
-		if TABCONFIG2:
-			import tabconfig2 as tabconfig
-			self._tabConfig = tabconfig.TabConfig(self)
-			if side=='bottom':
-				self._tabConfig.addBottomTabs()
-			else:
-				self._tabConfig.addRightTabs()
-		else:
-			import tabconfig
-			self._tabConfig = tabconfig.TabConfig(self)
-
+		self._tabConfig = None
+		self.tabConfig(side)
 		self._buidLazyTabs()
 
 		# @d939 Subtab change NotePanel etc
@@ -154,6 +144,20 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		for tab in self.tabs.values():
 			if hasattr(tab, 'signal_subTabSelectionChanged'):
 				tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)
+
+	def tabConfig(self, side='bottom'):
+		if not self._tabConfig:
+			if TABCONFIG2:
+				import tabconfig2 as tabconfig
+				self._tabConfig = tabconfig.TabConfig(self)
+				if side=='bottom':
+					self._tabConfig.addBottomTabs()
+				else:
+					self._tabConfig.addRightTabs()
+			else:
+				import tabconfig
+				self._tabConfig = tabconfig.TabConfig(self)
+		return self._tabConfig
 
 
 	def _onTabMouseClick(self, pos):
@@ -359,7 +363,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				splitter.setSizes(sizes)
 				print 'badabing----------------------------------------------------'
 			QtCore.QTimer.singleShot(3000, doooobi)
-
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):

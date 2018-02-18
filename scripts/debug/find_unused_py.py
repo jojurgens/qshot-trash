@@ -16,8 +16,8 @@ def main():
 	files = Path(qshot.ROOT).walk(pattern=['*.py'], dirs=False)
 	for f in files:
 		tokens = f.splitall()
-		if any([x in tokens for x in ('splashscreens','work'
-		                              'trash','docs','external',
+		if any([x in tokens for x in ('splashscreens','work','trash',
+		                              'trash','docs','external','ui',
 		                              'docs_api','tank') ]):
 			continue
 		if any([f.endswith(x) for x in ('_deprecated.py','_trash.py', '_ui.py')]):

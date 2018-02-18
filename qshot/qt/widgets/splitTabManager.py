@@ -7,7 +7,7 @@ class SplitTabManager(object):
 		self.parent = parent
 		self.widgets = {}
 		self.tabs = {}
-		self._defaultState = None
+		self._defaultState = {}
 		self._savedState = None
 		#lay = QtGui.QHBoxLayout(self)
 		#self.setLayout()
@@ -35,6 +35,10 @@ class SplitTabManager(object):
 		    'splitWidget': splitWidget,
 		}
 		return splitWidget
+
+	def setDefaultState(self, data):
+		for widgetName, tabs in data.items():
+			self._defaultState[widgetName] = (None,[(0, tabs)])
 
 	def saveState(self):
 		states = {}
@@ -94,16 +98,13 @@ if __name__=='__main__':
 	viggo = QtGui.QWidget(None)
 
 	tabm = SplitTabManager(viggo)
-	tabm._defaultState = {
-	    'right': (None,[(0, [(u'', u'Notes'),
-	                         (u'', u'Details'),
-	                         (u'', u'AutoMoved'),
-	                         (u'', u'Movie')])]),
-
-	    'bottom': (None, [(0, [(u'', u'Assets'),
-	                           (u'', u'Tasks'),
-	                           (u'', u'Gallery')])])
-	    }
+	tabm.setDefaultState({'right': [(u'booger', u'AutoMoved'),
+	                                (u'notes', u'Notes'),
+	                                (u'details', u'Details'),
+	                                (u'movie', u'Movie')],
+	                      'bottom': [(u'', u'Assets'),
+	                                 (u'', u'Tasks'),
+	                                 (u'', u'Gallery')]})
 
 	main_and_right = QtGui.QHBoxLayout(viggo)
 	viggo.setLayout(main_and_right)

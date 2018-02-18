@@ -921,20 +921,12 @@ def _print_timing_9312(versions, self, TITS):
 def extract_entitylist(entitylist):
 	from qshot import api
 	qshot.QGRID_ENTITY
-	#if qshot.QGRID_ENTITY: # fastgrid
-	assert isinstance(entitylist, api.EntityList)
-	# Dont test this, as
+	if qshot.QGRID_ENTITY:
+		assert isinstance(entitylist, api.EntityList)
+
 	for x in entitylist:
 		if qshot.QGRID_ENTITY:
 			assert isinstance(x, api.Entity)
 		else:
 			assert isinstance(x, dict)
 	return entitylist
-##	if isinstance(entitylist[0], dict):
-##		return entitylist
-##	if 'entitylist' in str(type(entitylist)):
-##		extract = []
-##		for i, x in enumerate(entitylist):
-##			extract.append(x.__dict__)
-##		return extract
-##	return entitylist

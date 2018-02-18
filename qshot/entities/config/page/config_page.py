@@ -102,9 +102,9 @@ class ConfigWindow(QtGui.QMainWindow):
 
 		tm = TM = time.time()
 		self.page = Page(self, self.appx,
+		                 objectName2018 = 'ConfigGrid',
 		                 projectname='',
-		                 project = CONFIG.default_projects['solan2'],
-		                 app_id = self._app_id,
+		                 project = CONFIG.default_projects['kutoppen'],
 		                 config_global = self.config_global,
 		                 gridConfig = {'defaultGrouping': 'category'}
 		                 )

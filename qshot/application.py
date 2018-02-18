@@ -618,6 +618,7 @@ class EntityWindow(QtGui.QMainWindow):
 		else:
 			self.page = pageClass(self, self.appx,
 				                  project = project,
+			                      objectName2018 = 'objectName2018',
 				                  projectname = project['code'],
 				                  config_global = self.config_global)
 		self.appx.window = self
@@ -627,14 +628,14 @@ class EntityWindow(QtGui.QMainWindow):
 
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
-		print('SHOW WINDOW {0:.3f} seconds'.format(time.time()-tm))
+		##print('SHOW WINDOW {0:.3f} seconds'.format(time.time()-tm))
 		self.page.loadManager.load()
 
 	@classmethod
 	def launch(cls, pageClass, **kwargs):
 		import qshot.qt.launch
-		import qshot.startup
-		#qshot.startup._save_session_info()
+		##import qshot.startup
+		##qshot.startup._save_session_info()
 		qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass, **kwargs)
 
 	@classmethod

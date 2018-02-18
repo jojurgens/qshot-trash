@@ -26,7 +26,7 @@ class TabConfig(object):
 		}
 		self.pageType = daddy.parentPageType
 		self.project = self.config_page['project']
-		self.stopMotion = self.project['technique']=='Stop Motion'
+		self.stopMotion = self.project.get('technique')=='Stop Motion'
 
 	def addBottomTabs(self):
 		TABS = self.tabs['bottom']

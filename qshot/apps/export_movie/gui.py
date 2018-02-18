@@ -20,7 +20,8 @@ import qshot
 import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
-from qshot.qt.widgets.pathWidget import PathWidget
+#from qshot.qt.widgets.pathWidget3 import PathWidget
+PathWidget = QtGui.QLineEdit
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
@@ -31,7 +32,7 @@ import qshot.lib.image as image
 import qshot.apps.export_movie.ui.export_movie_ui as ui
 import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
-import qshot.qt.widgets.progressbar as progressbar
+#import qshot.qt.widgets.progressbar as progressbar
 
 if qshot.QGRID1:
 	import qshot.qgrid.controller as qgrid_controller
@@ -277,7 +278,7 @@ class ExportMovieWindow(MainWindow):
 		#self.layout_views.addLayout(self.view_layout)
 
 		self.toolbar = ToolBar(self,
-		                       MEGA = self.APP,
+		                       APPX = self.APP,
 		                       config_global = self.config_global,
 		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
@@ -911,6 +912,7 @@ class ExportMovieWindow(MainWindow):
 
 
 	def _setup_progressbar(self, count):
+		return
 		self.progressBar = progressbar.ProgressBarDialog(self.gui.centralwidget)
 		self.progressBar.setText('Starting...')
 		self.progressBar.setMinimumWidth(150)
@@ -945,8 +947,8 @@ class ExportMovieWindow(MainWindow):
 
 	def set_defaults(self):
 		self.__debug('')
-		if QtCore.PYSIDE:
-			return
+		##if qshot._PYSIDE:
+		##	return
 		pr = self.get_qsetting
 		values = {}
 		for name, default, datatype in self.defaults:
@@ -1072,8 +1074,8 @@ class ExportMovieWindow(MainWindow):
 		self.__debug('')
 		args = dict(
 		    parent = self.gui.centralwidget,
-			app_id = self._app_id,
-			name = 'export_gui',
+			objectName2018 = 'export_gui',
+		    APPX = self.APP,
 			#window = self,
 			#data = [],
 			dark = DARK,

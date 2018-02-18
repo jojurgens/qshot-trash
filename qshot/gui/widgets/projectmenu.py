@@ -242,7 +242,7 @@ class ProjectMenuButton(QtGui.QPushButton):
 		self.setText('Select Project')
 
 		self.menu = ProjectMenu(self, self)
-		self.menu.changed.connect(self.changed)
+		self.menu.project_menu_changed.connect(self.changed)
 
 	def setProject(self, project):
 		return self.menu.setProject(project)
