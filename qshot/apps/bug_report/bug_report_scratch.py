@@ -67,32 +67,35 @@ if 1:
 		               env['hostname'],
 		               str(dt.datetime.now()).split('.')[0]))
 
-		tm = time.time()
-		note = api_note.create(
-		                subject = 'Qshot: ' + what,
-		                content = '\n'.join(text),
-		                data = '\n'.join(data),
-		                author = qshot.LoggedInUser.name.capitalize(),
-		                type = 'bug',
-		                ticket = True
-		)
-		note.commit()
-		print 'Created ticket in database in %s seconds' % round(time.time()-tm, 3)
-
-		if screengrab_file:
+		try:
 			tm = time.time()
-			api_note.attach_image(note, screengrab_file)
-		print 'Attached image in %s seconds' % round(time.time()-tm, 3)
+			reload(api_note)
+			note = api_note.create(
+				            subject = 'Qshot: ' + what,
+				            content = '\n'.join(text),
+				            data = '\n'.join(data),
+				            author = qshot.LoggedInUser.name.capitalize(),
+				            type = 'bug',
+				            ticket = True
+			)
+			note.commit()
+			print 'Created ticket in database in %s seconds' % round(time.time()-tm, 3)
+
+			if screengrab_file:
+				tm = time.time()
+				api_note.attach_image(note, screengrab_file)
+			print 'Attached image in %s seconds' % round(time.time()-tm, 3)
+			if SHOW_POPUP:
+				show_info_popup(self, 'Submitted bug report')
+				QtGui.QApplication.processEvents()
+
+			self.signal_saved_report.emit(note.id)
+			note_id = note.id
+		except:
+			qshot.report_exception()
+			note_id = None
 
 		self.setCursor(QtCore.Qt.ArrowCursor)
-
-		if SHOW_POPUP:
-			show_info_popup(self, 'Submitted bug report')
-			QtGui.QApplication.processEvents()
-
-		self.signal_saved_report.emit(note.id)
-
-		#print note.id
 
 		data.append(env['text'])
 		data.append('-'*100)
@@ -110,7 +113,7 @@ if 1:
 		    'subject':    'Qshot: ' + what,
 		    'text':       '\n'.join(text),
 		    'data':       '\n'.join(data),
-		    'note_id':     note.id
+		    'note_id':     note_id
 		}
 
 		self.send_mail_thread = SendMailThread(self,
