@@ -14,7 +14,7 @@ del(imp, startup)
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
-import qshot.lib.spyder.explorer as ex
+import qshot.qt.spyder.explorer as ex
 import qshot.config as CONFIG
 import qshot.projectpaths
 import qshot.gui.explorer.explorer_widget_scratch as scratch

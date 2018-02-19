@@ -16,7 +16,7 @@ del(imp, startup)
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
-import qshot.lib.spyder.explorer as ex
+import qshot.qt.spyder.explorer as ex
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.projectpaths
@@ -960,7 +960,7 @@ def demo(rootdir):
 ##if __name__ == "__main__":
 ##	import time
 ##	tm = time.time()
-##	from qshot.lib.spyder.lib.qthelpers import qapplication
+##	from qshot.qt.spyder.lib.qthelpers import qapplication
 ##	from qshot.core import Application
 ##	print 'import shit:',time.time()-tm
 ##	tm = time.time()

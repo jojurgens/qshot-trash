@@ -18,7 +18,7 @@ import qshot.configg.gui as config_gui
 import qshot.config2.gui as guiconfig
 import qshot.config.projects as config_projects
 from qshot.configg.gui import scheme
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)

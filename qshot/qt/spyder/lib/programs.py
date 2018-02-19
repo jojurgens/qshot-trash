@@ -13,7 +13,7 @@ import subprocess
 import imp
 import re
 
-import qshot.lib.spyder.lib.encoding as encoding # jj import fix
+import qshot.qt.spyder.lib.encoding as encoding # jj import fix
 
 def is_program_installed(basename):
     """Return program absolute path if installed in PATH

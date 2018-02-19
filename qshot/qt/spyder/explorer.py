@@ -30,7 +30,7 @@ LOG_DRAG_DROP = False
 
 # jj import fixes
 spyder_root = os.path.dirname(os.path.dirname(__file__))
-import qshot.lib.spyder as spyder
+import qshot.qt.spyder as spyder
 is_pyqt46 = False
 
 from qshot.qt.QtGui import (QVBoxLayout, QLabel, QHBoxLayout, QInputDialog,
@@ -38,12 +38,12 @@ from qshot.qt.QtGui import (QVBoxLayout, QLabel, QHBoxLayout, QInputDialog,
                             QLineEdit, QMessageBox, QToolBar, QTreeView, QDrag)
 from qshot.qt.QtCore import (Qt, QMimeData, QSize, QDir, QUrl,
                              Signal, QTimer)
-from qshot.lib.spyder.lib.qt_compat import getsavefilename, getexistingdirectory
+from qshot.qt.spyder.lib.qt_compat import getsavefilename, getexistingdirectory
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import Path
 # Local imports
-from qshot.lib.spyder.lib.qthelpers import create_action, add_actions, file_uri, get_icon
-from qshot.lib.spyder.lib import misc, encoding, programs, scm
+from qshot.qt.spyder.lib.qthelpers import create_action, add_actions, file_uri, get_icon
+from qshot.qt.spyder.lib import misc, encoding, programs, scm
 #from spyder.lib.baseconfig import _
 #from spyder.lib.config import get_icon
 
@@ -72,7 +72,7 @@ if FONTAWESOME:
 	try:
 ##       print 'main imports', round(time.time()-_tm, 3)
 		_tm = time.time()
-		import qshot.lib.spyder.icon_manager as ima
+		import qshot.qt.spyder.icon_manager as ima
 ##        print 'Import icon_manager', round(time.time()-_tm, 3)
 	except:
 		FONTAWESOME = False
@@ -86,7 +86,7 @@ if not FONTAWESOME:
 			return get_icon(name+'.png')
 	ima = _ImageManagerHack()
 ##ttmm = time.time()
-##import qshot.lib.spyder.icon_manager as ima
+##import qshot.qt.spyder.icon_manager as ima
 
 ##print 'icon_manager', round(time.time()-ttmm, 3)
 ##tm = time.time()

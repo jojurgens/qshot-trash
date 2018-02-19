@@ -1,7 +1,7 @@
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.projects as config_projects
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 
 from  circlejerk import *
 from circlejerk import _GALLERY

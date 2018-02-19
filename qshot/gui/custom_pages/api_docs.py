@@ -58,7 +58,7 @@ except ImportError:
         import jquery_rc2
     except:
         pass
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 
 class QtBrowser(QtGui.QWidget):
     def __init__(self, parent, url):
