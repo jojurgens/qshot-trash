@@ -17,7 +17,7 @@ from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
 import qshot.config as CONFIG
 import qshot.projectpaths
-import qshot.gui.explorer_widget_scratch as scratch
+import qshot.gui.explorer.explorer_widget_scratch as scratch
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)

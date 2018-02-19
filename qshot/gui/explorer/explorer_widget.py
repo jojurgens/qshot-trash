@@ -21,8 +21,8 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.projectpaths
 import qshot.qt.widgets.stateful as stateful
-import qshot.gui.explorer_widget_scratch as scratch
-import qshot.gui.fileinfo_widget as fileinfo_widget
+import qshot.gui.explorer.explorer_widget_scratch as scratch
+import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname('_EXPLORER')
