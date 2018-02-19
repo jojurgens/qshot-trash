@@ -17,6 +17,7 @@ import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
 
 _STRFTIME='%Y-%m-%d %H:%M'
@@ -167,12 +168,15 @@ class FormWidget(QtGui.QFrame):
 			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 
 
-		def setDate(date):
-			date = date.toPyDate().strftime(_STRFTIME)
-			self.gui.w_interview.setValue(date)
-			self.emitChanged()
-		self.gui.interview_dateEdit.dateChanged.connect(setDate)
+##		def setDate(date):
+##			date = date.toPyDate().strftime(_STRFTIME)
+##			self.gui.w_interview.setValue(date)
+##			self.emitChanged()
+		self.gui.interview_dateEdit.dateChanged.connect(
+		    lambda x: self.gui.w_interview.setValue(x, blockSignals=False))
 		self.gui.interview_dateEdit.setMaximumWidth(17)
+
+		self.gui.w_interview.setHighlightingEnabled(False)
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -227,18 +231,11 @@ class FormWidget(QtGui.QFrame):
 		onOffCheckBox = getattr(self, 'cb_'+name, None)
 		onOff = onOffCheckBox.checked() if onOffCheckBox else None
 
-		if name == 'interview':
-			# hack
-			if isinstance(value, (dt.datetime)):
-				value = value.strftime(_STRFTIME)
-			elif isinstance(value, QtCore.QDateTime):
-				value = value.toPyDate().strftime(_STRFTIME)
-
 		if value is None:
 			if isinstance(widget, QtGui.QLineEdit):
-				qth.setValue(widget, '')
+				qth.setValue2(widget, '')
 			elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
-				qth.setValue(widget, -1)
+				qth.setValue2(widget, -1)
 				widget._defaultValue = None
 			elif isinstance(widget, QtGui.QDateEdit):
 				widget.setDate(QtCore.QDate.currentDate())
@@ -247,15 +244,13 @@ class FormWidget(QtGui.QFrame):
 					onOffCheckBox.setChecked(False)
 			return
 
-		if hasattr(widget, 'setValue'):
-			widget.setValue(value)
-		elif isinstance(widget, QtGui.QComboBox):
+		if isinstance(widget, QtGui.QComboBox):
 			if value in (None,'',' ','  ','   '):
 				widget.setCurrentIndex(0)
 			else:
 				qth.setComboValue(widget, value, blockSignals=None, addMissing=True)
 		else:
-			qth.setValue(widget, value)
+			qth.setValue2(widget, value)
 
 		widget._defaultValue = value
 
@@ -266,6 +261,9 @@ class FormWidget(QtGui.QFrame):
 		values = {}
 		changedValues = {}
 		for name, widget in self.widgets.items():
+			if isinstance(widget, lineEdit2.FunkyLineEdit):
+				if not widget.validate(showMessage=True):
+					return {}
 			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
@@ -289,9 +287,10 @@ class FormWidget(QtGui.QFrame):
 				warnings.warn('key not found in _initialValues: %s' % k)
 				continue
 			if v != self._initialValues[k]:
-				changedValues[k] = v
+				if not (self._initialValues[k] is None and v==''):
+					changedValues[k] = v
 ##		import pprint
-##		pprint.pprint(changedValues)
+				##		pprint.pprint(changedValues)
 		return values
 
 # Haven't decided 100% yet, but formWidget should probably just return its
@@ -308,22 +307,6 @@ class FormWidget(QtGui.QFrame):
 	def emitChanged(self):
 		if not self._loadingForm:
 			values = self.values()
-			if values['interview']:
-				try:
-					dt.datetime.strptime(values['interview'], _STRFTIME)
-				except:
-					try:
-						dt.datetime.strptime(values['interview'], _STRFTIME.split(' ')[0])
-					except:
-						if getattr(self, '_dateError', None) != values['interview']:
-							QtGui.QMessageBox.critical(self, 'Date Format Error',
-								                       ("Text in 'Interview' column is incorrectly formatted. "
-								                       "Please make sure it's something like '2018-02-16 14:50' or '2018-02-16'"),
-								                       QtGui.QMessageBox.Ok)
-							self._dateError = values['interview']
-							values.pop('interview')
-							self.gui.w_interview.setFocus()
-
 			self.formChanged.emit(self.values())
 
 

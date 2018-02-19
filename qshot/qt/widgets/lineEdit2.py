@@ -20,13 +20,19 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	textEditedUndelayed = QtCore.Signal(unicode)
 	textEditDone = QtCore.Signal(unicode)
 
-	def __init__(self, parent=None, minimumEmitLength=3, delay=None, highlight=True):
+	def __init__(self, parent=None, minimumEmitLength=3, delay=None, highlight=True, showClearButton=True):
 		super(FunkyLineEdit, self).__init__(parent)
 		self.defaultText = ''
-		self._setupClearButton()
 		self._textWhenFocused = None
 		self.textEdited.connect(self.onTextEdited)
 		self._minimumEmitLength = 3
+		self._showClearButton = showClearButton
+
+		if self._showClearButton: # fixme: make a setter for this
+			self._setupClearButton()
+		else:
+			self.clearButton = None
+
 		self._highlight = highlight
 		if highlight:
 			self.highlight(False)
@@ -39,6 +45,8 @@ class FunkyLineEdit(QtGui.QLineEdit):
 			self.updateClearButton(text)
 
 	def setText(self, text, blockSignals=False):
+		if text is None:
+			text = ''
 		self._textWhenFocused = text
 		super(FunkyLineEdit, self).setText(text)
 
@@ -53,14 +61,18 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	def setMinimumEmitLength(self, value):
 		self._minimumEmitLength = value
 
+
 	def focusInEvent(self, event):
 		super(FunkyLineEdit, self).focusInEvent(event)
 		#self._textWhenFocused = self.text()
 		self.selectAll()
 
 	def focusOutEvent(self, event):
-		self._emit_textEditDone()
-		super(FunkyLineEdit, self).focusOutEvent(event)
+		if self.validate():
+			self._emit_textEditDone()
+			super(FunkyLineEdit, self).focusOutEvent(event)
+		else:
+			event.ignore()
 
 	def onTextEdited(self, text):
 		self.updateClearButton(text)
@@ -70,18 +82,20 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		# We may be thrown into a loop here if user hits Enter,
 		# something happens and the widget loses focus
 		text = self.text()
-		if self._textWhenFocused != text:
-			self.textEditDone.emit(text)
-		self._textWhenFocused = text
+		if self.validate(text):
+			if self._textWhenFocused != text:
+				self.textEditDone.emit(text)
+			self._textWhenFocused = text
 
 	def onTextEditedDelayed(self, text):
-		if isinstance(text, tuple):# oh, whatever
-			text = text[0]
+		##if isinstance(text, tuple):# dont swallow stupid bugs like this!
+		##	text = text[0]
 		# qshot shot search hackbang - search on first char if digit
-		if len(text) < self._minimumEmitLength and all([x.isdigit() for x in text])\
-		   or len(text) >= self._minimumEmitLength:
-			self.updateClearButton(text)
-			self.textEditedDelayed.emit(text)
+		if self.validate(text):
+			if len(text) < self._minimumEmitLength and all([x.isdigit() for x in text])\
+			   or len(text) >= self._minimumEmitLength:
+				self.updateClearButton(text)
+				self.textEditedDelayed.emit(text)
 
 	def clear(self, blockSignals=False):
 		currentText = self.text()
@@ -146,7 +160,17 @@ class FunkyLineEdit(QtGui.QLineEdit):
 			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
 			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
 
+
+	def setHighlightingEnabled(self, state):
+		if state:
+			self.highlight(False)
+		else:
+			self.setStyleSheet('')
+		self._highlight = state
+
 	def highlight(self, state=None):
+		if not self._highlight:
+			return
 		tx, bg, br = '240', '55', '100'
 		if state is None:
 			state = self.text() != ''
@@ -167,6 +191,10 @@ class FunkyLineEdit(QtGui.QLineEdit):
 				    'padding-left: 5px; '
 				    'padding-right: 20px; '
 				    'border-radius: 4px;}').replace('TX',tx).replace('BG',bg).replace('BR',br))
+
+	def validate(self, text='', forceShowMessage=None):
+		text = text or self.text()
+		return True
 
 
 class ClearButton(QtGui.QToolButton):

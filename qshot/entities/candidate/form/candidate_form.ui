@@ -932,7 +932,7 @@
              </widget>
             </item>
             <item>
-             <widget class="LineEdit" name="w_interview">
+             <widget class="DateLineEdit" name="w_interview">
               <property name="toolTip">
                <string>Use this format: 2018-01-11 12:53</string>
               </property>
@@ -1627,6 +1627,11 @@
    <class>TagEditor3</class>
    <extends>QListWidget</extends>
    <header>qshot.gui.widgets.tagEditor.tagEditor3</header>
+  </customwidget>
+  <customwidget>
+   <class>DateLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>qshot.entities.candidate.form.candidate_form</header>
   </customwidget>
  </customwidgets>
  <resources/>
