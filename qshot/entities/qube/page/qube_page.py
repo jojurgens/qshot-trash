@@ -79,7 +79,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 import qshot.gui.main_config as main_config
 from qshot.config import default_projects
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.darkscheme as scheme
 
 class Window(QtGui.QMainWindow):

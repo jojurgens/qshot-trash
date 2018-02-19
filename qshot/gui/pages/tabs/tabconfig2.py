@@ -17,13 +17,7 @@ class TabConfig(object):
 		from tabwidget import EntityTabWidget
 		isinstance(daddy, EntityTabWidget)
 		self.config_page = self.daddy.config_page
-		self.tabs = {
-		    'bottom': [],
-		    'right': [],
-		    'center': [],
-		    'left': []
-
-		}
+		self.tabs = {'bottom': [], 'right': []}
 		self.pageType = daddy.parentPageType
 		self.project = self.config_page['project']
 		self.stopMotion = self.project.get('technique')=='Stop Motion'
@@ -50,11 +44,6 @@ class TabConfig(object):
 		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
 		   and not (pageType=='Shot' and self.stopMotion):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
-
-		# FileStructure
-		if pageType == 'Asset'\
-		   and CONFIG.debug2.filestructure_shit:
-			TABS.append([TABNAMES['filestructure'], self._addProjectFiles])
 
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
@@ -139,13 +128,6 @@ class TabConfig(object):
 		self.daddy.addLazyTab(panels.AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self.pageType)
-
-	def _addProjectFiles(self):
-		# todo 2015-03-06 make sure tecchnique is included in self.project dict
-		import qshot.entities.filestructure.page.filestructure_tab as tab
-		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['filestructure'],
-		                      'Folder Structure',
-				              qicons.filetypes.folders.filestructure.getQIcon())
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(panels.LinkedShotsTab, 'Shot',
