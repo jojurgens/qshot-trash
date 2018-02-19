@@ -3,18 +3,16 @@ from qshot.qt.qtwidgets2 import PushButton
 
 class SplitTabManager(object):
 	def __init__(self, parent):
-		self.placeholderWidget = SplitTabWidget(parent, 'placeholderWidget')
+		self._placeholderWidget = SplitTabWidget(parent, 'placeholderWidget')
 		self.parent = parent
-		self.widgets = {}
+		self._widgets = {}
 		self.tabs = {}
 		self._defaultState = {}
 		self._savedState = None
-		#lay = QtGui.QHBoxLayout(self)
-		#self.setLayout()
 
 	def createTabs(self, names):
 		for splitWidgetName, tabName in names:
-			self.tabs[tabName] = _TabWidget(self.placeholderWidget)
+			self.tabs[tabName] = _TabWidget(self._placeholderWidget)
 
 	def createSplitTabWidget(self, name, parent, layout, orientation):
 		w = QtGui.QGroupBox(parent)
@@ -27,7 +25,7 @@ class SplitTabManager(object):
 		if orientation:
 			splitWidget.setOrientation(orientation)
 		l.addWidget(splitWidget)
-		self.widgets[name] = {
+		self._widgets[name] = {
 		    'parentWidget': w,
 		    'parentLayout': l,
 		    'orientation': orientation,
@@ -42,7 +40,7 @@ class SplitTabManager(object):
 
 	def saveState(self):
 		states = {}
-		for name, widgets in self.widgets.items():
+		for name, widgets in self._widgets.items():
 			states[name] = widgets['splitWidget'].saveState()
 		#rightTabs.STATE = rightTabs.saveState()
 		#states = {'bottomTabs': bottomTabs.STATE, 'rightTabs': rightTabs.STATE}
@@ -54,7 +52,7 @@ class SplitTabManager(object):
 		return self.tabs[title]
 
 	def setState(self, widgetName, state):
-		self.widgets[widgetName]['splitWidget'].restoreState(state, self._restoreStateFactory)
+		self._widgets[widgetName]['splitWidget'].restoreState(state, self._restoreStateFactory)
 
 	def restoreState(self):
 		if self._savedState:
@@ -62,15 +60,15 @@ class SplitTabManager(object):
 		else:
 			state = self._defaultState
 		for name, data in state.items():
-			w = self.widgets[name]['splitWidget']
+			w = self._widgets[name]['splitWidget']
 			w.restoreState(data, self._restoreStateFactory)
 
 	def _deleteSplitWidgets(self):
 		for tabName, tab in self.tabs.items():
-			self.placeholderWidget.addTab(tab, tabName)
+			self._placeholderWidget.addTab(tab, tabName)
 
 		self.tabs[tabName]
-		for name, widgets in self.widgets.items():
+		for name, widgets in self._widgets.items():
 			w =  widgets['splitWidget']
 			#for i in range(w.count()):
 			#	tab = w.widget(i)
@@ -80,7 +78,7 @@ class SplitTabManager(object):
 			w.deleteLater()
 
 	def _recreateSplitWidgets(self):
-		for name, widgets in self.widgets.items():
+		for name, widgets in self._widgets.items():
 			w = widgets['splitWidget'] = SplitTabWidget( widgets['parentWidget'],
 			                                             widgets['name'])
 			if widgets['orientation']:
@@ -108,7 +106,7 @@ if __name__=='__main__':
 
 	main_and_right = QtGui.QHBoxLayout(viggo)
 	viggo.setLayout(main_and_right)
-	main_and_right.addWidget(tabm.placeholderWidget)
+	main_and_right.addWidget(tabm._placeholderWidget)
 	#
 	#main_and_right.addWidget(
 	main_and_bottomTabs = QtGui.QVBoxLayout()
@@ -133,7 +131,7 @@ if __name__=='__main__':
 ##	rightTabs = SplitTabWidget(viggo, 'RightTabs')
 ##	main_and_right.addWidget(rightTabs)
 
-	tabm.placeholderWidget.setStyleSheet('background:green')
+	tabm._placeholderWidget.setStyleSheet('background:green')
 	bottomSplitWidget.setStyleSheet('background:blue')
 	rightSplitWidget.setStyleSheet('background:orange')
 

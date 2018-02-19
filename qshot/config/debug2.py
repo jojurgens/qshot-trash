@@ -10,7 +10,6 @@ alpha = 'qshot-dev' in __file__
 beta = qshot.USERNAME == 'jo'
 
 # Qshole bunch of gui beta functionality
-filestructure_shit = False
 copy_paste = alpha
 copy_paste_hotkeys = alpha
 tab_navigation = True

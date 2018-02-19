@@ -8,7 +8,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import qshot.lib.spyder.formlayout as formlayout
+import qshot.qt.spyder.formlayout as formlayout
 
 
 if __name__ == "__main__":
