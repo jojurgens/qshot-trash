@@ -225,10 +225,6 @@ class ConfigMenu(QtGui.QMenu):
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
-		def run_ipython():
-			os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\scripts\_START_JUPYTER.py")
-
-
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
 		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
@@ -244,22 +240,6 @@ class ConfigMenu(QtGui.QMenu):
 				           lambda x, p=prj: self.signal_show_editorial_history.emit(p))
 			history.addSeparator()
 
-
-##		self.addSeparator()
-##		apps = QtGui.QMenu(self)
-##		apps.setTitle('Apps')
-##		apps.setTearOffEnabled(True)
-##		self.addMenu(apps)
-
-##		qth.makeAction(apps, 'MovieDrop',
-##		               lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
-##		               icon=qicons.icons.monkey128)
-##
-##		qth.makeAction(apps, 'Import XML',
-##		               lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
-##		               icon=qicons.filetypes.xml)
-##		apps.addSeparator()
-
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
@@ -269,27 +249,27 @@ class ConfigMenu(QtGui.QMenu):
 		               lambda *x: run_alpha_script('/apps/schedule/tripletex_import3.py'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
-		               lambda *x: run_ipython(),
+		               lambda *x: run_jupyter(),
 		               icon=qicons.logos.tripletex_16)
 
-		qth.makeAction(schedule, 'Microsoft Project Sync...',
-		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
-		               icon=qicons.apps.msproject,
-		               enabled=False)
-		schedule.addSeparator()
-		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
-		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-		               icon=qicons.filetypes.csv,
-		               enabled=False)
-		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
-		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-		               icon=qicons.filetypes.csv,
-		               enabled=False)
-		schedule.addSeparator()
-		qth.makeAction(schedule, 'Set Bid Days',
-		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-		               icon=qicons.view.calendar,
-		               enabled=False)
+##		qth.makeAction(schedule, 'Microsoft Project Sync...',
+##		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
+##		               icon=qicons.apps.msproject,
+##		               enabled=False)
+##		schedule.addSeparator()
+##		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
+##		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
+##		               icon=qicons.filetypes.csv,
+##		               enabled=False)
+##		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
+##		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
+##		               icon=qicons.filetypes.csv,
+##		               enabled=False)
+##		schedule.addSeparator()
+##		qth.makeAction(schedule, 'Set Bid Days',
+##		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
+##		               icon=qicons.view.calendar,
+##		               enabled=False)
 
 
 		self.addMenu(schedule)
@@ -1060,3 +1040,21 @@ def runPageTest(window):
 	setPage('Version')
 	setPage('Assetfile')
 	setPage('Movie')
+
+
+def run_jupyter():
+	import os
+	notebook_path = ''
+	notebook_paths = [r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe",
+	                  r"C:\Python27\Scripts\jupyter-notebook.exe",
+	                  r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
+	                  r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
+	for p in notebook_paths:
+		if os.path.exists(p):
+			notebook_path = p
+			break
+
+	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')
+	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')"
+	print "os.startfile(r'%s')" % notebook_path
+	os.startfile(notebook_path)
