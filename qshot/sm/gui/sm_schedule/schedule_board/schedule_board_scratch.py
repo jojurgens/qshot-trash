@@ -1,6 +1,6 @@
 from qshot.qt import Qc,Qg,Qt
 import qshot.api.find as api_find
-import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
+import qshot.sm.gui.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 import qshot.config_tasks as config_tasks
 reload(config_tasks)
 
