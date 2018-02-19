@@ -2,10 +2,10 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.projects as config_projects
 import qshot.qt.spyder.icon_manager as ima
-import qshot.gui.explorer.explorer_tab as explorer_tab
-import tabpanels as panels
+
 from  circlejerk import *
 from circlejerk import _GALLERY
+import tabpanels as panels
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -16,22 +16,22 @@ class TabConfig(object):
 		self.daddy = daddy
 		from tabwidget import EntityTabWidget
 		isinstance(daddy, EntityTabWidget)
-		self.parentPageType = self.daddy.parentPageType
 		self.config_page = self.daddy.config_page
-		tabs = self.TABS = []
+		self.tabs = {'bottom': [], 'right': []}
+		self.pageType = daddy.parentPageType
+		self.project = self.config_page['project']
+		self.stopMotion = self.project.get('technique')=='Stop Motion'
 
-		pageType = self.parentPageType
-		project = self.config_page['project']
+	def addBottomTabs(self):
+		TABS = self.tabs['bottom']
+		pageType = self.pageType
 
-		STOPMOTION = self.config_page['project']['technique']=='Stop Motion'
-		TABS = self.TABS
 		# FileBrowser
 		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 				        'Movie', 'Version'):
 			TABS.append([TABNAMES['explore'], self._addExploreTab])
 
-		# self._addAssetSeqShotLinkTabs(project['config'])
-		self._tabConfig_addLinkedAssetSeqShot(TABS)
+		self._addLinkedAssetSeqShot()
 
 		if pageType=='Sequence':
 			TABS.append([TABNAMES['shot'], self._addLinkedShotsTab])
@@ -42,39 +42,35 @@ class TabConfig(object):
 
 		# Gallery
 		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
-		   and not (pageType=='Shot' and STOPMOTION):
+		   and not (pageType=='Shot' and self.stopMotion):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
-
-		# FileStructure
-		if pageType == 'Asset'\
-		   and CONFIG.debug2.filestructure_shit:
-			TABS.append([TABNAMES['filestructure'], self._addProjectFiles])
 
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
 			TABS.append([TABNAMES['task'], self._addLinkedTasksTab])
 
 		# ShotCards
-		if pageType == 'Shot' and STOPMOTION:
+		if pageType == 'Shot' and self.stopMotion:
 			TABS.append([TABNAMES['task'], self._addShotCardstab])
 
 		# Sequence > SmCuts
-		if pageType == 'Sequence' and STOPMOTION:
+		if pageType == 'Sequence' and self.stopMotion:
 			TABS.append([TABNAMES['smcuts'], self._addSmCutsTab])
 
-		if pageType == 'Shot' and (STOPMOTION or project['code']=='knerten4'): # dbconfig
+		if pageType == 'Shot' and (self.stopMotion or self.project['code']=='knerten4'): # dbconfig
 			TABS.append([TABNAMES['take'], self._addLinkedTakesTab])
 
 
-	def _tabConfig_addLinkedAssetSeqShot(self, TABS):
+	def _addLinkedAssetSeqShot(self):
+		TABS = self.tabs['bottom']
 		def tooltip(tab, tip):
 			if 'qshot-dev' in __file__:
 				tab.setToolTip(tip)
-		project = self.config_page['project']
-		link_asset_shot = project['code'] in config_projects.link_asset_shot
-		link_asset_seq  = project['code'] in config_projects.link_asset_seq
+		self.project = self.config_page['project']
+		link_asset_shot = self.project['code'] in config_projects.link_asset_shot
+		link_asset_seq  = self.project['code'] in config_projects.link_asset_seq
 
-		if self.parentPageType == 'Shot':
+		if self.pageType == 'Shot':
 			# Shot page Asset tab
 			linked_entity_type = ['Sequence','Shot'][link_asset_shot]
 			if link_asset_shot or link_asset_seq:#self.config_page['projectname'] in self.has_asset_shot:
@@ -86,7 +82,7 @@ class TabConfig(object):
 				              'tip': TABNAMES['ASSLIST_ON_SHOTPAGE'] +linked_entity_type,
 				              'args': {'linked_entity_type': linked_entity_type}}])
 
-		elif self.parentPageType == 'Sequence':
+		elif self.pageType == 'Sequence':
 			# Seq page Asset tab
 			if link_asset_seq:
 				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': panels.LinkedAssetsTab,
@@ -101,7 +97,7 @@ class TabConfig(object):
 				                                              'name': 'Assets (shot)',
 				                                              'icon': qicons.shotgun.Asset.QIcon}])
 
-		elif self.parentPageType == 'Asset':
+		elif self.pageType == 'Asset':
 ##			import qshot.apps.published.published_tab as tab
 ##			TABS.append(['qload', {'class': tab.ProjectFilesTab,
 ##		                           'code': 'qload',
@@ -122,22 +118,16 @@ class TabConfig(object):
 				                                               'icon': qicons.shotgun.Shot.QIcon}])
 
 	def _addExploreTab(self):
+		import qshot.gui.explorer.explorer_tab as explorer_tab
 		self.daddy.addLazyTab(explorer_tab.ExploreTab,
 		                      TABNAMES['explore'], 'File Browser',
 		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
-		title = ['Gallery',' Related Images '][self.parentPageType==_GALLERY]
+		title = ['Gallery',' Related Images '][self.pageType==_GALLERY]
 		self.daddy.addLazyTab(panels.AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
-				              link_type=self.parentPageType)
-
-	def _addProjectFiles(self):
-		# todo 2015-03-06 make sure tecchnique is included in project dict
-		import qshot.entities.filestructure.page.filestructure_tab as tab
-		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['filestructure'],
-		                      'Folder Structure',
-				              qicons.filetypes.folders.filestructure.getQIcon())
+				              link_type=self.pageType)
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(panels.LinkedShotsTab, 'Shot',
@@ -154,7 +144,7 @@ class TabConfig(object):
 
 	def _addLinkedTasksTab(self):
 		self.daddy.addLazyTab(panels.LinkedTasksTab, 'Task',
-				              ['Tasks','Related Tasks'][self.parentPageType in (_GALLERY, 'Task')],
+				              ['Tasks','Related Tasks'][self.pageType in (_GALLERY, 'Task')],
 				              qicons.shotgun.Task.getQIcon())
 
 	def _addSmCutsTab(self):
@@ -200,40 +190,34 @@ class TabConfig(object):
 ##		self.tabWidget.addTab(self.movieTab,
 ##		                      qicons.filetypes.mov.getQIcon(),
 ##		                      'Movies')
-		#self.tabs['Movie']  = self.movieTab
+		#self.tabs['bottom']['Movie']  = self.movieTab
 		self.daddy.addLazyTab(movie_widgets.MoviePanel, 'Movie', 'Movie',
 				              qicons.filetypes.mov.getQIcon())
 
-
-
-class SidebarRight_TabConfig(TabConfig):
-	def __init__(self, daddy):
-		self.daddy = daddy
-		self.parentPageType = daddy.parentPageType
-		pageConfig = self.config_page = daddy.config_page
-		self.TABS = []
-
+	def addRightTabs(self):
+		TABS = self.tabs['bottom']
+		pageConfig = self.config_page
 		if pageConfig['page_type'] == 'Project':
-			self.TABS.append(['Project Details', self._addProjectDetailsTab])
+			self.tabs['bottom'].append(['Project Details', self._addProjectDetailsTab])
 
-		if self.parentPageType == 'Candidate':
-			self.TABS.append(['Candidate', self._addCandidateTab])
+		if self.pageType == 'Candidate':
+			self.tabs['bottom'].append(['Candidate', self._addCandidateTab])
 
 		if pageConfig['page_type'] == 'Qube':
-			self.TABS.append(['Kuk', self._addQubeTab])
+			self.tabs['bottom'].append(['Kuk', self._addQubeTab])
 
 		if pageConfig.get('has_notes'):
-			self.TABS.append(['Note', self._addNoteTab])
+			self.tabs['bottom'].append(['Note', self._addNoteTab])
 
 		if pageConfig['page_type'] in ('Shot', 'Asset', 'Task'):
-			self.TABS.append(['Info', self._addMovieTab])
+			self.tabs['bottom'].append(['Info', self._addMovieTab])
 
 		if pageConfig.get('side_tabs'):
 			for name, tabCallable in pageConfig['side_tabs']:
-				self.TABS.append([name, tabCallable])
+				self.tabs['bottom'].append([name, tabCallable])
 
-		if self.parentPageType=='PublishFile':
-			self.TABS.append(['PublishEvent', self._addPublishEventTab])
+		if self.pageType=='PublishFile':
+			self.tabs['bottom'].append(['PublishEvent', self._addPublishEventTab])
 
 	def _addPublishEventTab(self):
 		import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
@@ -242,7 +226,7 @@ class SidebarRight_TabConfig(TabConfig):
 	                          qicons.actions.save_grey.getQIcon())
 
 	def _addProjectDetailsTab(self):
-		import qshot.entities.project.page.project_details as project_details
+		import qshot.entities.self.project.page.project_details as project_details
 		self.daddy.addLazyTab(project_details.ProjectDetails,
 	                          'Fuxk UO', 'Shickamaboing',
 	                          qicons.actions.edit_document.getQIcon())
@@ -251,3 +235,23 @@ class SidebarRight_TabConfig(TabConfig):
 		import qshot.entities.candidate.form.candidate_form as form
 		self.daddy.addLazyTab(form.Form, 'Candidate', 'Details',
 		                      qicons.shotgun.User.getQIcon())
+
+
+
+""" 2.6.7 render/seqtask tab
+
+	# Sequence > SmCuts
+	if page_type == 'Shot' and projectname in \
+	   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
+		'olsenbanden_2017','kongsberg_protector','kutoppen'): # dbconfig
+		## or self.config_page['projectname'] == 'odd': what the...?
+		# todo 2015-03-06 make sure tecchnique is included in project dict
+		import qshot.entities.render.page.render_page as page
+		self.tabs['Render'] = page.RenderTab(self, self.config_page)
+		ADD_TAB(self.tabs['Render'],
+				qicons2.logos.qube_artistview.getQIcon(), 'Render')
+	elif page_type == 'Sequence':
+		self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
+		ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
+
+"""
