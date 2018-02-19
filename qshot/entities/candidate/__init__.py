@@ -8,3 +8,30 @@ LEVEL_OF_INTEREST = [
     {'code': 'They Declined', 'doc': 'Oh no'},
     {'code': 'We Declined', 'doc': 'Too bad'}
 ]
+
+
+ANGEL_COLORS = {
+    'Interesting':     '#ffff00', # yellow
+    'sunset':         '#ff6600', # orange
+    'blue dusk':      '#9933ff', # violet
+    'We Declined':      '#3366ff', # blue
+    'Backup':     '#669999', # grey
+    'They Declined':          '#993300', # brown
+    'Contact':          '#ff00ff', # pink
+    'Contacted':          '#ff00ff', # pink
+    'Approved':       '#33cc33', # green
+    'In Progress':        '#ff0000', # red
+
+##    #'Blue Dawn':      '#666633',
+##    'Low Sun':        '#ff0000',
+##    'Morning':        '#ff33cc',
+##    #'Night':          '#0033cc',
+##    'Afternoon':      '#66ff33',
+##    'Before Sunrise': '#006600',
+##    'Soft Sunrise':   '#ff9933',
+##    #'Sunrise':        '#ff6600',
+##    'Soft sunset':    '#cc99ff',
+##    #'Sunset':         '#6600cc',
+##    'After Sunset':   '#00ccff',
+##    #'Space':          '#996633',
+}
