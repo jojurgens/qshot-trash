@@ -140,7 +140,7 @@ import sys, time
 #from qshot import Path
 import shotcard
 reload(shotcard)
-import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as schedhakke
+import qshot.sm.gui.sm_schedule.schedule_weeks_hakkebakke as schedhakke
 
 tm = time.time()
 html_head, html_card = TEMPLATE.split('<!-- card start-->')

@@ -207,7 +207,7 @@ def _set_status_and_shootdates(TAKE, shot, DATA, filecount):
 ##		# set shoot week if shooting has started for real
 ##		if shot.shoot_week in (0,666,None)\
 ##	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
-##			import qshot.apps.sm_schedule.schedule_weeks as weeks
+##			import qshot.sm.gui.sm_schedule.schedule_weeks as weeks
 ##			shot.shoot_week = weeks.CURRENT_WEEK
 ##	except:
 ##		pass

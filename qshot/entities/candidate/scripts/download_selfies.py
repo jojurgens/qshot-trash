@@ -2,6 +2,7 @@
 
 import os, sys
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
+import qshot
 import requests
 import shutil
 
@@ -15,10 +16,11 @@ if __name__=='__main__':
 		url =  c.selfie#'http://www.qvistenanimation.no/wp-content/uploads/gravity_forms/1-63443bee68883410d0f9250908c8e623/2018/02/20171027_133343.jpg'
 		outfile = r'C:\qvisten_pipeline\fuckbunnies\\'+os.path.basename(url)
 		if not os.path.exists(outfile):
+			print outfile
 			r = requests.get(url, stream=True)
 			if r.status_code == 200:
 				with open(outfile, 'wb') as f:
 					r.raw.decode_content = True
 					shutil.copyfileobj(r.raw, f)
-		reload(_cr)
-		_cr.create(c, source=outfile)
+			reload(_cr)
+			_cr.create(c, source=outfile)

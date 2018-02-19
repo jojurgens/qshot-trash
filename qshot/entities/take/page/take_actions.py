@@ -186,7 +186,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 
 
 def submit_denoise(takes, five_k=False, force=False, template=''):
-	import qshot.apps.sm_raw_to_exr.denoise as denoise
+	import qshot.sm.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
 	result = []

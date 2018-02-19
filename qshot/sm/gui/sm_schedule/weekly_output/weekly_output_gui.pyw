@@ -22,7 +22,7 @@ class WeeklyOutputWidget(QtGui.QWidget):
 		self.load()
 
 	def load(self, *x):
-		import qshot.apps.sm_schedule.weekly_output.weekly_output as weekly_output
+		import qshot.sm.gui.sm_schedule.weekly_output.weekly_output as weekly_output
 		weekly_output.main()
 		url = str('file:///'+weekly_output.HERE+'/index.htm').replace('\\','/')
 		self.webview.setUrl(QtCore.QUrl(url))

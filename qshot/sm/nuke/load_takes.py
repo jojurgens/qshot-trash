@@ -31,13 +31,13 @@ print log('Imported '+__file__)
 os.environ['NUKE_FILENAME'] = r"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s008.0\comp\q004.0_s008.0_comp_v001_jo.nk"
 os.getenv('NUKE_FILENAME')
 
-import qshot.apps.sm_nuke.load_footage as load
-load.load_footage()
+import qshot.sm.nuke.load_takes as load
+load.load_takes()
 """
 
-def load_footage(comp=None, specific_qreads=None): # Executed when a Solan cleanup or comp file is loaded. If footage hasnt already been loaded into default readNodes; loads takes and sets the output paths on thw writeNodes
+def load_takes(comp=None, specific_qreads=None): # Executed when a Solan cleanup or comp file is loaded. If footage hasnt already been loaded into default readNodes; loads takes and sets the output paths on thw writeNodes
 	print '-'*100
-	print '\n[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__
+	print '\n[QSHOT] Executing qshot.sm.nuke.load_takes.load_takes() (%s)' % __file__
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
 	for k,v in os.environ.items():
@@ -242,8 +242,6 @@ def get_plate_path(take, exposure):
 	plate_path = paths['plate_dir'] / paths['plate_name']
 	return plate_path
 
-load_comp = load_footage
-
 
 
 
@@ -298,8 +296,3 @@ def errorMessage(text):
 				return self.messagePanel.show()
 
 		LongMessagePanel('Error', text).show()
-
-"""
-import qshot.apps.sm_nuke.load_footage as load
-load.load_footage()
-"""

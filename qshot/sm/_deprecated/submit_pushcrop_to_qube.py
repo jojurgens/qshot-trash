@@ -250,5 +250,27 @@ def string_dict(data):
             data[k] = string_dict(v)
     return data
 
+def menuitem(menu): # 2.37 pushCrop
+	reply = QtGui.QMessageBox.question(menu,
+	                                   'Are you sure you want to_',
+	                                   'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
+	                                   QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+	                                   QtGui.QMessageBox.Yes)
+	if reply==QtGui.QMessageBox.No:
+		return
+	shots = [x.sourcedata for x in menu.selected]
+
+	messages, jobs = submit(shots)
+	messages, jobs
+	text = ''
+	if jobs:
+		text += 'Submitted %i job%s\n' % (len(jobs), ('','s')[len(jobs)>1])
+	else:
+		text += 'No jobs submitted\n'
+	if messages:
+		text += '\n'.join(messages)
+	QtGui.QMessageBox.information(menu, 'Submited Crop Jobs', text,
+	                              QtGui.QMessageBox.Ok)
+
 if __name__=='__main__':
     submit('q004.0_s013.0', 'solan2')

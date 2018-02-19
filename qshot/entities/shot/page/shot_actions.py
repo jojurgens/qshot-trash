@@ -8,7 +8,6 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
-import qshot.api as api
 
 
 class open_takefolder(qshot.Command):
@@ -301,29 +300,6 @@ def apply_audio(menu):
 ##	               create_xsheet,
 ##	               qicons.qshot.xsheet)
 
-
-def submit_pushcrop(menu): # 2.37 pushCrop
-	import qshot.apps.sm_nuke.submit_pushcrop_to_qube as submitpush
-	reply = QtGui.QMessageBox.question(menu,
-	                                   'Are you sure you want to_',
-	                                   'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
-	                                   QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-	                                   QtGui.QMessageBox.Yes)
-	if reply==QtGui.QMessageBox.No:
-		return
-	shots = [x.sourcedata for x in menu.selected]
-
-	messages, jobs = submitpush.submit(shots)
-	messages, jobs
-	text = ''
-	if jobs:
-		text += 'Submitted %i job%s\n' % (len(jobs), ('','s')[len(jobs)>1])
-	else:
-		text += 'No jobs submitted\n'
-	if messages:
-		text += '\n'.join(messages)
-	QtGui.QMessageBox.information(menu, 'Submited Crop Jobs', text,
-	                              QtGui.QMessageBox.Ok)
 
 
 def _create_take_action(menu):
