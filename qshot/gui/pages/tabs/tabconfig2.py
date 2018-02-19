@@ -129,8 +129,8 @@ class TabConfig(object):
 				                                               'icon': qicons.shotgun.Shot.QIcon}])
 
 	def _addExploreTab(self):
-		import tab_explorer
-		self.daddy.addLazyTab(tab_explorer.ExploreTab,
+		import qshot.gui.explorer.explorer_tab as explorer_tab
+		self.daddy.addLazyTab(explorer_tab.ExploreTab,
 		                      TABNAMES['explore'], 'File Browser',
 		                      ima.icon('browse_tab'))
 

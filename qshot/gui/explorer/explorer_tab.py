@@ -3,9 +3,9 @@ import qshot
 import qshot.sql.model as m
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
-
-from circlejerk import _TabWidget
-from tabwidget import EntityTab
+from qshot.gui.explorer.explorer_widget import ExplorerWidget
+from qshot.gui.pages.tabs.circlejerk import _TabWidget
+from qshot.gui.pages.tabs.tabwidget import EntityTab
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -15,7 +15,6 @@ class ExploreTab(_TabWidget):
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, APPX, config_page):
-		from qshot.gui.explorer_widget import ExplorerWidget
 
 		self.__debug('')
 		self.DICT = self.__dict__
