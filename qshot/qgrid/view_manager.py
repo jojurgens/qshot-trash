@@ -330,6 +330,9 @@ class ViewManager(object):
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
 
+	def selectAll(self):
+		self.currentView.selectAll()
+
 	def getSelected(self):
 		return self.currentView.getSelected()
 

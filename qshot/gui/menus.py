@@ -716,8 +716,8 @@ class SelectionMenu(QtGui.QMenu):
 ##		sidebar._emit_filters_changed()
 
 	def selectAll(self, *x):
-		views = self.parent().parent().CONTROLLER.viewManager
-		views.selectAll()
+		c = self.parent().parent().CONTROLLER
+		c.viewManager.selectAll()
 
 	def selectOpposite(self, *x):
 		views = self.parent().parent().CONTROLLER.viewManager
