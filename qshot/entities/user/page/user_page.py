@@ -16,7 +16,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_config_overrides = {
 	    'config': {
 	        'auto_load': True,
-	        'has_sidebar': True,
+	        'has_sidebar': False,
 	        'has_subtabs': False,
 	        'gridConfig': {
 	            'defaultGrouping': 'location'

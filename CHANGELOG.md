@@ -1,4 +1,25 @@
-﻿2.6.11
+﻿2.6.12
+=============
+
+**2018-02-15**
+
+* New and improved asset_actions, assetpath2
+  - Write metadata to ma file. Works with qscripts.events
+  - Create file and folder functionality moved to projectpaths/commands/create_files.py
+  - assetpath_from_entity()
+  - Set file/folders commands in Task context menu to enabled depending
+    on whether things exist or not. We'll have to see if this gets painfully slow
+* launch_mayafile() - uses correct bat environment
+* TaskStatus
+  - Conform values (adjust for user defined number of frames/shots)
+  - Funky Dash/Plotly task status plots
+  - constants
+  - General cleaning
+  - Refactored ShotStatus
+* FloatCell & IntCell
+* Import pycode, requests wetc from qvisten_pipeline/python
+
+2.6.11
 =============
 
 **2.6.11 d-c** 2018-01-19: 

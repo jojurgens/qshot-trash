@@ -150,7 +150,7 @@ class EntityPage_Gui(object):
 			if self.sidebar:
 				pg._sidebar_layout.addWidget(self.sidebar)
 			else:
-				print 'WARNING: %s has not sidebar' % self.page_type
+				print 'WARNING: No sidebar module exists for %s page' % self.page_type
 		if not self.sidebar:
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
