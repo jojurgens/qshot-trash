@@ -32,3 +32,9 @@ api_db_print_timing = False
 
 show_big_buck_bunny = True
 sidebarBoxes_saveRestoreButtons = False
+
+
+grid_save_refactor = True
+"""There have been multiple different implementations of how to save the grid
+- in both Qshot 2 and 3. We're collecting all the different functionality in
+one script, to try to make sense of them and reduce everything down to  ONE method."""

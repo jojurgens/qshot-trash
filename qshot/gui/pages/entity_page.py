@@ -23,10 +23,12 @@ import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
-import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages._stuff as _stuff
-import qshot.gui.pages.entity_page_gui as entity_page_gui
-import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
+
+import _stuff as _stuff
+import entity_grid as entity_grid
+import entity_page_gui as entity_page_gui
+import entity_page_SCRATCH as SCRATCH
+import entity_grid_save_refactor
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -738,14 +740,12 @@ class EntityPage(__PageDeprecated):
 		self.afterGridSelectionChangedSlot(v, rows) # this will fail 2017
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
-		self.appx.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
-		                             underMouse=True, closable=True,
-		                             dev=True)
+		##self.appx.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
+		##                             underMouse=True, closable=True,
+		##                             dev=True)
 		# @8474874 laziness: Connect signals later
-		args = locals().copy(); del(args['self'])
+		args = locals().copy(); del args['self']
 		self.appx.execute_command('subTabs_lazyWidgetBuilt', args)
-
-		# Inject the current NoteApp into InfoTab
 
 
 
@@ -797,6 +797,9 @@ class EntityPage(__PageDeprecated):
 
 	def set_task_value(self, args):
 		"""Usually called from taskmenu"""
+		if CONFIG.debugging.grid_save_refactor:
+			return entity_grid_save_refactor.PAGE_set_task_value(self, what, args)
+
 		# Todo: Move this to app, merge with set_task_multiple_values()
 		self.__log.debug('')
 		import qshot.api.task as api_task # lazy import
@@ -837,6 +840,9 @@ class EntityPage(__PageDeprecated):
 
 
 	def set_task_multiple_values(self, step, entities, values, **swallow):
+		if CONFIG.debugging.grid_save_refactor:
+			return entity_grid_save_refactor.PAGE_set_task_multiple_values(self, what, args)
+
 		# Todo: Move this to app, merge with set_task_value()
 		self.widget.setCursor(Qt.BusyCursor)
 		import qshot.api.task as api_task # lazy import
@@ -1451,6 +1457,10 @@ class EntityPage(__PageDeprecated):
 
 		elif what == 'play':
 			self.cmd_play(**args)
+
+		elif (what in ('save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017')
+		      and CONFIG.debugging.grid_save_refactor):
+			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
 		elif what=='save_multiple':
 			if self.page_type=='Shot':

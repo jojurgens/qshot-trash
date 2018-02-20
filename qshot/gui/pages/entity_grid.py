@@ -4,12 +4,13 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.loggers as loggers
+import entity_grid_load
+
 _LOGNAME = loggers.get_logname(__file__)
 if qshot.QGRID1:
 	import qshot.qgrid.controller as qgrid_controller
 else:
 	import qshot.qgrid2.controller as qgrid_controller
-import entity_grid_load
 
 C = qshot.constants
 
@@ -128,6 +129,11 @@ class PageGrid(qgrid_controller.Controller):
 		'save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017'.
 		This calls APP.set_value(), then passes the result on to updateChangedColumn().
 		"""
+		if CONFIG.debugging.grid_save_refactor:
+			import entity_grid_save_refactor as save
+			return save.GRID_onDataChanged(self, column, rows, value,
+			                               caller, highlight, hello)
+
 		if caller not in ('Model.setData', 'save_multiple_jan2017',
 		                  '_command_delegator>save_multiple_sep2014'):
 			raise qshot.FUCK_THIS_SHIT("_onDataChanged caller='%s'" % caller)
