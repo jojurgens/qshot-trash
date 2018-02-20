@@ -15,9 +15,9 @@ if __name__=='__main__':
 
 _tm = time.time()
 import qshot.core
-print 'Import qshot.core {0:.2f}'.format(time.time()-tm); _tm = time.time()
+print 'Import qshot.core {0:.2f}'.format(time.time()-_tm); _tm = time.time()
 import qshot
-print 'Import qshot {0:.2f}'.format(time.time()-tm); _tm = time.time()
+print 'Import qshot {0:.2f}'.format(time.time()-_tm); _tm = time.time()
 
 import config as appconfig
 
@@ -48,15 +48,15 @@ class MsSyncApp(_base_class):
 	_log = _loggers.register_logger(_LOGNAME+'.APP')
 
 	_show_messages = {
-	    'tasklist_qshot_id': qshot.DEV,
-	}
+        'tasklist_qshot_id': qshot.DEV,
+    }
 
 	def __init__(self, test=False, window=None, *args, **kwargs):
 		_tm = time.time()
 		super(MsSyncApp, self).__init__(*args, **kwargs)
 		self._test = test
 		self._users = {}
-		print 'Init app {0:.2f}'.format(time.time()-tm)
+		print 'Init app {0:.2f}'.format(time.time()-_tm)
 
 	#@appconfig.cache
 	def get_qshot_users(self, what='users', refresh=False):
@@ -64,8 +64,8 @@ class MsSyncApp(_base_class):
 		if not self._users or refresh:
 			users = self.api.find('User', [['ms_project_name','is_not','']])
 			self._users = {'users': users,
-			               'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
-			               'by_shortname': dict((x.shortname.lower(), x) for x in users)}
+                           'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
+                           'by_shortname': dict((x.shortname.lower(), x) for x in users)}
 		return self._users[what]
 
 	#@appconfig.cache
@@ -79,35 +79,35 @@ class MsSyncApp(_base_class):
 		from qshot.sql.model import Task, User
 		task_ids = task_ids or self.tasklist.ms_tasks.keys()
 		db_tasks = Task.find(Task.id.in_(task_ids),
-		                     joinedload = ['users'],#,'asset'],
-		                     precommit = True)
+                             joinedload = ['users'],#,'asset'],
+                             precommit = True)
 		db_tasks = dict((t.id, t) for t in db_tasks)
 		#db_tasks = qshot.sdict(db_tasks)
 		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
 		message = ('Found {0} Qshot tasks/{1} users in {2:.1f} seconds'
-		           .format(len(db_tasks), len(db_users), round(time.time()-tm, 1)))
+                   .format(len(db_tasks), len(db_users), round(time.time()-tm, 1)))
 		#self.log(1, message)
 		return db_tasks
 
 	def load(self, entity_type, project, columns=None, lazy=True, visible_only=True,
-	         active_only=appconfig.SKIP_INACTIVE, diff=True):
+             active_only=appconfig.SKIP_INACTIVE, diff=True):
 		# """
 		# **OUTDATED DOCS:**
-        #
+		#
 		# Get tasks from MsProject, and corresponding Qshot tasks. Find matches
 		# between the two, orphan Qshot tasks and orphan Ms tasks
-        #
+		#
 		# This should be refactored so that Qshot fetching is done separately, probably by app
-        #
+		#
 		# Sets bunch of properties:
-        #
+		#
 		#   * `ms_tasks` (dict) - All ms tasks that have a Qshot task id, as dict keyed by Qshot id
 		#   * `ms_task_orphans` (list) - Ms task that have no Qshot task id.
 		#   * `matches` (dict) - Ms and Qs tasks with matching Qshot task ids, as dict keyed by Qshot id
 		#   * `ms_retired_tasks` (list) - Ms tasks that *do* have a Qshot id, but no match
 		#      found in Qshot - most likely because the Qshot task has been retired.
 		#   * `orphans_db` - Qshot tasks with no matching task found in MsProject
-        #
+		#
 		# This method is called automatically by ``__init__`` unless ``lazy`` is False
 
 
@@ -123,9 +123,9 @@ class MsSyncApp(_base_class):
 
 		# get cached users, or fetch from db if that hasn't been done yet
 		users = {
-		    'users': self.get_qshot_users(),
-		    'by_shortname': self.get_qshot_users('by_shortname'),
-		    'by_ms_name': self.get_qshot_users('by_ms_name')}
+            'users': self.get_qshot_users(),
+            'by_shortname': self.get_qshot_users('by_shortname'),
+            'by_ms_name': self.get_qshot_users('by_ms_name')}
 		##self._unresolved = {'ms_user':[], 'qs_user': []}
 
 		"""
@@ -145,7 +145,7 @@ class MsSyncApp(_base_class):
 
 		# Match up Ms and Qs data
 		self.tasklist = ms_sync.TaskSync(entity_type, project,
-		                                 self.ms.ms_tasks_w_qs_id, qshot_tasks, users)
+                                         self.ms.ms_tasks_w_qs_id, qshot_tasks, users)
 
 		self.ms_tasks_w_qs_id = self.tasklist.ms_tasks
 		self.qs_tasks = self.tasklist.qs_tasks
@@ -154,12 +154,12 @@ class MsSyncApp(_base_class):
 		# FIXME: Maybe we should do diffing later, scripts that use this may not need it
 		if diff:
 			self.tasklist.diff(columns=columns,
-			                   error_callback=self._on_fail)
+                               error_callback=self._on_fail)
 
 		self.gui.setArrowCursor()
 		if self.tasklist.warnings and self._show_messages['tasklist_qshot_id']:
 			self.showBigMessage('Fetched MsProject tasks, but got %i warnings' % len(self.tasklist.warnings),
-					                '\n'.join(sorted(self.tasklist.warnings)))
+                                '\n'.join(sorted(self.tasklist.warnings)))
 		if diff:
 			return self.tasklist.changes
 		else:
@@ -220,7 +220,8 @@ class MsSyncApp(_base_class):
 			sys.exit(0)
 
 	def page(self):
-		"""Simply returns the Task page in the right panel, so that various
+		"""
+		Simply returns the Task page in the right panel, so that various
 		Task page functionality works. This method is needed when the Task page
 		accesses App.page(), for eample for context menus"""
 		return getattr(self.window, 'taskPage', None)
@@ -230,15 +231,15 @@ class MsSyncApp(_base_class):
 		if getattr(self, 'window', None):
 			import qshot.qt.window as qtwin
 			win = qtwin.MessageDialog(self.window,
-				                      title = 'Qshot Rulez',
-				                      message = text,
-				                      height = 500,
-				                      width = 600,
-				                      text = details,
-				                      showOk = True,
-				                      showCancel = False,
-				                      offerRestart = False,
-				                      showDetails = True)
+                                      title = 'Qshot Rulez',
+                                      message = text,
+                                      height = 500,
+                                      width = 600,
+                                      text = details,
+                                      showOk = True,
+                                      showCancel = False,
+                                      offerRestart = False,
+                                      showDetails = True)
 		else:
 			print text
 			print details

@@ -19,10 +19,12 @@ import warnings
 import pywintypes
 import qshot
 from qshot import Path, sdict, odict, LoggedInUser
-LoggedInUser.set_user('MsProject')
+
 
 import msproject
 import config as appconfig
+if appconfig.SET_USERNAME:
+	LoggedInUser.set_user('MsProject')
 import qshot.lib.helpers as h
 import qshot.sql.model as m
 
@@ -48,7 +50,7 @@ class TaskSync(object):
 	_log = _loggers.register_logger(_LOGNAME+'.TaskSync')
 
 	def __init__(self, entity_type, projectname, ms_tasks, qs_tasks, users, **swallow):
-		self._log.debug('init TaskSync')
+		self._log.info('init TaskSync')
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.ms_tasks = ms_tasks
@@ -136,7 +138,7 @@ class TaskSync(object):
 					ms_task.qs_task = None
 					orphans_ms.append(ms_task)
 
-			if i%10 == 0:
+			if i % 10 == 0:
 				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
 
 		# Look or QsTasks that have no matching MsTask
@@ -464,13 +466,13 @@ class TaskSync(object):
 			new_qs_value = (entry.resolved_ms.res_value_qs
 			                if entry.resolved_ms else '')
 
-			### `remaining` is given in minutes in Ms and days in Qs
-			### It's currently set to minutes res_value_qs. Should maybe improve that
-			###
-			### Actually, I dont think we're supposed to sync Remaining to Qs ever,
-			### though it's the same issue with a couple of other Ms columns as well.
-			##if entry.qs_key=='remaining' and new_qs_value != 0:
-			##	new_qs_value = (new_qs_value / 60 / HOURS_PER_DAY)
+##			# `remaining` is given in minutes in Ms and days in Qs
+##			# It's currently set to minutes res_value_qs. Should maybe improve that
+##			#
+##			# Actually, I dont think we're supposed to sync Remaining to Qs ever,
+##			# though it's the same issue with a couple of other Ms columns as well.
+##			if entry.qs_key=='remaining' and new_qs_value != 0:
+##				new_qs_value = (new_qs_value / 60 / HOURS_PER_DAY)
 			if isinstance(new_qs_value, float):
 				new_qs_value = round(new_qs_value, ROUND_DIGITS)
 			update_entry[entry.qs_key] = new_qs_value
@@ -520,7 +522,6 @@ class TaskSync(object):
 			import pprint
 			pprint.pprint(UPDATES)
 			self._messages['result'] = result
-
 
 		else:
 			print 'No changes'
@@ -708,7 +709,6 @@ class Compare(object):
 				self.messages = 'Same values'
 				log.nag2(t2+'Same values')
 
-	# blahhrggg
 	@property
 	def ms(self):
 		return self.resolved_ms
