@@ -80,7 +80,7 @@ utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
 
-import qshot.ui.notes_sidebar_ui as ui
+
 class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 
 ##	def __init__(self, parent):
@@ -96,8 +96,8 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 
 		from qshot.qt.widgets.separator import Separator
 ##		layout = QtGui.QVBoxLayout(self)
-##		self.gui = self
-##		self.gui.mainLayout.insertLayout(0, layout)
+##		self = self
+##		self.mainLayout.insertLayout(0, layout)
 
 		self.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
 		self.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
@@ -110,10 +110,10 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 		             self.pushButton_type_todo, self.pushButton_type_sticky, self.pushButton_type_info):
 			butt.clicked.connect(lambda: self.DADDY.sidebar_filters_changed.emit())
 
-		self.gui.projectMenuButton.changed.connect(emit)
-		self.gui.clearProjectButton.clicked.connect(self.gui.projectMenuButton.clearProject)
+		self.projectMenuButton.changed.connect(emit)
+		self.clearProjectButton.clicked.connect(self.projectMenuButton.clearProject)
 
-		for lineEdit in (self.gui.f_subject, self.gui.f_author,
+		for lineEdit in (self.f_subject, self.f_author,
 		                 self.f_link_code, self.f_step):
 			lineEdit.textEditDone.connect(
 			    lambda x: self.DADDY.sidebar_filters_changed.emit())

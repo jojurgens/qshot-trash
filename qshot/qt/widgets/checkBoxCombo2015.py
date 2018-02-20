@@ -272,6 +272,7 @@ class CheckBoxCombo(QComboBox):
 			self.__debug2('Selecteded item text, not clickedCheckBox. Unselect others')
 			self.setValues([item], True)
 		else:
+			# FIXME: Fails when first row is empty and we're supposd to select everything (in MsSync for example)
 			self.__debug2('Clicked clickedCheckBox')
 			checked = self.getCheckedItems()
 			self.setValues(checked, False)

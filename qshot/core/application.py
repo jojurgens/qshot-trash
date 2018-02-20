@@ -1228,7 +1228,7 @@ def app_factory(id, window, appplication_class=Application):
 	return fuckApp
 
 def _init_class(name, app, **kwargs):
-# trying out a few things - factory and such
+	# trying out a few things - factory and such
 	if name not in app._classes:
 		if name.capitalize() not in  globals() and name=='registry':
 			cls = app._classes[name] = AppRegistry

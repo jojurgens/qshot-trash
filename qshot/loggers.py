@@ -15,12 +15,11 @@ import _qshot_bootstrap
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
-	LOGGING = qshot.USERNAME in ('jo','joju') or  p.optionVar.get('qscripts_logging', False) or _qshot_bootstrap.LOGGING
+	LOGGING = p.optionVar.get('qscripts_logging', False) or _qshot_bootstrap.LOGGING or qshot.USERNAME in ('jo','joju') 
 elif 'nuke' in sys.executable.lower():
-	LOGGING = qshot.USERNAME in ('jo','joju') or _qshot_bootstrap.LOGGING
+	LOGGING = _qshot_bootstrap.LOGGING or qshot.USERNAME in ('jo','joju') 
 else:
-	LOGGING = _qshot_bootstrap.LOGGING
-##if qshot.QT_VERSION=='PyQt5':
+	LOGGING = _qshot_bootstrap.LOGGING or qshot.USERNAME in ('jo','joju') 
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
