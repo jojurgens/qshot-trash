@@ -175,6 +175,10 @@ if __name__=='__main__':
 	if shotnames == ['']:
 		shotnames = []
 
+	# Hackfix for bug in Qube qshot jobs 2018-02
+	if projects==['kutoppen'] and steps==['render'] and len(shotnames)==1:
+		steps = ['render','preview']
+
 	if metadata and len(shotnames)>1:
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
 
