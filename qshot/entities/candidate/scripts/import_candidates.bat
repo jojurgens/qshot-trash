@@ -1,0 +1,1 @@
+"C:\qvisten_pipeline\Python27-64-Jupyter\python.exe" -W ignore import_candidates.py
