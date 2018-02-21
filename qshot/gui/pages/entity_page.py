@@ -1429,14 +1429,18 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
-				path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
-				self._on_received_drop(None, selected[0], path)
+				paths = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+				image = QtGui.QApplication.clipboard().image()
+				image.save(paths)
 			elif mimedata.hasUrls():
 				paths = [url.toLocalFile() for url in mimedata.urls()]
-				self._on_received_drop(None, selected[0], paths)
+				#self._on_received_drop(None, selected[0], paths)
 			else:
 				self.APP.show_warning('No image found in memory')
 				return
+
+			# Add the image to Qshot. This just uses the same code as the drag'n drop
+			# functionality. A bit ugly, but gets the job done
 			self._on_received_drop(None, selected[0], paths)
 
 

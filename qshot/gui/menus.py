@@ -599,7 +599,11 @@ class ThumbnailMenu(QtGui.QMenu):
 
 			makeAction(self, 'Screengrab to Thumbnail',
 				       lambda x: DADDY.signal_command.emit('thumbnail_screengrab', {}),
-				       r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
+			           icon = qicons.film.camera_negative.QIcon,)
+
+			makeAction(self, 'Paste Image as Thumbnail',
+				       lambda x: DADDY.signal_command.emit('pasteImage', {}),
+			           icon = ima.icon2('fa.paste'))
 			self.addSeparator()
 
 ##		if self.entity_type == 'Version':

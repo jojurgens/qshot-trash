@@ -803,6 +803,7 @@ class Attachments(object):
 		mimedata = QtGui.QApplication.clipboard().mimeData()
 		if mimedata.hasImage():
 			path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+			image = QtGui.QApplication.clipboard().image()
 			image.save(path)
 			imagepaths = [path]
 		elif mimedata.hasUrls():
