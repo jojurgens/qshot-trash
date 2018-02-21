@@ -9,7 +9,7 @@ QtCore, QtGui = Qc, Qu
 import qshot
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
+import qshot.qt.spyder.icon_manager as ima
 import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
@@ -114,7 +114,7 @@ class ViewContextMenu(QtGui.QMenu):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
 				self.makeAction('Edit Tags...', # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
-				                icon=qicons2.qshot.Tag)
+				                icon=qicons.qshot.Tag)
 		elif conf.datatype == 'bool' and conf.editable:
 			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,
@@ -186,7 +186,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 ##		self.makeAction("Copy Link",
 ##	                    self.load_siblings,
-##	                    icon = qicons2.icons.link)
+##	                    icon = qicons.icons.link)
 
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
@@ -196,7 +196,7 @@ class ViewContextMenu(QtGui.QMenu):
 ##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
-		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
+		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
 
 		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie', 'Candidate',)\
 			and not self.parent_is_subtab():
@@ -208,7 +208,7 @@ class ViewContextMenu(QtGui.QMenu):
 				self.selectionMenu.removeAction(self.selectionMenu.actions['hideSelected'])
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
-			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+			self.selectionMenu.setIcon(qicons.actions.select_row.getQIcon())
 
 	def add_items(self):
 		pass
@@ -229,7 +229,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addSeparator()
 			self.makeAction("Delete "+entity_type,
 			                self.retire,
-			                qicons2.actions.kill,
+			                qicons.actions.kill,
 			                tooltip = qhelp.delete_entity)
 
 		if isinstance(self.parent(), QtGui.QListView):
@@ -548,13 +548,13 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		makeAction(self, 'Clear Thumbnail',
 		           lambda x: DADDY.signal_thumbnail_command.emit('clear_thumbnail'),
-		           qicons2.actions.kill,
+		           qicons.actions.kill,
 		           enabled=True)
 
 ##		if self.entity_type == 'Version':
 ##			makeAction(self, 'Clear Filmstrip',
 ##			           lambda x: DADDY.signal_thumbnail_command.emit('clear_filmstrip'),
-##			           qicons2.actions.kill,
+##			           qicons.actions.kill,
 ##			           enabled=True)
 		self.addSeparator()
 
@@ -687,10 +687,10 @@ class SelectionMenu(QtGui.QMenu):
 		self.actions = {
 		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
 		                                   lambda: self.parentPage().daddy.hide_rows(selected=False),
-		                                   qicons2.actions.select_row_plus.getQIcon()),
+		                                   qicons.actions.select_row_plus.getQIcon()),
 		    'hideSelected': makeAction(self, 'Hide Selected (Alt+Backspace)',
 		                                   lambda: self.parentPage().daddy.hide_rows(selected=True),
-		                                   qicons2.actions.select_row_x.getQIcon())}
+		                                   qicons.actions.select_row_x.getQIcon())}
 		self.addSeparator()
 		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
 		self.actions['selectOpposite'] = makeAction(self, 'Select Opposite', self.selectOpposite)
@@ -751,13 +751,13 @@ class CopyMenu(QtGui.QMenu):
 		   and qshot.BETA_26['copy_paste']:
 			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
 			                                  lambda x: self.signal_copyUrl.emit(),
-			                                  icon = qicons2.icons.link)
+			                                  icon = qicons.icons.link)
 		else:
 			self._copyLinkAction = None
 
 ##		self._copyRvLinkAction = makeAction(self, "Copy Rv Link  (control+R)",
 ##		                                  lambda x: self.signal_copyUrl.emit(),
-##		                                  icon = qicons2.icons.link)
+##		                                  icon = qicons.icons.link)
 		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 
@@ -988,7 +988,7 @@ class FolderMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
-		self.setIcon(qicons2.filetype_folder_open.getQIcon())
+		self.setIcon(qicons.filetype_folder_open.getQIcon())
 
 	def make_folder_action3(self, parent, label, path,
 		                    single_selection_only = True,
@@ -1157,7 +1157,7 @@ class ExportMenu(QtGui.QMenu):
 		self.useSelectedRows = False
 
 		self.setTitle('Export')
-		self.setIcon(qicons2.actions.export.getQIcon())
+		self.setIcon(qicons.actions.export.getQIcon())
 
 		if entity_type=='Shot':
 			makeAction(self, **actions['export_all_mov'])

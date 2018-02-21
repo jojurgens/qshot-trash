@@ -271,7 +271,7 @@ def convert_image(source, target, fit='16:9',
                   fill=None, crop=False, rotate=0,
                   errors='strict'):
 	_LOG('%s, %s, %s' % (source, target, fit)) # format_string
-	PRINT('convert_image(**%s)' % locals())
+	PRINT('\nconvert_image(**%s)' % locals())
 
 	if Path(target).exists():
 		Path(target).remove()

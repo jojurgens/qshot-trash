@@ -187,7 +187,8 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	at least on Linux.
 
 	'''
-	# todo: How to handle overwrite/existing file?
+	# TODO: How to handle overwrite/existing file?
+	# FIXME: Convers everything when source is an animated gif. Should just convert one flattened frame
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
