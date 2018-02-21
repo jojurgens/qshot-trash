@@ -38,8 +38,6 @@ _LOGNAME = note_init.get_logname(__file__)
 class NoteApplicationSignals(QtCore.QObject):
 	note_updated = QtCore.Signal(str, list)
 
-
-
 class NoteContext(_qshot_core.Context):
 	_log = register_logger(_LOGNAME+'NoteContext')
 
@@ -643,7 +641,6 @@ class NoteGuiApp(NoteApplication):
 		if attachments:
 			for att in attachments:
 				path = att[-1]['thumbnail_source']
-				#form._on_received_drop(path)
 				self.attachments.attach_image(path)
 
 
@@ -831,7 +828,6 @@ class Attachments(object):
 		dlg.grabbedImages.connect(lambda images: callback(self, images))
 		dlg.capture()
 		dlg.exec_()
-
 
 
 def _camel_to_snake(name):

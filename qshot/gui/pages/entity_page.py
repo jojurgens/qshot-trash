@@ -411,18 +411,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					self.tab_details.DIRTY = False
 
 
-	# def _build_note_panel(self):
-
-
-	# def _set_toolbar(self):#, width=None, height=None):
-
-
-	# def _add_view(self):
-
-
-	# def _after_build(self): # signal?
-
-
 	def _init_slots_after_build(self):
 		self.__log.debug('')
 		# connect to contextMenu signal on view
@@ -433,7 +421,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.SIGNALS.connect(
 				    view, 'showingContextMenu', self, '_on_show_contextmenu')
 
-				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
 					self.SIGNALS.connect(
 					    view, 'showingTaskMenu', self, '_on_show_taskmenu')
@@ -463,8 +450,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if CONFIG.EMIT_INDEXES:
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
-				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 			self.CONTROLLER.signal_doubleClick.connect(
@@ -507,6 +492,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def tear_off_grid(self, parent=None):
 		if parent:
 			parent.addWidget(self.view().parent())
+
 	def __query_gui(): pass
 
 	def hasMainTabs(self):

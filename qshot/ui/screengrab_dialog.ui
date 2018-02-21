@@ -28,7 +28,7 @@
           <string notr="true">color:darkgrey</string>
          </property>
          <property name="text">
-          <string>Press Control+Enter or click image for new screengrab</string>
+          <string>Click image for new screengrab</string>
          </property>
         </widget>
        </item>

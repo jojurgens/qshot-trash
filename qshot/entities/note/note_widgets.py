@@ -72,7 +72,15 @@ class _Mixin_EditWidget(object):
 		super(AutoSizeTextEdit2, self).focusOutEvent(event)
 
 	def keyPressEvent(self, event):
-		text = self.toPlainText(ignorePlaceHolderText=False)
+		if hasattr(self, 'toPlainText'):
+			# This class can be inherited by AutoResizingTextEdit, QTextEdit and QLineEdit
+			try:
+				text = self.toPlainText(ignorePlaceHolderText=False)
+			except AttributeError:
+				text = self.toPlainText()
+		else:
+			text = self.text()
+
 		if text=='Add Reply':
 			self.setPlainText('')
 			self.setStyleSheet('')
