@@ -9,6 +9,9 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot import Path
+PYRRC = "C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe"
+if not os.path.exists(PYRRC):
+	PYRRC = r"C:\Python27\Library\bin\pyrcc4.exe" # Anaconda install location
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -20,25 +23,29 @@ if __name__=='__main__':
 
 	import qshot.qt._build_ui
 	qshot.qt._build_ui.build(__file__)
-	qshot.qt._build_ui.build(Path(__file__).parent / 'sm')
 
 
 	import subprocess
 	print 'Build qrc...'
-	pr1 = subprocess.Popen(
-	    (r'"C:\GIGAPY\PyQt4-QtDesigner\pyrcc4.exe" '
-	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
-	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.qrc"'))
-	pr2 = subprocess.Popen(
-	    (r'"C:\GIGAPY\PyQt4-QtDesigner\pyrcc4.exe" '
-	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui_qrc.py" '
-	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui.qrc"'))
-	# wait for the processes to finish before replacing text in them
+	args = {'pyrrc': PYRRC, 'qshot_root': qshot.ROOT}
+	cmd1 = (r'"{pyrrc}" '
+	       r'-o "{qshot_root}\ui\icons\qrc.py" '
+	       r'   "{qshot_root}\ui\icons\qrc.qrc"').format(**args)
+	print cmd1
+	pr1 = subprocess.Popen(cmd1)
 	pr1.communicate()
+	print '-'*100
+
+	cmd2 = (r'"{pyrrc}" '
+	       r'-o "{qshot_root}\ui\icons_gui\gui_qrc.py" '
+	       r'   "{qshot_root}\ui\icons_gui\gui.qrc"').format(**args)
+	print cmd2
+	pr2 = subprocess.Popen(cmd2)
+	# wait for the processes to finish before replacing text in them
 	pr2.communicate()
 
-	for f in (r"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py",
-	          r"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui_qrc.py"):
+	for f in (r"{qshot_root}\ui\icons\qrc.py".format(**args),
+	          r"{qshot_root}\ui\icons_gui\gui_qrc.py".format(**args)):
 		f = Path(f)
 		text = f.read().replace('from PyQt4 import QtCore', 'from qshot.qt import QtCore')
 		f.write(text)
