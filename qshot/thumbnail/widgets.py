@@ -1,6 +1,16 @@
 __all__ = ['FilmStrip', 'FilmStripButton', 'FilmStripLabel']
 
+import datetime
+# ------------------------------------------------------------------------------
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import qshot
+from  qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.delegates_filmstrip
 
@@ -118,6 +128,7 @@ class FilmStrip(object):
 
 class FilmStripLabel(QtGui.QLabel, FilmStrip):
 	_guiType = 'QLabel'
+	delegateConfig = {}
 
 	def __init__(self, parent):
 		self._option = _Option()
@@ -194,30 +205,20 @@ if __name__=='__main__':
 	import datetime
 
 
-	_THUMBNAIL = {
-	    'created_at': '594000',
-	    'ext': u'png',
-	    'filmstrip': {'frames': 16,
-	                  'gapsize': 11,
-	                  'path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
-	                  'sizes': '320'},
-	    'thumbnail': {'path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
-	                  'sizes': [64, 128, 240, 320, 512, 720]},
-	    'filmstrip_frames': 16,
-	    'filmstrip_gapsize': 11L,
-	    'filmstrip_path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
-	    'filmstrip_sizes': '320',
-	    'moved': True,
-	    'shot_id': 1757L,
-	    'source': u'S:/pipeline/qshot_test_projects/big_buck_bunny/output/08_a-team/001/COMP/v003/BBB_08_a-team_001_COMP.%04d.%s',
-	    'source_in': 1L,
-	    'source_out': 175L,
-	    'step': 'comp',
-	    'thumbnail_path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
-	    'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
-	    'thumbnail_sourceframe': 89,
-	    'time_convert': 7.335,
-	    'version_id': 1757L}
+	_THUMBNAIL = {'filmstrip': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+	                            'framenums': [],
+	                            'frames': 16,
+	                            'gapsize': 25L,
+	                            'imageHeight': 180,
+	                            'imageWidth': 5120,
+	                            'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
+	                            'sizes': '320'},
+	              'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+	                            'imageHeight': 72,
+	                            'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
+	                            'sizes': [64, 128, 240, 320, 512, 720],
+	                            'sourceframe': 1199},
+	              }
 
 
 	imageWidth = 240
