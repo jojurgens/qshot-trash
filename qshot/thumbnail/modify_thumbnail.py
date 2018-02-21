@@ -57,16 +57,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	entities = api.resolve(entity_type, entities)
 
 	for i, ent in enumerate(entities):
-##		target = ent['path_thumbnail']
-##		if not target:
-##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
-##		if not ent['_thumbnail']\
-##		   or not Path(ent['path_thumb_db']).exists():
-##			continue
-
-
-
-
 
 		thumb_db = ent['thumbnail']
 		if thumb_db:
@@ -79,9 +69,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				# Presumably we're just refreshing a thumbnail, so reuse the fit
 				# that was used previously
 				fit = thumb_db.get('thumbnail_fit')
-
-		# 2.6.6 gfs
-		# /2.6.6 gfs
 
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
@@ -99,7 +86,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			RESULT.append(x)
 			continue
 
-		# 2.6.6 gfs
 		if ent['entity_type'] == 'Assetfile':
 			source = Path(ent['path'])
 			if not source.exists():
@@ -107,7 +93,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				if not source.exists():
 					return
 		elif fit:
-			# /2.6.6 gfs
 			source = source_path
 		else:
 			if '%' in source_origin and 'thumbnail_sourceframe' in thumb_db:
@@ -131,7 +116,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		# 2.6.6 gfs
 		if ent['entity_type'] == 'Assetfile' and ent.format=='movie':
-			# Hack: Preserve existig thumhnail
+			# Hack: Preserve existing thumhnail
 			thumbnail_data = ent.thumbnail
 			if thumbnail_data:
 				thumbnail_data.pop('thumbnail',None)
@@ -162,30 +147,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	if ERRORS:
 		ERRORS
 	return RESULT
-
-
-##def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=None):
-##	args = locals().copy()
-##	if CONFIG.THUMBN AILS_SUBPROCESS:
-##		args['entities'] = [e['id'] for e in entities]
-##		this = __file__.replace('.pyc','.py')
-##		cmd = 'c:/Python2x/python.exe %s refresh_thumbnails2 "%s"' % (this, args)
-##		print cmd
-##		process = subprocess.Popen(cmd, shell=True)
-##	else:
-##		refresh_thumbnails2(**args)
-##
-### check:
-##"""
-##q046.0_s004.0_anim1_t1
-##
-##"""
-##if __name__=='__main__':
-##	if len(sys.argv)>1:
-##		if sys.argv[1] == 'refresh_thumbnails2':
-##			args = eval(sys.argv[2])
-##			print args
-##			refresh_thumbnails2(**args)+
 
 def clear_thumbnails(entities):
 	entity_type = list(set([e['entity_type'] for e in entities]))

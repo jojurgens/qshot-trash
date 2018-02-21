@@ -72,25 +72,6 @@ def convert_thumbnail(source, target,
 			imagemagick_convert(source, target, define = 'jpeg:size=720x720',
 			                    flagstring = flagstring, overwrite = True, prnt=False)
 			return target
-##
-##		elif fit in ('height', 'none','',None,'longest'):
-##			# resize directly, fit longest within width/height
-##			if source_width > source_height:
-##				scale_factor = float(target_width) / float(source_width)
-##				args['h'] = int(target_height * scale_factor)
-##			else:
-##				scale_factor = float(target_height) / float(source_height)
-##				args['w'] = int(target_height / scale_factor)
-##
-##			#prinxt 'source:  %ix%i - target: %ix%i - %s' % (source_width,source_height, args['w'],args['h'], scale_factor)
-##			flagstring = ' -thumbnail {w}x{h} '.format(**args)
-##			#prinxt flagstring
-####			else:
-####				flagstring = ' -thumbnail {w}x{h} -extent {w}x{h} '.format(**args)
-##
-##			imagemagick_convert(source, target, prnt=True,
-##		                  flagstring = flagstring, overwrite = True, errors=errors)
-##			#define = 'jpeg:size=720x720',
 
 		else:
 			target = target.replace('.jpg','.png')
@@ -192,10 +173,6 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	#tm = time.time()
 	dest.parent.mkdir()
 
-	# removed code from here:
-	## getting random crashes on windows when converting with subprocess,
-	## so use os.startfile(bat) for the time being
-
 	exe = 'convert'
 	psd_layer = ''
 	if not all_layers:
@@ -235,45 +212,3 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 			print stderr
 
 	return dest
-
-"""
-The remains of an old struggle:
-		else: # square asset
-			if source_width==source_height:
-				size = '{width}x{height}'
-				extent = '{width}x{height}'
-			elif source_width < source_height:
-				size = '{width}x'
-				extent = '{width}^x{height}'
-			else:
-				size = 'x{height}'
-				extent = '{width}^x{height}'
-			size = size.format(width=target_width, height=target_height)
-			extent = extent.format(width=target_width, height=target_height)
-
-			FLAGSTRING ='''
--thumbnail {size} -gravity center -background transparent -extent {extent} '''[1:]
-			FLAGSTRING ='''
--thumbnail {size} -gravity center -background transparent'''[1:]
-			FLAGSTRING ='''
--resize 320x -gravity center'''[1:]
-			FLAGSTRING = FLAGSTRING.format(**locals())
-
-			imagemagick_convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '300x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
-			              mogrify=False)
-		return target
-##	except Exception as err:
-##		prinxt err
-##		# dont do gui stuff here, silly. move to caller
-##		QtGui.QMessageBox.information(widget, 'Error',
-##		                              ('Could not convert image.\n'
-##		                               'Try saving it as png from Photoshop first.'),
-##		                              QtGui.QMessageBox.Ok)
-		return False
-"""
