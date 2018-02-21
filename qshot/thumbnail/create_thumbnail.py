@@ -446,17 +446,20 @@ FUCK THIS
 
 
 def __get_dimensions(imagepath):
+def _get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
 	try:
-		info = image.identify(imagepath)
+		from PIL import Image
+		tm = time.time()
+		im = Image.open(imagepath)
+		return im.size
 	except:
-		return 0, 0
-	return info['width'], info['height']
-##	pixmap = QtGui.QPixmap(imagepath)
-##	width = pixmap.width()
-##	height = pixmap.height()
-##	return width, height
+		try:
+			info = image.identify(imagepath)
+			return info['width'], info['height']
+		except:
+			return 0, 0
 
 
 def copy_source_image(projectname, entity_type, entity_id, source):

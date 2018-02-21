@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
-import os, subprocess
+import os, time, subprocess
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):
@@ -57,8 +57,8 @@ def identify(img, errors='strict'):
 	return shitfuck
 
 
-def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, overwrite=False,
-            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, **flags):
+def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, overwrite=False,
+            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, pil=False, **flags):
 	'''
 	ImageMagick front end
 
@@ -117,27 +117,57 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 
 	if mogrify:
 		exe = 'mogrify'
-	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
-	import subprocess
-	process = subprocess.Popen(cmd.strip(), shell=True,
-	                           stdin=subprocess.PIPE,
-	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT,
-	                           creationflags=0x08000000)
-	stdout, stderr = process.communicate()
 
-	if prnt:
-		print stdout
-	if stderr:
-		print stderr
-		if errors=='strict':
-			raise RuntimeError(stderr.strip())
-		else:
-			return RuntimeError(stderr.strip())
+	if pil or ('/Assetfile/' in dest and thumb_config.PILLOW): # hack
+		print '='*100
+		from  PIL import Image, ImageEnhance
+		size = (320, 320)
+		tm = time.time()
+
+##		#enhancer = ImageEnhance.Sharpness(im)
+##		#img2 = enhancer.enhance(1.7)
+##		im.save(dest)
+		# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
+		image = Image.open(source)
+		img_format = image.format
+		img = image.copy()
+		img.thumbnail((size[0], size[1]), Image.LANCZOS)
+		background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+		img_position = (
+			int(math.ceil((size[0] - img.size[0]) / 2)),
+			int(math.ceil((size[1] - img.size[1]) / 2))
+		)
+		background.paste(img, img_position, mask=img)
+		background.format = img_format
+
+
+		print 'PIL {0:.3f}'.format(time.time()-tm)
+		print '='*100
+	else:
+		tm = time.time()
+		cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+		import subprocess
+		process = subprocess.Popen(cmd.strip(), shell=True,
+			                       stdin=subprocess.PIPE,
+			                       stdout=subprocess.PIPE,
+			                       stderr=subprocess.STDOUT,
+			                       creationflags=0x08000000)
+		stdout, stderr = process.communicate()
+		if '/Assetfile/' in dest:
+			print 'IMG {0:.3f}'.format(time.time()-tm)
+			print '='*100
+
+		if prnt:
+			print stdout
+		if stderr:
+			print stderr
+			if errors=='strict':
+				raise RuntimeError(stderr.strip())
+			else:
+				return RuntimeError(stderr.strip())
 
 	if prnt:
 		print ('convert %s %s %s' % (source, flagString, dest))
-
 	return dest
 
 
