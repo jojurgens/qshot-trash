@@ -800,14 +800,22 @@ class Attachments(object):
 
 
 	def paste_image(self, silent=True):
-		image = QtGui.QApplication.clipboard().image()
-		if image.width()==0:
+		mimedata = QtGui.QApplication.clipboard().mimeData()
+		if mimedata.hasImage():
+			path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+			image.save(path)
+			imagepaths = [path]
+		elif mimedata.hasUrls():
+			imagepaths = [url.toLocalFile() for url in mimedata.urls()]
+		else:
 			if not silent:
 				self.app.show_warning('No image found in memory')
 			return
-		path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
-		image.save(path)
-		self.attach_image(path)
+
+		self.app.setBusyCursor(10000)
+		for path in imagepaths:
+			self.attach_image(path)
+		self.app.setArrowCursor()
 
 
 	def screengrab(self, *x):

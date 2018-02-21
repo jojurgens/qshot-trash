@@ -598,7 +598,7 @@ class ThumbnailMenu(QtGui.QMenu):
 			self.addSeparator()
 
 			makeAction(self, 'Screengrab to Thumbnail',
-				       lambda x: DADDY.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
+				       lambda x: DADDY.signal_command.emit('thumbnail_screengrab', {}),
 				       r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 			self.addSeparator()
 
