@@ -465,16 +465,19 @@ class QuerySet(object):
 	def format_query(self):
 		return sqh.format_query(self.query)
 
-
-	#def all(self):
-	#	return self.query.all()
-
 	def all(self):
-		#if not self._result:
-		tm = time.time()
-		self._result = self.query.all()
-		self.time = time.time()-tm
-		return self._result
+		try:
+			tm = time.time()
+			self._result = self.query.all()
+			self.time = time.time()-tm
+			return self._result
+		except Exception as err:
+			# Oops, query failed for some reason. Put it into a string, so that we can
+			# see it in the error log, then reraise the exception
+			import sys
+			__RAW_QUERYSTR = self.format_query()
+			raise type(err), err, sys.exc_info()[2]
+
 
 	def one(self):
 		return self.query.one()

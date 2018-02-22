@@ -43,7 +43,7 @@ def find(conditions, fancyfilters=None, show_latest_version=False):
 	                                    conditions=conditions,
 	                                    fancyfilters=fancyfilters)
 	tm = time.time()
-	db_entities = queryset.query.all()
+	db_entities = queryset.all()
 	result = [e.extract() for e in db_entities]
 
 	for i, e in enumerate(result):

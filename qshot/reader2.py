@@ -164,11 +164,7 @@ if 1:
 ##					                        joinedload = joinedload,
 ##					                        **filters)
 			tm = time.time()
-			db_entities = queryset.query.all()
-##					import qshot.sql.helpers as sqh
-##					tm = time.time()
-##					raw = sqh.execute(sqh.format_query(queryset.query))
-##					print 'RAW QUERY  ', round(time.time()-tm, 3)
+			db_entities = queryset.all()
 
 ##				tm = time.time()
 			result = [e.extract() for e in db_entities]
