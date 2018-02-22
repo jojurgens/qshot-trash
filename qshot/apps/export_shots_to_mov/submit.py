@@ -4,10 +4,12 @@ import pprint
 
 sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
+sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0')
 import qb
 #sys.path.pop(0) # maybe it's pyd path
 import qshot
 from qrender import config as rconfig
+from studio.render_settings import RvioBatch as RVBATCH
 from qshot import Path
 
 DELETE_EXISTING = """
@@ -132,51 +134,31 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 		range_str = '0'
 	else:
 		range_str = '%i-%i' % (0, len(entries)-1)
-	instances = [len(entries), 5][len(entries)>5]
+	##instances = [len(entries), 5][len(entries)>5]
 
 	if projectname:
 		projectname += ': '
 
 	if qube:
 		ARGS = {
-			'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
-				     % (projectname, qshot.LoggedInUser.name, what, len(entries))),
-			#'name': 'pyCmdrange_test_%s' % dt.datetime.now(),
-			'agenda':    qb.genchunks(1, range_str),
-			'agenda_timeout': 60,
-			#'retrysubjob':    5,
-			#'retrywork':      5,
-			#'prod_shot':     entry['shot_code'],
-			#'prod_dept':     'comp',
-			#'label':         UUID,
-			#'hosts': 'rb25,Stasjon78',
-			'cpus':           instances,
-			'prototype':     'pyCmdrange',
-			'priority':      20,
-			'prod_show':     projectname,
-			#'prod_shot':     entry['shot_code'],
-			#'label':         UUID,
-			'groups':        'rvio',
-			'omitgroups':    'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
-			'kind':          'rvio',
-			'notes':         '\n'.join([x['output'] for x in entries]),
-			#'hosts': 'rb25,Stasjon78',
-			'reservations':  'host.processors=1+,global.rvio=1',
-			'package' : {
-				'cmdline':          str(('%s %s QB_FRAME_NUMBER extra_argument_test'
-				                         % (qshot.PYTHON,batchfile))),
-				'prototype':       'cmdrange',
-				#'instances':        instances,
-				'priority':         30,
-				'padding':          0,
-				'range':            range_str,
-				'regex_errors':     rconfig.get_regex_errors('rvio'),
-				'regex_highlights': rconfig.regex_highlights['rvio'],
-				'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-				'_SUBMITTED_FROM': str(__file__),
-				'_QSHOT_VERSION': str(qshot.__detailed_version__)
-			}
-		}
+	        'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
+	                 % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+		    'agenda':    qb.genchunks(1, range_str),
+		    'cpus':           [len(entries), 5][len(entries)>5],
+		    'prod_show':     projectname,
+	        'notes':         '\n'.join([x['output'] for x in entries]),
+	        'package' : {
+	            'cmdline':          str(('%s %s QB_FRAME_NUMBER extra_argument_test'
+	                                     % (qshot.PYTHON,batchfile))),
+	            'priority':         30,
+	            'padding':          0,
+	            'range':            range_str,
+	            '# SUBMITTED_FROM': str(__file__),
+	            '# QSHOT_VERSION': str(qshot.__detailed_version__)
+	        }
+	    }
+		RVBATCH.add_defaults(ARGS)
+
 		job = qb.submit(ARGS)[0]
 		print("# Submit batch file to Qube: '%s'" % batchfile)
 		return batchfile, job
@@ -198,38 +180,38 @@ def submit_rvio_to_qube(projectname, cmd):
 ##        #command = command.replace('/sequences/','/dpx/')
 
 	ARGS = {
-		'name': '%s-%s-(rvio)' % (projectname, name),
-		'cpus':         1, # ?
-		'groups':       'rvio',
-		'omitgroups':   'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
-		'prototype':    'cmdline',
-		'priority':     20,
-		'reservations': 'host.processors=1+,global.rvio=1',
-		'callbacks':    [{'language': 'qube',
-		                  'triggers': 'timeout-work-self-*',
-		                  'code': 'fail-work-self'}],
-		'agendatimeout': 1,
-		'prod_show': projectname,
-		#'agenda':   None, # qb.genchunks(1, '1'), # don't split job
-		'package': {'-o':         cmd.split('"')[-2],
-		            '-codec':     cmd.codec,
-		            '-quality':   cmd.quality,
-		            '-outfps':    cmd.outfps,
-		            #'-overlay':   self._get_overlay(frameburn),# temp hack
-		            '-rthreads':  cmd.rthreads,
-		            '-outgamma':  cmd.outgamma,
-		            #'-outres':    cmd.outres,
-		            '-v': 1,  # verbose
-		            'cmdline': command,
-		            'executable':        cmd.executable,
-		            #'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
-		            'rangeExecution':    'individual',
-		            'simpleCmdType':     'RV (rvio)',
-		            'regex_errors':      rconfig.get_regex_errors('rvio'),
-		            'regex_highlights':  rconfig.regex_highlights['rvio'],
-		            'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-		            #'agendatimeout': 44,
-		            }}
+	    'name': '%s-%s-(rvio)' % (projectname, name),
+	    'cpus':         1, # ?
+	    'groups':       'rvio',
+	    'omitgroups':   'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
+	    'prototype':    'cmdline',
+	    'priority':     20,
+	    'reservations': 'host.processors=1+,global.rvio=1',
+	    'callbacks':    [{'language': 'qube',
+	                      'triggers': 'timeout-work-self-*',
+	                      'code': 'fail-work-self'}],
+	    'agendatimeout': 1,
+	    'prod_show': projectname,
+	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
+	    'package': {'-o':         cmd.split('"')[-2],
+	                '-codec':     cmd.codec,
+	                '-quality':   cmd.quality,
+	                '-outfps':    cmd.outfps,
+	                #'-overlay':   self._get_overlay(frameburn),# temp hack
+	                '-rthreads':  cmd.rthreads,
+	                '-outgamma':  cmd.outgamma,
+	                #'-outres':    cmd.outres,
+	                '-v': 1,  # verbose
+	                'cmdline': command,
+	                'executable':        cmd.executable,
+	                #'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
+	                'rangeExecution':    'individual',
+	                'simpleCmdType':     'RV (rvio)',
+	                'regex_errors':      rconfig.get_regex_errors('rvio'),
+	                'regex_highlights':  rconfig.regex_highlights['rvio'],
+	                'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+	                #'agendatimeout': 44,
+	                }}
 	# retrysubjob retrywork retrywork_delay
 	try:
 		# eventually we'll make it possible to resubmit these jobs in qube, but it
