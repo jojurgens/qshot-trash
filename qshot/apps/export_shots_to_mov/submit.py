@@ -1,5 +1,5 @@
+import os, sys
 import datetime as dt
-import sys
 import pprint
 
 sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
@@ -34,32 +34,37 @@ BATCH_COMMANDS = {0}
 DELETE_EXISTING
 
 if __name__=='__main__':
-    print 'SYS.ARGV:', sys.argv
-    if len(sys.argv)==1:
-        raise RuntimeError('Command arguments error')
-    index = int(sys.argv[1])
-    print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
+	print 'SYS.ARGV:', sys.argv
+	if len(sys.argv)==1:
+		raise RuntimeError('Command arguments error')
+	index = int(sys.argv[1])
+	print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
 
-    entry = BATCH_COMMANDS[index]
-    if entry['delete_existing']:
-        delete_existing_files(entry['delete_existing'])
+	entry = BATCH_COMMANDS[index]
 
-    pprint.pprint(entry)
-    print '-'*80
-    print 'Writing '+entry['output']
+	if 1: # extra tab, for easier diffing with submit_rvio_batch
+		if entry.get('delete_existing'):
+			delete_existing_files(entry['delete_existing'])
 
-    parentdir = os.path.dirname(entry['output'])
-    if not os.path.exists(parentdir):
-        os.mkdir(parentdir)
+		##pprint.pprint(entry)
+		##print '-'*80
+		print 'Writing '+entry['output']
 
-    process = subprocess.Popen(entry['command'])
-    print 'RESULT:', process.communicate()
+		parentdir = os.path.dirname(entry['output'])
+		if not os.path.exists(parentdir):
+			print "Create output folder '%s'" % parentdir
+			os.mkdir(parentdir)
 
-    print '-'*80
-    print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
-    print 'COMMAND:', entry['command']
-    print entry['output']
-    sys.exit(0)""".replace('DELETE_EXISTING',DELETE_EXISTING)
+		print 'Execute Rvio command'
+		process = subprocess.Popen(entry['command'])
+		print 'RESULT:', process.communicate()
+
+		print '-'*80
+		print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+		print 'COMMAND:', entry['command']
+		print entry['output']
+
+	sys.exit(0)#""".replace('DELETE_EXISTING',DELETE_EXISTING)
 
 BATCH_TEMPLATE_STANDALONE = """# -*- coding: utf-8-*-
 
@@ -77,7 +82,7 @@ if __name__=='__main__':
         if not entry.get('overwrite') and output.exists(): # this gonna fail on imseq %04d etc
             print 'Skip job %i of %i - %s' % (i+1, len(BATCH_COMMANDS), output)
         else:
-            if entry['delete_existing']:
+            if entry.get('delete_existing'):
                 delete_existing_files(entry['delete_existing'])
             output.parent.mkdir()
             #output.parent.startfile()
@@ -160,7 +165,8 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 		RVBATCH.add_defaults(ARGS)
 
 		job = qb.submit(ARGS)[0]
-		print("# Submit batch file to Qube: '%s'" % batchfile)
+		print("# Submitted batch file to Qube: '%s'" % batchfile)
+		print 'Qube job: ', job['id']
 		return batchfile, job
 	else:
 		return batchfile, None
@@ -237,26 +243,5 @@ if __name__=='__main__':
 		        'shot_code': u'q022.0_s007.0',
 		        'shot_id': 25643L,
 		        'version_code': u'q022.0_animatic1_v001',
-		        'version_id': 38640L},
-		       {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5815361-5557-11e5-a12c-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s008.0_animatic.mov"',
-		        'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s008.0_animatic.mov',
-		        'movie_date': None,
-		        'shot_code': u'q022.0_s008.0',
-		        'shot_id': 25644L,
-		        'version_code': u'q022.0_animatic1_v001',
-		        'version_id': 38641L},
-		       {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58264cf-5557-11e5-a8f8-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s009.0_animatic.mov"',
-		        'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s009.0_animatic.mov',
-		        'movie_date': None,
-		        'shot_code': u'q022.0_s009.0',
-		        'shot_id': 25645L,
-		        'version_code': u'q022.0_animatic1_v001',
-		        'version_id': 38642L},
-		       {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5837640-5557-11e5-b6a0-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s010.0_animatic.mov"',
-		        'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s010.0_animatic.mov',
-		        'movie_date': None,
-		        'shot_code': u'q022.0_s010.0',
-		        'shot_id': 25646L,
-		        'version_code': u'q022.0_animatic1_v001',
-		        'version_id': 38643L}]
+		        'version_id': 38640L},]
 	submit_batch_command('create', 'hakkebakke', True, entries)
