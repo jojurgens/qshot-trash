@@ -1,6 +1,11 @@
+import os
 import qconfig.environment as _env
-PILLOW = False
+
+PILLOW = os.getenv('USERNAME', 'jo')
 IMAGEMAGICK = _env.getenv('IMAGEMAGICK_LOCAL', _env.getenv('IMAGEMAGICK', True), True, 'warn')
+
+IMAGEMAGICK_FILETYPES = ['dng','exr']
+"""Filetypes that Pillow can't handle"""
 
 PRINT = False
 

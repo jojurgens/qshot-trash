@@ -104,7 +104,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 	if not source.lower().endswith('.psd'):
 		if not sizes['source_width']:
-			sizes['source_width'], sizes['source_height'] = __get_dimensions(source)
+			sizes['source_width'], sizes['source_height'] = _get_dimensions(source)
 	else:
 		if fit!= 'square':
 			PRINT('Dont know width/height')
@@ -123,11 +123,14 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if format: # 'bah.{0}'.format('jpg')
 		target    = target.format(format)
 	else:
-		if fit=='square' and sizes['source_width'] != sizes['source_height']:
-			# use png for square thumbs that arent't 1:1; they will need transparency
-			target    = target.format('png')
+		if thumb_config.PILLOW:
+			target = target.format('png') # transparency bugs - deal w later
 		else:
-			target    = target.format('jpg')
+			if fit=='square' and sizes['source_width'] != sizes['source_height']:
+				# use png for square thumbs that arent't 1:1; they will need transparency
+				target    = target.format('png')
+			else:
+				target    = target.format('jpg')
 
 
 	# refactoring fitting
@@ -150,7 +153,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		return
 
 
-	size = __get_dimensions(convert) # silly man
+	size = _get_dimensions(convert) # silly man
 	source = Path(source)
 
 
@@ -270,6 +273,9 @@ def convert_image(source, target, fit='16:9',
 	if rotate:
 		x['rotate'] = '-rotate %i' % rotate
 
+	PIL_HACK = thumb_config.PILLOW and any([x in target for x in ('Asset','Note','User')])
+	PIL_SQUARE = 'Note' not in target
+
 	if 1:
 		flagstring = ''
 		#fit = fit or 'width'
@@ -284,6 +290,7 @@ def convert_image(source, target, fit='16:9',
 			else:
 				flagstring = ' -thumbnail x320'
 			image.convert(source, target, define='jpeg:size=720x720',
+			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring=flagstring, overwrite=True, prnt=False)
 			return target
 
@@ -296,6 +303,7 @@ def convert_image(source, target, fit='16:9',
 						          '-crop 320x320+0+0 {rotate} ').format(**x)
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
+					              pil=PIL_HACK, pil_square=PIL_SQUARE,
 						          flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
@@ -315,7 +323,9 @@ def convert_image(source, target, fit='16:9',
 
 ##			if rotate:
 ##				flagstring += ' -rotate %i' % rotate
-			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+			image.convert(source, target, define = 'jpeg:size=720x720',
+			              pil=PIL_HACK, pil_square=PIL_SQUARE,
+			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 
 		else:
@@ -352,6 +362,9 @@ def convert_image(source, target, fit='16:9',
 			FLAGSTRING = FLAGSTRING.format(**args)
 
 			image.convert(source, target,
+			              pil=PIL_HACK,
+			              pil_square=PIL_SQUARE,
+			              pil_force_fit = fit,
 		                  #define = 'jpeg:size=640x480',
 		                  flagstring = FLAGSTRING,
 		                  #thumbnail = '320x', -extent {extent}
@@ -365,17 +378,19 @@ def convert_image(source, target, fit='16:9',
 def _get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
-	try:
-		from PIL import Image
-		tm = time.time()
-		im = Image.open(imagepath)
-		return im.size
-	except:
+	if thumb_config.PILLOW:
 		try:
-			info = image.identify(imagepath)
-			return info['width'], info['height']
+			from PIL import Image
+			tm = time.time()
+			im = Image.open(imagepath)
+			return im.size
 		except:
-			return 0, 0
+			pass
+	try:
+		info = image.identify(imagepath)
+		return info['width'], info['height']
+	except:
+		return 0, 0
 
 
 def copy_source_image(projectname, entity_type, entity_id, source):

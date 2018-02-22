@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-
-import os, time, subprocess
+from __future__ import division
+import os, time, subprocess, math
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):
@@ -22,6 +22,11 @@ del(imp, startup)
 import os, time
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
+if thumb_config:
+	try:
+		from  PIL import Image, ImageEnhance
+	except:
+		pass # still debugging this, so doesnt matter
 
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
@@ -57,8 +62,9 @@ def identify(img, errors='strict'):
 	return shitfuck
 
 
-def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, overwrite=False,
-            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, pil=False, **flags):
+def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
+            overwrite=False, overwrite_older=True, errors='strict', mogrify=False,
+            all_layers=False, pil=False, pil_square=False, pil_force_fit=None, **flags):
 	'''
 	ImageMagick front end
 
@@ -76,6 +82,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, ov
 	# TODO: Was getting random crashes at dome point when converting with subprocess
 	# TODO: How to handle overwrite/existing file?
 	# FIXME: Convers everything when source is an animated gif. Should just convert one flattened frame
+	# FIXME: This overlaps with qshot.thumbnail.convert.imagemagick_convert()
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
@@ -118,9 +125,8 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, ov
 	if mogrify:
 		exe = 'mogrify'
 
-	if pil or ('/Assetfile/' in dest and thumb_config.PILLOW): # hack
+	if pil:
 		print '='*100
-		from  PIL import Image, ImageEnhance
 		size = (320, 320)
 		tm = time.time()
 
@@ -129,7 +135,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, ov
 ##		im.save(dest)
 		# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
 		image = Image.open(source)
-		img_format = image.format
+		img_format = 'png'
 		img = image.copy()
 		img.thumbnail((size[0], size[1]), Image.LANCZOS)
 		background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
@@ -137,10 +143,9 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, ov
 			int(math.ceil((size[0] - img.size[0]) / 2)),
 			int(math.ceil((size[1] - img.size[1]) / 2))
 		)
-		background.paste(img, img_position, mask=img)
+		background.paste(img, img_position)#, mask=img)
 		background.format = img_format
-
-
+		background.save(dest)
 		print 'PIL {0:.3f}'.format(time.time()-tm)
 		print '='*100
 	else:
@@ -170,131 +175,74 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False, ov
 		print ('convert %s %s %s' % (source, flagString, dest))
 	return dest
 
+# -----------------------------------------------------------------------------
+# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
+
+def resize_contain(image, size):
+	"""
+	Resize image according to size.
+	image:      a Pillow image instance
+	size:       a list of two integers [width, height]
+	"""
+	img_format = image.format
+	img = image.copy()
+	img.thumbnail((size[0], size[1]), Image.LANCZOS)
+	background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+	img_position = (
+        int(math.ceil((size[0] - img.size[0]) / 2)),
+        int(math.ceil((size[1] - img.size[1]) / 2))
+    )
+	try:
+		background.paste(img, img_position, mask=img)
+	except ValueError:
+		background.paste(img, img_position)
+
+	background.format = img_format
+	return background
+
+def resize_width(image, size):
+	"""
+	Resize image according to size.
+	image:      a Pillow image instance
+	size:       an integer or a list or tuple of two integers [width, height]
+	"""
+	try:
+		width = size[0]
+	except:
+		width = size
+	img_format = image.format
+	img = image.copy()
+	img_size = img.size
+	new_height = int(math.ceil((width / img_size[0]) * img_size[1]))
+	img.thumbnail((width, new_height), Image.LANCZOS)
+	img.format = img_format
+	return img
 
 
-# Some old functions - not supported at this time...
-##def immagick_convert(func):
+def resize_height(image, size):
+	"""
+	Resize image according to size.
+	image:      a Pillow image instance
+	size:       an integer or a list or tuple of two integers [width, height]
+	"""
+	try:
+		height = size[1]
+	except:
+		height = size
+	img_format = image.format
+	img = image.copy()
+	img_size = img.size
+	new_width = int(math.ceil((height / img_size[1]) * img_size[0]))
+	img.thumbnail((new_width, height), Image.LANCZOS)
+	img.format = img_format
+	return img
+
+# Some old functions - not supported at this time, can be found in
+# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated-2018.py
+## def immagick_convert(func):
 ##	'''Decorator for converting images to temporary png file.
-##
-##	This uses ImageMagick to convert formats that PIL has trouble with - such as
-##	tif, dpx and exr before they're processed by PIL. The temporary file is
-##	removed after use.
-##
-##	TODO: Should we keep the png. Maybe in a specific folder thats cleaned up
-##	every now and then.
-##
-##	TODO: This is pointless in a lot of cases. We should just use ImageMagick
-##	altogether for resize and conevrt, rather than FIRST ImageMagick, THEN
-##	pil.
-##
-##	TODO: Pipe
-##	'''
-##	def temp_convert(source, dest=None):
-##		if dest is None:
-##			import tempfile
-##			tmpdir = tempfile._get_default_tempdir()
-##			dest = Path(tmpdir, source.stem+'.png')
-##
-##		from qlib.process import process
-##		convert = process([IMAGEMAGICK+'convert', source, dest])
-##		#import subprocess
-##		#convert = subprocess.check_call([IMAGEMAGICK, source, f])
-##		return dest
-##
-##
-##	def wrapper(*args, **kw):
-##		args = list(args)
-##		args[:2] = Path(args[0]), Path(args[1])
-##
-##		try:
-##			# just try it with PIL first
-##			res = func(*args, **kw)
-##		except:
-##			# Didnt work; convert using imagemagick
-##			args[0] = temp_convert(args[0])
-##
-##			# Now do the PIL stuff, using the temp file
-##			res = func(*args, **kw)
-##
-##			# remove immagick temp file
-##			args[0].remove()
-##
-##		return res
-##	return wrapper
 
-
-##@immagick_convert
 ##def pil_resize(source, dest, width, load=False):
 ##	'''Resize an image to given width and a height proportional to the new width.'''
-##
-##	# Determines what percentage width is of the original width (img.size[0]), then
-##	# multiplies the original height (img.size[1]) by that percentage.
-##
-##	# http://stackoverflow.com/questions/273946/how-do-i-resize-an-image-using-pil-and-maintain-its-aspect-ratio
-##	source, dest = Path(source), Path(dest)
-##
-##	img = Image.open(source)
-##	if img.size[0] <= width:
-##		img.save(dest)
-##		return
-##	wpercent = (width/float(img.size[0]))
-##	hsize = int((float(img.size[1])*float(wpercent)))
-##	img = img.resize((width,hsize), Image.ANTIALIAS)
-##	img.save(dest)
-##
-##	if load and os.name=='nt':
-##		os.startfile(dest)
-##	return img
-
 
 ##def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
-##	sourcedir, destdir = Path(sourcedir), Path(destdir)
-##	source_files = sourcedir.listdir('*.jpg')
-##	destdir.mkdir()
-##
-##	converted = []
-##	errors = []
-##	result = {'result': [], 'messages_errors': [], 'messages_skipped': [],
-##	          'messages_converted': [], 'converted': [], 'skipped':[], 'errors':[]}
-##
-##	TM = time.time()
-##	for i, sourcefile in enumerate(source_files):
-##		tm = time.time()
-##		destfile = destdir / sourcefile.name
-##
-##		# Do conversion
-##		convert_result = convert(sourcefile, destfile, resize=resize,
-##		                         overwrite=True, errors='warn', **kwargs)
-##
-##
-##		if isinstance(convert_result, Exception):
-##			result['errors'].append((sourcefile, destfile))
-##			result['messages_errors'].append(str(convert_result))
-##			result['result'].append([sourcefile, destfile, result['messages_errors'][-1]])
-##
-##		elif convert_result:
-##			result['converted'].append((sourcefile, destfile))
-##			result['messages_converted'].append('converted %s of %s in %s: %s\n' \
-##					  % (i+1, len(source_files), sec2str(time.time()-tm), convert_result))
-##			result['result'].append([sourcefile, destfile, result['messages_converted'][-1]])
-##
-##			if prnt==2:
-##				print result['messages_converted'][-1]
-##
-##		elif not convert_result:
-##			result['skipped'].append((sourcefile, destfile))
-##			result['messages_skipped'].append(str(convert_result))
-##			result['result'].append([sourcefile, destfile, result['messages_skipped'][-1]])
-##
-##			if prnt==2:
-##				print  'Skipped %s; destination is newer or same' % sourcefile.name
-##
-##	if result['errors']:
-##		print '\nErrors have occurred. %s of %s files were not converted' \
-##		      % (len(result['errors']), len(source_files))
-##
-##	result['summary'] = '\nConverted %s files in %s' \
-##		      % (len(result['converted']), sec2str(time.time()-TM))
-##	if prnt:
-##		print result['summary']
-##	return result
