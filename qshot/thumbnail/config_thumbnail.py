@@ -1,7 +1,7 @@
 import os
 import qconfig.environment as _env
 
-PILLOW = os.getenv('USERNAME', 'jo')
+PILLOW = False #os.getenv('USERNAME', 'jo')
 IMAGEMAGICK = _env.getenv('IMAGEMAGICK_LOCAL', _env.getenv('IMAGEMAGICK', True), True, 'warn')
 
 IMAGEMAGICK_FILETYPES = ['dng','exr']
