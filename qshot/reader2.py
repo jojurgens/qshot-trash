@@ -415,7 +415,12 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 							by_step.append((666, v['step'], v[secondary_sort_key], v))
 						else:
 							step = STEPS3['Shot'][v['step']]
-						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
+						if step in ('step', 'STEP'):
+							# Sometimes versions that are added manually get this.
+							# Add them first so that we can see them in gui and fix it
+							by_step.append((10000, v['step'], v[secondary_sort_key], v))
+						else:
+							by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
 				try:
 					versions.append(sorted(by_step)[-1][-1])
 				except:
