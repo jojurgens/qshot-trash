@@ -149,7 +149,7 @@ def resize_contain(image, size):
     image:      a Pillow image instance
     size:       a list of two integers [width, height]
     """
-    img_format = image.format
+    img_format = img_format or image.format # qshot
     img = image.copy()
     img.thumbnail((size[0], size[1]), Image.LANCZOS)
     background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
@@ -157,9 +157,20 @@ def resize_contain(image, size):
         int(math.ceil((size[0] - img.size[0]) / 2)),
         int(math.ceil((size[1] - img.size[1]) / 2))
     )
-    background.paste(img, img_position)
+	# qshot
+    try:
+        background.paste(img, img_position, mask=img)
+    except:
+        mask = image.save('.temp.png')
+        #mask = img.convert("L")
+        #try:
+        background.paste(img, img_position, mask=mask)
+        #except:
+        #    background.paste(img, img_position)
+	#/qshot
     background.format = img_format
     return background
+
 
 
 @validate(_width_is_big_enough)
@@ -232,3 +243,40 @@ def resize(method, image, size):
         raise ValueError(u"method argument should be one of \
             'crop', 'cover', 'contain', 'width', 'height' or 'thumbnail'")
     return getattr(sys.modules[__name__], 'resize_%s' % method)(image, size)
+
+if __name__=='__main__':
+    # qshot
+    import os
+    outdir = os.path.dirname(__file__)
+    for f in (r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.6.8.jpg",
+              r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2x.jpg"):
+        name = os.path.splitext(os.path.basename(f))[0]
+        # crop to sizec
+        img = Image.open(f)
+        for FIT in ('all','width','height'):
+            if FIT=='all':
+                ext = 'jpg'  if img.width == img.height else 'png'
+                resize_contain(img, (320,320), 'png').save(outdir+"/fit_all-contain.%s" % ext)
+            elif FIT=='width':
+                if img.width <= img.height:
+                    resize_cover(img, (320,320), 'png').save(outdir+"/fit_width_taller-cover.jpg")
+                else:
+                    resize_contain(img, (320,320), 'png').save(outdir+"/fit_width_wider-contain.png")
+            elif FIT=='height':
+                if img.height <= img.width:
+                    resize_cover(img, (320,320), 'png').save(outdir+"/fit_height_wider-cover.jpg")
+                else:
+                    resize_contain(img, (320,320), 'png').save(outdir+"/fit_height_taller-contain.png")
+
+##        resize_crop(img, (320,320), 'png')\
+##            .save(outdir+"/zcrop-%s.png" % name)
+##        resize_cover(img, (320,320), 'png')\
+##            .save(outdir+"/zcover-%s.png" % name)
+##        resize_contain(img, (320,320), 'png')\
+##            .save(outdir+"/zcontain-%s.png" % name)
+##        resize_width(img, 320, 'png')\
+##            .save(outdir+"/zwidth-%s.png" % name)
+##        resize_height(img, 320, 'png')\
+##            .save(outdir+"/zheight-%s.png" % name)
+##        resize_thumbnail(img, (320,320))\
+##            .save(outdir+"/zthumbnail-%s.png" % name)
