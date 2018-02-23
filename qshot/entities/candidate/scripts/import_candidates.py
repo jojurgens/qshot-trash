@@ -13,7 +13,7 @@ conda install -y -c conda-forge google-api-python-client
 # https://www.qvistenanimation.no/wp-content/uploads/gravity_forms/
 
 
-import sys, time
+import os, sys, time
 try:
     import pandas as pd
     import numpy as np
@@ -21,12 +21,15 @@ except ImportError:
     raw_input('Please install Pandas and Numpy for Python')
     sys.exit(1)
 
-
-CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
+if os.getenv('USERNAME')=='jo':
+    CSV = r"C:\Users\jo\Downloads\job-application-2018-02-23.csv"
+else:
+    CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
 CSV = CSV.replace('"','')
 
-sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-2.7')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
+
 
 def get_csv_data(filepath=CSV, remove_duplicates=True):
     df = pd.read_csv(filepath, encoding = 'utf8')
@@ -197,15 +200,12 @@ def main(dry_run=False):
         print 'Saved %i new candidates' % len(new)
     else:
         print 'No new candidates'
-
-    print 'Done'
-    time.sleep(2)
-    print 'Bye bye'
     time.sleep(1)
 
 
 if __name__=='__main__':
     main()
+
 
 
 
