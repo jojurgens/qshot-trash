@@ -1,24 +1,32 @@
-import os,sys,time
+import os, sys, time, imp
 import datetime
+import datetime as dt
+
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+print ' '.join(sys.argv)
+print "User: '%s'\n%s\n" % (os.getenv('USERNAME'), dt.datetime.now().strftime('%A %d %b, %H:%M:%S'))
+print ','.join(sys.path)
+print '-'*100
 # ------------------------------------------------------------------------------
 
-from qshot import Path
 import _qb as qb
+
+import qshot
+from qshot import Path
 import qshot.programs.qube.qube_db as qdb
+import qshot.programs.qube.arnold_info as arnie
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 
 START_AT = 161904
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
-def get_syncpoint():
+def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
 	cache_highest = cache_highest[0]['id'] if cache_highest else None
 
@@ -27,371 +35,239 @@ def get_syncpoint():
 
 	return qube_highest, cache_highest
 
-def sync_cache(ids=None):
-	qube_highest, cache_highest = get_syncpoint()
-	print 'sync_cache - Qube: %i, Cache: %i (%i new jobs)' \
-	      % (qube_highest, cache_highest, (qube_highest-cache_highest))
-	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
-		               " `timesubmit`, `timestart`, `timecomplete`, `done`"
-		               " FROM job"
-		               " WHERE id > %i") % cache_highest
-	if ids:
-		qube_jobs_query += " AND id IN (%s)" % ','.join(map(str, ids))
-	qube_jobs = qdb.execute_query(qube_jobs_query)
-
-	if not qube_jobs:
-		return
-
-	for job in qube_jobs:
-		statement = ("insert into `renderjob` (`id`, `name`, `user`, `groups`,"
-				     " `tm_timesubmit`, `tm_timestart`, `tm_timecomplete`,"
-				     " `status`, `dirty`, `done`)"
-				     " VALUES ({id},'{name}','{user}','{groups}',"
-				     " {timesubmit}, {timestart},{timecomplete},"
-				     " '{status}', 1, {done})").format(**job)
-		print statement.replace('VALUES ','\nVALUES ')+'\n'
-		sqh.execute(statement)
-	SESSION.commit()
-
-	if qube_jobs:
-		print 'sync_cache done- Qube: %i, Cache: %i (%i new jobs)' \
-		      % (qube_highest, cache_highest, (qube_highest-cache_highest))
-	return qube_jobs
-
-
-def update_jobs(ids=None, start_at=START_AT):
+def UPDATE(qube_jobs):
+	# Create new jobs in cache, then run _do_update_jobs_api
 	tm = time.time()
-	if ids:
-		qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job"
-				           " WHERE id IN (%s)" % ','.join(map(str, ids)))
-	else:
-		qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job WHERE name NOT LIKE '%qshot%'")
-		if start_at:
-			qube_jobs_query += " AND id >={0}".format(start_at)
+	def _fetch_cached_jobs(qube_jobs):
+		ids = [x['id'] for x in qube_jobs]
+		cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
+			                % ','.join(map(str,ids)))
+		cached_jobs = sqh.execute(cached_jobs_query)
+		cached_jobs = dict((x['id'],x) for x in cached_jobs)
+		return cached_jobs, cached_jobs_query
 
-	qube_jobs = qdb.execute_query(qube_jobs_query)
-	qube_jobs = dict((x['id'],{'status':x['status'],'done':x['done']}) for x in qube_jobs)
+	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs)
 
-	if ids:
-		cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
-				            " WHERE id IN (%s)" % ','.join(map(str, ids)))
-	else:
-		cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
-				            " WHERE name NOT LIKE '%qshot%'")
-		if start_at:
-			cache_jobs_query += " AND id >={0}".format(start_at)
+	# --------------------------------------------------------------------------
 
-	cache_jobs = sqh.execute(cache_jobs_query)
-	print 'update_jobs - Found %i jobs in %s sec' % (len(qube_jobs),  round(time.time()-tm, 3))
+	# Create new jobs in cache
+	def insert_new_jobs_in_cache(qube_jobs, cached_jobs):
+		new_jobs = False
+		for qjob in qube_jobs:
+			# Insert records in cache table for any new jobs that haven't previously been cached
+			if qjob['id'] not in cached_jobs:
+				statement = ("INSERT INTO `renderjob`"
+					         " (`id`, `name`, `user`, `groups`, `dirty`, `complete`)"
+					         " VALUES ({id},'{name}','{user}','{groups}', 1, 0)").format(**qjob)
+				statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
+				print statement.replace('VALUES ','\nVALUES ')+'\n'
+				sqh.execute(statement)
+				new_jobs = True
+		return new_jobs
+	new_jobs = insert_new_jobs_in_cache(qube_jobs, cached_jobs)
+	# --------------------------------------------------------------------------
 
+	if new_jobs:
+		# Get jobs again - including newly inserted ones (lazy bastard)
+		cached_jobs = sqh.execute(cached_jobs_query)
+		cached_jobs = dict((x['id'],x) for x in cached_jobs)
+
+	for i, qjob in enumerate(qube_jobs):
+		if i > 0 and i % 1000 == 0:
+			# Print every now and then
+			print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
+		# Sync cachedjob data to qubejob
+		cached_job = cached_jobs[qjob['id']]
+		_do_update_jobs_api(qjob, cached_job)
+
+
+
+def sqh_execute(statement):
+	#print '  ',statement
+	sqh.execute(statement)
+
+def setvalue(qjob, cjob, k):
+	old_value, new_value = cjob[k], qjob[k]
+	if k in ['timestart', 'timesubmit', 'timecomplete']:
+		old_value, new_value = str(cjob[k]), str(qjob[k])
+		if new_value.startswith('2000'):
+			return
+	if old_value != new_value:
+		statement = (("UPDATE renderjob SET %s='%s', dirty=1"
+			          " WHERE id=%i;") % (k, new_value, cjob['id']))
+		print '   Change `%s` from %s to %s on %s/"%s"' \
+			  % (k, old_value, new_value, cjob['id'], cjob['name'])
+		sqh_execute(statement)
+
+def _do_update_jobs_api(qjob, cjob):
 	tm = time.time()
-	updates = {}
-	for i, job in enumerate(cache_jobs):
-		qube_job = qube_jobs.get(job['id'])
-		if qube_job:
-			job_updates = []
-			qube_status = qube_job['status']
-			if qube_status != job['status']:
-				job_updates.append(
-					("UPDATE renderjob SET status='%s', dirty=1"
-					 " WHERE id=%i;") % (qube_status, job['id']))
-				#sqh.execute(statement)
-
-			if qube_job['done'] != job['done']:
-				job_updates.append(("UPDATE renderjob SET done='%s', dirty=1"
-								    " WHERE id=%i;") % (qube_job['done'], job['id']))
-
-			if job_updates:
-				updates[job['id']] = job_updates
-				print '\n/*%s (%i)*/\n%s' % (job['name'], job['id'], '\n'.join(job_updates))
-				for statement in job_updates:
-					sqh.execute(statement)
-					SESSION.commit()
-			#if i % 100 == 0:
-			#	print '%i of %i: %s\n' % (i, len(cache_jobs), statement)
-			#	SESSION.commit()
-	print 'update_jobs - Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
-	return updates
-
-
-
-def sync_cache(ids=None):
-	qube_highest, cache_highest = get_syncpoint()
-	print 'sync_cache - Qube: %i, Cache: %i (%i new jobs)' \
-	      % (qube_highest, cache_highest, (qube_highest-cache_highest))
-	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
-	                   " `timesubmit`, `timestart`, `timecomplete`, `done`"
-	                   " FROM job"
-	                   " WHERE id > %i") % cache_highest
-	if ids:
-		qube_jobs_query += " AND id IN (%s)" % ','.join(map(str, ids))
-	qube_jobs = qdb.execute_query(qube_jobs_query)
-
-	if not qube_jobs:
-		return
-
-	for job in qube_jobs:
-		statement = ("insert into `renderjob` (`id`, `name`, `user`, `groups`,"
-		             " `tm_timesubmit`, `tm_timestart`, `tm_timecomplete`,"
-		             " `status`, `dirty`, `done`)"
-		             " VALUES ({id},'{name}','{user}','{groups}',"
-		             " {timesubmit}, {timestart}, {timecomplete},"
-		             " '{status}', 1, {done})").format(**job)
-		statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
-		print statement.replace('VALUES ','\nVALUES ')+'\n'
-		sqh.execute(statement) # 165726L
-	SESSION.commit()
-
-	if qube_jobs:
-		print 'sync_cache done- Qube: %i, Cache: %i (%i new jobs)' \
-		      % (qube_highest, cache_highest, (qube_highest-cache_highest))
-	return qube_jobs
-
-
-def update_jobs_api(ids=None, start_at=START_AT):
-	# Fuck Qube's stupid job table
-	tm = time.time()
-	qube_jobs = qb.jobinfo2(status='running', agenda=True)
-	qube_jobs = dict((x['id'],x) for x in qube_jobs)
-
-	cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
-                        " WHERE id IN (%s)" % ','.join(map(str, qube_jobs.keys())))
-	cache_jobs = sqh.execute(cache_jobs_query)
-	print 'update_jobs - Found %i Qube jobs in %s sec' % (len(qube_jobs),  round(time.time()-tm, 3))
-
-	tm = time.time()
-	updates = {}
-	for i, job in enumerate(cache_jobs):
-		qube_job = qube_jobs.get(job['id'])
-		print qube_job['name'],qube_job['status']
-		if 'agenda' in qube_job:
-			frames_done = [x for x in qube_job['agenda'] if x['status'] =='complete']
-			frames_done = len(frames_done)
+	if isinstance(qjob, (int, long)):
+		# Usually qjob will be the result from qb.jobinfo already, but in case we're just passing job ids here
+		qjob = qb.jobinfo2(id=qjob, agenda=True)
+		if qjob:
+			qjob = qjob[0]
 		else:
-			frames_done = -1
-		if frames_done != job['done']:
-			statement = (("UPDATE renderjob SET done='%s', dirty=1"
-			              " WHERE id=%i;") % (frames_done, job['id']))
-			updates[job['id']] = frames_done
-			print '\n/*FUCK %s (%i)*/\n%s' % (job['name'], job['id'], statement)
-			#for statement in job_updates:
-			sqh.execute(statement)
-			#SESSION.commit()
-			#if i % 100 == 0:
-			#	print '%i of %i: %s\n' % (i, len(cache_jobs), statement)
-	SESSION.commit()
-	print 'update_jobs - Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
-	return updates
+			return
+
+	updates = {}
+##	for i, job in enumerate(cache_jobs):
+##		qube_job = qube_jobs.get(job['id']); print qube_job['name'],qube_job['status']
+
+	# Call Qube's _time2datetime function. Converts Qube timestamps to datetime.
+	timing = qdb.time_to_datetime(qjob)
+	for k in ['timestart', 'timesubmit', 'timecomplete']:
+		setvalue(timing, cjob, k)
+
+	# Update tally columns - running, complete, waiting etc
+	_update_tally(qjob, cjob)
+	setvalue(qjob, cjob, 'status')
+	#print 'update_jobs - Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
+	#return updates
+	#sqh.execute("UPDATE renderjob SET api=2 WHERE id=%i;" % qjob['id'])
+
+def _update_tally(qjob, cjob): # Update tally columns - failed, running, complete, waiting, fucked, killed, pending, blocked
+	tally = dict((k,0) for k in ['failed', 'running', 'complete', 'waiting',
+	                             'fucked', 'killed', 'pending', 'blocked'])
+	if 'agenda' in qjob:
+		tally = {'blocked': len([x for x in qjob['agenda'] if x['status'] == 'blocked']),
+		         'pending': len([x for x in qjob['agenda'] if x['status'] == 'pending']),
+		         'running': len([x for x in qjob['agenda'] if x['status'] == 'running']),
+		         'failed': len([x for x in qjob['agenda'] if x['status'] == 'failed']),
+		         'killed': len([x for x in qjob['agenda'] if x['status'] == 'killed']),
+		         'complete':len([x for x in qjob['agenda'] if x['status'] =='complete']),
+		         'fucked':  len([x for x in qjob['agenda'] if x['status']  in ('killed','failed')]),
+		         'waiting': len([x for x in qjob['agenda'] if x['status'] in ('blocked','pending')]),}
+
+	if qjob['prototype']=='pyCmdline':
+		return
+	elif qjob['status'] in ('blocked','pending'):
+		pass
+	elif '(qshot' in qjob['name']:
+		tally['complete'] = qjob['todotally']['complete']
+	else:
+		pass
+
+	for k in ('blocked', 'pending', 'running', 'killed', 'failed', 'complete'):
+		if tally[k] != qjob['todotally'][k]:
+			print 'TALLY MISMATCH', qjob['id'], k, \
+		          'agenda: %s, tally: %s' % (qjob['todotally'][k], tally[k])
+			tally
+
+	for k in ('waiting', 'running', 'fucked', 'complete'):
+		if tally[k] != cjob[k]:
+			statement = (("UPDATE renderjob SET %s='%s', dirty=1"
+					      " WHERE id=%i;") % (k , tally[k], qjob['id']))
+			sqh_execute(statement) #
+			print '    Change `%s` from %s to %s on %s/%s' \
+				  % (k, cjob[k], tally[k], qjob['id'], qjob['name'])
 
 
 
-def extract_from_arnold_logs(ids=None):
-	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
-	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
-		        " WHERE name LIKE '%arnold%' "
-		        " AND dirty=1")
-	if ids:
-		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
-	jobs = sqh.execute(querystr)
+def _calculate_host_average(agendas, table=True):
+	hosts = {}
+	for w in agendas:
+		hosts.setdefault(w['host'], [])
+		hosts[w['host']].append(w['timecumulative'])
 
-	print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
-	#for j in jobs:
-	#	print 'arnold: status:{status}, peak:{peak}, name:{name}'.format(**j)
-	for i, job in enumerate(jobs):
+	host_averages = []
+	for host, times in hosts.items():
+		avg = reduce(lambda x, y: x + y, times) / len(times)
+		host_averages.append([host, avg, len(times)])
+
+	if table:
+		table = PrettyTable(['host','count','avg'])
+		table.align['host'] = 'l'
+		table.align['avg'] = 'r'
+		table.align['count'] = 'r'
+		for host, average, count in sorted(host_averages):
+			table.add_row([host, count, int(average/60)])
+
+
+
+def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
+	jobids = jobids[:] if jobids else None
+	if not jobids:
+		# Get ids from qb.query for jobs updated last 1 hour (or any other value)
 		tm = time.time()
-		id = job['id'] = job.pop('id')
+		#updatedAfter = dt.datetime(2018, 1, 1)
+		updatedAfter = dt.datetime.now() - dt.timedelta(hours=hours)
+		try:
+			jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
+		except:
+			# Every now and then, `jobinfo` will fail when attempting
+			# to query a job that hasn't been fully updated in db yet.
+			# Wait a little, then try again
+			time.sleep(10)
+			try:
+				jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
+			except:
+				time.sleep(60)
+				jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
 
-		jobfolder = Path(QUBE_JOBFOLDER % (str(job['id'])[:3], job['id']))
-		if jobfolder.exists():
-			logs = Path(jobfolder).files('*.out')
-			if not logs:
-				continue
-			peaks = []
-			cpu_use = []
+		jobids = [x['id'] for x in jobids if id not in (165977,)]
+		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
+			   % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
+		          len(jobids), round(time.time()-tm, 3), updatedAfter))
+	else:
+		raise Exception("jobids")
 
-			for log in logs:
-				_extract_from_arnold_log(log, peaks, cpu_use)
+	# Divide fetched job ids into `chunksize` number of jobs to process at a time
+	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
-			if not peaks and not cpu_use:
-				if job['status'] in ('killed','failed'):
-					job['peak'] = -2
-					job['peaks_all'] = []
-					job['cpu_use'] = -2
-					job['cpu_use_all'] = []
-				else:
-					job
-					continue
+	for i, chunk in enumerate(chunks):
+		# Get the actual Qube jobs - using either the jobs that have been updated
+		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
+		tm = time.time()
+		jobs = qb.jobinfo2(id=chunk, agenda=True)
+		print('QUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
+		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
 
-			if peaks:
-				job['peak'] = int(max(peaks))
-				job['peaks_all'] = peaks
+		# Update relevant columns in cache. On any job that is changed, dirty is
+		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
+		UPDATE(jobs)
 
-			if cpu_use:
-				job['cpu_use'] = int(max(cpu_use))
-				job['cpu_use_all'] = cpu_use
-
-			Path(jobfolder, 'qshot.pcl').write(job, pickle=True)
-			statement = ("UPDATE renderjob SET peak={peak}, cpu_use={cpu_use}, dirty=0 WHERE id={id}".format(**job))
-			print '\n%i of %i - %s sec' % (i+1, len(jobs), round(time.time()-tm, 3))
-			print '   status:{status}, peak:{peak}, name:{name}'.format(**job)
-			print '  ',jobfolder
-			print '  ',statement
-		elif job['dirty']:
-			statement = ("UPDATE renderjob SET dirty=0 WHERE id={id}".format(**job))
-		else:
-			continue
-		sqh.execute(statement)
-	SESSION.commit()
-	print 'extract_from_arnold_logs - Updated %i jobs' % len(jobs)
-
-
-def _extract_from_arnold_log(log, peaks, cpu_use):
-	for line in log.lines():
-		# I'm sure i should use a regex for this. But I'm just
-		# too stupid to know how to use regex.
-		if 'total peak' in line and not 'INFO: scanning logs' in line:
-			peak = line.split('total peak')[1].strip()
-			peaks.append(int(float(peak)))
-		if '% machine utilization)' in line:
-			use = line.split('(')[-1].strip().split('%')[0]
-			use = float(use)
-			if use>1:
-				cpu_use.append(float(use))
-
-def check_deleted():
-	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
-	tm = time.time()
-	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 ORDER BY id"))
-	date_columns = ('timesubmit','timestart','timecomplete')
-	for i,job in enumerate(jobs):
-		#print '-'*100
-		qbjob = qb.jobinfo(id=job['id'])
-		if not qbjob:
-			statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % job['id']
-			print ('{statement} /* {time} - {num} of {count} */ '
-				   .format(time=round(time.time()-tm, 3),
-						   statement = statement,
-						   num = i+1,
-						   count = len(jobs)))
-			sqh.execute(statement)
-			continue
-		if i % 100 == 0:
-			print ('/*{time} - id: {id} ({num} of {count}) */ '
-				   .format(time=round(time.time()-tm, 3),
-						   id = job['id'],
-						   num = i+1,
-						   count = len(jobs)))
-
-		SESSION.commit()
-	print 'Done'
-
-def set_dates():
-	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
-	def convertTimestampToDatetime(job, data):
-		"""Adapted from function in C:\qvisten_pipeline\python\qube_api\qb\gui\jobList.py"""
-		if data.count('.'):
-			data = data.split('.')[1]
-		if job[data] == 946702800:  # '0' converted from qube epoch to standard time epoch
-			return 'NULL'
-		else:
-			return "'%s'" % datetime.datetime.fromtimestamp(job[data])
-	#---------------------------------------------------------------------------
-	tm = time.time()
-	statement = """SELECT * FROM renderjob
-	WHERE deleted=0
-	  AND ((timecomplete IS NULL
-	        AND `status` NOT IN ('blocked', 'pending', 'running'))
-	       OR (timestart IS NULL
-	           AND `status` NOT IN ('blocked', 'pending'))
-	       OR timesubmit IS NULL)
-	  AND NOT (timecomplete IS NULL
-	           AND `status`='killed'
-	           AND timesubmit IS NOT NULL
-	           AND timestart IS NOT NULL)
-	ORDER BY id"""
-	jobs = sqh.execute(statement)
-
-	date_columns = ('timesubmit','timestart','timecomplete')
-	for i,j in enumerate(jobs):
-		#print '-'*100
-		qbjob = qb.jobinfo(id=j['id'])
-		if qbjob:
-			dates = {}
-			changes = []
-			#print '\n/*%i - %s*/' % (j['id'],j['name'])
-			for k in ('timesubmit', 'timestart', 'timecomplete'):
-				#print '   qube:', k.ljust(21,'.'), convertTimestampToDatetime(qbjob, k)
-				qbdate = convertTimestampToDatetime(qbjob[0], k.replace('tm_',''))
-				changes.append("%s = %s" % (k, qbdate))
-			statement = 'UPDATE renderjob SET %s WHERE id=%i' % (', '.join(changes), j['id'])
-			print ("\n/*{time} - {num} of {count} - {job[id]}/{job[status]}: '{job[name]}' */\n{statement};"
-			       .format(time=round(time.time()-tm, 3),
-			               statement = statement,
-			               job = j,
-			               num = i+1,
-			               count = len(jobs)))
-		else:
-			statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % j['id']
-		#print statement
-		sqh.execute(statement)
-		if i%100 == 0:
-			SESSION.commit()
-
-	SESSION.commit()
-	print 'set_dates - Updated %i jobs in %s seconds' % (len(jobs), round(time.time()-tm, 3))
-
-
-def update_active_jobs():
-	querystr = ("SELECT `id`,`name` FROM job WHERE `status`=%s AND name NOT LIKE '%%qshot%%'"
-		        % qdb.QUBE_STATUS['running'])
-	print 'Updating active jobs:'
-	jobs = qdb.execute_query(querystr)
-	for j in jobs:
-		print '    %s (%i)' % (j['name'], j['id'])
-	ids = [j['id'] for j in jobs]
-	main(ids)
-
-def main(ids=None, start_at=None):
-	if ids and not isinstance(ids, (list,tuple)):
-		ids = [ids]
-	update_jobs(ids=ids, start_at=start_at)
-	update_jobs_api(start_at=start_at)
-	sync_cache(ids=ids)
-	extract_from_arnold_logs(ids=ids, start_at=start_at)
-	set_dates()
-	print 'Done'
-
-
-
+##	# Extract Arnold info
+##	#for chunk in chunks:
+##	import qshot.programs.qube.arnold_info as arnie
+####	dirtyjobs = sqh.execute(("SELECT id,name FROM renderjob"
+####                             " WHERE dirty=1 AND id>163627 AND name LIKE '%arnold%'"
+####                             " AND deleted=0"))
+####	dirtyjobs = [x['id'] for x in dirtyjobs]
+	arnie.extract_from_arnold_logs()
+##
+####	# Read Arnold log data.
+####	# TODO: Extract from Qube's regex highlights instead
+####	if update_specific_ids:
+####		arnie.extract_from_arnold_logs(force_ids=update_specific_ids)
+####	elif force_arnold_update:
+####		print 'MAKE THE SHIT FLY'
+####		arnie.extract_from_arnold_logs(force_ids=jobids)
+####	else:
+##	dirtyjobs = sqh.execute(("SELECT id,name FROM renderjob"
+##                             " WHERE dirty=1 AND id>163627 AND name LIKE '%arnold%'"
+##                             " AND deleted=0"))
+##	dirtyjobs = [x['id'] for x in dirtyjobs]
+##	print '%i dirty jobs' % len(dirtyjobs)
+##
+##	#for job in dirtyjobs:
+##	#arnie.extract_arnold_info_from_agenda(job)
+##
+##	for chunk in chunks:
+##
+##		arnie.extract_arnold_info_from_agenda(chunk)
+##
+##if __name__=='__main__':
+##	if len(sys.argv)>1:
+##		if sys.argv[1]=='hours':
+##			main(hours=int(sys.argv[2]), force_arnold_update=True)
+##		else:
+##			main(sys.argv[1:])
+##	else:
+##		while 1:
+##			main()
+##			print 'qube_cache', datetime.datetime.now()
+##			print 'Happy FuckMonkey'
+##			time.sleep(60)
 
 if __name__=='__main__':
-	if len(sys.argv)>1:
-		if sys.argv[1]=='active':
-			update_active_jobs()
-		elif sys.argv[1]=='start_at':
-			main(start_at=int(sys.argv[2]))
-		else:
-			main(ids=sys.argv[1:])
-	else:
-		while 1:
-			main()
-			print datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),'- Sleep 1 minute'
-			time.sleep(60)
-
-
-##
-
-##
-##jobs = sqh.execute(("SELECT * FROM renderjob WHERE id>161944 "
-##                    " AND status='complete' and name LIKE '%arnold%'"))
-##for j in jobs:
-##	qbjob = qb.jobinfo(id=j['id'])[0]
-##	print j['name']
-##	for k in ('tm_timesubmit', 'tm_timestart', 'tm_timecomplete'):
-##		print '    kuk:',k.ljust(21,'.'), convertTimestampToDatetimeFUCKETI(j, k)
-##		k = k.replace('tm_','')
-##		print '   qube:', k.ljust(21,'.'), convertTimestampToDatetime(qbjob, k)
-##
-
-
-
+	main()

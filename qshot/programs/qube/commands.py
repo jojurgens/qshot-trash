@@ -246,7 +246,7 @@ def refresh_cache(jobids):
 	cache.main(jobids)
 	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
 
-import qshot.programs.qube.qube_cache2 as cache
+import qshot.programs.qube.qube_cache as cache
 def _gui_command(what, jobids, widget):
 	#print what, jobids
 	#for job in jobids:
