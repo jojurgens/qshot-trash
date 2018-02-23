@@ -6,10 +6,11 @@ used by the Render Page. Some are deprecated.
 import time
 import logging
 from fnmatch import fnmatch
-import qube_db
-import qb
+
+import _qb as qb
 from qshot import Path
 import qshot.api as api
+import qube_db
 
 
 def JobUnblockCB(selectedJobids):

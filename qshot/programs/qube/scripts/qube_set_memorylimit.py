@@ -1,16 +1,19 @@
 import os, sys, time, imp
 import datetime as dt
 
-import qube_set_jobname
-import qshot.programs.qube.arnold_info as arnold_info
-import qb
 import qshot
+import qshot.programs.qube._qb as qb
+import qshot.programs.qube.arnold_info as arnold_info
+import qube_set_jobname
 
-sys.path.append(r'\\qfile01\pipeline\pipeline\qscripts\studio\studio_1.0\studio')
-import render_settings as rset
+if os.path.exists(r'c:\qvisten_pipeline\_CRON_SETTINGS.py'):
+	sys.path.append(r'c:\qvisten_pipeline')
+	from _CRON_SETTINGS import SET_MEMORY_LIMIT
+else:
+	SET_MEMORY_LIMIT = True
 
 def set_memory_limit(jobids):
-	if not rset.set_memorylimit:
+	if not SET_MEMORY_LIMIT:
 		print "Setting memory limit is disabled"
 		return
 
@@ -33,9 +36,9 @@ def set_memory_limit(jobids):
 			updated.append(job['id'])
 
 			print ('{id} - {name}\n    old: {res1}\n    new: {res2}\n'
-				   .format(res1=','.join(reservations), res2=reservations2, **job))
+			       .format(res1=','.join(reservations), res2=reservations2, **job))
 			qb.modify({'reservations':reservations2}, job['id'])
-	qube_set_jobname.set_memory_limit(updated)
+	qube_set_jobname.set_jobname(updated)
 	print 'Updated %i of %i running/pending jobs' % (len(updated), len(jobids))
 
 if __name__=='__main__':

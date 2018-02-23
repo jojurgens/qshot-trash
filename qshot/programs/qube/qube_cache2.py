@@ -14,12 +14,12 @@ print ','.join(sys.path)
 print '-'*100
 # ------------------------------------------------------------------------------
 
+import _qb as qb
+import qb.query
 import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.arnold_info as arnie
-import qb
-import qb.query
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 

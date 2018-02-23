@@ -2,12 +2,11 @@ import os, sys
 import datetime as dt
 import pprint
 
-sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0')
-import qb
-#sys.path.pop(0) # maybe it's pyd path
+
 import qshot
+import qshot.programs.qube._qb as qb
 from qrender import config as rconfig
 from studio.render_settings import RvioBatch as RVBATCH
 from qshot import Path

@@ -10,11 +10,13 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
-import qshot.programs.qube.qube_db as qdb
-import qb
+
+import _qb as qb
+from qshot import Path
 from qshot.lib.prettytable import PrettyTable
 import qshot.sql.helpers as sqh
-from qshot import Path
+import qube_db as qdb
+
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):

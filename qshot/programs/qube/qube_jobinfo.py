@@ -17,8 +17,8 @@ print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
 import qube_db
-import qb
-##import qb
+import qshot.programs.qube._qb as qb
+
 ##import datetime as dt
 ##jobs = qb.jobinfo(filters={'name':'[qvisten] elias: cache q067.0_anim.ma'})
 ##for job in jobs:

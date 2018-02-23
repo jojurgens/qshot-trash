@@ -26,21 +26,12 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
+
+import _qb as qb
 import qb.query
+from qshot import Path, sdict
 import qshot.programs.qube.arnold_info as arninf
 import qshot.programs.qube.resolve as qbresolve
-##import qb
-##import datetime as dt
-##jobs = qb.jobinfo(filters={'name':'[qvisten] elias: cache q067.0_anim.ma'})
-##for job in jobs:
-##    print job['name'],job['status'], dt.datetime.fromtimestamp(job['timesubmit'])
-
-from qshot import Path, sdict
 
 SUBJOBS = False
 AGENDA = True

@@ -452,11 +452,10 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 def _extract_qube_data(qube_label, start_time, verbosity):
 	def DO_EXTRACT(qube_label, start_time, verbosity):
 		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+		import qshot.programs.qube._qb as qb
 		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
-		import qb
-		#sys.path.pop(0)
-		jobs = qb.jobinfo(fields=['agenda','subjobs'],
-		                  filters={'label': qube_label, 'kind':'arnold'})
+		
+		jobs = qb.jobinfo2(filters={'label': qube_label, 'kind':'arnold'}, agenda=True, subjobs=True)
 		if jobs:
 			job = jobs[0]
 			dur = qube_jobinfo.calculate_durations(job)

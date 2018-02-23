@@ -13,12 +13,12 @@ print ','.join(sys.path)
 print '-'*100
 # ------------------------------------------------------------------------------
 
-import qshot.programs.qube.arnold_info as arnold_info
-import qb
 import qshot
+import qshot.programs.qube._qb as qb
+import qshot.programs.qube.arnold_info as arnold_info
 tm = time.time()
 
-def doSHITBANG(jobids, print_=True):
+def set_jobname(jobids, print_=True):
 	piss = arnold_info.main(jobids, print_=False)
 	for job, info in piss:
 		info['updated'] = 'Updated %s:' % dt.datetime.now().strftime('%B %d, %H:%M:%S')
@@ -43,5 +43,5 @@ def doSHITBANG(jobids, print_=True):
 
 if __name__=='__main__':
 	jobs = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
-	doSHITBANG(jobs)
+	set_jobname(jobs)
 	print '%s - qube_set_jobname - %s seconds' % (dt.datetime.now(), round(time.time()-tm, 3))

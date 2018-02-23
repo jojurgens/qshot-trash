@@ -377,12 +377,7 @@ def submit(nukefile = '',
 	elif UNITTEST:
 		return qube_args
 	else:
-		# Add our version of Qube's api.
-		# The default Qube install only includes the api for one version of Python.
-		# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
-		if r'C:\qvisten_pipeline\python\qube_api' not in sys.path:
-			sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-		import qb
+		import qshot.programs.qube._qb as qb
 		qube_args['agenda'] = qb.genchunks(10, framerange_str)
 		jobs = qb.submit(qube_args)
 
