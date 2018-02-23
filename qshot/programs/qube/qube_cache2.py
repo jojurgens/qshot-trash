@@ -15,7 +15,7 @@ print '-'*100
 # ------------------------------------------------------------------------------
 
 import _qb as qb
-import qb.query
+
 import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb

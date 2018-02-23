@@ -28,7 +28,6 @@ print jobs[0]['name'], agenda['host'], str(started), str(completed)
 
 
 import _qb as qb
-import qb.query
 from qshot import Path, sdict
 import qshot.programs.qube.arnold_info as arninf
 import qshot.programs.qube.resolve as qbresolve
