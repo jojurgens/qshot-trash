@@ -103,7 +103,7 @@ def _do_update_jobs_api(qjob, cjob):
 	tm = time.time()
 	if isinstance(qjob, (int, long)):
 		# Usually qjob will be the result from qb.jobinfo already, but in case we're just passing job ids here
-		qjob = qb.jobinfo(id=qjob, fields=['agenda'])
+		qjob = qb.jobinfo2(id=qjob, agenda=True)
 		if qjob:
 			qjob = qjob[0]
 		else:
@@ -218,7 +218,7 @@ def main(jobids=None, hours=1, force_arnold_update=False, chunksize=100):
 		# Get the actual Qube jobs - using either the jobs that have been updated
 		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
 		tm = time.time()
-		jobs = qb.jobinfo(id=chunk, fields=['agenda'])
+		jobs = qb.jobinfo2(id=chunk, agenda=True)
 		print('QUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
 

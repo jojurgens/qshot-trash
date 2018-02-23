@@ -17,7 +17,7 @@ def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
 		# If no Qube job dicts passed, fetch jobs with given ids, or updated since whenever
 		if IDS:
 			ids = sorted(set(map(int, IDS.split(' '))))
-			qubejobs = qb.jobinfo(id=ids, fields=['agenda'])
+			qubejobs = qb.jobinfo2(id=ids, agenda=True)
 		else:
 			qubejobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])
 		jobs = get_jobs(qubejobs)

@@ -47,7 +47,7 @@ try:
 	if not all([x.isdigit() for x in jobid]):
 		jobid = os.getenv('QBJOBID')
 	jobid = int(jobid)
-	job = qb.jobinfo(id=jobid, agenda=True)[0]
+	job = qb.jobinfo2(id=jobid, agenda=True)[0]
 	jobinfo = dict(job).copy()
 	agenda = jobinfo['agenda'][:]
 	jobinfo['agenda'] = [dict(agenda[0])]

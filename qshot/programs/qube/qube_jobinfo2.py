@@ -15,7 +15,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 """
 frame_pid = 151013
 frame_id = 1
-jobs = qb.jobinfo(id=frame_pid, fields=['agenda'])
+jobs = qb.jobinfo2(id=frame_pid, agenda=True)
 agenda = [x for x in jobs[0]['agenda'] if x['id']==frame_id][0]
 started, completed = agenda['timestart'], agenda['timecomplete']
 if started != 0:

@@ -45,11 +45,11 @@ HOSTS = computer_load.load(qube_only=True)
 HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
 def get_agenda(jobid):
-	jobs = qb.jobinfo(id=jobid, fields=['agenda'])
+	jobs = qb.jobinfo2(id=jobid, agenda=True)
 	calculate_durations(jobs[0])
 	return jobs[0]['agenda']
 
-def get_jobs(jobs=None, agenda=True, status=''):
+def get_jobs(jobs=None, agenda=True, subjobs=False, status=''):
 	tm = time.time()
 	fields = ['agenda'] if agenda else []
 
@@ -58,10 +58,10 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	if not jobs:
 		if status:
 			# Fetch jobs with given `status`
-			jobs = qb.jobinfo(status=status, fields=fields)
+			jobs = qb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
 		elif all([isinstance(j, (int,long)) for j in jobs]):
 			# If `jobs` is list of ids; fetch jobs corresponding jobs
-			jobs = qb.jobinfo(id=jobs, fields=fields)
+			jobs = qb.jobinfo2(id=jobs, agenda=agenda, subjobs=subjobs)
 		print 'Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
 
 	jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]

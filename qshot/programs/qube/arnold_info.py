@@ -348,7 +348,7 @@ def main(jobs=None, print_=True, timing=True):
 		if not isinstance(jobs, (list,tuple)):
 			jobs = [jobs]
 		if jobs and all([isinstance(j, (int,long,basestring))] for j in jobs):
-			jobs = qb.jobinfo(id=jobs, fields=['agenda'])
+			jobs = qb.jobinfo2(id=jobs, agenda=True)
 		# this fails july 2017
 		##elif not jobs:
 		##	jobs = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%' AND id=166589")

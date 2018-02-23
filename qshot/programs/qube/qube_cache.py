@@ -151,7 +151,7 @@ def sync_cache(ids=None):
 def update_jobs_api(ids=None, start_at=START_AT):
 	# Fuck Qube's stupid job table
 	tm = time.time()
-	qube_jobs = qb.jobinfo(status='running', fields=['agenda'])
+	qube_jobs = qb.jobinfo2(status='running', agenda=True)
 	qube_jobs = dict((x['id'],x) for x in qube_jobs)
 
 	cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"

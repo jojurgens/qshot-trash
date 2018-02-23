@@ -214,7 +214,7 @@ def JobBlockPassiveCB(selectedJobids):
 	resultingJobs = []
 	blocked = []
 	# get an updated view of the agenda for the selected jobs
-	infoList = qb.jobinfo(id=jobidArgs, agenda=True)
+	infoList = qb.jobinfo2(id=jobidArgs, agenda=True)
 
 	if infoList:
 		# convert it to a dict for quicker lookup - avoid having to scan the list multiple times
@@ -295,7 +295,7 @@ def _gui_command(what, jobids, widget):
 def open_outputdir(ids):
 	exists = []
 	missing = []
-	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
+	jobs = qb.jobinfo2(id=ids[:10], agenda=True)
 	for job in jobs:
 		try:
 			filepath = Path(job['agenda'][0]['resultpackage']['outputPaths']).parent
@@ -312,7 +312,7 @@ def open_outputdir(ids):
 def play(ids):
 	exists = []
 	missing = []
-	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
+	jobs = qb.jobinfo2(id=ids[:10], agenda=True)
 	for job in jobs:
 		try:
 			filepath = Path(job['agenda'][0]['resultpackage']['outputPaths'])
