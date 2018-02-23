@@ -1632,11 +1632,11 @@ def main(projectname, csv_path):
 if __name__=='__main__':
 	PROJECTNAME = 'kutoppen'
 	import time
-	if 'qshot-dev' in __file__:
+	if os.getenv("USERNAME") == 'Xjo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:
-			main()
+			main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 		except Exception as err:
 			print repr(err)
 			raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")

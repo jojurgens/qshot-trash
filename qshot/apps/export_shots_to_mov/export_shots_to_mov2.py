@@ -40,13 +40,9 @@ def PRINT(x):
 	FLUSH()
 
 import qshot
+from qshot import Path
 import qshot.api
-qshot.api.RETURN_TYPE = 2
-import qshot.apps.export_shots_to_mov.submit as submit
-FLUSH()
 import qshot.api.entitylist as _entitylist
-FLUSH()
-#from qshot.api.find import find
 import qshot.api as api
 import qshot.api.movie as api_movie
 import qshot.sql.model as m
@@ -54,7 +50,8 @@ import qshot.sql.model as m
 import qshot.apps.export_movie.output_paths as outpaths
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
-from qshot import Path
+import submit
+FLUSH()
 
 FORMAT = 'proxy'
 QUBE = True
@@ -308,7 +305,7 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 ##			force_size_hack = (1440,0)
 
 	# Frames per second hack, oh my
-	try:	
+	try:
 		fps = entity['project']['fps']
 	except:
 		fps = 25 if ('olsenbanden'  in entity['projectname']
@@ -465,9 +462,8 @@ ex.main(project = '{project}',
 	return result
 
 
-# odd  layout  x  x  True  True  False
-# {'project': u'pode', 'overwrite_unchanged': True, 'steps': ['layout', 'cache_anim'], 'output_dir': '', 'shots': [u'q001.0_s001.0', u'q001.0_s002.0', u'q001.0_s003.0', u'q001.0_s007.0', u'q003.0_s001.0', u'q003.0_s002.0', u'q003.0_s003.0', u'q003.0_s004.0', u'q003.0_s005.0', u'q003.0_s006.0', u'q003.0_s007.0'], 'seqs': None, 'update_changed': True, 'create_new': True} 
-# --project hakkebakke --steps  shoot,comp,denoise,cleanup,vfx,animatic  --seqs x  --shots q008.7_s042.0,q008.7_s043.0,q008.7_s044.0 --overwrite_unchanged True
+# "{'project': u'kutoppen', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q039.0_s005.0', u'q039.0_s003.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
+
 if __name__=='__main__':
 	print '-'*80
 	print sys.argv[0]
@@ -480,7 +476,7 @@ if __name__=='__main__':
 		SEQNAMES = []
 		SHOTNAMES = []
 		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
-		
+
 	elif sys.argv[1].startswith('--'):
 		try:
 			import fire
@@ -488,7 +484,7 @@ if __name__=='__main__':
 			sys.path.append(r'C:\qvisten_pipeline\python')
 			import fire
 		fire.Fire(main)
-		
+
 	else:
 		print '\n"%s"' % sys.argv[1]
 		# when am i going to learn argparse?
@@ -496,3 +492,5 @@ if __name__=='__main__':
 		print '\n"%s"' % sys.argv[1]
 		args = eval(sys.argv[1]) # oh no, you didn't do THAT!
 		result = main(**args)
+
+

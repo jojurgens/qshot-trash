@@ -11,8 +11,11 @@ Too many changes too mention
 
 3.0-beta30
 -------------------------------------
-*October 2017 - synced with Qshot 2.6.10*
 
+3.0-beta30b - February 20: Fixed Tripletex standalone
+
+*October 2017 - synced with Qshot 2.6.10*
+* Released February 9, 2018 - used in Nuke and standalone
 * Refactoring various config systems
 * Gui improvements
 * Fixed Version playback; improved loading of versions in shotlist

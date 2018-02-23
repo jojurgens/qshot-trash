@@ -1,6 +1,6 @@
 import qshot
 
-PYSIDE_CRASH = qshot._QT5
+PYSIDE_CRASH = False
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc

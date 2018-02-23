@@ -54,9 +54,12 @@ def add_qs_task_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 	return mst_none
 
 def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
+	"""
+	Find MsTasks that have no tasks with matching code ({Name}_{step} in Ms),
+	or whose id doesn not match the Qshot id for task with same code
+	"""
 	ms_tasks, qs_tasks = _get_stuff(projectname, link_type, ms_tasks, qs_tasks)
 	qs_taskdict = dict((t.code.lower(), t) for t in qs_tasks)
-
 	ms_orphans = []
 	ms_id_mismatch = []
 	qs_orphans = []
@@ -87,10 +90,10 @@ def find_duplicates():
 	dupes
 
 if __name__=='__main__':
-	find_duplicates()
+	#find_duplicates()
 	ms_tasks, qs_tasks = _get_stuff('kutoppen', 'Asset')
 
-	no_task = add_qs_task_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
+	#no_task = add_qs_task_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
 	orphans, mismatch = validate_qs_id('kutoppen', 'Asset', ms_tasks, qs_tasks)
 	for orph in orphans:
 		orph.Text5='orphan'
