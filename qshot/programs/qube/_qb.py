@@ -2,16 +2,18 @@ try:
 	from qb import *
 except ImportError:
 	import sys as _sys
-	try:
-		_sys.path.append(r'C:\Program Files\pfx\qube\api\python')
-		from qb import *
-	except ImportError:
-		if 'qube' in _sys.path[-1]:
-			_sys.path.pop(-1)
-		_sys.path.append(r'C:\qvisten_pipeline\python\qube_api')
-		from qb import *
+	if '32 bit' in _sys.version:
+		print(r'Import Qube api from C:\qvisten_pipeline\python\qube_api')
+		_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+	else:
+		print(r'Import Qube api from C:\Program Files\pfx\qube\api\python')
+		_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+
+	from qb import *
+	_sys.path.pop(0)
 
 from qb import query
+
 # C:\qvisten_pipeline\python\qube_api\qb\__init__.py
 # C:\Program Files\pfx\qube\api\python\qb\__init__.py
 def jobinfo2(agenda=False, subjobs=False, *args, **kwargs):

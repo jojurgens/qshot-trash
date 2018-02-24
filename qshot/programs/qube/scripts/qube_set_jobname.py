@@ -6,11 +6,6 @@ x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-
-print ' '.join(sys.argv)
-print "User: '%s'\n%s\n" % (os.getenv('USERNAME'), dt.datetime.now().strftime('%A %d %b, %H:%M:%S'))
-print ','.join(sys.path)
-print '-'*100
 # ------------------------------------------------------------------------------
 
 import qshot

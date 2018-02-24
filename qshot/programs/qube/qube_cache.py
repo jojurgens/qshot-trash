@@ -2,20 +2,7 @@ import os, sys, time, imp
 import datetime
 import datetime as dt
 
-# ------------------------------------------------------------------------------
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-
-print ' '.join(sys.argv)
-print "User: '%s'\n%s\n" % (os.getenv('USERNAME'), dt.datetime.now().strftime('%A %d %b, %H:%M:%S'))
-print ','.join(sys.path)
-print '-'*100
-# ------------------------------------------------------------------------------
-
 import _qb as qb
-
 import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb

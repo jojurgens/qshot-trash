@@ -1,6 +1,13 @@
 import os, sys, time, imp
 import datetime as dt
 
+# ------------------------------------------------------------------------------
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import qshot
 import qshot.programs.qube._qb as qb
 import qshot.programs.qube.arnold_info as arnold_info
@@ -41,7 +48,9 @@ def set_memory_limit(jobids):
 	qube_set_jobname.set_jobname(updated)
 	print 'Updated %i of %i running/pending jobs' % (len(updated), len(jobids))
 
-if __name__=='__main__':
+def main():
 	jobids = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
 	set_memory_limit(jobids)
-	#print '%s - qube_set_jobname - %s seconds' % (dt.datetime.now(), round(time.time()-tm, 3))
+
+if __name__=='__main__':
+	main()
