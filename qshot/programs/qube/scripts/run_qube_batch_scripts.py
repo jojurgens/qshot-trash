@@ -28,3 +28,4 @@ if __name__=='__main__':
 			handling.send_error_mail('Qube batchscript fail: qube_cache')
 
 		time.sleep(60)
+		print
