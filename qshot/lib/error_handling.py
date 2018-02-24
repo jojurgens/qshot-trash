@@ -12,13 +12,13 @@ class error_handler(object):
 	exception is raised.
 	'''
 
-	def __init__(self, error_level='strict', mail=True, mailto='jo@qvisten.no'):
+	def __init__(self, error_level='strict', mail=True, recipients='jo@qvisten.no'):
 		"""
 		Called when module is executed/imported. Sets the decorator arguments
 		"""
 		self.error_level = error_level
 		self.mail = mail
-		self.mailto = mailto
+		self.recipients = recipients
 
 	def __call__(self, func):
 		"""
@@ -34,7 +34,7 @@ class error_handler(object):
 					ERROR(err,
 					      self.error_level,
 					      mail = self.mail,
-						  mailto = self.mailto)
+						  recipients = self.recipients)
 					return -666
 				else:
 					stack = stacktrace(err)
@@ -44,11 +44,11 @@ class error_handler(object):
 		return wrapped_f
 handle_errors = error_handler
 
-def ERROR(error, level='strict',
+def ERROR(error=None, level='strict',
           mail=True,
           exception_type=Exception,
           stack=None,
-          mailto=None,
+          recipients=None,
           message=''):
 	'''
 	Handle errors by passing silently, printing or raising exceptions.
@@ -76,31 +76,25 @@ def ERROR(error, level='strict',
 	Note that the function name is upper case (very un-Pythonic) so that
 	it's easier to spot when reading the source code.
 	'''
+	if error is None:
+		error = sys.exc_info()[1]
+
 	if level=='panic':
 		mail = True
 		level = 'noisy'
-##	def mail_and_stack_shit(error):
-####		if stack:
-####			if mail:
-####				send_mail(text='\n'.join(stack), mailto='jojurgens@gmail.com')
-####			return stack, None
 	if not isinstance(error, Exception):
 		try:
 			raise exception_type(error)
 		except Exception as error:
 			pass
 
-	stack  = stacktrace(error)
+	formatted_exception = traceback.format_exception(*sys.exc_info())
 
 	if mail:
-		if message:
-			text = '%s\n\n%s' % (message, '\n'.join(stack))
-		else:
-			text = '\n'.join(stack)
-		send_mail(message=text, recipients=mailto)
+		send_error_mail(recipients=recipients)
 
 	if level in ('trace', 'noisy', 'strict', 'warn'):
-		print '\n'.join(stack)
+		print '\n'.join(formatted_exception)
 
 	if level in ('ignore', 'warn', 'trace'):
 		return error
@@ -108,7 +102,53 @@ def ERROR(error, level='strict',
 	if level in ('noisy', 'strict'):
 		raise error
 	else:
-		return error, stack
+		return error, formatted_exception
+
+
+def send_error_mail(subject='', recipients='', print_=True):
+	stack = traceback.extract_stack()
+	filename = os.path.basename(stack[-1][0])
+	formatted_exception =  traceback.format_exception(*sys.exc_info())
+	if not subject:
+		subject = '%s: %s' % (filename, formatted_exception[-1])
+	text = ['<pre>']
+	text.extend(formatted_exception)
+	text.extend(['</pre>','<br><br>'])
+
+	import qshot
+	text.append(qshot.get_environment()['html'])
+	send_mail(subject, message= '\n'.join(text),
+	          recipients=recipients, print_=print_)
+
+
+def send_mail(subject='', message='', recipients='',
+              mail_server=None, print_=True):
+	tm = time.time()
+	from gmail import GMail
+	from email.mime.text import MIMEText
+	from qshot.lib.gmail import GMail, Message
+
+	if isinstance(recipients, (list, tuple)):
+		','.join(recipients)
+	if not recipients:
+		recipients = _DEFAULT_RECIPIENTS
+
+	TM = tm = time.time()
+	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	connection = gmail.connect()
+	if print_:
+		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+
+	tm = time.time()
+	mimetext = MIMEText(message, 'plain', _charset='utf-8')
+	msg_obj = Message(to = recipients,
+	                  subject = subject,
+	                  text = message,
+	                  html = message,
+	                  sender = 'Qshot <qshotmail@gmail.com>')
+	gmail.send(msg_obj)
+	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
+	print 'Send mail total: %s seconds' % round(time.time()-TM, 3)
 
 
 
@@ -264,77 +304,27 @@ def _stacktrace_entry(frame, entries, errs, show_locals=False):
 	entries.append('# [%s]: "%s", line %s, in %s' % (stack_num, frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
 	errs.append('')
 
+def _demo():
+	def a(*args, **kwargs):
+		b(*args, **kwargs)
 
-def send_mail(subject='', message='', recipients=None,
-              mail_server=None, use_gmail=True):
-	tm = time.time()
-	from socket import gethostname
-	import qshot.lib.gmail as mail
+	def b(*args, **kwargs):
+		c(*args, **kwargs)
 
-	recipients = recipients or 'jo@qvisten.no'
+	def c(*args, **kwargs):
+		print defined
 
-	hostname = gethostname()
-	username = os.environ.get('USER', os.environ.get('USERNAME'))
-	date = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
-	subject = u'Error on %(hostname)s, user %(username)s, at %(date)s.'% locals()
+	@error_handler('warn', mail=False)
+	def catch_error(*args, **kwargs):
+		print defined
 
-	if isinstance(message, (list, tuple)):
-		message = '\n'.join(message)
-
-	if isinstance(recipients, basestring):
-		recipients = [recipients]
-	#recipients.append('automated.massage@gmail.com')
-
-	body = message
-	body_html = '<font size=2><pre>2%s</pre></font>' % message
-
-	mail = {
-	    'recipient': recipients,
-	    'author': os.getenv('USERNAME', os.getenv('USER')),
-	    'subject': subject,
-	    'text': '<span style="font-size:12px"><pre>'+body+'</pre></span>'
-	}
-	import qshot
-	from qshot import Path
-	tempfile = Path().tempfile(suffix='.qshot_bug_report').write(mail, pickle=True)
-	import subprocess
-	import qlib.mail
-	
-	#mail_py = Path(qshot.ROOT, 'lib/mail_command.py')
-	#cmd = '"%s" "%s"'%(mail_py, tempfile)
-	##print cmd
-	##process = subprocess.Popen(['"%s\\qmail.py"'%qlib.mail.__path__[0], tempfile.str], shell=0)
-	##process.communicate()
-	#bat = Path().tempfile(suffix='.bat').write(cmd)
-	##os.system(bat)
-	#process = subprocess.Popen(qshot.PYTHON + ' '+cmd)
-	#process.communicate()
-	
-	#print bat
-
-##	#qlib.mail.send_gmail(recipients, 'qScripts', subject, html=body)
-##	mail.send_mail(to=recipients, sender='qScripts@qvisten.no',
-##	               subject=subject, text=body)
-##	print 'Mail:', (round(time.time()-tm, 3))
-def a(*args, **kwargs):
-	b(*args, **kwargs)
-
-def b(*args, **kwargs):
-	raise_hell(*args, **kwargs)
-
-@error_handler('warn', mail=False)
-def raise_hell(*args, **kwargs):
-	'''This function raises a ``NameError``. Nothing more.'''
-	print thisStringDoesntExist
+	try:
+		a(1,2,3, foo='bar')
+	except:
+		ERROR()
 
 if __name__=='__main__':
-	try:
-		this_fuction_doesnt_exist(1,2,3, foo='bar')
-	except Exception as err:
-		import traceback
-		tb = traceback.extract_stack()
-		trace = stacktrace(err)
-		trace
+	_demo()
 
 ##print 'frame.f_back         ', frame.f_back
 ##print 'frame.f_builtins     ', frame.f_builtins
