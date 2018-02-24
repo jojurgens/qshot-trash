@@ -73,17 +73,18 @@ def UPDATE(qube_jobs):
 		cached_jobs = dict((x['id'],x) for x in cached_jobs)
 
 	for i, qjob in enumerate(qube_jobs):
-		if i > 0 and i % 1000 == 0:
-			# Print every now and then
-			print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
+		##if i > 0 and i % 1000 == 0:
+		##	# Print every now and then
+		##	print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
 		# Sync cachedjob data to qubejob
 		cached_job = cached_jobs[qjob['id']]
+
+		print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
 		_do_update_jobs_api(qjob, cached_job)
 
 
-
 def sqh_execute(statement):
-	#print '  ',statement
+	##print '  ',statement
 	sqh.execute(statement)
 
 def setvalue(qjob, cjob, k):
@@ -93,10 +94,10 @@ def setvalue(qjob, cjob, k):
 		if new_value.startswith('2000'):
 			return
 	if old_value != new_value:
-		statement = (("UPDATE renderjob SET %s='%s', dirty=1"
+		statement = (("    UPDATE renderjob SET %s='%s', dirty=1"
 			          " WHERE id=%i;") % (k, new_value, cjob['id']))
-		print '   Change `%s` from %s to %s on %s/"%s"' \
-			  % (k, old_value, new_value, cjob['id'], cjob['name'])
+		print ('    Change `{k}` from {old} to {new} on job {jobid}'
+	           .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
 		sqh_execute(statement)
 
 def _do_update_jobs_api(qjob, cjob):
@@ -149,17 +150,15 @@ def _update_tally(qjob, cjob): # Update tally columns - failed, running, complet
 
 	for k in ('blocked', 'pending', 'running', 'killed', 'failed', 'complete'):
 		if tally[k] != qjob['todotally'][k]:
-			print 'TALLY MISMATCH', qjob['id'], k, \
-		          'agenda: %s, tally: %s' % (qjob['todotally'][k], tally[k])
-			tally
+			print ('    TALLY MISMATCH {jobid} {k} agenda: {ag}, tally: {tally}'
+			       .format(jobid=qjob['id'], k=k, ag=qjob['todotally'][k], tally=tally[k]))
+			tally # breakpoint
 
 	for k in ('waiting', 'running', 'fucked', 'complete'):
 		if tally[k] != cjob[k]:
 			statement = (("UPDATE renderjob SET %s='%s', dirty=1"
 					      " WHERE id=%i;") % (k , tally[k], qjob['id']))
 			sqh_execute(statement) #
-			print '    Change `%s` from %s to %s on %s/%s' \
-				  % (k, cjob[k], tally[k], qjob['id'], qjob['name'])
 
 
 
