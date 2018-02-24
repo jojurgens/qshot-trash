@@ -3,6 +3,9 @@ Extract the *machine utilization* and *total peak* entries from Arnold logs.
 This is insanely slow and should not be useed except on job that are missing
 proper Job Highlights in teh Qube db.
 """
+
+QUBE_JOBFOLDER = r'\\qlib.qvisten.no\qb_logs\job\%s000\%s'
+
 def extract_from_arnold_logs(cached_jobs=None, ids=None, start_at=None, force_ids=False):
 	if cached_jobs:
 		jobs = cached_jobs
@@ -74,9 +77,6 @@ def extract_from_arnold_logs(cached_jobs=None, ids=None, start_at=None, force_id
 			continue
 
 	#print 'extract_from_arnold_logs - Updated %i jobs' % len(jobs)
-
-
-
 
 
 def _arnold_log_read(log, peaks, cpu_use):
