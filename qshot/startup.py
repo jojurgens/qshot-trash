@@ -385,14 +385,6 @@ def get_environment(sys_path=True):
 	            'qt_binding': None,
 	            'qt_binding_path': None})
 
-
-##	if EVENTLOG_SESSION:
-##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
-##	else:
-##		data['eventlog_connection_id'] = None
-
-	#'Error Log: {error_log}\n'
-	#'Rollbar: {rollbar}\n'
 	message = ('qshot {qshot_version})\n'
 	           '{qshot_path}\n'
 	           '\n'
@@ -401,7 +393,7 @@ def get_environment(sys_path=True):
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           '\n'
-	           'Database Server: {mysql_host}'
+	           'DB Server: {mysql_host}'
 	           '\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
 	           '\nQt Binding: {qt_binding}\n'
@@ -413,13 +405,45 @@ def get_environment(sys_path=True):
 	           '{sqlalchemy_path}\n\n'
 	           ).format(**data)
 
+	def tr(k,v):
+		return '\n'.join(['    <tr>',
+		                  '        <td><b>%s</b></td>',
+		                  '        <td>%s</td>',
+		                  '    </tr>']) % (k,v)
+
+	html = ['<b>qshot %s</b><br>' % data['qshot_version'],
+	        '%s<br>' % data['qshot_path'],
+	        '<table>',
+	        tr('Host Name:', data['hostname']),
+	        tr('User Name:', data['username']),
+	        tr('Started:', data['started']),
+	        tr('', ''),
+	        tr('Uptime:', '%s (%s seconds)' % (data['uptime_pretty'], data['uptime'])),
+	        tr('', ''),
+	        tr('Database Server:', data['mysql_host']),
+	        tr('', ''),
+	        tr('SqlAlchemy', data['sqlalchemy_version']),
+	        tr('Qt Binding:', data['qt_binding']),
+	        tr('Python:', sys.executable),
+	        tr(':', data['python_version']),
+	        tr(' ', ' '),
+	        tr('Main Paths:', data['qshot_path']),
+	        tr(' ', ' '),
+	        tr('', data['qt_binding_path']),
+	        tr('', data['mysqldb_path']),
+	        tr('', data['sqlalchemy_path'])]
+
 	if sys_path:
-		message += 'SYS.PATH:\n{syspath}'.format(**data)
+		message += '<br><b>SYS.PATH:</b><br>{syspath}'.format(**data)
+		html.append(tr('sys.path:', sys.path[0]))
+		for p in sys.path[1:]:
+			html.append(tr('', p))
 	else:
 		[data.pop(k,'') for k in ('syspath2','syspath','mysqldb_path','pyqt_path',
 		                          'pysideqt_version', 'sqlalchemy_path',)]
-
+	html.append('</table>')
 	data['text'] = message
+	data['html'] = '\n'.join(html)
 	return data
 
 
