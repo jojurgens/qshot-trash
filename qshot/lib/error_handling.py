@@ -1,63 +1,7 @@
-"""
-Based on ``print_exc_plus()``
-
-http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks
-
-Python's standard Exception traceback provides a lot of useful information about
-where and why an error occurred. However, it is possible to provide a lot more
-information, such as all the local values at each step in the stack - from the
-initial call to down through other functions until we reach the point where the
-actual error occurred.
-
-This is particularly usefil for use in bugreports. By including the stack values,
-you can analyze more closely what was going on when Python keeled over.
-
-For example ::
-
-	  from qlib.error_handling import *
-
-	  def my_function(arg1, arg2):
-		  hello = 123
-		  raiseHell(arg1, arg2, hello)
-
-	  def myDef2(*args):
-		  someValue = 456
-		  raiseHell(*args)
-
-	  my_function('a', 'b')
-
-This will result in an error, and print something like this: ::
-
-
-
-	  ---------------------------------------------------------------------------------------------------------------------
-	  Stack trace, innermost last:
-
-	  <module> in <maya console> at line 15
-	  locals()
-
-	  my_function in <maya console> at line 8
-						  arg1 =  a
-						  arg2 =  b
-						 hello =  123
-
-
-	  raiseHell in s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py at line 89
-						  args =  ('a', 'b', 123)
-						kwargs =  {}
-
-
-	  # Error: global name 'thisStringDoesntExist' is not defined
-	  # Traceback (most recent call last):
-	  #   File "<maya console>", line 14, in <module>
-	  #   File "s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py", line 24, in wrapper
-	  #     raise TotalDeath, str(err)
-	  # TotalDeath: global name 'thisStringDoesntExist' is not defined #
-"""
 import sys, os, time
 import datetime
 import traceback
-
+_DEFAULT_RECIPIENTS ='jo@qvisten.no'
 
 class error_handler(object):
 	'''
@@ -169,14 +113,69 @@ def ERROR(error, level='strict',
 
 
 def stacktrace(err, stack=None, show_locals=False):
-	makeShits = []
+	"""
+	Big and diry old function - this may be deprecated in the future.
+
+	Based on ``print_exc_plus()`` -
+	http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks
+
+	Python's standard Exception traceback provides a lot of useful information about
+	where and why an error occurred. However, it is possible to provide a lot more
+	information, such as all the local values at each step in the stack - from the
+	initial call to down through other functions until we reach the point where the
+	actual error occurred.
+
+	This is particularly usefil for use in bugreports. By including the stack values,
+	you can analyze more closely what was going on when Python keeled over.
+
+	For example ::
+
+		  from qlib.error_handling import *
+
+		  def my_function(arg1, arg2):
+			  hello = 123
+			  raiseHell(arg1, arg2, hello)
+
+		  def myDef2(*args):
+			  someValue = 456
+			  raiseHell(*args)
+
+		  my_function('a', 'b')
+
+	This will result in an error, and print something like this: ::
+
+		  ---------------------------------------------------------------------------------------------------------------------
+		  Stack trace, innermost last:
+
+		  <module> in <maya console> at line 15
+		  locals()
+
+		  my_function in <maya console> at line 8
+							  arg1 =  a
+							  arg2 =  b
+							 hello =  123
+
+
+		  raiseHell in s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py at line 89
+							  args =  ('a', 'b', 123)
+							kwargs =  {}
+
+
+		  # Error: global name 'undeclared_variable' is not defined
+		  # Traceback (most recent call last):
+		  #   File "<maya console>", line 14, in <module>
+		  #   File "s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py", line 24, in wrapper
+		  #     raise TotalDeath, str(err)
+		  # TotalDeath: global name 'undeclared_variable' is not defined #
+	"""
+	entries = []
 	errs = []
 	errs.append('\n'+'-'*79)
 	errs.append('Stack trace, innermost last:\n')
 
 	if stack:
 		for frame in stack:
-			_stacktrace_doPrint(frame, makeShits, errs, show_locals)
+			_stacktrace_entry(frame, entries, errs, show_locals)
 	else:
 		# exc_info: Return information about the most recent exception caught
 		# by an except clause in the current stack frame or in an older stack frame.
@@ -200,16 +199,18 @@ def stacktrace(err, stack=None, show_locals=False):
 
 		text = []
 		for i, frame in enumerate(stack):
-			_stacktrace_doPrint(frame, makeShits, errs)
+			_stacktrace_entry(frame, entries, errs)
+
 
 	errs.append('-'*79)
-	errs.extend(makeShits)
+	errs.extend(entries)
 	errs.append('')
 	errs.append('%s: %s' % (err.__class__.__name__, err))
 	return errs
 
+
 STACK = [] # huh?
-def _stacktrace_doPrint(frame, makeShits, errs, show_locals=False):
+def _stacktrace_entry(frame, entries, errs, show_locals=False):
 	global STACK
 	filename = frame.f_code.co_filename
 	if  any([f in filename for f in ('Wing IDE', 'tserver', 'error_handling.py')]):
@@ -226,7 +227,7 @@ def _stacktrace_doPrint(frame, makeShits, errs, show_locals=False):
 	if 'self' in frame_locals.keys():
 		name = '%s.%s' % (frame_locals['self'].__class__.__name__, name)
 
-	stack_num = len(makeShits)
+	stack_num = len(entries)
 
 	if filename == 'wrapper': # skip decorators
 		errs.append("[%stack_num)s]: %(name)s in %(filename)s at line %(linenum)s (decorator; skipped)" % locals())
@@ -252,15 +253,15 @@ def _stacktrace_doPrint(frame, makeShits, errs, show_locals=False):
 				if callable(value):
 					#print 'CALLABLE', value
 					continue
-			
+
 				if isinstance(value, basestring):
 					value = "'%s'" % value
 				errs[-1] = errs[-1] + unicode(value)[:400]
 			except Exception, err:
 				errs[-1] = errs[-1] + str(type(err)) + ' ' + err.__str__()
 
-	#makeShits.append('# STACK[%s]:  File "%s", line %s, in %s' % (len(STACK), frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
-	makeShits.append('# [%s]: "%s", line %s, in %s' % (stack_num, frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
+	#entries.append('# STACK[%s]:  File "%s", line %s, in %s' % (len(STACK), frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
+	entries.append('# [%s]: "%s", line %s, in %s' % (stack_num, frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
 	errs.append('')
 
 
@@ -315,39 +316,6 @@ def send_mail(subject='', message='', recipients=None,
 ##	mail.send_mail(to=recipients, sender='qScripts@qvisten.no',
 ##	               subject=subject, text=body)
 ##	print 'Mail:', (round(time.time()-tm, 3))
-
-
-
-
-
-'''
-print 'frame.f_back         ', frame.f_back
-print 'frame.f_builtins     ', frame.f_builtins
-print 'frame.f_code         ', frame.f_code
-print 'frame.f_exc_traceback', frame.f_exc_traceback
-print 'frame.f_exc_type     ', frame.f_exc_type
-print 'frame.f_exc_value    ', frame.f_exc_value
-print 'frame.f_globals      ', frame.f_globals
-print 'frame.f_lasti        ', frame.f_lasti
-print 'frame.f_lineno       ', frame.f_lineno
-print 'frame.f_locals       ', frame.f_locals
-print 'frame.f_restricted   ', frame.f_restricted
-print 'frame.f_trace        ', frame.f_trace
-
-print 'frame.f_code.co_cellvars    ', frame.f_code.co_cellvars
-print 'frame.f_code.co_code        ', frame.f_code.co_code
-print 'frame.f_code.co_consts      ', frame.f_code.co_consts
-print 'frame.f_code.co_filename    ', frame.f_code.co_filename
-print 'frame.f_code.co_firstlineno ', frame.f_code.co_firstlineno
-print 'frame.f_code.co_flags       ', frame.f_code.co_flags
-print 'frame.f_code.co_freevars    ', frame.f_code.co_freevars
-print 'frame.f_code.co_lnotab      ', frame.f_code.co_lnotab
-print 'frame.f_code.co_name        ', frame.f_code.co_name
-print 'frame.f_code.co_names       ', frame.f_code.co_names
-print 'frame.f_code.co_nlocals     ', frame.f_code.co_nlocals
-print 'frame.f_code.co_stacksize   ', frame.f_code.co_stacksize
-print 'frame.f_code.co_varnames    ', frame.f_code.co_varnames
-'''
 def a(*args, **kwargs):
 	b(*args, **kwargs)
 
@@ -367,3 +335,30 @@ if __name__=='__main__':
 		tb = traceback.extract_stack()
 		trace = stacktrace(err)
 		trace
+
+##print 'frame.f_back         ', frame.f_back
+##print 'frame.f_builtins     ', frame.f_builtins
+##print 'frame.f_code         ', frame.f_code
+##print 'frame.f_exc_traceback', frame.f_exc_traceback
+##print 'frame.f_exc_type     ', frame.f_exc_type
+##print 'frame.f_exc_value    ', frame.f_exc_value
+##print 'frame.f_globals      ', frame.f_globals
+##print 'frame.f_lasti        ', frame.f_lasti
+##print 'frame.f_lineno       ', frame.f_lineno
+##print 'frame.f_locals       ', frame.f_locals
+##print 'frame.f_restricted   ', frame.f_restricted
+##print 'frame.f_trace        ', frame.f_trace
+
+##print 'frame.f_code.co_cellvars    ', frame.f_code.co_cellvars
+##print 'frame.f_code.co_code        ', frame.f_code.co_code
+##print 'frame.f_code.co_consts      ', frame.f_code.co_consts
+##print 'frame.f_code.co_filename    ', frame.f_code.co_filename
+##print 'frame.f_code.co_firstlineno ', frame.f_code.co_firstlineno
+##print 'frame.f_code.co_flags       ', frame.f_code.co_flags
+##print 'frame.f_code.co_freevars    ', frame.f_code.co_freevars
+##print 'frame.f_code.co_lnotab      ', frame.f_code.co_lnotab
+##print 'frame.f_code.co_name        ', frame.f_code.co_name
+##print 'frame.f_code.co_names       ', frame.f_code.co_names
+##print 'frame.f_code.co_nlocals     ', frame.f_code.co_nlocals
+##print 'frame.f_code.co_stacksize   ', frame.f_code.co_stacksize
+##print 'frame.f_code.co_varnames    ', frame.f_code.co_varnames
