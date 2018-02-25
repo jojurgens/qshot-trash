@@ -7,35 +7,31 @@ __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
 import os, time
 import warnings
 import datetime as dt
+from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
-import qshot.config
-from qshot.sql import whore
 from qshot import ArgumentError
+import qshot.config
 import qshot.lib.helpers as h
-import qshot.sql._sqlalchemy_imports as sq
-from sqlalchemy.orm.collections import InstrumentedList
-import qshot.sql.config as config
-import qshot.sql.helpers as sqh
 from qshot.lib.error_handling import ERROR
-import qshot.loggers
 
+import qshot.sql
+from qshot.sql import whore, capitalize
+import _sqlalchemy_imports as sq
+import helpers as sqh
+
+import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 _LOG = qshot.loggers.register_logger(_LOGNAME)
 
-EXCEPTION_CALLBACK = None # shitty hacking
-FLASK_SQA_HACK = False
-USE_FLASK = False
-
-if FLASK_SQA_HACK:
+if qshot.sql.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
 	# Still only testing this. Events not supported
 	tm = time.time()
-
-	if USE_FLASK:
-		import flask
-		FLASK_APP = flask.Flask('qshot')
-		print('DB FLASK', round(time.time()-tm, 3))
+	##if USE_FLASK:
+	##	import flask
+	##	FLASK_APP = flask.Flask('qshot')
+	##	print('DB FLASK', round(time.time()-tm, 3))
 
 	import _flask_sqlalchemy as flsqa
 	FLASK_APP = flsqa.App()
@@ -312,7 +308,8 @@ class Base(object):
 			#cls._SHITBANG.append((cls, id(cls._SESSION)))
 			_LOG.debug('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
 
-		if config.PRINT_SESSION_ID:
+		import qshot.sql
+		if qshot.sql.PRINT_SESSION_ID:
 			print('get', str(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
@@ -342,7 +339,7 @@ class Base(object):
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
-	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS,
+	           catch_errors=qshot.sql.CATCH_SQL_COMMIT_ERRORS,
 	           events = None):
 		"""
 		Shortcut to ``session.commit`` - with some basic error handling that
@@ -374,11 +371,11 @@ class Base(object):
 				print('session commit error: %s' % repr(err))
 				import qshot
 				if not quiet \
-				   and qshot.config.SESSION_ERROR_CALLBACK \
-				   and EXCEPTION_CALLBACK:
+				   and qshot.sql.USE_SESSION_ERROR_CALLBACK \
+				   and qshot.sql.EXCEPTION_CALLBACK:
 					# Do stuff such as displaying a message box in the gui
 					# informing the user that the database got sick
-					EXCEPTION_CALLBACK('commit', err)
+					qshot.sql.EXCEPTION_CALLBACK('commit', err)
 
 				if auto_reconnect:
 					cls._replace_sessions('commit', err)

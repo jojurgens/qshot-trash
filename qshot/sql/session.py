@@ -1,5 +1,7 @@
+import qshot.sql
 import base
-if base.FLASK_SQA_HACK:
+
+if qshot.sql.FLASK_SQA_HACK:
 	SESSION = base.FLASK_SQA.session
 	EVENTLOG_SESSION = base.FLASK_SQA.session
 	SQLITE = False
@@ -20,7 +22,6 @@ else:
 	import sqlalchemy.orm
 	import qshot
 	import qshot.config
-	import qshot.sql.config as config
 
 	#Uncomment below in order to patch into SqlAlchemy so that all queries to the
 	#database are printed. Obviously, there must be a proper way to do this, but
@@ -29,9 +30,6 @@ else:
 	## qshot.sql._session_trash.print_do_execute()
 
 	CHARSET = '?charset=utf8'
-
-	CONNECTION_POOLING = True
-	"""Impose a limit on the number of open connections"""
 
 
 
@@ -58,8 +56,7 @@ def init(database  = _dbconfig.database,
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 	else:
 		mysql_url = _dbconfig._mysql_url # +'?charset=utf8'
-
-		if CONNECTION_POOLING:
+		if qshot.sql.CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
@@ -74,9 +71,8 @@ def init(database  = _dbconfig.database,
 	if create:
 		# todo: check if table exists
 		tm = time.time()
-		import qshot.sql.base as _base
-		import qshot.sql.model
-		_base.DeclarativeBase.metadata.create_all(engine)
+		import base
+		base.DeclarativeBase.metadata.create_all(engine)
 		##print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
@@ -186,7 +182,7 @@ def _mess_up_session():
 ##	EVENTLOG_SESSION = None
 ##	#import events
 ##	#events.NO_EVENTS2 = True
-if not base.FLASK_SQA_HACK:
+if not qshot.sql.FLASK_SQA_HACK:
 	if __name__=='__main__':
 		init(create=True, echo=True)
 	else:

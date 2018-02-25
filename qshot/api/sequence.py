@@ -4,7 +4,6 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 import qshot.sql.events as events
-import qshot.sql.config as config
 from qshot.lib.helpers import assert_raises
 
 if qshot._API_ORGANIZE:

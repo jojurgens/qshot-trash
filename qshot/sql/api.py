@@ -9,18 +9,12 @@ the very beginning of the script.
 
 If a connection to the MySql server has already been established, we cannot
 replace it.
-"""
-# Do the following first:
-#import qshot.sql.config as config
-#config.DATABASE = 'sqlite'
-#config.IN_MEMORY = False
 
-"""
 The sesion itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 from qshot.api import UniqueNameError
-import qshot.sql.config as config
+import qshot.sql
 import qshot.sql.session
 import qshot.sql.model as m
 
@@ -31,18 +25,18 @@ CRITICAL = _logger.critical
 
 def _auto_session(func):
 	def wrapper(*args, **kwargs):
-		if config.PRINT_SESSION_ID:
+		if qshot.sql.PRINT_SESSION_ID:
 			print '\n',func.__name__
 
 		record = func(*args, **kwargs)
 
-		if config.PRINT_SESSION_ID:
+		if qshot.sql.PRINT_SESSION_ID:
 			print 'wrp', str(record._SESSION).split(' ')[-1][:-1]
 			print 'fnc', str(record.session).split(' ')[-1][:-1]
 
-		if config.AUTO_ADD:
+		if qshot.sql.AUTO_ADD:
 			record.session.add(record)
-		if config.AUTO_COMMIT and not kwargs.get('commit') is False:
+		if qshot.sql.AUTO_COMMIT and not kwargs.get('commit') is False:
 			record.session.commit()
 
 		return record

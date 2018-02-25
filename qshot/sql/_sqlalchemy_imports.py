@@ -1,9 +1,3 @@
-import sys
-import qshot
-### Make sure that *our* version of SqlALchemy is imported
-##if 'sqlalchemy' not in sys.path[0]:
-##	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
-
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
 from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
@@ -15,5 +9,4 @@ import sqlalchemy.orm as orm
 import sqlalchemy.sql as sql
 import sqlalchemy.sql.expression as expression
 from sqlalchemy.orm import validates, relationship, backref, deferred #, reconstructor#, synonym  backref,
-
 from sqlalchemy.ext.declarative import declarative_base, declared_attr

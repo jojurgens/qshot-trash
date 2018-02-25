@@ -5,7 +5,7 @@ import os
 if not os.getenv('QSHOT_SQLITE',''):
 	os.environ['QSHOT_SQLITE'] = 'True'
 import qshot
-import qshot.sql.config as _config
+import qshot.sql
 from qshot.sql.model import *
 import qshot.sql.events
 import qshot.sql.session
@@ -24,12 +24,12 @@ def set_sqlite_session(database = 'sqlite',
 	This is mainly for unit testing.'''
 	SESSION = qshot.sql.session.init(database='sqlite', create=True)
 
-	if _config.PRINT_SESSION_ID:
+	if qshot.sql.PRINT_SESSION_ID:
 		print 'session bf',qshot.sql.session.SESSION
 
 	qshot.sql.session.SESSION = SESSION
 
-	if _config.PRINT_SESSION_ID:
+	if qshot.sql.PRINT_SESSION_ID:
 		print 'session init',qshot.sql.session.SESSION
 
 	qshot.sql.session.EVENTLOG_SESSION = None

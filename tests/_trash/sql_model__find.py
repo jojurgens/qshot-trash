@@ -1,4 +1,3 @@
-import qshot.sql.config as config
 import qshot.sql.api as api
 import qshot.sql.find as find
 import qshot.sql.model_sqlite as m

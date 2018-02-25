@@ -1,4 +1,5 @@
 import os, pprint, time
+from sqlalchemy.sql.expression import func
 import qshot
 import qshot.config as CONFIG
 import qshot.api as api
@@ -73,11 +74,11 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 	# depending on which box this is called from, add count functions
 	# for the relevant column
 	if what==BOXNAMES.status:
-		columns = [m.func.count(m.Task.status), m.Task.status]
+		columns = [func.count(m.Task.status), m.Task.status]
 		qq_group_by = m.Task.status
 
 	elif what==BOXNAMES.users:
-		columns = [m.func.count(m.Task.usernames), m.Task.usernames]
+		columns = [func.count(m.Task.usernames), m.Task.usernames]
 		qq_group_by = m.Task.usernames
 
 	elif what==BOXNAMES.projects:
@@ -87,11 +88,11 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 		##   and not taskSidebarGuiValues[BOXNAMES.user_tasks_only]:
 		##	filters['conditions']['conditions'].append(
 		##	    ['projectname','is', restrict_to_active_projects()])
-		columns = [m.func.count(m.Task.projectname), m.Task.projectname]
+		columns = [func.count(m.Task.projectname), m.Task.projectname]
 		qq_group_by = m.Task.projectname
 
 	elif what.startswith('step'):
-		columns = [m.func.count(m.Task.step), m.Task.step]
+		columns = [func.count(m.Task.step), m.Task.step]
 		qq_group_by = m.Task.step
 
 		if what == BOXNAMES.steps_asset:

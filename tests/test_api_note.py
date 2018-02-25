@@ -7,9 +7,8 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 import warnings
 import qshot
-import qshot.config
-qshot.config.SESSION_EVENTS = False
-qshot.config.CATCH_SQL_COMMIT_ERRORS = False
+import qshot.sql
+qshot.sql.CATCH_SQL_COMMIT_ERRORS = False
 import qshot.sql.base as base
 import qshot.sql.events as events
 events.NO_EVENTS2 = True

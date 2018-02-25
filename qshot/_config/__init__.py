@@ -78,12 +78,6 @@ GUI_TIPS = IS_DEV
 LOCATE = False
 PRINT_TIMING = False
 
-# database
-SESSION_ERROR_CALLBACK = True
-CONNECTION_POOLING = True
-SESSION_EVENTS = True
-CATCH_SQL_COMMIT_ERRORS = not IS_DEV
-
 # refactor 2.4
 
 def qt_thumbnail_config():

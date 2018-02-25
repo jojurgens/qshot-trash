@@ -358,8 +358,8 @@ class Application(object):
 			def _setup_database_error_callbacks(window):
 				def exception_callback_hack(what, err):
 					misc.show_database_error(window, self.appx, what, err)
-				import qshot.sql.base as b
-				b.EXCEPTION_CALLBACK = exception_callback_hack
+				import qshot.sql
+				qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 			_setup_database_error_callbacks(self.window)
 
 			self.window.show()
@@ -535,7 +535,7 @@ class Gui(object):
 	def _GUI_build(self, class_, parent=None, dark_scheme=True, **kwargs):
 		"""Implement in subclass"""
 		import qshot.gui.misc
-		import qshot.sql.base as b
+		import qshot.sql
 
 		if self.app.window:
 			raise RuntimeError('Gui already built')
@@ -551,7 +551,7 @@ class Gui(object):
 		def _setup_database_error_callbacks(window):
 			def exception_callback_hack(what, err):
 				qshot.gui.misc.show_database_error(window, self.app, what, err)
-			b.EXCEPTION_CALLBACK = exception_callback_hack
+			qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 		_setup_database_error_callbacks(self.window)
 
 		return self.window

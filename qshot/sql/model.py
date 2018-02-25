@@ -7,7 +7,6 @@ __all__ = ['NOT', 'OR', 'TABLES', 'TASKABLE_ENTITIES', 'Version', 'DeclarativeBa
 
 # -----------------------------------------------------------------------------
 import os, time, sys
-import datetime
 import datetime as dt
 import warnings
 
@@ -28,18 +27,15 @@ import sqlalchemy
 from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
-func = sq.expression.func
+_DEFERRED = sq.deferred
 
-import qshot.sql.config as _config
+from  qshot.sql import LAZYLOAD as _LAZYLOAD
 import qshot.sql.base as _b
-# need to import Base for backw compatibility
-from qshot.sql.base import DeclarativeBase, Base
-import qshot.sql.events as _events
-import qshot.sql.helpers as sqh
-
+from base import DeclarativeBase, Base
+import events as _events
+import helpers as sqh
 from qshot.entities.version.model import Version
 
-_DEFERRED = sq.deferred
 
 # -----------------------------------------------------------------------------
 
@@ -887,7 +883,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			for k, v in value.items():
 				if v is not None \
 				   and not isinstance(v, (basestring, int, float, long,
-				                          datetime.date, datetime.datetime)):
+				                          dt.date, dt.datetime)):
 					value[k] = str(v)
 			self._metadata = unicode(value)
 		else:
@@ -1925,7 +1921,7 @@ _HAS_THUMBNAIL = dict((t.__tablename__,t)
 # -----------------------------------------------------------------------------
 
 _dbconf = qshot.database_config
-if not not _b.FLASK_SQA_HACK\
+if not qshot.sql.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf._sqlite_events is False):
 	import session
 	import session

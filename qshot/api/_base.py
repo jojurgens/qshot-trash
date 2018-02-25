@@ -94,16 +94,16 @@ If a connection to the MySql server has already been established, we cannot
 replace it.
 """
 # Do the following first:
-#import qshot.sql._sqlconfig as _sqlconfig
-#_sqlconfig.DATABASE = 'sqlite'
-#_sqlconfig.IN_MEMORY = False
+#import qshot.sql.qshot.sql as qshot.sql
+#qshot.sql.DATABASE = 'sqlite'
+#qshot.sql.IN_MEMORY = False
 
 """
 The session itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 import qshot
-import qshot.sql.config as _sqlconfig
+import qshot.sql
 #import qshot.sql.session as _session # not in use here; just need to import in order to init the session
 import qshot.sql.base as _base
 import qshot.sql.model as m
@@ -119,18 +119,18 @@ _RESOLVE_DECLARATIVE = True
 def _auto_session(func):
 	"""Currently not in use, except by api.project.create()"""
 	def wrapper(*args, **kwargs):
-		if _sqlconfig.PRINT_SESSION_ID:
+		if qshot.sql.PRINT_SESSION_ID:
 			print '\n',func.__name__
 
 		record = func(*args, **kwargs)
 
-		if _sqlconfig.PRINT_SESSION_ID:
+		if qshot.sql.PRINT_SESSION_ID:
 			print 'wrp', str(record._SESSION).split(' ')[-1][:-1]
 			print 'fnc', str(record.session).split(' ')[-1][:-1]
 
-		if _sqlconfig.AUTO_ADD:
+		if qshot.sql.AUTO_ADD:
 			record.session.add(record)
-		if _sqlconfig.AUTO_COMMIT and not kwargs.get('commit') is False:
+		if qshot.sql.AUTO_COMMIT and not kwargs.get('commit') is False:
 			record.session.commit()
 
 		return record

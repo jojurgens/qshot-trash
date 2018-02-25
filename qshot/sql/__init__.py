@@ -1,52 +1,49 @@
 import os, sys
-TABLES_JOIN = {} # filled by qshot.sql.helpers.setup_many_to_many()
-TABLES = {} # filled by qshot.sql.model
+import qshot
 
-##if 'Maya2014' in sys.executable:
-##	# temp hack
-##	if os.path.exists(r'C:\Users\joju\SkyDrive\python\site-packages-py27-64'):
-##		sys.path.insert(0, r'C:\Users\joju\SkyDrive\python\site-packages-py27-64')
-##	else:
-##		sys.path.insert(0, r'S:\pipeline\external\python\site-packages-py27-64')
-##elif 'nuke' in sys.executable.lower():
-##	sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten')
-##else:
-##	import qshot
-##	if 'external/sqlalchemy' not in sys.path[0]:
-##		if os.name=='nt':
-##			sys.path.insert(0, (qshot.ROOT_EXTERNAL+'/external/sqlalchemy').replace('/','\\'))
-##		else:
-##			sys.path.insert(0, (qshot.ROOT_EXTERNAL+'/external/sqlalchemy'))
+TABLES_JOIN = {}
+"""Filled by qshot.sql.helpers.setup_many_to_many()"""
 
+USE_SESSION_ERROR_CALLBACK = not qshot.DEV
+CATCH_SQL_COMMIT_ERRORS = not qshot.DEV
 
-def whore(x):
+EXCEPTION_CALLBACK = None
+"""Very hacky way of showing sessions errors in Qshot gui"""
+
+FLASK_SQA_HACK = False
+
+AUTO_ADD = True
+AUTO_COMMIT = True
+
+CONNECTION_POOLING = True
+"""Impose a limit on the number of open connections"""
+
+PRINT_SESSION_ID = False
+
+LAZYLOAD = {
+    #'Shot.tasks': 'select',
+
+    'Shot.media': 'select',
+    'Media.shot': 'select',
+
+    'Version.media': 'select',
+    'Media.version': 'select',
+
+    'Shot.versions': 'select',
+    'Version.shot': 'subquery',
+
+    'Take.versions': 'select',
+    'Version.take': 'select',
+
+    'Sequence.versions': 'select',
+    'Version.sequence': 'select',
+}
+
+def whore(x): # oh, jurgens...
 	return x[0].upper() + x[1:]
 
 def capitalize(x):
 	return x[0].upper() + x[1:]
-
-
-"""
-SELECT
-  count(`Task`.`step`) AS `count_1`,
-  `Task`.`step`
-FROM
-  `Task`
-WHERE
-  `Task`.`retired` != 1 OR
-  `Task`.`retired` IS NULL AND
-  `Task`.`projectname` = 'hakkebakke_pilot' AND
-  `Task.status` = 'rev' AND
-  `Task.usernames` = 'Jo' AND
-  `Task.link_type` = 'Shot'
-GROUP BY
-  `Task`.`step`
-ORDER BY
-  `Task`.`code`
-"""
-
-
-
 
 
 ##		# This also works but is more complex
