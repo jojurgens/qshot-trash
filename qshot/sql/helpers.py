@@ -124,6 +124,7 @@ def replace_sessions(caller='', print_=True, exception=None):
 					                       extra_data = qshot.get_environment())
 
 	# Reload session, in order to reset global variables
+	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)
 	reload(session)
 
 	if Base._SESSION:
@@ -132,6 +133,10 @@ def replace_sessions(caller='', print_=True, exception=None):
 		Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 
+	if SHOW_DIALOG_HACK:
+		# Stupid hack used when testing this from the Qshot debug menu
+		SHOW_DIALOG_HACK('New session: %s\n%s\n%s' % (round(time.time()-tm, 3),
+		                                               session.SESSION, session.EVENTLOG_SESSION))
 	if print_:
 		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                        session.SESSION, session.EVENTLOG_SESSION)
