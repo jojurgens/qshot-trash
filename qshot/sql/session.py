@@ -174,6 +174,13 @@ def _update_session_info(column, value):
 	except:
 		pass
 
+def _mess_up_session():
+	"""Purposely do something that will invalidate the session.
+	This is to test Qshot's automatic reconnect functionality."""
+	import model
+	shot = model.Shot(code=[1,2,3])
+	shot.add_to_session()
+	shot.commit(auto_reconnect=False)
 
 ##if base.FLASK_SQA.session:
 ##	EVENTLOG_SESSION = None
