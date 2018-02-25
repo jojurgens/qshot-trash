@@ -154,7 +154,53 @@ def _parse_highlights(job, highlights):
 	return peaks[0], cpu_uses[-1]
 
 
+def main(jobids, updatedAfter=60, chunksize=100):
+	"""
+	* ``updatedAfter`` can be number of minutes or a datetime instance.
+
+	Arguments use camel case, since that's what qb.jobinfo does.
+	"""
+	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
+	# FixMe: Should yield job chunks
+	jobids = jobids[:] if jobids else None
+
+	# First get ids only from qb.query for jobs updated after given data,
+	# or for the last given number of minutes
+	if not jobids:
+		tm = time.time()
+		if isinstance(updatedAfter, int):
+			updatedAfter = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
+		elif updatedAfter is not None:
+			assert isinstance(updatedAfter, (dt.date, dt.datetime))
+
 		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
 		                                 updatedAfter=updatedAfter)
 
+		jobids = [x['id'] for x in jobids if id not in (165977,)]
+		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
+		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
+		         len(jobids), round(time.time()-tm, 3), updatedAfter))
 
+
+	# Divide fetched job ids into `chunksize` number of jobs to process at a time
+	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
+
+	count_offset = 0
+	for i, chunk in enumerate(chunks):
+		# Get the actual Qube jobs - using either the jobs that have been updated
+		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
+		tm = time.time()
+		jobs = qb.jobinfo2(id=chunk, agenda=True)
+		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
+	          % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
+
+		# Update relevant columns in cache. On any job that is changed, dirty is
+		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
+		for job in jobs:
+			info = extract_arnold_info_from_agenda(job)#, count_offset=count_offset, total_count=len(jobids))
+		count_offset += len(jobs)
+
+
+if __name__=='__main__':
+	dt.datetime(2018, 1, 1)
+	main(None, updatedAfter=600)
