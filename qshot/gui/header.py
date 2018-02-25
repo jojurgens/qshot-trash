@@ -400,18 +400,6 @@ QMenu::indicator {
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
-		# DEPRECATED in 2.7
-		"""if _OPTIONS['button_reconnect']:
-			def dbErrorCommand():
-				from qshot.sql.model import Shot
-				shot = Shot(code=[1,2,3])
-				shot.add_to_session()
-				shot.commit(auto_reconnect=False)
-
-			reconnect = button(qicons.actions.link_break.QIcon,
-						       'Reconnect to Database', dbErrorCommand)
-			lay.addWidget(reconnect)
-		"""
 		if _OPTIONS['button_restart']:
 			restartButtn = setup_restart_button(self.parent(), self.appx)
 			lay.addWidget(restartButtn)

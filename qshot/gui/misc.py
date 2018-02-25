@@ -447,6 +447,11 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Create Database Error',
 		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.firebug)
+		qth.makeAction(menu, 'Destroy Session',
+		               lambda *x: self.destroySession(),
+		               qicons.icons.bug,
+		               tooltip = ("Purposely do something that will invalidate the session."
+		                          " This is to test Qshot's automatic reconnect functionality."))
 
 		qth.makeAction(menu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
@@ -516,6 +521,14 @@ class _DebugMenuActions(object):
 		shot = Shot(code=[1,2,3])
 		shot.add_to_session()
 		shot.commit(auto_reconnect=False)
+
+	def destroySession(self):
+		from qshot.sql.session import _mess_up_session, SESSION
+		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
+		try:
+			_mess_up_session()
+		except Exception as err:
+			self.appx.gui.show_traceback(err)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
