@@ -685,11 +685,10 @@ def qlaunchButton(parent):
 	qlaunchButton.clicked.connect(lambda *x: buildParentedLauncher(parent, qlaunchButton))
 	return qlaunchButton
 
-
 def buildParentedLauncher(parent, button):
 	"""Build a QLaunch widget as child of another widget, for example Qshot window"""
 	top = button.topLevelWidget()
-	if not parent.launcher:
+	if not getattr(parent, 'launcher', None):
 		launch = parent.launcher = QLaunch(top)#, moveStuffLala=False)
 		launch.setAnchor(launch.Anchor.TopCenter)
 		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
