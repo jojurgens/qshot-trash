@@ -13,32 +13,27 @@ if __name__=='__main__':
 
 import _qb as qb
 from qshot import Path
-from qshot.lib.prettytable import PrettyTable
 import qshot.sql.helpers as sqh
 import qube_db as qdb
-
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	"""Extracts data from a job's agenda. For example: ::
 
-	  {'agendas_table': <qshot.lib.prettytable.PrettyTable object at 0x0545B290>,
-	   'average_cpu_use': 90,
+	  {'average_cpu_use': 90,
 	   'average_peak': 14682,
 	   'highest_cpu_use': 97,
 	   'highest_peak': 15318,
-	   'host_table': <qshot.lib.prettytable.PrettyTable object at 0x05664390>,
 	   'id': 204489,
 	   'lowest_cpu_use': 83,
 	   'lowest_peak': 11722,
-	   'more_text': '+------------+--------+-----+\n| host       | frames | avg |\n+---------- ...',
 	   'name': 'kutoppen: q030.0_s007.0 - custom_fg v001 (arnold, borja) [15.3/15.3]',
-	   'text': '\nHighest peak: 15318\nLowest peak:  11722\nAverage peak: 14682\n\nHighest cpu use: 97\nLowest cpu use:  83\nAverage cpu use: 90'}
 	"""
 	try:
 		job['agenda']
 	except:
 		# cmdline jobs don't have an agenda - eg 'shutdown Google Cloud' 174499 cmdline
 		return {}
+
 	agendas = []
 	for work in job['agenda']:
 		if work['timetotal']:
@@ -113,46 +108,13 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	    'name': job['name'],
 	    'job': job,
 	    'agendas': agendas,
-	    #'frames_total': len(job['agenda']),
-	    #'frames_counted': counted,
 	    'highest_peak': max(peaks),
 	    'lowest_peak':  min(peaks),
-	    'average_peak': sum(peaks)/len(peaks),#reduce(lambda x, y: x + y, peaks) / len(peaks),
-
+	    'average_peak': sum(peaks)/len(peaks),##reduce(lambda x, y: x + y, peaks) / len(peaks),
 	    'highest_cpu_use': max(cpus),
 	    'lowest_cpu_use':  min(cpus),
-	    'average_cpu_use': sum(cpus)/len(cpus),#reduce(lambda x, y: x + y, cpus) / len(cpus),
-	    #'median': numpy.median(memory_per_frame),
-	    #'frames': peaks
+	    'average_cpu_use': sum(cpus)/len(cpus),##reduce(lambda x, y: x + y, cpus) / len(cpus)
 	}
-
-	from qshot.lib.prettytable import PrettyTable
-	table = PrettyTable(['name','host','peak','cpu','time'])
-
-	for h in ['name','host']:
-		table.align[h] = 'l'
-	for h in ['peak','cpu','time']:
-		table.align[h] = 'r'
-
-	for w in agendas:
-		row = [w['name'],w['host'],int(w['peak']),int(w['cpu']),w['titstotal']/60]
-		table.add_row(row)
-
-	result['agendas_table'] = table
-	result['host_table'] = calculate_host_average(job['agenda'])
-
-	result['text'] = """
-Highest peak: {highest_peak}
-Lowest peak:  {lowest_peak}
-Average peak: {average_peak}
-
-Highest cpu use: {highest_cpu_use}
-Lowest cpu use:  {lowest_cpu_use}
-Average cpu use: {average_cpu_use}""".format(**result)
-
-	if tables:
-		result['more_text'] = '{host_table}\n\n{agendas_table}'.format(**result)
-
 	return result
 
 
@@ -190,36 +152,6 @@ def _parse_highlights(job, highlights):
 	if len(cpu_uses) > 2:
 		raise RuntimeError('TOO USEY: %s/%s' % (job['id'],job['name']))
 	return peaks[0], cpu_uses[-1]
-
-
-
-def calculate_host_average(agendas, table=True):
-	from qshot.lib.prettytable import PrettyTable
-	hosts = {}
-	for w in agendas:
-		hosts.setdefault(w['host'], [])
-		#if not w['timecumulative'] and w['timecomplete']:
-		#	hosts[w['host']].append(w['timecomplete']-w['timecumulative'])
-		#else:
-		##if w['timetotal']:
-		##	hosts[w['host']].append(w['timetotal'].seconds)
-		##else:
-		##	hosts[w['host']].append(0)
-		hosts[w['host']].append(w['titstotal'])
-
-	host_averages = []
-	for host, times in hosts.items():
-		avg = reduce(lambda x, y: x + y, times) / len(times)
-		host_averages.append([host, avg, len(times)])
-
-	if table:
-		table = PrettyTable(['host','frames','avg'])
-		table.align['host'] = 'l'
-		table.align['avg'] = 'r'
-		table.align['frames'] = 'r'
-		for host, average, frames in sorted(host_averages):
-			table.add_row([host, frames, int(average/60)])
-	return table
 
 
 
