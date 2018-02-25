@@ -13,6 +13,7 @@ class ErrorLogger(object):
 	"""
 	_rollbar = None
 	_shared_state = {}
+	_original_sys_stdout = None
 	_ROLLBAR_ACCESS_TOKEN = {
 	    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
 	    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb'
@@ -47,7 +48,8 @@ class ErrorLogger(object):
 		if self._rollbar is False:
 			raise RuntimeError("Rollbar wasn't inited correctly")
 		if self.__class__._original_sys_stdout:
-			raise RuntimeError('Rollbar already attached')
+			warnings.warn('Rollbar already attached')
+			return
 
 		if swallow_stdout:
 			# FIXME: No point to this happening here, should probably remove

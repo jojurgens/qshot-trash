@@ -79,7 +79,8 @@ def main(jobs=None, print_=True, timing=True, tables=True):
 
 		if tables:
 			tables = make_tables(info)
-		info.pop('job')
+		#info.pop('job')
+		info.update(tables)
 
 		new_name = ''
 		host_memory = 0
@@ -104,15 +105,13 @@ def main(jobs=None, print_=True, timing=True, tables=True):
 		info['memory_str'] = memory_str
 		info['new_name'] = job['name'].split(') [')[0] + (') '+memory_str)
 		info['new_name'] = info['new_name'].replace(')) [',') [')
+
 		if print_:
 			print job['id'], job['name']
 			print info['new_name']
 			print info['text']
 			print info['more_text']
-
-		assert info['text']==tables['text']
-		assert info['more_text']==tables['more_text']
-		result.append((job, info))
+		result.append(info)
 	return result
 
 def make_tables(info):
@@ -179,14 +178,19 @@ if __name__=='__main__':
 		job, info = main(sys.argv[1:])[0]
 		sys.stdout = original_sys_stdout
 
-		print info['text']
+		print info['name']
 		print info['more_text']
 		print
 		print info['text']
 		raw_input('')
 	else:
-		jobids = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
-		main(jobids)
+		jobids = [j['id'] for j in qb.jobinfo(status=['pending']) if 'arnold' in j['name']]
+		## ' '.join(map(str, jobids))
+		result = main(jobids)
+		for info in result:
+			print info['more_text']
+			print info['text']
+			print
 ##	else:
 ##		#running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
 ##		#ids = [x['id'] for x in running_cache]

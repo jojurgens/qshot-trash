@@ -1,6 +1,6 @@
 
 import os,sys,time
-import datetime
+import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':
@@ -28,20 +28,19 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	   'lowest_peak': 11722,
 	   'name': 'kutoppen: q030.0_s007.0 - custom_fg v001 (arnold, borja) [15.3/15.3]',
 	"""
-	try:
-		job['agenda']
-	except:
+	if isinstance(job, (int,long)) or 'id' not in job:
+		raise TypeError('job')
+	if 'agenda' not in job:
 		# cmdline jobs don't have an agenda - eg 'shutdown Google Cloud' 174499 cmdline
 		return {}
 
 	agendas = []
 	for work in job['agenda']:
-		if work['timetotal']:
+		if work.get('timetotal'):
 			titstotal = work['timetotal'].seconds
 		else:
 			titstotal = 0
 		work['titstotal'] = titstotal
-
 
 		if not work['resultpackage'] or 'highlights' not in work['resultpackage']:
 			work['summary'] = {'host': work['host'].capitalize(),
@@ -51,18 +50,19 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 
 		highlights = work['resultpackage']['highlights']
 		if highlights:
-			# Extract cpu and memory peak from log highlights for a single frame. Use 'Total Peak'
-			# for memory if job has finished; otherwise just the highest number.
+			# Extract cpu and memory peak from log highlights for a single frame.
+			# Use 'Total Peak' for memory if job has finished; otherwise just
+			# the highest number.
 			# Note that we can only get max cpu once the frame is done
 			peak, cpu = _parse_highlights(job, highlights)
 
 			work['summary'] = {'host': work['host'].capitalize(),
 			                   'peak': peak or 0,
 			                   'cpu': cpu or 0}
-			if work['timetotal']==0:
+			if work['titstotal']==0:
 				work['summary']['timetotal_mins'] = 0
 			else:
-				work['summary']['timetotal_mins'] = work['timetotal'].seconds / 60
+				work['summary']['timetotal_mins'] = work['titstotal'] / 60
 
 			if work['timecumulative']==0:
 				work['summary']['timecumulative_mins'] = 0
@@ -81,19 +81,6 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			                   'peak': 0, 'cpu': 0, 'timetotal_mins': 0,
 			                   'timecumulative_mins': 0,}
 
-			#if peak:
-			#	peak.append(1)
-
-			##for h in highlights:
-			##	if 'MB ' in h:
-			##		mb = h.split('MB ')[0].split(' ')[-1]
-			##		memories.append(int(mb))
-	#if not memories:
-	#	# If this job is still running, try looking for % done messages
-	#	# Maybe also if it's killed or failed
-	#	# If it has completed, an no 'peak' highlight exists, assume that highlights are incomplete
-	#	continue
-	#memories.sort()
 	peaks = sorted([x['peak'] for x in agendas if x['peak']])
 	cpus  = sorted([x['cpu']  for x in agendas if x['cpu']])
 	if not peaks:
@@ -121,7 +108,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 def _parse_highlights(job, highlights):
 	peaks, cpu_uses = [],[]
 	for line in highlights:
-		# I'm sure i should use a regex for this. If only I knew how
+		# I'm sure I should use a regex for this. If only I knew how
 		if 'total peak' in line and not 'INFO: scanning logs' in line:
 			peak = line.split('total peak')[1].strip()
 			peaks.append(float(peak))

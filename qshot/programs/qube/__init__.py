@@ -7,11 +7,6 @@
 ### extract_arnold_info_from_agenda()
   Extracts data from a job's agenda
 
-### extract_from_arnold_logs()
-  Extract the *machine utilization* and *total peak* entries from Arnold logs.
-  This is insanely slow and should not be useed except on job that are missing
-  proper Job Highlights.
-
  ### main()
    Collects bunch of info, using `extract_arnold_info_from_agenda()`. For example:
 
@@ -45,24 +40,15 @@
 	   | 2805 | Rws06      | 15234 |  90 | 1439 |
 	   +------+------------+-------+-----+------+
 
+
+### extract_from_arnold_logs()
+  Extract the *machine utilization* and *total peak* entries from Arnold logs.
+  This is insanely slow and should not be used except on job that are missing
+  proper Job Highlights.
+
 ----------------------------------
-
-
-## commands
-Various Qube commands, partly based on original Qube API code. These are
-used by the Render Page. Some are deprecated.
- - qube_gui_command
- - search_versions
- - set_task_status
- - entities_from_jobname
- - __load_notes
- - JobBlockPassiveCB
- - refresh_cache
- - open_outputdir
- - play
-
-## qube_cache2
-Does a lot o stuff. I always forget what
+## qube_cache
+Does a lot of stuff. I always forget what
 
 ## qube_jobinfo
 Old versions - still used by api.gallery
@@ -85,4 +71,19 @@ Funky job query that use jobinfo.py in Qube api
 ## execute_query
 Execute a database query. Username and password is the same as for Qshot' database
 on QMan, database name is usually 'qube' or 'pfx_dw
+
+
+## commands
+Various Qube commands, partly based on original Qube API code. These are
+used by the Render Page. Some are deprecated.
+ - qube_gui_command
+ - search_versions
+ - set_task_status
+ - entities_from_jobname
+ - __load_notes
+ - JobBlockPassiveCB
+ - refresh_cache
+ - open_outputdir
+ - play
+
 """

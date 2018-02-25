@@ -5,13 +5,10 @@ import datetime as dt
 import _qb as qb
 import qshot
 from qshot import Path
-import qshot.programs.qube.qube_db as qdb
-import qshot.programs.qube.arnold_info as arnie
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
-
-START_AT = 161904
-QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
+import qube_db as qdb
+import arnold_info as arnie
 
 def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
@@ -79,8 +76,8 @@ def setvalue(qjob, cjob, k):
 	if old_value != new_value:
 		statement = (("UPDATE renderjob SET %s='%s', dirty=1"
 			          " WHERE id=%i;") % (k, new_value, cjob['id']))
-  		print ('    Change `{k}` from {old} to {new} on job {jobid}'
-	           .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
+		print ('    Change `{k}` from {old} to {new} on job {jobid}'
+		       .format(k=k, old=old_value, new=new_value, jobid=cjob['id']))
 		sqh.execute(statement)
 		return [k, old_value, new_value]
 	return []
@@ -144,16 +141,18 @@ def _update_tally(qjob, cjob):
 			       .format(k=k, old=cjob[k], new=tally[k], jobid=qjob['id']))#, jobname=qjob['name']))
 
 
-def main(jobids=None, updatedAfter=1, chunksize=100):
+def main(jobids=None, updatedAfter=60, chunksize=100):
 	"""
 	* ``updatedAfter`` can be number of minutes or a datetime instance.
 
 	Arguments use camel case, since that's what qb.jobinfo does.
 	"""
+	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
+	# FixMe: Should yield job chunks
 	jobids = jobids[:] if jobids else None
 
-	# First get ids only from qb.query for jobs updated after given data, or for the
-	# last given number of minutes
+	# First get ids only from qb.query for jobs updated after given data,
+	# or for the last given number of minutes
 	if not jobids:
 		tm = time.time()
 		if isinstance(updatedAfter, int):
