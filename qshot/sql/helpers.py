@@ -114,9 +114,14 @@ def replace_sessions(caller='', print_=True, exception=None):
 			# Try one more time - don't know if theres any point
 			session.SESSION.close_all()
 		except exception as err:
-			errorlogger.report_message('sql close sessions error: %s' % repr(err),
-					                   'warning',
-					                   extra_data = qshot.get_environment())
+			import socket
+			if socket.gethostname().lower() in ('stasjon70','joju'):
+				# Don't bother if this is Jo's machines
+				pass
+			else:
+				errorlogger.report_message('sql close sessions error: %s' % repr(err),
+					                       'warning',
+					                       extra_data = qshot.get_environment())
 
 	# Reload session, in order to reset global variables
 	reload(session)
@@ -130,15 +135,6 @@ def replace_sessions(caller='', print_=True, exception=None):
 	if print_:
 		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                        session.SESSION, session.EVENTLOG_SESSION)
-
-##	#if qshot.HOSTNAME != 'knut':
-##	if exception:
-##		message = 'sql reconnect: %s' % repr(exception)
-##	else:
-##		message = 'sql reconnect'
-##
-##		errorlogger.report_message('sql reconnect: %s' % repr(exception),
-##	                               'warning', extra_data = qshot.get_environment())
 
 	return session.SESSION
 
