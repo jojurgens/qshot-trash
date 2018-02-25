@@ -6,6 +6,7 @@ import qshot
 
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 from sqlalchemy import Table, Column, BigInteger, Integer, Float, String, Boolean
 from sqlalchemy import Unicode, Text, Date, DateTime, PickleType, ForeignKey
 from sqlalchemy import and_, or_, __version__, func

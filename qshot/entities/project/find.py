@@ -1,9 +1,9 @@
+__all__ = ['find']
 import time
 import qshot
 import qshot.hooks
 from qshot.sql import whore
 import qshot.sql.model as m
-from qshot.sql.model import _or, _not, _and
 import qshot.api as api
 import qshot.configg.gui as CONFIG2
 
@@ -32,15 +32,15 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 		if filters.get('location'):
 			l = filters['location'][0]
 			if l == 'YouTube':
-				expressions.append(_or(m.Project.youtube != None, m.Project.youtube != ''))
+				expressions.append(m.or_(m.Project.youtube != None, m.Project.youtube != ''))
 			elif l == 'Vimeo':
-				expressions.append(_or(m.Project.vimeo != None, m.Project.vimeo != ''))
+				expressions.append(m.or_(m.Project.vimeo != None, m.Project.vimeo != ''))
 			elif l == 'Root Path Unknown':
-				expressions.append(_or(m.Project.path_root==None, m.Project.path_root==''))
+				expressions.append(m.or_(m.Project.path_root==None, m.Project.path_root==''))
 			elif l == 'Online Path Unknown':
-				expressions.append(_or(m.Project.path_online==None, m.Project.path_online==''))
+				expressions.append(m.or_(m.Project.path_online==None, m.Project.path_online==''))
 			elif l == 'Movie Path Unknown':
-				expressions.append(_or(m.Project.path_movie==None, m.Project.path_movie==''))
+				expressions.append(m.or_(m.Project.path_movie==None, m.Project.path_movie==''))
 			elif l == 'Root Path Changed':
 				expressions.append(m.Project.path_movie_exists==False)
 			elif l == 'Online Path Changed':
@@ -50,7 +50,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 			elif l == 'Movie Path Changed':
 				expressions.append(m.Project.path_movie_exists==False)
 			elif l == 'Projects with Movies':
-				expressions.append(_or(m.Project.path_movie!=None, m.Project.path_movie!=''))
+				expressions.append(m.or_(m.Project.path_movie!=None, m.Project.path_movie!=''))
 			else:
 				expressions.append(m.Project.path_root.like(l+':%'))
 
@@ -80,7 +80,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 			else:
 				for k in searchcolumns:
 					clauses.append(getattr(m.Project, k).like('%{0}%'.format(text)))
-			expressions.append(_or(*clauses))
+			expressions.append(m.or_(*clauses))
 			'''Search the database. Searches for given text in the following fields:
 		Name, Product/Client, Agency, Description, Tags, Director, Art Director,
 		and path to Root, Online, and Movie.

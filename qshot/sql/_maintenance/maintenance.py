@@ -146,7 +146,7 @@ def _cleanup_task_users_get_stuff(projectname):
 	                        #m.Task.usernames != '',
 	                        joinedload=['users'])
 	else:
-		tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
+		tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
 	                        #m.Task.usernames != None,
 	                        #m.Task.usernames != '',
 	                        joinedload=['users'])
@@ -273,9 +273,9 @@ def cleanup_projectname(events=False, commit=True):
 			return
 		result = api.find(table.__tablename__,
 				          expressions=[table.projectname == None,
-		                               m._not(table.project_id.in_(SKIP_PROJECT_IDS))])
+		                               m.not_(table.project_id.in_(SKIP_PROJECT_IDS))])
 		entities = result.execute()
-		#entities = table.find(m._not(table.projectname.in_(SKIP_PROJECTS)))
+		#entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
 		#print 'cleanup_projectname', table.__tablename__, len(entities)
 		#print ','.join(sorted(set([e['projectname'] for e in entities])))
 

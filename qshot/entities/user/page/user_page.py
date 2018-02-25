@@ -41,7 +41,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
 				else:
 					clauses.append(m.User.name.like('%{0}%'.format(text)))
-				query._queryset.add_filter(m._or(*clauses))# 898989871
+				query._queryset.add_filter(m.or_(*clauses))# 898989871
 
 			if filters.get('active'):
 				query._queryset.add_filter(m.User.active==True)# 898989871

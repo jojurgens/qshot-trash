@@ -29,7 +29,7 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
 				else:
 					clauses.append(m.User.name.like('%{0}%'.format(text)))
-				find.add_filter(m._or(*clauses))
+				find.add_filter(m.or_(*clauses))
 
 			if filters.get('assign_tasks'):
 				query = query.filter(m.User.assign_tasks==True)

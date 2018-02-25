@@ -11,7 +11,6 @@ import qshot
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
-from qshot.sql.model import _or, _not, _and
 import db
 from _all import REFACTOR
 import query as _api_query
@@ -374,8 +373,8 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						##if value is None:
 						##	print ValueError("None value; should use '$NULL'")
 						QUERY_ARGS['expressions'].append(
-						    _or(instrumented_attribute==None,
-						        instrumented_attribute==''))
+						    m.or_(instrumented_attribute==None,
+						          instrumented_attribute==''))
 					else:
 						QUERY_ARGS['expressions'].append(
 						    instrumented_attribute==value)

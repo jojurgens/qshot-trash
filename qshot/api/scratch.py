@@ -168,7 +168,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 
-		q = q.filter(m._or(m.Version.code.like(text),
+		q = q.filter(m.or_(m.Version.code.like(text),
 		                   m.Version.name.like(text),
 		                   m.Version._errors.like(text),
 		                   m.Version.comment.like(text),

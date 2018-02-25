@@ -1362,7 +1362,7 @@ class LinkedTasksTab(EntityTab):
 		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
 		self._last_loaded_data = data
-		from qshot.sql.model import Task, _or
+		from qshot.sql.model import Task
 
 		ids = [e['id'] for e in data]
 		page_type = self.parent_page_config['page_type']

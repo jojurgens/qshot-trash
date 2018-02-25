@@ -27,10 +27,7 @@ import qshot.lib.qpath as _qpath
 import sqlalchemy
 from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
-from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
-from qshot.sql._sqlalchemy_imports import not_ as _not, or_ as _or, and_ as _and
-from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
-
+from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
 func = sq.expression.func
 
 import qshot.sql.config as _config
