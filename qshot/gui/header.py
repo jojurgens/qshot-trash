@@ -27,16 +27,15 @@ else:
 	import qshot.ui.qshot_header_ui as qshot_ui
 
 
-extra_header_shit = qshot.USERNAME in ('jo','joju')
+extra_debug_buttons = qshot.USERNAME in ('jo','joju')
 _OPTIONS = {
-    'button_duplicate':  extra_header_shit,
-    'button_tooltip':  extra_header_shit,
-    'button_reload':     extra_header_shit,
-    'button_restart':    extra_header_shit,
-    'button_save':       extra_header_shit,
-    'button_wing':       extra_header_shit,
-    'button_debug':      extra_header_shit,
-    'button_reconnect':  extra_header_shit,
+    'button_duplicate':  extra_debug_buttons,
+    'button_tooltip':  extra_debug_buttons,
+    'button_reload':     extra_debug_buttons,
+    'button_restart':    extra_debug_buttons,
+    'button_save':       extra_debug_buttons,
+    'button_wing':       extra_debug_buttons,
+    'button_debug':      extra_debug_buttons,
     'show_db_warning':   True,
     'note_count_thread': False,
     'button_link_1':     True,
@@ -298,17 +297,6 @@ QMenu::indicator {
 	def copyPasteUrlCommand(self, what):
 		self._parent.page()._command_delegator(what, {})
 
-##	def _showTakesLink(self, state):
-##		state = False
-##		self.pageLink_Take.setVisible(state)
-##		self.pageLinkSep_Take.setVisible(state)
-##		self.pageLink_Cut.setVisible(state)
-##		self.pageLinkSep_Cut.setVisible(state)
-##		self.pageLink_Playlist.hide()
-##		self.pageLinkSep_Playlist.hide()
-##		self.pageLink_Movie.hide()
-##		self.pageLinkSep_Movie.hide()
-
 
 	def _setup_login_button(self):
 		selectUser = qshot.LoggedInUser.name.lower()
@@ -317,8 +305,6 @@ QMenu::indicator {
 		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
 		self._on_user_selected(self.loginMenu.user, True)
-
-
 
 	def _on_user_selected(self, user, blockSignals=False):
 
@@ -345,8 +331,7 @@ QMenu::indicator {
 				if self._parent.page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
 
-
-		#self.set_note_count()
+##		self.set_note_count()
 
 
 
@@ -362,10 +347,7 @@ QMenu::indicator {
 		self.window_closeButton.hide()
 		self.window_minimizeButton.hide()
 		self.window_maximizeButton.hide()
-##		lay = self.buttonLayout = QtGui.QHBoxLayout()
-##		lay.setMargin(0)
-##		lay.setContentsMargins(0,0,0,0)
-##		self.horizontalLayout_3.insertLayout(1, lay)
+
 		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
 
@@ -638,18 +620,17 @@ class StatusBarContents(object):
 
 			def moveWindow(self, *x):
 				"""Header kept being forced outside the screen on Sylvia's tiny computer, so did this"""
-				self.parent().move(50,50)
-				self.parent().resize(666,666)
+				self._window.move(50,50)
+				self._window.resize(666,666)
 
 		self.infoLabel = qshot.qt.widgets.LabelWithMenu(self.daddy)
-		self.infoLabel.infoLabelMenu = MoveWindowMenu(self.daddy)
+		self.infoLabel.infoLabelMenu = MoveWindowMenu(self.infoLabel, self.daddy)
 		self.infoLabel.setMenu(self.infoLabel.infoLabelMenu)
 
 		self.infoLabel.setMinimumWidth(70)
 		self.infoLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.infoLabel.setAlignment(Qt.AlignRight)
 
-		self.infoLabel.setMinimumWidth(70)
 		self.statusbar.addPermanentWidget(self.infoLabel)
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
@@ -701,8 +682,6 @@ class Linkmenu(QtGui.QMenu):
 		qth.makeAction(self, 'My Fixes', icon=qicons.shotgun.Shot)
 		qth.makeAction(self, 'lalala', icon=qicons.shotgun.Shot)
 		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
-
-
 
 
 class _ProjectMenuHackbang(projectmenu.ProjectMenu):
@@ -831,8 +810,6 @@ class NoteCountThread(QtCore.QThread):
 			#print 'got it', len(all_notes), len(new_notes)
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(self.sleep_seconds)
-
-
 
 
 class QTextMovieLabel(QtGui.QLabel):
