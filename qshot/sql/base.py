@@ -239,16 +239,6 @@ class Base(object):
 				data['note_count'] = {}
 			del(data['_note_count'])
 
-		# make sure all keys are strings (in case extracted data is used as **kwargs)
-		for k, v in data.items():
-			data[str(k)] = data.pop(k)
-
-		if qshot._PY2:
-			# Make sure all keys are strings (in case extracted data is used as **kwargs)
-			for k, v in data.items():
-				if isinstance(k, unicode):
-					raise TypeError('unicode: '+k)
-
 		if data.get('project_id') \
 		   and self.__tablename__ not in ('Candidate','Project'):
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
