@@ -161,27 +161,13 @@ def main(jobids=None, updatedAfter=1, chunksize=100):
 		elif updatedAfter is not None:
 			assert isinstance(updatedAfter, (dt.date, dt.datetime))
 
-		try:
-			jobids = qb.query.jobinfo(basicFields=['id'],
-			                          updatedAfter=updatedAfter)
-		except:
-			# Every now and then, `jobinfo()` will fail when attempting to query
-			# a job that hasn't been fully updated in db yet. Wait a little, then
-			# try again.
-			# Should report this bug to PipelineFx
-			time.sleep(10)
-			try:
-				jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
-			except:
-				time.sleep(60)
-				jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
+		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
+		                                 updatedAfter=updatedAfter)
 
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
-			   % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
-		          len(jobids), round(time.time()-tm, 3), updatedAfter))
-	else:
-		raise Exception("jobids")
+		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
+		         len(jobids), round(time.time()-tm, 3), updatedAfter))
 
 	# Divide fetched job ids into `chunksize` number of jobs to process at a time
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]

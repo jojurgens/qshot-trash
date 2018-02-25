@@ -154,5 +154,7 @@ def _parse_highlights(job, highlights):
 	return peaks[0], cpu_uses[-1]
 
 
+		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
+		                                 updatedAfter=updatedAfter)
 
 

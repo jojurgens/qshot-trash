@@ -81,6 +81,42 @@ def execute_query(querystr, db='qube'):
 
 
 
+def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
+	"""
+	Every now and then, `qb.query.jobinfo()` will fail when attempting to query
+	a job that hasn't been fully written to db yet. I don't have any
+	reproducible cases, unfortunately, but when running certain batch jobs that
+	hammer the database like crazy, I've sometimes gotten errors on the very
+	last job that has just been submitted while the script was running, as it
+	doesn't appear to have all expected database fields filled yet.
+
+	This may happen with ``qb.jobinfo()`` as well, but I'm not sure about that
+
+	This function will retry the query after ``retry_rate`` seconds
+	have passed, until the ``timeout`` treshold (given in seconds) have been
+	exceeded.
+
+	Should report this bug to PipelineFx
+	"""
+	if args:
+		raise qshot.ArgumentError('Only keyword arguments, please')
+	try:
+		return qb.query.jobinfo(**kwargs)
+	except Exception as err:
+		print repr(err)
+		i = 0
+		while i < timeout:
+			time.sleep(retry_rate)
+			i += retry_rate
+			try:
+				return qb.query.jobinfo(**kwargs)
+			except Exception as err:
+				print repr(err)
+	# Try one last time.
+	return	qb.query.jobinfo(**kwargs)
+
+
+
 if __name__=='__main__':
 	# C:\qvisten_pipeline\python\qube_api\qb\__init__.py
 	name = '%elias: Houdini_sim q023.0_s013.0%'
