@@ -746,7 +746,7 @@ class Gui(object):
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.
 		"""
-		# todo: Show a slightly more friendly gui, w traceback text hidden by default.
+		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
 		from qshot.qt import QtGui
 		exception_message = unicode(exception)
 		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
@@ -754,17 +754,17 @@ class Gui(object):
 		from qshot.lib.error_handling import stacktrace
 		stack = stacktrace(exception)
 
-		if 'stacktrace_window' not in self.THINGS:
+		if 'stacktrace_window' not in self.registry.things:
 			import qshot.programs.dragon.create_take_gui as crui
 			dlg = crui.AngryBobby(self.window)#, showDialog=False)
 			dlg.resize(700, 350)
-			self.THINGS['stacktrace_window'] = dlg
+			self.registry.things['stacktrace_window'] = dlg
 
-		dlg = self.THINGS['stacktrace_window']
+		dlg = self.registry.things['stacktrace_window']
 		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
 		dlg.show()
 
-		self.raise_exception(exception)
+		self.app.raise_exception(exception)
 
 	def hidePopupThing(self):
 		if self.registry.things['popupThing']:
