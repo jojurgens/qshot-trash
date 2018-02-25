@@ -57,7 +57,7 @@ from qshot.programs.qube.arnold_info import *
 import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
 import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 
-def main(jobs=None, print_=True, timing=True):
+def main(jobs=None, print_=True, timing=True, tables=True):
 	if not isinstance(jobs, (list,tuple)):
 		jobs = [jobs]
 	if jobs and all([isinstance(j, (int,long,basestring)) for j in jobs]):
@@ -76,6 +76,11 @@ def main(jobs=None, print_=True, timing=True):
 		info = extract_arnold_info_from_agenda(job)
 		if not info:
 			continue
+
+		if tables:
+			tables = make_tables(info)
+		info.pop('job')
+
 		new_name = ''
 		host_memory = 0
 		if 'host.memory' in job['reservations']:
@@ -104,8 +109,69 @@ def main(jobs=None, print_=True, timing=True):
 			print info['new_name']
 			print info['text']
 			print info['more_text']
+
+		assert info['text']==tables['text']
+		assert info['more_text']==tables['more_text']
 		result.append((job, info))
 	return result
+
+def make_tables(info):
+	from qshot.lib.prettytable import PrettyTable
+	table = PrettyTable(['name','host','peak','cpu','time'])
+
+	for h in ['name','host']:
+		table.align[h] = 'l'
+	for h in ['peak','cpu','time']:
+		table.align[h] = 'r'
+
+	for ag in info['agendas']:
+		row = [ag['name'],ag['host'],int(ag['peak']),int(ag['cpu']),ag['titstotal']/60]
+		table.add_row(row)
+
+	result = {}
+	result['agendas_table'] = table
+	result['host_table'] = calculate_host_average(info['job']['agenda'])
+
+	result['text'] = """
+Highest peak: {highest_peak}
+Lowest peak:  {lowest_peak}
+Average peak: {average_peak}
+
+Highest cpu use: {highest_cpu_use}
+Lowest cpu use:  {lowest_cpu_use}
+Average cpu use: {average_cpu_use}""".format(**info)
+
+	result['more_text'] = '{host_table}\n\n{agendas_table}'.format(**result)
+	return result
+
+def calculate_host_average(agendas, table=True):
+	from qshot.lib.prettytable import PrettyTable
+	hosts = {}
+	for w in agendas:
+		hosts.setdefault(w['host'], [])
+		#if not w['timecumulative'] and w['timecomplete']:
+		#	hosts[w['host']].append(w['timecomplete']-w['timecumulative'])
+		#else:
+		##if w['timetotal']:
+		##	hosts[w['host']].append(w['timetotal'].seconds)
+		##else:
+		##	hosts[w['host']].append(0)
+		hosts[w['host']].append(w['titstotal'])
+
+	host_averages = []
+	for host, times in hosts.items():
+		avg = reduce(lambda x, y: x + y, times) / len(times)
+		host_averages.append([host, avg, len(times)])
+
+	if table:
+		table = PrettyTable(['host','frames','avg'])
+		table.align['host'] = 'l'
+		table.align['avg'] = 'r'
+		table.align['frames'] = 'r'
+		for host, average, frames in sorted(host_averages):
+			table.add_row([host, frames, int(average/60)])
+	return table
+
 
 
 if __name__=='__main__':
@@ -118,6 +184,9 @@ if __name__=='__main__':
 		print
 		print info['text']
 		raw_input('')
+	else:
+		jobids = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
+		main(jobids)
 ##	else:
 ##		#running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
 ##		#ids = [x['id'] for x in running_cache]

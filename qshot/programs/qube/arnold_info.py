@@ -111,6 +111,8 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	result = {
 	    'id': job['id'],
 	    'name': job['name'],
+	    'job': job,
+	    'agendas': agendas,
 	    #'frames_total': len(job['agenda']),
 	    #'frames_counted': counted,
 	    'highest_peak': max(peaks),
@@ -123,6 +125,8 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	    #'median': numpy.median(memory_per_frame),
 	    #'frames': peaks
 	}
+
+	from qshot.lib.prettytable import PrettyTable
 	table = PrettyTable(['name','host','peak','cpu','time'])
 
 	for h in ['name','host']:
@@ -188,7 +192,9 @@ def _parse_highlights(job, highlights):
 	return peaks[0], cpu_uses[-1]
 
 
+
 def calculate_host_average(agendas, table=True):
+	from qshot.lib.prettytable import PrettyTable
 	hosts = {}
 	for w in agendas:
 		hosts.setdefault(w['host'], [])
