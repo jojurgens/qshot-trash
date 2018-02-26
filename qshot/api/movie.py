@@ -26,22 +26,38 @@ else:
 	import _all as api
 	from _all import find, find_one
 
+def _set_values(record, data):
+	changes = {}
+	for column, value in data.items():
+		old_value = getattr(record, column)
+		#if old_value != value:
+		if isinstance(value, dt.datetime) and isinstance(old_value, dt.datetime):
+			if old_value.strftime('%Y-%m-%d %H.%M.%S') != value.strftime('%Y-%m-%d %H.%M.%S'):
+				setattr(record, column, value)
+				changes[column] = (old_value, value)
+		elif old_value != value:
+			setattr(record, column, value)
+			changes[column] = (old_value, value)
+	#print 'SET VALUES', changes != {}, data['file_exists']
+	return changes != {}
+
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-	entity = api.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
+	entity = api.resolve(entity['entity_type'], entity, precommit=False)
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
 
-	# Match by step and path to movies that have already been registered
-	# on this shot. If we find a match, we'll just update file size and date;
-	# otherwise, we create a new record
 	for mov in entity.movies:
 		if mov.step==step and mov.path_base==moviefile:
 			movie = mov
 			break
 
+	# Match by step and path to movies that have already been registered
+	# on this shot. If we find a match, we'll just update file size and date;
+	# otherwise, we create a new record
+	updated = False
 	if not movie:
 		# Create movie entry if it doesn't exist. If it does, we'll only update
 		# the date and size below
@@ -54,6 +70,7 @@ def create_or_update(entity, step='', moviefile='', is_master=False, commit=True
 		print 'CREATE MOVIE ENTRY', movie
 		movie.add_to_session()
 		movie.NEW = True
+		updated = True
 
 		# set entity name/id explicitely on movie; since entities may eventually be
 		# api.Entity instances, not SqlAlchemy records
@@ -69,38 +86,37 @@ def create_or_update(entity, step='', moviefile='', is_master=False, commit=True
 		movie.NEW = False
 
 	if moviefile.exists():
-		movie.file_date = moviefile.modified().datetime
-		movie.size_bytes = moviefile.size_bytes()
-		movie.exists = True
-	else:
-		movie.exists = False
+		updated = _set_values(movie, {'file_date': moviefile.modified().datetime,
+		                              'size_bytes': moviefile.size_bytes(),
+		                              'file_exists': True})
+	elif movie.file_exists is not False:
+		movie.file_exists = False
 
-##	# you stupid twat. probably remove this - unless it's used somewhere?
-##	if movie.file_date:
-##		movie.age = (NOW - movie.file_date).days
-
-	# copy thumbnail from matching version
-	_set_thumbnail(entity, step, movie)
+	if updated:
+		# Copy thumbnail from matching version
+		_set_thumbnail(entity, step, movie)
+		print '   Updated or created database record for %s' % moviefile.stem
 
 	if commit:
 		movie.commit()
-	return movie
+	return movie, updated
 
 def _set_thumbnail(entity, step, movie):
-	if entity.projectname in ('solan2','hakkebakke'):
-		# Comp movie may actually represent the denoise or cleanup, so use
-		# thumbnail from whichever Version is available - ************************** JESUS CHRIST THIS IS SLOW!
-		if step=='comp':
-			step_versions = [v for v in entity.versions
-			                 if v.step in ('denoise','cleanup','comp') and v.master]
-			if step_versions:
-				step_versions = sorted(step_versions, key=lambda v: v.newest)
-				movie._thumbnail = step_versions[-1]._thumbnail
-		elif step in ('shoot', 'animatic'):
-			step_versions = [v for v in entity.versions if v.step == step and v.master]
-			if step_versions:
-				movie._thumbnail = step_versions[-1]._thumbnail
-	else:
+	##if entity.projectname in ('solan2','hakkebakke'):
+	##	# Comp movie may actually represent the denoise or cleanup, so use
+	##	# thumbnail from whichever Version is available -
+	## ************************** JESUS CHRIST THIS IS SLOW!
+	##	if step=='comp':
+	##		step_versions = [v for v in entity.versions
+	##		                 if v.step in ('denoise','cleanup','comp') and v.master]
+	##		if step_versions:
+	##			step_versions = sorted(step_versions, key=lambda v: v.newest)
+	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##	elif step in ('shoot', 'animatic'):
+	##		step_versions = [v for v in entity.versions if v.step == step and v.master]
+	##		if step_versions:
+	##			movie._thumbnail = step_versions[-1]._thumbnail
+	if 1:
 		if step=='render':
 			step_versions = [v for v in entity.versions if v.code == movie.code]
 			if not step_versions:
@@ -159,7 +175,6 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	"""
 	print locals()
 	print_ = True if print_ is None else print_
-	return
 	import time
 	tm = TM = time.time()
 	master_only = master_only or projectname != 'knutsen'
@@ -178,13 +193,13 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 
 	MOVIES = []
 	NOT_MASTER = []
-	RECORDS_new = []
-	RECORDS_update = []
-	RECORDS_same = []
-	ORPHANS = []
+	result = {'new':       [],
+	          'updated':   [],
+	          'unchanged': [],
+	          'orphans':   []}
 	y = 1
 	for seq in seqs:
-		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS) # separate _scan_moviedir merge down to 2.6
+		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, result['orphans']) # separate _scan_moviedir merge down to 2.6
 	if print_:
 		print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
 
@@ -194,36 +209,41 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	# resolve shots *should do all of this with api; not sqlalchemy
 	shot_ids = [x[0].id for x in MOVIES]
 
-	# FUCK ME ON RESOLVE - does query for every goddamn id in list
-	#db_shots = _base.resolve('Shot', shot_ids, joinedload=['versions'])
-	db_shots = Shot.find(Shot.id.in_(shot_ids), joinedload=['versions','movies'])
+	db_shots = Shot.find(Shot.id.in_(shot_ids), joinedload=['movies']) # 'versions',
+
+##	# Avoid thousands of database queries
+##	movies = {}
+##	for s in db_shots:
+##		movies[s.id] = s.movies
+
 	db_shots = dict((s.id, s) for s in db_shots)
 	tm = time.time()
 	previous_commit = 0
 	for i, (shot, step, mov, is_master) in enumerate(MOVIES):
 		shot = db_shots[shot.id] # todo: Avoid having to fetch ALL shot records etc -
-		movie = create_or_update(shot, step, mov, is_master, commit=False)
+		print 'Check %i of %i movies: %s' % (i+1, len(MOVIES), mov)
+		movie, updated = create_or_update(shot, step, mov, is_master, commit=False)
 		if movie.NEW:
-			RECORDS_new.append(movie)
+			result['new'].append(movie)
+		elif updated:
+			result['updated'].append(movie)
 		else:
-			RECORDS_update.append(movie)
+			result['unchanged'].append(movie)
+
 		if i % 100 == 0:
 			Shot.commit()
-			previous_commit = len(RECORDS_new)
+			previous_commit = len(result['new'])
 
 	if print_:
-		print 'Updated shit in %s sec' % round(time.time()-tm, 3)
+		print 'Updated movies in %s sec' % round(time.time()-tm, 3)
 		tm = time.time()
 	Shot.commit()
 	if print_:
-		print 'Comitted shit in %s sec' % round(time.time()-tm, 3)
+		print 'Comitted movies in %s sec' % round(time.time()-tm, 3)
 		print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
 		print
 
-	return {'new':       RECORDS_new,
-	        'updated':   RECORDS_update,
-	        'unchanged': None,
-	        'orphans':   ORPHANS}
+	return result
 
 
 def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):

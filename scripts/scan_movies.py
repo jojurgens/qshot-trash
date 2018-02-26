@@ -18,10 +18,6 @@ from qshot import api
 # solan3 shoot,denoise,cleanup,comp
 
 if __name__=='__main__':
-	#if 'qshot-dev' in __file__:
-	#	find_outdated_movies('solan2', 'comp')
-	#if 'qshot-dev' not in __file__:
-
 	# huh, movie.py broke on Carl's machine if Rollbar enabled
 	## qshot.attach_rollbar()
 
@@ -43,9 +39,9 @@ if __name__=='__main__':
 	                                Movie.projectname==projectname).all()
 		
 	else:
-		api.movie.scan_movies('solan3', ['shoot', 'denoise', 'cleanup', 'comp'])
+		#api.movie.scan_movies('solan3', ['shoot', 'denoise', 'cleanup', 'comp'])
 		api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
-		api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		#api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 		api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 		
 		movs = Movie.query().filter(or_(Movie._info==None,
@@ -57,4 +53,4 @@ if __name__=='__main__':
 	print 'Done'
 
 	import time
-	time.sleep(1)
+	time.sleep(600)
