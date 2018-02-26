@@ -18,6 +18,11 @@ AUTO_COMMIT = True
 CONNECTION_POOLING = True
 """Impose a limit on the number of open connections"""
 
+CHECK_CONNECTION_BEFORE_QUERY = qshot.LOCATION != 'oslo'
+"""Hack to test for broken SQL connections before executing a query. Usually
+this happens because the Qvisten VPN connection is very unstable, so we
+don't do it for users at the Oslo studio. """
+
 PRINT_SESSION_ID = False
 
 LAZYLOAD = {

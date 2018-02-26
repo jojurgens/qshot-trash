@@ -528,6 +528,13 @@ class Gui(object):
 		self._timing = {}
 		isinstance(app, Application)
 
+		# Hack: Trick SqlAlchemy into diplaying a dialog when session error occur
+		def exception_callback_hack(what, err):
+			import qshot.gui.misc as misc
+			misc.show_database_error(self.app.window, self.app, what, err)
+		import qshot.sql
+		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
+
 	@property
 	def window(self):
 		return self.app.window
