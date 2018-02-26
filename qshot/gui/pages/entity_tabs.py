@@ -978,9 +978,6 @@ class SidebarRight_TabConfig(TabConfig):
 		if (pageConfig['page_type']=='Shot' and
 		    pageConfig.projectname in ('solan2', 'solan3', 'hakkebakke')):
 			self.TABS.append(['QTake', self._addQTakeTab])
-		##	if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
-		##		import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-		##		SCRATCH.addDragonframeTab(self, self.TABS)
 
 		if pageConfig.get('side_tabs'):
 			for name, tabCallable in pageConfig['side_tabs']:

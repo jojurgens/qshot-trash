@@ -2,8 +2,9 @@ import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.Signal
 
-"""The EntityPage_mainWidget class is put here, instead of in entity_page.py,
-as running reload scripts doesnt work on it"""
+"""
+The EntityPage_mainWidget class is put here, instead of in the actual entity_page module,
+as running qshot.lib.refresh fails on the on it"""
 class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
@@ -23,11 +24,9 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	kuk = pyqtSignal()
 	signal_got_sequence_list = pyqtSignal(list)
 	data_loaded              = pyqtSignal(list)
-##	got_imseq = pyqtSignal(unicode, unicode, unicode)
 	restore_defaults         = pyqtSignal()
 	show_panel               = pyqtSignal(str)
 	model_sorted             = pyqtSignal(int, int, str) # does nothing
-
 
 	switch_to = QtCore.Signal(str, list)
 

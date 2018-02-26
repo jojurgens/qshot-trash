@@ -27,10 +27,6 @@ class ActivityTab(QtGui.QWidget):
 ##			butt.clicked.connect(addTabCallback)
 ##			lay.addWidget(butt)
 
-##	def parentPageSelectionChanged(self, view, rows):
-##		#import qshot.gui.pages.entity_page_SCRATCH as bab
-##		self.load(view, rows)
-
 	def isVisible(self):
 		if self.width() < 20:
 			return False

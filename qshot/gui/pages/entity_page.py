@@ -27,7 +27,6 @@ import qshot.qt.widgets.stateful
 import _stuff as _stuff
 import entity_grid as entity_grid
 import entity_page_gui as entity_page_gui
-import entity_page_SCRATCH as SCRATCH
 import entity_grid_save_refactor
 
 import qshot.loggers as _loggers
@@ -356,7 +355,6 @@ class EntityPage(__PageDeprecated):
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
 	_refactor_page_constructor = False
-	_QSHOT3 = False
 
 	def __init__(self, parent, APPX,
 		         project = None,
