@@ -172,7 +172,7 @@ def _update_session_info(column, value):
 	except:
 		pass
 
-def _mess_up_session():
+def _make_things_fail():
 	"""Purposely do something that will invalidate the session.
 	This is to test Qshot's automatic reconnect functionality."""
 	import model

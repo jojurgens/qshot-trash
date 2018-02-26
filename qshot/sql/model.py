@@ -1,9 +1,8 @@
 # -*- coding: utf-8-*-
-__all__ = ['NOT', 'OR', 'TABLES', 'TASKABLE_ENTITIES', 'Version', 'DeclarativeBase', 'Base',
-           'func', '_or', '_not', '_and',
-           'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Computer', 'Config', 'Media',
-           'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent', 'Reply', 'Retired',
-           'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task', 'User',  'commit']
+__all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
+           'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
+           'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
+           'Thumbnail', 'User', 'Version', 'TABLES', 'TASKABLE_ENTITIES']
 
 # -----------------------------------------------------------------------------
 import os, time, sys
@@ -1584,15 +1583,15 @@ class Media(_b.EntityBase, DeclarativeBase,
 
 # Shot > MattePaint > Media
 # Shot.tasks = sq.orm.relationship(cap('Task'), back_populates=cap('Shot'), lazy='subquery')
-Shot.media = sq.orm.relationship(cap('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
-Media.shot = sq.orm.relationship(cap('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+Shot.media = sq.orm.relationship(cap('Media'), back_populates='shot', lazy=_LAZYLOAD['Shot.media'])
+Media.shot = sq.orm.relationship(cap('Shot'), back_populates='media', lazy=_LAZYLOAD['Media.shot'])
 Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 Version.media = sq.orm.relationship(cap('Media'),
                                     back_populates='version',
-                                    lazy=_config.lazy_load['Version.media'],
+                                    lazy=_LAZYLOAD['Version.media'],
                                     cascade='delete')
-Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
+Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy=_LAZYLOAD['Media.version'])
 Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
@@ -1740,41 +1739,39 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 def __relations():pass
 
 # Version/Shot
-Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
-Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
+Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_LAZYLOAD['Shot.versions'])
+Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_LAZYLOAD['Version.shot'])
 Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 # Version/Sequence
-Sequence.versions = sq.orm.relationship(cap('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
-Version.sequence = sq.orm.relationship(cap('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
+Sequence.versions = sq.orm.relationship(cap('Version'), back_populates='sequence', lazy =_LAZYLOAD['Sequence.versions'])
+Version.sequence = sq.orm.relationship(cap('Sequence'), back_populates='versions', lazy =_LAZYLOAD['Version.sequence'])
 Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 # Version/Take
-Take.versions = sq.orm.relationship(cap('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
-Version.take  = sq.orm.relationship(cap('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
+Take.versions = sq.orm.relationship(cap('Version'),     back_populates='take',     lazy=_LAZYLOAD['Take.versions'])
+Version.take  = sq.orm.relationship(cap('Take'),        back_populates='versions', lazy=_LAZYLOAD['Version.take'])
 Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
-
-#sqh.setup_one_to_many(Take,  Version)
 
 sqh.setup_one_to_many(Sequence, Shot)
 sqh.setup_one_to_many(Scene,    Shot)
 
-x_Shot_Asset      = sqh.setup_many_to_many(Shot,     Asset,    lazy='select')
-x_Sequence_Asset  = sqh.setup_many_to_many(Sequence, Asset,    lazy='select')
-x_Scene_Asset     = sqh.setup_many_to_many(Scene,    Asset,    lazy='select')
-x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
-x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
-x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
+x_Shot_Asset      = sqh.setup_many_to_many(Shot,      Asset,     lazy='select')
+x_Sequence_Asset  = sqh.setup_many_to_many(Sequence,  Asset,     lazy='select')
+x_Scene_Asset     = sqh.setup_many_to_many(Scene,     Asset,     lazy='select')
+x_Project_User    = sqh.setup_many_to_many(Project,   User,      lazy='select')
+x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='subquery', lazy_second='select')
+x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
 
-x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
-x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
-x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
-x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
+x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
+x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
+x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')
+x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,      lazy='select')
 x_Note_Take       = sqh.setup_many_to_many(Note,      Take,      lazy='select')
 x_Note_Movie      = sqh.setup_many_to_many(Note,      Movie,     lazy='select')
-x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
+x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
-x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
 # ..............................................................................
 
 # Gallery > Asset
@@ -1902,5 +1899,5 @@ _dbconf = qshot.database_config
 if not qshot.sql.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf._sqlite_events is False):
 	import session
-	import session
 	_events._install_table_events(TABLES)
+del cap, t, k, v

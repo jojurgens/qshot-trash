@@ -16,13 +16,11 @@ The following events are used:
 
 .. note::
 
-  TODO:
-
-   * Only save project_id
-   * Save project_id for tasks
-   * New/old value: str value not in quotes
-   * Screw old/new value fields - we need datatypes
-   * Use pickle for meta (faster than eval, less searchable)
+   * TODO: Only save project_id
+   * TODO: Save project_id for tasks
+   * TODO: New/old value: str value not in quotes
+   * TODO: Screw old/new value fields - we need datatypes
+   * TODO: Use pickle for meta (faster than eval, less searchable)
 
 Maybe use formatted string for text: less space; allows html formatting.
 ::
@@ -30,12 +28,15 @@ Maybe use formatted string for text: less space; allows html formatting.
   ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
   {username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
 
-* Actually, then we don't need description at all
-* Nah, less work to search, and readable directly in database.
-* Deal with it later when we have a million database records.
-* Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
-* Edit 2016-11-30: 8 million
+# Actually, then we don't need description at all
+# Nah, less work to search, and readable directly in database.
+# Deal with it later when we have a million database records.
+# Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
+# Edit 2016-11-30: 8 million
+# Edit 2016-11-30: 8 million
 """
+# 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
+
 import os, time
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
@@ -174,7 +175,7 @@ def before_insert(mapper, connection, target):
 	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised.
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
-		print RequiredFieldMissing("%s: 'code' not set" % target)
+		raise RequiredFieldMissing("%s: 'code' not set" % target)
 
 	# If ``project_id`` is not set on the target, and a project is required,
 	# ``RequiredFieldMissing`` is raised.
@@ -475,8 +476,6 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	event.add_to_session()
 
 	return event
-
-
 
 # ------------------------------------------------------------------------------
 # http://stackoverflow.com/questions/2296502/updating-a-de-normalized-attribute-automatically-with-an-attributeextension

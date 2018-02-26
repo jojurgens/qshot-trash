@@ -1,8 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
-           'SequenceLink_mixin', 'ShotLink_mixin']
-
+           'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
 
 import os, time
 import warnings
@@ -167,7 +166,6 @@ class Base(object):
 		else:
 			setattr(self, key, value)
 
-
 	def get(self, key, default=None):
 		'''Safely get relatives *without* firing any requests'''
 		return self.__dict__.get(key, default)
@@ -221,71 +219,69 @@ class Base(object):
 			return data
 
 		return data
-	"""
-	https://github.com/silenius/sautils/blob/master/serializers.py
 
-	def dict(self, encoder=BaseEncoder(), **kwargs):
-		data = {}
 
-		include_columns = kwargs.get('include_columns')
-		exclude_columns = kwargs.get('exclude_columns')
-
-		include_relations = kwargs.get('include_relations')
-		exclude_relations = kwargs.get('exclude_relations')
-
-		if exclude_columns is None and include_columns is None:
-			raise ValueError('You must specify either include_colums or '
-						     'exclude_columns')
-
-		if exclude_relations is None and include_relations is None:
-			raise ValueError('You must specify either include_relations or '
-						     'exclude_relations')
-
-		# Iterate on all MapperProperty objects.
-		# A mapped column is represented as an instance of ColumnProperty and a
-		# relationship() is represented as an instance of RelationshipProperty.
-		for prop in self.mapper.iterate_properties:
-			# An object attribute that corresponds to a table column
-			# Public constructor is the orm.column_property() function.
-			if isinstance(prop, orm.properties.ColumnProperty) and\
-			   ((include_columns is True or (not include_columns in (None, False) and prop.key in include_columns)) or\
-				(include_columns is None and (exclude_columns is not None and prop.key not in exclude_columns))):
-				data[prop.key] = encoder(getattr(self.obj, prop.key))
-
-			# An object property that holds a single item or list of items that
-			# correspond to a related database table.
-			elif isinstance(prop, orm.properties.RelationshipProperty) and\
-				 ((include_relations is True or (not include_relations in (None, False) and prop.key in include_relations)) or\
-				  (include_relations is None and (exclude_relations is not None and prop.key not in exclude_relations))):
-				obj = getattr(self.obj, prop.key)
-
-				# A many-to-many relationship (secondary=)
-				if isinstance(obj, orm.collections.InstrumentedList):
-					data[prop.key] = [self.__class__(i).dict(encoder,
-										                     include_columns=True,
-										                     include_relations=False) for i in obj]
-				elif isinstance(obj, orm.dynamic.AppenderMixin):
-					# TODO
-					pass
-				elif isinstance(obj, orm.dynamic.AppenderQuery):
-					# TODO
-					pass
-				elif obj is not None:
-					data[prop.key] = self.__class__(obj).dict(encoder,
-										                      include_columns=True, include_relations=False)
-	"""
-
+##	def _serialize(self, encoder=BaseEncoder(), **kwargs):
+##		"""https://github.com/silenius/sautils/blob/master/serializers.py"""
+##		data = {}
+##
+##		include_columns = kwargs.get('include_columns')
+##		exclude_columns = kwargs.get('exclude_columns')
+##
+##		include_relations = kwargs.get('include_relations')
+##		exclude_relations = kwargs.get('exclude_relations')
+##
+##		if exclude_columns is None and include_columns is None:
+##			raise ValueError('You must specify either include_colums or '
+##						     'exclude_columns')
+##
+##		if exclude_relations is None and include_relations is None:
+##			raise ValueError('You must specify either include_relations or '
+##						     'exclude_relations')
+##
+##		# Iterate on all MapperProperty objects.
+##		# A mapped column is represented as an instance of ColumnProperty and a
+##		# relationship() is represented as an instance of RelationshipProperty.
+##		for prop in self.mapper.iterate_properties:
+##			# An object attribute that corresponds to a table column
+##			# Public constructor is the orm.column_property() function.
+##			if isinstance(prop, orm.properties.ColumnProperty) and\
+##			   ((include_columns is True or (not include_columns in (None, False) and prop.key in include_columns)) or\
+##				(include_columns is None and (exclude_columns is not None and prop.key not in exclude_columns))):
+##				data[prop.key] = encoder(getattr(self.obj, prop.key))
+##
+##			# An object property that holds a single item or list of items that
+##			# correspond to a related database table.
+##			elif isinstance(prop, orm.properties.RelationshipProperty) and\
+##				 ((include_relations is True or (not include_relations in (None, False) and prop.key in include_relations)) or\
+##				  (include_relations is None and (exclude_relations is not None and prop.key not in exclude_relations))):
+##				obj = getattr(self.obj, prop.key)
+##
+##				# A many-to-many relationship (secondary=)
+##				if isinstance(obj, orm.collections.InstrumentedList):
+##					data[prop.key] = [self.__class__(i).dict(encoder,
+##										                     include_columns=True,
+##										                     include_relations=False) for i in obj]
+##				elif isinstance(obj, orm.dynamic.AppenderMixin):
+##					# TODO
+##					pass
+##				elif isinstance(obj, orm.dynamic.AppenderQuery):
+##					# TODO
+##					pass
+##				elif obj is not None:
+##					data[prop.key] = self.__class__(obj).dict(encoder,
+##										                      include_columns=True, include_relations=False)
 
 	# ---------------------------------------------
+
 	def __session(): pass
-	#@ classproperty
+
 	def _get_session(cls):
 		if not cls._SESSION:
 			_LOG.debug('init session')
 			import qshot.sql.session
 			_LOG.debug('init session 1')
 			cls._SESSION.append(qshot.sql.session.SESSION)
-			#cls._SHITBANG.append((cls, id(cls._SESSION)))
 			_LOG.debug('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
 
 		import qshot.sql
@@ -313,9 +309,6 @@ class Base(object):
 		import qshot.sql.session
 		session = qshot.sql.session(scoped=True)
 		return session
-
-	# ---------------------------------------------
-	def __session(): pass
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
@@ -533,8 +526,6 @@ class Base(object):
 				else:
 					kwargs[right] = kwargs.pop(wrong)
 
-
-
 		for what, function in (('defer', sq.orm.defer),
 							   ('undefer', sq.orm.undefer)):
 			if kwargs.get(what):
@@ -649,7 +640,7 @@ class Base(object):
 
 		return result
 
-	def __bah(): pass
+	def __misc(): pass
 
 	@classmethod
 	def columns(class_, relationships=True, columns=True):
@@ -720,6 +711,7 @@ class Base(object):
 			data = introspect.get_table_metadata(cls, detailed)
 
 		if print_:
+			import pprint
 			print(pprint.pformat(data))
 		else:
 			return data
@@ -943,10 +935,10 @@ class SequenceLink_mixin(object):
 		self.seqname = sequence.code
 		#events.set(self, sequence.id, self.sequence_id, 'sequence_id')
 		return sequence
-# @2.4
+
+
 class ShotLink_mixin(object):
 	"""Mixin for entitities that have a *single* shot parent, such as versions"""
-
 	shotname = sq.Column(sq.Unicode(64), nullable=True)
 
 	@sq.declared_attr

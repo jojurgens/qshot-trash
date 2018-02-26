@@ -54,29 +54,6 @@ def launch(parent=None, splashscreen=None):
 	gui.show()
 	return appi, gui
 
-# Attempt to show Qshot 3 pages inside Qshot 2. Just too much hassle
-##_QSHOT2_APP = None
-##class Qshot2Compat(object):
-##	APP = None
-##	def __init__(self, parent):
-##		if not self.APP:
-##			appi = qshot.application.QshotApp(parent, name='qshot')
-##			Qshot2Compat.APP = appi
-##
-##			import qshot.gui.main_config as main_config
-##			conf = main_config.GuiConfig(self, appi)
-##
-##			conf.mainwindow_instance = self
-##			#self.config_global.junior = False
-##
-##	def add_page(self, parent, entity_type, project):
-##		self.APP.set_project(project)
-##		import qshot
-##		module = qshot._get_page_module(entity_type, project['code'], 'page')
-##		module.Page._QSHOT3 = True
-##		page = module.Page(parent, self.APP, project)
-##		return page
-
 
 if __name__=='__main__':
 	launch(None, _splashscreen)

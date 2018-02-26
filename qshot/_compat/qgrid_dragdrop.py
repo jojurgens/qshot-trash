@@ -135,7 +135,7 @@ if 1:
 		   and not link_type == 'Project':
 			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
 			message += 'Select a single asset before adding files'
-			self.show_error(message, 'Nope, can\'t do, sorry')
+			self.appx.gui.show_error(message, 'Nope, can\'t do, sorry')
 			return
 
 ##		try:

@@ -669,7 +669,6 @@ class MayaMenu(QtGui.QMenu):
 		super(MayaMenu, self).showEvent(event)
 
 
-
 def qlaunchButton(parent):
 	qtrayIcon = qicons.qvistenIcons.qvistenGreen
 	qtrayIcon = qicons.qvistenIcons.qvisten_bw

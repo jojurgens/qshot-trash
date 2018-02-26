@@ -446,7 +446,8 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Create Database Error',
 		               lambda *x: self.createDatabaseError(),
-		               qicons.icons.firebug)
+		               qicons.icons.bug)
+
 		qth.makeAction(menu, 'Destroy Session',
 		               lambda *x: self.destroySession(),
 		               qicons.icons.bug,
@@ -455,34 +456,35 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
-		               qicons.icons.firebug)
+		               qicons.icons.bug)
 
 		qth.makeAction(menu, 'Rollbar: Report Exception',
 		               lambda *x: self.reportException(),
-		               qicons.icons.firebug)
+		               qicons._ROOT/'logos/rollbar.ico')
 
 		qth.makeAction(menu, 'RollBar: Send Message',
 		               lambda *x: self.appx.report_message('hello'),
-		               qicons.icons.firebug)
+		               qicons._ROOT/'logos/rollbar.ico')
 
 		qth.makeAction(menu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace(),
-		               qicons.icons.firebug)
+		               qicons.icons.bug)
 
-		qth.makeAction(menu, 'Database Connections',
+		qth.makeAction(menu, 'Database Connections...',
 	                lambda x: self.parent.show_database_connections.emit(),
 	                qicons.icons.database)
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Add Tooltips',
 		               lambda *x: self.addWidgetToolTips(),
-		               qicons.icons.info_12)
+		               qicons.icons.info_12,
+		               tooltip = ("Add tooltips to every widget showing their"
+		                          " objectName and parent hierarchy."))
 
 ##		qth.makeAction(menu, 'Find Widget bny Address',
 ##		               lambda *x: menu.findByAddress(),
 ##		               qicons.icons.info_12)
 		menu.addSeparator()
-
 
 		qth.makeAction(menu, 'Resize 1280x994',
 	                lambda x: parent.resize_window(1280,994))
@@ -523,10 +525,10 @@ class _DebugMenuActions(object):
 		shot.commit(auto_reconnect=False)
 
 	def destroySession(self):
-		from qshot.sql.session import _mess_up_session, SESSION
+		from qshot.sql.session import _make_things_fail, SESSION
 		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
 		try:
-			_mess_up_session()
+			_make_things_fail()
 		except Exception as err:
 			self.appx.gui.show_traceback(err)
 
@@ -748,7 +750,8 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
 		           'Please wait a little, then try again. \n\n'
-		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
+		           'If the problem continues for more than 5 minutes,;'
+		           '\nplease email it@qvisten.no\n\n')
 
 	if isinstance(message, Exception):
 		message = repr(message)

@@ -55,7 +55,6 @@ tm = time.time()
 import qshot
 import qshot.config as CONFIG
 import qshot.api._base as api
-import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 RESOURCES = os.path.dirname(__file__) + '/resources/'
@@ -75,6 +74,7 @@ import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
 import qshot.sm.gui.shotform_config as details_config
+import qshot.sm.gui.shotform as shotform
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 import qshot.loggers as loggers
@@ -82,7 +82,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 print 'imported modules: ', round(time.time()-tm, 3)
 
-class CreateTakeGui(window2.MainWindow):
+class CreateTakeGui(QtGui.QMainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
 	shoot_approved = QtCore.pyqtSignal()
@@ -524,7 +524,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 import qshot.sm.gui.shotform as shotform
-class Form(QtCore.QObject, details._FormBase):
+class Form(QtCore.QObject, shotform._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
 	signal_set_status = QtCore.pyqtSignal(str)
