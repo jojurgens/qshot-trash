@@ -138,7 +138,7 @@ def _parse_highlights(job, highlights):
 		raise RuntimeError('TOO PEAKY: %s/%s' % (job['id'],job['name']))
 	if len(cpu_uses) > 2:
 		raise RuntimeError('TOO USEY: %s/%s' % (job['id'],job['name']))
-	return peaks[0], cpu_uses[-1]
+	return peaks[0],  cpu_uses[-1]
 
 
 def main(jobids, updatedAfter=60, chunksize=100):

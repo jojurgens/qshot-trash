@@ -11,8 +11,9 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 import qshot
 import qshot.programs.qube._qb as qb
 import qshot.programs.qube.arnold_info as arnold_info
+import extract_jobinfo
 import qube_set_jobname
-
+# 208195
 if os.path.exists(r'c:\qvisten_pipeline\_CRON_SETTINGS.py'):
 	sys.path.append(r'c:\qvisten_pipeline')
 	from _CRON_SETTINGS import SET_MEMORY_LIMIT
@@ -24,9 +25,10 @@ def set_memory_limit(jobids):
 		print "Setting memory limit is disabled"
 		return
 
-	jobinfo = arnold_info.main(jobids, print_=False)
+	jobinfo = extract_jobinfo.main(jobids, print_=False)
 	updated = []
-	for job, info in jobinfo:
+	for info in jobinfo:
+		job = info['job']
 		if not info['highest_peak'] or info['highest_peak']==-1:
 			continue
 		reservations = job['reservations'].split(',')

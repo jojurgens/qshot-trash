@@ -10,12 +10,13 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
 import qshot.programs.qube._qb as qb
-import qshot.programs.qube.arnold_info as arnold_info
+import extract_jobinfo
 tm = time.time()
 
 def set_jobname(jobids, print_=True):
-	piss = arnold_info.main(jobids, print_=False)
-	for job, info in piss:
+	jobinfo = extract_jobinfo.main(jobids, print_=False)
+	for info in jobinfo:
+		job = info['job']
 		info['updated'] = 'Updated %s:' % dt.datetime.now().strftime('%B %d, %H:%M:%S')
 		try:
 			current_note = job['notes'].split('\n\n')[-1]
@@ -23,9 +24,12 @@ def set_jobname(jobids, print_=True):
 			current_note = ''
 		update = {}
 
-##		if job['notes'].split('\n\n')[-1] != info['more_text'].split('\n\n')[-1]:
-##			print 'Set note', job['name']
-##			update['notes'] = '{text}\n{updated}\n\n{more_text}'.format(**info)
+		# Deprecated: Set extensive info in job's notes. This gives us way too
+		# many entries in the job's log. Perhaps we couold try to insert directly
+		# into the database to by pass this, but no big deal
+		##if job['notes'].split('\n\n')[-1] != info['more_text'].split('\n\n')[-1]:
+		##	print 'Set note', job['name']
+		##	update['notes'] = '{text}\n{updated}\n\n{more_text}'.format(**info)
 
 		if job['name'] != info['new_name']:
 			update['name'] = info['new_name']
@@ -35,6 +39,7 @@ def set_jobname(jobids, print_=True):
 
 		if update:
 			qb.modify(update, job['id'])
+			print update
 
 if __name__=='__main__':
 	jobs = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]

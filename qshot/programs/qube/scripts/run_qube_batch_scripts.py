@@ -12,6 +12,7 @@ print 'sys.path: %s\n' % ','.join(sys.path)
 # ------------------------------------------------------------------------------
 
 import qshot.lib.error_reporting as reporting
+import qshot.lib.error_handling as errhandl
 import qshot.programs.qube.qube_cache as cache
 import qube_set_memorylimit as mem
 print '-'*100
@@ -21,7 +22,7 @@ if __name__=='__main__':
 		try:
 			mem.main()
 		except:
-			handling.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
 		try:
 			cache.main(updatedAfter=10)
 		except:
