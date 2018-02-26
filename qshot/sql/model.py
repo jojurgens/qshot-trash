@@ -1858,33 +1858,6 @@ del(Name, name, table)
 # -----------------------------------------------------------------------------
 
 
-TABLES = {
-    'Project': Project,
-	'User': User,
-	'Candidate': Candidate,
-    'Asset': Asset,
-    'Assetfile': Assetfile,
-    'Config': Config,
-    'Computer': Computer,
-    'Sequence': Sequence,
-    'Scene': Scene,
-    'Shot': Shot,
-    'Shotgroup':  Shotgroup,
-    'Audiofile': Audiofile,
-    'Note':  Note,
-    'Reply': Reply,
-    'Take': Take,
-    'Task': Task,
-    'Thumbnail': Thumbnail,
-    'Movie': Movie,
-    'ProjectFile': ProjectFile,
-    'PublishEvent': PublishEvent,
-    'Media':  Media,
-    'Version': Version,
-    'Retired': Retired,
-    'Activity': Activity,
-}
-
 TABLE_IDS = {
     'Project':        1,
     'User':           2,
@@ -1913,6 +1886,11 @@ TABLE_IDS = {
 
 
 # -----------------------------------------------------------------------------
+
+TABLES = {}
+for k, v in locals().items():
+	if hasattr(v, '__tablename__'):
+		TABLES[k] = v
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
