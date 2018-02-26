@@ -393,8 +393,8 @@ QMenu::indicator {
 				                lambda *x: misc.report_bug(self._parent, self._parent),
 				                (30, 36))
 
-		self.qlaunchButton = qshot.apps.qtray._launcher.qlaunchButton(self.widget)
-		lay.addWidget(self.qlaunchButton)
+		#self.qlaunchButton = qshot.apps.qtray._launcher.qlaunchButton(self.widget)
+		#lay.addWidget(self.qlaunchButton)
 		lay.addWidget(self.login_button)
 
 		for w in (self.linkButton, self.linkButton_2):
