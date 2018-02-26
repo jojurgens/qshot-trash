@@ -51,12 +51,12 @@ try:
 	jobinfo = dict(job).copy()
 	agenda = jobinfo['agenda'][:]
 	jobinfo['agenda'] = [dict(agenda[0])]
-	
+
 	for i, x in enumerate(agenda[1:]):
 		x = x.copy()
 		del(x['resultpackage'], x['result'])
 		jobinfo['agenda'].append(str(x))
-	
+
 	output_paths = job.agenda()[0].get('resultpackage', {}).get('outputPaths', '')
 	if output_paths:
 		output_paths = output_paths.split(',')[0]
@@ -87,11 +87,11 @@ jobinfo:    {jobinfo}
 env:\n{env}
 --------------------------------------------------------------------------------
 sys.path:\n{sys_path}""".format(sys_argv = sys.argv[1:],
-		                        wing = wing, 
+		                        wing = wing,
 		                        wingdbstub = wingdbstub,
 		                        executable = sys.executable,
 		                        hostname = socket.gethostname(),
-		                        jobid = jobid, 
+		                        jobid = jobid,
 		                        job_status = job_status,
 		                        output_paths = output_paths,
 		                        jobinfo = jobinfo,

@@ -529,11 +529,11 @@ def equals_or_in(entity_type, key, value, joinedload, extract):
 	return records
 
 
-def _execute_print_query():
+def _execute_query_with_print():
 	"""
 	Patch into SqlAlchemy so that all queries to the database are printed.
-	Obviously, there must be a proper way to do this, but since this is only for
-	testing, and kind of silly hack will do.
+	There's probably a proper way to do this, but since this is only for
+	testing, this kind of silly hack will do.
 	"""
 	if os.getenv('QSHOT_SQLITE','') == 'True':
 		raise Exception('This wont work with SqLite')
@@ -545,17 +545,15 @@ def _execute_print_query():
 	QUERY_CALLBACK = None
 
 	def do_execute(self, cursor, statement, parameters, context=None):
-		boring_statement = any([q in statement
-		                        for q in ('SHOW VARIABLES LIKE', 'SELECT DATABASE',
-		                                  'SHOW VARIABLES LIKE', 'show collation where',
-		                                  'SELECT CAST', 'SELECT CONNECTION_ID',
-		                                  'SHOW PROCESSLIST', 'INSERT INTO sessions')])
+		ignore = any([q in statement
+		              for q in ('SHOW VARIABLES LIKE', 'SELECT DATABASE',
+		                        'SHOW VARIABLES LIKE', 'show collation where',
+		                        'SELECT CAST', 'SELECT CONNECTION_ID',
+		                        'SHOW PROCESSLIST', 'INSERT INTO sessions')])
 		try:
 			statement_str = (statement % parameters).replace('`','')
-			if ECHO:
-				if not boring_statement:
-					print '\n', statement_str + ';'
-					statement_str
+			if ECHO and not ignore:
+				print '\n', statement_str + ';'
 		except:
 			statement_str = 'TypeError: not all arguments converted during string formatting'
 

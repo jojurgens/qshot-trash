@@ -43,7 +43,7 @@ def check_deleted():
 
 		SESSION.commit()
 	print 'Done'
-#job = qb.jobinfo(id='154408', fields=['agenda'])
+
 if __name__=='__main__':
 	while 1:
 		check_deleted()

@@ -19,6 +19,7 @@ print '-'*100
 
 if __name__=='__main__':
 	while 1:
+		tm = time.time()
 		try:
 			mem.main()
 		except:
@@ -28,5 +29,6 @@ if __name__=='__main__':
 		except:
 			handling.send_error_mail('Qube batchscript fail: qube_cache')
 
+		print 'Finished in %s seconds. Sleeping for a minute' % round(time.time()-tm, 2)
 		time.sleep(60)
 		print

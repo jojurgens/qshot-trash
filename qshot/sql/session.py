@@ -26,11 +26,11 @@ else:
 	"""
 	Uncomment the call to ``_override_execute()`` in order to patch into
 	SqlAlchemy so that all queries to the database are printed.
-	Obviously, there must be a proper way to do this, but since this is only for
-	testing, we'll make do with just a silly hack.
+	There's probably a proper way to do this, but since this is only for
+	testing, this kind of silly hack will do.
 	"""
-	# from helpers import _override_execute
-	# _execute_print_query()
+	#from helpers import _execute_query_with_print
+	#_execute_query_with_print()
 
 	CHARSET = '?charset=utf8'
 

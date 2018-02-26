@@ -30,8 +30,8 @@ def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, he
 	if caller not in ('Model.setData', 'save_multiple_jan2017',
                       '_command_delegator>save_multiple_sep2014'):
 		raise qshot.DebugError("_onDataChanged caller='%s'" % caller)
-	if hello:
-		raise qshot.DebugError('GRID_onDataChanged hello')
+	##if hello not in (:
+	##	raise qshot.DebugError('GRID_onDataChanged hello')
 	assert isinstance(column, basestring),  TypeError("'column' must be string")
 	assert isinstance(rows, (list, tuple)), TypeError("'rows' must be list")
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
@@ -140,6 +140,12 @@ def PAGE_command_delegator(self, what, args):
 		                   caller = '_command_delegator>save_multiple_sep2014')
 
 	elif what=='save_multiple_jan2017':
+		"""
+		{'column': 'status',
+		'hello': 93391019,
+		'rows': [{'code': u'08_a-team_019_comp', 'entity_type': 'Task', 'id': 7687L}],
+		'value': 'hand'}
+		"""
 ##		if self.page_type=='Shot':
 ##			import qshot.sm.gui.shotform_scratch as scratch
 ##			scratch.save_MULTI_SHITBANG(self, **args)

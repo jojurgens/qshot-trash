@@ -59,6 +59,7 @@ def time_to_datetime(job):
 		timings['timetotal'] = dt.datetime.now() - timings['timestart']
 	return timings
 
+
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Username and password is the same as for
 	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
@@ -79,7 +80,6 @@ def execute_query(querystr, db='qube'):
 		if 'status' in x and isinstance(x['status'],(int,long)):
 			x['status'] = QUBE_STATUS.get(x['status'], x['status'])
 	return result
-
 
 
 def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):

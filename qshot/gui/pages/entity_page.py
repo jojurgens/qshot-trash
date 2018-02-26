@@ -1456,9 +1456,10 @@ class EntityPage(__PageDeprecated):
 		elif what == 'play':
 			self.cmd_play(**args)
 
-		elif (what in ('save'+'_multiple', 'save'+'multiple_sep2014', 'save'+'multiple_jan2017')
+		elif (what in ('save'+'_multiple', 'save'+'_multiple_sep2014', 'save'+'_multiple_jan2017')
 		      and CONFIG.debugging.grid_save_refactor):
 			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
+			return
 
 		elif what=='save'+'multiple':
 			if self.page_type=='Shot':
