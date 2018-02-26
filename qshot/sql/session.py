@@ -23,14 +23,16 @@ else:
 	import qshot
 	import qshot.config
 
-	#Uncomment below in order to patch into SqlAlchemy so that all queries to the
-	#database are printed. Obviously, there must be a proper way to do this, but
-	#since this is only for testing, and kind of silly hack will do.
-	## import qshot.sql._session_trash
-	## qshot.sql._session_trash.print_do_execute()
+	"""
+	Uncomment the call to ``_override_execute()`` in order to patch into
+	SqlAlchemy so that all queries to the database are printed.
+	Obviously, there must be a proper way to do this, but since this is only for
+	testing, we'll make do with just a silly hack.
+	"""
+	# from helpers import _override_execute
+	# _execute_print_query()
 
 	CHARSET = '?charset=utf8'
-
 
 
 # ------------------------------------------------------------------------------

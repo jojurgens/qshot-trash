@@ -684,6 +684,72 @@ def equals_or_in(entity_type, key, value, joinedload, extract):
 	return records
 
 
+def _execute_print_query():
+	"""
+	Patch into SqlAlchemy so that all queries to the database are printed.
+	Obviously, there must be a proper way to do this, but since this is only for
+	testing, and kind of silly hack will do.
+	"""
+	if os.getenv('QSHOT_SQLITE','') == 'True':
+		raise Exception('This wont work with SqLite')
+	from sqlalchemy.engine.default import DefaultDialect
+	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
+	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
+	ECHO = True
+	QUERIES = (None, [])['qshot-dev' in __file__]
+	QUERY_CALLBACK = None
+
+	def do_execute(self, cursor, statement, parameters, context=None):
+		boring_statement = any([q in statement
+		                        for q in ('SHOW VARIABLES LIKE', 'SELECT DATABASE',
+		                                  'SHOW VARIABLES LIKE', 'show collation where',
+		                                  'SELECT CAST', 'SELECT CONNECTION_ID',
+		                                  'SHOW PROCESSLIST', 'INSERT INTO sessions')])
+		try:
+			statement_str = (statement % parameters).replace('`','')
+			if ECHO:
+				if not boring_statement:
+					print '\n', statement_str + ';'
+					statement_str
+		except:
+			statement_str = 'TypeError: not all arguments converted during string formatting'
+
+		result = cursor.execute(statement, parameters)
+
+		if QUERY_CALLBACK is not None:
+			QUERY_CALLBACK(statement_str, statement, parameters, result)
+
+		if QUERIES is not None:
+			QUERIES.append((statement_str, statement, parameters))
+
+	# maybe dont need this?
+	def do_executemany(self, cursor, statement, parameters, context=None):
+		statement_str = statement % parameters
+
+		if ECHO:
+			try:
+				print '\ndo_executemany', self, statement
+			except:
+				pass
+		result = cursor.execute(statement, parameters)
+
+		if QUERY_CALLBACK is not None:
+			QUERY_CALLBACK(statement_str, statement, parameters, result)
+
+		if QUERIES is not None:
+			QUERIES.append((statement_str, statement, parameters, result))
+
+	def __override_queries(state):
+		if state:
+			DefaultDialect.do_execute = do_execute
+			DefaultDialect.do_executemany = do_executemany
+		else:
+			DefaultDialect.do_execute = _DO_EXECUTE_ORIG
+			DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
+
+	__override_queries(True)
+
+
 def _get_columns(table_name, columns, OLD_COLUMNS_CRAPSHIT):
 	"""
 	Returns a list of SqlAlchemy ``InstrumentedAttribute`` instances.
