@@ -89,7 +89,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def openCloseCommand(self, what):
 		note_ids = [x['id'] for x in self.selectedEntities()]
-		self.APP_HACK.set_value ('Note', note_ids, 'closed', what=='close')
+		self.APP_HACK.set_column_value('Note', note_ids, 'closed', what=='close')
 		if what=='open':
 			self.signal_note_opened.emit(note_ids, 'Menu.openCloseCommand')
 		else:

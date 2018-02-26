@@ -127,7 +127,7 @@ class PageGrid(qgrid_controller.Controller):
 		"""
 		Usually signalled by Controller.signal_modelDataEdited - as well as Page
 		'save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017'.
-		This calls APP.set_value(), then passes the result on to updateChangedColumn().
+		This calls APP.set_column_value(), then passes the result on to updateChangedColumn().
 		"""
 		if CONFIG.debugging.grid_save_refactor:
 			import entity_grid_save_refactor as save
@@ -179,11 +179,11 @@ class PageGrid(qgrid_controller.Controller):
 				self.appx.gui.show_error(message)
 				self.LOADER.reload17(caller='validation failed')
 				return
-		result = self.appx.set_value(entity_type = rows[0]['entity_type'],
-		                             ids = [d['id'] for d in rows],
-		                             key = column,
-		                             value = value,
-		                             return_type='dict')
+		result = self.appx.set_column_value(entity_type = rows[0]['entity_type'],
+		                                    ids = [d['id'] for d in rows],
+		                                    key = column,
+		                                    value = value,
+		                                    return_type='dict')
 
 		# Move this to app: Returning only the changed columns AS WELL AS any
 		# other affected columns - eg frames/seconds when changing cut_in/out

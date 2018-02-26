@@ -26,21 +26,11 @@ def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, he
 	assert isinstance(value, (basestring,int,float,bool)), TypeError("value")
 
 	isinstance(self.appx, qshot.core.Application)
+
 	self.appx.window.setCursor(Qt.BusyCursor)
 
-	if rows[0]['entity_type'] == 'Take'\
-       and (column=='status'\
-            or isinstance(column, dict) and column.get('code')=='status'):
-		#228b status
-		import qshot.programs.dragon.commands as take_commands
-		changed = False
-		for row in rows:
-			changed_shot, changed_status = \
-		        take_commands.set_take_status(row, value, widget=self.view2())
-			if changed_shot or changed_status:
-				changed = True
-		if not changed:
-			return
+	if rows[0]['entity_type'] == 'Take' and column=='status':
+		return _onTakeStatusChanged(rows, self, value)
 
 	# fix later:
 	# Always call App.validator when setting values, although its only used on Asset.code now.
@@ -62,11 +52,20 @@ def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, he
 			self.appx.gui.show_error(message)
 			self.LOADER.reload17(caller='validation failed')
 			return
-	result = self.appx.set_value(entity_type = rows[0]['entity_type'],
-                                 ids = [d['id'] for d in rows],
-                                 key = column,
-                                 value = value,
-                                 return_type='dict')
+
+	ARGS = dict(entity_type = rows[0]['entity_type'],
+	            ids = [d['id'] for d in rows],
+	            key = column,
+	            value = value,
+	            return_type='dict')
+	"""
+	  {'entity_type': 'Asset',
+	   'ids': [1394L],
+	   'key': 'path_ref',
+	   'return_type': 'dict',
+	   'value': 'asd'}
+	  """
+	result = self.appx.api.set_column_value(**ARGS)
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
 	# other affected columns - eg frames/seconds when changing cut_in/out

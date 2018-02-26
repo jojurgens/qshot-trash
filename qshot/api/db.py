@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2',
-           'connect', 'execute', 'set_value']
+           'connect', 'execute', 'set_column_value']
 
 import time
 import datetime as dt
@@ -307,7 +307,7 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 	return execute(query)
 
 
-def set_value(entity_type, ids, column, value, return_type, _secret_arg=None):
+def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=None):
 	"""
 	Set a value on a record in the database. This is only for simple operations
 	- for more complex updates involving multiple columns and entities, use `batch_update2()`
@@ -319,8 +319,8 @@ def set_value(entity_type, ids, column, value, return_type, _secret_arg=None):
 		value (mixed): Value to save on `column` in database
 	::
 
-	    set_value('Shot', 312, 'status', 'ip')
-	    set_value('Shot', [312, 313, 314], 'status', 'ip')
+	    set_column_value('Shot', 312, 'status', 'ip')
+	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
 	# Todo: maybe merge this with _update_declarative()
