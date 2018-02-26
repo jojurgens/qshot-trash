@@ -180,10 +180,7 @@ def _mess_up_session():
 	shot.add_to_session()
 	shot.commit(auto_reconnect=False)
 
-##if base.FLASK_SQA.session:
-##	EVENTLOG_SESSION = None
-##	#import events
-##	#events.NO_EVENTS2 = True
+
 if not qshot.sql.FLASK_SQA_HACK:
 	if __name__=='__main__':
 		init(create=True, echo=True)
@@ -196,14 +193,10 @@ if not qshot.sql.FLASK_SQA_HACK:
 			else:
 				EVENTLOG_SESSION = None
 		else:
-##			#try:
 			_init_events()
 			# The eventlog session. This is in a separate session so that main session
 			# commits are faster. Probably completely pointless.
 			EVENTLOG_SESSION = init(event_logging=False)
-##			except:
-##				print 'SQL SESSION INIT EVENTS FAILED'
-##				EVENTLOG_SESSION = None
 
 		if EVENTLOG_SESSION is None:
 			# Just to be on the safe side

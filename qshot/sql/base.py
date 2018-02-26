@@ -47,20 +47,6 @@ else:
 	DeclarativeBase = sq.declarative_base()
 
 
-### ------------------------------------------------------------------------------
-
-"""
-EXTRACT RECURSE ERROR
-PROJECT = Project.find_one(Project.code=='solan2')
-SEQS = PROJECT.sequences
-SHOTS = PROJECT.shots
-
-PROJECT.extract()
-SEQS = [q.extract() for q in SEQS]
-SHOTS = [s.extract() for s in SHOTS]
-"""
-
-
 class RequiredFieldMissing(Exception):
 	"""Raised when attempting to commit a record with required values not set
 	(usually ``project`` and ``code``)."""
@@ -70,7 +56,6 @@ class RequiredFieldMissing(Exception):
 
 
 class Base(object):
-	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 
@@ -114,8 +99,6 @@ class Base(object):
 		return sq.relationship(whore('User'),
 							   primaryjoin = '%s.updated_by_id==%s.id' % (whore(cls.__tablename__), whore('User')),
 							   post_update = True, uselist=False)
-
-		#return cls._one_to_many__relationship('updated_by', 'user')
 
 
 	@classmethod
@@ -172,9 +155,6 @@ class Base(object):
 				setattr(self, key, join_str.join(join_list))
 		else:
 			setattr(self, key, value)
-
-##	def __contains__(self, key):
-##		return key in self.__dict__
 
 	def __getitem__(self, key):
 		return getattr(self, key)
@@ -386,11 +366,6 @@ class Base(object):
 
 	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
-##		if hasattr(qshot, '_UNITTEST_SQLITE_SESSION'):
-##			if 'sqlite' not in str(self.session._ENGINE):
-##				raise Exception('Session is not SqLite: %s' % self.session._ENGINE)
-##		#else:
-##		#	raise Exception('fuck you: %s' % self.session._ENGINE)
 		self.session.add(self)
 		if commit:
 			self.commit()
@@ -576,32 +551,16 @@ class Base(object):
 				for name in load_options:
 					# hm, do we have to add one at a time?
 					query = query.options(function(name))
-
-
-##		if 'qshot-dev' in __file__:
-##			import qshot.sql.session
-##			#print 'query: %s sec - %i queries' % (round(time.time()-tm, 3), len(qshot.sql.session.QUERIES))
-##			#print '-'*100
-##			print '%i queries' % (len(qshot.sql.session.QUERIES))
-
 		return query
+
 
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
 		'''By default, retired entities are excluded from all queries. Not here.'''
-		# this is just a shitload of trouble. Should be argument to query
-		if args:
-			args
-		if kwargs:
-			kwargs
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
-		#if args:
 		query = cls.query(retired=True, *args, **kwargs)
-		#else:
-		#	query = cls.query(retired=True)
 		return query
-	_query_include_retired = query_include_retired
 
 
 	@classmethod
@@ -757,8 +716,6 @@ class Base(object):
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
 		'''
-		if print_:
-			import pprint
 		import qshot.sql.util.introspect as introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
@@ -830,10 +787,6 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-	# COLUMN PROPERTIES
-##	sg = sq.Column(sq.Integer, unique=True)
-
-
 	# TODO: EntityBase.__init__ not touched
 	def __init__(self, code='', project=None, **kwargs):
 		super(EntityBase, self).__init__(**kwargs)
@@ -867,26 +820,6 @@ class EntityBase(Base):
 	           % (self.__class__.__name__, self.code, self.id)
 	__str__ = __repr__
 
-##	@property
-##	def thumbnail(self):
-##		import datetime
-##		from qshot import Path # CLEN THIS!
-##		if not hasattr(self, '_thumbnail_decoded'):
-##			if not self._thumbnail:
-##				self._thumbnail_decoded = None
-##			else:
-##				data = qshot._extract_thumbnail(self)
-##				if ',' in data['thumbnail_sizes']:
-##					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-##
-##				data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##										  for k,v in data.items() if k.startswith('filmstrip_'))
-##				data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##										  for k,v in data.items() if k.startswith('thumbnail_'))
-##				self._thumbnail_decoded = data
-##
-##		return self._thumbnail_decoded
-
 
 	@property
 	def thumbnail(self):
@@ -902,39 +835,6 @@ def _set_id(entity_type, data):
 	elif 'name' in data:
 		ID['name'] = data['name']
 	return ID
-
-
-##import qshot.config as qconfig
-##def extract_thumbnail(thumbnail_string, force=False):
-##	tm = time.time()
-####	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:
-####		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
-####		return 'deferred'
-##	import datetime
-##	from qshot import Path
-##
-##	if not thumbnail_string or thumbnail_string=='deferred':
-##		return {}
-##	else:
-##		try:
-##			data = qshot._extract_thumbnail(thumbnail_string)
-##		except:
-##			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
-##			return {}
-##		if not data:
-##			return {}
-##
-##		if ',' in data.get('thumbnail_sizes', ''):
-##			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-##
-##		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##	                             for k,v in data.items() if k.startswith('filmstrip_'))
-##		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##	                             for k,v in data.items() if k.startswith('thumbnail_'))
-##		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
-##		#print data['thumbnail']['path']
-##		return data
-
 
 
 class ProjectLink_mixin(object):
@@ -1118,139 +1018,3 @@ class Thumbnail_mixin(object):
 		data2 = json.loads(text)
 		self._thumbnail2 = text
 		return value
-
-
-class _ShitbangColumns(object):
-	"""
-	ALTER TABLE `qshot3`.`task`
-	ADD COLUMN `str1`  VARCHAR(256) NULL AFTER `remaining`,
-	ADD COLUMN `str2`  VARCHAR(256) NULL AFTER `str1`,
-	ADD COLUMN `str3`  VARCHAR(256) NULL AFTER `str2`,
-	ADD COLUMN `str4`  VARCHAR(256) NULL AFTER `str3`,
-	ADD COLUMN `str5`  VARCHAR(256) NULL AFTER `str4`,
-	ADD COLUMN `str6`  VARCHAR(256) NULL AFTER `str5`,
-	ADD COLUMN `str7`  VARCHAR(256) NULL AFTER `str6`,
-	ADD COLUMN `str8`  VARCHAR(256) NULL AFTER `str7`,
-	ADD COLUMN `str9`  VARCHAR(256) NULL AFTER `str8`,
-	ADD COLUMN `str10` VARCHAR(256) NULL AFTER `str9`,
-
-	ADD COLUMN `text1`  VARCHAR(2048) NULL AFTER `str10`,
-	ADD COLUMN `text2`  VARCHAR(2048) NULL AFTER `text1`,
-	ADD COLUMN `text3`  VARCHAR(2048) NULL AFTER `text2`,
-	ADD COLUMN `text4`  VARCHAR(2048) NULL AFTER `text3`,
-	ADD COLUMN `text5`  VARCHAR(2048) NULL AFTER `text4`,
-	ADD COLUMN `text6`  VARCHAR(2048) NULL AFTER `text5`,
-	ADD COLUMN `text7`  VARCHAR(2048) NULL AFTER `text6`,
-	ADD COLUMN `text8`  VARCHAR(2048) NULL AFTER `text7`,
-	ADD COLUMN `text9`  VARCHAR(2048) NULL AFTER `text8`,
-	ADD COLUMN `text10` VARCHAR(2048) NULL AFTER `text9`,
-
-	ADD COLUMN `datetime1` DATETIME NULL AFTER `text10`,
-	ADD COLUMN `datetime2` DATETIME NULL AFTER `datetime1`,
-	ADD COLUMN `datetime3` DATETIME NULL AFTER `datetime2`,
-	ADD COLUMN `datetime4` DATETIME NULL AFTER `datetime3`,
-	ADD COLUMN `datetime5` DATETIME NULL AFTER `datetime4`,
-	ADD COLUMN `datetime6` DATETIME NULL AFTER `datetime5`,
-	ADD COLUMN `datetime7` DATETIME NULL AFTER `datetime6`,
-	ADD COLUMN `datetime8` DATETIME NULL AFTER `datetime7`,
-	ADD COLUMN `datetime9` DATETIME NULL AFTER `datetime8`,
-	ADD COLUMN `datetime10` DATETIME NULL AFTER `datetime9`,
-
-	ADD COLUMN `int1` INT(32) NULL AFTER `datetime10`,
-	ADD COLUMN `int2` INT(32) NULL AFTER `int1`,
-	ADD COLUMN `int3` INT(32) NULL AFTER `int2`,
-	ADD COLUMN `int4` INT(32) NULL AFTER `int3`,
-	ADD COLUMN `int5` INT(32) NULL AFTER `int4`,
-	ADD COLUMN `int6` INT(32) NULL AFTER `int5`,
-	ADD COLUMN `int7` INT(32) NULL AFTER `int6`,
-	ADD COLUMN `int8` INT(32) NULL AFTER `int7`,
-	ADD COLUMN `int9` INT(32) NULL AFTER `int8`,
-	ADD COLUMN `int10` INT(32) NULL AFTER `int9`,
-
-	ADD COLUMN `float1` FLOAT(16) NULL AFTER `int10`,
-	ADD COLUMN `float2` FLOAT(16) NULL AFTER `float1`,
-	ADD COLUMN `float3` FLOAT(16) NULL AFTER `float2`,
-	ADD COLUMN `float4` FLOAT(16) NULL AFTER `float3`,
-	ADD COLUMN `float5` FLOAT(16) NULL AFTER `float4`,
-	ADD COLUMN `float6` FLOAT(16) NULL AFTER `float5`,
-	ADD COLUMN `float7` FLOAT(16) NULL AFTER `float6`,
-	ADD COLUMN `float8` FLOAT(16) NULL AFTER `float7`,
-	ADD COLUMN `float9` FLOAT(16) NULL AFTER `float8`,
-	ADD COLUMN `float10` FLOAT(16) NULL AFTER `float9`,
-
-	ADD COLUMN `bool1` TINYINT(1) NULL AFTER `float10`,
-	ADD COLUMN `bool2` TINYINT(1) NULL AFTER `bool1`,
-	ADD COLUMN `bool3` TINYINT(1) NULL AFTER `bool2`,
-	ADD COLUMN `bool4` TINYINT(1) NULL AFTER `bool3`,
-	ADD COLUMN `bool5` TINYINT(1) NULL AFTER `bool4`,
-	ADD COLUMN `bool6` TINYINT(1) NULL AFTER `bool5`,
-	ADD COLUMN `bool7` TINYINT(1) NULL AFTER `bool6`,
-	ADD COLUMN `bool8` TINYINT(1) NULL AFTER `bool7`,
-	ADD COLUMN `bool9` TINYINT(1) NULL AFTER `bool8`,
-	ADD COLUMN `bool10` TINYINT(1) NULL AFTER `bool9`;
-	"""
-	str1  = sq.Column(sq.Unicode(256),  default=u'')
-	str2  = sq.Column(sq.Unicode(256),  default=u'')
-	str3  = sq.Column(sq.Unicode(256),  default=u'')
-	str4  = sq.Column(sq.Unicode(256),  default=u'')
-	str5  = sq.Column(sq.Unicode(256),  default=u'')
-##	str6  = sq.Column(sq.Unicode(256),  default=u'')
-##	str7  = sq.Column(sq.Unicode(256),  default=u'')
-##	str8  = sq.Column(sq.Unicode(256),  default=u'')
-##	str9  = sq.Column(sq.Unicode(256),  default=u'')
-##	str10 = sq.Column(sq.Unicode(256),  default=u'')
-
-	text1  = sq.Column(sq.Unicode(2048), default=u'')
-	text2  = sq.Column(sq.Unicode(2048), default=u'')
-	text3  = sq.Column(sq.Unicode(2048), default=u'')
-	text4  = sq.Column(sq.Unicode(2048), default=u'')
-	text5  = sq.Column(sq.Unicode(2048), default=u'')
-##	text6  = sq.Column(sq.Unicode(2048), default=u'')
-##	text7  = sq.Column(sq.Unicode(2048), default=u'')
-##	text8  = sq.Column(sq.Unicode(2048), default=u'')
-##	text9  = sq.Column(sq.Unicode(2048), default=u'')
-##	text10 = sq.Column(sq.Unicode(2048), default=u'')
-
-	date1  = sq.Column(sq.DateTime)
-	date2  = sq.Column(sq.DateTime)
-	date3  = sq.Column(sq.DateTime)
-	date4  = sq.Column(sq.DateTime)
-	date5  = sq.Column(sq.DateTime)
-##	datetime6  = sq.Column(sq.DateTime)
-##	datetime7  = sq.Column(sq.DateTime)
-##	datetime8  = sq.Column(sq.DateTime)
-##	datetime9  = sq.Column(sq.DateTime)
-##	datetime10 = sq.Column(sq.DateTime)
-
-##	int1  = sq.Column(sq.Integer)
-##	int2  = sq.Column(sq.Integer)
-##	int3  = sq.Column(sq.Integer)
-##	int4  = sq.Column(sq.Integer)
-##	int5  = sq.Column(sq.Integer)
-##	int6  = sq.Column(sq.Integer)
-##	int7  = sq.Column(sq.Integer)
-##	int8  = sq.Column(sq.Integer)
-##	int9  = sq.Column(sq.Integer)
-##	int10 = sq.Column(sq.Integer)
-##
-##	float1  = sq.Column(sq.Float)
-##	float2  = sq.Column(sq.Float)
-##	float3  = sq.Column(sq.Float)
-##	float4  = sq.Column(sq.Float)
-##	float5  = sq.Column(sq.Float)
-##	float6  = sq.Column(sq.Float)
-##	float7  = sq.Column(sq.Float)
-##	float8  = sq.Column(sq.Float)
-##	float9  = sq.Column(sq.Float)
-##	float10 = sq.Column(sq.Float)
-##
-##	bool1  = sq.Column(sq.Boolean)
-##	bool2  = sq.Column(sq.Boolean)
-##	bool3  = sq.Column(sq.Boolean)
-##	bool4  = sq.Column(sq.Boolean)
-##	bool5  = sq.Column(sq.Boolean)
-##	bool6  = sq.Column(sq.Boolean)
-##	bool7  = sq.Column(sq.Boolean)
-##	bool8  = sq.Column(sq.Boolean)
-##	bool9  = sq.Column(sq.Boolean)
-##	bool10 = sq.Column(sq.Boolean)

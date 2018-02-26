@@ -99,13 +99,8 @@ def replace_sessions(caller='', print_=True, exception=None):
 	import session
 	from base import Base
 	import events
-	#assert Base._SESSION[0] is session.SESSION
-	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
 	if print_:
 		print 'Replacing old sessions: %s' % session.SESSION
-
-##	_old_sessions = [session.SESSION, session.EVENTLOG_SESSION]
-
 	try:
 		session.SESSION.close_all()
 	except exception as err:
@@ -627,23 +622,3 @@ def _get_columns(table_name, columns, OLD_COLUMNS_CRAPSHIT):
 					raise qshot.ArgumentError('table_name not specified')
 				table = m.TABLES[table_name]
 				columns[i] = getattr(table, c)
-if __name__=='__main__':
-	# execute once to open first connection to db.
-	# This is slower, so we don't want it to affect the numbers
-	# Same session is 6 times faster on local machine
-	USERS = execute('SELECT id, `code`, `name` FROM `User` ORDER BY active DESC, firstname', scoped_session=True)
-	USERS = dict((u['id'], u) for u in USERS)
-	name = USERS[12]['name'].decode('utf8').encode('iso-8859-1')
-	name = killgremlins(USERS[12]['name'])#.encode('utf8')
-	print name
-
-	print '\n'.join([unicode(u) for u in USERS])
-	print
-	# test speed of 100 queries with individual sessions per query, and same session
-	for scoped in(True, False):
-		TM = time.time()
-		for i in range(100):
-			tm = time.time()
-			execute('SELECT id, code, name FROM Project', scoped_session=scoped)
-			#prinxt i, round(time.time()-tm, 5)
-		print ('Same Session:', 'Individual Sessions:')[scoped], time.time()-TM

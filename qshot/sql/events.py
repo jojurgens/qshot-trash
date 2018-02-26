@@ -49,7 +49,6 @@ if qshot.database_config.sqlite:
 else:
 	NO_EVENTS2 = qshot.database_config._sqlite_events is not True
 
-_PRINT_EVENTS = False
 _COUNT_NOTES = False
 _RAISE_HELL = True
 _FORCE_PROJECT = False
@@ -253,9 +252,6 @@ def set_(target, new_value, old_value, initiator):
 	else:
 		key = initiator.key
 
-##	from sqlalchemy import inspect
-##	hist = inspect(target).attrs.code.history
-
 	if _COUNT_NOTES:
 		# Do this regardless of whether NO_EVENTS2 is True
 		# Todo: Check if this actually has any effect when events are off
@@ -272,11 +268,8 @@ def set_(target, new_value, old_value, initiator):
 	# Don't store events for auditing attributes
 	# TODO: Why is set_() called on these? They alread have no_events=True
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
-	           'updated_by', 'updated_by_str', 'updated_at'): # retired
-		#if _RAISE_HELL:
-		raise qshot.FUCK_THIS_SHIT('auditing attributes')
-		##print 'no events on', target, key
-		return new_value
+	           'updated_by', 'updated_by_str', 'updated_at', 'retired'):
+		raise qshot.DebugError('auditing attributes')
 
 	# Skip certain default values when creating new EvbentLog records
 	# TODO: Isn't this reduntant - info=no_events:true
@@ -330,17 +323,7 @@ def set_(target, new_value, old_value, initiator):
 		# todo 2016-12: possible mismatches with datetime may register a new event even if the value hasn't changed
 		return new_value
 
-
 	event = eventlog_entry(target, key, 'update', old_value, new_value)
-	if _PRINT_EVENTS:
-		try:
-			print event.description
-		except:
-			try:
-				print event.description.encode('utf8')
-			except:
-				pass
-
 	return new_value
 
 def after_commit(session):
@@ -355,10 +338,6 @@ def after_commit(session):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
 	def _set_ids_names(event, entity):
-		#try:
-		#	print '_set_ids_names', entity, event.description
-		#except:
-		#	pass
 		event.entity_id   = entity.id
 		event.entity_name = entity.code
 		if hasattr(entity, 'projectname'):
@@ -425,16 +404,6 @@ def after_commit(session):
 	#events['create'] = []
 	EventLog.commit()
 
-# Aug 13, 2016
-"""
-def _set_ids_names(event, entity):
-	event.entity_id   = entity.id
-	event.entity_name = entity.code
-	if hasattr(entity, 'projectname'):
-		event.projectname = entity.projectname
-	if hasattr(entity, 'project_id'):
-		event.project_id = entity.project_id
-"""
 # Apr 29, 2014
 ##def eventlog_entry(entity, attribute_name, event_type, old_value,  new_value, meta=None):
 ##	#entity = entity.__tablename__
@@ -452,9 +421,6 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \
 		                   % locals())
 	# todo: only save latest edit when doing multiple on one attr
-# Apr 29, 2014
-##	if eventlog_key in EventLog.session.EVENTS['update']:
-##		return
 
 	entity_type = entity.__tablename__
 	username, user = get_user()
@@ -468,7 +434,6 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	if projectname:
 		ent_name = '%s/%s' % (projectname, entity.code)
 	else:
-		#if entity.__tablename__=='Recipient':
 		ent_name = entity.code
 
 	meta.update({
@@ -548,8 +513,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 			return child
 
 		parent = state.obj()
-		#prinxt 'append %s.%s = %s' % (child, initiator.key, parent)
-
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
 
@@ -568,8 +531,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
 			hello.append(2)
 
-		# Apr 29, 2014
-		#prinxt description
 		args1 = dict(
 			created_at = dt.datetime.now(),
 			#created_by = 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
@@ -589,7 +550,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		args2 = args1.copy()
 		if not child:
-			# 3014-03-30 changed events on remove o2m
 			if oldchild:
 				tablename = oldchild.__tablename__
 			else:
@@ -850,72 +810,3 @@ import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):
 	_install_event(sqlalchemy.orm.mapper, 'before_insert', before_insert)
 	_install_event(sqlalchemy.orm.mapper, 'before_update', before_update)
-
-
-
-"""
-SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
-FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
-
-
-DELETE FROM eventlog WHERE attribute_name='_thumbnail';
-DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
-DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
-
-SELECT  entity_type, attribute_name, COUNT(attribute_name) FROM eventlog GROUP BY entity_type, attribute_name
-
-
-SELECT * FROM EventLog where entity_type='Version' AND attribute_name='path_base'
-
-SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog /*WHERE attribute_name='projectname'*/ GROUP BY entity_type, attribute_name
-
-SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value!="''" GROUP BY entity_type, attribute_name
-
-SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE old_value="''" GROUP BY entity_type, attribute_name
-
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='age_difference';
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='seqname';
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='shotname';
-DELETE  FROM EventLog WHERE entity_type='Shot' AND attribute_name='seqname';
-DELETE  FROM EventLog WHERE attribute_name='projectname';
-DELETE  FROM EventLog WHERE entity_type='Task' AND attribute_name='projectname';
-DELETE  FROM EventLog WHERE entity_type='Activity' AND attribute_name='sequence_code';
-
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value="''";
-DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_root' AND old_value="''";
-
-"""
-"""
-
-SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
-SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
-SELECT * FROM eventlog WHERE description LIKE "%on Media%";
-
-
-DELETE FROM EventLog WHERE attribute_name='_thumbnail';
-DELETE FROM EventLog WHERE attribute_name='_metadata';
-DELETE FROM EventLog WHERE attribute_name='projectname';
-DELETE FROM EventLog WHERE attribute_name='_path_meta';
-DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
-/*
-audio_offset
-length_real
-*/
-SELECT entity_type, COUNT(attribute_name), attribute_name FROM EventLog GROUP BY entity_type, attribute_name ORDER BY entity_type, COUNT(attribute_name) DESC
-
-SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
-FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
-
-DELETE FROM eventlog WHERE attribute_name='_thumbnail';
-DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
-DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
-
-"""
-
-# SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
-

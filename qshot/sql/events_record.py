@@ -82,10 +82,6 @@ class EventLog(DeclarativeBase):
 	entity_id      = sq.Column(sq.Integer, nullable=True, index=True)
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	project_id     = sq.Column(sq.Integer, nullable=True, index=True)
-##	from_shotgun   = sq.Column(sq.Boolean)
-
-##	def __init__(self, *args, **kwargs):
-##		super(EventLog, self).__init__(*args, **kwargs)
 
 	def add_to_session(self):
 		self._ENTITIES.append(self)
@@ -99,7 +95,6 @@ class EventLog(DeclarativeBase):
 		if not RAW:
 			tm = time.time()
 			cls._SESSION.commit()
-			#print 'EVENTLOG COMMIT', round(time.time()-tm, 3)
 		else:
 			entries = []
 			for x in cls._ENTITIES:
@@ -111,18 +106,14 @@ class EventLog(DeclarativeBase):
 			tm = time.time()
 			inserts = cls.__table__.insert(entries)
 			cls._SESSION._ENGINE.execute(inserts)
-			#print 'EVENTLOG INSERT', round(time.time()-tm, 3)
 		del(cls._ENTITIES[:])
 
 	# ---------------------------------------------
-	#@ classproperty
+
 	def _get_session(cls):
 		if not cls._SESSION:
 			import qshot.sql.session
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
-
-		#if config.PRINT_SESSION_ID:
-		#	prinxt 'get', str(cls._SESSION).split(' ')[-1][:-1]
 		return cls._SESSION
 
 	_get_session=classmethod(_get_session)
@@ -150,19 +141,6 @@ class EventLog(DeclarativeBase):
 	@sq.orm.validates('attribute_name')
 	def validate_attribute_name(self, key, value):
 		self.attribute_id = ATTRIBUTE_KEYS.get(value)
-
-##	@sq.orm.validates('old_value')
-##	def _validate_old_value(self, key, value):
-##		if isinstance(value, (list, tuple, dict)):
-##			return type(value)
-##		return value
-##
-##	@sq.orm.validates('new_value')
-##	def _validate_new_value(self, key, value):
-##		if isinstance(value, (list, tuple, dict)):
-##			return type(value)
-##		return value
-
 		return value
 
 	@sq.orm.validates('entity_type')
