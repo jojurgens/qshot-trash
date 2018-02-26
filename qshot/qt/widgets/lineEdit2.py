@@ -47,8 +47,8 @@ class FunkyLineEdit(QtGui.QLineEdit):
 			raise TypeError('delay must be a number')
 
 		self._signalProxy_textEdited = \
-	        SignalProxy(self.textChanged, delay=delay,
-		                slot=self.onTextEditedDelayed)
+	        SignalProxy(self, signal=self.textChanged,
+		                delay=delay, slot=self.onTextEditedDelayed)
 
 	def setMinimumEmitLength(self, value):
 		self._minimumEmitLength = value

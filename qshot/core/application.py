@@ -421,7 +421,7 @@ class Application(object):
 		return self.api.find(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
-		"""Find just one thing. Shortcut to ``self.api.set_value()`"""
+		"""Find just one thing. Shortcut to ``self.api.find_one()`"""
 		return self.api.find_one(*args, **kwargs)
 
 	def validate(self, *args, **kwargs):

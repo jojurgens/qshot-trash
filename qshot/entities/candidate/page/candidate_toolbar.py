@@ -9,7 +9,7 @@ import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.helpers as h
-from qshot.gui.pages.filterwidgets import Bobby
+from qshot.qt.widgets.checkBoxCombo2015 import Bobby
 from qshot.api.cache import GigaCache
 _LOGNAME = get_logname(__file__)
 

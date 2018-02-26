@@ -1456,11 +1456,11 @@ class EntityPage(__PageDeprecated):
 		elif what == 'play':
 			self.cmd_play(**args)
 
-		elif (what in ('save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017')
+		elif (what in ('save'+'_multiple', 'save'+'multiple_sep2014', 'save'+'multiple_jan2017')
 		      and CONFIG.debugging.grid_save_refactor):
 			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
-		elif what=='save_multiple':
+		elif what=='save'+'multiple':
 			if self.page_type=='Shot':
 				import qshot.sm.gui.shotform_scratch as scratch
 				scratch.save_MULTI_SHITBANG(self, **args)
@@ -1474,7 +1474,7 @@ class EntityPage(__PageDeprecated):
 				                         value = args['value'],
 				                         caller = '_command_delegator>save_multiple')
 
-		elif what=='save_multiple_sep2014':
+		elif what=='save'+'multiple_sep2014':
 			self.GRID._onDataChanged(column = args['key'],
 			                         rows = [{'entity_type': x[0], 'id': x[1]}
 			                                 for x in args['entities']],
@@ -1482,7 +1482,7 @@ class EntityPage(__PageDeprecated):
 			                         highlight = args.get('highlight'),
 			                         caller = '_command_delegator>save_multiple_sep2014')
 
-		elif what=='save_multiple_jan2017':
+		elif what=='save'+'multiple_jan2017':
 			##if self.page_type=='Shot':
 			##	import qshot.sm.gui.shotform_scratch as scratch
 			##	scratch.save_MULTI_SHITBANG(self, **args)

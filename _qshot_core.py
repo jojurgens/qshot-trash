@@ -978,7 +978,7 @@ class ApiConnector(object):
 		"""Set value on given column on one or many rows"""
 		self._registry_set_value.append([entity_type, ids, key, value])
 		import qshot.api as api
-		return api.requests.set_value(entity_type, ids, key, value,
+		return api.requests.set_column_value(entity_type, ids, key, value,
 		                              _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
