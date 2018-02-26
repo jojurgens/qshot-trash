@@ -454,16 +454,23 @@ class QuerySet(object):
 		return sqh.format_query(self.query, pretty=pretty)
 
 	def query_all(self, secret_argument=''):
-		"""Execute all() on SqlAlchemy query instance. Only used by EntityList.records"""
+		"""Execute all() on SqlAlchemy query instance."""
+		# Only used by EntityList.records, but perhaps we want to support it and
+		# use it more? Easier to debug with this, since we handle errors in a way
+		# that is more useful in the error log.
 		if secret_argument!='skdjqw9u9eu9d':
-			raise qshot.FUCK_THIS_SHIT('query_all')
-		self._result = self.query.all()
-		return self._result
-
-##	def result(self):
-##		if not self._result:
-##			self._result = self.query_all()
-##		return self._result
+			raise qshot.DebugError('query_all')
+		try:
+			tm = time.time()
+			self._result = self.query.all()
+			self.time = time.time()-tm
+			return self._result
+		except Exception as err:
+			# Oops, query failed for some reason. Put it into a string, so that we can
+			# see it in the error log, then reraise the exception
+			import sys
+			__RAW_QUERYSTR = self.format_query()
+			raise type(err), err, sys.exc_info()[2]
 
 	def extract(self):
 		raise RuntimeError('')
