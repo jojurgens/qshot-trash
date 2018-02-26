@@ -21,7 +21,7 @@ except ImportError:
     raw_input('Please install Pandas and Numpy for Python')
     sys.exit(1)
 
-if os.getenv('USERNAME')=='jo':
+if os.getenv('USER', os.getenv('USERNAME'))=='jo':
     CSV = r"C:\Users\jo\Downloads\job-application-2018-02-23.csv"
 else:
     CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')

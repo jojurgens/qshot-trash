@@ -87,7 +87,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		super(Page, self).subTabBuilt2018(tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
-		tabWidget.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+		tabWidget.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
 
 
 

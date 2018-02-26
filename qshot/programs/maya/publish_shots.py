@@ -850,7 +850,7 @@ def mayaPublish():
 	if publish.published:
 		cachefile = publish.cachefile
 		seqName = publish.seqName
-		if os.getenv('USERNAME') in ('jo', 'joju'):
+		if os.getenv('USER', os.getenv('USERNAME')) in ('jo', 'joju'):
 			cutlist = _maya_cache_to_cutlist(cachefile)
 			Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
 		else:

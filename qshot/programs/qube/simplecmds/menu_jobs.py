@@ -1302,7 +1302,7 @@ def qshotCommand(operation, status, jobids):
 
     ##try:
     ##    if not any(['qshot' in p for p in sys.path]):
-    ##        if os.getenv('USERNAME'):
+    ##        if os.getenv('USER', os.getenv('USERNAME')):
     ##            sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
     ##        else:
     ##            sys.path.append(r'c:\qvisten_pipeline\qshot-dev')

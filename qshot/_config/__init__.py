@@ -126,7 +126,7 @@ tag_separator = '#'
 # ------------------------------------------------------------------------------
 
 QSDEV = 'qshot-dev' in __file__
-JODEV = os.getenv('username').lower()=='jo'
+JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
 
 
 # more debug and beta settings

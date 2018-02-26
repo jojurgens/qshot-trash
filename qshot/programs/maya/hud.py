@@ -14,7 +14,7 @@ else:
 import commands as qcm
 reload(qcm)
 
-USERNAME = os.getenv('USER',os.getenv('USERNAME'))
+USERNAME = os.getenv('USER',os.getenv('USER', os.getenv('USERNAME')))
 MACHINENAME = socket.gethostname()
 
 class Huds(object):

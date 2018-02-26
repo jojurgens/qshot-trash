@@ -1,6 +1,6 @@
 import os, sys
 
-USERNAME = os.getenv('USER',os.getenv('USERNAME'))
+USERNAME = os.getenv('USER',os.getenv('USER', os.getenv('USERNAME')))
 DEV = USERNAME == 'jo'
 LOG_LEVEL = 666
 

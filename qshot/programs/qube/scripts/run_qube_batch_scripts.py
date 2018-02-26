@@ -7,7 +7,7 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 #print ' '.join(sys.argv)
-print "User: '%s'\n%s\n" % (os.getenv('USERNAME'), datetime.datetime.now().strftime('%A %d %b, %H:%M:%S'))
+print "User: '%s'\n%s\n" % (os.getenv('USER', os.getenv('USERNAME')), datetime.datetime.now().strftime('%A %d %b, %H:%M:%S'))
 print 'sys.path: %s\n' % ','.join(sys.path)
 # ------------------------------------------------------------------------------
 

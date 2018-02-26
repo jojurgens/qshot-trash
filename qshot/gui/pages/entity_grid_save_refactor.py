@@ -6,6 +6,7 @@ everything down to ONE method.
 
 Set qshot.config.debug2.grid_save_refactor to True to enable this.
 """
+from  qshot import constants as C
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridInject
@@ -94,7 +95,6 @@ def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, he
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
 	self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
-
 	self.appx.window.setCursor(Qt.ArrowCursor)
 
 

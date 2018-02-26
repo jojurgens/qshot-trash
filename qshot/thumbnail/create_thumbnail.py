@@ -42,7 +42,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            save_to_database=True,
            caller = ''):
 
-
 	_LOG('%s, %s, %s' % (entity_type, entity_id, source))
 	"""
 	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
