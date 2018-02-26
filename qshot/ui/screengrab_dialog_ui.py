@@ -105,7 +105,7 @@ class Ui_Dialog(object):
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Grabber", None))
-		self.label.setText(_translate("Dialog", "Press Control+Enter or click image for new screengrab", None))
+		self.label.setText(_translate("Dialog", "Click image for new screengrab", None))
 		self.aspect_help.setText(_translate("Dialog", "To constrain the aspect ratio, hold down the\n"
 "Control key BEFORE starting to drag", None))
 		self.aspect_label.setText(_translate("Dialog", "Aspect Ratio:", None))

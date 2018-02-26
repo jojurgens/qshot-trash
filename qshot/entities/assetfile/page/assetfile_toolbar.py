@@ -1,20 +1,26 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
+import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.widgets.statusCombo as cbCombo
 import qshot.gui.widgets.combos as combos
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.toolbar3 as tb3
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-
+_BUTTON_CSS = """
+    QPushButton {border: 1px solid rgb(54,54,54);
+                 border-radius: 6px;
+                 background-color: rgb(77,77,77);}
+     QPushButton:hover {background-color: rgb(99,99,99);}
+     QPushButton:pressed {background-color: rgb(99,99,99));}"""
 
 class ToolBar(tb3.ToolBar):
 	page_type = qshot.constants.GALLERY
@@ -28,50 +34,28 @@ class ToolBar(tb3.ToolBar):
 		self.__debug('')
 
 		if self.config_page['is_subtab']:
-			self.screenGrab = QtGui.QPushButton(self)
-			self.screenGrab.setMinimumSize(QtCore.QSize(100, 25))
-			self.screenGrab.setMaximumSize(QtCore.QSize(100, 16777215))
-			self.screenGrab.setFocusPolicy(QtCore.Qt.NoFocus)
-			self.screenGrab.setText('ScreenGrab')
-			self.screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
-			self.screenGrab.setStyleSheet(("QPushButton {\n"
-"     border: 1px solid rgb(54,54,54);\n"
-"     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+			b1 = qtw2.PushButton(self, 'Grab',
+			                    fixedSize = (70, 25),
+			                    icon = qicons.film.camera_negative.QIcon,
+			                    styleSheet = _BUTTON_CSS,
+			                    toolTip = 'Create Gallery item from screengrab',
+			                    clicked = lambda x: self.signal_command.emit(
+			                                             'thumbnail_screengrab', {}),
+			                    focusPolicy = QtCore.Qt.NoFocus)
+			self.screenGrabButton = b1
 
+			b2 = qtw2.PushButton(self, 'Paste',
+			                     fixedSize = (70, 25),
+			                     icon = ima.icon2('fa.paste'),
+			                     styleSheet = _BUTTON_CSS,
+			                     toolTip = 'Paste Gallery item',
+			                     clicked = lambda x: self.signal_command.emit(
+			                                              'pasteImage', {}),
+			                     focusPolicy = QtCore.Qt.NoFocus)
+			self.pasteButton = b2
 
-
-##		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
-##		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
-##		            icon = qicons2.shotgun.tank_camera.getQIcon(),
-##		            tip = 'Create Gallery item from screengrab')
-
-			self.screenGrab.setToolTip('Create Gallery item from screengrab')
-			self.screenGrab.clicked.connect(lambda *x:
-				self.signal_command.emit('gallery_screengrab', {}))
-
-			self.mainLayout.addWidget(self.screenGrab)
+			self.mainLayout.addWidget(self.screenGrabButton)
+			self.mainLayout.addWidget(self.pasteButton)
 			self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self._add_entity_type_combo()
@@ -86,13 +70,6 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		#self.mainLayout.addWidget(self.show_latest_version)
 
-
-##		if not self.config_page['is_subtab']:
-##			for widget in (self.sequence_label, self.sequence_combo,
-##			               self.shot_label, self.shot_combo):
-##				self.mainLayout.addWidget(widget)
-
-		#if not self.config_page['is_subtab']:
 		self.mainLayout.addWidget(self.seqShotFrame)
 
 		self.mainLayout.addWidget(QtGui.QLabel('   '))

@@ -1,5 +1,13 @@
+import os
 import qconfig.environment as _env
+
+PILLOW = False #os.getenv('USERNAME', 'jo')
 IMAGEMAGICK = _env.getenv('IMAGEMAGICK_LOCAL', _env.getenv('IMAGEMAGICK', True), True, 'warn')
+
+IMAGEMAGICK_FILETYPES = ['dng','exr']
+"""Filetypes that Pillow can't handle"""
+
+PRINT = False
 
 FILEICONS_HACK = {'edl': {'thumbnail_sizes': [(256, 256)],
                               'thumbnail_origin': "S:/pipeline/qshot_storage2/misc/filetypes/edl.png",

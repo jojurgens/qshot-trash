@@ -3,6 +3,7 @@ from qshot.qgrid2.columns import Column
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers import register_logger
 import qshot.gui.tagEditor2 as tagEditor2
+from qshot.gui.columns.misc_columns import InterestDelegate
 from qshot.api.cache import GigaCache
 import qshot.entities.candidate
 _LOGNAME = 'qshot.entities.user.page.user_columns'
@@ -25,6 +26,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 		    ('interest',          '',                 'str',  True,   {'multiEdit':True,
 		                                                               'cellContextMenu': ContextMenu,
 		                                                               'cellContextMenu_args': {'values': qshot.entities.candidate.LEVEL_OF_INTEREST},
+		                                                               'showMenuOnDoubleClick': True,
+		                                                               'cellDelegateClass': InterestDelegate}),
+		    ('position',          '',                 'str',  True,   {'multiEdit':True,
+		                                                               'cellContextMenu': ContextMenu,
+		                                                               'cellContextMenu_args': {'gigacache_refresh': True},
 		                                                               'showMenuOnDoubleClick': True}),
 			('id',                'Database id',      'int',  False,  {'hidden': True, }),
 		    ('code',              '',                 'str',  True,   {'hidden': True, 'multiEdit':False}),

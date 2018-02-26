@@ -111,12 +111,12 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	source = Path(source)
 	# bug: shame.thumbnail_path_2015 fails if save_to_database=False and entity_id not given
 	ext = source.ext[1:].lower()
-	# temp shit hack for none-image file types.
-	# todo: merge this w gallery._get_thumbnail_source()
+
+	# Temp  hack for none-image file types.
+	# FixMe: merge this w gallery._get_thumbnail_source()
 	texttypes = ('calc pdf doc xls csv odf txt rtf ma mb edl').split(' ')
 	if ext in thumb_config.FILEICONS_HACK:
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
-	# /2.6.6 gfs
 
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	if not target:
@@ -144,7 +144,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 	if not source.lower().endswith('.psd'):
 		if not sizes['source_width']:
-			sizes['source_width'], sizes['source_height'] = __get_dimensions(source)
+			sizes['source_width'], sizes['source_height'] = _get_dimensions(source)
 	else:
 		if fit!= 'square':
 			PRINT('Dont know width/height')
@@ -163,11 +163,14 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if format: # 'bah.{0}'.format('jpg')
 		target    = target.format(format)
 	else:
-		if fit=='square' and sizes['source_width'] != sizes['source_height']:
-			# use png for square thumbs that arent't 1:1; they will need transparency
-			target    = target.format('png')
+		if thumb_config.PILLOW:
+			target = target.format('png') # transparency bugs - deal w later
 		else:
-			target    = target.format('jpg')
+			if fit=='square' and sizes['source_width'] != sizes['source_height']:
+				# use png for square thumbs that arent't 1:1; they will need transparency
+				target    = target.format('png')
+			else:
+				target    = target.format('jpg')
 
 
 	# refactoring fitting
@@ -190,7 +193,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		return
 
 
-	size = __get_dimensions(convert) # silly man
+	size = _get_dimensions(convert) # silly man
 	source = Path(source)
 
 
@@ -250,23 +253,11 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		         (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
 		         (ENTITY.ID, 'path_thumbnail', source))
 
-
-##		self.GRID.inject2([[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
-####		# hacky: inject directly if this in dropped into grid; emit signal if
-####		# this is dropped on thumbnail box in details pane
-####		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
-####			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-####			(ENTITY.ID, 'path_thumbnail', source)])
-##	self._sig_detailpage_save_updates.emit([
-##		    (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-##		    (ENTITY.ID, 'path_thumbnail', source)])
-
-
 	import pprint
 	PRINT(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
-# 2.6.6 gfs
+
 def apply_file_icon(entity_type, entity, entity_id, ext):
 	if entity:
 		entity = api.resolve_entity(entity_type, entity)
@@ -276,12 +267,10 @@ def apply_file_icon(entity_type, entity, entity_id, ext):
 	entity.session.commit()
 	return thumb_config.FILEICONS_HACK[ext]
 
+
 def _extract_movie_frame(source):
 	import qshot.lib.video as video
-	#movie_info = video.MediaInfo(source)
 	import tempfile
-	#tempdir =
-	#tempfile = Path().tempfile(
 	frame = video.create_video_thumbnail(source, tempfile.gettempdir(),
 	                                     source.stem+'.png')
 	if not frame:
@@ -295,7 +284,7 @@ def convert_image(source, target, fit='16:9',
                   fill=None, crop=False, rotate=0,
                   errors='strict'):
 	_LOG('%s, %s, %s' % (source, target, fit)) # format_string
-	PRINT('convert_image(**%s)' % locals())
+	PRINT('\nconvert_image(**%s)' % locals())
 
 	if Path(target).exists():
 		Path(target).remove()
@@ -305,8 +294,6 @@ def convert_image(source, target, fit='16:9',
 	if not target_width and not target_height:
 		target_width = target_height = 320
 
-
-
 	x = {
 	    'w': target_width,
 	    'h': target_height,
@@ -314,6 +301,9 @@ def convert_image(source, target, fit='16:9',
 	}
 	if rotate:
 		x['rotate'] = '-rotate %i' % rotate
+
+	PIL_HACK = thumb_config.PILLOW and any([x in target for x in ('Asset','Note','User')])
+	PIL_SQUARE = 'Note' not in target
 
 	if 1:
 		flagstring = ''
@@ -329,6 +319,7 @@ def convert_image(source, target, fit='16:9',
 			else:
 				flagstring = ' -thumbnail x320'
 			image.convert(source, target, define='jpeg:size=720x720',
+			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring=flagstring, overwrite=True, prnt=False)
 			return target
 
@@ -341,6 +332,7 @@ def convert_image(source, target, fit='16:9',
 						          '-crop 320x320+0+0 {rotate} ').format(**x)
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
+					              pil=PIL_HACK, pil_square=PIL_SQUARE,
 						          flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
@@ -358,29 +350,12 @@ def convert_image(source, target, fit='16:9',
 				              '-gravity center -compose over -composite ')\
 			        .format(**x)
 
-			#if rotate:
-			#	flagstring += ' -rotate %i' % rotate
-			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+##			if rotate:
+##				flagstring += ' -rotate %i' % rotate
+			image.convert(source, target, define = 'jpeg:size=720x720',
+			              pil=PIL_HACK, pil_square=PIL_SQUARE,
+			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
-##
-##		elif fit in ('height', 'none','',None,'longest'):
-##			# resize directly, fit longest within width/height
-##			if source_width > source_height:
-##				scale_factor = float(target_width) / float(source_width)
-##				x['h'] = int(target_height * scale_factor)
-##			else:
-##				scale_factor = float(target_height) / float(source_height)
-##				x['w'] = int(target_height / scale_factor)
-##
-##			#prinxt 'source:  %ix%i - target: %ix%i - %s' % (source_width,source_height, x['w'],x['h'], scale_factor)
-##			flagstring = ' -thumbnail {w}x{h} '.format(**x)
-##			#prinxt flagstring
-####			else:
-####				flagstring = ' -thumbnail {w}x{h} -extent {w}x{h} '.format(**x)
-##
-##			image.convert(source, target, prnt=True,
-##		                  flagstring = flagstring, overwrite = True, errors=errors)
-##			#define = 'jpeg:size=720x720',
 
 		else:
 			args = {}
@@ -420,6 +395,9 @@ def convert_image(source, target, fit='16:9',
 				              ' -extent {extent}').format(**args)
 
 			image.convert(source, target,
+			              pil=PIL_HACK,
+			              pil_square=PIL_SQUARE,
+			              pil_force_fit = fit,
 		                  #define = 'jpeg:size=640x480',
 		                  flagstring = FLAGSTRING,
 		                  #thumbnail = '320x', -extent {extent}
@@ -430,61 +408,22 @@ def convert_image(source, target, fit='16:9',
 			return target
 
 
-"""
-FUCK THIS
-		else: # square asset
-			if source_width==source_height:
-				size = '{width}x{height}'
-				extent = '{width}x{height}'
-			elif source_width < source_height:
-				size = '{width}x'
-				extent = '{width}^x{height}'
-			else:
-				size = 'x{height}'
-				extent = '{width}^x{height}'
-			size = size.format(width=target_width, height=target_height)
-			extent = extent.format(width=target_width, height=target_height)
-
-			FLAGSTRING ='''
--thumbnail {size} -gravity center -background transparent -extent {extent} '''[1:]
-			FLAGSTRING ='''
--thumbnail {size} -gravity center -background transparent'''[1:]
-			FLAGSTRING ='''
--resize 320x -gravity center'''[1:]
-			FLAGSTRING = FLAGSTRING.format(**locals())
-
-			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '300x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
-			              mogrify=False)
-		return target
-##	except Exception as err:
-##		prinxt err
-##		# dont do gui stuff here, silly. move to caller
-##		QtGui.QMessageBox.information(widget, 'Error',
-##		                              ('Could not convert image.\n'
-##		                               'Try saving it as png from Photoshop first.'),
-##		                              QtGui.QMessageBox.Ok)
-		return False
-"""
-
-
-def __get_dimensions(imagepath):
+def _get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
+	if thumb_config.PILLOW:
+		try:
+			from PIL import Image
+			tm = time.time()
+			im = Image.open(imagepath)
+			return im.size
+		except:
+			pass
 	try:
 		info = image.identify(imagepath)
+		return info['width'], info['height']
 	except:
 		return 0, 0
-	return info['width'], info['height']
-##	pixmap = QtGui.QPixmap(imagepath)
-##	width = pixmap.width()
-##	height = pixmap.height()
-##	return width, height
 
 
 def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=None):
@@ -516,93 +455,6 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 	return source_backup
 
 
-
-##def version_thumbnails():
-##	import qshot.sql.model as m
-##	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
-##	                          m.Version.path_root.like('%hydro%'))
-##	for v in VERSIONS:
-##		source = v.pathXX() % (v.source_in + 24)
-##		if Path(source).exists():
-##			try:
-##				create(None, 'Version', v.id, source, ENTITY=v)
-##			except Exception as err:
-##				print 'ERROR', err
-##		else:
-##			source = v.pathXX() % (v.source_in)
-##			try:
-##				create(None, 'Version', v.id, source, ENTITY=v)
-##			except Exception as err:
-##				print 'ERROR', err
-######		try:
-######			str(f)
-######			stem = f.stem
-######		except:
-######			#ff = f.decode('utf8')
-######			f = f.encode(sys.getfilesystemencoding())
-######			stem = f.split('/')[-1]
-######			stem = '.'.join(stem.split('.')[:-1])
-######
-####		try:
-####			str(f)
-####			stem = f.stem
-####		except:
-####			stem = bytearray(f.stem, sys.getfilesystemencoding())
-####			f = bytearray(f, sys.getfilesystemencoding())
-####			#stem = f.split('/')[-1]
-####			#stem = '.'.join(stem.split('.')[:-1])
-####			#tempname = f.stem.encode('ascii', errors='@')
-####
-####				Path.write_bytes
-####		width, height = __get_dimensions(f)
-####		import subprocess
-####		target = 'C:/Users/joju/Desktop/psd/'+stem+'.png'
-####		command = (bytearray('convert ') + f + \
-####		           bytearray(' -thumbnail 300x300 -gravity center -background transparent -extent 300x300  ') + \
-####		           target)
-####		subprocess.Popen(u'convert %s -thumbnail 300x300 -gravity center -background transparent -extent 300x300   %s'\
-####		                 % (f, target))
-
-
-##def convert_photoshop(source, target, target_width=320, target_height=200, fit='square', fill=True):
-##	source, target = map(Path, (source, target))
-##	tempdir = Path().tempdir()
-##	temptarget = tempdir / target.name
-##	#source = source.copy_to(tempdi
-##	convert_image(None, f, temptarget,
-##	                  fit='square', fill=True,
-##	                  target_width=target_width, target_height=target_height,
-##	                  )
-##	result_files = tempdir.files('*'+target.ext)
-##	result_files = sorted(result_files)
-##	if len(result_files)>1:
-##		target = target.parent /  target.stem+'_LAYER0' +target.ext
-##	result_files[0].copy(target, overwrite=True)
-
-"""
-def create(self, entity_type, id, source, fit='width', widget=None,
-			   target_width=320, target_height=320,
-			   ENTITY=None, fancy_return=False, format=''):
-
-"""
-def __fix_photoshop_thumbnails():
-	from qshot.sql.model import Assetfile
-	entities = Assetfile.find(Assetfile.path.like('%.psd'))
-	for ent in entities:
-		if not ent['path']:
-			continue
-		create(self = None,
-		       entity_type = qshot.constants.GALLERY,
-		       id = ent['id'],
-		       source = ent['path'],
-		       fit = 'square',
-		       target_width = 320,
-		       target_height = 320,
-		       format = 'png',
-		       ENTITY=ent)
-
-
-
 def _fix_none_ascii_names(source, error_callback):
 	try:
 		str(source)
@@ -616,44 +468,6 @@ def _fix_none_ascii_names(source, error_callback):
 			PRINT(message)
 			raise err
 	return True
-
-
-##if __name__=='__main__':
-##	temp_create_thumbnail('Asset','test_project2','thing_01',
-##	                      r"C:\Users\joju\OneDrive\Pictures\shoot-head-suicide-an-hero.png")
-
-
-# elias thumbnails
-##if __name__=='__main__':
-##	files = {}
-##	for f in Path(r'C:\qvisten_pipeline\elias\01_season01').files('*.png'):
-##		stem = f.split(';')[-2]
-##		if not f.endswith('.ma.png') and not f.endswith('.mb.png'):
-##			print f
-##		files.setdefault(stem, [])
-##		files[stem].append(f)
-##
-##	import qshot.sql.helpers as sqh
-##	assets = sqh.execute("SELECT id, code, path_root FROM Asset WHERE projectname='elias'")
-##	for ass in assets:
-##		if ass['code'] in files:
-##			for f in files[ass['code']]:
-##				target = Path(ass['path_root']+'/_'+f.split(';')[-1])
-##				if not target.exists():
-##					Path(f).copy(target)
-####		if ass['code'] in files:
-####			prevs = dict((f.split('.')[-3].split('_')[-1], f)
-####			             for f in files[ass['code']])
-####			if 'HI' in prevs:
-####				img = prevs['HI']
-####			elif 'LO' in prevs:
-####				img = prevs['LO']
-####			elif 'RN' in prevs:
-####				img = prevs['RN']
-####			else:
-####				img = prevs.values()[0]
-####			print ass['code']
-####			create('Asset','elias',ass['id'], img)
 
 if __name__ == '__main__':
 	print sorted([x for x in globals().copy()\

@@ -13,13 +13,23 @@ conda install -y -c conda-forge google-api-python-client
 # https://www.qvistenanimation.no/wp-content/uploads/gravity_forms/
 
 
-import sys
-import pandas as pd
-import numpy as np
-CSV = r"C:\Users\jo\Downloads\job-application-2018-02-16.csv"
+import os, sys, time
+try:
+    import pandas as pd
+    import numpy as np
+except ImportError:
+    raw_input('Please install Pandas and Numpy for Python')
+    sys.exit(1)
 
-sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
+if os.getenv('USERNAME')=='jo':
+    CSV = r"C:\Users\jo\Downloads\job-application-2018-02-23.csv"
+else:
+    CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
+CSV = CSV.replace('"','')
+
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-2.7')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
+
 
 def get_csv_data(filepath=CSV, remove_duplicates=True):
     df = pd.read_csv(filepath, encoding = 'utf8')
@@ -147,7 +157,9 @@ def main(dry_run=False):
 
 
     csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
-    new = []
+
+    print '-'*100
+    exists,new = [], []
     for c in csvdata:
         ##for col in Candidate.columns():
         ##    if col not in c:
@@ -158,36 +170,42 @@ def main(dry_run=False):
         #if c['years_experience'] in ('',None):
         #    c['years_experience'] = -1
         if c['code'] in candidates:
-            print 'EXISTS', c['code']
+            #print 'EXISTS', c['code']
+            exists.append(c)
             continue#print 'EXISTS', c['code']
-        ##else:
-        print 'NEW',c['code']
-        c['email'] =  c['email'].lower()
-        c['nationality'] =  c['nationality'].capitalize()
-        ##print c['nationality'], c['work_permit_eu'],c['work_permit_nor']
-        if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil','Canad','Egypt','Iran','Russia')]):
-            c['category'] = 'Outside Europe'
-
-        cand = Candidate(**c)
-        if cand.tagstr:
-            cand.tagstr+='#February2018'
         else:
-            cand.tagstr+='February2018'
-        if not dry_run:
-            cand.add_to_session()
-        new.append(cand)
+            print 'ADD CANDIDATE: ',c['code']
+
+            c['email'] =  c['email'].lower()
+            c['nationality'] =  c['nationality'].capitalize()
+
+            if any([x in c['nationality'] for x in ('India','Armenia','Bosnia','Brazil',
+                                                    'Canad','Egypt','Iran','Russia')]):
+                c['category'] = 'Outside Europe'
+
+            cand = Candidate(**c)
+            if not dry_run:
+                cand.add_to_session()
+            new.append(cand)
+
+    print '-'*100
+    if exists:
+        print 'Skipping %i previously imported candidates' % len(exists)
 
     if new:
+        print 'Importing %i candidates' % len(new)
         if not dry_run:
+            raw_input('Press any key to save changes')
             Candidate.commit()
         print 'Saved %i new candidates' % len(new)
     else:
         print 'No new candidates'
-
+    time.sleep(1)
 
 
 if __name__=='__main__':
     main()
+
 
 
 

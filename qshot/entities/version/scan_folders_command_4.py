@@ -23,6 +23,18 @@ DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
 
+# Qube env vars:
+#   QBJOBID....................... 207228
+#   QBPGRPID...................... 207228
+#   QBSUBID....................... 0
+#   QB_ALLOCATIONS................ host.processors=1
+#   QB_DIR........................ C:\Program Files\pfx\qube\
+#   QB_DOMAIN..................... qube
+#   QB_JOBSLOTS................... 1
+#   QB_SUPERVISOR................. qb.qvisten.no
+##for k in sorted(os.environ.keys()):
+##	print k.ljust(30,'.'),os.environ[k]
+
 def PRINT(text):
 	print text
 	sys.stdout.flush()
@@ -178,6 +190,10 @@ if __name__=='__main__':
 	shotnames = shots.replace(' ','').split(',')
 	if shotnames == ['']:
 		shotnames = []
+
+	# Hackfix for bug in Qube qshot jobs 2018-02
+	if projects==['kutoppen'] and steps==['render'] and len(shotnames)==1:
+		steps = ['render','preview']
 
 	if metadata and len(shotnames)>1:
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'

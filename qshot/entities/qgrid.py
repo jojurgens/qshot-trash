@@ -217,11 +217,10 @@ StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
 # ==============================================================================
 
 class IntCell(qgrid_data.Cell):
+	"""Format 123456789 as '123,456,789', etc"""
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
-		#import locale
-		#locale.setlocale(locale.LC_ALL, 'en_US')
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		if self.value is None:

@@ -4,9 +4,10 @@ if 1:
 	def entityPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		if not dropped:
-			print 'EntityPage received drop, but it was empty'
+			print('EntityPage received drop, but it was empty')
 			return
-		print 'EntityPage received drop:',dropped
+		if not isinstance(dropped, (list, tuple)):
+			dropped = [dropped]
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
@@ -30,7 +31,6 @@ if 1:
 			"""
 			return
 
-		#self.__log.debug('')
 		if hasattr(cell, '_rowSourceData'):
 			sourcedata = cell._rowSourceData
 		else:
@@ -72,7 +72,7 @@ if 1:
 				except Exception as err:
 					self.show_error(err.message)
 					return
-				# show message
+
 				warnings.warn('self.widget.signal_show_info_popup')
 ##				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 ##				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
@@ -83,12 +83,10 @@ if 1:
 				self.show_error('Images only, thank you')
 				return
 
-		# all types support thumbnail, yes?
-		if self.page_type in ('Asset','User','AssetFile'):
-			w,h, fit = 320, 320, 'square'
+		if self.page_type in ('Asset', 'User', 'AssetFile'):
+			w,h, fit = 320, 320, 'square' # Get this from config
 		else:
 			w,h, fit = 320, 180, '16:9'
-
 
 		import qshot.thumbnail_party as thumbnail_party
 		thumbnail_party.create_from_drop(projectname = self.projectname,

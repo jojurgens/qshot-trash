@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-
-import os, subprocess
+from __future__ import division
+import os, time, subprocess, math
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):
@@ -21,45 +21,12 @@ del(imp, startup)
 
 import os, time
 from qshot import Path
-
-
-'''
-   * Convert 1 **png** image (1920x1280) 100 times to a 1280x720 jpg:
-     * PIL: 43 seconds
-     * IMK: 23 seconds
-   * Convert 1 **jpg** image (1920x1280) 100 times to a 1280x720 jpg:
-      * PIL: 37 seconds
-	  * IMK: 19 seconds
-   * Convert 58 **jpg**  images (1280x720) to 720x405 jpg:
-     * PIL: 12 seconds
-     * IMK: 9.4 seconds
-	* Convert 58 **EXR** 16 bit images:
-	 * PIL: Sorry, can't do
-	 * IMK: 46 seconds
-'''
-##def exr2png(source, dest, scale=None):
-##	'''Converts an exr file to png, using djv.'''
-##	# We don't use ImageMagick for this, as it doesnt support exr on Windows.
-##	"""import os
-##	from qpath import Path
-##	from qlib.process import process2
-##	source = Path(r'P:\supersma\footage\q008.0_vinterVignet_2011\q008.0_s004.0_outro\output_render\v005\q008.0_s004.0_light-beauty.0156.exr')
-##	dest = source.replace('.exr', '.png').append_date(now=True)
-##	djv_convert = r'S:\pipeline\programfiles\video\djv-0.8.3-pre2_winxp-x86\bin\djv_convert.exe'
-##	cmd = (r'"%s" ' % source +\
-##		   r'"%s" ' % dest +\
-##		   '-pixel RGB U8')# -scale 0.5 -load openexr gamma 0.45 -save openexr compression rle
-##	print djv_convert + ' ' + cmd
-##	print process2(djv_convert + ' ' + cmd)"""
-##
-##def exr2jpg():
-##	pass
-"""
-
-OSError: identify.exe: Ignoring incorrect cHRM white(.31269,.32899) r(.63999,.33)g(.21,.71)b(.14999,.05999) when sRGB is also present `thumbnails/Assetfile/4615/thumbnail_320 ... (truncated)
-"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_conform.png"
-"""
-u'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/identify.exe "thumbnails/Assetfile/4617/thumbnail_320.png"'
+import qshot.thumbnail.config_thumbnail as thumb_config
+if thumb_config:
+	try:
+		from  PIL import Image, ImageEnhance
+	except:
+		pass # still debugging this, so doesnt matter
 
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
@@ -99,83 +66,9 @@ def identify(img, errors='strict'):
 	return data
 
 
-def immagick_convert(func):
-	'''Decorator for converting images to temporary png file.
-
-	This uses ImageMagick to convert formats that PIL has trouble with - such as
-	tif, dpx and exr before they're processed by PIL. The temporary file is
-	removed after use.
-
-	TODO: Should we keep the png. Maybe in a specific folder thats cleaned up
-	every now and then.
-
-	TODO: This is pointless in a lot of cases. We should just use ImageMagick
-	altogether for resize and conevrt, rather than FIRST ImageMagick, THEN
-	pil.
-
-	TODO: Pipe
-	'''
-
-	def temp_convert(source, dest=None):
-		if dest is None:
-			import tempfile
-			tmpdir = tempfile._get_default_tempdir()
-			dest = Path(tmpdir, source.stem+'.png')
-
-		from qlib.process import process
-		convert = process([IMAGEMAGICK+'convert', source, dest])
-		#import subprocess
-		#convert = subprocess.check_call([IMAGEMAGICK, source, f])
-		return dest
-
-
-	def wrapper(*args, **kw):
-		args = list(args)
-		args[:2] = Path(args[0]), Path(args[1])
-
-		try:
-			# just try it with PIL first
-			res = func(*args, **kw)
-		except:
-			# Didnt work; convert using imagemagick
-			args[0] = temp_convert(args[0])
-
-			# Now do the PIL stuff, using the temp file
-			res = func(*args, **kw)
-
-			# remove immagick temp file
-			args[0].remove()
-
-		return res
-	return wrapper
-
-@immagick_convert
-def pil_resize(source, dest, width, load=False):
-	'''Resize an image to given width and a height proportional to the new width.'''
-
-	# Determines what percentage width is of the original width (img.size[0]), then
-	# multiplies the original height (img.size[1]) by that percentage.
-
-	# http://stackoverflow.com/questions/273946/how-do-i-resize-an-image-using-pil-and-maintain-its-aspect-ratio
-	source, dest = Path(source), Path(dest)
-
-	img = Image.open(source)
-	if img.size[0] <= width:
-		img.save(dest)
-		return
-	wpercent = (width/float(img.size[0]))
-	hsize = int((float(img.size[1])*float(wpercent)))
-	img = img.resize((width,hsize), Image.ANTIALIAS)
-	img.save(dest)
-
-	if load and os.name=='nt':
-		os.startfile(dest)
-	return img
-
-
-
-def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, overwrite=False,
-            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, **flags):
+def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
+            overwrite=False, overwrite_older=True, errors='strict', mogrify=False,
+            all_layers=False, pil=False, pil_square=False, pil_force_fit=None, **flags):
 	'''
 	ImageMagick front end
 
@@ -190,7 +83,10 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	at least on Linux.
 
 	'''
-	# todo: How to handle overwrite/existing file?
+	# TODO: Was getting random crashes at dome point when converting with subprocess
+	# TODO: How to handle overwrite/existing file?
+	# FIXME: Convers everything when source is an animated gif. Should just convert one flattened frame
+	# FIXME: This overlaps with qshot.thumbnail.convert.imagemagick_convert()
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
@@ -223,21 +119,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 		elif overwrite_older and not dest.older(source):
 			return None
 
-	#tm = time.time()
 	dest.parent.mkdir()
-
-##	# getting random crashes on windows when converting with subprocess,
-##	# so use os.startfile(bat) for the time being
-
-##	prinxt cmd
-##	bat = Path().tempfile(prefix='qshot_thumbnails_', suffix='.bat').write(cmd)
-##	go = os.startfile(bat)
-##
-####	if go == 1:
-####		stdout, stderr = '', 'Unknown error'
-####	else:
-####		stdout, stderr = '', ''
-####	#process2(IMAGEMAGICK+'convert  %s %s %s' % (source, flagString, dest))
 
 	exe = 'convert'
 	psd_layer = ''
@@ -246,120 +128,125 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 
 	if mogrify:
 		exe = 'mogrify'
-	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
-	import subprocess
-	process = subprocess.Popen(cmd.strip(), shell=True,
-	                           stdin=subprocess.PIPE,
-	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT,
-	                           creationflags=0x08000000)
-	stdout, stderr = process.communicate()
 
-	if prnt:
-		print stdout
-	if stderr:
-		print stderr
-		if errors=='strict':
-			raise RuntimeError(stderr.strip())
-		else:
-			return RuntimeError(stderr.strip())
+	if pil:
+		print '='*100
+		size = (320, 320)
+		tm = time.time()
+
+##		#enhancer = ImageEnhance.Sharpness(im)
+##		#img2 = enhancer.enhance(1.7)
+##		im.save(dest)
+		# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
+		image = Image.open(source)
+		img_format = 'png'
+		img = image.copy()
+		img.thumbnail((size[0], size[1]), Image.LANCZOS)
+		background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+		img_position = (
+			int(math.ceil((size[0] - img.size[0]) / 2)),
+			int(math.ceil((size[1] - img.size[1]) / 2))
+		)
+		background.paste(img, img_position)#, mask=img)
+		background.format = img_format
+		background.save(dest)
+		print 'PIL {0:.3f}'.format(time.time()-tm)
+		print '='*100
+	else:
+		tm = time.time()
+		cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+		import subprocess
+		process = subprocess.Popen(cmd.strip(), shell=True,
+			                       stdin=subprocess.PIPE,
+			                       stdout=subprocess.PIPE,
+			                       stderr=subprocess.STDOUT,
+			                       creationflags=0x08000000)
+		stdout, stderr = process.communicate()
+		if '/Assetfile/' in dest:
+			print 'IMG {0:.3f}'.format(time.time()-tm)
+			print '='*100
+
+		if prnt:
+			print stdout
+		if stderr:
+			print stderr
+			if errors=='strict':
+				raise RuntimeError(stderr.strip())
+			else:
+				return RuntimeError(stderr.strip())
 
 	if prnt:
 		print ('convert %s %s %s' % (source, flagString, dest))
-
 	return dest
 
-##http://www.imagemagick.org/discourse-server/viewtopic.php?f=22&t=18514
-##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
-##TM = time.time()
-##for f in sourcedir.listdir('*.png'):
-##	tm = time.time()
-##	convert(f, destdir/f.stem+'.png', prnt=False)
-##	prinxt 'png',sec2str(time.time()-tm)
-##pngtot = time.time()-TM
-##
-##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
-##TM = time.time()
-##for f in sourcedir.listdir('*.png'):
-##	tm = time.time()
-##	convert(f, destdir/f.stem+'.jpg', prnt=False)
-##	prinxt 'jpg',sec2str(time.time()-tm)
-##jpgtot = time.time()-TM
-##
-##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
-##TM = time.time()
-##for f in sourcedir.listdir('*.png'):
-##	tm = time.time()
-##	convert(f, destdir/f.stem+'.tif', c='lzw', prnt=False)
-##	prinxt 'tif',sec2str(time.time()-tm)
-##tiftot = time.time()-TM
-##
-##prinxt 'png', pngtot
-##prinxt 'jpg', jpgtot
-##prinxt 'tif', tiftot
-##
-####TM = time.time()
-####for f in sourcedir.listdir('*.png'):
-####	tm = time.time()
-####	convert(f, destdir/f.stem+'.tga', prnt=False)
-####	prinxt 'tga',sec2str(time.time()-tm)
-####prinxt 'png', pngtot
-####prinxt 'tga',time.time()-TM
+# -----------------------------------------------------------------------------
+# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
+
+def resize_contain(image, size):
+	"""
+	Resize image according to size.
+	image:      a Pillow image instance
+	size:       a list of two integers [width, height]
+	"""
+	img_format = image.format
+	img = image.copy()
+	img.thumbnail((size[0], size[1]), Image.LANCZOS)
+	background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+	img_position = (
+        int(math.ceil((size[0] - img.size[0]) / 2)),
+        int(math.ceil((size[1] - img.size[1]) / 2))
+    )
+	try:
+		background.paste(img, img_position, mask=img)
+	except ValueError:
+		background.paste(img, img_position)
+
+	background.format = img_format
+	return background
+
+def resize_width(image, size):
+	"""
+	Resize image according to size.
+	image:      a Pillow image instance
+	size:       an integer or a list or tuple of two integers [width, height]
+	"""
+	try:
+		width = size[0]
+	except:
+		width = size
+	img_format = image.format
+	img = image.copy()
+	img_size = img.size
+	new_height = int(math.ceil((width / img_size[0]) * img_size[1]))
+	img.thumbnail((width, new_height), Image.LANCZOS)
+	img.format = img_format
+	return img
 
 
-def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
-	sourcedir, destdir = Path(sourcedir), Path(destdir)
-	source_files = sourcedir.listdir('*.jpg')
-	destdir.mkdir()
+def resize_height(image, size):
+	"""
+	Resize image according to size.
+	image:      a Pillow image instance
+	size:       an integer or a list or tuple of two integers [width, height]
+	"""
+	try:
+		height = size[1]
+	except:
+		height = size
+	img_format = image.format
+	img = image.copy()
+	img_size = img.size
+	new_width = int(math.ceil((height / img_size[1]) * img_size[0]))
+	img.thumbnail((new_width, height), Image.LANCZOS)
+	img.format = img_format
+	return img
 
-	converted = []
-	errors = []
-	result = {'result': [], 'messages_errors': [], 'messages_skipped': [],
-	          'messages_converted': [], 'converted': [], 'skipped':[], 'errors':[]}
+# Some old functions - not supported at this time, can be found in
+# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated-2018.py
+## def immagick_convert(func):
+##	'''Decorator for converting images to temporary png file.
 
-	TM = time.time()
-	for i, sourcefile in enumerate(source_files):
-		tm = time.time()
-		destfile = destdir / sourcefile.name
+##def pil_resize(source, dest, width, load=False):
+##	'''Resize an image to given width and a height proportional to the new width.'''
 
-		# Do ImageMagick conversion
-		convert_result = convert(sourcefile, destfile, resize=resize,
-		                         overwrite=True, errors='warn', **kwargs)
-
-
-		if isinstance(convert_result, Exception):
-			result['errors'].append((sourcefile, destfile))
-			result['messages_errors'].append(str(convert_result))
-			result['result'].append([sourcefile, destfile, result['messages_errors'][-1]])
-
-		elif convert_result:
-			result['converted'].append((sourcefile, destfile))
-			result['messages_converted'].append('converted %s of %s in %s: %s\n' \
-					  % (i+1, len(source_files), sec2str(time.time()-tm), convert_result))
-			result['result'].append([sourcefile, destfile, result['messages_converted'][-1]])
-
-			if prnt==2:
-				print result['messages_converted'][-1]
-
-		elif not convert_result:
-			result['skipped'].append((sourcefile, destfile))
-			result['messages_skipped'].append(str(convert_result))
-			result['result'].append([sourcefile, destfile, result['messages_skipped'][-1]])
-
-			if prnt==2:
-				print  'Skipped %s; destination is newer or same' % sourcefile.name
-
-	if result['errors']:
-		print '\nErrors have occurred. %s of %s files were not converted' \
-		      % (len(result['errors']), len(source_files))
-
-	result['summary'] = '\nConverted %s files in %s' \
-		      % (len(result['converted']), sec2str(time.time()-TM))
-	if prnt:
-		print result['summary']
-
-	return result
-
-if __name__=='__main__':
-	print identify(r"C:\Users\Public\Documents\Unity Projects\3-5_AngryBots\Assets\Scenes\Escape\LightmapFar-0.exr")
-
+##def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):

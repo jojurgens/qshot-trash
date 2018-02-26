@@ -83,7 +83,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @9
 	_loadManagerClass = LoadManager
 	_config_overrides = {
 	    'pageConfig2017': {
-	        'has_right_sidebar': True,
+	        'has_right_sidebar': False,
 	        'side_tabs': [('FishFuck', {'class': PissPanel,
 	                                    'code': 'fishfuck',
 	                                    'name': 'FishFuck',

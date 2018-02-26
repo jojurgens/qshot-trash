@@ -96,6 +96,7 @@ DATABASE_SNAPSHOTS_WEEKLY = {
         [ 5, '2018-01-30', 'Tuesday', 'status_qshot4_2018-01-30'],
         [ 6, '2018-02-06', 'Tuesday', 'status_qshot4_2018-02-06'],
         [ 7, '2018-02-13', 'Tuesday', 'status_qshot4_2018-02-13'],
+        [ 8, '2018-02-20', 'Tuesday', 'status_qshot4_2018-02-20'],
     ]
 }
 

@@ -407,14 +407,6 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	filmstrip_montage('' 320, 180 ['img1.jpeg', 'img.jpeg'] 'outout_filmstrip_%i.jpg')
 
 	"""
-##	filmstrip_montage(None, 230, 180,
-##	                  [qshot.storage('xxx')+'/thumbnails/odd/Version/40252/q001.0_s001.0_thumbnail_320.jpg',
-##	                   qshot.storage('xxx')+'/thumbnails/odd/Version/40250/q001.0_s002.0_thumbnail_320.jpg',
-##	                   qshot.storage('xxx')+'/thumbnails/odd/Version/40248/q001.0_s003.0_thumbnail_320.jpg',
-##	                   qshot.storage('xxx')+'/thumbnails/odd/Version/40247/q001.0_s004.0_thumbnail_320.jpg',
-##	                   qshot.storage('xxx')+'/thumbnails/odd/Version/40251/q001.0_s001.5_thumbnail_320.jpg',
-##	                   qshot.storage('xxx')+'/thumbnails/odd/Version/40249/q001.0_s002.5_thumbnail_320.jpg'],
-##	                   qshot.storage('xxx')+'/thumbnails/odd/Sequence/2650/q001.0_filmstrip_320.jpg')
 	if not frames:
 		return
 	frames = frames[:]
@@ -581,10 +573,10 @@ def create_version_thumbnails(versions,
 		versions = m.Version.find(m.Version.id.in_(ids))
 	except:
 		versions = api.resolve('Version', versions)
-	shitamaboob = []
+	filmstrips = []
 	for v in versions:
-		shitamaboob.append(CreateThumbnailFilmstrip(v, lazy=False, **args))
-	return shitamaboob
+		filmstrips.append(CreateThumbnailFilmstrip(v, lazy=False, **args))
+	return filmstrips
 
 create = create_version_thumbnails
 

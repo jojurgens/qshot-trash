@@ -4,16 +4,18 @@ __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFr
            'ClosedNotesCheckBox', '_Splitter', '_NoteScrollArea _NoteWidget',
            '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
            '_widgetOrQGroup_GROUP', '_widgetOrQGroup_WIDGET']
-import os
+import os, time
 import warnings
 import datetime as dt
 
 import qshot
 import qshot.qt
+
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
@@ -72,7 +74,15 @@ class _Mixin_EditWidget(object):
 		super(AutoSizeTextEdit2, self).focusOutEvent(event)
 
 	def keyPressEvent(self, event):
-		text = self.toPlainText(ignorePlaceHolderText=False)
+		if hasattr(self, 'toPlainText'):
+			# This class can be inherited by AutoResizingTextEdit, QTextEdit and QLineEdit
+			try:
+				text = self.toPlainText(ignorePlaceHolderText=False)
+			except AttributeError:
+				text = self.toPlainText()
+		else:
+			text = self.text()
+
 		if text=='Add Reply':
 			self.setPlainText('')
 			self.setStyleSheet('')
@@ -80,8 +90,8 @@ class _Mixin_EditWidget(object):
 		if event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_V:
 				self._log.debug('Control+V')
-				image = QtGui.QApplication.clipboard().image()
-				if image.width() > 0:
+				mimedata = QtGui.QApplication.clipboard().mimeData()
+				if mimedata.hasImage() or mimedata.hasUrls():
 					self.pasteImage.emit()
 					event.ignore()
 					return
@@ -940,15 +950,19 @@ class CopyPasteMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(CopyPasteMenu, self).__init__(parent)
 		qth.makeAction(self, 'Copy Note',
-	                   lambda: parent.note_signal.emit('copy_note', {}))
+	                   lambda: parent.note_signal.emit('copy_note', {}),
+		               icon = ima.icon2('fa.copy'))
 		qth.makeAction(self, 'Paste as New Note',
-	                   lambda: parent.note_signal.emit('paste_note', {}))
+	                   lambda: parent.note_signal.emit('paste_note', {}),
+		               icon = ima.icon2('fa.paste'))
 		self.addSeparator()
 		qth.makeAction(self, 'Paste Image',
-	                   lambda: parent.note_signal.emit('paste_image_with_warning', {}))
+	                   lambda: parent.note_signal.emit('paste_image_with_warning', {}),
+		               icon = ima.icon2('fa.image'))
 		self.addSeparator()
 		qth.makeAction(self, 'Refresh App',
-	                   lambda: parent.note_signal.emit('restart_app', {}))
+	                   lambda: parent.note_signal.emit('restart_app', {}),
+		               icon = ima.icon2('fa.repeat'))
 
 
 import qshot.qt.tank.playback_label as plb

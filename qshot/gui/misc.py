@@ -168,19 +168,11 @@ class ConfigMenu(QtGui.QMenu):
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
-		def run_beta_script(what):
-			root = 'C:\\qvisten_pipeline\\qshot_beta\qshot\\'
-			pyfile = root + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
 
-		def run_alpha_script(what):
+		def run_qshot_script(what):
 			pyfile = qshot.ROOT + '\\' + what
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
-
-		def run_ipython():
-			raise qshot.DebugError(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\scripts\_START_JUPYTER.py")
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
@@ -225,10 +217,10 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_alpha_script('/apps/schedule/tripletex_import3.py'),
+		               lambda *x: run_qshot_script('/apps/schedule/tripletex_import3.py'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
-		               lambda *x: run_ipython(),
+		               lambda *x: run_jupyter(),
 		               icon=qicons.logos.tripletex_16)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
@@ -1104,6 +1096,26 @@ def _STEUP_SHACKALACKA(self, typ):
 		pikk = typ
 		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
 		button.clicked[bool].connect(callback)
+
+
+
+def run_jupyter():
+	import os
+	notebook_path = ''
+	notebook_paths = [r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe",
+	                  r"C:\Python27\Scripts\jupyter-notebook.exe",
+	                  r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
+	                  r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
+	for p in notebook_paths:
+		if os.path.exists(p):
+			notebook_path = p
+			break
+
+	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')
+	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')"
+	print "os.startfile(r'%s')" % notebook_path
+	os.startfile(notebook_path)
+
 
 def runPageTest(window):
 	import main_config

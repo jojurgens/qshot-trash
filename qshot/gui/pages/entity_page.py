@@ -573,7 +573,6 @@ class EntityPage(__PageDeprecated):
 				view.showingContextMenu.connect(
 					lambda *x: self._on_show_contextmenu(*x))
 
-				#for view in grid.views.views():
 				if hasattr(view, 'showingTaskMenu'):
 					view.showingTaskMenu.connect(
 						lambda *x: self._on_show_taskmenu(*x))
@@ -1243,6 +1242,8 @@ class EntityPage(__PageDeprecated):
 
 
 	def _on_received_drop(self, view, cell, dropped):
+		"""Signalled fom view (receivedDropShit);  Page.addImage()
+		Overidden by Gallery page to add images to gallery."""
 		self.__log.debug('')
 		import qshot._compat.qgrid_dragdrop
 		qshot._compat.qgrid_dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
@@ -1527,21 +1528,9 @@ class EntityPage(__PageDeprecated):
 			import qshot.entities.shot.page.shot_actions as ac
 			ac.on_take_created(self, args['take'])
 
-		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
-			selected = self.GRID.view2().getSelected()
-			import qshot.qt.tank.thumbnail_widget as tankthumb
-			def grabbed(slef, what, path):
-				selected = self.GRID.view2().getSelected()
-				if selected:
-					selected = selected[0]
-				slef._on_received_drop(None, selected, [path])
-			self.tankthumb = tankthumb.main(None,
-						                    callback=lambda what, path: grabbed(self, what, path),
-						                    thumbnailButton=what=='thumbnail_screengrab',
-						                    galleryButton=what=='gallery_screengrab')
+		elif what in ('thumbnail_screengrab', 'gallery_screengrab', 'pasteImage'):
+			self.addImage(what, **args)
 
-		elif what.startswith('copyLink'):
-			self.copyLink(what == 'copyLink_selected')
 
 		elif what=='updateStatusColumn':
 			raise DeprecationWarning('hakketasks')
@@ -1590,6 +1579,39 @@ class EntityPage(__PageDeprecated):
 		clipboard.setText(text)
 		return text
 
+
+	def addImage(self, operation, paths=None): # perhaps move to app
+		self.__log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
+		selected = self.view2().getSelected() or [None]
+
+		if operation in ('thumbnail_screengrab', ):
+			import qshot.qt.tank.screen_grab as tankthumb
+			dlg = tankthumb.ScreenGrabDialog(self.widget, restrict_16_9=False)
+			dlg.grabbedImages.connect(
+			    lambda x: self._command_delegator('gallery_screengrab', {'paths': x}))
+			dlg.capture()
+			dlg.exec_()
+
+		elif operation in ('gallery_screengrab',):
+			self._on_received_drop(None, selected[0], paths)
+
+		elif operation=='pasteImage':
+			paths = []
+			mimedata = QtGui.QApplication.clipboard().mimeData()
+			if mimedata.hasImage():
+				paths = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+				image = QtGui.QApplication.clipboard().image()
+				image.save(paths)
+			elif mimedata.hasUrls():
+				paths = [url.toLocalFile() for url in mimedata.urls()]
+				#self._on_received_drop(None, selected[0], paths)
+			else:
+				self.APP.show_warning('No image found in memory')
+				return
+
+			# Add the image to Qshot. This just uses the same code as the drag'n drop
+			# functionality. A bit ugly, but gets the job done
+			self._on_received_drop(None, selected[0], paths)
 
 	def cmd_thumbnail_command(self, operation):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)

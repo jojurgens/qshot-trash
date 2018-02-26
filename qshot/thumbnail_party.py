@@ -32,7 +32,11 @@ def create_filmstrip(*args, **kwargs):
 	_create_filmstrip.create(*args, **kwargs)
 
 def create_gallery_thumbnail(**kwargs):
-	return _create_thumbnail.create(**kwargs)
+	import time
+	tm = time.time()
+	result = _create_thumbnail.create(**kwargs)
+	print 'THUMBNAIL TOTAL: {0:.2f}'.format(time.time()-tm)
+	return result
 
 def create_asset_thumbnail(entity, source, **kwargs):
 	return _create_thumbnail.create(entity, entity_type='Asset', source=source, **kwargs)

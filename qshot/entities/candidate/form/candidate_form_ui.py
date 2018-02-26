@@ -521,7 +521,7 @@ class Ui_Frame(object):
 		self.l_name_8.setObjectName(_fromUtf8("l_name_8"))
 		self.horizontalLayout_14.addWidget(self.l_name_8)
 
-		self.w_interview = LineEdit(self.groupBox_4)
+		self.w_interview = DateLineEdit(self.groupBox_4)
 		self.w_interview.setObjectName(_fromUtf8("w_interview"))
 		self.horizontalLayout_14.addWidget(self.w_interview)
 
@@ -942,6 +942,7 @@ class Ui_Frame(object):
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
 from qshot.sm.gui.shotform_widgets import ComboBox, LineEdit
+from qshot.qt.widgets.datewidgets import DateLineEdit
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 

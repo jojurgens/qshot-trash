@@ -5,6 +5,7 @@ import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.sm.gui.shotform_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
 
 # TODO: Different widgets have slightly diferent signals and behaviour.
@@ -41,6 +42,10 @@ def connectWidgetToSave(self, name, widget):
 	elif isinstance(widget, QtGui.QComboBox):
 		print 'Connect standard combo', widget.objectName()
 		widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
+
+	elif isinstance(widget, FunkyLineEdit):
+			print 'Connect FunkyLineEdit', widget.objectName()
+			widget.textEditDone.connect(lambda: self.emitChanged())
 
 	elif isinstance(widget, (details_widgets.CompletionTextEdit,
                              details_widgets.LineEdit)):

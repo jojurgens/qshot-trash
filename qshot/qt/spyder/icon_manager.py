@@ -11,7 +11,7 @@ _resource = {
     'loaded': False,
 }
 
-_qtaargs = {
+SPYDER_FONTS = {
     'log':                     [('fa.file-text-o',), {}],
     'configure':               [('fa.wrench',), {}],
     'bold':                    [('fa.bold',), {}],
@@ -190,56 +190,55 @@ _qtaargs = {
     'desktop':                 [('fa.desktop',), {}]
 }
 
+'''
+def get_std_icon(name, size=None):
+    """Get standard platform icon
+    Call 'show_std_icons()' for details"""
+    if not name.startswith('SP_'):
+        name = 'SP_' + name
+    icon = QWidget().style().standardIcon(getattr(QStyle, name))
+    if size is None:
+        return icon
+    else:
+        return QIcon(icon.pixmap(size, size))
 
-##def get_std_icon(name, size=None):
-##    """Get standard platform icon
-##    Call 'show_std_icons()' for details"""
-##    if not name.startswith('SP_'):
-##        name = 'SP_' + name
-##    icon = QWidget().style().standardIcon(getattr(QStyle, name))
-##    if size is None:
-##        return icon
-##    else:
-##        return QIcon(icon.pixmap(size, size))
 
-##
-##def get_icon(name, default=None, resample=False):
-##    """Return image inside a QIcon object
-##    default: default image name or icon
-##    resample: if True, manually resample icon pixmaps for usual sizes
-##    (16, 24, 32, 48, 96, 128, 256). This is recommended for QMainWindow icons
-##    created from SVG images on non-Windows platforms due to a Qt bug (see
-##    Issue 1314)."""
-##
-##    icon_path = get_image_path(name, default=None)
-##    if icon_path is not None:
-##        icon = QIcon(icon_path)
-##    elif isinstance(default, QIcon):
-##        icon = default
-##    elif default is None:
-##        try:
-##            icon = get_std_icon(name[:-4])
-##        except AttributeError:
-##            icon = QIcon(get_image_path(name, default))
-##    else:
-##        icon = QIcon(get_image_path(name, default))
-##    if resample:
-##        icon0 = QIcon()
-##        for size in (16, 24, 32, 48, 96, 128, 256, 512):
-##            icon0.addPixmap(icon.pixmap(size, size))
-##        return icon0
-##    else:
-##        return icon
+def get_icon(name, default=None, resample=False):
+    """Return image inside a QIcon object
+    default: default image name or icon
+    resample: if True, manually resample icon pixmaps for usual sizes
+    (16, 24, 32, 48, 96, 128, 256). This is recommended for QMainWindow icons
+    created from SVG images on non-Windows platforms due to a Qt bug (see
+    Issue 1314)."""
+
+    icon_path = get_image_path(name, default=None)
+    if icon_path is not None:
+        icon = QIcon(icon_path)
+    elif isinstance(default, QIcon):
+        icon = default
+    elif default is None:
+        try:
+            icon = get_std_icon(name[:-4])
+        except AttributeError:
+            icon = QIcon(get_image_path(name, default))
+    else:
+        icon = QIcon(get_image_path(name, default))
+    if resample:
+        icon0 = QIcon()
+        for size in (16, 24, 32, 48, 96, 128, 256, 512):
+            icon0.addPixmap(icon.pixmap(size, size))
+        return icon0
+    else:
+        return icon
+'''
 
 def icon(name, resample=False):
-    #theme =  CONF.get('main', 'icon_theme')
-    theme = 'spyder 3'
-    if theme == 'spyder 3':
-        if 1:#not _resource['loaded']:
-            qta.load_font('spyder', 'spyder.ttf', 'spyder-charmap.json', directory=_resource['directory'])
-            _resource['loaded'] = True
-        args, kwargs = _qtaargs[name]
-        return qta.icon(*args, **kwargs)
+    #if not _resource['loaded']:
+    qta.load_font('spyder', 'spyder.ttf', 'spyder-charmap.json',
+                  directory=_resource['directory'])
+    _resource['loaded'] = True
+    args, kwargs = SPYDER_FONTS[name]
+    return qta.icon(*args, **kwargs)
 
 def icon2(name, **kwargs):
     """Get icon using original FontAwesome name.
@@ -256,19 +255,15 @@ def icon2(name, **kwargs):
     """
     if any([k not in ('color', 'color_disabled', 'opacity', 'scale_factor') for k in kwargs]):
         raise qshot.ArgumentError('Unknown argument to icon_manager.icon2')
-##    theme = 'spyder 3'
-##    if theme == 'spyder 3':
-##        if 1:#not _resource['loaded']:
-##            qta.load_font('spyder', 'spyder.ttf', 'spyder-charmap.json', directory=_resource['directory'])
-##            _resource['loaded'] = True
-    if name not in _qtaargs:
+    if name in SPYDER_FONTS:
+        args, kwargs2 = SPYDER_FONTS[name]
+        kwargs2.update(kwargs)
+        return qta.icon(*args, **kwargs2)
+    else:
         return qta.icon(name, **kwargs)
 ##        import qshot.icons2 as qicons
 ##        return qicons.balls.yellow.QIcon
     args, kwargs2 = _qtaargs[name]
     kwargs2.update(kwargs)
     return qta.icon(*args, **kwargs2)
-##    elif theme == 'spyder 2':
-##        icon = get_icon(name + '.png', resample=resample)
-##        return icon if icon is not None else QIcon()
 

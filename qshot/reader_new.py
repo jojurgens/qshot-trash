@@ -124,6 +124,12 @@ def add_master_version_to_shot(entities,
 					# them at end of list, so they're only played if nothing else exists
 					if v['step'] in (None,'', 'vfx'):
 						by_step.append((-1, v['step'], v[secondary_sort_key], v))
+
+					elif step in ('step', 'STEP'):
+						# Sometimes versions that are added manually get this.
+						# Add them first so that we can see them in gui and fix it
+						by_step.append((10000, v['step'], v[secondary_sort_key], v))
+
 					else:
 						if not STEPS3['Shot'].get(v['step']):
 							by_step.append((666, v['step'], v[secondary_sort_key], v))

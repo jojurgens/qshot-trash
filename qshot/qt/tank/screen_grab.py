@@ -580,6 +580,9 @@ class ScreenGrabDialog(QtGui.QDialog):
 		def setSaveFile(*x):
 			self.__class__._saveFile = self._gui.checkBox_saveFile.isChecked()
 		self._gui.checkBox_saveFile.clicked.connect(setSaveFile)
+
+		self._gui.screenGrabButton.startGrab.connect(self.hide)
+		self._gui.screenGrabButton.grabbedImage.connect(self.show)
 		self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
 		self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 

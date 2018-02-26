@@ -395,8 +395,6 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	def applySettings2018(self):
 		if not self._beingTornOff and self.preferences2018:
 			self.setCurrentIndex(self.preferences2018['currentIndex'])
-			self.setToolTip('Applied settings: currentIndex %i'
-			                % self.preferences2018['currentIndex'])
 			self._settingsApplied = True
 
 	def _currentChanged(self, index):

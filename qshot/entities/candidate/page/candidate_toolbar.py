@@ -53,7 +53,7 @@ class ToolBar(tb3.ToolBar):
 
 		#----------------------------------------------------------------------
 		# Filter combos
-		for colname in ('tagstr', 'category', 'position', 'nationality'):
+		for colname in ('tagstr', 'interest', 'position', 'nationality'):
 			label = 'Tags' if colname=='tagstr' else colname.capitalize()
 			data = GigaCache.get_columnvalues('Candidate', colname)
 			combo = self.buildFilterCombo("  %s: " % label, data)
