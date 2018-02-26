@@ -43,9 +43,10 @@ if __name__=='__main__':
 	                                Movie.projectname==projectname).all()
 		
 	else:
+		api.movie.scan_movies('solan3', ['shoot', 'denoise', 'cleanup', 'comp'])
 		api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+		api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 		api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
-		api.movie.scan_movies('pode', ['shoot', 'denoise', 'cleanup', 'comp'])
 		
 		movs = Movie.query().filter(or_(Movie._info==None,
 	                                    Movie.info_date==None,

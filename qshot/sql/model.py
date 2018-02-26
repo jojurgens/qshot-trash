@@ -535,7 +535,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	title       = sq.Column(sq.Unicode(256))
 	description = sq.Column(sq.Unicode(4000))
 	projectname = sq.Column(sq.Unicode(64))
-	status      = sq.Column(sq.String(16))
+	status      = sq.Column(sq.String(16), default='') # NULL damnit!
 
 	location    = sq.Column(sq.String(64))
 	char_names  = sq.Column(sq.String(888))

@@ -168,6 +168,8 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 		print 'Fetching %s shots from database' % projectname
 	seqs = find('Sequence', [['status','is_not','omt'],
 	                         ['projectname','is',projectname]])
+	if not seqs:
+		return
 	# hack until we have join along path
 	project = find_one('Project', code=projectname)
 	shots = seqs.fetch_shots()

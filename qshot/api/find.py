@@ -24,6 +24,23 @@ NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
 
+
+# TODO
+"""
+Sequence.status is_not omt -- fails if status is NULL
+Either never allow NULL, or do query (textcolumn!=stringvalue or is textcolumn IS NULL)
+
+	AND `Sequence`.status != 'omt'
+
+Much better:
+['status','is_not',['omt',None]] >
+	AND `Sequence`.status NOT IN ('omt', '')
+	AND `Sequence`.status IS NOT NULL
+
+"""
+
+
+
 def find_one(entity_type, *args, **kwargs):
 	"""Returns a single ``Entity`` matching filters. Raises ``qshot.FindOneError``
 	if no records, or more than one record, is found in database"""

@@ -37,7 +37,7 @@ def main():
 	tm = None
 	TM = time.time()
 	what = sys.argv[1:] or ['all']
-
+	# cleanup_projectname,version_set_shotseqname,set_shot_thumbnail,set_sm_dop_animator
 	PROJECTNAME = what[1].split(',') if len(what)>1 else []
 	SKIP_PROJECTS = None if PROJECTNAME else ['solan2','hakkebakke','knutsen']
 
@@ -57,7 +57,7 @@ def main():
 		APP.find_dupe_tasks()
 
 	if 'cleanup_projectname' in what or what==['all']:
-		LOG('cleanup_projectname')
+		LOG('cleanup_projectname,')
 		APP.cleanup_projectname()
 		replace_sessions()
 
@@ -70,7 +70,6 @@ def main():
 	if 'cleanup_task_users' in what or what==['all']: # ok
 		LOG('cleanup_task_users')
 		APP.cleanup_task_users()
-		replace_sessions()
 
 	if 'update_sequence_summaries' in what or what==['all']:
 		LOG('update_sequence_summaries:')
@@ -107,8 +106,7 @@ def main():
 
 	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
 		LOG('set_shot_thumbnail')
-		import maintenance_files
-		maintenance_files.set_shot_thumbnail('elias')
+		APP.set_shot_thumbnail()
 
 	#if 'cleanup_files' in what or what==['all']:
 	#	LOG('cleanup_files')

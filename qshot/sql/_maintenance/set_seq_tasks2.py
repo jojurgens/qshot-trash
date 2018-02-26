@@ -262,7 +262,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		api.batch_update2(CHANGES.values())
 
 	if commit and not dry_run: # CHANGE_SEQSTATUS and 
-		seq.commit()
+		m.Sequence.commit()
 
 	changes = CHANGES
 	return locals()

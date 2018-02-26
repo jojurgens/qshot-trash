@@ -70,7 +70,10 @@ class MaintenanceApp(qshot.core.Application):
 	def __init__(self, errorlogging=True, projectnames=None, *args, **kwargs):
 		super(MaintenanceApp, self).__init__(errorlogger = '',
 		                                     *args, **kwargs)
-		self.projectnames = projectnames or ['kutoppen','solan3', 'pode']
+		self.projectnames = projectnames or ['solan3', 'kutoppen', 'pode', 'sabeltann', 
+		                                     'kreftforeningen_krafttak']#, 'qshot_test_project'
+		#self.projectnames = projectnames or ['sabeltann']
+		
 		if errorlogging:
 			self.debug._add_errorlogger('rollbar', attach=True,
 			                            swallow_stdout=False)
@@ -95,7 +98,8 @@ class MaintenanceApp(qshot.core.Application):
 	@timing
 	def cleanup_task_users(self, events=True, print_=True):
 		for prj in self.projectnames:
-			return cleanup_task_users(prj, events=events)
+			cleanup_task_users(prj, events=events)
+			sqh.replace_sessions()
 
 	@timing
 	def update_sequence_summaries(self, events=True):
@@ -109,7 +113,8 @@ class MaintenanceApp(qshot.core.Application):
 	@timing
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
-			return note_set_links(prj, events=events)
+			note_set_links(prj, events=events)
+			sqh.replace_sessions()
 
 	@timing
 	def task_set_thumbnail_asset(self, events=False):
@@ -137,6 +142,12 @@ class MaintenanceApp(qshot.core.Application):
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname)
+		
+		
+	def set_shot_thumbnail(self):	
+		import maintenance_files
+		for prj in self.projectnames:
+			maintenance_files.set_shot_thumbnail(prj)
 
 _TASK_USERS_API_TEST = False
 def _cleanup_task_users_get_stuff(projectname):
@@ -201,6 +212,11 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 		if task_usernames and ',' in task_usernames:
 			continue
 		if t.users: # if task_usernames=='ola.haldor'
+			if not t.usernames:
+				if t.link_type!='Sequence':
+					PRINT(('ERROR: usernames not set on %s/%s - link_type: %s, status: %s, users: %s, retired: %s')
+						   % (t.projectname,  t, t.link_type, t.status, t.users, t.retired))
+					continue
 			if t.usernames != t.users[0].shortname:
 				if task_usernames == t.users[0].shortname.lower():
 					# Fix upper/lowercase difference
