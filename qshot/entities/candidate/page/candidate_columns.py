@@ -48,7 +48,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 			('job_ad',            'Job Ad Text',      'str',  True,   {                'multiEdit':True}),
 			('from_when',         'Available From',   'str',  False,  {'hidden': True, 'multiEdit':True}),
 
-		    tagEditor2.Column(),
+		    #tagEditor2.Column(),
 		    #tagEditor2.Column(code='position_tags',  nicename='COCKSHIT'),
 		    #tagEditor2.Column(code='worked_at_tags', nicename='FUCKYOU'),
 			('additional_info',   '',               'str',  True,   {'hidden': True, 'multiEdit':True}),

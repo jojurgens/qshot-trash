@@ -33,8 +33,7 @@ def get_layers(parent, option, index):
 	                                  project['technique'])
 
 class LayerCell(qgrid_data.Cell):
-	def validate(self, value):
-		#module = cnf.get_projectconfig_module(self.sourceData[0]['project'])
+	def validateColumn(self, value):
 		valid, message = cnf_layers.validate_layer_name(
 		                                self.sourceData[0]['project'], value)
 		return valid, value, message

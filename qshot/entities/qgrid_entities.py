@@ -214,7 +214,7 @@ class __ListOfThings(qgrid_data.Cell):
 		self.value_edit = self.value_display
 		self._cellTime = time.time()-tm
 
-	def validate(self, value):
+	def validateColumn(self, value):
 		if value:
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
 		return True, value, ''
