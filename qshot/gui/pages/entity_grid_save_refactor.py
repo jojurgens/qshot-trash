@@ -12,13 +12,26 @@ from entity_grid import PageGrid, GridInject
 
 def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
 	"""
-	Usually signalled by Controller.signal_modelDataEdited - as well as Page
-	'save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017'.
+	Sets the value for a *single* column on any number of rows to the *same* value.
+
+	Most of the time, this is called when ``Model.setData()`` is called - but it
+	can also be called by '`save_multiple`', 'save_multiple_sep2014', 'save_multiple_jan2017'.
+
 	This calls APP.set_value(), then passes the result on to updateChangedColumn().
+
+	Args example: ::
+
+	 {'caller': 'Model.setData',
+	  'column': 'code',
+	  'highlight': False,
+	  'rows': [{'code': u'09_tree_trunk_002', 'id': 1778L, ...}],
+	  'value': u'asdad'}
 	"""
 	if caller not in ('Model.setData', 'save_multiple_jan2017',
                       '_command_delegator>save_multiple_sep2014'):
-		raise qshot.FUCK_THIS_SHIT("_onDataChanged caller='%s'" % caller)
+		raise qshot.DebugError("_onDataChanged caller='%s'" % caller)
+	if hello:
+		raise qshot.DebugError('GRID_onDataChanged hello')
 	assert isinstance(column, basestring),  TypeError("'column' must be string")
 	assert isinstance(rows, (list, tuple)), TypeError("'rows' must be list")
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
@@ -40,14 +53,18 @@ def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, he
 	##	self.reload()
 	##	return
 
-	# Look for valdator method on the ColumnConfig. It might be better if App
+	# Look for validator method on the ColumnConfig. It might be better if App
 	# handles that, but deal with later. Just want it to work RIGHT NOW.
 	# Actuallly, there should be one place for both app/gui and model validators
 	colConfig = self.CONTROLLER.columns().get(column)
+
 	if colConfig and hasattr(colConfig, 'validate'):
+		raise qshot.DebugError('colConfig.validate')
+
+	elif colConfig and hasattr(colConfig, 'validateColumn'):
 		if len(rows) != 1:
 			raise qshot.FUCK_THIS_SHIT('sdlsdoojdojsd')
-		success, value, message = colConfig.validate(value, rows[0])
+		success, value, message = colConfig.validateColumn(value, rows[0])
 		if not success:
 			self.appx.gui.show_error(message)
 			self.LOADER.reload17(caller='validation failed')
@@ -79,6 +96,19 @@ def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, he
 	self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
 
 	self.appx.window.setCursor(Qt.ArrowCursor)
+
+
+def _onTakeStatusChanged(rows, self, value):
+	import qshot.programs.dragon.commands as take_commands
+	changed = False
+	for row in rows:
+		changed_shot, changed_status = \
+	        take_commands.set_take_status(row, value, widget=self.view2())
+		if changed_shot or changed_status:
+			changed = True
+	if not changed:
+		return
+
 	#self._emit_layoutChanged()
 
 
