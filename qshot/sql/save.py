@@ -6,22 +6,22 @@ from qshot.sql.model import DeclarativeBase, TABLES, Asset, Shot, Task, User
 from qshot.loggers import register_logger
 __debug = register_logger('qshot.sql.save').debug
 
-def set_value(entity_type, entity_id, key, value):
-	tm = time.time()
-	__debug('set_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
-	if entity_type=='Version' and key=='errors':
-		key = '_errors' # fuckit
-
-	import qshot.sql.model as model
-	cls = model.TABLES[entity_type]
-	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
-	entity = cls.find_one(cls.id==entity_id)
-	setattr(entity, key, value)
-	entity.commit()
-	data = entity.extract()
-	print 'Save (%s sec) %s(%s).%s = %s' % (round(time.time()-tm, 3),
-	                                        entity_type, entity_id, key, value)
-	return data
+##def set_value(entity_type, entity_id, key, value):
+##	tm = time.time()
+##	__debug('set_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
+##	if entity_type=='Version' and key=='errors':
+##		key = '_errors' # fuckit
+##
+##	import qshot.sql.model as model
+##	cls = model.TABLES[entity_type]
+##	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
+##	entity = cls.find_one(cls.id==entity_id)
+##	setattr(entity, key, value)
+##	entity.commit()
+##	data = entity.extract()
+##	print 'Save (%s sec) %s(%s).%s = %s' % (round(time.time()-tm, 3),
+##	                                        entity_type, entity_id, key, value)
+##	return data
 
 def set_multi_value(entity_type, ids, key, value, append=False, separator=''):
 	"""Sets given value on matching entity/entities. ``ids`` can be a single int,
