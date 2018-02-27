@@ -436,7 +436,7 @@ def __get_tasks_by_status(project,
 	statuses = statuses or []
 
 
-def get_users_per_step(entity_type='', projectname='', step='', count=True,
+def get_users_per_step(entity_type='', project_id='', step='', count=True,
                        thumbnail=False, scoped_session=False):
 	"""
     Helper function to get all users with tasks on given step on given project.
@@ -467,9 +467,11 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
        'task_count': 10}]
 
 	"""
+	if not isinstance(project_id, (int,long)):
+		raise TypeError('project_id')
 	# FIXME: This is just taking too bloody long
-	LOG.debug("get_users_per_step('%s', '%s', '%s', %s, %s)"
-	          % (entity_type,projectname,step,count,thumbnail))
+	LOG.debug("get_users_per_step('%s', '%i', '%s', %s, %s)"
+	          % (entity_type,project_id,step,count,thumbnail))
 
 	tm = time.time()
 
@@ -489,11 +491,11 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	    	WHERE Task.retired = 0""".format(**format_strings)]
 
 	if entity_type:
-		query.append("\t\tAND Task.link_type='%s'"%entity_type)
-	if projectname:
-		query.append("\t\tAND Task.projectname='%s'"%projectname)
+		query.append("\t\tAND Task.link_type='%s'" % entity_type)
+	if project_id:
+		query.append("\t\tAND Task.project_id='%s'" % project_id)
 	if step:
-		query.append("\t\tAND Task.step='%s'"%step)
+		query.append("\t\tAND Task.step='%s'" % step)
 
 	query.append(""") AS anon_1
 		INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
@@ -507,13 +509,15 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	                    query_name = 'q::get_users_per_step #2342',
 	                    inject = {'entity_type': entity_type,
 	                              'step': step,
-	                              'projectname': projectname})
+	                              'hellooo': '230292',
+	                              'project_id': project_id})
 
 	# 2.7 @448349 fetch users taking too long
 	tm = round(time.time()-tm, 3)
 	if tm > 0.2:
 		LOG.warn('get_users_per_step() took %s seconds' % tm)
 	if tm > 0.4:
+		print( query)
 		print('get_users_per_step() took %s seconds' % tm)
 
 	return result
