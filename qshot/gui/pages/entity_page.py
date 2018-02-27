@@ -605,12 +605,6 @@ class EntityPage(__PageDeprecated):
 			#grid.signal_somethingHappened.connect(
 			#    lambda *x: self.somethingHappened(*x))
 			self.CONTROLLER.signal_mouseReleased.connect(self._onGridMouseReleased)
-		self.widget._sig_recv_detailpage_save_new.connect(
-			lambda entities: self.GRID.insertGridRows(entities,
-				                                      scrollTo=True,
-				                                      highlight=2000))
-		self.widget._sig_recv_detailpage_updated.connect(
-			lambda *x: self.GRID.INJECT_PROJECT_CHANGES_LALALA(*x))
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(

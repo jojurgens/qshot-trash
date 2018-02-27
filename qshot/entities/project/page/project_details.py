@@ -205,23 +205,26 @@ class ProjectDetails(QtGui.QWidget):
 
 
 	def _connect_slots_to_parents(self):
-		# walk all the way up to daddy
-		def daddy_signal(widget, name):
-			parent = self.parent()
-			for i in range(10):
-				if hasattr(parent, name):
-					return getattr(parent, name)
-				parent = parent.parent()
-			raise Exception('Still looking for daddy')
-
-		receiver1 = daddy_signal(self.parent(), '_sig_recv_detailpage_save_new')
-		self._sig_detailpage_save_new.connect(lambda x: receiver1.emit(x))
-
-		receiver2 = daddy_signal(self.parent(), '_sig_recv_detailpage_updated')
-		self._sig_detailpage_save_updates.connect(lambda x: receiver2.emit(x))
-
-##		receiver3 = daddy_signal(self.parent(), '_sig_rcv_show_info_popup')
-##		self._sig_show_info_popup.connect(lambda x, y: receiver3.emit(x, y))
+		# Removed ancient old save signals. These go way back to Qshot 1.6,
+		# and will have to be reimplemented later
+		warnings.warn('Save signals from ProjectPage totally deprecated')
+##		# walk all the way up to daddy
+##		def daddy_signal(widget, name):
+##			parent = self.parent()
+##			for i in range(10):
+##				if hasattr(parent, name):
+##					return getattr(parent, name)
+##				parent = parent.parent()
+##			raise Exception('Still looking for daddy')
+##
+##		receiver1 = daddy_signal(self.parent(), '_sig_recv_detailpage_save_new')
+##		self._sig_detailpage_save_new.connect(lambda x: receiver1.emit(x))
+##
+##		receiver2 = daddy_signal(self.parent(), '_sig_recv_detailpage_updated')
+##		self._sig_detailpage_save_updates.connect(lambda x: receiver2.emit(x))
+##
+####		receiver3 = daddy_signal(self.parent(), '_sig_rcv_show_info_popup')
+####		self._sig_show_info_popup.connect(lambda x, y: receiver3.emit(x, y))
 
 
 	def _setup_thumbnail_menu(self):

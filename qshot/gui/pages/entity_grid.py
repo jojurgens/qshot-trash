@@ -277,29 +277,6 @@ class GridInject(object):
 	def __init__(self, grid):
 		self.GRID = grid
 
-	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
-		"""
-		[({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'code', u'CODE'),
-		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'agency', u'AGENCY'),
-		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'client', u'PRODUCT'),
-		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'name', u'NAME')]
-		"""
-		self.__log.debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
-		entities_by_id = dict((int(e['id']),e) for e in self.GRID.ENTITY_LIST2)
-		rows_by_id     = dict((int(e.rowGetCellValue__just_sooo_deprecated_man('id')),e) for e in self.GRID.data())
-
-		for ID, key, value in changed:
-			data = entities_by_id[ID['id']]
-			data[key] = value
-			if key=='path_thumbnail':
-				key = 'thumbnail'
-			row  = rows_by_id[int(ID['id'])]
-			cell = row.rowGet(key)
-			if cell:
-				cell.cellInject(value, self.GRID.model(), False, False)
-
-
-
 	# notebranch
 	def injectRows(self, rows):
 		"""Updates whole rows."""
