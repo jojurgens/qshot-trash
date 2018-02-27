@@ -9,15 +9,33 @@ import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 def load(self, entities, filters=None):
+	"""
+	Get jobs from the renderjob cache table.
+	A query may look something like this: ::
+
+	   SELECT *
+	   FROM   renderjob
+	   WHERE  (( NAME LIKE 'kutoppen%q031.0_s001.0%arno%'
+	              OR NAME LIKE '%kutoppen%redshift%q031.0_s001.0%'
+	              OR NAME LIKE '%kutoppen%houdini%q031.0_s001.0%'
+	              OR NAME LIKE '%kutoppen%q031.0_s001.0%nuke%' ))
+	          AND ( timesubmit > '2018-02-20 00:00:00'
+	                 OR timestart > '2018-02-20 00:00:00'
+	                 OR timecomplete > '2018-02-20 00:00:00' )
+	          AND deleted = 0
+	   ORDER  BY id ASC
+
+	Currently supported filters: ::
+
+	   {'arnold_only': False,
+	    'last_7_days': True,
+	    'limit_shots': 10}
+	"""
+
 	LOG.info('Load renders %s')
 	filters = filters or {}
 	if filters.get('limit_shots'):
 		entities = entities[:filters['limit_shots']]
-
-	pfx_jobfacts = get_job_facts(entities)
-	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	#_execute_query(querystr, 'pfx_dw')
-	#/*`cpu_seconds`>0*/
 
 	jobname_clauses = []
 	for ent in entities:
@@ -43,26 +61,20 @@ def load(self, entities, filters=None):
 
 	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
 		        % (jobname_clauses, weekago))
-	#            ' FROM job WHERE id IN (%s)') % ','.join(map(str, [x['id'] for x in data]))
 	jobs = sqh.execute(jobquery)
 	if not jobs:
 		return
+
+	# Fill in some more info abuot each job from Qube's pfx_dw.job_fact table
 	pfx_jobfacts = get_job_facts(jobs)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	#qube_jobs = dict((x['id'],x) for x in qube_jobs)
 
-##	from qshot import Path
-##	all_jobs = pfx_jobfacts[:]
-##	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-##	if pfx_jobfacts:
-##		job_summaries = get_job_summary(pfx_jobfacts.keys())
-##	else:
-##		job_summaries = {}
-##
-	pfx_columns = ['week','cpu_hours','cpu_avg','work_avg']
+	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
 		if job['id'] in [163628,163729,163619]:
 			# Silly hack to aoid having to set the
+			## [and then he died, without finishing the comment,
+			## so no one will ever know]
 			job['status'] = 'complete'
 
 		if job['id'] in pfx_jobfacts:
@@ -71,20 +83,20 @@ def load(self, entities, filters=None):
 			for k in ('cpu_hours','cpu_avg','work_avg'):
 				if job[k]:
 					job[k] = round(job[k],1)
-			year = 	1
-			if job['timecomplete'] and job['timecomplete'].year != dt.datetime.now().year:
-				job['week'] = '%s/%s' % (job['timecomplete'].year, job['week'])
+
+			if job['week_complete']:
+				job['week'] = [job['timecomplete'].year, job['week_complete']]
+			else:
+				job['week'] = [job['timesubmit'].year, job['week_submit']]
 		else:
-			job.update({'week': '',
+			job.update({'week': [None, None],
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
-##
-##	# --------------------------------------------------------------------------
-##	# Extract various data from Qube's job_facts table
-	#jobs = sorted(jobs, key=lambda x: x['id'])
+
 	jobs.reverse()
 
+	# Set a few more columns programmatically
 	for i, job in enumerate(jobs):
 		for k in ('peak','cpu_use',):
 			if job[k]==-2:
@@ -121,13 +133,12 @@ def load(self, entities, filters=None):
 
 
 def get_job_facts(jobs):
-	#jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
-	#	              " OR job_name LIKE '%{0}%houdini%{1}%'").format(entities[0]['projectname'],
-	#	                                                              entities[0]['code'])
-	#
+	"""Get job info from Qube's pfx_dw.job_fact table, matching on project and shotname"""
+
 	querystr = """
 	SELECT
-	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
+	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week_complete',
+	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timesubmit`),'%Y-%m-%d'), 1)   AS 'week_submit',
 	    job_id AS id,
 	    job_name,
 	    `cpu_seconds`/60/60 AS 'cpu_hours',

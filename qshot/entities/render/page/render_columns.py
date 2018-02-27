@@ -158,8 +158,6 @@ class DateCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
-
-
 class HideZeroCell(qshot.qgrid.data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = True
@@ -177,6 +175,22 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
+class WeekCell(qshot.qgrid.data.Cell):
+	"""Dont't display anything if value is zero or less"""
+	_lazy = True
+	def set_data(self):
+		tm = time.time()
+		v = self.value = self._rowSourceData.get(self._columnConfig.code)
+		if v[0] and v[1]:
+			self.value_display = '%02d' % v[1]
+			self.value_sort = self.value_grouping = '%s / %02d' % (v[0], v[1])
+		else:
+			self.value_display = ''
+			self.value_sort = self.value_grouping = '? / ?'
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 IS_DEV = False
@@ -189,23 +203,23 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    # code            name     datatype editable  visible  config
 		    ('status',        '\nStatus',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
 		    ('id',            '\nid',           'int',   False,   True,  {}),
-			('code',          'SORTCOLUMN',   'str',   False,   False, {'private':True}),
+			('code',          'SORTCOLUMN',     'str',   False,   False, {'private':True}),
 			('name',          '\nName',         'str',   False,   True,  {}),
-			('type',          '',             'str',   False,   False, {}),
-			('waiting',      'Work\nWait',  'int',   False,   True,  {}),
-			('fucked',       'Work\nFucked',  'int',   False,   True,  {}),
-			('running',      'Work\nRun',  'int',   False,   True,  {}),
-			('complete',      'Work\nDone',  'int',   False,   True,  {}),
-			('peak',          'Peak\nRAM',       'int',   False,   True,  {}),
-			('cpu_use',       'Max\nCPU',      'int',   False,   True,  {}),
-		    #('cpu_avg',       '',            'int',   False,   True,  {}),
-			#('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
-			('work_avg',      'Work\nAvg',    'int',   False,   True,  {}),
-		    ('week',          'Week',         'int',   False,   True,  {'textAlign':'right'}),
-			('timesubmit',    'Submitted',    'str',   True,   True,  {'cellClass': DateCell,}),
-			('timestart',     'Started',      'str',   True,   False, {'cellClass': DateCell,}),
-			('timecomplete',  'Completed',    'str',   True,   True,  {'cellClass': DateCell,}),
-			('cpu_hours',     'Cpu Hours',    'int',   False,   True,  {}),
+			('type',          '',               'str',   False,   False, {}),
+			('waiting',       'Work\nWait',     'int',   False,   True,  {}),
+			('fucked',        'Work\nFail/Kill','int',   False,   True,  {}),
+			('running',       'Work\nRun',      'int',   False,   True,  {}),
+			('complete',      'Work\nDone',     'int',   False,   True,  {}),
+			('peak',          'Peak\nRAM',      'int',   False,   True,  {}),
+			('cpu_use',       'Max\nCPU',       'int',   False,   True,  {}),
+		    ('cpu_avg',       '',               'int',   False,   True,  {}),
+			('cpu_hours',     'Total Minutes',  'int',   False,   True,  {}),
+			('work_avg',      'Work\nAvg',      'int',   False,   True,  {}),
+		    ('week',          'Week',           'int',   False,   True,  {'cellClass': WeekCell, 'textAlign':'right'}),
+			('timesubmit',    'Submitted',      'str',   True,    True,  {'cellClass': DateCell,}),
+			('timestart',     'Started',        'str',   True,    False, {'cellClass': DateCell,}),
+			('timecomplete',  'Completed',      'str',   True,    True,  {'cellClass': DateCell,}),
+			('cpu_hours',     'Cpu Hours',      'int',   False,   True,  {}),
 		]
 
 		columns_width = {' ': 30,
