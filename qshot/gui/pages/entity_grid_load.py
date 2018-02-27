@@ -678,10 +678,6 @@ class GridLoader(object):
 		message =  ('%s.fillGrid() - %s entities; called from %s' \
 		            % (self.__class__.__name__, len(entitylist), caller))
 		self._loadlog(message)
-##		if inject:
-##			raise Exception('inject')
-##		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
-##		entitylist = extract_entitylist(entitylist)
 
 		if not entitylist:
 			if inject:
@@ -725,7 +721,6 @@ class GridLoader(object):
 		# UPDATE VIEW data
 
 		self._loadlog('PageGrid.fillGrid > call CONTROLLER.updateView')
-##		self._log.debug2014__ID_DATA___afterLoad = id(entitylist)
 
 		h = grid.CONTROLLER.VIEW.header()
 		h.setStyleSheet('')
@@ -738,14 +733,7 @@ class GridLoader(object):
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
 			self.__log.warn('9856: Controller data mismatch')
 
-##		tm, xx = grid._PRTIME('2 - PageGrid.fillGrid - called controller.updateView', tm)
-
 		# ======================================================================
-
-##		# this doesnt work on Page, UserPage
-##		if hasattr(self.DADDY, 'widget'):
-##			self.DADDY.widget.signal_data_loaded.emit(self.entityList)
-####		#tm, xx = grid._PRTIME('3 - PageGrid.fillGrid - called controller.updateView', tm)
 
 		if selectRows or (grid._selected_rows and not inject):
 			selectRows = selectRows or grid._selected_rows

@@ -1,3 +1,103 @@
+class GridInject:
+	# Removed deprecated code, 2018-02
+
+	def updateChangedColumn(self, updatedEntities, highlight=False):
+		# Temporarily deprecated updateOthers functionality - Look for any
+		# other cells that may have changed and update those
+		if update_others:
+			# Look for any other cells that may have changed and update those.
+			# This may happen if the record has changed in the database since
+			# it was loaded in current grid, or with auto calculated fields (eg
+			# cut_in/out>cut_length)
+			# Note that we're only highlighting the cell that was explictely
+			# altered; not those that may be updated automatically.
+			if colname=='sec_per_day':
+				if row.get('anim_days'):
+					row.get('anim_days').clear()
+
+			for c in self.GRID.columns().getColumnNames():
+				if c in entity and c in record\
+		           and entity[c] != record[c]:
+					cell = row.rowGet(c)
+					if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+						continue
+					cell.cellInject(record[c], self.GRID.model(), highlight, log_inject)
+					entity[c] = record[c]
+
+	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):#, load_id=None, highlight=False):
+		# Not implemented: various stuff from 2.6.6 for updating secondary grid
+		##detailsTabGrid = None
+		##if hasattr(self.GRID._pageGui, 'tab_details') \
+		##   and hasattr(self.GRID._pageGui.tab_details, 'GRID'):
+		##	# goddamn cheap bugfix for loading thumbnails in secondary grid
+		##	grids.append(self.GRID._pageGui.tab_details.GRID)
+		##	detailsTabGrid = grids[-1]
+		##...
+		### goddamn cheap bugfix for loading thumbnails in secondary grid
+		##detailsTabGrid.setThumbnail(None)
+		pass
+
+	def __inject_update_records(self, colname, records, update_others=True, highlight=False):
+		"""
+		Applies updated data from list of records to corresponding rows.
+		Records that aren't already displayed are ignored.
+
+		Used by
+		  save _multiple_sep2014
+		  right click solan shot menus
+		  inject_task
+		"""
+		# TODO: Merge entity_grid._onDataChanged / entity_grid.inject_update_records
+		# TODO: Move to Controller
+		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
+		sourceData = self.GRID.CONTROLLER.sourceData()
+		if self.GRID.ENTITY_LIST2 and self.GRID.ENTITY_LIST2 is not sourceData:
+			_debug = self.GRID.ENTITY_LIST2, sourceData
+			raise RuntimeError('WARNING 8751: Controller data mismatch', dev=True)
+			self.__log.warn('8751: Controller data mismatch')
+
+		log_inject = True
+		for record in records:
+			if isinstance(sourceData, list):
+				entity = [e for e in sourceData if e['id']==record['id']][0]
+			else:
+				# 2.4 refactor - sourceData is QueryResult
+				entity = [e for e in sourceData._raw if e['id']==record['id']][0]
+
+			# find row with matching id. In pivotGrid, this may actually be multiple rows
+			rows = self.GRID.data().find('id', record['id'])
+			for row in rows:
+				# Inject the actual cell that was changed
+				entity[colname] = record[colname]
+				cell = row.rowGet(colname)
+				if cell:
+					cell.cellInject(record[colname], self.GRID.model(),
+					                highlight, log_inject)
+					log_inject = False
+
+				if update_others:
+					# Look for any other cells that may have changed and update those.
+					# This may happen if the record has changed in the database since
+					# it was loaded in current grid, or with auto calculated fields (eg
+					# cut_in/out>cut_length)
+					# Note that we're only highlighting the cell that was explictely
+					# altered; not those that may be updated automatically.
+					if colname=='sec_per_day':
+						if row.get('anim_days'):
+							row.get('anim_days').clear()
+
+					for c in self.GRID.columns().getColumnNames():
+						if c in entity and c in record\
+						   and entity[c] != record[c]:
+							cell = row.rowGet(c)
+							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+								continue
+							cell.cellInject(record[c], self.GRID.model(), highlight, log_inject)
+							entity[c] = record[c]
+
+		if not highlight: # 2.6.5
+			self.GRID.model().layoutChanged.emit()
+
 class CustomTabNavigation:
 	"""Deprecated old custom tab navigation. Never worked all that great, and now completely broken"""
 	class _QshotWindow:

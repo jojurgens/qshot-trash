@@ -281,15 +281,6 @@ class EntityPage_Gui(object):
 			sub_tabs.signal_subTabSelectionChanged.connect(
 			    self.page._onSubTabSelectionChanged)
 
-
-##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
-##			parent_layout.addWidget(sub_tabs.debugLabelHack)
-
-##			sub_tabs.signal_window_torn_off.connect(
-##			    lambda: on_subtabs_tearoff(parent_widget))
-##			sub_tabs.signal_restore_panel.connect(
-##			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
-
 			_loggers.timing('Build SubTabs', '_buildSubTabs', tm)
 			return sub_tabs
 
@@ -429,13 +420,10 @@ class EntityPage_Gui(object):
 			raise NotImplemented('sdksjkdjkskdjks')
 		if self._parentPage:
 			toolbar.signal_reload_grid.connect(releoelel) # okay... so?
-			#toolbar.signal_reload_grid.connect(lambda: \
-			#                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
 			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
 				toolbar.signal_reload_grid.connect(releoelel) # yes... and then?
-				#toolbar.signal_reload_grid.connect(lambda: self.load())
 			else:
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
@@ -618,10 +606,6 @@ class EntityPage_Gui(object):
 
 	def hasMainTabs(self):
 		return GUI_CONFIG.hasMainTabs(self.config_page)
-##		return self.page_type=='Shot'\
-##			   and not self.config_page['is_subtab']\
-##		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
-##		                                'hakkebakke_purgatory', 'knerten4')
 
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):

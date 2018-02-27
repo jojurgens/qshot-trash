@@ -7,20 +7,12 @@ import qshot.loggers as loggers
 import entity_grid_load
 
 _LOGNAME = loggers.get_logname(__file__)
-if qshot.QGRID1:
-	import qshot.qgrid.controller as qgrid_controller
-else:
-	import qshot.qgrid2.controller as qgrid_controller
 
 C = qshot.constants
 
 class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
-	__debug = loggers.register_logger(_LOGNAME+'.PageGrid').debug
-	__info = loggers.register_logger(_LOGNAME+'.PageGrid').info
-	_loadlog = loggers.LOADLOG
-	_loadlog2 = loggers.LOADLOG2
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
@@ -104,20 +96,6 @@ class PageGrid(qgrid_controller.Controller):
 		self.CONTROLLER.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 		self._views = self.CONTROLLER.viewManager
 		self.select_rows_by_id = self.CONTROLLER.viewManager.selectRowsById
-##		for x in dir(self.CONTROLLER):
-##			if not x.startswith('__'):
-##				if hasattr(self, x):
-##					print x
-
-##	@property
-##	def gridSourceData(self):
-##		"""Deprecate - only used once"""
-##		id_grid = id(self.ENTITY_LIST2)
-##		id_page = id(self.DADDY.ENTITY_LIST2)
-##		id_cont = id(self.CONTROLLER.DATA.sourceData)
-##		if not id_grid == id_page and id_page is id_cont:
-##			print 'sourcedata mismatch'
-##		return self.ENTITY_LIST2
 
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
@@ -199,35 +177,13 @@ class PageGrid(qgrid_controller.Controller):
 		self.appx.window.setCursor(Qt.ArrowCursor)
 		#self._emit_layoutChanged()
 
-
-	def __qgrid(): pass
-
 	def _emit_layoutChanged(self):
-		self.__debug('')
-		self.CONTROLLER.model().layoutChanged.emit()
 
-
-	def views(self):
-		return self.CONTROLLER.views
 	def view(self):
-		return self.CONTROLLER.VIEW
-	def data(self):
-		return self.CONTROLLER.DATA
-	def model(self):
-		return self.CONTROLLER.MODEL
-	def columns(self):
-		return self.CONTROLLER.COLUMNS
 
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
-	#def select_rows_by_id(self, ids,
-	#                      emit_selection_changed=False,
-	#                      highlight=0, highlightColor=None):
-	#	self.CONTROLLER.viewManager.selectRowsById(ids,
-	#	                                           emit_selection_changed=emit_selection_changed,
-	#	                                           highlight=highlight,
-	#	                                           highlightColor=highlightColor)
 
 	def scrollToById(self, ids):
 		if isinstance(ids, (int, long)):
@@ -247,8 +203,6 @@ class PageGrid(qgrid_controller.Controller):
 			self.view2().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
 
-	def __misc(): pass
-
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self._current_filters,
 		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
@@ -260,24 +214,12 @@ class PageGrid(qgrid_controller.Controller):
 		return errlog
 
 
-	# -*- coding: utf-8-*-
-
-import time
-import warnings
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-from qshot.loggers import get_logname, register_logger
-import qshot.config as CONFIG
-
-import qshot.qgrid2.data as qgrid_data
-
-
 class GridInject(object):
 	__log = register_logger(get_logname(__file__)+'.GridInject')
 	def __init__(self, grid):
 		self.GRID = grid
 
-	# notebranch
+	# deprecated __inject_update_records()
 	def injectRows(self, rows):
 		"""Updates whole rows."""
 		# todo:  When a row isnt found in loaded data, it is added
@@ -457,68 +399,6 @@ class GridInject(object):
 			self.GRID.gridUpdater.inject_update_records('datetime'+key[-1], saved_tasks)
 
 
-##	def __inject_update_records(self, colname, records, update_others=True, highlight=False):
-##		"""
-##		Applies updated data from list of records to corresponding rows.
-##		Records that aren't already displayed are ignored.
-##
-##		Used by
-##		  save_multiple_sep2014
-##		  right click solan shot menus
-##		  inject_task
-##		"""
-##		# TODO: Merge entity_grid._onDataChanged / entity_grid.inject_update_records
-##		# TODO: Move to Controller
-##		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
-##		sourceData = self.GRID.CONTROLLER.sourceData()
-##		if self.GRID.ENTITY_LIST2 and self.GRID.ENTITY_LIST2 is not sourceData:
-##			_debug = self.GRID.ENTITY_LIST2, sourceData
-##			raise RuntimeError('WARNING 8751: Controller data mismatch', dev=True)
-##			self.__log.warn('8751: Controller data mismatch')
-##
-##		log_inject = True
-##		for record in records:
-##			if isinstance(sourceData, list):
-##				entity = [e for e in sourceData if e['id']==record['id']][0]
-##			else:
-##				# 2.4 refactor - sourceData is QueryResult
-##				entity = [e for e in sourceData._raw if e['id']==record['id']][0]
-##
-##			# find row with matching id. In pivotGrid, this may actually be multiple rows
-##			rows = self.GRID.data().find('id', record['id'])
-##			for row in rows:
-##				# Inject the actual cell that was changed
-##				entity[colname] = record[colname]
-##				cell = row.rowGet(colname)
-##				if cell:
-##					cell.cellInject(record[colname], self.GRID.model(),
-##					                highlight, log_inject)
-##					log_inject = False
-##
-##				if update_others:
-##					# Look for any other cells that may have changed and update those.
-##					# This may happen if the record has changed in the database since
-##					# it was loaded in current grid, or with auto calculated fields (eg
-##					# cut_in/out>cut_length)
-##					# Note that we're only highlighting the cell that was explictely
-##					# altered; not those that may be updated automatically.
-##					if colname=='sec_per_day':
-##						if row.get('anim_days'):
-##							row.get('anim_days').clear()
-##
-##					for c in self.GRID.columns().getColumnNames():
-##						if c in entity and c in record\
-##						   and entity[c] != record[c]:
-##							cell = row.rowGet(c)
-##							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
-##								continue
-##							cell.cellInject(record[c], self.GRID.model(), highlight, log_inject)
-##							entity[c] = record[c]
-##
-##		if not highlight: # 2.6.5
-##			self.GRID.model().layoutChanged.emit()
-
-
 	def updateChangedColumn(self, updatedEntities, highlight=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
@@ -549,25 +429,6 @@ class GridInject(object):
 				for k,v in entry.items():
 					if k in row._cachedAttributes:
 						row._cachedAttributes.pop(k)
-##				if update_others:
-##					# Look for any other cells that may have changed and update those.
-##					# This may happen if the record has changed in the database since
-##					# it was loaded in current grid, or with auto calculated fields (eg
-##					# cut_in/out>cut_length)
-##					# Note that we're only highlighting the cell that was explictely
-##					# altered; not those that may be updated automatically.
-##					if colname=='sec_per_day':
-##						if row.get('anim_days'):
-##							row.get('anim_days').clear()
-##
-##					for c in self.GRID.columns().getColumnNames():
-##						if c in entity and c in record\
-##						   and entity[c] != record[c]:
-##							cell = row.rowGet(c)
-##							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
-##								continue
-##							cell.cellInject(record[c], self.GRID.model(), highlight, log_inject)
-##							entity[c] = record[c]
 
 
 		if not highlight: # 2.6.5
@@ -598,32 +459,12 @@ class GridInject(object):
 		data = {28272: False, 28277: False}
 		"""
 		# Debug: make it possible to set breakpoint on all types of calls to this method
-		if caller == 'GridInject.injectRows':
-			caller
-		if caller == 'GridLoader._loadTasks':
-			caller
-		elif caller == 'GridLoader._loadVersions>version':
-			caller
-		elif caller == 'GridLoader._loadVersions>thumbnail':
-			caller
-		elif caller == 'GridLoader._injectShotCount_callback':
-			caller
-		elif caller == 'NotePage._onNoteOpenClose':
-			caller
-		elif caller == 'ChangePathsAction.apply':
-			caller
-		elif caller == 'titseditor.clear':
-			caller
-		elif caller == 'showScheduleWindow.shotUpdated':
-			caller
-		elif caller == 'GridLoader.injectAssets_callback':
-			caller
-		elif caller == 'reader.load_takes':
-			caller
-		elif caller == 'set_task_value':
-			caller
-		else:
-			raise qshot.FUCK_THIS_SHIT('injectColumn2017: %s' % caller)
+		if caller not in ('GridInject.injectRows', 'GridLoader._loadTasks' ,
+		                  'GridLoader._loadVersions>version', 'GridLoader._loadVersions>thumbnail',
+		                  'GridLoader._injectShotCount_callback', 'NotePage._onNoteOpenClose',
+		                  'ChangePathsAction.apply', 'titseditor.clear', 'showScheduleWindow.shotUpdated',
+		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'set_task_value'):
+			raise qshot.DebugError('injectColumn2017: %s' % caller)
 
 		DATA = {}
 
@@ -676,18 +517,7 @@ class GridInject(object):
 
 			else:
 				rowdata[key] = inject_data
-
-		# Not implemented: various stuff from 2.6.6 for ipdating seconday grid
-		##detailsTabGrid = None
-		##if hasattr(self.GRID._pageGui, 'tab_details') \
-		##   and hasattr(self.GRID._pageGui.tab_details, 'GRID'):
-		##	# goddamn cheap bugfix for loading thumbnails in secondary grid
-		##	grids.append(self.GRID._pageGui.tab_details.GRID)
-		##	detailsTabGrid = grids[-1]
-		##...
-		### goddamn cheap bugfix for loading thumbnails in secondary grid
-		##detailsTabGrid.setThumbnail(None)
-
+		# Removed various stuff from 2.6.6 for updating secondary grid
 
 	def _emit_layoutChanged(self):
 		self.GRID.__debug('')
