@@ -94,7 +94,8 @@ def editorCallback(menu, operation, tags, entities):
 		menu.signal_command.emit('save_multiple_sep2014',
 		                         {'entities':[(e['entity_type'], e['id'])],
 		                          'key':'tagstr',
-		                          'value': e['tagstr']})
+		                          'value': e['tagstr'],
+		                          'hello': 'tagEditorScratch/editorCallback'})
 
 	#import qshot.entit ies.qgr id as qgrid
 	try:

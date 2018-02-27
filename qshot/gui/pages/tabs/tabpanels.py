@@ -258,15 +258,15 @@ class LinkedVersionsTab(EntityTab):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['version']
 		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES['version'], config_page)
 
-		if self._showSubPanel:
-			self.sub_panel = VersionSubPanel(self, config_page)
-			#self.sub_panel.setContentsMargins(35,35,35,35)
-
-			self.addWidget(self.content.widget)
-			self.addWidget(self.sub_panel)
-
-			self.content.widget.load_media_from_versionpage.connect(
-				self.sub_panel.load)
+##		if self._showSubPanel:
+##			self.sub_panel = VersionSubPanel(self, config_page)
+##			#self.sub_panel.setContentsMargins(35,35,35,35)
+##
+##			self.addWidget(self.content.widget)
+##			self.addWidget(self.sub_panel)
+##
+##			self.content.widget.load_media_from_versionpage.connect(
+##				self.sub_panel.load)
 
 	def load(self, data):
 		super(LinkedVersionsTab, self).load(data)

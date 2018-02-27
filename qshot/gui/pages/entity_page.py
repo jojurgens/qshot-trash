@@ -312,21 +312,6 @@ class __PageDeprecated(object):
 			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
 		}
 
-	def __views(self):
-		return self.CONTROLLER.views
-	def __view(self):
-		return self.CONTROLLER.VIEW
-	def data(self):
-		data = self.CONTROLLER.DATA
-		isinstance(data, qshot.qgrid.data.DisplayData)
-		return data
-	def __model(self):
-		return self.CONTROLLER.MODEL
-	def __columns(self):
-		return self.CONTROLLER.COLUMNS
-	def __view2(self):
-		return self.CONTROLLER.views.currentView
-
 	def __set_thumbnail_size(self, value):
 		self.__log.debug('')
 		self.CONTROLLER.views.setThumbSize(value)
@@ -789,7 +774,7 @@ class EntityPage(__PageDeprecated):
 	def set_task_value(self, args):
 		"""Usually called from taskmenu"""
 		if CONFIG.debugging.grid_save_refactor:
-			return entity_grid_save_refactor.PAGE_set_task_value(self, what, args)
+			return entity_grid_save_refactor.PAGE_set_task_value(self, args)
 
 		# Todo: Move this to app, merge with set_task_multiple_values()
 		self.__log.debug('')
@@ -1456,7 +1441,7 @@ class EntityPage(__PageDeprecated):
 			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 			return
 
-		elif what=='save'+'multiple':
+		elif what=='save'+'_multiple':
 			if self.page_type=='Shot':
 				import qshot.sm.gui.shotform_scratch as scratch
 				scratch.save_MULTI_SHITBANG(self, **args)
@@ -1470,22 +1455,22 @@ class EntityPage(__PageDeprecated):
 				                         value = args['value'],
 				                         caller = '_command_delegator>save_multiple')
 
-		elif what=='save'+'multiple_sep2014':
+		elif what=='save'+'_multiple_sep2014':
 			self.GRID._onDataChanged(column = args['key'],
 			                         rows = [{'entity_type': x[0], 'id': x[1]}
 			                                 for x in args['entities']],
 			                         value = args['value'],
 			                         highlight = args.get('highlight'),
-			                         caller = '_command_delegator>save_multiple_sep2014')
+			                         caller = '_command_delegator>save'+'_multiple_sep2014')
 
-		elif what=='save'+'multiple_jan2017':
+		elif what=='save'+'_multiple_jan2017':
 			##if self.page_type=='Shot':
 			##	import qshot.sm.gui.shotform_scratch as scratch
 			##	scratch.save_MULTI_SHITBANG(self, **args)
-			self.GRID._onDataChanged(caller='save_multiple_jan2017', **args)
+			self.GRID._onDataChanged(caller='save'+'_multiple_jan2017', **args)
 			if 'tm' in args:
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-			# from save_multiple_sep2014
+			# from save _multiple_sep2014
 			##		if self.page_type == 'Take' and key=='main'
 			#    or args.get('reloadGrid')):
 			##			self.reloadGridFromPage('saved Take.main')

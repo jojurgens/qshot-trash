@@ -1,9 +1,11 @@
 import time
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.loggers as loggers
+import qshot.qgrid2.controller as qgrid_controller
 import entity_grid_load
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -13,6 +15,7 @@ C = qshot.constants
 class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
+	_log = loggers.register_logger(_LOGNAME+'.PageGrid')
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
@@ -33,7 +36,8 @@ class PageGrid(qgrid_controller.Controller):
 		assert modules is None or isinstance(modules, dict)
 
 		import qshot.core.application
-		assert isinstance(APPX, qshot.core.application.Application)
+		assert (isinstance(APPX, qshot.core.application.Application)
+		        or any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]))
 		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
@@ -69,7 +73,7 @@ class PageGrid(qgrid_controller.Controller):
 
 ##	def _buildGrid(self, columnConfig=None):
 ##		tm = time.time()
-##		self.__debug('Start adding Qgrid to %s' % getattr(self._DADDY, '_NAME', str(self._DADDY)))
+##		self._log.debug('Start adding Qgrid to %s' % getattr(self._DADDY, '_NAME', str(self._DADDY)))
 
 		if not columnConfig:
 			if 'columns' in self.modules and callable(self.modules['columns']):
@@ -104,7 +108,7 @@ class PageGrid(qgrid_controller.Controller):
 	def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
 		"""
 		Usually signalled by Controller.signal_modelDataEdited - as well as Page
-		'save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017'.
+		'save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
 		This calls APP.set_column_value(), then passes the result on to updateChangedColumn().
 		"""
 		if CONFIG.debugging.grid_save_refactor:
@@ -112,8 +116,8 @@ class PageGrid(qgrid_controller.Controller):
 			return save.GRID_onDataChanged(self, column, rows, value,
 			                               caller, highlight, hello)
 
-		if caller not in ('Model.setData', 'save_multiple_jan2017',
-		                  '_command_delegator>save_multiple_sep2014'):
+		if caller not in ('Model.setData', 'save'+'_multiple_jan2017',
+		                  '_command_delegator>save'+'_multiple_sep2014'):
 			raise qshot.FUCK_THIS_SHIT("_onDataChanged caller='%s'" % caller)
 		assert isinstance(column, basestring),  TypeError("'column' must be string")
 		assert isinstance(rows, (list, tuple)), TypeError("'rows' must be list")
@@ -215,11 +219,12 @@ class PageGrid(qgrid_controller.Controller):
 
 
 class GridInject(object):
-	__log = register_logger(get_logname(__file__)+'.GridInject')
+	_log = loggers.register_logger(_LOGNAME+'.GridInject')
 	def __init__(self, grid):
 		self.GRID = grid
 
 	# deprecated __inject_update_records()
+
 	def injectRows(self, rows):
 		"""Updates whole rows."""
 		# todo:  When a row isnt found in loaded data, it is added
@@ -246,11 +251,12 @@ class GridInject(object):
 		for k, values in update_columns.items():
 			self.injectColumn2017(k, values, 'GridInject.injectRows')
 
+
 	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
 		# Only used by ConfigPage, ProjectPage at this point
-		self.__log.debug('')
+		self._log.debug('')
 
 		if not isinstance(rows, (list,tuple)):
 			raise TypeError('39238: Expected list')
@@ -295,7 +301,7 @@ class GridInject(object):
 		cells/tasks will be set to this.
 
 		""" # todo: Merge w inset_column
-		self.__log.debug('_injectTasksAfterSave; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
+		self._log.debug('_injectTasksAfterSave; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		if any([isinstance(t, dict) for t in saved_tasks]):
 			raise TypeError('Expected TaskEntity')
 
@@ -320,10 +326,10 @@ class GridInject(object):
 						#        just a leftover from when we were using entities,
 						#        not dicts. Can't remember
 						if key=='artist':
-							self.__log.nag('Replace username on task')
+							self._log.nag('Replace username on task')
 							t['usernames'] = saved_tasks[t['id']]['usernames']
 						else:
-							self.__log.nag('Replace %s on task' % key)
+							self._log.nag('Replace %s on task' % key)
 							t[key] = value
 						row = self.GRID.data().find_one('id', e['id'])
 
@@ -407,7 +413,7 @@ class GridInject(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': u'titties'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': u'titties'}]
 		 """
-		#self.__log.debug('inject_update_records: %s %s' % (colname, len(entities)))
+		#self._log.debug('inject_update_records: %s %s' % (colname, len(entities)))
 		sourceData = self.GRID.CONTROLLER.sourceData()
 		if self.GRID.ENTITY_LIST2 is not sourceData:
 			raise RuntimeError('Controller data mismatch')
@@ -430,9 +436,10 @@ class GridInject(object):
 					if k in row._cachedAttributes:
 						row._cachedAttributes.pop(k)
 
-
-		if not highlight: # 2.6.5
+		if not highlight:
 			self.GRID.model().layoutChanged.emit()
+		# Temporarily deprecated updateOthers functionality - Look for any
+		# other cells that may have changed and update those
 
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):#, load_id=None, highlight=False):
@@ -467,7 +474,6 @@ class GridInject(object):
 			raise qshot.DebugError('injectColumn2017: %s' % caller)
 
 		DATA = {}
-
 		loaded_rows = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)
 
 		for row in self.GRID.CONTROLLER.DATA.rows:
@@ -514,15 +520,13 @@ class GridInject(object):
 				else:
 					rowdata[qshot.RELX+key] = inject_data
 				continue
-
 			else:
 				rowdata[key] = inject_data
 		# Removed various stuff from 2.6.6 for updating secondary grid
 
 	def _emit_layoutChanged(self):
-		self.GRID.__debug('')
+		self.GRID._log.debug('')
 		self.GRID.CONTROLLER.model().layoutChanged.emit()
-
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}

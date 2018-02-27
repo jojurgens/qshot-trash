@@ -31,7 +31,6 @@ qshot.QGRID_ENTITY = False
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
-
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG

@@ -192,10 +192,10 @@ def _taskMenu_assetCommands(parent=None):
 		step = task['step']
 	else:
 		view = parent.parent()
-		cellData = view.cellUnderMouse()['cellData']
-		task = cellData['value']
-		step = task['step']
-		v = parent.parent()
+		underMouse = view.cellUnderMouse()
+		cellData = underMouse['cellData']
+		#task = underMouse['cellData']
+		step = underMouse['columnConfig'].step
 
 	# Set file/folders command to enabled depending on whether things exist or not.
 	# We'll have to see if this gets painfully slow

@@ -449,7 +449,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
         FROM (SELECT Task.id AS `Task_id`  FROM Task
             WHERE Task.retired = 0
                 AND Task.link_type='Asset'
-                AND Task.projectname='knutsen'
+                AND Task.project_id=123
                 AND Task.step='model'
         ) AS anon_1
         INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`

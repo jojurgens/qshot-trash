@@ -393,7 +393,8 @@ def show_multi_edit_gui(parent_menu):
 		parent_menu.signal_command.emit('save_multiple_sep2014',
 				                        {'entities':entities,
 				                         'key':columnConfig.code,
-				                         'value':value['value']})
+				                         'value':value['value'],
+		                                 'hello': 'show_multi_edit_gui-32313'})
 	dialog.goBaby.connect(save)
 
 import qshot

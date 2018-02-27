@@ -48,8 +48,8 @@ class ViewContextMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
-		self.APP_HACK = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__,
-		                                           persistent=False)
+		##qshot.core.connect_to_app2(self, APPX, self.__class__.__name__, persistent=False)
+		self.APP_HACK = APPX
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
@@ -106,10 +106,10 @@ class ViewContextMenu(QtGui.QMenu):
 			             e.sourcedata['id'])\
 			            for e in self.selected]
 		self.signal_command.emit('save_multiple_sep2014',
-		                                {'entities': entities,
-		                                 'key': code,
-		                                 'after_save_NEW_callback': after_save_NEW_callback,
-		                                 'value': value})
+		                         {'entities': entities,
+		                          'key': code,
+		                          'after_save_NEW_callback': after_save_NEW_callback,
+		                          'value': value})
 
 	def add_items_first(self):
 		self.__debug('')
@@ -1401,8 +1401,6 @@ class ExportMenu(QtGui.QMenu):
 		if 'carlos_window' in actions:
 			self.addSeparator()
 			makeAction(self, **actions['carlos_window'])
-
-
 
 
 class StatusContextMenu(ViewContextMenu):

@@ -11,12 +11,12 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridInject
 
-def GRID_onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
+def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False, hello=''):
 	"""
-	Sets the value for a *single* column on any number of rows to the *same* value.
+	Sets the value for a *single* column on any number of entities to the *same* value.
 
 	Most of the time, this is called when ``Model.setData()`` is called - but it
-	can also be called by '`save_multiple`', 'save_multiple_sep2014', 'save_multiple_jan2017'.
+	can also be called by '`save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
 
 	This calls APP.set_value(), then passes the result on to updateChangedColumn().
 

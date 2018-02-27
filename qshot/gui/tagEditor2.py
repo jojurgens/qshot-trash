@@ -237,7 +237,8 @@ def showTagDialog(menu, entities, column, caller):
 			menu.signal_command.emit('save_multiple_sep2014',
 				                     {'entities':[(e['entity_type'], e['id'])],
 				                      'key':'tagstr',
-				                      'value': e['tagstr']})
+				                      'value': e['tagstr'],
+			                          'hello': 'tagDialog/editorCallback-2e13'})
 
 		#import qshot.entit ies.qgr id as qgrid
 		try:

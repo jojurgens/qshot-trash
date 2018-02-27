@@ -568,6 +568,8 @@ class _Constants:
 	FPS_25 = 25
 	FPS_30 = 30
 	ENTITY_TYPE = 'entity_type'
+	ETYP = 'entity_type'
+	HTYP = 'entity_type'
 	STEP_SEPARATOR = '_'
 
 	# Refactoring Assetfile; Asset.files etc
