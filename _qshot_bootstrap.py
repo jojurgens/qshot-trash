@@ -84,6 +84,12 @@ class DatabaseConfig:
 			if sqlite and not self._DATABASE=='sqlite':
 				raise RuntimeError("This class has already been inited.")
 			return self
+		
+		self.qube_hostname = 'qube.qvisten.no'
+		self.qube_user = 'qube_readonly'
+		self.qube_password = ''
+		self.qube_port = 3306
+		self.qube_test_database = False		
 
 		if sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
@@ -119,13 +125,13 @@ class DatabaseConfig:
 
 			# ======================================================================
 			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-			self._TEST_DB = False
+			self._TEST_DB = self._mysql_hostname =\ 'stasjon85'
 
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
 				# in case we deployed this while drunk
-				if not ((self._username in ('jo', 'georg')
-				         and self._hostname in ('stasjon70','stasjon81','stasjon73')) \
+				if not ((self._username in ('jo', 'carl')
+				         and self._hostname in ('stasjon70','stasjon85')) \
 					    or ('qshot-test_db' in __file__))\
 				   or '/qshot/' in __file__.replace('\\','/')\
 				   or 'stable' in __file__:
@@ -144,12 +150,14 @@ class DatabaseConfig:
 					self._TEST_DB = True
 
 			elif self._TEST_DB:
-				# Jo's Qvisten machine
+				# Qvisten test machine
 				self._mysql_hostname = 'localhost'
 				self._mysql_user = 'root'
 				self._mysql_password = 'a'
 				self._mysql_port = 3306
 				self._mysql_test_database = True
+				if self._hostname == 'stasjon85':
+					self._mysql_password = 'Nvb7E416FgG4'
 
 			else:
 				# DEFAULT (qman on network)
