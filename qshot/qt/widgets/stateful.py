@@ -43,9 +43,10 @@ class StatefulWidget(object):
 					return
 				raise ValueError('widget name not specified')
 
-			self._WIDGETNAMEX = _WIDGETNAMEX
-			self._NAME = _WIDGETNAMEX
-			self.setObjectName(_WIDGETNAMEX)
+			if not hasattr(self, '_WIDGETNAMEX'):
+				self._WIDGETNAMEX = _WIDGETNAMEX
+				self._NAME = _WIDGETNAMEX
+				self.setObjectName(_WIDGETNAMEX)
 
 			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
 				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX

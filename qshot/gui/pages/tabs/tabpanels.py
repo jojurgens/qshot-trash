@@ -420,17 +420,13 @@ class AssetfileTab(EntityTab):
 
 class AssetfileTab2(EntityTab2):
 	"""Feeble attempt at refactoring this godawful mess"""
-	_widget_namex = TABNAMES['gallery']+C.tabRefactor
+	_tabRefactor = True
+	_objectNameSuffix = 'Gallery'
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
-	def __init__(self, parent, APPX, config_page, link_type):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['gallery']
-		self._link_type = link_type
-		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES['gallery'], config_page)
-
 	def build(self): # bug737 lazy showEvent build not working
-		super(AssetfileTab, self).build()
-		self.content.link_type = self._link_type # hack hack hack
+		super(AssetfileTab2, self).build()
+		self.content.link_type = self.trf_pageType # hack hack hack
 
 		# @d939 Subtab change NotePanel etc
 		self.content.widget.signal_gridSelectionChanged\

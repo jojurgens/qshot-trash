@@ -52,7 +52,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
 		   and not (pageType=='Shot' and self._stopMotion):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
-			TABS.append([TABNAMES['gallery']+C.tabRefactor, self._addGalleryTab2])
+			TABS.append([TABNAMES['gallery']+'2', self._addGalleryTab2])
+			TABS.append([TABNAMES['gallery']+'3', self._addGalleryTab3])
+			TABS.append([TABNAMES['gallery']+'4', self._addGalleryTab4])
+			TABS.append([TABNAMES['gallery']+'5', self._addGalleryTab5])
 
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
@@ -139,11 +142,40 @@ class TabConfig(splitTabManager.SplitTabManager):
 				              link_type=self._pageType)
 
 	def _addGalleryTab2(self):
-		title = ['Gallery2',' Related Images2 '][self._pageType==_GALLERY]
-		self.daddy.addLazyTab(panels.AssetfileTab2, TABNAMES['gallery']+'-'+C.tabRefactor,
-		                      title, qicons.icons.gallery_grey.getQIcon(),
-				              link_type=self._pageType,
-		                      tabRefactor = True)
+		label = ['Gallery',' Related Images2'][self._pageType==_GALLERY]
+		self.daddy.addLazyTab(class_ = panels.AssetfileTab2,
+		                      trf_pageType = 'AssetFile',
+		                      tabname = TABNAMES['gallery'],
+		                      label = label+'2',
+		                      icon = qicons.icons.gallery_grey.QIcon,
+		                      trf_tabConfig = {'link_type': self._pageType})
+
+	def _addGalleryTab3(self):
+		label = ['Gallery3',' Related Images3'][self._pageType==_GALLERY]
+		self.daddy.addLazyTab(class_ = panels.AssetfileTab2,
+		                      trf_pageType = 'AssetFile',
+		                      tabname = TABNAMES['gallery'],
+		                      label = label+'3',
+		                      icon = qicons.icons.gallery_grey.QIcon,
+		                      trf_tabConfig = {'link_type': self._pageType})
+
+	def _addGalleryTab4(self):
+		label = ['Gallery4',' Related Images4'][self._pageType==_GALLERY]
+		self.daddy.addLazyTab(class_ = panels.AssetfileTab2,
+		                      trf_pageType = 'AssetFile',
+		                      tabname = TABNAMES['gallery'],
+		                      label = label+'4',
+		                      icon = qicons.icons.gallery_grey.QIcon,
+		                      trf_tabConfig = {'link_type': self._pageType})
+
+	def _addGalleryTab5(self):
+		label = ['Gallery5',' Related Images5'][self._pageType==_GALLERY]
+		self.daddy.addLazyTab(class_ = panels.AssetfileTab2,
+		                      trf_pageType = 'AssetFile',
+		                      tabname = TABNAMES['gallery'],
+		                      label = label+'5',
+		                      icon = qicons.icons.gallery_grey.QIcon,
+		                      trf_tabConfig = {'link_type': self._pageType})
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(panels.LinkedShotsTab, 'Shot',
