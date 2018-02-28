@@ -85,7 +85,11 @@ def load(self, entities, filters=None):
 					job[k] = round(job[k],1)
 
 			if job['week_complete']:
-				job['week'] = [job['timecomplete'].year, job['week_complete']]
+				if job['timecomplete']:
+					job['week'] = [job['timecomplete'].year, job['week_complete']]
+				else:
+					# fail on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
+					job['week'] = [2018, job['week_complete']]
 			else:
 				job['week'] = [job['timesubmit'].year, job['week_submit']]
 		else:

@@ -150,7 +150,7 @@ def get_jobs(projectname = '',
 	"""
 	import pprint
 	pprint.pprint(locals())
-	rendertype = rendertype.lower()
+	#rendertype = rendertype.lower()
 	# Render (shot)
 	statuses = []
 	if filter_by_status:
@@ -179,7 +179,7 @@ def get_jobs(projectname = '',
 		querystr += "AND `status` = '{1}'"
 		cond.append(['status','is',statuses])
 
-	if rendertype != 'all':
+	if rendertype != 'All':
 		if rendertype == 'Render (all)':
 			querystr += ("AND `name` LIKE '%(arnold%'"
 			             "AND `name` NOT LIKE '%(qshot%' AND `name` NOT LIKE '%(rvio%'")
