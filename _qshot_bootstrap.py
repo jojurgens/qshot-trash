@@ -85,7 +85,7 @@ class DatabaseConfig:
 				raise RuntimeError("This class has already been inited.")
 			return self
 		
-		self.qube_hostname = 'qube.qvisten.no'
+		self.qube_hostname = 'qb.qvisten.no'
 		self.qube_user = 'qube_readonly'
 		self.qube_password = ''
 		self.qube_port = 3306
@@ -125,7 +125,7 @@ class DatabaseConfig:
 
 			# ======================================================================
 			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-			self._TEST_DB = self._mysql_hostname =\ 'stasjon85'
+			self._TEST_DB = self._hostname == 'stasjon85'
 
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
@@ -176,6 +176,12 @@ class DatabaseConfig:
 			if self._mysql_hostname in ('stasjon70','localhost'):
 				import warnings
 				warnings.warn('Using test database')
+				
+		# I have no idea why I named the mysql attrs with underscore, should 
+		# change that everywhere, but for now, allow both 
+		for k in ('mysql_hostname', 'mysql_user', 'mysql_password', 
+		          'mysql_port', 'mysql_url'):
+			setattr(self, k, getattr(self, '_'+k))
 		return self
 
 	def _get(self, key):
