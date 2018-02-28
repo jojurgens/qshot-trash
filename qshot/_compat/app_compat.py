@@ -10,7 +10,8 @@ class Preferences(object):
 		if isinstance(app_id_2018, basestring):
 			warnings.warn('App has no version number - settings will not be saved')
 		self._app_id_2018 = app_id_2018
-
+		if self._app_id_2018 is None:
+			return
 		name, version = self._app_id_2018 = app_id_2018
 		self._user_settings = qshot.LoggedInUser.user.settings
 		if not self._user_settings:
@@ -91,9 +92,9 @@ def App__init__(self, app=None,
 	if app_id_2018:
 		if not hasattr(self, '_app_id_2018') or app_id_2018 != self._app_id_2018:
 			self._app_id_2018 = app_id_2018
-	elif not self._app_id_2018:
-		raise qshot.ArgumentError('app_id_2018')
-
+	elif not hasattr(self, '_app_id_2018'):
+		warnings.warn("Missing 'app_id_2018'. User settings will not be saved for this application")
+		self._app_id_2018 = None
 	if self._parent_app:
 		self.preferences2018 = None
 	else:
