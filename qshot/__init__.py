@@ -578,7 +578,7 @@ class _Constants:
 	GALLERY_FILES = 'files'
 
 	_ = '_'
-constants = _Constants()
+C = constants = _Constants()
 
 def entity_hash(entity, update_entity=True):
 	if entity is None:

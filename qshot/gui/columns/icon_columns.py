@@ -66,7 +66,11 @@ class IconColumn(qgrid_columns.Column):
 class StatusColumn(IconColumn):
 
 	def __init__(self, *args, **kwargs):
-		self._defaults = {
+		self._defaults = self.defaults()
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+	def defaults(self):
+		return {
 			'datatype': '  int', # we'll be sorting by status weight
 			'name':        'status',
 			'nicename':    'Status',
@@ -75,9 +79,7 @@ class StatusColumn(IconColumn):
 			'cellProgressBar': True,
 			'cellDelegateClass': StatusDelegate,
 			'cellContextMenu': qshot.gui.menus.StatusContextMenu,
-			'showMenuOnDoubleClick': True,
-		}
-		super(StatusColumn, self).__init__(*args, **kwargs)
+			'showMenuOnDoubleClick': True}
 
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):

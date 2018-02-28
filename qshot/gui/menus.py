@@ -151,18 +151,9 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction(conf.nicename, enabled=False)
 		self.addSeparator()
 
-
-##		m1 = QtGui.QMenu(self)
-##		m1.setTitle("Set Status")
-##		self.addMenu(m1)
-##		m2 = QtGui.QMenu(self)
-##		m2.setTitle("Set User")
-##		self.addMenu(m2)
-##		self.addSeparator()
-
 		data = self.first.sourcedata
-		if data['entity_type'] == 'Task'\
-		   and data['link_type']=='Asset':
+		if (data['entity_type'] == 'Task'\
+		    and all([x.sourcedata['link_type']=='Asset' for x in self.selected])):
 			import qshot.entities.asset.asset_actions as asset_actions
 			asset_actions._taskMenu_assetCommands(self)
 
@@ -1414,7 +1405,7 @@ class StatusContextMenu(ViewContextMenu):
 
 	def add_items_last(self):
 		self.addSeparator()
-		self.makeAction('Show History FUCK YEAH',
+		self.makeAction('Show History',
 				        self.SHOW_HISTORY_FUCK_YEAH)
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
@@ -1438,18 +1429,6 @@ class StatusContextMenu(ViewContextMenu):
 				       lambda x: self._emit(''))
 	setup_menu = add_items
 
-##	def _emit(self, status_code):
-##		self.__debug('emit_set_status %s' % (status_code))
-##		entities = [(e.sourcedata['entity_type'], e.sourcedata['id'])
-##		            for e in self.selected]
-##		args = {'key': self.first.kolumnConfig.code,
-##		        'entities': entities,
-##		        'highlight': len(entities)>1,
-##		        'hello': 93391019,
-##		        'value': status_code}
-##
-##		self.signal_command.emit('save_multiple_sep2014', args)
-
 	def _emit(self, status_code):
 		self.__debug('emit_set_status %s' % (status_code))
 		rows = [{'id':   e['id'],
@@ -1457,7 +1436,7 @@ class StatusContextMenu(ViewContextMenu):
 				 'entity_type': e['entity_type']}
 		        for e in self.selectedEntities()]
 		args = {'column': self.first.kolumnConfig.code,
-		        'rows': rows,
+		        'rows': [x['_HASH'] for x in self.selectedEntities()],
 		        #'highlight': len(rows)>1,
 		        'hello': 93391019,
 		        'value': status_code}

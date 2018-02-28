@@ -1,18 +1,20 @@
 import sys
-edit = True
+import qshot.configg.gui as QCONFIG2
+import qshot.icons2 as qicons
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.config_tasks as config_tasks
+import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.menus
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.gui.columns.icon_columns as icon_columns
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
-import qshot.configg.gui as QCONFIG2
-import qshot.icons2 as qicons
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
 
+
+edit = True
 
 TIP = """<hr><b>Default Days:</b>
 The default estimate of how long each step on each sequence
@@ -63,7 +65,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    TaskStepColumn(gridConfig=gridConfig),
 		    task_cell.TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
-		    icon_columns.StatusColumn(),
+		    icon_columns.StatusColumn(cellContextMenu=qshot.gui.menus.TaskStatusContextMenu),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),

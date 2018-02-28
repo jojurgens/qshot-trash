@@ -43,7 +43,8 @@ class PageGrid(qgrid_controller.Controller):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
 		assert self in self.appx.registry.connected_widgets['PageGrid']
 
-		self._DADDY = DADDY # never accessed?
+		#self._DADDY = DADDY # never accessed?
+		self.CONTROLLER = self # Needed for backwards compatibility
 
 		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
@@ -96,11 +97,9 @@ class PageGrid(qgrid_controller.Controller):
 		                                     #subtabNameHack = self._subtabNameHack,
 		                                     objectName2018 = objectName2018,
 		                                     **self.gridConfig)
-		self.CONTROLLER = self
-		self.CONTROLLER.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
-		self._views = self.CONTROLLER.viewManager
-		self.select_rows_by_id = self.CONTROLLER.viewManager.selectRowsById
-
+		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
+		self._views = self.viewManager
+		self.select_rows_by_id = self.viewManager.selectRowsById
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
@@ -152,7 +151,7 @@ class PageGrid(qgrid_controller.Controller):
 		# Look for valdator method on the ColumnConfig. It might be better if App
 		# handles that, but deal with later. Just want it to work RIGHT NOW.
 		# Actuallly, there should be one place for both app/gui and model validators
-		colConfig = self.CONTROLLER.columns().get(column)
+		colConfig = self.columns().get(column)
 		if colConfig and hasattr(colConfig, 'validate'):
 			if len(rows) != 1:
 				raise qshot.FUCK_THIS_SHIT('sdlsdoojdojsd')
@@ -182,12 +181,21 @@ class PageGrid(qgrid_controller.Controller):
 		#self._emit_layoutChanged()
 
 	def _emit_layoutChanged(self):
+		self._log.debug('')
+		self.model().layoutChanged.emit()
 
+	def data(self):
+		return self.DATA
+	# The view/view2 method should be deprecated, but needed for backwards compatibility
 	def view(self):
+		return self.views.currentView
 
 	def view2(self):
-		return self.CONTROLLER.views.currentView
+		return self.views.currentView
 
+	# replacing with this, just so we can find the usages more easily
+	def view3(self):
+		return self.views.currentView
 
 	def scrollToById(self, ids):
 		if isinstance(ids, (int, long)):
@@ -309,7 +317,7 @@ class GridInject(object):
 			raise Exception('Should be using inject_update_records()')
 
 		# Make dict TaskEnity's, keyed by id
-		saved_tasks = dict((t['id'], t) for t in saved_tasks)
+		##saved_tasks = dict((t['id'], t) for t in saved_tasks)
 
 		# ----------------------------------------------------------------------
 		import datetime as dt

@@ -633,7 +633,7 @@ class GridLoader(object):
 
 			# The following is incredibly clunky, but has to be this way until
 			# qgrid.data refactor is done
-			slected = grid.view().getSelected()
+			slected = grid.view2().getSelected()
 			oldstyle = []
 			for x in slected:
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
