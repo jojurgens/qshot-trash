@@ -1,18 +1,19 @@
 import os, time
 import warnings
 
+from qshot import Path, C
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.api as api
 import qshot.api.db as db
-from qshot import Path
 import qshot.config.projects as config_projects
 import qshot.loggers as loggers
 
 from circlejerk import *
 from  circlejerk import _SPLITTABWIDGET, _GALLERY, _TabWidget
-from tabwidget import EntityTab
+from tabwidget import EntityTab, EntityTab2
+
 _LOGNAME = loggers.get_logname(__file__)
 
 class QTakeTab(EntityTab):
@@ -395,6 +396,31 @@ class TabBar(QtGui.QTabBar):
 
 class AssetfileTab(EntityTab):
 	_widget_namex = TABNAMES['gallery']
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
+
+	def __init__(self, parent, APPX, config_page, link_type):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['gallery']
+		self._link_type = link_type
+		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES['gallery'], config_page)
+
+	def build(self): # bug737 lazy showEvent build not working
+		super(AssetfileTab, self).build()
+		self.content.link_type = self._link_type # hack hack hack
+
+		# @d939 Subtab change NotePanel etc
+		self.content.widget.signal_gridSelectionChanged\
+		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
+		#self.setAcceptDrops(True)
+
+	def load(self, data):
+		self.content.load2(data)
+
+	def load_siblings(self, data):
+		self.content.load2(data)
+
+class AssetfileTab2(EntityTab2):
+	"""Feeble attempt at refactoring this godawful mess"""
+	_widget_namex = TABNAMES['gallery']+C.tabRefactor
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
 	def __init__(self, parent, APPX, config_page, link_type):

@@ -561,6 +561,99 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
 
+class EntityTab2(EntityTab):
+    """
+    :param parent: The widget's Qt parent
+    :param APPX: Application
+    :param objectName2019: The widget's name. This is being refactored for the thousandth time.
+    :param page_type: ie 'Shot', 'Asset', 'Task'
+    :param parent_page_config: Config for the page that the current panel belongs to.
+    :param initialView: Which grid layout to display initially on pages that have a main grid. Default is boxView, alternatives are gridView and cardView
+    :param defaultGrouping: Default grouping of grid - overridden by user prefs after first usage.
+    :param sortBy: Default sorting of grid - overridden by user prefs after first usage.
+    :param toolbar_module: Toolbar class. Not sure if this is in use. sadasdasdasdasdasd
+    :param gridConfig: The giga config for the grid, on pages that have a main grid.asdasd
+    """
+    _widget_namex = 'SET IN SUBCLASS'
+    after_grid_selection_changed = QtCore.pyqtSignal
+    signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+
+    _OVERRIDE_TOOLBAR_FIX_THIS = None
+    _log = loggers.register_logger(_LOGNAME+'.EntityTab')
+
+    def __init__(self, parent, app, pageType, parentPage, tabObjectName,
+                     initialView = 'boxView', defaultGrouping= None, sortBy = '',
+                                 toolbarModule=None, gridConfig=None):
+	# JUST DESTROY THIS SHIT IN A FIRNG BLAZE OF REFACTOR VIOLENCE
+	assert parent is not None
+	assert isinstance(app, qshot.core.Application)
+	assert isinstance(pageType, basestring), TypeError("'pageType' must be string")
+	assert isinstance(tabObjectName, basestring), TypeError("'tabObjectName' must be string")
+	assert isinstance(initialView, basestring), TypeError("'initialView' must be string")
+	assert isinstance(defaultGrouping, dict), TypeError("'defaultGrouping' must be dict")
+	assert isinstance(sortBy, dict), TypeError("'sortBy' must be dict")
+	assert isinstance(gridConfig, dict), TypeError("'gridConfig' must be dict")
+
+	import qshot.gui.pages.entity_page
+	assert isinstance(parentPage, qshot.gui.pages.entity_page.EntityPage)
+	#assert 'PageConfig' in type(self.config_page)
+	self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityTab')
+	self.app2020 = qshot.core.connect_to_app2(self, APPX, 'EntityTab')
+	#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+	if not tabObjectName:
+	    tabObjectName = parentPage.objectName()+'/'+self._objectNameSuffix
+	##if pageType != self._widget_namex:
+	##	print qshot.ArgumentError('page_type != self._widget_namex > %s %s' % (page_type, self._widget_namex))
+	##	# initialView != 'boxView' or toolbar_module
+	##if defaultGrouping and page_type!='FileStructure':
+	##	raise qshot.ArgumentError('bla bla bla')
+	tm = time.time()
+	super(EntityTab, self).__init__(parent)
+
+	self._log.debug('')
+	self._built = False
+	self._page_type = page_type
+	#if config_page and not self.config_page:
+	#	self.config_page = config_page # remove from subclass inits
+
+	if self._widget_namex in ('','SET IN SUBCLASS'):
+	    raise Exception('must set _widget_namex on subclass')
+	self.setObjectName(self._widget_namex)
+
+	self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
+	self.HACKSHIT_EntityTabWidget = parent
+	self.parent_page_config = parent_page_config
+
+	gridConfig = gridConfig or {}
+	gridConfig.setdefault('sortBy', sortBy)
+	gridConfig.setdefault('defaultGrouping', defaultGrouping)
+	gridConfig.setdefault('columnOverrides', {'widthOverride': {'thumbnail': 30}})
+
+	config_page = {
+	            'has_sidebar': False,
+	                            'has_subtabs': False,
+	                                'has_notes': False,
+	                                'main_area_tabs': False,
+	                                'gridConfig': gridConfig
+	        }
+
+	if toolbar_module:
+	    config_page['classes'] = {'toolbar': toolbar_module}
+
+	self.args = dict(
+	            project     = parent_page_config['project'],
+	                            projectname = parent_page_config['projectname'],
+	                        #app_id      = parent_page_config['app_id'],
+	                        config_global = parent_page_config['config_global'],
+	                        initialView = initialView,
+	                        objectName2018 = self._WIDGETNAMEX + '/subtab_page',
+	                        config_page = config_page,
+	                        is_subtab = True
+	        )
+	self.build() # bug737 lazy showEvent buyild not working
+	loggers.timing('Build EntityTab', self.objectName(), tm)
+	self.setFrameStyle(QtGui.QFrame.NoFrame)
+
 
 
 class SidebarRight(EntityTabWidget):

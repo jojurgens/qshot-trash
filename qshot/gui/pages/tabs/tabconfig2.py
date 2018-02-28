@@ -1,3 +1,4 @@
+from qshot import C
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.projects as config_projects
@@ -51,6 +52,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
 		   and not (pageType=='Shot' and self._stopMotion):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
+			TABS.append([TABNAMES['gallery']+C.tabRefactor, self._addGalleryTab2])
 
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
@@ -135,6 +137,13 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self.daddy.addLazyTab(panels.AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self._pageType)
+
+	def _addGalleryTab2(self):
+		title = ['Gallery2',' Related Images2 '][self._pageType==_GALLERY]
+		self.daddy.addLazyTab(panels.AssetfileTab2, TABNAMES['gallery']+'-'+C.tabRefactor,
+		                      title, qicons.icons.gallery_grey.getQIcon(),
+				              link_type=self._pageType,
+		                      tabRefactor = True)
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(panels.LinkedShotsTab, 'Shot',

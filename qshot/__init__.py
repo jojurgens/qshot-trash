@@ -577,6 +577,8 @@ class _Constants:
 	GALLERY = 'Assetfile'
 	GALLERY_FILES = 'files'
 
+	tabRefactor = 'tabRefactor'
+
 	_ = '_'
 C = constants = _Constants()
 

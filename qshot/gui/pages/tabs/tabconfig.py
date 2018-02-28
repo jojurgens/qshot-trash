@@ -17,6 +17,13 @@ class TabConfig(object):
 		from tabwidget import EntityTabWidget
 		isinstance(daddy, EntityTabWidget)
 		self.config_page = self.daddy.config_page
+
+		self._pageConfig = self.daddy.config_page
+		self._pageType = daddy.parentPageType
+		assert self._pageType == self._pageConfig['page_type']
+
+		self._project = self._pageConfig['project']
+		self._stopMotion = self._project.get('technique')=='Stop Motion'
 		self.tabs = {'bottom': [], 'right': []}
 		self.pageType = daddy.parentPageType
 		self.project = self.config_page['project']
