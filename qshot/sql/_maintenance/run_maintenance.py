@@ -46,59 +46,59 @@ def main():
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:
-			sqh.replace_sessions()
+			sqh.replace_sessions(print_=False)
 
 	if what!=['all']:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		LOG('\n%s - %s'  % (now, ' '.join(what)))
 
-	if 'find_dupe_tasks' in what or what==['all']:
-		LOG('find_dupe_tasks')
-		APP.find_dupe_tasks()
-
-	if 'cleanup_projectname' in what or what==['all']:
-		LOG('cleanup_projectname,')
-		APP.cleanup_projectname()
-		replace_sessions()
-
-	if 'task_set_note_count' in what or what==['all']:
-		LOG('task_set_note_count')
-		APP.task_set_note_count()
-		replace_sessions()
-
-	# heavy!
-	if 'cleanup_task_users' in what or what==['all']: # ok
-		LOG('cleanup_task_users')
-		APP.cleanup_task_users()
-
-	if 'update_sequence_summaries' in what or what==['all']:
-		LOG('update_sequence_summaries:')
-		APP.update_sequence_summaries()
-		replace_sessions()
-
-	if 'note_set_thumbnail' in what or what==['all']:
-		LOG('note_set_thumbnail')
-		APP.note_set_thumbnail()
-		replace_sessions()
-
-	if 'note_set_links' in what or what==['all']:
-		LOG('note_set_links')
-		APP.note_set_links()
-		replace_sessions()
-
-##	if 'task_set_thumbnail_asset' in what or what==['all']:
-##		LOG('task_set_thumbnail_asset')
-##		APP.task_set_thumbnail_asset()
+##	if 'find_dupe_tasks' in what or what==['all']:
+##		LOG('find_dupe_tasks')
+##		APP.find_dupe_tasks()
+##
+##	if 'cleanup_projectname' in what or what==['all']:
+##		LOG('cleanup_projectname,')
+##		APP.cleanup_projectname()
 ##		replace_sessions()
 ##
-##	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
-##		LOG('task_set_thumbnail_asset')
-##		APP.task_set_thumbnail_shot()
+##	if 'task_set_note_count' in what or what==['all']:
+##		LOG('task_set_note_count')
+##		APP.task_set_note_count()
 ##		replace_sessions()
-
-	if 'version_set_shotseqname' in what or what==['all']:
-		LOG('version_set_shotseqname')
-		APP.version_set_shotseqname()
+##
+##	# heavy!
+##	if 'cleanup_task_users' in what or what==['all']: # ok
+##		LOG('cleanup_task_users')
+##		APP.cleanup_task_users()
+##
+##	if 'update_sequence_summaries' in what or what==['all']:
+##		LOG('update_sequence_summaries:')
+##		APP.update_sequence_summaries()
+##		replace_sessions()
+##
+##	if 'note_set_thumbnail' in what or what==['all']:
+##		LOG('note_set_thumbnail')
+##		APP.note_set_thumbnail()
+##		replace_sessions()
+##
+##	if 'note_set_links' in what or what==['all']:
+##		LOG('note_set_links')
+##		APP.note_set_links()
+##		replace_sessions()
+##
+####	if 'task_set_thumbnail_asset' in what or what==['all']:
+####		LOG('task_set_thumbnail_asset')
+####		APP.task_set_thumbnail_asset()
+####		replace_sessions()
+####
+####	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
+####		LOG('task_set_thumbnail_asset')
+####		APP.task_set_thumbnail_shot()
+####		replace_sessions()
+##
+##	if 'version_set_shotseqname' in what or what==['all']:
+##		LOG('version_set_shotseqname')
+##		APP.version_set_shotseqname()
 
 	if ('set_seq_tasks' in what or what==['all']):
 		LOG('set_seq_tasks')

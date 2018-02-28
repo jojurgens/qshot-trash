@@ -70,10 +70,10 @@ class MaintenanceApp(qshot.core.Application):
 	def __init__(self, errorlogging=True, projectnames=None, *args, **kwargs):
 		super(MaintenanceApp, self).__init__(errorlogger = '',
 		                                     *args, **kwargs)
-		self.projectnames = projectnames or ['solan3', 'kutoppen', 'pode', 'sabeltann', 
+		self.projectnames = projectnames or ['solan3', 'kutoppen', 'pode', 'sabeltann',
 		                                     'kreftforeningen_krafttak']#, 'qshot_test_project'
 		#self.projectnames = projectnames or ['sabeltann']
-		
+
 		if errorlogging:
 			self.debug._add_errorlogger('rollbar', attach=True,
 			                            swallow_stdout=False)
@@ -142,9 +142,9 @@ class MaintenanceApp(qshot.core.Application):
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname)
-		
-		
-	def set_shot_thumbnail(self):	
+
+
+	def set_shot_thumbnail(self):
 		import maintenance_files
 		for prj in self.projectnames:
 			maintenance_files.set_shot_thumbnail(prj)
@@ -236,7 +236,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 						user_records = users.get(task_usernames)
 						if user_records and t.users != [user_records]:
 							# fuck faen, api klarer ikke dette!!!
-							setattr(t, 'users', [user_records])
+							setattr(t, 'users', [user_records]) # print t.usernames, t.users, user_records
 ##							##if _TASK_USERS_API_TEST:
 ##							##	t2.setattr('users', [user_records])
 						elif t.users != []:
@@ -256,7 +256,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 				qshot.PRINT("Link User on %s/%s - usernames:'%s' user:%s - was %s"
 							% (t.projectname, t, t.usernames, user, t.users))
 			else:
-				qshot.PRINT("SKIP %s/%s - usrnames:'%s' - User record not found"
+				qshot.PRINT("SKIP %s/%s - usernames:'%s' - User record not found"
 							% (t.projectname, t, t.usernames))
 
 ##				print 'SKIP', t.projectname, t, (u"'%s'" % t.usernames), 'User record not found'
@@ -907,15 +907,15 @@ def version_set_shotseqname(projectname, events=False):
 			if v.seqname != s.seqname:# or s.code!=v.shotname:
 				#print "UPDATE Version SET seqname='%s' where id=%i;" % (s.seqname, v.id)
 				PRINT( "Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname))
-				v.seqname = s.seqname
+				setattr(v, 'seqname', s.seqname)
 			if v.shotname != s.code:
 				#print "UPDATE Version SET shotname='%s' where id=%i;" % (s.code, v.id)
 				PRINT( "Version.shotname: %s - '%s' > '%s'" % (v.code, v.shotname, s.code))
-				v.shotname = s.code
+				setattr(v, 'shotname', s.code)
 			if v.projectname != s.projectname:
 				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
 				PRINT( "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname))
-				v.projectname = s.projectname
+				setattr(v, 'projectname', s.projectname)
 
 	m.Shot.commit()
 	qshot.sql.events.NO_EVENTS2 = False
@@ -957,13 +957,22 @@ def find_dupe_tasks(app=None):
 			app.report_exception()
 
 		PRINT( 'Found duplicate tasks')
-		#print '\t' + '\n\t'.join(dupe_names)
 		for dupe_set in dupes:
 			PRINT( dupe_set)
+		print
+		all_ids = []
+		for dupe_set in dupes:
+			print("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
+			      % ','.join(map(str, [x['id'] for x in dupe_set])))
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
+				all_ids.append(t['id'])
+		print
+		print("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
+	          % ','.join(map(str, all_ids)))
+
 		PRINT(MaintenanceError('%i duplicate tasks' % len(dupe_ids)))
 	else:
 		PRINT('Found no dupe tasks')
