@@ -1091,12 +1091,12 @@ class EntityPage(__PageDeprecated):
 	def gridSelectionChanging(self, gridSelectionData):
 		raise Exception('whats this')
 
-	def _onSubTabSelectionChanged(self, subtab, subpage, view, rows):
+	def _onSubTabSelectionChanged(self, subtab, subpage, view, entities):
 		self._loadFromSubtabsKaboohm = True
-		if rows:
-			self._loadManager.loadNotes(rows[0].sourcedata)
+		if entities:
+			self.loadManager.loadNotes(entities[0])
 		else:
-			self._loadManager.loadNotes(None)
+			self.loadManager.loadNotes(None)
 
 	def _onGridMouseReleased(self, view, indexes):
 		if self._loadFromSubtabsKaboohm:

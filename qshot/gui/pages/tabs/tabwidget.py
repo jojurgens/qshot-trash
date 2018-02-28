@@ -143,7 +143,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# This will need fixing
 		for tab in self.tabs.values():
 			if hasattr(tab, 'signal_subTabSelectionChanged'):
-				tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)
+				raise qshot.DebugError("tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)")
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
@@ -240,15 +240,35 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 
-		lazyWidget.signal_lazyWidgetBuilt.connect(
-		    lambda *x: self.signal_subTabs_lazyWidgetBuilt.emit(*x))
+		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
 
-	def _buildTabCallback(self):
-		pass
+	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
+		"""
+		**signal_subTabs_lazyWidgetBuilt** is emitted by TabWidget and picked up
+		by ``EntityPage_Gui``, which passes it on to ``Page._onSubTabSelectionChanged()``.
+
+		**signal_subTabSelectionChanged** is emitted by each subtab when
+		``View.signal_afterGridSelectionChanged`` is emitted. Its is re-emitted
+		by EntityTabWidget and picked up by ``Page._onSubTabSelectionChanged()``.
+
+		**signal_subtab_to_parent_2019** - I don't remember exactly - I think
+		it's an old hack used by ExplorerWidget and qload.overrides.
+		Let's all have another look at that later.
+		"""
+		self.signal_subTabs_lazyWidgetBuilt.emit(
+		    tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
+
+		if hasattr(tabWidget, 'signal_subTabSelectionChanged'):
+			tabWidget.signal_subTabSelectionChanged.connect(
+			    lambda *x: self.signal_subTabSelectionChanged.emit(*x))
+
+		if hasattr(tabWidget, 'signal_subtab_to_parent_2019'):
+			tabWidget.signal_subtab_to_parent_2019.connect(
+			    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 
 	def visibleTabs(self):
 		tabs =  [t for t in self.tabs.values()

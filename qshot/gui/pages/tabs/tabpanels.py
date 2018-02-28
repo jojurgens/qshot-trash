@@ -429,9 +429,28 @@ class AssetfileTab2(EntityTab2):
 		self.content.link_type = self.trf_pageType # hack hack hack
 
 		# @d939 Subtab change NotePanel etc
+		# (object, object, object, list) # @d939 Subtab change NotePanel etc
 		self.content.widget.signal_gridSelectionChanged\
-		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
-		#self.setAcceptDrops(True)
+		    .connect(lambda data: self.gridSelectionChanged(data))
+
+	def gridSelectionChanged(self, data):
+		"""Receives the following from Grid ::
+
+		  {'selectionInfo': self.getSelected(),
+		  'selectedRowsData':  rowdata,
+		  'time': time.time(),
+		  'what': 'gridSelectionChanged',
+		  'caller': caller,
+		  'view': self}
+		Emits signal_subTabSelectionChanged, wich is passed on to Page.signal_subTabSelectionChanged
+		def _onSubTabSelectionChanged(self, subtab, subpage, view, rows)
+		"""
+		import qshot.gui.pages.entity_page as p
+		import qshot.qgrid2.view as v
+		p.EntityPage._onSubTabSelectionChanged, v._ViewBase._selectionChanged # IDE shortcuts
+		p.EntityPage._onSubTabSelectionChanged
+		self.signal_subTabSelectionChanged.emit(
+		    self, self.content, data['view'], data['selectedRowsData'])
 
 	def load(self, data):
 		self.content.load2(data)
