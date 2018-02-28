@@ -49,7 +49,7 @@ class ToolBar(ToolBar):
 
 		self.addWidget(QtGui.QLabel('  '))
 		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
-		self.arnoldCheckBox.setChecked(True)
+		self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
 		self.addWidget(self.arnoldCheckBox)
 		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
 		self.addWidget(self.last7daysCheckBox)
