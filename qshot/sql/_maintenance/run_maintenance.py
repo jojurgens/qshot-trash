@@ -52,53 +52,53 @@ def main():
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		LOG('\n%s - %s'  % (now, ' '.join(what)))
 
-##	if 'find_dupe_tasks' in what or what==['all']:
-##		LOG('find_dupe_tasks')
-##		APP.find_dupe_tasks()
-##
-##	if 'cleanup_projectname' in what or what==['all']:
-##		LOG('cleanup_projectname,')
-##		APP.cleanup_projectname()
-##		replace_sessions()
-##
-##	if 'task_set_note_count' in what or what==['all']:
-##		LOG('task_set_note_count')
-##		APP.task_set_note_count()
-##		replace_sessions()
-##
-##	# heavy!
-##	if 'cleanup_task_users' in what or what==['all']: # ok
-##		LOG('cleanup_task_users')
-##		APP.cleanup_task_users()
-##
-##	if 'update_sequence_summaries' in what or what==['all']:
-##		LOG('update_sequence_summaries:')
-##		APP.update_sequence_summaries()
-##		replace_sessions()
-##
-##	if 'note_set_thumbnail' in what or what==['all']:
-##		LOG('note_set_thumbnail')
-##		APP.note_set_thumbnail()
-##		replace_sessions()
-##
-##	if 'note_set_links' in what or what==['all']:
-##		LOG('note_set_links')
-##		APP.note_set_links()
-##		replace_sessions()
-##
-####	if 'task_set_thumbnail_asset' in what or what==['all']:
-####		LOG('task_set_thumbnail_asset')
-####		APP.task_set_thumbnail_asset()
-####		replace_sessions()
-####
-####	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
-####		LOG('task_set_thumbnail_asset')
-####		APP.task_set_thumbnail_shot()
-####		replace_sessions()
-##
-##	if 'version_set_shotseqname' in what or what==['all']:
-##		LOG('version_set_shotseqname')
-##		APP.version_set_shotseqname()
+	if 'find_dupe_tasks' in what or what==['all']:
+		LOG('find_dupe_tasks')
+		APP.find_dupe_tasks()
+
+	if 'cleanup_projectname' in what or what==['all']:
+		LOG('cleanup_projectname,')
+		APP.cleanup_projectname()
+		replace_sessions()
+
+	if 'task_set_note_count' in what or what==['all']:
+		LOG('task_set_note_count')
+		APP.task_set_note_count()
+		replace_sessions()
+
+	# heavy!
+	if 'cleanup_task_users' in what or what==['all']: # ok
+		LOG('cleanup_task_users')
+		APP.cleanup_task_users()
+
+	if 'update_sequence_summaries' in what or what==['all']:
+		LOG('update_sequence_summaries:')
+		APP.update_sequence_summaries()
+		replace_sessions()
+
+	if 'note_set_thumbnail' in what or what==['all']:
+		LOG('note_set_thumbnail')
+		APP.note_set_thumbnail()
+		replace_sessions()
+
+	if 'note_set_links' in what or what==['all']:
+		LOG('note_set_links')
+		APP.note_set_links()
+		replace_sessions()
+
+	if 'task_set_thumbnail_asset' in what or what==['all']:
+		LOG('task_set_thumbnail_asset')
+		APP.task_set_thumbnail_asset()
+		replace_sessions()
+
+	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
+		LOG('task_set_thumbnail_asset')
+		APP.task_set_thumbnail_shot()
+		replace_sessions()
+
+	if 'version_set_shotseqname' in what or what==['all']:
+		LOG('version_set_shotseqname')
+		APP.version_set_shotseqname()
 
 	if ('set_seq_tasks' in what or what==['all']):
 		LOG('set_seq_tasks')
@@ -107,15 +107,16 @@ def main():
 	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
 		LOG('set_shot_thumbnail')
 		APP.set_shot_thumbnail()
+##
+##	#if 'cleanup_files' in what or what==['all']:
+##	#	LOG('cleanup_files')
+##	#	maint.cleanup_files('knutsen', events=True)
 
-	#if 'cleanup_files' in what or what==['all']:
-	#	LOG('cleanup_files')
-	#	maint.cleanup_files('knutsen', events=True)
-
+	# Stopped stop motion jobs, March 1 2018. Grini is done :-(
+	"""
 	if 'set_sm_dop_animator' in what or what==['all']:
 		LOG('set_sm_dop_animator')
 		APP.set_sm_dop_animator()
-
 	#if 'set_sm_shoot_dates' in what or what==['all']:
 	#	LOG('set_sm_shoot_dates')
 	#	import qshot.sm.footage.set_shoot_dates as setdates
@@ -124,10 +125,10 @@ def main():
 	#if 'sm_set_hakke_shoot_week' in what or what==['all']:
 	#	maint.sm_set_hakke_shoot_'week()
 
-	#if 'set_main_take' in what or what==['all']:
-	#	LOG('set_main_take')
-	#	import qshot.apps.sm_footage.set_main_take as maintake
-	#	maintake.set_main_take()
+##	if 'set_main_take' in what or what==['all']:
+##		LOG('set_main_take')
+##		import qshot.apps.sm_footage.set_main_take as maintake
+##		maintake.set_main_take()
 
 	#if 'solan_puppet_count' in what or what==['all']:
 	#	#LOG('solan_puppet_count')
@@ -135,7 +136,6 @@ def main():
 
 	#if 'solan_set_master' in what or what==['all']:
 	#	maint.solan_set_master()
-
 
 	if 'refresh_takes_in_progress' in what or what==['all']:
 		import qshot.sm.footage.refresh_take_data as refresh
@@ -145,15 +145,16 @@ def main():
 		import qshot.sm.footage.refresh_take_data as refresh
 		refresh.refresh_takes('solan3', ignore_task_status=True);
 
-##		import qshot.programs.dragon.scan_scene as scan
-##		errors = []
-##		results = []
-##		for t in self.selected:
-##			if 1:
-##				result = scan.scan_takedir(t.sourcedata,
-##				                           return_refactor = True,
-##				                           force = force,
-##				                           refresh_thumbnail=['maybe',True][force])
+		import qshot.programs.dragon.scan_scene as scan
+		errors = []
+		results = []
+		for t in self.selected:
+			if 1:
+				result = scan.scan_takedir(t.sourcedata,
+				                           return_refactor = True,
+				                           force = force,
+				                           refresh_thumbnail=['maybe',True][force])
+	"""
 
 	if what!=['all']:
 		LOG(' - %s' % round(time.time()-TM, 3))
