@@ -30,11 +30,12 @@ class QTakeTab(EntityTab):
 		ui.setupUi(self.content)
 
 
-class NoteTab(EntityTab):
-	_widget_namex = 'NoteTab'
-	def __init__(self, parent, APPX, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/NoteTab'
-		super(NoteTab, self).__init__(parent, APPX, 'NoteTab', parent_page_config=config_page)
+class NoteTab(PagePanel):
+	_tabRefactor = True
+	_objectNameSuffix = 'panels/Note'
+
+	##def __init__(self, *args, **kwargs):
+	##	PagePanel.__init__(self, *args, **kwargs)
 
 	def build(self):
 		pageType = self.parent_page_config.page_type
@@ -248,26 +249,32 @@ WHERE `Asset`.retired = 0
 		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
 
 
-class LinkedVersionsTab(EntityTab):
-	_showSubPanel = True
-	_widget_namex = TABNAMES['version']
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
-	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
-
-	def __init__(self, parent, APPX, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['version']
-		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES['version'], config_page)
-
-##		if self._showSubPanel:
-##			self.sub_panel = VersionSubPanel(self, config_page)
-##			#self.sub_panel.setContentsMargins(35,35,35,35)
+##class LinkedVersionsTab(EntityTab):
+##	_showSubPanel = True
+##	_widget_namex = TABNAMES['version']
+##	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
+##	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 ##
-##			self.addWidget(self.content.widget)
-##			self.addWidget(self.sub_panel)
+##	def __init__(self, parent, APPX, config_page):
+##		self.__debug('')
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['version']
+##		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES['version'], config_page)
 ##
-##			self.content.widget.load_media_from_versionpage.connect(
-##				self.sub_panel.load)
+####		if self._showSubPanel:
+####			self.sub_panel = VersionSubPanel(self, config_page)
+####			#self.sub_panel.setContentsMargins(35,35,35,35)
+####
+####			self.addWidget(self.content.widget)
+####			self.addWidget(self.sub_panel)
+####
+####			self.content.widget.load_media_from_versionpage.connect(
+####				self.sub_panel.load)
+
+
+class LinkedVersionsTab(PagePanel):
+	_tabRefactor = True
+	_objectNameSuffix = 'panels/Version'
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersions').debug
 
 	def load(self, data):
 		super(LinkedVersionsTab, self).load(data)
@@ -287,18 +294,10 @@ class LinkedVersionsTab(EntityTab):
 		if parentPageSelected:
 			self.load(parentPageSelected)
 
-
-class LinkedTasksTab(EntityTab):
-	_widget_namex = 'Task'
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug
-
-	def __init__(self, parent, APPX, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
-		self.__debug(self._WIDGETNAMEX)
-		self._last_loaded_data = None # 2.6.6
-		super(LinkedTasksTab, self).__init__(parent, APPX, 'Task', config_page,
-				                             initialView='gridView', sortBy='SORT_FIELD')
+class LinkedTasksTab(PagePanel):
+	_tabRefactor = True
+	_objectNameSuffix = 'panels/Task'
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasks').debug
 
 	def load(self, data):
 		# todo: move these queries to reader, and use new style api.find
@@ -418,11 +417,11 @@ class AssetfileTab(EntityTab):
 	def load_siblings(self, data):
 		self.content.load2(data)
 
+
 class GalleryPanel(PagePanel):
 	"""Feeble attempt at refactoring this godawful mess"""
 	_tabRefactor = True
-	_objectNameSuffix = 'Gallery'
-	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
+	_objectNameSuffix = 'panels/Gallery'
 
 	def build(self): # bug737 lazy showEvent build not working
 		super(GalleryPanel, self).build()

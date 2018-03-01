@@ -156,12 +156,15 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addLinkedVersionsTab(self):
 		self.daddy.addLazyTab(panels.LinkedVersionsTab, TABNAMES['version'],
-				              'Versions', qicons.shotgun.Version.getQIcon())
+		                      TABNAMES['version'], qicons.shotgun.Version.QIcon,
+		                      trf_pageType='Version')
 
 	def _addLinkedTasksTab(self):
-		self.daddy.addLazyTab(panels.LinkedTasksTab, 'Task',
-				              ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
-				              qicons.shotgun.Task.getQIcon())
+		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname='Task', trf_pageType='Task',
+		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
+		                      icon = qicons.shotgun.Task.QIcon,
+		                      trf_initialView = 'initialView',
+		                      trf_sortBy='SORT_FIELD')
 
 	def _addSmCutsTab(self):
 		import qshot.entities.smcuts.page.smcuts_tab as tab
