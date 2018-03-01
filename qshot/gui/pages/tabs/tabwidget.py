@@ -665,50 +665,50 @@ class SidebarRight(EntityTabWidget):
 	def __init__(self, *args, **kwargs):
 		super(SidebarRight, self).__init__(side='right', *args, **kwargs)
 
-	def _getTabConfig(self):
-		import tabconfig
-		return tabconfig.SidebarRight_TabConfig(self)
+##	def _getTabConfig(self):
+##		import tabconfig
+##		return tabconfig.SidebarRight_TabConfig(self)
 
-	def initNoteApp(self):
-		# Hacky - when on note page, pass the main app, in order to do reload
-		# and stuff. Maybe apps should just be QObject and pass signals?
-		##parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
-		noteApp = note_application.NoteGuiApp(config_page = self.config_page,
-			                                  parent_app = self.APP,
-			                                  parent_widget = self.widget)
-		return noteApp
-
-	def buildNotePanel(self):
-		# TOTAL GODDAMN REFACTOR 2016-09-14
-		tm = ttm()
-		if not hasattr(self, 'noteApp'):
-			self.noteApp = initNoteApp(self)
-		self.note_widget = self.noteApp.build(self.widget)
-		loggers.time_build(tm, 'note widget')
-##		if GUI_CONFIG.note_space:
-##			notewidget.setContentsMargins(5,0,5,5) # ltrb
-##		else:
-##			notewidget.setContentsMargins(5,5,5,5) # ltrb
-
-		if self.page_type=='Note':
-			def _onNoteUpdated(self, action, data):
-				self.GRID.injectRows([x.extract() for x in data])
-			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
-
-		return self.note_widget
-
-	def  buildFunkyMoviePanel(self, TAB):
-		if not hasattr(self, 'HACKSHIT_EntityTab'):
-			if config_projects.show_movie(self.page_type,
-				                          self.config_page.get('projectname')):
-				# Needs testing: Each page has a NoteApp belonging to the Notepanel
-				# This is used by the InfoPanel as well. We also have a NoteApp
-				# on the main App
-				if not hasattr(self, 'noteApp'):
-					self.noteApp = initNoteApp(self)
-
-				from qshot.entities.movie.page.movie_widgets import MoviePanel
-				panel = MoviePanel(self.widget, self.APP, self.noteApp,
-					                         self.objectName()+'/MoviePanel')
-				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
-				return panel
+##	def initNoteApp(self):
+##		# Hacky - when on note page, pass the main app, in order to do reload
+##		# and stuff. Maybe apps should just be QObject and pass signals?
+##		##parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+##		noteApp = note_application.NoteGuiApp(config_page = self.config_page,
+##			                                  parent_app = self.APP,
+##			                                  parent_widget = self.widget)
+##		return noteApp
+##
+##	def buildNotePanel(self):
+##		# TOTAL GODDAMN REFACTOR 2016-09-14
+##		tm = ttm()
+##		if not hasattr(self, 'noteApp'):
+##			self.noteApp = initNoteApp(self)
+##		self.note_widget = self.noteApp.build(self.widget)
+##		loggers.time_build(tm, 'note widget')
+####		if GUI_CONFIG.note_space:
+####			notewidget.setContentsMargins(5,0,5,5) # ltrb
+####		else:
+####			notewidget.setContentsMargins(5,5,5,5) # ltrb
+##
+##		if self.page_type=='Note':
+##			def _onNoteUpdated(self, action, data):
+##				self.GRID.injectRows([x.extract() for x in data])
+##			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+##
+##		return self.note_widget
+##
+##	def  buildFunkyMoviePanel(self, TAB):
+##		if not hasattr(self, 'HACKSHIT_EntityTab'):
+##			if config_projects.show_movie(self.page_type,
+##				                          self.config_page.get('projectname')):
+##				# Needs testing: Each page has a NoteApp belonging to the Notepanel
+##				# This is used by the InfoPanel as well. We also have a NoteApp
+##				# on the main App
+##				if not hasattr(self, 'noteApp'):
+##					self.noteApp = initNoteApp(self)
+##
+##				from qshot.entities.movie.page.movie_widgets import MoviePanel
+##				panel = MoviePanel(self.widget, self.APP, self.noteApp,
+##					                         self.objectName()+'/MoviePanel')
+##				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
+##				return panel
