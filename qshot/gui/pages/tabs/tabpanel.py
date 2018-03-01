@@ -3,7 +3,7 @@ import time
 #from tabwidget import *
 from tabwidget import EntityTab
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.widgets.stateful
+import qshot.qt.widgets.stateful2
 from qshot.lib.debug import typecheck
 
 import qshot.loggers as loggers
@@ -19,17 +19,16 @@ Panel - each tab in the TabWidget
 """
 
 
-class PagePanel(EntityTab):
+class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
 	"""
 	:param parent: The widget's Qt parent
-	:param APPX: Application
-	:param objectName2019: The widget's name. This is being refactored for the thousandth time.
-	:param page_type: ie 'Shot', 'Asset', 'Task'
-	:param trf_parentPageConfig: Config for the page that the current panel belongs to.
+	:param app: Application
+	:param trf_objectName: The widget's name. This is being refactored for the thousandth time.
+	:param trf_pageType: ie 'Shot', 'Asset', 'Task'
+	:param trf_parentPage: The page that the current panel belongs to.
 	:param trf_initialView: Which grid layout to display initially on pages that have a main grid. Default is boxView, alternatives are gridView and cardView
 	:param trf_defaultGrouping: Default grouping of grid - overridden by user prefs after first usage.
 	:param trf_sortBy: Default sorting of grid - overridden by user prefs after first usage.
-	:param toolbar_module: Toolbar class. Not sure if this is in use. sadasdasdasdasdasd
 	:param trf_gridConfig: The giga config for the grid, on pages that have a main grid.asdasd
 	"""
 	after_grid_selection_changed = QtCore.pyqtSignal
@@ -45,7 +44,6 @@ class PagePanel(EntityTab):
 	             trf_initialView = 'boxView',
 	             trf_defaultGrouping = None,
 	             trf_sortBy = '',
-	             toolbarModule=None,
 	             trf_tabConfig=None,
 	             trf_gridConfig=None,
 	             lazy = False):
@@ -127,3 +125,122 @@ class PagePanel(EntityTab):
 	@property
 	def parent_page_config(self):
 		return self.trf_parentPageConfig
+
+
+	def showEvent(self, event):
+		super(EntityTab, self).showEvent(event)
+		if not self._built:#and self.height()>0:
+			tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
+			##try: # fastgrid try/except
+			##	if hasattr(self.content, 'toolBar'):
+			##		tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
+			##except Exception as err:
+			##	print 'ERROR: view_buttons_controller.on_first_show()'
+		self._built = True
+
+
+	def build(self):
+		self._log.debug('')
+		tm = time.time()
+		if self._page_type == 'PublishEvent':
+			# goddamn hack - just import explicitely when using custom module locations
+			import qshot.apps.published.publishevents_panel as page_module
+		else:
+			page_module = qshot._get_page_module(self._page_type,
+			                                     self.parent_page_config['projectname'],
+			                                     'page')
+
+		import qshot.gui.pages.entity_page as entity_page
+		if page_module.Page._refactor_page_constructor:
+			args = dict(parent      = self,
+			            APPX        = self.appx,
+			            project     = self.parent_page_config['project'],
+			            app_id      = self.parent_page_config.get('app_id'),
+			            gridConfig  = self.args['config_page'].get('gridConfig'),
+			            subTab      = True,
+			            parentPage  = self.HACKSHIT_EntityTabWidget_Page,
+			            objectName2018 = self._WIDGETNAMEX + '/subtab_page')
+			self.content = page_module.Page(**args)
+		else:
+			self.content = page_module.Page(self, self.appx, **self.args)
+
+		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
+		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
+		self.content.HACKSHIT_EntityTab = self
+		self.content.build(subtabNameHack=True)
+
+		tmm = time.time()-tm
+		msg = 'BUILT TAB %s: %.02f sec' % (self._widget_namex, tmm)
+		if tmm > 1: self._log.warn(msg)
+		elif tmm > 0.5: self._log.important(msg)
+		elif tmm > 0.1: self._log.info(msg)
+		else: self._log.debug(msg)
+
+
+	def load(self, parent_page_data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		# todo: Version.link_type/link_id
+		data = parent_page_data
+		if data[0]['entity_type']=='Shot':
+			filters = {'conditions': {
+				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
+				'operator': 'and'}}
+			if 'SubTabs/Version' in self._WIDGETNAMEX:
+				# oh dear, this is SCREAMING for a refactor > extract get_filters method
+				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
+				if steps:
+					filters['conditions']['conditions'].append(
+						['step', 'is', [x['code'] for x in steps]])
+		elif data[0]['entity_type']=='Movie':
+			shot_ids = list(set([d['shot_id'] for d in data]))
+			filters = {'conditions': {
+				'conditions': [['shot_id', 'is', shot_ids]],
+				'operator': 'and'}}
+
+			self.setGrouping('shotname', shot_ids)
+
+		else:
+			filters = {'conditions': {
+				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
+				'operator': 'and'}}
+
+		self.content.loadManager.megaLoad(filters, clear=False,
+		                                  caller='EntityTabWidget',
+		                                  load_secret='ewujdi')
+		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
+
+
+	def setGrouping(self, colName, parentEntityIds):
+		cont = self.content.GRID.CONTROLLER
+		groupColumns = cont.groupColumns()
+
+		if not groupColumns and len(parentEntityIds)>1:
+			cont.setGroupingNEW(colName)
+		elif len(parentEntityIds)==1 \
+			 and (groupColumns==[colName]):
+			cont.setGroupingNEW("turnOffMotherFucker")
+
+
+	def clear(self):
+		self._log.debug('clear %s'%self._WIDGETNAMEX)
+		if self._built and hasattr(self.content, 'CONTROLLER'):
+			self.content.CONTROLLER.clear()
+			self.content.GRID.LOADER._current_filters = None
+
+
+	def mainShitWidget(self):
+		if hasattr(self, 'content'):
+			try:
+				x = self.content.GRID.view2()
+			except:
+				x = self.content
+			x.IS_SUBTAB_HACKBANG = True
+			return x
+		else:
+			return self
+
+	def parentSelectedEntities(self):
+		return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
