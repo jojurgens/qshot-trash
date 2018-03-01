@@ -24,13 +24,9 @@ class StatefulWidget(object):
 	_STATEFUL_WIDGETS = []
 	_lazyInit = False
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
+	def __init__(self, parent, _WIDGETNAMEX=''):
 		self.__debug(_WIDGETNAMEX)
 		self.DICT = self.__dict__
-
-		if not hasattr(self, 'config_page'):
-			# already setting this on subclasses - refactor
-			self.config_page = config_page
 
 		self._setWidgetName(_WIDGETNAMEX)
 		self._settingsApplied = False
@@ -215,7 +211,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
-                 initialSize=None, config_page=None, collapse=False):
+                 initialSize=None, collapse=False):
 		# STRETCHFACTOR:
 		# stretch is not the effective stretch factor; the effective stretch factor
 		# is calculated by taking the initial size of the widget and multiplying it
@@ -243,7 +239,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 		self._initialSize = initialSize
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
 ##		self._instances.append(self)
 
 	def createHandle(self):
@@ -308,12 +304,12 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 ##	_lazyInit = True
 ##
 ##	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
-##                 initialSize=None, config_page=None, collapse=False):
+##                 initialSize=None, collapse=False):
 ##		self._strethFactor = stretchFactor
 ##		self._initialSize = initialSize
 ##		self._collapse = collapse
 ##		QtGui.QSplitter.__init__(self, parent)
-##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
 ##
 ##	def createHandle(self):
 ##		return SplitterHandle(self.orientation(), self)
@@ -353,9 +349,9 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 class StatefulFrame(QtGui.QFrame, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
+	def __init__(self, parent, _WIDGETNAMEX=''):
 		QtGui.QFrame.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
@@ -366,9 +362,9 @@ class StatefulFrame(QtGui.QFrame, StatefulWidget):
 class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
+	def __init__(self, parent, _WIDGETNAMEX=''):
 		QtGui.QScrollArea.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
@@ -380,9 +376,9 @@ import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
+	def __init__(self, parent, _WIDGETNAMEX=''):
 		QtGui.QTabWidget.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
 		self.currentChanged.connect(self._currentChanged)
