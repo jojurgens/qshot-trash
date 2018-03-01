@@ -101,7 +101,8 @@ class StatefulWidget(object):
 			return False
 	_settings_apply = applySettings
 
-class __SplitterHandle_3_0(QtGui.QSplitterHandle):
+
+class SplitterHandle(QtGui.QSplitterHandle):
 	def __init__(self, orientation,  parent):
 		super(SplitterHandle, self).__init__(orientation, parent)
 		self._paintaDoodle = False
@@ -132,7 +133,6 @@ class __SplitterHandle_3_0(QtGui.QSplitterHandle):
 		self._mouseState = 'over' if self.underMouse() else ''
 		self.repaint()
 		super(SplitterHandle, self).leaveEvent(event)
-
 
 	def mouseDoubleClickEvent(self, event):
 		super(SplitterHandle, self).mouseDoubleClickEvent(event)
@@ -170,34 +170,6 @@ class __SplitterHandle_3_0(QtGui.QSplitterHandle):
 			painter.drawLine(w2-40, 2, w2+40, 2)
 
 
-
-class SplitterHandle(QtGui.QSplitterHandle):
-	def __init__(self, orientation,  parent):
-		super(SplitterHandle, self).__init__(orientation, parent)
-		self._paintaDoodle = False
-
-		palette = self.palette()
-		self._defaultBrush = palette.window()
-		self.setPaintaDoodle()
-
-	def mouseDoubleClickEvent(self, event):
-		super(SplitterHandle, self).mouseDoubleClickEvent(event)
-		splitter = self.splitter()
-		index = splitter.indexOf(self)
-		splitter.doubleClicked.emit(SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
-
-	def setPaintaDoodle(self, color=None, default=False):
-		palette = self.palette()
-		if default:
-			palette.setBrush(QtGui.QPalette.Window,
-		                     self._defaultBrush)
-		else:
-			color = color or (180,180,180)
-			palette.setBrush(QtGui.QPalette.Window,
-		                     QtGui.QBrush(QtGui.QColor(*color)))
-		self.setPalette(palette)
-
-
 # Alternative splitter that gives us extra arrows one each side of the
 # handle to collapse or maximize the pane. Loosk ugly and we don't need
 # those arrows, but might be useful in the future
@@ -208,42 +180,44 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 	def createHandle(self):
 		return SplitterHandle(self.orientation(), self)
 
-class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
+class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 ##	_instances = []
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
                  initialSize=None, config_page=None, collapse=False):
-		# STRETCHFACTOR:
-		# stretch is not the effective stretch factor; the effective stretch factor
-		# is calculated by taking the initial size of the widget and multiplying it
-		# with stretch.
+		"""
+		STRETCHFACTOR:
+		stretch is not the effective stretch factor; the effective stretch factor
+		is calculated by taking the initial size of the widget and multiplying it
+		with stretch.
 
-		# SIZES
-		# Sets the child widgets respective sizes to the values given in the list.
+		SIZES
+		Sets the child widgets respective sizes to the values given in the list.
 
-		# If the splitter is horizontal, the values set the widths of each widget
-		# in pixels, from left to right. If the splitter is vertical, the heights
-		# of each widget is set, from top to bottom.
+		If the splitter is horizontal, the values set the widths of each widget
+		in pixels, from left to right. If the splitter is vertical, the heights
+		of each widget is set, from top to bottom.
 
-		# Extra values in the list are ignored. If list contains too few values,
-		# the result is undefined but the program will still be well-behaved.
+		Extra values in the list are ignored. If list contains too few values,
+		the result is undefined but the program will still be well-behaved.
 
-		# The overall size of the splitter widget is not affected. Instead, any
-		# additional/missing space is distributed amongst the widgets according to
-		# the relative weight of the sizes.
+		The overall size of the splitter widget is not affected. Instead, any
+		additional/missing space is distributed amongst the widgets according to
+		the relative weight of the sizes.
 
-		# If you specify a size of 0, the widget will be invisible. The size
-		# policies of the widgets are preserved. That is, a value smaller then the
-		# minimal size hint of the respective widget will be replaced by the value
-		# of the hint.
+		If you specify a size of 0, the widget will be invisible. The size
+		policies of the widgets are preserved. That is, a value smaller then the
+		minimal size hint of the respective widget will be replaced by the value
+		of the hint.
+		"""
 		self._strethFactor = stretchFactor
 		self._initialSize = initialSize
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-##		self._instances.append(self)
+
 
 	def createHandle(self):
 		return SplitterHandle(self.orientation(), self)
