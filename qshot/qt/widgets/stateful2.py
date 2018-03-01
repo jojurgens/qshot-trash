@@ -21,34 +21,25 @@ _LOGNAME = get_logname(__file__)
 
 class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
-	_STATEFUL_WIDGETS = []
+	_objectNames = []
 	_lazyInit = False
 
-	def __init__(self, parent, _WIDGETNAMEX=''):
-		self.__debug(_WIDGETNAMEX)
+	def __init__(self, parent, app, objectName2018):
+		self.__debug(objectName2018)
 		self.DICT = self.__dict__
 
-		self._setWidgetName(_WIDGETNAMEX)
+		if not objectName2018:
+			raise qshot.ArgumentError('objectName2018 cannot be empty')
+		if objectName2018 in self._objectNames:
+			raise qshot.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
+
+		self._OBJECTNAME = objectName2018
+		self.setObjectName(objectName2018)
+
+		self.app2018 = qshot.connect_app2018(self)
+		#self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
+
 		self._settingsApplied = False
-
-
-	def _setWidgetName(self, _WIDGETNAMEX): # deprecated - use objName2018
-		if not getattr(self, '_WIDGETNAMEX', None):
-			if not _WIDGETNAMEX:
-				if self._lazyInit:
-					return
-				raise ValueError('widget name not specified')
-
-			if not hasattr(self, '_WIDGETNAMEX'):
-				self._WIDGETNAMEX = _WIDGETNAMEX
-				self._NAME = _WIDGETNAMEX
-				self.setObjectName(_WIDGETNAMEX)
-
-			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
-				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
-
-			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
-
 
 	def settings(self):
 		data =  {'geometry': self.saveGeometry()}
@@ -71,7 +62,7 @@ class StatefulWidget(object):
 	def qsettings(self):
 		try:
 			return QtCore.QSettings(*qshot.__id__)\
-			       .value('widgets', {}).get(self._WIDGETNAMEX)
+			       .value('widgets', {}).get(self.objectName2018)
 		except AttributeError:
 			return QtCore.QSettings(*qshot.__id__)\
 			       .value('widgets', {}).get(self.objectName())
@@ -210,7 +201,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
-	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
+	def __init__(self, parent, app, objectName2018, stretchFactor=None,
                  initialSize=None, collapse=False):
 		# STRETCHFACTOR:
 		# stretch is not the effective stretch factor; the effective stretch factor
@@ -239,7 +230,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 		self._initialSize = initialSize
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
+		StatefulWidget.__init__(self, parent, app, objectName2018)
 ##		self._instances.append(self)
 
 	def createHandle(self):
@@ -279,7 +270,7 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 		super(StatefulSplitter, self).showEvent(event)
 
 	def setDefaultSize(self):
-		NAME = self._WIDGETNAMEX
+		NAME = self.objectName2018
 		a, b = self._initialSize
 		if not a and not b:
 			return
@@ -303,13 +294,13 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 ##	#__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 ##	_lazyInit = True
 ##
-##	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
+##	def __init__(self, parent, objectName2018='', stretchFactor=None,
 ##                 initialSize=None, collapse=False):
 ##		self._strethFactor = stretchFactor
 ##		self._initialSize = initialSize
 ##		self._collapse = collapse
 ##		QtGui.QSplitter.__init__(self, parent)
-##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
+##		StatefulWidget.__init__(self, parent, objectName2018)
 ##
 ##	def createHandle(self):
 ##		return SplitterHandle(self.orientation(), self)
@@ -349,9 +340,9 @@ class StatefulSplitter(_SplitterWithCustomHandle, StatefulWidget):
 class StatefulFrame(QtGui.QFrame, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-	def __init__(self, parent, _WIDGETNAMEX=''):
+	def __init__(self, parent, app, objectName2018):
 		QtGui.QFrame.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
+		StatefulWidget.__init__(self, parent, parent, app, objectName2018)
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
@@ -362,31 +353,25 @@ class StatefulFrame(QtGui.QFrame, StatefulWidget):
 class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-	def __init__(self, parent, _WIDGETNAMEX=''):
+	def __init__(self, parent, app, objectName2018):
 		QtGui.QScrollArea.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
+		StatefulWidget.__init__(self, parent, app, objectName2018)
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
 		#self._settings_apply()
 		super(StatefulScrollArea, self).showEvent(event)
 
-
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-	def __init__(self, parent, _WIDGETNAMEX=''):
+	def __init__(self, parent, app, objectName2018):
 		QtGui.QTabWidget.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX)
+		StatefulWidget.__init__(self, parent, app, objectName2018)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
 		self.currentChanged.connect(self._currentChanged)
-
-		self.app2018 = qshot.connect_app2018(self)
-		self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
-		QtGui.setObjectName2018(self, self.objectName())
-
 		isinstance(self.app2018, qshot.core.Application) # WingIde
 
 	def applySettings2018(self):
