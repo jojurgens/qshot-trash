@@ -20,10 +20,6 @@ class EntityTabWidget(tabs.EntityTabWidget):
 				self._tabConfig.addRightTabs()
 		return self._tabConfig
 
-class SidebarRight(tabs.SidebarRight):
-	pass
-
-
 
 class ProjectFile_TabConfig(tabs.TabConfig):
 	def addBottomTabs(self):

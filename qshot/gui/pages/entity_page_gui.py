@@ -156,14 +156,15 @@ class EntityPage_Gui(object):
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
-		module = self._get_module('entity_tabs')
-		self.sidePanel = module.SidebarRight(self.widget, self.app2018,
-		                                     {'config_page':self.config_page,
-		                                      'projectname': self.config_page['projectname'],
-		                                      'page_type': self.config_page['page_type'],
-		                                      'app_id': self.config_global['app_id'],
-		                                      'config_global': self.config_global},
-		                                     HACK_SHIT_daddy_Page = self)
+		cls = self._get_module('entity_tabs').EntityTabWidget
+		self.sidePanel = cls(self.widget, self.app2018,
+		                     side = 'right',
+		                     SUBTAB_ARGS = {'config_page':self.config_page,
+		                                    'projectname': self.config_page['projectname'],
+		                                    'page_type': self.config_page['page_type'],
+		                                    'app_id': self.config_global['app_id'],
+		                                    'config_global': self.config_global},
+		                     HACK_SHIT_daddy_Page = self.page)
 		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 
