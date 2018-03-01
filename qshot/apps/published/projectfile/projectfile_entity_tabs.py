@@ -4,7 +4,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.icons2 as qicons
 import qshot.entities.filestructure.page.filestructure_page as filestructure_page
 from qshot.config import default_projects
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 from qshot.qgrid2.controller import Controller
 
 import qshot.gui.pages.tabs as tabs

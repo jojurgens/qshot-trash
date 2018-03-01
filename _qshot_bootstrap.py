@@ -125,7 +125,7 @@ class DatabaseConfig:
 
 			# ======================================================================
 			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-			self._TEST_DB = self._hostname == 'stasjon85'
+			self._TEST_DB = True
 
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
@@ -141,13 +141,13 @@ class DatabaseConfig:
 			mysql_test_database = False
 			# Jo's home machine
 			if os.getenv('USERDOMAIN', '') == 'JOJU': # joju at home
-					# apache: 81/a
-					self._mysql_hostname = 'localhost'
-					self._mysql_user = 'root'
-					self._mysql_password = 'a'
-					self._mysql_port = 3306
-					self._mysql_test_database = True
-					self._TEST_DB = True
+				# apache: 81/a
+				self._mysql_hostname = 'localhost'
+				self._mysql_user = 'root'
+				self._mysql_password = 'a'
+				self._mysql_port = 3306
+				self._mysql_test_database = True
+				self._TEST_DB = True
 
 			elif self._TEST_DB:
 				# Qvisten test machine

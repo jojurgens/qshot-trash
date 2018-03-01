@@ -4,7 +4,7 @@ from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 from qshot.apps.published.actions import _ACTIONS
 import qshot.apps.published.lib as lib
 MAYA = 'maya' in sys.executable or 'qshot-dev' in __file__

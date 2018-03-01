@@ -5,7 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.misc
 import qshot.lib.debug
 from actions import _ACTIONS, _tooltip
