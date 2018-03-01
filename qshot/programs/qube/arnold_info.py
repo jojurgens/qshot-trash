@@ -129,6 +129,8 @@ def _parse_highlights(job, highlights):
 			    and tokens[1].endswith('MB')
 			    and all([x.isdigit() for x in tokens[1][:-2]])):
 				memuse.append(int(tokens[1][:-2]))
+		if not memuse:
+			return None, None
 		peaks = [sorted(memuse)[-1]]
 
 	if not cpu_uses:

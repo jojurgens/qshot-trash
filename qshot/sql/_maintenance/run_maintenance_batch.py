@@ -1,13 +1,10 @@
 import subprocess, os, time
-import run_maintenance
 
 if __name__=='__main__':
 	while 1:
-		prcess = os.system(r'c:\python27\python.exe c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\run_maintenance.py')
+		prcess = os.system(r'c:\python27\python.exe c:\qvisten_pipeline\qs3\qshot\sql\_maintenance\run_maintenance.py')
 		print 'Done, sleeping'
-		for i in range(10):
-			print 'sleep',i+1
-			time.sleep(1)
+		time.sleep(300)
 
 
 """

@@ -57,8 +57,8 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 	import sqlalchemy
 	query = shot_query._queryset.query.options(sqlalchemy.orm.joinedload('takes'))
 	shots = query.all()
-	#shots.takes
-	#shots.versions
+	if not shots:
+		return
 
 	for i, s in enumerate(shots):
 		print 'Shot %i of %i: %s' % (i+1, len(shots), s.code)
