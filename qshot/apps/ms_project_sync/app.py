@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['MsSyncApp', 'show_gui']
+__all__ = ['MsSyncApp']
 
 import os,sys,time
 import datetime as dt

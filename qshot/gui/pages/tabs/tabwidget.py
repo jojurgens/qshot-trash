@@ -1,9 +1,10 @@
 import os, time
 import warnings
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
+import qshot.icons2 as qicons
 import qshot.config.projects as config_projects
+from qshot.lib.debug import typecheck
 
 from circlejerk import *
 from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
@@ -82,7 +83,6 @@ class LazyWidget(__LazyWidgetBase):
 			self._log.debug('LazyWidget.build done')
 		return self.child_widget
 
-
 class EntityTabWidget(__EntityTabWidgetBase):
 	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildSidePanel()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
@@ -96,6 +96,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
 		self.__log.debug('')
+
+		import qshot.gui.pages.entity_page as p
+		typecheck(APPX, qshot.core.Application, True)
+		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
+		typecheck(tabConfig, dict, False)
+		typecheck(side, str, True)
+		typecheck(tabConfig, dict, False)
+
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
@@ -206,8 +214,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				if 0:
 					# Some shortcuts for easier IDE navigation
 					import tabpanels
-					tabpanels.AssetfileTab2
-					tabpanels.EntityTab2.__init__
+					tabpanels.GalleryPanel
+					tabpanels.PagePanel.__init__
 
 				tab = class_(parent = self,
 				             app = self.appx,
@@ -218,9 +226,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				             trf_sortBy          = kwargs.pop('trf_sortBy', {}),
 				             trf_gridConfig      = kwargs.pop('trf_gridConfig', {}),
 				             trf_defaultGrouping = kwargs.pop('trf_defaultGrouping', {}),
-				             trf_tabConfig       = kwargs.pop('trf_tabConfig', {}))
-				if kwargs:
-					raise qshot.ArgumentError('Unused arguments to _buildTabCallback')
+				             trf_tabConfig       = kwargs.pop('trf_tabConfig', {}),
+				             **kwargs)
+##				if kwargs:
+##					raise qshot.ArgumentError('Unused arguments to _buildTabCallback')
 			else:
 				tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
 
@@ -452,6 +461,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		gridConfig = gridConfig or {}
 		gridConfig.setdefault('sortBy', sortBy)
+		gridConfig.setdefault('is_subtab', True)
 		gridConfig.setdefault('defaultGrouping', defaultGrouping)
 		gridConfig.setdefault('columnOverrides', {'widthOverride': {'thumbnail': 30}})
 
@@ -460,7 +470,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'has_subtabs': False,
 			'has_notes': False,
 			'main_area_tabs': False,
-			'gridConfig': gridConfig
+			'gridConfig': gridConfig,
+		    'hello': 'kuk i huet'
 		}
 
 		if toolbar_module:
@@ -599,4 +610,4 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 
 	def _debug_info(self):
-		return {'ERRLOG': 'not implemented'}		return {'ERRLOG': 'not implemented'}
+		return {'ERRLOG': 'not implemented'}

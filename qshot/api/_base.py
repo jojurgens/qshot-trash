@@ -1,10 +1,10 @@
 __all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE', '_ASSETLIB_IGNORE',
            '_ASSETLIB_CHAR_IGNORE', '_auto_session',
 
-           'Keywords', 'check_unique_code',
+           'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user'
-	]
+           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user']
+
 
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,

@@ -619,7 +619,7 @@ class EntityPage(__PageDeprecated):
 ##		if activeTab.__class__.__name__ == 'NoteWidget':
 ##			if selected:
 ##				# stupid ugly hack shit
-##				self._loadManager.loadNotes(selected[0])
+##				self.loadManager.loadNotes(selected[0])
 ##			else:
 ##				self.noteApp.clear_context()
 ##				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
@@ -2138,14 +2138,14 @@ def __onSwitchTabsRight(self, tabnum):
 	if className == 'NoteWidget':
 		if selected:
 			# stupid ugly hack shit
-			self._loadManager.loadNotes(selected[0])
+			self.loadManager.loadNotes(selected[0])
 		else:
 			self.noteApp.clear_context()
 			self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
 		#self.note_widget.headerWidget.titleLabel.show()
 	elif className=='MoviePanel':
 		if selected:
-			self._loadManager.loadMoviePanel(selected[0])
+			self.loadManager.loadMoviePanel(selected[0])
 		else:
 			activeTab.clear()
 	elif activeTab.__class__.__name__=='DetailsForm':

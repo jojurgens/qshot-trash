@@ -2,18 +2,6 @@ import os, sys
 import qshot
 from qshot import Path
 
-def _list_pyfiles():
-	IGNORE_DIRS = ('ui','checkpoints','gmail','omnibar','tank', 'conform',
-	               'qcut','spyder','_fake_pymel', 'projects', 'projexui')
-	IGNORE_STRINGS = ('docs','deprecated',' Copy','trash','simpleGrid')
-
-	for f in Path('C:\qvisten_pipeline\qshot-dev\qshot').walk('*.py'):
-		if any(['\\%s\\'%x in f for x in IGNORE_DIRS])\
-		   or any([x in f for x in IGNORE_STRINGS]):
-			continue
-		if f.endswith('.py'):
-			yield f
-
 
 def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""
@@ -174,8 +162,10 @@ def simple_traceback():
 	                       .format(filename=filename, line=x[1], func=x[2]))
 	return simpletrace
 
-def list_callable(filename, public_only=False, print_names=False, all_string=False):
+def list_callable(filename, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
+	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])
+
 	import ast
 	import sys
 	def top_level_functions(body):
@@ -198,6 +188,28 @@ def list_callable(filename, public_only=False, print_names=False, all_string=Fal
 			print sorted([o[0] for o in result])
 	return result
 
+##def list_callable2(filepath):
+##	import imp
+##	module = imp.load_source('module', __file__)
+##
+##	def _do_print(module):
+##		md = module.__dict__
+##		names = [md[c].__name__ for c in md
+##	             if (callable(md[c])
+##	                 and md[c].__module__ == module.__name__
+##	                 and md[c].__name__[0]!='_')]
+##		print module.__name__, '-', ', '.join(sorted(names))
+##		return sorted(names)
+##
+##	globs = globals().copy()
+##	for k in sorted(globs.keys()):
+##		v = globs[k]
+##		if k!='_do_print' and not k.startswith('_'):
+##			try:
+##				_do_print(v)
+##			except AttributeError:
+##				pass
+
 
 def pprintTooltip(widget, data, hello):
 	"""Add a prettyprinted tooltip to Qt widget."""
@@ -207,6 +219,12 @@ def pprintTooltip(widget, data, hello):
 	except Exception as err:
 		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
 
+
+def typecheck(value, objtype, required=False, name=''):
+	if value in (None,'') and required:
+		raise qshot.ArgumentError('Required argument is None')
+	elif value and not isinstance(value, objtype):
+		raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
 
 
 ##IMPORTS = []
@@ -258,10 +276,6 @@ def pprintTooltip(widget, data, hello):
 ##				print lineno, text
 ##			print '-'*100
 
-
-if __name__=='__main__':
-	list_callable(r"c:\qvisten_pipeline\qshot-dev\qshot\qgrid2\model.py", True, True, True)
-
 ##if __name__=='__main__':
 ##	from inspect import getmembers, isfunction, isclass
 ##	import activity as mod
@@ -292,7 +306,9 @@ ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 
-# find debug statements w line breaks. Patyly outdated, since we now use self.log.debug/self._log.debug, not self.__debug
+# find debug statements w line breaks. Partly outdated, since we now use
+#self.log.debug/self._log.debug, not self.__debug
+
 ##if __name__=='__main__':
 ##	for f in __list_pyfiles():
 ##		text = f.read()

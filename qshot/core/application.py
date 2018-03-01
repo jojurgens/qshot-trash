@@ -1,10 +1,8 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-__all__ = ('SCHEME','AppRegistry','Application',
-           'Gui','Api','Commands', 'Cache','ErrorLogger',
-           'connect_to_app', 'connect_to_app2', 'connect_to_app2',
-           'get_app_from_parent', 'restart_app', 'connect_app2018')
-
+__all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
+           'app_factory', 'connect_app2018', 'connect_to_app', 'connect_to_app2',
+           'get_app_from_parent', 'restart_app', 'SCHEME']
 
 import os, sys, time
 import inspect
@@ -16,9 +14,8 @@ from support import ErrorLogger, Debug
 # ------------------------------------------------------------------------------
 # Core gui configs
 SCHEME = 'dark'
-PLASTIQUE = True
+_PLASTIQUE = True
 # ------------------------------------------------------------------------------
-		##if 'pythonw' in sys.executable:
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -52,8 +49,6 @@ class AppRegistry(object):
 
 class Application(object):
 	__version__ = __detailed_version__
-
-	__name__ = None
 	__id__ = None
 	_log = lambda x: x
 	_classes = {
@@ -858,10 +853,10 @@ class Gui(object):
 
 	def reload_stylesheet(self):
 		import qshot.configg.colors.dark as darkcss
-		css = darkcss.default_stylesheet(reload_css=True, plastique=PLASTIQUE)
+		css = darkcss.default_stylesheet(reload_css=True, plastique=_PLASTIQUE)
 		self.window.setStyleSheet(css)
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=PLASTIQUE):
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=_PLASTIQUE):
 		if MAYA:
 			return
 		TM = time.time()

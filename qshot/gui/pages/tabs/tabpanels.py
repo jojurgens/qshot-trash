@@ -11,8 +11,9 @@ import qshot.config.projects as config_projects
 import qshot.loggers as loggers
 
 from circlejerk import *
-from  circlejerk import _SPLITTABWIDGET, _GALLERY, _TabWidget
-from tabwidget import EntityTab, EntityTab2
+from circlejerk import _SPLITTABWIDGET, _GALLERY, _TabWidget
+from tabwidget import EntityTab
+from tabpanel import PagePanel
 
 _LOGNAME = loggers.get_logname(__file__)
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-__all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
+__all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
 
 import os, time
@@ -1007,3 +1007,9 @@ class Thumbnail_mixin(object):
 		data2 = json.loads(text)
 		self._thumbnail2 = text
 		return value
+
+if __name__=='__main__':
+	from qshot.lib.debug import list_callable, list_callable2
+	print( list_callable(__file__))
+	print( list_callable2(__file__))
+
