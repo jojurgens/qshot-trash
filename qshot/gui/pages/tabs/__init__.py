@@ -1,5 +1,2 @@
-from tabwidget import EntityTab, EntityTabWidget, SidebarRight, TABCONFIG2
-if TABCONFIG2:
-	from tabconfig2 import TabConfig
-else:
-	from tabconfig import TabConfig
+from tabwidget import LazyWidget, EntityTabWidget, EntityTab, SidebarRight
+from tabconfig import TabConfig

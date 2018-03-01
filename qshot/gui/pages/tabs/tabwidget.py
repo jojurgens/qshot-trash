@@ -10,7 +10,6 @@ from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-TABCONFIG2 = True
 
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
@@ -147,10 +146,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
-			if TABCONFIG2:
-				import tabconfig2 as tabconfig
-			else:
-				import tabconfig
+			import tabconfig # avoid circular import
 			self._tabConfig = tabconfig.TabConfig(self)
 			if side=='bottom':
 				self._tabConfig.addBottomTabs()
