@@ -418,14 +418,14 @@ class AssetfileTab(EntityTab):
 	def load_siblings(self, data):
 		self.content.load2(data)
 
-class AssetfileTab2(EntityTab2):
+class GalleryPanel(PagePanel):
 	"""Feeble attempt at refactoring this godawful mess"""
 	_tabRefactor = True
 	_objectNameSuffix = 'Gallery'
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
 	def build(self): # bug737 lazy showEvent build not working
-		super(AssetfileTab2, self).build()
+		super(GalleryPanel, self).build()
 		self.content.link_type = self.trf_pageType # hack hack hack
 
 		# @d939 Subtab change NotePanel etc

@@ -50,6 +50,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
 		   and not (pageType=='Shot' and self._stopMotion):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
+			TABS.append([TABNAMES['gallery']+'2', self._addGalleryTab2])
 
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
@@ -130,10 +131,19 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
-		title = ['Gallery',' Related Images '][self.pageType==_GALLERY]
+		title = ['Gallery',' Related Images '][self._pageType==_GALLERY]
 		self.daddy.addLazyTab(panels.AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
-				              link_type=self.pageType)
+				              link_type=self._pageType)
+
+	def _addGalleryTab2(self):
+		label = ['Gallery',' Related Images2'][self._pageType==_GALLERY]
+		self.daddy.addLazyTab(class_ = panels.GalleryPanel,
+		                      trf_pageType = 'AssetFile',
+		                      tabname = TABNAMES['gallery'],
+		                      label = label+'2',
+		                      icon = qicons.icons.gallery_grey.QIcon,
+		                      trf_tabConfig = {'link_type': self._pageType})
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(panels.LinkedShotsTab, 'Shot',
