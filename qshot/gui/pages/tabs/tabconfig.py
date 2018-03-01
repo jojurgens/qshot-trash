@@ -2,6 +2,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.projects as config_projects
 import qshot.qt.spyder.icon_manager as ima
+import qshot.qt.widgets.splitTabManager as splitTabManager
 
 from  circlejerk import *
 from circlejerk import _GALLERY
@@ -11,7 +12,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 
-class TabConfig(object):
+class TabConfig(splitTabManager.SplitTabManager):
 	def __init__(self, daddy):
 		self.daddy = daddy
 		from tabwidget import EntityTabWidget
@@ -23,6 +24,8 @@ class TabConfig(object):
 
 		self._project = self._pageConfig['project']
 		self._stopMotion = self._project.get('technique')=='Stop Motion'
+
+##		super(TabConfig, self).__init__(daddy)
 		self.tabs = {'bottom': [], 'right': []}
 
 	def addBottomTabs(self):
