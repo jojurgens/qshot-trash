@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Debugging &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>Debugging &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,10 +35,10 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
-        <link rel="up" title="Tutorials" href="../toc_tuts.html"/>
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Tutorials" href="../toc_tutorials.html"/>
         <link rel="next" title="Submitting Renders" href="submit_arnold.html"/>
-        <link rel="prev" title="Cookbook" href="cookbook.html"/> 
+        <link rel="prev" title="Tutorials" href="../toc_tutorials.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -92,11 +92,9 @@
             
             
               <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../toc_tuts.html">Tutorials</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Debugging</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#logging">Logging</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#logging-over-tcp-ip">Logging over Tcp-Ip</a></li>
@@ -121,10 +119,10 @@
 </li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">API and cock</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_misc.html">Stuff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -169,7 +167,7 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
-          <li><a href="../toc_tuts.html">Tutorials</a> &raquo;</li>
+          <li><a href="../toc_tutorials.html">Tutorials</a> &raquo;</li>
         
       <li>Debugging</li>
     
@@ -201,24 +199,24 @@ browser in which one can see the place in the code that each log statement
 originates from.</p>
 <img alt="text\../images/logview.png" src="text\../images/logview.png" />
 <p>Whereas Qshot uses logging extensively, the other Qvisten systems primarily
-use boring old printing. Parts of <code class="docutils literal"><span class="pre">qscripts</span></code> - mainly the startup scripts
+use boring old printing. Parts of <code class="docutils literal notranslate"><span class="pre">qscripts</span></code> - mainly the startup scripts
 - are being converted to use Qshot logging, and this ought to be
 implemented elsewhere as well.</p>
 <div class="section" id="logging-over-tcp-ip">
 <h3>Logging over Tcp-Ip<a class="headerlink" href="#logging-over-tcp-ip" title="Permalink to this headline">¶</a></h3>
 <p>When using Qshot logging, all log messages are broadcast so that they can
-be displayed in the LogView. Once <code class="docutils literal"><span class="pre">qshot.loggers</span></code> has been imported
+be displayed in the LogView. Once <code class="docutils literal notranslate"><span class="pre">qshot.loggers</span></code> has been imported
 anywhere in your code, all subsequent log messages from all scripts - not
 only Qshot/Qscripts - are broadcast.</p>
 </div>
 <div class="section" id="extra-log-levels">
 <h3>Extra log levels<a class="headerlink" href="#extra-log-levels" title="Permalink to this headline">¶</a></h3>
-<p>Qshot provides two extra log levels, <code class="docutils literal"><span class="pre">NAG</span></code> and <code class="docutils literal"><span class="pre">NAG2</span></code>, is addition to
-the standard levels, such as <code class="docutils literal"><span class="pre">DEBUG</span></code> and <code class="docutils literal"><span class="pre">INFO</span></code>.</p>
+<p>Qshot provides two extra log levels, <code class="docutils literal notranslate"><span class="pre">NAG</span></code> and <code class="docutils literal notranslate"><span class="pre">NAG2</span></code>, is addition to
+the standard levels, such as <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code> and <code class="docutils literal notranslate"><span class="pre">INFO</span></code>.</p>
 </div>
 <div class="section" id="usage">
 <h3>Usage<a class="headerlink" href="#usage" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.loggers</span> <span class="k">import</span> <span class="n">register_logger</span><span class="p">,</span> <span class="n">get_logname</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.loggers</span> <span class="k">import</span> <span class="n">register_logger</span><span class="p">,</span> <span class="n">get_logname</span>
 <span class="n">LOG</span> <span class="o">=</span> <span class="n">register_logger</span><span class="p">(</span><span class="n">get_logname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
 
 <span class="n">LOG</span><span class="o">.</span><span class="n">nag</span><span class="p">(</span><span class="s1">&#39;naggy&#39;</span><span class="p">)</span>
@@ -240,7 +238,7 @@ which functions to track errors on.</p>
 <div class="section" id="id1">
 <h3>Usage<a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h3>
 <p>Normally, enabling error tracking on a function in Maya is as simple as this.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">catch_errors</span><span class="p">,</span> <span class="n">report_errors</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">catch_errors</span><span class="p">,</span> <span class="n">report_errors</span>
 
 <span class="nd">@catch_errors</span>
 <span class="k">def</span> <span class="nf">make_mistake1</span><span class="p">():</span>
@@ -252,7 +250,7 @@ which functions to track errors on.</p>
 </pre></div>
 </div>
 <p>When the code above is run, and Python dies on the call to the none-existant
-function <code class="docutils literal"><span class="pre">this_function_doesnt_exist()</span></code>, an error report is created in Rollbar:</p>
+function <code class="docutils literal notranslate"><span class="pre">this_function_doesnt_exist()</span></code>, an error report is created in Rollbar:</p>
 <img alt="text\../images/Rollbar_error.png" src="text\../images/Rollbar_error.png" />
 <p>Note that clicking the <strong>args</strong> and <strong>locals</strong> links will show the corresponding
 values for each frame in the stack.</p>
@@ -260,30 +258,30 @@ values for each frame in the stack.</p>
 slightly differently:</p>
 <blockquote>
 <div><ul class="simple">
-<li><code class="docutils literal"><span class="pre">report_errors</span></code> will send the report to Rollbar, then raise the exception, so that the script execution fails.</li>
-<li><code class="docutils literal"><span class="pre">catch_errors</span></code> reports the error and prints the exception traceback, then simply returns <code class="docutils literal"><span class="pre">None</span></code>. Depending on what the calling code expects, the script may continue running.</li>
+<li><code class="docutils literal notranslate"><span class="pre">report_errors</span></code> will send the report to Rollbar, then raise the exception, so that the script execution fails.</li>
+<li><code class="docutils literal notranslate"><span class="pre">catch_errors</span></code> reports the error and prints the exception traceback, then simply returns <code class="docutils literal notranslate"><span class="pre">None</span></code>. Depending on what the calling code expects, the script may continue running.</li>
 </ul>
 </div></blockquote>
 <p>When running in a dev environment (<em>qshot-dev, qscripts-dev*</em> and
-<a href="#id2"><span class="problematic" id="id3">**</span></a>qscripts-hotfix*, for example) <code class="docutils literal"><span class="pre">catch_errors</span></code> <em>will</em> raise all
+<a href="#id2"><span class="problematic" id="id3">**</span></a>qscripts-hotfix*, for example) <code class="docutils literal notranslate"><span class="pre">catch_errors</span></code> <em>will</em> raise all
 exceptions. This can be disabled by setting
-<code class="docutils literal"><span class="pre">qscripts.config.DEBUG_SETTINGS</span></code> to <code class="docutils literal"><span class="pre">False</span></code>, but this is not
+<code class="docutils literal notranslate"><span class="pre">qscripts.config.DEBUG_SETTINGS</span></code> to <code class="docutils literal notranslate"><span class="pre">False</span></code>, but this is not
 recommended.</p>
 </div>
 <div class="section" id="imports">
 <h3>Imports<a class="headerlink" href="#imports" title="Permalink to this headline">¶</a></h3>
-<p>In Maya, Rollbar logging is setup by <code class="docutils literal"><span class="pre">global_usersetup.py</span></code>, and added to
-the main <code class="docutils literal"><span class="pre">qscripts</span></code> namespace, so for any script running inside Maya, just
-import what you need from <code class="docutils literal"><span class="pre">qscripts</span></code>:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">catch_errors</span><span class="p">,</span> <span class="n">report_errors</span>
+<p>In Maya, Rollbar logging is setup by <code class="docutils literal notranslate"><span class="pre">global_usersetup.py</span></code>, and added to
+the main <code class="docutils literal notranslate"><span class="pre">qscripts</span></code> namespace, so for any script running inside Maya, just
+import what you need from <code class="docutils literal notranslate"><span class="pre">qscripts</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">catch_errors</span><span class="p">,</span> <span class="n">report_errors</span>
 </pre></div>
 </div>
 <p>For use in standalone scripts, you must import from qshot.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.lib.error_reporting</span> <span class="k">import</span> <span class="n">catch_errors</span><span class="p">,</span> <span class="n">report_errors</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.lib.error_reporting</span> <span class="k">import</span> <span class="n">catch_errors</span><span class="p">,</span> <span class="n">report_errors</span>
 </pre></div>
 </div>
 <p>To create a new instance of the Rollbar error logger:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.lib.error_reporting</span> <span class="k">import</span> <span class="n">ErrorLogger</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.lib.error_reporting</span> <span class="k">import</span> <span class="n">ErrorLogger</span>
 <span class="n">REPORTER</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;qshot&#39;</span><span class="p">)</span>
 <span class="c1"># or...</span>
 <span class="n">REPORTER</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;qscripts&#39;</span><span class="p">)</span>
@@ -292,9 +290,9 @@ import what you need from <code class="docutils literal"><span class="pre">qscri
 </div>
 <div class="section" id="manual-reporting">
 <h3>Manual reporting<a class="headerlink" href="#manual-reporting" title="Permalink to this headline">¶</a></h3>
-<p>To manually send error info to Rollbar, create an instance of the <code class="docutils literal"><span class="pre">ErrorLogger</span></code>
-class, or use the one that already exists in <code class="docutils literal"><span class="pre">qscripts</span></code></p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">REPORTER</span>
+<p>To manually send error info to Rollbar, create an instance of the <code class="docutils literal notranslate"><span class="pre">ErrorLogger</span></code>
+class, or use the one that already exists in <code class="docutils literal notranslate"><span class="pre">qscripts</span></code></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">REPORTER</span>
 <span class="k">def</span> <span class="nf">do_things</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
     <span class="n">my_int</span> <span class="o">=</span> <span class="mi">456</span>
     <span class="n">raise_hell</span><span class="p">()</span>
@@ -314,7 +312,7 @@ them.</p>
 <h3>Sending messages to Rollbar<a class="headerlink" href="#sending-messages-to-rollbar" title="Permalink to this headline">¶</a></h3>
 <p>Note that you can also send info messages to Rollbar, which may be useful to -
 for example - track how much a certain tool is used.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">socket</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">socket</span>
 <span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">REPORTER</span>
 <span class="k">def</span> <span class="nf">stuff</span><span class="p">():</span>
   <span class="c1"># ...</span>
@@ -326,10 +324,10 @@ for example - track how much a certain tool is used.</p>
 </div>
 <div class="section" id="error-context">
 <h3>Error Context<a class="headerlink" href="#error-context" title="Permalink to this headline">¶</a></h3>
-<p>For more control, use the <code class="docutils literal"><span class="pre">CatchErrorContext</span></code> <a class="reference external" href="https://pymotw.com/2/contextlib/">context manager</a>.
+<p>For more control, use the <code class="docutils literal notranslate"><span class="pre">CatchErrorContext</span></code> <a class="reference external" href="https://pymotw.com/2/contextlib/">context manager</a>.
 This allows us to specify what the return value should be when a function fails,
 what error message to show, and whether to display a gui dialog or just print the error.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">CatchErrorContext</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qscripts</span> <span class="k">import</span> <span class="n">CatchErrorContext</span>
 
 <span class="k">with</span> <span class="n">CatchErrorContext</span><span class="p">(</span><span class="n">message</span> <span class="o">=</span> <span class="s1">&#39;oh darn&#39;</span><span class="p">,</span>
                        <span class="n">return_value</span> <span class="o">=</span> <span class="mi">123</span><span class="p">,</span>
@@ -337,13 +335,13 @@ what error message to show, and whether to display a gui dialog or just print th
    <span class="n">result</span> <span class="o">=</span> <span class="n">foobar</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>If the call to <code class="docutils literal"><span class="pre">foobar()</span></code> fails in the above example, the following happens:</p>
+<p>If the call to <code class="docutils literal notranslate"><span class="pre">foobar()</span></code> fails in the above example, the following happens:</p>
 <blockquote>
 <div><ul class="simple">
 <li>An error report is sent to Rollbar</li>
 <li>The exception traceback is printed</li>
 <li>The given message is displayed in a dialog</li>
-<li>The given <code class="docutils literal"><span class="pre">return_value</span></code> is returned, so that <code class="docutils literal"><span class="pre">result</span></code> is set to <em>123</em></li>
+<li>The given <code class="docutils literal notranslate"><span class="pre">return_value</span></code> is returned, so that <code class="docutils literal notranslate"><span class="pre">result</span></code> is set to <em>123</em></li>
 </ul>
 </div></blockquote>
 </div>
@@ -353,12 +351,31 @@ what error message to show, and whether to display a gui dialog or just print th
 <dl class="class">
 <dt id="qshot.lib.error_reporting.CatchErrorContext">
 <em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>return_value=None</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Context manager that reports any errors that are raised inside the context to Rollbar.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">CatchErrorContext</span><span class="p">(</span><span class="n">message</span> <span class="o">=</span> <span class="s1">&#39;oh darn&#39;</span><span class="p">):</span>
+       <span class="n">result</span> <span class="o">=</span> <span class="n">foobar</span><span class="p">()</span>
+</pre></div>
+</div>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>message</strong> (<em>str</em>) – A message that will be printed if an eception is failed.
+When not passed (default), the eception message will be printed instead.</li>
+<li><strong>return_value</strong> (<em>mixed</em>) – A value to return to the caller if an eception is raised.</li>
+<li><strong>dialog</strong> (<em>bool</em>) – Display the error message in a Qt dialog. Only implemented in Maya for now.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.error_reporting.ErrorLogger">
 <em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">ErrorLogger</code><span class="sig-paren">(</span><em>environment='qshot'</em>, <em>suppress_reinit_warning=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Send error and debug messages to RollBar - an online error logging error
 tracking tool, that Qvisten currently has a subscription to. We can use
 this to log errors and messages from any program.</p>
@@ -374,13 +391,13 @@ session.</p>
 <dl class="method">
 <dt id="qshot.lib.error_reporting.ErrorLogger.report_exception">
 <code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger.report_exception" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reports an exception to Rollbar, using <cite>exc_info</cite> (from calling <code class="docutils literal"><span class="pre">sys.exc_info()</span></code>)</p>
+<dd><p>Reports an exception to Rollbar, using <cite>exc_info</cite> (from calling <code class="docutils literal notranslate"><span class="pre">sys.exc_info()</span></code>)</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>exc_info</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional, should be the result of calling sys.exc_info().
+<li><strong>exc_info</strong> (<em>str</em>) – Optional, should be the result of calling sys.exc_info().
 If omitted, sys.exc_info() will be called here.</li>
 <li><strong>request</strong> (<em>object</em>) – Optional, a WebOb or Werkzeug-based request object.</li>
 <li><strong>extra_data</strong> (<em>dict</em>) – Optional, will be included in the ‘custom’ section of the payload</li>
@@ -391,7 +408,7 @@ If omitted, sys.exc_info() will be called here.</li>
 </tr>
 </tbody>
 </table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">do_something</span><span class="p">()</span>
 <span class="k">except</span><span class="p">:</span>
@@ -409,8 +426,8 @@ If omitted, sys.exc_info() will be called here.</li>
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>message</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
-<li><strong>level</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>message</strong> (<em>str</em>) – the string body of the message</li>
+<li><strong>level</strong> (<em>str</em>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
 <li><strong>request</strong> – Optional, the request object for the context of the message</li>
 <li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
 <li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
@@ -419,7 +436,7 @@ If omitted, sys.exc_info() will be called here.</li>
 </tr>
 </tbody>
 </table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="n">logger</span><span class="o">.</span><span class="n">report_message</span><span class="p">(</span><span class="s1">&#39;Hey there, Boogie Bear&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s1">&#39;info&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -434,8 +451,8 @@ If omitted, sys.exc_info() will be called here.</li>
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>message</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
-<li><strong>level</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>message</strong> (<em>str</em>) – the string body of the message</li>
+<li><strong>level</strong> (<em>str</em>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
 <li><strong>request</strong> – Optional, the request object for the context of the message</li>
 <li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
 <li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
@@ -444,7 +461,7 @@ If omitted, sys.exc_info() will be called here.</li>
 </tr>
 </tbody>
 </table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="n">logger</span><span class="o">.</span><span class="n">report_message</span><span class="p">(</span><span class="s1">&#39;Hey there, Boogie Bear&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s1">&#39;info&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -463,15 +480,40 @@ exception will be raised. This is recommended for dev environments.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.error_reporting.get_error_reporter">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">get_error_reporter</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.get_error_reporter" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.get_maya_info">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">get_maya_info</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.get_maya_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.get_payload_data">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">get_payload_data</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.get_payload_data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.error_reporting.report_errors">
 <code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_errors</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_errors" title="Permalink to this definition">¶</a></dt>
 <dd><p>Decorator. Report the error, then raise the exception.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.error_reporting.report_exception">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_exception</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_exception" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.report_message">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_message</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_message" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.error_reporting.simple_traceback">
 <code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">simple_traceback</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.simple_traceback" title="Permalink to this definition">¶</a></dt>
-<dd><p>Produce a traceback where each frame in the stack is represented by just on eline of text</p>
+<dd><p>Produce a traceback where each frame in the stack is represented by just one line of text</p>
 </dd></dl>
 
 </div>
@@ -490,7 +532,7 @@ exception will be raised. This is recommended for dev environments.</p>
         <a href="submit_arnold.html" class="btn btn-neutral float-right" title="Submitting Renders" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="cookbook.html" class="btn btn-neutral" title="Cookbook" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="../toc_tutorials.html" class="btn btn-neutral" title="Tutorials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -521,7 +563,7 @@ exception will be raised. This is recommended for dev environments.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

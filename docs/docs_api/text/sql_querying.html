@@ -1,0 +1,472 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>SqlAlchemy Querying &mdash; Qshot 3.0-beta31 documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Database &amp; Api" href="../toc_sql.html"/>
+        <link rel="next" title="Advanced SqlAlchemy" href="sql_advanced.html"/>
+        <link rel="prev" title="SqlAlchemy" href="sql.html"/> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta31
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="sql.html">SqlAlchemy</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">SqlAlchemy Querying</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#and-or">And/or</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#common-filter-operators">Common Filter Operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#relational-queries">Relational queries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#session-query-methods">Session query methods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lazy-loading">Lazy loading</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sql_advanced.html">Advanced SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Tables</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../toc_sql.html">Database &amp; Api</a> &raquo;</li>
+        
+      <li>SqlAlchemy Querying</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/text/sql_querying.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="sqlalchemy-querying">
+<h1>SqlAlchemy Querying<a class="headerlink" href="#sqlalchemy-querying" title="Permalink to this headline">¶</a></h1>
+<div class="contents local topic" id="contents">
+<ul class="simple">
+<li><a class="reference internal" href="#and-or" id="id1">And/or</a></li>
+<li><a class="reference internal" href="#common-filter-operators" id="id2">Common Filter Operators</a></li>
+<li><a class="reference internal" href="#relational-queries" id="id3">Relational queries</a></li>
+<li><a class="reference internal" href="#session-query-methods" id="id4">Session query methods</a></li>
+<li><a class="reference internal" href="#lazy-loading" id="id5">Lazy loading</a></li>
+</ul>
+</div>
+<p>Here are a few quick examples to give a basic idea of how querying works:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">knutsen</span> <span class="o">=</span> <span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">knutsen</span>
+<span class="go">Project(name=&#39;Knutsen &amp; Ludvigsen&#39;, code=&#39;knutsen&#39;, id=408)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seqs</span> <span class="o">=</span> <span class="n">knutsen</span><span class="o">.</span><span class="n">sequences</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seqs</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">knutsen</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Did you notice that we use ‘==’ instead of ‘=’? This is because writing <code class="docutils literal notranslate"><span class="pre">Sequence.project==knutsen</span></code> is NOT the same as passing a keyword argument - as in <code class="docutils literal notranslate"><span class="pre">project=knutsen</span></code>. It creates a single <code class="docutils literal notranslate"><span class="pre">BinaryExpression</span></code> which is passed as a positional argument. Gettit?</p>
+<p>You can use standard keyword arguments with the <code class="docutils literal notranslate"><span class="pre">find_by</span></code> method. The following will give the same results - all shots with a frame length of 100:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">==</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">cut_duration</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>However, using <code class="docutils literal notranslate"><span class="pre">find</span></code> allows you to do a lot of advanced operations that are impossible to write with standard keyword arguments:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">)</span> <span class="c1"># Shots that are *less than* 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">)</span> <span class="c1"># More than 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">!=</span> <span class="mi">100</span><span class="p">)</span><span class="c1"># More than 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span><span class="c1"># Shots that are 100, 200 or 300 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">notin_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span><span class="c1"># Shots that are NOT 100, 200 or 300 frames</span>
+</pre></div>
+</div>
+<div class="section" id="and-or">
+<h2><a class="toc-backref" href="#id1">And/or</a><a class="headerlink" href="#and-or" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">import</span> <span class="n">Task</span><span class="p">,</span> <span class="n">and_</span><span class="p">,</span> <span class="n">or_</span>
+<span class="n">Task</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span>
+          <span class="n">and_</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;render&#39;</span><span class="p">,</span>
+                    <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">notin_</span><span class="p">([</span><span class="s1">&#39;fin&#39;</span><span class="p">,</span><span class="s1">&#39;omt&#39;</span><span class="p">])),</span>
+               <span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;comp&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">&#39;ip&#39;</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="common-filter-operators">
+<h2><a class="toc-backref" href="#id2">Common Filter Operators</a><a class="headerlink" href="#common-filter-operators" title="Permalink to this headline">¶</a></h2>
+<p>Here’s a rundown of some of the most common operators used by the find and filter methods</p>
+<p><strong>equals</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;ed&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>not equals</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="s1">&#39;Ed&#39;</span><span class="p">])</span>
+<span class="n">find_user</span><span class="p">(</span><span class="s1">&#39;name!=Ed&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>LIKE</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%e</span><span class="s1">d%&#39;</span><span class="p">))</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;like&#39;</span><span class="p">,</span> <span class="s1">&#39;*ed*&#39;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>IN</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]))</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;in&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]])</span>
+
+<span class="c1"># works with query objects too:</span>
+<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span>
+        <span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%e</span><span class="s1">d%&#39;</span><span class="p">))</span>
+<span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>NOT IN</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="o">~</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]))</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;not in&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p><strong>IS NULL</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;None&#39;</span><span class="p">)</span> <span class="c1"># or &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
+</pre></div>
+</div>
+<p><strong>IS NOT NULL</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>  <span class="c1"># or &#39;None&#39;, &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
+</pre></div>
+</div>
+<p><strong>IS NULL or =”“</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">or_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="kc">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s1">&#39;&#39;</span><span class="p">))</span>
+<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;None&#39;</span><span class="p">)</span> <span class="c1"># or &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
+</pre></div>
+</div>
+<p><strong>IS NOT NULL and !=”“</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;&#39;</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>  <span class="c1"># or &#39;None&#39;, &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
+</pre></div>
+</div>
+<p><strong>AND</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">and_</span>
+<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">))</span>
+<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">fullname</span><span class="o">=</span><span class="s1">&#39;ed jones&#39;</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;ed&#39;</span><span class="p">],</span> <span class="p">[</span><span class="s1">&#39;fullname&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">])</span>
+
+<span class="c1"># or send multiple expressions to .filter()</span>
+<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">)</span>
+
+<span class="c1"># or chain multiple filter()/filter_by() calls</span>
+<span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>OR</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">or_</span>
+<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">or_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;wendy&#39;</span><span class="p">))</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;or&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;ed&#39;</span><span class="p">],</span> <span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">]])</span>
+<span class="n">fuck_user</span><span class="p">([</span><span class="s1">&#39;or&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;name=ed&#39;</span><span class="p">,</span> <span class="s1">&#39;name=wendy&#39;</span><span class="p">])</span>
+<span class="n">fuck_user</span><span class="p">([</span><span class="s1">&#39;or&#39;</span><span class="p">,</span> <span class="s1">&#39;name=ed, name=wendy&#39;</span><span class="p">])</span>
+<span class="c1"># later, gater</span>
+</pre></div>
+</div>
+<p><strong>match</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s1">&#39;bunny&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="relational-queries">
+<h2><a class="toc-backref" href="#id3">Relational queries</a><a class="headerlink" href="#relational-queries" title="Permalink to this headline">¶</a></h2>
+<p>These are painful. Gonna write more later.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span># model:
+ Shot.query(Shot).filter(Shot.projectname==&#39;knutsen&#39;,
+                         Task.shot_id==Shot.id,
+                         Task.step==&#39;comp&#39;,
+                         Task.status==&#39;ip&#39;)
+
+# sql
+SELECT `Shot`.id, `Shot`.code, ...
+ FROM `Shot`, `Task`
+ WHERE `Shot`.retired = 0
+     AND `Shot`.projectname = &#39;knutsen&#39;
+     AND `Task`.shot_id = `Shot`.id
+     AND `Task`.step = &#39;comp&#39;
+     AND `Task`.status = &#39;ip&#39;
+</pre></div>
+</div>
+</div>
+<div class="section" id="session-query-methods">
+<h2><a class="toc-backref" href="#id4">Session query methods</a><a class="headerlink" href="#session-query-methods" title="Permalink to this headline">¶</a></h2>
+<p>The Qshot SqlAlchemy session provides a couple of helper classes to make writing queries easier:</p>
+<p>By default, the way to do a query in SqlAlchemy is to create a query object and then apply filters to it. The database isnt hit until you call <code class="docutils literal notranslate"><span class="pre">all()</span></code> or <code class="docutils literal notranslate"><span class="pre">one()</span></code> on the query object:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">query</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span>
+                                                       <span class="n">Shot</span><span class="o">.</span><span class="n">seqname</span><span class="o">==</span><span class="s1">&#39;q001.0&#39;</span><span class="p">)</span>
+<span class="n">query</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">shots</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">find()</span></code> method simply wraps this in a single function call, with no need to call <code class="docutils literal notranslate"><span class="pre">all()</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span>
+                  <span class="n">Shot</span><span class="o">.</span><span class="n">seqname</span><span class="o">==</span><span class="s1">&#39;q001.0&#39;</span><span class="p">,</span>
+                  <span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>If you need more control over how the query is constructed, you should use <code class="docutils literal notranslate"><span class="pre">query()</span></code>, while most of the time, <code class="docutils literal notranslate"><span class="pre">find()</span></code> should be enough.</p>
+<p><code class="docutils literal notranslate"><span class="pre">find()</span></code> and <code class="docutils literal notranslate"><span class="pre">query()</span></code> take a couple of arguments:</p>
+<ul class="simple">
+<li><strong>joined_load</strong> - Fetch related records. Described below.</li>
+<li><strong>order_by</strong> - Adds an <code class="docutils literal notranslate"><span class="pre">order_by</span></code> clause to the query.</li>
+<li><strong>retired</strong> - Include retired records in the result set</li>
+</ul>
+<dl class="docutils">
+<dt><strong>find_one()</strong></dt>
+<dd>Same as <code class="docutils literal notranslate"><span class="pre">find</span></code>, but raises an exception if the result isn’t exactly one record.</dd>
+<dt><strong>find_by()</strong></dt>
+<dd><p class="first">Similar to <code class="docutils literal notranslate"><span class="pre">find()</span></code>, but takes keyword arguments instead of positional arguments:</p>
+<div class="last highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">seqname</span><span class="o">==</span><span class="s1">&#39;q001.0&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd>
+<dt><strong>find_columns()</strong></dt>
+<dd><p class="first">Specify which database columns to return. Result is a dict, rather than a comlete record instance:</p>
+<div class="last highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
+<span class="gp">&gt;&gt;&gt; </span>               <span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="go">[u&#39;08_a-team&#39;, u&#39;09_tree_trunk&#39;]</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">([</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">title</span><span class="p">],</span>
+<span class="gp">&gt;&gt;&gt; </span>               <span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">,</span>
+<span class="go">                    Q.code.like(&#39;%08%&#39;)])</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="go">[{&#39;code&#39;: u&#39;08_a-team&#39;, &#39;title&#39;: None}]</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</div>
+<div class="section" id="lazy-loading">
+<h2><a class="toc-backref" href="#id5">Lazy loading</a><a class="headerlink" href="#lazy-loading" title="Permalink to this headline">¶</a></h2>
+<p>By default, all relationships (except <code class="docutils literal notranslate"><span class="pre">project</span></code>) are lazy loading. The attribute associated with a relationship - such as <code class="docutils literal notranslate"><span class="pre">Project.shots</span></code>, <code class="docutils literal notranslate"><span class="pre">Shot.tasks</span></code>, etc - contains a trigger which fires the first time the attribute is accessed. This issues a SQL call in order to load the related object or objects:</p>
+<p>This makes loading data much faster, but has one major pitfall - since the related records are fetched when they’re first acessed, you may end up sending hundreds of database calls if you do things like acessing the lazy attributes inside a loop.</p>
+<p>For example, when looping over a bunch of shots:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s1">&#39;my_project&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+    <span class="nb">print</span> <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
+</pre></div>
+</div>
+<p>When you make the initial query, the assets that are linked to each shot are not loaded. So when accessing them inside the loop, SqlAlchemy issue a new database query for every single loop interation. This can make things quite slow when looping through possibly several hundred or even thousands of shots.</p>
+<p>To specify what related columns to load, pass a list of attributes to fetch data for:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s1">&#39;my_project&#39;</span><span class="p">,</span>
+                  <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html">http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html</a></p>
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="sql_advanced.html" class="btn btn-neutral float-right" title="Advanced SqlAlchemy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="sql.html" class="btn btn-neutral" title="SqlAlchemy" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2016, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'3.0-beta31',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Stop Motion Workflow &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>Stop Motion Workflow &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -64,7 +64,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -89,24 +89,15 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -182,14 +173,14 @@ Then we show the corresponding Python code to achieve the same result.</p>
 10 frames head and tail.</p>
 <p><strong>BUG</strong> - audio is 44khz - should be 48</p>
 <p><strong>Qshot:</strong> Select a sequence in the Sequence page, then push the <em>Create Audio</em> button in the DragonFrame tab.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragon.solan_audio</span> <span class="k">as</span> <span class="nn">audio</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragon.solan_audio</span> <span class="k">as</span> <span class="nn">audio</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">audio</span><span class="o">.</span><span class="n">main</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="go">[&#39;N:/solan2/editorial/sequences/q001.0/audio/shots/q001.0_s001.0_v001_0-54_h0_t10.wav&#39;,</span>
 <span class="go">   &#39;N:/solan2/editorial/sequences/q001.0/audio/shots/q001.0_s001.0_v002_55-101_h6_t10.wav&#39;]</span>
 </pre></div>
 </div>
-<p>To export audio for individual shots, use <code class="docutils literal"><span class="pre">export_shot_audio()</span></code>:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">export_callback</span><span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span> <span class="c1"># optional</span>
+<p>To export audio for individual shots, use <code class="docutils literal notranslate"><span class="pre">export_shot_audio()</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">export_callback</span><span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span> <span class="c1"># optional</span>
    <span class="nb">print</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">: </span><span class="si">%s</span><span class="se">\n</span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
 
 <span class="kn">import</span> <span class="nn">qshot.programs.dragon.solan_audio</span> <span class="k">as</span> <span class="nn">audio</span>
@@ -213,13 +204,13 @@ folder.</p>
 <p><strong>Qshot:</strong> Right click a sequence in the Sequence page and select <em>Create
 X-Sheet</em>. The audio will be generated first for all shots in the sequence,
 then the x-sheets.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragonframe.commands</span> <span class="k">as</span> <span class="nn">dragon</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragonframe.commands</span> <span class="k">as</span> <span class="nn">dragon</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cr</span><span class="o">.</span><span class="n">create_xsheet</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0_s001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="go">&#39;N:/solan2/footage/q001.0/xsheet/q001.0_xsheet&#39;]</span>
 </pre></div>
 </div>
 <p>The xsheet project contains one take for each shot:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">N</span><span class="p">:</span><span class="o">/</span><span class="n">solan2</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mf">0.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mi">0</span><span class="n">_Take_s001</span><span class="o">-</span><span class="mi">0</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">N</span><span class="p">:</span><span class="o">/</span><span class="n">solan2</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mf">0.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mi">0</span><span class="n">_Take_s001</span><span class="o">-</span><span class="mi">0</span>
 <span class="n">N</span><span class="p">:</span><span class="o">/</span><span class="n">solan2</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mf">0.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_q002</span><span class="o">.</span><span class="mi">0</span><span class="n">_Take_s002</span><span class="o">-</span><span class="mi">0</span>
 </pre></div>
 </div>
@@ -264,7 +255,7 @@ then the x-sheets.</p>
 </tr>
 <tr class="row-even"><td>overwrite</td>
 <td>bool</td>
-<td>Overwrite existing files, or raise OSError if <code class="docutils literal"><span class="pre">False</span></code> and file exists</td>
+<td>Overwrite existing files, or raise OSError if <code class="docutils literal notranslate"><span class="pre">False</span></code> and file exists</td>
 </tr>
 </tbody>
 </table>
@@ -306,7 +297,7 @@ then the x-sheets.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

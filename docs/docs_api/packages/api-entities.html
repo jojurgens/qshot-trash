@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>API Entity Types &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>API Entity Types &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,8 +35,8 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
-        <link rel="up" title="API and cock" href="../toc_api.html"/>
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../toc_modules.html"/>
         <link rel="next" title="API Util" href="api-util.html"/>
         <link rel="prev" title="Api Main" href="api-main.html"/> 
 
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -92,15 +92,20 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_tuts.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">API and cock</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="api-main.html">Api Main</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">API Entity Types</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.activity">activity</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.asset">asset</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#config">config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.config">config</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.config2">config2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.cut">cut</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.gallery">gallery</a></li>
@@ -114,7 +119,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.shotgroup">shotgroup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.take">take</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.take2">take2</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#task">task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.task">task</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.user">user</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.api.version">version</a></li>
 </ul>
@@ -125,9 +130,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
 </ul>
 </li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_misc.html">Stuff</a></li>
 </ul>
 
             
@@ -172,7 +174,7 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
-          <li><a href="../toc_api.html">API and cock</a> &raquo;</li>
+          <li><a href="../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
       <li>API Entity Types</li>
     
@@ -200,10 +202,97 @@
 </div>
 <div class="section" id="module-qshot.api.activity">
 <span id="activity"></span><h2>activity<a class="headerlink" href="#module-qshot.api.activity" title="Permalink to this headline">¶</a></h2>
-<dl class="function">
-<dt id="qshot.api.activity.get_html">
-<code class="descclassname">qshot.api.activity.</code><code class="descname">get_html</code><span class="sig-paren">(</span><em>entity_type</em>, <em>entities</em>, <em>options=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.get_html" title="Permalink to this definition">¶</a></dt>
+<dl class="data">
+<dt id="qshot.api.activity.ACTIONS">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">ACTIONS</code><em class="property"> = {'audio_create': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\wav.png')}, 'duplicate_shot': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\shotgun\\entities\\icon_Shot_duplicate.png')}, 'import_edl': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\shotgun\\entities\\icon_Cut.png')}, 'link_shots': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\actions\\link.png')}, 'maya_scene_setup': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\ma.png')}, 'shot_created': {'text': 'Length: {cut_duration} - Cut: {cut_in}-{cut_out} - Edit: {edit_in}-{edit_out}', 'code': 'created shot {projectname}/{code} ({id})', 'group': 'shot_created', 'name': 'Created Shot', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\shotgun\\entities\\icon_Shot.png')}, 'shot_length_changed': {'text': 'From {old_value} to {new_value}', 'code': 'shot changed length {id}', 'name': 'Changed Length', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\qshot\\status\\shot_length_change.png')}, 'shot_renamed': {'text': 'From {old_value} to {new_value}', 'code': 'renamed Shot {projectname}/{code} ({id})', 'name': 'Renamed Shot', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\shotgun\\entities\\icon_Shot.png')}, 'take_create': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\film\\camera_negative.png')}, 'take_created': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\film\\camera_negative.png')}, 'take_shoot': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\film\\camera_negative.png')}, 'version_created': {'show_thumbnail': True, 'text': '{step} - Currently {length} frames, Newest frame: {newest_str}', 'code': u'created Version {projectname}/{code} ({id})', 'name': u'Created Version ({step})', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\shotgun\\entities\\icon_Version.png')}, 'version_move': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\actions\\move_files.png')}, 'version_purge': {'text': 'Moved from &lt;i&gt;{data[sourcedir]}&lt;/i&gt;&lt;br&gt;to &lt;i&gt;{data[destdir]}&lt;/i&gt;', 'name': 'Purged Version {entity_code}', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\actions\\kill.png')}, 'water_purge': {'text': 'Moved from &lt;i&gt;{data[sourcedir]}&lt;/i&gt;&lt;br&gt;to &lt;i&gt;{data[destdir]}&lt;/i&gt;', 'name': 'Purged Water {entity_code}', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\icons\\actions\\kill.png')}, 'xsheet_create': {'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\csv.png')}}</em><a class="headerlink" href="#qshot.api.activity.ACTIONS" title="Permalink to this definition">¶</a></dt>
+<dd><p><em>Dict of available activities. For example</em> –</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;shot_created&#39;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Created Shot&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="s1">&#39;created shot </span><span class="si">{projectname}</span><span class="s1">/</span><span class="si">{code}</span><span class="s1"> (</span><span class="si">{id}</span><span class="s1">)&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="p">(</span><span class="s1">&#39;Length: </span><span class="si">{cut_duration}</span><span class="s1"> - &#39;</span>
+             <span class="s1">&#39;Cut: </span><span class="si">{cut_in}</span><span class="s1">-</span><span class="si">{cut_out}</span><span class="s1"> - &#39;</span>
+             <span class="s1">&#39;Edit: </span><span class="si">{edit_in}</span><span class="s1">-</span><span class="si">{edit_out}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="p">},</span>
+<span class="s1">&#39;shot_renamed&#39;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Renamed Shot&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="s1">&#39;renamed Shot </span><span class="si">{projectname}</span><span class="s1">/</span><span class="si">{code}</span><span class="s1"> (</span><span class="si">{id}</span><span class="s1">)&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="s1">&#39;From </span><span class="si">{old_value}</span><span class="s1"> to </span><span class="si">{new_value}</span><span class="s1">&#39;</span>
+<span class="p">}}</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.api.activity.TaskStatus">
+<em class="property">class </em><code class="descclassname">qshot.api.activity.</code><code class="descname">TaskStatus</code><span class="sig-paren">(</span><em>projectname</em>, <em>link_type</em>, <em>dry_run=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.TaskStatus" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="method">
+<dt id="qshot.api.activity.TaskStatus.execute">
+<code class="descname">execute</code><span class="sig-paren">(</span><em>start_at=None</em>, <em>latest_only=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.TaskStatus.execute" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.activity.TaskStatus.get_events">
+<code class="descname">get_events</code><span class="sig-paren">(</span><em>start_at=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.TaskStatus.get_events" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get all task EventLog records whose id is higher than the latest one that
+has been registered as an Activity.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.activity.TaskStatus.get_latest_activity_id">
+<code class="descname">get_latest_activity_id</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.TaskStatus.get_latest_activity_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get the EventLog id for the latest event that has been saved as an Activity.
+We will create Activity entries for all events newr than that one.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.asset_published">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">asset_published</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.asset_published" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.create_batch_update_activity">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">create_batch_update_activity</code><span class="sig-paren">(</span><em>changes</em>, <em>result</em>, <em>what</em>, <em>uuid=''</em>, <em>entities=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.create_batch_update_activity" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.main">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">main</code><span class="sig-paren">(</span><em>what</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.shot_created">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">shot_created</code><span class="sig-paren">(</span><em>projectname=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.shot_created" title="Permalink to this definition">¶</a></dt>
+<dd><p>Batch create Activity records for when shots are created.</p>
+<p>Information is extracted from the EventLog, so a new Activity will not be
+created automatically when renaming a shot</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.shot_length_changed">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">shot_length_changed</code><span class="sig-paren">(</span><em>projectname</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.shot_length_changed" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extract changes to <code class="docutils literal notranslate"><span class="pre">Shot.cut_duration</span></code> activities from EventLog</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.take_shoot">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">take_shoot</code><span class="sig-paren">(</span><em>projectname</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.take_shoot" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extract activities from EventLog</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.version_created">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">version_created</code><span class="sig-paren">(</span><em>projectname=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.version_created" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extract activities from EventLog</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.activity.version_updated">
+<code class="descclassname">qshot.api.activity.</code><code class="descname">version_updated</code><span class="sig-paren">(</span><em>projectname=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.activity.version_updated" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extract activities from EventLog</p>
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.api.asset">
@@ -211,10 +300,10 @@
 <dl class="class">
 <dt id="qshot.api.asset.AssetCache">
 <em class="property">class </em><code class="descclassname">qshot.api.asset.</code><code class="descname">AssetCache</code><a class="headerlink" href="#qshot.api.asset.AssetCache" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Holds various asset data. Fetches data the first time it is requested, then
 caches it and returns the cached data upon subsequent requets. Call each method
-with <code class="docutils literal"><span class="pre">refresh=True</span></code>, or use Use <code class="docutils literal"><span class="pre">AssetCache.clear()</span></code> to refresh the data.</p>
+with <code class="docutils literal notranslate"><span class="pre">refresh=True</span></code>, or use Use <code class="docutils literal notranslate"><span class="pre">AssetCache.clear()</span></code> to refresh the data.</p>
 <dl class="classmethod">
 <dt id="qshot.api.asset.AssetCache.clear">
 <em class="property">classmethod </em><code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.asset.AssetCache.clear" title="Permalink to this definition">¶</a></dt>
@@ -240,7 +329,7 @@ may be passed as name or id</p>
 <dd><p>List of projects that have assets where the subtype field is set.
 This is so that Qshot knows we want to show the SubType filter in the
 Asset page.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">SELECT</span> <span class="n">projectname</span> <span class="n">FROM</span> <span class="n">Asset</span> <span class="n">WHERE</span> <span class="n">subtype</span> <span class="n">IS</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">GROUP</span> <span class="n">BY</span> <span class="n">projectname</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">SELECT</span> <span class="n">projectname</span> <span class="n">FROM</span> <span class="n">Asset</span> <span class="n">WHERE</span> <span class="n">subtype</span> <span class="n">IS</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">GROUP</span> <span class="n">BY</span> <span class="n">projectname</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -268,10 +357,10 @@ on all projects.</p>
 <dl class="function">
 <dt id="qshot.api.asset.create">
 <code class="descclassname">qshot.api.asset.</code><code class="descname">create</code><span class="sig-paren">(</span><em>code=''</em>, <em>project=None</em>, <em>assert_unique=True</em>, <em>commit=True</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.asset.create" title="Permalink to this definition">¶</a></dt>
-<dd><p>Create an Asset record. The <code class="docutils literal"><span class="pre">project</span></code> and <code class="docutils literal"><span class="pre">code</span></code> arguments are required.</p>
+<dd><p>Create an Asset record. The <code class="docutils literal notranslate"><span class="pre">project</span></code> and <code class="docutils literal notranslate"><span class="pre">code</span></code> arguments are required.</p>
 <p>This only sets the main asset data and links to a project. Thumbnails,
 tasks, shots, notes etc must be added to the new asset afterwards.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nn">from</span> <span class="n">qshot</span><span class="o">.</span><span class="n">api</span> <span class="kn">import</span> <span class="nn">asset</span><span class="o">,</span> <span class="nn">project</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">PROJECT</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;My Happy Project&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">PROJECT</span>
@@ -287,15 +376,15 @@ tasks, shots, notes etc must be added to the new asset afterwards.</p>
 </dd></dl>
 
 </div>
-<div class="section" id="config">
-<h2>config<a class="headerlink" href="#config" title="Permalink to this headline">¶</a></h2>
-<span class="target" id="module-qshot.api.config"></span></div>
+<div class="section" id="module-qshot.api.config">
+<span id="config"></span><h2>config<a class="headerlink" href="#module-qshot.api.config" title="Permalink to this headline">¶</a></h2>
+</div>
 <div class="section" id="module-qshot.api.config2">
 <span id="config2"></span><h2>config2<a class="headerlink" href="#module-qshot.api.config2" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.api.config2.Config2">
 <em class="property">class </em><code class="descclassname">qshot.api.config2.</code><code class="descname">Config2</code><span class="sig-paren">(</span><em>ids=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.config2.Config2" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="attribute">
 <dt id="qshot.api.config2.Config2.HACK">
 <code class="descname">HACK</code><em class="property"> = &lt;object object&gt;</em><a class="headerlink" href="#qshot.api.config2.Config2.HACK" title="Permalink to this definition">¶</a></dt>
@@ -387,8 +476,10 @@ The remaining arguments must be passed as keyword arguments for this to work.</p
 
 <dl class="function">
 <dt id="qshot.api.movie.scan_movies">
-<code class="descclassname">qshot.api.movie.</code><code class="descname">scan_movies</code><span class="sig-paren">(</span><em>projectname</em>, <em>master_only=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.movie.scan_movies" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<code class="descclassname">qshot.api.movie.</code><code class="descname">scan_movies</code><span class="sig-paren">(</span><em>projectname</em>, <em>steps</em>, <em>master_only=None</em>, <em>print_=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.movie.scan_movies" title="Permalink to this definition">¶</a></dt>
+<dd><p>Check all movies in editorial folder on given project and with given steps,
+then update database info on modified movies, and add new ones.</p>
+</dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.movie.set_movie_info">
@@ -406,21 +497,21 @@ The remaining arguments must be passed as keyword arguments for this to work.</p
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>subject</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Required.</li>
-<li><strong>content</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – </li>
-<li><strong>author</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – </li>
-<li><strong>status</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Not implemented in gui - no, NOW it is! Should be restricted to list of status values</li>
+<li><strong>subject</strong> (<em>str</em>) – Required.</li>
+<li><strong>content</strong> (<em>str</em>) – </li>
+<li><strong>author</strong> (<em>str</em>) – </li>
+<li><strong>status</strong> (<em>str</em>) – Not implemented in gui - no, NOW it is! Should be restricted to list of status values</li>
 <li><strong>closed</strong> (<em>bool</em>) – </li>
-<li><strong>step</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – </li>
-<li><strong>type</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Required. <em>todo, sticky, comment</em> or <em>ticket</em></li>
-<li><strong>project</strong> (<em>mixed</em>) – Required if <code class="docutils literal"><span class="pre">type</span></code> isn’t ticket. If not specified,
+<li><strong>step</strong> (<em>str</em>) – </li>
+<li><strong>type</strong> (<em>str</em>) – Required. <em>todo, sticky, comment</em> or <em>ticket</em></li>
+<li><strong>project</strong> (<em>mixed</em>) – Required if <code class="docutils literal notranslate"><span class="pre">type</span></code> isn’t ticket. If not specified,
 this will be taken from the passed shot, asset or task.</li>
 <li><strong>shot</strong> (<em>mixed</em>) – </li>
 <li><strong>asset</strong> (<em>mixed</em>) – </li>
 <li><strong>tasks</strong> (<em>mixed</em>) – Only one task currently supported.</li>
 <li><strong>ticket</strong> (<em>bool</em>) – True if Note is a ticket (none-entity Note).</li>
 <li><strong>auto_create_tasks</strong> (<em>bool</em>) – Create task of given step on given entity
-if it doesn’t already exist. Default <code class="docutils literal"><span class="pre">False</span></code>.</li>
+if it doesn’t already exist. Default <code class="docutils literal notranslate"><span class="pre">False</span></code>.</li>
 <li><strong>commit</strong> (<em>bool</em>) – Commit the new Note to the database right away.</li>
 </ul>
 </td>
@@ -431,7 +522,7 @@ if it doesn’t already exist. Default <code class="docutils literal"><span clas
 unless they’re Ticket notes.</p>
 <p>Linked entities (project, shot or asset, tasks) may be passed as SqlAlchemy
 instance, hash dict, code or database id.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">create_note</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">&#39;assetfiles&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">create_note</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">&#39;assetfiles&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
                <span class="s1">&#39;auto_create_tasks&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
                                <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;render&#39;</span><span class="p">,</span>
                                <span class="s1">&#39;subject&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;Please stop submitting final renders as jpeg!&#39;</span><span class="p">,</span>
@@ -476,7 +567,7 @@ specific task. Might want to make this configgable</p>
 <dl class="class">
 <dt id="qshot.api.project.ProjectConfig">
 <em class="property">class </em><code class="descclassname">qshot.api.project.</code><code class="descname">ProjectConfig</code><span class="sig-paren">(</span><em>ids=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.project.ProjectConfig" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="attribute">
 <dt id="qshot.api.project.ProjectConfig.all">
 <code class="descname">all</code><em class="property"> = {}</em><a class="headerlink" href="#qshot.api.project.ProjectConfig.all" title="Permalink to this definition">¶</a></dt>
@@ -521,7 +612,7 @@ specific task. Might want to make this configgable</p>
 <dt id="qshot.api.publish.register_publish">
 <code class="descclassname">qshot.api.publish.</code><code class="descname">register_publish</code><span class="sig-paren">(</span><em>workfile</em>, <em>release_files</em>, <em>public_files</em>, <em>snapshot_file=''</em>, <em>name=''</em>, <em>message=''</em>, <em>data=None</em>, <em>step=''</em>, <em>use_workfile_date=True</em>, <em>add_to_session=True</em>, <em>thumbnail=''</em>, <em>commit=True</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.publish.register_publish" title="Permalink to this definition">¶</a></dt>
 <dd><ul class="simple">
-<li><strong>workfile</strong> A <code class="docutils literal"><span class="pre">ProjectFile</span></code> record or resolvable path</li>
+<li><strong>workfile</strong> A <code class="docutils literal notranslate"><span class="pre">ProjectFile</span></code> record or resolvable path</li>
 <li><strong>release_files</strong> Paths to published mb, ass etc files</li>
 <li><strong>snapshot_file</strong> Path to snapshot of file being saved. Zip compression usually happens afterwards.</li>
 </ul>
@@ -546,7 +637,7 @@ but it can also be an actual WorkFile database record.</p>
 <dl class="function">
 <dt id="qshot.api.sequence.create">
 <code class="descclassname">qshot.api.sequence.</code><code class="descname">create</code><span class="sig-paren">(</span><em>project=''</em>, <em>code=''</em>, <em>description=''</em>, <em>assert_unique=True</em>, <em>commit=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.sequence.create" title="Permalink to this definition">¶</a></dt>
-<dd><p>Create a Sequence record. The <code class="docutils literal"><span class="pre">project</span></code> and <code class="docutils literal"><span class="pre">code</span></code> arguments are required.</p>
+<dd><p>Create a Sequence record. The <code class="docutils literal notranslate"><span class="pre">project</span></code> and <code class="docutils literal notranslate"><span class="pre">code</span></code> arguments are required.</p>
 <p>This only sets the main asset data and links to a project. Thunbnails,
 tasks, shots, notes etc must be added to the new asset afterwards.</p>
 </dd></dl>
@@ -581,7 +672,7 @@ assuming the shots are named <em>s001, s002</em> etc, or <em>s001.0, s002.0</em>
 <dt id="qshot.api.shot.linked_tasks">
 <code class="descclassname">qshot.api.shot.</code><code class="descname">linked_tasks</code><span class="sig-paren">(</span><em>shots</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.shot.linked_tasks" title="Permalink to this definition">¶</a></dt>
 <dd><p>Given a list of shots, fetches tasks for each shot and adds them to
-<code class="docutils literal"><span class="pre">shot.tasks</span></code> on each shot. Returns  a <code class="docutils literal"><span class="pre">TaskList</span></code> of all matching tasks found.</p>
+<code class="docutils literal notranslate"><span class="pre">shot.tasks</span></code> on each shot. Returns  a <code class="docutils literal notranslate"><span class="pre">TaskList</span></code> of all matching tasks found.</p>
 </dd></dl>
 
 <dl class="function">
@@ -621,7 +712,7 @@ assuming the shots are named <em>s001, s002</em> etc, or <em>s001.0, s002.0</em>
 <dl class="function">
 <dt id="qshot.api.shotgroup.create">
 <code class="descclassname">qshot.api.shotgroup.</code><code class="descname">create</code><span class="sig-paren">(</span><em>first</em>, <em>*others</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.shotgroup.create" title="Permalink to this definition">¶</a></dt>
-<dd><p>Add all <code class="docutils literal"><span class="pre">others</span></code> shot to the same collections as <code class="docutils literal"><span class="pre">first</span></code>.
+<dd><p>Add all <code class="docutils literal notranslate"><span class="pre">others</span></code> shot to the same collections as <code class="docutils literal notranslate"><span class="pre">first</span></code>.
 Create a new group if it doesn’t have one.</p>
 </dd></dl>
 
@@ -690,9 +781,9 @@ Create a new group if it doesn’t have one.</p>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="task">
-<h2>task<a class="headerlink" href="#task" title="Permalink to this headline">¶</a></h2>
-<span class="target" id="module-qshot.api.task"></span><dl class="function">
+<div class="section" id="module-qshot.api.task">
+<span id="task"></span><h2>task<a class="headerlink" href="#module-qshot.api.task" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
 <dt id="qshot.api.task.create">
 <code class="descclassname">qshot.api.task.</code><code class="descname">create</code><span class="sig-paren">(</span><em>entity</em>, <em>step=&lt;NULL&gt;</em>, <em>status=&lt;NULL&gt;</em>, <em>artist=&lt;NULL&gt;</em>, <em>code=&lt;NULL&gt;</em>, <em>bid_days=&lt;NULL&gt;</em>, <em>duration=&lt;NULL&gt;</em>, <em>worked=&lt;NULL&gt;</em>, <em>start_date=&lt;NULL&gt;</em>, <em>due_date=&lt;NULL&gt;</em>, <em>project=&lt;NULL&gt;</em>, <em>pipeline_task=True</em>, <em>add_to_session=True</em>, <em>commit=True</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.task.create" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create a new task.</p>
@@ -701,13 +792,13 @@ Create a new group if it doesn’t have one.</p>
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>entity</strong> (<a class="reference internal" href="api-main.html#qshot.api.entitylist.TaskEntity.entity" title="qshot.api.entitylist.TaskEntity.entity"><em>entity</em></a>) – The entity (shot, asset, sequence) that this task will be linked to.</li>
-<li><strong>project</strong> (<a class="reference internal" href="api-main.html#qshot.api.entitylist.TaskEntity.entity" title="qshot.api.entitylist.TaskEntity.entity"><em>entity</em></a>) – (optional) The project that the task will be linked to. If not given, the project is taken from the passed entity.</li>
-<li><strong>artist</strong> (<a class="reference internal" href="api-main.html#qshot.api.entitylist.TaskEntity.entity" title="qshot.api.entitylist.TaskEntity.entity"><em>entity</em></a>) – The artist that the task will be assigned to.</li>
-<li><strong>code</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The name of the task. Not required for default pipeline tasks.</li>
-<li><strong>step</strong> (<a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The task’s pipeline step. Not required for custom tasks.</li>
+<li><strong>entity</strong> (<em>entity</em>) – The entity (shot, asset, sequence) that this task will be linked to.</li>
+<li><strong>project</strong> (<em>entity</em>) – (optional) The project that the task will be linked to. If not given, the project is taken from the passed entity.</li>
+<li><strong>artist</strong> (<em>entity</em>) – The artist that the task will be assigned to.</li>
+<li><strong>code</strong> (<em>str</em>) – The name of the task. Not required for default pipeline tasks.</li>
+<li><strong>step</strong> (<em>str</em>) – The task’s pipeline step. Not required for custom tasks.</li>
 <li><strong>pipeline_task</strong> (<em>bool</em>) – The task is a standard pipeline task. Default true.</li>
-<li><strong>add_to_session</strong> (<em>bool</em>) – Automatically add the task to the current <code class="docutils literal"><span class="pre">SqlAlchemy</span></code> session. Default True.</li>
+<li><strong>add_to_session</strong> (<em>bool</em>) – Automatically add the task to the current <code class="docutils literal notranslate"><span class="pre">SqlAlchemy</span></code> session. Default True.</li>
 <li><strong>commit</strong> (<em>bool</em>) – Commit the new task to the database immediately. Default True.</li>
 </ul>
 </td>
@@ -716,11 +807,11 @@ Create a new group if it doesn’t have one.</p>
 </table>
 <ul class="simple">
 <li>While more than one user can be assigned to a task, this is not supported in the Qshot gui yet.</li>
-<li>When code isn’t given, this is set to the entity’s code + step - for example <code class="docutils literal"><span class="pre">bobby_model</span></code>.</li>
+<li>When code isn’t given, this is set to the entity’s code + step - for example <code class="docutils literal notranslate"><span class="pre">bobby_model</span></code>.</li>
 <li>Custom tasks must be linked to an entity, but do not require to have a step.</li>
 </ul>
 <p>Full example:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">as</span> <span class="nn">m</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">as</span> <span class="nn">m</span>
 <span class="gp">... </span><span class="kn">import</span> <span class="nn">qshot.api</span> <span class="k">as</span> <span class="nn">api</span>
 <span class="gp">...</span>
 <span class="gp">... </span><span class="n">project</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s1">&#39;my_movie&#39;</span><span class="p">)</span>
@@ -759,7 +850,7 @@ Create a new group if it doesn’t have one.</p>
 updates those that are tasks with given values. For those entities that are
 <em>not</em> tasks, creates NEW tasks with given values. The passed values are
 set on all tasks.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">create_or_update</span><span class="p">(</span><span class="s1">&#39;design&#39;</span><span class="p">,</span> <span class="p">[(</span><span class="s1">&#39;Task&#39;</span><span class="p">,</span> <span class="mi">53581</span><span class="n">L</span><span class="p">)],</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">create_or_update</span><span class="p">(</span><span class="s1">&#39;design&#39;</span><span class="p">,</span> <span class="p">[(</span><span class="s1">&#39;Task&#39;</span><span class="p">,</span> <span class="mi">53581</span><span class="n">L</span><span class="p">)],</span>
                  <span class="o">**</span><span class="p">{</span><span class="s1">&#39;key&#39;</span><span class="p">:</span> <span class="s1">&#39;status&#39;</span><span class="p">,</span>
                     <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="s1">&#39;edit&#39;</span><span class="p">,</span>
                     <span class="s1">&#39;value&#39;</span><span class="p">:</span> <span class="s1">&#39;ip&#39;</span><span class="p">,</span>
@@ -778,16 +869,16 @@ assumes that the caller has figured that out already.</p>
 
 <dl class="function">
 <dt id="qshot.api.task.get_users_per_step">
-<code class="descclassname">qshot.api.task.</code><code class="descname">get_users_per_step</code><span class="sig-paren">(</span><em>entity_type=''</em>, <em>projectname=''</em>, <em>step=''</em>, <em>count=True</em>, <em>thumbnail=False</em>, <em>scoped_session=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.task.get_users_per_step" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.api.task.</code><code class="descname">get_users_per_step</code><span class="sig-paren">(</span><em>entity_type=''</em>, <em>project_id=''</em>, <em>step=''</em>, <em>count=True</em>, <em>thumbnail=False</em>, <em>scoped_session=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.task.get_users_per_step" title="Permalink to this definition">¶</a></dt>
 <dd><p>Helper function to get all users with tasks on given step on given project.</p>
-<p>For example, <code class="docutils literal"><span class="pre">get_users_per_step('Asset',</span> <span class="pre">'knutsen',</span> <span class="pre">'model')</span></code> will produce the
+<p>For example, <code class="docutils literal notranslate"><span class="pre">get_users_per_step('Asset',</span> <span class="pre">'knutsen',</span> <span class="pre">'model')</span></code> will produce the
 following query</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span>SELECT User.id AS &quot;id&quot;, User.name AS &quot;name&quot;, User.shortname AS &quot;shortname&quot;,
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>SELECT User.id AS &quot;id&quot;, User.name AS &quot;name&quot;, User.shortname AS &quot;shortname&quot;,
         User.active AS &quot;active&quot;, COUNT(User.id) AS &quot;task_count&quot;
   FROM (SELECT Task.id AS `Task_id`  FROM Task
       WHERE Task.retired = 0
           AND Task.link_type=&#39;Asset&#39;
-          AND Task.projectname=&#39;knutsen&#39;
+          AND Task.project_id=123
           AND Task.step=&#39;model&#39;
   ) AS anon_1
   INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
@@ -797,7 +888,7 @@ following query</p>
 </pre></div>
 </div>
 <p>…and return a dict looking something like this:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">&#39;active&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">&#39;active&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
  <span class="s1">&#39;entity_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Asset&#39;</span><span class="p">,</span>
  <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">826</span><span class="p">,</span>
  <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="sa">u</span><span class="s1">&#39;Chuckie Banana&#39;</span><span class="p">,</span>
@@ -810,8 +901,8 @@ following query</p>
 <dl class="function">
 <dt id="qshot.api.task.get_user_task_count_by_step">
 <code class="descclassname">qshot.api.task.</code><code class="descname">get_user_task_count_by_step</code><span class="sig-paren">(</span><em>entity_type</em>, <em>projectname</em>, <em>print_timing=False</em>, <em>scoped_session=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.task.get_user_task_count_by_step" title="Permalink to this definition">¶</a></dt>
-<dd><p>Calls <code class="docutils literal"><span class="pre">get_users_per_step</span></code> for each task step on given <code class="docutils literal"><span class="pre">entity_type</span></code>
-in given <code class="docutils literal"><span class="pre">project</span></code>.</p>
+<dd><p>Calls <code class="docutils literal notranslate"><span class="pre">get_users_per_step</span></code> for each task step on given <code class="docutils literal notranslate"><span class="pre">entity_type</span></code>
+in given <code class="docutils literal notranslate"><span class="pre">project</span></code>.</p>
 </dd></dl>
 
 </div>
@@ -826,7 +917,7 @@ in given <code class="docutils literal"><span class="pre">project</span></code>.
 <dt id="qshot.api.user.get_user">
 <code class="descclassname">qshot.api.user.</code><code class="descname">get_user</code><span class="sig-paren">(</span><em>arg</em>, <em>users</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.user.get_user" title="Permalink to this definition">¶</a></dt>
 <dd><p>Attempt to locate a specific user in given list of users.
-<code class="docutils literal"><span class="pre">args</span></code> may be Windows display name or login - or Qshot username, shortname, first name etc</p>
+<code class="docutils literal notranslate"><span class="pre">args</span></code> may be Windows display name or login - or Qshot username, shortname, first name etc</p>
 </dd></dl>
 
 </div>
@@ -843,7 +934,7 @@ We will probably move it to the <cite>ProjectPaths</cite> package.</p>
 <dl class="function">
 <dt id="qshot.api.version.sort_by_step">
 <code class="descclassname">qshot.api.version.</code><code class="descname">sort_by_step</code><span class="sig-paren">(</span><em>versions</em>, <em>master_only=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.version.sort_by_step" title="Permalink to this definition">¶</a></dt>
-<dd><p>Sorts <code class="docutils literal"><span class="pre">versions</span></code> by step order (lowest to highest), then by date (oldest to newest).
+<dd><p>Sorts <code class="docutils literal notranslate"><span class="pre">versions</span></code> by step order (lowest to highest), then by date (oldest to newest).
 If <cite>master_only</cite>, only returns master versions.</p>
 </dd></dl>
 
@@ -894,7 +985,7 @@ If <cite>master_only</cite>, only returns master versions.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>EDL &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>EDL &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -64,7 +64,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -89,13 +89,15 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_tuts.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">API and cock</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../toc_misc.html">Stuff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -340,10 +342,10 @@
 <h2><a class="toc-backref" href="#id22">API</a><a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h2>
 <p>Here’s an overview of the Python modules that make up Qshot’s EDL package. For detailed documentation of classes and methods, see each module’s API doumentation:</p>
 <ul class="simple">
-<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.parse</span></code></li>
-<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.timecode</span></code></li>
-<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.update</span></code></li>
-<li><code class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.util</span></code></li>
+<li><code class="xref py py-mod docutils literal notranslate"><span class="pre">Qshot.core.edl.parse</span></code></li>
+<li><code class="xref py py-mod docutils literal notranslate"><span class="pre">Qshot.core.edl.timecode</span></code></li>
+<li><code class="xref py py-mod docutils literal notranslate"><span class="pre">Qshot.core.edl.update</span></code></li>
+<li><code class="xref py py-mod docutils literal notranslate"><span class="pre">Qshot.core.edl.util</span></code></li>
 </ul>
 <div class="section" id="parsing-edls">
 <h3><a class="toc-backref" href="#id23">Parsing EDLs</a><a class="headerlink" href="#parsing-edls" title="Permalink to this headline">¶</a></h3>
@@ -354,7 +356,7 @@
 </div>
 <div class="section" id="example">
 <h4><a class="toc-backref" href="#id24">Example</a><a class="headerlink" href="#example" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;S:\scripts\jjScripts_beta\Qshot\unittests\testfiles\knerten_new.edl&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;S:\scripts\jjScripts_beta\Qshot\unittests\testfiles\knerten_new.edl&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">edl</span> <span class="o">=</span> <span class="n">EditList</span><span class="p">(</span><span class="n">edlFile</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">edit</span> <span class="ow">in</span> <span class="n">edl</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
 <span class="gp">... </span>   <span class="nb">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -370,14 +372,14 @@
 <div class="section" id="editdecisions">
 <h4><a class="toc-backref" href="#id25">EditDecisions</a><a class="headerlink" href="#editdecisions" title="Permalink to this headline">¶</a></h4>
 <p>For example, a cut that looks like this in the EDL:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="mi">001</span>  <span class="n">A004C003</span> <span class="n">V</span>     <span class="n">C</span>        <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">15</span> <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">20</span><span class="p">:</span><span class="mi">15</span> <span class="mi">10</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">23</span><span class="p">:</span><span class="mi">23</span> <span class="mi">10</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">29</span><span class="p">:</span><span class="mi">23</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">001</span>  <span class="n">A004C003</span> <span class="n">V</span>     <span class="n">C</span>        <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">15</span> <span class="mi">16</span><span class="p">:</span><span class="mi">58</span><span class="p">:</span><span class="mi">20</span><span class="p">:</span><span class="mi">15</span> <span class="mi">10</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">23</span><span class="p">:</span><span class="mi">23</span> <span class="mi">10</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">29</span><span class="p">:</span><span class="mi">23</span>
 <span class="o">*</span> <span class="n">FROM</span> <span class="n">CLIP</span> <span class="n">NAME</span><span class="p">:</span>  <span class="n">A004_C003_05032N</span><span class="o">.</span><span class="n">MOV</span>
 <span class="o">*</span> <span class="n">COMMENT</span><span class="p">:</span> <span class="mi">00200010</span>
 <span class="n">FINAL</span> <span class="n">CUT</span> <span class="n">PRO</span> <span class="n">REEL</span><span class="p">:</span> <span class="n">A004_C003_05032N</span> <span class="n">REPLACED</span> <span class="n">BY</span><span class="p">:</span> <span class="n">A004C003</span>
 </pre></div>
 </div>
 <p>Will be converted to this (abbreviated):</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;comment&#39;</span><span class="p">:</span> <span class="s1">&#39;00200010&#39;</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;comment&#39;</span><span class="p">:</span> <span class="s1">&#39;00200010&#39;</span><span class="p">,</span>
  <span class="s1">&#39;clipname&#39;</span><span class="p">:</span> <span class="s1">&#39;A004_C003_05032N.MOV&#39;</span><span class="p">,</span>
  <span class="s1">&#39;edit_duration&#39;</span><span class="p">:</span> <span class="mi">145</span><span class="p">,</span>
  <span class="s1">&#39;source_duration&#39;</span><span class="p">:</span> <span class="mi">144</span><span class="p">,</span> <span class="c1"># ARHHHRRRGGG!</span>
@@ -411,19 +413,19 @@
 <td><strong>Description</strong></td>
 </tr>
 <tr class="row-even"><td>comment</td>
-<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">str</span></code></td>
 <td>Comment field from editing program.</td>
 </tr>
 <tr class="row-odd"><td>custom_data</td>
-<td><code class="docutils literal"><span class="pre">list</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">list</span></code></td>
 <td>Use for storing any data you want (blender strip for eg)</td>
 </tr>
 <tr class="row-even"><td><a href="#id29"><span class="problematic" id="id30">sg_edlclipname_</span></a></td>
-<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">str</span></code></td>
 <td>Footage used in edit, including file extension, but no file path.</td>
 </tr>
 <tr class="row-odd"><td>sg_edit_duration</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>Length of edit in frames (out-in-1)</td>
 </tr>
 <tr class="row-even"><td>editIn</td>
@@ -435,51 +437,51 @@
 <td>End of the original event in the edited program</td>
 </tr>
 <tr class="row-even"><td>edit_type</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 <tr class="row-odd"><td>errors</td>
-<td><code class="docutils literal"><span class="pre">list</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">list</span></code></td>
 <td>&#160;</td>
 </tr>
 <tr class="row-even"><td>filename</td>
-<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">str</span></code></td>
 <td>&#160;</td>
 </tr>
 <tr class="row-odd"><td>finalcut_reel</td>
-<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">str</span></code></td>
 <td>&#160;</td>
 </tr>
 <tr class="row-even"><td>from_clip_name</td>
-<td><code class="docutils literal"><span class="pre">list</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">list</span></code></td>
 <td>Debug data</td>
 </tr>
 <tr class="row-odd"><td>key_fade</td>
-<td><code class="docutils literal"><span class="pre">bool</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">bool</span></code></td>
 <td>true/false (default -1)</td>
 </tr>
 <tr class="row-even"><td>key_type</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 <tr class="row-odd"><td>lines</td>
-<td><code class="docutils literal"><span class="pre">list</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">list</span></code></td>
 <td>The lines of text that make up this edit in the edl.</td>
 </tr>
 <tr class="row-even"><td>m2</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>fps set by the m2 command.</td>
 </tr>
 <tr class="row-odd"><td>number</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>The edit’s number in the edl.</td>
 </tr>
 <tr class="row-even"><td>reel</td>
-<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">str</span></code></td>
 <td>Unique name for this ‘file’ but not filename, when BL signifies black.</td>
 </tr>
 <tr class="row-odd"><td>replaced_by</td>
-<td><code class="docutils literal"><span class="pre">str</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">str</span></code></td>
 <td>&#160;</td>
 </tr>
 <tr class="row-even"><td>sourceIn</td>
@@ -491,15 +493,15 @@
 <td>Where on the original recording the event ends</td>
 </tr>
 <tr class="row-even"><td>transition_duration</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>Default 0.</td>
 </tr>
 <tr class="row-odd"><td>transition_type</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 <tr class="row-even"><td>wipe_type</td>
-<td><code class="docutils literal"><span class="pre">int</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">int</span></code></td>
 <td>Position of entry in edl line.</td>
 </tr>
 </tbody>
@@ -510,7 +512,7 @@
 <h3><a class="toc-backref" href="#id26">Technical terror</a><a class="headerlink" href="#technical-terror" title="Permalink to this headline">¶</a></h3>
 <p>Comments can appear at the beginning of the EDL file (header) or between the edit lines in the EDL. The first block of comments in the file is defined to be the header comments and they are associated with the EDL as a whole. Subsequent comments in the EDL file are associated with the first edit line that appears after them.</p>
 <p>Edit Entries:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">filename</span><span class="o">|</span><span class="n">tag</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">EditMode</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">TransitionType</span><span class="o">&gt;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">filename</span><span class="o">|</span><span class="n">tag</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">EditMode</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">TransitionType</span><span class="o">&gt;</span>
   <span class="p">[</span><span class="n">num</span><span class="p">]</span>  <span class="p">[</span><span class="n">duration</span><span class="p">]</span>  <span class="p">[</span><span class="n">sourceIn</span><span class="p">]</span>  <span class="p">[</span><span class="n">sourceOut</span><span class="p">]</span>  <span class="p">[</span><span class="n">editIn</span><span class="p">]</span>  <span class="p">[</span><span class="n">editOut</span><span class="p">]</span>
 
 <span class="o">*</span> <span class="o">&lt;</span><span class="n">filename</span><span class="o">|</span><span class="n">tag</span><span class="o">&gt;</span><span class="p">:</span> <span class="n">Filename</span> <span class="ow">or</span> <span class="n">tag</span> <span class="n">value</span><span class="o">.</span>
@@ -558,9 +560,9 @@
 </div>
 <div class="section" id="timecodes">
 <h3><a class="toc-backref" href="#id27">Timecodes</a><a class="headerlink" href="#timecodes" title="Permalink to this headline">¶</a></h3>
-<p>The <a href="#id17"><span class="problematic" id="id18">|TimeCode|</span></a> objects are used for <code class="docutils literal"><span class="pre">sourceIn</span></code>, <code class="docutils literal"><span class="pre">sourceOut</span></code>, <code class="docutils literal"><span class="pre">editIn</span></code> and <code class="docutils literal"><span class="pre">editOut</span></code>. They can be accesses as strings or ints and more.</p>
-<p>Casting a <code class="docutils literal"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></code> returns the frame number. The conversion depends on the frame rate (default is 24):</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">))</span>
+<p>The <a href="#id17"><span class="problematic" id="id18">|TimeCode|</span></a> objects are used for <code class="docutils literal notranslate"><span class="pre">sourceIn</span></code>, <code class="docutils literal notranslate"><span class="pre">sourceOut</span></code>, <code class="docutils literal notranslate"><span class="pre">editIn</span></code> and <code class="docutils literal notranslate"><span class="pre">editOut</span></code>. They can be accesses as strings or ints and more.</p>
+<p>Casting a <code class="docutils literal notranslate"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></code> returns the frame number. The conversion depends on the frame rate (default is 24):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">))</span>
 <span class="go">255</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s1">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
 <span class="go">315</span>
@@ -571,7 +573,7 @@
 </div>
 <div class="section" id="solan-example">
 <h2><a class="toc-backref" href="#id28">Solan example</a><a class="headerlink" href="#solan-example" title="Permalink to this headline">¶</a></h2>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot</span> <span class="k">import</span> <span class="n">Path</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot</span> <span class="k">import</span> <span class="n">Path</span>
 <span class="kn">import</span> <span class="nn">datetime</span> <span class="k">as</span> <span class="nn">dt</span>
 <span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="k">import</span> <span class="n">EditList</span>
 <span class="kn">import</span> <span class="nn">qshot.gui.thumbnail.filmstrip</span> <span class="k">as</span> <span class="nn">filmstrip</span>
@@ -706,7 +708,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

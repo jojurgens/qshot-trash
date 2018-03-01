@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>API and cock &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>Api &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,9 +35,9 @@
         <link rel="index" title="Index"
               href="genindex.html"/>
         <link rel="search" title="Search" href="search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="index.html"/>
-        <link rel="next" title="Api Main" href="packages/api-main.html"/>
-        <link rel="prev" title="Tripletex" href="text/truckertexas.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="index.html"/>
+        <link rel="next" title="Api (Incomplete)" href="text/api.html"/>
+        <link rel="prev" title="Database Tables" href="text/model.html"/> 
 
   
   <script src="_static/js/modernizr.min.js"></script>
@@ -66,7 +66,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -90,22 +90,24 @@
               
             
             
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="toc_tuts.html">Tutorials</a></li>
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html">Api (Incomplete)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/cookbook.html">Cookbook</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="toc_tutorials.html">Tutorials</a></li>
 </ul>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">API and cock</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html">Api Main</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html">API Entity Types</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-util.html">API Util</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html">qshot.core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#other-apps">Other Apps</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html">Api (Incomplete)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/cookbook.html">Cookbook</a></li>
 </ul>
 </li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="toc_misc.html">Stuff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -150,7 +152,7 @@
     
       <li><a href="index.html">Docs</a> &raquo;</li>
         
-      <li>API and cock</li>
+      <li>Api</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -169,74 +171,61 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="api-and-cock">
-<h1>API and cock<a class="headerlink" href="#api-and-cock" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="api">
+<h1>Api<a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h1>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="packages/api-main.html">Api Main</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.cache">cache</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.db">db</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.entitylist">entitylist</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.entitylist_base">entitylist_base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#fetch">fetch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.find">find</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.query">query</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#query-condition">query_condition</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.query_custom">query_custom</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.query_helpers">query_helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.requests">requests</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-main.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="text/api.html">Api (Incomplete)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html#api">Api</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#creating-records">Creating records</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#searching">Searching</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#basic-use">Basic use:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#fetching-relatives">Fetching relatives:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#filter-syntax">Filter syntax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#basic-filters">Basic filters:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#advanced-conditions">Advanced conditions</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="packages/api-entities.html">API Entity Types</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.activity">activity</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.asset">asset</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#config">config</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.config2">config2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.cut">cut</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.gallery">gallery</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.movie">movie</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.note">note</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#playlist">playlist</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.project">project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.publish">publish</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.sequence">sequence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.shot">shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.shotgroup">shotgroup</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.take">take</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.take2">take2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#task">task</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.user">user</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-entities.html#module-qshot.api.version">version</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="packages/api-util.html">API Util</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-util.html#module-qshot.api.duplicate">duplicate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-util.html#module-qshot.api.mail">mail</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/api-util.html#retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html#id1">Creating records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html#id2">Searching</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#id3">Basic use:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#id4">Fetching relatives:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#updating-records">Updating records</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="packages/qshot.core.html">qshot.core</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#module-qshot.core.application">application</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#module-qshot.core.base_application">base_application</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#module-qshot.core.exceptions">exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html#id5">Filter syntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#id6">Basic filters:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#id7">Advanced conditions</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="packages/qshot.core.html#other-apps">Other Apps</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#module-qshot.application">Qshot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#module-qshot.entities.note.note_application">Notes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="packages/qshot.core.html#module-qshot.apps.published.application">QLoad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/api.html#more-about-the-api">More about the Api</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#id8">Creating records</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/api.html#id9">Searching</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#id10">Basic use:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#id11">Fetching relatives:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#id12">Filter syntax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#id13">Basic filters:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="text/api.html#id14">Advanced conditions</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="individual_modules/packages/qshot.sql.html">qshot.sql</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#api">api</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#module-qshot.sql.base">base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#create">create</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#module-qshot.sql.schema">schema</a></li>
-<li class="toctree-l2"><a class="reference internal" href="individual_modules/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="text/cookbook.html">Cookbook</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="text/cookbook.html#using-sqllite-for-testing">Using SqlLite for testing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="text/cookbook.html#creating-a-new-project">Creating a new project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="text/cookbook.html#project-root-folder">Project root folder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/cookbook.html#adding-assets">Adding Assets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="text/cookbook.html#create-tasks">Create Tasks</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="text/cookbook.html#examples">Examples</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="text/cookbook.html#create-sequence-from-edl">Create Sequence from EDL</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -253,10 +242,10 @@
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="packages/api-main.html" class="btn btn-neutral float-right" title="Api Main" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="text/api.html" class="btn btn-neutral float-right" title="Api (Incomplete)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="text/truckertexas.html" class="btn btn-neutral" title="Tripletex" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="text/model.html" class="btn btn-neutral" title="Database Tables" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -287,7 +276,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'./',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

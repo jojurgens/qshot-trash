@@ -1,0 +1,338 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Advanced SqlAlchemy &mdash; Qshot 3.0-beta31 documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+        <link rel="index" title="Index"
+              href="../genindex.html"/>
+        <link rel="search" title="Search" href="../search.html"/>
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Database &amp; Api" href="../toc_sql.html"/>
+        <link rel="next" title="Database Tables" href="model.html"/>
+        <link rel="prev" title="SqlAlchemy Querying" href="sql_querying.html"/> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> Qshot
+          
+
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                3.0-beta31
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="sql.html">SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql_querying.html">SqlAlchemy Querying</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Advanced SqlAlchemy</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#persistence">Persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#introspection">Introspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#why-is-sqlalchemy-so-slow">Why is SqlAlchemy so slow?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#threading">Threading</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Tables</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Qshot</a>
+        
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../toc_sql.html">Database &amp; Api</a> &raquo;</li>
+        
+      <li>Advanced SqlAlchemy</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/text/sql_advanced.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="advanced-sqlalchemy">
+<h1>Advanced SqlAlchemy<a class="headerlink" href="#advanced-sqlalchemy" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="persistence">
+<h2>Persistence<a class="headerlink" href="#persistence" title="Permalink to this headline">¶</a></h2>
+<p>SqlAlchemy object are persistent - meaning that for every database row, only <em>one</em> instance exists. For example…</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">bunny</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span> <span class="o">=</span> <span class="n">bunny</span><span class="o">.</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span>
+<span class="go">Shot(code=&#39;08_a-team_001&#39;, id=1757)</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_b</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">id</span><span class="o">==</span><span class="n">shot_a</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_b</span>
+<span class="go">Shot(code=&#39;08_a-team_001&#39;, id=1757)</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span> <span class="ow">is</span> <span class="n">shot_b</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s1">&#39;Opening Shot&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_b</span><span class="o">.</span><span class="n">description</span>
+<span class="go">&#39;Opening Shot&#39;</span>
+</pre></div>
+</div>
+<p>Even though we use different strategies above for getting hold of the shot, the actual Python object that is returned is the same in each case.</p>
+<p>Note that qshot.api.Entity instances - which act similarly to SlqAlchemy records, are <em>not</em> persistent - each time you fetch something from the database, you get a <em>new</em> instance that does not share any data with other instances of the same shot. That’s simply too much work to implement at this point, sorry</p>
+</div>
+<div class="section" id="introspection">
+<h2>Introspection<a class="headerlink" href="#introspection" title="Permalink to this headline">¶</a></h2>
+<p>The Qshot model classes provide basic introspection through the <code class="docutils literal notranslate"><span class="pre">get_metadata</span></code> helper method on each table class.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s1">&#39;code&#39;</span><span class="p">)</span>
+<span class="go">{&#39;name&#39;: &#39;code&#39;, &#39;type&#39;: &#39;String&#39;}</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s1">&#39;description&#39;</span><span class="p">)</span>
+<span class="go">{&#39;name&#39;: &#39;description&#39;, &#39;type&#39;: &#39;Unicode&#39;}</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
+<span class="go">{&#39;name&#39;: &#39;shots&#39;,</span>
+<span class="go"> &#39;primaryjoin&#39;: [&#39;Asset.id&#39;, &#39;x_Shot_Asset.Asset_id&#39;],</span>
+<span class="go"> &#39;type&#39;: &#39;many_to_many&#39;}</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">,</span> <span class="n">detailed</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">{&#39;collection&#39;: &#39;list&#39;,</span>
+<span class="go"> &#39;default&#39;: None,</span>
+<span class="go"> &#39;many_to_many&#39;: True,</span>
+<span class="go"> &#39;name&#39;: &#39;shots&#39;,</span>
+<span class="go"> &#39;nullable&#39;: False,</span>
+<span class="go"> &#39;primaryjoin&#39;: [&#39;Asset.id&#39;, &#39;x_Shot_Asset.Asset_id&#39;],</span>
+<span class="go"> &#39;type&#39;: &#39;RelationshipProperty&#39;,</span>
+<span class="go"> &#39;uselist&#39;: True}</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="why-is-sqlalchemy-so-slow">
+<h2>Why is SqlAlchemy so slow?<a class="headerlink" href="#why-is-sqlalchemy-so-slow" title="Permalink to this headline">¶</a></h2>
+<p>As explained above, Qshot performs a commit for every single query. This gurantees that you always have the latest data, but it can make things a lot slower. <em>A lot</em>. It has been designed that way to ensure that the latest data from the database is always shown in the Qshot gui.</p>
+<p>The auto-commit functionality will eventually be removed, so you should always issue <code class="docutils literal notranslate"><span class="pre">commit()</span></code> when you want to be 100% certain that you have the latest data if you’re writing a long-running script, such as a gui.</p>
+<p>For example, normally this would be nice and fast:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+   <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
+</pre></div>
+</div>
+<p>Here, the Asset records are fetched as part of the shot query. When you access them in the loop, they’re already in memory, so SqlALchemy doesn’t need to fetch them.</p>
+<p>But if you perform any other query after fetching the shots…</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
+<span class="n">sequences</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+   <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
+</pre></div>
+</div>
+<p>When you do the sequence query, the session is committed. Once this is done, SqlALchemy will fire off new database querues for every single iteration of the loop when you access <code class="docutils literal notranslate"><span class="pre">shot.assets</span></code>.</p>
+<p>To avoid this, perform all subsequent queries with <code class="docutils literal notranslate"><span class="pre">precommit=False</span></code>.</p>
+<blockquote>
+<div><p>shots = Shot.find(Shot.projectname==’knutsen’, joinedload=[‘assets’])
+sequences = Sequence.find(Shot.projectname==’knutsen’, precommit=False)
+for s in shots:</p>
+<blockquote>
+<div>s.assets</div></blockquote>
+</div></blockquote>
+<p>But, like I said, automatic commit will be removed in the future.</p>
+</div>
+<div class="section" id="threading">
+<h2>Threading<a class="headerlink" href="#threading" title="Permalink to this headline">¶</a></h2>
+<p>By default, Qshot uses the same session all the time - meaning it establishes a single database connection, and each record only exists as a single instance in memory. This means that you can expect Python to crash pretty much IMMEDIATELY if you try to use SqlALchemy classes in a thread. There are ways to avoid this, but let’s leave that for another day</p>
+</div>
+</div>
+
+
+           </div>
+           <div class="articleComments">
+            
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="model.html" class="btn btn-neutral float-right" title="Database Tables" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="sql_querying.html" class="btn btn-neutral" title="SqlAlchemy Querying" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2016, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'3.0-beta31',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

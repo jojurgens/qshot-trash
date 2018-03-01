@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.lib &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>qshot.lib &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,10 +35,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../../index.html"/>
-        <link rel="up" title="Stuff" href="../../toc_misc.html"/>
-        <link rel="next" title="qshot.lib.qpath" href="qshot.lib.qpath.html"/>
-        <link rel="prev" title="Commands" href="_commands.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../../index.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -67,7 +64,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -92,32 +89,15 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_tuts.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">API and cock</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 </ul>
-<ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../../toc_misc.html">Stuff</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="_commands.html">Commands</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">qshot.lib</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.debug">debug</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.dicts">dicts</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_reporting">error_reporting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qrender_util">qrender_util</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#qshot-programs-maya-scene">qshot.programs.maya.scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
-</ul>
-</li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -162,8 +142,6 @@
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
         
-          <li><a href="../../toc_misc.html">Stuff</a> &raquo;</li>
-        
       <li>qshot.lib</li>
     
     
@@ -190,74 +168,6 @@
 </div>
 <div class="section" id="module-qshot.lib.debug">
 <span id="debug"></span><h2>debug<a class="headerlink" href="#module-qshot.lib.debug" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qshot.lib.debug.ErrorLogger">
-<em class="property">class </em><code class="descclassname">qshot.lib.debug.</code><code class="descname">ErrorLogger</code><span class="sig-paren">(</span><em>environment</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.ErrorLogger" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
-<p>RollBar is an online error logging eror tracking tool, that Qvisten currently
-has a subscription to. We can use this to log errors and messages from any program.</p>
-<p>Support for other loggers may be added in the future</p>
-<p>This class is a simplified version of Qshot’s RollBar implementation.
-This does not replace sys.excepthook, and allows multiple instances with
-different names. Feel free to roll your own (ha!) if yo dont’t wanna depend
-on the Qshot version.</p>
-<dl class="method">
-<dt id="qshot.lib.debug.ErrorLogger.report_exception">
-<code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em>, <em>return_all_data=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.ErrorLogger.report_exception" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>exc_info</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional, should be the result of calling sys.exc_info().
-If omitted, sys.exc_info() will be called here.</li>
-<li><strong>request</strong> (<em>object</em>) – Optional, a WebOb or Werkzeug-based request object.</li>
-<li><strong>extra_data</strong> (<em>dict</em>) – Optional, will be included in the ‘custom’ section of the payload</li>
-<li><strong>payload_data</strong> (<em>dict</em>) – Optional, dict that will override values in the final payload
-(e.g. ‘level’ or ‘fingerprint’)</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="n">do_something</span><span class="p">()</span>
-<span class="k">except</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">report_exception</span><span class="p">()</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.debug.ErrorLogger.report_message">
-<code class="descname">report_message</code><span class="sig-paren">(</span><em>message</em>, <em>level='info'</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>return_all_data=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.ErrorLogger.report_message" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reports an arbitrary string message to Rollbar.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>message</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
-<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
-<li><strong>request</strong> – Optional, the request object for the context of the message</li>
-<li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
-<li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-<dl class="docutils">
-<dt>::</dt>
-<dd>logger = ErrorLogger(‘Test’)
-logger.report_message(‘Hey there, Boogie Bear’, level=’info’)</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
 <dl class="function">
 <dt id="qshot.lib.debug.build_debug_button">
 <code class="descclassname">qshot.lib.debug.</code><code class="descname">build_debug_button</code><span class="sig-paren">(</span><em>what</em>, <em>parent</em>, <em>parentLayout</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.build_debug_button" title="Permalink to this definition">¶</a></dt>
@@ -277,7 +187,7 @@ scripts and showing the log window.</p>
 
 <dl class="function">
 <dt id="qshot.lib.debug.list_callable">
-<code class="descclassname">qshot.lib.debug.</code><code class="descname">list_callable</code><span class="sig-paren">(</span><em>filename</em>, <em>public_only=False</em>, <em>print_names=False</em>, <em>all_string=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.list_callable" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">list_callable</code><span class="sig-paren">(</span><em>filename</em>, <em>public_only=True</em>, <em>print_names=False</em>, <em>all_string=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.list_callable" title="Permalink to this definition">¶</a></dt>
 <dd><p><a class="reference external" href="http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module">http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module</a></p>
 </dd></dl>
 
@@ -332,6 +242,11 @@ as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.debug.typecheck">
+<code class="descclassname">qshot.lib.debug.</code><code class="descname">typecheck</code><span class="sig-paren">(</span><em>value</em>, <em>objtype</em>, <em>required=False</em>, <em>name=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.typecheck" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.debug.wing">
 <code class="descclassname">qshot.lib.debug.</code><code class="descname">wing</code><span class="sig-paren">(</span><em>ignore_errors=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.debug.wing" title="Permalink to this definition">¶</a></dt>
 <dd><p>Connect to WingIDE’s debugger.</p>
@@ -344,13 +259,13 @@ as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 <p>This is about three times slower than calling standard dicts, so avoid for
 <em>really</em> intensive stuff. When creating 100 000 instances, we get the following results:</p>
 <ul class="simple">
-<li><code class="docutils literal"><span class="pre">sdict()</span></code>    :  0.687 seconds</li>
-<li><code class="docutils literal"><span class="pre">UserDict()</span></code>:  1.235 seconds</li>
-<li><code class="docutils literal"><span class="pre">dict()</span></code>    :  0.187 seconds</li>
-<li><code class="docutils literal"><span class="pre">{}</span></code>        :  0.172 seconds</li>
+<li><code class="docutils literal notranslate"><span class="pre">sdict()</span></code>    :  0.687 seconds</li>
+<li><code class="docutils literal notranslate"><span class="pre">UserDict()</span></code>:  1.235 seconds</li>
+<li><code class="docutils literal notranslate"><span class="pre">dict()</span></code>    :  0.187 seconds</li>
+<li><code class="docutils literal notranslate"><span class="pre">{}</span></code>        :  0.172 seconds</li>
 </ul>
-<p>A few different ways of creating a <code class="docutils literal"><span class="pre">sdict</span></code>:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sdict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<p>A few different ways of creating a <code class="docutils literal notranslate"><span class="pre">sdict</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sdict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="go">{&#39;a&#39;: 3, &#39;c&#39;: 2, &#39;b&#39;: 1}</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sdict</span><span class="p">({</span><span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s1">&#39;c&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
@@ -360,7 +275,7 @@ as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 </pre></div>
 </div>
 <p>The usual dict methods all return dict content alphabetized by key:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dct</span> <span class="o">=</span> <span class="n">sdict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dct</span> <span class="o">=</span> <span class="n">sdict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dct</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
 <span class="go">[3, 1, 2]</span>
@@ -370,8 +285,8 @@ as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 <span class="go">[&#39;a&#39;, &#39;b&#39;, &#39;c&#39;]</span>
 </pre></div>
 </div>
-<p><code class="docutils literal"><span class="pre">iteritems</span></code>, <code class="docutils literal"><span class="pre">iterkeys</span></code>, <code class="docutils literal"><span class="pre">itervalues</span></code>, etc all yield values ordered alphabetically by key:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dct</span><span class="o">.</span><span class="n">iteritems</span><span class="p">():</span>
+<p><code class="docutils literal notranslate"><span class="pre">iteritems</span></code>, <code class="docutils literal notranslate"><span class="pre">iterkeys</span></code>, <code class="docutils literal notranslate"><span class="pre">itervalues</span></code>, etc all yield values ordered alphabetically by key:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dct</span><span class="o">.</span><span class="n">iteritems</span><span class="p">():</span>
 <span class="gp">... </span>   <span class="nb">print</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span>
 <span class="gp">...</span>
 <span class="go">a 3</span>
@@ -382,7 +297,7 @@ as printing can sometimes cause ‘Bad File Descriptor’ errors.</p>
 <dl class="class">
 <dt id="qshot.lib.dicts.BasicDict">
 <em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">BasicDict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.BasicDict" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>A class that emulates most - but not all - of the functionality of a
 standard dict. Keys are sorted (</p>
 <dl class="method">
@@ -430,7 +345,7 @@ standard dict. Keys are sorted (</p>
 <dl class="class">
 <dt id="qshot.lib.dicts.DictMixin">
 <em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">DictMixin</code><a class="headerlink" href="#qshot.lib.dicts.DictMixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin_python_orig" title="qshot.lib.dicts.DictMixin_python_orig"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin_python_orig</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin_python_orig" title="qshot.lib.dicts.DictMixin_python_orig"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.lib.dicts.DictMixin_python_orig</span></code></a></p>
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.copy">
 <code class="descname">copy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.copy" title="Permalink to this definition">¶</a></dt>
@@ -439,7 +354,7 @@ standard dict. Keys are sorted (</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.deepcopy">
 <code class="descname">deepcopy</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin.deepcopy" title="Permalink to this definition">¶</a></dt>
-<dd><p>Performs a deep copy of current <code class="docutils literal"><span class="pre">sdict</span></code> object.</p>
+<dd><p>Performs a deep copy of current <code class="docutils literal notranslate"><span class="pre">sdict</span></code> object.</p>
 </dd></dl>
 
 <dl class="method">
@@ -462,7 +377,7 @@ standard dict. Keys are sorted (</p>
 <dl class="class">
 <dt id="qshot.lib.dicts.DictMixin_python_orig">
 <em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">DictMixin_python_orig</code><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin_python_orig.clear">
 <code class="descname">clear</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.DictMixin_python_orig.clear" title="Permalink to this definition">¶</a></dt>
@@ -546,7 +461,7 @@ by given key’s value in each sub dict.</p>
 <dl class="class">
 <dt id="qshot.lib.dicts.odict">
 <em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">odict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
 <p>Dict-like class that records the order in which items are added. Calling
 keys(), values(), items(), etc. will return results in this order.</p>
 <p>Based on <a class="reference external" href="http://code.activestate.com/recipes/107747/">http://code.activestate.com/recipes/107747/</a></p>
@@ -574,7 +489,8 @@ keys(), values(), items(), etc. will return results in this order.</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.keys">
 <code class="descname">keys</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.keys" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Returns case insensitive sorted list of keys.</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.pop">
@@ -584,7 +500,10 @@ keys(), values(), items(), etc. will return results in this order.</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.popitem">
 <code class="descname">popitem</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.odict.popitem" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Destructively iterate over a dictionary, as often
+used in set algorithms. If the dictionary is empty, calling popitem()
+raises a KeyError.</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.odict.setdefault">
@@ -606,7 +525,7 @@ keys(), values(), items(), etc. will return results in this order.</p>
 <dl class="class">
 <dt id="qshot.lib.dicts.sdict">
 <em class="property">class </em><code class="descclassname">qshot.lib.dicts.</code><code class="descname">sdict</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.dicts.sdict" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin" title="qshot.lib.dicts.DictMixin"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin" title="qshot.lib.dicts.DictMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.lib.dicts.DictMixin</span></code></a></p>
 <p>Custom dict class where everything is always returned alphabetized by key.</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.sdict.items">
@@ -634,68 +553,19 @@ keys(), values(), items(), etc. will return results in this order.</p>
 </div>
 <div class="section" id="module-qshot.lib.error_handling">
 <span id="error-handling"></span><h2>error_handling<a class="headerlink" href="#module-qshot.lib.error_handling" title="Permalink to this headline">¶</a></h2>
-<p>Based on <code class="docutils literal"><span class="pre">print_exc_plus()</span></code></p>
-<p><a class="reference external" href="http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks">http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks</a></p>
-<p>Python’s standard Exception traceback provides a lot of useful information about
-where and why an error occurred. However, it is possible to provide a lot more
-information, such as all the local values at each step in the stack - from the
-initial call to down through other functions until we reach the point where the
-actual error occurred.</p>
-<p>This is particularly usefil for use in bugreports. By including the stack values,
-you can analyze more closely what was going on when Python keeled over.</p>
-<p>For example</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qlib.error_handling</span> <span class="k">import</span> <span class="o">*</span>
-
-<span class="k">def</span> <span class="nf">my_function</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">arg2</span><span class="p">):</span>
-        <span class="n">hello</span> <span class="o">=</span> <span class="mi">123</span>
-        <span class="n">raiseHell</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">arg2</span><span class="p">,</span> <span class="n">hello</span><span class="p">)</span>
-
-<span class="k">def</span> <span class="nf">myDef2</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
-        <span class="n">someValue</span> <span class="o">=</span> <span class="mi">456</span>
-        <span class="n">raiseHell</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
-
-<span class="n">my_function</span><span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>This will result in an error, and print something like this:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">---------------------------------------------------------------------------------------------------------------------</span>
-<span class="n">Stack</span> <span class="n">trace</span><span class="p">,</span> <span class="n">innermost</span> <span class="n">last</span><span class="p">:</span>
-
-<span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span> <span class="ow">in</span> <span class="o">&lt;</span><span class="n">maya</span> <span class="n">console</span><span class="o">&gt;</span> <span class="n">at</span> <span class="n">line</span> <span class="mi">15</span>
-<span class="nb">locals</span><span class="p">()</span>
-
-<span class="n">my_function</span> <span class="ow">in</span> <span class="o">&lt;</span><span class="n">maya</span> <span class="n">console</span><span class="o">&gt;</span> <span class="n">at</span> <span class="n">line</span> <span class="mi">8</span>
-                                        <span class="n">arg1</span> <span class="o">=</span>  <span class="n">a</span>
-                                        <span class="n">arg2</span> <span class="o">=</span>  <span class="n">b</span>
-                                       <span class="n">hello</span> <span class="o">=</span>  <span class="mi">123</span>
-
-
-<span class="n">raiseHell</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>\<span class="n">scripts</span>\<span class="n">jjscripts_beta</span>\<span class="n">qbrain</span>\<span class="n">util</span>\<span class="n">stacktrace</span><span class="o">.</span><span class="n">py</span> <span class="n">at</span> <span class="n">line</span> <span class="mi">89</span>
-                                        <span class="n">args</span> <span class="o">=</span>  <span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="mi">123</span><span class="p">)</span>
-                                      <span class="n">kwargs</span> <span class="o">=</span>  <span class="p">{}</span>
-
-
-<span class="c1"># Error: global name &#39;thisStringDoesntExist&#39; is not defined</span>
-<span class="c1"># Traceback (most recent call last):</span>
-<span class="c1">#   File &quot;&lt;maya console&gt;&quot;, line 14, in &lt;module&gt;</span>
-<span class="c1">#   File &quot;s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py&quot;, line 24, in wrapper</span>
-<span class="c1">#     raise TotalDeath, str(err)</span>
-<span class="c1"># TotalDeath: global name &#39;thisStringDoesntExist&#39; is not defined #</span>
-</pre></div>
-</div>
 <dl class="function">
 <dt id="qshot.lib.error_handling.ERROR">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">ERROR</code><span class="sig-paren">(</span><em>error</em>, <em>level='strict'</em>, <em>mail=True</em>, <em>exception_type=&lt;type 'exceptions.Exception'&gt;</em>, <em>stack=None</em>, <em>mailto=None</em>, <em>message=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.ERROR" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">ERROR</code><span class="sig-paren">(</span><em>error=None</em>, <em>level='strict'</em>, <em>mail=True</em>, <em>exception_type=&lt;type 'exceptions.Exception'&gt;</em>, <em>stack=None</em>, <em>recipients=None</em>, <em>message=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.ERROR" title="Permalink to this definition">¶</a></dt>
 <dd><p>Handle errors by passing silently, printing or raising exceptions.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>error</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The message to print or use in exception - OR an actual exception instance to handle.</li>
-<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – How to handle the expressions. ‘ignore’, ‘warn’, ‘strict’ or ‘panic’. See below.</li>
-<li><strong>exception_object</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional.</li>
-<li><strong>exception_type</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional. What type of exception to raise. Raises <code class="docutils literal"><span class="pre">Exception</span></code> if not specified.</li>
+<li><strong>error</strong> (<em>str</em>) – The message to print or use in exception - OR an actual exception instance to handle.</li>
+<li><strong>level</strong> (<em>str</em>) – How to handle the expressions. ‘ignore’, ‘warn’, ‘strict’ or ‘panic’. See below.</li>
+<li><strong>exception_object</strong> (<em>str</em>) – Optional.</li>
+<li><strong>exception_type</strong> (<em>str</em>) – Optional. What type of exception to raise. Raises <code class="docutils literal notranslate"><span class="pre">Exception</span></code> if not specified.</li>
 </ul>
 </td>
 </tr>
@@ -732,20 +602,10 @@ you can analyze more closely what was going on when Python keeled over.</p>
 it’s easier to spot when reading the source code.</p>
 </dd></dl>
 
-<dl class="function">
-<dt id="qshot.lib.error_handling.a">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">a</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.a" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.error_handling.b">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">b</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.b" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
 <dl class="class">
 <dt id="qshot.lib.error_handling.error_handler">
-<em class="property">class </em><code class="descclassname">qshot.lib.error_handling.</code><code class="descname">error_handler</code><span class="sig-paren">(</span><em>error_level='strict'</em>, <em>mail=True</em>, <em>mailto='jo&#64;qvisten.no'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.error_handler" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<em class="property">class </em><code class="descclassname">qshot.lib.error_handling.</code><code class="descname">error_handler</code><span class="sig-paren">(</span><em>error_level='strict'</em>, <em>mail=True</em>, <em>recipients='jo&#64;qvisten.no'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.error_handler" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Decorator to handle errors. Default behaviour is to print
 an error and mail a detailed traceback to the developers.</p>
 <p>If global_usersetup is run from a development folder, the original
@@ -755,23 +615,73 @@ exception is raised.</p>
 <dl class="attribute">
 <dt id="qshot.lib.error_handling.handle_errors">
 <code class="descclassname">qshot.lib.error_handling.</code><code class="descname">handle_errors</code><a class="headerlink" href="#qshot.lib.error_handling.handle_errors" title="Permalink to this definition">¶</a></dt>
-<dd><p>alias of <a class="reference internal" href="#qshot.lib.error_handling.error_handler" title="qshot.lib.error_handling.error_handler"><code class="xref py py-class docutils literal"><span class="pre">error_handler</span></code></a></p>
+<dd><p>alias of <a class="reference internal" href="#qshot.lib.error_handling.error_handler" title="qshot.lib.error_handling.error_handler"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.lib.error_handling.error_handler</span></code></a></p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.lib.error_handling.raise_hell">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">raise_hell</code><span class="sig-paren">(</span><em>*args</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.raise_hell" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.lib.error_handling.send_error_mail">
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">send_error_mail</code><span class="sig-paren">(</span><em>subject=''</em>, <em>recipients=''</em>, <em>print_=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.send_error_mail" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.send_mail">
-<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">send_mail</code><span class="sig-paren">(</span><em>subject=''</em>, <em>message=''</em>, <em>recipients=None</em>, <em>mail_server=None</em>, <em>use_gmail=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.send_mail" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.error_handling.</code><code class="descname">send_mail</code><span class="sig-paren">(</span><em>subject=''</em>, <em>message=''</em>, <em>recipients=''</em>, <em>mail_server=None</em>, <em>print_=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.send_mail" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.error_handling.stacktrace">
 <code class="descclassname">qshot.lib.error_handling.</code><code class="descname">stacktrace</code><span class="sig-paren">(</span><em>err</em>, <em>stack=None</em>, <em>show_locals=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_handling.stacktrace" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Big and diry old function - this may be deprecated in the future.</p>
+<p>Based on <code class="docutils literal notranslate"><span class="pre">print_exc_plus()</span></code> -
+<a class="reference external" href="http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks">http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks</a></p>
+<p>Python’s standard Exception traceback provides a lot of useful information about
+where and why an error occurred. However, it is possible to provide a lot more
+information, such as all the local values at each step in the stack - from the
+initial call to down through other functions until we reach the point where the
+actual error occurred.</p>
+<p>This is particularly usefil for use in bugreports. By including the stack values,
+you can analyze more closely what was going on when Python keeled over.</p>
+<p>For example</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qlib.error_handling</span> <span class="k">import</span> <span class="o">*</span>
+
+<span class="k">def</span> <span class="nf">my_function</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">arg2</span><span class="p">):</span>
+        <span class="n">hello</span> <span class="o">=</span> <span class="mi">123</span>
+        <span class="n">raiseHell</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">arg2</span><span class="p">,</span> <span class="n">hello</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">myDef2</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+        <span class="n">someValue</span> <span class="o">=</span> <span class="mi">456</span>
+        <span class="n">raiseHell</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+
+<span class="n">my_function</span><span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This will result in an error, and print something like this:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">---------------------------------------------------------------------------------------------------------------------</span>
+<span class="n">Stack</span> <span class="n">trace</span><span class="p">,</span> <span class="n">innermost</span> <span class="n">last</span><span class="p">:</span>
+
+<span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span> <span class="ow">in</span> <span class="o">&lt;</span><span class="n">maya</span> <span class="n">console</span><span class="o">&gt;</span> <span class="n">at</span> <span class="n">line</span> <span class="mi">15</span>
+<span class="nb">locals</span><span class="p">()</span>
+
+<span class="n">my_function</span> <span class="ow">in</span> <span class="o">&lt;</span><span class="n">maya</span> <span class="n">console</span><span class="o">&gt;</span> <span class="n">at</span> <span class="n">line</span> <span class="mi">8</span>
+                                        <span class="n">arg1</span> <span class="o">=</span>  <span class="n">a</span>
+                                        <span class="n">arg2</span> <span class="o">=</span>  <span class="n">b</span>
+                                       <span class="n">hello</span> <span class="o">=</span>  <span class="mi">123</span>
+
+
+<span class="n">raiseHell</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>\<span class="n">scripts</span>\<span class="n">jjscripts_beta</span>\<span class="n">qbrain</span>\<span class="n">util</span>\<span class="n">stacktrace</span><span class="o">.</span><span class="n">py</span> <span class="n">at</span> <span class="n">line</span> <span class="mi">89</span>
+                                        <span class="n">args</span> <span class="o">=</span>  <span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="mi">123</span><span class="p">)</span>
+                                      <span class="n">kwargs</span> <span class="o">=</span>  <span class="p">{}</span>
+
+
+<span class="c1"># Error: global name &#39;undeclared_variable&#39; is not defined</span>
+<span class="c1"># Traceback (most recent call last):</span>
+<span class="c1">#   File &quot;&lt;maya console&gt;&quot;, line 14, in &lt;module&gt;</span>
+<span class="c1">#   File &quot;s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py&quot;, line 24, in wrapper</span>
+<span class="c1">#     raise TotalDeath, str(err)</span>
+<span class="c1"># TotalDeath: global name &#39;undeclared_variable&#39; is not defined #</span>
+</pre></div>
+</div>
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.lib.error_reporting">
@@ -779,12 +689,31 @@ exception is raised.</p>
 <dl class="class">
 <dt id="qshot.lib.error_reporting.CatchErrorContext">
 <em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">CatchErrorContext</code><span class="sig-paren">(</span><em>message=''</em>, <em>return_value=None</em>, <em>dialog=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.CatchErrorContext" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Context manager that reports any errors that are raised inside the context to Rollbar.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">CatchErrorContext</span><span class="p">(</span><span class="n">message</span> <span class="o">=</span> <span class="s1">&#39;oh darn&#39;</span><span class="p">):</span>
+       <span class="n">result</span> <span class="o">=</span> <span class="n">foobar</span><span class="p">()</span>
+</pre></div>
+</div>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>message</strong> (<em>str</em>) – A message that will be printed if an eception is failed.
+When not passed (default), the eception message will be printed instead.</li>
+<li><strong>return_value</strong> (<em>mixed</em>) – A value to return to the caller if an eception is raised.</li>
+<li><strong>dialog</strong> (<em>bool</em>) – Display the error message in a Qt dialog. Only implemented in Maya for now.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.error_reporting.ErrorLogger">
 <em class="property">class </em><code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">ErrorLogger</code><span class="sig-paren">(</span><em>environment='qshot'</em>, <em>suppress_reinit_warning=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Send error and debug messages to RollBar - an online error logging error
 tracking tool, that Qvisten currently has a subscription to. We can use
 this to log errors and messages from any program.</p>
@@ -800,13 +729,13 @@ session.</p>
 <dl class="method">
 <dt id="qshot.lib.error_reporting.ErrorLogger.report_exception">
 <code class="descname">report_exception</code><span class="sig-paren">(</span><em>exc_info=None</em>, <em>extra_data=None</em>, <em>request=None</em>, <em>payload_data=None</em>, <em>level=None</em>, <em>print_=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.ErrorLogger.report_exception" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reports an exception to Rollbar, using <cite>exc_info</cite> (from calling <code class="docutils literal"><span class="pre">sys.exc_info()</span></code>)</p>
+<dd><p>Reports an exception to Rollbar, using <cite>exc_info</cite> (from calling <code class="docutils literal notranslate"><span class="pre">sys.exc_info()</span></code>)</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>exc_info</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Optional, should be the result of calling sys.exc_info().
+<li><strong>exc_info</strong> (<em>str</em>) – Optional, should be the result of calling sys.exc_info().
 If omitted, sys.exc_info() will be called here.</li>
 <li><strong>request</strong> (<em>object</em>) – Optional, a WebOb or Werkzeug-based request object.</li>
 <li><strong>extra_data</strong> (<em>dict</em>) – Optional, will be included in the ‘custom’ section of the payload</li>
@@ -817,7 +746,7 @@ If omitted, sys.exc_info() will be called here.</li>
 </tr>
 </tbody>
 </table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">do_something</span><span class="p">()</span>
 <span class="k">except</span><span class="p">:</span>
@@ -835,8 +764,8 @@ If omitted, sys.exc_info() will be called here.</li>
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>message</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
-<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>message</strong> (<em>str</em>) – the string body of the message</li>
+<li><strong>level</strong> (<em>str</em>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
 <li><strong>request</strong> – Optional, the request object for the context of the message</li>
 <li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
 <li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
@@ -845,7 +774,7 @@ If omitted, sys.exc_info() will be called here.</li>
 </tr>
 </tbody>
 </table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="n">logger</span><span class="o">.</span><span class="n">report_message</span><span class="p">(</span><span class="s1">&#39;Hey there, Boogie Bear&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s1">&#39;info&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -860,8 +789,8 @@ If omitted, sys.exc_info() will be called here.</li>
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>message</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – the string body of the message</li>
-<li><strong>level</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
+<li><strong>message</strong> (<em>str</em>) – the string body of the message</li>
+<li><strong>level</strong> (<em>str</em>) – level to report at. One of: ‘critical’, ‘error’, ‘warning’, ‘info’, ‘debug’</li>
 <li><strong>request</strong> – Optional, the request object for the context of the message</li>
 <li><strong>extra_data</strong> – Optional, dictionary of params to include with the message. ‘body’ is reserved.</li>
 <li><strong>payload_data</strong> – Optional, param names to pass in the ‘data’ level of the payload; overrides defaults.</li>
@@ -870,7 +799,7 @@ If omitted, sys.exc_info() will be called here.</li>
 </tr>
 </tbody>
 </table>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">logger</span> <span class="o">=</span> <span class="n">ErrorLogger</span><span class="p">(</span><span class="s1">&#39;Test&#39;</span><span class="p">)</span>
 <span class="n">logger</span><span class="o">.</span><span class="n">report_message</span><span class="p">(</span><span class="s1">&#39;Hey there, Boogie Bear&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s1">&#39;info&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -889,15 +818,40 @@ exception will be raised. This is recommended for dev environments.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.error_reporting.get_error_reporter">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">get_error_reporter</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.get_error_reporter" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.get_maya_info">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">get_maya_info</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.get_maya_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.get_payload_data">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">get_payload_data</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.get_payload_data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.error_reporting.report_errors">
 <code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_errors</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_errors" title="Permalink to this definition">¶</a></dt>
 <dd><p>Decorator. Report the error, then raise the exception.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.error_reporting.report_exception">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_exception</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_exception" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.error_reporting.report_message">
+<code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">report_message</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.report_message" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.error_reporting.simple_traceback">
 <code class="descclassname">qshot.lib.error_reporting.</code><code class="descname">simple_traceback</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.error_reporting.simple_traceback" title="Permalink to this definition">¶</a></dt>
-<dd><p>Produce a traceback where each frame in the stack is represented by just on eline of text</p>
+<dd><p>Produce a traceback where each frame in the stack is represented by just one line of text</p>
 </dd></dl>
 
 </div>
@@ -907,9 +861,9 @@ exception will be raised. This is recommended for dev environments.</p>
 <dl class="class">
 <dt id="qshot.lib.helpers.TimeFloat">
 <em class="property">class </em><code class="descclassname">qshot.lib.helpers.</code><code class="descname">TimeFloat</code><span class="sig-paren">(</span><em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.TimeFloat" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.lib.helpers.TimeFloat.float" title="qshot.lib.helpers.TimeFloat.float"><code class="xref py py-class docutils literal"><span class="pre">float</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.lib.helpers.TimeFloat.float" title="qshot.lib.helpers.TimeFloat.float"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></p>
 <p>Usage:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="kn">from</span> <span class="nn">qshot.lib.qpath</span> <span class="k">import</span> <span class="n">Path</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="kn">from</span> <span class="nn">qshot.lib.qpath</span> <span class="k">import</span> <span class="n">Path</span>
 <span class="o">&gt;&gt;</span> <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;c:/Python25/python.exe&#39;</span><span class="p">)</span>
 
 <span class="o">&gt;&gt;</span> <span class="n">p</span><span class="o">.</span><span class="n">created</span><span class="p">()</span>
@@ -958,8 +912,8 @@ exception will be raised. This is recommended for dev environments.</p>
 <dl class="attribute">
 <dt id="qshot.lib.helpers.TimeFloat.str">
 <code class="descname">str</code><a class="headerlink" href="#qshot.lib.helpers.TimeFloat.str" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns time as string, formatted as <code class="docutils literal"><span class="pre">'%Y-%m-%d</span> <span class="pre">%H</span> <span class="pre">--</span> <span class="pre">%M</span> <span class="pre">--</span> <span class="pre">%S'</span></code>.</p>
-<p>For alternative formatting, use <a class="reference internal" href="#qshot.lib.helpers.TimeFloat.format" title="qshot.lib.helpers.TimeFloat.format"><code class="xref py py-meth docutils literal"><span class="pre">TimeFloat.format()</span></code></a>.</p>
+<dd><p>Returns time as string, formatted as <code class="docutils literal notranslate"><span class="pre">'%Y-%m-%d</span> <span class="pre">%H</span> <span class="pre">--</span> <span class="pre">%M</span> <span class="pre">--</span> <span class="pre">%S'</span></code>.</p>
+<p>For alternative formatting, use <a class="reference internal" href="#qshot.lib.helpers.TimeFloat.format" title="qshot.lib.helpers.TimeFloat.format"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TimeFloat.format()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="attribute">
@@ -978,9 +932,9 @@ exception will be raised. This is recommended for dev environments.</p>
 <dl class="function">
 <dt id="qshot.lib.helpers.assert_raises">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">assert_raises</code><span class="sig-paren">(</span><em>exception</em>, <em>function</em>, <em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.assert_raises" title="Permalink to this definition">¶</a></dt>
-<dd><p>Assert that calling <code class="docutils literal"><span class="pre">function</span></code> with given arguments results in the
+<dd><p>Assert that calling <code class="docutils literal notranslate"><span class="pre">function</span></code> with given arguments results in the
 expected Exception and (optionally) error message.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">do_something</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">args2</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">do_something</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">args2</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">&#39;Total Fail&#39;</span><span class="p">)</span>
 
 <span class="k">def</span> <span class="nf">do_something2</span><span class="p">():</span>
@@ -1012,7 +966,7 @@ expected Exception and (optionally) error message.</p>
 <dd><p>Returns tuple of first and last day in given month. Offsets may be
 applied as number of months. This takes into account 30/31 days per month
 and leap years.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">get_days_in_month</span><span class="p">(</span><span class="mi">2014</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">get_days_in_month</span><span class="p">(</span><span class="mi">2014</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
 <span class="n">get_days_in_month</span><span class="p">(</span><span class="mi">2014</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
@@ -1025,7 +979,7 @@ and leap years.</p>
 <dl class="function">
 <dt id="qshot.lib.helpers.days_in_week">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.days_in_week" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns the first and last date in week. Use <code class="docutils literal"><span class="pre">offset</span></code> to get week
+<dd><p>Returns the first and last date in week. Use <code class="docutils literal notranslate"><span class="pre">offset</span></code> to get week
 relative to the current one. Default is current week.</p>
 </dd></dl>
 
@@ -1045,7 +999,7 @@ relative to the current one. Default is current week.</p>
 <dt id="qshot.lib.helpers.extract_sys_argv">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">extract_sys_argv</code><span class="sig-paren">(</span><em>args=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
 <dd><p>Ugly hack to extract keyword arguments from commandline call.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
 {&#39;arg1&#39;: &#39;val1&#39;, &#39;arg2&#39;: &#39;val2&#39;}
 </pre></div>
 </div>
@@ -1055,7 +1009,7 @@ relative to the current one. Default is current week.</p>
 <dt id="qshot.lib.helpers.flatten">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">flatten</code><span class="sig-paren">(</span><em>x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.flatten" title="Permalink to this definition">¶</a></dt>
 <dd><p>Flatten a list of lists recursively.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">flatten</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[[</span><span class="mi">7</span><span class="p">]]])</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">flatten</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[[</span><span class="mi">7</span><span class="p">]]])</span>
 <span class="go">[1, 2, 3, 3, 4, 5, 6, 7]</span>
 </pre></div>
 </div>
@@ -1066,7 +1020,7 @@ relative to the current one. Default is current week.</p>
 <dt id="qshot.lib.helpers.group_ranges">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">group_ranges</code><span class="sig-paren">(</span><em>numbers</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.group_ranges" title="Permalink to this definition">¶</a></dt>
 <dd><p>Groups a series of numbers into ranges.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">group_ranges</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">11</span><span class="p">])</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">group_ranges</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">11</span><span class="p">])</span>
 <span class="go">[[1, 2, 3], [6, 7, 8], [11]]</span>
 
 <span class="go">  Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**</span>
@@ -1077,15 +1031,15 @@ relative to the current one. Default is current week.</p>
 <dl class="function">
 <dt id="qshot.lib.helpers.list_cleanup">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">list_cleanup</code><span class="sig-paren">(</span><em>data</em>, <em>unique=True</em>, <em>remove_none=True</em>, <em>sort=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.list_cleanup" title="Permalink to this definition">¶</a></dt>
-<dd><p>Cleans a <code class="docutils literal"><span class="pre">list</span></code> of duplicates and items with value None or ‘’</p>
+<dd><p>Cleans a <code class="docutils literal notranslate"><span class="pre">list</span></code> of duplicates and items with value None or ‘’</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>data</strong> (<em>list</em>) – The <code class="docutils literal"><span class="pre">list</span></code> to act upon.</li>
+<li><strong>data</strong> (<em>list</em>) – The <code class="docutils literal notranslate"><span class="pre">list</span></code> to act upon.</li>
 <li><strong>unique</strong> (<em>bool</em>) – Remove duplicate entries. Default True.</li>
-<li><strong>remove_none</strong> (<em>bool</em>) – Remove items with value <code class="docutils literal"><span class="pre">None</span></code> or <code class="docutils literal"><span class="pre">&quot;&quot;</span></code>. Default True.</li>
+<li><strong>remove_none</strong> (<em>bool</em>) – Remove items with value <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>. Default True.</li>
 <li><strong>sort</strong> (<em>bool</em>) – Sort list. Default True.</li>
 </ul>
 </td>
@@ -1105,7 +1059,7 @@ relative to the current one. Default is current week.</p>
 <dt id="qshot.lib.helpers.natural_sort">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">natural_sort</code><span class="sig-paren">(</span><em>l</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.natural_sort" title="Permalink to this definition">¶</a></dt>
 <dd><p>Sort the given list alphanumerically, the way that humans expect.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="s1">&#39;a01 A002 a3 a0004a a05 a05.5 a06a a7a&#39;</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="s1">&#39;a01 A002 a3 a0004a a05 a05.5 a06a a7a&#39;</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 <span class="go">[&#39;a0004a&#39;, &#39;a002&#39;, &#39;a01&#39;, &#39;a05&#39;, &#39;a05.5&#39;, &#39;a06a&#39;, &#39;a3&#39;, &#39;a7a&#39;]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">natural_sort</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -1125,8 +1079,8 @@ relative to the current one. Default is current week.</p>
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>value</strong> (<em>int</em>) – The value to print</li>
-<li><strong>word</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – The word to print</li>
-<li><strong>plural</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – (optional).
+<li><strong>word</strong> (<em>str</em>) – The word to print</li>
+<li><strong>plural</strong> (<em>str</em>) – (optional).
 The plural form of the word. If None, an <em>s</em> is just added to the word.</li>
 </ul>
 </td>
@@ -1134,7 +1088,7 @@ The plural form of the word. If None, an <em>s</em> is just added to the word.</
 </tbody>
 </table>
 <p>Example:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">plural</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;entity&#39;</span><span class="p">)</span> <span class="c1"># hack: words ending with &#39;y&#39; are automatically converted to &#39;ies&#39; when multi</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">plural</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;entity&#39;</span><span class="p">)</span> <span class="c1"># hack: words ending with &#39;y&#39; are automatically converted to &#39;ies&#39; when multi</span>
 <span class="go">&#39;1 entity&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">plural</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;entity&#39;</span><span class="p">)</span>
 <span class="go">&#39;2 entities&#39;</span>
@@ -1147,9 +1101,9 @@ The plural form of the word. If None, an <em>s</em> is just added to the word.</
 <dl class="function">
 <dt id="qshot.lib.helpers.raises">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">raises</code><span class="sig-paren">(</span><em>exception</em>, <em>function</em>, <em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.raises" title="Permalink to this definition">¶</a></dt>
-<dd><p>Assert that calling <code class="docutils literal"><span class="pre">function</span></code> with given arguments results in the
+<dd><p>Assert that calling <code class="docutils literal notranslate"><span class="pre">function</span></code> with given arguments results in the
 expected Exception and (optionally) error message.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">do_something</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">args2</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">do_something</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">args2</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">&#39;Total Fail&#39;</span><span class="p">)</span>
 
 <span class="k">def</span> <span class="nf">do_something2</span><span class="p">():</span>
@@ -1174,7 +1128,7 @@ expected Exception and (optionally) error message.</p>
 <dt id="qshot.lib.helpers.range_str">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">range_str</code><span class="sig-paren">(</span><em>*numbers</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.range_str" title="Permalink to this definition">¶</a></dt>
 <dd><p>Given a list containing lists of numbers, returns a formatted string.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">range_str</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">range_str</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>‘1-2, 4-5’
@@ -1191,7 +1145,7 @@ expected Exception and (optionally) error message.</p>
 <dl class="function">
 <dt id="qshot.lib.helpers.run_test">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">run_test</code><span class="sig-paren">(</span><em>module</em>, <em>verbosity=1</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.run_test" title="Permalink to this definition">¶</a></dt>
-<dd><p>Execute the tests in a <code class="docutils literal"><span class="pre">unittest</span></code> class.</p>
+<dd><p>Execute the tests in a <code class="docutils literal notranslate"><span class="pre">unittest</span></code> class.</p>
 </dd></dl>
 
 <dl class="function">
@@ -1202,7 +1156,7 @@ expected Exception and (optionally) error message.</p>
 whereby microseconds with leading zeroes come out wrong. For example,
 6.041 seconds is returned as 6.41.</div></blockquote>
 <p>Convert a float representing seconds to string.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">)</span>
 <span class="go">&#39;1 hours, 23 minutes, 20 seconds&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">shortname</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="go">&#39;1 hr, 23 min, 20 sec&#39;</span>
@@ -1211,7 +1165,7 @@ whereby microseconds with leading zeroes come out wrong. For example,
 </pre></div>
 </div>
 <p>This is the same as:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t1</span><span class="p">,</span> <span class="n">t2</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t1</span><span class="p">,</span> <span class="n">t2</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">&quot;%H:%M:%S&quot;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">gmtime</span><span class="p">(</span><span class="n">t2</span><span class="o">-</span><span class="n">t1</span><span class="p">))</span><span class="o">+</span><span class="p">(</span><span class="s2">&quot;.</span><span class="si">%03d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(((</span><span class="n">t2</span><span class="o">-</span><span class="n">t1</span><span class="p">)</span><span class="o">-</span><span class="nb">int</span><span class="p">(</span><span class="n">t2</span><span class="o">-</span><span class="n">t1</span><span class="p">))</span><span class="o">*</span><span class="mi">1000</span><span class="p">))</span>
 <span class="go">&#39;00:00:05.653&#39;</span>
 
@@ -1250,10 +1204,11 @@ whereby microseconds with leading zeroes come out wrong. For example,
 <dl class="function">
 <dt id="qshot.lib.helpers.subprocess">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">subprocess</code><span class="sig-paren">(</span><em>cmd</em>, <em>shell=False</em>, <em>communicate=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.subprocess" title="Permalink to this definition">¶</a></dt>
-<dd><p>Helper function to call <code class="docutils literal"><span class="pre">subprocess</span></code>, with the proper arguments set to
+<dd><p>Helper function to call <code class="docutils literal notranslate"><span class="pre">subprocess</span></code>, with the proper arguments set to
 avoid having a command window pop up when called from inside Maya or
-similar. If <code class="docutils literal"><span class="pre">communicate</span></code> is True, returns the process instance, stdin
-and stdout. Otheriwse, returns only the process.</p>
+similar.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">communicate</span></code> is True, waits until process is done and returns the
+process instance, stdin and stdout. Otherwise, returns the process immediately.</p>
 </dd></dl>
 
 <dl class="function">
@@ -1268,7 +1223,7 @@ pretty string like <em>‘an hour ago’, ‘Yesterday’, ‘3 months ago’,
 <dl class="function">
 <dt id="qshot.lib.helpers.time_pretty">
 <code class="descclassname">qshot.lib.helpers.</code><code class="descname">time_pretty</code><span class="sig-paren">(</span><em>delta</em>, <em>shortnames=False</em>, <em>h=True</em>, <em>m=True</em>, <em>s=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.helpers.time_pretty" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns a <code class="docutils literal"><span class="pre">datetime.timedelta</span></code> as days, hours, minutes, seconds.</p>
+<dd><p>Returns a <code class="docutils literal notranslate"><span class="pre">datetime.timedelta</span></code> as days, hours, minutes, seconds.</p>
 </dd></dl>
 
 <dl class="function">
@@ -1291,13 +1246,8 @@ the text. Expects that existing line breaks are posix newlines (</div></blockquo
 <div class="section" id="module-qshot.lib.image">
 <span id="image"></span><h2>image<a class="headerlink" href="#module-qshot.lib.image" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
-<dt id="qshot.lib.image.batch_convert">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">batch_convert</code><span class="sig-paren">(</span><em>sourcedir</em>, <em>destdir</em>, <em>resize=None</em>, <em>prnt=2</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.batch_convert" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
 <dt id="qshot.lib.image.convert">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">convert</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>define=''</em>, <em>resize=None</em>, <em>flagstring=''</em>, <em>prnt=True</em>, <em>overwrite=False</em>, <em>overwrite_older=True</em>, <em>errors='strict'</em>, <em>mogrify=False</em>, <em>all_layers=False</em>, <em>**flags</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.convert" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.lib.image.</code><code class="descname">convert</code><span class="sig-paren">(</span><em>source</em>, <em>dest</em>, <em>define=''</em>, <em>resize=None</em>, <em>flagstring=''</em>, <em>prnt=False</em>, <em>overwrite=False</em>, <em>overwrite_older=True</em>, <em>errors='strict'</em>, <em>mogrify=False</em>, <em>all_layers=False</em>, <em>pil=False</em>, <em>pil_square=False</em>, <em>pil_force_fit=None</em>, <em>**flags</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.convert" title="Permalink to this definition">¶</a></dt>
 <dd><p>ImageMagick front end</p>
 <ul>
 <li><p class="first"><strong>resize</strong></p>
@@ -1319,35 +1269,39 @@ at least on Linux.</p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.lib.image.immagick_convert">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">immagick_convert</code><span class="sig-paren">(</span><em>func</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.immagick_convert" title="Permalink to this definition">¶</a></dt>
-<dd><p>Decorator for converting images to temporary png file.</p>
-<p>This uses ImageMagick to convert formats that PIL has trouble with - such as
-tif, dpx and exr before they’re processed by PIL. The temporary file is
-removed after use.</p>
-<p>TODO: Should we keep the png. Maybe in a specific folder thats cleaned up
-every now and then.</p>
-<p>TODO: This is pointless in a lot of cases. We should just use ImageMagick
-altogether for resize and conevrt, rather than FIRST ImageMagick, THEN
-pil.</p>
-<p>TODO: Pipe</p>
+<dt id="qshot.lib.image.resize_contain">
+<code class="descclassname">qshot.lib.image.</code><code class="descname">resize_contain</code><span class="sig-paren">(</span><em>image</em>, <em>size</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.resize_contain" title="Permalink to this definition">¶</a></dt>
+<dd><p>Resize image according to size.
+image:      a Pillow image instance
+size:       a list of two integers [width, height]</p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.lib.image.pil_resize">
-<code class="descclassname">qshot.lib.image.</code><code class="descname">pil_resize</code><span class="sig-paren">(</span><em>*args</em>, <em>**kw</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.pil_resize" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dt id="qshot.lib.image.resize_height">
+<code class="descclassname">qshot.lib.image.</code><code class="descname">resize_height</code><span class="sig-paren">(</span><em>image</em>, <em>size</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.resize_height" title="Permalink to this definition">¶</a></dt>
+<dd><p>Resize image according to size.
+image:      a Pillow image instance
+size:       an integer or a list or tuple of two integers [width, height]</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.image.resize_width">
+<code class="descclassname">qshot.lib.image.</code><code class="descname">resize_width</code><span class="sig-paren">(</span><em>image</em>, <em>size</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.image.resize_width" title="Permalink to this definition">¶</a></dt>
+<dd><p>Resize image according to size.
+image:      a Pillow image instance
+size:       an integer or a list or tuple of two integers [width, height]</p>
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.lib.qrender_util">
 <span id="qrender-util"></span><h2>qrender_util<a class="headerlink" href="#module-qshot.lib.qrender_util" title="Permalink to this headline">¶</a></h2>
 <p>Various utility functions for submitting renders. Note that more such
-functions are available in <code class="xref py py-mod docutils literal"><span class="pre">renderargs</span></code></p>
+functions are available in <code class="xref py py-mod docutils literal notranslate"><span class="pre">renderargs</span></code></p>
 <dl class="function">
 <dt id="qshot.lib.qrender_util.extract_sys_argv">
 <code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">extract_sys_argv</code><span class="sig-paren">(</span><em>lst</em>, <em>dct</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
 <dd><p>Dirt ugly hack to extract keyword arguments from commandline call.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
 </pre></div>
 </div>
 <p>{‘arg1’: ‘val1’, ‘arg2’: ‘val2’}</p>
@@ -1369,9 +1323,9 @@ panel easier to use. <strong>DEPRECATEd</strong>.</p>
 <dl class="function">
 <dt id="qshot.lib.qrender_util.pad">
 <code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">pad</code><span class="sig-paren">(</span><em>num</em>, <em>pad=4</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.pad" title="Permalink to this definition">¶</a></dt>
-<dd><p>Pads given number (int, float or str). Returns <code class="docutils literal"><span class="pre">str</span></code>. Uses first
+<dd><p>Pads given number (int, float or str). Returns <code class="docutils literal notranslate"><span class="pre">str</span></code>. Uses first
 digit when given a range string.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="s1">&#39;1-22&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="s1">&#39;1-22&#39;</span><span class="p">)</span>
 <span class="go">&#39;0001&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">pad</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="go">&#39;0001&#39;</span>
@@ -1382,14 +1336,14 @@ digit when given a range string.:</p>
 <dl class="function">
 <dt id="qshot.lib.qrender_util.refresh">
 <code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">refresh</code><span class="sig-paren">(</span><em>*modules</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.refresh" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reloads <code class="docutils literal"><span class="pre">modules</span></code> and calls the <code class="docutils literal"><span class="pre">refresh</span></code> function on each one.</p>
+<dd><p>Reloads <code class="docutils literal notranslate"><span class="pre">modules</span></code> and calls the <code class="docutils literal notranslate"><span class="pre">refresh</span></code> function on each one.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.qrender_util.splitrange">
 <code class="descclassname">qshot.lib.qrender_util.</code><code class="descname">splitrange</code><span class="sig-paren">(</span><em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.qrender_util.splitrange" title="Permalink to this definition">¶</a></dt>
 <dd><p>Split a frame range string into separate numbers.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">splitrange</span><span class="p">(</span><span class="s1">&#39;8-2&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">splitrange</span><span class="p">(</span><span class="s1">&#39;8-2&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>[8, 2]
@@ -1403,7 +1357,7 @@ digit when given a range string.:</p>
 <dd><blockquote>
 <div>Replaces drive letters in given path with corresponding unc path on Windows.</div></blockquote>
 <p>Uses <a href="#id1"><span class="problematic" id="id2">``</span></a>config.drivemap` if no mapping passed.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;p:&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server/projects&#39;</span><span class="p">})</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;p:&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server/projects&#39;</span><span class="p">})</span>
 <span class="go">\server\projects\myProject</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s1">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;P&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s1">&#39;\server\projects&#39;</span><span class="p">})</span>
 <span class="go">\server\projects\myProject</span>
@@ -1422,7 +1376,7 @@ digit when given a range string.:</p>
 <dl class="function">
 <dt id="qshot.lib.timedate.epoch_to_datetime">
 <code class="descclassname">qshot.lib.timedate.</code><code class="descname">epoch_to_datetime</code><span class="sig-paren">(</span><em>epoch</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.epoch_to_datetime" title="Permalink to this definition">¶</a></dt>
-<dd><div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">epoch</span> <span class="o">=</span> <span class="mf">1366972117.4811699</span>
+<dd><div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">epoch</span> <span class="o">=</span> <span class="mf">1366972117.4811699</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">struct</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">struct</span>
 </pre></div>
@@ -1442,7 +1396,7 @@ datetime.datetime(2013, 4, 26, 12, 28, 37, 4)</p>
 <dl class="function">
 <dt id="qshot.lib.timedate.get_dates">
 <code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_dates</code><span class="sig-paren">(</span><em>files=None</em>, <em>epochs=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.get_dates" title="Permalink to this definition">¶</a></dt>
-<dd><div class="highlight-default"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="n">get_dates</span><span class="p">([</span><span class="s1">&#39;imseq.py&#39;</span><span class="p">,</span> <span class="s1">&#39;qpath.py&#39;</span><span class="p">])</span>
+<dd><div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="n">get_dates</span><span class="p">([</span><span class="s1">&#39;imseq.py&#39;</span><span class="p">,</span> <span class="s1">&#39;qpath.py&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
 <dl class="docutils">
@@ -1458,7 +1412,7 @@ datetime.datetime(2013, 4, 26, 12, 28, 37, 4)</p>
 ‘oldest’: datetime.datetime(2014, 5, 5, 18, 58, 38)}</p>
 <blockquote class="last">
 <div>This fucntion either takes a list of file paths, or a list of epochs -
-as returned by <code class="docutils literal"><span class="pre">os.path.getmtime</span></code></div></blockquote>
+as returned by <code class="docutils literal notranslate"><span class="pre">os.path.getmtime</span></code></div></blockquote>
 </dd>
 </dl>
 </dd></dl>
@@ -1471,7 +1425,7 @@ as returned by <code class="docutils literal"><span class="pre">os.path.getmtime
 <dl class="function">
 <dt id="qshot.lib.timedate.get_days_in_week">
 <code class="descclassname">qshot.lib.timedate.</code><code class="descname">get_days_in_week</code><span class="sig-paren">(</span><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.get_days_in_week" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns the first and last dt.date in week. Use <code class="docutils literal"><span class="pre">offset</span></code> to get week
+<dd><p>Returns the first and last dt.date in week. Use <code class="docutils literal notranslate"><span class="pre">offset</span></code> to get week
 relative to the current one. Default is current week.</p>
 </dd></dl>
 
@@ -1491,6 +1445,11 @@ relative to the current one. Default is current week.</p>
 <dd></dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.timedate.nice_day_lalala2">
+<code class="descclassname">qshot.lib.timedate.</code><code class="descname">nice_day_lalala2</code><span class="sig-paren">(</span><em>day</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.nice_day_lalala2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.timedate.pretty_day">
 <code class="descclassname">qshot.lib.timedate.</code><code class="descname">pretty_day</code><span class="sig-paren">(</span><em>day</em>, <em>h=False</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.pretty_day" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1499,8 +1458,8 @@ relative to the current one. Default is current week.</p>
 <dt id="qshot.lib.timedate.sec2str">
 <code class="descclassname">qshot.lib.timedate.</code><code class="descname">sec2str</code><span class="sig-paren">(</span><em>t</em>, <em>pretty=True</em>, <em>shortname=False</em>, <em>microseconds=None</em>, <em>decimals=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.sec2str" title="Permalink to this definition">¶</a></dt>
 <dd><p>Convert a float representing seconds to string.
-For example <code class="docutils literal"><span class="pre">'1</span> <span class="pre">hr,</span> <span class="pre">2</span> <span class="pre">min,</span> <span class="pre">3</span> <span class="pre">sec'</span></code> or <code class="docutils literal"><span class="pre">'01:02:03'</span></code>.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">)</span>
+For example <code class="docutils literal notranslate"><span class="pre">'1</span> <span class="pre">hr,</span> <span class="pre">2</span> <span class="pre">min,</span> <span class="pre">3</span> <span class="pre">sec'</span></code> or <code class="docutils literal notranslate"><span class="pre">'01:02:03'</span></code>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">)</span>
 <span class="go">&#39;1 hours, 23 minutes, 20 seconds&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sec2str</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">shortname</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="go">&#39;1 hr, 23 min, 20 sec&#39;</span>
@@ -1509,7 +1468,7 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 </pre></div>
 </div>
 <p>This is the same as:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t1</span><span class="p">,</span> <span class="n">t2</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t1</span><span class="p">,</span> <span class="n">t2</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">&quot;%H:%M:%S&quot;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">gmtime</span><span class="p">(</span><span class="n">t2</span><span class="o">-</span><span class="n">t1</span><span class="p">))</span><span class="o">+</span><span class="p">(</span><span class="s2">&quot;.</span><span class="si">%03d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(((</span><span class="n">t2</span><span class="o">-</span><span class="n">t1</span><span class="p">)</span><span class="o">-</span><span class="nb">int</span><span class="p">(</span><span class="n">t2</span><span class="o">-</span><span class="n">t1</span><span class="p">))</span><span class="o">*</span><span class="mi">1000</span><span class="p">))</span>
 <span class="go">&#39;00:00:05.653&#39;</span>
 
@@ -1521,7 +1480,7 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 <dl class="function">
 <dt id="qshot.lib.timedate.time_ago">
 <code class="descclassname">qshot.lib.timedate.</code><code class="descname">time_ago</code><span class="sig-paren">(</span><em>when</em>, <em>shortnames=False</em>, <em>h=True</em>, <em>m=True</em>, <em>s=True</em>, <em>now=None</em>, <em>suffix_past='ago'</em>, <em>suffix_future='from now'</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.timedate.time_ago" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns a <code class="docutils literal"><span class="pre">datetime.timedelta</span></code> as days, hours, minutes, seconds.</p>
+<dd><p>Returns a <code class="docutils literal notranslate"><span class="pre">datetime.timedelta</span></code> as days, hours, minutes, seconds.</p>
 </dd></dl>
 
 </div>
@@ -1530,11 +1489,11 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 <dl class="class">
 <dt id="qshot.lib.video.MediaInfo">
 <em class="property">class </em><code class="descclassname">qshot.lib.video.</code><code class="descname">MediaInfo</code><span class="sig-paren">(</span><em>path</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.lib.video.MediaInfo" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.lib.dicts.sdict</span></code></a></p>
 <p>Returns dict of info about video file.</p>
-<p>Requires <code class="docutils literal"><span class="pre">mediainfo</span></code>. <a class="reference external" href="http://mediainfo.sourceforge.net/en/Download">http://mediainfo.sourceforge.net/en/Download</a></p>
+<p>Requires <code class="docutils literal notranslate"><span class="pre">mediainfo</span></code>. <a class="reference external" href="http://mediainfo.sourceforge.net/en/Download">http://mediainfo.sourceforge.net/en/Download</a></p>
 <p>Example output (abbreviated):</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;aspect_ratio&#39;</span><span class="p">:</span> <span class="s1">&#39;16/9&#39;</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;aspect_ratio&#39;</span><span class="p">:</span> <span class="s1">&#39;16/9&#39;</span><span class="p">,</span>
 <span class="s1">&#39;bit_rate&#39;</span><span class="p">:</span> <span class="mf">4.243</span><span class="p">,</span>
 <span class="s1">&#39;bits&#39;</span><span class="p">:</span> <span class="mf">1.199</span><span class="p">,</span>
 <span class="s1">&#39;container&#39;</span><span class="p">:</span> <span class="s1">&#39;QuickTime&#39;</span><span class="p">,</span>
@@ -1554,8 +1513,8 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 </pre></div>
 </div>
 <ul class="simple">
-<li>The <code class="docutils literal"><span class="pre">bits</span></code> entry represents <code class="docutils literal"><span class="pre">Bits/(Pixel*Frame)</span></code>.</li>
-<li>The <code class="docutils literal"><span class="pre">path</span></code> entry is a qshot.Path object.</li>
+<li>The <code class="docutils literal notranslate"><span class="pre">bits</span></code> entry represents <code class="docutils literal notranslate"><span class="pre">Bits/(Pixel*Frame)</span></code>.</li>
+<li>The <code class="docutils literal notranslate"><span class="pre">path</span></code> entry is a qshot.Path object.</li>
 <li>Duration is given in milliseconds.</li>
 <li>Frames may not be entirely precise all the time. Not sure.</li>
 </ul>
@@ -1586,9 +1545,9 @@ For example <code class="docutils literal"><span class="pre">'1</span> <span cla
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>video</strong> (<a class="reference internal" href="../../packages/api-main.html#qshot.api.entitylist.SequenceEntity.path" title="qshot.api.entitylist.SequenceEntity.path"><em>path</em></a>) – Path to video file to extract thumbnail for.</li>
-<li><strong>imagePath</strong> (<a class="reference internal" href="../../packages/api-main.html#qshot.api.entitylist.SequenceEntity.path" title="qshot.api.entitylist.SequenceEntity.path"><em>path</em></a>) – Path to folder to save image in. Uses video file’s folder if None (default).</li>
-<li><strong>imageFileName</strong> (<a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.PathStr.str" title="qshot.lib.qpath.qpath.PathStr.str"><em>str</em></a>) – Name of image that will be generated. Uses video file’s name if None (default).</li>
+<li><strong>video</strong> (<em>path</em>) – Path to video file to extract thumbnail for.</li>
+<li><strong>imagePath</strong> (<em>path</em>) – Path to folder to save image in. Uses video file’s folder if None (default).</li>
+<li><strong>imageFileName</strong> (<em>str</em>) – Name of image that will be generated. Uses video file’s name if None (default).</li>
 <li><strong>appendDate_created</strong> (<em>bool</em>) – Append video’s creation date to image file name. Default False.</li>
 <li><strong>appendDate_now</strong> (<em>bool</em>) – Append image creation date to image file name. Default False.</li>
 <li><strong>overwrite</strong> (<em>bool</em>) – Overwrite existing image file. Default False. Note that when using video’s
@@ -1627,15 +1586,6 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
           </div>
           <footer>
   
-    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="qshot.lib.qpath.html" class="btn btn-neutral float-right" title="qshot.lib.qpath" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
-      
-      
-        <a href="_commands.html" class="btn btn-neutral" title="Commands" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
-      
-    </div>
-  
 
   <hr/>
 
@@ -1663,7 +1613,7 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Submitting Renders &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>Submitting Renders &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,9 +35,10 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
-        <link rel="next" title="API - Main" href="../api-main.html"/>
-        <link rel="prev" title="Cookbook" href="cookbook.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Tutorials" href="../toc_tutorials.html"/>
+        <link rel="next" title="Tripletex" href="truckertexas.html"/>
+        <link rel="prev" title="Debugging" href="debugging.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -66,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -90,44 +91,40 @@
               
             
             
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
-</ul>
-<ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Submitting Renders</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#submitting-shots">Submitting shots</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#versions">Versions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#output-paths">Output paths</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#testing">Testing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#single-frames">Single Frames</a></li>
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debugging</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Submitting Renders</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#usage">Usage</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#submitting-shots">Submitting shots</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#versions">Versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#output-paths">Output paths</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#testing">Testing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#single-frames">Single Frames</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#advanced">Advanced</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#qube-arguments">Qube Arguments</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#arnold-arguments">Arnold arguments</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#environment-vairiables">Environment vairiables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#advanced">Advanced</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#qube-arguments">Qube Arguments</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#arnold-arguments">Arnold arguments</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#environment-vairiables">Environment vairiables</a></li>
 </ul>
 </li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="truckertexas.html">Tripletex</a></li>
 </ul>
 </li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -172,6 +169,8 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
+          <li><a href="../toc_tutorials.html">Tutorials</a> &raquo;</li>
+        
       <li>Submitting Renders</li>
     
     
@@ -203,27 +202,27 @@ This should be used when rendering shots from Maya scenes that use the Camera Se
 <div class="section" id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Permalink to this headline">¶</a></h2>
 <p>First import the Arnold submit script.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="k">as</span> <span class="nn">arnie</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="k">as</span> <span class="nn">arnie</span>
 </pre></div>
 </div>
 <p>When submitting, you <em>must</em> specify the projectname.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;rulletrappen&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;rulletrappen&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Please note that the <code class="docutils literal"><span class="pre">projectname</span></code> argument has been left out of most of the examples below. But you <em>must</em> set it, or your renders may end up in the wrong place.</p>
+<p>Please note that the <code class="docutils literal notranslate"><span class="pre">projectname</span></code> argument has been left out of most of the examples below. But you <em>must</em> set it, or your renders may end up in the wrong place.</p>
 <div class="section" id="examples">
 <h3>Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></h3>
 <p>First of all, execute this:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="k">as</span> <span class="nn">arnie</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="k">as</span> <span class="nn">arnie</span>
 </pre></div>
 </div>
 <p>To submit all shots with default settings from a Maya scene, this is all you need:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;rulletrappen&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;rulletrappen&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Again, don’ forget to specify <code class="docutils literal"><span class="pre">projectname</span></code>.</p>
+<p>Again, don’ forget to specify <code class="docutils literal notranslate"><span class="pre">projectname</span></code>.</p>
 <p>Here’s a much more detailed example, Read on to learn what all this means::</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="k">as</span> <span class="nn">arnie</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="k">as</span> <span class="nn">arnie</span>
 <span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                   <span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;rulletrappen&#39;</span>
                   <span class="n">version</span> <span class="o">=</span> <span class="s1">&#39;testing_schmesting&#39;</span><span class="p">,</span>
@@ -245,7 +244,7 @@ This should be used when rendering shots from Maya scenes that use the Camera Se
 <div class="section" id="submitting-shots">
 <h3>Submitting shots<a class="headerlink" href="#submitting-shots" title="Permalink to this headline">¶</a></h3>
 <p>You can submit specific shots by passing a single shot or a list of shots. You must pass the shots as python shotNode objects, which you get by querying the Camera Sequencer.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="c1"># List shots in scene</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># List shots in scene</span>
 <span class="n">shots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
 <span class="c1"># Print shot list indexes</span>
@@ -264,7 +263,7 @@ This should be used when rendering shots from Maya scenes that use the Camera Se
 </pre></div>
 </div>
 <p>You can also submit specific shots by selecting them in the Camera Sequencer:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">selectedShots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">sl</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">selectedShots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">sl</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">selectedShots</span><span class="p">,</span>
                   <span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;rulletrappen&#39;</span><span class="p">)</span>
 </pre></div>
@@ -273,8 +272,8 @@ This should be used when rendering shots from Maya scenes that use the Camera Se
 <div class="section" id="versions">
 <h3>Versions<a class="headerlink" href="#versions" title="Permalink to this headline">¶</a></h3>
 <p>By default, versions are auto incremented for each shot. To reuse the latest
-(alphabetically) version folder, use <code class="docutils literal"><span class="pre">auto_increment=False</span></code>.Note that you may end up rendering to the wrong folder if you do this, so whenever you want to render into an existing folder, it’s better to pass the version name explicitely.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">auto_increment</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+(alphabetically) version folder, use <code class="docutils literal notranslate"><span class="pre">auto_increment=False</span></code>.Note that you may end up rendering to the wrong folder if you do this, so whenever you want to render into an existing folder, it’s better to pass the version name explicitely.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">auto_increment</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="c1"># Pass &#39;version&#39; to render to a specific directory</span>
 <span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">version</span><span class="o">=</span><span class="s1">&#39;v002&#39;</span><span class="p">)</span>
@@ -285,16 +284,16 @@ This should be used when rendering shots from Maya scenes that use the Camera Se
 <h3>Output paths<a class="headerlink" href="#output-paths" title="Permalink to this headline">¶</a></h3>
 <p>By default, the submitter renders to
 <strong>PROJECT/footage/SEQUENCE/shots/SHOTNAME/output_render</strong></p>
-<p>To specify a different output folder, pass <code class="docutils literal"><span class="pre">render_parentdir</span></code>. qSubmit will
+<p>To specify a different output folder, pass <code class="docutils literal notranslate"><span class="pre">render_parentdir</span></code>. qSubmit will
 use that folder, and add the version folder automatically</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                  <span class="n">render_parentdir</span><span class="o">=</span><span class="s1">&#39;N:/rulletrappen/dailies/2014-01-20&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>To figure out WHERE the render will end up, without submitting anything,
-use <code class="docutils literal"><span class="pre">get_renderdir()</span></code>. You can use the <code class="docutils literal"><span class="pre">auto_increment</span></code>, <code class="docutils literal"><span class="pre">render_parentdir</span></code>
-and <code class="docutils literal"><span class="pre">version</span></code> arguments with this command as well.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">get_renderdir</span><span class="p">()</span>
+use <code class="docutils literal notranslate"><span class="pre">get_renderdir()</span></code>. You can use the <code class="docutils literal notranslate"><span class="pre">auto_increment</span></code>, <code class="docutils literal notranslate"><span class="pre">render_parentdir</span></code>
+and <code class="docutils literal notranslate"><span class="pre">version</span></code> arguments with this command as well.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">get_renderdir</span><span class="p">()</span>
 <span class="c1"># or</span>
 <span class="n">arnie</span><span class="o">.</span><span class="n">get_renderdir</span><span class="p">(</span><span class="n">render_parentdir</span><span class="o">=</span><span class="s1">&#39;N:/rulletrappen/dailies/2014-01-20&#39;</span><span class="p">,</span>
                     <span class="n">version</span> <span class="o">=</span> <span class="s1">&#39;v0230&#39;</span><span class="p">)</span>
@@ -303,16 +302,16 @@ and <code class="docutils literal"><span class="pre">version</span></code> argum
 </div>
 <div class="section" id="testing">
 <h3>Testing<a class="headerlink" href="#testing" title="Permalink to this headline">¶</a></h3>
-<p>To test a submit, pass <code class="docutils literal"><span class="pre">test=True</span></code>. This does everything except actually submitting the job, and prints the complete contents of the qsubmit object. You can use this to assert that
+<p>To test a submit, pass <code class="docutils literal notranslate"><span class="pre">test=True</span></code>. This does everything except actually submitting the job, and prints the complete contents of the qsubmit object. You can use this to assert that
 the submit will work, check that the paths are correct, etc.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">test</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">test</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="section" id="single-frames">
 <h3>Single Frames<a class="headerlink" href="#single-frames" title="Permalink to this headline">¶</a></h3>
 <p>You can submit single frames like this:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="c1"># submit single frame. This automatically goes to the dailies folder.</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># submit single frame. This automatically goes to the dailies folder.</span>
 <span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">single_frame</span><span class="o">=</span><span class="s1">&#39;middle&#39;</span><span class="p">)</span>
 
 <span class="c1"># submit single frame of first shot</span>
@@ -331,7 +330,7 @@ the submit will work, check that the paths are correct, etc.</p>
 <div class="section" id="qube-arguments">
 <h3>Qube Arguments<a class="headerlink" href="#qube-arguments" title="Permalink to this headline">¶</a></h3>
 <p>You can pass any Qube argument. To see what they’re named, look at the <em>Job Internals</em> tab in the Qube gui.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                   <span class="n">notes</span><span class="o">=</span><span class="s1">&#39;hello&#39;</span><span class="p">,</span>
                   <span class="n">priority</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
 </pre></div>
@@ -361,8 +360,8 @@ the submit will work, check that the paths are correct, etc.</p>
 </div></blockquote>
 <div class="section" id="arnold-arguments">
 <h4>Arnold arguments<a class="headerlink" href="#arnold-arguments" title="Permalink to this headline">¶</a></h4>
-<p>Arnold arguments are passed in the <code class="docutils literal"><span class="pre">package</span></code> dict. These are passed on to the <em>qArnold.py</em> script.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<p>Arnold arguments are passed in the <code class="docutils literal notranslate"><span class="pre">package</span></code> dict. These are passed on to the <em>qArnold.py</em> script.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                   <span class="n">package</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;nolicense&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
                              <span class="s1">&#39;antialias&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
                              <span class="s1">&#39;metadata&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;foo&#39;</span><span class="p">:</span> <span class="s1">&#39;bar&#39;</span><span class="p">}})</span>
@@ -451,7 +450,7 @@ the submit will work, check that the paths are correct, etc.</p>
 </div>
 <div class="section" id="environment-vairiables">
 <h4>Environment vairiables<a class="headerlink" href="#environment-vairiables" title="Permalink to this headline">¶</a></h4>
-<p>You can pass environment varaibles through the <code class="docutils literal"><span class="pre">'env'</span></code> dict. These are set automatically by Qube on the machine that does the rendering. Doing this is usually the best way to pass custom aguments to qArnold.py.</p>
+<p>You can pass environment varaibles through the <code class="docutils literal notranslate"><span class="pre">'env'</span></code> dict. These are set automatically by Qube on the machine that does the rendering. Doing this is usually the best way to pass custom aguments to qArnold.py.</p>
 <p>The default environment variables that are always passed are:</p>
 <table border="1" class="docutils">
 <colgroup>
@@ -491,10 +490,10 @@ the submit will work, check that the paths are correct, etc.</p>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="../api-main.html" class="btn btn-neutral float-right" title="API - Main" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="truckertexas.html" class="btn btn-neutral float-right" title="Tripletex" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="cookbook.html" class="btn btn-neutral" title="Cookbook" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="debugging.html" class="btn btn-neutral" title="Debugging" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -525,7 +524,7 @@ the submit will work, check that the paths are correct, etc.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

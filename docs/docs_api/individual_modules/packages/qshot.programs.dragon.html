@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.programs.dragon &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>qshot.programs.dragon &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../../index.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -64,7 +64,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -89,13 +89,15 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_tuts.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">API and cock</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_misc.html">Stuff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -174,7 +176,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.CommandThread">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.actions.</code><code class="descname">CommandThread</code><span class="sig-paren">(</span><em>parent</em>, <em>func</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">qshot.qt.NoCrashThread</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.qt.NoCrashThread</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CommandThread.callback">
 <code class="descname">callback</code><span class="sig-paren">(</span><em>num</em>, <em>total</em>, <em>message</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.callback" title="Permalink to this definition">¶</a></dt>
@@ -192,7 +194,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CommandThread.run">
-<code class="descname">run</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.run" title="Permalink to this definition">¶</a></dt>
+<code class="descname">run</code><span class="sig-paren">(</span><em>self</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.run" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -200,7 +202,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.CreateXsheet">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.actions.</code><code class="descname">CreateXsheet</code><span class="sig-paren">(</span><em>parent</em>, <em>lazy=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">qshot.Command</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.Command</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CreateXsheet.main">
 <code class="descname">main</code><span class="sig-paren">(</span><em>*x</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet.main" title="Permalink to this definition">¶</a></dt>
@@ -211,7 +213,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.ExportAudio">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.actions.</code><code class="descname">ExportAudio</code><span class="sig-paren">(</span><em>parent</em>, <em>lazy=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">qshot.Command</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.Command</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.ExportAudio.done">
 <code class="descname">done</code><span class="sig-paren">(</span><em>result</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.done" title="Permalink to this definition">¶</a></dt>
@@ -232,7 +234,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.ExportAudioThread">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.actions.</code><code class="descname">ExportAudioThread</code><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">PyQt4.QtCore.QThread</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PyQt4.QtCore.QThread</span></code></p>
 <dl class="attribute">
 <dt id="qshot.programs.dragon.actions.ExportAudioThread.done">
 <code class="descname">done</code><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread.done" title="Permalink to this definition">¶</a></dt>
@@ -245,7 +247,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.ExportAudioThread.run">
-<code class="descname">run</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread.run" title="Permalink to this definition">¶</a></dt>
+<code class="descname">run</code><span class="sig-paren">(</span><em>self</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread.run" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -261,7 +263,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.ApproveShoot">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">ApproveShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></code></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.ApproveShoot.main">
 <code class="descname">main</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot.main" title="Permalink to this definition">¶</a></dt>
@@ -272,7 +274,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.FinishShoot">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.commands.</code><code class="descname">FinishShoot</code><span class="sig-paren">(</span><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em>, <em>error_callback=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.FinishShoot.create_task">
 <code class="descname">create_task</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.create_task" title="Permalink to this definition">¶</a></dt>
@@ -285,7 +287,7 @@ echo %* 1&gt;&gt;”C:qvisten_pipelinedragon_log.txt”</p>
 
 <dl class="attribute">
 <dt id="qshot.programs.dragon.commands.FinishShoot.messages">
-<code class="descname">messages</code><em class="property"> = {'take_status': {'message': &quot;&lt;h3&gt;Take Status:&lt;/h3&gt;&lt;p&gt;Take '{takename}' has {status} but has {length} frames.&lt;br&gt;Do you want to set its status to 'Shoot Done'?&quot;, 'title': 'Take status'}, 'done_but_qube_failed': {'message': 'Finished shoot on {shotname}, but failed to submit move/denoise jobs.&lt;br&gt;&lt;br&gt;{error}', 'title': 'Done'}, 'submit_denoise': {'message': 'Submitting denoise jobs to Qube. Please wait....', 'title': 'Submit to Qube'}, 'conform_error': {'message': &quot;&lt;h3&gt;Conform&lt;/h3&gt;&lt;p&gt;It looks like %i take%s %s not been conformed.&lt;br&gt;&lt;br&gt;You can ignore this message if you know for a fact that everything&lt;br&gt;has been conformed, and you're certain that Qshot is wrong about this.&lt;br&gt;&lt;br&gt;Do you want to finish the shoot without conforming?&quot;, 'title': 'Conform'}, 'done': {'message': 'Finished shoot on {shotname}, and submitted move/denoise jobs {job_ids}', 'title': 'Done'}, 'finish_shoot': {'message': '&lt;h3&gt;Finish Shoot:&lt;/h3&gt;&lt;p&gt;Do you want to finish shooting {shotname}? This will set the Shoot task to final on the shot, and set all takes (except omitted ones) to Final.&lt;br&gt;&lt;br&gt;Please note that the takes will be sent to denoise immediately, so making any further changes to this shot must be avoided', 'title': 'Finish Shoot'}}</em><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.messages" title="Permalink to this definition">¶</a></dt>
+<code class="descname">messages</code><em class="property"> = {'conform_error': {'message': &quot;&lt;h3&gt;Conform&lt;/h3&gt;&lt;p&gt;It looks like %i take%s %s not been conformed.&lt;br&gt;&lt;br&gt;You can ignore this message if you know for a fact that everything&lt;br&gt;has been conformed, and you're certain that Qshot is wrong about this.&lt;br&gt;&lt;br&gt;Do you want to finish the shoot without conforming?&quot;, 'title': 'Conform'}, 'done': {'message': 'Finished shoot on {shotname}, and submitted move/denoise jobs {job_ids}', 'title': 'Done'}, 'done_but_qube_failed': {'message': 'Finished shoot on {shotname}, but failed to submit move/denoise jobs.&lt;br&gt;&lt;br&gt;{error}', 'title': 'Done'}, 'finish_shoot': {'message': '&lt;h3&gt;Finish Shoot:&lt;/h3&gt;&lt;p&gt;Do you want to finish shooting {shotname}? This will set the Shoot task to final on the shot, and set all takes (except omitted ones) to Final.&lt;br&gt;&lt;br&gt;Please note that the takes will be sent to denoise immediately, so making any further changes to this shot must be avoided', 'title': 'Finish Shoot'}, 'submit_denoise': {'message': 'Submitting denoise jobs to Qube. Please wait....', 'title': 'Submit to Qube'}, 'take_status': {'message': &quot;&lt;h3&gt;Take Status:&lt;/h3&gt;&lt;p&gt;Take '{takename}' has {status} but has {length} frames.&lt;br&gt;Do you want to set its status to 'Shoot Done'?&quot;, 'title': 'Take status'}}</em><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.messages" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -332,13 +334,13 @@ anim take folder.</p>
 <p><strong>Qshot gui:</strong> Right click a sequence in the Sequence page and select <em>Create
 X-Sheet</em>. The audio will be generated first for all shots in the sequence,
 then the x-sheets.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.dragon</span> <span class="k">as</span> <span class="nn">dr</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.dragon</span> <span class="k">as</span> <span class="nn">dr</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dr</span><span class="o">.</span><span class="n">create_xsheet</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0_s001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="go">&#39;N:/solan2/footage/q001.0/xsheet/q001.0_xsheet&#39;]</span>
 </pre></div>
 </div>
 <p>The xsheet project contains one take for each shot:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">PROJECTDIR</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">SEQ</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_SEQ</span><span class="o">.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_SEQ_Take_s001</span><span class="o">-</span><span class="mi">0</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PROJECTDIR</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">SEQ</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_SEQ</span><span class="o">.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_SEQ_Take_s001</span><span class="o">-</span><span class="mi">0</span>
 <span class="n">PROJECTDIR</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">SEQ</span><span class="o">/</span><span class="n">xsheets</span><span class="o">/</span><span class="n">xsheet_SEQ</span><span class="o">.</span><span class="n">dgn</span><span class="o">/</span><span class="n">xsheet_SEQ_Take_s002</span><span class="o">-</span><span class="mi">0</span>
 </pre></div>
 </div>
@@ -371,9 +373,9 @@ set it to Ready; or to In Progress if the folder contains frames.</p>
 <dd><p>When shooting with completely manual lenses (eg Canon cameras with Nikon
 lenses), Dragon can’t set the aperture, so the aperture value in
 take.xml will be wrong.</p>
-<p>If <code class="docutils literal"><span class="pre">True</span></code>, aperture settings are extracted from take.xml, while setting
+<p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, aperture settings are extracted from take.xml, while setting
 aperture is disabled in gui.</p>
-<p>If <code class="docutils literal"><span class="pre">False</span></code>, setting aperture is enabled in gui not extracted from take.xml.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">False</span></code>, setting aperture is enabled in gui not extracted from take.xml.</p>
 </dd></dl>
 
 <dl class="function">
@@ -391,7 +393,7 @@ aperture is disabled in gui.</p>
 <span id="create-take"></span><h2>create_take<a class="headerlink" href="#module-qshot.programs.dragon.create_take" title="Permalink to this headline">¶</a></h2>
 <p>WARNING: Some of thee documentation is probably oit of date.</p>
 <p>Functions for creating DragonFrame take folders and take.xml files; and for
-creating new Qshot <code class="docutils literal"><span class="pre">Takes</span></code> in the database.</p>
+creating new Qshot <code class="docutils literal notranslate"><span class="pre">Takes</span></code> in the database.</p>
 <p>Most of these functions take a standard set of arguments:</p>
 <table border="1" class="docutils">
 <colgroup>
@@ -411,7 +413,7 @@ creating new Qshot <code class="docutils literal"><span class="pre">Takes</span>
 <tr class="row-even"><td><strong>arg1</strong></td>
 <td><em>mixed</em></td>
 <td>None</td>
-<td>Project name (string), <code class="docutils literal"><span class="pre">Shot</span></code> instance or dict.</td>
+<td>Project name (string), <code class="docutils literal notranslate"><span class="pre">Shot</span></code> instance or dict.</td>
 </tr>
 <tr class="row-odd"><td><strong>seqname</strong></td>
 <td><em>str</em></td>
@@ -499,7 +501,7 @@ creating new Qshot <code class="docutils literal"><span class="pre">Takes</span>
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.create_take_db">
 <code class="descclassname">qshot.programs.dragon.create_take.</code><code class="descname">create_take_db</code><span class="sig-paren">(</span><em>arg1</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>animator=''</em>, <em>lighting_camera=''</em>, <em>camera_assistant=''</em>, <em>lens=''</em>, <em>camera=''</em>, <em>comment=''</em>, <em>aperture=''</em>, <em>shutter=''</em>, <em>iso=''</em>, <em>paths=None</em>, <em>overwrite=False</em>, <em>include_audio=None</em>, <em>copy_xsheet=None</em>, <em>require_audio=False</em>, <em>local_shoot=False</em>, <em>hostname=None</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.create_take.create_take_db" title="Permalink to this definition">¶</a></dt>
-<dd><p>Calls <code class="docutils literal"><span class="pre">create_take()</span></code> with database values for given shot. Saves a <code class="docutils literal"><span class="pre">Take</span></code>
+<dd><p>Calls <code class="docutils literal notranslate"><span class="pre">create_take()</span></code> with database values for given shot. Saves a <code class="docutils literal notranslate"><span class="pre">Take</span></code>
 record to the database.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -507,8 +509,8 @@ record to the database.</p>
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>overwrite</strong> (<em>bool</em>) – Overwrite any existing <em>take.xml</em> file.</li>
-<li><strong>require_xsheet</strong> (<em>bool</em>) – Raise exception if <code class="docutils literal"><span class="pre">Shot.has_audio</span></code> is True and no x-sheet file can be found.</li>
-<li><strong>require_audio</strong> (<em>bool</em>) – Raise exception if <code class="docutils literal"><span class="pre">Shot.has_audio</span></code> or the shot has an x-sheet task - and no audio file can be found.</li>
+<li><strong>require_xsheet</strong> (<em>bool</em>) – Raise exception if <code class="docutils literal notranslate"><span class="pre">Shot.has_audio</span></code> is True and no x-sheet file can be found.</li>
+<li><strong>require_audio</strong> (<em>bool</em>) – Raise exception if <code class="docutils literal notranslate"><span class="pre">Shot.has_audio</span></code> or the shot has an x-sheet task - and no audio file can be found.</li>
 </ul>
 </td>
 </tr>
@@ -520,9 +522,9 @@ record to the database.</p>
 <dt id="qshot.programs.dragon.create_take.create_take_folder">
 <code class="descclassname">qshot.programs.dragon.create_take.</code><code class="descname">create_take_folder</code><span class="sig-paren">(</span><em>arg1=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>paths=None</em>, <em>folder_icon=False</em>, <em>**swallow</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.create_take.create_take_folder" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create a take folder. This includes the default Dragon folder structure and
-<em>desktop.ini</em> files. The <em>take.xml</em> file is not created - use <code class="docutils literal"><span class="pre">write_take_xml()</span></code>
-or <code class="docutils literal"><span class="pre">create_take()</span></code> for that.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">create_take_folder</span><span class="p">(</span><span class="s1">&#39;my_movie&#39;</span><span class="p">,</span> <span class="s1">&#39;q001&#39;</span><span class="p">,</span> <span class="s1">&#39;q001_s001&#39;</span><span class="p">,</span> <span class="s1">&#39;anim&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<em>desktop.ini</em> files. The <em>take.xml</em> file is not created - use <code class="docutils literal notranslate"><span class="pre">write_take_xml()</span></code>
+or <code class="docutils literal notranslate"><span class="pre">create_take()</span></code> for that.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">create_take_folder</span><span class="p">(</span><span class="s1">&#39;my_movie&#39;</span><span class="p">,</span> <span class="s1">&#39;q001&#39;</span><span class="p">,</span> <span class="s1">&#39;q001_s001&#39;</span><span class="p">,</span> <span class="s1">&#39;anim&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
 <span class="c1"># resulting files (example):</span>
 <span class="n">my_movie</span><span class="o">/</span><span class="n">footage</span><span class="o">/</span><span class="n">q001</span><span class="o">/</span><span class="n">takes</span><span class="o">/</span><span class="n">q001_s001</span><span class="o">.</span><span class="n">dgn</span><span class="o">/</span><span class="n">q001_s001_Take_anim</span><span class="o">-</span><span class="n">t1</span><span class="o">/</span><span class="n">Desktop</span><span class="o">.</span><span class="n">ini</span>
@@ -569,14 +571,14 @@ or <code class="docutils literal"><span class="pre">create_take()</span></code> 
 10 frames head and tail.</p>
 <p><strong>BUG</strong> - audio is 44khz - should be 48</p>
 <p><strong>Qshot:</strong> Right click a sequence in the Sequence page and select <em>Create Audio</em>.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragon.export_audio</span> <span class="k">as</span> <span class="nn">audio</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.programs.dragon.export_audio</span> <span class="k">as</span> <span class="nn">audio</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">audio</span><span class="o">.</span><span class="n">main</span><span class="p">(</span><span class="s1">&#39;solan2&#39;</span><span class="p">,</span> <span class="s1">&#39;q001.0&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="go">[&#39;N:/solan2/editorial/sequences/q001.0/audio/shots/q001.0_s001.0_v001_0-54_h0_t10.wav&#39;,</span>
 <span class="go"> &#39;N:/solan2/editorial/sequences/q001.0/audio/shots/q001.0_s001.0_v002_55-101_h6_t10.wav&#39;]</span>
 </pre></div>
 </div>
 <p>To export audio for individual shots:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">export_callback</span><span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span> <span class="c1"># optional</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">export_callback</span><span class="p">(</span><span class="n">message_type</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span> <span class="c1"># optional</span>
     <span class="nb">print</span> <span class="s1">&#39;</span><span class="si">%s</span><span class="s1">: </span><span class="si">%s</span>
 </pre></div>
 </div>
@@ -597,7 +599,7 @@ start = 0, length_audio = 111, offset_sec = -121.541,</div></blockquote>
 <dl class="class">
 <dt id="qshot.programs.dragon.export_audio.ExportShotAudio">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.export_audio.</code><code class="descname">ExportShotAudio</code><span class="sig-paren">(</span><em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.export_audio.ExportShotAudio" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">qshot.Command</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.Command</span></code></p>
 </dd></dl>
 
 <dl class="function">
@@ -613,7 +615,7 @@ length_audio   int       Length of chunk to export
 offset_sec     float     Start frame in seconds
 callback       callable  DISABLED. Optional callback function to print or display warning messages
 skip_existing  bool      Silenty skip audio files that already exist
-overwrite      bool      Overwrite existing files, or raise OSError if <code class="docutils literal"><span class="pre">False</span></code> and file exists
+overwrite      bool      Overwrite existing files, or raise OSError if <code class="docutils literal notranslate"><span class="pre">False</span></code> and file exists
 ————-  ——–  ———————————————————————–</p>
 </dd></dl>
 
@@ -633,7 +635,7 @@ as some editorial and comp files.</p>
 <p>With the exception of seq_audio and shot_audio, this does not do any database
 access to look for the actual path to a take, so it won’t work with takes that
 have been created directly with DragonFrame, rather than QTake.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">get_paths</span><span class="p">(</span><span class="s1">&#39;solan3&#39;</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">get_paths</span><span class="p">(</span><span class="s1">&#39;solan3&#39;</span><span class="p">,</span>
           <span class="n">seqname</span> <span class="o">=</span> <span class="s1">&#39;q004.0&#39;</span><span class="p">,</span>
           <span class="n">shotname</span> <span class="o">=</span> <span class="s1">&#39;q004.0_s001.0&#39;</span><span class="p">,</span>
           <span class="n">layer</span> <span class="o">=</span> <span class="s1">&#39;anim1&#39;</span><span class="p">,</span>
@@ -644,7 +646,7 @@ have been created directly with DragonFrame, rather than QTake.</p>
 <dl class="class">
 <dt id="qshot.programs.dragon.paths.TakePathCache">
 <em class="property">class </em><code class="descclassname">qshot.programs.dragon.paths.</code><code class="descname">TakePathCache</code><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.paths.TakePathCache.add_shot">
 <code class="descname">add_shot</code><span class="sig-paren">(</span><em>projectname</em>, <em>shotname</em>, <em>data</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache.add_shot" title="Permalink to this definition">¶</a></dt>
@@ -670,7 +672,7 @@ have been created directly with DragonFrame, rather than QTake.</p>
 <dl class="function">
 <dt id="qshot.programs.dragon.paths.get_drive">
 <code class="descclassname">qshot.programs.dragon.paths.</code><code class="descname">get_drive</code><span class="sig-paren">(</span><em>projectname</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.paths.get_drive" title="Permalink to this definition">¶</a></dt>
-<dd><p>Hack - return <code class="docutils literal"><span class="pre">c:/qvisten</span></code> for Solan2, otherwise <code class="docutils literal"><span class="pre">G:/</span></code>.</p>
+<dd><p>Hack - return <code class="docutils literal notranslate"><span class="pre">c:/qvisten</span></code> for Solan2, otherwise <code class="docutils literal notranslate"><span class="pre">G:/</span></code>.</p>
 </dd></dl>
 
 <dl class="function">
@@ -698,7 +700,7 @@ This <em>only</em> works with Qvisten naming conventions.</p>
 <dl class="function">
 <dt id="qshot.programs.dragon.path_template.take_xml">
 <code class="descclassname">qshot.programs.dragon.path_template.</code><code class="descname">take_xml</code><span class="sig-paren">(</span><em>endFrame</em>, <em>shot_in</em>, <em>shot_out</em>, <em>soundFile</em>, <em>clipLength</em>, <em>microsecondOffset</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.path_template.take_xml" title="Permalink to this definition">¶</a></dt>
-<dd><p>Builds the contents of a DragonFrame <code class="docutils literal"><span class="pre">take.xml</span></code> file.</p>
+<dd><p>Builds the contents of a DragonFrame <code class="docutils literal notranslate"><span class="pre">take.xml</span></code> file.</p>
 <p>The following substutition strings are required:</p>
 <ul class="simple">
 <li>endFrame</li>
@@ -768,7 +770,7 @@ if value==’anim1’ and not self.main:</p>
 <dl class="function">
 <dt id="qshot.programs.dragon.xml_template.take_xml">
 <code class="descclassname">qshot.programs.dragon.xml_template.</code><code class="descname">take_xml</code><span class="sig-paren">(</span><em>endFrame</em>, <em>shot_in</em>, <em>shot_out</em>, <em>soundFile</em>, <em>clipLength</em>, <em>microsecondOffset</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.programs.dragon.xml_template.take_xml" title="Permalink to this definition">¶</a></dt>
-<dd><p>Builds the contents of a DragonFrame <code class="docutils literal"><span class="pre">take.xml</span></code> file.</p>
+<dd><p>Builds the contents of a DragonFrame <code class="docutils literal notranslate"><span class="pre">take.xml</span></code> file.</p>
 <p>The following substutition strings are required:</p>
 <ul class="simple">
 <li>endFrame</li>
@@ -817,7 +819,7 @@ if value==’anim1’ and not self.main:</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

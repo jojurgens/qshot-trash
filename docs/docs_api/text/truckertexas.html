@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Tripletex &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>Tripletex &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,7 +35,10 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Tutorials" href="../toc_tutorials.html"/>
+        <link rel="next" title="Qshot Modules" href="../toc_modules.html"/>
+        <link rel="prev" title="Submitting Renders" href="submit_arnold.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -64,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -88,25 +91,34 @@
               
             
             
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Tripletex</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#truckertexas">TruckerTexas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#triplerow">TripleRow</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#parse-comment">parse_comment()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#set-row-step-etype">set_row_step_etype()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#set-hours"><code class="docutils literal notranslate"><span class="pre">set_hours()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#set-user">set_user()</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#taskwithtimelog">TaskWithTimeLog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sum-hours">Sum hours</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#update-qshot">Update Qshot</a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_api.html">Api</a></li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -151,6 +163,8 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
+          <li><a href="../toc_tutorials.html">Tutorials</a> &raquo;</li>
+        
       <li>Tripletex</li>
     
     
@@ -178,7 +192,7 @@
 <li><a class="reference internal" href="#triplerow" id="id2">TripleRow</a><ul>
 <li><a class="reference internal" href="#parse-comment" id="id3">parse_comment()</a></li>
 <li><a class="reference internal" href="#set-row-step-etype" id="id4">set_row_step_etype()</a></li>
-<li><a class="reference internal" href="#set-hours" id="id5"><code class="docutils literal"><span class="pre">set_hours()</span></code></a></li>
+<li><a class="reference internal" href="#set-hours" id="id5"><code class="docutils literal notranslate"><span class="pre">set_hours()</span></code></a></li>
 <li><a class="reference internal" href="#set-user" id="id6">set_user()</a></li>
 </ul>
 </li>
@@ -195,29 +209,29 @@ task, user and hours from it.</p>
 <p>** Methods:**</p>
 <blockquote>
 <div><ul class="simple">
-<li><code class="docutils literal"><span class="pre">read()</span></code></li>
-<li><code class="docutils literal"><span class="pre">_make_summary()</span> <span class="pre">-</span> <span class="pre">private</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">read()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">_make_summary()</span> <span class="pre">-</span> <span class="pre">private</span></code></li>
 </ul>
 </div></blockquote>
 <p>And some additional helper methods:</p>
 <blockquote>
 <div><ul class="simple">
-<li><code class="docutils literal"><span class="pre">print_logentries()</span></code></li>
-<li><code class="docutils literal"><span class="pre">get_task()</span></code></li>
-<li><code class="docutils literal"><span class="pre">print_tasks()</span></code></li>
-<li><code class="docutils literal"><span class="pre">rows()</span></code></li>
-<li><code class="docutils literal"><span class="pre">shot_tasks()</span></code></li>
-<li><code class="docutils literal"><span class="pre">asset_tasks()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">print_logentries()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">get_task()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">print_tasks()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">rows()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">shot_tasks()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">asset_tasks()</span></code></li>
 </ul>
 </div></blockquote>
 </div>
 <div class="section" id="triplerow">
 <h2><a class="toc-backref" href="#id2">TripleRow</a><a class="headerlink" href="#triplerow" title="Permalink to this headline">¶</a></h2>
-<p>The <code class="docutils literal"><span class="pre">TripleRow</span></code> class takes a single csv row and extracts all relevant information from it.</p>
-<p>Since each row may contain hours logged on multiple tasks, a <code class="docutils literal"><span class="pre">TripleRow</span></code> may
+<p>The <code class="docutils literal notranslate"><span class="pre">TripleRow</span></code> class takes a single csv row and extracts all relevant information from it.</p>
+<p>Since each row may contain hours logged on multiple tasks, a <code class="docutils literal notranslate"><span class="pre">TripleRow</span></code> may
 contain task entries for the same step, but for several different tasks on multiple entities:</p>
 <p>The original TripleTex entries look like this:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">Aktivitet</span> <span class="n">navn</span>    <span class="n">ansatt</span>      <span class="n">timer</span>     <span class="n">kommentar</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Aktivitet</span> <span class="n">navn</span>    <span class="n">ansatt</span>      <span class="n">timer</span>     <span class="n">kommentar</span>
 <span class="o">---------------</span>   <span class="o">----------</span>  <span class="o">-------</span>   <span class="o">----------------------------------------</span>
 <span class="n">SEQ</span><span class="p">:</span> <span class="mi">01</span> <span class="n">Layout</span>    <span class="n">Frode</span>       <span class="mf">7.5</span>       <span class="n">q001</span><span class="o">.</span><span class="mi">0</span>
 <span class="n">SEQ</span><span class="p">:</span> <span class="mi">01</span> <span class="n">Layout</span>    <span class="n">Frode</span>       <span class="mi">5</span>         <span class="n">q001</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="n">q002</span><span class="o">.</span><span class="mi">0</span>
@@ -230,7 +244,7 @@ contain task entries for the same step, but for several different tasks on multi
 to Qshot tasks. The naming is <em>‘{entity_type} {weight} {step}’</em> - for example
 <em>‘ASSET 01 model’</em> or <em>‘SEQ: 03 anim’</em>. The artist then enters the name of the
 asset or sequence worked on in the Tripletex task’s comment field.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span> <span class="o">=</span> <span class="n">TruckerTexas</span><span class="p">(</span><span class="s1">&#39;elias&#39;</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span> <span class="o">=</span> <span class="n">TruckerTexas</span><span class="p">(</span><span class="s1">&#39;elias&#39;</span><span class="p">,</span>
 <span class="gp">... </span>                         <span class="s1">&#39;S:/schedule/tripletex_elias.csv&#39;</span><span class="p">,</span>
 <span class="gp">... </span>                         <span class="n">steps</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;layout&#39;</span><span class="p">,</span><span class="s1">&#39;block&#39;</span><span class="p">,</span><span class="s1">&#39;anim&#39;</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span><span class="o">.</span><span class="n">logentries_resolved</span>
@@ -240,7 +254,7 @@ asset or sequence worked on in the Tripletex task’s comment field.</p>
 <span class="go"> &lt;TripleRow(anim:q001.0,q002.0,q003.0 - Frode, 2016-05-26)&gt;]</span>
 </pre></div>
 </div>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span><span class="o">.</span><span class="n">logentries_resolved</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="vm">__dict__</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span><span class="o">.</span><span class="n">logentries_resolved</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="vm">__dict__</span>
 <span class="go">{&#39;_critical_errors&#39;: [],</span>
 <span class="go">    &#39;_entities&#39;: [&#39;q002.0&#39;, &#39;q003.0&#39;],</span>
 <span class="go">    &#39;_entities_unresolved&#39;: [&#39;q004.0&#39;],</span>
@@ -264,10 +278,10 @@ asset or sequence worked on in the Tripletex task’s comment field.</p>
 </pre></div>
 </div>
 <p>Those csv rows that are resolved, and whose step is included in the
-<code class="docutils literal"><span class="pre">step</span></code> argument, are added to <code class="docutils literal"><span class="pre">TruckerTexas.logentries_resolved</span></code>.
-Each of these are instances of <code class="docutils literal"><span class="pre">TripleRow</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">step</span></code> argument, are added to <code class="docutils literal notranslate"><span class="pre">TruckerTexas.logentries_resolved</span></code>.
+Each of these are instances of <code class="docutils literal notranslate"><span class="pre">TripleRow</span></code>.</p>
 <p>Most of the parsing and resolving - to connect the csv data to the relevant Qshot tasks,
-is done by <code class="docutils literal"><span class="pre">TripleRow</span></code>.</p>
+is done by <code class="docutils literal notranslate"><span class="pre">TripleRow</span></code>.</p>
 <div class="section" id="parse-comment">
 <h3><a class="toc-backref" href="#id3">parse_comment()</a><a class="headerlink" href="#parse-comment" title="Permalink to this headline">¶</a></h3>
 <blockquote>
@@ -285,7 +299,7 @@ For example ‘seq1,seq2’ - or ‘seq1:1, seq2:3’ - and so on</li>
 <p>Blarggghh</p>
 </div>
 <div class="section" id="set-hours">
-<h3><a class="toc-backref" href="#id5"><code class="docutils literal"><span class="pre">set_hours()</span></code></a><a class="headerlink" href="#set-hours" title="Permalink to this headline">¶</a></h3>
+<h3><a class="toc-backref" href="#id5"><code class="docutils literal notranslate"><span class="pre">set_hours()</span></code></a><a class="headerlink" href="#set-hours" title="Permalink to this headline">¶</a></h3>
 <p>For entities that have no hours entered in the coment, decide average
 by first subtracting hours entered on any other entities in comment,
 then divide the remaining task hours by number of entities without
@@ -299,14 +313,14 @@ and is added to the user record in Qshot as well.</p>
 </div>
 <div class="section" id="taskwithtimelog">
 <h2><a class="toc-backref" href="#id7">TaskWithTimeLog</a><a class="headerlink" href="#taskwithtimelog" title="Permalink to this headline">¶</a></h2>
-<p>For each <code class="docutils literal"><span class="pre">TripleRow</span></code>, we create <em>any number of</em> <code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code>
-instances. Each <code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code> represents one Qshot task. Again, each
-<code class="docutils literal"><span class="pre">TripleRow</span></code> may contain multiple entities, so if a <code class="docutils literal"><span class="pre">TripleRow</span></code>
+<p>For each <code class="docutils literal notranslate"><span class="pre">TripleRow</span></code>, we create <em>any number of</em> <code class="docutils literal notranslate"><span class="pre">TaskWithTimeLog</span></code>
+instances. Each <code class="docutils literal notranslate"><span class="pre">TaskWithTimeLog</span></code> represents one Qshot task. Again, each
+<code class="docutils literal notranslate"><span class="pre">TripleRow</span></code> may contain multiple entities, so if a <code class="docutils literal notranslate"><span class="pre">TripleRow</span></code>
 for the step <em>model</em> refers to three assets, we create three separate
-<code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code> instances.</p>
+<code class="docutils literal notranslate"><span class="pre">TaskWithTimeLog</span></code> instances.</p>
 <p>Since the artists usually work on one task for several days, there will be
-multiple <code class="docutils literal"><span class="pre">TaskWithTimeLog</span></code> instances per task - one for each day.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;_critical_errors&#39;</span><span class="p">:</span> <span class="p">[],</span>
+multiple <code class="docutils literal notranslate"><span class="pre">TaskWithTimeLog</span></code> instances per task - one for each day.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;_critical_errors&#39;</span><span class="p">:</span> <span class="p">[],</span>
  <span class="s1">&#39;_curent_value_remaining&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
  <span class="s1">&#39;_curent_value_worked&#39;</span><span class="p">:</span> <span class="mf">1.13</span><span class="p">,</span>
  <span class="s1">&#39;_timelog_entry&#39;</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">TripleRow</span><span class="p">(</span><span class="n">bunny_model</span> <span class="o">-</span> <span class="n">Steven</span><span class="p">,</span> <span class="mi">2016</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">07</span><span class="p">)</span> <span class="n">at</span> <span class="mh">0x6039870</span><span class="o">&gt;</span><span class="p">,</span>
@@ -321,17 +335,17 @@ multiple <code class="docutils literal"><span class="pre">TaskWithTimeLog</span>
  <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="s1">&#39;look&#39;</span><span class="p">}</span>
 </pre></div>
 </div>
-<p>Instances of this class are created by <code class="docutils literal"><span class="pre">TruckerTexas.read()</span></code>. This is
-done to each member of <code class="docutils literal"><span class="pre">TruckerTexas.logentries_resolved</span></code></p>
+<p>Instances of this class are created by <code class="docutils literal notranslate"><span class="pre">TruckerTexas.read()</span></code>. This is
+done to each member of <code class="docutils literal notranslate"><span class="pre">TruckerTexas.logentries_resolved</span></code></p>
 <p><strong>Todo: this is probably what we’ll use for Sql records.</strong></p>
 </div>
 <div class="section" id="sum-hours">
 <h2><a class="toc-backref" href="#id8">Sum hours</a><a class="headerlink" href="#sum-hours" title="Permalink to this headline">¶</a></h2>
 <p>The last step when reading the TripperFlex csv is to sum up the complete number of hours worked on each
-task. This is set on <code class="docutils literal"><span class="pre">TruckerTexas.tasks</span></code>, where each entry contains
+task. This is set on <code class="docutils literal notranslate"><span class="pre">TruckerTexas.tasks</span></code>, where each entry contains
 the data that will be saved to one task in Qshot. It looks more or less
 like this:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="s1">&#39;q003.0_anim&#39;</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="s1">&#39;q003.0_anim&#39;</span><span class="p">,</span>
     <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="mi">65261</span><span class="n">L</span><span class="p">,</span>
     <span class="s1">&#39;link_type&#39;</span><span class="p">:</span> <span class="s1">&#39;Sequence&#39;</span><span class="p">,</span>
     <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="s1">&#39;anim&#39;</span><span class="p">,</span>
@@ -380,6 +394,15 @@ point in the future</li>
           </div>
           <footer>
   
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="../toc_modules.html" class="btn btn-neutral float-right" title="Qshot Modules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="submit_arnold.html" class="btn btn-neutral" title="Submitting Renders" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
 
   <hr/>
 
@@ -407,7 +430,7 @@ point in the future</li>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.sql &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>qshot.sql &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,9 +35,8 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../../index.html"/>
-        <link rel="up" title="API and cock" href="../../toc_api.html"/>
-        <link rel="next" title="Stuff" href="../../toc_misc.html"/>
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot Modules" href="../../toc_modules.html"/>
         <link rel="prev" title="qshot.core" href="../../packages/qshot.core.html"/> 
 
   
@@ -67,7 +66,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -92,10 +91,15 @@
             
             
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_tuts.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../toc_api.html">Api</a></li>
 </ul>
 <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="../../toc_api.html">API and cock</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../toc_modules.html">Qshot Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../../packages/api-main.html">Api Main</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../packages/api-entities.html">API Entity Types</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../packages/api-util.html">API Util</a></li>
@@ -114,9 +118,6 @@
 </li>
 </ul>
 </li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../toc_misc.html">Stuff</a></li>
 </ul>
 
             
@@ -161,7 +162,7 @@
     
       <li><a href="../../index.html">Docs</a> &raquo;</li>
         
-          <li><a href="../../toc_api.html">API and cock</a> &raquo;</li>
+          <li><a href="../../toc_modules.html">Qshot Modules</a> &raquo;</li>
         
       <li>qshot.sql</li>
     
@@ -184,6 +185,32 @@
             
   <div class="section" id="module-qshot.sql.__init__">
 <span id="qshot-sql"></span><h1>qshot.sql<a class="headerlink" href="#module-qshot.sql.__init__" title="Permalink to this headline">¶</a></h1>
+<dl class="data">
+<dt id="qshot.sql.__init__.CHECK_CONNECTION_BEFORE_QUERY">
+<code class="descclassname">qshot.sql.__init__.</code><code class="descname">CHECK_CONNECTION_BEFORE_QUERY</code><em class="property"> = False</em><a class="headerlink" href="#qshot.sql.__init__.CHECK_CONNECTION_BEFORE_QUERY" title="Permalink to this definition">¶</a></dt>
+<dd><p>Hack to test for broken SQL connections before executing a query. Usually
+this happens because the Qvisten VPN connection is very unstable, so we
+don’t do it for users at the Oslo studio.</p>
+</dd></dl>
+
+<dl class="data">
+<dt id="qshot.sql.__init__.CONNECTION_POOLING">
+<code class="descclassname">qshot.sql.__init__.</code><code class="descname">CONNECTION_POOLING</code><em class="property"> = True</em><a class="headerlink" href="#qshot.sql.__init__.CONNECTION_POOLING" title="Permalink to this definition">¶</a></dt>
+<dd><p>Impose a limit on the number of open connections</p>
+</dd></dl>
+
+<dl class="data">
+<dt id="qshot.sql.__init__.EXCEPTION_CALLBACK">
+<code class="descclassname">qshot.sql.__init__.</code><code class="descname">EXCEPTION_CALLBACK</code><em class="property"> = None</em><a class="headerlink" href="#qshot.sql.__init__.EXCEPTION_CALLBACK" title="Permalink to this definition">¶</a></dt>
+<dd><p>Very hacky way of showing sessions errors in Qshot gui</p>
+</dd></dl>
+
+<dl class="data">
+<dt id="qshot.sql.__init__.TABLES_JOIN">
+<code class="descclassname">qshot.sql.__init__.</code><code class="descname">TABLES_JOIN</code><em class="property"> = {}</em><a class="headerlink" href="#qshot.sql.__init__.TABLES_JOIN" title="Permalink to this definition">¶</a></dt>
+<dd><p>Filled by qshot.sql.helpers.setup_many_to_many()</p>
+</dd></dl>
+
 <p><strong>Modules:</strong></p>
 <div class="toctree-wrapper compound">
 </div>
@@ -192,10 +219,18 @@
 </div>
 <div class="section" id="module-qshot.sql.base">
 <span id="base"></span><h2>base<a class="headerlink" href="#module-qshot.sql.base" title="Permalink to this headline">¶</a></h2>
+<dl class="exception">
+<dt id="qshot.sql.base.RequiredFieldMissing">
+<em class="property">exception </em><code class="descclassname">qshot.sql.base.</code><code class="descname">RequiredFieldMissing</code><a class="headerlink" href="#qshot.sql.base.RequiredFieldMissing" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">exceptions.Exception</span></code></p>
+<p>Raised when attempting to commit a record with required values not set
+(usually <code class="docutils literal notranslate"><span class="pre">project</span></code> and <code class="docutils literal notranslate"><span class="pre">code</span></code>).</p>
+</dd></dl>
+
 <dl class="class">
 <dt id="qshot.sql.base.Base">
 <em class="property">class </em><code class="descclassname">qshot.sql.base.</code><code class="descname">Base</code><span class="sig-paren">(</span><em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="attribute">
 <dt id="qshot.sql.base.Base.EXCEPTION_CALLBACK">
 <code class="descname">EXCEPTION_CALLBACK</code><em class="property"> = None</em><a class="headerlink" href="#qshot.sql.base.Base.EXCEPTION_CALLBACK" title="Permalink to this definition">¶</a></dt>
@@ -204,7 +239,7 @@
 <dl class="method">
 <dt id="qshot.sql.base.Base.add_to_session">
 <code class="descname">add_to_session</code><span class="sig-paren">(</span><em>commit=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base.add_to_session" title="Permalink to this definition">¶</a></dt>
-<dd><p>Equivalent to doing <code class="docutils literal"><span class="pre">self.session.add(self)</span></code></p>
+<dd><p>Equivalent to doing <code class="docutils literal notranslate"><span class="pre">self.session.add(self)</span></code></p>
 </dd></dl>
 
 <dl class="attribute">
@@ -214,9 +249,9 @@
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.columns">
-<em class="property">classmethod </em><code class="descname">columns</code><span class="sig-paren">(</span><em>class_</em>, <em>relationships=True</em>, <em>columns=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base.columns" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><code class="descname">columns</code><span class="sig-paren">(</span><em>relationships=True</em>, <em>columns=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base.columns" title="Permalink to this definition">¶</a></dt>
 <dd><p>Return dict of column names and ColumnProperty instances.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">column</span> <span class="o">=</span> <span class="n">Asset</span><span class="o">.</span><span class="n">columns</span><span class="p">()[</span><span class="s1">&#39;code&#39;</span><span class="p">]</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">column</span> <span class="o">=</span> <span class="n">Asset</span><span class="o">.</span><span class="n">columns</span><span class="p">()[</span><span class="s1">&#39;code&#39;</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">column</span>
 <span class="go">&lt;sqlalchemy.orm.properties.ColumnProperty object at 0x030D8770&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">column</span><span class="o">.</span><span class="n">columns</span>
@@ -227,8 +262,8 @@
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.commit">
-<em class="property">classmethod </em><code class="descname">commit</code><span class="sig-paren">(</span><em>auto_reconnect=True</em>, <em>quiet=False</em>, <em>catch_errors=False</em>, <em>events=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base.commit" title="Permalink to this definition">¶</a></dt>
-<dd><p>Shortcut to <code class="docutils literal"><span class="pre">session.commit</span></code> - with some basic error handling that
+<em class="property">classmethod </em><code class="descname">commit</code><span class="sig-paren">(</span><em>auto_reconnect=True</em>, <em>quiet=False</em>, <em>catch_errors=True</em>, <em>events=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base.commit" title="Permalink to this definition">¶</a></dt>
+<dd><p>Shortcut to <code class="docutils literal notranslate"><span class="pre">session.commit</span></code> - with some basic error handling that
 will create a new session if the commit fails. This is pretty important
 when running in a web app or desktop gui, since nothing will work as long
 as we have a dirty session.</p>
@@ -285,7 +320,7 @@ This should be safe for pickling and deepcopy.</p>
 <dt id="qshot.sql.base.Base.find_columns">
 <em class="property">classmethod </em><code class="descname">find_columns</code><span class="sig-paren">(</span><em>fields</em>, <em>filters</em>, <em>order_by=None</em>, <em>return_query=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.Base.find_columns" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns a list of dicts with column names/values from records matching filters.:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
 <span class="gp">... </span>               <span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
 <span class="go">[u&#39;08_a-team&#39;, u&#39;09_tree_trunk&#39;]</span>
@@ -392,7 +427,7 @@ This should be safe for pickling and deepcopy.</p>
 <dl class="class">
 <dt id="qshot.sql.base.EntityBase">
 <em class="property">class </em><code class="descclassname">qshot.sql.base.</code><code class="descname">EntityBase</code><span class="sig-paren">(</span><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.EntityBase" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.Base" title="qshot.sql.base.Base"><code class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.Base</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.Base" title="qshot.sql.base.Base"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.sql.base.Base</span></code></a></p>
 <dl class="method">
 <dt id="qshot.sql.base.EntityBase.init_on_load">
 <code class="descname">init_on_load</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.base.EntityBase.init_on_load" title="Permalink to this definition">¶</a></dt>
@@ -408,19 +443,19 @@ This should be safe for pickling and deepcopy.</p>
 <dl class="class">
 <dt id="qshot.sql.base.ProjectLink_mixin">
 <em class="property">class </em><code class="descclassname">qshot.sql.base.</code><code class="descname">ProjectLink_mixin</code><a class="headerlink" href="#qshot.sql.base.ProjectLink_mixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>All SqlAlchemy entity classes that are linked to projects inherit this class.</p>
-<p>Adds a <code class="docutils literal"><span class="pre">project_key</span></code> <code class="docutils literal"><span class="pre">sq.ForeignKey</span></code> column to the entity in question, and a
-<code class="docutils literal"><span class="pre">project</span></code> property that allows us to access the related project.</p>
-<p>A corresponding <code class="docutils literal"><span class="pre">sq.backref</span></code> field is created on the Project class. For
-example, <code class="docutils literal"><span class="pre">Shot</span></code> will have an attribute named <code class="docutils literal"><span class="pre">project</span></code>, and the Project
-class will get a corresponding <code class="docutils literal"><span class="pre">shots</span></code> attribute.</p>
-<p>Note that neither the <code class="docutils literal"><span class="pre">project</span></code> attribute or the <code class="docutils literal"><span class="pre">sq.backref</span></code> <code class="docutils literal"><span class="pre">shots</span></code>
+<p>Adds a <code class="docutils literal notranslate"><span class="pre">project_key</span></code> <code class="docutils literal notranslate"><span class="pre">sq.ForeignKey</span></code> column to the entity in question, and a
+<code class="docutils literal notranslate"><span class="pre">project</span></code> property that allows us to access the related project.</p>
+<p>A corresponding <code class="docutils literal notranslate"><span class="pre">sq.backref</span></code> field is created on the Project class. For
+example, <code class="docutils literal notranslate"><span class="pre">Shot</span></code> will have an attribute named <code class="docutils literal notranslate"><span class="pre">project</span></code>, and the Project
+class will get a corresponding <code class="docutils literal notranslate"><span class="pre">shots</span></code> attribute.</p>
+<p>Note that neither the <code class="docutils literal notranslate"><span class="pre">project</span></code> attribute or the <code class="docutils literal notranslate"><span class="pre">sq.backref</span></code> <code class="docutils literal notranslate"><span class="pre">shots</span></code>
 (or similar) exist in the database. They are created magically by SqlAlchemy.</p>
-<p>Additionally, each entity type will have a <code class="docutils literal"><span class="pre">projectname</span></code> attribute, which
+<p>Additionally, each entity type will have a <code class="docutils literal notranslate"><span class="pre">projectname</span></code> attribute, which
 is set automatically when an entity is linked to a project. This is mainly
 to help with doing raw SQL queries without having to do joins. Note that if
-the project itself is renamed, the <code class="docutils literal"><span class="pre">projectname</span></code> values must be updated manually.</p>
+the project itself is renamed, the <code class="docutils literal notranslate"><span class="pre">projectname</span></code> values must be updated manually.</p>
 <dl class="attribute">
 <dt id="qshot.sql.base.ProjectLink_mixin.project">
 <code class="descname">project</code><a class="headerlink" href="#qshot.sql.base.ProjectLink_mixin.project" title="Permalink to this definition">¶</a></dt>
@@ -438,30 +473,22 @@ the project itself is renamed, the <code class="docutils literal"><span class="p
 
 </dd></dl>
 
-<dl class="exception">
-<dt id="qshot.sql.base.RequiredFieldMissing">
-<em class="property">exception </em><code class="descclassname">qshot.sql.base.</code><code class="descname">RequiredFieldMissing</code><a class="headerlink" href="#qshot.sql.base.RequiredFieldMissing" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">exceptions.Exception</span></code></p>
-<p>Raised when attempting to commit a record with required values not set
-(usually <code class="docutils literal"><span class="pre">project</span></code> and <code class="docutils literal"><span class="pre">code</span></code>).</p>
-</dd></dl>
-
 <dl class="class">
 <dt id="qshot.sql.base.SequenceLink_mixin">
 <em class="property">class </em><code class="descclassname">qshot.sql.base.</code><code class="descname">SequenceLink_mixin</code><a class="headerlink" href="#qshot.sql.base.SequenceLink_mixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>All SqlAlchemy entity classes that are linked to sequences (Shot, Version, Take) inherit this class.</p>
-<p>Adds a <code class="docutils literal"><span class="pre">sequence_key</span></code> sq.ForeignKey column to the entity in question, and a
-<code class="docutils literal"><span class="pre">sequence</span></code> property that allows us to access the related sequence.</p>
+<p>Adds a <code class="docutils literal notranslate"><span class="pre">sequence_key</span></code> sq.ForeignKey column to the entity in question, and a
+<code class="docutils literal notranslate"><span class="pre">sequence</span></code> property that allows us to access the related sequence.</p>
 <p>A corresponding sq.backref field is created on the Sequence class. For example,
-Shot will have an attribute named <code class="docutils literal"><span class="pre">sequence</span></code>, and the Sequence class
-will get a corresponding <code class="docutils literal"><span class="pre">shots</span></code> attribute.</p>
-<p>Note that neither the <code class="docutils literal"><span class="pre">sequence</span></code> attribute or the <code class="docutils literal"><span class="pre">sq.backref</span></code> <code class="docutils literal"><span class="pre">shots</span></code>
+Shot will have an attribute named <code class="docutils literal notranslate"><span class="pre">sequence</span></code>, and the Sequence class
+will get a corresponding <code class="docutils literal notranslate"><span class="pre">shots</span></code> attribute.</p>
+<p>Note that neither the <code class="docutils literal notranslate"><span class="pre">sequence</span></code> attribute or the <code class="docutils literal notranslate"><span class="pre">sq.backref</span></code> <code class="docutils literal notranslate"><span class="pre">shots</span></code>
 (or similar) exist in the database. They are created magically by SqlAlchemy.</p>
-<p>Additionally, each entity type will have a <code class="docutils literal"><span class="pre">seqname</span></code> attribute, which
+<p>Additionally, each entity type will have a <code class="docutils literal notranslate"><span class="pre">seqname</span></code> attribute, which
 is set automatically when an entity is linked to a sequence. This is mainly
 to help with doing raw SQL queries without having to do joins. Note that if
-the sequence itself is renamed, the <code class="docutils literal"><span class="pre">seqname</span></code> values must be updated manually.</p>
+the sequence itself is renamed, the <code class="docutils literal notranslate"><span class="pre">seqname</span></code> values must be updated manually.</p>
 <dl class="attribute">
 <dt id="qshot.sql.base.SequenceLink_mixin.seqname">
 <code class="descname">seqname</code><em class="property"> = Column(None, Unicode(length=64), table=None)</em><a class="headerlink" href="#qshot.sql.base.SequenceLink_mixin.seqname" title="Permalink to this definition">¶</a></dt>
@@ -482,7 +509,7 @@ the sequence itself is renamed, the <code class="docutils literal"><span class="
 <dl class="class">
 <dt id="qshot.sql.base.ShotLink_mixin">
 <em class="property">class </em><code class="descclassname">qshot.sql.base.</code><code class="descname">ShotLink_mixin</code><a class="headerlink" href="#qshot.sql.base.ShotLink_mixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Mixin for entitities that have a <em>single</em> shot parent, such as versions</p>
 <dl class="attribute">
 <dt id="qshot.sql.base.ShotLink_mixin.shot">
@@ -501,6 +528,13 @@ the sequence itself is renamed, the <code class="docutils literal"><span class="
 
 </dd></dl>
 
+<dl class="class">
+<dt id="qshot.sql.base.Thumbnail_mixin">
+<em class="property">class </em><code class="descclassname">qshot.sql.base.</code><code class="descname">Thumbnail_mixin</code><a class="headerlink" href="#qshot.sql.base.Thumbnail_mixin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Mixin for entitities that have thumbnails, dealing with various Json issues</p>
+</dd></dl>
+
 </div>
 <div class="section" id="create">
 <h2>create<a class="headerlink" href="#create" title="Permalink to this headline">¶</a></h2>
@@ -512,50 +546,46 @@ the sequence itself is renamed, the <code class="docutils literal"><span class="
 <p>The following events are used:</p>
 <blockquote>
 <div><ul class="simple">
-<li><code class="docutils literal"><span class="pre">after_commit</span></code> and <code class="docutils literal"><span class="pre">before_flush</span></code> - installed by <code class="docutils literal"><span class="pre">session.init()</span></code></li>
-<li><code class="docutils literal"><span class="pre">before_insert</span></code> and <code class="docutils literal"><span class="pre">before_update</span></code> - installed at the end of this module.</li>
-<li><code class="docutils literal"><span class="pre">set</span></code> - installed at the end of <code class="docutils literal"><span class="pre">model</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">after_commit</span></code> and <code class="docutils literal notranslate"><span class="pre">before_flush</span></code> - installed by <code class="docutils literal notranslate"><span class="pre">session.init()</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">before_insert</span></code> and <code class="docutils literal notranslate"><span class="pre">before_update</span></code> - installed at the end of this module.</li>
+<li><code class="docutils literal notranslate"><span class="pre">set</span></code> - installed at the end of <code class="docutils literal notranslate"><span class="pre">model</span></code></li>
 </ul>
-<p><code class="docutils literal"><span class="pre">before_flush</span></code> is curently not in use.</p>
-<p>Additionally, <code class="docutils literal"><span class="pre">ChildrenAttributeExtension</span></code> is added by <code class="docutils literal"><span class="pre">qshot.sql.helpers.setup_one_to_many()</span></code>,
-and <code class="docutils literal"><span class="pre">AttributeExtension_ManyToMany</span></code> is SUPPOSED to be added by  by <code class="docutils literal"><span class="pre">qshot.sql.helpers.setup_many_to_many</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">before_flush</span></code> is curently not in use.</p>
+<p>Additionally, <code class="docutils literal notranslate"><span class="pre">ChildrenAttributeExtension</span></code> is added by <code class="docutils literal notranslate"><span class="pre">qshot.sql.helpers.setup_one_to_many()</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">AttributeExtension_ManyToMany</span></code> is SUPPOSED to be added by  by <code class="docutils literal notranslate"><span class="pre">qshot.sql.helpers.setup_many_to_many</span></code>.</p>
 </div></blockquote>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
-<p>TODO:</p>
-<blockquote class="last">
-<div><ul class="simple">
-<li>Only save project_id</li>
-<li>Save project_id for tasks</li>
-<li>New/old value: str value not in quotes</li>
-<li>Screw old/new value fields - we need datatypes</li>
-<li>Use pickle for meta (faster than eval, less searchable)</li>
+<ul class="last simple">
+<li>TODO: Only save project_id</li>
+<li>TODO: Save project_id for tasks</li>
+<li>TODO: New/old value: str value not in quotes</li>
+<li>TODO: Screw old/new value fields - we need datatypes</li>
+<li>TODO: Use pickle for meta (faster than eval, less searchable)</li>
 </ul>
-</div></blockquote>
 </div>
 <p>Maybe use formatted string for text: less space; allows html formatting.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span>``joju changed &#39;project_id&#39; on Task &#39;unittest_8504_seq01_s000_light&#39; from None to 8``
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>``joju changed &#39;project_id&#39; on Task &#39;unittest_8504_seq01_s000_light&#39; from None to 8``
 {username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
 </pre></div>
 </div>
-<ul class="simple">
-<li>Actually, then we don’t need description at all</li>
-<li>Nah, less work to search, and readable directly in database.</li>
-<li>Deal with it later when we have a million database records.</li>
-<li>Edit 2015-01-12: Now we have almost 4 million records. Still haven’t dealt with it</li>
-<li>Edit 2016-11-30: 8 million</li>
-</ul>
+<p># Actually, then we don’t need description at all
+# Nah, less work to search, and readable directly in database.
+# Deal with it later when we have a million database records.
+# Edit 2015-01-12: Now we have almost 4 million records. Still haven’t dealt with it
+# Edit 2016-11-30: 8 million
+# Edit 2016-11-30: 8 million</p>
 <dl class="class">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany">
 <em class="property">class </em><code class="descclassname">qshot.sql.events.</code><code class="descname">AttributeExtension_ManyToMany</code><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">sqlalchemy.orm.deprecated_interfaces.AttributeExtension</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">sqlalchemy.orm.deprecated_interfaces.AttributeExtension</span></code></p>
 <div class="admonition warning">
 <p class="first admonition-title">Warning</p>
-<p><code class="xref py py-class docutils literal"><span class="pre">AttributeExtension</span></code> is deprecated.   Please
-refer to <code class="xref py py-func docutils literal"><span class="pre">event.listen()</span></code> as well as
-<code class="xref py py-class docutils literal"><span class="pre">AttributeEvents</span></code>.</p>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeExtension</span></code> is deprecated.   Please
+refer to <code class="xref py py-func docutils literal notranslate"><span class="pre">event.listen()</span></code> as well as
+<code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeEvents</span></code>.</p>
 <blockquote class="last">
-<div>Created by <code class="docutils literal"><span class="pre">qshot.sql.helpers.setup_one_to_many</span></code>.</div></blockquote>
+<div>Created by <code class="docutils literal notranslate"><span class="pre">qshot.sql.helpers.setup_one_to_many</span></code>.</div></blockquote>
 </div>
 <dl class="attribute">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.active_history">
@@ -565,7 +595,10 @@ refer to <code class="xref py py-func docutils literal"><span class="pre">event.
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.append">
 <code class="descname">append</code><span class="sig-paren">(</span><em>state</em>, <em>child</em>, <em>initiator</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.append" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Receive a collection append event.</p>
+<p>The returned value will be used as the actual value to be
+appended.</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.make_event">
@@ -575,26 +608,31 @@ refer to <code class="xref py py-func docutils literal"><span class="pre">event.
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.remove">
 <code class="descname">remove</code><span class="sig-paren">(</span><em>state</em>, <em>child</em>, <em>initiator</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.remove" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Receive a remove event.</p>
+<p>No return value is defined.</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.set">
 <code class="descname">set</code><span class="sig-paren">(</span><em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.set" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Receive a set event.</p>
+<p>The returned value will be used as the actual value to be
+set.</p>
+</dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.sql.events.ChildrenAttributeExtension">
 <em class="property">class </em><code class="descclassname">qshot.sql.events.</code><code class="descname">ChildrenAttributeExtension</code><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal"><span class="pre">sqlalchemy.orm.deprecated_interfaces.AttributeExtension</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">sqlalchemy.orm.deprecated_interfaces.AttributeExtension</span></code></p>
 <div class="admonition warning">
 <p class="first admonition-title">Warning</p>
-<p><code class="xref py py-class docutils literal"><span class="pre">AttributeExtension</span></code> is deprecated.   Please
-refer to <code class="xref py py-func docutils literal"><span class="pre">event.listen()</span></code> as well as
-<code class="xref py py-class docutils literal"><span class="pre">AttributeEvents</span></code>.</p>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeExtension</span></code> is deprecated.   Please
+refer to <code class="xref py py-func docutils literal notranslate"><span class="pre">event.listen()</span></code> as well as
+<code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeEvents</span></code>.</p>
 <blockquote class="last">
-<div>Created by <code class="docutils literal"><span class="pre">qshot.sql.helpers.setup_one_to_many</span></code>.</div></blockquote>
+<div>Created by <code class="docutils literal notranslate"><span class="pre">qshot.sql.helpers.setup_one_to_many</span></code>.</div></blockquote>
 </div>
 <dl class="attribute">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.active_history">
@@ -604,7 +642,10 @@ refer to <code class="xref py py-func docutils literal"><span class="pre">event.
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.append">
 <code class="descname">append</code><span class="sig-paren">(</span><em>state</em>, <em>child</em>, <em>initiator</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.append" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Receive a collection append event.</p>
+<p>The returned value will be used as the actual value to be
+appended.</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.make_event">
@@ -614,12 +655,17 @@ refer to <code class="xref py py-func docutils literal"><span class="pre">event.
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.remove">
 <code class="descname">remove</code><span class="sig-paren">(</span><em>state</em>, <em>child</em>, <em>initiator</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.remove" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Receive a remove event.</p>
+<p>No return value is defined.</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.set">
 <code class="descname">set</code><span class="sig-paren">(</span><em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.set" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Receive a set event.</p>
+<p>The returned value will be used as the actual value to be
+set.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -643,11 +689,11 @@ until the new record has been committed. We then commit the EventLog entries.</p
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>session</strong> – The target <code class="xref py py-class docutils literal"><span class="pre">Session</span></code>.</li>
-<li><strong>flush_context</strong> – Internal <code class="xref py py-class docutils literal"><span class="pre">UOWTransaction</span></code> object
+<li><strong>session</strong> – The target <code class="xref py py-class docutils literal notranslate"><span class="pre">Session</span></code>.</li>
+<li><strong>flush_context</strong> – Internal <code class="xref py py-class docutils literal notranslate"><span class="pre">UOWTransaction</span></code> object
 which handles the details of the flush.</li>
-<li><strong>instances</strong> – Usually <code class="docutils literal"><span class="pre">None</span></code>, this is the collection of
-objects which can be passed to the <code class="xref py py-meth docutils literal"><span class="pre">Session.flush()</span></code> method
+<li><strong>instances</strong> – Usually <code class="docutils literal notranslate"><span class="pre">None</span></code>, this is the collection of
+objects which can be passed to the <code class="xref py py-meth docutils literal notranslate"><span class="pre">Session.flush()</span></code> method
 (note this usage is deprecated).</li>
 </ul>
 </td>
@@ -662,13 +708,13 @@ objects which can be passed to the <code class="xref py py-meth docutils literal
 <code class="descclassname">qshot.sql.events.</code><code class="descname">before_insert</code><span class="sig-paren">(</span><em>mapper</em>, <em>connection</em>, <em>target</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.events.before_insert" title="Permalink to this definition">¶</a></dt>
 <dd><p>Receive an object instance before an INSERT statement is emitted
 corresponding to that instance.</p>
-<p><code class="docutils literal"><span class="pre">before_insert</span></code> is called when committing a newly created record is
+<p><code class="docutils literal notranslate"><span class="pre">before_insert</span></code> is called when committing a newly created record is
 called, but <em>before</em> the database commit happens. The id on the target will
 not have been set yet. All validators have already been called.</p>
-<p>If <code class="docutils literal"><span class="pre">code</span></code> is not set on the target, <code class="docutils literal"><span class="pre">RequiredFieldMissing</span></code> is raised.</p>
-<p>If <code class="docutils literal"><span class="pre">project_id</span></code> is not set on the target, and a project is required,
-<code class="docutils literal"><span class="pre">RequiredFieldMissing</span></code> is raised.</p>
-<p>If all checks pass - and <code class="docutils literal"><span class="pre">NO_EVENTS2</span></code> is <code class="docutils literal"><span class="pre">False</span></code> - an <code class="docutils literal"><span class="pre">EventLog</span></code>
+<p>If <code class="docutils literal notranslate"><span class="pre">code</span></code> is not set on the target, <code class="docutils literal notranslate"><span class="pre">RequiredFieldMissing</span></code> is raised.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">project_id</span></code> is not set on the target, and a project is required,
+<code class="docutils literal notranslate"><span class="pre">RequiredFieldMissing</span></code> is raised.</p>
+<p>If all checks pass - and <code class="docutils literal notranslate"><span class="pre">NO_EVENTS2</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> - an <code class="docutils literal notranslate"><span class="pre">EventLog</span></code>
 entry is created.</p>
 <p><a class="reference external" href="http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert">http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert</a></p>
 </dd></dl>
@@ -680,7 +726,7 @@ entry is created.</p>
 corresponding to that instance.</p>
 <div class="admonition warning">
 <p class="first admonition-title">Warning</p>
-<p class="last">We may want to use <code class="docutils literal"><span class="pre">before_flush</span></code> instead of this event, read the SqlAlchemy docs</p>
+<p class="last">We may want to use <code class="docutils literal notranslate"><span class="pre">before_flush</span></code> instead of this event, read the SqlAlchemy docs</p>
 </div>
 <p><a class="reference external" href="http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update">http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update</a></p>
 </dd></dl>
@@ -707,8 +753,8 @@ corresponding to that instance.</p>
 <li><strong>target</strong> (<em>table object</em>) – The object instance receiving the event.</li>
 <li><strong>new_value</strong> (<em>mixed</em>) – The value being set.</li>
 <li><strong>old_value</strong> (<em>mixed</em>) – The previous value being replaced.</li>
-<li><strong>initiator</strong> (<em>object</em>) – An instance of <code class="xref py py-class docutils literal"><span class="pre">sqlalchemy.orm.attributes.Event</span></code>.
-In the current implementation, we only use <code class="docutils literal"><span class="pre">initiator.key</span></code>, which
+<li><strong>initiator</strong> (<em>object</em>) – An instance of <code class="xref py py-class docutils literal notranslate"><span class="pre">sqlalchemy.orm.attributes.Event</span></code>.
+In the current implementation, we only use <code class="docutils literal notranslate"><span class="pre">initiator.key</span></code>, which
 represents the column name.</li>
 </ul>
 </td>
@@ -719,11 +765,11 @@ represents the column name.</li>
 <p>shot = Shot(‘test’)
 shot.add_to_session()
 shot.commit()</p>
-<p># In the above example, the following values will be passed to <code class="docutils literal"><span class="pre">set</span></code>
-* <strong>target</strong> = <code class="docutils literal"><span class="pre">Shot(code='None',</span> <span class="pre">id=None</span></code>
+<p># In the above example, the following values will be passed to <code class="docutils literal notranslate"><span class="pre">set</span></code>
+* <strong>target</strong> = <code class="docutils literal notranslate"><span class="pre">Shot(code='None',</span> <span class="pre">id=None</span></code>
 * <strong>new_value</strong> = <em>‘test’</em>
-* <strong>old_value</strong> = <code class="docutils literal"><span class="pre">None</span></code>
-* <strong>initiator</strong> - <code class="docutils literal"><span class="pre">initiator.key</span></code> = <em>‘code’</em></p>
+* <strong>old_value</strong> = <code class="docutils literal notranslate"><span class="pre">None</span></code>
+* <strong>initiator</strong> - <code class="docutils literal notranslate"><span class="pre">initiator.key</span></code> = <em>‘code’</em></p>
 <p><a class="reference external" href="http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set">http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set</a></p>
 </dd></dl>
 
@@ -751,7 +797,7 @@ shot.commit()</p>
 <dd><p><a class="reference external" href="http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query">http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query</a></p>
 <p>Prints a nicely formatted query, with values inserted into the query statement.</p>
 <p>This function is quite slow, so don’t use it in production code!</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">query</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span> <span class="n">query</span>
 <span class="go">SELECT &quot;Project&quot;.id AS &quot;Project_id&quot;, &quot;Project&quot;.code AS &quot;Project_code&quot;,  (...)</span>
@@ -772,7 +818,7 @@ shot.commit()</p>
 <dl class="function">
 <dt id="qshot.sql.helpers.print_query">
 <code class="descclassname">qshot.sql.helpers.</code><code class="descname">print_query</code><span class="sig-paren">(</span><em>statement</em>, <em>bind=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.helpers.print_query" title="Permalink to this definition">¶</a></dt>
-<dd><p>Prints the result of <code class="docutils literal"><span class="pre">format_query()</span></code></p>
+<dd><p>Prints the result of <code class="docutils literal notranslate"><span class="pre">format_query()</span></code></p>
 </dd></dl>
 
 <dl class="function">
@@ -780,11 +826,11 @@ shot.commit()</p>
 <code class="descclassname">qshot.sql.helpers.</code><code class="descname">setup_one_to_many</code><span class="sig-paren">(</span><em>One</em>, <em>Many</em>, <em>print_=False</em>, <em>backref=''</em>, <em>one_attr=''</em>, <em>many_attr=''</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.helpers.setup_one_to_many" title="Permalink to this definition">¶</a></dt>
 <dd><p>Set up a one to many relationship.</p>
 <p>For example:</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">setup_one_to_many</span><span class="p">(</span><span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">setup_one_to_many</span><span class="p">(</span><span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>is equivalent to</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">sequence_id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="n">Integer</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">sequence_id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="n">Integer</span><span class="p">,</span>
                           <span class="n">ForeignKey</span><span class="p">(</span><span class="s1">&#39;Sequence.id&#39;</span><span class="p">,</span> <span class="n">use_alter</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                           <span class="n">name</span><span class="o">=</span><span class="s1">&#39;Shot_Sequence&#39;</span><span class="p">))</span>
 
@@ -796,7 +842,7 @@ shot.commit()</p>
                              <span class="n">backref</span> <span class="o">=</span> <span class="s1">&#39;shots&#39;</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>This will create a foreign key column - <code class="docutils literal"><span class="pre">sequence_id</span></code> - on the Shot table.
+<p>This will create a foreign key column - <code class="docutils literal notranslate"><span class="pre">sequence_id</span></code> - on the Shot table.
 Aditionally, Sequence will have a <em>shots</em> attribute, and Shot will have a
 <em>sequence</em> attribute. These are ‘virtual’ attributes that do not exist on
 the tables themself - SqlAlchemy does the join queries required automatically
@@ -807,10 +853,10 @@ when accessing shots on a Sequence or sequence on a Shot.</p>
 <dt id="qshot.sql.helpers.setup_many_to_many">
 <code class="descclassname">qshot.sql.helpers.</code><code class="descname">setup_many_to_many</code><span class="sig-paren">(</span><em>First</em>, <em>Second</em>, <em>first_attr=''</em>, <em>second_attr=''</em>, <em>secondary_table_name=''</em>, <em>join_table=None</em>, <em>lazy='subquery'</em>, <em>lazy_first=''</em>, <em>lazy_second=''</em>, <em>print_=False</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.helpers.setup_many_to_many" title="Permalink to this definition">¶</a></dt>
 <dd><p>Set up a many to many relationship.</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.model</span> <span class="k">import</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.model</span> <span class="k">import</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span>
 </pre></div>
 </div>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">setup_many_to_many</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="s1">&#39;select&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">setup_many_to_many</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="s1">&#39;select&#39;</span><span class="p">)</span>
 <span class="go">Table(&#39;x_Shot_Asset&#39;,</span>
 <span class="go">          MetaData(bind=None),</span>
 <span class="go">          Column(&#39;Shot_id&#39;, Integer(), ForeignKey(&#39;Shot.id&#39;), table=&lt;x_Shot_Asset&gt;),</span>
@@ -831,17 +877,12 @@ when accessing shots on a Sequence or sequence on a Shot.</p>
 <dl class="function">
 <dt id="qshot.sql.save.set_multi_value">
 <code class="descclassname">qshot.sql.save.</code><code class="descname">set_multi_value</code><span class="sig-paren">(</span><em>entity_type</em>, <em>ids</em>, <em>key</em>, <em>value</em>, <em>append=False</em>, <em>separator=''</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.save.set_multi_value" title="Permalink to this definition">¶</a></dt>
-<dd><p>Sets given value on matching entity/entities. <code class="docutils literal"><span class="pre">ids</span></code> can be a single int,
+<dd><p>Sets given value on matching entity/entities. <code class="docutils literal notranslate"><span class="pre">ids</span></code> can be a single int,
 in which case only a single record is updated, or a list of entities to update.</p>
-<p>If column type is string and <code class="docutils literal"><span class="pre">append</span></code> is True, given value is added to each record’s valueSets given <code class="docutils literal"><span class="pre">value</span></code> on <code class="docutils literal"><span class="pre">column</span></code> on table of <code class="docutils literal"><span class="pre">entity_type</span></code> matching <code class="docutils literal"><span class="pre">id</span></code>
-given <code class="docutils literal"><span class="pre">value</span></code> on <code class="docutils literal"><span class="pre">entity_type</span></code>’s table <em>same</em> value on several records at once.
-If <code class="docutils literal"><span class="pre">append</span></code> adds to string or adds entities etc</p>
+<p>If column type is string and <code class="docutils literal notranslate"><span class="pre">append</span></code> is True, given value is added to each record’s valueSets given <code class="docutils literal notranslate"><span class="pre">value</span></code> on <code class="docutils literal notranslate"><span class="pre">column</span></code> on table of <code class="docutils literal notranslate"><span class="pre">entity_type</span></code> matching <code class="docutils literal notranslate"><span class="pre">id</span></code>
+given <code class="docutils literal notranslate"><span class="pre">value</span></code> on <code class="docutils literal notranslate"><span class="pre">entity_type</span></code>’s table <em>same</em> value on several records at once.
+If <code class="docutils literal notranslate"><span class="pre">append</span></code> adds to string or adds entities etc</p>
 </dd></dl>
-
-<dl class="function">
-<dt id="qshot.sql.save.set_value">
-<code class="descclassname">qshot.sql.save.</code><code class="descname">set_value</code><span class="sig-paren">(</span><em>entity_type</em>, <em>entity_id</em>, <em>key</em>, <em>value</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.save.set_value" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
 
 </div>
 <div class="section" id="module-qshot.sql.schema">
@@ -854,12 +895,6 @@ If <code class="docutils literal"><span class="pre">append</span></code> adds to
 </div>
 <div class="section" id="module-qshot.sql.session">
 <span id="session"></span><h2>session<a class="headerlink" href="#module-qshot.sql.session" title="Permalink to this headline">¶</a></h2>
-<dl class="data">
-<dt id="qshot.sql.session.CONNECTION_POOLING">
-<code class="descclassname">qshot.sql.session.</code><code class="descname">CONNECTION_POOLING</code><em class="property"> = True</em><a class="headerlink" href="#qshot.sql.session.CONNECTION_POOLING" title="Permalink to this definition">¶</a></dt>
-<dd><p>Impose a limit on the number of open connections</p>
-</dd></dl>
-
 <dl class="function">
 <dt id="qshot.sql.session.init">
 <code class="descclassname">qshot.sql.session.</code><code class="descname">init</code><span class="sig-paren">(</span><em>database='mysql'</em>, <em>in_memory=None</em>, <em>sqlite_path=''</em>, <em>echo=False</em>, <em>create=False</em>, <em>event_logging=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.sql.session.init" title="Permalink to this definition">¶</a></dt>
@@ -877,8 +912,6 @@ If <code class="docutils literal"><span class="pre">append</span></code> adds to
           <footer>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="../../toc_misc.html" class="btn btn-neutral float-right" title="Stuff" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="../../packages/qshot.core.html" class="btn btn-neutral" title="qshot.core" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
@@ -912,7 +945,7 @@ If <code class="docutils literal"><span class="pre">append</span></code> adds to
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

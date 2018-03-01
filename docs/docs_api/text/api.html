@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Api Tutorial &mdash; Qshot 3.0-beta30 documentation</title>
+  <title>Api (Incomplete) &mdash; Qshot 3.0-beta31 documentation</title>
   
 
   
@@ -35,9 +35,10 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta30 documentation" href="../index.html"/>
-        <link rel="next" title="Database Model" href="sql.html"/>
-        <link rel="prev" title="qShot Documentation" href="../index.html"/> 
+    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+        <link rel="up" title="Api" href="../toc_api.html"/>
+        <link rel="next" title="Cookbook" href="cookbook.html"/>
+        <link rel="prev" title="Api" href="../toc_api.html"/> 
 
   
   <script src="../_static/js/modernizr.min.js"></script>
@@ -66,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta30
+                3.0-beta31
               </div>
             
           
@@ -91,50 +92,99 @@
             
             
               <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Api Tutorial</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#creating-records">Creating records</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#searching">Searching</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#basic-use">Basic use:</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#updating-records">Updating records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Api (Incomplete)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#api">Api</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#creating-records">Creating records</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#searching">Searching</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#basic-use">Basic use:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#filter-syntax">Filter syntax</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#filter-syntax">Filter syntax</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#more-about-the-api">More about the Api</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#id1">Creating records</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#id2">Searching</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#id3">Basic use:</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#id4">Fetching relatives:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id5">Filter syntax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#updating-records">Updating records</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">Filter syntax</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#id6">Basic filters:</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#id7">Advanced conditions</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#more-about-the-api">More about the Api</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id8">Creating records</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">Searching</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id10">Basic use:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id11">Fetching relatives:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id12">Filter syntax</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">Basic filters:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id14">Advanced conditions</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_tutorials.html">Tutorials</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../toc_api.html">Api</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Api (Incomplete)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#api">Api</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#creating-records">Creating records</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#searching">Searching</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#basic-use">Basic use:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#fetching-relatives">Fetching relatives:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#filter-syntax">Filter syntax</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#basic-filters">Basic filters:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#advanced-conditions">Advanced conditions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Creating records</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Searching</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id3">Basic use:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id4">Fetching relatives:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#updating-records">Updating records</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">Filter syntax</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id6">Basic filters:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id7">Advanced conditions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#more-about-the-api">More about the Api</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id8">Creating records</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">Searching</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id10">Basic use:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id11">Fetching relatives:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id12">Filter syntax</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">Basic filters:</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id14">Advanced conditions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+</ul>
+</li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../api-main.html">API - Main</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-entities.html">API Entity Types</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api-util.html">API - Util</a></li>
-</ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.html">qshot.lib</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.lib.qpath.html">qshot.lib.qpath</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../individual_modules/packages/qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../toc_modules.html">Qshot Modules</a></li>
 </ul>
 
             
@@ -179,7 +229,9 @@
     
       <li><a href="../index.html">Docs</a> &raquo;</li>
         
-      <li>Api Tutorial</li>
+          <li><a href="../toc_api.html">Api</a> &raquo;</li>
+        
+      <li>Api (Incomplete)</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -198,30 +250,42 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="api-tutorial">
-<h1>Api Tutorial<a class="headerlink" href="#api-tutorial" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="api-incomplete">
+<h1>Api (Incomplete)<a class="headerlink" href="#api-incomplete" title="Permalink to this headline">¶</a></h1>
 <div class="contents local topic" id="contents">
 <ul class="simple">
-<li><a class="reference internal" href="#creating-records" id="id8">Creating records</a></li>
-<li><a class="reference internal" href="#searching" id="id9">Searching</a><ul>
-<li><a class="reference internal" href="#basic-use" id="id10">Basic use:</a></li>
-<li><a class="reference internal" href="#fetching-relatives" id="id11">Fetching relatives:</a></li>
-<li><a class="reference internal" href="#updating-records" id="id12">Updating records</a></li>
+<li><a class="reference internal" href="#api" id="id15">Api</a><ul>
+<li><a class="reference internal" href="#creating-records" id="id16">Creating records</a></li>
+<li><a class="reference internal" href="#searching" id="id17">Searching</a><ul>
+<li><a class="reference internal" href="#basic-use" id="id18">Basic use:</a></li>
+<li><a class="reference internal" href="#fetching-relatives" id="id19">Fetching relatives:</a></li>
+<li><a class="reference internal" href="#filter-syntax" id="id20">Filter syntax</a></li>
+<li><a class="reference internal" href="#basic-filters" id="id21">Basic filters:</a></li>
+<li><a class="reference internal" href="#advanced-conditions" id="id22">Advanced conditions</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#filter-syntax" id="id13">Filter syntax</a><ul>
-<li><a class="reference internal" href="#basic-filters" id="id14">Basic filters:</a></li>
-<li><a class="reference internal" href="#advanced-conditions" id="id15">Advanced conditions</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#more-about-the-api" id="id16">More about the Api</a><ul>
-<li><a class="reference internal" href="#id1" id="id17">Creating records</a></li>
-<li><a class="reference internal" href="#id2" id="id18">Searching</a><ul>
-<li><a class="reference internal" href="#id3" id="id19">Basic use:</a></li>
-<li><a class="reference internal" href="#id4" id="id20">Fetching relatives:</a></li>
-<li><a class="reference internal" href="#id5" id="id21">Filter syntax</a></li>
-<li><a class="reference internal" href="#id6" id="id22">Basic filters:</a></li>
-<li><a class="reference internal" href="#id7" id="id23">Advanced conditions</a></li>
+<li><a class="reference internal" href="#id1" id="id23">Creating records</a></li>
+<li><a class="reference internal" href="#id2" id="id24">Searching</a><ul>
+<li><a class="reference internal" href="#id3" id="id25">Basic use:</a></li>
+<li><a class="reference internal" href="#id4" id="id26">Fetching relatives:</a></li>
+<li><a class="reference internal" href="#updating-records" id="id27">Updating records</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id5" id="id28">Filter syntax</a><ul>
+<li><a class="reference internal" href="#id6" id="id29">Basic filters:</a></li>
+<li><a class="reference internal" href="#id7" id="id30">Advanced conditions</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#more-about-the-api" id="id31">More about the Api</a><ul>
+<li><a class="reference internal" href="#id8" id="id32">Creating records</a></li>
+<li><a class="reference internal" href="#id9" id="id33">Searching</a><ul>
+<li><a class="reference internal" href="#id10" id="id34">Basic use:</a></li>
+<li><a class="reference internal" href="#id11" id="id35">Fetching relatives:</a></li>
+<li><a class="reference internal" href="#id12" id="id36">Filter syntax</a></li>
+<li><a class="reference internal" href="#id13" id="id37">Basic filters:</a></li>
+<li><a class="reference internal" href="#id14" id="id38">Advanced conditions</a></li>
 </ul>
 </li>
 </ul>
@@ -229,10 +293,135 @@
 </ul>
 </div>
 <p>A lot of this is completely imaginary - writing these doc are part of the design process</p>
+<div class="section" id="api">
+<h2><a class="toc-backref" href="#id15">Api</a><a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h2>
 <div class="section" id="creating-records">
-<h2><a class="toc-backref" href="#id8">Creating records</a><a class="headerlink" href="#creating-records" title="Permalink to this headline">¶</a></h2>
+<h3><a class="toc-backref" href="#id16">Creating records</a><a class="headerlink" href="#creating-records" title="Permalink to this headline">¶</a></h3>
 <p>This is more or less how it’s done</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s1">&#39;commercial&#39;</span><span class="p">,</span> <span class="n">technique</span><span class="o">=</span><span class="s1">&#39;3d&#39;</span><span class="p">)</span>
+
+<span class="n">sequence</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;seq1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+
+<span class="n">shots</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="s1">&#39;seq1_shot1&#39;</span><span class="p">,</span> <span class="p">,</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">)</span>
+<span class="c1"># or</span>
+<span class="n">shots</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create_many</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[{</span><span class="s1">&#39;code: &#39;</span><span class="n">seq1_shot1</span><span class="s1">&#39;, &#39;</span><span class="n">title</span><span class="s1">&#39;: &#39;</span><span class="n">length</span><span class="s1">&#39;: 291, sequence=sequence},</span>
+                                 <span class="p">{</span><span class="s1">&#39;code: &#39;</span><span class="n">seq1_shot1</span><span class="s1">&#39;, &#39;</span><span class="n">title</span><span class="s1">&#39;: &#39;</span><span class="n">length</span><span class="s1">&#39;: 291},sequence=sequence}]))</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="searching">
+<h3><a class="toc-backref" href="#id17">Searching</a><a class="headerlink" href="#searching" title="Permalink to this headline">¶</a></h3>
+<p>The design of this hasn’t been settled at all</p>
+<div class="section" id="basic-use">
+<h4><a class="toc-backref" href="#id18">Basic use:</a><a class="headerlink" href="#basic-use" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
+<span class="go">&lt;QueryResult&gt;</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">{&#39;entity_type&#39;: &#39;Project&#39;, &#39;code&#39;: &#39;my_happy_project&#39;, &#39;id&#39;: 387 ... }</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">Entity(&#39;Project&#39;, code=&#39;my_happy_project&#39;, id=387)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">&lt;qshot.sql.model.Project&gt;</span>
+
+<span class="go">sequence = api.find(&#39;Sequence&#39;, project=project, code=&#39;seq1&#39;)</span>
+<span class="go">shots = api.find(&#39;Shot&#39;, sequence=sequence)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="fetching-relatives">
+<h4><a class="toc-backref" href="#id19">Fetching relatives:</a><a class="headerlink" href="#fetching-relatives" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
+<span class="go">&lt;QueryResult&gt;</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="o">.</span><span class="n">data</span>
+<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
+<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
+<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
+<span class="go">EntityList(&#39;Shot&#39;)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">EntityList</span><span class="o">.</span><span class="n">data</span>
+<span class="go">[{&#39;code&#39;: &#39;seq1_shot1&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 237 ...},</span>
+<span class="go"> {&#39;code&#39;: &#39;seq1_shot2&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 238 ...},</span>
+<span class="go"> {&#39;code&#39;: &#39;seq1_shot3&#39;, &#39;entity_type&#39;: &#39;Shot&#39;, &#39;id&#39;: 239 ...}]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or maybe...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">EntityList</span><span class="o">.</span><span class="n">data</span>
+<span class="go">[ShotEntity{&#39;seq1_shot1&#39;, 237),</span>
+<span class="go"> ShotEntity{&#39;seq1_shot2&#39;, 238),</span>
+<span class="go"> ShotEntity{&#39;seq1_shot3&#39;, 239)]</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="filter-syntax">
+<h4><a class="toc-backref" href="#id20">Filter syntax</a><a class="headerlink" href="#filter-syntax" title="Permalink to this headline">¶</a></h4>
+<p>Qshot’s api uses a query language that allows us to express very advaned queries. This is used by Qshot’s guis, and can also be used by web apis</p>
+</div>
+<div class="section" id="basic-filters">
+<h4><a class="toc-backref" href="#id21">Basic filters:</a><a class="headerlink" href="#basic-filters" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
+                  <span class="p">[</span><span class="n">length</span><span class="s1">&#39;, &#39;</span><span class="n">smaller_than</span><span class="s1">&#39;, 100],</span>
+                  <span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;seq4&#39;</span><span class="p">,</span> <span class="s1">&#39;seq5&#39;</span><span class="p">],</span>
+                  <span class="p">[</span><span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">]])</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="advanced-conditions">
+<h4><a class="toc-backref" href="#id22">Advanced conditions</a><a class="headerlink" href="#advanced-conditions" title="Permalink to this headline">¶</a></h4>
+<p>Just to show off, here’s an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot</p>
+<p>Find all shots that…</p>
+<ul>
+<li><p class="first">Belong to solan2</p>
+</li>
+<li><p class="first">Are in sequence q002.0</p>
+</li>
+<li><p class="first">Do NOT have Ludvig in them</p>
+</li>
+<li><p class="first">Use the Reodor House ext set</p>
+</li>
+<li><p class="first">Shoot task is approved</p>
+</li>
+<li><p class="first">Comp task is NOT Approved, Omit, Wishlist or Final</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
+ <span class="p">[{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
+                  <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
+                  <span class="p">[</span><span class="s1">&#39;sequence_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">2347</span><span class="p">],</span>
+                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">]],</span>
+   <span class="p">},</span>
+  <span class="p">{</span><span class="s1">&#39;path&#39;</span><span class="p">:</span> <span class="s1">&#39;Shot.tasks&#39;</span><span class="p">,</span>
+   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
+   <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">]],</span>
+                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;shoot&#39;</span><span class="p">],</span>
+                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
+                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
+                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">},</span>
+                  <span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is_not&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;apr&#39;</span><span class="p">,</span> <span class="s1">&#39;wish&#39;</span><span class="p">,</span> <span class="s1">&#39;fin&#39;</span><span class="p">,</span> <span class="s1">&#39;omt&#39;</span><span class="p">]],</span>
+                                  <span class="p">[</span><span class="s1">&#39;step&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;comp&#39;</span><span class="p">],</span>
+                                  <span class="p">[</span><span class="s1">&#39;project_id&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="mi">408</span><span class="p">],</span>
+                                  <span class="p">[</span><span class="s1">&#39;link_type&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;Shot&#39;</span><span class="p">]],</span>
+                   <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">}]}</span>
+  <span class="p">],</span>
+ <span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;all&#39;</span><span class="p">}</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="section" id="id1">
+<h2><a class="toc-backref" href="#id23">Creating records</a><a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h2>
+<p>This is more or less how it’s done</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
 <span class="go">project</span>
 <span class="go">&lt;Entity(&#39;Project&#39;, &#39;my_happy_project&#39;, id=1)</span>
@@ -253,12 +442,12 @@
 </pre></div>
 </div>
 </div>
-<div class="section" id="searching">
-<h2><a class="toc-backref" href="#id9">Searching</a><a class="headerlink" href="#searching" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id2">
+<h2><a class="toc-backref" href="#id24">Searching</a><a class="headerlink" href="#id2" title="Permalink to this headline">¶</a></h2>
 <p>The design of this hasn’t been settled at all</p>
-<div class="section" id="basic-use">
-<h3><a class="toc-backref" href="#id10">Basic use:</a><a class="headerlink" href="#basic-use" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<div class="section" id="id3">
+<h3><a class="toc-backref" href="#id25">Basic use:</a><a class="headerlink" href="#id3" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
 <span class="go">&lt;QueryResult&gt;</span>
@@ -280,9 +469,9 @@
 </pre></div>
 </div>
 </div>
-<div class="section" id="fetching-relatives">
-<h3><a class="toc-backref" href="#id11">Fetching relatives:</a><a class="headerlink" href="#fetching-relatives" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
+<div class="section" id="id4">
+<h3><a class="toc-backref" href="#id26">Fetching relatives:</a><a class="headerlink" href="#id4" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
 <span class="go">&lt;QueryResult&gt;</span>
 <span class="gp">...</span>
@@ -304,8 +493,8 @@
 </div>
 </div>
 <div class="section" id="updating-records">
-<h3><a class="toc-backref" href="#id12">Updating records</a><a class="headerlink" href="#updating-records" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">project</span><span class="p">,</span>
+<h3><a class="toc-backref" href="#id27">Updating records</a><a class="headerlink" href="#updating-records" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">project</span><span class="p">,</span>
            <span class="n">status</span> <span class="o">=</span> <span class="s1">&#39;active&#39;</span>
            <span class="n">technique</span> <span class="o">=</span> <span class="s1">&#39;stopmotion&#39;</span><span class="p">)</span>
 
@@ -316,20 +505,20 @@
 </div>
 </div>
 </div>
-<div class="section" id="filter-syntax">
-<h2><a class="toc-backref" href="#id13">Filter syntax</a><a class="headerlink" href="#filter-syntax" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id5">
+<h2><a class="toc-backref" href="#id28">Filter syntax</a><a class="headerlink" href="#id5" title="Permalink to this headline">¶</a></h2>
 <p>Qshot’s api uses a query language that allows us to express very advanced queries. This is used by Qshot’s guis, and can also be used by web apis</p>
-<div class="section" id="basic-filters">
-<h3><a class="toc-backref" href="#id14">Basic filters:</a><a class="headerlink" href="#basic-filters" title="Permalink to this headline">¶</a></h3>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
+<div class="section" id="id6">
+<h3><a class="toc-backref" href="#id29">Basic filters:</a><a class="headerlink" href="#id6" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
                   <span class="p">[</span><span class="n">length</span><span class="s1">&#39;, &#39;</span><span class="n">smaller_than</span><span class="s1">&#39;, 100],</span>
                   <span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;seq4&#39;</span><span class="p">,</span> <span class="s1">&#39;seq5&#39;</span><span class="p">],</span>
                   <span class="p">[</span><span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">]])</span>
 </pre></div>
 </div>
 </div>
-<div class="section" id="advanced-conditions">
-<h3><a class="toc-backref" href="#id15">Advanced conditions</a><a class="headerlink" href="#advanced-conditions" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id7">
+<h3><a class="toc-backref" href="#id30">Advanced conditions</a><a class="headerlink" href="#id7" title="Permalink to this headline">¶</a></h3>
 <p>Just to show off, here’s an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot</p>
 <p>Find all shots that…</p>
 <blockquote>
@@ -345,7 +534,7 @@
 <li><p class="first">Shoot task is approved</p>
 </li>
 <li><p class="first">Comp task is NOT Approved, Omit, Wishlist or Final</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
  <span class="p">[{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
    <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
                   <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
@@ -374,11 +563,11 @@
 </div>
 </div>
 <div class="section" id="more-about-the-api">
-<h2><a class="toc-backref" href="#id16">More about the Api</a><a class="headerlink" href="#more-about-the-api" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="id1">
-<h3><a class="toc-backref" href="#id17">Creating records</a><a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h3>
+<h2><a class="toc-backref" href="#id31">More about the Api</a><a class="headerlink" href="#more-about-the-api" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id8">
+<h3><a class="toc-backref" href="#id32">Creating records</a><a class="headerlink" href="#id8" title="Permalink to this headline">¶</a></h3>
 <p>This is more or less how it’s done</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
 <span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s1">&#39;commercial&#39;</span><span class="p">,</span> <span class="n">technique</span><span class="o">=</span><span class="s1">&#39;3d&#39;</span><span class="p">)</span>
 
@@ -391,12 +580,12 @@
 </pre></div>
 </div>
 </div>
-<div class="section" id="id2">
-<h3><a class="toc-backref" href="#id18">Searching</a><a class="headerlink" href="#id2" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id9">
+<h3><a class="toc-backref" href="#id33">Searching</a><a class="headerlink" href="#id9" title="Permalink to this headline">¶</a></h3>
 <p>The design of this hasn’t been settled at all</p>
-<div class="section" id="id3">
-<h4><a class="toc-backref" href="#id19">Basic use:</a><a class="headerlink" href="#id3" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
+<div class="section" id="id10">
+<h4><a class="toc-backref" href="#id34">Basic use:</a><a class="headerlink" href="#id10" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="k">as</span> <span class="nn">api</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Project&#39;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="s1">&#39;my_happy_project&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
 <span class="go">&lt;QueryResult&gt;</span>
@@ -416,9 +605,9 @@
 </pre></div>
 </div>
 </div>
-<div class="section" id="id4">
-<h4><a class="toc-backref" href="#id20">Fetching relatives:</a><a class="headerlink" href="#id4" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
+<div class="section" id="id11">
+<h4><a class="toc-backref" href="#id35">Fetching relatives:</a><a class="headerlink" href="#id11" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
 <span class="go">&lt;QueryResult&gt;</span>
 <span class="gp">...</span>
@@ -441,21 +630,21 @@
 </pre></div>
 </div>
 </div>
-<div class="section" id="id5">
-<h4><a class="toc-backref" href="#id21">Filter syntax</a><a class="headerlink" href="#id5" title="Permalink to this headline">¶</a></h4>
+<div class="section" id="id12">
+<h4><a class="toc-backref" href="#id36">Filter syntax</a><a class="headerlink" href="#id12" title="Permalink to this headline">¶</a></h4>
 <p>Qshot’s api uses a query language that allows us to express very advaned queries. This is used by Qshot’s guis, and can also be used by web apis</p>
 </div>
-<div class="section" id="id6">
-<h4><a class="toc-backref" href="#id22">Basic filters:</a><a class="headerlink" href="#id6" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
+<div class="section" id="id13">
+<h4><a class="toc-backref" href="#id37">Basic filters:</a><a class="headerlink" href="#id13" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">api</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;Shot&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;length&#39;</span><span class="p">,</span> <span class="s1">&#39;larger_than&#39;</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
                   <span class="p">[</span><span class="n">length</span><span class="s1">&#39;, &#39;</span><span class="n">smaller_than</span><span class="s1">&#39;, 100],</span>
                   <span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;seq4&#39;</span><span class="p">,</span> <span class="s1">&#39;seq5&#39;</span><span class="p">],</span>
                   <span class="p">[</span><span class="s1">&#39;project&#39;</span><span class="p">:</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;my_happy_project&#39;</span><span class="p">]])</span>
 </pre></div>
 </div>
 </div>
-<div class="section" id="id7">
-<h4><a class="toc-backref" href="#id23">Advanced conditions</a><a class="headerlink" href="#id7" title="Permalink to this headline">¶</a></h4>
+<div class="section" id="id14">
+<h4><a class="toc-backref" href="#id38">Advanced conditions</a><a class="headerlink" href="#id14" title="Permalink to this headline">¶</a></h4>
 <p>Just to show off, here’s an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot</p>
 <p>Find all shots that…</p>
 <ul>
@@ -470,7 +659,7 @@
 <li><p class="first">Shoot task is approved</p>
 </li>
 <li><p class="first">Comp task is NOT Approved, Omit, Wishlist or Final</p>
-<div class="highlight-default"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;conditions&#39;</span><span class="p">:</span>
  <span class="p">[{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
    <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;sm_puppet&#39;</span><span class="p">,</span> <span class="s1">&#39;not_contains&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Solan&#39;</span><span class="p">],</span>
                   <span class="p">[</span><span class="s1">&#39;location&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="sa">u</span><span class="s1">&#39;Reodor House ext.&#39;</span><span class="p">],</span>
@@ -510,10 +699,10 @@
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="sql.html" class="btn btn-neutral float-right" title="Database Model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="cookbook.html" class="btn btn-neutral float-right" title="Cookbook" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="../index.html" class="btn btn-neutral" title="qShot Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="../toc_api.html" class="btn btn-neutral" title="Api" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -544,7 +733,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta30',
+            VERSION:'3.0-beta31',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,
