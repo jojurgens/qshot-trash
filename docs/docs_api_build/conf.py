@@ -1,37 +1,18 @@
+# -*- coding: utf-8 -*-
+
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 import os,sys
 sys.path.insert(0, '../..')
 import qshot
 
+# conda install sphinx
+# conda install sphinx_rtd_theme
+# conda install sphinxcontrib-fulltoc
+
 html_theme = 'sphinx_rtd_theme'
+html_theme_options = {'sticky_navigation': True}
 
-if html_theme=='sphinx_rtd_theme':
-	html_theme_options = {
-		'sticky_navigation': True}
-elif html_theme=='alabaster':
-	import alabaster
-	#extensions = ['alabaster']
-	html_theme_path = [alabaster.get_path()]
-	# http://alabaster.readthedocs.io/en/latest/customization.html
-	html_sidebars = {
-	    '**': [
-	        'about.html',
-	        'navigation.html',
-	        'relations.html',
-	        'searchbox.html',
-	        'donate.html',
-	    ]
-	}
-	html_theme_options = {
-	    #'github_user': 'jojurgens',
-	    #'github_repo': 'qshot',
-	    #'description': 'The pipeline that ate Tokyo',
-	    'sidebar_collapse': True,
-	    'fixed_sidebar': True
-	}
-
-# -*- coding: utf-8 -*-
 #
 # Qshot documentation build configuration file, created by
 # sphinx-quickstart on Thu Jun 12 12:21:00 2014.
@@ -224,8 +205,8 @@ htmlhelp_basename = 'DPABackenddoc'
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    ('index', 'dpabackend', u'Qshot Documentation',
-     [u'Josh Tomlinson'], 1)
+    ('index', 'qshot', u'Qshot Documentation',
+     [u'Jo Jurgens'], 1)
 ]
 
 # If true, show URL addresses after external links.

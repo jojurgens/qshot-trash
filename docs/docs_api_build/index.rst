@@ -1,5 +1,5 @@
 
-qShot Documentation
+Qshot Documentation
 ********************************************************************************
 
 .. WARNING::
@@ -11,7 +11,9 @@ Tutorials
 .. toctree::
    :maxdepth: 4
 
-   toc_tuts
+   toc_sql
+   toc_api
+   toc_tutorials
 
 Qshot Api
 ===========================================================
@@ -27,8 +29,7 @@ Stuff
 .. toctree::
    :maxdepth: 4
 
-   toc_misc
-
+   toc_modules
 
 Indices and tables
 ------------------

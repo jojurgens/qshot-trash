@@ -55,6 +55,6 @@ if __name__=='__main__':
 	# global namespace in a few places
 	from  qshot.qt import QtGui
 	app = QtGui.QApplication([])
-	while 1:
-		build()
-		raw_input('Done. Press any key to refresh.')
+	#while 1:
+	build()
+	#raw_input('Done. Press any key to refresh.')

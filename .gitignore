@@ -18,3 +18,6 @@ trash
 /splashscreens/kuk
 /splashscreens/georg
 /qshot/apps/taskstatus/taskstatus_snapshots-old
+/docs/docs_api/.doctrees/*.doctree
+/docs/docs_api/.doctrees
+/docs/docs_api/_sources

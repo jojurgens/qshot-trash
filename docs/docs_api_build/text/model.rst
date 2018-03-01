@@ -1,4 +1,4 @@
-Database Model Classes
+Database Tables
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -69,7 +69,7 @@ Assets are the individual entities that make up a shot; such as characters,
 
 	The `type` property is used to distinguish between different asset types -
 	such as *char, prop, set, vehicle* and *setdress*.
-	
+
 
 
 ===================  ===========  =====================================================================================================================================================  ==========
@@ -562,7 +562,7 @@ Project
 
 	The Project entity is the center of the pipeline. Almost all entities except
 	``User`` are children of projects.
-	
+
 
 
 ============================  ===========  =====================================================================================================================================================  ==========
@@ -852,7 +852,7 @@ Sequences are made up of shots, and (optionally) scenes.
 
 	``Sequence`` can be linked to ``Asset``, ``Shot``, ``Scene``, ``Version``,
 	``Assetfile``, ``Task``
-	
+
 
 
 ===================  ===========  =====================================================================================================================================================  ==========

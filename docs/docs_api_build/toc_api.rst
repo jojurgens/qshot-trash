@@ -1,12 +1,8 @@
-
-API and cock
+Api
 ===========================================================
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 4
 
-   packages/api-main
-   packages/api-entities
-   packages/api-util
-   packages/qshot.core
-   individual_modules/packages/qshot.sql.rst
+   text/api
+   text/cookbook.rst
