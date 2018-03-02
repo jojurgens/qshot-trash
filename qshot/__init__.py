@@ -340,6 +340,7 @@ def scheme():
 def __SESSION():pass
 
 def get_page_module(page_type, projectname, what):
+	# C:\Python27\Lib\site-packages\numpy\_import_tools.py
 	import imp
 	page_type = page_type.lower()
 	if page_type=='mytasks':
@@ -367,6 +368,7 @@ _get_page_module = get_page_module
 
 
 def get_environment(sys_path=True):
+	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot.qt
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION

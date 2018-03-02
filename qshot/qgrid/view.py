@@ -1880,9 +1880,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		for name in names:
 			if showHide=='show':
 				self.showColumn(name)
-			else:
-				if name!='code':
-					self.hideColumn(name)
+			elif name!='code':
+				self.hideColumn(name)
 		self.model().layoutChanged.emit()
 
 
