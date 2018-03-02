@@ -41,7 +41,7 @@ class PageGrid(qgrid_controller.Controller):
 		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
-		assert self in self.appx.registry.connected_widgets['PageGrid']
+		assert self in self.appx.registry.connected_widgets_dict['PageGrid']
 
 		#self._DADDY = DADDY # never accessed?
 		self.CONTROLLER = self # Needed for backwards compatibility

@@ -109,7 +109,7 @@ from qshot.lib.dicts import sdict, odict
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 from qshot.core.exceptions import *
-from qshot.core import connect_to_app, SCHEME, get_app_from_parent, connect_app2018
+from qshot.core import connect_to_app2, SCHEME, get_app_from_parent, connect_app2018
 
 def _get_app_from_parent(x):
 	return get_app_from_parent(x)
@@ -491,25 +491,6 @@ def storage(what=''):
 		return Path(storage + '/misc/' + what)
 	return Path(storage)
 
-
-
-
-#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-# APP/ENGINE/BUNDLE
-
-def connect_app2018(widget, app=None, signals=None):
-	if not app:
-		import qshot
-		app = qshot._get_app_from_parent(widget)
-	app._connected_widgets.append(widget)
-
-	if signals:
-		# @093 Signals to App experiment
-		import qshot._compat.app_compat as compat
-		compat.App_connect_signals(app, signals)
-	return app
-
-#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if dev and 'qshot-dev' not in __file__:

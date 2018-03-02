@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
-           'app_factory', 'connect_app2018', 'connect_to_app', 'connect_to_app2',
+           'app_factory', 'connect_app2018', 'connect_to_app2',
            'get_app_from_parent', 'restart_app', 'SCHEME']
 
 import os, sys, time
@@ -20,8 +20,12 @@ _PLASTIQUE = True
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app
-		self.connected_widgets = {}
-		self.connected_signals = []
+
+		# FixMe: We've been using both dict and list for keepig track of widgets
+		# Not sure which us better - though list is newer. Need to figure this
+		# out, but we'll support both for now.
+		self.connected_widgets_dict = {}
+		self.connected_widgets_list = []
 
 		self.things = {'popupThing':None,
 		               'screenGrabDialog': [],
@@ -115,7 +119,7 @@ class Application(object):
 			isinstance(self.registry, AppRegistry)
 		else:
 			self.registry = registry
-		self.WIDGETS = self.registry.connected_widgets
+		##self.WIDGETS = self.registry.connected_widgets # oh lord what a mess
 
 		self._default_project = projectname
 
@@ -130,7 +134,6 @@ class Application(object):
 		self._dbconfig = None
 		self._commands = {}
 		self.context = None
-		self._connected_widgets = []
 
 		if self._gui_class:
 			self.gui = self._gui_class(self)
@@ -153,9 +156,10 @@ class Application(object):
 		self.overrides = overrides or {}
 
 	def register_widget(self, name, widget, persistent=True):
-		# FIXME: `not persistent` not omplemented
-		self.registry.connected_widgets.setdefault(name, [])
-		self.registry.connected_widgets[name].append(widget)
+		# FIXME: `not persistent` not implemented
+		self.registry.connected_widgets_list.append(widget)
+		self.registry.connected_widgets_dict.setdefault(name, [])
+		self.registry.connected_widgets_dict[name].append(widget)
 		widget._app_registered = True
 
 	def connect_signal(self, signal, slot=None):
@@ -1131,11 +1135,12 @@ def __helpers(): pass
 def get_app_from_parent(widget):
 	i = 0
 	while 1:
-		if hasattr(widget, 'appx'):
-			APP = widget.appx
-			if not APP:
-				raise RuntimeError('APP')
-			return APP
+		for damn_mess in ('app','APP','appx','app2018'):
+			if hasattr(widget, damn_mess):
+				APP = getattr(widget, damn_mess)
+				if not APP:
+					raise RuntimeError('APP')
+				return APP
 
 		widget = widget.parent()
 		if widget is None:
@@ -1143,17 +1148,6 @@ def get_app_from_parent(widget):
 		i += 1
 		if i==100:
 			raise RuntimeError('APP')
-
-
-def connect_to_app(name, widget, app, mega=None):
-	if not app:
-		import qshot
-		_get_app_from_parent(widget)
-	app.register_widget(name, widget)
-	if mega:
-		assert app is mega
-	return app
-
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
 	#if not app:
@@ -1171,32 +1165,23 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	app.register_widget(name, widget, persistent)
 	return app
 
-def _get__app_from_parent_2_7(widget):
-	upstairs = widget
-	i = 0
-	while 1:
-		if hasattr(upstairs, 'APP'):
-			APP = upstairs.APP
-			if not APP:
-				raise RuntimeError('APP')
-			return APP
-		elif hasattr(upstairs, 'appx'):
-			appx = upstairs.appx
-			if not appx:
-				raise RuntimeError('appx')
-			return appx
-		if  upstairs is None:
-			return None
-		upstairs = upstairs.parent()
-		i += 1
-		if i==100:
-			raise RuntimeError
 
-def connect_app2018(widget, app=None):
-	isinstance(app, Application)
+def connect_app2018(widget, app=None, signals=None):
 	if not app:
-		app = _get__app_from_parent_2_7(widget)
-	app._connected_widgets.append(widget)
+		import qshot
+		app = get_app_from_parent(widget)
+
+	# this doesnt work properly with restarting:
+	if not isinstance(app, Application) \
+	   and not any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]):
+		raise TypeError('app')
+
+	app.register_widget(widget.objectName(), widget)
+
+	if signals:
+		# @093 Signals to App experiment
+		import qshot._compat.app_compat as compat
+		compat.App_connect_signals(app, signals)
 	return app
 
 def restart_app(current):
@@ -1211,7 +1196,7 @@ def restart_app(current):
 	if appi._parent_widget:
 		appi._parent_widget.appi = appi
 
-	for widget in appi._connected_widgets:
+	for widget in appi.registry.connected_widgets_list:
 		if hasattr(widget, 'note_signal'):
 			widget.note_signal.disconnect()
 			widget.note_signal.connect(lambda x: appi.execute_command(x))

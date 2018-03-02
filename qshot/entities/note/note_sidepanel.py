@@ -45,7 +45,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __init__(self, parent, APPX, config_page, DEMO=False):
 		self._log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)
-		self.NoteApp = qshot.connect_to_app('NoteWidget', self, APPX)
+		self.NoteApp = qshot.connect_to_app2(self, APPX, 'NoteWidget')
 
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')

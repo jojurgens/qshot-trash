@@ -678,7 +678,7 @@ class NoteGuiApp(NoteApplication):
 		if app._parent_widget:
 			app._parent_widget.appxc = app
 
-		for widget in app._connected_widgets:
+		for widget in app.registry.connected_widgets_list:
 			if hasattr(widget, 'note_signal'):
 				widget.note_signal.disconnect()
 				widget.note_signal.connect(lambda *x: app.execute_command(*x))

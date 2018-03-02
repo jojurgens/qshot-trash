@@ -77,7 +77,7 @@ def reload_app(current):
 	#cnf.__shared_state = {}
 	appi.config_global = cnf.GuiConfig(appi.window, appi)
 
-	for name, things in appi.registry.connected_widgets.items():
+	for name, things in appi.registry.connected_widgets_dict.items():
 		##print 'REPLACE APP: ',name
 		for thing in things:
 			##print '\t%s' % thing
