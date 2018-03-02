@@ -92,9 +92,12 @@ class PlayBlast(object):
 		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
 
 		self.rvpush_tag = str(randint(1000, 9999))
-
-		if self.projectname == 'amnesty_international':
-			projectdir = 'P:/Amnesty_international'
+		
+		if self.projectname == 'qshot_test_project':
+			# Refactoring to use projectdir variable. Just testing it first.
+			projectdir = os.getenv('PROJECTDIR') 
+			if 'qshot_test_project' not in projectdir:
+				raise Exception("os.getenv('PROJECTDIR')='%s'" % projectdir)
 		else:
 			if sceneNameLower.startswith(COMMERCIAL.lower()):
 				projectdir = COMMERCIAL+self.projectname
@@ -102,7 +105,7 @@ class PlayBlast(object):
 				projectdir = FEATURE+self.projectname
 
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
-	                               projectdir=projectdir)
+		                               projectdir=projectdir)
 
 		# get shots from sequencer or use passed
 		if not shots:
