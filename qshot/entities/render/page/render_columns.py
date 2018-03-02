@@ -207,6 +207,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('code',          'SORTCOLUMN',     'str',   False,   False, {'private':True}),
 			('name',          '\nName',         'str',   False,   True,  {}),
 			('type',          '',               'str',   False,   False, {}),
+			('rendertype',    'Render\nType',   'str',   True,   False,  {'forceVisible': True}),
 			('waiting',       'Work\nWait',     'int',   False,   True,  {}),
 			('fucked',        'Work\nFail/Kill','int',   False,   True,  {}),
 			('running',       'Work\nRun',      'int',   False,   True,  {}),
