@@ -1,4 +1,4 @@
-
+import time
 import datetime as dt
 import MySQLdb
 import database_config
@@ -39,17 +39,17 @@ def load(self, entities, filters=None):
 
 	jobname_clauses = []
 	for ent in entities:
-		if filters.get('arnold_only'):
-			jobname_clauses.append((" (name LIKE '{0}%{1}%arnold%'"
-						            "  OR name LIKE '%{0}%redshift%{1}%')")\
-						           .format(ent['projectname'], ent['code']))
-		else:
-			jobname_clauses.append((" (name LIKE '{0}%{1}%arno%'"
-						            "  OR name LIKE '%{0}%redshift%{1}%'"
-						            "  OR name LIKE '%{0}%houdini%{1}%'"
-						            "  OR name LIKE '%{0}%{1}%nuke%')")\
-						           .format(ent['projectname'], ent['code']))
-	jobname_clauses = ' OR '.join(jobname_clauses)
+		jobname_clauses.append(
+	        "name LIKE '{0}%{1}%'".format(ent['projectname'], ent['code']))
+	if len(jobname_clauses)>1:
+		jobname_clauses = '(%s)' % ' OR '.join(jobname_clauses)
+	else:
+		jobname_clauses = jobname_clauses[0]
+
+	if filters.get('arnold_only'):
+		jobname_clauses += " AND software='arnold'"
+	else:
+		jobname_clauses += " AND rendertype NOT IN ('rvio','','ass')"
 
 	if filters.get('last_7_days'):
 		weekago = (dt.datetime.now() - dt.timedelta(days=7)).strftime('%Y-%m-%d')
@@ -61,22 +61,27 @@ def load(self, entities, filters=None):
 
 	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
 		        % (jobname_clauses, weekago))
+
+	##tm1 = time.time()
 	jobs = sqh.execute(jobquery)
+	print jobquery.replace(' AND','\n\t\tAND')
+	##tm1 =  time.time()-tm1
+
 	if not jobs:
 		return
 
-	# Fill in some more info abuot each job from Qube's pfx_dw.job_fact table
+	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
+
+	##tm2 = time.time()
 	pfx_jobfacts = get_job_facts(jobs)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+	##tm2 =  time.time()-tm2
+
+	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
+	##                        jobquery.replace(' AND','\n\t\tAND'))
 
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
-		if job['id'] in [163628,163729,163619]:
-			# Silly hack to aoid having to set the
-			## [and then he died, without finishing the comment,
-			## so no one will ever know]
-			job['status'] = 'complete'
-
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
 				job[str(k)] = pfx_jobfacts[job['id']][k]
@@ -88,7 +93,7 @@ def load(self, entities, filters=None):
 				if job['timecomplete']:
 					job['week'] = [job['timecomplete'].year, job['week_complete']]
 				else:
-					# fail on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
+					# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
 					job['week'] = [2018, job['week_complete']]
 			else:
 				job['week'] = [job['timesubmit'].year, job['week_submit']]
@@ -100,8 +105,19 @@ def load(self, entities, filters=None):
 
 	jobs.reverse()
 
+	rendertypes = {
+	    "ass"           : 'Ass',
+	    "cache"         : 'Cache',
+	    "comp"          : 'Comp',
+	    "render_extra"  : 'Extra layers',
+	    "render_main"   : 'Main',
+	    "render_preview": 'Preview',
+	    "render_still"  : 'Still',
+	    "rvio"          : 'Rvio'
+	    }
 	# Set a few more columns programmatically
 	for i, job in enumerate(jobs):
+		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
 		for k in ('peak','cpu_use',):
 			if job[k]==-2:
 				job[k] = None
@@ -117,20 +133,8 @@ def load(self, entities, filters=None):
 		job['code']       = '%03d' % i
 		job['projectname'] = 'projectname'
 		job['entity_type']= 'Render'
-##		#job['qube_jobs']    = qube_jobs.get(job['id'])
-##		if job.get('qube_jobs'):
-##			job['status'] = qdb.QUBE_STATUS.get(job['qube_jobs']['status'], job['qube_jobs']['status'])
-##		else:
-##			job['qube_jobs'] = {}
-##			job['status'] =  'deleted from database'
-##
-##		if job['completed']:
-##			job['completed']  = dt.datetime.strptime(job['completed'], '%Y-%m-%d')
-##
-##	# hook up more data cached in Qshot's database, if available
-##	for i, job in enumerate(all_jobs):
-##		if job['id'] in job_summaries:
-##			job.update(job_summaries[job['id']])
+
+
 
 	self.GRID._afterLoad(jobs, emit_selection_changed=True, caller='Render Page.load')
 
