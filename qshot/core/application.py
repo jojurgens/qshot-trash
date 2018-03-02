@@ -1153,12 +1153,13 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	return app
 
 
-def connect_app2018(widget, app=None, name='', signals=None, get_from_parent=False):
+def connect_app2018(widget, app=None, name='', signals=None, get_from_parent=True):
 	if not app:
 		if get_from_parent:
 			app = get_app_from_parent(widget)
 		else:
-			raise TypeError('app is None')
+			warnings.warn('app is None')
+			return
 
 	# this doesnt work properly with restarting:
 	if not isinstance(app, Application) \
