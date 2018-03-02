@@ -8,9 +8,9 @@ class EmailForm(QtGui.QWidget):
 
 	def __init__(self, parent, noteApp2018):
 		super(EmailForm, self).__init__(parent)
-		self.noteApp2018 = qshot.connect_app2018(
-		    self, noteApp2018, signals=[['sign2018_send_note_mail',
-		                                 self.sig2018_sendMail]])
+		self.noteApp2018 = qshot.connect_app2018(self, noteApp2018,
+		                                         signals=[['sign2018_send_note_mail',
+		                                                  self.sig2018_sendMail]])
 
 		import qshot.entities.note.ui.mailwidget_ui as ui
 		self.ui = ui.Ui_Form()

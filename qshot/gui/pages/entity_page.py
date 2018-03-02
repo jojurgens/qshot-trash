@@ -221,7 +221,7 @@ class LoadManager(object):
 				noteApp.set_context(sourcedata)
 			else:
 				self.__log.debug('Clear NoteApp context')
-				self.page.noteApp.clear_context()
+				self.page.noteApp().clear_context()
 
 	def loadWhatever(self, sourcedata):
 		"""

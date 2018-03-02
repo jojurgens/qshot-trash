@@ -130,8 +130,9 @@ class QtBrowser(QtGui.QWidget):
         return self._toolBar
 
 
-def main(parent, app, project,
-         url='file:///S:/pipeline/qscripts/deploy/qshot_docs_api/index.html'):
+def main(parent, app, project, url=''):
+    if not url:
+        url = 'file:///%s/docs/docs_api/index.html' % qshot.ROOT_PACKAGE.replace('\\','/')
     browser = QtBrowser(parent, QtCore.QUrl(url))
     #widget = browser.centralWidget()
     #widget._WINDOW = browser

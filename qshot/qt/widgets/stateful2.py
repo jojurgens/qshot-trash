@@ -1,28 +1,17 @@
-"""A collection of Qt widgets that save and restore their state automatically.
-The saving is done by qshot.gui.main_config, while the settings are applied
-when the widgets are built *or is it shown_ dont remember)
-
-3.0:
-
-from qshot.configg.gui import look, SCHEME
-
-if SCHEME=='light':
-	import qshot.configg.colors.light_stylesheet as stylesheet
-else:
-	import qshot.configg.colors.dark_stylesheet as stylesheet
+"""
+A collection of Qt widgets that save and restore their state automatically.
 """
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
 from qshot.configg.gui import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 class StatefulWidget(object):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 	_objectNames = []
 	_lazyInit = False
+	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 
 	def __init__(self, parent, app, objectName2018):
 		self.__debug(objectName2018)
@@ -48,8 +37,6 @@ class StatefulWidget(object):
 		if isinstance(self, QtGui.QTabWidget):
 			data['currentIndex'] = self.currentIndex()
 		return data
-	_settings_get = settings
-
 
 	def hasState(self):
 		"""
@@ -57,7 +44,6 @@ class StatefulWidget(object):
 		chose to apply default settings that will subsequently be saved and used
 		the next time the widgets is built."""
 		return self.qsettings() is not None
-
 
 	def qsettings(self):
 		try:
@@ -67,7 +53,6 @@ class StatefulWidget(object):
 			return QtCore.QSettings(*qshot.__id__)\
 			       .value('widgets', {}).get(self.objectName())
 	get_qsettings = qsettings
-
 
 	def applySettings(self):
 		self.__debug('')
@@ -123,7 +108,6 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		self._mouseState = 'over' if self.underMouse() else ''
 		self.repaint()
 		super(SplitterHandle, self).leaveEvent(event)
-
 
 	def mouseDoubleClickEvent(self, event):
 		super(SplitterHandle, self).mouseDoubleClickEvent(event)

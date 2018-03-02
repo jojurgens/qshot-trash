@@ -80,19 +80,6 @@ class Application(object):
 		import qshot._compat.app_compat as app_compat
 		app_compat.App__init__(**loc)
 
-##		if not self.__id__:
-##			if application_id:
-##				self.__id__ = application_id
-##			else:
-##				raise Exception('Application.__id__ not set')
-
-##		if application_name:
-##			self.__name__ = application_name
-##		elif not self.__name__:
-##			tempname = str(self).split('<')[-1].split(' ')[0]
-##			warnings.warn('Application.__name__ not set on <%s>' % tempname)
-##			self.__class__.__name__ = tempname
-
 		# Things from Note branch for restarting apps. Currently not supported
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
 		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
@@ -1166,17 +1153,19 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	return app
 
 
-def connect_app2018(widget, app=None, signals=None):
+def connect_app2018(widget, app=None, name='', signals=None, get_from_parent=False):
 	if not app:
-		import qshot
-		app = get_app_from_parent(widget)
+		if get_from_parent:
+			app = get_app_from_parent(widget)
+		else:
+			raise TypeError('app is None')
 
 	# this doesnt work properly with restarting:
 	if not isinstance(app, Application) \
 	   and not any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]):
 		raise TypeError('app')
 
-	app.register_widget(widget.objectName(), widget)
+	app.register_widget(name or widget.objectName(), widget)
 
 	if signals:
 		# @093 Signals to App experiment

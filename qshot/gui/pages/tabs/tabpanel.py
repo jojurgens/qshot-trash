@@ -1,9 +1,9 @@
 # JUST DESTROY THIS SHIT IN A FIRNG BLAZE OF REFACTOR VIOLENCE
 import time
-#from tabwidget import *
-from tabwidget import EntityTab
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.widgets.stateful2
+from qshot.gui.pages.entity_page import EntityPage
+import qshot.qt.widgets.stateful2 as stateful
 from qshot.lib.debug import typecheck
 
 import qshot.loggers as loggers
@@ -19,7 +19,7 @@ Panel - each tab in the TabWidget
 """
 
 
-class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
+class PagePanel(stateful.StatefulSplitter):
 	"""
 	:param parent: The widget's Qt parent
 	:param app: Application
@@ -35,7 +35,7 @@ class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
-	_log = loggers.register_logger(_LOGNAME+'.EntityTab')
+	_log = loggers.register_logger(_LOGNAME+'.PagePanel')
 
 	def __init__(self, parent, app,
 	             trf_pageType,
@@ -47,7 +47,6 @@ class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
 	             trf_tabConfig=None,
 	             trf_gridConfig=None,
 	             lazy = False):
-		from qshot.gui.pages.entity_page import EntityPage
 		typecheck(parent, QtGui.QWidget, True)
 		typecheck(app, qshot.core.Application, True)
 		typecheck(trf_parentPage, EntityPage, True)
@@ -61,7 +60,7 @@ class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
 		if not trf_objectName:
 			trf_objectName = trf_parentPage.objectName()+'/'+self._objectNameSuffix
 		self.app2018 = qshot.core.connect_to_app2(self, app, trf_objectName)
-		qshot.qt.widgets.stateful.StatefulSplitter.__init__(self, parent, trf_objectName) # call super
+		stateful.StatefulSplitter.__init__(self, parent, self.app2018, trf_objectName) # call super
 		self.setObjectName(trf_objectName)
 
 		#self._log.debug('')
@@ -97,7 +96,7 @@ class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
 		)
 		if not lazy:
 			self.build() # bug737 lazy showEvent build not working
-			#loggers.timing('Build EntityTab', self.objectName(), tm)
+			#loggers.timing('Build PagePanel', self.objectName(), tm)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 	# The following methods are needed for backwards compatibility,
@@ -128,14 +127,13 @@ class PagePanel(qshot.qt.widgets.stateful2.StatefulSplitter):
 
 
 	def showEvent(self, event):
-		super(EntityTab, self).showEvent(event)
+		super(PagePanel, self).showEvent(event)
 		if not self._built:#and self.height()>0:
-			tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
-			##try: # fastgrid try/except
-			##	if hasattr(self.content, 'toolBar'):
-			##		tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
-			##except Exception as err:
-			##	print 'ERROR: view_buttons_controller.on_first_show()'
+			try:
+				if hasattr(self.content, 'toolBar'):
+					tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
+			except:# AttributeError:
+				pass
 		self._built = True
 
 

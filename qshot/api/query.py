@@ -507,9 +507,10 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	table = m.TABLES[entity_type]
 
 	none_user_clauses = []
-	MULTI_ALIAS = True
-	if MULTI_ALIAS: # huh? Must have been trying out sonething
-		aliases = []
+	MULTI_ALIAS = True # huh? Must have been trying out something. keep it until we've tested this one last time
+
+	# We need to use aliases of Task when filtering by status on multiple steps
+	aliases = []
 	user_condition = []
 	for condition_group in task_filters['conditions']:
 		# {'operator': 'and', 'conditions': [['status', 'is', ['apr']], ['step', 'is', 'anim'], ['projectname', 'is', u'big_buck_bunny'], ['link_type', 'is', 'Shot']]}
@@ -533,10 +534,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if MULTI_ALIAS:
 			# none-Task table last, eg Shot
 			aliases.append(table.tasks)
-# why the FUCK did i put this here:
-##		if task_filters['operator'] == 'all':
-##			raise FilterError("operator should be 'any', not 'all'")
-##			task_filters['operator']='any'
+
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
@@ -555,7 +553,8 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			I'm not really sure if this is correct. If we group by Shot.id, we
 			only get ONE task - but query is faster.
 
-			Should probably use grouping when NOT fetching linked tasks at the same time.
+			Should probably use grouping when only *filtering* by tasks, and
+			not actually fetching them.
 
 			No tasks, records, with grouping: 0.5 sec
 			No tasks, records, with grouping: 0.7 sec
@@ -569,12 +568,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			print "Group task query by parent.id"
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
-
-# deprecated
-##	solan_task_hack = None
-##	for c in task_filters['conditions'][0]['conditions']:
-##		if c[0] == 'SOLAN_QUCKLINK_HACK':
-##			solan_task_hack = c[0][2]
 	return shot_query
 
 

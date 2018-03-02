@@ -1331,13 +1331,13 @@ and leap years.</p>
 <dl class="function">
 <dt id="qshot.api.query_condition.do_condition">
 <code class="descclassname">qshot.api.query_condition.</code><code class="descname">do_condition</code><span class="sig-paren">(</span><em>E</em>, <em>condition</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.query_condition.do_condition" title="Permalink to this definition">¶</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">condition</span></code> can either be a complete condition group:</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">condition</span></code> can either be a complete CONDITION group:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;operator&#39;</span><span class="p">:</span> <span class="s1">&#39;and&#39;</span><span class="p">,</span>
     <span class="s1">&#39;conditions&#39;</span><span class="p">:</span> <span class="p">[[</span><span class="s1">&#39;status&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;rdy&#39;</span><span class="p">]],</span>
                <span class="p">[</span><span class="s1">&#39;usernames&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="sa">u</span><span class="s1">&#39;Jo&#39;</span><span class="p">]]]}</span>
 </pre></div>
 </div>
-<p>Or just a single filter:</p>
+<p>Or just a single condition PREDICATE:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">&#39;usernames&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="sa">u</span><span class="s1">&#39;Jo&#39;</span><span class="p">]</span>
 </pre></div>
 </div>
