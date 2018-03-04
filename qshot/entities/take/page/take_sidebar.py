@@ -12,13 +12,11 @@ _LOGNAME = loggers.get_logname(__file__)
 import qshot.api.requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
 
-class SideBar(shot_sidebar.SideBar):
-	page_type = 'Take'
-	__debug2 = (loggers.register_logger(_LOGNAME+'SideBar').debug
-	            if loggers.annoying_logging['sidebar'] else lambda *x: x)
+class SideBarGui(sidebar.SideBarGui):
+	_log = loggers.register_logger(_LOGNAME+'SideBar')
 
 
-	def _addItems(self, seqlist_height=120):
+	def _addItems2017(self, seqlist_height=120):
 		self._debug2('')
 		seqlist_height = 250
 
@@ -32,7 +30,7 @@ class SideBar(shot_sidebar.SideBar):
 		# ----------------------------------------------------------------------
 
 		# LAYERS
-		if self._projectname!='knerten4':
+		if self.DADDY._projectname!='knerten4':
 			values = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
 			boxes['layer'] = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
 				                               values = values)
@@ -48,27 +46,28 @@ class SideBar(shot_sidebar.SideBar):
 		# ----------------------------------------------------------------------
 
 		#SHOOT
-		if self._projectname!='knerten4':
+		if self.DADDY._projectname!='knerten4':
 			boxes['shoot'] = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
 		boxes['camera'] = self._addBoxEntry('camera', 'Camera', None, Box_Camera)
 
 		# ----------------------------------------------------------------------
 
 		# tagstr
-		tagstr = getdata('tags', self._projectname)
+		tagstr = getdata('tags', self.DADDY._projectname)
 		boxes['tagstr'] = self._addBoxEntry('tagstr', 'Tags', 220,
 		                                    sidebar.FilterBox,
 		                                    values=tagstr)
 
 		# ----------------------------------------------------------------------
 
-		box_order = self.sidebarSettings().get('box_order', [])# or boxes.keys()
+		box_order = self.DADDY.sidebarSettings().get('box_order', [])# or boxes.keys()
 		if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
 			box_order = boxes.keys()
 
 		for code in box_order:
 			if code in boxes:
 				config = boxes[code].copy()
+				config['parent'] = self.DADDY
 				class_ = config.pop('class_')
 				if 'name' not in config:
 					config['name'] = config['code']
@@ -80,10 +79,10 @@ class SideBar(shot_sidebar.SideBar):
 	def _addBoxEntry(self, code, label, height, class_, **kwargs):
 		self._debug3(code)
 		standard_args = {'parent': self,
-	                     'entity_type': self.page_type,
-	                     'projectname': self._projectname,
-	                     'config_page': self.config_page,
-		                 'objectName': self.objectName()+'/'+code}
+	                     'entity_type': self.DADDY.page_type,
+	                     'projectname': self.DADDY._projectname,
+	                     'config_page': self.DADDY.config_page,
+		                 'objectName': self.DADDY.objectName()+'/'+code}
 		for k,v in standard_args.items():
 			if k not in kwargs:
 				kwargs[k] = v
@@ -98,15 +97,22 @@ class SideBar(shot_sidebar.SideBar):
 
 
 	def _addBoxWidget(self, code, label, box):
-		collapsed = self.sidebarSettings().get('collapse',{}).get(code)
+		collapsed = self.DADDY.sidebarSettings().get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
 			collapsed = code in ('shoot','camera','tagstr')
 
 		self.boxes[code] = box
 		self.accordions[code] = \
-		    self.gui.accordion_widget.addItem(code, label, box, collapsed)
+		    self.DADDY.gui.accordion_widget.addItem(code, label, box, collapsed)
 
+
+
+class SideBar(shot_sidebar.SideBar):
+	page_type = 'Take'
+	_guiClass = SideBarGui
+	__debug2 = (loggers.register_logger(_LOGNAME+'SideBar').debug
+	            if loggers.annoying_logging['sidebar'] else lambda *x: x)
 
 	def get_filters(self, caller='?'):
 		filters = self.get_standard_filters(caller)

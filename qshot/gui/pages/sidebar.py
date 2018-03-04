@@ -58,14 +58,16 @@ class RowConfig(object):
 
 
 class SideBarGui(object): # this ain't no implementish
-	"""Gui building related methods - just to make the main SideBar class
-	cleaner. This may be deprecated, and methods moved back into main SideBar
-	class again - or we should make this a full blown widget, while the SideBar
-	class is just the manager. It's pretty confusing as it is now - typical
-	half finished refactor mess.
+	"""
+	Gui building related methods - failed attempt to make the main SideBar class
+	cleaner. This kind'a makes everything even more convoluted, so we should
+	either merge the SideBar and SideBarGui classes back together - or we should
+	make this a full blown widget, while the SideBar class is just the manager.
+	It's pretty confusing as it is now - typical half finished refactor mess.
 
 	See Note sidebar for example of building none-standard sidebar using a Qt
-	Designer ui file"""
+	Designer ui file
+	 """
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
 	def __init__(self, daddy, settings=None):
