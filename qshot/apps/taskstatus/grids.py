@@ -40,6 +40,12 @@ class StatusGrid(Controller):
 
 	def columns(self):
 		if self._entity_type=='Shot':
+
+			class TaskStatusColumn(task_columns.StatusColumn):
+				def defaults(self):
+					defaults = StatusColumn.defaults(self)
+					defaults['cellContextMenu'] = qshot.gui.menus.TaskStatusContextMenu
+
 			import qshot.qgrid.columns
 			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
@@ -51,7 +57,7 @@ class StatusGrid(Controller):
 					    (COL["x21_id"],          'id',                'int',      False,    {'hidden': True, 'private': True}),
 					    (COL["x21_code"],        'Sort Column',       'str',      False,    {'hidden':True}),
 					    task_columns.TaskStepColumn3(editable=False,  code=COL["step"],   nicename='Step'),
-					    task_columns.TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
+					    TaskStatusColumn(editable=False, code=COL["status"], nicename='Status'),
 					    (COL["percent_frames"],  'Percent\nframes',   'int',      False,    {'delegate': 'ProgressBar',
 					                                                                         'cellClass': FloatCell}),
 					    (COL["percent_orig"],    'Actual Percent\nframes',
