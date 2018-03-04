@@ -293,11 +293,11 @@ class GridInject(object):
 
 
 	# TODO: Shouldnt need to eager load task cells when new tasks have been created
-	def _injectTasksAfterSave(self, saved_tasks, step, key, value):
+	def _injectTasksAfterSave(self, tasks, step, key, value):
 		"""Updates task summary cells (in Asset, Sequence, Shot pages)
 		after saving tasks.
 
-		:param list saved_tasks: list of ``TaskEnity`` objects. Tasks are saved by
+		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
 		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
 
@@ -309,32 +309,32 @@ class GridInject(object):
 		cells/tasks will be set to this.
 
 		""" # todo: Merge w inset_column
-		self._log.debug('_injectTasksAfterSave; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
-		if any([isinstance(t, dict) for t in saved_tasks]):
+		self._log.debug('_injectTasksAfterSave; %s %s %s (%s)' % (step, key, value, len(tasks)))
+		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
 
 		if self.GRID.page_type=='Task':
 			raise Exception('Should be using inject_update_records()')
 
 		# Make dict TaskEnity's, keyed by id
-		##saved_tasks = dict((t['id'], t) for t in saved_tasks)
+		##tasks = dict((t['id'], t) for t in tasks)
 
 		# ----------------------------------------------------------------------
 		import datetime as dt
 
-		_afterSaveTask_updateExisting()
-		self._afterSaveTask_injectNew(saved_tasks, step)
+		self._afterSaveTask_updateExisting(tasks, step)
+		self._afterSaveTask_injectNew(tasks, step)
 
 		# hakke hack - also update date column - don't remember why
 		if key.startswith('str'):
-			self.GRID.gridUpdater.inject_update_records('datetime'+key[-1], saved_tasks)
+			self.GRID.gridUpdater.inject_update_records('datetime'+key[-1], tasks)
 
-	def _afterSaveTask_updateExisting(self):
+	def _afterSaveTask_updateExisting(self, tasks, step):
 		for e in self.GRID.ENTITY_LIST2:
 			entity_tasks = e[C._+'tasks'] or []
 			# update the tasks that already exist on entity
 			for t in entity_tasks:
-				if t['id'] in saved_tasks:
+				if t['id'] in tasks:
 					# Overwrite the value on the task we already have with
 					# the value from the saved task.
 					# FIXME: Why arent't we just replacing the task? Maybe that's
@@ -342,7 +342,7 @@ class GridInject(object):
 					#        not dicts. Can't remember
 					if key=='artist':
 						self._log.nag('Replace username on task')
-						t['usernames'] = saved_tasks[t['id']]['usernames']
+						t['usernames'] = tasks[t['id']]['usernames']
 					else:
 						self._log.nag('Replace %s on task' % key)
 						t[key] = value
@@ -352,15 +352,15 @@ class GridInject(object):
 						# Delete the previously cached data for this task
 						row._cachedAttributes.pop('task:'+step)
 
-					# Delete the task from dict of `saved_tasks`, so that only new ones
-					# will remain when we pass `saved_tasks` to `inject_new_tasks()`
-					del saved_tasks[t['id']]
+					# Delete the task from dict of `tasks`, so that only new ones
+					# will remain when we pass `tasks` to `inject_new_tasks()`
+					del tasks[t['id']]
 
-	def _afterSaveTask_injectNew(self, saved_tasks, step):
+	def _afterSaveTask_injectNew(self, tasks, step):
 		tasks_by_entity = {}
 		entities_by_id = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)
-		for t in saved_tasks.values():
-			# Saved_tasks entries are complete TaskEntity instances,
+		for t in tasks.values():
+			# tasks entries are complete TaskEntity instances,
 			# not just the reader data
 			# todo: treat same way as tasks fetched by reader
 			link_column = t['link_type'].lower()+'_id'
