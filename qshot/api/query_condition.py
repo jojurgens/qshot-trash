@@ -150,6 +150,11 @@ def do_single_clause(E, condition):
 			raise Exception('sdklskdlksldks')
 ##			attr, comparison, value = condition
 
+		if attr=='projectname':
+			raise qshot.FilterError('projectname')
+		elif attr=='project_id' and isinstance(value, basestring):
+			raise TypeError('project_id')
+
 		if is_m2o(E, attr):
 			# if column is on the many side of a one to many relationship, call a
 			# different function.

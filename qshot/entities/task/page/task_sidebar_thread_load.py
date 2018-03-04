@@ -181,12 +181,12 @@ class BoxLoader(QtCore.QObject):
 	def _entry_project(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
 		#self._log.debug3('')
-		if not record['projectname']:
+		if not record['project_id']:
 			return nada, entries
-		prj = PROJECTCACHE.get(record['projectname'])
+		prj = PROJECTCACHE.get(record['project_id'])
 		if prj:
 			entries.append({
-				'id': prj['code'],
+				'id': prj['id'],
 				'code': prj['code'],
 				'name': prj['name'],
 				'icon': qicons.getProjectIcon('project_type', prj['project_type']),

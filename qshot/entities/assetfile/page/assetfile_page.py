@@ -77,8 +77,8 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				else:
 					conditions.append(['link_type', 'is', [entity_type]])
 		else:
-			conditions =  [
-				['projectname', 'is', [self.pageConfig['projectname']]]]
+			conditions =  [# projectname
+				['project_id', 'is', [self.pageConfig.project['id']]]]
 			# This is *probably* the project wide Gallery page
 			if filters.get('link_type')=='Project':
 				conditions.append(['show_in_project_gallery', 'is', [True]])

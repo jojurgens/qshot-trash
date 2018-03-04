@@ -88,8 +88,8 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 		##   and not taskSidebarGuiValues[BOXNAMES.user_tasks_only]:
 		##	filters['conditions']['conditions'].append(
 		##	    ['projectname','is', restrict_to_active_projects()])
-		columns = [func.count(m.Task.projectname), m.Task.projectname]
-		qq_group_by = m.Task.projectname
+		columns = [func.count(m.Task.project_id), m.Task.project_id]
+		qq_group_by = m.Task.project_id
 
 	elif what.startswith('step'):
 		columns = [func.count(m.Task.step), m.Task.step]
@@ -105,7 +105,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 	# restrict to active projects hack
 	# Double check site specific settings here - eg Animando
 	filters['conditions']['conditions'].append(
-			    ['projectname','is', restrict_to_active_projects()])
+			    ['project_id','is', restrict_to_active_projects()])
 
 	if scoped_session:
 		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
@@ -161,7 +161,7 @@ def _add_timing(key, tm):
 	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
-	return [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
+	return [p['id'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
 
 
 def getGuiValues(SELF, caller):
@@ -180,7 +180,7 @@ def getGuiValues(SELF, caller):
 		# EntityPage._on_sidebar_filters_changed/getSidebarFilters
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
-	projects   = [x.sourcedata['code']
+	projects   = [x.sourcedata['id']
                   for x in gui.boxes[BOXNAMES.projects].getBoxSelected()]
 	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
@@ -191,7 +191,7 @@ def getGuiValues(SELF, caller):
 		# filtered by value already.
 		# If showing all tasks, filter by active projects
 		if user_tasks_only:
-			projects = [x['code'] for x in gui.boxes[BOXNAMES.projects].grid.sourceData()]
+			projects = [x['id'] for x in gui.boxes[BOXNAMES.projects].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
 	dates = gui.boxes[BOXNAMES.dates].get_filters('get_gui_values')
@@ -254,7 +254,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		# Move to find function, make configgable
 		conditions['conditions'].append(['projectname', 'is', 'elias'])
 	elif f[BOXNAMES.projects]:
-		conditions['conditions'].append(['projectname', 'is', f[BOXNAMES.projects]])
+		conditions['conditions'].append(['project_id', 'is', f[BOXNAMES.projects]])
 		has_filters = True
 
 	if f[BOXNAMES.status]:
