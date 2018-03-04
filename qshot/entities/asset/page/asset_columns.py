@@ -3,6 +3,7 @@ import time
 import qshot
 import qshot.api as api
 import qshot.config_tasks as config_tasks
+import qshot.gui.columns.status
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.task.page.task_summary as task_summary
@@ -99,7 +100,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    icon_columns.StatusColumn(gridConfig=gridConfig),
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 
 		    ('type', 'Type', 'str',  True, {
 		        #'cellClass': AssetCell,

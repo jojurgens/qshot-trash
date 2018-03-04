@@ -2,6 +2,7 @@ import time
 import qshot
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
+import qshot.gui.columns.status
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.lib.qpath.pathstr as pathstr
@@ -30,8 +31,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',                  'filmstrip',False, {'draggable':True}),
 			('id',            'id',                'id',       False,   {'hidden': True}),
-		    icon_columns.StatusColumn(gridConfig=gridConfig,
-		                              cellProgressBar=False),
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig,
+												  cellProgressBar=False),
 		    ('step',           '',                 'str',      False,   {}),
 
 			('code',          'Name',              'str',      False,   {'wordwrap': True,

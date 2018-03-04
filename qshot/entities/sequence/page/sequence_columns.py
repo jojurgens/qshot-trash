@@ -6,6 +6,8 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
+import qshot.gui.columns.status
+
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 else:
@@ -26,7 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',   'filmstrip',   False,   {'hidden': True}),
 			('id',            '',          'id',   False,   {'hidden': True}),
-		    icon_columns.StatusColumn(width=20, gridConfig = gridConfig),
+		    qshot.gui.columns.status.StatusColumn(width=20, gridConfig = gridConfig),
 
 			('code',          'Name',      'str',  True,   {'wordwrap': False}),
 

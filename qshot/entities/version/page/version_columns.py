@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.gui.columns.status
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.entities.qgrid_entities as qgrid_entities
@@ -62,8 +63,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                                                      'offsetLeft': 2,
 		                                                               'offsetTop': 5}),
 
-		    icon_columns.StatusColumn(gridConfig=gridConfig,
-		                              cellProgressBar=False),
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig,
+												  cellProgressBar=False),
 
 		    ('seqname',         'Sequence',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),

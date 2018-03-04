@@ -1,4 +1,7 @@
 import sys
+
+import qshot.gui.columns.status
+
 EDIT = True
 _MAYA = False#'maya' in sys.executable
 import qshot
@@ -137,7 +140,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                         'offsetTop': 5,
 		                                                                         'hidden': K4}),
 
-		    icon_columns.StatusColumn(gridConfig=gridConfig),
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 
 		    ('layer',                   '',                 'str',      True,   {'cellDelegateClass':TakeColorDelegate,
 		                                                                         'hidden': True, 'private': K4}),
