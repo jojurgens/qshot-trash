@@ -994,12 +994,21 @@ class EntityPage(__PageDeprecated):
 ##				self._loadlog("no filters - show everything")
 ##				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
-				self._loadlog('call views clear()')
-				self.GRID.views.clear()
+				self._loadlog('clear page')
+				self.clear()
 		else:
+			self.appx.gui.setBusyCursor(3000)
+			##self.clear()
+			h = self.GRID.view2().header()
+			h.setDisabledStyleSHeet(True)
+
+			QtGui.QApplication.processEvents()
 			self.loadManager.megaLoad(filters=filters,
 						              caller=caller,
 						              load_secret='e39uirejd')
+			#self.GRID.view2().setDisabled(False)
+			self.appx.gui.setArrowCursor()
+			h.setDisabledStyleSHeet(False)
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False

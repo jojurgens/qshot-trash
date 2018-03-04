@@ -1351,6 +1351,18 @@ class _TreeViewHeader(QtGui.QHeaderView):
 		super(_TreeViewHeader, self).__init__(*x)
 		self.setMovable(True)
 		self.setStretchLastSection(True)
+		self._styleSheet = None
+
+	def setDisabledStyleSHeet(self, state):
+		if self._styleSheet is None:
+			self._styleSheet = self.styleSheet()
+		if state:
+			self.setStyleSheet('QHeaderView::section {'
+			                   '    background-color: rgb(70, 70, 70);'
+			                   '    color: rgb(115, 115, 115);}')
+		else:
+			self.setStyleSheet(self._styleSheet)
+		#self.repaint()
 
 	def mousePressEvent(self, event):
 		"""Hide column if holding Control+Alt while clicking it. Fails in PySide"""
