@@ -108,7 +108,6 @@ class StatusColumn(IconColumn):
 		return entry
 
 
-
 class ProjectColumn(IconColumn):
 	_projectIcons = {}
 	def __init__(self, *args, **kwargs):

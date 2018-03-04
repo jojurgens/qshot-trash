@@ -65,20 +65,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    TaskStepColumn(gridConfig=gridConfig),
 		    task_cell.TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
+		    icon_columns.StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 
-
-
-
-
-		    #icon_columns.StatusColumn(cellContextMenu=qshot.gui.menus.TaskStatusContextMenu),
-		    icon_columns.StatusColumn(cellContextMenu=qshot.gui.menus.StatusContextMenu),
-
-
-
-
-
-		    TaskUserColumn(gridConfig=gridConfig),
-
+		    ('usernames',    'Artist',          'str',     True  , {'cellContextMenu': task_menu.TaskUserMenu,
+		                                                            'showMenuOnDoubleClick': True}),
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 

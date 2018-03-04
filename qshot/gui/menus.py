@@ -1442,3 +1442,24 @@ class StatusContextMenu(ViewContextMenu):
 		        'value': status_code}
 
 		self.signal_command.emit('save_multiple_jan2017', args)
+
+##class TaskStatusContextMenu(StatusContextMenu):
+##	def _emit(self, status_code):
+##		#self.__debug('emit_set_status %s' % (status_code))
+##		if self.first.sourcedata[C.ETYP]=='Task':
+##			step = self.first.sourcedata['step']
+##			entities = [x['_HASH'].copy() for x in self.selectedEntities()]
+##			data_refactor = [x['_HASH'].copy() for x in self.selectedEntities()]
+##			for e in data_refactor:
+##				e['status'] = status_code
+##		else:
+##			step = self.first.kolumnConfig.step
+##		data = {
+##	        'step': step,
+##		    'hello': 'qshot.gui.menus.StatusContextMenu._emit-2371',
+##	        C.grSave_multiColumns: ['status'],
+##	        'entities': entities,
+##		    C.gridSave.saveFormat: data_refactor,
+##	        'values': {'status': status_code}
+##	    }
+##		self.signal_command.emit(C.grSave_saveTask, data)
