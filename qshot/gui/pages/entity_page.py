@@ -146,7 +146,6 @@ class LoadManager(object):
 				    limit = self.pageConfig.loadRowLimit)
 
 		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
-
 		self._doLoadGrid(filters,
 		                 loadObject = LoadObject(args),
 		                 clear = clear,
@@ -804,7 +803,7 @@ class EntityPage(__PageDeprecated):
 		self.GRID.LOADER._current_filters = None
 
 		self.GRID.views.clear()
-		self.GRID.view2().setCursor(Qt.ArrowCursor)
+		#self.GRID.view2().setCursor(Qt.ArrowCursor)
 
 		if hasattr(self, 'clearSubtabs'):
 			self.clearSubtabs()
@@ -951,6 +950,8 @@ class EntityPage(__PageDeprecated):
 		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
 				      % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
+		if self.config_page.is_subtab:
+			raise qshot.DebugError("_on_sidebar_filters_changed isn't supposed to be called on subtabs, I think...")
 
 		#caller += 'shot.Page._on_sidebar_filters_changed > '
 		# Set isLoading to True, to avoid multiple loads. Use a timer to

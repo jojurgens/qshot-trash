@@ -72,9 +72,7 @@ class TaskLinkColumn(IconColumn):
 			'width':       25,
 			'copyable':    False,
 			'cellProgressBar': False,
-			'cellDelegateClass': StatusDelegate,
-			#'cellContextMenu': qshot.gui.menus.StatusContextMenu,
-			#'showMenuOnDoubleClick': True,
+			'cellDelegateClass': StatusDelegate
 		}
 		super(TaskLinkColumn, self).__init__(*args, **kwargs)
 

@@ -592,6 +592,8 @@ THUMBNAIL_JSON = False
 THUMBNAIL_COMPARE = False
 
 def _eval_old_thumbnail(text):
+	if text in ('None',''):
+		return {}
 	if text.startswith('{') and text.endswith('}'):
 		return eval(text)
 	else:
