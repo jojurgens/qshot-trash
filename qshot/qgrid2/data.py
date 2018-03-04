@@ -114,7 +114,7 @@ if 1:
 		# casting to str)
 		# This may fail if value is list or dict with weird unicode characters
 		if not isinstance(value, basestring):
-			value_display = value_sort = value_group = unicode(value)
+			value_display = value_sort = value_group = '<sds2>'+unicode(value)
 
 		# NEW SORT
 		if colConfigX.code=='version_latest':
@@ -147,7 +147,7 @@ if 1:
 				value_sort = value
 
 		else:
-			value_display = str(value)
+			value_display = '<hy32>'+str(value)
 		# /NEW SORT
 
 		cellDataX = {'value':   value,
@@ -157,6 +157,9 @@ if 1:
 		             'group':   value_group or value_display,
 				     'sort':    value_sort or value, # this wont actually be used if column has a sortSetter
 		             'pixmap':  None}
+
+		if cellDataX['edit'] is None and colConfigX.datatype == 'str':
+			cellDataX['edit'] = ''
 
 		if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 		return item, colConfigX, rowDataX, cellDataX
