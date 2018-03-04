@@ -1396,8 +1396,6 @@ class ExportMenu(QtGui.QMenu):
 
 class StatusContextMenu(ViewContextMenu):
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
-
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 
 	def add_items_first(self):
@@ -1430,36 +1428,19 @@ class StatusContextMenu(ViewContextMenu):
 	setup_menu = add_items
 
 	def _emit(self, status_code):
+		# TODO: Update this to work same way as saving tasks
+		# For example:
+		##  {'columns': ['status'],
+		##   'entities': [{'code': u'crocodile', 'entity_type': 'Asset',
+		##                 'id': 8248, 'status': 'ip'}],
+		##   'gridSaveTask2018': 'e3od3owk',
+		##   'hello': '_TaskSummaryMenu_base-2371',
+		##   'step': 'model',
+		##   'values': {'status': 'ip'}}
+
 		self.__debug('emit_set_status %s' % (status_code))
-		rows = [{'id':   e['id'],
-		         'code': e['code'],
-				 'entity_type': e['entity_type']}
-		        for e in self.selectedEntities()]
 		args = {'column': self.first.kolumnConfig.code,
-		        'rows': [x['_HASH'] for x in self.selectedEntities()],
-		        #'highlight': len(rows)>1,
-		        'hello': 93391019,
+		        'entities': [x['_HASH'] for x in self.selectedEntities()],
+		        'hello': 3038,
 		        'value': status_code}
-
 		self.signal_command.emit('save_multiple_jan2017', args)
-
-##class TaskStatusContextMenu(StatusContextMenu):
-##	def _emit(self, status_code):
-##		#self.__debug('emit_set_status %s' % (status_code))
-##		if self.first.sourcedata[C.ETYP]=='Task':
-##			step = self.first.sourcedata['step']
-##			entities = [x['_HASH'].copy() for x in self.selectedEntities()]
-##			data_refactor = [x['_HASH'].copy() for x in self.selectedEntities()]
-##			for e in data_refactor:
-##				e['status'] = status_code
-##		else:
-##			step = self.first.kolumnConfig.step
-##		data = {
-##	        'step': step,
-##		    'hello': 'qshot.gui.menus.StatusContextMenu._emit-2371',
-##	        C.grSave_multiColumns: ['status'],
-##	        'entities': entities,
-##		    C.gridSave.saveFormat: data_refactor,
-##	        'values': {'status': status_code}
-##	    }
-##		self.signal_command.emit(C.grSave_saveTask, data)

@@ -19,37 +19,34 @@ def emitSaveSignal(self, what, column, value):
 		if self.first.sourcedata[C.ENTITY_TYPE]=='Task':
 			step = self.first.sourcedata['step']
 			for e in self.selectedEntities():
-				entry = qshot.entity_hash(e)
-				entry.update({
-				    C.HASH_TYPE: 'Task',
+				entities.append({
+				    '__code': e['code'], 'id': e['id'],
 				    '__step': step,
+				    C.HASH_TYPE: 'Task',
 				    column: value,
 				    '__'+C.grSave_saveTask: 'iw3dojwiojd'})
-				entities.append(entry)
 		else:
 			step = self.first.kolumnConfig.step
 			for entity in self.selectedEntities():
 				tasks_by_step = dict((x['step'], x) for x in entity[C._+'tasks'])
-				if step in tasks_by_step:
-					entry = qshot.entity_hash(tasks_by_step[step])
-					entry.update({
+				task = tasks_by_step.get(step)
+				if task:
+					entities.append({
+						'__code': task['code'], 'id': task['id'],
+						'__step': step,
 						C.HASH_TYPE: 'Task',
 						column: value,
-						'__'+C.grSave_saveTask: '3d9309'})
-					entities.append(entry)
+						'__'+C.grSave_saveTask: '302jh230'})
 				else:
-					entry = qshot.entity_hash(entity)
-					entry.update({
-						C.HASH_TYPE: entity[C.ENTITY_TYPE],
+					entities.append({
+						'__code': entity['code'], 'id': entity['id'],
 						'__step': step,
+						C.HASH_TYPE: entity[C.ENTITY_TYPE],
 						column: value,
-						'__'+C.grSave_saveTask: '2r2242'})
-					entities.append(entry)
-
+						'__'+C.grSave_saveTask: '3u39ue'})
 
 		data = {
 	        'step': step,
-		    'hello': '_TaskSummaryMenu_base-2371',
 		    C.grSave_saveTask: 'e3od3owk',
 	        C.grSave_multiColumns: [column],
 		    C.grSave_entities: entities,
