@@ -12,6 +12,7 @@ from qshot.qt.color import Color2 # temp backw compatible hack
 
 from _import_modules import *
 import _import_modules as CONFIG
+from columns import _EmptyCellValues
 
 import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
@@ -107,8 +108,10 @@ if 1:
 			return (item, colConfigX, rowDataX,
 			        self._cachedAttributes[colConfigX.code])
 
-		if getattr(colConfigX, 'dataSetter', None):
+		if hasattr(colConfigX, 'dataSetter'):
 			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
+			if isinstance(cellDataX, _EmptyCellValues):
+			  return (item, colConfigX, rowDataX, cellDataX)
 			if cellDataX.get('missingAssets'):
 				warnings.warn('missingAssets hack')
 			else:

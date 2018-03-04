@@ -103,6 +103,8 @@ class PathColumn(qgrid_columns.Column):
 class AssetPathColumn(PathColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		entry = super(AssetPathColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
+		if isinstance(entry, qgrid_columns._EmptyCellValues):
+			return entry
 		# Move this to api or reader! A method for it exists on model.Asset, but not elsehwre
 		if rowDataX['_path_meta']:
 			meta = eval(rowDataX['_path_meta'])

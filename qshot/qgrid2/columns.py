@@ -262,14 +262,26 @@ class ColumnConfig2(ColumnConfig):
 			setattr(self, k, v)
 	"""
 
-
-class Column(DictMixin):
-	_empty = {'value': '',
-	          'display': '',
-	          'group': 'none',
+class _EmptyCellValues(object):
+	_borg = {'value': '',
+	          'display': '<empty>',
+	          'group': '<EMPTY>',
 	          'sort': 'zzzzz',
 	          'pixmap': None,
+	          'called': 0,
 	          'hello':'03dsldfk30i'}
+
+	def __init__(self):
+		self.__dict__ = self._borg
+		if self.called > 1:
+			raise RuntimeError('Only call once')
+		self.called += 1
+
+	def __getitem__(self, key):
+		return self._borg[key]
+
+class Column(DictMixin):
+	_empty = _EmptyCellValues()
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
 	    # Key                      Type         Default    Help
