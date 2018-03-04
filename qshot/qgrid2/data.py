@@ -1,20 +1,10 @@
 # -*- coding: utf-8-*-
-import os, sys, time
-from datetime import datetime, timedelta
-import pprint
+import time
 import warnings
-
-import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
-import qshot.lib.helpers as h
-import qshot.icons2 as qicons
-from qshot.qt.color import Color2 # temp backw compatible hack
-
 from _import_modules import *
-import _import_modules as CONFIG
 from columns import _EmptyCellValues
 
-import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
 import qshot._timing
 
@@ -24,27 +14,12 @@ if qshot._timing.OPTIONS['tx_qgrid.data']:
 
 _LOGNAME = get_logname(__file__)
 
-TOTALLY_FUCKING_REFACTOR = True
-LAZY_TUPLES = False
-
 import data_deprecating
 from data_deprecating import Cell
 
 class Row(DictMixin):
-	LAZY_TUPLES = LAZY_TUPLES
-	TOTALLY_FUCKING_REFACTOR = TOTALLY_FUCKING_REFACTOR
-
 	def __init__(self, data, columns):
-		if TOTALLY_FUCKING_REFACTOR:
-			self._rowSourceData = data
-		else:
-			if isinstance(data, dict):
-				self.__dict__ = data.copy()
-				self._rowSourceData = data # this will be changed, dont use it
-			else:
-				self.__dict__ = data.__dict__.copy() # if Entity - eg UserEntity
-				self._rowSourceData = data
-
+		self._rowSourceData = data
 		self._columns = columns
 		self._lazyColumns = {}
 		self._lazyColumns_oldStyle = {}
@@ -111,7 +86,7 @@ if 1:
 		if hasattr(colConfigX, 'dataSetter'):
 			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
 			if isinstance(cellDataX, _EmptyCellValues):
-			  return (item, colConfigX, rowDataX, cellDataX)
+				return (item, colConfigX, rowDataX, cellDataX)
 			if cellDataX.get('missingAssets'):
 				warnings.warn('missingAssets hack')
 			else:

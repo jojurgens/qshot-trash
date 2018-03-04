@@ -88,7 +88,7 @@ class StatusColumn(IconColumn):
 			return self._empty
 
 		statuses = config_tasks.get_statuses(rowDataX['entity_type'],
-				                                   rowDataX['projectname'])
+		                                     rowDataX['projectname'])
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
 			entry = {'value': '',
@@ -342,13 +342,13 @@ class ImageDelegate(qgrid_delegates.BaseDelegate):
 # from qgrid_entities
 class IconTextDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-
 		'''Paints an icon on the left of the text'''
 ##		if rowDataX.get('entity_type')=='Task'\
 ##		   and rowDataX.get('link_type')=='Shot':
 ##			font = painter.font()
 ##			font.setUnderline(True)
 ##			painter.setFont(font)
+		StatusColumn.dataSetter # IDE link
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)

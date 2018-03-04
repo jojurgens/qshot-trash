@@ -9,6 +9,7 @@ from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
 import qshot
+from qshot import C
 import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons

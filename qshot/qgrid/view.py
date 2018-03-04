@@ -30,7 +30,7 @@ import qshot.qt.delayedSignalProxy
 from qshot import Path
 
 from _import_modules import *
-import _import_modules as CONFIG
+import _import_modules as QGRID_CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot._shameful_hacks as shame
@@ -783,7 +783,7 @@ class ResizeImage_mixin(object):
 		if qshot.loggers.annoying_logging['TreeView.thumbnail_resize']:
 			self.__nag('getThumbnailSize')
 
-		sizes = CONFIG.thumbnail_sizes[:]
+		sizes = QGRID_CONFIG.thumbnail_sizes[:]
 		sizes = column.get('thumbnail_sizes', sizes)[:]
 		sizes.reverse()
 

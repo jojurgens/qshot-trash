@@ -549,9 +549,9 @@ class _Constants:
 	FPS_25 = 25
 	FPS_30 = 30
 	ENTITY_TYPE = 'entity_type'
-	ETYP = 'entity_type'
-	HTYP = 'entity_type'
+	HASH_TYPE = 'entity_type'
 	STEP_SEPARATOR = '_'
+	_ = '_'
 
 	# Refactoring Assetfile; Asset.files etc
 	# The table and properties will be renamed eventually
@@ -560,7 +560,6 @@ class _Constants:
 
 	tabRefactor = 'tabRefactor'
 
-	_ = '_'
 	grSave_saveTask = 'gridSaveTask2018'
 	grSave_entities = 'entities'
 	grSave_values = 'values'
@@ -572,7 +571,7 @@ C = constants = _Constants()
 def entity_hash(entity, update_entity=True):
 	if entity is None:
 		return
-	hush = {_Constants.ENTITY_TYPE: entity[_Constants.ENTITY_TYPE],
+	hush = {C.HASH_TYPE: entity[C.ENTITY_TYPE],
 	        'code': entity['code'],
 	        'id': int(entity['id'])}
 	if 'name' in entity:

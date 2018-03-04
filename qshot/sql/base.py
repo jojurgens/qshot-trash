@@ -293,9 +293,11 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, exception=None,
-	                      caller='Base._replace_sessions', print_=True):
+	def _replace_sessions(cls, exception=None, print_=True,
+	                      caller='Base._replace_sessions'):
 		assert not isinstance(exception, basestring), TypeError
+		assert isinstance(caller, basestring), TypeError
+		assert isinstance(print_, bool), TypeError
 		return sqh.replace_sessions(caller, print_=print_, exception=exception)
 
 	class _Session(property):
@@ -351,7 +353,7 @@ class Base(object):
 					qshot.sql.EXCEPTION_CALLBACK('commit', err)
 
 				if auto_reconnect:
-					cls._replace_sessions('commit', err)
+					cls._replace_sessions(caller='commit', exception=err)
 
 		if events is not None:
 			qshot.sql.events.NO_EVENTS2 = current_event_state

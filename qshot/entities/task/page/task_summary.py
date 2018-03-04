@@ -853,7 +853,6 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
 		return tip
 
-
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
 		if '_tasks' not in rowDataX\
 		   or not rowDataX['_tasks']:

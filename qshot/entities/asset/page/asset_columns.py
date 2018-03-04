@@ -86,7 +86,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.projectname, self.gridConfig
 		SM = projectname in ('hakkebakke','solan3')
-		SM_ODD = projectname in ('hakkebakke','odd','solan3')
 		SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
@@ -100,8 +99,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    icon_columns.StatusColumn(gridConfig=gridConfig,
-		                              hidden=not SM_ODD),
+		    icon_columns.StatusColumn(gridConfig=gridConfig),
 
 		    ('type', 'Type', 'str',  True, {
 		        #'cellClass': AssetCell,
