@@ -2,6 +2,7 @@ import qshot
 from qshot.qt.color import Color2
 from qshot.qgrid2.controller import Controller
 import qshot.entities.task.page.task_columns as task_columns
+import qshot.gui.columns.status as columns_status
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 
 # som bug with grid colors with this specific gui
@@ -44,7 +45,7 @@ class StatusGrid(Controller):
 			class TaskStatusColumn(task_columns.StatusColumn):
 				def defaults(self):
 					defaults = StatusColumn.defaults(self)
-					defaults['cellContextMenu'] = qshot.gui.menus.TaskStatusContextMenu
+					defaults['cellContextMenu'] = columns_status.TaskStatusContextMenu
 
 			import qshot.qgrid.columns
 			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):

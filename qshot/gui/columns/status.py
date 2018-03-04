@@ -1,9 +1,10 @@
+# CRLF
 import qshot
 from qshot import config_tasks as config_tasks
 from qshot.gui.columns.icon_columns import IconColumn
+from qshot.gui.menus import ViewContextMenu, QtCore
 from qshot.qgrid2 import delegates as qgrid_delegates
-from qshot.qt import Qt
-
+from qshot.qt import Qt, qthelpers as qth
 
 class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
@@ -69,7 +70,7 @@ class StatusColumn(IconColumn):
 			'copyable':    False,
 			'cellProgressBar': True,
 			'cellDelegateClass': StatusDelegate,
-			'cellContextMenu': qshot.gui.menus.StatusContextMenu,
+			'cellContextMenu': StatusContextMenu,
 			'showMenuOnDoubleClick': True}
 
 
@@ -97,3 +98,57 @@ class StatusColumn(IconColumn):
 			         'pixmap':  status[0].icon.getQPixmap() if status[0].icon else None,
 			         'hello':   '42651t14t14t3'}
 		return entry
+
+
+class StatusContextMenu(ViewContextMenu):
+	# This is NOT used by TaskSummary and Task status cells - we use
+	# task_menu.ViewContextMenu for that
+	set_status = QtCore.pyqtSignal(unicode, list, unicode)
+	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
+
+	def add_items_first(self):
+		pass
+
+	def add_items_last(self):
+		self.addSeparator()
+		self.makeAction('Show History',
+				        self.SHOW_HISTORY_FUCK_YEAH)
+		columnName = self.first.kolumnConfig.nicename
+		self.makeAction('Show History (%s)' % columnName,
+				        self.SHOW_HISTORY_FUCK_YEAH_column)
+
+	def add_items(self):
+		self.__debug('')
+		statuses = config_tasks.get_statuses(self.data['entity_type'],
+		                                     self.data['projectname'])
+
+		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
+			self.makeAction(status.name,
+						    lambda x, status_code=status.code: self._emit(status_code),
+						    icon)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Status',
+				       lambda x: self._emit(''))
+	setup_menu = add_items
+
+	def _emit(self, status_code):
+		# TODO: Update this to work same way as saving tasks
+		# For example:
+		##  {'columns': ['status'],
+		##   'entities': [{'code': u'crocodile', 'entity_type': 'Asset',
+		##                 'id': 8248, 'status': 'ip'}],
+		##   'gridSaveTask2018': 'e3od3owk',
+		##   'hello': '_TaskSummaryMenu_base-2371',
+		##   'step': 'model',
+		##   'values': {'status': 'ip'}}
+
+		self.__debug('emit_set_status %s' % (status_code))
+		args = {'column': self.first.kolumnConfig.code,
+		        'entities': [x['_HASH'] for x in self.selectedEntities()],
+		        'hello': 3038,
+		        'value': status_code}
+		self.signal_command.emit('save_multiple_jan2017', args)
