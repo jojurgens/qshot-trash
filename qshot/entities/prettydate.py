@@ -14,7 +14,7 @@ def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 		return ''
 	date = rowDataX[colConfigX.code]
 	if not date:
-		return qgrid_columns.Column._empty
+		return ''#qgrid_columns.Column._empty
 	return THE_FINAL_DATEFORMATTER_EVER_2017(colConfigX.code, date)
 
 
