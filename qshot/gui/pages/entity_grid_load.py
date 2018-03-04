@@ -369,9 +369,6 @@ class GridLoader(object):
 			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
 				print 'VERSION THUMBNAILS', round(time.time()-tm, 3)
 
-		if not versions:
-			return
-
 		# Add project and path info
 		tm = time.time()
 		if strategy != 'thumbnails':
@@ -399,23 +396,26 @@ class GridLoader(object):
 			                                    'GridLoader._loadVersions>version')
 
 		elif strategy=='all':
-			# Merge versions imediately into shots, when not doing delayed,
+			# Merge versions immediately into shots, when not doing delayed,
 			# separate versions loading.
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
-				shots_by_id[shot_id]['version_latest'] = version
+				shot = shots_by_id[shot_id]
+				shot['version_latest'] = version
 
-				if CONFIG.VERSIONS_IN_SHOTLIST:
-					if qshot.QGRID_ENTITY:
-						for c in version._KoLuMnS:
-							shots_by_id[shot_id]['Version>'+c] = version[c]
-						else:
-							for c in version.keys():
-								shots_by_id[shot_id]['Version>'+c] = version[c]
 				if version:
-					shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
+					if CONFIG.VERSIONS_IN_SHOTLIST:
+						for c in version.keys():
+							shot['Version>'+c] = version[c]
+					shot['_thumbnail'] = version['_thumbnail']
 				else:
-					shots_by_id[shot_id]['_thumbnail'] = ''
+					shot['_thumbnail'] = ''
+
+		for s in entity_list:
+			if s['version_latest'] == 'deferred_load':
+				for c in self.parent.COLUMNS:
+					if c.code.startswith('Version>'):
+						s[c.code] = ''
 
 		if _PRINT_TIMING:
 			TITS.prnt("gLoad versions (strategy='%s')" % strategy, self.pageType,

@@ -177,7 +177,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			grey = Color2('#BAA793')
 			xversion_columns = [
 			    ('Version>id',             'Ver Id',                'int',    False,    {'textColor':grey}),
-			    ('Version>name',           'Ver Name',              'int',    False,    {'textColor':grey}),
+			    ('Version>code',           'Ver Name',              'int',    False,    {'textColor':grey}),
 			    ('Version>source_in',      'Ver In',                'int',    False,    {'textColor':grey}),
 			    ('Version>source_out',     'Ver Out',               'int',    False,    {'textColor':grey}),
 			    ('Version>step',           'Ver Step',              'str',    False,    {'textColor':grey}),
