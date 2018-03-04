@@ -1,3 +1,7 @@
+"""
+This is deprecated, but we're keeping it for a while to make
+merging from Qshot 2 easier.
+"""
 from __future__ import division
 import time
 from qshot import Path
@@ -102,7 +106,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 
 def __status(): pass
 
-class StatusColumn(qgrid_columns.Column):
+class __StatusColumn(qgrid_columns.Column):
 	_defaults = {
 		'datatype': 'int', # we'll be sorting by status weight
 		'name': 'status',
@@ -116,7 +120,7 @@ class StatusColumn(qgrid_columns.Column):
 		'progressBar': True
 	}
 	def __init__(self, *args, **kwargs):
-		super(StatusColumn, self).__init__(*args, **kwargs)
+		super(__StatusColumn, self).__init__(*args, **kwargs)
 
 	def contextmenu(self):
 		return None
@@ -125,14 +129,14 @@ class StatusColumn(qgrid_columns.Column):
 		pass
 
 
-class StatusCell(qgrid_data.Cell):
+class __StatusCell(qgrid_data.Cell):
 	_icons = config_tasks.STATUSES._icons
 	_lazy = False
 	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
 		self.pixmap = ''
-		super(StatusCell, self).__init__(*args, **kwargs)
+		super(__StatusCell, self).__init__(*args, **kwargs)
 
 
 	def set_data(self):
@@ -152,7 +156,7 @@ class StatusCell(qgrid_data.Cell):
 		return self.pixmaps[img]
 
 
-class StatusDelegate(qgrid_delegates.BaseDelegate):
+class __StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		if qshot.scratch.RELOAD_STATUS_PAINT:
 			reload(qshot.scratch) # ok
@@ -160,11 +164,11 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 
 
 
-class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
+class __StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	#column_config = StatusColumn()
+	#column_config = __StatusColumn()
 
-	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
+	__debug = qshot.loggers.register_logger('__StatusContextMenu').debug
 
 	def add_items_first(self):
 		pass
@@ -209,14 +213,14 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 				                                   'value':status_code})
 
 
-StatusColumn._defaults['cellClass'] = StatusCell
-StatusColumn._defaults['cellDelegateClass'] = StatusDelegate
-StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
+__StatusColumn._defaults['cellClass'] = __StatusCell
+__StatusColumn._defaults['cellDelegateClass'] = __StatusDelegate
+__StatusColumn._defaults['cellContextMenu'] = __StatusContextMenu
 
 
 # ==============================================================================
 
-class IntCell(qgrid_data.Cell):
+class __IntCell(qgrid_data.Cell):
 	"""Format 123456789 as '123,456,789', etc"""
 	_lazy = True
 	def set_data(self):
@@ -233,7 +237,7 @@ class IntCell(qgrid_data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-class FloatCell(qgrid_data.Cell):
+class __FloatCell(qgrid_data.Cell):
 	"""If float is between 0 and 1 - or 99 and 100, use rounded float.
 	Otherwise, use int. Todo: Support various arguments"""
 	_lazy = True
@@ -265,7 +269,7 @@ class FloatCell(qgrid_data.Cell):
 # ------------------------------------------------------------------------------
 
 
-class AnimDaysCell(qshot.qgrid.data.Cell):
+class __AnimDaysCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		tm = time.time()
