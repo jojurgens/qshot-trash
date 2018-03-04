@@ -1,7 +1,7 @@
 import sys, time
 import datetime as dt
 import qshot
-from qshot import Path
+from qshot import Path, C
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -199,37 +199,43 @@ class _TaskSummaryMenu_base(object):
 ##			self.addSeparator()
 
 
-	def emit_signal(self, key, value, multiple=None):
-		self.__debug('')
+##	def emit_signal(self, key, value, multiple=None):
+##		self.__debug('')
+##
+##		entities = []
+##		for item in self.selectedItems:
+##			if not item.isGroupingRow:
+##				ent = item.itemRowSourceData
+##				if '_tasks' in ent:
+##					tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
+##				else:
+##					tasks_by_step = {}
+##
+##				if self.step in tasks_by_step:
+##					entities.append(('Task', tasks_by_step[self.step]['id']))
+##				else:
+##					entities.append((ent['entity_type'], ent['id']))
+##
+##		args = {'entities':entities,
+##		        #'column': self.columnConfig,
+##		        'step': self.step,
+##		        'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
+##		        'key': key,     # need this for backward comp with grid._injectTasksAfterSave?
+##		        'value': value, # need this for backward comp with grid._injectTasksAfterSave?
+##		        'values': {key: value}}
+##
+##		if multiple:
+##			#raise Exception('not tested')
+##			args['values'] = multiple
+##			self.parent_menu.signal_set_task_multiple_values.emit(args)
+##		else:
+##			self.parent_menu.signal_set_task_value.emit(args)
 
-		entities = []
-		for item in self.selectedItems:
-			if not item.isGroupingRow:
-				ent = item.itemRowSourceData
-				if '_tasks' in ent:
-					tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
-				else:
-					tasks_by_step = {}
 
-				if self.step in tasks_by_step:
-					entities.append(('Task', tasks_by_step[self.step]['id']))
-				else:
-					entities.append((ent['entity_type'], ent['id']))
-
-		args = {'entities':entities,
-		        #'column': self.columnConfig,
-		        'step': self.step,
-		        'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
-		        'key': key,     # need this for backward comp with grid._injectTasksAfterSave?
-		        'value': value, # need this for backward comp with grid._injectTasksAfterSave?
-		        'values': {key: value}}
-
-		if multiple:
-			#raise Exception('not tested')
-			args['values'] = multiple
-			self.parent_menu.signal_set_task_multiple_values.emit(args)
-		else:
-			self.parent_menu.signal_set_task_value.emit(args)
+	def emit_signal(self, column, value):
+		import qshot.gui.pages.entity_grid_save_refactor as gridsave
+		reload(gridsave)
+		gridsave.emitSaveSignal(self, C.grSave_saveTask, column, value)
 
 
 	def _add_statuses(self, show_clear=True):
@@ -253,7 +259,6 @@ class _TaskSummaryMenu_base(object):
 		import qshot.entities.user.find as user_find # lazy import
 		# todo: The users-per-step query is very slow. Need to cache the results or something
 		task_users = api.task.get_users_per_step(self.link_type, self.data['project_id'], self.step)
-
 		task_user_ids = [u['id'] for u in task_users]
 
 		self.parent_menu.addSeparator()

@@ -561,6 +561,12 @@ class _Constants:
 	tabRefactor = 'tabRefactor'
 
 	_ = '_'
+	grSave_saveTask = 'gridSaveTask2018'
+	grSave_entities = 'entities'
+	grSave_values = 'values'
+	grSave_multiColumns = 'columns'
+	grSave_singleColumn = 'column'
+
 C = constants = _Constants()
 
 def entity_hash(entity, update_entity=True):

@@ -4,7 +4,7 @@ import time
 import datetime as dt
 import warnings
 import qshot
-from qshot import NULL
+from qshot import NULL, C
 import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -327,25 +327,48 @@ def _check_input_arguments(args):
 
 def create_or_update(step, entities, return_entities=False, **kwargs):
 	"""
+	**This thing here is total shit**
+
     Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
     updates those that are tasks with given values. For those entities that are
     *not* tasks, creates NEW tasks with given values. The passed values are
     set on all tasks. ::
 
-      create_or_update('design', [('Task', 53581L)],
-                       **{'key': 'status',
-                          'step': 'edit',
-                          'value': 'ip',
-                          'values': {'status': 'ip'}})
+	God, this is just fucking ridiculous! When tasks exist, args are passed as... ::
+
+      {'entities': [('Task', 91968L)],
+	  'kwargs': {'status': 'apr'},
+	  'return_entities': True,
+	  'step': 'layout'}
+
+	But when creating a NEW task, we're passing: ::
+
+	  {'entities': [('Asset', 8231L)],
+	   'kwargs': {'status': 'hand'},
+	   'return_entities': True,
+	   'step': 'model'}
 
     This does not check if entities already have tasks of given step; it
     assumes that the caller has figured that out already.
-"""
+
+	Edit 2018-02-27: That's a SERIOUS bug, because sometimes user creates tasks
+	in gui, and it fails to refresh - or doesn't refresh in time - before she
+	tries to create the tasks again, thinking they weren't created
+	"""
+	if not isinstance(entities, (list, tuple)):
+		entities = [entities]
+
+	# TODO: Deprecate old stupid way of passing task entities
+	# Old way is [('Task', 53581L)]
+	# New way is [{'code': u'08_a-team_003_anim', 'entity_type': 'Task', 'id': 7573}]
+	# For now, we'll support both, but use old way in the rest of this function
+	if not any([isinstance(x, (list, tuple)) for x in entities]):
+		# Translate new style entities argument to old style, so we don't have
+		# to change the coce belo (I'm lazy)
+		entities = [(x[C.ENTITY_TYPE], x['id']) for x in entities]
 
 	# separate the tasks from assets/shots
 	# todo: check that production entities are of same type, or handle both
-	if not isinstance(entities, (list, tuple)):
-		entities = [entities]
 	task_ids = [e[1] for e in entities if e[0]=='Task']
 	linked_entity_types = [e[0] for e in entities if e[0]!='Task']
 	linked_entity_ids   = [e[1] for e in entities if e[0]!='Task']
@@ -356,7 +379,7 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 	if task_ids:
 		TASKS = Task.find(Task.id.in_(task_ids))
 	else:
-		TASKS = []
+		TASKS = [] # TODO: Check if task exists
 
 	# If we got any none-task entities, resolve them
 	# todo: we only need the id's, except for EventLog entries
@@ -374,7 +397,6 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 			entities.extend(m.Scene.find(m.Scene.id.in_(linked_entity_ids)))
 		else:
 			raise NotImplementedError(entity_type)
-
 
 	e, new_task, new_tasks = None,None,[]
 	for e in entities:

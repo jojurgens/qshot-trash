@@ -6,6 +6,7 @@ import warnings
 ttm = time.time
 
 import qshot
+from qshot import constants as C
 import qshot.core
 from qshot import Path
 import qshot.application
@@ -1437,7 +1438,7 @@ class EntityPage(__PageDeprecated):
 			self.cmd_play(**args)
 
 		elif (what in ('save'+'_multiple', 'save'+'_multiple_sep2014',
-		               'save'+'_multiple_jan2017', 'gridSave2018', 'gridSaveTask2018')
+		               'save'+'_multiple_jan2017', 'gridSave2018', C.grSave_saveTask)
 		      and CONFIG.debugging.grid_save_refactor):
 			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 			return

@@ -321,97 +321,66 @@ class GridInject(object):
 
 		# ----------------------------------------------------------------------
 		import datetime as dt
-		def update_existing_tasks():
-			log_inject = True
-			for e in self.GRID.ENTITY_LIST2:
-				entity_tasks = e[C._+'tasks'] or []
-				# update the tasks that already exist on entity
-				for t in entity_tasks:
-					if t['id'] in saved_tasks:
-						# Overwrite the value on the task we already have with
-						# the value from the saved task.
-						# FIXME: Why arent't we just replacing the task? Maybe that's
-						#        just a leftover from when we were using entities,
-						#        not dicts. Can't remember
-						if key=='artist':
-							self._log.nag('Replace username on task')
-							t['usernames'] = saved_tasks[t['id']]['usernames']
-						else:
-							self._log.nag('Replace %s on task' % key)
-							t[key] = value
-						row = self.GRID.data().find_one('id', e['id'])
 
-						if 'task:'+step in row._cachedAttributes:
-							# Delete the previously cached data for this task
-							row._cachedAttributes.pop('task:'+step)
-
-						# Delete the task from dict of `saved_tasks`, so that only new ones
-						# will remain when we pass `saved_tasks` to `inject_new_tasks()`
-						del saved_tasks[t['id']]
-						log_inject = False
-
-		# ----------------------------------------------------------------------
-
-		def inject_new_tasks():
-			log_inject = True
-
-			tasks_by_entity = {}
-			entities_by_id = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)
-			for t in saved_tasks.values():
-				# saved_tasks entries are complete TaskEntity instances,
-				# not just the reader data
-				# todo: treat same way as tasks fetched by reader
-				link_column = t['link_type'].lower()+'_id'
-				parent_id = t[link_column]
-				tasks_by_entity.setdefault(parent_id, [])
-				##tasks_by_entity[parent_id].append({'task': t,
-				##                                   'entity': entities_by_id[parent_id]})
-				tasks_by_entity[parent_id].append(t)
-
-			log_inject = True
-			for parent_id, tasks in tasks_by_entity.items():
-				parent = entities_by_id[parent_id]
-				if parent:
-					#if '_tasks' in parent:
-					parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
-					for t in tasks:
-						#parent_tasks[t['id']] = t
-						#parent['_tasks'] = parent_tasks
-						#else:
-						#parent['_tasks'] = tasks
-						row = self.GRID.data().find_one('id', parent['id'])
-						assert id(row._rowSourceData) == id(entities_by_id[parent_id])
-						if 'task:'+step in row._cachedAttributes:
-							row._cachedAttributes.pop('task:'+step)
-##						cell = row.rowGet-Cell('task:'+step, eager=True)
-##						cell.cellInject(t, self.GRID.model(),
-##							            highlight=len(saved_tasks)>1,
-##							            log_inject=log_inject)
-##						log_inject = False
-####						#parent_tasks = dict((t['id'],t) for t in parent['_tasks'])
-####						#pare
-##
-####			for t in saved_tasks.values():
-####				primary_key = t['link_type'].lower()+'_id'
-####				entity = [e for e in self.GRID.ENTITY_LIST2 if e['id'] == t[primary_key]]
-####				if entity:
-####					entity[0]['tasks'].append(t)
-####					row = self.GRID.data().find_one('id', entity[0]['id'])
-####
-####					# Get cells eagerly - which shouldnt be necessary, but
-####					# too much hassle otherwise
-####					cell = row.rowGet-Cell('task:'+step, eager=True)
-####					cell.cellInject(t, self.GRID.model(), highlight=highlight,
-####					                log_inject=log_inject)
-####					log_inject = False
-
-		update_existing_tasks()
-		inject_new_tasks()
+		_afterSaveTask_updateExisting()
+		self._afterSaveTask_injectNew(saved_tasks, step)
 
 		# hakke hack - also update date column - don't remember why
 		if key.startswith('str'):
 			self.GRID.gridUpdater.inject_update_records('datetime'+key[-1], saved_tasks)
 
+	def _afterSaveTask_updateExisting(self):
+		for e in self.GRID.ENTITY_LIST2:
+			entity_tasks = e[C._+'tasks'] or []
+			# update the tasks that already exist on entity
+			for t in entity_tasks:
+				if t['id'] in saved_tasks:
+					# Overwrite the value on the task we already have with
+					# the value from the saved task.
+					# FIXME: Why arent't we just replacing the task? Maybe that's
+					#        just a leftover from when we were using entities,
+					#        not dicts. Can't remember
+					if key=='artist':
+						self._log.nag('Replace username on task')
+						t['usernames'] = saved_tasks[t['id']]['usernames']
+					else:
+						self._log.nag('Replace %s on task' % key)
+						t[key] = value
+					row = self.GRID.data().find_one('id', e['id'])
+
+					if 'task:'+step in row._cachedAttributes:
+						# Delete the previously cached data for this task
+						row._cachedAttributes.pop('task:'+step)
+
+					# Delete the task from dict of `saved_tasks`, so that only new ones
+					# will remain when we pass `saved_tasks` to `inject_new_tasks()`
+					del saved_tasks[t['id']]
+
+	def _afterSaveTask_injectNew(self, saved_tasks, step):
+		tasks_by_entity = {}
+		entities_by_id = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)
+		for t in saved_tasks.values():
+			# Saved_tasks entries are complete TaskEntity instances,
+			# not just the reader data
+			# todo: treat same way as tasks fetched by reader
+			link_column = t['link_type'].lower()+'_id'
+			parent_id = t[link_column]
+			tasks_by_entity.setdefault(parent_id, [])
+			##tasks_by_entity[parent_id].append({'task': t,
+			##                                   'entity': entities_by_id[parent_id]})
+			tasks_by_entity[parent_id].append(t)
+
+		for parent_id, tasks in tasks_by_entity.items():
+			parent = entities_by_id[parent_id]
+			if parent:
+				#if '_tasks' in parent:
+				parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
+				for t in tasks:
+					row = self.GRID.data().find_one('id', parent['id'])
+					assert id(row._rowSourceData) == id(entities_by_id[parent_id])
+					if 'task:'+step in row._cachedAttributes:
+						row._cachedAttributes.pop('task:'+step)
+					parent['_tasks'].append(t)
 
 	def updateChangedColumn(self, updatedEntities, highlight=False):
 		"""
@@ -478,7 +447,7 @@ class GridInject(object):
 		                  'GridLoader._loadVersions>version', 'GridLoader._loadVersions>thumbnail',
 		                  'GridLoader._injectShotCount_callback', 'NotePage._onNoteOpenClose',
 		                  'ChangePathsAction.apply', 'titseditor.clear', 'showScheduleWindow.shotUpdated',
-		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'set_task_value'):
+		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'gridSaveTask2018'):
 			raise qshot.DebugError('injectColumn2017: %s' % caller)
 
 		DATA = {}
@@ -529,6 +498,7 @@ class GridInject(object):
 					rowdata[qshot.RELX+key] = inject_data
 				continue
 			else:
+				C.grSave_saveTask # debugging
 				rowdata[key] = inject_data
 		# Removed various stuff from 2.6.6 for updating secondary grid
 
@@ -538,4 +508,3 @@ class GridInject(object):
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
-
