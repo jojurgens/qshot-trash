@@ -149,23 +149,35 @@ class SavedSettings(object):
 		return self.get('grouping2017', [])
 
 	def _setGrouping2017(self, grouping2017, caller=''):
+		if grouping2017 is False:
+			self.grouping2017 = None
+			return
 		if isinstance(grouping2017, basestring):
 			grouping2017 = _makeGroupingConfig(self, grouping2017)
-			if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping'):
+			if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping', 'setTaskGrouping'):
 				warnings.warn('_setGrouping2017 - Unknown calller %s' % caller)
 		elif isinstance(grouping2017, dict):
 			raise TypeError('grouping2017')
 
+		groupCol = grouping2017[0]['column']
 		if not grouping2017:
 			self.grouping2017 = None
-		elif grouping2017[0]['column'] not in self.DADDY.COLUMNS:
-			# Stupid bugfix which should be fixed upstairs:
-			# Group column does not exist. This usually happens when a column has
-			# been removed from the columnCOnfig, but it is specified as group column
-			# in saved settings. Just cancel grouping and move on.
-			warnings.warn("Trying to group by none existing key: '%s'" % grouping2017[0]['column'])
-			grouping2017 = None
-			self.grouping2017 = grouping2017
+		elif groupCol not in self.DADDY.COLUMNS:
+			if groupCol.startswith('task:') and '/' in groupCol:
+				if groupCol.split('/')[0] not in self.DADDY.COLUMNS:
+					warnings.warn("Trying to group by none existing key: '%s'" % grouping2017[0]['column'])
+					grouping2017 = None
+					self.grouping2017 = grouping2017
+				else:
+					self.grouping2017 = grouping2017
+			else:
+				# Stupid bugfix which should be fixed upstairs:
+				# Group column does not exist. This usually happens when a column has
+				# been removed from the columnCOnfig, but it is specified as group column
+				# in saved settings. Just cancel grouping and move on.
+				warnings.warn("Trying to group by none existing key: '%s'" % grouping2017[0]['column'])
+				grouping2017 = None
+				self.grouping2017 = grouping2017
 		else:
 			self.grouping2017 = grouping2017
 		return self.grouping2017

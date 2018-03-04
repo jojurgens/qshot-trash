@@ -753,7 +753,7 @@ class Controller(QtCore.QObject):
 
 
 	def setTaskGrouping(self, step, what):
-		self.setGroupingNEW('task:%s/%s'%(step, what))
+		self.setGroupingNEW('task:%s/%s'%(step, what), caller='setTaskGrouping')
 
 	def _setMultiGrouping(self, level, thing):
 		currentGrouping = self._grouping
