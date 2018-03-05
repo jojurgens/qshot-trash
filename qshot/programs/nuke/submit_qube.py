@@ -145,8 +145,7 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0\studio')
 	import render_settings as rset
-NUKECONF = rset.Nuke()
-VRAYCONF = rset.NukeVray()
+reload(rset)
 
 import qshot
 import qconfig
@@ -188,11 +187,19 @@ def submit_from_nuke(nukefile = '',
                      gui_license = False,
                      UNITTEST = False,
                      vray = False,
+                     heavy = False,
                      **swallow):
 	debug('submitNuke_render (%s)' % __file__)
 	debug(str(locals()))
 	print __file__
 	print ('submitNuke_render(**%s)' % locals())
+
+	if vray:
+		NUKECONF = rset.NukeVray()
+	elif heavy:
+		NUKECONF = rset.NukeHeavy()
+	else:
+		NUKECONF = rset.Nuke()
 
 	if not assert_proxy_off():
 		return
@@ -227,25 +234,17 @@ def submit_from_nuke(nukefile = '',
 	else:
 		writeNodes_str = ''
 
-	foundry_license = qconfig.getenv('FOUNDRY_LICENSE_FILE')#os.getenv('FOUNDRY_LICENSE',
-
-	# Sometimes backslashes fail in Qube when we have \f in the string:
-	foundry_license = foundry_license.replace('\\','/')
-
 	import qshot
 	env = {'NUKE_PATH': os.getenv('NUKE_PATH'),
-	       'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
-	       'jobtype': jobtype,
-	       'show_submit_gui': show_submit_gui,
-	       'qshot_version': qshot.__detailed_version__,
-	       'submit_version': '2',
-	       'hello': 'e9eger0e3y'}
-	env.update(get_meta(submitted_from, UNITTEST))
+	       'FOUNDRY_LICENSE': NUKECONF.foundry_license,
+	       #'jobtype': 'nuke',
+	       'hello': 'dk9dfjdfoeu'}
 
 	if vray:
 		env.update({'Path': 'S:/pipeline/plugins/nuke_plugins_10.0/vray/nuke_root;%Path%',
 		            'VRAY_FOR_NUKE10_PLUGINS_x64': os.getenv('VRAY_FOR_NUKE10_PLUGINS_x64',''),
-		            'VRAY_AUTH_CLIENT_FILE_PATH':  os.getenv('VRAY_AUTH_CLIENT_FILE_PATH','')})
+		            'VRAY_AUTH_CLIENT_FILE_PATH':  os.getenv('VRAY_AUTH_CLIENT_FILE_PATH',''),
+		            'hello': '0w3id9eu99u'})
 
 	logfile = nukefile.replace('.nk','.log')
 	license = '-ix' if gui_license else '-x'
@@ -258,62 +257,51 @@ def submit_from_nuke(nukefile = '',
 	cmdline = '  '.join(cmdline).format(**locals())
 
 	qube_args = {
-		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
-	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
-		'name':      name,
-		'prototype': 'cmdrange',
-	    'hostorder': '+host.comprank',
-		'env':       env,
-	    'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
-		'package' : {
-		    'executable':     nuke_exe,
-		    'cmdline':        cmdline,
-	        'useAllCores ':   1,
-		    'simpleCmdType':  'Nuke (cmdline)',
-		    'script':         nukefile,
-		    'rangeChunkSize': 10,
-		    'rangeExecution': 'chunks:10',
-		    'range':          framerange_str,
-		    'executeNodes':   writeNodes_str, # whats this?
-		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
-		    #'regex_errors': qrender_config2.get_regex_errors('nuke'),
-		    #'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
-		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
-		}
+	    'name':         name,
+	    'env':          env,
+	    'cpus':         NUKECONF.cpus,
+	    'max_cpus':     NUKECONF.max_cpus,
+	    'prototype':    NUKECONF.prototype,
+	    'hostorder':    NUKECONF.hostorder,
+	    'priority':     NUKECONF.priority,
+	    'groups':       NUKECONF.groups,
+	    'hosts':        NUKECONF.hosts,
+	    'omithosts':    NUKECONF.omit_hosts,
+	    'reservations': NUKECONF.reservations,
+	    'notes':       'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
+	    'retrysubjob':  NUKECONF.retrysubjob,
+	    'retrywork':    NUKECONF.retrywork,
+	    'timeout':      NUKECONF.timeout,
+	    'retrywork_delay': NUKECONF.retrywork_delay,
+	    'agenda_timeout':  NUKECONF.agenda_timeout,
+	    'package' : {
+	        'executable':     nuke_exe,
+	        'cmdline':        cmdline,
+	        'useAllCores ':   NUKECONF.useAllCores,
+	        'simpleCmdType':  NUKECONF.simpleCmdType,
+	        'script':         nukefile,
+	        'rangeChunkSize': NUKECONF.rangeChunkSize,
+	        'rangeExecution': NUKECONF.rangeExecution,
+	        'range':          framerange_str,
+	        'executeNodes':   writeNodes_str,
+	        '-m':             NUKECONF.m,
+	        ##'regex_errors': qrender_config2.get_regex_errors('nuke'),
+	        ##'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
+	        ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
+	    }
 	}
 
 	if gui_license:
 		qube_args['name'] += ' gui_license'
-		qube_args['prototype'] = 'pyCmdrange'
+		qube_args['prototype'] = NUKECONF.gui_prototype
 		del(qube_args['package']['simpleCmdType'])
 
-	for k, v in qrender_config1.qube_defaults.items():
-		if k not in qube_args:
-			qube_args[k] = qrender_config1.qube_defaults[k]
-
-
-	for i in (1,2): # why running this twice? Must have been some bug at some point
-		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
-		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
-		#qube_args['reservations'] = qube_args['reservations'].replace('license.nuke', 'license_host.nuke')
-	if vray:
-		qube_args['reservations'] = ('global.vray,host.memory=30116' + \
-		                             qrender_config2.get_setting(jobtype, 'reservations', **qube_args))
-		qube_args['groups'] = 'arnold'
-		#qube_args['priority'] = 45
-		qube_args['omithosts'] = 'stasjon70,stasjon84,qblast,stasjon95,stasjon102,stasjon94'
-		qube_args['package']['rangeChunkSize'] = 1
-		qube_args['package']['rangeExecution'] = 'chunks:10'
 
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
 
-	if vray:
-		qube_args['reservations'] += ',global.vray=1'
-
 	if 'solan3' in nukefile:
-		qube_args['agenda_preflights'] = r'G:\solan3\asset\Vfx\grain_plate\copyToProjectsLocal.bat'
+		qube_args['agenda_preflights'] = NUKECONF.solan3_agenda_preflights
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
