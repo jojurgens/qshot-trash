@@ -106,7 +106,7 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
                                 The path X:/path/file.nk will be mapped to B:/file.nk
                                 The path Y:/bar/something.nk0
 """
-
+# s:\pipeline\qscripts\qscripts_current\qscripts\apps\nuke3\qube_menu.py
 # import qshot.programs.nuke.submit_qube as sub
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 
@@ -171,7 +171,7 @@ def debug(x):
 """
 Nuke jobs also submitted from
 
-C:\qvisten_pipeline\qshot-dev\qshot\sm\denoise.py
+C:\qvisten_pipeline\qshot\qshot\apps\sm_nuke\submit_qube.py
 """
 def submit_from_nuke(nukefile = '',
                      name = '',
@@ -214,12 +214,8 @@ def submit_from_nuke(nukefile = '',
 		raise Exception("This file hasn't been saved")
 
 	nuke_exe = get_nuke_version(vray)
+	name  = get_jobname(name, nukefile, heavy=heavy, vray=vray)
 
-	name  = get_jobname(name, nukefile)
-	if vray:
-		name = name.replace('(nuke','(nuke/vray')
-
-	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
 	if framerange[0]==framerange[1]:
 		framerange_str = framerange[0]
@@ -252,7 +248,7 @@ def submit_from_nuke(nukefile = '',
 	           '-t ',                    # terminal only (no gui); if <script> is a .py file it will be executed
 	           '{license} "{nukefile}"', # execute the script (rather than edit it)
 	           '--X "{nukefile}"',
-	           '--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
+	           #'--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
 	cmdline = '  '.join(cmdline).format(**locals())
 
@@ -290,12 +286,25 @@ def submit_from_nuke(nukefile = '',
 	        ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 	    }
 	}
+	qube_args['package'].update(get_meta(nukefile, submitted_from, NUKECONF, UNITTEST))
+	for k, v in qube_args['package'].items():
+		if v is None:
+			qube_args['package'].pop(k)
 
 	if gui_license:
 		qube_args['name'] += ' gui_license'
 		qube_args['prototype'] = NUKECONF.gui_prototype
 		del(qube_args['package']['simpleCmdType'])
 
+##	if vray:
+##		qube_args.update({
+##		    'reservations': VRAYCONF.reservations,
+##		    'groups': VRAYCONF.groups,
+##		    'priority': VRAYCONF.priority,
+##		    'hosts':  VRAYCONF.hosts,
+##		    'omithosts': VRAYCONF.omit_hosts
+##		})
+##		qube_args['package']['rangeChunkSize'] = VRAYCONF.rangeChunkSize
 
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
@@ -329,7 +338,7 @@ def submit_from_nuke(nukefile = '',
 	print 'Command:\n',cmdline
 	print '-'*80
 
-	if not UNITTEST:
+	if not UNITTEST and writenodes:
 		writepaths = [n['file'].value() for n in writenodes]
 		for w in writepaths:
 			print 'mkdir', Path(w).parent.mkdir()
@@ -388,6 +397,7 @@ def assert_proxy_off():
 			nuke.message('Stubborn, eh? Nothing submitted.')
 			return False
 	return True
+
 
 
 def has_local_paths():
@@ -480,9 +490,8 @@ def get_writeNodes(selected_only=False):
 			nuke.message('%s %s disabled. Please fix.' \
 			             % (', '.join(disabled),
 			                ['is','are'][len(disabled)>1]))
-		return
-
-		if not writenodes:
+			return
+		elif not writenodes:
 			nuke.message('No Write nodes selected')
 			return
 		return writenodes
@@ -498,12 +507,18 @@ def get_writeNodes(selected_only=False):
 		return
 	return allEnabledWrites
 
-def get_jobname(name, nukefile, projectname=''): # hackety hop
+
+def get_jobname(name, nukefile, projectname='', heavy=False, vray=False):
 	if not name:
 		name = Path(nukefile).stem
 	if not projectname:
 		projectname = resolve_path.resolve_path('project', nukefile)
-	return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
+	if vray:
+		return '%s: %s (nuke/vray, %s)' % (projectname, name,USERNAME)
+	elif heavy:
+		return '%s: %s (nuke, %s) - Heavy' % (projectname, name,USERNAME)
+	else:
+		return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
 
 
 def get_framerange(start=None, end=None, UNITTEST=False):
@@ -520,19 +535,24 @@ def get_framerange(start=None, end=None, UNITTEST=False):
 	raise Exception('get_framerange')
 
 
-def get_meta(submitted_from, UNITTEST=False):
+def get_meta(nukefile, submitted_from, NUKECONF, UNITTEST=False):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 	writenodes = nuke.allNodes('Write')
 	write_path = writenodes and writenodes[0]['file'].value() or 'unknown'
 
 	meta = {
-	    'submitted_from': submitted_from,
-	    'hostname': socket.gethostname(),
-	    'qrender': qrender.__package_name__,
-	    'qshot': 'qshot %s' % qshot.__detailed_version__,
-	    'output': write_path
+	    '# qshot_version': qshot.__detailed_version__,
+	    '# submitted_with': __file__,
+	    '# render_settings': rset.__file__,
+	    '# render config class': NUKECONF.__class__.__name__,
+	    '# submitted_from': submitted_from,
+	    '# hostname': socket.gethostname(),
+	    '# SOURCE': nukefile,
+	    '# OUTPUT': write_path
 	}
+	#'qrender': qrender.__package_name__,
+	#'qshot': 'qshot %s' % qshot.__detailed_version__,
 	return meta
 
 
