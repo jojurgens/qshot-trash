@@ -48,9 +48,7 @@ Update Qshot
       sequence basis, while the actual tasks are on a shot by shot basis. We
       should support both sequence based and shot-based workflows at some
       point in the future
-
 """
-
 from __future__ import division
 
 ENCODING = 'utf-8'
@@ -181,7 +179,6 @@ class TruckerTexas(object):
 		if not lazy:
 			self.read()
 
-
 	def read(self):
 		self._rows = self._read_csv()
 		# Get database records for all users with employee_id set
@@ -189,17 +186,18 @@ class TruckerTexas(object):
 
 		# Get task records, steps and linked entities (name only)
 		task_query = _get_tasks_from_db(self._entity_types,
-		                       projectname=self._projectname,
-		                       filters = self._task_query_filters)
+		                                projectname=self._projectname,
+		                                filters = self._task_query_filters)
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
 
+		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
 			if self._ignore_row(row):
 				self.logentries_ignored.append(_IgnoredTripleRow(row))
-				print self.logentries_ignored[-1]
+##				print self.logentries_ignored[-1]
 			else:
 				# --------------------------------------------------------------
-				# Extract `TripleRow` a by reading the comment.
+				# Extract a `TripleRow` by reading the comment.
 				# Each `TripleRow` represents one TripleTask, and may contain
 				# entries for multiple entities:
 				logentry = TripleRow(self._import_steps, self._tasks_by_name,
@@ -246,9 +244,8 @@ class TruckerTexas(object):
 		self._warnings()
 		tasks = self._make_summary()
 		self.tasks = TaskSummaryList(tasks)
-		print 'Parsed %i lines in TruckerTexas csv' % (len(raw_rows)-1)
+		print 'Parsed %i lines in TruckerTexas csv' % len(self._rows)
 		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
-		self
 
 	def _read_csv(self):
 		##def unicode_csv_reader(unicode_csv_data, dialect=csv.excel, **kwargs):
@@ -482,7 +479,7 @@ class EntityCache(object):
 		self._task_columns = ('id,code,step,status,link_type,worked,remaining,asset_id,'
 		                     'sequence_id,shot_id').split(',')
 
-		api.find('Project', projectname='kutoppen') # init connection, to get more precise timing info
+		api.find('Project', projectname=projectname) # init connection, to get more precise timing info
 
 		TM = tm = time.time()
 		tasks = api.find('Task', projectname=projectname,
@@ -545,13 +542,6 @@ class EntityCache(object):
 		print 'FETCH CACHE DATA: %s sec total' % round(time.time()-TM, 3)
 		self
 
-##if __name__=='__main__':
-##	EntityCache('kutoppen')
-
-##{
-##    'model': ['design'],
-##    'shading': ['model'],
-##    'texture': ['
 
 parent_child = {
     'design': ['model'],
@@ -945,6 +935,7 @@ class _IgnoredTripleRow(sdict):
 			x = "<_IgnoredTripleRow({dato}) at {address}>"\
 			   .format(address = hex(id(x)).upper().replace('X', 'x'), **self.__dict__)
 		return x
+
 
 class TaskWithTimeLog(sdict):
 	"""
@@ -1650,18 +1641,12 @@ def hackfix_days_adjust(seqtask):
 RAW_INPUT = True
 def main(projectname, csv_path):
 	kwargs = {}
-	#if 'qshot-dev' in __file__:
-	#	kwargs['entity_types'] = 'Sequence'
-	#	kwargs['task_query_filters'] = "(code LIKE 'q008.0_%anim')"# OR code LIKE 'q014.4')"
-	update_bid_days(PROJECTNAME, True)
+	if projectname=='sabeltann':
+		warnings.warn('Updating seq length and seq/shot bid days is not enabled on Sabeltann yet')
+	else:
+		update_bid_days(PROJECTNAME, True)
 
-	reader = TruckerTexas(projectname=projectname,
-	                      path=csv_path, **kwargs)
-
-	##if 'qshot-dev' in __file__:
-	##	RAW_INPUT = False
-	##	reader.rows(entity='fishnet_trap_rig')
-	##	reader.tasks.changes()
+	reader = TruckerTexas(projectname=projectname, path=csv_path, **kwargs)
 
 	updates = update_db_tasks('', projectname, reader.tasks,
                               commit = True, #'qshot-dev' not in __file__,
@@ -1676,9 +1661,12 @@ def main(projectname, csv_path):
 		raw_input('Done')
 
 if __name__=='__main__':
-	PROJECTNAME = 'kutoppen'
+	if len(sys.argv)==2:
+		PROJECTNAME = sys.argv[1]
+	else:
+		PROJECTNAME = 'sabeltann'
 	import time
-	if os.getenv("USERNAME") == 'Xjo':
+	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:

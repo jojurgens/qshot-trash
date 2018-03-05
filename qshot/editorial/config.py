@@ -1,3 +1,4 @@
+import os
 HEAD = 10
 TAIL = 10
 FPS = int(os.getenv('FPS', 24))

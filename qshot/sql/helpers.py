@@ -158,7 +158,7 @@ def setup_many_to_many(First, Second,
 	from sqlalchemy import Table, Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	from qshot.sql.base import DeclarativeBase
-	import qshot.sql.events as events
+	##import qshot.sql.events as events
 
 	# todo: first_attr/second_attr arguments are confusing. second_attr is set on
 	# first table and vice versa
@@ -274,7 +274,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 
 	from sqlalchemy import Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship
-	import qshot.sql.events as _events
+	##import qshot.sql.events as _events
 
 	x = {}
 	x['one_name']   = One.__tablename__

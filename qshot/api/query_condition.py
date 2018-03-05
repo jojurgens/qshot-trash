@@ -151,7 +151,7 @@ def do_single_clause(E, condition):
 ##			attr, comparison, value = condition
 
 		if attr=='projectname':
-			raise qshot.FilterError('projectname')
+			warnings.warn('Using projectname in filter')
 		elif attr=='project_id' and isinstance(value, basestring):
 			raise TypeError('project_id')
 

@@ -224,7 +224,7 @@ def update(tasks,
 					raise qshot.ArgumentError('Task.progress column not in use')
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
-					print 'Update %s > %s = %s' % (task, key, value)
+					##print 'Update %s > %s = %s' % (task, key, value)
 					setattr(task, key, value)
 					updated.append(task)
 

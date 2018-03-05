@@ -170,15 +170,14 @@ def PAGE_command_delegator(self, what, args):
 
 			GRID_onDataChanged(self.GRID,
 			                   column = args['colname'],
-			                   rowdata = data,
+			                   entities = data,
 			                   value = args['value'],
 			                   caller = '_command_delegator>save_multiple')
 
 	elif what=='save_multiple_sep2014':
 		GRID_onDataChanged(self.GRID,
 		                   column = args['key'],
-		                   rows = [{'entity_type': x[0], 'id': x[1]}
-		                           for x in args['entities']],
+		                   entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
 		                   value = args['value'],
 		                   highlight = args.get('highlight'),
 		                   caller = '_command_delegator>save'+'_multiple_sep2014')

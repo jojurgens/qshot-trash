@@ -84,12 +84,12 @@ class DatabaseConfig:
 			if sqlite and not self._DATABASE=='sqlite':
 				raise RuntimeError("This class has already been inited.")
 			return self
-		
+
 		self.qube_hostname = 'qb.qvisten.no'
 		self.qube_user = 'qube_readonly'
 		self.qube_password = ''
 		self.qube_port = 3306
-		self.qube_test_database = False		
+		self.qube_test_database = False
 
 		if sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
@@ -130,7 +130,7 @@ class DatabaseConfig:
 			if self._TEST_DB:
 				# Make absolutely sure that we're actually supposed to run with test db,
 				# in case we deployed this while drunk
-				if not ((self._username in ('jo', 'carl')
+				if not ((self._username in ('BOLLA', 'carl')
 				         and self._hostname in ('stasjon70','stasjon85')) \
 					    or ('qshot-test_db' in __file__))\
 				   or '/qshot/' in __file__.replace('\\','/')\
@@ -176,10 +176,10 @@ class DatabaseConfig:
 			if self._mysql_hostname in ('stasjon70','localhost'):
 				import warnings
 				warnings.warn('Using test database')
-				
-		# I have no idea why I named the mysql attrs with underscore, should 
-		# change that everywhere, but for now, allow both 
-		for k in ('mysql_hostname', 'mysql_user', 'mysql_password', 
+
+		# I have no idea why I named the mysql attrs with underscore, should
+		# change that everywhere, but for now, allow both
+		for k in ('mysql_hostname', 'mysql_user', 'mysql_password',
 		          'mysql_port', 'mysql_url'):
 			setattr(self, k, getattr(self, '_'+k))
 		return self

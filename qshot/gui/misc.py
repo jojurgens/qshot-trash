@@ -1102,10 +1102,8 @@ def _STEUP_SHACKALACKA(self, typ):
 def run_jupyter():
 	import os
 	notebook_path = ''
-	notebook_paths = [r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe",
-	                  r"C:\Python27\Scripts\jupyter-notebook.exe",
-	                  r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
-	                  r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
+	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
+	                  r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe"]
 	for p in notebook_paths:
 		if os.path.exists(p):
 			notebook_path = p
