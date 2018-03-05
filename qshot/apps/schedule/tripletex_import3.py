@@ -1121,33 +1121,41 @@ class TaskSummaryList(UserList):
 		return TaskSummaryList(tasks)
 
 
-def set_seq_length(projectname, seqs=None, commit=True):
-	changes = False
+def set_seq_length(projectname, seqs=None, preview=False, commit=True):
+	changes = []
+
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 			                   joinedload=['shots'])
 	for seq in seqs:
+		seq.cut_duration = None
+		seq.shot_count = None
+
 		shots = [s for s in seq.shots if s.cut_duration and not s.retired]
 		seq_length = sum([s.cut_duration for s in shots])
 		shot_count = len(shots)
 		if seq_length != seq.cut_duration:
-			changes = True
 			print 'UPDATE Sequence SET cut_duration = %s WHERE id=%s;' % (seq_length, seq.id)
-			if commit:
-				seq.cut_duration = seq_length
+			changes.append([seq, 'cut_duration', seq_length])
 		if shot_count != seq.shot_count:
-			changes = True
 			print 'UPDATE Sequence SET shot_count = %s WHERE id=%s;' % (shot_count, seq.id)
-			if commit:
-				seq.shot_count = shot_count
+			changes.append([seq, 'shot_count', shot_count])
+
 		# Just to be on the safe side:
-		if seq.cut_duration is None:
-			seq.cut_duration = 0
-			changes = True
-		if seq.shot_count is None:
-			seq.shot_count = 0
-			changes = True
+		#if not preview:
+		if seq.cut_duration is None and not seq_length:
+			print 'UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id
+			changes.append([seq, 'cut_duration', 0])
+		if seq.shot_count is None and not shot_count:
+			print 'UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id
+			changes.append([seq, 'shot_count', 0])
+
 	if changes and commit:
+		if preview:
+			raise qshot.ArgumentError("Cannot update database when 'preview' is True")
+
+		for seq, attr, value in changes:
+			setattr(seq, attr, value)
 		m.Sequence.commit()
 
 
