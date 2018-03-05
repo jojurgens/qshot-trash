@@ -1,4 +1,4 @@
-# -*- coding: utf-8-*-
+# -*- coding: cp1252-*-
 """::
     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
   Truck\erTexas\TripleT\ruckers\Trucker\Tripler\TrupleT\runkTri\ppTrapp\Tresko \
@@ -52,6 +52,11 @@ Update Qshot
 """
 
 from __future__ import division
+
+ENCODING = 'utf-8'
+ENCODING = 'latin1'
+ENCODING = 'cp1252'
+
 import csv
 """
 CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
@@ -178,6 +183,7 @@ class TruckerTexas(object):
 
 
 	def read(self):
+		self._rows = self._read_csv()
 		# Get database records for all users with employee_id set
 		self._users = _get_users()
 
@@ -186,17 +192,6 @@ class TruckerTexas(object):
 		                       projectname=self._projectname,
 		                       filters = self._task_query_filters)
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
-
-		# Extract lines from csv
-		with open(self._csv_path, 'rt') as f:
-			reader = csv.reader(f, dialect='Tripletex')
-			raw_rows = [row for row in reader]
-		del(reader, f)
-
-		headers = [x.lower() for x in raw_rows[0]]
-		self._rows = [dict(zip(headers, [x for x in row]))
-				      for row in raw_rows[1:] if row]
-		del(x, row, headers)
 
 		for i, row in enumerate(self._rows):
 			if [row[USER], row[DATE]] in IGNORE\
@@ -263,6 +258,33 @@ class TruckerTexas(object):
 		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
 		self
 
+	def _read_csv(self):
+		##def unicode_csv_reader(unicode_csv_data, dialect=csv.excel, **kwargs):
+		##	# csv.py doesn't do Unicode; encode temporarily as UTF-8:
+		##	csv_reader = csv.reader(utf_8_encoder(unicode_csv_data),
+		##			                dialect=dialect, **kwargs)
+		##	for row in csv_reader:
+		##		# decode UTF-8 back to Unicode, cell by cell:
+		##		#yield [unicode(cell, ENCODING) for cell in row]
+		##		yield [cell for cell in row]
+        ##
+		##def utf_8_encoder(unicode_csv_data):
+		##	for line in unicode_csv_data:
+		##		try:
+		##			yield line.encode(ENCODING)
+		##		except UnicodeDecodeError:
+		##			yield line
+
+		with open(self._csv_path, 'rt') as f:
+			reader = csv.reader(f, dialect='Tripletex')
+			raw_rows = [row for row in reader]
+		##for row in raw_rows:
+		##	for i, text in enumerate(row):
+		##		row[i] = unicode(text, ENCODING)
+
+		headers = [x.lower() for x in raw_rows[0]]
+		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
+		return rows
 	def _make_summary(self):
 		task_summaries = {}
 		for task_timelog in self.logentries_resolved:
