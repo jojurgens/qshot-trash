@@ -117,6 +117,9 @@ class LoadManager(object):
 		else:
 			self.load(MEGALOAD=self.loadId, *args, **kwargs)
 		h.setStyleSheet('')
+		if not self.page.config_page.is_subtab:
+			app = getattr(self.page, 'app', getattr(self.page, 'appx'))
+			app.window.statusbar_contents.setStatusbarInfo(self.page, None)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
