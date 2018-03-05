@@ -156,6 +156,11 @@ from qshot import Path
 import qrender.submit.shared as shared
 import qshot.projectpaths.resolve_path as resolve_path
 
+IGNORE_MISSING_WRITENODES = True
+NO_WRITENODES_WARNING = (
+    "No enabled Write nodes found. That's probably okay if you're submitting from "
+    "Nuke Assist AND the output folder already exists. Otherwise you might wanna "
+    "take a look at your comp before submitting.")
 
 #import qshot.loggers as loggers
 #debug = loggers.register_logger('apps.nuke.menus.qube_menu').debug
@@ -432,7 +437,9 @@ def has_local_paths():
 		return local_nodes_warning(local_nodes)
 
 	if not wrnodes:
-		return message("No enabled Write nodes found")
+		if not IGNORE_MISSING_WRITENODES:
+			return False # Maybe NukeAssist
+
 	if wrlocal_nodes:
 		return local_nodes_warning(wrlocal_nodes)
 	if wrempty_nodes:
@@ -472,9 +479,12 @@ def has_sapphire():
 
 def get_writeNodes(selected_only=False):
 	if not nuke.allNodes('Write'):
-		#
-		nuke.message('No Write nodes found')
+		if IGNORE_MISSING_WRITENODES:
+			nuke.message(NO_WRITENODES_WARNING)
+		else:
+			nuke.message('No Write nodes found')
 		return
+
 	if selected_only:
 		writenodes = nuke.selectedNodes('Write')
 		disabled = [n.name() for n in writenodes if n['disable'].value()]
@@ -493,7 +503,10 @@ def get_writeNodes(selected_only=False):
 	                     if not n['disable'].value()]
 
 	if not allEnabledWrites:
-		nuke.message('No enabled Write nodes found')
+		if IGNORE_MISSING_WRITENODES:
+			nuke.message(NO_WRITENODES_WARNING)
+		else:
+			nuke.message('No enabled Write nodes found')
 		return
 	return allEnabledWrites
 
