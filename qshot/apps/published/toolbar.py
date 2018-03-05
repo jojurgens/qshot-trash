@@ -256,21 +256,10 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 				       lambda: self.signal_command.emit('show_logwindow',{}),
 				       qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
 		self.addSeparator()
-		qth.makeAction(self, u'ShitMaker ™',
-				       lambda: self.signal_command.emit('shitmaker',{}),
-				       qicons.icons.heart)
-		self.addSeparator()
 		qth.makeAction(self, 'Restore Defaults',
 				       lambda: self.signal_command.emit('restore_defaults',{}),
 				       qicons.actions.undo_grey_16)
-		qth.makeAction(self, 'Delete Test Files',
-				       lambda: self.signal_command.emit('delete_files',{}),
-				       qicons.actions.kill)
-		qth.makeAction(self, 'Delete Database Records',
-				       lambda: self.signal_command.emit('delete_records',{}),
-				       qicons.actions.kill)
-		self.addSeparator()
-		#qth.makeAction(self, 'Delete Files && Data!', self._deathMurderKill)
+
 		self.addSeparator()
 		qth.makeAction(self, 'Show Shell',
 				       lambda: self.signal_command.emit('show_shell',{}),

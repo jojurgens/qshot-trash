@@ -180,36 +180,6 @@ class PublishApp(qshot.core.application.Application):
 		self.window.assetList.load(self.project['code'])
 
 
-	def _death_murder_kill(self, files=False, records=False):
-		self._log.debug('')
-		if records and qshot.database_config.hostname not in ('localhost','stasjon70'):
-			self.gui.show_error('Not using test database')
-			return
-		if files and self.project['code'] != 'qshot_test_project':
-			self.gui.show_error('Only on Qshot Test Project')
-			return
-
-		reply = self.show_question(("This will delete EVERYTHING!\n"
-		                            "If you fuck up, you can go shoot yourself"),
-		                           'Are you serious?', default_yes=False)
-		if reply:
-			if records:
-				import qshot.api
-				import qshot.sql.session
-				qshot.sql.session.SESSION.close_all()
-				for table in ('x_publishevent_projectfile', 'x_projectfile_self', 'x_asset_projectfile',
-				              'x_asset_publishevent', 'projectfile','publishevent',):
-					print  'TRUNCATE TABLE `qshot4.%s`;' % table
-					qshot.api.execute('TRUNCATE TABLE `%s`;' % table, _kdowbfpo2bfol='ejdieje0wjeo')
-			if files:
-				for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
-					try:
-						f.remove()
-						print 'Deleted', f
-					except:
-						print 'Not deleted:',f
-
-
 	def reload(self, **args):
 		if args['what'] == 'filelist':
 			self.window.fileList.reloadGridFromPage(highlight=1000)

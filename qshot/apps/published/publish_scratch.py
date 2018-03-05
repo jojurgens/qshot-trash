@@ -84,12 +84,6 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	elif operation=='reload_app':
 		self._reload_app()
 
-	elif operation=='delete_files':
-		self._death_murder_kill(files=True)
-
-	elif operation=='delete_records':
-		self._death_murder_kill(records=True)
-
 	elif operation=='restore_defaults':
 		self.window.restoreDefaults()
 
