@@ -194,17 +194,9 @@ class TruckerTexas(object):
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
 
 		for i, row in enumerate(self._rows):
-			if [row[USER], row[DATE]] in IGNORE\
-			   or 'qshot:ignore' in row[COMMENT].lower():
-				# Ignore rows that have the string 'qshot:ignore' in the comment
-				self.logentries_ignored.append(row)
-			elif not row[COMMENT]:
-				# Ignore rows with no comment
-				self.logentries_ignored.append(row)
-			elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
-				# Ignore rows where the Activity name doesnt start with
-				# ('asset','sequence','seq','shot','char:','prop:','set:')
-				self.logentries_ignored.append(row)
+			if self._ignore_row(row):
+				self.logentries_ignored.append(_IgnoredTripleRow(row))
+				print self.logentries_ignored[-1]
 			else:
 				# --------------------------------------------------------------
 				# Extract `TripleRow` a by reading the comment.
@@ -285,6 +277,21 @@ class TruckerTexas(object):
 		headers = [x.lower() for x in raw_rows[0]]
 		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
 		return rows
+
+	def _ignore_row(self, row):
+		if [row[USER], row[DATE]] in IGNORE\
+	       or 'qshot:ignore' in row[COMMENT].lower():
+			# Ignore rows that have the string 'qshot:ignore' in the comment
+			return True
+		elif not row[COMMENT]:
+			# Ignore rows with no comment
+			return True
+		elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
+			# Ignore rows where the Activity name doesnt start with
+			# ('asset','sequence','seq','shot','char:','prop:','set:')
+			return True
+		return False
+
 	def _make_summary(self):
 		task_summaries = {}
 		for task_timelog in self.logentries_resolved:
@@ -928,7 +935,16 @@ class TripleRow(sdict):
 		data.update(data_updates)
 		del(data_updates)
 
-
+class _IgnoredTripleRow(sdict):
+	def __repr__(self):
+		x = self
+		try:
+			x = "<_IgnoredTripleRow({aktivitet navn} - {ansatt}, {dato}, \"{kommentar}\") at {address}>"\
+			   .format(address = hex(id(x)).upper().replace('X', 'x'), **self.__dict__)
+		except UnicodeEncodeError:
+			x = "<_IgnoredTripleRow({dato}) at {address}>"\
+			   .format(address = hex(id(x)).upper().replace('X', 'x'), **self.__dict__)
+		return x
 
 class TaskWithTimeLog(sdict):
 	"""
