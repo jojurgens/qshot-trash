@@ -6,8 +6,9 @@ The pipeline that ate Tokyo
 
 3.0-beta31
 -------------------------------------
-*February 2018 - synced with ALL branches*
-Too many changes too mention
+*March 2018 - synced with ALL branches*
+Used by Carl for MsProjectSync; Arnfinn for Sabeltann TripleTex sync.
+Merged Nuke Qube submitter back into default submit_qube.py
 
 3.0-beta30
 -------------------------------------

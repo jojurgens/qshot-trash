@@ -18,8 +18,10 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-	from _qshot_bootstrap import _show_splashscreen
-	_qapp, _splashscreen = _show_splashscreen()
+	from _qshot_bootstrap import _show_SPLASHSCREEN
+	_qapp, _SPLASHSCREEN = _show_SPLASHSCREEN()
+else:
+	_SPLASHSCREEN = None
 # ------------------------------------------------------------------------------
 
 _tm = time.time()
@@ -1006,9 +1008,9 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 ROLLBAR = False
-def main():
+def main(splashscreen=_SPLASHSCREEN):
 	import qshot.gui.manage as manage
-	app, gui = manage.launch(None, _splashscreen)
+	app, gui = manage.launch(None, splashscreen)
 	_qapp.exec_()
 
 if __name__=='__main__':
