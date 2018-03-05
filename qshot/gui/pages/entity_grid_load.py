@@ -178,7 +178,7 @@ class GridLoader(object):
 		#-----------------------------------------------------------------------
 		if self._instantLoadRelations('Task', entity_list):
 			self._loadTasks(instantLoad=True, TITS=TITS, entity_list=entity_list,
-			                read=read, entity_type=entity_type)
+			                read=read, entity_type=entity_type, caller=caller)
 		else:
 			for e in entity_list:
 				# reader_new.find_shots() adds tasks = 'deferred_load'
@@ -283,14 +283,16 @@ class GridLoader(object):
 
 			self._log.debug('fetch tasks right away; sorting by '+\
 			                self.parent.model().modelSortConfig['name'].split(':')[-1])
-
-			tasks = read._fetch_linked_tasks(entity_type, entity_list,
-			                                 caller='_loadTasks2')
+			tm = time.time()
+			result = read._fetch_linked_tasks(entity_type, entity_list,
+			                                  caller='_loadTasks2')
+			print 'GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm)
 			for e in entity_list:
 				if qshot.QGRID_ENTITY:
 					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
 				else:
-					e['tasks'] = tasks.get(e['id'], [])
+					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
+				##	e['_tasks'] = result['tasks_by_entity'].get(e['id'], [])
 
 				_print_timing_8371(self, entity_list)
 

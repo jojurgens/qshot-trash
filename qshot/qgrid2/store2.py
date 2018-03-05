@@ -416,7 +416,7 @@ class _FlatGroupList(object):
 			groupValue, groupSortValue = \
 				self.getGroupValue(GROUP_COLNAME, item)
 
-			groping = self._modelGroupBy2
+##			groping = self._modelGroupBy2
 			hasChildGroups = len(self._modelGroupBy2) > level+1
 
 			key = '%s|%s-%s' % (parentGroupKey, GROUP_COLNAME, groupValue)
@@ -449,6 +449,24 @@ class _FlatGroupList(object):
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
 			groupValue = row.rowGetCell(colName, eager=True)[attr]
+			"""
+			colConfig = self._columns[colName]
+			rowDataX = item.rowInfo('row', colConfig)
+			if '_tasks' not in rowDataX:
+				groupValue = '[[DefeRRedLoAd]]'
+				groupSortValue = '0'
+				SET_GROUP_VALUE = 2.12
+			else:
+				tasks = [x for x in rowDataX['_tasks'] if x['step']==colConfig.step]
+				if tasks:
+					assert len(tasks)==1
+					if attr=='artist':
+						groupValue = tasks[0]['usernames']
+					else:
+						groupValue = tasks[0][attr]
+				else:
+					groupValue = '[[NoNe]]'
+			"""
 			groupSortValue = groupValue
 			SET_GROUP_VALUE = 2.12
 		else:
@@ -475,7 +493,7 @@ class _FlatGroupList(object):
 					groupSortValue = 'zzzzzzz'
 
 		if not groupValue:
-			groupValue = 'none'
+			groupValue = 'n*ne'
 			SET_GROUP_VALUE = 7
 		return groupValue, groupSortValue
 

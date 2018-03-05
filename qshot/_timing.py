@@ -4,8 +4,8 @@ import pprint
 
 OPTIONS = {
 
-    'tx_qgrid.data':              False,
-    'tx_delegates':               True,
+    'tx_qgrid.data':              True,
+    'tx_delegates':               False,
     'tx_delegates-getColor':      False,
     'tx-task_summary':            False,
     'tx-tasksummary-getColor':    False,
@@ -16,8 +16,8 @@ OPTIONS = {
     'print_entity_grid_load':     False,
     'time_task_sidebar':          False ,
     'filmstrip_timing':            'DEPRECTAED',
-    'FilmStrip._getData':          1,
-    'FilmStripDelegate-newTiming': 1,
+    'FilmStrip._getData':          False,
+    'FilmStripDelegate-newTiming': False,
     'FilmStripDelegate-newTiming-print_every': 1000,
 }
 
