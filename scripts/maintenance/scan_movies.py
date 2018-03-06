@@ -2,20 +2,21 @@ import sys
 import os, sys, imp, time
 import datetime as dt
 
-print ('\n%s - %s\nUser: %s, %s\n\n' 
+print ('\n%s - %s\nUser: %s, %s\n\n'
        % (sys.executable, __file__,
           os.getenv('USERNAME', os.getenv('USER')),
           dt.datetime.now().strftime('%A %d %b, %H:%M:%S')))
 
-from os.path import dirname
 def add_to_syspath(print_=False):
+	from os.path import dirname
 	import imp;
-	qshotdir = dirname(dirname(__file__))+'/qshot'
+	qshotdir = dirname(dirname(dirname(__file__)))+'/qshot'
 	module = imp.load_module('startup', *imp.find_module('startup', [qshotdir]))
 	module.startup()
 	return module
 
-add_to_syspath()
+if __name__=='__main__':
+	add_to_syspath()
 
 
 from qshot.sql.model import Movie, or_
@@ -43,7 +44,7 @@ if __name__=='__main__':
 	                                    Movie.info_date==None,
 	                                    Movie.info_date < Movie.file_date),
 	                                Movie.projectname==projectname).all()
-		
+
 	else:
 		while 1:
 			tm = time.time()
@@ -52,17 +53,17 @@ if __name__=='__main__':
 			api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 			#api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 			api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
-			
+
 			movs = Movie.query().filter(or_(Movie._info==None,
 				                            Movie.info_date==None,
 				                            Movie.info_date < Movie.file_date),
 				                        Movie.projectname.in_(['pode', 'kutoppen', 'pode'])).all()
-            
+
 			api.movie.set_movie_info(movs)
-			
-			print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes' 
+
+			print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes'
 			       % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
 			          round(time.time()-tm, 2)))
-		
+
 			import time
 			time.sleep(60*30)
