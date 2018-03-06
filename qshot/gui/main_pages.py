@@ -347,6 +347,8 @@ class PageManager(QtGui.QWidget):
 			headerWidget = self.parent().parent().gui#.widget
 			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
+		#QtGui.QApplication.pro
+		self.window().repaint()
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)

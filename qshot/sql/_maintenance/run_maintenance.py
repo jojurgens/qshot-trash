@@ -10,7 +10,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 def PRINT(text):
 	print '*' * 100
-	print '-------------------------------------FUCK YOU executing', text
+	print text
 	sys.stdout.flush()
 
 print PRINT(' '.join(sys.argv))

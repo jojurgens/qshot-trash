@@ -207,7 +207,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__log.debug('%s %s' % (class_.__name__, tabname))
 		if not tabname.startswith(TABNAMES.prefix):
-			raise qshot.DebugError('tabname prefix')
+			warnings.warn('tabname prefix: %s on %s' % (tabname, class_))
 		# ---------------------------------------------------------------------
 		def build_method():
 			import qshot.entities.candidate.form.candidate_form
