@@ -83,6 +83,7 @@ class LazyWidget(__LazyWidgetBase):
 			self._log.debug('LazyWidget.build done')
 		return self.child_widget
 
+
 class EntityTabWidget(__EntityTabWidgetBase):
 	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildSidePanel()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
@@ -227,8 +228,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				             trf_tabConfig   = kwargs.pop('trf_tabConfig', {}),
 				             trf_defaultGrouping = kwargs.pop('trf_defaultGrouping', {}),
 				             **kwargs)
-##				if kwargs:
-##					raise qshot.ArgumentError('Unused arguments to _buildTabCallback')
+				if kwargs:
+					qshot.ArgumentError('Unused arguments to _buildTabCallback')
 			else:
 				tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
 
@@ -240,6 +241,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.tabs[tabname] = tab
 			self.__log.debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
 			return tab
+		# ---------------------------------------------------------------------
 
 		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))

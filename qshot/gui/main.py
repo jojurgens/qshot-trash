@@ -18,8 +18,8 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-	from _qshot_bootstrap import _show_SPLASHSCREEN
-	_qapp, _SPLASHSCREEN = _show_SPLASHSCREEN()
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _SPLASHSCREEN = _show_splashscreen()
 else:
 	_SPLASHSCREEN = None
 # ------------------------------------------------------------------------------

@@ -123,7 +123,7 @@ class ToolBar(tb3.ToolBar):
 
 	def buildFilterCombo(self, label, data):
 		combo = cb.CheckBoxCombo(self, None)#, completion=True)
-		lineEdit = cb.MyMagicLineEdit(combo)
+		lineEdit = lineEdit2.FunkyLineEdit(combo)
 		combo.setLineEdit(lineEdit)
 
 		data = map(Bobby, data)

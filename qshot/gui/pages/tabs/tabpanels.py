@@ -121,10 +121,10 @@ class LinkedShotsTab(EntityTab):
 	_widget_namex = 'LinkedShotsTab'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
 
-	def __init__(self, parent, APPX, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
-		super(LinkedShotsTab, self).__init__(parent, APPX, 'Shot', config_page)
+##	def __init__(self, parent, APPX, config_page):
+##		self.__debug('')
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
+##		super(LinkedShotsTab, self).__init__(parent, APPX, 'Shot', config_page)
 
 
 	def load(self, entities):
@@ -422,7 +422,6 @@ class AssetfileTab(EntityTab):
 class GalleryPanel(PagePanel):
 	"""Feeble attempt at refactoring this godawful mess"""
 	_tabRefactor = True
-	_objectNameSuffix = 'panels/Gallery'
 
 	def build(self): # bug737 lazy showEvent build not working
 		super(GalleryPanel, self).build()

@@ -28,6 +28,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if not self.ENTITY_LIST2:
 			return ''
 		count_all = len(self.ENTITY_LIST2)
+		selectedRowsData = selectedRowsData or []
 		count_selected = len(selectedRowsData)
 		all_frames = 0
 		for v in self.ENTITY_LIST2:
