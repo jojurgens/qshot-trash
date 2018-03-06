@@ -1402,7 +1402,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 			if updates_text and options['raw_input'] \
 			   and options['raw_input'] and not options['entity_type']:
 				print '\n' + '-'*80
-				raw_input('\nPress Enter to submit changes to the database')
+				raw_input('\nPress Enter to submit changes to the database (%s)' % projectname)
 
 		if BATCH_UPDATES and options['commit']:
 			if updates_text:
