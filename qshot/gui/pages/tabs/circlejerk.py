@@ -9,26 +9,35 @@ LOAD_FIRST = True
 LOAD_LAST = False
 
 
+class TABNAMES:
+	prefix    = 't*'
+	explore   = prefix+'fileBrowser'
+	version   = prefix+'Version'
+	shot      = prefix+'Shot'
+	gallery   = prefix+'gallery'
+	task      = prefix+'Task'
+	shotcards = prefix+'ShotCards'
+	smcuts    = prefix+'SmCuts'
+	take      = prefix+'Take'
+	#filestructure = prefix+'FileStructure'
+	assetsLinkedToShots = prefix+'LinkedAssets'
+	assetsLinkedToSeqs  = prefix+'LinkedAssets-seq'
+	ASSSHOTLIST_ON_SEQPAGE = prefix+'LinkedAssets-shot'
+	seqsLinkedToAsset = prefix+'SeqList_on_AssPage'
+	shotsLinkedToAsset = prefix+'shotsLinkedToAsset'
+	shotsLinkedToSeq = prefix+'shotsLinkedToSeq'
+	notes = prefix+'NotePanelXYZ'
+	movie = prefix+'movie'
+	candidate = prefix+'candidate'
+	qloadRelatedFiles = prefix+'relatedFiles'
+	qloadEventLog = prefix+'qloadEventLog'
+
+
 # goddamn circular import - fix later
 SPACE = 0
 _GALLERY = qshot.constants.GALLERY
 _SPLITTABWIDGET = True
-TABNAMES = {
-    'explore': 'fileBrowser',
-    'version': 'Version',
-    'shot': 'Shot',
-    'gallery': _GALLERY,
-    'task': 'Task',
-    'shotcards': 'ShotCards',
-    'smcuts': 'SmCuts',
-    'take': 'Take',
-    'filestructure': 'FileStructure',
-    'ASSLIST_ON_SHOTPAGE': 'LinkedAssets',
-    'ASSLIST_ON_SEQPAGE': 'LinkedAssets-seq',
-    'ASSSHOTLIST_ON_SEQPAGE': 'LinkedAssets-shot',
-    'SEQLIST_ON_ASSPAGE': 'SeqList_on_AssPage',
-    'SHOTLIST_ON_ASSPAGE': 'ShotList_on_AssPage',
-}
+
 
 _SPLITTABWIDGET = guiconfig.splitTabWidget
 

@@ -205,28 +205,27 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__log.debug('%s %s' % (class_.__name__, tabname))
-
+		if not tabname.startswith(TABNAMES.prefix):
+			raise qshot.DebugError('tabname prefix')
+		# ---------------------------------------------------------------------
 		def build_method():
 			import qshot.entities.candidate.form.candidate_form
 			self.__log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
-
-			if getattr(class_, '_tabRefactor', False):
-				if 0:
-					# Some shortcuts for easier IDE navigation
-					import tabpanels
-					tabpanels.GalleryPanel
-					tabpanels.PagePanel.__init__
+			import tabpanels
+			if isinstance(class_, tabpanels.PagePanel):
+				tabpanels.GalleryPanel
+				tabpanels.PagePanel.__init__
 
 				tab = class_(parent = self,
-				             app = self.appx,
-				             trf_pageType        = kwargs.pop('trf_pageType', 'fitteskrotum'),
-				             trf_parentPage      = self.HACK_SHIT_daddy_Page,
-				             trf_objectName      = '',
-				             trf_initialView     = kwargs.pop('trf_initialView', 'boxView'),
-				             trf_sortBy          = kwargs.pop('trf_sortBy', {}),
-				             trf_gridConfig      = kwargs.pop('trf_gridConfig', {}),
+				             app             = self.appx,
+				             trf_pageType    = kwargs.pop('trf_pageType', 'fitteskrotum'),
+				             trf_parentPage  = self.HACK_SHIT_daddy_Page,
+				             trf_objectName  = self.objectName()+'/'+tabname,
+				             trf_initialView = kwargs.pop('trf_initialView', 'boxView'),
+				             trf_sortBy      = kwargs.pop('trf_sortBy', {}),
+				             trf_gridConfig  = kwargs.pop('trf_gridConfig', {}),
+				             trf_tabConfig   = kwargs.pop('trf_tabConfig', {}),
 				             trf_defaultGrouping = kwargs.pop('trf_defaultGrouping', {}),
-				             trf_tabConfig       = kwargs.pop('trf_tabConfig', {}),
 				             **kwargs)
 ##				if kwargs:
 ##					raise qshot.ArgumentError('Unused arguments to _buildTabCallback')

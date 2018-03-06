@@ -35,37 +35,36 @@ class TabConfig(splitTabManager.SplitTabManager):
 		# FileBrowser
 		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 				        'Movie', 'Version'):
-			TABS.append([TABNAMES['explore'], self._addExploreTab])
+			TABS.append([TABNAMES.explore, self._addExploreTab])
 
 		self._addLinkedAssetSeqShot()
 
 		if pageType=='Sequence':
-			TABS.append([TABNAMES['shot'], self._addLinkedShotsTab])
+			TABS.append([TABNAMES.shot, self._addLinkedShotsTab])
 
 		# Version
 		if pageType in ('Shot', 'Task', 'Take', 'Movie'):
-			TABS.append([TABNAMES['version'], self._addLinkedVersionsTab])
+			TABS.append([TABNAMES.version, self._addLinkedVersionsTab])
 
 		# Gallery
 		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
 		   and not (pageType=='Shot' and self._stopMotion):
-			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
-			TABS.append([TABNAMES['gallery']+'2', self._addGalleryTab2])
+			TABS.append([TABNAMES.gallery, self._addGalleryTab])
 
 		# LinkedTasks
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
-			TABS.append([TABNAMES['task'], self._addLinkedTasksTab])
+			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
 
 		# ShotCards
 		if pageType == 'Shot' and self._stopMotion:
-			TABS.append([TABNAMES['task'], self._addShotCardstab])
+			TABS.append([TABNAMES.task, self._addShotCardstab])
 
 		# Sequence > SmCuts
 		if pageType == 'Sequence' and self._stopMotion:
-			TABS.append([TABNAMES['smcuts'], self._addSmCutsTab])
+			TABS.append([TABNAMES.smcuts, self._addSmCutsTab])
 
 		if pageType == 'Shot' and (self._stopMotion or self._project['code']=='knerten4'): # dbconfig
-			TABS.append([TABNAMES['take'], self._addLinkedTakesTab])
+			TABS.append([TABNAMES.take, self._addLinkedTakesTab])
 
 
 	def _addLinkedAssetSeqShot(self):
@@ -81,28 +80,28 @@ class TabConfig(splitTabManager.SplitTabManager):
 			# Shot page Asset tab
 			linked_entity_type = ['Sequence','Shot'][link_asset_shot]
 			if link_asset_shot or link_asset_seq:#self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES['ASSLIST_ON_SHOTPAGE'],
+				TABS.append([TABNAMES.assetsLinkedToShots,
 				             {'class': panels.LinkedAssetsTab,
-				              'code': TABNAMES['ASSLIST_ON_SHOTPAGE'],
+				              'code': TABNAMES.assetsLinkedToShots,
 				              'name': 'Assets',
 				              'icon': qicons.shotgun.Asset.QIcon,
-				              'tip': TABNAMES['ASSLIST_ON_SHOTPAGE'] +linked_entity_type,
+				              'tip': TABNAMES.assetsLinkedToShots +linked_entity_type,
 				              'args': {'linked_entity_type': linked_entity_type}}])
 
 		elif self._pageType == 'Sequence':
 			# Seq page Asset tab
 			if link_asset_seq:
-				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': panels.LinkedAssetsTab,
-				                                              'code': TABNAMES['ASSLIST_ON_SEQPAGE'],
+				TABS.append([TABNAMES.assetsLinkedToSeqs, {'class': panels.LinkedAssetsTab,
+				                                              'code': TABNAMES.assetsLinkedToSeqs,
 				                                              'name': 'Assets (seq)',
 				                                              'icon': qicons.shotgun.Asset.QIcon,
 				                                              'args': {'linked_entity_type': 'Sequence'}}])
 
 			elif link_asset_shot:# self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES['ASSLIST_ON_SEQPAGE'], {'class': panels.SeqTab_Linked_Assets,
-				                                              'code': TABNAMES['ASSSHOTLIST_ON_SEQPAGE'],
-				                                              'name': 'Assets (shot)',
-				                                              'icon': qicons.shotgun.Asset.QIcon}])
+				TABS.append([TABNAMES.assetsLinkedToSeqs, {'class': panels.SeqTab_Linked_Assets,
+				                                           'code': TABNAMES.assetsLinkedToSeqs,
+				                                           'name': 'Assets (shot)',
+				                                           'icon': qicons.shotgun.Asset.QIcon}])
 
 		elif self._pageType == 'Asset':
 ##			import qshot.apps.published.published_tab as tab
@@ -113,54 +112,49 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 			# Asset page Seq/Shot tabs 'Sequences'
 			if link_asset_seq:#self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES['SEQLIST_ON_ASSPAGE'], {'class': panels.SeqList_on_AssPage,
-				                                              'code': TABNAMES['SEQLIST_ON_ASSPAGE'],
-				                                              'name': 'Sequences',
-				                                              'icon': qicons.qshot.Sequence.QIcon}])
+				TABS.append([TABNAMES.seqsLinkedToAsset, {'class': panels.SeqList_on_AssPage,
+				                                          'code': TABNAMES.seqsLinkedToAsset,
+				                                          'name': 'Sequences',
+				                                          'icon': qicons.qshot.Sequence.QIcon}])
 
 			if link_asset_shot:
-				TABS.append([TABNAMES['SHOTLIST_ON_ASSPAGE'], {'class': panels.ShotList_on_AssPage,
-				                                               'code': TABNAMES['SHOTLIST_ON_ASSPAGE'],
-				                                               'name': 'Shots',
-				                                               'icon': qicons.shotgun.Shot.QIcon}])
+				TABS.append([TABNAMES.shotsLinkedToAsset, {'class': panels.ShotList_on_AssPage,
+				                                         'code': TABNAMES.shotsLinkedToAsset,
+				                                         'name': TABNAMES.shotsLinkedToAsset.replace('t*',''),
+				                                         'icon': qicons.shotgun.Shot.QIcon}])
 
 	def _addExploreTab(self):
 		import qshot.gui.explorer.explorer_tab as explorer_tab
 		self.daddy.addLazyTab(explorer_tab.ExploreTab,
-		                      TABNAMES['explore'], 'File Browser',
+		                      TABNAMES.explore, 'File Browser',
 		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
-		title = ['Gallery',' Related Images '][self._pageType==_GALLERY]
-		self.daddy.addLazyTab(panels.AssetfileTab, TABNAMES['gallery'], title,
-				              qicons.icons.gallery_grey.getQIcon(),
-				              link_type=self._pageType)
-
-	def _addGalleryTab2(self):
 		label = ['Gallery',' Related Images2'][self._pageType==_GALLERY]
 		self.daddy.addLazyTab(class_ = panels.GalleryPanel,
 		                      trf_pageType = 'AssetFile',
-		                      tabname = TABNAMES['gallery'],
+		                      tabname = TABNAMES.gallery,
 		                      label = label+'2',
 		                      icon = qicons.icons.gallery_grey.QIcon,
 		                      trf_tabConfig = {'link_type': self._pageType})
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(panels.LinkedShotsTab, 'Shot',
-				              'Shots', qicons.shotgun.Shot.getQIcon())
+		                      TABNAMES.shotsLinkedToSeq,
+		                      qicons.shotgun.Shot.getQIcon())
 
 	def _addShotCardstab(self):
 		from qshot.sm.shotcards.shotcard_widget import ShotCardWidget
-		self.daddy.addLazyTab(ShotCardWidget, TABNAMES['shotcards'],
+		self.daddy.addLazyTab(ShotCardWidget, TABNAMES.shotcards,
 				              'ShotCards', qicons.view.shotcard_form.getQIcon())
 
 	def _addLinkedVersionsTab(self):
-		self.daddy.addLazyTab(panels.LinkedVersionsTab, TABNAMES['version'],
-		                      TABNAMES['version'], qicons.shotgun.Version.QIcon,
+		self.daddy.addLazyTab(panels.LinkedVersionsTab, TABNAMES.version,
+		                      TABNAMES.version, qicons.shotgun.Version.QIcon,
 		                      trf_pageType='Version')
 
 	def _addLinkedTasksTab(self):
-		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname='Task', trf_pageType='Task',
+		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname=TABNAMES.task, trf_pageType='Task',
 		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
 		                      icon = qicons.shotgun.Task.QIcon,
 		                      trf_initialView = 'initialView',
@@ -168,16 +162,16 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addSmCutsTab(self):
 		import qshot.entities.smcuts.page.smcuts_tab as tab
-		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['smcuts'], 'DragonFrame',
+		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES.smcuts, 'DragonFrame',
 				              qicons.apps.dragon_scenefolder_16.getQIcon())
 
 	def _addLinkedTakesTab(self):
-		self.daddy.addLazyTab(panels.LinkedTakesTab, 'Take', 'Takes',
+		self.daddy.addLazyTab(panels.LinkedTakesTab, TABNAMES.take, 'Takes',
 				              qicons.qshot.take.getQIcon())
 
 	# SidebarRight tabs
 	def _addNoteTab(self):
-		self.daddy.addLazyTab(panels.NoteTab, 'NotePanelXYZ', 'Notes',
+		self.daddy.addLazyTab(panels.NoteTab, TABNAMES.notes, 'Notes',
 				              qicons.qshot.Note.getQIcon())
 
 	# SidebarRight tabs
@@ -210,7 +204,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 ##		                      qicons.filetypes.mov.getQIcon(),
 ##		                      'Movies')
 		#self.tabs['bottom']['Movie']  = self.movieTab
-		self.daddy.addLazyTab(movie_widgets.MoviePanel, 'Movie', 'Movie',
+		self.daddy.addLazyTab(movie_widgets.MoviePanel, TABNAMES.movie, 'Movie',
 				              qicons.filetypes.mov.getQIcon())
 
 	def addRightTabs(self):
@@ -252,7 +246,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addCandidateTab(self):
 		import qshot.entities.candidate.form.candidate_form as form
-		self.daddy.addLazyTab(form.Form, 'Candidate', 'Details',
+		self.daddy.addLazyTab(form.Form, TABNAMES.candidate, 'Details',
 		                      qicons.shotgun.User.getQIcon())
 
 

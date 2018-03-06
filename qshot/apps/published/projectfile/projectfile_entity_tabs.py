@@ -29,15 +29,15 @@ class ProjectFile_TabConfig(tabs.TabConfig):
 
 	def _addExploreTab(self):
 		from  qshot.gui.pages.tabs.tab_explorer import ExploreTab
-		self.daddy.addLazyTab(ExploreTab,  TABNAMES['explore'], 'File Browser',
+		self.daddy.addLazyTab(ExploreTab,  TABNAMES.explore, 'File Browser',
 		                      ima.icon('folder'))
 
 	def _addChildFilesTab(self):
-		self.daddy.addLazyTab(ChildFilesTab, 'childFiles', 'Related Files',
-		                      ima.icon('editcopy'))
+		self.daddy.addLazyTab(ChildFilesTab, TABNAMES.qloadRelatedFiles,
+		                      'Related Files', ima.icon('editcopy'))
 
 	def _addLogTab(self):
-		self.daddy.addLazyTab(LogTab, 'log', 'Event Log',
+		self.daddy.addLazyTab(LogTab, TABNAMES.qloadEventLog, 'Event Log',
 		                      ima.icon('database'))
 
 

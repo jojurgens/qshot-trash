@@ -252,14 +252,14 @@ WHERE `Asset`.retired = 0
 
 ##class LinkedVersionsTab(EntityTab):
 ##	_showSubPanel = True
-##	_widget_namex = TABNAMES['version']
+##	_widget_namex = TABNAMES.version
 ##	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
 ##	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 ##
 ##	def __init__(self, parent, APPX, config_page):
 ##		self.__debug('')
-##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['version']
-##		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES['version'], config_page)
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES.version
+##		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES.version, config_page)
 ##
 ####		if self._showSubPanel:
 ####			self.sub_panel = VersionSubPanel(self, config_page)
@@ -395,13 +395,13 @@ class TabBar(QtGui.QTabBar):
 	pass
 
 class AssetfileTab(EntityTab):
-	_widget_namex = TABNAMES['gallery']
+	_widget_namex = TABNAMES.gallery
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 
 	def __init__(self, parent, APPX, config_page, link_type):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['gallery']
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES.gallery
 		self._link_type = link_type
-		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES['gallery'], config_page)
+		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES.gallery, config_page)
 
 	def build(self): # bug737 lazy showEvent build not working
 		super(AssetfileTab, self).build()
