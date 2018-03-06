@@ -94,7 +94,6 @@ def execute(query_str, as_dict=True, scoped_session=False,
 def replace_sessions(caller='', print_=True, exception=None):
 	if os.getenv('QSHOT_SQLITE'):
 		return
-	errorlogger = qshot.get_rollbar()
 	tm = time.time()
 	import session
 	from base import Base
@@ -114,6 +113,7 @@ def replace_sessions(caller='', print_=True, exception=None):
 				# Don't bother if this is Jo's machines
 				pass
 			else:
+				errorlogger = qshot.get_rollbar()
 				errorlogger.report_message('sql close sessions error: %s' % repr(err),
 					                       'warning',
 					                       extra_data = qshot.get_environment())
