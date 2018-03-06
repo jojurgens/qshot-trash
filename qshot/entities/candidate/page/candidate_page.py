@@ -1,5 +1,6 @@
 import time
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 import qshot.loggers as loggers
@@ -10,24 +11,54 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _debug = register_logger(_LOGNAME).debug
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class PissPanel(QtGui.QWidget):
+	def __init__(self, parent, *args, **kwargs):
+		super(PissPanel, self).__init__(parent)
+
+	def showEvent(self, event):
+		if not getattr(self, '_built', False):
+			lay = QtGui.QVBoxLayout(self)
+			self.setLayout(lay)
+			from qshot.qt import QtWebKit
+			self.content =  QtWebKit.QWebView(self)
+			self.content.setUrl(QtCore.QUrl('https://shawnmichael3d.artstation.com/'))
+			lay.addWidget(self.content)
+			self._built = True
+		super(PissPanel, self).showEvent(event)
+
+
+class Page(qshot.gui.pages.entity_page.EntityPage2):
 	page_type = 'Candidate'
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': menu.ViewContextMenu,
 	        'GridContextMenuX_module': menu
 	    },
-	    'config': {
-	        'auto_load': True,
+	    #'config': {
+	    #    'auto_load': True,
+	    #    'has_right_sidebar': True,
+	    #    'has_subtabs': True,
+	    #    'viewLayout_box': False,
+	    #    'viewLayout_card': False,
+	    #    ##'gridConfig': {
+	    #    ##    'defaultGrouping': 'location'
+	    #   },
+	    'pageConfig2017': {
 	        'has_right_sidebar': True,
-	        'has_subtabs': True,
-	        'viewLayout_box': False,
-	        'viewLayout_card': False,
-	        ##'gridConfig': {
-	        ##    'defaultGrouping': 'location'
-	       },
+	        'side_tabs': [('FishFuck', {'class': PissPanel,
+	                                    'code': 't*fishfuck',
+	                                    'name': 'Fokk YEAH!',
+	                                    'icon': qicons.actions.edit_document.QIcon,
+	                                    'tip': 'Go fuck a duck',
+	                                    'args': {}})]
+	    },
+	    'gridConfig2017': {
+	        'defaultGrouping': 'location'
+	    }
 	}
-	def __init__(self, *args,**kwargs):
+	def __init__(self, *args, **kwargs):
+		kwargs.pop('projectname')
+		kwargs.pop('config_global')
 		super(Page, self).__init__(*args,**kwargs)
 
 
@@ -87,7 +118,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		super(Page, self).subTabBuilt2018(tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
-		tabWidget.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
+			tabWidget.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
 
 
 

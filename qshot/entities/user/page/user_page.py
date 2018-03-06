@@ -70,11 +70,10 @@ class PissPanel(QtGui.QWidget):
 
 			from qshot.qt import QtWebKit
 			self.content =  QtWebKit.QWebView(self)
-			self.content.setUrl(QtCore.QUrl('http://127.0.0.1:5000'))
+			self.content.setUrl(QtCore.QUrl('http://heaven.internetarchaeology.org/heaven.html#bottom'))
 			lay.addWidget(self.content)
 			self._built = True
 		super(PissPanel, self).showEvent(event)
-
 
 
 
@@ -85,8 +84,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @9
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
 	        'side_tabs': [('FishFuck', {'class': PissPanel,
-	                                    'code': 'fishfuck',
-	                                    'name': 'FishFuck',
+	                                    'code': 't*fishfuck',
+	                                    'name': '^&^)_$*)(@)#',
 	                                    'icon': qicons.actions.edit_document.QIcon,
 	                                    'tip': 'Go fuck a duck',
 	                                    'args': {}})]
