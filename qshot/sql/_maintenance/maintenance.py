@@ -401,7 +401,7 @@ def set_task_code(projectname):
 		if entity:
 			code = entity.code+'_'+t.step
 			if t.code != code:
-				PRINT( 'set_task_code: %s > %s' % (t.code, code))
+				PRINT('set_task_code: %s > %s' % (t.code, code))
 				mismatch.append({'task': t, 'entity': entity,
 				                 'old_name': t.code, 'new_name': code})
 				t.setattr('code', code)
@@ -452,9 +452,9 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 			if t._thumbnail != ass._thumbnail:
 				setattr(t, '_thumbnail', ass._thumbnail)
 				try:
-					PRINT( t.code, ass.thumbnail['thumbnail_path'])
+					PRINT(t.code, ass.thumbnail['thumbnail_path'])
 				except:
-					PRINT( t.id)
+					PRINT(t.id)
 
 	if commit:
 		_commit()
@@ -550,11 +550,11 @@ def task_set_thumbnail_shot(projectname = '',
 			                    #'_thumbnail_old': task['_thumbnail'],
 			                    '_thumbnail': str(version_thumb)})
 				if printt:
-					PRINT( 'Set version thumbnail on', api.repr_(task))
+					PRINT('Set version thumbnail on', api.repr_(task))
 			elif printt:
-				PRINT( 'NO THUMBNAIL %s' % api.repr_(task))
+				PRINT('NO THUMBNAIL %s' % api.repr_(task))
 				NO_THUMBNAILS.append(task.id)
-	PRINT( 'LEN CHANGES 2 %s' %len(CHANGES))
+	PRINT('LEN CHANGES 2 %s' %len(CHANGES))
 
 	if CHANGES and (declarative or commit or execute_raw_sql):
 		legacy.update('Task', CHANGES,
@@ -683,7 +683,7 @@ def note_set_links(projectname='', skip_projects=None,
 	                    joinedload=['tasks','shots','assets'])
 
 ##	if projectname:
-	PRINT( 'GIGA QUERY - %i notes, %s sec - projects: %s' \
+	PRINT('GIGA QUERY - %i notes, %s sec - projects: %s' \
 	      % (len(notes), round(time.time()-tm, 3),
 	         ' '.join([p.code for p in projects])))
 
@@ -768,7 +768,7 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 				            m.Task.step==note.step)
 		if not tasks:
 			if print_:
-				PRINT( 'WARNING: No tasks exist for parent entity')
+				PRINT('WARNING: No tasks exist for parent entity')
 		else:
 			note.tasks = tasks
 
@@ -783,21 +783,21 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 		framecount = 0
 		for s in seq.shots:
 			if s.seqname != seq.code:
-				PRINT( 'seqname mismatch %s %s' % (s.seqname, seq.code))
+				PRINT('seqname mismatch %s %s' % (s.seqname, seq.code))
 			if s.cut_duration:
 				framecount += s.cut_duration
 			else:
 				has_frames = False
 		if has_frames:
 			if seq.cut_duration != framecount:
-				PRINT( 'Change frame_count on %s/%s from %s to %s' \
+				PRINT('Change frame_count on %s/%s from %s to %s' \
 					  % (seq.projectname, seq.code, seq.cut_duration, framecount))
 				setattr(seq, 'cut_duration', framecount)
 				setattr(seq, 'seconds', str(framecount // 24))
 
 		shot_count = len(seq.shots)
 		if seq.shot_count != shot_count:
-			PRINT( 'Change shot_count on %s/%s from %s to %s' \
+			PRINT('Change shot_count on %s/%s from %s to %s' \
 				  % (seq.projectname, seq.code, seq.shot_count, shot_count))
 			setattr(seq, 'shot_count', len(seq.shots))
 		#print seq, seq.shot_count, seq.frame_count
@@ -822,14 +822,14 @@ def __set_seqtask_biddays():
 		                      Task.step==t.step)
 		for st in shottasks:
 			if round(bid_days,3) != round(st.bid_days,3):
-				PRINT( '   %s %s > %s' % (st, st.bid_days, bid_days))
+				PRINT('   %s %s > %s' % (st, st.bid_days, bid_days))
 				st.bid_days = bid_days
 
 	for t in tasks:
 		bid_days = t.sequence.cut_duration / 24 / trip.SEC_PER_DAY[t.step]
 		if t.bid_days:
 			if round(bid_days,3) != round(t.bid_days,3):
-				PRINT( '%s %s > %s' % (t.code, t.bid_days, bid_days))
+				PRINT('%s %s > %s' % (t.code, t.bid_days, bid_days))
 				t.bid_days = bid_days
 				_update_shots(t, bid_days)
 				#print 'UPDATE Task SET bid_days=%s WHERE id=%i;' % (bid_days, t.id)
@@ -837,7 +837,7 @@ def __set_seqtask_biddays():
 
 		else:
 			if t.bid_days != bid_days:
-				PRINT( '%s %s > %s' % (t.code, t.bid_days, bid_days))
+				PRINT('%s %s > %s' % (t.code, t.bid_days, bid_days))
 				t.bid_days = bid_days
 				_update_shots(t, bid_days)
 
@@ -879,9 +879,9 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 			try:
 				doBANG(s)
 			except Exception as err:
-				print err
-				print s
-				print
+				PRINT(err)
+				PRINT(s)
+				PRINT('')
 
 			if y == 100:
 				_commit()
@@ -906,15 +906,15 @@ def version_set_shotseqname(projectname, events=False):
 					v.code = v.shotname + '_animatic4'
 			if v.seqname != s.seqname:# or s.code!=v.shotname:
 				#print "UPDATE Version SET seqname='%s' where id=%i;" % (s.seqname, v.id)
-				PRINT( "Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname))
+				PRINT("Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname))
 				setattr(v, 'seqname', s.seqname)
 			if v.shotname != s.code:
 				#print "UPDATE Version SET shotname='%s' where id=%i;" % (s.code, v.id)
-				PRINT( "Version.shotname: %s - '%s' > '%s'" % (v.code, v.shotname, s.code))
+				PRINT("Version.shotname: %s - '%s' > '%s'" % (v.code, v.shotname, s.code))
 				setattr(v, 'shotname', s.code)
 			if v.projectname != s.projectname:
 				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
-				PRINT( "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname))
+				PRINT("Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname))
 				setattr(v, 'projectname', s.projectname)
 
 	m.Shot.commit()
@@ -956,21 +956,21 @@ def find_dupe_tasks(app=None):
 		except:
 			app.report_exception()
 
-		PRINT( 'Found duplicate tasks')
+		PRINT('Found duplicate tasks')
 		for dupe_set in dupes:
-			PRINT( dupe_set)
-		print
+			PRINT(dupe_set)
+		PRINT('')
 		all_ids = []
 		for dupe_set in dupes:
-			print("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
+			PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
 			      % ','.join(map(str, [x['id'] for x in dupe_set])))
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
 				all_ids.append(t['id'])
-		print
-		print("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
+		PRINT('')
+		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
 	          % ','.join(map(str, all_ids)))
 
 		PRINT(MaintenanceError('%i duplicate tasks' % len(dupe_ids)))
