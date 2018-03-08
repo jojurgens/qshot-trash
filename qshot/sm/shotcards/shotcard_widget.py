@@ -32,13 +32,13 @@ class ShotcardToolbar(QtGui.QFrame):
 		lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum,
                                       QtGui.QSizePolicy.Expanding))
 
-class ShotCardWidget(tabs.EntityTab):
-	_widget_namex = 'ShotCardTab'
-	def __init__(self, parent, APPX, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotCardTab'
-		super(ShotCardWidget, self).__init__(parent, APPX, 'ShotCard', config_page,
-		                                     initialView = None,
-		                                     toolbar_module = None)
+class ShotCardWidget(tabs.PagePanel):
+##	_widget_namex = 'ShotCardTab'
+##	def __init__(self, parent, APPX, config_page):
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotCardTab'
+##		super(ShotCardWidget, self).__init__(parent, APPX, 'ShotCard', config_page,
+##		                                     initialView = None,
+##		                                     toolbar_module = None)
 
 	def build(self):
 

@@ -195,31 +195,35 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		tabs = self._tabConfig.tabs['bottom']
 		for code, function_or_config in tabs:
 			if isinstance(function_or_config, dict):
-				class_ = function_or_config['class']
-				args = function_or_config.get('args',{})
-				self.addLazyTab(function_or_config['class'],
-				                function_or_config['code'], function_or_config['name'],
-								function_or_config['icon'], **args)
+				config = function_or_config
+				self.addLazyTab(class_ = config['class'],
+				                tabname = config['code'],
+				                label = config.get('title', config.get('name')),
+								icon = config['icon'],
+								trf_pageType = config['trf_pageType'],
+				                **config.get('args',{}))
 			else:
 				function_or_config()
 
 
-	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
-		self.__log.debug('%s %s' % (class_.__name__, tabname))
+	def addLazyTab(self, class_, tabname, label, icon, trf_pageType='', **kwargs):
+		if not trf_pageType:
+			return
+		self.__log.debug('%s %s' % (class_, tabname))
 		if not tabname.startswith(TABNAMES.prefix):
 			warnings.warn('tabname prefix: %s on %s' % (tabname, class_))
 		# ---------------------------------------------------------------------
 		def build_method():
-			import qshot.entities.candidate.form.candidate_form
 			self.__log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			import tabpanels
-			if isinstance(class_, tabpanels.PagePanel):
+
+			if getattr(class_, '_tabRefactor', False):
 				tabpanels.GalleryPanel
 				tabpanels.PagePanel.__init__
 
 				tab = class_(parent = self,
 				             app             = self.appx,
-				             trf_pageType    = kwargs.pop('trf_pageType', 'fitteskrotum'),
+				             trf_pageType    = trf_pageType or getattr(class_, 'trf_pageType'),
 				             trf_parentPage  = self.HACK_SHIT_daddy_Page,
 				             trf_objectName  = self.objectName()+'/'+tabname,
 				             trf_initialView = kwargs.pop('trf_initialView', 'boxView'),
@@ -243,10 +247,18 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			return tab
 		# ---------------------------------------------------------------------
 
-		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
+		self.__log.debug('#837823 Build LazyWidget - %s/%s' % (class_, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
+		if isinstance(class_, str):
+			modulename, classname = class_.rsplit('.',1)
+			import importlib
+			module = importlib.import_module(modulename)
+			class_ = getattr(module, classname)
+
+		if getattr(class_, '_tabRefactor', False):
+			label = '*'+label
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget

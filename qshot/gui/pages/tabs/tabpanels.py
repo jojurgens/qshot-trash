@@ -17,27 +17,8 @@ from tabpanel import PagePanel
 
 _LOGNAME = loggers.get_logname(__file__)
 
-class QTakeTab(EntityTab):
-	_widget_namex = 'Qtake'
-	def __init__(self, parent, APPX, config_page):
-		#self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/QTakeTab'
-		super(QTakeTab, self).__init__(parent, APPX, 'Shot', config_page)
-
-	def build(self):
-		import qshot.ui.take_panel_ui as take
-		self.content = QtGui.QScrollArea(self)
-		ui = take.Ui_ScrollArea()
-		ui.setupUi(self.content)
-
 
 class NoteTab(PagePanel):
-	_tabRefactor = True
-	_objectNameSuffix = 'panels/Note'
-
-	##def __init__(self, *args, **kwargs):
-	##	PagePanel.__init__(self, *args, **kwargs)
-
 	def build(self):
 		pageType = self.parent_page_config.page_type
 		if pageType == 'Cut':
@@ -116,16 +97,8 @@ class NoteTab(PagePanel):
 		if self._built:# bug737 lazy showEvent buyild not working
 			self.content.clearNotes()
 
-# dont need this class
-class LinkedShotsTab(EntityTab):
-	_widget_namex = 'LinkedShotsTab'
+class LinkedShotsTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
-
-##	def __init__(self, parent, APPX, config_page):
-##		self.__debug('')
-##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
-##		super(LinkedShotsTab, self).__init__(parent, APPX, 'Shot', config_page)
-
 
 	def load(self, entities):
 		# VERSION TAB REFACTOR THIS, MAN!
@@ -135,16 +108,7 @@ class LinkedShotsTab(EntityTab):
 		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
 
 
-class SeqList_on_AssPage(EntityTab):
-	_widget_namex = 'Linked_Asset_to_Seqs'
-	__debug = loggers.register_logger(_LOGNAME+'.SeqList_on_AssPage').debug
-
-	def __init__(self, parent, APPX, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/SeqList_on_AssPage'
-		super(SeqList_on_AssPage, self).__init__(parent, APPX, 'Sequence', config_page)
-
-
+class SeqList_on_AssPage(PagePanel):
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [x['id'] for x in data])
@@ -184,16 +148,7 @@ class SeqList_on_AssPage(EntityTab):
 
 
 
-class SeqTab_Linked_Assets(EntityTab):
-	_widget_namex = 'SeqTab_Linked_Assets'
-	__debug = loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
-
-	def __init__(self, parent, APPX, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/SeqTab_Linked_Assets'
-		super(SeqTab_Linked_Assets, self).__init__(parent, APPX, 'Asset', config_page)
-
-
+class SeqTab_Linked_Assets(PagePanel):
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		if data[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
@@ -221,15 +176,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		self.content.loadManager.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 
-class ShotList_on_AssPage(EntityTab):
-	_widget_namex = 'ShotList_on_AssPage'
-	__debug = loggers.register_logger(_LOGNAME+'.ShotList_on_AssPage').debug
-
-	def __init__(self, parent, APPX, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotList_on_AssPage'
-		super(ShotList_on_AssPage, self).__init__(parent, APPX, 'Shot', config_page)
-
+class ShotList_on_AssPage(PagePanel):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
@@ -273,8 +220,6 @@ WHERE `Asset`.retired = 0
 
 
 class LinkedVersionsTab(PagePanel):
-	_tabRefactor = True
-	_objectNameSuffix = 'panels/Version'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersions').debug
 
 	def load(self, data):
@@ -296,8 +241,6 @@ class LinkedVersionsTab(PagePanel):
 			self.load(parentPageSelected)
 
 class LinkedTasksTab(PagePanel):
-	_tabRefactor = True
-	_objectNameSuffix = 'panels/Task'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasks').debug
 
 	def load(self, data):
@@ -391,32 +334,32 @@ class LinkedTasksTab(PagePanel):
 		self.load(self._last_loaded_data)
 
 
-class TabBar(QtGui.QTabBar):
-	pass
+##class TabBar(QtGui.QTabBar):
+##	pass
 
-class AssetfileTab(EntityTab):
-	_widget_namex = TABNAMES.gallery
-	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
-
-	def __init__(self, parent, APPX, config_page, link_type):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES.gallery
-		self._link_type = link_type
-		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES.gallery, config_page)
-
-	def build(self): # bug737 lazy showEvent build not working
-		super(AssetfileTab, self).build()
-		self.content.link_type = self._link_type # hack hack hack
-
-		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_gridSelectionChanged\
-		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
-		#self.setAcceptDrops(True)
-
-	def load(self, data):
-		self.content.load2(data)
-
-	def load_siblings(self, data):
-		self.content.load2(data)
+##class AssetfileTab(EntityTab):
+##	_widget_namex = TABNAMES.gallery
+##	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
+##
+##	def __init__(self, parent, APPX, config_page, link_type):
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES.gallery
+##		self._link_type = link_type
+##		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES.gallery, config_page)
+##
+##	def build(self): # bug737 lazy showEvent build not working
+##		super(AssetfileTab, self).build()
+##		self.content.link_type = self._link_type # hack hack hack
+##
+##		# @d939 Subtab change NotePanel etc
+##		self.content.widget.signal_gridSelectionChanged\
+##		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
+##		#self.setAcceptDrops(True)
+##
+##	def load(self, data):
+##		self.content.load2(data)
+##
+##	def load_siblings(self, data):
+##		self.content.load2(data)
 
 
 class GalleryPanel(PagePanel):
@@ -492,17 +435,7 @@ class LinkedAssetsTab(EntityTab):
 
 
 
-class LinkedTakesTab(EntityTab):
-	_widget_namex = 'LinkedTakesTab'
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedTakesTab').debug
-
-	def __init__(self, parent, APPX, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
-		#import qshot.entities.asset.page.linked_assets_toolbar as module
-		super(LinkedTakesTab, self).__init__(parent, APPX, 'Take', config_page,
-				                             initialView='gridView',
-				                             toolbar_module = None)
-
+class LinkedTakesTab(PagePanel):
 	def load(self, entities):
 		self.__debug('Load takes')
 		# some kind of bug here, not always reproducible

@@ -5,32 +5,32 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 from qshot.gui.explorer.explorer_widget import ExplorerWidget
 from qshot.gui.pages.tabs.circlejerk import _TabWidget
+from qshot.gui.pages.tabs import PagePanel
 from qshot.gui.pages.tabs.tabwidget import EntityTab
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-class ExploreTab(_TabWidget):
-	_widget_namex = 'Explore'
+class ExploreTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, APPX, config_page):
-
+	def build(self):
 		self.__debug('')
 		self.DICT = self.__dict__
 		self._qtw = {}
 		tm = time.time()
-		self.NAME = self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
-		super(ExploreTab, self).__init__(parent)
-		self.setObjectName(self.NAME)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExploreTab')
+##		self.NAME = self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
+##		super(ExploreTab, self).__init__(*args, **kwargs)
+##		self.setObjectName(self.NAME)
+##		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExploreTab')
 
 		self._qtw['layout'] = QtGui.QVBoxLayout(self)
 		self._qtw['layout'].setMargin(0)
 		self.setLayout(self._qtw['layout'])
 
-		self.content = ExplorerWidget(self, self.appx, SUBTAB_ARGS=config_page,
-		                              objectName=self._WIDGETNAMEX)
+		self.content = ExplorerWidget(self, self.appx,
+		                              SUBTAB_ARGS=self.trf_parentPageConfig,
+		                              objectName=self.objectName()+'/ExplorerWidget')
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		self._qtw['layout'].addWidget(self.content)

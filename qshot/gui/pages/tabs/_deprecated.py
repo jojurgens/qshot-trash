@@ -126,6 +126,21 @@ class TabConfig(object):
 		if (pageConfig['page_type']=='Shot' and
 		    pageConfig.projectname in ('solan2', 'solan3', 'hakkebakke')):
 			TABS.append(['QTake', self._addQTakeTab])
+
+##class QTakeTab(PagePanel):
+##	_widget_namex = 'Qtake'
+##	def __init__(self, parent, APPX, config_page):
+##		#self.__debug('')
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/QTakeTab'
+##		super(QTakeTab, self).__init__(parent, APPX, 'Shot', config_page)
+##
+##	def build(self):
+##		import qshot.ui.take_panel_ui as take
+##		self.content = QtGui.QScrollArea(self)
+##		ui = take.Ui_ScrollArea()
+##		ui.setupUi(self.content)
+
+
 		##	if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
 		##		import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 		##		SCRATCH.addDragonframeTab(self, TABS)

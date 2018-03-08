@@ -31,6 +31,7 @@ class PagePanel(stateful.StatefulSplitter):
 	:param trf_sortBy: Default sorting of grid - overridden by user prefs after first usage.
 	:param trf_gridConfig: The giga config for the grid, on pages that have a main grid.asdasd
 	"""
+	_tabRefactor = True
 	after_grid_selection_changed = QtCore.pyqtSignal
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
