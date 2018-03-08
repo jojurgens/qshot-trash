@@ -83,12 +83,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @9
 	_config_overrides = {
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
-	        'side_tabs': [('FishFuck', {'class': PissPanel,
-	                                    'code': 't*fishfuck',
-	                                    'name': '^&^)_$*)(@)#',
-	                                    'icon': qicons.actions.edit_document.QIcon,
-	                                    'tip': 'Go fuck a duck',
-	                                    'args': {}})]
+	        ##'side_tabs': [('FishFuck', {'class': PissPanel,
+	        ##                            'code': 't*fishfuck',
+	        ##                            'name': '^&^)_$*)(@)#',
+	        ##                            'icon': qicons.actions.edit_document.QIcon,
+	        ##                            'tip': 'Go fuck a duck',
+	        ##                            'args': {}})]
 	    },
 	    'gridConfig2017': {
 	        'defaultGrouping': 'location'

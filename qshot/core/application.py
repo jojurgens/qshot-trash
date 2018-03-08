@@ -957,7 +957,7 @@ class Gui(object):
 	##		parent.dialog('Error', 'spyderlib is not installed')
 	##		return
 
-		if 'shell' not in self.THINGS:
+		if 'shell' not in self.registry.things:
 			import qshot.icons2 as qicons
 			# init shellX
 			#glob = globals().copy()
@@ -999,7 +999,7 @@ class Gui(object):
 			#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
 			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
 			window.show()
-			self.THINGS['shell'] = window
+			self.registry.things['shell'] = window
 
 	def __debug_stuff(self): pass
 
@@ -1015,15 +1015,21 @@ class Gui(object):
 			return widgets
 
 	def _shell_globals(self, print_=False):
-		glob = {}
-		glob['gui'] = self
-		glob['app'] = self.app
-		glob['refreshGlobals'] = self._shell_globals
+		import qshot
+		glob = {
+		    'qshot':  qshot,
+		    'gui':    self,
+		    'qs':     self.app,
+		    'app':    self.app,
+		    'window': self.window,
+		    'refreshGlobals': self._shell_globals
+		}
 		if print_:
 			print ('Welcome to the Qshot Shell.'
 			       '\nA couple of globals - press the Refresh Globals button to update:'
-			       '\napp'
-			       '\ngui').format(**glob)
+			       '\napp ({app})'
+			       '\ngui ({app})'
+			       '\nwindow ({window})').format(**glob)
 		return glob
 
 	def build_reload_button(self):

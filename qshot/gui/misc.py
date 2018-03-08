@@ -134,29 +134,6 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self._log.debug('')
 		settings = self.get_settings()
-		"""
-		import socket
-		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
-			qth.makeAction(self, 'Qshot Junior',
-				           lambda *x:show_junior(self.mainWindow()),
-			               checkable=True,)
-			self.addSeparator()
-
-		if 'qshot-dev' in __file__:
-			qth.makeAction(self, 'Show Shell',
-				           lambda: self.appx.execute_command('show_shell'),
-			               qicons.icons.command_prompt_16)
-
-			qth.makeAction(self, 'Show Log Window',
-			               lambda: self.appx.execute_command('show_logwindow'),
-			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
-
-			qth.makeAction(self, 'Page Test',
-				           lambda: runPageTest(self.parent()))
-			qth.makeAction(self, 'Switch CSS',
-						   lambda: self.switchCSS())
-			self.addSeparator()
-		"""
 
 		def show_history(what, projectname):
 			pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
@@ -317,38 +294,6 @@ class ConfigMenu(QtGui.QMenu):
 		return self.parent()
 
 
-def show_junior(window):
-	subBarLayout = window.gui.button_open_projectdir.parent().layout()
-	pageLayout = window.page().GUI.page_layout
-	window.gui.toolButton.setStyleSheet('color:white')
-	window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
-
-	if not getattr(window, 'JUNIOR_HACK', False):
-		window.gui.top_navBar_scrollArea.hide()
-		window.gui.widget.setFixedHeight(30)
-		window.JUNIOR_HACK = True
-		subBarLayout.addWidget(window.gui.fullScreenButton)
-		subBarLayout.addWidget(window.gui.toolButton)
-
-		#pageLayout.mainContentLayout.setContentsMargins(0,0,0,0)
-	else:
-		window.gui.top_navBar_scrollArea.show()
-		window.gui.widget.setFixedHeight(90)
-		window.JUNIOR_HACK = False
-		#pageLayout.mainContentLayout.setContentsMargins(10,0,0,0)
-
-	page = window.page()
-	try:
-		det = page.detailsTab()
-		det2 = page.tab_details
-		det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
-		det2.gui.widget_2.setContentsMargins(0,0,0,0)
-		det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
-		det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
-	except:
-		pass
-
-
 
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent, APPX):
@@ -405,11 +350,7 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Show Shell',
 		               lambda: self.appx.execute_command('show_shell'),
-		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
-
-		qth.makeAction(menu, 'ObjBrowser',
-		               self.objBrowser,
-		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
+		               qicons.icons.command_prompt_16)
 
 		qth.makeAction(menu, 'DictEditor',
 	                   self.showDictEditor,
@@ -477,30 +418,8 @@ class _DebugMenuActions(object):
 ##		               lambda *x: menu.findByAddress(),
 ##		               qicons.icons.info_12)
 		menu.addSeparator()
-
-		qth.makeAction(menu, 'Resize 1280x994',
-	                lambda x: parent.resize_window(1280,994))
-		qth.makeAction(menu, 'Resize 1366x738',
-	                lambda x: parent.resize_window(1366,738))
-		qth.makeAction(menu, 'Resize 1680x1000',
-		               lambda x: parent.resize_window(1680,1000))
-		qth.makeAction(menu, 'Resize 1920x1160',
-		               lambda x: parent.resize_window(1920, 1160))
-
-
-		def angelsQuickFix():
-			import qshot.sm.gui.shotform_scratch
-			menu.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(self.mainWindow())
-
-		qth.makeAction(menu, "Angel's WidthFix",
-	                   lambda x: angelsQuickFix())
-
+		self.windowSizes(menu, parent)
 		menu.addSeparator()
-		qth.makeAction(menu, 'Set Gui Colors',
-		               self.showPaletteEditor)
-
-		qth.makeAction(menu, 'Set Task Colors',
-		               self.showPaletteEditor)
 
 	def showColorEditor(self):
 		import qshot.config2.editors as ed
@@ -557,33 +476,13 @@ class _DebugMenuActions(object):
 ##		if w:
 ##			print w, w.objectName()
 
-
 	def showTimingInfo(self):
 		import qshot._timing
 		qshot._timing.showTimingInfoDialog(self.parent)
 
-
 	def showPaletteEditor(self, *x):
 		import qshot.config2.gui as guiconfig3
 		self.colorConfigGui = guiconfig3.showColorConfigGui(self.parent)
-
-
-	def objBrowser(self):
-		sys.path.append(r'C:\qvisten_pipeline\GIGAPY-2017\qt')
-		from objbrowser import ObjectBrowser
-		import qshot
-		window = self.mainWindow()
-		data = {'CONFIG_MENU': self.parent,
-	            'WINDOW': window,
-	            'WINDOW_DICT': window.__dict__,
-	            'self.appx': window.appx,
-	            'PAGE': window.page(),
-	            'PAGE_DICT': window.page().__dict__,
-	            'QSHOT': qshot,
-	            'CONFIG': CONFIG}
-		self.objBrowser = ObjectBrowser(data,
-		                                show_special_attributes=False)
-		self.objBrowser.show()
 
 	def showDictEditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -615,6 +514,35 @@ class _DebugMenuActions(object):
 		self._dicteditor_dialog = dicteditor.DictEditor()
 		self._dicteditor_dialog.setup(settingss)
 		self._dicteditor_dialog.show()
+
+	def windowSizes(self, menu, parent):
+		windowSize = QtGui.QMenu(menu)
+		windowSize.setTitle('Window Size')
+		windowSize.setTearOffEnabled(True)
+
+		def toggleFullscreen():
+			w = self.mainWindow()
+			if w.isFullScreen():
+				w.showNormal()
+			else:
+				w.showFullScreen()
+		qth.makeAction(windowSize, 'Toggle FullScreen', toggleFullscreen)
+		menu.addMenu(windowSize)
+
+		qth.makeAction(windowSize, 'Resize 1280x994',
+	                   lambda x: parent.resize_window(1280,994))
+		qth.makeAction(windowSize, 'Resize 1366x738',
+	                   lambda x: parent.resize_window(1366,738))
+		qth.makeAction(windowSize, 'Resize 1680x1000',
+	                   lambda x: parent.resize_window(1680,1000))
+		qth.makeAction(windowSize, 'Resize 1920x1160',
+	                   lambda x: parent.resize_window(1920, 1160))
+
+		def angelsQuickFix():
+			import qshot.sm.gui.shotform_scratch
+			menu.x = qshot.sm.gui.shotform_scratch.AngelsQuickFix(self.mainWindow())
+		qth.makeAction(windowSize, "Angel's WidthFix", lambda x: angelsQuickFix())
+
 
 
 
@@ -977,6 +905,7 @@ class HelpPage(QtGui.QWidget):
 	_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
 	_url = qshot.ROOT_PACKAGE + '/docs/index.html'
 	_url = 'http://webix.com/skin-builder/06e21231'
+	_url = 'http://heaven.internetarchaeology.org/heaven.html#bottom'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		assert parent is not None

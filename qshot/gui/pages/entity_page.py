@@ -393,7 +393,7 @@ class EntityPage(__PageDeprecated):
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-		self.appx.registry.pages_complete[self._pageId] = self
+		self.appx.registry.pages_complete[self.objectName2018] = self
 		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname

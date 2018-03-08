@@ -320,6 +320,7 @@ def setObjectName2018(widget, name):
 		qshot.raise_debug_exception('objectName2018 missing')
 	if name in _OBJECTNAMES:
 		raise qshot.DebugError("Duplicate objectName: '%s'" % objectName2018)
+
 	widget.objectName2018 = name
 	if hasattr(widget, 'setObjectName'):
 		widget.setObjectName(name)

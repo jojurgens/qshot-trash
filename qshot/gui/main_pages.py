@@ -297,6 +297,8 @@ class PageManager(QtGui.QWidget):
 			return previous_page
 
 		if previous_page:
+			if previous_pagetype=='Help':
+				self.window().gui._update_projectbutton(project)
 			# dont try to load page if it is already selected
 			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				self.__debug('same page 0')
@@ -354,6 +356,7 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page)
 			if 'python' in qshot.EXECUTABLE:
 				headerWidget.setActive(True)
+				self.window().gui._update_projectbutton({'code':'qshot_test_project'})
 			return page
 		elif STUPID_WEBKIT_SHITHACK and page_type=='MyTasks':
 			self.stackedLayout.setCurrentWidget(self._TASK_TABWIDGET_HACK)
@@ -379,6 +382,8 @@ class PageManager(QtGui.QWidget):
 			page.GRID.view2().setFocus()
 		except:
 			pass
+
+
 		return page
 
 	_pages2017 = {}

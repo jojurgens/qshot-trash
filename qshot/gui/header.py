@@ -564,14 +564,17 @@ QMenu::indicator {
 					widget.setMinimumWidth(widget.width()+10)
 
 
-	def _update_projectbutton(self, project):
-		self.projectMenu.setProject(project, blockSignals=True)
+	def _update_projectbutton(self, project, showCow=True):
+		if not showCow:
+			self.projectMenu.setProject(project, blockSignals=True)
 		if project['code']=='qshot_test_project':
 			if not hasattr(self, 'movieLabel'):
 				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
 				self.verticalLayout_4.insertWidget(0, self.movieLabel)
 			self.movieLabel.show()
 			self.logoButton.hide()
+			if showCow:
+				return
 		else:
 			if hasattr(self, 'movieLabel'):
 				self.movieLabel.hide()

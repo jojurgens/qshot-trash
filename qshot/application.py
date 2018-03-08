@@ -313,34 +313,30 @@ class Gui(qshot.core.Gui):
 		import qshot.gui.tagEditor2 as tageditor
 		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
 
-	# debug things
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)
-		#glob['appx']  = self.app
-		#glob['gui']  = self
-		glob['qs']   = self.window
-		glob['qshot']   = _qshot
-		glob['page'] = lambda: self.window.current_page()
-		glob['grid'] = lambda: self.window.current_page().GRID
-		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
-		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
-		glob['subtabs'] = lambda: self.window.current_page().subtabs
-		glob['noteWidget'] = lambda: self.window.current_page().note_edit
+
+		glob['page']       = lambda: self.window.page()
+		glob['grid']       = lambda: self.window.page().GRID
+		glob['controller'] = lambda: self.window.page().GRID.CONTROLLER
+		glob['view']       = lambda: self.window.page().GRID.CONTROLLER.VIEW
+		glob['subtabs']    = lambda: self.window.page().subtabs
+		glob['noteWidget'] = lambda: self.window.page().note_edit
 		#glob['refreshGlobals'] = self._shell_globals
 		if print_:
-			print ("""Welcome to the Qshot Shell.
-A couple of globals - press the Refresh Globals button to update:
-appx
-qs          qshot window
-qs          qshot package
-page()      currently loaded page
+			print (("""Welcome to the Qshot Shell.
+A couple of globals have been set automatically - press the Refresh Globals button to update:
+app/qs        The main app          {app}
+gui           app.gui               {gui}
+qshot         qshot package         {qshot}
+page()        currently loaded page
 data()        afffafa
 subtabs()     {subtabs}
 noteWidget()  noteWidget
 controller()  controller
 view()        view
 viewManager() viewManager
-""").format(**glob)
+""").format(**glob))
 		return glob
 
 
