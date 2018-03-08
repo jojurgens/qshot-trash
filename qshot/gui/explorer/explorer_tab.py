@@ -5,12 +5,11 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 from qshot.gui.explorer.explorer_widget import ExplorerWidget
 from qshot.gui.pages.tabs.circlejerk import _TabWidget
-from qshot.gui.pages.tabs import PagePanel
-from qshot.gui.pages.tabs.tabwidget import EntityTab
+import qshot.gui.pages.tabs as tabs
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-class ExploreTab(PagePanel):
+class ExploreTab(tabs.PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
@@ -19,10 +18,6 @@ class ExploreTab(PagePanel):
 		self.DICT = self.__dict__
 		self._qtw = {}
 		tm = time.time()
-##		self.NAME = self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
-##		super(ExploreTab, self).__init__(*args, **kwargs)
-##		self.setObjectName(self.NAME)
-##		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExploreTab')
 
 		self._qtw['layout'] = QtGui.QVBoxLayout(self)
 		self._qtw['layout'].setMargin(0)

@@ -38,7 +38,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
-			             {'class': 'qshot.gui.pages.tabs.tabpanels.LinkedShotsTab',
+			             {'class': panels.LinkedShotsTab,
 			              'trf_pageType': 'Shot', 'code': TABNAMES.shotsLinkedToSeq,
 			              'title': 'Shots (seq)', 'icon': qicons.shotgun.Shot.QIcon}])
 
@@ -107,7 +107,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 				              'title': 'Assets (shot)',
 				              'icon': qicons.shotgun.Asset.QIcon,
 				              'tip': TABNAMES.assetsLinkedToShots +linked_entity_type,
-				              'args': {'linked_entity_type': linked_entity_type}}])
+				              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
 
 		elif self._pageType == 'Sequence':
 			# Seq page Asset tab
@@ -158,7 +158,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_pageType = 'AssetFile',
 		                      tabname = TABNAMES.gallery,
 		                      label = label+'2',
-		                      icon = qicons.icons.gallery_grey.QIcon,
+		                      icon = 'icons.gallery_grey',
 		                      trf_tabConfig = {'link_type': self._pageType})
 
 	def _addLinkedVersionsTab(self):
@@ -169,7 +169,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def _addLinkedTasksTab(self):
 		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname=TABNAMES.task, trf_pageType='Task',
 		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
-		                      icon = qicons.shotgun.Task.QIcon,
+		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
 		                      trf_sortBy='SORT_FIELD')
 
@@ -183,17 +183,25 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_pageType = 'Note',
 		                      tabname = TABNAMES.notes,
 		                      label = 'nOtEs',
-		                      icon = qicons.qshot.Note.QIcon)
+		                      icon = 'qshot.Note')
 
 	# SidebarRight tabs
 	def _addQubeTab(self):
 		import qshot.entities.qube.page.qube_frames_tab as qubetab
-		self.daddy.addLazyTab(qubetab.QubeFramesTab,
-		                      'QubeFramesTab', 'Work/Frames',
-				              qicons.apps.qube_grey.getQIcon())
-		self.daddy.addLazyTab(qubetab.ZabbixTab,
-		                      'ZabbixTab', 'Zabbix',
-				              qicons.apps.qube_grey.getQIcon())
+		tabs = self.tabs['bottom']
+		tabs.append(['QubeFramesTab',
+		             {'class': qubetab.QubeFramesTab,
+		              'trf_pageType': 'QubeFramesTab',
+		              'code': 'QubeFramesTab',
+		              'title': 'Work/Frames',
+		              'icon': 'qicons.apps.qube_grey'}])
+
+		tabs.append(['QubeFramesTab',
+                     {'class': qubetab.ZabbixTab,
+                      'trf_pageType': 'Zabbix',
+                      'code': 'Zabbix',
+                      'title': 'Zabbix',
+                      'icon': 'qicons.apps.qube_grey'}])
 
 
 	def _addWhateverTab(self):
@@ -207,19 +215,19 @@ class TabConfig(splitTabManager.SplitTabManager):
 		TABS = self.tabs['bottom']
 		pageConfig = self._pageConfig
 		if self._pageType == 'Project':
-			self.tabs['bottom'].append(['Project Details', self._addProjectDetailsTab])
+			TABS.append(['Project Details', self._addProjectDetailsTab])
 
 		if self._pageType == 'Candidate':
-			self.tabs['bottom'].append(['Candidate', self._addCandidateTab])
+			TABS.append(['Candidate', self._addCandidateTab])
 
 		if self._pageType == 'Qube':
-			self.tabs['bottom'].append(['Kuk', self._addQubeTab])
+			TABS.append(['Kuk', self._addQubeTab])
 
 		if pageConfig.get('has_notes'):
-			self.tabs['bottom'].append(['Note', self._addNoteTab])
+			TABS.append(['Note', self._addNoteTab])
 
 		if self._pageType in ('Shot', 'Asset', 'Task'):
-			self._addInfoTab(TABS)
+			self._addInfoTab()
 
 		if pageConfig.get('side_tabs'):
 			for name, tabCallable in pageConfig['side_tabs']:

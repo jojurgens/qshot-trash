@@ -198,9 +198,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				config = function_or_config
 				self.addLazyTab(class_ = config['class'],
 				                tabname = config['code'],
-				                label = config.get('title', config.get('name')),
-								icon = config['icon'],
-								trf_pageType = config['trf_pageType'],
+				                label = config.get('title',
+				                            config.get('name',
+				                                 config.get('code'))),
+								icon = config.get('icon'),
+								trf_pageType = config.get('trf_pageType',
+				                                          config.get('code')),
 				                **config.get('args',{}))
 			else:
 				function_or_config()

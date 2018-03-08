@@ -19,6 +19,7 @@ class TABNAMES:
 	shotcards = prefix+'ShotCards'
 	smcuts    = prefix+'SmCuts'
 	take      = prefix+'Take'
+	publishEvents = prefix+'PublishEvent'
 	#filestructure = prefix+'FileStructure'
 	assetsLinkedToShots = prefix+'LinkedAssets'
 	assetsLinkedToSeqs  = prefix+'LinkedAssets-seq'
@@ -29,8 +30,6 @@ class TABNAMES:
 	notes = prefix+'NotePanelXYZ'
 	movie = prefix+'movie'
 	candidate = prefix+'candidate'
-	qloadRelatedFiles = prefix+'relatedFiles'
-	qloadEventLog = prefix+'qloadEventLog'
 
 
 # goddamn circular import - fix later

@@ -12,7 +12,6 @@ import qshot.loggers as loggers
 
 from circlejerk import *
 from circlejerk import _SPLITTABWIDGET, _GALLERY, _TabWidget
-from tabwidget import EntityTab
 from tabpanel import PagePanel
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -67,35 +66,29 @@ class NoteTab(PagePanel):
 
 
 	def load(self, sourcedata):
-		# TODO: Better testing of whether it's visible
-		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
 		if not sourcedata:
-			self.page.notePanel().clearNotes()
-##			note_sidepanel_scratch.PANEL_clear(self.page.note_widget)
+			self.content.clearWholeShit()
 			return
+		entity = sourcedata[0]
 
-		#self.__log.info('call load on NotePanel')
-		#self._loadlog('call load on NotePanel')
 		if self.parent_page_config.page_type == 'Task':
-			print 'TaskPage note linked_entity HACK'
-			sourcedata['linked_entity'] = {}
-			if sourcedata['shot_id']:
-				sourcedata['linked_entity'] = {
+			entity['linked_entity'] = {}
+			if entity['shot_id']:
+				entity['linked_entity'] = {
 					'entity_type': 'Shot',
-					'id': sourcedata['shot_id']}
-			elif sourcedata['asset_id']:
-				sourcedata['linked_entity'] = {
+					'id': entity['shot_id']}
+			elif entity['asset_id']:
+				entity['linked_entity'] = {
 					'entity_type': 'Asset',
-					'id': sourcedata['asset_id']}
+					'id': entity['asset_id']}
 
-		note_sidepanel_scratch.PANEL_load_notes(self.content,
-				                                self.parent_page_config,
-				                                sourcedata[0])
+		self.noteApp.set_context(entity)
 
 	def clear(self):
 		#self.__debug('clear notes')
 		if self._built:# bug737 lazy showEvent buyild not working
 			self.content.clearNotes()
+
 
 class LinkedShotsTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
@@ -401,16 +394,18 @@ class GalleryPanel(PagePanel):
 		self.content.load2(data)
 
 
-class LinkedAssetsTab(EntityTab):
+class LinkedAssetsTab(PagePanel):
 	_widget_namex = 'LinkedAssetsTab'
+	def __init__(self, *args, **kwargs):
+		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
-	def __init__(self, parent, APPX, linked_entity_type, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
-		import qshot.entities.asset.page.linked_assets_toolbar as module
-		self.linked_entity_type = linked_entity_type
-		super(LinkedAssetsTab, self).__init__(parent, APPX, 'Asset', config_page,
-				                              initialView='gridView',
-				                              toolbar_module = module)
+##	def __init__(self, parent, APPX, linked_entity_type, config_page):
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
+##		import qshot.entities.asset.page.linked_assets_toolbar as module
+##		self.linked_entity_type = linked_entity_type
+##		super(LinkedAssetsTab, self).__init__(parent, APPX, 'Asset', config_page,
+##				                              initialView='gridView',
+##				                              toolbar_module = module)
 
 	def load(self, data):
 		from qshot.sql.model import Asset,Shot,Sequence
