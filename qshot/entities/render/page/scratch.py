@@ -1,4 +1,4 @@
-
+import time
 import datetime as dt
 import MySQLdb
 import database_config
@@ -9,29 +9,47 @@ import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 def load(self, entities, filters=None):
+	"""
+	Get jobs from the renderjob cache table.
+	A query may look something like this: ::
+
+	   SELECT *
+	   FROM   renderjob
+	   WHERE  (( NAME LIKE 'kutoppen%q031.0_s001.0%arno%'
+	              OR NAME LIKE '%kutoppen%redshift%q031.0_s001.0%'
+	              OR NAME LIKE '%kutoppen%houdini%q031.0_s001.0%'
+	              OR NAME LIKE '%kutoppen%q031.0_s001.0%nuke%' ))
+	          AND ( timesubmit > '2018-02-20 00:00:00'
+	                 OR timestart > '2018-02-20 00:00:00'
+	                 OR timecomplete > '2018-02-20 00:00:00' )
+	          AND deleted = 0
+	   ORDER  BY id ASC
+
+	Currently supported filters: ::
+
+	   {'arnold_only': False,
+	    'last_7_days': True,
+	    'limit_shots': 10}
+	"""
+
 	LOG.info('Load renders %s')
 	filters = filters or {}
 	if filters.get('limit_shots'):
 		entities = entities[:filters['limit_shots']]
 
-	pfx_jobfacts = get_job_facts(entities)
-	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	#_execute_query(querystr, 'pfx_dw')
-	#/*`cpu_seconds`>0*/
-
 	jobname_clauses = []
 	for ent in entities:
-		if filters.get('arnold_only'):
-			jobname_clauses.append((" (name LIKE '{0}%{1}%arnold%'"
-						            "  OR name LIKE '%{0}%redshift%{1}%')")\
-						           .format(ent['projectname'], ent['code']))
-		else:
-			jobname_clauses.append((" (name LIKE '{0}%{1}%arno%'"
-						            "  OR name LIKE '%{0}%redshift%{1}%'"
-						            "  OR name LIKE '%{0}%houdini%{1}%'"
-						            "  OR name LIKE '%{0}%{1}%nuke%')")\
-						           .format(ent['projectname'], ent['code']))
-	jobname_clauses = ' OR '.join(jobname_clauses)
+		jobname_clauses.append(
+	        "name LIKE '{0}%{1}%'".format(ent['projectname'], ent['code']))
+	if len(jobname_clauses)>1:
+		jobname_clauses = '(%s)' % ' OR '.join(jobname_clauses)
+	else:
+		jobname_clauses = jobname_clauses[0]
+
+	if filters.get('arnold_only'):
+		jobname_clauses += " AND software='arnold'"
+	else:
+		jobname_clauses += " AND rendertype NOT IN ('rvio','','ass')"
 
 	if filters.get('last_7_days'):
 		weekago = (dt.datetime.now() - dt.timedelta(days=7)).strftime('%Y-%m-%d')
@@ -43,49 +61,63 @@ def load(self, entities, filters=None):
 
 	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
 		        % (jobname_clauses, weekago))
-	#            ' FROM job WHERE id IN (%s)') % ','.join(map(str, [x['id'] for x in data]))
+
+	##tm1 = time.time()
 	jobs = sqh.execute(jobquery)
+	print jobquery.replace(' AND','\n\t\tAND')
+	##tm1 =  time.time()-tm1
+
 	if not jobs:
 		return
+
+	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
+
+	##tm2 = time.time()
 	pfx_jobfacts = get_job_facts(jobs)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	#qube_jobs = dict((x['id'],x) for x in qube_jobs)
+	##tm2 =  time.time()-tm2
 
-##	from qshot import Path
-##	all_jobs = pfx_jobfacts[:]
-##	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-##	if pfx_jobfacts:
-##		job_summaries = get_job_summary(pfx_jobfacts.keys())
-##	else:
-##		job_summaries = {}
-##
-	pfx_columns = ['week','cpu_hours','cpu_avg','work_avg']
+	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
+	##                        jobquery.replace(' AND','\n\t\tAND'))
+
+	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
-		if job['id'] in [163628,163729,163619]:
-			# Silly hack to aoid having to set the
-			job['status'] = 'complete'
-
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
 				job[str(k)] = pfx_jobfacts[job['id']][k]
 			for k in ('cpu_hours','cpu_avg','work_avg'):
 				if job[k]:
 					job[k] = round(job[k],1)
-			year = 	1
-			if job['timecomplete'] and job['timecomplete'].year != dt.datetime.now().year:
-				job['week'] = '%s/%s' % (job['timecomplete'].year, job['week'])
+
+			if job['week_complete']:
+				if job['timecomplete']:
+					job['week'] = [job['timecomplete'].year, job['week_complete']]
+				else:
+					# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
+					job['week'] = [2018, job['week_complete']]
+			else:
+				job['week'] = [job['timesubmit'].year, job['week_submit']]
 		else:
-			job.update({'week': '',
+			job.update({'week': [None, None],
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
-##
-##	# --------------------------------------------------------------------------
-##	# Extract various data from Qube's job_facts table
-	#jobs = sorted(jobs, key=lambda x: x['id'])
+
 	jobs.reverse()
 
+	rendertypes = {
+	    "ass"           : 'Ass',
+	    "cache"         : 'Cache',
+	    "comp"          : 'Comp',
+	    "render_extra"  : 'Extra layers',
+	    "render_main"   : 'Main',
+	    "render_preview": 'Preview',
+	    "render_still"  : 'Still',
+	    "rvio"          : 'Rvio'
+	    }
+	# Set a few more columns programmatically
 	for i, job in enumerate(jobs):
+		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
 		for k in ('peak','cpu_use',):
 			if job[k]==-2:
 				job[k] = None
@@ -101,33 +133,20 @@ def load(self, entities, filters=None):
 		job['code']       = '%03d' % i
 		job['projectname'] = 'projectname'
 		job['entity_type']= 'Render'
-##		#job['qube_jobs']    = qube_jobs.get(job['id'])
-##		if job.get('qube_jobs'):
-##			job['status'] = qdb.QUBE_STATUS.get(job['qube_jobs']['status'], job['qube_jobs']['status'])
-##		else:
-##			job['qube_jobs'] = {}
-##			job['status'] =  'deleted from database'
-##
-##		if job['completed']:
-##			job['completed']  = dt.datetime.strptime(job['completed'], '%Y-%m-%d')
-##
-##	# hook up more data cached in Qshot's database, if available
-##	for i, job in enumerate(all_jobs):
-##		if job['id'] in job_summaries:
-##			job.update(job_summaries[job['id']])
+
+
 
 	self.GRID.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 
 def get_job_facts(jobs):
-	#jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
-	#	              " OR job_name LIKE '%{0}%houdini%{1}%'").format(entities[0]['projectname'],
-	#	                                                              entities[0]['code'])
-	#
+	"""Get job info from Qube's pfx_dw.job_fact table, matching on project and shotname"""
+
 	querystr = """
 	SELECT
-	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
+	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week_complete',
+	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timesubmit`),'%Y-%m-%d'), 1)   AS 'week_submit',
 	    job_id AS id,
 	    job_name,
 	    `cpu_seconds`/60/60 AS 'cpu_hours',

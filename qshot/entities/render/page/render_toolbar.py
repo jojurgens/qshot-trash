@@ -8,51 +8,46 @@ class ToolBar(ToolBar):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
+		self._qubeButt = qtw.PushButton(self, '',
+		                                 icon=qicons.logos.qube.getQIcon(),
+		                                 fixedSize = (24,24),
+		                                 objectName='startQube',
+		                                 tip = 'Start Qube',
+		                                 flat = True,
+		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
+		                                 parentLayout=self)
+
 		self.openButton = qtw.PushButton(self, '',
 		                                 icon=qicons.folder_open.getQIcon(),
 		                                 objectName='qubeOpenDir',
 		                                 fixedSize = (24,24),
 		                                 flat = True,
+		                                 tip = 'Open render folder',
 		                                 clicked=lambda x: self.signal_command.emit('qube_opendir', {}),
 		                                 parentLayout=self)
 
-		self.openButton = qtw.PushButton(self, '',
+		self.playButton = qtw.PushButton(self, '',
 		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
 		                                 objectName='qubePlay',
 		                                 fixedSize = (24,24),
 		                                 flat = True,
+		                                 tip = 'Play in Rv',
 		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
 		                                 parentLayout=self)
 
 		self.addWidget(QtGui.QLabel('  '))
 
-		self._qubeButt = qtw.PushButton(self, ' Start Qube ',
-		                                 icon=qicons.logos.qube.getQIcon(),
-		                                 objectName='startQube',
-		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
-		                                 parentLayout=self)
-
-		#self._qubeButt = QtGui.QPushButton(' Start Qube ', self)
-		#self._qubeButt.setIcon(qicons.logos.qube.getQIcon())
-		#self._qubeButt.clicked.connect(lambda x: self.startQube('the_old_one_we_can_actually_use'))
-		#self.addWidget(self._qubeButt)
-
-		self.fartViewButt = QtGui.QPushButton(' Start ArtistView ')
-		self.fartViewButt.setIcon(qicons.logos.qube_artistview.getQIcon())
-		self.fartViewButt.clicked.connect(lambda x: self.startQube('the_useless_new_one'))
-		self.addWidget(self.fartViewButt)
-
-		#self.helpButt = QtGui.QPushButton('Help')
-		#self.helpButt.setIcon(qicons.icons.kukmerke.QIcon)
-		#self.helpButt.clicked.connect(lambda x: self.showHelp())
-		#self.addWidget(self.helpButt)
-
-		self.addWidget(QtGui.QLabel('  '))
-		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
-		self.arnoldCheckBox.setChecked(True)
-		self.addWidget(self.arnoldCheckBox)
-		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
-		self.addWidget(self.last7daysCheckBox)
+##		self.fartViewButt = QtGui.QPushButton(' Start ArtistView ')
+##		self.fartViewButt.setIcon(qicons.logos.qube_artistview.getQIcon())
+##		self.fartViewButt.clicked.connect(lambda x: self.startQube('the_useless_new_one'))
+##		self.addWidget(self.fartViewButt)
+##
+##		self.addWidget(QtGui.QLabel('  '))
+##		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
+##		self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
+##		self.addWidget(self.arnoldCheckBox)
+##		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
+##		self.addWidget(self.last7daysCheckBox)
 
 		self.limitShots = QtGui.QCheckBox('Show maximum')
 		self.limitShots.setChecked(True)

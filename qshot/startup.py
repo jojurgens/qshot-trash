@@ -334,6 +334,7 @@ _set_session_data()
 
 
 def get_environment(sys_path=True):
+	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
 	import _qshot_bootstrap

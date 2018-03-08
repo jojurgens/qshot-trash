@@ -1,3 +1,4 @@
+import time
 import warnings
 import qshot
 #from qshot.api._base import resolve
@@ -18,7 +19,7 @@ def _handle_error(message, error_level='strict'):
 def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 	"""Qvisten specific - attempt to figure out project, shot and pipeline
 	step from all the different ways Qube renders are named"""
-	if 'qshot' in name:
+	if 'qshot' in name and 'resubmit' not in name:
 		name
 	#	#_handle_error('Please select an Arnold or Nuke job', error_level)
 	#	return None, None, None, None
@@ -62,7 +63,7 @@ def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 			step = 'render'
 	elif fnmatch(name, 'cache*anim'):
 		step = 'cache_anim'
-	elif 'houdini' in name.lower():
+	elif 'houdini' in name.lower() and 'elias:' in name:
 		step = 'water'
 	elif 'cleanup' in name:
 		step = 'cleanup'
@@ -138,7 +139,7 @@ def _test_entities_from_jobname():
 		assert result_step == step
 		assert result_rtype == result_rtype
 
-# x='158809 158812 158815 158818 158821 158824 158827 158832 158900 158903 158906 158909 158912 158915 158918 158921 158924 158927 158930 158933 158936 158939 158942 158945 158949 158952 158955 158958 158961 158964 158967 158970 158973 158976 158997 159061 159064 159067 159070 159073 159076 159079 159082 159085 159088 159091 159101 159104 159107 159110 159386 159389 159392 159395 159398 159401 159404 159407 159557 159563 159566 159569 159613 159616 159619 159622 159625 159638 159645 159648 159651 159680 159683 159687 159694 159727 159730 159733 159736 159739 159742 159745 159748 159751 159754 159757 159760 159763 159766 159769 159772 159775 159778 159781 159884 159887 159890 159893 159896 159899 159902 159905 159908 159911 159914 159917 159920 159923 159926 159929 159932 159935 159938 159941 159944 159947 159950 159953 159956 159959 159962 159965 159968 159971 159974 159977 159980 159983 159986 159989 159992 159995 159998 160014 160017 160020 160023 160026 160135 160138 160141 160144 160147 160156 160159 160162 160165 160168 160219 160225 160228 160231 160234 160237 160240 160243 160246 160249 160252 160255 160258 160261 160264 160267 160270 160273 160276 160279 160282 160285 160288 160291 160294 160297 160300 160303 160306 160380 160383 160386 160389 160392 160395 160398 160401 160624 160627 160630 160633 160636 160639 160642 160703 160706 160709 160804 160807 160810 160910 160936 160939 160942 160945 160948 160951 160954 160957 160960 160963 160966 161001 161091 161094 161097 161100 161103 161106 161109 161112 161115 161118 161121 161206 161209 161212 161215 161280 161284 161900 161905 161939 162071 162148 162151 162167 162170 162234 162237 162240 162243 162248 162251 162254 162257 162260 162263 162266 162269 162272 162275 162278 162281 162284 162287 162290 162293 162296 162299 162302 162305 162308 162311 162314 162317 162320 162323 162326 162359 162362 162365 162368 162380 162504 162507 162510 162610 162613 162616 162619 162622 162625 162628 162631 162634 162637 162640 162643 162649 162652 162655 162658 162661 162664 162974 162977 162980 162983 162986 162989 163098 163101 163104 163107 163110 163113 163116 163119 163122 163125 163156 163159 163162 163165 163168 163171 163174 163177 163180 163183 163283 163286 163289 163292 163295 163298 163301 163304 163307 163538'
+
 def get_jobs(projectname = '',
              rendertype = '',
              textsearch = '',
@@ -149,9 +150,26 @@ def get_jobs(projectname = '',
              status_complete = False,
              status_failed = False,
              status_pending = False,
-             status_running = False, ** swallow):
-	rendertype = rendertype.lower()
+             status_running = False,
+             redshift = False,
+             ** swallow):
+	"""
+	RenderTypes:
 
+	  * All
+	  * Render (all)
+	  * Render (main)
+	  * Preview
+	  * Render/Preview
+	  * Extra Layers
+	  * Stills
+	  * Houdini
+	  * Nuke
+	"""
+	import pprint
+	pprint.pprint(locals())
+	#rendertype = rendertype.lower()
+	# Render (shot)
 	statuses = []
 	if filter_by_status:
 		if status_pending:
@@ -163,46 +181,71 @@ def get_jobs(projectname = '',
 		if status_complete:
 			statuses.append('complete')
 
-	# SELECT `name` FROM job  WHERE (`name` LIKE 'knerten4:%' OR `name` LIKE '%] knerten4:%')
-	# AND `status` = 32 AND `name` LIKE '%(redshift%'
-
 	querystr = ("SELECT `id`,`name`,`status` FROM renderjob "
 		        "\nWHERE (`name` LIKE '{0}:%' OR `name` LIKE '%] {0}:%')"
-		        "\nAND deleted=0")
+		        "AND deleted=0")
 
 	# textsearch not implemented
 	if textsearch:
 		querystr += "\nAND `name` LIKE '%{0}%'".format(textsearch.replace('%','*'))
 
+	cond = []
 	if len(statuses)>1:
-		querystr += "\nAND `status` IN ('{1}')"
+		querystr += "AND `status` IN ('{1}')"
+		#cond.append(['status','is',statuses[0]])
 	elif statuses:
-		querystr += "\nAND `status` = '{1}'"
-	if 'pending' in statuses:
-		querystr += "\nAND `id` NOT IN (163628,163619)"
+		querystr += "AND `status` = '{1}'"
+		cond.append(['status','is',statuses])
 
-	if 'arnold' in rendertype:
-		querystr += "\nAND `name` LIKE '%(arnold%'"
-	elif 'redshift' in rendertype:
-		querystr += "\nAND `name` LIKE '%(redshift%'"
-	elif 'houdini' in rendertype:
-		querystr += "\nAND `name` LIKE '%: Houdini%'"
-	elif 'nuke' in rendertype or 'comp' in rendertype:
-		querystr += "\nAND `name` LIKE '%(nuke%'"
-	elif rendertype == 'render (shot)':
-		querystr += ("\nAND (`name` LIKE '%main%(arnold%'"
-				     "\n     OR `name` LIKE '%main%(redshift%')"
-				     "\nAND `name` NOT LIKE '%main main%'")
-	elif rendertype == 'render (all)':
-		querystr += "\nAND (`name` LIKE '%(arnold%' OR `name` LIKE '%(redshift%')"
-	elif rendertype == 'render (still)':
-		querystr += "\nAND (`name` LIKE '%still%' OR `name` LIKE '%main main%')"
-	elif rendertype == 'render (extra layers)':
-		querystr += ("\nAND (`name` LIKE '%(arnold%'"
-		             " OR `name` LIKE '%(redshift%')"
-		             "\nAND `name` NOT LIKE '%main%'")
+	if rendertype != 'All':
+		if rendertype == 'Render (all)':
+			querystr += ("AND `name` LIKE '%(arnold%'"
+			             "AND `name` NOT LIKE '%(qshot%' AND `name` NOT LIKE '%(rvio%'")
+			cond.extend([['name','contains','(arnold'],
+			             ['name','not_contains','(qshot'],
+			             ['name','not_contains','(rvio']])
+		elif rendertype == 'Houdini':
+			querystr += "AND `name` LIKE '%Houdini%'"
+			#cond.append(['name','contains','Houdini'])
+		elif rendertype == 'Nuke':
+			querystr += "AND (`name` LIKE '%(nuke%' OR `name` LIKE '%_comp%)"
+			#cond.append({'operator': 'any',
+			#             'conditions': [['name','contains','nuke'],
+			#                            ['name','contains','comp'],)
 
-	querystr += "\nAND `name` NOT LIKE '%(qshot%' AND `name` NOT LIKE '%(rvio%'"
+		elif rendertype == 'Render (main)':
+			querystr += ("AND `name` LIKE '%main%arnold%'"
+			             "AND chunks>1"
+				         "AND `name` NOT LIKE '%preview%'")
+			#cond.extend([['name','contains','main%arnold'],
+			#             ['name','not_contains','preview'],
+			#             ['chunks','larger_than',1]])
+
+		elif rendertype == 'Preview':
+			querystr += ("AND `name` LIKE '%preview%arnold%'"
+			             "AND chunks>1")
+			#cond.extend([['name','contains','preview%arnold'],
+			#             ['chunks','larger_than',1]])
+
+		elif rendertype == 'Extra Layers':
+			querystr += ("AND `name` LIKE '%arnold%'"
+			             "AND chunks>1"
+				         "AND `name` NOT LIKE '%main%'")
+			#cond.extend([['name','contains','arnold'],
+			#             ['name','not_contains','main'],
+			#             ['chunks','larger_than',1]])
+
+		elif rendertype == 'Stills':
+			querystr += ("\nAND (`name` LIKE '%(arnold%'"
+				         "\nAND chunks=1")
+			#cond.extend([['name','contains','arnold'],
+			#             ['chunks','is',1]])
+
+	querystr += ("AND `name` NOT LIKE '%(qshot%'"
+	             "AND `name` NOT LIKE '%(rvio%'"
+	             "AND `name` NOT LIKE '% cache %'"
+	             "AND `name` NOT LIKE '%qshot%rvio%'")
+	querystr = querystr.replace('AND ', '\n\tAND ')
 
 	if filter_by_date and statuses not in (['blocked', 'pending'], ['running'],
 	                                       ['blocked', 'pending', 'running']):
@@ -215,63 +258,64 @@ def get_jobs(projectname = '',
 			date_clauses += "`timestart` > '%s 00:00:00'" % from_date
 		else:
 			date_clauses += ("((`timecomplete` > '{0} 00:00:00' OR `timecomplete` IS NULL)"
-			                 "\n     OR `timesubmit` > '{0} 00:00:00'"
-			                 "\n     OR (`timestart` > '{0} 00:00:00' OR `timestart` IS NULL))").format(from_date)
+			                 "\n\t     OR `timesubmit` > '{0} 00:00:00'"
+			                 "\n\t     OR (`timestart` > '{0} 00:00:00' OR `timestart` IS NULL))").format(from_date)
 		if 'running' in statuses:
-			querystr += "\nAND (status='running' OR %s)" % date_clauses
+			querystr += "\n\tAND (status='running' OR %s)" % date_clauses
 		else:
-			querystr += "\nAND %s" % date_clauses
-
+			querystr += "\n\tAND %s" % date_clauses
 
 	querystr = querystr.format(projectname, "','".join(statuses))
-	print querystr,'\n','-'*100
+	print '\n',querystr
 
+	tm = time.time()
 	jobs = sqh.execute(querystr)
-	resolved = []
+	resolved_shots = {}
 	ignore = []
 	for job in jobs:
-		#print '{id}/{status}: {name}'.format(**job)
 		job_projectname, job_shotname, job_step, job_rendertype \
 		    = entities_from_jobname(job['name'], error_level='warn')
-		#print projectname, shotname, step, rtype
-		#print
-		# all
-		# render (all)
-		# render (shot)
-		# render (still)
-		# houdini
-		# nuke
-		# rvio142213
-		if job_projectname.lower() == projectname.lower():
-			if rendertype == 'all':
-				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype == 'render (all)' \
-				 and job_rendertype in ('arnold', 'redshift', 'arnold_still', 'redshift_still'):
-				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype in ('render (shot)', 'render (extra layers)') \
-				 and job_rendertype in ('arnold', 'redshift'):
-				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype == 'render (still)'\
-				 and job_rendertype in ('arnold_still', 'redshift_still'):
-				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype == 'houdini' and job_rendertype == 'houdini':
-				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype == 'nuke' and job_rendertype == 'nuke':
-				resolved.append([job['id'], job['name'], job_shotname])
-			else:
-				ignore.append([job['id'], job['name'], job_shotname])
+		resolved_shots.setdefault(job_shotname, [])
+		if not job_shotname:
+			print 'RESOLVE FAIL', job['name']
+		else:
+			resolved_shots[job_shotname].append(job)
+##		.append([job_shotname, job])
+##		if job_projectname.lower() == projectname.lower():
+##			if rendertype == 'all':
+##				resolved.append([job['id'], job['name'], job_shotname])
+##			elif rendertype == 'render (all)' \
+##				 and job_rendertype in ('arnold', 'redshift', 'arnold_still', 'redshift_still'):
+##				resolved.append([job['id'], job['name'], job_shotname])
+##			elif rendertype in ('render (shot)', 'render (extra layers)') \
+##				 and job_rendertype in ('arnold', 'redshift'):
+##				resolved.append([job['id'], job['name'], job_shotname])
+##			elif rendertype == 'render (still)'\
+##				 and job_rendertype in ('arnold_still', 'redshift_still'):
+##				resolved.append([job['id'], job['name'], job_shotname])
+##			elif rendertype == 'houdini' and job_rendertype == 'houdini':
+##				resolved.append([job['id'], job['name'], job_shotname])
+##			elif rendertype == 'nuke' and job_rendertype == 'nuke':
+##				resolved.append([job['id'], job['name'], job_shotname])
+##			else:
+##				ignore.append([job['id'], job['name'], job_shotname])
+##
+##
+##	##print 'RESOLVED:'
+##	##resolved = sorted(resolved, key=lambda x: x[2])
+##	##for x in resolved:
+##	##	print 'ok - {0}/{2}: {1}'.format(*x)
+##	##
+##	##print 'IGNORE:'
+##	##ignore = sorted(ignore, key=lambda x: x[2])
+##	##for x in ignore:
+##	##	print 'ignore {0}/{2}: {1}'.format(*x)
+##	print '\nFound %i jobs; resolved %i' % (len(jobs), len(resolved))
+##	print '-' * 100
 
-
-	##print 'RESOLVED:'
-	##resolved = sorted(resolved, key=lambda x: x[2])
-	##for x in resolved:
-	##	print 'ok - {0}/{2}: {1}'.format(*x)
-	##
-	##print 'IGNORE:'
-	##ignore = sorted(ignore, key=lambda x: x[2])
-	##for x in ignore:
-	##	print 'ignore {0}/{2}: {1}'.format(*x)
-	return [x[2] for x in resolved]
+	print ('\nFound {} jobs and resolved {} shots in {:.2f} sec\n{}'
+	       .format(len(jobs), len(resolved_shots), time.time()-tm, '-' * 100))
+	return resolved_shots.keys()
 
 
 

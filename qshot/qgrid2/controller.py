@@ -845,6 +845,19 @@ class Controller(QtCore.QObject):
 
 
 	def settingsApply(self, *x): # not sure if and when this is used
+		"""
+		2.6.5 merge
+		if not settings.get('version')=='2.6.6'\
+		   and 'sm_notes' in settings['columnsHidden']:
+			settings['columnsVisible'].append('sm_notes')
+			settings['columnsHidden'].pop(settings['columnsVisible'].index('sm_notes'))
+		"""
+		# From 2.7:
+		#for i, c in enumerate(self.savedSettings['columnsHidden']):
+		#	c = self.COLUMNS.get(c)
+		#	if c and getattr(c, 'forceVisible', False):
+		#		self.savedSettings['columnsHidden'].pop(i)
+		#		self.savedSettings['columnsVisible'].append(c.code)
 		self.__debug('')
 
 		self.COLUMNS.setColumnsVisibility(self.savedSettings['columnsHidden'],

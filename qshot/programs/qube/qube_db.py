@@ -44,6 +44,8 @@ QUBE_STATUS = {
      'badlogin':   325,
 }
 
+def status(x):
+	return QUBE_STATUS[x]
 
 def time_to_datetime(job):
 	'''Converts qube timestamps to datetime. Also calculates total CPU time'''
@@ -61,8 +63,7 @@ def time_to_datetime(job):
 
 
 def execute_query(querystr, db='qube'):
-	"""Execute a database query. Username and password is the same as for
-	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
+	"""Execute a database query. Database name is usually 'qube' or 'pfx_dw'"""
 	dbconfig = qshot.database_config
 	dbconfig.init('qube_db.execute_query')
 	db = MySQLdb.connect(host   = dbconfig.qube_hostname,

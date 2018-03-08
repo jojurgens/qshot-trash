@@ -291,11 +291,9 @@ def _color_scheme():
 
 def __SESSION():pass
 
-##def get_module(what, page_type, projectname, default):
-##	return get_page_module(page_type, projectname, what,
-
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):
+	# C:\Python27\Lib\site-packages\numpy\_import_tools.py
 	import os
 	if modules and what in modules:
 		return modules[what]
