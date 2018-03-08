@@ -1,21 +1,33 @@
 import os, sys
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
-from qshot.gui import getTabModule
-tabmodule = getTabModule()
+import qshot.gui.pages.tabs.tabpanel as tabpanel
+import audioplay as audioplay
 
 
-class SmCutsTab(tabmodule.EntityTab):
+class SmCutsTab(tabpanel.PagePanel):
 	_widget_namex = 'SmCutsTab'
 
-	def __init__(self, parent, config_page, _WIDGETNAMEX2='', APPX=None):
-		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/SmCutsTab'
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'SmCutsTab')
+##	def __init__(self, parent, config_page, _WIDGETNAMEX2='', APPX=None):
+##		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/SmCutsTab'
+##		self.appx = qshot.core.connect_to_app2(self, APPX, 'SmCutsTab')
+##
+##		#import qshot.entities.asset.page.linked_assets_toolbar as module
+##		super(SmCutsTab, self).__init__(parent, self.appx, 'SmCuts', config_page,
+##		                                initialView='gridView')
 
-		#import qshot.entities.asset.page.linked_assets_toolbar as module
-		super(SmCutsTab, self).__init__(parent, self.appx, 'SmCuts', config_page,
-		                                initialView='gridView')
-
+##	def __init__(self, parent, app,
+##	             trf_pageType,
+##	             trf_parentPage,
+##	             trf_objectName = '',
+##	             trf_initialView = 'boxView',
+##	             trf_defaultGrouping = None,
+##	             trf_sortBy = '',
+##	             trf_tabConfig=None,
+##	             trf_gridConfig=None,
+##	             lazy = False):
+	def __init__(self, *args, **kwargs):
+		tabpanel.PagePanel.__init__(self, *args, **kwargs)
 		fileTabParent = QtGui.QWidget(self)
 		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
 		self.fileTab = QtGui.QTabWidget(self)
@@ -36,8 +48,7 @@ class SmCutsTab(tabmodule.EntityTab):
 		audioPanel.setContentsMargins(0,6,6,0)
 		audioLayout.setMargin(0)
 		self.audioFileView = AudioFileView(self)
-		import qshot.qt.phonon as phonon
-		audioButton = phonon.PlayAudioButton()
+		audioButton = audioplay.PlayAudioButton()
 		#audioButton.setAudio(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots/q349.8_s001.0_v001__0000-0073__00-10.wav')
 		self.audioFileView.audioButton = audioButton
 		audioLayout.addWidget(self.audioFileView)
