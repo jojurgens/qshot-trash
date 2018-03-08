@@ -1,7 +1,5 @@
 import qshot
 from qshot.loggers import register_logger, get_logname
-import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
-import qshot.entities.filestructure.page.filestructure_columns as fstruct_columns
 from qshot.apps.published.projectfile import projectfile_scratch
 
 if qshot.QGRID1:
@@ -58,7 +56,74 @@ def tooltip_setter(model, cell):
 
 _SETTERS = {'tooltip': tooltip_setter}
 
-class ColumnConfig(fstruct_columns.ColumnConfig):
+class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
+	# Long story, don't ask
+	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
+
+	def __init__(self, gridConfig=None, **swallow):
+		self.__debug('')
+		self.gridConfig = gridConfig
+		self._columnConfigSource = self.getConfig()
+		colWidths = self.getColumnWidths()
+		self.args = self.getArgs(colWidths)
+		self.setupColumns(self._columnConfigSource)
+
+
+	def getArgs(self, colWidths):
+		args = {'defaultColumnWidths': colWidths,
+		        'gridConfig': {},
+		        'no_grouping': ['code']}
+		return args
+
+	def setupColumns(self, columnConfig):
+		self.columns = []
+		columnconfig = []
+		columnWidths = self.args.get('defaultColumnWidths',{})
+		for entry in columnConfig:
+			if isinstance(entry, (list,tuple)):
+				code, name, datatype, editable, config = entry
+				config = config or {}
+
+				col = {
+				    'code':     code,
+				    'name':     code,
+				    'cellDelegateClass': config.get('cellDelegateClass',
+				                                    projectfile_cell.ProjectFileDelegate),
+				    #'cellClass': projectfile_cell.ProjectFilesIconCell,
+				    #'tooltip': cuts.HELP.get(code,''),
+				    #'toolTip': cuts.HELP.get('code',''),
+					#'grouping': code not in  no_grouping,
+
+				    'nicename': name or self.get_nicename(code),
+				    'datatype': datatype,
+				    'editable': editable,
+				    'hidden':   config.get('hidden', False),
+				    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+				}
+				if config:
+					col.update(config)
+				#col['headerName'] = code
+
+				#if code in self.defaultColumnWidths:
+				#	col['width'] = self.defaultColumnWidths[code]
+
+				self.columns.append(col)
+			else:
+				if not isinstance(entry, qgrid_columns.Column):
+					raise TypeError(str(entry))
+				if entry.code in columnWidths:
+					entry.width = columnWidths[entry.code]
+				self.columns.append(entry)
+
+		self._columns_config = columnConfig
+		self.do_that_thing()
+		#self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+
+
+	def get_nicename(self, name): # not touched
+		return ' '.join([x.capitalize() for x in name.split('_')])
+
+class ColumnConfig(__UIP_PKPOKUHI):
 
 	def getConfig(self, **x):
 		columnConfig = [

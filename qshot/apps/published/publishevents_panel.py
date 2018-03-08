@@ -18,8 +18,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger, get_logname
 from qshot.config import default_projects as _default_projects
-import qshot.entities.filestructure.page.filestructure_cell as fcell
-import qshot.entities.filestructure.page.filestructure_columns as fcolumns
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.pages.entity_page
 
@@ -27,6 +25,8 @@ if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 else:
 	import qshot.qgrid2.data as qgrid_data
+import projectfile.projectfile_cell as fcell
+import projectfile.projectfile_columns as fcolumns
 
 
 class IconCell(qgrid_data.Cell):
