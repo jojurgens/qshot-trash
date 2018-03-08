@@ -100,23 +100,31 @@ def replace_sessions(caller='', print_=True, exception=None):
 	import events
 	if print_:
 		print 'Replacing old sessions: %s' % session.SESSION
-	try:
-		session.SESSION.close_all()
-	except exception as err:
-		# hmm, so closing the session may fail as well?
-		try:
-			# Try one more time - don't know if theres any point
-			session.SESSION.close_all()
-		except exception as err:
-			import socket
-			if socket.gethostname().lower() in ('stasjon70','joju'):
-				# Don't bother if this is Jo's machines
-				pass
-			else:
-				errorlogger = qshot.get_rollbar()
-				errorlogger.report_message('sql close sessions error: %s' % repr(err),
-					                       'warning',
-					                       extra_data = qshot.get_environment())
+##	try:
+	# Remove all object instances from session and close it.
+	# `expunge_all()` supposedly deletes all objects, but some batch scripts
+	# are still leaking memory like crazy
+	for sess in [session.SESSION, session.EVENTLOG_SESSION]:
+		sess.expunge_all()
+		sess.close_all()
+
+##	except exception as err:
+##		# hmm, so closing the session may fail as well?
+##		try:
+##			# Try one more time - don't know if theres any point
+##			for sess in [session.SESSION, session.EVENTLOG_SESSION]:
+##				sess.expunge_all()
+##				sess.close_all()
+##		except exception as err:
+##			import socket
+##			if socket.gethostname().lower() in ('stasjon70','joju'):
+##				# Don't bother if this is Jo's machines
+##				pass
+##			else:
+##				errorlogger = qshot.get_rollbar()
+##				errorlogger.report_message('sql close sessions error: %s' % repr(err),
+##					                       'warning',
+##					                       extra_data = qshot.get_environment())
 
 	# Reload session, in order to reset global variables
 	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)
@@ -130,8 +138,15 @@ def replace_sessions(caller='', print_=True, exception=None):
 
 	if SHOW_DIALOG_HACK:
 		# Stupid hack used when testing this from the Qshot debug menu
-		SHOW_DIALOG_HACK('New session: %s\n%s\n%s' % (round(time.time()-tm, 3),
-		                                               session.SESSION, session.EVENTLOG_SESSION))
+		# Might wanna show this dialog to everyone? Or do we show something less
+		# developer'y already?
+		SHOW_DIALOG_HACK(('Lost connection to the database, so had to reconnect.'
+		                  ' If you were in the middle of saving something, your'
+		                  ' data may have been lost.'
+		                  '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>')
+		                 % (round(time.time()-tm, 3),
+		                    str(session.SESSION).replace('<','').replace('>',''),
+		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
 	if print_:
 		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                        session.SESSION, session.EVENTLOG_SESSION)
