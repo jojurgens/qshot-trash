@@ -47,13 +47,6 @@ class ProjectFile_TabConfig(tabs.TabConfig):
 		tabs = self.tabs['bottom']
 		self.addExplorerTab(self.tabs['bottom'])
 
-		tabs.append([TABNAMES.qload_relatedFiles,
-		             {'class':    ChildFilesTab,
-		              'trf_pageType': TABNAMES.qload_relatedFiles,
-		              'code':     TABNAMES.qload_relatedFiles,
-		              'title':    'Related Files',
-		              'icon':     ima.icon('editcopy')}])
-
 		tabs.append([TABNAMES.qload_eventLog,
 		             {'class': LogTab, 'trf_pageType': 'Log',
 		              'code': TABNAMES.qload_eventLog,
@@ -61,40 +54,6 @@ class ProjectFile_TabConfig(tabs.TabConfig):
 
 
 EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
-
-
-class ChildFilesTab(tabs.PagePanel):
-	def __init__(self, *args, **kwargs):
-		super(ChildFilesTab, self).__init__(*args, **kwargs)
-
-	def build(self):
-		from qshot.entities.filestructure.page.filestructure_page import Page
-		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global
-		self.content = Page(self, self.app2018,
-		                    project = default_projects['NO_PROJECT'],
-		                    projectname = default_projects['NO_PROJECT']['code'],
-		                    config_global = self.HACKSHIT_EntityTabWidget_Page.config_global,
-		                    gridConfig = {'foo': 'bar'})
-
-		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
-		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
-		self.content.HACKSHIT_EntityTab = self
-		self.content.build()
-
-
-	def load(self, parent_page_data):
-		import qshot.sql.model as m
-		workfile = m.ProjectFile.find_one(m.ProjectFile.id==parent_page_data[0]['id'])
-		publish_event = workfile.publish_events[-1]
-		files = publish_event.files
-		files = [f.__dict__.copy() for f in files]
-		for f in files:
-			for k, v in f.items():
-				if isinstance(v, (m.Base, dict, list)):
-					del(f[k])
-			f.pop('_sa_instance_state', None)
-		self.content.GRID.LOADER.fillGrid(files, emit_selection_changed=True,
-		                                  caller='ChildFilesTab.load')
 
 
 class PublishEventTab(tabs.PagePanel):

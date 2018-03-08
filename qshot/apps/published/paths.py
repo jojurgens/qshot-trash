@@ -84,7 +84,7 @@ def get_default_paths(entities):
 				    'code':        f.str,
 				    'name':        f.stem,
 				    'id':          None,
-				    'step':        f.step,
+				    'step':        getattr(f, 'step', '<step>'),
 				    'master':      '.ma' in f, # hacketi
 				    'public':      '.mb' in f, # hop
 				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),

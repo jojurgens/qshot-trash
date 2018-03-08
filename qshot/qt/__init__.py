@@ -310,7 +310,12 @@ def assertParent(parent):
 	return parent
 
 _OBJECTNAMES = []
-def _setObjectName2018(widget, name):
+def setObjectName2018(widget, name):
+	"""
+	A custom objectName setter that ensures we don't have any duplicate
+	objectnames anywhere. We need this method everywhere, so it's available on QtGui,
+	because having to import it everywhere is boring.
+	"""
 	if not name:
 		qshot.raise_debug_exception('objectName2018 missing')
 	if name in _OBJECTNAMES:
@@ -319,7 +324,7 @@ def _setObjectName2018(widget, name):
 	if hasattr(widget, 'setObjectName'):
 		widget.setObjectName(name)
 	return name
-QtGui.setObjectName2018 = _setObjectName2018
+QtGui.setObjectName2018 = setObjectName2018
 
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash
@@ -359,8 +364,6 @@ class CommandThread(NoCrashThread):
 
 	def callback(self, num, total, message):
 		self.progress.emit(num, total, message)
-
-
 
 ##		if checkSqlite and os.getenv('QSHOT_SQLITE'):
 ##			self.run()

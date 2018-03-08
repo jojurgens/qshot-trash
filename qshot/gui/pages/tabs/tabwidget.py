@@ -254,17 +254,18 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
+
 		if isinstance(class_, str):
 			modulename, classname = class_.rsplit('.',1)
 			import importlib
 			module = importlib.import_module(modulename)
 			class_ = getattr(module, classname)
-
-		if getattr(class_, '_tabRefactor', False):
-			label = '*'+label
-
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
+
+		if not getattr(class_, '_tabRefactor', False):
+			label = '[%s]' % label
+
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget

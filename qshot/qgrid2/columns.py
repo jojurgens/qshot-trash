@@ -173,6 +173,9 @@ class ColumnConfig(object):
 
 class ColumnConfig2(ColumnConfig):
 	_insert_tasks_after_column = None
+	# Some kind of unfinished refactor. Not sure what the difference is
+	# This seems like a decent start for another refactor:
+	# c:\qvisten_pipeline\qshot-dev\qshot\apps\published\projectfile\projectfile_columns.py
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname

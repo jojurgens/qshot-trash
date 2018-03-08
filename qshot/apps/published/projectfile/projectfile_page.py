@@ -12,8 +12,10 @@ import projectfile_toolbar
 import projectfile_scratch
 import qshot.apps.published.load as load
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(qshot.gui.pages.entity_page.EntityPage2):
 	page_type = 'PublishFile'
+	_refactor_page_constructor = True
+
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': projectfile_menu.ViewContextMenu,
@@ -22,20 +24,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'entity_tabs': projectfile_entity_tabs,
 	        'toolbar': projectfile_toolbar,
 	    },
-	    'config': {
-	        'has_right_sidebar': True,
-	        'gridConfig': {
-	            'enableDragXXX': 123,
-	            'acceptDropXXX': 123,
-	            'thumbnailRatio': 1.77777777,
-	            'hello_0': 'Page._config_overrides'
-
-	        }
+	    'pageConfig2017': {
+	        'sidebar_width': 300,
+	        'has_right_sidebar': True
+	        },
+	    'gridConfig2017': {
+	        'enableDragXXX': 123,
+	        'acceptDropXXX': 123,
+	        'thumbnailRatio': 1.77777777,
+	        'hello_0': 'Page._config_overrides'
 	    }
 	}
-	def __init__(self, parent, APPX, *args, **kwargs):
-		super(Page, self).__init__(parent, APPX, *args, **kwargs)
-
 	def load(self, parentEntities, context, selectFirstRow=True,
 	         emit_selection_changed=True):
 		self._loadArguments_hack = (parentEntities, context)

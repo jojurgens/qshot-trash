@@ -566,6 +566,8 @@ class _Constants:
 	grSave_multiColumns = 'columns'
 	grSave_singleColumn = 'column'
 
+	signal_showAppMessage = 'showAppMessage'
+
 C = constants = _Constants()
 
 def entity_hash(entity, update_entity=True):

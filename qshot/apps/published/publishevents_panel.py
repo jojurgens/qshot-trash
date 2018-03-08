@@ -18,13 +18,9 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger, get_logname
 from qshot.config import default_projects as _default_projects
+import qshot.qgrid2.data as qgrid_data
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.pages.entity_page
-
-if qshot.QGRID1:
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.data as qgrid_data
 import projectfile.projectfile_cell as fcell
 import projectfile.projectfile_columns as fcolumns
 
@@ -185,25 +181,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        }
 	    }
 	}
-
-	def load(self, projectfile):
-		raise Exception('sljksdksldlskldksldlk')
-##		if not projectfile:
-##			self.clear()
-##		return
-##		from qshot.sql.model import ProjectFile
-##		# quickfix with SqlAlchemy
-##		projfile_id = projectfile[0].sourcedata['id']
-##		projectfile = ProjectFile.find_one(ProjectFile.id==projfile_id)
-##		publishevents = projectfile.assets[0].publish_events
-##
-##		# infinite recurse on extract() - fuck it
-##		publishevents = [x.__dict__.copy() for x in publishevents]
-##		for x in publishevents:
-##			x['entity_type'] = 'PublishEvent'
-##
-##		self.GRID.LOADER.fillGrid(publishevents, emit_selection_changed=True,
-##		                                     caller='FileStructure Page.load')
 
 
 def _standalone(filepath, parent=None, config_global=None):

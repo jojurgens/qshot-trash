@@ -209,10 +209,7 @@ class LoadManager(object):
 			self.page.sub_tabs.load(rows,
 						            self.page.projectname, seqname='', what='')
 
-		try:
-			self.page.sidePanel.load(rows)
-		except:
-			pass
+		self.page.sidePanel.load(rows)
 
 	# notebranch
 	def loadNotes(self, sourcedata):
@@ -395,7 +392,6 @@ class EntityPage(__PageDeprecated):
 		self._loadFromSubtabsKaboohm = False
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
-		self._setPageId(projectname)
 
 		self.appx.registry.pages_complete[self._pageId] = self
 		self._app_id = app_id or config_global['app_id']
@@ -1791,7 +1787,7 @@ class PageConfig(sdict):
 
 
 	    'has_notes':       ['Asset',  'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
-	    'auto_load':       ('Asset Computer Config FileStructure Note Project PublishEvent'
+	    'auto_load':       ('Asset Computer Config Note Project PublishEvent Candidate'
 	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
 	    'has_movie':       ['Movie', 'Cut', 'Task'],
 	    'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],

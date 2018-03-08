@@ -1,15 +1,13 @@
 import qshot
 from qshot.loggers import register_logger, get_logname
 from qshot.apps.published.projectfile import projectfile_scratch
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
+import projectfile_cell
 
-if qshot.QGRID1:
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.delegates as qgrid_delegates
-else:
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
-
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 
 class PublishFileSummaryColumn(qgrid_columns.Column):
