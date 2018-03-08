@@ -425,3 +425,21 @@ def get_step_icon(step, html=False):
 			step_icon = '<img src=":/step/%s">' % step
 	return step_icon
 """
+
+def iconFromString(text):
+	"""
+	Resolve a string containing a valid import path to an icon - for example
+	`qicons.filetypes.mov` or `filetypes.mov`, and return the corresponding
+	`Icon` object. Returns a grey default icon if no match found."""
+	x = text.split('.')
+	if x[0]=='qicons':
+		x.pop(0)
+	i = 0
+	y = globals()[x.pop(0)]
+	while x:
+		y = getattr(y, x.pop(0))
+		print y
+		i += 1
+		if i > 10:
+			return Icon(ICONS + 'gui/grey_16.png')
+	return y
