@@ -61,6 +61,7 @@ import qshot.gui.misc
 import qshot.qt.tank.debug as qtdb
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
+from qshot.gui.pages import tabs
 
 import projectfile.projectfile_page as projectfile_page
 import load
@@ -71,7 +72,7 @@ import actions
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-SHOW_SUBTABS = False
+SHOW_SUBTABS = True
 
 ##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
@@ -156,8 +157,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList = projectfile_page.Page(self, APPX = self.appx,
 		                                      objectName2018 = 'fileList',
 		                                      project = self.appx.project,
-		                                      projectname = self.appx.project['code'],
-		                                      config_global = None,
+		                                      #projectname = self.appx.project['code'],
+		                                      #config_global = None,
 		                                      gridConfig = {'enableDragXXX': 1,
 		                                                    'acceptDropXXX': 123,})
 		self.fileList.build()
@@ -183,7 +184,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda *x: self._onFileListFiltersChanged())
 
-		#self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 		self._buildToolBar()
 		if not SHOW_SUBTABS:
 			self.fileList.bottomPane.hide()
@@ -441,16 +441,17 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
 		Use ``getPanel()`` to get the actual panel widget."""
+		from projectfile.projectfile_entity_tabs import TABNAMES
 		if name=='notes':
-			return  self.fileList.sidePanel.tabs['NotePanelXYZ']
+			return  self.fileList.sidePanel.tabs[TABNAMES.notes]
 		if name=='publishEvents':
-			return  self.fileList.sidePanel.tabs['PublishEvent']
+			return  self.fileList.sidePanel.tabs[TABNAMES.publishEvents]
 		elif name == 'explorer':
-			return self.fileList.sub_tabs.tabs['fileBrowser']
+			return self.fileList.sub_tabs.tabs[TABNAMES.explore]
 		elif name == 'childFiles':
-			return self.fileList.sub_tabs.tabs['childFiles']
+			return self.fileList.sub_tabs.tabs[TABNAMES.qload_relatedFiles]
 		elif name == 'log':
-			return self.fileList.sub_tabs.tabs['log']
+			return self.fileList.sub_tabs.tabs[TABNAMES.qload_eventLog]
 		else:
 			raise NotImplementedError(name)
 

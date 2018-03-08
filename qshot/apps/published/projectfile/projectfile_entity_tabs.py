@@ -2,64 +2,79 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.icons2 as qicons
-import qshot.entities.filestructure.page.filestructure_page as filestructure_page
 from qshot.config import default_projects
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qgrid2.controller import Controller
 
 import qshot.gui.pages.tabs as tabs
-from qshot.gui.pages.tabs.circlejerk import TABNAMES
+
+
+def _addPublishEventTab(self):
+	import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
+	self.daddy.addLazyTab(tabs.PublishEventTab,
+                          'PublishEvent', 'Publish/Save',
+                          qicons.actions.save_grey.getQIcon())
+
+class TABNAMES(tabs.TABNAMES):
+	qload_relatedFiles = tabs.TABNAMES.prefix+'relatedFiles'
+	qload_eventLog = tabs.TABNAMES.prefix+'eventLog'
 
 class EntityTabWidget(tabs.EntityTabWidget):
+	##def __init__(self, *args, **kwargs):
+	##	super(EntityTabWidget, self).__init__(*args, **kwargs)
+
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
 			self._tabConfig = ProjectFile_TabConfig(self)
-			if side=='bottom':
-				self._tabConfig.addBottomTabs()
-			else:
-				self._tabConfig.addRightTabs()
+		if side=='bottom':
+			self._tabConfig.addBottomTabs()
+		else:
+			self._tabConfig.addRightTabs()
 		return self._tabConfig
 
 
 class ProjectFile_TabConfig(tabs.TabConfig):
+	##def __init__(self, *args, **kwargs):
+	##	super(ProjectFile_TabConfig, self).__init__(*args, **kwargs)
+
+	def addRightTabs(self):
+		tabs = self.tabs['bottom']
+		tabs.append([TABNAMES.publishEvents, self._addPublishEventTab])
+		tabs.append([TABNAMES.notes, self._addNoteTab])
+		tabs.append([TABNAMES.movie, self._addInfoTab])
+
 	def addBottomTabs(self):
-		TABS = self.tabs['bottom']
-		TABS.append([TABNAMES['explore'], self._addExploreTab])
-		TABS.append(['eventlog', self._addLogTab])
+		tabs = self.tabs['bottom']
+		self.addExplorerTab(self.tabs['bottom'])
 
-	def _addExploreTab(self):
-		from  qshot.gui.pages.tabs.tab_explorer import ExploreTab
-		self.daddy.addLazyTab(ExploreTab,  TABNAMES.explore, 'File Browser',
-		                      ima.icon('folder'))
+		tabs.append([TABNAMES.qload_relatedFiles,
+		             {'class':    ChildFilesTab,
+		              'trf_pageType': TABNAMES.qload_relatedFiles,
+		              'code':     TABNAMES.qload_relatedFiles,
+		              'title':    'Related Files',
+		              'icon':     ima.icon('editcopy')}])
 
-	def _addChildFilesTab(self):
-		self.daddy.addLazyTab(ChildFilesTab, TABNAMES.qloadRelatedFiles,
-		                      'Related Files', ima.icon('editcopy'))
-
-	def _addLogTab(self):
-		self.daddy.addLazyTab(LogTab, TABNAMES.qloadEventLog, 'Event Log',
-		                      ima.icon('database'))
+		tabs.append([TABNAMES.qload_eventLog,
+		             {'class': LogTab, 'trf_pageType': 'Log',
+		              'code': TABNAMES.qload_eventLog,
+		              'title': 'Log', 'icon': ima.icon('database')}])
 
 
 EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
 
 
-class ChildFilesTab(tabs.EntityTab):
-	_widget_namex = 'ProjectFile2'
-
-	def __init__(self, parent, APPX, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ProjectFile2'
-		super(ChildFilesTab, self).__init__(parent, APPX, 'ProjectFile2', config_page)
+class ChildFilesTab(tabs.PagePanel):
+	def __init__(self, *args, **kwargs):
+		super(ChildFilesTab, self).__init__(*args, **kwargs)
 
 	def build(self):
+		from qshot.entities.filestructure.page.filestructure_page import Page
 		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global
-		self.content = filestructure_page.Page(self,
-		                                       #app_id = self,
-		                                       project = default_projects['no_project'],
-		                                       projectname = default_projects['no_project']['code'],
-		                                       config_global = config_global,
-		                                       gridConfig = {'tiss': 'promp'})
-		#page.build()
+		self.content = Page(self, self.app2018,
+		                    project = default_projects['NO_PROJECT'],
+		                    projectname = default_projects['NO_PROJECT']['code'],
+		                    config_global = self.HACKSHIT_EntityTabWidget_Page.config_global,
+		                    gridConfig = {'foo': 'bar'})
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
@@ -82,20 +97,14 @@ class ChildFilesTab(tabs.EntityTab):
 		                                  caller='ChildFilesTab.load')
 
 
-class PublishEventTab(tabs.EntityTab):
-	_widget_namex = 'PublishEvent'
-
-	def __init__(self, parent, APPX, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/PublishEvent'
-		super(PublishEventTab, self).__init__(parent, APPX, 'PublishEvent', config_page)
+class PublishEventTab(tabs.PagePanel):
+	def __init__(self, *args, **kwargs):
+		super(PublishEventTab, self).__init__(*args, **kwargs)
 
 
-class LogTab(tabs.EntityTab):
-	_widget_namex = 'EventLog'
-
-	def __init__(self, parent, APPX, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/EventLog'
-		super(LogTab, self).__init__(parent, APPX, 'EventLog', config_page)
+class LogTab(tabs.PagePanel):
+	def __init__(self, *args, **kwargs):
+		super(LogTab, self).__init__(*args, **kwargs)
 
 	def build(self):
 		import qshot.qt.qthelpers as qth
@@ -120,7 +129,7 @@ class LogTab(tabs.EntityTab):
 				self.grid = Controller(self,
 				                       APPX = parent.appx,
 				                       lazy = False,
-				                       name = 'asdfasf',
+				                       objectName2018 = '%s/%s' % (self.objectName(), TABNAMES.qload_eventLog),
 				                       classes = {'GridContextMenuX': Menu},
 				                       columnConfig = [{'code': 'id', 'private':True, 'width':30},
 				                                       {'code': 'time',      'nicename':'Time'},

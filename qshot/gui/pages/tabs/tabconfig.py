@@ -34,10 +34,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		# FileBrowser
 		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 				        'Movie', 'Version'):
-			TABS.append([TABNAMES.explore,
-			             {'class': 'qshot.gui.explorer.explorer_tab.ExploreTab',
-			              'trf_pageType': TABNAMES.explore, 'code': TABNAMES.explore,
-			              'title': 'File Browser', 'icon': ima.icon('browse_tab')}])
+			self.addExplorerTab(TABS)
 
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
@@ -82,6 +79,12 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if (pageType == 'Shot'
 		    and (self._stopMotion or self._project['code']=='knerten4')): # dbconfig
 			TABS.append([TABNAMES.take, self._addLinkedTakesTab])
+
+	def addExplorerTab(self, TABS):
+		TABS.append([TABNAMES.explore,
+	                 {'class': 'qshot.gui.explorer.explorer_tab.ExploreTab',
+	                  'trf_pageType': TABNAMES.explore, 'code': TABNAMES.explore,
+	                  'title': 'File Browser', 'icon': ima.icon('browse_tab')}])
 
 
 	def _addLinkedAssetSeqShot(self):
@@ -216,25 +219,27 @@ class TabConfig(splitTabManager.SplitTabManager):
 			self.tabs['bottom'].append(['Note', self._addNoteTab])
 
 		if self._pageType in ('Shot', 'Asset', 'Task'):
-			cnf = {'class': 'qshot.entities.movie.page.movie_widgets.MoviePanel',
-			       'trf_pageType': 'Info',
-			       'code': TABNAMES.movie,
-			       'title': 'Info',
-			       'icon': qicons.filetypes.mov.QIcon}
-			self.tabs['bottom'].append(['Info', cnf])
+			self._addInfoTab(TABS)
 
 		if pageConfig.get('side_tabs'):
 			for name, tabCallable in pageConfig['side_tabs']:
 				self.tabs['bottom'].append([name, tabCallable])
 
-		if self._pageType=='PublishFile':
-			self.tabs['bottom'].append(['PublishEvent', self._addPublishEventTab])
+	def _addInfoTab(self):
+		cnf = {'class': 'qshot.entities.movie.page.movie_widgets.MoviePanel',
+	           'trf_pageType': 'Info',
+	           'code': TABNAMES.movie,
+	           'title': 'Info',
+	           'icon': 'qicons.filetypes.mov'}
+		self.tabs['bottom'].append(['Info', cnf])
 
 	def _addPublishEventTab(self):
-		import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
-		self.daddy.addLazyTab(tabs.PublishEventTab,
-	                          'PublishEvent', 'Publish/Save',
-	                          qicons.actions.save_grey.getQIcon())
+		cnf =  {'class': 'qshot.apps.published.projectfile.projectfile_entity_tabs.PublishEventTab',
+		        'trf_pageType': 'PublishEvent',
+		        'code': 'PublishEvent',
+		        'title': 'Snapshots',
+		        'icon': 'actions.save_grey'}
+		self.tabs['bottom'].append(['PublishEvent', cnf])
 
 	def _addProjectDetailsTab(self):
 		import qshot.entities.self._project.page.project_details as project_details

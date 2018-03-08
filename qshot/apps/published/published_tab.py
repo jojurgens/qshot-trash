@@ -1,19 +1,11 @@
 import projectfile.projectfile_page as prfpage
+from qshot.gui.pages import tabs
 from qshot.gui import getTabModule
 tabmodule = getTabModule()
 
 
 
-class ProjectFilesTab(tabmodule.EntityTab):
-	_widget_namex = 'ProjectFilesTab'
-
-	def __init__(self, parent, APPX, config_page, _WIDGETNAMEX2='', **swallow):
-		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/ProjectFilesTab'
-		super(ProjectFilesTab, self).__init__(parent, APPX, 'ProjectFiles',
-		                                      parent_page_config = config_page,
-		                                      gridConfig = {'initialView': 'cardView'},
-		                                      toolbar_module = None)
-
+class ProjectFilesTab(tabs.PagePanel):
 
 	def build(self, *args, **kwargs):
 		self.content = prfpage.Page(self, self.appx, **self.args)
