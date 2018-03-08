@@ -12,11 +12,11 @@ class ToolBar(ToolBar):
 		icondir = Path(__file__).parent / 'icons'
 
 		self._qubeButt = qth.makeAction(self, 'Start Qube',
-		                                lambda x: self.startQube('the_old_one_we_can_actually_use'),
+		                                lambda x: self.startQube('the_old_and_slow_one_that_we_can_actually_use'),
 		                                qicons.logos.qube.getQIcon())
 		self.addAction(self._qubeButt)
 
-		self.fartViewButt = qth.makeAction(self, ' Start FartView ',
+		self.fartViewButt = qth.makeAction(self, ' Start FacistView ',
 		                                   lambda x: self.startQube('the_useless_new_one' ),
 		                                   qicons.logos.qube_artistview.getQIcon())
 		self.addAction(self.fartViewButt)
@@ -55,7 +55,7 @@ class ToolBar(ToolBar):
 	def startQube(self, version):
 		import os
 		import qshot.apps.qtray.stuff as stuff
-		if version == 'the_old_one_we_can_actually_use':
+		if version == 'the_old_and_slow_one_that_we_can_actually_use':
 			os.startfile(stuff.PATHS['qube_wranglerview'])
 		else:
 			os.startfile(stuff.PATHS['qube_artistview'])

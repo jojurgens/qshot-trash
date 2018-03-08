@@ -9,7 +9,7 @@ from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
 import qshot
-from qshot import C
+from qshot import Path, C
 import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
@@ -19,7 +19,6 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -117,11 +116,6 @@ class ViewContextMenu(QtGui.QMenu):
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
-
-		# test passing appCommand signals to app
-		for level in ('info', 'warn', 'error'):
-			self.makeAction('Show %s Message' % level.capitalize(),
-			                partial(self.showAppMessage, level, '',level))
 
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
@@ -279,6 +273,17 @@ class ViewContextMenu(QtGui.QMenu):
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
 
+		self.addSeparator()
+		self.makeAction('Show Info Message',
+	                    partial(self.showAppMessage,'info', 'Hey!',
+		                        'A pregnant goldfish is called a twit'))
+		self.makeAction('Show Warning Message',
+	                    partial(self.showAppMessage, 'warn', 'Oh Noes!',
+		                        'Look behind you!'))
+		self.makeAction('Show Error Message',
+	                    partial(self.showAppMessage, 'error', 'Wrongness',
+		                        'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
+
 	def parent_page(self):
 		# hacky
 		return self.parent().CONTROLLER.parent()
@@ -288,8 +293,8 @@ class ViewContextMenu(QtGui.QMenu):
 		return page.config_page['is_subtab']
 
 	def showAppMessage(self, level, title, message):
-		self.appCommand.emit('showAppMessage', {'level': level,
-		                                        'message': level})
+		self.appCommand.emit(C.signal_showAppMessage,
+		                     {'level': level, 'title':title, 'message': message})
 
 	def load_url(self, url):
 		self.__debug('')

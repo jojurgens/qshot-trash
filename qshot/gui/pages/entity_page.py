@@ -854,8 +854,9 @@ class EntityPage(__PageDeprecated):
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
-			self.appCommand('showAppMessage', {'level': 'warn',
-			                                   'message': 'No %ss loaded' % self.page_type.lower()})
+			self.appCommand(C.signal_showAppMessage,
+			                {'level': 'warn',
+			                 'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
 
 		rows = self.GRID.view2().getSelected() # something selected signal
@@ -1498,7 +1499,7 @@ class EntityPage(__PageDeprecated):
 		self.appx.app_command(what, args)
 
 	def showAppMessage(self, level, title, message):
-		self.appx.app_command('showAppMessage',
+		self.appx.app_command(C.signal_showAppMessage,
 		                     {'level':level, 'title':title, 'message':message})
 
 

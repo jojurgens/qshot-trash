@@ -34,13 +34,13 @@ if __name__=='__main__':
 			steps = sys.argv[2].split(',')
 ##		if 'solan' in projectname or 'solan' in projectname:
 ##			_batch_update_solan()
-##			movs = Movie.find(Movie._info==None,
+##			MOVIES = Movie.find(Movie._info==None,
 ##			                  or_(Movie.info_date==None,
 ##			                      Movie.info_date < Movie.file_date),
 ##			                  Movie.projectname=='solan2')
 ##		else:
 		api.movie.scan_movies(projectname, steps)
-		movs = Movie.query().filter(or_(Movie._info==None,
+		MOVIES = Movie.query().filter(or_(Movie._info==None,
 	                                    Movie.info_date==None,
 	                                    Movie.info_date < Movie.file_date),
 	                                Movie.projectname==projectname).all()
@@ -52,18 +52,20 @@ if __name__=='__main__':
 			api.movie.scan_movies('solan3', ['shoot', 'denoise', 'cleanup', 'comp'])
 			api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 			#api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
-			api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
+			#api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 
-			movs = Movie.query().filter(or_(Movie._info==None,
-				                            Movie.info_date==None,
-				                            Movie.info_date < Movie.file_date),
+			MOVIES = Movie.query().filter(or_(Movie._info==None,
+			                                  Movie.info_date==None,
+			                                  Movie.info_date < Movie.file_date),
 				                        Movie.projectname.in_(['pode', 'kutoppen', 'pode'])).all()
 
-			api.movie.set_movie_info(movs)
+			api.movie.set_movie_info(MOVIES)
 
 			print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes'
 			       % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
 			          round(time.time()-tm, 2)))
-
+			del MOVIES
+			from qshot.sql.helpers import replace_sessions
+			replace_sessions()
 			import time
-			time.sleep(60*30)
+			time.sleep(60*1)

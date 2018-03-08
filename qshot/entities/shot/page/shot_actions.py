@@ -1,13 +1,13 @@
 # -*- coding: utf-8-*-
 import os, sys
 import qshot
+from qshot import Path, C
 import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-from qshot import Path
 
 
 class open_takefolder(qshot.Command):
@@ -497,7 +497,7 @@ def copy_shit(menu):
 def open_version_folders(parent, versions):
 	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
 	if len(versions)>10 and parent:
-		parent.appCommand.emit('showAppMessage',
+		parent.appCommand.emit(C.signal_showAppMessage,
 		                       {'level': 'warn',
 		                        'message': 'Can\'t open more than 10 folders at a time'})
 		return

@@ -4,7 +4,7 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.projexui
-from qshot.config import status as cnf_status
+import qshot._config.status as cnf_status
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 from qshot.loggers import register_logger, get_logname
 import qshot.gui.widgets.projectmenu as projectmenu

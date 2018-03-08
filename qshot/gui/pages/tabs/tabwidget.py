@@ -260,6 +260,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if getattr(class_, '_tabRefactor', False):
 			label = '*'+label
 
+		if isinstance(icon, str):
+			icon = qicons.iconFromString(icon).QIcon
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget

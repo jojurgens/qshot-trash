@@ -26,6 +26,7 @@ class AppRegistry(object):
 		# out, but we'll support both for now.
 		self.connected_widgets_dict = {}
 		self.connected_widgets_list = []
+		self.connected_signals = [] # only used once by QLoad
 
 		self.things = {'popupThing':None,
 		               'screenGrabDialog': [],
@@ -236,8 +237,8 @@ class Application(object):
 		self._commands = Commands()
 
 	def app_command(self, operation, args):
-		args.pop
-		if operation=='showAppMessage':
+		from qshot import C
+		if operation == C.signal_showAppMessage:
 			[args.pop(x, None) for x in ('caller','page','hello')]
 			self.gui._show_messagebox(**args)
 
@@ -901,6 +902,10 @@ class Gui(object):
 		self._timing['scheme'] = timing
 		if time.time()-TM > 0.1:
 			print('\n'.join(timing))
+
+		# Ugly QShot, haha
+		##self.qapplication().setStyle('Motif')
+		##self.qapplication().instance().setStyleSheet('')
 
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):

@@ -3,6 +3,18 @@ qshot
 
 The pipeline that ate Tokyo
 
+Current Status
+-----------------------------------------------
+Saving fixed in most places
+Tabs can be moved around, but *not* torn off. Tab layout is not saved
+Saving grid colors is broken
+
+**Broken**
+* Project page
+
+**Bugs that need fixing soon**
+* Shotlist pipeline step always set to animatic
+
 
 3.0-beta31
 -------------------------------------

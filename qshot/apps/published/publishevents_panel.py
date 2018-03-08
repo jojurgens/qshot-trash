@@ -116,7 +116,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 
 
 import qshot.gui.menus
-import qshot.lib.spyder.icon_manager as ima
+import qshot.qt.spyder.icon_manager as ima
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	#__logname = 'qgui.menus.ViewContextMenu'
@@ -185,8 +185,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        }
 	    }
 	}
-	def __init__(self, *args, **kwargs):
-		super(Page, self).__init__(*args, **kwargs)
 
 	def load(self, projectfile):
 		raise Exception('sljksdksldlskldksldlk')

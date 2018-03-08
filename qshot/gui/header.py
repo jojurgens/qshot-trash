@@ -2,6 +2,7 @@ import os, sys, time
 import warnings
 
 import qshot
+from qshot import Path, C
 from qshot.qt import QtCore, QtGui, Qt, __version__, NoCrashThread
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
@@ -17,7 +18,6 @@ import qshot.apps.qtray._launcher
 import qshot.lib.debug
 import qshot.gui.misc as misc
 import qshot.gui.custom_pages as custom_pages
-from qshot import Path
 import qshot.core
 
 SHOW_MENUBAR = True
@@ -244,15 +244,16 @@ QMenu::indicator {
 			self._parent.project['path_root'] = prp[0]['path_root']
 		root = Path(self._parent.project['path_root'])
 		if not root:
-			self.appCommand.emit('showAppMessage',
-			                     {'level': 'error', 'title': 'Lost in space',
+			self.appCommand.emit(C.signal_showAppMessage,
+			                     {'level': 'error',
+			                      'title': 'Lost in space',
 			                      'hello': 'eodj3ue3',
 			                      'message': ('No root folder has been registered'
 			                                  ' for this project')})
 		elif root.exists():
 			root.startfile()
 		else:
-			self.appCommand.emit('showAppMessage',
+			self.appCommand.emit(C.signal_showAppMessage,
 			                     {'level': 'error', 'title': 'Lost in space',
 			                      'hello': 'eodj3ue3odld',
 			                      'message': ('The registered project root'
