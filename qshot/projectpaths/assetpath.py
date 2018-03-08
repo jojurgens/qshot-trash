@@ -289,6 +289,9 @@ class AssetPath(_AssetPathBase):
 	def texture(self):
 		return AssetTexture(**self._get_data('texture'))
 	@property
+	def setdress(self):
+		return AssetModel(**self._get_data('setdress'))
+	@property
 	def fur(self):
 		return AssetLook(**self._get_data('fur'))
 	@property
@@ -676,6 +679,8 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 		'shapes.files':  assdir.shapes.default_files(),
 		'texture.dirs':  assdir.texture.default_dirs(),
 		'texture.files': assdir.texture.default_files(),
+		'setdress.dirs':  assdir.setdress.default_dirs(),
+		'setdress.files': assdir.setdress.default_files(),
 		'rig.dirs':      assdir.rig.default_dirs(),
 		'rig.files':     assdir.rig.default_files()
 	}
