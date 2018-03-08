@@ -734,7 +734,11 @@ class Controller(QtCore.QObject):
 			settings['columnsHidden'].pop(settings['columnsVisible'].index('sm_notes'))
 		"""
 		self.__debug('')
-
+		for i, c in enumerate(self.savedSettings['columnsHidden']):
+			c = self.COLUMNS.get(c)
+			if c and getattr(c, 'forceVisible', False):
+				self.savedSettings['columnsHidden'].pop(i)
+				self.savedSettings['columnsVisible'].append(c.code)
 		self.COLUMNS.setColumnsVisibility(self.savedSettings['columnsHidden'],
 				                          self.savedSettings['columnsVisible'])
 		self.gridView._columnHideHack()

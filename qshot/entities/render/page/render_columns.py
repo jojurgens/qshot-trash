@@ -158,8 +158,6 @@ class DateCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
-
-
 class HideZeroCell(qshot.qgrid.data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = True
@@ -177,6 +175,22 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
+class WeekCell(qshot.qgrid.data.Cell):
+	"""Dont't display anything if value is zero or less"""
+	_lazy = True
+	def set_data(self):
+		tm = time.time()
+		v = self.value = self._rowSourceData.get(self._columnConfig.code)
+		if v[0] and v[1]:
+			self.value_display = '%02d' % v[1]
+			self.value_sort = self.value_grouping = '%s / %02d' % (v[0], v[1])
+		else:
+			self.value_display = ''
+			self.value_sort = self.value_grouping = '? / ?'
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 IS_DEV = False
@@ -185,33 +199,35 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')
 		SM = projectname in ('hakkebakke','solan3')
+
 		_columns_config = [
 		    # code            name     datatype editable  visible  config
 		    ('status',        '\nStatus',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
-		    ('id',            '\nid',           'int',   False,   True,  {}),
-			('code',          'SORTCOLUMN',   'str',   False,   False, {'private':True}),
-			('name',          '\nName',         'str',   False,   True,  {}),
-			('type',          '',             'str',   False,   False, {}),
-			('waiting',      'Work\nWait',  'int',   False,   True,  {}),
-			('fucked',       'Work\nFucked',  'int',   False,   True,  {}),
-			('running',      'Work\nRun',  'int',   False,   True,  {}),
-			('complete',      'Work\nDone',  'int',   False,   True,  {}),
-			('peak',          'Peak\nRAM',       'int',   False,   True,  {}),
-			('cpu_use',       'Max\nCPU',      'int',   False,   True,  {}),
-		    #('cpu_avg',       '',            'int',   False,   True,  {}),
-			#('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
-			('work_avg',      'Work\nAvg',    'int',   False,   True,  {}),
-		    ('week',          'Week',         'int',   False,   True,  {'textAlign':'right'}),
-			('timesubmit',    'Submitted',    'str',   True,   True,  {'cellClass': DateCell,}),
-			('timestart',     'Started',      'str',   True,   False, {'cellClass': DateCell,}),
-			('timecomplete',  'Completed',    'str',   True,   True,  {'cellClass': DateCell,}),
-			('cpu_hours',     'Cpu Hours',    'int',   False,   True,  {}),
+		    ('id',            'Qube\nId',       'int',   False,   True,  {}),
+			('code',          'SORTCOLUMN',     'str',   False,   False, {'private':True}),
+			('name',          'Qube\nName',     'str',   False,   True,  {}),
+			('rendertype',    'Render\nType',   'str',   True,   False,  {'forceVisible': True}),
+			('type',          '\nSoftware',     'str',   False,   False, {}),
+			('waiting',       'Work\nWait',     'int',   False,   True,  {}),
+			('fucked',        'Work\nFail/Kill','int',   False,   True,  {}),
+			('running',       'Work\nRun',      'int',   False,   True,  {}),
+			('complete',      'Work\nDone',     'int',   False,   True,  {}),
+			('chunks',        '\nTotal',        'int',   False,   True,  {}),
+			('peak',          'Peak\nRAM',      'int',   False,   True,  {}),
+			('cpu_use',       'Max\nCPU',       'int',   False,   True,  {}),
+		    ('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,  {}),
+			('cpu_hours',     'Total Minutes',  'int',   True,    True,  {}),
+			('work_avg',      'Work\nAvg',      'int',   True,    True,  {}),
+		    ('week',          '\nWeek',         'int',   False,   True,  {'cellClass': WeekCell, 'textAlign':'right'}),
+			('timesubmit',    'Submitted',      'str',   True,    True,  {'cellClass': DateCell,}),
+			('timestart',     'Started',        'str',   True,    False, {'cellClass': DateCell,}),
+			('timecomplete',  'Completed',      'str',   True,    True,  {'cellClass': DateCell,}),
 		]
 
 		columns_width = {' ': 30,
 		                 'code': 0,
 		                 'complete': 36,
-		                 'cpu_hours': 452,
+		                 'cpu_hours': 46,
 		                 'cpu_use': 33,
 		                 'fucked': 46,
 		                 'id': 44,
@@ -244,7 +260,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					'name':     code,
 				    #'cellDelegateClass': CutTextDelegate,
 				    'cellClass': CutTextCell,
-				    'tooltip': cuts.HELP.get(code,''),
+				    'tooltip': _help(code),
 				    #'toolTip': cuts.HELP.get('code',''),
 					#'grouping': code not in  no_grouping,
 
@@ -306,3 +322,34 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 ####				self.columns.append(Column(**col))
 ##
 ##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+
+def _help(column):
+	DOC = {
+		('status',    "The job's Qube status"),
+		('id',        "Qube id"),
+		('name',      "Qube job name"),
+		('waiting',   'Number of job chunks pending in Qube'),
+		('fucked',    'Number of job chunks killed or failed in Qube'),
+		('running',   'Number of job chunks running in Qube'),
+		('complete',  'Number of job chunks completed in Qube'),
+		('peak',      'Maximum amount of memory used rendering the job (Arnold only)'),
+		('cpu_use',   'Maximum CPU use while rendering the job (Arnold only)'),
+		('cpu_avg',   'Average amount of CPU use while rendering the job (Arnold only)'),
+		('cpu_hours', ('Total amount of time spent rendering the job, including retries.'
+		              '\n\nNote that because of a bug in Qube, this number isn\'t always'
+		              ' accurate. If, for example you kill a job and then retry it a'
+		              ' week later, Qube may claim that the job took a week to render.')),
+		('work_avg',  'Average render time per chunk'),
+		('week',      ("The week the job was completed. If it still isn't done, the"
+		              " week number indicates the week that the job was submitted"))
+	}
+	TOOLTIPS = dict((k,v) for k,v in DOC)
+	return TOOLTIPS.get(column,'') if column else DOC
+
+
+if __name__=='__main__':
+	colConfig = ColumnConfig()
+	for code, text in _help(None):
+		print colConfig.columns_by_name[code]['nicename'].replace('\n', ' ').strip()
+		print text
+		print '-'*100

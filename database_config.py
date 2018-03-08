@@ -13,6 +13,12 @@ else:
 	SQLITE_PATH = ''
 	IN_MEMORY = False
 
+	qube_hostname = 'qube.qvisten.no'
+	qube_user = 'qube_readonly'
+	qube_password = ''
+	qube_port = 3306
+	qube_test_database = False
+
 	# Select MySQL server
 	db_name = 'qshot4'
 
@@ -38,6 +44,8 @@ else:
 		mysql_password = 'a'
 		mysql_port = 3306
 		mysql_test_database = True
+		(qube_hostname, qube_user, qube_password, qube_port, qube_test_database)\
+		    = (mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database)
 
 	# Qman, when acessed over the web (outside Qvisten's network)
 	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum')\
