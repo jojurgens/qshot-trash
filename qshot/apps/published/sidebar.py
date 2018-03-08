@@ -5,6 +5,7 @@ import warnings
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
@@ -133,6 +134,11 @@ class SearchListWidget(QtGui.QWidget):
 		if qsettings is not None:
 			self.listWidget.saveSettings(qsettings)
 
+class AssetTocMenu(QtGui.QMenu):
+	requestReload = QtCore.Signal()
+	def __init__(self, parent):
+		super(AssetTocMenu, self).__init__(parent)
+		qth.makeAction(self,'Reload', self.requestReload)
 
 
 class AssetTocWidget(xtree.XTreeWidget):
@@ -165,6 +171,14 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.setItemDelegateForColumn(0, QCustomDelegate(self))
 		self.setItemDelegateForColumn(1, QCustomDelegate(self))
 
+		self.setContextMenuPolicy(Qt.CustomContextMenu)
+		self.customContextMenuRequested.connect(self.contextMenu)
+		self._contextMenu = AssetTocMenu(self)
+		self._contextMenu.requestReload.connect(self.reload)
+
+	def reload(self):
+		self.load(self.projectname)
+
 	def load(self, projectname):
 		self._log.info("AssetTocWidget.load('%s')" % projectname)
 		return load.load_assetlist(self, projectname)
@@ -189,6 +203,9 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.entitySelectionChanged.emit(entities)
 		super(AssetTocWidget, self).selectionChanged(*selection)
 
+	def contextMenu(self, position):
+		globalPosition = self.viewport().mapToGlobal(position)
+		self._contextMenu.exec_(globalPosition)
 
 class QCustomDelegate (QtGui.QItemDelegate):
 	def __init__(self, parent):
