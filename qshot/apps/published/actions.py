@@ -881,37 +881,40 @@ def enabled_actions(projectfile, context):
 		enabled.append('integrator_create_thumbnail')
 
 	if projectfile['dev']['exists']:
-		enabled.append('integrator_launch_file')
+		enabled.append(HOOKS.launch_file)
 		if current_selected:
-			enabled.extend(['integrator_launch_file',
-		                    'integrator_publish',
-			                'integrator_open_file',
-		                    'integrator_import_file',
-		                    'integrator_save_snapshot',])
-		elif current_referenced:
-			enabled.extend(['integrator_unreference_file',])
+			# Current file is loaded
+			enabled.extend([HOOKS.launch_file,
+			                HOOKS.publish,
+			                HOOKS.open_file,
+			                HOOKS.save_snapshot,])
 		else:
+			if current_referenced:
+				# Current file is referenced
+				enabled.extend(['integrator_unreference_file',
+						        HOOKS.remove_reference])
 			if MAYA:
-				enabled.append('integrator_import_file')
 				if projectfile['dev']['exists']:
-					#'integrator_reference_file',
-					enabled.extend(['integrator_reference_workfile',
-					                'integrator_open_file',
-					                'integrator_save_as'])
+					#HOOKS.reference_file,
+					enabled.extend([HOOKS.reference_workfile,
+				                    HOOKS.open_file,
+				                    HOOKS.save_as])
 				if projectfile['pub']['exists']:
-					enabled.append('integrator_reference_pubfile')
+					enabled.append(HOOKS.reference_pubfile,
+					               HOOKS.import_file)
+
 	elif projectfile['pub']['exists']:
 		if MAYA:
-			enabled.extend(['integrator_import_file',
-		                    'integrator_reference_file',
-		                    'integrator_reference_default-FUCKNO',
-		                    'integrator_reference_pubfile',
-		                    'integrator_open_file',
-		                    'integrator_save_as'])
-			enabled.append('integrator_create_file')
+			enabled.extend([HOOKS.import_file,
+			                HOOKS.reference_file,
+			                'integrator_reference_default-FUCKNO',
+			                HOOKS.reference_pubfile,
+			                HOOKS.open_file,
+			                HOOKS.save_as])
+			enabled.append(HOOKS.create_file)
 
 	if  qshot.DEV or (MAYA and p.sceneName() != context.filepath):
-		enabled.append('integrator_save_as')
+		enabled.append(HOOKS.save_as)
 
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']
@@ -924,7 +927,7 @@ def enabled_actions(projectfile, context):
 def _set_actions_enable(self, sourceData):
 	enable = enabled_actions(sourceData, self.context)
 	for k,v in self._toolBar._actions.items():
-		if k=='integrator_save_snapshot'\
+		if k==HOOKS.save_snapshot\
 		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
 			v.setEnabled(False)
 		else:
