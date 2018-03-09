@@ -86,23 +86,31 @@ class PlayBlast(object):
 		self.TEST = test
 		self.step = step
 
+		self.projectname = os.getenv('PROJECTNAME',os.getenv('PROJECT_CODE'))
+		projectdir = os.getenv('PROJECTDIR', '')
+		if not self.projectname or not projectdir:
+			p.confirmDialog(t='Ehhh...',
+			                m=('Not sure which project this is. Please restart'
+			                   ' Maya with the correct project settings'))
+			return
 		sceneNameLower = p.sceneName().lower().replace('\\','')
-		self.projectname = resolve_path.project(sceneNameLower)
+		resolved_projectname = resolve_path.project(sceneNameLower)
+
+		if resolved_projectname != self.projectname:
+			from  qshot.qt import QtGui, getWindowParent
+			msg =  ("It looks like Maya isn't set to the project that this file"
+			        " belongs to.\n\n'"
+			        "The files will be saved in the project '%s'."
+			        "\nIf this is wrong, restart Maya with the correct project settings."
+			        "\nDo you want to continue playblasting?") % self.projectname
+			reply = QtGui.QMessageBox.question(getWindowParent(), 'Project Name?',
+			                                   msg, QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			                                   QtGui.QMessageBox.Yes)
+			if reply==QtGui.QMessageBox.No:
+				return
 
 		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
 
-		self.rvpush_tag = str(randint(1000, 9999))
-		
-		if self.projectname == 'qshot_test_project':
-			# Refactoring to use projectdir variable. Just testing it first.
-			projectdir = os.getenv('PROJECTDIR') 
-			if 'qshot_test_project' not in projectdir:
-				raise Exception("os.getenv('PROJECTDIR')='%s'" % projectdir)
-		else:
-			if sceneNameLower.startswith(COMMERCIAL.lower()):
-				projectdir = COMMERCIAL+self.projectname
-			else:
-				projectdir = FEATURE+self.projectname
 
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
 		                               projectdir=projectdir)
