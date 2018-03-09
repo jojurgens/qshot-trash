@@ -208,11 +208,11 @@ if 1:
 ##			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
 ####			for k,v in self._toolBar._actions.items():
 ####				v.setEnabled(k in enable)
-####				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
+####				#v.setEnabled(k in ('open_parent', HOOKS.create_file))
 ##			return
 ####		else:
 ####			for k,v in self._toolBar._actions.items():
-####				v.setEnabled(k != 'integrator_create_file')
+####				v.setEnabled(k != HOOKS.create_file)
 		if qshot.DEV:
 			loadSnapshotList(self, sourceData['full_path'], publishPage)
 		else:

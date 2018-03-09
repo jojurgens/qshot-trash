@@ -12,6 +12,7 @@ import os
 import fnmatch
 import qshot
 from qshot import Path
+from constants import HOOKS
 import lib
 
 MAYA, NUKE, RV, PYTHON = False, False, False, False
@@ -105,10 +106,10 @@ class SceneOperation(object):
 		self._log.debug("execute('{operation}', '{filepath}', {context})".format(**locals()))
 		# /tank
 		filepath = Path(filepath).fslash
-		if operation in ('integrator_reference_file',
-		                 'integrator_reference_default',
-		                 'integrator_reference_workfile',
-		                 'integrator_reference_pubfile'):
+		if operation in (HOOKS.reference_file,
+		                 HOOKS.reference_default,
+		                 HOOKS.reference_workfile,
+		                 HOOKS.reference_pubfile):
 			return self.integrator_reference_file(filepath, context, operation)
 
 		elif hasattr(self, operation):
@@ -163,7 +164,9 @@ class SceneOperation(object):
 				print _ERROR_MESSAGES['file_missing'] % filepath2
 		return filepath
 
+
 	def integrator_import_file(self, filepath, context, options=None):
+		self._log(HOOKS.import_file)
 		print ("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, filepath.stem))
 		if not options:
@@ -205,12 +208,10 @@ class SceneOperation(object):
 		reference.load()
 		return True
 
-	def integrator_reference_file(self, filepath, context, operation='integrator_reference_default'):
-		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
-		if operation=='integrator_reference_pubfile' and '/dev/' in filepath:
+		if operation==HOOKS.reference_pubfile and '/dev/' in filepath:
 			# goddamnit - the filepath that is set on Context is the default dev ma file
 			operation = 'FUCKING_CONTEXT_PATH_HACK'
-		if operation in ('integrator_reference_default', 'FUCKING_CONTEXT_PATH_HACK'):
+		if operation in (HOOKS.reference_default, 'FUCKING_CONTEXT_PATH_HACK'):
 			# Reference the rig mb file, for the active asset, regardless of which
 			# file happens to be selected in the gui. This is a cheap hack - we
 			# simply figure out what the default file would be and reference that.
@@ -225,18 +226,18 @@ class SceneOperation(object):
 				# where the hell does this bug come from, suddenly get_default_paths
 				# returns just the pathsl, and not... whatever it used to return
 				filepath = files[0]
-			operation = 'integrator_reference_pubfile'
+			operation = HOOKS.reference_pubfile
 
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
 		namespace = Path(filepath.stem)
-		if operation=='integrator_reference_pubfile'\
+		if operation==HOOKS.reference_pubfile\
 		   and filepath.ext2=='ma':
 			filepath = self.ma_mb_hack(filepath)
 
-		if operation=='integrator_reference_pubfile' and '_rig' in filepath:
+		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
 			namespace = context.entity['code']
 
 		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"

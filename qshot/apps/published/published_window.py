@@ -68,6 +68,7 @@ import sidebar
 import toolbar
 import paths
 import actions
+from constants import HOOKS
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -358,7 +359,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx.set_context(**data['context_data'])
 		filepath = data['code']
 
-		self.appx.execute_command('integrator_open_file')
+		self.appx.execute_command(HOOKS.open_file)
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 

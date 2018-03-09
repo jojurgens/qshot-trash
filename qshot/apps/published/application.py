@@ -24,10 +24,11 @@ else:
 import qshot.core.application
 from qshot.apps.published import __version__
 from qshot import Path
-import actions
-import publish_scratch
 import qshot.loggers as loggers
 import qshot.lib.helpers as h
+from constants import HOOKS
+import actions
+import publish_scratch
 
 _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
@@ -87,7 +88,7 @@ class PublishApp(qshot.core.application.Application):
 		self._log.info(operation)
 		self.window.logEntry('execute '+operation, args)
 
-		if operation == 'integrator_publish':
+		if operation == HOOKS.publish:
 			self.show_qpublish()
 
 		elif operation=='register_custom_file':
@@ -105,11 +106,11 @@ class PublishApp(qshot.core.application.Application):
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
 
-		elif operation in ('integrator_open_file', 'integrator_import_file',
-		                   'integrator_reference_file', 'integrator_reference_workfile',
-		                   'integrator_reference_pubfile', 'integrator_reference_default',
-		                   'integrator_launch_file',
-		                   'integrator_create_file', 'register_existing_file'):
+		elif operation in (HOOKS.open_file, HOOKS.import_file,
+		                   HOOKS.reference_file, HOOKS.reference_workfile,
+		                   HOOKS.reference_pubfile, HOOKS.reference_default,
+		                   HOOKS.launch_file,
+		                   HOOKS.create_file, HOOKS.register_existing_file):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
@@ -137,16 +138,16 @@ class PublishApp(qshot.core.application.Application):
 
 		if operation=='integrator_save_snapshot-START':
 			window._toolBar._busySpinnner.show()
-			window._toolBar._actions['integrator_save_snapshot'].setDisabled(True)
+			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(True)
 			# damnit, cant get that stupid spinner widget to show
 			##from qshot.qt import QtGui
 			##QtGui.QApplication.processEvents()
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
 
-		if operation=='integrator_save_snapshot':
+		if operation==HOOKS.save_snapshot:
 			window._toolBar._busySpinnner.hide()
 			window._toolBar._busySpinnner.setVisible(False)
-			window._toolBar._actions['integrator_save_snapshot'].setDisabled(False)
+			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(False)
 			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
 
 		# hackbang because of silly scratch module
@@ -154,20 +155,20 @@ class PublishApp(qshot.core.application.Application):
 			self.window.logEntry(data.pop('operation'), data)
 			return
 		self.window.logEntry(operation, data)
-		if operation in ('integrator_create_file',
-		                 'integrator_open_file',
-		                 'integrator_save_as',
+		if operation in (HOOKS.create_file,
+		                 HOOKS.open_file,
+		                 HOOKS.save_as,
 		                 'register_workfile',
-		                 'register_existing_file',
-		                 'integrator_save_snapshot',
+		                 HOOKS.register_existing_file,
+		                 HOOKS.save_snapshot,
 		                 'integrator_create_thumbnail',
-		                 'integrator_reference_file',
-		                 'integrator_reference_workfile',
-		                 'integrator_reference_default',
-		                 'integrator_reference_pubfile',
-		                 'integrator_unload_reference',
-		                 'integrator_load_reference',
-		                 'integrator_remove_reference',
+		                 HOOKS.reference_file,
+		                 HOOKS.reference_workfile,
+		                 HOOKS.reference_default,
+		                 HOOKS.reference_pubfile,
+		                 HOOKS.unload_reference,
+		                 HOOKS.load_reference,
+		                 HOOKS.remove_reference,
 		                 'shithack_copy_thumbnail'):
 			# FIXME: may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGridFromPage(highlight=1000)
@@ -247,7 +248,7 @@ class PublishApp(qshot.core.application.Application):
 			for f in files:
 				args =  {'filepath': f,
 					     'context': self.app.context}
-				x = self.app._commands._execute_command('register_existing_file',
+				x = self.app._commands._execute_command(HOOKS.register_existing_file,
 				                                        f, self.app.context)
 				result.append(x)
 			return result
@@ -284,7 +285,7 @@ class PublishApp(qshot.core.application.Application):
 		raise NotImplementedError('remove_reference')
 
 	def __register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError('register_existing_file')
+		raise NotImplementedError(HOOKS.register_existing_file)
 
 	def __save_snapshot(self, *args, **kwargs):
 		raise NotImplementedError('save_snapshot')
@@ -351,7 +352,7 @@ class AppCommands(object):
 		raise NotImplementedError('remove_reference')
 
 	def register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError('register_existing_file')
+		raise NotImplementedError(HOOKS.register_existing_file)
 
 	def save_snapshot(self, *args, **kwargs):
 		raise NotImplementedError('save_snapshot')

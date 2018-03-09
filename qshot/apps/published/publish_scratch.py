@@ -6,6 +6,7 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail_party as thumb
+from constants import HOOKS
 
 MAYA = 'maya' in sys.executable
 
@@ -36,11 +37,11 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	print "APP_execute_command '%s', %s" % (operation, args)
 	self._log.debug("APP_execute_command '%s', %s" % (operation, args))
 ##		if operation in self._commands._commands:
-##			if operation in ('integrator_open_file', 'integrator_create_file'):
+##			if operation in (HOOKS.open_file, HOOKS.create_file):
 ##				raise RuntimeError(operation)
 		#self._commands._execute_command(operation, self.context.filepath, self.context)
 
-	if operation in ('integrator_launch_file',):
+	if operation in (HOOKS.launch_file,):
 		# Show the busyCursor briefly, to indicate to the user that stuff is happening
 		self.window.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
@@ -73,13 +74,13 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 				return
 		path.startfile()
 
-	elif operation in ('integrator_open_file', 'integrator_import_file',
-		               'integrator_reference_file', 'integrator_launch_file',
-		               'integrator_create_file', 'register_existing_file'):
+	elif operation in (HOOKS.open_file, HOOKS.import_file,
+		               HOOKS.reference_file, HOOKS.launch_file,
+		               HOOKS.create_file, HOOKS.register_existing_file):
 		self._commands._execute_command(operation, self.context.filepath, self.context)
 
-	elif operation == 'register_existing_file':
-		self._commands.register_file('', self.context, 'register_existing_file')
+	elif operation == HOOKS.register_existing_file:
+		self._commands.register_file('', self.context, HOOKS.register_existing_file)
 
 	elif operation=='reload_app':
 		self._reload_app()
@@ -176,9 +177,9 @@ def register_new_workfile(filepath, context, operation, message='',
                           screengrab_path='', creating_snapshot=True):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
-	if operation=='register_default_file':
+	if operation==HOOKS.register_existing_file:
 		message = message or 'Default file created by Qshot Loader'
-	elif operation=='register_existing_file':
+	elif operation==HOOKS.register_existing_file:
 		message = message or 'Registered existing file'
 	elif operation=='SaveShitBang':
 		pass

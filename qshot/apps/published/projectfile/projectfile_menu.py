@@ -7,6 +7,7 @@ import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 from qshot.apps.published.actions import _ACTIONS
 import qshot.apps.published.lib as lib
+from qshot.apps.published.constants import HOOKS
 MAYA = 'maya' in sys.executable or 'qshot-dev' in __file__
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -46,48 +47,48 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.addSeparator()
 
 		if not data['dev']['exists']:
-			self.createAction('integrator_create_file', self.single)
+			self.createAction(HOOKS.create_file, self.single)
 
 		if 1:#data['id'] is None:
-			self.createAction('register_existing_file', self.single)
+			self.createAction(HOOKS.register_existing_file, self.single)
 			self.addSeparator()
 
 		if data['dev']['exists']:
-			self.createAction('integrator_launch_file')
+			self.createAction(HOOKS.launch_file)
 
 		##if MAYA:
 		##dev_exists = data['dev']['exists']
 		##pub_exists = data['pub']['exists']
 		##open_reference_import = [
-		##    ['integrator_open_file',          dev_exists, ''],
-		##    ['integrator_import_file',        not is_current_file and pub_exists, ''],
-		##    #['integrator_reference_file',    not is_current_file],
-		##    ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
-		##    ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
-		##    ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
+		##    [HOOKS.open_file,          dev_exists, ''],
+		##    [HOOKS.import_file,        not is_current_file and pub_exists, ''],
+		##    #[HOOKS.reference_file,    not is_current_file],
+		##    [HOOKS.reference_default,  not is_current_file and pub_exists,  'Reference rig.mb'],
+		##    [HOOKS.reference_workfile, not is_current_file and dev_exists, ''],
+		##    [HOOKS.reference_pubfile,  not is_current_file and pub_exists, 'Reference Published File (mb)'],
 		##    ['','','']]
 		open_reference_import = [
-            ['integrator_open_file',          None, ''],
-            ['integrator_import_file',        None, ''],
+            [HOOKS.open_file,          None, ''],
+            [HOOKS.import_file,        None, ''],
             ['','',''],
-            ##['integrator_reference_file',    not is_current_file],
-            ##['integrator_reference_default',  None,  'Reference rig.mb'],
-            ['integrator_reference_workfile', None, ''],
-            ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
+            ##[HOOKS.reference_file,    not is_current_file],
+            ##[HOOKS.reference_default,  None,  'Reference rig.mb'],
+            [HOOKS.reference_workfile, None, ''],
+            [HOOKS.reference_pubfile,  None, 'Reference Published File (mb)'],
             ['','',''],
-            ['integrator_save_as',  None, 'Save As...'],
+            [HOOKS.save_as,  None, 'Save As...'],
             ['','','']]
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 
 		if lib.is_referenced_in_hostapp(data):
 			if lib.reference_is_loaded(data):
-				open_reference_import.append(['integrator_unload_reference',
+				open_reference_import.append([HOOKS.unload_reference,
                                               True, 'Unload Reference'])
 			else:
-				open_reference_import.append(['integrator_load_reference',
+				open_reference_import.append([HOOKS.load_reference,
                                               True, 'Load Reference'])
-			open_reference_import.append(['integrator_remove_reference',
+			open_reference_import.append([HOOKS.remove_reference,
                                           True, 'Remove Reference'])
 
 		open_reference_import.append(['','',''])
@@ -106,9 +107,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		if self.APP_HACK._gui_settings['show_snapshot_action']:
-			self.createAction('integrator_save_snapshot', self.single and file_exists)
+			self.createAction(HOOKS.save_snapshot, self.single and file_exists)
 ##		if MAYA:
-##			self.createAction('integrator_save_as', self.single and not is_current_file)
+##			self.createAction(HOOKS.save_as, self.single and not is_current_file)
 			self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',
