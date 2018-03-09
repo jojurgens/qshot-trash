@@ -412,7 +412,7 @@ class Application(object):
 		"""Implement in subclass"""
 		pass
 ##		self.window.logEntry(operation, data)
-##		if operation in ('integrator_create_file', 'register_workfile', 'integrator_create_thumbnail'):
+##		if operation in (HOOKS.create_file, 'register_workfile', 'integrator_create_thumbnail'):
 ##			# may get two reloads on integrator_create_file/register_workfile
 ##			self.window.fileList.reloadGrid(highlight=1000)
 

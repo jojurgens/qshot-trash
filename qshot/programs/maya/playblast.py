@@ -42,10 +42,8 @@ except:
 import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths.resolve_path as resolve_path
 
-#if qshot.USERNAME in ('jo','joju'):
 reload(qhud)
 reload(commands)
-#reload(playblast_qube)
 reload(prp)
 reload(resolve_path)
 
@@ -82,6 +80,7 @@ class PlayBlast(object):
 	             tail = 0,
 	             **swallow):
 		self.__log.info('INIT PLAYBLAST CLASS')
+		self.rvpush_tag = str(randint(1000, 9999))
 		self.blasts = []
 		self.TEST = test
 		self.step = step
@@ -174,7 +173,7 @@ class PlayBlast(object):
 				return
 		self.panel = getBlastPanel()
 		self.runConfig = {
-		    'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg} # this is used if resubmitting blast - I think
+            'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg} # this is used if resubmitting blast - I think
 
 		if applyRenderSetup:
 			blastSetup(self.panel, **self.config)
@@ -190,7 +189,7 @@ class PlayBlast(object):
 		p.mel.evalDeferred('progressWindow -ep')
 
 		for i, shot in enumerate(self.shots):
-			 # blast a single shot. This should be refactored to separate method
+				# blast a single shot. This should be refactored to separate method
 			seqname = self.seqname
 
 			version, filepath = self.get_shot_output_path(shot)
@@ -225,7 +224,8 @@ class PlayBlast(object):
 			p.currentTime(p.currentTime(q=1))
 
 			if blast:
-				blasted = self.doBlast(seqname, shotName, camera, start, end, filepath)
+				blasted = self.doBlast(seqname, shotName, camera, start, end,
+				                       filepath.replace('\\','/'))
 				if not blasted:
 					return self._onCancel(True, currentSelection, currentTimeRange)
 

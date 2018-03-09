@@ -1,13 +1,3 @@
-# Copyright (c) 2015 Shotgun Software Inc.
-#
-# CONFIDENTIAL AND PROPRIETARY
-#
-# This work is provided "AS IS" and subject to the Shotgun Pipeline Toolkit
-# Source Code License included in this distribution package. See LICENSE.
-# By accessing, using, copying or modifying this work you indicate your
-# agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
-# not expressly granted therein are reserved by Shotgun Software Inc.
-
 import os
 import fnmatch
 import qshot
@@ -31,13 +21,6 @@ else:
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _LOG = _loggers.register_logger(_LOGNAME)
-
-
-##import sgtk
-##from sgtk import Integrator
-##from sgtk import TankError
-##from sgtk.platform.qt import QtGui
-# C:\tank\polly\tank\install\core\python\tank\hook.py
 # C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
 class IntegratorError(Exception):
@@ -208,6 +191,8 @@ class SceneOperation(object):
 		reference.load()
 		return True
 
+	def integrator_reference_file(self, filepath, context, operation=HOOKS.reference_default):
+		# C:\Program Files\Autodesk\Maya2018\Python\Lib\site-packages\pymel\core\system.py
 		if operation==HOOKS.reference_pubfile and '/dev/' in filepath:
 			# goddamnit - the filepath that is set on Context is the default dev ma file
 			operation = 'FUCKING_CONTEXT_PATH_HACK'
