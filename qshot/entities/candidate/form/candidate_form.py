@@ -370,13 +370,13 @@ class FormWidget(QtGui.QFrame):
 ##				widget.setText('multiple values')
 ##
 ##			elif isinstance(widget, QtGui.QComboBox):
-##				widget._QCombo_setMultiCock(widget, True)
+##				widget._QCombo_setMultiValue(widget, True)
 ##
 ##			else:
 ##				print 'multiple_values', name, widget
 ##		else:
 ##			if isinstance(widget, QtGui.QComboBox):
-##				widget._QCombo_setMultiCock(widget, False)
+##				widget._QCombo_setMultiValue(widget, False)
 ##			qth.setValue(widget, rows[0][name])
 ##
 ##	else:

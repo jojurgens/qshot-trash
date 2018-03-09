@@ -42,7 +42,7 @@ class QuerySet(object):
 	             joinedload = None,
 	             lazyload = None,
 	             qq_linked = None,
-	             goddamn_linked_task_cocksucker = False,
+	             goddamn_linked_task_hack = False,
 	             qq_group_by = None,
 	             order_by = None,
 
@@ -156,7 +156,7 @@ class QuerySet(object):
 			self.add_expressions(query_name, *expressions)
 
 		if qq_linked:
-			self.add_linked(qq_linked, goddamn_linked_task_cocksucker)
+			self.add_linked(qq_linked, goddamn_linked_task_hack)
 
 ##		if joins:
 ##			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
@@ -310,11 +310,11 @@ class QuerySet(object):
 ##		return self.query
 
 
-	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
+	def add_linked(self, linked, goddamn_linked_task_hack=False):
 		if linked and linked.get('Task'):
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 			                                            self.query, linked['Task'],
-			                                            goddamn_linked_task_cocksucker=goddamn_linked_task_cocksucker)
+			                                            goddamn_linked_task_hack=goddamn_linked_task_hack)
 		else:
 			raise NotImplementedError('tasks only')
 
@@ -459,7 +459,7 @@ class QuerySet(object):
 		# use it more? Easier to debug with this, since we handle errors in a way
 		# that is more useful in the error log.
 		if secret_argument!='skdjqw9u9eu9d':
-			raise qshot.DebugError('query_all')
+			qshot.RAISE_HELL('query_all')
 		try:
 			tm = time.time()
 			self._result = self.query.all()
@@ -493,14 +493,14 @@ class QuerySet(object):
 
 	def add_filter(self, *args):
 		if '"User".' not in str(args[0]): # 898989871
-			raise qshot.FUCK_THIS_SHIT('add_filter')
+			qshot.RAISE_HELL('add_filter')
 		self.query = self.query.filter(*args)
 		return self.query
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None,
-                                   goddamn_linked_task_cocksucker=False):
+                                   goddamn_linked_task_hack=False):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	import query_condition as query_condition
@@ -548,7 +548,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
-		if not goddamn_linked_task_cocksucker:
+		if not goddamn_linked_task_hack:
 			"""
 			I'm not really sure if this is correct. If we group by Shot.id, we
 			only get ONE task - but query is faster.
@@ -619,7 +619,7 @@ COLUMNS = {
 ##	# it must have done, since I've obviously struggled with it
 ##	# but can't remember
 ##	ARGS = {'entity_type': 'Shot',
-##	        'goddamn_linked_task_cocksucker': False,
+##	        'goddamn_linked_task_hack': False,
 ##	        'exclude_omitted': True,
 ##	        'joinedload': [],
 ##	        'qq_linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
@@ -632,17 +632,17 @@ COLUMNS = {
 ##	query1_no_join_grouped = QuerySet(**ARGS)
 ##	query1_no_join_grouped = query1_no_join_grouped.query.all()
 ##
-##	ARGS['goddamn_linked_task_cocksucker'] = True
+##	ARGS['goddamn_linked_task_hack'] = True
 ##	query2_no_join_noGroup = QuerySet(**ARGS)
 ##	query2_no_join_noGroup = query2_no_join_noGroup.query.all()
 ##
-##	ARGS.update({'goddamn_linked_task_cocksucker': False,
+##	ARGS.update({'goddamn_linked_task_hack': False,
 ##	             'joined': ['tasks']})
 ##	query3_w_join_noGroup = QuerySet(**ARGS)
 ##	query3_w_join_noGroup = query3_w_join_noGroup.query.all()
 ##
 ##
-##	ARGS.update({'goddamn_linked_task_cocksucker': True,
+##	ARGS.update({'goddamn_linked_task_hack': True,
 ##	             'joined': ['tasks']})
 ##	query4_w_join_grouped = QuerySet(**ARGS)
 ##	query4_w_join_grouped = query4_w_join_grouped.query.all()

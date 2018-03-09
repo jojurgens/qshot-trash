@@ -654,7 +654,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
-			#raise qshot.DebugError('saveNote, not update')
+			#qshot.RAISE_HELL('saveNote, not update')
 			### Update existing note
 			### Todo: There's no real reason to go through form.saveNote when
 			### updating it - we only need to collect values fron the gui when

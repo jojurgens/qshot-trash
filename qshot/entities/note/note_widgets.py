@@ -665,7 +665,7 @@ class ThumbnailButton(QtGui.QPushButton):
 				'button': (self.width(),self.height()),
 				'result': (max_width, max_height)}
 		if self.iconSize().width()!=max_width or self.iconSize().height()!=max_height:
-			raise qshot.DebugError('iconSize')
+			qshot.RAISE_HELL('iconSize')
 
 	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):

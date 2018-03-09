@@ -151,7 +151,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# This will need fixing
 		for tab in self.tabs.values():
 			if hasattr(tab, 'signal_subTabSelectionChanged'):
-				raise qshot.DebugError("tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)")
+				qshot.RAISE_HELL("tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)")
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:

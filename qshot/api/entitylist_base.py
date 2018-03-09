@@ -1046,8 +1046,8 @@ class EntityList(_List_BaseClass, _basebase):
 ##	def in clude_ids(self, ids):
 ##		se lf._queryset.include_ids(ids)
 ##	@_clea nup_
-##	def ad d_linked(self, linked, goddamn_linked_task_cocksucker):
-##		se lf._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
+##	def ad d_linked(self, linked, goddamn_linked_task_hack):
+##		se lf._queryset.add_linked(linked, goddamn_linked_task_hack)
 ##	@_clea nup_
 ##	def ad d_joins(self, joins):
 ##		se lf._queryset.add_joins(add_joins)

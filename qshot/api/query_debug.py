@@ -28,7 +28,7 @@ def check_initial_args(entity_type = '',
                        joinedload = None,
                        lazyload = None,
                        qq_linked = None,
-                       goddamn_linked_task_cocksucker = False,
+                       goddamn_linked_task_hack = False,
                        qq_group_by = None,
                        order_by = None,
 
@@ -73,8 +73,8 @@ def check_initial_args(entity_type = '',
 	if qq_linked and not os.getenv('RUNNING_UNITTEST')\
        and 'q::GridLoader._loadProgressively' not in query_name:
 		raise RuntimeError('qq_linked')
-	if goddamn_linked_task_cocksucker:
-		raise RuntimeError('goddamn_linked_task_cocksucker')
+	if goddamn_linked_task_hack:
+		raise RuntimeError('goddamn_linked_task_hack')
 	if qq_group_by:
 		raise RuntimeError('qq_group_by')
 	if order_by and query_name not in ('q::_fetch_one_to_many',):

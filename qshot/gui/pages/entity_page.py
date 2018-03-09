@@ -951,7 +951,7 @@ class EntityPage(__PageDeprecated):
 				      % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
 		if self.config_page.is_subtab:
-			raise qshot.DebugError("_on_sidebar_filters_changed isn't supposed to be called on subtabs, I think...")
+			qshot.RAISE_HELL("_on_sidebar_filters_changed isn't supposed to be called on subtabs, I think...")
 
 		#caller += 'shot.Page._on_sidebar_filters_changed > '
 		# Set isLoading to True, to avoid multiple loads. Use a timer to
@@ -982,7 +982,7 @@ class EntityPage(__PageDeprecated):
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
-			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
+			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL') # breakpoint 2018-03-09
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
@@ -1050,9 +1050,9 @@ class EntityPage(__PageDeprecated):
 	def _onSubTabSelectionChanged(self, subtab, subpage, view, entities):
 		self._loadFromSubtabsKaboohm = True
 		if entities:
-			self.loadManager.loadNotes(entities[0])
+			self.loadManager.loadNotes(entities[0]) # breakpoint 2018-03-09
 		else:
-			self.loadManager.loadNotes(None)
+			self.loadManager.loadNotes(None) # breakpoint 2018-03-09
 
 	def _onGridMouseReleased(self, view, indexes):
 		if self._loadFromSubtabsKaboohm:
@@ -1485,7 +1485,7 @@ class EntityPage(__PageDeprecated):
 					mainWindow = self.config_global['mainwindow_instance']
 					mainWindow._command_delegator(what, args)
 				else:
-					raise qshot.FUCK_THIS_SHIT("Cannot pass signal '%s' up to mainWindow" % what)
+					qshot.RAISE_HELL("Cannot pass signal '%s' up to mainWindow" % what)
 
 			"""
 			self.appx.window._command_delegator(what, args)
@@ -1773,7 +1773,7 @@ class EntityPage2(EntityPage):
 		                              NEW_FUCKSTYLE = True)
 
 	def _setPageId(self, *args, **kwargs):
-		raise qshot.FUCK_THIS_SHIT('_setPageId')
+		qshot.RAISE_HELL('_setPageId')
 
 
 from qshot.lib.dicts import sdict
@@ -1831,7 +1831,7 @@ class PageConfig(sdict):
 	def newFuckStyle(self, owner, config_page_passed, subTab,
 	                 gridConfig, config_overrides, pageArguments):
 		if config_page_passed:
-			raise qshot.FUCK_THIS_SHIT('config_page_passed')
+			qshot.RAISE_HELL('config_page_passed')
 		del(config_page_passed)
 
 		pageArguments2 = {}
@@ -1847,7 +1847,7 @@ class PageConfig(sdict):
 		self.is_subtab = subTab
 
 		if 'gridConfig' in pageConfig:
-			raise qshot.FUCK_THIS_SHIT("'gridConfig' in pageConfig")
+			qshot.RAISE_HELL("'gridConfig' in pageConfig")
 		self.gridConfig = config_overrides.get('gridConfig2017', {})
 		self.gridConfig['config_global'] = owner.config_global
 		self.gridConfig['config_page'] = self

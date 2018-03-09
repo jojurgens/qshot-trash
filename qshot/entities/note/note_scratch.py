@@ -47,7 +47,7 @@ def APP_save(self,
 
 	if action=='save reply':
 		if kwargs.keys() != ['content']:
-			raise qshot.DebugError('passed something other than content')
+			qshot.RAISE_HELL('passed something other than content')
 
 		reply = Reply(code = str(dt.datetime.now()),
 			          content = kwargs['content'],
@@ -63,7 +63,7 @@ def APP_save(self,
 			# note after it has been committed.
 			NOTE.replies
 			if 'replies' not in NOTE.__dict__:
-				raise qshot.DebugError('NOTE.replies')
+				qshot.RAISE_HELL('NOTE.replies')
 		SAVED_ENTITY = NOTE
 
 	elif action=='create note':
@@ -110,7 +110,7 @@ def APP_save(self,
 			notedata = SAVED_ENTITY.extract()
 			self.set_context(self.context.entity, notedata)
 		else:
-			raise qshot.DebugError('why the fuck not')
+			qshot.RAISE_HELL('why the fuck not')
 
 	return SAVED_ENTITY
 

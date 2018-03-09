@@ -104,7 +104,7 @@ def get_overdue_shots():
 
 	shots = api.find('Shot',
 	                 linked=LINKED,
-	                 goddamn_linked_task_cocksucker=True,
+	                 goddamn_linked_task_hack=True,
 	                 joinedload=['tasks'])#'takes',
 	changes = [] # shots['codes'] =
 	shots['query'].print_query()

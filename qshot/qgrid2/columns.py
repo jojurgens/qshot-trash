@@ -441,7 +441,7 @@ class ColumnList(DictMixin):
 			                   'hidden': True,
 			                   'width': 30})
 		if secretArgument != 'fuckDolly':
-			raise qshot.FUCK_THIS_SHIT("secretArgument != 'fuckDolly'")
+			qshot.RAISE_HELL("secretArgument != 'fuckDolly'")
 		self.gridConfig = gridConfig
 
 		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)

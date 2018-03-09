@@ -32,7 +32,7 @@ def go_baby(projectname):
 			read3.add_master_version_to_shot(seq.shots, 'date',
 			                            caller='maintenance.sequence_thumbnail',
 			                            inject=True, inject_thumbnail=False,)
-		except (qshot.FUCK_THIS_SHIT, qshot.DebugError) as err:
+		except (qshot.RAISE_HELL, qshot.DebugError) as err:
 			warnings.warn(repr(err))
 			continue
 

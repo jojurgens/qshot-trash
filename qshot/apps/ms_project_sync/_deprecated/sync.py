@@ -175,7 +175,7 @@ class TaskSync1(object):
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
-##		self.get_all_shitfuckers(ms_tasks)
+##		self.get_all_fuckers(ms_tasks)
 		return ms_tasks, orphans
 
 	def log(self, level, message):
@@ -267,7 +267,7 @@ class TaskSync1(object):
 		debug, info = self._log.debug, self._log.info
 		self.changes = []
 		if not columns:
-			raise qshot.DebugError('columns')#columns = appconfig.COLUMNS
+			qshot.RAISE_HELL('columns')#columns = appconfig.COLUMNS
 
 		self._log.info('Get ms/qs diff on %i columns' % len(columns))
 

@@ -196,7 +196,7 @@ def before_insert(mapper, connection, target):
 ##			target._usernames_debug = 'before_insert 1'
 ##		elif target.users==[] and target.usernames != '': # test 938328
 ##			##if _RAISE_HELL:
-##			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
+##			##	qshot.RAISE_HELL("target.usernames = ''")
 ##			target.usernames = ''
 ##			target._usernames_debug = 'before_insert 2'
 ##		elif target.users:
@@ -205,11 +205,11 @@ def before_insert(mapper, connection, target):
 
 ##		if target.usernames is None:
 ##			##if _RAISE_HELL:
-##			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
+##			##	qshot.RAISE_HELL("target.usernames = ''")
 ##			target.usernames = ''
 		if target.status is None:
 			##if _RAISE_HELL:
-			##	raise qshot.FUCK_THIS_SHIT("target.status = ''")
+			##	qshot.RAISE_HELL("target.status = ''")
 			target.status = ''
 
 	if not NO_EVENTS2:
@@ -244,14 +244,11 @@ def set_(target, new_value, old_value, initiator):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set
 	"""
-	creating_new_record = target.id is None
 	import qshot.sql.model as m
+	creating_new_record = target.id is None
+	key = initiator.key
 
-	if isinstance(initiator, str):
-		if _RAISE_HELL:
-			raise TypeError('initiator')
-	else:
-		key = initiator.key
+	key = initiator.key
 
 	if _COUNT_NOTES:
 		# Do this regardless of whether NO_EVENTS2 is True
@@ -270,7 +267,7 @@ def set_(target, new_value, old_value, initiator):
 	# TODO: Why is set_() called on these? They alread have no_events=True
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at', 'retired'):
-		raise qshot.DebugError('auditing attributes')
+		qshot.RAISE_HELL('auditing attributes')
 
 	# Skip certain default values when creating new EvbentLog records
 	# TODO: Isn't this reduntant - info=no_events:true
@@ -297,7 +294,7 @@ def set_(target, new_value, old_value, initiator):
 			if key in ('usernames', 'status'):
 				new_value = ''
 			##if _RAISE_HELL:
-			##	raise qshot.FUCK_THIS_SHIT('bah')
+			##	qshot.RAISE_HELL('bah')
 
 	if old_value.__class__.__name__== 'symbol': # huh?
 		old_value = None
@@ -305,12 +302,12 @@ def set_(target, new_value, old_value, initiator):
 	if isinstance(old_value, str): #
 		# ahem - is this something we want?
 		if _RAISE_HELL:
-			qshot.FUCK_THIS_SHIT('isinstance(old_value, str)')
+			qshot.RAISE_HELL('isinstance(old_value, str)')
 		old_value = unicode(old_value, 'latin1')
 
 	if isinstance(new_value, str):
 		if _RAISE_HELL:
-			qshot.FUCK_THIS_SHIT('isinstance(new_value, str)')
+			qshot.RAISE_HELL('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
 # Apr 29, 2014

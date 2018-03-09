@@ -75,11 +75,9 @@ class MenuButton(QtGui.QMenu):
 		self.button = button
 		self.DICT = self.__dict__
 
-
 		# gonna clean up how this gets the status/type values
 		if what=='step':
 			if page_type in ('Note', 'Task'):
-				print 'BUTTON SHITFUCKERS DISABLED ON NOTE PAGE'
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument

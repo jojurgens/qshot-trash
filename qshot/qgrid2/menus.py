@@ -163,7 +163,7 @@ class ViewMenu(_BaseMenu):
 
 		# Task sorting
 		if columnConfig.get('datatype') =='task2':
-			raise qshot.FUCK_THIS_SHIT('task2')
+			qshot.RAISE_HELL('task2')
 		if columnConfig.get('datatype') == 'task':
 			qth.makeAction(self, 'Sort by Artist',
 		               lambda x: self.sig_sortTaskColumn.emit(
@@ -367,16 +367,16 @@ class ColumnsMenu(_BaseMenu):
 		members = []
 		self._MEMBERS = []
 		self.showHideAllMenu(self)
-		FITTENAG = []
+
 		for col in columns:
 			if col.get('private') or col['code']==' ':
 				continue
 
-			shitfuckers = {'main': []}
+			columnGroups = {'main': []}
 			if col.get('columnGroup') not in (None, 'Main'):
 				colgroup = col.columnGroup
-				shitfuckers.setdefault(colgroup, {})
-				shitfuckers[colgroup][col.code] = col
+				columnGroups.setdefault(colgroup, {})
+				columnGroups[colgroup][col.code] = col
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
 					menu._MEMBERS = []
@@ -389,22 +389,16 @@ class ColumnsMenu(_BaseMenu):
 				menu = self.columnGroupMenus[colgroup]
 			else:
 				menu = self
-				shitfuckers['main'].append(col)
+				columnGroups['main'].append(col)
 
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
 		        lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
-##			KOLL = '[%s %s %s]' % (col.__class__.__name__, col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
-##			if col.cellClass:
-##				KOLL = '[%s - %s]' % (col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
-##			else:
-##				KOLL = '[%s]' % (col.delegate.__class__.__name__)
-##			action.setText(col['nicename']+KOLL)
+
 			action.setText(col['nicename'])
 			action.setCheckable(True)
 			if col.get('headerIcon') is not None:
 				action.setIcon(QtGui.QIcon(col['headerIcon']))
-			#menu.addAction(action)
 			members.append((menu, action))
 			if menu is not self:
 				self._MEMBERS.append(col.code)

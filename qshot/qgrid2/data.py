@@ -65,7 +65,7 @@ if 1:
 		rowDataX = self._rowSourceData
 
 		if index and not item:
-			raise qshot.FUCK_THIS_SHIT('index and not item')
+			qshot.RAISE_HELL('index and not item')
 
 		if isinstance(colConfigX, basestring):
 			if qshot.QGRID_ROWS:

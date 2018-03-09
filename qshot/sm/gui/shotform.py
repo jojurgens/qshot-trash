@@ -759,7 +759,7 @@ class _FormBase(object):
 			if value is None:
 				value = '' # set to empty (first) combo item
 			prent2('w1', value, widget)
-			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+			qth.setValue(widget, value, True)#._QCombo_setMultiValue(widget, False)
 
 		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
 	         and value is None:
@@ -820,7 +820,7 @@ class _FormBase(object):
 			if value is None:
 				value = '' # set to empty (first) combo item
 			prent2('w3', value, widget)
-			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+			qth.setValue(widget, value, True)#._QCombo_setMultiValue(widget, False)
 
 		elif isinstance(widget, QtGui.QDateEdit)\
 	         and value is None:

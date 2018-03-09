@@ -166,11 +166,11 @@ class Controller(QtCore.QObject):
 
 		for k in ('app', 'app_id','app_id_REFACTOR_2015','name','objectName'):
 			if swallow.get(k):
-				qshot.raise_debug_exception(k)
+				qshot.RAISE_HELL(k)
 
 		if APPX:
 			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
-			#raise qshot.DebugError('APPX')
+			#qshot.RAISE_HELL('APPX')
 		else:
 			self.appx = None
 

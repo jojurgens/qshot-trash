@@ -352,13 +352,13 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 				widget.setEnabled(False)
 
 			elif isinstance(widget, QtGui.QComboBox):
-				widget._QCombo_setMultiCock(widget, True)
+				widget._QCombo_setMultiValue(widget, True)
 
 			else:
 				print 'multiple_values', name, widget
 ##		else:
 ##			if isinstance(widget, QtGui.QComboBox):
-##				widget._QCombo_setMultiCock(widget, False)
+##				widget._QCombo_setMultiValue(widget, False)
 ##
 ##			if isinstance(widget, QtGui.QCheckBox):
 ##				widget.setTristate(False)
@@ -382,7 +382,7 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 		if isinstance(widget, QtGui.QComboBox):
 			if value is None:
 				value = '' # set to empty (first) combo item
-			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+			qth.setValue(widget, value, True)#._QCombo_setMultiValue(widget, False)
 			widget.blockSignals(blockSignals)
 
 			# remove 'multiple values' entry frtom combo if it has been set

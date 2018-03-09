@@ -123,7 +123,7 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 				    lambda x: self.DADDY.sidebar_filters_changed.emit())
 
 	def _addItems2017(self):
-		qshot.raise_debug_exception('bah')
+		qshot.RAISE_HELL('bah')
 
 
 class SideBar(sidebar.SideBar):

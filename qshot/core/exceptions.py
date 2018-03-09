@@ -4,12 +4,9 @@ class ArgumentError(QshotError):
 	pass
 class UserError(QshotError):
 	pass
-
-class FUCK_THIS_SHIT(QshotError):
+class DeprecationError(QshotError):
 	pass
-class DeprecationError(FUCK_THIS_SHIT):
-	pass
-class DebugError(FUCK_THIS_SHIT):
+class DebugError(QshotError):
 	pass
 
 # Api/db errors

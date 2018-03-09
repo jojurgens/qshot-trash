@@ -166,7 +166,7 @@ def fuckface(func):
 		return res
 	return goddamn_idiot
 
-def raise_debug_exception(message):
+def RAISE_HELL(message):
 	if _DIE_ON_ALL:
 		raise DebugError(message)
 	else:

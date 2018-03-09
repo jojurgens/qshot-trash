@@ -475,14 +475,14 @@ def _date(field, comparison, value):
 	a = ' 00:00:00'
 	b = ' 23:59:99'
 	if comparison in ('>=', 'larger_or_equal', 'before_or_on'):
-		raise Exception('this is goddamn shit')
-		return field >= (date+a)
+		qshot.RAISE_HELL('this is goddamn shit')
+		#return field >= (date+a)
 	elif comparison == 'is':
 		# todo? fuzzy dates - only deal with full dates, not time
 		# maybe syntax: is, is_not, on, not_on, before, before_day
 		# maybe just make it default and be done with it
 		# or expect user to pass dates only?
-		raise qshot.FUCK_THIS_SHIT('this is goddamn shit')
+		qshot.RAISE_HELL('this is goddamn shit')
 		#return field == date # breakpoint; wasn't returning before
 	elif comparison=='DATE_BEFORE':
 		return field < date

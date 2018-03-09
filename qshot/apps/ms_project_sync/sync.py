@@ -164,7 +164,7 @@ class TaskSync(object):
 		debug, info = self._log.debug, self._log.info
 		self.changes = []
 		if not columns:
-			raise qshot.DebugError('columns')#columns = appconfig.COLUMNS
+			qshot.RAISE_HELL('columns')#columns = appconfig.COLUMNS
 
 		self._log.info('Get ms/qs diff on %i columns' % len(columns))
 

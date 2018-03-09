@@ -132,7 +132,7 @@ class PathStr(_base):
 			if (i > 0 and isinstance(arg, basestring)
 			    and (arg.startswith('\\') or arg.startswith('/'))):
 				# os.path behaviour on Windows is stupid
-				qshot.raise_debug_exception(("qpath: '%s' starts with slash. This is interpreted "
+				qshot.RAISE_HELL(("qpath: '%s' starts with slash. This is interpreted "
 				                             "incorrectly on Windows") % arg)
 
 			if arg is None:

@@ -43,7 +43,7 @@ class CreateThumbnailFilmstrip(object):
 			return
 
 		if entity_type not in ('Version','Assetfile'): # 2.6.6 gfs
-			raise qshot.FUCK_THIS_SHIT('aha, okay, gotcha')
+			qshot.RAISE_HELL('aha, okay, gotcha')
 		# get database record (if passed entity isn't one already)
 		self.entity_type = entity_type
 		ent = self.entity = api.resolve_entity(self.entity_type, self.entity)
@@ -347,7 +347,7 @@ class CreateThumbnailFilmstrip(object):
 			# folder contains v001 png but v002 exr
 			if self.error_handling == 'report':
 				try:
-					raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
+					qshot.RAISE_HELL('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
 				except:
 					for k,v in self._extract_error_data(locals()).items():
 						locals()[k] = v
@@ -355,7 +355,7 @@ class CreateThumbnailFilmstrip(object):
 					rollbar = qshot.get_rollbar()
 					rollbar.report_exc_info(sys.exc_info())
 			elif self.error_handling=='strict':
-				raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
+				qshot.RAISE_HELL('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
 			else:
 				print 'FilmStrip source missing: %s' % source
 

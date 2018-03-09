@@ -264,7 +264,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.set_box_dirty(None, None, [])
 
 
-##	def select_rows(self, ids, shitfuckbangbanana='debug'):
+##	def select_rows(self, ids, wut='debug'):
 ##		self._log.debug('maintain selection: %s' % ids)
 ##
 ####		indexes = []
@@ -286,7 +286,7 @@ class TaskFilterBox(QtGui.QFrame):
 ####			if id in ids:
 ####				select_indexes.append(index)
 ####
-####		#if shitfuckbangbanana==BOXNAMES.steps_shot:
+####		#if wut==BOXNAMES.steps_shot:
 ####			#print '@sdsd', select_indexes
 ####		#else:
 ####			#return

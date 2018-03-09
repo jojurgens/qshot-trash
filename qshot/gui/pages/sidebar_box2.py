@@ -175,9 +175,9 @@ class Box_FilterRows(Box2):
 
 	def _applyRowDefaults(self, filterRowConfigs):##, defaults=None, **default_overrides):
 		##if defaults:
-		##	raise qshot.DebugError('defaults')
+		##	qshot.RAISE_HELL('defaults')
 		##if default_overrides:
-		##	raise qshot.DebugError('default_overrides')
+		##	qshot.RAISE_HELL('default_overrides')
 		if isinstance(filterRowConfigs, dict):
 			filterRowConfigs = [filterRowConfigs]
 		##if not defaults:

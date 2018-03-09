@@ -877,7 +877,7 @@ class PageLoader(object):
 		currPage = self.x_page()
 		if hasattr(currPage, 'sub_tabs'):
 			if hasattr(currPage.sub_tabs, '_window'):
-				raise qshot.DebugError('Yeah okay, so this IS in use')
+				qshot.RAISE_HELL('Yeah okay, so this IS in use')
 			#currPage.sub_tabs._window.hide()
 
 		page = self.w.pages.setPageXXX(project, pageType, caller=caller,

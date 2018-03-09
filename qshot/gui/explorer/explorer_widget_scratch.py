@@ -351,17 +351,17 @@ projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 		# ----------------------------------------------------------------------
 
 
-FUCKTHISHITSUCKS_what = []
-FUCKTHISHITSUCKS_step = []
+HACK_WHAT = []
+HACK_STEP = []
 class GetShotPath(object):
 	def __init__(self, self_what, VATT, data, projectname='', seqname='', shotname='',
 		         projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(VATT)
-		if VATT not in FUCKTHISHITSUCKS_what:
-			FUCKTHISHITSUCKS_what.append(VATT)
-		if VATT not in FUCKTHISHITSUCKS_step:
-			FUCKTHISHITSUCKS_step.append(step)
-		FUCKTHISHITSUCKS_step.append(step)
+		if VATT not in HACK_WHAT:
+			HACK_WHAT.append(VATT)
+		if VATT not in HACK_STEP:
+			HACK_STEP.append(step)
+		HACK_STEP.append(step)
 ##		len_data = len(data)
 
 		DEBUG(str([VATT, projectname, seqname, shotname, change_shot, step, caller]))

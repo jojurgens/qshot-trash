@@ -291,7 +291,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		module = self._get_module('sidebar')
 		if not module:
-			raise qshot.FUCK_THIS_SHIT('could not find module for %s sidebar' % self.page_type)
+			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
 		sidebar = module.SideBar(self.widget,
 		                         config_page=self.config_page,

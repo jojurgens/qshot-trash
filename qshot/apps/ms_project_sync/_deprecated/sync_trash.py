@@ -60,10 +60,10 @@ class TaskList(object):
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
-##		self.get_all_shitfuckers(ms_tasks)
+##		self.get_all_fuckers(ms_tasks)
 		return ms_tasks
 
-##	def get_all_shitfuckers(self, tasks):
+##	def get_all_fuckers(self, tasks):
 ##		for t in tasks.values():
 ##			name = t.obj.Name + '_' + t.obj.Text4
 ##			for c in COLUMNS:

@@ -117,7 +117,7 @@ class PageGrid(qgrid_controller.Controller):
 
 		if caller not in ('Model.setData', 'save'+'_multiple_jan2017',
 		                  '_command_delegator>save'+'_multiple_sep2014'):
-			raise qshot.FUCK_THIS_SHIT("_onDataChanged caller='%s'" % caller)
+			qshot.RAISE_HELL("_onDataChanged caller='%s'" % caller)
 		assert isinstance(column, basestring),  TypeError("'column' must be string")
 		assert isinstance(rows, (list, tuple)), TypeError("'rows' must be list")
 		assert isinstance(caller, basestring),  TypeError("'caller' must be string")
@@ -154,7 +154,7 @@ class PageGrid(qgrid_controller.Controller):
 		colConfig = self.columns().get(column)
 		if colConfig and hasattr(colConfig, 'validate'):
 			if len(rows) != 1:
-				raise qshot.FUCK_THIS_SHIT('sdlsdoojdojsd')
+				qshot.RAISE_HELL('sdlsdoojdojsd')
 			success, value, message = colConfig.validate(value, rows[0])
 			if not success:
 				self.appx.gui.show_error(message)
@@ -448,7 +448,7 @@ class GridInject(object):
 		                  'GridLoader._injectShotCount_callback', 'NotePage._onNoteOpenClose',
 		                  'ChangePathsAction.apply', 'titseditor.clear', 'showScheduleWindow.shotUpdated',
 		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'gridSaveTask2018'):
-			raise qshot.DebugError('injectColumn2017: %s' % caller)
+			qshot.RAISE_HELL('injectColumn2017: %s' % caller)
 
 		DATA = {}
 		loaded_rows = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)

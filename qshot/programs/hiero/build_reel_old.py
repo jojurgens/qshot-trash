@@ -354,11 +354,6 @@ def _print_result(tm, editdata, shotcount, clips, mediasources, excluded):
 		print '%i of %i cuts excluded' % (excluded, len(editdata))
 
 
-if __name__=='__main__':
-	shitfuckers = do_shit()
-123
-
-
 # make bin2 a sub bin of bin1
 #bin1.addItem(bin2)
 

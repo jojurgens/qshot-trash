@@ -810,7 +810,7 @@ class _ViewBase(_DragDropMixin):
 
 		for k in ('name','objectName'):
 			if swallow.get(k):
-				qshot.raise_debug_exception(k)
+				qshot.RAISE_HELL(k)
 
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
@@ -1958,7 +1958,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		if APPX:
 			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ListView')
 		else:
-			qshot.raise_debug_exception('no app')
+			qshot.RAISE_HELL('no app')
 			self.APP_HACK = None
 
 		self._selectedRowsOnMouseDown = []

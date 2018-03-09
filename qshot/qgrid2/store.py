@@ -69,7 +69,7 @@ class RowStore(object):
 			item.rowObject = rowObject
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
-				raise qshot.DebugError('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
+				qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData

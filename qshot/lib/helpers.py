@@ -420,7 +420,7 @@ class TimeFloat(float):
 			formatting = frm
 		return time.strftime(formatting, self.time)
 
-def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None, show_hours_today=''):
+def time_ago(when, suffix='ago', on_one=True, now=None, show_hours_today=''):
 	"""
     Get a datetime object or an Epoch timestamp and return a
     pretty string like *'an hour ago', 'Yesterday', '3 months ago',
@@ -468,9 +468,9 @@ def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None, show_hours_toda
 		return "Today"
 	if day_diff == 1:
 		return "Yesterday"
-	if day_diff < [14,7][shitFuck_on_one]:
+	if day_diff < [14,7][on_one]:
 		return str(day_diff) + " days " + suffix
-	if day_diff < [62,31][shitFuck_on_one]:
+	if day_diff < [62,31][on_one]:
 		return plural((day_diff/7), 'week') + suffix
 	if day_diff < 365:
 		return plural((day_diff/30), 'month') + suffix

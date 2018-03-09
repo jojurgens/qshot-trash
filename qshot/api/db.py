@@ -327,9 +327,9 @@ def set_column_value(entity_type, ids, column, value, return_type, _secret_arg=N
 	_log.info(u"entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 
 	if entity_type=='Version' and column=='errors':
-		qshot.raise_debug_exception('_errors') # fuckit
+		qshot.RAISE_HELL('_errors')
 	if _secret_arg != '3jkedjeie':
-		qshot.raise_debug_exception('api.request.select called') # breakpoint 2016-03-12
+		qshot.RAISE_HELL('api.request.select called')
 
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')
@@ -627,5 +627,5 @@ def _get_operation(statement, _kdowbfpo2bfol):
 		if operation.strip() not in ('select','update','insert')\
 		   and not (operation == 'delete' and _kdowbfpo2bfol)\
 		   and statement != 'SHOW PROCESSLIST':
-			raise qshot.DebugError('Security through stupidity')
+			qshot.RAISE_HELL('Security through stupidity')
 	return operation

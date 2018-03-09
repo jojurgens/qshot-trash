@@ -132,7 +132,7 @@ class QgridColorList(xtree.XTreeWidget):
 		self.setColumnWidth(c['textColorScheme'], 50)
 		self.setHeaderLabels([x[1] for x in self._columns])
 
-	def loadShitFucker(self, scheme=None):
+	def loadScheme(self, scheme=None):
 		self.clear()
 
 		self._currentScheme = scheme
@@ -204,7 +204,7 @@ class QgridColorList(xtree.XTreeWidget):
 			newColor = newColor.red(),newColor.green(),newColor.blue()
 			if newColor != (0, 0, 0):
 				COLORCONFIG_STEP.setStepColor(step, newColor)
-			self.loadShitFucker(self._currentScheme)
+			self.loadScheme(self._currentScheme)
 			##COLORCONFIG_STEP.stepColors(refresh=True)
 			QtGui.QApplication.processEvents()
 		##self.colorDialog.setCustomColor(0, stepColor)
@@ -248,7 +248,7 @@ class ColorEditor(QtGui.QMainWindow ):
 
 		self.colorList = QgridColorList(self)
 		self.colorConfig.loadPROJECTSPECIFIC(self.project, self.user_id)
-		self.colorList.loadShitFucker(self.colorConfig._currentSchemeFucker)
+		self.colorList.loadScheme(self.colorConfig._currentSchemeFucker)
 
 		self.colorList.listSelectionChanged.connect(self.listSelectionChanged)
 		self.commandPanel = ColorCommandPanel(self)
@@ -340,7 +340,7 @@ class ColorEditor(QtGui.QMainWindow ):
 			# Redundant, except when having savwd a new scheme
 			COLORCONFIG_STEP.loadPROJECTSPECIFIC(self.project, self.user_id, schemeName)
 
-		self.colorList.loadShitFucker(COLORCONFIG_STEP._currentSchemeFucker)
+		self.colorList.loadScheme(COLORCONFIG_STEP._currentSchemeFucker)
 		if self.project != currentProject:
 			self.fill(COLORCONFIG_STEP._default_scheme)
 		else:
@@ -352,7 +352,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.colorList._currentScheme = None
 		#COLORCONFIG_STEP.SCHEMES[currentScheme].FORCE_REFRESH = True
 		del(self.colorConfig.SCHEMES[currentScheme])
-		self.colorList.loadShitFucker(scheme=currentScheme)
+		self.colorList.loadScheme(scheme=currentScheme)
 		self.saveSchemeButton.setEnabled(False)
 
 	def saveScheme(self, saveAs=False):
@@ -420,13 +420,13 @@ class ColorEditor(QtGui.QMainWindow ):
 		elif what=='paste':
 			COLORCONFIG_STEP.setStepColor(step, self.COPY[0])
 			COLORCONFIG_STEP.setTextColor(step, self.COPY[1])
-			cl.loadShitFucker(cl._currentScheme)
+			cl.loadScheme(cl._currentScheme)
 		elif what=='darkText':
 			COLORCONFIG_STEP.setTextColor(step, 'lightbg')
-			cl.loadShitFucker(cl._currentScheme)
+			cl.loadScheme(cl._currentScheme)
 		elif what=='lightText':
 			COLORCONFIG_STEP.setTextColor(step, 'darkbg')
-			cl.loadShitFucker(cl._currentScheme)
+			cl.loadScheme(cl._currentScheme)
 
 
 	def listSelectionChanged(self, deselected, selected):

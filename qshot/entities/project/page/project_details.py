@@ -72,7 +72,7 @@ class ProjectDetails(QtGui.QWidget):
 						self.single_save_widgets.append(w)
 
 					elif isinstance(w, QtGui.QComboBox):
-						w._QCombo_setMultiCock = _QCombo_setMultiCock
+						w._QCombo_setMultiValue = _QCombo_setMultiValue
 						w.showPopup = lambda w=w: _QCombo_showPopup(w)
 
 					elif isinstance(w, QtGui.QLineEdit):
@@ -237,7 +237,7 @@ class ProjectDetails(QtGui.QWidget):
 		def fit_image(what):
 			source = self.current_entity['path_thumbnail_source']
 			target = self.current_entity['path_thumbnail'].split('|')[0]
-			raise qshot.FUCK_THIS_SHIT("thumbnail.convert_thumbnail(self, source, target % 320, fit=what)")
+			qshot.RAISE_HELL("thumbnail.convert_thumbnail(self, source, target % 320, fit=what)")
 			self.thumbnail.setImage(target % 320)
 
 		def locate_source():
@@ -252,7 +252,7 @@ class ProjectDetails(QtGui.QWidget):
 
 		def clear_thumbnail():
 			data = self.current_entity
-			raise qshot.FUCK_THIS_SHIT("thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)")
+			qshot.RAISE_HELL("thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)")
 			self._set_thumbnail(self.initial_values)
 
 		qth.makeAction(self.thumbnail_menu, 'View image...', view_image)
@@ -293,7 +293,7 @@ class ProjectDetails(QtGui.QWidget):
 	                               QtGui.QMessageBox.Ok)
 		return
 
-		raise qshot.FUCK_THIS_SHIT("thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)")
+		qshot.RAISE_HELL("thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)")
 		if not thumb:
 			return
 
@@ -563,7 +563,7 @@ def _QLineEdit_focusOutEvent(self, event):
 	QtGui.QLineEdit.focusOutEvent(self, event)
 
 
-def _QCombo_setMultiCock(self, onOff):
+def _QCombo_setMultiValue(self, onOff):
 	items = [self.itemText(i) for i in range(self.count())]
 	if onOff:
 		if 'multiple values' not in items:

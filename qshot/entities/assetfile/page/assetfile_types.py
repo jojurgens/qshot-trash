@@ -51,7 +51,7 @@ class TypeCombo(widgets.EntityCombo2):
 ##			self.data.extend([{'name': x} for x in select_items])
 			self.data = [{'name': x} for x in select_items]
 			self.current_items = self.data
-			self.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK = select_items
+			self.ugly_hack_oh_no = select_items
 		else:
 			self.add_items(self.current_items, first_empty=True)
 			#qth.setValue(self, select_item)
@@ -70,8 +70,8 @@ class TypeCombo(widgets.EntityCombo2):
 	COMBO_HEIGHT = 16
 
 	def refresh(self, projectname=''):
-		if hasattr(self, 'FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK'):
-			del(self.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
+		if hasattr(self, 'ugly_hack_oh_no'):
+			del(self.ugly_hack_oh_no)
 
 		projectname = projectname or self.PROJECTNAME_UGLY_HACK
 		if not projectname:

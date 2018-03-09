@@ -73,9 +73,9 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	"""
 	if caller not in ('Model.setData', 'save'+'_multiple_jan2017',
                       '_command_delegator>save'+'_multiple_sep2014'):
-		raise qshot.DebugError("_onDataChanged caller='%s'" % caller)
+		qshot.RAISE_HELL("_onDataChanged caller='%s'" % caller)
 ##	if hello not in (:
-##		raise qshot.DebugError('GRID_onDataChanged hello')
+##		qshot.RAISE_HELL('GRID_onDataChanged hello')
 	assert isinstance(column, basestring),  TypeError("'column' must be string")
 	assert isinstance(entities, (list, tuple)), TypeError("'entities' must be list")
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
@@ -103,11 +103,11 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	colConfig = self.COLUMNS.get(column)
 
 	if colConfig and hasattr(colConfig, 'validate'):
-		raise qshot.DebugError('colConfig.validate')
+		qshot.RAISE_HELL('colConfig.validate')
 
 	elif colConfig and hasattr(colConfig, 'validateColumn'):
 		if len(entities) != 1:
-			raise qshot.FUCK_THIS_SHIT('sdlsdoojdojsd')
+			qshot.RAISE_HELL('sdlsdoojdojsd')
 		success, value, message = colConfig.validateColumn(value, entities[0])
 		if not success:
 			self.appx.gui.show_error(message)

@@ -349,7 +349,7 @@ def	find_versions_on_disk(step,
 	"""
 	for k in ('cut_in','cut_out','prnt'):
 		if swallow.get(k):
-			qshot.raise_debug_exception('Deprecated argument to find_versions_on_disk: %s' % k)
+			qshot.RAISE_HELL('Deprecated argument to find_versions_on_disk: %s' % k)
 
 	if not render_subdirs:
 		return [], []

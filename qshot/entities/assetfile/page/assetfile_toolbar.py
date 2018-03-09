@@ -216,9 +216,9 @@ class ToolBar(tb3.ToolBar):
 			type = type['name']
 			type = type.split(' ')
 
-		if hasattr(self.filter_type, 'FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK'):
-			type = self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK
-			del(self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
+		if hasattr(self.filter_type, 'ugly_hack_oh_no'):
+			type = self.filter_type.ugly_hack_oh_no
+			del(self.filter_type.ugly_hack_oh_no)
 
 		if status:
 			status = [x['code'] for x in status]

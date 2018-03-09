@@ -185,7 +185,7 @@ class GridLoader(object):
 				# This does not happen on assets. Maybe fix some day
 				if 'tasks' in e:
 					if e['tasks'] != 'deferred_load':
-						raise qshot.FUCK_THIS_SHIT('entity has tasks')
+						qshot.RAISE_HELL('entity has tasks')
 					else:
 						e['tasks'] = 'deferred_load'
 

@@ -87,7 +87,7 @@ def set_sm_shoot_weeek(print_=False, in_progress_only=True): # test/refactor api
 	                 [#['shoot_week','is','$NULL'],
 	                  ['seqname','is_not','q200.0']],
 	                 qq_linked=LINKED,
-	                 goddamn_linked_task_cocksucker=True)
+	                 goddamn_linked_task_hack=True)
 
 	print 'BUILD QUERY',round(time.time()-tm, 3)
 	#if shots._raw is not None:
@@ -136,7 +136,7 @@ def set_sm_animator_dop(projectname, print_=False): # test/refactor api on this!
 	shots = api.find('Shot',
 	                 qq_linked=LINKED,
 	                 #seqname='q002.0',
-	                 goddamn_linked_task_cocksucker=True)
+	                 goddamn_linked_task_hack=True)
 	if shots._raw is not None:
 		raise Exception('Already executed')
 	tm = time.time()

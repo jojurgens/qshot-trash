@@ -72,7 +72,7 @@ class NoteContext(qshot.context.Context):
 		            'entity_type': 'Asset',
 		            'id': sourcedata['asset_id']}
 			else:
-				raise qshot.DebugError('My Mommy told me not to, but I did it, I did it')
+				qshot.RAISE_HELL('My Mommy told me not to, but I did it, I did it')
 
 		self._log.debug('call load on NotePanel')
 

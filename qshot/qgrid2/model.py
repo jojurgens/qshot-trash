@@ -301,9 +301,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 ##		if role == Qt.DisplayRole:
 ##			if secretArgument != 'DisplayRole':
-##				raise qshot.FUCK_THIS_SHIT('wrong role')
+##				qshot.RAISE_HELL('wrong role')
 ##		elif role != Qt.ToolTipRole:
-##			raise qshot.FUCK_THIS_SHIT('wrong role')
+##			qshot.RAISE_HELL('wrong role')
 
 		if not index.isValid():
 			return None

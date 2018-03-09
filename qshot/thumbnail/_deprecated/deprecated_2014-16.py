@@ -440,7 +440,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
                    ENTITY=None, format='',
                    thumbnail_data=None, save_to_database=True,
                    fancy_return='DEPRECATED'):
-	raise qshot.FUCK_THIS_SHIT('go to hell')
+	qshot.RAISE_HELL('go to hell')
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	import qshot.config as CONFIG # breakpoint 2016-01-19
 
@@ -615,7 +615,7 @@ def __get_dimensions(imagepath):
 def version_thumbnails():
 	#VERSIONS = m.Version.find(m.Version.projectname==u'pelle2',
 	#                          m.Version.code.like(u'q019%'))
-	raise qshot.FUCK_THIS_SHIT('go to hell')
+	qshot.RAISE_HELL('go to hell')
 	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
 	                          m.Version.path_root.like('%hydro%'))
 	for v in VERSIONS:

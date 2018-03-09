@@ -143,7 +143,7 @@ def find(entity_type,
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
 	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
-	          'goddamn_linked_task_cocksucker'):
+	          'goddamn_linked_task_hack'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -162,7 +162,7 @@ def find(entity_type,
 		# f1: Resolve kwargs -ie find(code='blargh')
 		_make_binary_expressions_from_keyword_args(column_kwargs, TABLE, QUERY_ARGS, entity_type)
 	elif column_kwargs:
-		raise qshot.DebugError('Unknown columns: %s' % ','.join(column_kwargs))
+		qshot.RAISE_HELL('Unknown columns: %s' % ','.join(column_kwargs))
 
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type,
@@ -187,7 +187,7 @@ def find(entity_type,
 
 def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
 	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails', 'v',
-	              'goddamn_linked_task_cocksucker','query_magic', 'include_ids',
+	              'goddamn_linked_task_hack','query_magic', 'include_ids',
 	              '_secret_arg']
 	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
 
@@ -195,7 +195,7 @@ def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
 		tname = TABLE.__name__
 		if (tname,k) not in [('Task','dates')]:
 			if k not in TABLE.columns():
-				raise qshot.DebugError("No column named '%s.%s'" % (tname,k))
+				qshot.RAISE_HELL("No column named '%s.%s'" % (tname,k))
 	return column_kwargs
 
 

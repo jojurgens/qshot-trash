@@ -34,7 +34,7 @@ class DateLineEdit(FunkyLineEdit):
 			self.textEditDone.emit(text)
 
 ##	def text(self):
-##		raise qshot.DebugError('Use getValue')
+##		qshot.RAISE_HELL('Use getValue')
 
 	def getValue(self):
 		text = self.text()

@@ -61,7 +61,7 @@ class Row_DEPRECATED(object):
 		# injecting lazily loaded data
 		if print_all: print 'rowGetCell', key
 		if QDATA_REFACTOR is True:
-			qshot.FUCK_THIS_SHIT('use rowGetCell_DEPRECATED')
+			qshot.RAISE_HELL('use rowGetCell_DEPRECATED')
 		elif QDATA_REFACTOR == 'ignore':
 			QDATA_REFACTOR
 		else:
@@ -109,7 +109,7 @@ class Row_DEPRECATED(object):
 	def rowGetCellValue(self, key, eager=False, QDATA_REFACTOR=False):
 		if print_all: print '_replacePlaceHolderCell',colname
 		if QDATA_REFACTOR is True:
-			qshot.FUCK_THIS_SHIT('use rowGetCellValue_'+'DEPRECATED')
+			qshot.RAISE_HELL('use rowGetCellValue_'+'DEPRECATED')
 		elif QDATA_REFACTOR == 'ignore':
 			QDATA_REFACTOR
 		else:

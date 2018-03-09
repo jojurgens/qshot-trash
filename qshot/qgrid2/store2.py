@@ -68,7 +68,7 @@ class RowStore(object):
 			item.rowObject = rowObject
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
-				raise qshot.DebugError('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
+				qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData
@@ -93,12 +93,12 @@ class RowStore(object):
 			"""
 			Sort the rows according to the sort value that has been set on each cellData entry."""
 			if len(self.items) == 1:
-				raise qshot.DebugError('Shouldnt have made it here!')
+				qshot.RAISE_HELL('Shouldnt have made it here!')
 
 			sortDict = {}
 			for i, item in enumerate(self.items):
 				if isinstance(item, qgrid_model.GroupItem):
-					raise qshot.DebugError('aslkslkd')#return self.sort(self, parent, numcol, direction
+					qshot.RAISE_HELL('aslkslkd')#return self.sort(self, parent, numcol, direction
 				cellDataX = item.rowInfo('cell', colConfig)
 
 				if hasattr(colConfig, 'sortSetter'):

@@ -398,7 +398,7 @@ class PlayBlast(object):
 		print '-'*80
 
 
-	def _onCancel(self, shitfuckerReturnedNada=False, selection=None, timeRange=None):
+	def _onCancel(self, deprecatedArg=False, selection=None, timeRange=None):
 		"""
 		Blast may have been been cancelled by user, but may also have been
 		cancelled by accident. Ask if user wants to resubmit remaining shots

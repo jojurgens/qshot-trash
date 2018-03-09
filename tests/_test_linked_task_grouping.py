@@ -27,7 +27,7 @@ def fucking_shotQuery():
 	tm = time.time()
 	shots = api.find('Shot',
 	                 qq_linked=LINKED,
-	                 goddamn_linked_task_cocksucker=False)
+	                 goddamn_linked_task_hack=False)
 ##	                 joinedload=['tasks'])#'takes',
 
 	shots.print_query()
