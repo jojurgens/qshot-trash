@@ -199,7 +199,7 @@ def resolve_columns(table, fields):
 	return fields
 
 
-def resolve(entity_type, argument,
+def resolve(entity_type, patterns,
             project=None,
             records=None,
             errors='strict',
@@ -208,22 +208,21 @@ def resolve(entity_type, argument,
             connection = None,
             precommit=True,
             force_return_list=False):
-	if argument is None:
+	if patterns is None:
 		return None
-	elif argument in ([], (), set()):
-		return argument
+	elif patterns in ([], (), set()):
+		return patterns
+	args = locals().copy()
+	del args['force_return_list']
 
 ##	if isinstance(argument, (list, tuple, set)):
 ##		return resolve_entities(entity_type, argument,
 ##		                        project=project, records=records,
-##		                        joinedload=joinedload, precommit=precommit,
+##		                        joinedload=joinedload,
 ##		                        declarative=declarative)
 ##	else:
-	entities = resolve_entities(entity_type, argument, project=project,
-	                            records=records, errors=errors,
-	                            joinedload=joinedload, precommit=precommit,
-	                            declarative=declarative, connection=connection)
-	if isinstance(argument, (list, tuple, set)):
+	entities = resolve_entities(**args)
+	if isinstance(patterns, (list, tuple, set)):
 		return entities
 
 	if entities:
@@ -238,8 +237,8 @@ def resolve(entity_type, argument,
 
 resolve_db = resolve
 
-def resolve_one(entity_type, argument, project=None, records=None, errors='strict',
-                joinedload=None, precommit=True, declarative=True, connection=None):
+def resolve_one(entity_type, patterns, project=None, records=None, errors='strict',
+                joinedload=None, declarative=True, connection=None):
 	"""
     Resolve a single entity.
 
@@ -249,13 +248,12 @@ def resolve_one(entity_type, argument, project=None, records=None, errors='stric
        multiple shots from different projects with the same name, whereas asking
        a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
-	if argument in (None, '', -1):
-		return argument
-	elif argument in ([], (), set()):
+	if patterns in (None, '', -1):
+		return patterns
+	elif patterns in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
 
-	entities = resolve_entities(entity_type, argument, project, records,
-	                            errors, joinedload, precommit, declarative, connection)
+	entities = resolve_entities(**locals())
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
