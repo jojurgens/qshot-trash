@@ -1,5 +1,7 @@
 from qshot.sql.model import *
 from qshot.sql.helpers import print_query
+from qshot.api import resolve
+resolve('Project','big_buck_bunny')
 
 project = Project.find_one(Project.code=='big_buck_bunny')
 

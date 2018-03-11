@@ -9,6 +9,7 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE', '_ASSETLIB_IGNORE',
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
+from qshot.lib.debug import typecheck
 
 RETURN_TYPE = 2
 
@@ -330,8 +331,17 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
       Try to find entity in a previously fetched list of entities.
       This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
+	typecheck(declarative, bool)
+	typecheck(errors, str)
+	typecheck(joinedload, str)
+	typecheck(records, (list,tuple))
+	typecheck(entity_type, str)
+	if entity_type not in m.TABLES.keys():
+		raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
+
 	import entitylist # avoid circular
 	import cache # avoid circular
+
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -406,7 +416,14 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 
 def resolve_entities2(entity_type, patterns, project=None, records=None,
-                      errors='strict', joinedload=None, precommit=True):
+                      errors='strict', joinedload=None):
+	typecheck(errors, str)
+	typecheck(joinedload, str)
+	typecheck(records, (list,tuple))
+	typecheck(entity_type, str)
+	if entity_type not in m.TABLES.keys():
+		raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
+
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -475,10 +492,18 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 
 
 def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=True,
+              errors=None, joinedload=None,
               declarative=_RESOLVE_DECLARATIVE, connection=None):
+	assert 'qshot.sql.model' in str(table), TypeError('table')
+	import sqlalchemy
+	if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:
+		raise TypeError('key must be QueryableAttribute')
+
+	typecheck(project_id, (int,long))
+	typecheck(declarative, bool)
+
 	if declarative:
-		query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
+		query = table.query(joinedload=joinedload).filter(key==value)
 		if project_id:
 			query = query.filter(table.project_id==project_id)
 		result = query.all() # sqh.print_query(query)

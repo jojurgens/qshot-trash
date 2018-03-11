@@ -12,7 +12,7 @@ import MySQLdb.cursors
 import qshot
 _dbconfig = qshot.database_config
 from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
-
+from qshot.lib.debug import typecheck
 import qshot.loggers as _loggers
 import qshot._timing as _timing
 _log = _loggers.register_logger('qshot.api.db')
@@ -61,6 +61,11 @@ def batch_update(entity_type,
     ##``_update_declarative`` - but changes will not be saved in the EventLog, and
     ##you may get unexpected results, since no model validators are executed.
 	_log.info(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
+	typecheck(entity_type, str)
+	typecheck(changes, (list, tuple))
+	typecheck(entity_type, (list, tuple))
+	typecheck(activity, dict)
+	typecheck(events, bool)
 
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
 		warnings.warn('batch_update2() was called with events=True,'
@@ -153,6 +158,12 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
+	typecheck(entity_type, str)
+	typecheck(changes, (list, tuple))
+	typecheck(entity_type, (list, tuple))
+	typecheck(activity, dict)
+	typecheck(events, bool)
+
 	changes_by_type = {}
 	for entry in changes:
 		if isinstance(entry, list):
