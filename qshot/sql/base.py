@@ -292,14 +292,6 @@ class Base(object):
 
 	_get_session = classmethod(_get_session)
 
-	@classmethod
-	def _replace_sessions(cls, exception=None, print_=True,
-	                      caller='Base._replace_sessions'):
-		assert not isinstance(exception, basestring), TypeError
-		assert isinstance(caller, basestring), TypeError
-		assert isinstance(print_, bool), TypeError
-		return sqh.replace_sessions(caller, print_=print_, exception=exception)
-
 	class _Session(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
@@ -365,15 +357,30 @@ class Base(object):
 		if commit:
 			self.commit()
 
-	def __query(): pass
+	@classmethod
+	def _replace_sessions(cls, exception=None, print_=True,
+	                      caller='Base._replace_sessions'):
+		assert not isinstance(exception, basestring), TypeError
+		assert isinstance(caller, basestring), TypeError
+		assert isinstance(print_, bool), TypeError
+		return sqh.replace_sessions(caller, print_=print_, exception=exception)
 
 
-	def _session_is_active(self):
+	@classmethod
+	def test_connection(cls):
+		"""
+		Hacky way to test for broken SQL connections before executing a query.
+		We need to ensure that the connection hasn't timed out - which isn't
+		covered by ``session.is_active()``. This is necessary because Qvisten's
+		VPN connection is terribly unstable, but may be removed in the future.
+		"""
 		try:
-			self._SESSION[0].is_active()
-			return True
-		except:
-			return False
+			cls._SESSION[0].execute("SHOW PROCESSLIST")
+		except Exception as err:
+			# Create a new session. No point committing, since it's - you know - new
+			cls._replace_sessions(caller='query', exception=err)
+
+	def __query(): pass
 
 	@classmethod
 	def query(cls, *args, **kwargs):
@@ -398,17 +405,6 @@ class Base(object):
 		    and not qshot.database_config.sqlite
 		    and not kwargs.get('scoped')):
 			self.test_connection()
-
-
-		if qshot.sql.CHECK_CONNECTION_BEFORE_QUERY and not qshot.database_config.sqlite:
-			# Hacky way to test for broken SQL connections before executing a query.
-			# We need to ensure that connection hasn't timed out - which isn't covered
-			# by session.is_active.
-			try:
-				cls._SESSION[0].execute("SHOW PROCESSLIST")
-			except Exception as err:
-				# Create new session. No point committing, since it's - you know - new
-				cls._replace_sessions(caller='query', exception=err)
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
@@ -561,20 +557,6 @@ class Base(object):
 				  % (len(result), round(time.time()-tm, 4)))
 
 		return result
-
-
-	def test_connection(cls):
-		"""
-		Hacky way to test for broken SQL connections before executing a query.
-		We need to ensure that the connection hasn't timed out - which isn't
-		covered by ``session.is_active()``. This is necessary because Qvisten's
-		VPN connection is terribly unstable, but may be removed in the future.
-		"""
-		try:
-			cls._SESSION[0].execute("SHOW PROCESSLIST")
-		except Exception as err:
-			# Create a new session. No point committing, since it's - you know - new
-			cls._replace_sessions(caller='query', exception=err)
 
 
 	def __misc(): pass

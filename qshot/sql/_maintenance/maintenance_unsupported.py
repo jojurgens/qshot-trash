@@ -94,7 +94,7 @@ def find_entities_without_tasks(entity_type, projectname):
 		for step in steps:
 			if step not in shot_task_steps:
 				print 'MISSING', e, step
-			
+
 
 
 if __name__=='__main__':

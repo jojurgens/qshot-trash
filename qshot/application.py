@@ -120,7 +120,6 @@ class QshotApp(qshot.core.Application):
 			self.preferences2018.save()
 			if not exit:
 				qsettings.setValue('OVERRIDE_offset_window', True)
-			_qshot._update_session_info('result','restart')
 		except:
 			pass
 		pyfile = _qshot.ROOT_PACKAGE + "/qshot_main.pyw"
