@@ -1,4 +1,6 @@
+import re
 from qshot.api.db import execute
+REGEX_SHOT = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
 
 def set_project_id():
 	projectnames = execute('SELECT projectname FROM renderjob'
@@ -18,31 +20,44 @@ def set_project_id():
 				     " WHERE project_id IS NULL and projectname='{code}'").format(**proj))
 
 def set_shot_id():
+	SHOTS = []
+	NO_SHOT = []
 	statmnt = ('SELECT projectname, project_id FROM renderjob'
 	           ' WHERE project_id IS NOT NULL AND shot_id IS NULL GROUP BY project_id')
 	projects = execute(statmnt)
 	for proj in projects:
 		print 'FUCK YEAH', proj['projectname']
-		statmnt = 'SELECT code, id FROM Shot WHERE project_id=%i' % proj['project_id']
-		shots = execute(statmnt)
+		shots = execute('SELECT code, id FROM Shot WHERE project_id=%i ' % proj['project_id'])
+
 		shots = dict((s['code'], s['id']) for s in shots)
 		jobs = execute(('SELECT id, name FROM RenderJob'
-		                ' WHERE project_id=%i ORDER BY name') % proj['project_id'])
-		print '\n'.join([j['name'] for j in jobs])
-		for j in jobs:
-			for strip in [': denoise',' move']
-			tokens = j['name'].split(' ')
-			if len(tokens)>1:
-				if tokens[1].strip().startswith('q') and 's' in tokens[1]:
-					shotname = tokens[1].split(' ')[0]
-					#print shotname, j['name']
-				else:
-					print j['name']
+		                ' WHERE project_id={} AND name LIKE "%q%_s%"'
+		                '       AND shot_id IS NULL'
+		                '       ORDER BY name')
+		               .format(proj['project_id']))
 
-		shots
+		for j in jobs:
+			shotname = re.search(REGEX_SHOT, j['name'])
+			if shotname:
+				shotname = shotname.group()
+				if shotname in shots:
+					SHOTS.append({'shotname': shotname, 'shot_id': shots[shotname],
+					              'jobname': j['name'], 'job_id': j['id']})
+				else:
+					print 'fuck', shotname, j['name']
+			else:
+				#sprint 'no job', j['name']
+				NO_SHOT.append(j)
+	return SHOTS, NO_SHOT
+
 if __name__=='__main__':
 	#set_project_id()
-	set_shot_id()
+	SHOTS, NO_SHOT = set_shot_id()
+	for entry  in SHOTS:
+		print 'UPDATE RenderJob SET shot_id={shot_id} WHERE id={job_id};'.format(**entry)
+##	for job  in SHOTS:
+##		print shotname, job['name']
+
 
 ##REGEX_SHOT1 = r'q\d{3}\.\d\_s\d{3,4}\.\d([a-z]{0,1}|[0-9]{0,1})$'
 ##REGEX_SHOT2 = r'q\d{3}\.\d\_s\d{3,4}\.\d([a-z]{0,1})'
