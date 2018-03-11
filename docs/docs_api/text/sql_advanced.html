@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Advanced SqlAlchemy &mdash; Qshot 3.0-beta31 documentation</title>
+  <title>Advanced SqlAlchemy &mdash; Qshot 3.0-beta31c documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
         <link rel="up" title="Database &amp; Api" href="../toc_sql.html"/>
         <link rel="next" title="Database Tables" href="model.html"/>
         <link rel="prev" title="SqlAlchemy Querying" href="sql_querying.html"/> 
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31
+                3.0-beta31c
               </div>
             
           
@@ -96,7 +96,9 @@
 <li class="toctree-l2"><a class="reference internal" href="sql.html">SqlAlchemy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sql_querying.html">SqlAlchemy Querying</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Advanced SqlAlchemy</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#persistence">Persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#creating-tables">Creating Tables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#relationships">Relationships</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sqlalchemy-without-qshot">SqlAlchemy without Qshot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#introspection">Introspection</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#why-is-sqlalchemy-so-slow">Why is SqlAlchemy so slow?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#threading">Threading</a></li>
@@ -180,27 +182,149 @@
             
   <div class="section" id="advanced-sqlalchemy">
 <h1>Advanced SqlAlchemy<a class="headerlink" href="#advanced-sqlalchemy" title="Permalink to this headline">¶</a></h1>
-<div class="section" id="persistence">
-<h2>Persistence<a class="headerlink" href="#persistence" title="Permalink to this headline">¶</a></h2>
-<p>SqlAlchemy object are persistent - meaning that for every database row, only <em>one</em> instance exists. For example…</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">bunny</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span> <span class="o">=</span> <span class="n">bunny</span><span class="o">.</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span>
-<span class="go">Shot(code=&#39;08_a-team_001&#39;, id=1757)</span>
-<span class="go">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_b</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">id</span><span class="o">==</span><span class="n">shot_a</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_b</span>
-<span class="go">Shot(code=&#39;08_a-team_001&#39;, id=1757)</span>
-<span class="go">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span> <span class="ow">is</span> <span class="n">shot_b</span>
-<span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_a</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s1">&#39;Opening Shot&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shot_b</span><span class="o">.</span><span class="n">description</span>
-<span class="go">&#39;Opening Shot&#39;</span>
+<p>This section repeats some of the subjects described above, but in greater
+detail and with more SqlAlchemy spcific information.</p>
+<div class="section" id="creating-tables">
+<h2>Creating Tables<a class="headerlink" href="#creating-tables" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">sqlalchemy</span> <span class="k">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">Integer</span><span class="p">,</span> <span class="n">String</span><span class="p">,</span> <span class="n">Date</span>
+<span class="kn">from</span> <span class="nn">qshot.sql.base</span> <span class="n">EntityBase</span>
+
+<span class="k">class</span> <span class="nc">Project</span><span class="p">(</span><span class="n">EntityBase</span><span class="p">):</span>
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s1">&#39;Project&#39;</span>
+    <span class="n">project_type</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+    <span class="n">start_date</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Date</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Even though we use different strategies above for getting hold of the shot, the actual Python object that is returned is the same in each case.</p>
-<p>Note that qshot.api.Entity instances - which act similarly to SlqAlchemy records, are <em>not</em> persistent - each time you fetch something from the database, you get a <em>new</em> instance that does not share any data with other instances of the same shot. That’s simply too much work to implement at this point, sorry</p>
+<p>Each Qshot table class inherits from <code class="docutils literal notranslate"><span class="pre">EntityBase</span></code>. This adds certain default columns to each table - including <em>code</em>, <em>id</em> (the primary key) and a few columns that track when each record was created or updated and by who.</p>
+<p>When the model is executed the first time, all the database tables are created in the database. The above example is more or less similar to the following sql statement:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>CREATE TABLE `project` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(256) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by_id` int(11) DEFAULT NULL,
+  `created_by_id` int(11) DEFAULT NULL,
+  `retired` tinyint(1) NOT NULL,
+  `project_type ` varchar(16) DEFAULT NULL
+  PRIMARY KEY (`id`),
+  KEY `Project.updated_by_id` (`updated_by_id`),
+  KEY `Project.created_by_id` (`created_by_id`),
+  CONSTRAINT `Project?created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
+  CONSTRAINT `Project?updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=896 DEFAULT CHARSET=latin1;
+</pre></div>
+</div>
+</div>
+<div class="section" id="relationships">
+<h2>Relationships<a class="headerlink" href="#relationships" title="Permalink to this headline">¶</a></h2>
+<p>Instead of setting up the link between Shot and Project explicitely, we simply let Shot inherit from <code class="docutils literal notranslate"><span class="pre">ProjectLink_mixin</span></code>, which takes care of creating the Project.shots and Shot.project columns and setting up the relation between them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.base</span> <span class="n">ProjectLink_mixin</span>
+
+<span class="k">class</span> <span class="nc">Shot</span><span class="p">(</span><span class="n">EntityBase</span><span class="p">,</span> <span class="n">ProjectLink_mixin</span><span class="p">):</span>
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s1">&#39;Shot&#39;</span>
+</pre></div>
+</div>
+<p>Again, this table will get several standard columns added automatically. Also, because it inherits from <code class="docutils literal notranslate"><span class="pre">ProjectLink_mixin</span></code>, a One to Many relationship between the <code class="docutils literal notranslate"><span class="pre">Project</span></code> and <code class="docutils literal notranslate"><span class="pre">Shot</span></code> tables is set up automatically:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>CREATE TABLE `shot` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(256) DEFAULT NULL,
+  `projectname` varchar(64) DEFAULT NULL,
+  `project_id` int(11) DEFAULT NULL,
+  ...
+  KEY `fk_Shot_project_id` (`project_id`),
+  ...
+)
+</pre></div>
+</div>
+<p>Finally, we’ll create an Asset class. This too has a <em>one to many</em> relationship to Project, as well as a <em>many to many</em> relationship to Shot (each asset may be linked to several shots, and each shot to several assets): The many to many relationship is set up using the <code class="docutils literal notranslate"><span class="pre">setup_many_to_many</span></code> helper function.</p>
+<blockquote>
+<div><div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="kn">from</span> <span class="nn">qshot.sql.helpers</span> <span class="k">import</span> <span class="n">setup_many_to_many</span>
+ <span class="k">class</span> <span class="nc">Asset</span><span class="p">(</span><span class="n">Base</span><span class="p">,</span> <span class="n">ProjectLink_mixin</span><span class="p">):</span>
+     <span class="n">__tablename__</span> <span class="o">=</span> <span class="s1">&#39;Shot&#39;</span>
+     <span class="n">cut_in</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">)</span>
+     <span class="n">cut_out</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">)</span>
+
+<span class="n">x_Shot_Asset</span> <span class="o">=</span> <span class="n">setup_many_to_many</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="s1">&#39;select&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>Which is equivalent to…</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>CREATE TABLE `asset` (
+   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(256) DEFAULT NULL,
+...
+
+CREATE TABLE `x_shot_asset` (
+  `Shot_id` int(11) DEFAULT NULL,
+  `Asset_id` int(11) DEFAULT NULL,
+  KEY `Shot_id` (`Shot_id`),
+  KEY `Asset_id` (`Asset_id`),
+  CONSTRAINT `x_shot_asset_ibfk_1` FOREIGN KEY (`Shot_id`) REFERENCES `shot` (`id`),
+  CONSTRAINT `x_shot_asset_ibfk_2` FOREIGN KEY (`Asset_id`) REFERENCES `asset` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">x_Shot_Asset</span></code> represents a relational join table. With all relationships, SqlAlchemy provides various behind the scenes magic that lets us access each side of the relationship from corresponding attributes on the other side, while the joining of the two tables happens transparently to the user:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s1">&#39;shot1&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">asset</span> <span class="o">=</span> <span class="n">Asset</span><span class="p">(</span><span class="s1">&#39;ass1&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="n">asset</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span><span class="o">.</span><span class="n">assets</span>
+<span class="go">[Asset(code=&#39;ass1&#39;, id=None)]</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="sqlalchemy-without-qshot">
+<h2>SqlAlchemy without Qshot<a class="headerlink" href="#sqlalchemy-without-qshot" title="Permalink to this headline">¶</a></h2>
+<p>So far, we’ve left some of the heavy lifting to the model. Here’s a barebones version of the above examples using nothing but default SqlALchemy. Please see the SqlAlchemy documentation for further explanation of what all this means.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="kn">from</span> <span class="nn">sqlalchemy.ext.declarative</span> <span class="k">import</span> <span class="n">declarative_base</span>
+ <span class="kn">from</span> <span class="nn">sqlalchemy</span> <span class="k">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">Integer</span><span class="p">,</span> <span class="n">String</span><span class="p">,</span> <span class="n">ForeignKey</span>
+ <span class="kn">from</span> <span class="nn">sqlalchemy.orm</span> <span class="k">import</span> <span class="n">relationship</span><span class="p">,</span> <span class="n">backref</span>
+ <span class="kn">import</span> <span class="nn">sqlalchemy.orm</span> <span class="k">as</span> <span class="nn">orm</span>
+
+ <span class="c1"># Create an declarative base class, wich will then be inherited by all table classes.</span>
+ <span class="c1"># Qshot usually handles this behind the scenes:</span>
+ <span class="n">Base</span> <span class="o">=</span> <span class="n">declarative_base</span><span class="p">()</span>
+
+ <span class="c1"># Create the table classes</span>
+ <span class="k">class</span> <span class="nc">Project</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
+     <span class="n">__tablename__</span> <span class="o">=</span> <span class="s1">&#39;Project&#39;</span>
+     <span class="nb">id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+     <span class="n">code</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">64</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+     <span class="n">project_type</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+     <span class="n">status</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+     <span class="n">description</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">512</span><span class="p">))</span>
+     <span class="n">start_date</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Date</span><span class="p">)</span>
+     <span class="n">due_date</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Date</span><span class="p">)</span>
+
+ <span class="k">class</span> <span class="nc">Shot</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
+     <span class="n">__tablename__</span> <span class="o">=</span> <span class="s1">&#39;Shot&#39;</span>
+
+     <span class="nb">id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+     <span class="n">code</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">)</span>
+     <span class="n">cut_in</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">)</span>
+     <span class="n">cut_out</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">)</span>
+     <span class="n">project_id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="s1">&#39;Project.id&#39;</span><span class="p">))</span>
+     <span class="n">project</span> <span class="o">=</span> <span class="n">relationship</span><span class="p">(</span><span class="s2">&quot;Project&quot;</span><span class="p">,</span>
+                            <span class="n">backref</span><span class="o">=</span><span class="n">backref</span><span class="p">(</span><span class="s1">&#39;shots&#39;</span><span class="p">,</span> <span class="n">order_by</span><span class="o">=</span><span class="n">code</span><span class="p">))</span>
+
+<span class="c1"># This is where the angels get their wings. Again, Qshot usually does this automatically.</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s1">&#39;sqlite:///sqlalchemy_example.db&#39;</span><span class="p">)</span>
+<span class="n">Base</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">create_all</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span>
+
+<span class="c1"># create the session</span>
+<span class="n">sessionmaker</span> <span class="o">=</span> <span class="n">orm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="n">bind</span><span class="o">=</span><span class="n">engine</span><span class="p">)</span>
+<span class="n">session</span> <span class="o">=</span> <span class="n">sessionmaker</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>When the code above is run, SqlAlchemy will create a database table with columns corresponding to the <code class="docutils literal notranslate"><span class="pre">Column</span></code> attributes above, and a session that we can then use to interact with the database:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s1">&#39;shot1&#39;</span><span class="p">)</span>
+<span class="n">session</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">shot</span><span class="p">)</span>
+<span class="n">session</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="n">query</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">Shot</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;shot1&#39;</span><span class="p">)</span>
+<span class="n">shot</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">one</span><span class="p">()</span>
+</pre></div>
+</div>
 </div>
 <div class="section" id="introspection">
 <h2>Introspection<a class="headerlink" href="#introspection" title="Permalink to this headline">¶</a></h2>
@@ -230,15 +354,15 @@
 </div>
 <div class="section" id="why-is-sqlalchemy-so-slow">
 <h2>Why is SqlAlchemy so slow?<a class="headerlink" href="#why-is-sqlalchemy-so-slow" title="Permalink to this headline">¶</a></h2>
-<p>As explained above, Qshot performs a commit for every single query. This gurantees that you always have the latest data, but it can make things a lot slower. <em>A lot</em>. It has been designed that way to ensure that the latest data from the database is always shown in the Qshot gui.</p>
-<p>The auto-commit functionality will eventually be removed, so you should always issue <code class="docutils literal notranslate"><span class="pre">commit()</span></code> when you want to be 100% certain that you have the latest data if you’re writing a long-running script, such as a gui.</p>
+<p>This section is incomplete and not entirely correct!</p>
 <p>For example, normally this would be nice and fast:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
 <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
    <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
 </pre></div>
 </div>
-<p>Here, the Asset records are fetched as part of the shot query. When you access them in the loop, they’re already in memory, so SqlALchemy doesn’t need to fetch them.</p>
+<p>Here, the Asset records are fetched as part of the shot query. When you access
+them in the loop, they’re already in memory, so SqlALchemy doesn’t need to fetch them.</p>
 <p>But if you perform any other query after fetching the shots…</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
 <span class="n">sequences</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">)</span>
@@ -246,20 +370,17 @@
    <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
 </pre></div>
 </div>
-<p>When you do the sequence query, the session is committed. Once this is done, SqlALchemy will fire off new database querues for every single iteration of the loop when you access <code class="docutils literal notranslate"><span class="pre">shot.assets</span></code>.</p>
-<p>To avoid this, perform all subsequent queries with <code class="docutils literal notranslate"><span class="pre">precommit=False</span></code>.</p>
-<blockquote>
-<div><p>shots = Shot.find(Shot.projectname==’knutsen’, joinedload=[‘assets’])
-sequences = Sequence.find(Shot.projectname==’knutsen’, precommit=False)
-for s in shots:</p>
-<blockquote>
-<div>s.assets</div></blockquote>
-</div></blockquote>
-<p>But, like I said, automatic commit will be removed in the future.</p>
+<p>When you do the sequence query, the session is committed. Once this is done,
+SqlALchemy will fire off new database querues for every single iteration of
+the loop when you access <code class="docutils literal notranslate"><span class="pre">shot.assets</span></code>.</p>
 </div>
 <div class="section" id="threading">
 <h2>Threading<a class="headerlink" href="#threading" title="Permalink to this headline">¶</a></h2>
-<p>By default, Qshot uses the same session all the time - meaning it establishes a single database connection, and each record only exists as a single instance in memory. This means that you can expect Python to crash pretty much IMMEDIATELY if you try to use SqlALchemy classes in a thread. There are ways to avoid this, but let’s leave that for another day</p>
+<p>By default, Qshot uses the same session all the time - meaning it establishes
+a single database connection, and each record only exists as a single
+instance in memory. This means that you can expect Python to crash pretty
+much IMMEDIATELY if you try to use SqlALchemy classes in a thread. There are
+ways to avoid this, but let’s leave that for another day</p>
 </div>
 </div>
 
@@ -307,7 +428,7 @@ for s in shots:</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31',
+            VERSION:'3.0-beta31c',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.core &mdash; Qshot 3.0-beta31 documentation</title>
+  <title>qshot.core &mdash; Qshot 3.0-beta31c documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
         <link rel="up" title="Qshot Modules" href="../toc_modules.html"/>
         <link rel="next" title="qshot.sql" href="../individual_modules/packages/qshot.sql.html"/>
         <link rel="prev" title="API Util" href="api-util.html"/> 
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31
+                3.0-beta31c
               </div>
             
           
@@ -528,12 +528,7 @@ and the exception text. Then re-raise the actual exception.</p>
 
 <dl class="function">
 <dt id="qshot.core.application.connect_app2018">
-<code class="descclassname">qshot.core.application.</code><code class="descname">connect_app2018</code><span class="sig-paren">(</span><em>widget</em>, <em>app=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.connect_app2018" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.core.application.connect_to_app">
-<code class="descclassname">qshot.core.application.</code><code class="descname">connect_to_app</code><span class="sig-paren">(</span><em>name</em>, <em>widget</em>, <em>app</em>, <em>mega=None</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.connect_to_app" title="Permalink to this definition">¶</a></dt>
+<code class="descclassname">qshot.core.application.</code><code class="descname">connect_app2018</code><span class="sig-paren">(</span><em>widget</em>, <em>app=None</em>, <em>name=''</em>, <em>signals=None</em>, <em>get_from_parent=True</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.core.application.connect_app2018" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -637,18 +632,12 @@ having them fail because no gui exists.</p>
 <dl class="exception">
 <dt id="qshot.core.exceptions.DebugError">
 <em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">DebugError</code><a class="headerlink" href="#qshot.core.exceptions.DebugError" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.FUCK_THIS_SHIT" title="qshot.core.exceptions.FUCK_THIS_SHIT"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.FUCK_THIS_SHIT</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
 </dd></dl>
 
 <dl class="exception">
 <dt id="qshot.core.exceptions.DeprecationError">
 <em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">DeprecationError</code><a class="headerlink" href="#qshot.core.exceptions.DeprecationError" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.FUCK_THIS_SHIT" title="qshot.core.exceptions.FUCK_THIS_SHIT"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.FUCK_THIS_SHIT</span></code></a></p>
-</dd></dl>
-
-<dl class="exception">
-<dt id="qshot.core.exceptions.FUCK_THIS_SHIT">
-<em class="property">exception </em><code class="descclassname">qshot.core.exceptions.</code><code class="descname">FUCK_THIS_SHIT</code><a class="headerlink" href="#qshot.core.exceptions.FUCK_THIS_SHIT" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.core.exceptions.QshotError" title="qshot.core.exceptions.QshotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">qshot.core.exceptions.QshotError</span></code></a></p>
 </dd></dl>
 
@@ -1264,7 +1253,7 @@ Same code exists on App, AppCommands, CommandManager</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31',
+            VERSION:'3.0-beta31c',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

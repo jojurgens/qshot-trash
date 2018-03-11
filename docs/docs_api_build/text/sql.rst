@@ -126,24 +126,60 @@ When this is run for the first time, SqlAlchemy creates a table in the database 
 Sessions
 ----------------------------------
 
-A session represents a connection between the Python SqlAlchemy model and the actual database. An instance of the above ``Project`` class doesn't do anything on its own. It is only when it is bound to a session and the session is committed, that any data is actually written to the database.
+A session represents a connection between the Python SqlAlchemy model and the
+actual database, and owns all the objects that have been loaded or created.
 
-Sessions are a fairly complex subject, but most of the time, you can leave Qshot to handle it. Qshot automatically creates one the moment you import ``qshot.sql.model``. The one thing to kep in mind is that you MUST bind the instance you've created to the session before you commit it. ::
+Sessions are a fairly complex subject, but most of the time, you can leave
+Qshot to handle the details. Qshot automatically creates one the moment you import
+``qshot.sql.model``. Please read
+http://docs.sqlalchemy.org/en/latest/orm/session_basics.html to learn more
+about sessions.
 
-  from qshot.sql.model_sqlite import *
+SqlAlchemy objects are persistent, which means that when you fetch a shot
+from the database, the `Shot` object representing that shot will *always*
+remain the same as long as your script is running, and you're using the same
+session. This means that if you fetch a record in several places, and then
+update and commit it in one place, all other references to the shot are
+updated immediately - since they're all pointing to the same Python object.
+::
 
-  project = Project(code='MyHappyProject')
-  shot = Shot(code='shot1', project=project)
-  project.add_to_session()
-  shot.add_to_session()
-  project.commit()
+   >>> bunny = Project.find_one(Project.code=='big_buck_bunny')
+   >>> shot_a = bunny.shots[0]
+   >>> shot_a
+   Shot(code='08_a-team_001', id=1757)
+   >>>
+   >>> shot_b = Shot.find_one(Shot.id==shot_a.id)
+   >>> shot_b
+   Shot(code='08_a-team_001', id=1757)
+   >>>
+   >>> shot_a is shot_b
+   True
+   >>> shot_a.description = 'Opening Shot'
+   >>> shot_b.description
+   'Opening Shot'
 
-The database records are created the moment you call ``commit``. Note that this acts upon *all* members of the model, not just the specific instance you call it on. So in this case, both the project and the shot will be committed.
-
+Even though we used different strategies above for getting hold of the shot,
+the actual Python object that is returned is the same in each case.
 
 .. NOTE::
-   The way that sessions curently work in Qshot has several limitations. The session system is being redesigned, but that is going to take quite a while. The most important ting to know is that by default, every single database interaction will fire a commit call. So if you create a new record and add it to the session, it will usually be  committed automatically if you - for example - search for another record that you want to link to the record you just created.
+   `qshot.api.Entity` instances - which act similarly to SlqAlchemy records,
+   are *not* persistent - each time you fetch something from the database, you
+   get a *new* instance that does not share any data with other instances of
+   the same shot. That's simply too much work to implement at this point, sorry
 
+The drawback with session persistence is that once a record has been fetched
+from the database, it won't be updated with changes made in the database by
+other users. This can be a problem in a long running session - if, for
+example, you fetch a few shots when loading a scene in Maya, and use them in
+a gui much later, the original database records for those shots may have been
+changed by another user.
+
+To ensure that the data is in sync with the database, call ``commit()``
+explicitly on any object in the session. Once that is done, all changes made
+to any object will be written to the database, and the objects in your
+session will be updated with the latest data from the database. `commit()`
+acts upon *all* members of the model, not just the specific object you call
+it on.
 
 
 Using the model
@@ -151,9 +187,6 @@ Using the model
 
 Creating Records
 -------------------
-
-Step by step
-................................................................................
 
 In order to create a new database record, you need to do the following:
 
@@ -164,38 +197,27 @@ In order to create a new database record, you need to do the following:
 
 Here's how to do it: ::
 
-   from qshot.sql.model_sqlite import Project
-   prj = Project(code='test_project',
-                 description='Our nice movie'
-                 status='In Progress')
-   prj.add_to_session()
-   prj.commit()
+  >>> from qshot.sql.model_sqlite import *
+  >>> project = Project(code='MyHappyProject')
+  >>> project
+  Project(name='MyHappyProject', code='MyHappyProject', id=None)
+  >>> project.add_to_session()
+  >>> project.commit()
+  >>> project
+  Project(name='MyHappyProject', code='MyHappyProject', id=1)
 
-is equivalent to executing this SQL statement: ::
+This is equivalent to executing this SQL statement: ::
 
-  INSERT INTO `qshot3`.`project` (`code`, `status`, `description`)
-  VALUES ('test_project', 'done', 'Our nice movie');
+.. code-block:: sql
+
+   INSERT INTO `qshot3`.`project` (`code`, `status`, `description`)
+    VALUES ('test_project', 'done', 'Our nice movie');
 
 You can set additional properties after creating the instance. ::
 
-   prj = Project(code='test_project')
-   prj.description='Our nice movie'
-   prj.status='In Progress'
-
-When the session is committed, the record we just created is written to the database. At that point, it is automatically assigned a primary key: ::
-
-  >>> from qshot.sql.model_sqlite import Project
-  >>> prj = Project('happy_test')
-  >>> prj
-  Project(name='None', code='happy_test', id=None)
-  >>> prj.name = 'Happy Test'
-  >>> prj
-  Project(name='Happy Test', code='happy_test', id=None)
-  >>> prj.add_to_session()
-  >>> prj.commit()
-  >>> prj
-  Project(name='Happy Test', code='happy_test', id=962)
-
+   project.description='Our nice movie'
+   project.status='In Progress'
+   project.commit()x
 
 Relationships
 -------------------
@@ -223,26 +245,37 @@ Task.users         many    User.tasks         many
 
 Here are a few examples of how to create relationships between records with SqlAlchemy: ::
 
-  myproject = Project('test_project')
+    >>> from qshot.sql.model_sqlite import *
+    >>> myproject = Project('test_project')
+    >>> shot1 = Shot('shot1', project=myproject)
+    >>>
+    >>> shot2 = Shot('shot2')
+    >>> shot2.project = myproject
+    >>>
+    >>> shot3 = Shot('shot3')
+    >>> myproject.shots.append(shot3)
+    >>>
+    >>> myproject.add_to_session()
+    >>> myproject.commit()
+    >>>
+    >>> myproject
+    Project(name='test_project', code='test_project', id=1)
+    >>> myproject.shots
+    [Shot(code='shot1', id=1), Shot(code='shot2', id=2), Shot(code='shot3', id=3)]
+    >>> shot1
+    Shot(code='shot1', id=1)
+    >>> shot1.project
+    Project(name='test_project', code='test_project', id=1)
 
-  shot1 = Shot('shot1', project=myproject)
-
-  shot2 = Shot('shot2')
-  shot2.project = myproject
-
-  shot3 = Shot('shot3')
-  myproject.shots.append(shot3)
-
-  myproject.add_to_session()
-  myproject.commit()
-
-* **shot1**: We pass the project instance to the shot's constructor (the ``__init__`` method), which is all Qshot needs to set up the relationship.
+* **shot1**: We pass the project instance to ``Shot()``, which is all Qshot needs to set up the relationship.
 * **shot2**: We set the ``project`` property on ``shot2`` to the ``Project`` instance.
 * **shot3**: Here we append the shot to ``project``'s list of shots.
 
-These different ways all have the same result - each shot is linked to ``myproject``.
+These different ways all have the same result - each shot is linked to `myproject`.
 
-PS: Note that in this case we only add ``myproject`` to the session. All the shots are added to the session automatically, since they're all connected to ``myproject``.
+PS: In this case we only add *myproject* to the session. All the shots are
+added to the session automatically, since they're all connected to
+*myproject*.
 
 
 Complete example
@@ -250,223 +283,53 @@ Complete example
 
 More of the same, using what we've learned so far ::
 
-   >>> from qshot.sql.model import Project, Shot, Asset
+   >>> from qshot.sql.model_sqlite import *
    >>> prj = Project('test', name='Test')
    >>> prj
    Project(name='Test', code='test', id=None)
    ...
-   # Add project to session and commit
-   >>> prj.add_to_session()
-   >>> prj.commit()
-   >>> prj
-   Project(name='Test', code='test', id=962)
-   ...
-   # Create a few shots
+   >>> # Create a few shots
    >>> shots = [Shot('s1'), Shot('s2')]
    >>> shots
    [Shot(code='s1', id=None), Shot(code='s2', id=None)]
    ...
    >>> # Add some assets
    >>> assets = [Asset('a1'), Asset('a2'), Asset('a3')]
+   >>> assets
+   [Asset(code='a1', id=None), Asset(code='a2', id=None), Asset(code='a3', id=None)]
    ...
-   >>> # Link the shots and assets to the project, and then link the first
-   >>> # two assets to the first shot
+   >>> # Link the shots and assets to the project
    >>> prj.shots = shots
    >>> prj.assets = assets
-   >>> shots[0].assets = [assets[0], assets[1]]
-   ...
    >>> prj.shots
    [Shot(code='s1', id=None), Shot(code='s2', id=None)]
    ...
-   >>> prj.shots[0].assets
-   [Asset(code='a1', id=None), Asset(code='a2', id=None)]
+   >>> # Add the project to session and commit
+   >>> prj.add_to_session()
+   >>> prj.commit()
    ...
-   >>> assets[0].shots
-   [Shot(code='s1', id=23999)]
-   >>> assets[1].shots
-   [Shot(code='s1', id=23999)]
-   >>> assets[2].shots
-   []
+   >>> # Note that the project has now been assigned a primary key:
+   >>> prj
+   Project(name='Test', code='test', id=1)
    ...
-   # Since all assets and shots are connected to a project that already has been
-   # committed, we don't need to add them to the session.
-   Shot.commit()
+   >>> # Since all assets and shots are connected to the project we just committed,
+   ... # they have been added to the database automatically
    >>> shots
    [Shot(code='s1', id=1), Shot(code='s2', id=2)]
    >>> assets
    [Asset(code='a1', id=1), Asset(code='a2', id=2), Asset(code='a3', id=3)]
-
-
-
-
-
-SqlAlchemy
-==================
-
-This section repeats some of the subjects described above, but in greater detail and with more SqlALchem spcific information.
-
-
-
-Creating Data
--------------------
-
-Creating Tables
-......................................
-::
-
-    from sqlalchemy import Column, Integer, String, Date
-    from qshot.sql.base EntityBase
-
-    class Project(EntityBase):
-        __tablename__ = 'Project'
-        project_type = Column(String(16))
-        start_date = Column(Date)
-
-Each Qshot table class inherits from ``EntityBase``. This adds certain default columns to each table - including *code*, *id* (the primary key) and a few columns that track when each record was created or updated and by who.
-
-When the model is executed the first time, all the database tables are created in the database. The above example is more or less similar to the following sql statement:
-::
-
-   CREATE TABLE `project` (
-     `id` int(11) NOT NULL AUTO_INCREMENT,
-     `code` varchar(256) DEFAULT NULL,
-     `created_at` datetime DEFAULT NULL,
-     `updated_at` datetime DEFAULT NULL,
-     `updated_by_id` int(11) DEFAULT NULL,
-     `created_by_id` int(11) DEFAULT NULL,
-     `retired` tinyint(1) NOT NULL,
-     `project_type ` varchar(16) DEFAULT NULL
-     PRIMARY KEY (`id`),
-     KEY `Project.updated_by_id` (`updated_by_id`),
-     KEY `Project.created_by_id` (`created_by_id`),
-     CONSTRAINT `Project?created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
-     CONSTRAINT `Project?updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`)
-   ) ENGINE=InnoDB AUTO_INCREMENT=896 DEFAULT CHARSET=latin1;
-
-
-Relationships
-..................
-
-Instead of setting up the link between Shot and Project explicitely, we simply let Shot inherit from ``ProjectLink_mixin``, which takes care of creating the Project.shots and Shot.project columns and setting up the relation between them:
-::
-
-    from qshot.sql.base ProjectLink_mixin
-
-    class Shot(EntityBase, ProjectLink_mixin):
-        __tablename__ = 'Shot'
-
-Again, this table will get several standard columns added automatically. Also, because it inherits from ``ProjectLink_mixin``, a One to Many relationship between the ``Project`` and ``Shot`` tables is set up automatically: ::
-
-   CREATE TABLE `shot` (
-     `id` int(11) NOT NULL AUTO_INCREMENT,
-     `code` varchar(256) DEFAULT NULL,
-     `projectname` varchar(64) DEFAULT NULL,
-     `project_id` int(11) DEFAULT NULL,
-     ...
-     KEY `fk_Shot_project_id` (`project_id`),
-     ...
-   )
-
-Finally, we'll create an Asset class. This too has a *one to many* relationship to Project, as well as a *many to many* relationship to Shot (each asset may be linked to several shots, and each shot to several assets): The many to many relationship is set up using the ``setup_many_to_many`` helper function.
-
- ::
-
-    from qshot.sql.helpers import setup_many_to_many
-    class Asset(Base, ProjectLink_mixin):
-        __tablename__ = 'Shot'
-        cut_in = Column(Integer)
-        cut_out = Column(Integer)
-
-   x_Shot_Asset = setup_many_to_many(Shot, Asset, lazy='select')
-
-Which is equivalent to...
-::
-
-   CREATE TABLE `asset` (
-      `id` int(11) NOT NULL AUTO_INCREMENT,
-     `code` varchar(256) DEFAULT NULL,
    ...
-
-   CREATE TABLE `x_shot_asset` (
-     `Shot_id` int(11) DEFAULT NULL,
-     `Asset_id` int(11) DEFAULT NULL,
-     KEY `Shot_id` (`Shot_id`),
-     KEY `Asset_id` (`Asset_id`),
-     CONSTRAINT `x_shot_asset_ibfk_1` FOREIGN KEY (`Shot_id`) REFERENCES `shot` (`id`),
-     CONSTRAINT `x_shot_asset_ibfk_2` FOREIGN KEY (`Asset_id`) REFERENCES `asset` (`id`)
-   ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
-
-
-``x_Shot_Asset`` represents a relational join table. With all relationships, SqlAlchemy provides various behind the scenes magic that lets us access each side of the relationship from corresponding attributes on the other side, while the joining of the two tables happens transparently to the user: ::
-
-   >>> shot = Shot('shot1')
-   >>> asset = Asset('ass1')
-   >>> shot.assets = [asset]
-   >>> shot.assets
-   [Asset(code='ass1', id=None)]
-
-
-Session state
--------------------
-
-When you fetch a shot from the database, the class instance for that shot will *always* remain the same as long as your script is running. This means that if you fetch a record in several places, and then update and commit it in one place, all other references to the shot are updated imediately - since they're all pointing to the same Python object.
-
-The drawback with this is that once a record has been fetched from the database, it usually won't be updated with changes made in the database other users.
-
-The solution is to call ``commit()`` explicitely on the session. Once that is done, all record objects will update themself. By default, this is done automatically by Qshot, so you don; have to think about it
-
-
-SqlAlchemy without Qshot
-========================================
-
-So far, we've left some of the heavy lifting to the model. Here's a barebones version of the above examples using nothing but default SqlALchemy. Please see the SqlAlchemy documentation for further explanation of what all this means.
-
-::
-
-    from sqlalchemy.ext.declarative import declarative_base
-    from sqlalchemy import Column, Integer, String, ForeignKey
-    from sqlalchemy.orm import relationship, backref
-    import sqlalchemy.orm as orm
-
-    # Create an declarative base class, wich will then be inherited by all table classes.
-    # Qshot usually handles this behind the scenes:
-    Base = declarative_base()
-
-    # Create the table classes
-    class Project(Base):
-        __tablename__ = 'Project'
-        id = Column(Integer, primary_key=True)
-        code = Column(String(64), nullable=False)
-        project_type = Column(String(16))
-        status = Column(String(16))
-        description = Column(String(512))
-        start_date = Column(Date)
-        due_date = Column(Date)
-
-    class Shot(Base):
-        __tablename__ = 'Shot'
-
-        id = Column(Integer, primary_key=True)
-        code = Column(String)
-        cut_in = Column(Integer)
-        cut_out = Column(Integer)
-        project_id = Column(Integer, ForeignKey('Project.id'))
-        project = relationship("Project",
-                               backref=backref('shots', order_by=code))
-
-   # This is where the angels get their wings. Again, Qshot usually does this automatically.
-   engine = create_engine('sqlite:///sqlalchemy_example.db')
-   Base.metadata.create_all(engine)
-
-   # create the session
-   sessionmaker = orm.sessionmaker(bind=engine)
-   session = sessionmaker()
-
-When the code above is run, SqlAlchemy will create a database table with columns corresponding to the ``Column`` attributes above, and a session that we can then use to interact with the database: ::
-
-  shot = Shot('shot1')
-  session.add(shot)
-  session.commit()
-
-  query = session.query(Shot).filter(Shot.code=='shot1')
-  shot = query.one()
+   >>> # Finally, link the first two assets to the first shot
+   >>> shots[0].assets = [assets[0], assets[1]]
+   ...
+   >>> prj.shots[0].assets
+   [Asset(code='a1', id=1), Asset(code='a2', id=2)]
+   ...
+   >>> assets[0].shots
+   [Shot(code='s1', id=1)]
+   ...
+   >>> assets[1].shots
+   [Shot(code='s1', id=1)]
+   ...
+   >>> assets[2].shots
+   []

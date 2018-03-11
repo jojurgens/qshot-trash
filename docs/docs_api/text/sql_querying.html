@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>SqlAlchemy Querying &mdash; Qshot 3.0-beta31 documentation</title>
+  <title>SqlAlchemy Querying &mdash; Qshot 3.0-beta31c documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
         <link rel="up" title="Database &amp; Api" href="../toc_sql.html"/>
         <link rel="next" title="Advanced SqlAlchemy" href="sql_advanced.html"/>
         <link rel="prev" title="SqlAlchemy" href="sql.html"/> 
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31
+                3.0-beta31c
               </div>
             
           
@@ -95,10 +95,10 @@
 <li class="toctree-l1 current"><a class="reference internal" href="../toc_sql.html">Database &amp; Api</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="sql.html">SqlAlchemy</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">SqlAlchemy Querying</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#and-or">And/or</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#common-filter-operators">Common Filter Operators</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#relational-queries">Relational queries</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#session-query-methods">Session query methods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#common-filter-operators">Common Filter Operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#and-or-not">And/or/not</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#relational-queries">Relational queries</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#lazy-loading">Lazy loading</a></li>
 </ul>
 </li>
@@ -183,157 +183,51 @@
 <h1>SqlAlchemy Querying<a class="headerlink" href="#sqlalchemy-querying" title="Permalink to this headline">¶</a></h1>
 <div class="contents local topic" id="contents">
 <ul class="simple">
-<li><a class="reference internal" href="#and-or" id="id1">And/or</a></li>
+<li><a class="reference internal" href="#session-query-methods" id="id1">Session query methods</a></li>
 <li><a class="reference internal" href="#common-filter-operators" id="id2">Common Filter Operators</a></li>
-<li><a class="reference internal" href="#relational-queries" id="id3">Relational queries</a></li>
-<li><a class="reference internal" href="#session-query-methods" id="id4">Session query methods</a></li>
+<li><a class="reference internal" href="#and-or-not" id="id3">And/or/not</a></li>
+<li><a class="reference internal" href="#relational-queries" id="id4">Relational queries</a></li>
 <li><a class="reference internal" href="#lazy-loading" id="id5">Lazy loading</a></li>
 </ul>
 </div>
 <p>Here are a few quick examples to give a basic idea of how querying works:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">knutsen</span> <span class="o">=</span> <span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">knutsen</span>
-<span class="go">Project(name=&#39;Knutsen &amp; Ludvigsen&#39;, code=&#39;knutsen&#39;, id=408)</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">seqs</span> <span class="o">=</span> <span class="n">knutsen</span><span class="o">.</span><span class="n">sequences</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># or</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">seqs</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">knutsen</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
+<span class="go">Project(name=&#39;Big Buck Bunny&#39;, code=&#39;big_buck_bunny&#39;, id=98)</span>
 </pre></div>
 </div>
-<p>Did you notice that we use ‘==’ instead of ‘=’? This is because writing <code class="docutils literal notranslate"><span class="pre">Sequence.project==knutsen</span></code> is NOT the same as passing a keyword argument - as in <code class="docutils literal notranslate"><span class="pre">project=knutsen</span></code>. It creates a single <code class="docutils literal notranslate"><span class="pre">BinaryExpression</span></code> which is passed as a positional argument. Gettit?</p>
-<p>You can use standard keyword arguments with the <code class="docutils literal notranslate"><span class="pre">find_by</span></code> method. The following will give the same results - all shots with a frame length of 100:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">==</span><span class="mi">100</span><span class="p">)</span>
-<span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">cut_duration</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>However, using <code class="docutils literal notranslate"><span class="pre">find</span></code> allows you to do a lot of advanced operations that are impossible to write with standard keyword arguments:</p>
+<p>Note the use of ‘==’ instead of ‘=’. The arguments are <em>not</em> keyword arguments, They are turned into Sql expression when the query is executed, so that <code class="docutils literal notranslate"><span class="pre">Project.code.like_('rabb%','squirrel'])</span></code> for example, becomes <code class="docutils literal notranslate"><span class="pre">`Project`.code</span> <span class="pre">LIKE</span> <span class="pre">'%buck%'</span></code> in Sql.</p>
+<p>Using <code class="docutils literal notranslate"><span class="pre">find</span></code>, we can do a lot of advanced operations that can’t be written with standard keyword arguments:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">)</span> <span class="c1"># Shots that are *less than* 100 frames</span>
 <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">)</span> <span class="c1"># More than 100 frames</span>
-<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">!=</span> <span class="mi">100</span><span class="p">)</span><span class="c1"># More than 100 frames</span>
-<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span><span class="c1"># Shots that are 100, 200 or 300 frames</span>
-<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">notin_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span><span class="c1"># Shots that are NOT 100, 200 or 300 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">!=</span> <span class="mi">100</span><span class="p">)</span><span class="c1"># Shots that have any length except 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span>   <span class="c1"># Shots that are 100, 200 or 300 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">notin_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span> <span class="c1"># Shots that are NOT 100, 200 or 300 frames</span>
 </pre></div>
 </div>
-<div class="section" id="and-or">
-<h2><a class="toc-backref" href="#id1">And/or</a><a class="headerlink" href="#and-or" title="Permalink to this headline">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="k">import</span> <span class="n">Task</span><span class="p">,</span> <span class="n">and_</span><span class="p">,</span> <span class="n">or_</span>
-<span class="n">Task</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span>
-          <span class="n">and_</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;render&#39;</span><span class="p">,</span>
-                    <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">notin_</span><span class="p">([</span><span class="s1">&#39;fin&#39;</span><span class="p">,</span><span class="s1">&#39;omt&#39;</span><span class="p">])),</span>
-               <span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;comp&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">&#39;ip&#39;</span><span class="p">)))</span>
+<p>You can use standard keyword arguments with the <code class="docutils literal notranslate"><span class="pre">find_by</span></code> method. The following will give the same results:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Asset</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Asset</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;rabbit&#39;</span><span class="p">,</span> <span class="n">Asset</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">project</span><span class="p">)</span>
+<span class="n">Asset</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s1">&#39;rabbit&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
 </pre></div>
 </div>
-</div>
-<div class="section" id="common-filter-operators">
-<h2><a class="toc-backref" href="#id2">Common Filter Operators</a><a class="headerlink" href="#common-filter-operators" title="Permalink to this headline">¶</a></h2>
-<p>Here’s a rundown of some of the most common operators used by the find and filter methods</p>
-<p><strong>equals</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span>
-<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;ed&#39;</span><span class="p">)</span>
+<p>In Sql, both are turned into a query like this:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">SELECT</span> <span class="o">*</span> <span class="n">FROM</span> <span class="n">Asset</span>
+<span class="n">WHERE</span> <span class="n">Asset</span><span class="o">.</span><span class="n">retired</span><span class="o">=</span><span class="n">FALSE</span>
+    <span class="n">AND</span> <span class="n">Asset</span><span class="o">.</span><span class="n">code</span> <span class="o">=</span> <span class="s1">&#39;rabbit&#39;</span>
+    <span class="n">AND</span> <span class="n">Asset</span><span class="o">.</span><span class="n">project_id</span> <span class="o">=</span> <span class="mi">98</span>
 </pre></div>
-</div>
-<p><strong>not equals</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="s1">&#39;Ed&#39;</span><span class="p">])</span>
-<span class="n">find_user</span><span class="p">(</span><span class="s1">&#39;name!=Ed&#39;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p><strong>LIKE</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%e</span><span class="s1">d%&#39;</span><span class="p">))</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;like&#39;</span><span class="p">,</span> <span class="s1">&#39;*ed*&#39;</span><span class="p">])</span>
-</pre></div>
-</div>
-<p><strong>IN</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]))</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;in&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]])</span>
-
-<span class="c1"># works with query objects too:</span>
-<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span>
-        <span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%e</span><span class="s1">d%&#39;</span><span class="p">))</span>
-<span class="p">))</span>
-</pre></div>
-</div>
-<p><strong>NOT IN</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="o">~</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]))</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;not in&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]])</span>
-</pre></div>
-</div>
-<p><strong>IS NULL</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="kc">None</span><span class="p">)</span>
-<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;None&#39;</span><span class="p">)</span> <span class="c1"># or &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
-</pre></div>
-</div>
-<p><strong>IS NOT NULL</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">)</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>  <span class="c1"># or &#39;None&#39;, &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
-</pre></div>
-</div>
-<p><strong>IS NULL or =”“</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">or_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="kc">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s1">&#39;&#39;</span><span class="p">))</span>
-<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;None&#39;</span><span class="p">)</span> <span class="c1"># or &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
-</pre></div>
-</div>
-<p><strong>IS NOT NULL and !=”“</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;&#39;</span><span class="p">)</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>  <span class="c1"># or &#39;None&#39;, &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
-</pre></div>
-</div>
-<p><strong>AND</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">and_</span>
-<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">))</span>
-<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">fullname</span><span class="o">=</span><span class="s1">&#39;ed jones&#39;</span><span class="p">)</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;ed&#39;</span><span class="p">],</span> <span class="p">[</span><span class="s1">&#39;fullname&#39;</span><span class="p">,</span> <span class="s1">&#39;is not&#39;</span><span class="p">,</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">])</span>
-
-<span class="c1"># or send multiple expressions to .filter()</span>
-<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">)</span>
-
-<span class="c1"># or chain multiple filter()/filter_by() calls</span>
-<span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s1">&#39;Ed Jones&#39;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p><strong>OR</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="k">import</span> <span class="n">or_</span>
-<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">or_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;wendy&#39;</span><span class="p">))</span>
-<span class="n">find_user</span><span class="p">([</span><span class="s1">&#39;or&#39;</span><span class="p">,</span> <span class="p">[[</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;ed&#39;</span><span class="p">],</span> <span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;is&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">]])</span>
-<span class="n">fuck_user</span><span class="p">([</span><span class="s1">&#39;or&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;name=ed&#39;</span><span class="p">,</span> <span class="s1">&#39;name=wendy&#39;</span><span class="p">])</span>
-<span class="n">fuck_user</span><span class="p">([</span><span class="s1">&#39;or&#39;</span><span class="p">,</span> <span class="s1">&#39;name=ed, name=wendy&#39;</span><span class="p">])</span>
-<span class="c1"># later, gater</span>
-</pre></div>
-</div>
-<p><strong>match</strong></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s1">&#39;bunny&#39;</span><span class="p">))</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="relational-queries">
-<h2><a class="toc-backref" href="#id3">Relational queries</a><a class="headerlink" href="#relational-queries" title="Permalink to this headline">¶</a></h2>
-<p>These are painful. Gonna write more later.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span># model:
- Shot.query(Shot).filter(Shot.projectname==&#39;knutsen&#39;,
-                         Task.shot_id==Shot.id,
-                         Task.step==&#39;comp&#39;,
-                         Task.status==&#39;ip&#39;)
-
-# sql
-SELECT `Shot`.id, `Shot`.code, ...
- FROM `Shot`, `Task`
- WHERE `Shot`.retired = 0
-     AND `Shot`.projectname = &#39;knutsen&#39;
-     AND `Task`.shot_id = `Shot`.id
-     AND `Task`.step = &#39;comp&#39;
-     AND `Task`.status = &#39;ip&#39;
-</pre></div>
-</div>
 </div>
 <div class="section" id="session-query-methods">
-<h2><a class="toc-backref" href="#id4">Session query methods</a><a class="headerlink" href="#session-query-methods" title="Permalink to this headline">¶</a></h2>
-<p>The Qshot SqlAlchemy session provides a couple of helper classes to make writing queries easier:</p>
-<p>By default, the way to do a query in SqlAlchemy is to create a query object and then apply filters to it. The database isnt hit until you call <code class="docutils literal notranslate"><span class="pre">all()</span></code> or <code class="docutils literal notranslate"><span class="pre">one()</span></code> on the query object:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">query</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span>
-                                                       <span class="n">Shot</span><span class="o">.</span><span class="n">seqname</span><span class="o">==</span><span class="s1">&#39;q001.0&#39;</span><span class="p">)</span>
-<span class="n">query</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+<h2><a class="toc-backref" href="#id1">Session query methods</a><a class="headerlink" href="#session-query-methods" title="Permalink to this headline">¶</a></h2>
+<p>The Qshot’s SqlAlchemy session has a couple of helper classes to make writing queries easier:</p>
+<p>By default, the way to do a query in SqlAlchemy is to create a query object and
+then apply filters to it. The database isn’t hit until you call <code class="docutils literal notranslate"><span class="pre">all()</span></code>, <cite>first()</cite>,
+<code class="docutils literal notranslate"><span class="pre">one()</span></code> or similar on it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">query</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
+                <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span>
+                    <span class="n">Shot</span><span class="o">.</span><span class="n">seqname</span><span class="o">==</span><span class="s1">&#39;q001.0&#39;</span><span class="p">)</span>
 <span class="n">shots</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -343,25 +237,26 @@ SELECT `Shot`.id, `Shot`.code, ...
                   <span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>If you need more control over how the query is constructed, you should use <code class="docutils literal notranslate"><span class="pre">query()</span></code>, while most of the time, <code class="docutils literal notranslate"><span class="pre">find()</span></code> should be enough.</p>
+<p>If you need more control over how the query is constructed, you should use <code class="docutils literal notranslate"><span class="pre">query()</span></code>.
+For example, you can add more filters to the query object, rather than writing everything as one call to <cite>find()</cite>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">query</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Most of the time, though, <code class="docutils literal notranslate"><span class="pre">find()</span></code> should be enough for straightforward search queries.</p>
 <p><code class="docutils literal notranslate"><span class="pre">find()</span></code> and <code class="docutils literal notranslate"><span class="pre">query()</span></code> take a couple of arguments:</p>
 <ul class="simple">
 <li><strong>joined_load</strong> - Fetch related records. Described below.</li>
 <li><strong>order_by</strong> - Adds an <code class="docutils literal notranslate"><span class="pre">order_by</span></code> clause to the query.</li>
 <li><strong>retired</strong> - Include retired records in the result set</li>
 </ul>
-<dl class="docutils">
-<dt><strong>find_one()</strong></dt>
-<dd>Same as <code class="docutils literal notranslate"><span class="pre">find</span></code>, but raises an exception if the result isn’t exactly one record.</dd>
-<dt><strong>find_by()</strong></dt>
-<dd><p class="first">Similar to <code class="docutils literal notranslate"><span class="pre">find()</span></code>, but takes keyword arguments instead of positional arguments:</p>
-<div class="last highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s1">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">seqname</span><span class="o">==</span><span class="s1">&#39;q001.0&#39;</span><span class="p">)</span>
+<p><strong>find_one()</strong> - Same as <code class="docutils literal notranslate"><span class="pre">find</span></code>, but raises an exception if the result isn’t exactly one record.
+<strong>find_by()</strong> - Similar to <code class="docutils literal notranslate"><span class="pre">find()</span></code>, but takes keyword arguments instead of positional arguments:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">**</span><span class="n">find_columns</span><span class="p">()</span><span class="o">**</span>
 </pre></div>
 </div>
-</dd>
-<dt><strong>find_columns()</strong></dt>
-<dd><p class="first">Specify which database columns to return. Result is a dict, rather than a comlete record instance:</p>
-<div class="last highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
+<blockquote>
+<div><p>Specify which database columns to return. The result is a dict, rather than a complete record instance:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
 <span class="gp">&gt;&gt;&gt; </span>               <span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
 <span class="go">&gt;&gt;&gt;</span>
@@ -369,13 +264,235 @@ SELECT `Shot`.id, `Shot`.code, ...
 <span class="go">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">([</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">title</span><span class="p">],</span>
 <span class="gp">&gt;&gt;&gt; </span>               <span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">,</span>
-<span class="go">                    Q.code.like(&#39;%08%&#39;)])</span>
+<span class="go">    Q.code.like(&#39;%08%&#39;)])</span>
 <span class="go">&gt;&gt;&gt;</span>
 <span class="go">[{&#39;code&#39;: u&#39;08_a-team&#39;, &#39;title&#39;: None}]</span>
 </pre></div>
 </div>
-</dd>
-</dl>
+</div></blockquote>
+</div>
+<div class="section" id="common-filter-operators">
+<h2><a class="toc-backref" href="#id2">Common Filter Operators</a><a class="headerlink" href="#common-filter-operators" title="Permalink to this headline">¶</a></h2>
+<p>Here’s a rundown of some of the most common operators used by the find and filter methods</p>
+<p><strong>equals</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>not equals</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;ed&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>LIKE</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%e</span><span class="s1">d%&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>IN</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]))</span>
+
+<span class="c1"># works with query objects too:</span>
+<span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span>
+    <span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%e</span><span class="s1">d%&#39;</span><span class="p">))</span>
+<span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>NOT IN</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="o">~</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">&#39;ed&#39;</span><span class="p">,</span> <span class="s1">&#39;wendy&#39;</span><span class="p">,</span> <span class="s1">&#39;jack&#39;</span><span class="p">]))</span>
+</pre></div>
+</div>
+<p><strong>IS NULL</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>IS NOT NULL</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>IS NULL or =”“</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">or_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="kc">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s1">&#39;&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>IS NOT NULL and !=”“</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>match</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s1">&#39;bunny&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="and-or-not">
+<h2><a class="toc-backref" href="#id3">And/or/not</a><a class="headerlink" href="#and-or-not" title="Permalink to this headline">¶</a></h2>
+<p>You can nest filters using conjunctions - <code class="docutils literal notranslate"><span class="pre">and_</span></code>, <code class="docutils literal notranslate"><span class="pre">or_</span></code> and <cite>not</cite>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">kutoppen</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;kutoppen&#39;</span><span class="p">)</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">kutoppen</span><span class="p">,</span>
+    <span class="n">or_</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;render&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">!=</span><span class="s1">&#39;fin&#39;</span><span class="p">),</span>
+        <span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;comp&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">==</span><span class="s1">&#39;ip&#39;</span><span class="p">)))</span>
+</pre></div>
+</div>
+<p>The result is a query like this:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>SELECT `Task`.id, task.code FROM `Task`
+WHERE `Task`.retired=False
+    AND `Task`.project_id = 999
+    AND (`Task`.step = &#39;render&#39;  AND `Task`.status != &#39;fin&#39;
+        OR `Task`.step = &#39;comp&#39; AND `Task`.status = &#39;ip&#39;)
+</pre></div>
+</div>
+</div>
+<div class="section" id="relational-queries">
+<h2><a class="toc-backref" href="#id4">Relational queries</a><a class="headerlink" href="#relational-queries" title="Permalink to this headline">¶</a></h2>
+<p>How to perform relational queries is a bit too complex to cover in much details
+here. We will just provide a few samples here - please refer to the official
+SqlAlchemy docuimentation for more.</p>
+<p><a class="reference external" href="http://docs.sqlalchemy.org/en/latest/orm/tutorial.html#querying-with-joins">http://docs.sqlalchemy.org/en/latest/orm/tutorial.html#querying-with-joins</a>
+<a class="reference external" href="http://docs.sqlalchemy.org/en/latest/orm/query.html#sqlalchemy.orm.query.Query.join">http://docs.sqlalchemy.org/en/latest/orm/query.html#sqlalchemy.orm.query.Query.join</a></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s1">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">project</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+<p><strong>Get versions, with eager loaded shots:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">version</span> <span class="o">=</span> <span class="n">Version</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">joinedload</span><span class="o">=</span><span class="s1">&#39;shot&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">V</span><span class="o">.</span><span class="n">shot</span><span class="o">==</span><span class="n">shot</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">version</span>
+<span class="go">Version(code=&#39;08_a-team_001_anim (002)&#39;, id=1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">version</span><span class="o">.</span><span class="n">shot</span>
+<span class="go">Shot(code=&#39;08_a-team_001&#39;, id=1757)</span>
+</pre></div>
+</div>
+<p>The SQL generated by the query looks something like this:</p>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">id</span><span class="p">,</span>  <span class="p">...</span> <span class="o">`</span><span class="n">Shot_1</span><span class="o">`</span><span class="p">.</span><span class="n">id</span>
+  <span class="k">FROM</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span> <span class="k">LEFT</span> <span class="k">OUTER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span> <span class="k">AS</span> <span class="o">`</span><span class="n">Shot_1</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot_1</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span>
+  <span class="k">WHERE</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span> <span class="o">=</span> <span class="k">False</span> <span class="k">AND</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span> <span class="o">=</span> <span class="mi">1757</span>
+</pre></div>
+</div>
+<p><strong>Get specific column from Version and linked shot:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Version</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">S</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">S</span><span class="o">.</span><span class="n">code</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="s1">&#39;shotname&#39;</span><span class="p">),</span> <span class="n">V</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">V</span><span class="o">.</span><span class="n">shot_id</span><span class="p">)</span>\
+<span class="gp">... </span>       <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">V</span><span class="o">.</span><span class="n">shot</span><span class="o">==</span><span class="n">shot</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>
+<span class="go">(873L, u&#39;q002.0_s002.0&#39;, u&#39;08_a-team_001_anim (002)&#39;, 1757L)</span>
+</pre></div>
+</div>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span><span class="p">,</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">code</span> <span class="k">AS</span> <span class="n">shotname</span><span class="p">,</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">code</span><span class="p">,</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span>
+<span class="k">FROM</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">,</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span>
+<span class="k">WHERE</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span><span class="o">=</span><span class="k">FALSE</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span> <span class="o">=</span> <span class="mi">1757</span>
+</pre></div>
+</div>
+<p><strong>Find sequences where any of the linked shots have the tag ‘2d sequence’:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Sequence</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">project</span><span class="p">)</span>\
+                <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">shots</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">tagstr</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%2d</span><span class="s1"> sequence%&#39;</span><span class="p">),</span>
+                                             <span class="n">Shot</span><span class="o">.</span><span class="n">retired</span><span class="o">==</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="o">`</span><span class="n">Sequence</span><span class="o">`</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">sequence_id</span> <span class="o">=</span> <span class="o">`</span><span class="n">Sequence</span><span class="o">`</span><span class="p">.</span><span class="n">id</span>
+<span class="k">WHERE</span> <span class="o">`</span><span class="n">Sequence</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span> <span class="o">=</span> <span class="k">TRUE</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Sequence</span><span class="o">`</span><span class="p">.</span><span class="n">project_id</span> <span class="o">=</span> <span class="mi">98</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">tagstr</span> <span class="k">LIKE</span> <span class="s1">&#39;%2d sequence%&#39;</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span> <span class="o">=</span> <span class="k">false</span>
+</pre></div>
+</div>
+<p>Another way to achieve the same result:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Sequence</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s1">&#39;solan3&#39;</span><span class="p">,</span>
+                        <span class="n">Shot</span><span class="o">.</span><span class="n">sequence_id</span><span class="o">==</span><span class="n">Sequence</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                        <span class="n">Shot</span><span class="o">.</span><span class="n">tagstr</span><span class="o">.</span><span class="n">like</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">%2d</span><span class="s1"> sequence%&#39;</span><span class="p">),</span>
+                        <span class="n">Shot</span><span class="o">.</span><span class="n">retired</span><span class="o">==</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Filter shots by version date</strong></p>
+<p>Find all shots in project ‘kutoppen’ where any version belonging to that
+shot is newer than a certain date.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">precommit</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>\
+    <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">versions</span><span class="p">)</span>\
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Version</span><span class="o">.</span><span class="n">newest</span> <span class="o">&gt;</span> <span class="s1">&#39;2018-01-01&#39;</span><span class="p">)</span>\
+    <span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>\
+    <span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">code</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="o">*</span>
+<span class="k">FROM</span>   <span class="o">`</span><span class="n">Shot</span><span class="o">`</span>
+       <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span>
+               <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span>
+<span class="k">WHERE</span>  <span class="p">(</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span> <span class="o">!=</span> <span class="k">true</span>
+          <span class="k">OR</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span> <span class="k">IS</span> <span class="k">NULL</span> <span class="p">)</span>
+       <span class="k">AND</span> <span class="o">`</span><span class="k">Version</span><span class="o">`</span><span class="p">.</span><span class="n">newest</span> <span class="o">&gt;</span> <span class="s1">&#39;2018-01-01&#39;</span>
+<span class="k">GROUP</span>  <span class="k">BY</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span>
+<span class="k">ORDER</span>  <span class="k">BY</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">code</span>
+</pre></div>
+</div>
+<p><strong>Filter shots by linked assets:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">&#39;assets&#39;</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Asset</span><span class="o">.</span><span class="n">code</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="s1">&#39;chinchilla&#39;</span><span class="p">,</span> <span class="s1">&#39;flyingsquirrel&#39;</span><span class="p">),</span>
+                                   <span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">project</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="o">*</span>
+<span class="k">FROM</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">x_Shot_Asset</span><span class="o">`</span> <span class="k">AS</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">Shot_id</span><span class="o">`</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">Asset_id</span><span class="o">`</span>
+<span class="k">WHERE</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">retired</span> <span class="o">=</span> <span class="k">FALSE</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span><span class="p">.</span><span class="n">code</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">&#39;chinchilla&#39;</span><span class="p">,</span> <span class="s1">&#39;flyingsquirrel&#39;</span><span class="p">)</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">projectname</span> <span class="o">=</span> <span class="s1">&#39;big_buck_bunny&#39;</span>
+</pre></div>
+</div>
+<p><strong>Filter shots by tasks</strong></p>
+<p>Here’s a big one: Find shots that are currently being animated, but that has
+assets where the rig isn’t done yet. Note the use of table aliases, which is
+required when referencing the same table more than once in a query.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">sqlalchemy.orm</span> <span class="k">import</span> <span class="n">aliased</span>
+<span class="n">Task2</span> <span class="o">=</span> <span class="n">aliased</span><span class="p">(</span><span class="n">Task</span><span class="p">)</span>
+<span class="n">Task</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">shot</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">assets</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Task2</span><span class="p">,</span> <span class="n">Asset</span><span class="o">.</span><span class="n">tasks</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;anim&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">==</span><span class="s1">&#39;ip&#39;</span><span class="p">,</span>
+                    <span class="n">Task2</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;rig&#39;</span><span class="p">,</span> <span class="n">Task2</span><span class="o">.</span><span class="n">status</span><span class="o">!=</span><span class="s1">&#39;fin&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="o">*</span> <span class="k">FROM</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span>
+   <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span>
+   <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">x_Shot_Asset</span><span class="o">`</span> <span class="k">AS</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">Shot_id</span><span class="o">`</span>
+   <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">Asset_id</span><span class="o">`</span>
+   <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span> <span class="k">AS</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span><span class="p">.</span><span class="n">asset_id</span>
+<span class="k">WHERE</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="n">step</span> <span class="o">=</span> <span class="s1">&#39;anim&#39;</span>
+        <span class="k">AND</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="n">status</span> <span class="o">=</span> <span class="s1">&#39;ip&#39;</span>
+        <span class="k">AND</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span><span class="p">.</span><span class="n">step</span> <span class="o">=</span> <span class="s1">&#39;rig&#39;</span>
+        <span class="k">AND</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span><span class="p">.</span><span class="n">status</span> <span class="o">!=</span> <span class="s1">&#39;fin&#39;</span>
+</pre></div>
+</div>
+<p>or…</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">tasks</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">assets</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Task2</span><span class="p">,</span> <span class="n">Asset</span><span class="o">.</span><span class="n">tasks</span><span class="p">)</span>\
+            <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;anim&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">==</span><span class="s1">&#39;ip&#39;</span><span class="p">,</span>
+                    <span class="n">Task2</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s1">&#39;rig&#39;</span><span class="p">,</span> <span class="n">Task2</span><span class="o">.</span><span class="n">status</span><span class="o">!=</span><span class="s1">&#39;fin&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="o">*</span> <span class="k">FROM</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="n">shot_id</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">x_Shot_Asset</span><span class="o">`</span> <span class="k">AS</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Shot</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">Shot_id</span><span class="o">`</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">x_Shot_Asset_1</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">Asset_id</span><span class="o">`</span>
+    <span class="k">INNER</span> <span class="k">JOIN</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span> <span class="k">AS</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span> <span class="k">ON</span> <span class="o">`</span><span class="n">Asset</span><span class="o">`</span><span class="p">.</span><span class="n">id</span> <span class="o">=</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span><span class="p">.</span><span class="n">asset_id</span>
+<span class="k">WHERE</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="n">step</span> <span class="o">=</span> <span class="s1">&#39;anim&#39;</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Task</span><span class="o">`</span><span class="p">.</span><span class="n">status</span> <span class="o">=</span> <span class="s1">&#39;ip&#39;</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span><span class="p">.</span><span class="n">step</span> <span class="o">=</span> <span class="s1">&#39;rig&#39;</span>
+    <span class="k">AND</span> <span class="o">`</span><span class="n">Task_1</span><span class="o">`</span><span class="p">.</span><span class="n">status</span> <span class="o">!=</span> <span class="s1">&#39;fin&#39;</span>
+</pre></div>
+</div>
+<hr class="docutils" />
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span># model:
+    Shot.query(Shot).filter(Shot.projectname==&#39;knutsen&#39;,
+        Task.shot_id==Shot.id,
+        Task.step==&#39;comp&#39;,
+        Task.status==&#39;ip&#39;)
+
+# sql
+SELECT `Shot`.id, `Shot`.code, ...
+    FROM `Shot`, `Task`
+    WHERE `Shot`.retired = 0
+        AND `Shot`.projectname = &#39;knutsen&#39;
+        AND `Task`.shot_id = `Shot`.id
+        AND `Task`.step = &#39;comp&#39;
+        AND `Task`.status = &#39;ip&#39;
+</pre></div>
+</div>
 </div>
 <div class="section" id="lazy-loading">
 <h2><a class="toc-backref" href="#id5">Lazy loading</a><a class="headerlink" href="#lazy-loading" title="Permalink to this headline">¶</a></h2>
@@ -390,7 +507,7 @@ SELECT `Shot`.id, `Shot`.code, ...
 <p>When you make the initial query, the assets that are linked to each shot are not loaded. So when accessing them inside the loop, SqlAlchemy issue a new database query for every single loop interation. This can make things quite slow when looping through possibly several hundred or even thousands of shots.</p>
 <p>To specify what related columns to load, pass a list of attributes to fetch data for:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s1">&#39;my_project&#39;</span><span class="p">,</span>
-                  <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
+    <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;assets&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
 <p><a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html">http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html</a></p>
@@ -441,7 +558,7 @@ SELECT `Shot`.id, `Shot`.code, ...
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31',
+            VERSION:'3.0-beta31c',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>API Entity Types &mdash; Qshot 3.0-beta31 documentation</title>
+  <title>API Entity Types &mdash; Qshot 3.0-beta31c documentation</title>
   
 
   
@@ -35,7 +35,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="Qshot 3.0-beta31 documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0-beta31c documentation" href="../index.html"/>
         <link rel="up" title="Qshot Modules" href="../toc_modules.html"/>
         <link rel="next" title="API Util" href="api-util.html"/>
         <link rel="prev" title="Api Main" href="api-main.html"/> 
@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                3.0-beta31
+                3.0-beta31c
               </div>
             
           
@@ -846,19 +846,33 @@ Create a new group if it doesn’t have one.</p>
 <dl class="function">
 <dt id="qshot.api.task.create_or_update">
 <code class="descclassname">qshot.api.task.</code><code class="descname">create_or_update</code><span class="sig-paren">(</span><em>step</em>, <em>entities</em>, <em>return_entities=False</em>, <em>**kwargs</em><span class="sig-paren">)</span><a class="headerlink" href="#qshot.api.task.create_or_update" title="Permalink to this definition">¶</a></dt>
-<dd><p>Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
+<dd><blockquote>
+<div><strong>This thing here is total shit</strong></div></blockquote>
+<p>Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
 updates those that are tasks with given values. For those entities that are
 <em>not</em> tasks, creates NEW tasks with given values. The passed values are
 set on all tasks.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">create_or_update</span><span class="p">(</span><span class="s1">&#39;design&#39;</span><span class="p">,</span> <span class="p">[(</span><span class="s1">&#39;Task&#39;</span><span class="p">,</span> <span class="mi">53581</span><span class="n">L</span><span class="p">)],</span>
-                 <span class="o">**</span><span class="p">{</span><span class="s1">&#39;key&#39;</span><span class="p">:</span> <span class="s1">&#39;status&#39;</span><span class="p">,</span>
-                    <span class="s1">&#39;step&#39;</span><span class="p">:</span> <span class="s1">&#39;edit&#39;</span><span class="p">,</span>
-                    <span class="s1">&#39;value&#39;</span><span class="p">:</span> <span class="s1">&#39;ip&#39;</span><span class="p">,</span>
-                    <span class="s1">&#39;values&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;status&#39;</span><span class="p">:</span> <span class="s1">&#39;ip&#39;</span><span class="p">}})</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>  God, this is just fucking ridiculous! When tasks exist, args are passed as... ::
+
+{&#39;entities&#39;: [(&#39;Task&#39;, 91968L)],
+    &#39;kwargs&#39;: {&#39;status&#39;: &#39;apr&#39;},
+    &#39;return_entities&#39;: True,
+    &#39;step&#39;: &#39;layout&#39;}
+
+  But when creating a NEW task, we&#39;re passing: ::
+
+    {&#39;entities&#39;: [(&#39;Asset&#39;, 8231L)],
+     &#39;kwargs&#39;: {&#39;status&#39;: &#39;hand&#39;},
+     &#39;return_entities&#39;: True,
+     &#39;step&#39;: &#39;model&#39;}
 </pre></div>
 </div>
 <p>This does not check if entities already have tasks of given step; it
 assumes that the caller has figured that out already.</p>
+<blockquote>
+<div>Edit 2018-02-27: That’s a SERIOUS bug, because sometimes user creates tasks
+in gui, and it fails to refresh - or doesn’t refresh in time - before she
+tries to create the tasks again, thinking they weren’t created</div></blockquote>
 </dd></dl>
 
 <dl class="function">
@@ -985,7 +999,7 @@ If <cite>master_only</cite>, only returns master versions.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'3.0-beta31',
+            VERSION:'3.0-beta31c',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true,

@@ -1,64 +1,197 @@
 from qshot.sql.model import *
 from qshot.sql.helpers import print_query
 
+project = Project.find_one(Project.code=='big_buck_bunny')
+
 print_query(q)
+#result = q.first()
+#result.code, result.id
+
+rabbit = Asset.find_one(Asset.project==project, Asset.code=='rabbit')
+q = Shot.query()\
+    .join(Shot.assets)\
+        .filter(Asset.code=='kutoppen', )\
+        .join(Shot.versions)\
+        .filter(Version.status=='purge')
+
+"""
+SELECT ...
+FROM `Version`
+LEFT OUTER JOIN `Shot` ON `Shot`.id = `Version`.shot_id
+WHERE `Version`.retired=FALSE AND `Version`.project_id=999
+"""
+# -----------------------------------------------------------------------------
+q = Version.query(joinedload=['shot']).filter(Version.project==project)
+seq = Sequence.find(Sequence.project==project)[0]
+shot = seq.shots[0]
+
+# Get versions, with eager loaded shots
+q = Version.query(joinedload='shot').filter(Version.shot==shot)
+print_query(q)
+# -----------------------------------------------------------------------------
+
+# Get specific column from Version and linked shot
+q = Version.query(S.id, S.code.label('shotname'), V.code, V.shot_id)\
+    .filter(V.shot==shot)
+print_query(q)
+"""
+SELECT `Shot`.id, `Shot`.code AS shotname, `Version`.code, `Version`.shot_id
+    FROM `Shot`, `Version`
+  WHERE `Version`.retired = FALSE
+    AND 1757 = `Version`.shot_id
+"""
+
+# -----------------------------------------------------------------------------
+
+# Find sequences where any of the linked shots have the tag '2d sequence'
+q = Sequence.query().filter(Sequence.projectname=='solan3')\
+    .join(Sequence.shots).filter(Shot.tagstr.like('%2d sequence%'),
+                                                 Shot.retired==False)
+print_query(q)
+print
+q = Sequence.query().filter(Sequence.projectname=='solan3',
+                            Shot.sequence_id==Sequence.id,
+                            Shot.tagstr.like('%2d sequence%'),
+                            Shot.retired==False)
+print_query(q)
+
+"""
+SELECT `Sequence`.id, `Sequence`.code, `Sequence`.created_by_str, `Sequence`.updated_by_str, `Sequence`.created_at, `Sequence`.updated_at, `Sequence`.retired, `Sequence`._thumbnail, `Sequence`._thumbnail2, `Sequence`.title, `Sequence`.description, `Sequence`.projectname, `Sequence`.status, `Sequence`.location, `Sequence`.char_names, `Sequence`.time_of_day, `Sequence`.shot_count, `Sequence`.cut_duration, `Sequence`.seconds, `Sequence`.audio, `Sequence`.seq_grouping, `Sequence`.production_order, `Sequence`.updated_by_id, `Sequence`.created_by_id, `Sequence`.project_id
+FROM `Sequence`
+	INNER JOIN `Shot` ON `Shot`.sequence_id = `Sequence`.id
+WHERE `Sequence`.retired=FALSE
+	AND `Sequence`.projectname = 'solan3'
+	AND `Shot`.tagstr LIKE '%2d sequence%'
+	AND `Shot`.retired = 0
+"""
+# -----------------------------------------------------------------------------
+
+# You can nest filters using ``and_`` and ``or_``:
+kutoppen = Project.find_one(Project.code=='kutoppen')
+q = Task.query().filter(Task.project==kutoppen,
+                        or_(and_(Task.step=='render',
+                                Task.status!='fin'),
+                           and_(Task.step=='comp',
+                                 Task.status=='ip')))
+"""
+SELECT `Task`.id, task.code FROM `Task`
+  WHERE `Task`.retired=False
+    AND `Task`.project_id = 999
+    AND (`Task`.step = 'render'  AND `Task`.status != 'fin'
+        OR `Task`.step = 'comp' AND `Task`.status = 'ip')
+"""
+
 
 Sequence.columns()
 """
-SELECT `Sequence`.id, `Sequence`.code, `Sequence`.created_by_str, `Sequence`.updated_by_str, `Sequence`.created_at, `Sequence`.updated_at, `Sequence`.retired, `Sequence`._thumbnail, `Sequence`._thumbnail2, `Sequence`.title, `Sequence`.description, `Sequence`.projectname, `Sequence`.status, `Sequence`.location, `Sequence`.char_names, `Sequence`.time_of_day, `Sequence`.shot_count, `Sequence`.cut_duration, `Sequence`.seconds, `Sequence`.audio, `Sequence`.seq_grouping, `Sequence`.production_order, `Sequence`.updated_by_id, `Sequence`.created_by_id, `Sequence`.project_id 
-FROM `Sequence` 
+SELECT `Sequence`.id, `Sequence`.code, `Sequence`.created_by_str, `Sequence`.updated_by_str, `Sequence`.created_at, `Sequence`.updated_at, `Sequence`.retired, `Sequence`._thumbnail, `Sequence`._thumbnail2, `Sequence`.title, `Sequence`.description, `Sequence`.projectname, `Sequence`.status, `Sequence`.location, `Sequence`.char_names, `Sequence`.time_of_day, `Sequence`.shot_count, `Sequence`.cut_duration, `Sequence`.seconds, `Sequence`.audio, `Sequence`.seq_grouping, `Sequence`.production_order, `Sequence`.updated_by_id, `Sequence`.created_by_id, `Sequence`.project_id
+FROM `Sequence`
 WHERE (`Sequence`.retired != 1
        OR `Sequence`.retired IS NULL)
 	AND `Sequence`.projectname = 'kutoppen'
 	AND `Sequence`.code = 'q001.0'
 """
+# -----------------------------------------------------------------------------
+# Find all shots linked to the assets this and that
+q = Shot.query().join('assets').filter(Asset.code=='rabbit',
+                                       Shot.project==project)
+print_query(q)
 
-q = Sequence.query().filter(Sequence.projectname=='solan3')\
-                    .join(Sequence.shots).filter(Shot.tagstr.like('%2d sequence%'),
-                                                 Shot.retired==False)
+Task.users
+from sqlalchemy.orm import aliased
+Task2 = aliased(Task)
+q = Task.query().join(Task.shot)\
+                .join(Shot.assets)\
+                .join(Task2, Asset.tasks)\
+                .filter(Task.step=='anim', Task.status=='ip',
+                        Task2.step=='rig', Task2.status!='fin')
+
+
+q = Shot.query().join(Shot.tasks)\
+				.join(Shot.assets)\
+                .join(Task2, Asset.tasks)\
+                .filter(Task.step=='anim', Task.status=='ip',
+                        Task2.step=='rig', Task2.status!='fin')
+print_query(q)
+
 """
-SELECT `Sequence`.id, `Sequence`.code, `Sequence`.created_by_str, `Sequence`.updated_by_str, `Sequence`.created_at, `Sequence`.updated_at, `Sequence`.retired, `Sequence`._thumbnail, `Sequence`._thumbnail2, `Sequence`.title, `Sequence`.description, `Sequence`.projectname, `Sequence`.status, `Sequence`.location, `Sequence`.char_names, `Sequence`.time_of_day, `Sequence`.shot_count, `Sequence`.cut_duration, `Sequence`.seconds, `Sequence`.audio, `Sequence`.seq_grouping, `Sequence`.production_order, `Sequence`.updated_by_id, `Sequence`.created_by_id, `Sequence`.project_id 
-FROM `Sequence`
-	INNER JOIN `Shot` ON `Shot`.sequence_id = `Sequence`.id 
-WHERE `Sequence`.retired != 1
-	AND `Sequence`.projectname = 'solan3'
-	AND `Shot`.tagstr LIKE '%2d sequence%'
-	AND `Shot`.retired = 0
+SELECT `Shot`.*  FROM   `Shot`
+       INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`shot_id`
+       INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`asset_id`
+WHERE `Shot`.retired = FALSE
+       AND `Asset`.code = 'rabbit'
+       AND `Shot`.projectname = 'big_buck_bunny'
+
 """
 
-qshotsLastYear = Shot.find(and_ (Shot.cut_in != 0, Shot.cut_out != 0, Shot.retired == 0, Shot.updated_at > '2017-03-01 00:00'))
+##SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.shortname, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.time_of_day, `Shot`.location, `Shot`.has_dialogue, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.play_in, `Shot`.play_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.rotate, `Shot`.audio, `Shot`.audio_offset, `Shot`.path_root, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_prop_anim, `Shot`.sm_puppet_count, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.sm_custom_light, `Shot`.sm_shoot_comment, `Shot`.vfx_chromakey, `Shot`.vfx_mattepainting, `Shot`.vfx_backdrop, `Shot`.vfx_setextension, `Shot`.vfx_rigremoval, `Shot`.vfx_cg, `Shot`.vfx_tracking, `Shot`.vfx_roto, `Shot`.vfx_prep, `Shot`.vfx_comp, `Shot`.vfx_deflicker, `Shot`.vfx_5k, `Shot`.sec_per_day, `Shot`.sched_setup_time, `Shot`.sched_light_time, `Shot`.sched_unit, `Shot`.sched_date, `Shot`.sched_anim, `Shot`.sched_dop, `Shot`.shoot_started, `Shot`.shoot_finished, `Shot`.shoot_week, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id
+##FROM `Shot`
+##	INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id`
+##	INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+##WHERE (`Shot`.retired != true
+##		OR `Shot`.retired IS NULL)
+##	AND `Asset`.code = 'rabbit'
+##	AND `Shot`.project_id = 98
+
+
+qshotsLastYear = Shot.find(and_ (Shot.cut_in != 0, Shot.cut_out != 0,
+                                 Shot.retired == 0, Shot.updated_at > '2017-03-01 00:00'))
 
 shots_lastyear = Shot.find(Shot.cut_in != None, Shot.cut_out != None, Shot.retired == 0, Shot.updated_at > '2017-03-01 00:00')
 print_query(shots_lastyear)
 
 """
-SELECT `Sequence`.id, `Sequence`.code, `Sequence`.created_by_str, `Sequence`.updated_by_str, `Sequence`.created_at, `Sequence`.updated_at, `Sequence`.retired, `Sequence`._thumbnail, `Sequence`._thumbnail2, `Sequence`.title, `Sequence`.description, `Sequence`.projectname, `Sequence`.status, `Sequence`.location, `Sequence`.char_names, `Sequence`.time_of_day, `Sequence`.shot_count, `Sequence`.cut_duration, `Sequence`.seconds, `Sequence`.audio, `Sequence`.seq_grouping, `Sequence`.production_order, `Sequence`.updated_by_id, `Sequence`.created_by_id, `Sequence`.project_id 
+SELECT `Sequence`.id, `Sequence`.code, `Sequence`.created_by_str, `Sequence`.updated_by_str, `Sequence`.created_at, `Sequence`.updated_at, `Sequence`.retired, `Sequence`._thumbnail, `Sequence`._thumbnail2, `Sequence`.title, `Sequence`.description, `Sequence`.projectname, `Sequence`.status, `Sequence`.location, `Sequence`.char_names, `Sequence`.time_of_day, `Sequence`.shot_count, `Sequence`.cut_duration, `Sequence`.seconds, `Sequence`.audio, `Sequence`.seq_grouping, `Sequence`.production_order, `Sequence`.updated_by_id, `Sequence`.created_by_id, `Sequence`.project_id
 FROM `Sequence`
-	INNER JOIN `Shot` ON `Shot`.sequence_id = `Sequence`.id 
+	INNER JOIN `Shot` ON `Shot`.sequence_id = `Sequence`.id
 WHERE (`Sequence`.retired != 1
 		OR `Sequence`.retired IS NULL)
 	AND `Sequence`.projectname = 'kutoppen'
 	AND `Sequence`.code = 'q001.0'
 """
-q = Shot.query().join(Shot.project).filter(Project.code=='kutoppen', ).join(Shot.versions).filter(Version.status=='purge')
+q = Shot.query()\
+    .join(Shot.project)\
+        .filter(Project.code=='kutoppen', )\
+        .join(Shot.versions)\
+        .filter(Version.status=='purge')
 
 
 # ------------------------------------------------------------------------------
 # Find all shots in project 'kutoppen' where any version is newer than whatev
 #q = Shot.query(Shot.id, Shot.code.as_, Version.code, Version.id, Version.newest)\
-q = Shot.query(precommit=False)\
-        .join(Shot.versions)\
-        .filter(Version.newest > '2018-01-01')\
-        .group_by(Shot.id)\
-	    .order_by(Shot.code)
+Shot.query(precommit=False)\
+    .join(Shot.versions)\
+    .filter(Version.newest > '2018-01-01')\
+    .group_by(Shot.id)\
+    .order_by(Shot.code)
+
+q = Version.query()\
+           .join(Version.shot)\
+           .join(Shot.assets)\
+           .join(Asset.tasks).filter(Task.status=='ip')
+
+"""
+SELECT `Shot`.*
+FROM `Shot`
+	INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id`
+	INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+WHERE (`Shot`.retired != TRUE
+		OR `Shot`.retired IS NULL)
+	AND `Asset`.code IN ('chinchilla', 'flyingsquirrel')
+	AND `Shot`.projectname = 'big_buck_bunny'
+
+"""
 
 
-q = Shot.query(Shot.id.label('shot_id'), Shot.projectname, Shot.code.label('shotname'), 
-               Version.id.label('version_id'), Version.code.label('version_name'), 
-               Version.newest.label('newest_frame'), Version.length.label('version_length'), 
+
+
+
+q = Shot.query(Shot.id.label('shot_id'), Shot.projectname, Shot.code.label('shotname'),
+               Version.id.label('version_id'), Version.code.label('version_name'),
+               Version.newest.label('newest_frame'), Version.length.label('version_length'),
                precommit=False)\
     .join(Shot.versions)\
-        .filter(Version.newest > '2018-01-01')\
+    .filter(Version.newest > '2018-01-01')\
         .order_by(Shot.code, Version.newest)
 
 from sqlalchemy.sql import func
@@ -67,13 +200,33 @@ q = Shot.query(func.sum(Version.length).label("total_length"), precommit=False)\
                                 Version.step.in_(['preview','render','comp']))
 
 
+q = Version.query().\
+        join(Version.shot).\
+        join(Shot.assets).\
+        join(Asset.tasks).filter(Task.status=='ip')
+print_query(q)
+q = Version.query().\
+        join('shot', 'assets', 'tasks').filter(Task.status=='ip')
 
-                                   
+
 """
-SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.shortname, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.time_of_day, `Shot`.location, `Shot`.has_dialogue, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.play_in, `Shot`.play_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.rotate, `Shot`.audio, `Shot`.audio_offset, `Shot`.path_root, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_prop_anim, `Shot`.sm_puppet_count, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.sm_custom_light, `Shot`.sm_shoot_comment, `Shot`.vfx_chromakey, `Shot`.vfx_mattepainting, `Shot`.vfx_backdrop, `Shot`.vfx_setextension, `Shot`.vfx_rigremoval, `Shot`.vfx_cg, `Shot`.vfx_tracking, `Shot`.vfx_roto, `Shot`.vfx_prep, `Shot`.vfx_comp, `Shot`.vfx_deflicker, `Shot`.vfx_5k, `Shot`.sec_per_day, `Shot`.sched_setup_time, `Shot`.sched_light_time, `Shot`.sched_unit, `Shot`.sched_date, `Shot`.sched_anim, `Shot`.sched_dop, `Shot`.shoot_started, `Shot`.shoot_finished, `Shot`.shoot_week, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id 
+SELECT `Version`.id, `Version`.code, `Version`.created_by_str, `Version`.updated_by_str, `Version`.created_at, `Version`.updated_at, `Version`.retired, `Version`.projectname, `Version`._thumbnail, `Version`._thumbnail2, `Version`.name, `Version`.shotname, `Version`.seqname, `Version`.step, `Version`.master, `Version`.layer, `Version`.status, `Version`.current, `Version`.source_in, `Version`.source_out, `Version`.length, `Version`.rotate, `Version`.path_root, `Version`.path_base, `Version`.movie_path, `Version`.audio, `Version`.audio_offset, `Version`.oldest, `Version`.newest, `Version`.days, `Version`.age_difference, `Version`.size, `Version`.comment, `Version`.tagstr, `Version`._filetypes, `Version`._id_passes, `Version`._render_passes, `Version`._errors, `Version`.missing_frameranges, `Version`.updated_by_id, `Version`.created_by_id, `Version`.project_id, `Version`.shot_id, `Version`.sequence_id, `Version`.take_id
+FROM `Version`
+	INNER JOIN `Shot` ON `Shot`.id = `Version`.shot_id
+	INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id`
+	INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+	INNER JOIN `Task` ON `Asset`.id = `Task`.asset_id
+WHERE (`Version`.retired != true
+		OR `Version`.retired IS NULL)
+	AND `Task`.status = 'ip'
+"""
+
+
+"""
+SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.shortname, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.time_of_day, `Shot`.location, `Shot`.has_dialogue, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.play_in, `Shot`.play_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.rotate, `Shot`.audio, `Shot`.audio_offset, `Shot`.path_root, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_prop_anim, `Shot`.sm_puppet_count, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.sm_custom_light, `Shot`.sm_shoot_comment, `Shot`.vfx_chromakey, `Shot`.vfx_mattepainting, `Shot`.vfx_backdrop, `Shot`.vfx_setextension, `Shot`.vfx_rigremoval, `Shot`.vfx_cg, `Shot`.vfx_tracking, `Shot`.vfx_roto, `Shot`.vfx_prep, `Shot`.vfx_comp, `Shot`.vfx_deflicker, `Shot`.vfx_5k, `Shot`.sec_per_day, `Shot`.sched_setup_time, `Shot`.sched_light_time, `Shot`.sched_unit, `Shot`.sched_date, `Shot`.sched_anim, `Shot`.sched_dop, `Shot`.shoot_started, `Shot`.shoot_finished, `Shot`.shoot_week, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id
 FROM `Shot`
 	INNER JOIN `Project` ON `Shot`.project_id = `Project`.id
-	INNER JOIN `Version` ON `Shot`.id = `Version`.shot_id 
+	INNER JOIN `Version` ON `Shot`.id = `Version`.shot_id
 WHERE `Shot`.retired != 1
 	AND `Project`.code = 'kutoppen'
 	AND `Version`.status = 'purge'
