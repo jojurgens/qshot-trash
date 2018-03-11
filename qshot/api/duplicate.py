@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import qshot
 import qshot.sql.model as m
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
@@ -127,9 +127,10 @@ class DuplicateEntity(object):
 
 	def _assert_unique(self, code):
 		"""Ensure that no existing entity in current project has the same code"""
+		# ToDo: How to handle commit()?
 		table = self.table
 		ents_w_same_name = table.find(table.project_id==self.project.id,
-		                              table.code==code, precommit=False)
+		                              table.code==code, precommit=qshot.NOCOMMIT)
 		if ents_w_same_name:
 			msg = ("A{n} {entity_type} named '{code}' already exists in project '{projectname}'"
 		           .format(n = 's' if any([self.entity_type.startswith(x) for x in ('A','E','I','O')]) else '',

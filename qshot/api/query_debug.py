@@ -24,7 +24,6 @@ def check_initial_args(entity_type = '',
                        project = None,
 
                        columns = None,
-                       precommit = False,
                        joinedload = None,
                        lazyload = None,
                        qq_linked = None,
@@ -62,10 +61,10 @@ def check_initial_args(entity_type = '',
 		raise RuntimeError('include_ids')
 	if joinedload:
 		raise RuntimeError('joinedload')
+	if 'precommit' in kwargs:
+		raise RuntimeError('precommit')
 	if lazyload:
 		raise RuntimeError('lazyload')
-	if precommit:
-		raise RuntimeError('precommit')
 	if text_search:
 		raise RuntimeError('text_search')
 	if columns and query_name not in ('q::reader.add_master_version_to_shot',):

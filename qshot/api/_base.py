@@ -105,7 +105,6 @@ Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 import qshot
 import qshot.sql
-#import qshot.sql.session as _session # not in use here; just need to import in order to init the session
 import qshot.sql.base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -330,13 +329,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
       Try to find entity in a previously fetched list of entities.
       This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
-	typecheck(declarative, bool)
-	typecheck(errors, str)
-	typecheck(joinedload, str)
-	typecheck(records, (list,tuple))
-	typecheck(entity_type, str)
-	if entity_type not in m.TABLES.keys():
-		raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
+	_typecheck(**locals())
 
 	import entitylist # avoid circular
 	import cache # avoid circular
@@ -417,12 +410,22 @@ def _typecheck(entity_type=None, records=None, connection=None,  project_id=None
                errors=None, joinedload=None, precommit=None, **swallow):
 	typecheck(joinedload, str)
 	typecheck(records, (list,tuple))
-	typecheck(entity_type, str)
-	if entity_type not in m.TABLES.keys():
+	typecheck(errors, str)
+	typecheck(joinedload, (str, list, tuple))
+	typecheck(precommit, bool)
+	typecheck(project_id, (int, long))
+
+	if entity_type and entity_type not in m.TABLES.keys():
 		raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
+
+	if isinstance(connection, (list, tuple, dict, basestring, bool)):
+		raise TypeError('connection')
+
 
 def resolve_entities2(entity_type, patterns, project=None, records=None,
                       errors='strict', joinedload=None, precommit=qshot.PRECOMMIT,):
+	_typecheck(**locals())
+
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -483,7 +486,6 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 				resolved.append(_find_one(table, table.code, pattern, project_id,
 				                          errors, joinedload, precommit) )
 
-
 		else:
 			raise TypeError('pattern')
 
@@ -495,11 +497,11 @@ def _find_one(table, key, value, project_id=None,
 			  declarative=_RESOLVE_DECLARATIVE, connection=None):
 	assert 'qshot.sql.model' in str(table), TypeError('table')
 	import sqlalchemy
+	if table not in m.TABLES.values():
+		raise TypeError('table')
 	if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:
 		raise TypeError('key must be QueryableAttribute')
-
-	typecheck(project_id, (int,long))
-	typecheck(declarative, bool)
+	_typecheck(**locals())
 
 	if declarative:
 		query = table.query(joinedload=joinedload).filter(key==value)

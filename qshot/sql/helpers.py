@@ -4,8 +4,10 @@ __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
 
 import time, sys, os
 import qshot
+from qshot.lib.debug import typecheck
 from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
+
 import logging, logging.handlers
 rootLogger = logging.getLogger('')
 
@@ -20,15 +22,27 @@ def execute(query_str,
             caller='',
             inject = None,
             precommit = qshot.PRECOMMIT):
+	from qshot.sql.session import SESSION, init
+
+	typecheck(querystr, basestring)
+	typecheck(as_dict, bool)
+	typecheck(scoped_session, bool)
+	typecheck(print_query, bool)
+	typecheck(print_timing, bool)
+	typecheck(caller, bool)
+	typecheck(precommit, bool)
+
+	if inject:
+		if not isinstance(inject[0], (list,tuple)):
+			raise TypeError('inject must be a list of lists')
+
 	if precommit and (scoped_session or session):
 		raise qshot.ArgumentError('Cannot use precommit with pre-existing or scoped session')
 	if scoped_session and session:
 		raise qshot.ArgumentError('Cannot use pre-existing session and scoped session simultaneously')
-	if inject:
-		if not isinstance(inject[0], (list,tuple)):
-			raise TypeError('inject must be a list of lists')
+	# -------------------------------------------------------------------------
+
 	tm = time.time()
-	from qshot.sql.session import SESSION, init
 	global SESSION_COUNT
 	if session and precommit:
 		raise exception('session and precommit')
