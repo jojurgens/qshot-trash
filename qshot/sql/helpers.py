@@ -21,10 +21,10 @@ def execute(query_str,
             session=None,
             caller='',
             inject = None,
-            precommit = qshot.PRECOMMIT):
+            precommit = qshot.C.precommit):
 	from qshot.sql.session import SESSION, init
 
-	typecheck(querystr, basestring)
+	typecheck(query_str, basestring)
 	typecheck(as_dict, bool)
 	typecheck(scoped_session, bool)
 	typecheck(print_query, bool)

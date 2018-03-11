@@ -44,7 +44,7 @@ def _set_values(record, data):
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-	entity = api.resolve(entity['entity_type'], entity, precommit=False)
+	entity = api.resolve(entity['entity_type'], entity, precommit=qshot.NOCOMMIT)
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''

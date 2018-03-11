@@ -971,21 +971,21 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 ##		db_tasks = m.Task.find(m.Task.code=='q002.0_anim',
 ##		                       m.Task.projectname=='elias',
 ##		                       joinedload=['shot'],
-##		                       precommit=False)
+##		                       precommit=qshot.NOCOMMIT)
 	if options['entity_type']=='Asset':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
 		                       joinedload=['asset'],
-		                       precommit=False)
+		                       precommit=qshot.NOCOMMIT)
 	elif options['entity_type']=='Sequence':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.sequence_id != None,
 		                       joinedload=['shot'],
-		                       precommit=False)
+		                       precommit=qshot.NOCOMMIT)
 	else:
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       joinedload=['shot','asset'],
-		                       precommit=False)
+		                       precommit=qshot.NOCOMMIT)
 
 	if any([x.sequence_id for x in db_tasks]):
 		shots = _get_shots(projectname)
@@ -1313,7 +1313,7 @@ def update_bid_days(projectname, commit=True):
 	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
-	#shottasks = m.Task.find(m.Task.projectname=='elias', m.Task.shot_id!=None, precommit=False)
+	#shottasks = m.Task.find(m.Task.projectname=='elias', m.Task.shot_id!=None, precommit=qshot.NOCOMMIT)
 	changes = []
 	for i, seq in enumerate(seqs):
 		seqchanges = False

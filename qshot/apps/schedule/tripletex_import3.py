@@ -1191,16 +1191,16 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
 		                       joinedload=['asset'],
-		                       precommit=False)
+		                       precommit=qshot.NOCOMMIT)
 	elif options['entity_type']=='Sequence':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.sequence_id != None,
 		                       joinedload=['shot','sequence'],
-		                       precommit=False)
+		                       precommit=qshot.NOCOMMIT)
 	else:
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       joinedload=['shot','asset','sequence'],
-		                       precommit=False)
+		                       precommit=qshot.NOCOMMIT)
 
 	if any([x.sequence_id for x in db_tasks]):
 		shots = _get_shots(projectname)
@@ -1553,7 +1553,7 @@ def update_bid_days(projectname, commit=True):
 	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
-	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=False)
+	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot.NOCOMMIT)
 	changes = []
 	for i, seq in enumerate(seqs):
 		if (projectname=='elias' and seq.code in ('q501.0','q504.0','q505.0','q901.0',

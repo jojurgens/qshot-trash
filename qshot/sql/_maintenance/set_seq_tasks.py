@@ -72,10 +72,11 @@ def fix_retired_tasks(entities):
 
 def find_tasks(projectname, seqname=None):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
-	                           precommit=False)\
+	                           precommit=qshot.NOCOMMIT)\
 	                           .filter(Sequence.projectname==projectname)
-	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-	                       .filter(Shot.projectname==projectname)
+	query_shot = Shot.query(joinedload=['sequence', 'tasks'],
+	                        precommit=qshot.NOCOMMIT)\
+	                 .filter(Shot.projectname==projectname)
 	if seqname:
 		query_seq  = query_seq.filter(Sequence.code==seqname)
 		query_shot = query_shot.filter(Shot.seqname==seqname)

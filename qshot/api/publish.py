@@ -76,14 +76,14 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			# done from that one file.
 			workfile = ProjectFile.find(ProjectFile.path_base==path_base,
 			                            ProjectFile.project_id==project.id,
-			                            precommit=False)
+			                            precommit=qshot.NOCOMMIT)
 
 		if workfile:
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = _base.resolve('Project', project, precommit=False)
-			entity  = _base.resolve(entity_type, entity, project, precommit=False)
+			project = _base.resolve('Project', project, precommit=qshot.NOCOMMIT)
+			entity  = _base.resolve(entity_type, entity, project, precommit=qshot.NOCOMMIT)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
@@ -93,7 +93,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			except:
 				version_number = None
 
-			project_record = _base.resolve_one('Project', project, precommit=False)
+			project_record = _base.resolve_one('Project', project, precommit=qshot.NOCOMMIT)
 			kwargs.update({'code':       str(path),
 			               'path_base':  path_base,
 			               'file_name':  path.split('/')[-1],
@@ -170,13 +170,13 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		print("register_workfile(<{workfile}>)".format(**locals()))
 
 	# expects user to pass path_base; need to handle full paths:
-	workfile  = _base.resolve('ProjectFile', workfile, precommit=False)
+	workfile  = _base.resolve('ProjectFile', workfile, precommit=qshot.NOCOMMIT)
 
 	def check_args(what, data):
 		if data:
 			if not isinstance(data, (list, set, tuple, EntityList)):
 				raise TypeError(what+' must be list, set, tuple or EntityList')
-			return _base.resolve('ProjectFile', data, precommit=False)
+			return _base.resolve('ProjectFile', data, precommit=qshot.NOCOMMIT)
 		else:
 			return []
 

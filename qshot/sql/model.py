@@ -1066,7 +1066,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			linked_ids = [x.id for x in self.shots]
 			tasks = Task.find(Task.shot_id.in_(linked_ids),
 						      Task.step == step,
-			                  precommit = False)
+			                  precommit = qshot.NOCOMMIT)
 		else:
 			raise Exception('not implemented')
 			##self.step = step

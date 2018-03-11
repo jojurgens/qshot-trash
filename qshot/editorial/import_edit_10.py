@@ -347,18 +347,18 @@ class Importer(object):
 	def _get_database_records(self, auto_create=False, print_=True):
 		if not self.sequence: #self.appx.api.find_one('Project', code=self._projectname)
 			self.project = Project.find_one(Project.code==self._projectname,
-						                    precommit=False)
+						                    precommit=qshot.NOCOMMIT)
 
 			sequences = Sequence.find(Sequence.project==self.project,
 						              Sequence.code==self._seqname,
-						              precommit=False)
+						              precommit=qshot.NOCOMMIT)
 			if sequences:
 				_log('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
 			else:
 				if auto_create:
 					self.sequence = Sequence(code=self._seqname,
-										     project=self.project, precommit=False)
+										     project=self.project, precommit=qshot.NOCOMMIT)
 					if not self.dry_run:
 						self.sequence.add_to_session()
 					_log('Create new sequence: %s' % self.sequence)
@@ -368,7 +368,7 @@ class Importer(object):
 		if not self.shots and self.sequence.id:
 			# If sequence did exist, fetch shots on it. If sequence had to be created, that means we will have to create shots as well
 			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
-			                       joinedload=['versions'], precommit=False)
+			                       joinedload=['versions'], precommit=qshot.NOCOMMIT)
 			self.shots = dict((s.code,s) for s in self.shots)
 		return self.project, self.sequence, self.shots
 

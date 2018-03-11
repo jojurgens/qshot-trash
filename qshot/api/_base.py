@@ -5,7 +5,7 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE', '_ASSETLIB_IGNORE',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user']
 
-
+from qshot import C
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
@@ -203,7 +203,7 @@ def resolve(entity_type, patterns,
             records=None,
             errors='strict',
             joinedload=None,
-            precommit = qshot.PRECOMMIT,
+            precommit = C.precommit,
             declarative=_RESOLVE_DECLARATIVE,
             connection = None,
             force_return_list=False):
@@ -237,7 +237,7 @@ def resolve(entity_type, patterns,
 resolve_db = resolve
 
 def resolve_one(entity_type, patterns, project=None, records=None, errors='strict',
-                joinedload=None, precommit=qshot.PRECOMMIT, declarative=True,
+                joinedload=None, precommit=C.precommit, declarative=True,
                 connection=None):
 	"""
     Resolve a single entity.
@@ -278,7 +278,7 @@ def resolve_entity(*args, **kwargs):
 
 
 def resolve_entities(entity_type, patterns, project=None, records=None,
-                     errors='strict', joinedload=None, precommit=qshot.PRECOMMIT,
+                     errors='strict', joinedload=None, precommit=C.precommit,
                      declarative=True, connection=None):
 	"""
     Get database records for a list of entities, by record instance, name, or id.
@@ -423,7 +423,7 @@ def _typecheck(entity_type=None, records=None, connection=None,  project_id=None
 
 
 def resolve_entities2(entity_type, patterns, project=None, records=None,
-                      errors='strict', joinedload=None, precommit=qshot.PRECOMMIT,):
+                      errors='strict', joinedload=None, precommit=C.precommit,):
 	_typecheck(**locals())
 
 	table = m.TABLES[entity_type]
@@ -493,7 +493,7 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 
 
 def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=qshot.PRECOMMIT,
+              errors=None, joinedload=None, precommit=C.precommit,
 			  declarative=_RESOLVE_DECLARATIVE, connection=None):
 	assert 'qshot.sql.model' in str(table), TypeError('table')
 	import sqlalchemy

@@ -26,7 +26,7 @@ def PRINT(text, do_it=_PRINT_TIMING):
 def batch_update(entity_type,
                  changes,
                  activity = None,
-                 precommit = qshot.PRECOMMIT,
+                 precommit = qshot.C.precommit,
                  declarative = True,
                  events = None,
                  callback = None,
@@ -131,7 +131,7 @@ def batch_update(entity_type,
 
 def batch_update2(changes,
                   activity = '',
-                  precommit = qshot.PRECOMMIT,
+                  precommit = qshot.C.precommit,
                   declarative = True,
                   events = None,
                   callback = None,
@@ -222,7 +222,7 @@ def batch_update2(changes,
 ##	return statement
 
 
-def _update_declarative(entity_type, changes, events, commit, precommit): # precommit=True
+def _update_declarative(entity_type, changes, events, commit, precommit):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function

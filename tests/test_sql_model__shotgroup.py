@@ -34,7 +34,7 @@ def create(first, *others):
 	return collection
 
 
-def find_one(shot, join_shots=True, join_versions=False, precommit=True):
+def find_one(shot, join_shots=True, join_versions=False):
 	from sqlalchemy.orm import joinedload
 	if not shot['shotgroup_id']:
 		return None
@@ -42,7 +42,7 @@ def find_one(shot, join_shots=True, join_versions=False, precommit=True):
 	#query = m.Shotgroup.query().join(m.Shotgroup.shots)\
 	#	    .filter(m.Shot.id.in_(shot_ids))
 
-	query = m.Shotgroup.query(precommit=precommit).filter(
+	query = m.Shotgroup.query().filter(
 		    m.Shotgroup.id==shot['shotgroup_id'])
 	if join_versions:
 			query = query.options(joinedload('shots').joinedload('versions'))
@@ -113,7 +113,7 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		find_s1 = find_one(shots[0])
 		x_s1a = find_s1.extract()
 
-		find_s5 = find_one(shots[5], join_versions=True, precommit=False)
+		find_s5 = find_one(shots[5], join_versions=True)
 		x_s1b = find_s1.extract()
 		x_s5 = find_s5.extract()
 

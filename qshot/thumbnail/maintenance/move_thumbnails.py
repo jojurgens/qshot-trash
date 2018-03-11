@@ -270,7 +270,7 @@ def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
 	#if projectname: # find entities where thumbnail dict string does not contain qshot_staorage2
 	if 1:
-		query = table.query(precommit=False).filter(table.retired==0)
+		query = table.query(precommit=qshot.NOCOMMIT).filter(table.retired==0)
 		if projectname:
 			query = query.filter(table.projectname==projectname,
 			                     table.retired==0)

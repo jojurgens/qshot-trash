@@ -6,6 +6,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 
+import qshot
 from qshot.api.find import fancyfind
 
 """
@@ -136,7 +137,7 @@ def check_version_length():
 	                    joinedload=['versions','shots'])
 	shots = m.Shot.find(m.Shot.project_id==409,
 	                    joinedload=['versions'],
-	                    precommit=False)
+	                    precommit=qshot.NOCOMMIT)
 	for t in takes:
 		do_shotBANG(t)
 

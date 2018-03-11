@@ -9,6 +9,7 @@ import datetime as dt
 from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
+from qshot import C
 from qshot import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
@@ -409,7 +410,7 @@ class Base(object):
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
 
-		precommit = kwargs.get('precommit', qshot.PRECOMMIT)
+		precommit = kwargs.get('precommit', qshot.C.precommit)
 		if precommit and not kwargs.get('scoped'):
 			# Use session.commit() before fetching data where you must be certain
 			# that you have the latest version of each record.

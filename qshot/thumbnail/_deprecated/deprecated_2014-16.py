@@ -327,7 +327,7 @@ def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
 	table = m.TABLES[entity_type]
 	if isinstance(entity, (int,long)):
 		m.Shot.commit()
-		entity = table.find_one(table.id==entity) # precommit=True
+		entity = table.find_one(table.id==entity)
 	thumbnail = entity.thumbnail
 	import fnmatch
 	if fnmatch.fnmatch(movie, '*users*temp*movieclipping*mov'):

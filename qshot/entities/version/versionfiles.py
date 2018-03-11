@@ -260,7 +260,7 @@ class VersionFilesScanner():
 		if commit:
 			results = []
 ##			for f in frames:
-##				results.append(db.execute(f, precommit=False))
+##				results.append(db.execute(f, precommit=qshot.NOCOMMIT))
 			result = db.execute(frames)
 		self.inserts.extend(frames)
 
@@ -311,7 +311,7 @@ SPEED TEST
 
 	tm = time.time()
 	for f in frames:
-		db.execute(f, precommit=False)
+		db.execute(f, precommit=qshot.NOCOMMIT)
 	tt['single/none'] = round(time.time()-tm, 3)
 
 	tm = time.time()
@@ -319,7 +319,7 @@ SPEED TEST
 	tt['batch/commit'] = round(time.time()-tm, 3)
 
 	tm = time.time()
-	db.execute('; '.join(frames), precommit=False)
+	db.execute('; '.join(frames), precommit=qshot.NOCOMMIT)
 	tt['batch/none'] = round(time.time()-tm, 3)
 
 import qshot.lib.prettytable as pt

@@ -18,10 +18,10 @@ if __name__=='__main__':
 	print_query(tasks)
 	tasks = tasks.all()
 	print len(tasks), 'tasks\n'
-	
+
 	for i, t in enumerate(tasks):
 		print i, t
-		events = execute(QUERY % t.id, precommit=False)
+		events = execute(QUERY % t.id, precommit=qshot.NOCOMMIT)
 		print len(events), QUERY
 		if events:
 			t.status_changed = events[0]['created_at']
@@ -41,7 +41,7 @@ tasks = Task.find(Task.projectname.in_(['odd','elias','hakkebakke']),
                   Task.status.in_(['','wtg']))
 print len(tasks), 'tasks\n'
 for i, t in enumerate(tasks):
-	events = execute(QUERY % t.id, precommit=False)
+	events = execute(QUERY % t.id, precommit=qshot.NOCOMMIT)
 	if len(events)==1:
 		t.status_changed = None#events[0]['created_at']
 		print '%i of %i' % (i+1, len(tasks))

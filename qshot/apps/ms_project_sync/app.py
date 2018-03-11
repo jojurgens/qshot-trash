@@ -25,6 +25,7 @@ if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
+from qshot import C
 import qshot.apps.ms_project_sync.msproject as msproject
 import sync as ms_sync
 import config as appconfig
@@ -80,10 +81,10 @@ class MsSyncApp(_base_class):
 		task_ids = task_ids or self.tasklist.ms_tasks.keys()
 		db_tasks = Task.find(Task.id.in_(task_ids),
                              joinedload = ['users'],#,'asset'],
-                             precommit = True)
+                             precommit = C.precommit_true)
 		db_tasks = dict((t.id, t) for t in db_tasks)
 		#db_tasks = qshot.sdict(db_tasks)
-		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
+		db_users = [] # dict((usr.name, usr) for usr in User.find())
 		message = ('Found {0} Qshot tasks/{1} users in {2:.1f} seconds'
                    .format(len(db_tasks), len(db_users), round(time.time()-tm, 1)))
 		#self.log(1, message)

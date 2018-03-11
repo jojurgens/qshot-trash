@@ -71,9 +71,9 @@ total:      %s sec""" % (seqs._timing['execute total'],
 	# Get all seqs with seqtasks and shots; then get all shots
 	# Not sure why we need such a giant query
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
-	                           precommit=False)\
+	                           precommit=qshot.NOCOMMIT)\
 	                           .filter(Sequence.projectname==projectname)
-	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
+	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=qshot.NOCOMMIT)\
 	                       .filter(Shot.projectname==projectname)
 	##	if seqname:
 	##		query_seq  = query_seq.filter(Sequence.code==seqname)

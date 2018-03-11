@@ -6,7 +6,6 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=Fa
 	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
 
-	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	shots = m.Shot.query(joinedload=['versions', 'tasks'])\
 	    .filter(m.Shot.project_id.in_(project_ids))
 
