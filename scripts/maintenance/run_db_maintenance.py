@@ -1,7 +1,13 @@
 import subprocess, os, time
 import datetime as dt
-import run_maintenance
+
+
+if __name__=='__main__':
+	import _init
+	_init.init(print_=True, called_from=__file__)
+
 import qshot
+import qshot.sql._maintenance.run_maintenance as run_maintenance
 
 if __name__=='__main__':
 	while 1:
