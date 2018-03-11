@@ -400,15 +400,15 @@ class Base(object):
 			self.test_connection()
 
 
-				if qshot.sql.CHECK_CONNECTION_BEFORE_QUERY and not qshot.database_config.sqlite:
-					# Hacky way to test for broken SQL connections before executing a query.
-					# We need to ensure that connection hasn't timed out - which isn't covered
-					# by session.is_active.
-					try:
-						cls._SESSION[0].execute("SHOW PROCESSLIST")
-					except Exception as err:
-						# Create new session. No point committing, since it's - you know - new
-						cls._replace_sessions(caller='query', exception=err)
+		if qshot.sql.CHECK_CONNECTION_BEFORE_QUERY and not qshot.database_config.sqlite:
+			# Hacky way to test for broken SQL connections before executing a query.
+			# We need to ensure that connection hasn't timed out - which isn't covered
+			# by session.is_active.
+			try:
+				cls._SESSION[0].execute("SHOW PROCESSLIST")
+			except Exception as err:
+				# Create new session. No point committing, since it's - you know - new
+				cls._replace_sessions(caller='query', exception=err)
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
