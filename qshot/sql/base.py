@@ -401,13 +401,24 @@ class Base(object):
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			cls._replace_sessions(caller='query', print_=True)
 
-		if (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
+		elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
 		    and not qshot.database_config.sqlite
 		    and not kwargs.get('scoped')):
 			self.test_connection()
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
+
+		precommit = kwargs.get('precommit', qshot.PRECOMMIT)
+		if precommit and not kwargs.get('scoped'):
+			# Use session.commit() before fetching data where you must be certain
+			# that you have the latest version of each record.
+			# This is currently the default, but should be changed to optional.
+			tm = time.time()
+			cls.commit()
+
+			if time.time()-tm > 1:
+				print('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 
 		# convert string args to list
 		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):

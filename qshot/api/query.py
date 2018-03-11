@@ -38,7 +38,6 @@ class QuerySet(object):
 	             project = None,
 
 	             columns = None,
-	             precommit = False,
 	             joinedload = None,
 	             lazyload = None,
 	             qq_linked = None,
@@ -141,8 +140,7 @@ class QuerySet(object):
 		                       defer = defer,
 		                       undefer = undefer,
 		                       joinedload = joinedload,
-		                       lazyload = lazyload,
-		                       precommit = precommit)
+		                       lazyload = lazyload)
 		# **********************************************************************
 
 		# ADD STUFF TO QUERY

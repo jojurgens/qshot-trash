@@ -12,10 +12,14 @@ rootLogger = logging.getLogger('')
 SESSION_COUNT = 0
 
 
-def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False, session=None,
-            caller='', inject = None, precommit = None):
-	#print 'EXECUTE',locals()
+def execute(query_str,
+            as_dict=True,
+            scoped_session=False,
+            print_query=False,  print_timing=False,
+            session=None,
+            caller='',
+            inject = None,
+            precommit = qshot.PRECOMMIT):
 	if precommit and (scoped_session or session):
 		raise qshot.ArgumentError('Cannot use precommit with pre-existing or scoped session')
 	if scoped_session and session:
@@ -33,22 +37,22 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		tm = time.time()
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
-		#session.execute('show processlist')
-		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
+		##session.execute('show processlist')
+		##print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	elif not session:
 		session = SESSION
-		#if precommit:
-		# ALWAYS commit before any transaction (unless you're certain you don't
-		# want to). Otherwise, SqlAlchemy won't know about changes made in the
-		# database to already loaded records
-		try:
-			session.commit()
-		except Exception as err:
-			print repr(err)
-			if scoped_session:
-				raise type(err), err, sys.exc_info()[2]
-			else:
-				session = replace_sessions('sqh.execute',err)
+		if precommit is not False:
+			# It's usually a good idea to commit before any transaction (unless
+			# you're certain you don't want to). Otherwise, SqlAlchemy won't know
+			# about changes made in the database to already loaded records
+			try:
+				session.commit()
+			except Exception as err:
+				print repr(err)
+				if scoped_session:
+					raise type(err), err, sys.exc_info()[2]
+				else:
+					session = replace_sessions('sqh.execute',err)
 
 	result = session.execute(query_str)
 ##	except Exception as err:

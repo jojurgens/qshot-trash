@@ -85,6 +85,8 @@ def find(entity_type,
          secret         = '',
          **kwargs
          ):
+	if 'precommit' in kwargs:
+		raise DeprecationWarning('precommit')
 	if not REFACTOR['expressions_as_args']:
 		# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 		for v in locals().values():
@@ -140,7 +142,7 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
+	for k in ('conditions', 'text_search', 'sequences', 'fancyfilters',
 	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
 	          'goddamn_linked_task_hack'):

@@ -204,9 +204,9 @@ def resolve(entity_type, patterns,
             records=None,
             errors='strict',
             joinedload=None,
+            precommit = qshot.PRECOMMIT,
             declarative=_RESOLVE_DECLARATIVE,
             connection = None,
-            precommit=True,
             force_return_list=False):
 	if patterns is None:
 		return None
@@ -238,7 +238,8 @@ def resolve(entity_type, patterns,
 resolve_db = resolve
 
 def resolve_one(entity_type, patterns, project=None, records=None, errors='strict',
-                joinedload=None, declarative=True, connection=None):
+                joinedload=None, precommit=qshot.PRECOMMIT, declarative=True,
+                connection=None):
 	"""
     Resolve a single entity.
 
@@ -278,7 +279,7 @@ def resolve_entity(*args, **kwargs):
 
 
 def resolve_entities(entity_type, patterns, project=None, records=None,
-                     errors='strict', joinedload=None, precommit=True,
+                     errors='strict', joinedload=None, precommit=qshot.PRECOMMIT,
                      declarative=True, connection=None):
 	"""
     Get database records for a list of entities, by record instance, name, or id.
@@ -412,16 +413,16 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	return resolved
 
-
-def resolve_entities2(entity_type, patterns, project=None, records=None,
-                      errors='strict', joinedload=None):
-	typecheck(errors, str)
+def _typecheck(entity_type=None, records=None, connection=None,  project_id=None,
+               errors=None, joinedload=None, precommit=None, **swallow):
 	typecheck(joinedload, str)
 	typecheck(records, (list,tuple))
 	typecheck(entity_type, str)
 	if entity_type not in m.TABLES.keys():
 		raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
 
+def resolve_entities2(entity_type, patterns, project=None, records=None,
+                      errors='strict', joinedload=None, precommit=qshot.PRECOMMIT,):
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -490,8 +491,8 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 
 
 def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None,
-              declarative=_RESOLVE_DECLARATIVE, connection=None):
+              errors=None, joinedload=None, precommit=qshot.PRECOMMIT,
+			  declarative=_RESOLVE_DECLARATIVE, connection=None):
 	assert 'qshot.sql.model' in str(table), TypeError('table')
 	import sqlalchemy
 	if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:

@@ -26,6 +26,7 @@ def PRINT(text, do_it=_PRINT_TIMING):
 def batch_update(entity_type,
                  changes,
                  activity = None,
+                 precommit = qshot.PRECOMMIT,
                  declarative = True,
                  events = None,
                  callback = None,
@@ -66,6 +67,7 @@ def batch_update(entity_type,
 	typecheck(entity_type, (list, tuple))
 	typecheck(activity, dict)
 	typecheck(events, bool)
+	typecheck(precommit, bool)
 
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
 		warnings.warn('batch_update2() was called with events=True,'
@@ -78,10 +80,10 @@ def batch_update(entity_type,
 		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
 	if declarative:
-		result = _update_declarative(entity_type, changes, events)
+		result = _update_declarative(entity_type, changes, events,
+		                             commit=True, precommit=precommit)
 	else:
 		raise DeprecationWarning('raw update no no')
-		##result = _update_raw(entity_type, changes)
 
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
@@ -129,6 +131,7 @@ def batch_update(entity_type,
 
 def batch_update2(changes,
                   activity = '',
+                  precommit = qshot.PRECOMMIT,
                   declarative = True,
                   events = None,
                   callback = None,
@@ -184,9 +187,11 @@ def batch_update2(changes,
 
 	result = {'changed': [], 'unchanged': []}
 	for entity_type, entity_changes in changes_by_type.items():
-		enttype_result = batch_update(entity_type, entity_changes,
-		                              activity, declarative, events, callback,
-		                              commit_for_real, batch_update_activity)
+		enttype_result = batch_update(entity_type, changes=entity_changes,
+		                              activity=activity, precommit=precommit,
+		                              events=events, callback=callback,
+		                              commit_for_real=commit_for_real,
+		                              batch_update_activity=batch_update_activity)
 		result['changed'].extend(enttype_result['changed'])
 		result['unchanged'].extend(enttype_result['unchanged'])
 	return result
@@ -217,13 +222,13 @@ def batch_update2(changes,
 ##	return statement
 
 
-def _update_declarative(entity_type, changes, events, commit=False, precommit=True):
+def _update_declarative(entity_type, changes, events, commit, precommit): # precommit=True
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
 	# Todo: Maube merge this with set_value()
 	kwargs = locals().copy()
-	del(entity_type, changes, events, commit, precommit)
+	del(entity_type, changes, events, commit)
 
 	import qshot.sql.model as m
 	import qshot.sql.events
@@ -522,6 +527,7 @@ def execute(statement,
      * INSERT: Last row id
      * UPDATE: Number of rows affected
 	 """
+	# todo: Do we need to support precommit with existing connections?
 	# todo: Passing connection not working, we dont get cursor
 	# test with c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	reuse_connection = connection is not None

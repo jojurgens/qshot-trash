@@ -1302,7 +1302,7 @@ if __name__=='__main__':
 	api_2_users = api_2_tasks._fetch_many_to_many('User', JUST_REDO_THIS_FUCKING_HACK=True)
 
 
-##	users = m.User.find(precommit=False)
+##	users = m.User.find()
 ##	users = dict((usr.shortname.lower(), usr) for usr in users)
 ##
 ##	users2 = api.find('User')

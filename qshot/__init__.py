@@ -180,6 +180,9 @@ def get_rollbar():
 #-------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
+PRECOMMIT = True
+NOCOMMIT = False
+PRECOMMIT_TRUE = True
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
