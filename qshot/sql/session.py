@@ -51,7 +51,7 @@ def init(database  = _dbconfig.database,
 
 	if database == 'sqlite':
 		if in_memory:
-			engine = sqlalchemy.create_engine('sqlite:///:memory:')
+			engine = sqlalchemy.create_engine('sqlite:///:memory:', echo=echo)
 			create = True
 		else:
 			url_sqlite = 'sqlite:///' + sqlite_path
@@ -127,12 +127,11 @@ def _make_things_fail():
 	shot.add_to_session()
 	shot.commit(auto_reconnect=False)
 
-if  os.getenv('QSHOT_SQLITE',''):
-	SESSION = init(create=True, echo=False, database='sqlite')
+if os.getenv('QSHOT_SQLITE', False):
+	SESSION = init(database='sqlite', create=True, echo=True)
 elif not qshot.sql.FLASK_SQA_HACK:
-	print 4
 	if __name__=='__main__':
-		SESSION = init(create=True, echo=True)
+		init(create=True, echo=False)
 	else:
 		# The main session
 		SESSION = init()

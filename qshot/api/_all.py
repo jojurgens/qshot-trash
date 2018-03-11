@@ -37,6 +37,11 @@ import qshot.sql._sqlalchemy_imports as sqa
 if __prnt__: tm = _print_time('sqlalchemy all', tm)
 del(sqlalchemy, sqa, MySQLdb)
 
+if os.getenv('QSHOT_SQLITE'):
+	# When creating an SqLite session, the model must be imported BEFORE the
+	# session, or tables won't be created correctly
+	import qshot.sql.model_sqlite as m
+	import qshot.sql.model_sqlite as model
 
 import qshot.sql.session as _session
 if __prnt__: tm = _print_time('sql.session', tm)
@@ -47,10 +52,11 @@ if __prnt__: tm = _print_time('sql.events', tm)
 if __prnt__: import qshot.sql.base as _base
 if __prnt__: tm = _print_time('sql.base', tm)
 
-import qshot.sql.model as m
-import qshot.sql.model as model
-from qshot.sql.helpers import print_query, format_query
-if __prnt__: tm = _print_time('sql.model', tm)
+if not os.getenv('QSHOT_SQLITE'):
+	import qshot.sql.model as m
+	import qshot.sql.model as model
+	from qshot.sql.helpers import print_query, format_query
+	if __prnt__: tm = _print_time('sql.model', tm)
 
 from ._base import *
 if __prnt__: tm = _print_time('api._base', tm)

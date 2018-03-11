@@ -8,10 +8,10 @@ import unittest, time
 import qshot
 import qshot.api as api
 import qshot.api.task as api_task
-import qshot.sql.model as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
 import qshot.api.retire as retire
+import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
 
 
