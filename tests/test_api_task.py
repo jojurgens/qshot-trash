@@ -1,14 +1,14 @@
 # -*- coding: utf-8-*-
 
 import os
-os.environ['RUNNING_UNITTEST'] = 'True'
 os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest, time
 import qshot
 import qshot.api as api
 import qshot.api.task as api_task
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
 import qshot.api.retire as retire

@@ -45,6 +45,7 @@ def init(database  = _dbconfig.database,
          echo      = False,
          create    = False,
          event_logging = True):
+
 	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
 		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
 
@@ -57,7 +58,7 @@ def init(database  = _dbconfig.database,
 			create = not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 	else:
-		mysql_url = _dbconfig._mysql_url # +'?charset=utf8'
+		mysql_url = _dbconfig._mysql_url
 		if qshot.sql.CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
 			from sqlalchemy.pool import QueuePool
@@ -78,12 +79,12 @@ def init(database  = _dbconfig.database,
 		##print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
-	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()
+	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)
 	session = sessionmaker()
-	session._ENGINE = engine # SESSION.connection().engine
+	session._ENGINE = engine
 
 	if event_logging:
-		#sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
+		##sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
 		import qshot.sql.events as events
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
@@ -126,10 +127,12 @@ def _make_things_fail():
 	shot.add_to_session()
 	shot.commit(auto_reconnect=False)
 
-
-if not qshot.sql.FLASK_SQA_HACK:
+if  os.getenv('QSHOT_SQLITE',''):
+	SESSION = init(create=True, echo=False, database='sqlite')
+elif not qshot.sql.FLASK_SQA_HACK:
+	print 4
 	if __name__=='__main__':
-		init(create=True, echo=True)
+		SESSION = init(create=True, echo=True)
 	else:
 		# The main session
 		SESSION = init()

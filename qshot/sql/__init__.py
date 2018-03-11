@@ -5,7 +5,7 @@ TABLES_JOIN = {}
 """Filled by qshot.sql.helpers.setup_many_to_many()"""
 
 USE_SESSION_ERROR_CALLBACK = True#not qshot.DEV
-CATCH_SQL_COMMIT_ERRORS = True#not qshot.DEV
+CATCH_SQL_COMMIT_ERRORS = os.getenv('RUNNING_UNITTEST', None) is None
 
 EXCEPTION_CALLBACK = None
 """Very hacky way of showing sessions errors in Qshot gui"""

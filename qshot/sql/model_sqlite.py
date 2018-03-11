@@ -8,9 +8,10 @@ import qshot
 import qshot.sql
 from qshot.sql.model import *
 import qshot.sql.events
-import qshot.sql.session
-#qshot.database_config.init('model_sq')
-print 'sqlite session:', str(qshot.sql.session.SESSION).split(' ')[-1][:-1]
+import qshot.sql.session as session
+
+##session.SESSION = session.init(create=True, echo=False, database='sqlite')
+print 'sqlite session:', str(session.SESSION).split(' ')[-1][:-1]
 
 
 def set_sqlite_session(database = 'sqlite',
@@ -41,6 +42,6 @@ def set_sqlite_session(database = 'sqlite',
 	return SESSION
 
 if __name__=='__main__':
-	from qshot.gui.main import QshotGuiApp
+	from qshot.app import QshotGuiApp
 	app = QshotGuiApp(clear_settings=True)
 	app.exec_()

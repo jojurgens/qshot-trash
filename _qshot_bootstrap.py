@@ -111,8 +111,8 @@ class DatabaseConfig:
 			self._db_name = 'sqlite'
 			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
 			self._mysql_url = 'sqlite:///:memory:'
-			self._mysql_hostname, mysql_user, mysql_password, = '','',''
-			self._mysql_test_database, mysql_port = True, -1
+			self._mysql_hostname, self._mysql_user, self._mysql_password, = '','',''
+			self._mysql_test_database, self._mysql_port = True, -1
 			print self._mysql_url
 		else:
 			self._DATABASE = 'mysql'
