@@ -378,7 +378,6 @@ class Base(object):
 	@classmethod
 	def query(cls, *args, **kwargs):
 		"""
-		    :param bool precommit:
 		    :param bool scoped:
 		    :param list/str defer:
 		    :param list/str undefer:
@@ -395,20 +394,11 @@ class Base(object):
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			cls._replace_sessions(caller='query', print_=True)
 
-		if cls._SESSION and not kwargs.get('scoped'):
-			if kwargs.get('precommit') is not False:
-				"""
-				Use session.commit() before fetching data where you must be certain
-				that you have the latest version of each record.
+		if (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
+		    and not qshot.database_config.sqlite
+		    and not kwargs.get('scoped')):
+			self.test_connection()
 
-				This is currently the default, but should be changed to optional.
-				"""
-				tm = time.time()
-				cls.commit(quiet=True)
-
-				if time.time()-tm > 1:
-					print('Session precommit taking too long', round(time.time()-tm, 4))
-			else:
 
 				if qshot.sql.CHECK_CONNECTION_BEFORE_QUERY and not qshot.database_config.sqlite:
 					# Hacky way to test for broken SQL connections before executing a query.
@@ -571,6 +561,21 @@ class Base(object):
 				  % (len(result), round(time.time()-tm, 4)))
 
 		return result
+
+
+	def test_connection(cls):
+		"""
+		Hacky way to test for broken SQL connections before executing a query.
+		We need to ensure that the connection hasn't timed out - which isn't
+		covered by ``session.is_active()``. This is necessary because Qvisten's
+		VPN connection is terribly unstable, but may be removed in the future.
+		"""
+		try:
+			cls._SESSION[0].execute("SHOW PROCESSLIST")
+		except Exception as err:
+			# Create a new session. No point committing, since it's - you know - new
+			cls._replace_sessions(caller='query', exception=err)
+
 
 	def __misc(): pass
 
