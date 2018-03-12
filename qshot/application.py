@@ -14,7 +14,9 @@ class QshotApp(qshot.core.Application):
 	__id__ = ('qScripts','QshotApp_%s%s-b' \
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
-	#name = 'Qshot'
+	# @app-id-mess:
+	# Refactoring to use _app_id_2018 (temporary name, of course)
+	# See C:\qvisten_pipeline\qshot-dev\qshot\apps\published\test_gridConfig.py
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {
@@ -131,9 +133,6 @@ class QshotApp(qshot.core.Application):
 
 
 class Gui(qshot.core.Gui):
-	#def __init__(self, *args, **kwargs):
-	#	super(Gui, self).__init__(*args, **kwargs)
-	#	isinstance(self.app, QshotApp)
 
 	@property
 	def notes(self): # note branch
@@ -152,9 +151,8 @@ class Gui(qshot.core.Gui):
 		entities = [{'id':x['id'],
 		             'code':x['code']} for x in entities]
 
-		appx = scan_footage.BatchGuiApp(self.app, self.window, project,
-		                               what = operation,
-		                               shots = entities)
+		appx = scan_footage.BatchGuiApp(self.app, self.window, project, # app ok
+		                                what = operation, shots = entities)
 		self.register_thing('BatchGuiApp', appx)
 		appx.show()
 
@@ -179,7 +177,7 @@ class Gui(qshot.core.Gui):
 		self.register_thing('BatchGuiApp', appx.window)
 		return appx
 
-	def show_loader(self, parent, showSplashScreen=True, exec_=True):
+	def show_qload(self, parent, showSplashScreen=True, exec_=True):
 		if showSplashScreen:
 			from qshot.core.application import _show_splashscreen
 			splashcreen  = _show_splashscreen('qshot_loader.jpg')
@@ -187,8 +185,7 @@ class Gui(qshot.core.Gui):
 			self.setBusyCursor(2000)
 
 		import qshot.apps.published.application as pub_app
-		self.pubAPP = pub_app.PublishApp(appx=self.app,
-		                                 parent_widget=self.window)
+		self.pubAPP = pub_app.PublishApp(self.app, self.window) # app ok
 		self.pubAPP.show()
 
 		if self.window:

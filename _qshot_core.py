@@ -147,7 +147,7 @@ class Engine(object):
 # notebranch -----------------------------------------------------------------------
 class AppRegistry(object):
 	def __init__(self, app):
-		self.app = app
+		self.APP = app
 
 
 def restart_app(current):
@@ -964,7 +964,7 @@ class Application(object):
 class ApiConnector(object):
 	data_source = 'api'
 	def __init__(self, app):
-		self.app = app
+		self.APP = app
 		self._registry_find = []
 		self._registry_set_value = []
 

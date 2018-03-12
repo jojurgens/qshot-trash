@@ -37,12 +37,11 @@ class FileInfoWidget(QtGui.QWidget):
 	_info, _debug, _debug2, _debug3 = \
 	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.FileInfoWidget')
 
-	def __init__(self, parent, APP):
+	def __init__(self, parent, app):
 		super(FileInfoWidget, self).__init__(parent)
 		assert parent.objectName()
 		self.setObjectName(parent.objectName()+'/FileInfoWidget')
 
-		self.app = APP
 		self.main_layout = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		self.main_layout.setContentsMargins(0,0,0,0)
@@ -67,8 +66,9 @@ class FileInfoWidget(QtGui.QWidget):
 		# same MediaViewer for the Gallery - maybe we want to do that here as well?
 		# Otherwise, we'll risk ending up with lot of VLC instances all over the
 		# place
-		self.mediaViewer = mediaviewer.MediaViewer(
-		    self, ['x','y'], app=APP, objectname2018=self.objectName()+'/mediaViewer', tip = '')
+		name = self.objectName()+'/mediaViewer'
+		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app=app,
+		                                           objectname2018=name, tip = '')
 		self.mediaViewer.setContentsMargins(0,0,0,0)
 		self.mediaViewer.toolbar.hide()
 		self.mediaViewer.layout().setContentsMargins(0,0,0,0)

@@ -4,7 +4,7 @@ from __future__ import unicode_literals
 from future_builtins import *
 
 import os
-
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config2.color as colorconf
@@ -82,7 +82,8 @@ class MediaViewer(QtGui.QWidget):
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-		self.app = app
+		self.app = qshot.connect_app2018(self, app, 'MediaViewer')
+
 		self._parentWindow = parentWindow
 		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt

@@ -1714,7 +1714,7 @@ class EntityPage2(EntityPage):
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesnt matter (for now)
-		self.app = self.appx = qshot.core.connect_to_app2(self, APPX, 'Page')
+		self.app = self.appx = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
 		self._app_id = app_id # deprecating

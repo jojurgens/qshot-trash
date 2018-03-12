@@ -101,7 +101,7 @@ class GuiConfig(object):
 	def __init__(self, parent, APPX,
 	             clear_settings=False,
 	             standalone=False,
-	             app_id=None):
+	             app_id=None,):
 		self.__dict__ = self.__shared_state
 		self.appx = qshot.core.connect_to_app2(self, APPX)
 		self.appx.global_config = self
@@ -109,6 +109,7 @@ class GuiConfig(object):
 		self._parent = parent
 		self._standalone = standalone
 
+		# # @app-id-mess - expecting App.__id__ but should be using _app_id_2018
 		self.app_id = self.appx.__id__
 
 		if clear_settings:

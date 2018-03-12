@@ -22,6 +22,7 @@
 import sys
 import os.path
 import vlc
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import QPalette, QColor
@@ -73,7 +74,7 @@ class PlayerWidget(QtGui.QWidget):
 	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.app = app
+		self.app = qshot.connect_app2018(self, app, 'PlayerWidget')
 		self.setWindowTitle("Media Player")
 		# creating a basic vlc instance
 		self.instance = vlc.Instance(['vlc',
@@ -299,7 +300,7 @@ import qshot.gui.main_config as main_config
 class SettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 	def __init__(self, parent, app):
-		self.app = app
+		self.app = qshot.connect_app2018(self, app, 'PlayerWidget/SettingsMenu')
 		super(SettingsMenu, self).__init__(parent, app.global_config, None)
 
 	def build(self):

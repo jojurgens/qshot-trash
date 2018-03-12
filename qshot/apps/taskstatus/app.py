@@ -521,7 +521,7 @@ class Weeks(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
 
 	def __init__(self, entity_type, projectname, app, summary_statuses):
-		self.app = app
+		self.app = qshot.connect_app2018(self, app, 'TaskStatus/weeks')
 		isinstance(app, StatusApp)
 		assert projectname
 		self.entity_type = entity_type
@@ -685,7 +685,7 @@ class Days(Weeks):
 	_log = _loggers.register_logger(_LOGNAME+'.Days')
 
 	def __init__(self, entity_type, projectname, app):
-		self.app = app
+		self.app = qshot.connect_app2018(self, app, 'TaskStatus/Days')
 		isinstance(app, StatusApp)
 		self.entity_type = entity_type
 		self.projectname = projectname

@@ -263,7 +263,7 @@ class StatusWidget(QtGui.QWidget):
 		self._projectname = projectname
 		self._built = False
 		self._cachedData = None
-		self.app = app
+		self.app = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
 		self.DICT = self.__dict__
 
 	def load(self, data, initialLoad=False):

@@ -9,38 +9,36 @@ if __name__=='__main__':
 
 #os.environ['QSHOT_SQLITE'] = 'True'
 
-from qshot.qt import QtGui, QtCore, Qt
 import qshot
 import qshot.core
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
+from qshot.config import default_projects
 #import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 #import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 
-def app_factory(name, id, window):
-	fuckApp = qshot.core.Application(parent_widget=window,
-	                                 name='ConfigTestWindow',
-	                                 id=ConfigTestWindow.__id__)
+def app_factory(name, app_id_2018, window):
+	app = qshot.core.Application(parent_widget=window,
+	                             app_id_2018 = app_id_2018)
+	app.__id__ = app_id_2018 # @app-id-mess
 
-
-	conf = main_config.GuiConfig(None, fuckApp)
+	conf = main_config.GuiConfig(None, app)
 	if window:
-		qshot.core.connect_to_app2(window, fuckApp, name)
-		fuckApp.window = window
-	return fuckApp
+		qshot.core.connect_app2018(window, app, name)
+		app.window = window
+	return app
 
 class ConfigTestWindow(qshot.qt.window.MainWindow):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-ConfigTestWindow'
+	_app_id_2018 = ['Qshot', 'ConfigTestWindow'] # @app-id-mess
 
 	def __init__(self, parent, pageConfig, gridConfig=None, project=None):
-		super(ConfigTestWindow, self).__init__(parent,
-		                                      _refactor_restoreSettings = True,
-		                                      app_id=self.__id__)
-		self.app = app_factory('ConfigTestWindow', self.__id__, self)
+		super(ConfigTestWindow, self).__init__(parent, _refactor_restoreSettings = True)
+		self.app = app_factory('ConfigTestWindow', self._app_id_2018, self)
 
 		self.config_page = pageConfig or {}
 		self.gridConfig = gridConfig or {}
@@ -63,12 +61,14 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 
 		from qshot.apps.published.projectfile.projectfile_page import Page
 		page = Page(self.widget, self.app,
-		            {'code': 'HappyProject', 'id': 0},
-		            app_id = self.__id__,
+		            project = default_projects['NO_PROJECT'],
+		            objectName2018 = 'BobbyBanana',
+		            #{'code': 'HappyProject', 'id': 0},
+		            #app_id = self.__id__,
 		            #project = DEFAULT_PROJECTS['NO_PROJECT'],
 		            #projectname = DEFAULT_PROJECTS['NO_PROJECT']['code'],
-		            config_page = self.config_page,
-		            config_global = self.config_global,
+		            #config_page = self.config_page,
+		            #config_global = self.app.global_config,
 		            gridConfig = self.gridConfig)
 
 		layout.addWidget(page.widget)
