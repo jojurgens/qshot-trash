@@ -15,11 +15,11 @@ if __name__=='__main__':
 	while 1:
 		mem.main()
 		tm = time.time()
-		try:
-			mem.main()
-		except Exception as err:
-			print repr(err)
-			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+##		try:
+##			mem.main()
+##		except Exception as err:
+##			print repr(err)
+##			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
 		try:
 			cache.main(updatedAfter=10)
 		except Exception as err:
@@ -27,6 +27,10 @@ if __name__=='__main__':
 			handling.send_error_mail('Qube batchscript fail: qube_cache')
 
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
+
+		# Table lock problem!
+		from qshot.sql.session import SESSION
+		SESSION.commit()
 
 		qresolve.set_project_id()
 		qresolve.set_shot_id()

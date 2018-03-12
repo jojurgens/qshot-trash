@@ -4,6 +4,11 @@ from qshot.api.db import execute
 REGEX_SHOT = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
 
 def set_project_id():
+	execute("UPDATE renderjob SET projectname='kutoppen' WHERE NAME LIKE '%kutoppen%' AND project_id IS NULL")
+	execute("UPDATE renderjob SET projectname='pode' WHERE NAME LIKE '[pode]%' AND project_id IS NULL")
+	execute("UPDATE renderjob SET projectname='sabeltann' WHERE NAME LIKE '%sabeltann%' AND project_id IS NULL")
+	execute("UPDATE renderjob SET projectname='solan3' WHERE NAME LIKE '%solan3%' AND project_id IS NULL")
+	print 'Updated projectname'
 	projectnames = execute('SELECT projectname FROM renderjob'
 	                       ' WHERE project_id IS NULL AND projectname!="" '
 	                       ' GROUP BY projectname')
@@ -59,7 +64,7 @@ def set_shot_id(update_database=True):
 		for entry in result['matched']:
 			statement = 'UPDATE RenderJob SET shot_id={shot_id} WHERE id={job_id};'.format(**entry)
 			print statement
-			#result['matched']
+			execute(statement)
 	return result
 
 def set_rendertype():
