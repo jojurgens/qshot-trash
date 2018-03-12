@@ -79,7 +79,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	crew_supervisor   = sq.Column(sq.Unicode(64),   nullable=True)
 	crew_production_manager = sq.Column(sq.Unicode(64))
 
-	project_id     = sq.Column(sq.Integer) # qvisten project number; rename column
+	##project_id          = sq.Column(sq.Integer)  # qvisten project number; deprecated, or remame it
 
 	path_root      = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_movie     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
@@ -92,7 +92,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
 	path_online_exists  = sq.Column(sq.Boolean, default=False)
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
-	_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
+	##_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
 	properties     = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
@@ -248,24 +248,24 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	email             = sq.Column(sq.String(64),      default='')
 	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
 	retired           = sq.Column(sq.Boolean,         default=0)
-	job_ad            = sq.Column(sq.Unicode(1024) ,  default=u'',  doc='We currently have these positions available')
+	job_ad            = sq.Column(sq.Unicode(859) ,   default=u'',  doc='We currently have these positions available')
 	category          = sq.Column(sq.Unicode(128) ,   default=u'')
 	interest          = sq.Column(sq.Unicode(128) ,   default=u'')
-	position          = sq.Column(sq.Unicode(1024),   default=u'')
-	tagstr            = sq.Column(sq.Unicode(1024),   default=u'')
-	comment           = sq.Column(sq.Unicode(1024),   default=u'')
-	strengths         = sq.Column(sq.Unicode(2048),   default=u'', doc='Your key strengths')
+	position          = sq.Column(sq.Unicode(50),     default=u'')
+	tagstr            = sq.Column(sq.Unicode(256),   default=u'')
+	comment           = sq.Column(sq.Unicode(100),   default=u'')
+	strengths         = sq.Column(sq.Unicode(839),   default=u'', doc='Your key strengths')
 	main_text         = sq.Column(sq.Text,                         doc='Application text')
-	additional_info   = sq.Column(sq.Unicode(2048),  default=u'')
+	additional_info   = sq.Column(sq.Unicode(1001),  default=u'')
 	url_cv            = sq.Column(sq.String(2083),   default='',   doc='Paste a link to your CV or website here')
 	url_showreel      = sq.Column(sq.String(2083),   default='',   doc='Paste a separate link to your Show-reel here')
-	showreel_password = sq.Column(sq.String(512),    default='',   doc='Show-reel password if necessary')
+	showreel_password = sq.Column(sq.String(128),    default='',   doc='Show-reel password if necessary')
 	submitted         = sq.Column(sq.DateTime)
 	from_when         = sq.Column(sq.DateTime,                     doc='From when will you potentially be available?')
 	interview         = sq.Column(sq.DateTime,                     doc='Date for job interview')
 	nationality       = sq.Column(sq.Unicode(64),    default=u'',  doc='Paste a separate link to your Show-reel here')
 	city              = sq.Column(sq.Unicode(128),   default=u'',  doc='City of residence')
-	how_find          = sq.Column(sq.Unicode(2048),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
+	how_find          = sq.Column(sq.Unicode(256),  default=u'',  doc='Finally, please tell us how you came across Qvisten and our job openings')
 	path_folder       = sq.Column(sq.Unicode(256),   default=u'')
 	path_cv           = sq.Column(sq.Unicode(256),   default=u'')
 	path_showreel     = sq.Column(sq.Unicode(256),   default=u'')
@@ -326,7 +326,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 
 	status      = sq.Column(sq.String(16))
 
-	description = sq.Column(sq.Unicode(4000))
+	description = sq.Column(sq.Unicode(9999))
 
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
@@ -335,7 +335,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                             'referenced into animation scenes')) # defer
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
-	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
+	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
 
 	@property
@@ -597,7 +597,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	_color      = _DEFERRED(sq.Column(sq.String(16)))
 
 	title       = sq.Column(sq.String(256))
-	description = sq.Column(sq.Unicode(2000))
+	description = sq.Column(sq.Unicode(1000))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 	status      = sq.Column(sq.String(64))
 
@@ -605,7 +605,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
 	has_dialogue = sq.Column(sq.Boolean, default=0)
-	screenplay   = _DEFERRED(sq.Column(sq.Unicode(9999), default=u''))
+	screenplay   = _DEFERRED(sq.Column(sq.Text, default=u''))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
@@ -624,19 +624,19 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	audio_offset = sq.Column(sq.Integer, default=0)
 
 	path_root    = sq.Column(sq.Unicode(256))
-	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
-	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')
+	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
+	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
 	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
 	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
 	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet_count    = sq.Column(sq.Integer,       default=0)
-	sm_rig             = sq.Column(sq.Unicode(1600), default=u'', info={'name': 'Rig notes'})
-	sm_camera          = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Camera notes'})
-	sm_moco            = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Moco'})
+	sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
+	sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
+	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
 	sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
-	sm_shoot_comment   = sq.Column(sq.Unicode(1600), default=u'')
+	sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
 
 	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
 	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
@@ -1614,35 +1614,37 @@ class Retired(_b.EntityBase, DeclarativeBase):
 class Activity(_b.EntityBase, DeclarativeBase,
                _b.Thumbnail_mixin):
 	__tablename__ = 'Activity'
-	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
-	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
+	code        = sq.Column(sq.Text, default='', info={'no_events': True})
+	name        = sq.Column(sq.Text, default='', info={'no_events': True})
 
 	projectname = sq.Column(sq.String(64),   default='', info={'no_events': True})
 	project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(16),               info={'no_events': True})
-	entity_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	entity_type = sq.Column(sq.String(32),               info={'no_events': True})
+	entity_code = sq.Column(sq.String(255),  default='', info={'no_events': True})
 	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	#asset_code= sq.Column(sq.String(64),  default='')
-	asset_id  = sq.Column(sq.Integer,     nullable=True)
-	sequence_code= sq.Column(sq.String(64),  default='')
-	sequence_id  = sq.Column(sq.Integer,     nullable=True)
+	asset_id  = sq.Column(sq.Integer,     nullable=True,  info={'no_events': True})
+	sequence_code= sq.Column(sq.String(255),  default='',  info={'no_events': True})
+	sequence_id  = sq.Column(sq.Integer,     nullable=True,  info={'no_events': True})
 	shotname    = sq.Column(sq.String(256),  default='',  info={'no_events': True})
 	shot_code   = sq.Column(sq.String(256),  default='',  info={'no_events': True})
 	shot_id      = sq.Column(sq.Integer,                  info={'no_events': True})
-	take_code    = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	take_code    = sq.Column(sq.String(256),   default='', info={'no_events': True})
 	take_id      = sq.Column(sq.Integer,                  info={'no_events': True})
 	version_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	version_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 	publishevent_id = sq.Column(sq.Integer,              info={'no_events': True})
 	event_id     = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	group        = sq.Column(sq.String(256),              info={'no_events': True})
-	text         = sq.Column(sq.Unicode(6666),            info={'no_events': True})
+	group        = sq.Column(sq.String(64),               info={'no_events': True})
+	text         = sq.Column(sq.Text,                     info={'no_events': True})
 	data         = sq.Column(sq.PickleType,               info={'no_events': True})
 	date1        = sq.Column(sq.DateTime,                 info={'no_events': True})
 
+	# delete db columns: sg, description, gallery_code, gallery_id, note_id, playlist_id, task_id
+	#                    user_id, user_name, version_code
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
 		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same object as qshot.lib.qpath.qpath.Path)
