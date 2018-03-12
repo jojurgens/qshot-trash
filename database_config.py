@@ -13,7 +13,7 @@ else:
 	SQLITE_PATH = ''
 	IN_MEMORY = False
 
-	qube_hostname = 'qube.qvisten.no'
+	qube_hostname = 'qb.qvisten.no'
 	qube_user = 'qube_readonly'
 	qube_password = ''
 	qube_port = 3306
