@@ -180,9 +180,6 @@ def get_rollbar():
 #-------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
-PRECOMMIT = True
-NOCOMMIT = False
-PRECOMMIT_TRUE = True
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
@@ -539,6 +536,7 @@ def crashprint(category, text):
 		print(text)
 
 
+
 # CONSTANTS
 class _Constants:
 	from  qshot.lib.qpath.qpath import FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE
@@ -569,7 +567,11 @@ class _Constants:
 
 	signal_showAppMessage = 'showAppMessage'
 
+	precommit = True
+	precommit_true = True
+
 C = constants = _Constants()
+NOCOMMIT = False
 
 def entity_hash(entity, update_entity=True):
 	if entity is None:

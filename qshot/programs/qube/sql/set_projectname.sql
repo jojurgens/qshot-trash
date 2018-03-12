@@ -1,4 +1,3 @@
-UPDATE renderjob SET projectname='';
 UPDATE renderjob SET projectname='elias' WHERE NAME LIKE '%elias%';
 UPDATE renderjob SET projectname='kutoppen' WHERE NAME LIKE '%kutoppen%';
 UPDATE renderjob SET projectname='solan2' WHERE NAME LIKE 'solan2%';
@@ -17,7 +16,6 @@ UPDATE renderjob SET projectname='solan3' WHERE NAME LIKE 'moon%';
 UPDATE renderjob SET projectname='rulletrappen' WHERE NAME LIKE 'rulletrappen%';
 UPDATE renderjob SET projectname='knutsen' WHERE NAME LIKE 'knutsen%' AND projectname='';
 UPDATE renderjob SET projectname='nsb_app_2017' WHERE NAME LIKE 'nsb_app_2017%' AND projectname='';
-UPDATE renderjob SET projectname='kuddle' WHERE NAME LIKE 'kuddle%' AND projectname='';
 UPDATE renderjob SET projectname='Kuddle_2016' WHERE NAME LIKE 'Kuddle_2016%' AND projectname='';
 UPDATE renderjob SET projectname='pondus' WHERE NAME LIKE 'pondus%' AND projectname='';
 UPDATE renderjob SET projectname='olsenbanden_2016' WHERE NAME LIKE 'olsenbanden_2016%' AND projectname='';
@@ -33,3 +31,24 @@ UPDATE renderjob SET projectname='morkel' WHERE NAME LIKE 'morkel%' AND projectn
 UPDATE renderjob SET projectname='olsenbanden_2016' WHERE NAME LIKE 'olsenbanden_2016%' AND projectname='';
 UPDATE renderjob SET projectname='aukrust_maaneferd' WHERE NAME LIKE 'aukrust_maaneferd%' AND projectname='';
 UPDATE renderjob SET projectname='stratos_melky' WHERE NAME LIKE 'stratos_melky%' AND projectname='';
+
+
+UPDATE renderjob SET project_done=1 WHERE projectname='Amnesty_international' ;
+UPDATE renderjob SET project_done=1 WHERE projectname='Kongsberg_DC'          ;
+UPDATE renderjob SET project_done=1 WHERE projectname='Kuddle_2016'           ;
+UPDATE renderjob SET project_done=1 WHERE projectname='aukrust_maaneferd'     ;
+UPDATE renderjob SET project_done=1 WHERE projectname='elias'                 ;
+UPDATE renderjob SET project_done=1 WHERE projectname='hakkebakke'            ;
+UPDATE renderjob SET project_done=1 WHERE projectname='knerten4'              ;
+UPDATE renderjob SET project_done=1 WHERE projectname='knutsen'               ;
+UPDATE renderjob SET project_done=1 WHERE projectname LIKE 'kongsberg%'       ;
+UPDATE renderjob SET project_done=1 WHERE projectname='morkel'                ;
+UPDATE renderjob SET project_done=1 WHERE projectname='nsb_app_2017'          ;
+UPDATE renderjob SET project_done=1 WHERE projectname='odd'                   ;
+UPDATE renderjob SET project_done=1 WHERE projectname='olsenbanden_2016'      ;
+UPDATE renderjob SET project_done=1 WHERE projectname='olsenbanden_2016'      ;
+UPDATE renderjob SET project_done=1 WHERE projectname='pode'                  ;
+UPDATE renderjob SET project_done=1 WHERE projectname='pondus'                ;
+UPDATE renderjob SET project_done=1 WHERE projectname='rulletrappen'          ;
+UPDATE renderjob SET project_done=1 WHERE projectname='solan2'                ;
+UPDATE renderjob SET project_done=1 WHERE projectname='stratos_melky'         ;
