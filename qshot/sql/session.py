@@ -128,7 +128,7 @@ def _make_things_fail():
 	shot.commit(auto_reconnect=False)
 
 if os.getenv('QSHOT_SQLITE', False):
-	SESSION = init(database='sqlite', create=True, echo=True)
+	SESSION = init(database='sqlite', create=True, echo=False)
 elif not qshot.sql.FLASK_SQA_HACK:
 	if __name__=='__main__':
 		init(create=True, echo=False)

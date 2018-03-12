@@ -352,13 +352,13 @@ class _DebugMenuActions(object):
 		               lambda: self.appx.execute_command('show_shell'),
 		               qicons.icons.command_prompt_16)
 
-		qth.makeAction(menu, 'DictEditor',
-	                   self.showDictEditor,
-		               qshot.ROOT_EXTERNAL + '/spyderlib-dictedit.png')
+##		qth.makeAction(menu, 'DictEditor',
+##	                   self.showDictEditor,
+##		               qshot.ROOT_EXTERNAL + '/spyderlib-dictedit.png')
 
-		qth.makeAction(menu, 'Api Docs...',
-	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-	                   qicons.icons.kukmerke)
+##		qth.makeAction(menu, 'Api Docs...',
+##	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
+##	                   qicons.icons.kukmerke)
 
 		menu.addSeparator()
 

@@ -1,3 +1,39 @@
+# Future maintenance: 2018-03-11
+"""
+SELECT MAX(LENGTH(`description`)) FROM Shot
+
+ALTER TABLE `qshot4`.`asset`
+        DROP COLUMN `sg`,
+		DROP COLUMN `set_reuse`,
+		DROP COLUMN `__parents`,
+		DROP COLUMN `__path_thumbnail`,
+		DROP COLUMN `__path_thumbnail_source`,
+		DROP COLUMN `__sub_assets`,
+		DROP COLUMN `track_shots`,
+		DROP COLUMN `__path_master`,
+		DROP INDEX `sg`;
+
+ALTER TABLE `qshot4`.`candidate` CHANGE `job_ad` `job_ad` VARCHAR(859) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `position` `position` VARCHAR(50) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `tagstr` `tagstr` VARCHAR(256) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `comment` `comment` VARCHAR(100) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `strengths` `strengths` VARCHAR(839) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `additional_info` `additional_info` VARCHAR(1001) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `additional_info` `additional_info` VARCHAR(1001) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `showreel_password` `showreel_password` VARCHAR(128) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`candidate` CHANGE `how_find` `how_find` VARCHAR(256) CHARSET utf8 COLLATE utf8_general_ci NULL;
+
+ALTER TABLE `qshot4`.`shot` CHANGE `screenplay` `screenplay` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `sm_notes` `sm_notes` VARCHAR(800) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `sm_passes` `sm_passes` VARCHAR(400) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `sm_rig` `sm_rig` VARCHAR(1111) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `sm_camera` `sm_camera` VARCHAR(260) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `sm_moco` `sm_moco` VARCHAR(200) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `sm_shoot_comment` `sm_shoot_comment` VARCHAR(32) CHARSET utf8 COLLATE utf8_general_ci NULL;
+ALTER TABLE `qshot4`.`shot` CHANGE `description` `description` VARCHAR(1000) CHARSET utf8 COLLATE utf8_general_ci NULL;
+"""
+
+
 # Various session error messages
 '''
 2016-09

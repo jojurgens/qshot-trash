@@ -79,7 +79,9 @@ class DatabaseConfig:
 	         sqlite = _SQLITE,
 	         sqlite_events = None,
 	         sqlite_in_memory = _SQLITE_IN_MEMORY,
-	         sqlite_file = _SQLITE_FILE):
+	         sqlite_file = _SQLITE_FILE,
+	         db_name = 'qshot4'
+	         ):
 		if DatabaseConfig.__borg and not refresh:
 			if sqlite and not self._DATABASE=='sqlite':
 				raise RuntimeError("This class has already been inited.")
@@ -121,7 +123,7 @@ class DatabaseConfig:
 			self._sqlite_events = None
 
 			# Select MySQL server
-			self._db_name = 'qshot4'
+			self._db_name = db_name
 
 			# ======================================================================
 			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE

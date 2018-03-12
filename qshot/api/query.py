@@ -23,6 +23,7 @@ import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
+# ToDo: Check https://github.com/absent1706/sqlalchemy-mixins/blob/master/sqlalchemy_mixins/smartquery.py
 
 class QuerySet(object):
 	#__debug = register_logger(_LOGNAME+'.QuerySet').debug

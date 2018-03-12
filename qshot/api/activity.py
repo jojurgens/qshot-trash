@@ -557,7 +557,7 @@ def shot_length_changed(projectname):
 		                        entity_type = 'Shot',
 		                        entity_code = event['entity_name'],
 		                        entity_id   = event['entity_id'],
-		                        project_id  = projectcache.get_project(projectname)['id'],
+		                        project_id  = projectcache.get(projectname)['id'],
 		                        projectname = projectname,
 		                        shotname    = event['entity_name'],
 		                        shot_code   = event['entity_name'],
@@ -648,7 +648,7 @@ class TaskStatus(object):
 
 	def __init__(self, projectname, link_type, dry_run=False):
 		if projectname:
-			self.project = ProjectCache().get_project(projectname)
+			self.project = ProjectCache().get(projectname)
 		else:
 			self.project = None
 
@@ -731,7 +731,7 @@ class TaskStatus(object):
 				print 'SKIP %s %s %s' % (e['task_code'], e['created_at'], e['user'])
 				continue
 
-			project = ProjectCache().get_project(e['projectname'])
+			project = ProjectCache().get(e['projectname'])
 			e['step_name'] = _get_step_name(e['task_step'])
 			e['User'] = e['user'].capitalize()
 
@@ -938,8 +938,3 @@ def main(what):
 ##		print "shot_renamed('%s'): %s sec - %i entries" \
 ##			  % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
 ##		tm = time.time()
-
-
-if __name__=='__main__':
-	what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
-	main(what)

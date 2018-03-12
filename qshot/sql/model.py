@@ -51,27 +51,27 @@ class Project(_b.EntityBase, DeclarativeBase,
 	__tablename__ =  cap('Project')
 
 	# main data
-	name         = sq.Column(sq.Unicode(256),  nullable=True)
-	client       = sq.Column(sq.Unicode(256),  nullable=True)
-	project_type = sq.Column(sq.String(32),    nullable=True)
-	technique    = sq.Column(sq.String(32),    nullable=True)
-	status       = sq.Column(sq.String(32),    nullable=True)
+	name         = sq.Column(sq.Unicode(256),   nullable=True)
+	client       = sq.Column(sq.Unicode(256),   nullable=True)
+	project_type = sq.Column(sq.String(32),     nullable=True)
+	technique    = sq.Column(sq.String(32),     nullable=True)
+	status       = sq.Column(sq.String(32),     nullable=True)
 	description  = sq.Column(sq.Unicode(2000))
-	tag_str      = sq.Column(sq.Unicode(512),  default=u'')
-	properties     = sq.Column(sq.Unicode(2048),   default=u'')
+	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
+	properties   = sq.Column(sq.Unicode(2048),  default=u'')
 
 	# production info
-	start_date  = sq.Column(sq.Date) # default can't be '' because SqLite will fail
-	due_date    = sq.Column(sq.Date) # default can't be '' because SqLite will fail
-	year        = sq.Column(sq.Integer,       nullable=True)
-	agency      = sq.Column(sq.Unicode(256),  nullable=True)
-	pitch       = sq.Column(sq.Boolean,       nullable=True)
+	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	due_date     = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	year         = sq.Column(sq.Integer,         nullable=True)
+	agency       = sq.Column(sq.Unicode(256),    nullable=True)
+	pitch        = sq.Column(sq.Boolean,         nullable=True)
 
 	# tech
-	resolution  = sq.Column(sq.String(32))
-	fps         = sq.Column(sq.Integer,       nullable=True)
+	resolution   = sq.Column(sq.String(32))
+	fps          = sq.Column(sq.Integer,         nullable=True)
 
-	# credits
+	# credits - deprecating most of these
 	credits           = sq.Column(sq.Unicode(2345))
 	crew_director     = sq.Column(sq.Unicode(64),   nullable=True)
 	crew_art_director = sq.Column(sq.Unicode(64),   nullable=True)
@@ -81,11 +81,11 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 	##project_id          = sq.Column(sq.Integer)  # qvisten project number; deprecated, or remame it
 
-	path_root      = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_movie     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_online    = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_offline   = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	online_verified=sq.Column(sq.Boolean, default=False)
+	path_root           = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	online_verified     = sq.Column(sq.Boolean, default=False)
 
 	# paths
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
@@ -94,13 +94,13 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
 	##_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
-	properties     = sq.Column(sq.Unicode(2048),   default=u'')
-	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
-	vimeo          = sq.Column(sq.String(256))  #lc
-	report         = sq.Column(sq.String(256))
-	size           = sq.Column(sq.Integer, nullable=True)
-	file_count     = sq.Column(sq.Integer, nullable=True)
-	tape           = sq.Column(sq.String(32))   #force lcx
+	properties          = sq.Column(sq.Unicode(2048),   default=u'')
+	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
+	vimeo               = sq.Column(sq.String(256))  #lc
+	report              = sq.Column(sq.String(256))
+	size                = sq.Column(sq.Integer, nullable=True)
+	file_count          = sq.Column(sq.Integer, nullable=True)
+	tape                = sq.Column(sq.String(32))   #force lcx
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -623,7 +623,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
 
-	path_root    = sq.Column(sq.Unicode(256))
+	path_root          = sq.Column(sq.Unicode(256))
 	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
 	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
@@ -1617,7 +1617,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	code        = sq.Column(sq.Text, default='', info={'no_events': True})
 	name        = sq.Column(sq.Text, default='', info={'no_events': True})
 
-	projectname = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
 	project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	entity_type = sq.Column(sq.String(32),               info={'no_events': True})

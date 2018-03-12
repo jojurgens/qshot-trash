@@ -21,7 +21,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('thumbnail',         '',             'thumbnail',False,  {'width':30}),
 			('id',                'Database id',  'id',       False,  {'hidden': True}),
 ##			('sg',                'Shotgun id',   'int',      False,  {'hidden': True, 'private':qshot.DEV}),
-##			('project_id',        'Project id',   'int',      True,   None),
+##			('project_id',        'Project id',   'int',      True,   None), # qvisten project number; deprecated, or remame it
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
 			('client',            'Product',     'str',      True,   None),
@@ -42,7 +42,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('properties',           '',        'str',      True,  {'wordwrap':True}),
 		    #tagEditor.Column('tag_str', nicename='Tags'),
 		    #tagEditor.Column('properties', nicename='Properties'),
-		    
+
 			('description',       '',            'str',      True,  {'wordwrap':True,
 		                                                             'lineBreaks': False}),
 
@@ -102,7 +102,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 
 		no_grouping = ['code', 'description', 'hack', 'id',
-				       'name', 'path_movie', 'path_online', 'path_root', 'project_id',
+				       'name', 'path_movie', 'path_online', 'path_root',
 		               'sg', 'tag_str', 'thumbnail', 'timetracker_id']
 
 		self.columns = []
