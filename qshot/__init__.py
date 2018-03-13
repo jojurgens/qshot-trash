@@ -38,7 +38,7 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
-elif HOSTNAME=='desktop-jbst71s' or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+elif _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
 	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
@@ -469,6 +469,7 @@ def _save_session_info():
 	            ('connection_opened', str(sess.SESSION._OPENED)),
 	            ('eventlog_connection_id', sess.EVENTLOG_SESSION._CONNECTION_ID),
 	            ('path', rootdir),
+	            ('anaconda', 'Continuum' in env['python_version']),
 	            ('result', '')]
 	cols, values = [],[]
 	for col, value in shitbang:
