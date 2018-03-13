@@ -115,6 +115,7 @@ class ToolBar(ToolBar):
 
 	@qshot.catch_errors
 	def save_settings(self):
+		return
 		data = self.getFilters()
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._settings_name, data)
