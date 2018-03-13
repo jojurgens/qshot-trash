@@ -12,13 +12,13 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
 			dialog = cr_scratch.CreateTaskStatusNoteDialog(parent, step, ent)
-			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(*x))
+			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(parent, *x))
 			dialog.exec_()
 		return True
 	return False
 
 
-def create_taskstatus_note(shot, step, subject, content, notetype):
+def create_taskstatus_note(widget, shot, step, subject, content, notetype):
 	if not content:
 		return
 	if qshot.USERNAME.lower() == 'unit':
@@ -31,16 +31,24 @@ def create_taskstatus_note(shot, step, subject, content, notetype):
 			print 'USERNAME ERROR:',repr(err)
 			user = None
 	entity, tasks, versions = resolve_entity('Shot', shot, step)
-	import qshot.api.note as api_note
-	note = api_note.create(subject = subject.strip(),
-	                       content = content.strip(),
-	                       author = user,
-	                       type = notetype,
-	                       step = step,
-	                       shots = shot,
-	                       tasks = tasks,
-	                       project = entity.project,
-	                       commit = True)
+	try:
+		import qshot.api.note as api_note
+		note = api_note.create(subject = subject.strip(),
+			                   content = content.strip(),
+			                   author = user,
+			                   type = notetype,
+			                   step = step,
+			                   shots = shot,
+			                   tasks = tasks,
+			                   project = entity.project,
+			                   commit = True)
+	except Exception as err:
+		import sys
+		from qshot.qt import QtGui
+		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
+		                           QtGui.QMessageBox.Ok)
+		raise type(err), err, sys.exc_info()[2]
+
 	if versions:
 		note.versions = versions
 	return True
