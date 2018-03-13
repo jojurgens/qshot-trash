@@ -129,14 +129,13 @@ class Config(DictMixin):
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
 		if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
-			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
 		if settings.get('doc_version') != qshot.__doc_version__:
-			# show docs if they have been updated since last time qshot ran on this machine
+			# Show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
 
 		if settings.get('initial_page')=='Candidate':
