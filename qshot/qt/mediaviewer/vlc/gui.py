@@ -176,7 +176,7 @@ class PlayerWidget(QtGui.QWidget):
 ##		if not filename:
 ##			return
 		if not filename or not os.path.exists(filename):
-			filename = r"S:\pipeline\qshot_storage2\placeholders\jelly.cow.mov"
+			filename = r"S:\pipeline\qshot_storage2\placeholders\black.mov"
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
