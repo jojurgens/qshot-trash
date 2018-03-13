@@ -12,29 +12,38 @@ import qshot.programs.qube.scripts.qube_set_memorylimit as mem
 print '-'*100
 
 if __name__=='__main__':
+	if len(sys.argv)==2:
+		updated_after = int(sys.argv[1])
+	else:
+		updated_after = 10 # last 10 minutes
+
 	while 1:
 		mem.main()
 		tm = time.time()
-##		try:
-##			mem.main()
-##		except Exception as err:
-##			print repr(err)
-##			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
 		try:
-			cache.main(updatedAfter=10)
+			mem.main()
+		except Exception as err:
+			print repr(err)
+			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+		try:
+			cache.main(updatedAfter=updated_after)
 		except Exception as err:
 			print repr(err)
 			handling.send_error_mail('Qube batchscript fail: qube_cache')
 
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 
-		# Table lock problem!
+		# Nice new bug!
+		# _mysql_exceptions.OperationalError: (1205, 'Lock wait timeout exceeded; try restarting transaction')
 		from qshot.sql.session import SESSION
 		SESSION.commit()
 
-		qresolve.set_project_id()
-		qresolve.set_shot_id()
-		qresolve.set_rendertype()
+		for func in (qresolve.set_project_id, qresolve.set_shot_id, qresolve.set_rendertype):
+			try:
+				func()
+			except Exception as err:
+				print repr(err)
+				errhandl.send_error_mail('Qube batchscript fail')
 
 		print('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 seconds'
 		      % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
