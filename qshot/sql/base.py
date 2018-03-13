@@ -73,7 +73,6 @@ class Base(object):
 	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 
-	# todo: retired default value, not nullable
 	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
 	                    doc = ('If 1, record should be considered deleted. '
 	                           'If 2, record should be omitted from most queries.'))
@@ -130,8 +129,8 @@ class Base(object):
 			self.created_at = dt.datetime.now()
 
 		if self.retired is None:
-			# sq.Column 'retired' cannot be null
 			self.retired = 0
+
 		#if 'created_by' not in kwargs:
 		if 'created_by_str' in columns and 'created_by_str' not in kwargs:
 			self.created_by_str = qshot.LoggedInUser.name
@@ -443,7 +442,7 @@ class Base(object):
 			query = session.query(cls)
 
 		if not kwargs.get('retired'):
-			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
+			query = query.filter(cls.retired == False)
 
 		if kwargs.get('order_by'):
 			query = query.order_by(*kwargs['order_by'])
