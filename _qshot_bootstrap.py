@@ -123,22 +123,10 @@ class DatabaseConfig:
 			self._sqlite_events = None
 
 			# Select MySQL server
-			self._db_name = db_name
+			self._db_name = 'qshot4'
 
-			# ======================================================================
 			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-			self._TEST_DB = True
-
-			if self._TEST_DB:
-				# Make absolutely sure that we're actually supposed to run with test db,
-				# in case we deployed this while drunk
-				if not ((self._username in ('BOLLA', 'carl')
-				         and self._hostname in ('stasjon70','stasjon85')) \
-					    or ('qshot-test_db' in __file__))\
-				   or '/qshot/' in __file__.replace('\\','/')\
-				   or 'stable' in __file__:
-					self._TEST_DB = False
-			# ==========================================================================
+			self._TEST_DB = self._use_test_db()
 
 			mysql_test_database = False
 			# Jo's home machine
@@ -206,6 +194,22 @@ class DatabaseConfig:
 	@property
 	def sqlite(self):
 		return self._get('_DATABASE')=='sqlite'
+
+	def _use_test_db(self):
+		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
+		TESTDB = False
+		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
+			import _test_database
+			TESTDB = _test_database.USE_TEST_DB
+
+			if TESTDB:
+				# Make absolutely sure that we're actually supposed to run with test db,
+				# in case we deployed this while drunk
+				if not ((self._username in ('jo', 'carl')
+				         and self._hostname in ['stasjon70','stasjon85'])\
+				    or '/qshot/' in __file__.replace('\\','/')):
+					TESTDB = False
+		return TESTDB
 
 
 
