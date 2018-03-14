@@ -1,6 +1,8 @@
+import qshot._compat.sidePane
+
 __all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
 
-import sys, os, time
+import sys, time
 ttm = time.time
 
 import qshot.loggers as _loggers
@@ -13,19 +15,14 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
 import qshot.config_tasks as config_tasks
-import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
-from qshot.qt.color import Color2
 import qshot.qgrid.controller
 import qshot.gui.menus
-import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
-from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as GUI_CONFIG
 import qshot.config.projects as config_projects
 import qshot.icons2 as qicons
-import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 LABELS = False
 SPACE = 0
@@ -155,13 +152,16 @@ class EntityPage_Gui(object):
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
+		# Right Pane - doing some major refactoring here
+		import qshot._compat.sidePane as sidePane
+		reload(sidePane)
 		if not hasattr(self, 'HACKSHIT_EntityTab')\
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
 		        or config.get('has_movie')\
 		        or config.get('page_type')=='Candidate'\
 		        or has_activity):
-			layout, TAB = self._hacky_sidebar_right_tabs(pg)
+			layout, TAB = sidePane._hacky_sidebar_right_pane(self, pg)
 			self.sidebar_right_tabwidget = TAB
 		else:
 			pg._widget_right.hide()
@@ -174,28 +174,18 @@ class EntityPage_Gui(object):
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
 
-		import qshot.gui.pages.entity_tabs as entity_tabs # avoid circular import
-		self.infoPanel = entity_tabs.buildFunkyMoviePanel(self, TAB)
+		hasMovie = config_projects.show_movie_panel(self.page_type,
+		                                            self.config_page['project']['id'])
+		if hasattr(self, 'HACKSHIT_EntityTab') or not hasMovie:
+			self.infoPanel = None
+		else:
+			self.infoPanel = qshot._compat.sidePane.buildFunkyMoviePanel(self, TAB)
+
 		if config.get('has_notes'):
-			# notebranch
-			notewidget = entity_tabs.buildNotePanel(self)
-			notewidget.setContentsMargins(5,0,5,5) # ltrb
-
-			layout.insertWidget(0, notewidget.headerWidget)
-			notewidget.setContentsMargins(0,0,10,0)
-			notewidget.headerWidget.setContentsMargins(10,0,35,0)
-
-			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
-			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
-
+			sidePane.page_buildNotePanel(self, TAB, layout)
 
 		if config['page_type']=='Candidate':
-			import qshot.entities.candidate.form.candidate_form as form
-			self.form = form.Form(self.widget, self.APP)
-			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
-			TAB.addTab(self.form.widget,
-		               qicons.shotgun.User.getQIcon(),
-		               'Details')
+			sidePane.page_buildCandidatePanel(self, TAB)
 
 
 ##		if self.projectname in ('solan2','hakkebakke')\
@@ -217,7 +207,6 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
 
 	@qshot.catch_errors
 	def build(self, subtabNameHack=None):
@@ -677,4 +666,6 @@ class EntityPage_Gui(object):
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
+
+
 

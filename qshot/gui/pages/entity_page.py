@@ -321,44 +321,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				    self.config_page['page_type'] in GUI_CONFIG.grids[k]
 
 
-	# def _get_module(self, projectname, what):
-
-	# def _build_pagelayout(self):
-
-	def _hacky_sidebar_right_tabs(self, pg):
-		"""Make NoteWidget tearoffable"""
-		self.__log.debug('')
-		sillyHackFrame = QtGui.QWidget(self.widget)
-		pg._layout_right.addWidget(sillyHackFrame)
-		layout = QtGui.QVBoxLayout(sillyHackFrame)
-		sillyHackFrame.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
-
-		TAB = SidebarRightTabs(self.widget,
-		                       self.objectName()+'/rightSidebar',
-		                       paintTearoffButton=False)
-		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
-		TAB.currentChanged.connect(self._onSwitchTabsRight)
-		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
-		layout.addWidget(TAB)
-		#try:
-		width = self.widget.width()
-		if width < 100:
-			width = 800
-		self.page_layout.splitter_main_vertical.setSizes([width-400, 400])
-		#except:
-		#	warnings.warn('failed to set right sidebar splitter width')
-		def restoreNoteWidget(*x):
-			layout.addWidget(TAB)
-			self.page_layout._widget_right.show()
-		TAB.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
-		TAB.signal_restore_panel.connect(restoreNoteWidget)
-
-		return layout, TAB
-
-
 	def _onSwitchTabsRight(self, tabnum):
 		activeTab = self.sidebar_right_tabwidget.currentWidget()
 		selected = self.get_selected_entities(quiet=True)
@@ -1524,13 +1486,3 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			               '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
 			               '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
-
-
-def SidebarRightTabs(*args, **kwargs):
-	#circular import issue
-
-	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-	class SidebarRightTabs(TearOffableTabWidget):
-		def __init__(self, parent, *args, **kwargs):
-			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
-	return SidebarRightTabs(*args, **kwargs)
