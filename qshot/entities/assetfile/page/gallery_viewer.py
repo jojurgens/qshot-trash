@@ -1,5 +1,6 @@
 import os
 import qshot
+from qshot import C
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
@@ -15,6 +16,7 @@ LOG = _loggers.register_logger(_LOGNAME)
 class GalleryViewer(mediaviewer.MediaViewer):
 	# Use __log, not _log - to have logger separate from MediaViewer
 	__log = _loggers.register_logger(_LOGNAME+'.GalleryViewer')
+	_parentWindow = None
 
 	def __init__(self, *args, **kwargs):
 		self.__log.debug('')
@@ -45,6 +47,23 @@ class GalleryViewer(mediaviewer.MediaViewer):
 			                                           self.currentEntity['format'],
 			                                           showing_cache=False)
 
+	def settingChanged(self, data):
+		separate_window = data.get(C.mediaviewer_separate_window)
+		reuse_window = data.get(C.mediaviewer_reuse_window)
+
+		if separate_window is True:
+			self._attachToMainWindow
+			self._parentWindow = QtGui.QMainWindow(self.parent())
+			self._parentWindow.setCentralWidget(self)
+			self._parentWindow.show()
+			self._restoreMainWindow()
+		elif separate_window is False:
+			self._attachToMainWindow()
+			if self._parentWindow:
+				self._parentWindow.close()
+				self._parentWindow.deleteLater()
+
+
 
 class ToolBar(mediaviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
@@ -54,16 +73,26 @@ class ToolBar(mediaviewer.ToolBar):
 	def build(self):
 		##self.__log.nag('')
 		self.setMaximumHeight(30)
+
 		self._returnToParentButton()
 		self._addNavButtons()
-		self.addSeparator()
-		self._returnToParentButtons()
+		self.addWidget(QtGui.QLabel(' '))
+
+		if C.mediaviewer_enableStuff:
+			butt = QtGui.QPushButton('Settings')
+			self.addWidget(butt)
+			self.settingsMenu = SettingsMenu(butt, self.app)
+			butt.setMenu(self.settingsMenu)
+			self.addWidget(QtGui.QLabel(' '))
+
+		self._statusButtons()
 		self._addZoomButtons()
+
 #		self.setStyleSheet("QToolButton:checked {background-color:rgb(200,100,100);"
 #		                   "                     border: 1px solid rgb:33,33,33)}")
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
-	def _returnToParentButtons(self):
+	def _statusButtons(self):
 		##self.__log.nag('')
 		statuses = config_tasks.GALLERY_STATUSES
 		self._statusActions = {}
@@ -90,7 +119,6 @@ class ToolBar(mediaviewer.ToolBar):
 		self._taskMenu = TaskStatusMenu(self, None)
 		self._taskButton.setMenu(self._taskMenu)
 		self.addWidget(self._taskButton)
-
 
 		spacer = QtGui.QWidget(self)
 		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
@@ -187,6 +215,8 @@ def load(parent, mediaItems, startAt=0,
 		mainWindow._imageViewers['gallery'] = viewer
 		viewer.toolbar._taskMenu.signal_set_task_value.connect(
 	        lambda x: parent.setTaskStatus(**x))
+		if C.mediaviewer_enableStuff:
+			viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
 		viewer.addMedia(mediaItems, startAt)
 	else:
 		viewer = mainWindow._imageViewers['gallery']
@@ -198,10 +228,29 @@ def load(parent, mediaItems, startAt=0,
 		return viewer
 
 
+import qshot.gui.main_config as main_config
+class SettingsMenu(main_config.SettingsMenu):
+	_what = 'mediaviewer'
+	def __init__(self, parent, app):
+		self.app = qshot.connect_app2018(self, app)
+		super(SettingsMenu, self).__init__(parent, app.global_config, None)
+
+	def build(self):
+		settings = self.settings()
+		self.createAction('Show in Separate Window',
+		                  key = C.mediaviewer_separate_window, actionGroup=None,
+		                  callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
+		                  checked = False)
+		self.createAction('Use Same Window',
+		                  key = C.mediaviewer_reuse_window, actionGroup=None,
+		                  callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
+		                  checked = False)
+
+
 if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
-	launch(MediaViewer, parent=None,
+	launch(GalleryViewer, parent=None,
 		   mediaItems=[r'D:\E\PYTHON\gillian\4o4G1N8.jpg',
 	               r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
 	               r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],

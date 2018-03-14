@@ -81,7 +81,7 @@ class MediaViewer(QtGui.QWidget):
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-		self.app = app
+		self.app = qshot.connect_app2018(self, app)
 		self._parentWindow = parentWindow
 		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
@@ -131,7 +131,7 @@ class MediaViewer(QtGui.QWidget):
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		tb = ToolBar(self, self._imageViewer, self._parentWindow)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app)
 		tb.toggleFullscreen.connect(self.toggleFullscreen)
 		return tb
 
@@ -309,10 +309,11 @@ class ToolBar(QtGui.QToolBar):
 	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
-	def __init__(self, parent, viewer, parentWindow=None):
+	def __init__(self, parent, viewer, parentWindow=None, app=None):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow
+		self.app = qshot.connect_app2018(self, app)
 		self._viewer = viewer
 		self._actions = {}
 		self.build()
@@ -382,7 +383,8 @@ if __name__ == '__main__':
 	from qshot.qt.launch import launch
 	from _qshot_core import Application
 	import qshot.gui.main_config as main_config
-	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	Application._app_id_2018 = 'MeidaPlayerDemo'
+	app = Application()
 	conf = main_config.Config(None, APP=app)
 	app.global_config = conf
 

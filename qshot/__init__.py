@@ -849,7 +849,12 @@ class _Constants:
 
 	STEP_SEPARATOR = '_'
 
+	mediaviewer_enableStuff = False
+	mediaviewer_separate_window = 'separate_window'
+	mediaviewer_reuse_window = 'reuse_window'
+
 constants = _Constants()
+C = constants
 
 import datetime
 try:
