@@ -362,7 +362,7 @@ class FloatersWindow(QtGui.QDialog):
 
 		self.setWindowIcon(qicons.icons.gallery_grey.QIcon)
 		self.setWindowTitle('Qshot Floaters')
-##		self.fuckLayout = fuckLayout
+##		self.stupidLayout = fuckLayout
 ##		if fuckLayout:
 ##			wid = QtGui.QWidget(self)
 ##			self.lay = QtGui.QHBoxLayout(wid)
@@ -408,7 +408,7 @@ class FloatersWindow(QtGui.QDialog):
 		self._images.append(path)
 		viewer.show()
 		viewer.raise_()
-##		if self.fuckLayout:
+##		if self.stupidLayout:
 ##			self.lay.addWidget(viewer)
 ##			self.fitFuckers()
 

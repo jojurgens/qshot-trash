@@ -78,7 +78,8 @@ class MoviePanel(QtGui.QWidget):
 		if entity and isinstance(entity, (list,tuple)):
 			entity = entity[0]
 
-		self.webView.load(entity, notes)
+		if entity['entity_type']!='Movie':
+			self.webView.load(entity, notes)
 		if entity:
 			movie = self.getMovie(entity)
 			self.vlcWidget.openFile(movie)
@@ -138,6 +139,7 @@ class GigaPanel(QtGui.QWidget):
 		tm = time.time()
 		self.webView.load(entity, notes)
 		print 'Load panel:', round(time.time()-tm, 3)
+
 	def saveNote(self):
 		data = {'author':    qshot.LoggedInUser.name.capitalize(),
 		        'link_type': self.noteApp18.context.entity_type,

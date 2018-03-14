@@ -117,6 +117,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
 		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
 
+	def setPreferenceValue(self, what, value):
+		self
+
 def showFloaters(self):
 	entities = self.selectedEntities()
 	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
@@ -321,11 +324,6 @@ def remove_entry(self):
 
 	if reply==QtGui.QMessageBox.Yes:
 		write.assetfile_remove_entries(self.selected)
-##		print 'DIE MUTHAFUCKA'
-##		entities = get_db_entities_from_selection(self)
-##		for ent in entities:
-##			ent.retired = True
-##		ent.commit()
 		self.signal__reload_data.emit()
 
 

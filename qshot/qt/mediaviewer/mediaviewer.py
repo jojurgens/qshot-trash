@@ -65,6 +65,7 @@ class MediaViewer(QtGui.QWidget):
 	# same MediaViewer for the Gallery - maybe we want to do that here as well?
 	# Otherwise, we'll risk ending up with lot of VLC instances all over the
 	# place
+	# TODO: Destroy the VLC player when it's not needed.
 	closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
 	_log = register_logger(_LOGNAME+'.MediaViewer')

@@ -246,8 +246,6 @@ class StepStatusTypeButtons(QtGui.QWidget):
 			button.setMenu(menu)
 			menu.menuValueChanged.connect(
 				lambda key, value: self.menuValueChanged.emit(key, value))
-			#menu.menuValueChanged.connect(
-			#	lambda key, value: parent.updateNote(key, value, 'ButtonMenu'))
 			setattr(self, 'menu_'+what, menu)
 
 	def refreshMenus(self, note):

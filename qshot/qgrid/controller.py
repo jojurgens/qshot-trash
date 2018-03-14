@@ -735,7 +735,7 @@ class Controller(QtCore.QObject):
 		"""
 		self.__debug('')
 		for i, c in enumerate(self.savedSettings['columnsHidden']):
-			c = self.COLUMNS.get(c)
+			c = self.COLUMNS.get(c, None)
 			if c and getattr(c, 'forceVisible', False):
 				self.savedSettings['columnsHidden'].pop(i)
 				self.savedSettings['columnsVisible'].append(c.code)

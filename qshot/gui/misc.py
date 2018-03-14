@@ -448,6 +448,10 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
 
+		qth.makeAction(submenu, 'Find Widget by Address',
+		               lambda *x: qth.findByAddress(self.APP.window),
+		               qicons.icons.info_12)
+
 ##		qth.makeAction(submenu, 'Find Widget bny Address',
 ##		               lambda *x: self.findByAddress(),
 ##		               qicons.icons.info_12)

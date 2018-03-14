@@ -161,16 +161,6 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 		self._selected = window.currentEntity
 		super(TaskStatusMenu, self).showEvent(event)
 
-def loadFloaters(mediaItems):
-	images = [x['path'] for x in mediaItems]
-	command = '{python} "{pyw}" "{images}"'\
-	    .format(python=qshot.PYTHONW,
-	            pyw = qshot.ROOT+'/qt/mediaviewer/floaters.pyw',
-	            images = '" "'.join(images))
-	from qshot.lib.helpers import subprocess
-	subprocess(command)
-	print command
-
 
 def showFloaters(parent, mediaItems):
 	if not hasattr(parent, 'floaterWindow'):
@@ -192,6 +182,15 @@ def showFloaters(parent, mediaItems):
 	parent.floaterWindow.raise_()
 	return parent.floaterWindow
 
+##def loadStandaloneFloaters(mediaItems):
+##	images = [x['path'] for x in mediaItems]
+##	command = '{python} "{pyw}" "{images}"'\
+##	    .format(python=qshot.PYTHONW,
+##	            pyw = qshot.ROOT+'/qt/mediaviewer/floaters.pyw',
+##	            images = '" "'.join(images))
+##	from qshot.lib.helpers import subprocess
+##	subprocess(command)
+##	print command
 
 def load(parent, mediaItems, startAt=0,
          closeOnEscapePressed=True, launchNewOnDoubleClick=False,
