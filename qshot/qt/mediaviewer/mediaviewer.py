@@ -87,6 +87,7 @@ class MediaViewer(QtGui.QWidget):
 		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
 		self._firstShow = False
+		self._attachedToMainWindow = False
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MediaViewer, self).__init__(parent)
@@ -140,6 +141,7 @@ class MediaViewer(QtGui.QWidget):
 		self._log.debug('')
 		self._parentWindow.centralWidget().layout().addWidget(self)
 		self._showInMainWindow()
+		self._attachedToMainWindow = True
 
 	def _restoreMainWindow(self):
 		self._log.debug('')
@@ -321,9 +323,6 @@ class ToolBar(QtGui.QToolBar):
 
 	def build(self):
 		self.setMaximumHeight(30)
-		if self._parentWindow:
-			self._returnToParentButton()
-			self.addSeparator()
 		self._addNavButtons()
 		self.addSeparator()
 		self._addZoomButtons()
@@ -356,14 +355,6 @@ class ToolBar(QtGui.QToolBar):
 		                                        #lambda x: self.toggleFullscreen.emit(),
 		                                        jsdhsjhdjsdjh,
 		                                        None, 'Shortcut: Enter')
-
-	def _returnToParentButton(self):
-		"""This only makes sense when viewer is shown full size inside a parent gui"""
-		butt = QtGui.QPushButton('Return to Qshot (esc) ')
-		butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
-		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
-		butt.setStyleSheet(qshot.configg.gui.blueButton)
-		self.addWidget(butt)
 
 	def wheelEvent(self, wheelEvent):
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])

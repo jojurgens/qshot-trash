@@ -1,7 +1,7 @@
 import os
 import qshot
 from qshot import C
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, isdeleted
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.icons2 as qicons
@@ -21,7 +21,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 	def __init__(self, *args, **kwargs):
 		self.__log.debug('')
 		super(GalleryViewer, self).__init__(*args, **kwargs)
-		self._STATUS_CHANGED = []
+		self._statusChanged = []
 
 	def _addToolBar(self):
 		return ToolBar(self, self._imageViewer, self)
@@ -29,16 +29,15 @@ class GalleryViewer(mediaviewer.MediaViewer):
 	def hideEvent(self, event):
 		self.__log.debug('')
 		super(GalleryViewer, self).hideEvent(event)
-		if self._STATUS_CHANGED:
+		if self._statusChanged:
 			statusdata = [{'id':id, 'status': value['code']}
-			              for id,value in self._STATUS_CHANGED]
+			              for id,value in self._statusChanged]
 			self.currentParentHack.GRID.inject_update_records('status', statusdata)
-		self._STATUS_CHANGED = []
+		self._statusChanged = []
 
 	def openFile(self, rv=False):
 		self.__log.debug('')
 		import qshot.scratch
-		reload(qshot.scratch)
 		launch, path = qshot.scratch.openFileComand2016(self.currentEntity, rv=rv,
 		                                                force_external_app=True)
 		if launch=='missing':
@@ -47,21 +46,21 @@ class GalleryViewer(mediaviewer.MediaViewer):
 			                                           self.currentEntity['format'],
 			                                           showing_cache=False)
 
-	def settingChanged(self, data):
-		separate_window = data.get(C.mediaviewer_separate_window)
-		reuse_window = data.get(C.mediaviewer_reuse_window)
-
-		if separate_window is True:
-			self._attachToMainWindow
-			self._parentWindow = QtGui.QMainWindow(self.parent())
-			self._parentWindow.setCentralWidget(self)
-			self._parentWindow.show()
-			self._restoreMainWindow()
-		elif separate_window is False:
-			self._attachToMainWindow()
-			if self._parentWindow:
-				self._parentWindow.close()
-				self._parentWindow.deleteLater()
+##	def settingChanged(self, data):
+##		separate_window = data.get(C.mediaviewer_separate_window)
+##		reuse_window = data.get(C.mediaviewer_reuse_window)
+##
+##		if separate_window is True:
+##			self._attachToMainWindow
+##			self._parentWindow = QtGui.QMainWindow(self.parent())
+##			self._parentWindow.setCentralWidget(self)
+##			self._parentWindow.show()
+##			self._restoreMainWindow()
+##		elif separate_window is False:
+##			self._attachToMainWindow()
+##			if self._parentWindow:
+##				self._parentWindow.close()
+##				self._parentWindow.deleteLater()
 
 
 
@@ -73,24 +72,29 @@ class ToolBar(mediaviewer.ToolBar):
 	def build(self):
 		##self.__log.nag('')
 		self.setMaximumHeight(30)
-
-		self._returnToParentButton()
+		if not self.app.global_config.mediaviewer.get(C.mediaviewer_separate_window):
+			self._returnToParentButton()
 		self._addNavButtons()
 		self.addWidget(QtGui.QLabel(' '))
 
 		if C.mediaviewer_enableStuff:
 			butt = QtGui.QPushButton('Settings')
 			self.addWidget(butt)
-			self.settingsMenu = SettingsMenu(butt, self.app)
-			butt.setMenu(self.settingsMenu)
+			self.ToolbarSettingsMenu = ToolbarSettingsMenu(butt, self.app)
+			butt.setMenu(self.ToolbarSettingsMenu)
 			self.addWidget(QtGui.QLabel(' '))
 
 		self._statusButtons()
 		self._addZoomButtons()
-
-#		self.setStyleSheet("QToolButton:checked {background-color:rgb(200,100,100);"
-#		                   "                     border: 1px solid rgb:33,33,33)}")
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
+
+	def _returnToParentButton(self):
+		"""Use when viewer is shown full size inside a parent gui"""
+		butt = QtGui.QPushButton('Return to Qshot (esc) ')
+		butt.setIcon(qicons.Icon(mediaviewer.ICONDIR+'return.png').QIcon)
+		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
+		butt.setStyleSheet(qshot.configg.gui.blueButton)
+		self.addWidget(butt)
 
 	def _statusButtons(self):
 		##self.__log.nag('')
@@ -193,29 +197,35 @@ def showFloaters(parent, mediaItems):
 ##	print command
 
 def load(parent, mediaItems, startAt=0,
-         closeOnEscapePressed=True, launchNewOnDoubleClick=False,
+         closeOnEscapePressed=True,
          floatingImages = True, showGalleryStatusWidgets=True):
 	"""Run Floaters in a separate process"""
+	args = locals().copy()
 	LOG.info('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
+
 	app = qshot._get_app_from_parent(parent)
+	conf = app.global_config.mediaviewer
+	separate_window = conf.get('separate_window')
+	if separate_window:
+		return loadSeparateWindow(app=app, **args)
+
 	mainWindow = app.window
 	assert parent.objectName()
-	if not mainWindow._imageViewers['gallery']:
+
+	if mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
 		                       mediaItems=[''],
 	                           startAt = 0,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
-	                           launchNewOnDoubleClick=launchNewOnDoubleClick,
 		                       objectname2018 = parent.objectName()+'/GalleryViewer')
-		#viewer.setToolTip('Right Click to Zoom. Scroll Wheel to change image. Pres Enter for fullscreen')
 		viewer._attachToMainWindow()
 		mainWindow._imageViewers['gallery'] = viewer
 		viewer.toolbar._taskMenu.signal_set_task_value.connect(
 	        lambda x: parent.setTaskStatus(**x))
 		if C.mediaviewer_enableStuff:
-			viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
+			viewer.toolbar.ToolbarSettingsMenu.settingChanged.connect(viewer.settingChanged)
 		viewer.addMedia(mediaItems, startAt)
 	else:
 		viewer = mainWindow._imageViewers['gallery']
@@ -226,13 +236,92 @@ def load(parent, mediaItems, startAt=0,
 		viewer.currentParentHack = parent
 		return viewer
 
+def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
+                       closeOnEscapePressed=False, launchNewOnDoubleClick=False,
+                       floatingImages = True, showGalleryStatusWidgets=True):
+	if not app:
+		app = qshot._get_app_from_parent(parent)
+	mainWindow = app.window
+
+	allViewers = mainWindow._imageViewers
+	if allViewers['gallery_windows'] is None:
+		allViewers['gallery_windows'] = WindowList()
+
+	conf = app.global_config.mediaviewer
+
+	reuse_window = conf[C.mediaviewer_reuse_window]
+	separate_window = conf[C.mediaviewer_separate_window]
+
+	visibleWindows = allViewers['gallery_windows'].getVisibleWidgets()
+
+	if not reuse_window or not visibleWindows:
+		name = '%s/GalleryViewer/%i' % (parent.objectName(), allViewers['gallery_windows'].count)
+		viewer = GalleryWindow(mainWindow, app=app,
+		                       mediaItems=[''],
+	                           startAt = 0,
+	                           parentWindow = mainWindow,
+	                           closeOnEscapePressed=closeOnEscapePressed,
+		                       objectname2018 = name)
+		allViewers['gallery_windows'].add(viewer)
+		viewer.resize(800, 600)
+	else:
+		viewer = visibleWindows[-1]
+		viewer._firstShow = False # hack to ensure image fits to window
+
+	viewer._viewer.addMedia(mediaItems, startAt)
+	viewer.show()
+	return viewer
+
+class GalleryWindow(QtGui.QDialog):
+	def __init__(self, parent, **kwargs):
+		super(GalleryWindow, self).__init__(parent)
+		self._viewer = GalleryViewer(self, **kwargs)
+		if isinstance(self, QtGui.QMainWindow):
+			self.setCentralWidget(self._viewer)
+		else:
+			self._mainLayout = QtGui.QHBoxLayout(self)
+			self.setLayout(self._mainLayout)
+			self._mainLayout.addWidget(self._viewer)
+		self._preserve = True
+
+	def closeEvent(self, event):
+		self.hide()
+		if self._preserve:
+			event.ignore()
+		else:
+			super(GalleryWindow, self).closeEvent(event)
+
+class WindowList(object):
+	def __init__(self):
+		self.members = []
+		self.count = 0
+
+	def cleanup(self):
+		existing = [v for v in self.members if not isdeleted(v)]
+		hidden = [w for w in self.members if not w.isVisible()]
+		for w in hidden[:-1]:
+			#QtGui.QMainWindow(w.__class__, w).close()
+			w._preserve = False
+			w.close()
+			self.members.pop(self.members.index(w))
+
+	def add(self, widget):
+		self.count += 1
+		self.members.append(widget)
+
+	def getVisibleWidgets(self):
+		self.cleanup()
+		visible = [w for w in self.members if w.isVisible()]
+		if not visible and self.members:
+			return self.members
+		return visible
 
 import qshot.gui.main_config as main_config
-class SettingsMenu(main_config.SettingsMenu):
+class ToolbarSettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 	def __init__(self, parent, app):
 		self.app = qshot.connect_app2018(self, app)
-		super(SettingsMenu, self).__init__(parent, app.global_config, None)
+		super(ToolbarSettingsMenu, self).__init__(parent, app.global_config, None)
 
 	def build(self):
 		settings = self.settings()
@@ -244,6 +333,26 @@ class SettingsMenu(main_config.SettingsMenu):
 		                  key = C.mediaviewer_reuse_window, actionGroup=None,
 		                  callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
 		                  checked = False)
+
+
+class SettingsContextMenu(QtGui.QMenu):
+	def __init__(self, parent, app):
+		super(SettingsContextMenu, self).__init__(parent)
+		self.setTitle("Viewer Settings")
+		self.app = app # Don't connect menu to app; it is recraeted every time it is shown
+		conf = self.app.global_config.mediaviewer
+		qth.makeAction(self, 'Show in Separate Window',
+		               callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
+		               checkable = True,
+		               checked = conf.get(C.mediaviewer_separate_window))
+		qth.makeAction(self, 'Reuse Same Window',
+		               callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
+		               checkable = True,
+		               checked = conf.get(C.mediaviewer_reuse_window),
+		               enabled = conf.get(C.mediaviewer_separate_window))
+
+	def setValue(self, key, value):
+		self.app.global_config.mediaviewer[key] = value
 
 
 if __name__ == '__main__':

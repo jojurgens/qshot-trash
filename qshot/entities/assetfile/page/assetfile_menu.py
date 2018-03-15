@@ -1,5 +1,6 @@
 import os
 from functools import partial
+from qshot import C
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -97,7 +98,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
 		self.addSeparator()
 
-		#self.makeAction("Fuck your face", lambda x: jhgkhjgkh(self))
+		from qshot.entities.assetfile.page.gallery_viewer import SettingsContextMenu # avoid circular
+		self.settingsMenu = SettingsContextMenu(self, self.APP)
+		self.addMenu(self.settingsMenu)
+		self.addSeparator()
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
