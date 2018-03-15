@@ -231,7 +231,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		super(StatefulSplitter, self).showEvent(event)
 
 	def setDefaultSize(self):
-		NAME = self.objectName2018
+		NAME = self.objectName()
 		a, b = self._initialSize
 		if not a and not b:
 			return

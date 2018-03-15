@@ -354,7 +354,6 @@ class ScribbleWindow(QtGui.QMainWindow):
 	signal_saveFile = QtCore.Signal()
 
 	def __init__(self, parent, image=None, doSaveFile=True):
-		assert parent is not None
 		super(ScribbleWindow, self).__init__(parent)
 		import qshot.qt
 		qshot.qt.set_windows_app_id('Qshot')
@@ -587,20 +586,5 @@ class ScribbleWindow(QtGui.QMainWindow):
 if __name__ == '__main__':
 	from qshot.qt.launch import launch
 	launch(ScribbleWindow,
-	       image = r"C:\_drive\pix\1\Lupino, Ida_03.jpg",
-	       dark = True,
-	       sysexit=False)
-	launch(ScribbleWindow,
-	       image = r"G:\Airena wallapack 336 (42).jpg",
-	       dark = True,
-	       sysexit=False)
-	launch(ScribbleWindow,
-	       image = r"G:\HDPackBeautifulWallpapers124 Wallpapers-060.jpg",
-	       dark = True,
-	       sysexit=False)
-##	import sys
-##
-##	qapp = QtGui.QApplication(sys.argv)
-##	window = ScribbleWindow()
-##	window.show()
-##	sys.exit(qapp.exec_())
+	       image = r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png",
+	       dark = True)

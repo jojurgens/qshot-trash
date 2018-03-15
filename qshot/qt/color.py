@@ -439,7 +439,7 @@ def highlightColor(self, index, option, color):
 
 class NamedColorList(QtGui.QTreeWidget):
 	def __init__(self, parent=None):
-		super(ColorList, self).__init__(parent)
+		super(NamedColorList, self).__init__(parent)
 		columns = ['color',
 		           'background',
 		           'textColor',
@@ -491,7 +491,7 @@ class NamedColorList(QtGui.QTreeWidget):
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	widget = ColorList()
+	widget = NamedColorList()
 	widget.resize(600,888)
 	applyScheme(widget)
 	widget.show()

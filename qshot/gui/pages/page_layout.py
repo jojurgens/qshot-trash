@@ -12,21 +12,23 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful as stfl
-from ..widgets.searchField import SearchField, omniShotSearch
+from qshot.qt.widgets.stateful import StatefulSplitter, StatefulTabWidget
+from qshot.gui.widgets.searchField import SearchField, omniShotSearch
 
 _LOGNAME = get_logname(__file__)
 TIP = CONFIG._set_tooltip
 
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
+_DEMO = False
 #_DEBUG_BORDER = True
 if _DEBUG_LABEL:
 	from qshot.qt.widgets.misc import RotatedLabel
 
 from qshot.qt.color import namedColors as nc
 _COLORS = {
-    'colors': [nc.blue, nc.dodger_blue, nc.beige, nc.blue_medium, nc.brown_ochre,
-               nc.burnt_sienna, nc.cadet, nc.green_dark, nc.orchid_dark],
+    'colors': [nc.lavender, nc.khaki, nc.mint, nc.yellow_light, nc.blue_light,
+               nc.powder_blue, nc.cadet, nc.green_dark, nc.orchid_dark],
 	'color_index': 0
 }
 def _debugColor(widget):
@@ -130,7 +132,7 @@ class PageLayout(_Widget):
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = \
-			    stfl.StatefulTabWidget(self, self.objectName2018+'/centerTabWidget')
+			    StatefulTabWidget(self, self.objectName2018+'/centerTabWidget')
 			self.centerTabWidget.setDocumentMode(True)
 
 		if WITH(self.mainPageLayout):
@@ -141,12 +143,11 @@ class PageLayout(_Widget):
 			                                         self._config['has_text_search'],
 			                                         self._config['sidebar_width'],
 			                                         self.objectName2018+'/SidebarParentWidget')
-			TIP(self.sidebarParent, 'sidebarParent #7182')
 			_debugColor(self.sidebarParent)
 
 			if _DEBUG_LABEL:
-				x,y = _silly_frame(self, u'sidebarParent', self.mainPageLayout,
-				                   'vertical', tip = 'sidebarParent #3fga')
+				x,y = _box(self, u'sidebarParent', self.mainPageLayout,
+				           'vertical', tip = 'sidebarParent #3fga')
 				y.addWidget(self.sidebarParent)
 				x.setMaximumWidth(300)
 			else:
@@ -157,16 +158,14 @@ class PageLayout(_Widget):
 		self._add_main_tabwidget()
 
 	def _add_splitter_main_vertical(self):
-		self.mainSplitter = \
-		    stfl.StatefulSplitter(self, self.objectName2018+'/mainSplitter',
-		                          stretchFactor = [(0,1),(1,0)],
-		                          initialSize = _GUI_DEFAULTS['mainSplitter'],
-		                          collapse = True)
+		self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
+		                                     stretchFactor = [(0,1),(1,0)],
+		                                     initialSize = _GUI_DEFAULTS['mainSplitter'],
+		                                     collapse = True)
 		_debugColor(self.mainSplitter)
 
 		if _DEBUG_LABEL:
 			_debugLabel(self.mainContentLayout, 'mainSplitter', 'vertical')
-			TIP(self.mainSplitter, 'mainSplitter #92k')
 		else:
 			self.mainSplitter.setContentsMargins(0,0,0,0)
 		self.mainContentLayout.addWidget(self.mainSplitter)
@@ -174,16 +173,14 @@ class PageLayout(_Widget):
 
 	def _add_splitter_main_vertical__leftSplitter(self):
 		self.mainSplitter_contentLeft, self.mainSplitter_contentLeftLayout = \
-            _silly_frame(self, u'mainSplitter_contentLeft',
-                         self.mainSplitter, 'horizontal',
-                         tip='mainSplitter_contentLeft #df23')
+            _box(self, u'mainSplitter_contentLeft',
+		         self.mainSplitter, 'horizontal')
 
 
 	def _add_splitter_main_vertical__rightSplitter(self):
 		self.mainSplitter_contentRight = \
-		    _MainSplitterRight(self, 'mainSplitter_contentRight', 'vertical',
-		                       'mainSplitter_contentRight #384 parent: mainSplitter',
-		                       self.appx)
+		    _MainSplitterRight(self, APPX=None, objectName='mainSplitter_contentRight',
+		                       direction='vertical')
 		self.mainSplitter_contentRightLayout = self.mainSplitter_contentRight.layout()
 		self.mainSplitter.addWidget(self.mainSplitter_contentRight)
 
@@ -191,8 +188,7 @@ class PageLayout(_Widget):
 	def _add_main_tabwidget(self):
 		self.__debug('')
 		self.mainContentWidget, self.mainContentLayout = \
-		    _silly_frame(self, 'mainContent',  self.mainPageLayout, 'vertical',
-		                 tip='mainContentWidget #9210')
+		    _box(self, 'mainContent',  self.mainPageLayout, 'vertical')
 
 		if WITH(self.mainContentLayout):
 			# space above grid and notes; not sidebar
@@ -212,11 +208,9 @@ class PageLayout(_Widget):
 
 						# centerSplitter contains the upper grid and the lower subtabs
 						self.centerSplitter = \
-						    stfl.StatefulSplitter(self,
-						                          self.objectName2018+'/centerSplitter',
-						                          initialSize = _GUI_DEFAULTS['centerSplitter'],
-						                          stretchFactor = [(0,1),(1,0)])
-						TIP(self.centerSplitter, self.centerSplitter.objectName() +' #292s')
+						    StatefulSplitter(self,self.objectName2018+'/centerSplitter',
+						                     initialSize = _GUI_DEFAULTS['centerSplitter'],
+						                     stretchFactor = [(0,1),(1,0)])
 
 						if WITH(self.centerSplitter):
 							import qshot
@@ -225,14 +219,12 @@ class PageLayout(_Widget):
 							self.mainSplitter_contentLeftLayout.addWidget(self.centerSplitter)
 
 							self.centerSplitter_topContentWidget, self.centerSplitter_topContentLayout = \
-						        _silly_frame(self, u'centerSplitter_topContent',
-							                 self.centerSplitter,
-						                     tip = 'centerSplitter_topContent #2wr')
+						        _box(self, u'centerSplitter_topContent',
+							         self.centerSplitter)
 
 							self.centerSplitter_bottomContentWidget, self.centerSplitter_bottomContentLayout = \
-						        _silly_frame(self, u'centerSplitter_bottomContent',
-							                 self.centerSplitter,
-						                     tip = 'centerSplitter_bottomContent #5f1')
+						        _box(self, u'centerSplitter_bottomContent',
+							         self.centerSplitter)
 
 							self.spacer(self.mainSplitter_contentLeftLayout, 1, 10)
 
@@ -311,7 +303,7 @@ class PageLayout(_Widget):
 
 
 
-def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
+def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
 	if _debug:
 		arrow = u'→' if direction=='vertical' else u'↓'
 		widget = QtGui.QGroupBox(parent)
@@ -337,7 +329,8 @@ def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='',
 	_debugColor(widget)
 
 	layout = widget.layout()
-	TIP(widget, tip)
+	if tip:
+		TIP(widget, tip)
 	return widget, layout
 
 
@@ -388,20 +381,17 @@ class SidebarParentWidget(_Widget):
 			self.setLayout(self.sidebarWidgetMainLayout)
 			# removed a shitbunch from here - tab stuff, i think
 
-		x = _silly_frame(self, 'sidebar_tab', self.sidebarWidgetMainLayout,
-                         tip = 'sidebar_tab #93js')
-		self.sidebar_tab, self._sidebar_layout = x
+		self.sidebar_tab, self._sidebar_layout = \
+		    _box(self, 'sidebar_tab', self.sidebarWidgetMainLayout)
 		if _DEBUG_LABEL:
 			self.sidebar_tab.setMaximumWidth(250)
 
 		# search lineEdit
 		self.search_frame, self.search_layout = \
-            _silly_frame(self, 'search_frame', self._sidebar_layout, 'horizontal',
-                         tip = 'search_frame #034j')
+            _box(self, 'search_frame', self._sidebar_layout, 'horizontal')
 
 		# add a little space under search line to line up with grid
 		## self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
-		qHbox = self.search_layout
 
 		# spacer that controls the padding of the search icon button
 		spacer(self.search_layout, 5, 35)
@@ -415,7 +405,6 @@ class SidebarParentWidget(_Widget):
 			# entity_page._build_sidebar()
 			self.searchButton_UGLY = SearchIconButton(self)
 
-			TIP(self, 'SearchIconButton #af212')
 			self.search_layout.addWidget(self.searchButton_UGLY)
 			spacer(self.search_layout, 1, 15)
 
@@ -444,7 +433,6 @@ class SidebarParentWidget(_Widget):
 		##	self.search_lineedit_UGLY.setMinimumLength(
 		##	    minLength.get(prj, minLength['default']))
 
-		TIP(self.search_lineedit_UGLY, 'SearchField #af213')
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 
 		if not has_text_search:

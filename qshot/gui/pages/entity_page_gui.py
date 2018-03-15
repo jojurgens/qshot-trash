@@ -203,7 +203,7 @@ class EntityPage_Gui(object):
 		self.mainLayout.addWidget(self.page_layout_widget)
 
 		self._pageGui_buildGrid(subtabNameHack)
-		self.page_layout.insert_grid(self.CONTROLLER)
+		self.page_layout.insertGrid(self.CONTROLLER)
 		self.CONTROLLER.views.currentView.show()
 
 		self._built = True
@@ -298,29 +298,28 @@ class EntityPage_Gui(object):
 				           'config_global': self.config_global}
 
 			module = self._get_module('entity_tabs')
-			sub_tabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
+			subTabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
 			                                  HACK_SHIT_daddy_Page = self.page,
-			                                  hideOnTearOff = parent_widget,
-			                                  parentLayout = parent_layout,
+			                                  hideOnTearOff = parentWidget,
 			                                  positionInLayout = 0)
-			parent_layout.addWidget(sub_tabs)
+			self.page_layout.insertSubTabs(subTabs)
 
-			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
+			subTabs.signal_subTabs_lazyWidgetBuilt.connect(
 			    lambda *x: self.page.subTabBuilt2018(*x))
 
 			# 2017-07-18: Yet another way of doing stuff - allow passing signals
 			# from the subtab up to the parent page. I'm sure this has been
 			# implemented in various ways already, but I can't remember
-			sub_tabs.signal_subtab_to_parent_2019.connect(
+			subTabs.signal_subtab_to_parent_2019.connect(
 			    lambda *x: self.page.signal_from_subtab_2019(*x))
 
 			# 2017-12-30: Oh, and then we have another signal for updating SideBar
 			# panels (Note) when subtabs selection changes in Version and Gallery tabs
-			sub_tabs.signal_subTabSelectionChanged.connect(
+			subTabs.signal_subTabSelectionChanged.connect(
 			    self.page._onSubTabSelectionChanged)
 
 			_loggers.timing('Build SubTabs', '_buildSubTabs', tm)
-			return sub_tabs
+			return subTabs
 
 
 	def _build_sidebar(self):
