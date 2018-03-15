@@ -526,6 +526,7 @@ class Box_SmShoot(Box_FilterRows):
 			['subshots',    'SubShots',     ['is'], ['Not Parent/SubShot',
 		                                             'Parent',
 		                                             'SubShots',
+		                                             'Not SubShot',
 		                                             'Parent+SubShots'], False]
 		]
 		return self._add_any_none_to_entries(entries)

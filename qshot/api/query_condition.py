@@ -19,6 +19,9 @@ def do_custom_search(E, condition):
 			return AND(E.parent_id==None,
 			           OR(E._cache_parent_child==None, E._cache_parent_child==''))
 
+		elif criteria=='Not SubShot':
+			return AND(E.parent_id==None)
+
 		elif criteria=='Parent':
 			return AND(E._cache_parent_child!=None, E._cache_parent_child!='', E.parent_id==None)
 
