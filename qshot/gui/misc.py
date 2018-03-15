@@ -194,7 +194,7 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_qshot_script('/apps/schedule/tripletex_import3.py'),
+		               lambda *x: run_turtlesex(),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
 		               lambda *x: run_jupyter(),
@@ -1028,18 +1028,23 @@ def _STEUP_SHACKALACKA(self, typ):
 
 
 
+def run_turtlesex():
+	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
+	os.startfile(root+'\\tripletex_import_kutoppen.bat')
+	os.startfile(root+'\\tripletex_import_sabeltann.bat')
+
 def run_jupyter():
 	import os
 	notebook_path = ''
 	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
-	                  r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe"]
+                      r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe"]
 	for p in notebook_paths:
 		if os.path.exists(p):
 			notebook_path = p
 			break
 
-	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')
-	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')"
+	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\jupyter')
+	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\jupyter')"
 	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
 

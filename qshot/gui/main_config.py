@@ -189,10 +189,7 @@ class GuiConfig(object):
 					# possibly a QVariant error, or switching PySide/PyQt
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
-		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__\
-		   and 'beta' not in qshot.__doc_version__:
-			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
+		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# Show docs on startup if they have been updated since last session

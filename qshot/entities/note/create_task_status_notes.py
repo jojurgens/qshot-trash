@@ -54,13 +54,13 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
 			dialog = CreateTaskStatusNoteDialog(parent, step, ent, values['status'])
-			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(*x))
+			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(parent, *x))
 			dialog.exec_()
 		return True
 	return False
 
 
-def create_taskstatus_note(linked_entity, step, subject, content, notetype):
+def create_taskstatus_note(widget, linked_entity, step, subject, content, notetype):
 	if not content:
 		return
 	if qshot.USERNAME.lower() == 'unit':
@@ -74,17 +74,24 @@ def create_taskstatus_note(linked_entity, step, subject, content, notetype):
 			user = None
 	enttyp = linked_entity['entity_type']
 	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
-	import qshot.api.note as api_note
-	note = api_note.create(subject = subject.strip(),
-	                       content = content.strip(),
-	                       author = user,
-	                       type = notetype,
-	                       step = step,
-	                       shots = linked_entity if enttyp=='Shot' else None,
-	                       assets = linked_entity if enttyp=='Asset' else None,
-	                       tasks = tasks,
-	                       project = entity.project,
-	                       commit = True)
+	try:
+		import qshot.api.note as api_note
+		note = api_note.create(subject = subject.strip(),
+		                       content = content.strip(),
+		                       author = user,
+		                       type = notetype,
+		                       step = step,
+		                       shots = linked_entity if enttyp=='Shot' else None,
+		                       assets = linked_entity if enttyp=='Asset' else None,
+		                       tasks = tasks,
+		                       project = entity.project,
+		                       commit = True)
+	except Exception as err:
+		import sys
+		from qshot.qt import QtGui
+		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
+		                           QtGui.QMessageBox.Ok)
+		raise type(err), err, sys.exc_info()[2]
 	if versions:
 		note.versions = versions
 	return True

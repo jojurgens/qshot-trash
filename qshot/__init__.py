@@ -341,6 +341,7 @@ _get_page_module = get_page_module
 
 
 import qshot.loggers as _loggers
+	            ('anaconda', 'Continuum' in env['python_version']),
 class Command(object):
 	__log = _loggers.register_logger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)

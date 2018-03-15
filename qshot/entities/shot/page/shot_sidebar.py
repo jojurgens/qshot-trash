@@ -221,6 +221,7 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 		           'values':  ['Not Parent/SubShot',
 		                       'Parent',
 		                       'SubShots',
+		                       'Not SubShot',
 		                       'Parent+SubShots'],
 		           'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
 

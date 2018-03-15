@@ -671,8 +671,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	dialogue           = sq.Column(sq.Unicode(1000))
 	dialogue_english   = sq.Column(sq.Unicode(1000))
 
-	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id))
-	_cache_parent_child = sq.Column(sq.String(1024), default='')
+	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
+	                      doc = ('Id of shot that this one is a child of.'))
+	_cache_parent_child = sq.Column(sq.String(1024), default='',
+	                      doc = ('Cached shot/parent info. Doing joined queries on'
+	                             ' shot to shot relationships is exteremely slow,'
+	                             ' so we cache the data for display in gui.'))
 	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
 
 	@sq.orm.validates('audio')
@@ -821,6 +825,19 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		#print '   ', parent.children[0]
 ##		#print '   ', parent.children[1]
 		return parent
+
+# FixMe: Cached attrs aren't emptied when no relationships exist any longer
+##shots = Shot.find(Shot.projectname=='solan3')#, joinedload=['parent','children'])#.in_([28565, 34332, 28571, 28572]))
+##orphans = []
+##for s in shots:
+##	print 'check',s.code
+##	if not s.parent and not s.children and s._cache_parent_child:
+##		orphans.append(s)
+##		print s
+##		print '                 parent:',s.parent
+##		print '              parent_id:',s.parent_id
+##		print '               children:',s.children
+##		print '    _cache_parent_child:',s._cache_parent_child
 
 	@sq.orm.validates('children')
 	def _validate_children(self, key, value):

@@ -18,15 +18,38 @@ import query as api_query
 
 
 def do_custom_search(E, condition):
-	import qshot.programs.qube.resolve as qubresolve
-	shotnames = qubresolve.get_jobs(**condition['filters'])
-	if shotnames:
-		clause = E.code.in_(shotnames)
-		return clause
+	if condition.get('name')=='filter_subshots':
+		# NDoes this belong here? Old code that hadn't been merged
+		criteria = condition['conditions'][0][2]
+		if criteria=='Not Parent/SubShot':
+			return AND(E.parent_id==None,
+			           OR(E._cache_parent_child==None, E._cache_parent_child==''))
+
+		elif criteria=='Not SubShot':
+			return AND(E.parent_id==None)
+
+		elif criteria=='Parent':
+			return AND(E._cache_parent_child!=None, E._cache_parent_child!='', E.parent_id==None)
+
+		elif criteria=='SubShots':
+			return E.parent_id!=None
+
+		elif criteria=='Parent+SubShots':
+			return OR(E.parent_id!=None,
+			          AND(E._cache_parent_child!=None, E._cache_parent_child!=''))
+
+		else:
+			raise Exception('ssdkjdkjfkdjf')
 	else:
-		# Found no matching shotnames - make a clause that will in fact return
-		# nothing - otherwise we'll end up fetching all shots in project
-		return E.code == 'DONT RETURN SHIT'
+		import qshot.programs.qube.resolve as qubresolve
+		shotnames = qubresolve.get_jobs(**condition['filters'])
+		if shotnames:
+			clause = E.code.in_(shotnames)
+			return clause
+		else:
+			# Found no matching shotnames - make a clause that will in fact return
+			# nothing - otherwise we'll end up fetching all shots in project
+			return E.code == 'DONT RETURN SHIT'
 
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or

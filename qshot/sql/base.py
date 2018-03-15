@@ -920,12 +920,12 @@ class Thumbnail_mixin(object):
 		if value in ('',{},'None'):
 			self._thumbnail2 = None
 			return None
-		if value is None:
+		if value in (None,'None',''):
 			self._thumbnail2 = None
 			return None
 		if not value.startswith('{') \
 		   or not value.endswith('}'):
-			raise Exception('THUMBNAIL FUCK: %s, %s' % (self.__tablename__, self.id))
+			raise qshot.DebugError('THUMBNAIL FUCK: %s, %s' % (self.__tablename__, self.id))
 
 		data = eval(value)
 		data.pop('thumbnail', None)

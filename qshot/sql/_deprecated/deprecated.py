@@ -179,6 +179,7 @@ def _save_session_info():
 	            ('connection_id', sess.SESSION._CONNECTION_ID),
 	            ('connection_opened', str(sess.SESSION._OPENED)),
 	            ('eventlog_connection_id', sess.EVENTLOG_SESSION._CONNECTION_ID),
+	            ('anaconda', 'Continuum' in env['python_version']),
 	            ('path', qshot.ROOT),
 	            ('result', '')]
 	cols, values = [],[]

@@ -13,7 +13,7 @@ else:
 	SQLITE_PATH = ''
 	IN_MEMORY = False
 
-	qube_hostname = 'qube.qvisten.no'
+	qube_hostname = 'qb.qvisten.no'
 	qube_user = 'qube_readonly'
 	qube_password = ''
 	qube_port = 3306
@@ -24,7 +24,7 @@ else:
 
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-	TEST_DB = False
+	TEST_DB = True
 
 	if TEST_DB:
 		# Make absolutely sure that we're actually supposed to run with test db,
