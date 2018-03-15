@@ -243,36 +243,43 @@ class PageLayout(_Widget):
 		if cls is not None:
 			self._subtabs_widget = cls(self)
 			self._add_subtabs(self._subtabs_widget)
-			TIP(self._subtabs_widget, 'centerSplitter_bottomContentLayout > %s #13412' % cls)
 
 	def _add_subtabs(self, widget_instance):
 		# adds the subtabs widget to the layout
 		self.__debug('')
 		self.centerSplitter_bottomContentLayout.addWidget(widget_instance)
 
-	def insert_grid(self, grid):
-		self.grid_mainLayout = grid.views.setupLayout(self)
-		if _DEBUG_LABEL:
-			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
-
-		if self._config['hasMainTabs']:
-			TIP(self.centerTabWidget, 'centerTabWidget #0303-2')
-			self.centerTabWidget.setDocumentMode(True)
-			self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
-
-			gridWidget = _Widget(self, 'gridWidget')
-			gridWidget.setLayout(self.grid_mainLayout)
-			self.centerTabWidget.addTab(gridWidget, self._config['page_type']+' List')
-			self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
-			#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
-			# space below tabBar
-			if not _DEBUG_LABEL:
-				gridWidget.setContentsMargins(5,10,5,0)
-		else:
+	def insertGrid(self, grid):
+		if _DEMO:
+			self.grid_mainLayout = QtGui.QVBoxLayout()
+			b = qtw2.PushButton(self, 'GRID', minimumWidth=400, minimumHeight=200)
+			self.grid_mainLayout.addWidget(b)
 			self.centerSplitter_topContentLayout.addLayout(self.grid_mainLayout)
+		else:
+			self.grid_mainLayout = grid.views.setupLayout(self)
+			if _DEBUG_LABEL:
+				self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
+
+			if self._config['hasMainTabs']:
+				self.centerTabWidget.setDocumentMode(True)
+				self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
+
+				gridWidget = _Widget(self, 'gridWidget')
+				gridWidget.setLayout(self.grid_mainLayout)
+				self.centerTabWidget.addTab(gridWidget, self._config['page_type']+' List')
+				self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
+				#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
+				# space below tabBar
+				if not _DEBUG_LABEL:
+					gridWidget.setContentsMargins(5,10,5,0)
+			else:
+				self.centerSplitter_topContentLayout.addLayout(self.grid_mainLayout)
 
 	def insertToolbar(self, toolbar):
-		if _DEBUG_LABEL:
+		if _DEMO:
+			b = qtw2.PushButton(self, 'TOOLBAR', minimumWidth=400, fixedHeight=40)
+			self.grid_mainLayout.insertWidget(0, b)
+		elif _DEBUG_LABEL:
 			self.grid_mainLayout.insertWidget(1, toolbar)
 		else:
 			self.grid_mainLayout.insertWidget(0, toolbar)
@@ -282,6 +289,26 @@ class PageLayout(_Widget):
 		self.centerTabWidget.setTabIcon(1, icon)
 		if 'maya' in sys.executable.lower():
 			widget.hide()
+
+	def insertSubTabs(self, tabWidget):
+		if _DEMO:
+			tabWidget = qtw2.PushButton(self, 'SUBTABS', minimumHeight=400)
+		self.centerSplitter_bottomContentLayout.addWidget(tabWidget)
+
+	def insertSidePanel(self, panel):
+		if _DEMO:
+			panel = qtw2.PushButton(self, 'SUBTABS', minimumWidth=400)
+		lay = self
+		lay.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
+
+		from qshot.qt.widgets.stateful import StatefulSplitter
+		rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
+	                                     initialSize = (None, 100))
+		lay.mainSplitter_right_horSplitter = rightSplitter
+
+		rightSplitter.addWidget(panel)
+		lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+
 
 
 def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
@@ -495,6 +522,7 @@ class _UrlMenu(QtGui.QMenu):
 
 
 if __name__=='__main__':
+	_DEMO = True
 	import qshot.application
 	class App(qshot.application.QshotApp):
 		__id__ = ['qScripts','PageLayoutDemo']
@@ -514,16 +542,22 @@ if __name__=='__main__':
 			self.resize(250, 900)
 
 		def setupUi(self):
-			widget = PageLayout(None, App(),
-			                    parentName = 'PageLayoutDemo',
-			                    sidebar_width = 200,
-			                    projectname = 'ViggoVaskerTissen',
-			                    page_type = 'Shot',
-			                    has_text_search = True,
-			                    hasMainTabs=False)
-			self.setCentralWidget(widget)
+			self.pageLayout = PageLayout(None, App(),
+			                             objectName2018 = 'PageLayoutDemo',
+			                             sidebar_width = 200,
+			                             projectname = 'ViggoVaskerTissen',
+			                             page_type = 'Shot',
+			                             has_text_search = True,
+			                             hasMainTabs=False)
+			self.setCentralWidget(self.pageLayout)
 
 	qapp = QtGui.QApplication([])
 	widget = Demo()
+	pageLayout = widget.pageLayout
+	pageLayout.insertGrid(None)
+	pageLayout.insertToolbar(None)
+	pageLayout.insertSubTabs(None)
+	pageLayout.insertSidePanel(None)
+	qth.addWidgetToolTips(widget)
 	widget.show()
 	qapp.exec_()

@@ -154,34 +154,39 @@ class EntityPage_Gui(object):
 				self.sidePanel = self._buildSidePanel()
 
 
-	def _buildSidePanel(self):
+	def __buildSidePanel(self):
+		# This method has moved further down. Keeping this for a short while for diffing
 		self.__log.debug('')
 		cls = self._get_module('entity_tabs').EntityTabWidget
-		self.sidePanel = cls(self.widget, self.app2018,
-		                     side = 'right',
-		                     SUBTAB_ARGS = {'config_page':self.config_page,
-		                                    'projectname': self.config_page['projectname'],
-		                                    'page_type': self.config_page['page_type'],
-		                                    'app_id': self.config_global['app_id'],
-		                                    'config_global': self.config_global},
-		                     HACK_SHIT_daddy_Page = self.page)
-		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
-		self.page_layout.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
+		panel = cls(self.widget, self.app2018,
+		            side = 'right',
+		            SUBTAB_ARGS = {'config_page':self.config_page,
+		                           'projectname': self.config_page['projectname'],
+		                           'page_type': self.config_page['page_type'],
+		                           'app_id': self.config_global['app_id'],
+		                           'config_global': self.config_global},
+		            HACK_SHIT_daddy_Page = self.page)
+		panel.setTabPosition(QtGui.QTabWidget.East)
 
-		import qshot.qt.widgets.stateful as stateful
-		self.page_layout.mainSplitter_right_horSplitter = \
-		    stateful.StatefulSplitter(self.page_layout,
-		                              self.config_page['name']+'/splitter_center',
-		                              initialSize = (None, 100))
+		FUCKBOING = 1
+		if FUCKBOING:
+			self.page_layout.insertSidePanel(panel)
+		else:
+			lay = self.page_layout
+			lay.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 
-		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
-		rightSplitter.addWidget(self.sidePanel)
-		self.page_layout.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+			from qshot.qt.widgets.stateful import StatefulSplitter
+			rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
+			                                 initialSize = (None, 100))
+			lay.mainSplitter_right_horSplitter = rightSplitter
 
-		self.sidePanel.signal_subTabs_lazyWidgetBuilt.connect(
+			rightSplitter.addWidget(panel)
+			lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+
+		panel.signal_subTabs_lazyWidgetBuilt.connect(
 	        lambda *x: self.page.subTabBuilt2018(*x))
 
-		return self.sidePanel
+		return panel
 
 
 	#@qshot.catch_errors # window load will die if initial page fails
@@ -235,23 +240,55 @@ class EntityPage_Gui(object):
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 
+	def _buildSidePanel(self):
+		self.__log.debug('')
+		cls = self._get_module('entity_tabs').EntityTabWidget
+		panel = cls(self.widget, self.app2018,
+		            side = 'right',
+		            SUBTAB_ARGS = {'config_page':self.config_page,
+		                           'projectname': self.config_page['projectname'],
+		                           'page_type': self.config_page['page_type'],
+		                           'app_id': self.config_global['app_id'],
+		                           'config_global': self.config_global},
+		            HACK_SHIT_daddy_Page = self.page)
+		panel.setTabPosition(QtGui.QTabWidget.East)
+
+		FUCKBOING = 1
+		if FUCKBOING:
+			self.page_layout.insertSidePanel(panel)
+		else:
+			lay = self.page_layout
+			lay.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
+
+			from qshot.qt.widgets.stateful import StatefulSplitter
+			rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
+			                                 initialSize = (None, 100))
+			lay.mainSplitter_right_horSplitter = rightSplitter
+
+			rightSplitter.addWidget(panel)
+			lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+
+		panel.signal_subTabs_lazyWidgetBuilt.connect(
+	        lambda *x: self.page.subTabBuilt2018(*x))
+
+		return panel
+
+
 	def _buildSubTabs(self):
 		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			return
 
-		def on_subtabs_tearoff(parent_widget):
-			parent_widget.hide()
+		def on_subtabs_tearoff(parentWidget):
+			parentWidget.hide()
 
-		def on_subtabs_restore(parent_widget, parent_layout, widget):
-			parent_layout.addWidget(widget)
-			parent_widget.show()
+		def on_subtabs_restore(parentWidget, parentLayout, widget):
+			parentLayout.addWidget(widget)
+			parentWidget.show()
 
 		tm = ttm()
-		pg = self.page_layout
-		parent_layout = self.page_layout.centerSplitter_bottomContentLayout
-		parent_widget = self.page_layout.centerSplitter_bottomContentWidget
+		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
 
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 			SUBTAB_ARGS = {'projectname': self.projectname,
