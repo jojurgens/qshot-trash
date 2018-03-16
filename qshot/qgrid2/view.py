@@ -893,13 +893,27 @@ class _ViewBase(_DragDropMixin):
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
 		selected = [idx.row() for idx in indexes]
-		# 2.6.5 gridCheckBox
-		# possible bug: What happens if releasing a drop
-		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2\
-		   and isinstance(self, TreeView):
-			# Don't activate checkBoxes if this is after the first click that focuses the grid
-			shame.checBox_view_mouseReleaseEvent(self, event, indexes)
 
+		if self._focused==2 and isinstance(self, TreeView):
+			# Possible bug: What happens if releasing a drop
+			# self._focused==2 means that this is the second time user clicks the grid.
+			# This is to avoid accidentally setting vakues when focusing the grid.
+			indexAt = self.indexAt(event.pos())
+			cbRect, cursLocPos, hovering = \
+			    delegates.checkBoxRect(self, self.visualRect(indexAt))
+			if hovering:
+				item = indexAt.internalPointer()
+				if qshot.QGRID_ROWS:
+					colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt)
+				else:
+					itemX, colConfigX, rowDataX, cellDataX = \
+							        item.rowObject.getRowDataDeprecated(indexAt, item)
+
+				if colConfigX.datatype=='bool':
+					self.model().modelDataEdited.emit({'column': colConfigX.code,
+							                           'rows':   [rowDataX],
+							                           'value':  not cellDataX['value'],
+							                           'caller': 'Model.setData'})
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 

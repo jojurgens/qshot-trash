@@ -61,7 +61,6 @@ MENU_SHOW_RV_ACTIONS = True
 CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
 SHOW_GRID_FOCUS = False
-SINGLECLICK_CHECKBOX = True
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False

@@ -347,73 +347,79 @@ class SpinBoxDelegate(BaseDelegate):
 		editor.setGeometry(option.rect)
 
 
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-# icons are non-resizable images. Just draw it
-
-"""
-# Tried to load thumbnails in thread, but it crashes quite a lot, and the delay
-# for each thumbnail is annoying. Try preloading in the background instead
-BACKGROUND_IMAGE_LOAD = False
-if BACKGROUND_IMAGE_LOAD:
-	import time
-	class PixThread(QtCo re.QTh read):
-		loadedImage = QtCore.pyqtSignal(str, QtGui.QPixmap)
-		def __init__(self, parent):
-			super(PixThread, self).__init__(parent)
-			self.queue = []
-			self.done = []
-			self.i = 0
-
-		def run(self):
-			while 1:
-				if self.i < len(self.queue):
-					tm = time.time()
-					pixmap = QtGui.QPixmap(self.queue[self.i]) # shold we store this somewhere or keep redrawing?
-					#prinxt round(time.time()-tm, 4),'    ',
-					self.loadedImage.emit(self.queue[self.i], pixmap)
-					self.i += 1
-				else:
-					time.sleep(0.1)
-"""
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-
-
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
 class CheckBoxDelegate(ImageDelegate):
+	_CHECKBOX_DEBUG = False
+
 	def __init__(self, *args, **kwargs):
 		super(CheckBoxDelegate, self).__init__(*args, **kwargs)
-		if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
-			#iconOn  = qicons.gui.cb_checked
-			#iconOff = qicons.gui.cb_unchecked
-			#iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
-			self.iconOn  = qicons.gui_checkboxes.checked.QPixmap
-			self.iconOff = qicons.gui_checkboxes.unchecked.QPixmap
-			self.iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
-			self.iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
-		else:
-			self.iconOn  = qicons.gui.checkbox_dark_on
-			self.iconOff = qicons.gui.checkbox_dark_off
+		##iconOn  = qicons.gui.cb_checked
+		##iconOff = qicons.gui.cb_unchecked
+		##iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
+		self.iconOn  = qicons.gui_checkboxes.checked.QPixmap
+		self.iconOff = qicons.gui_checkboxes.unchecked.QPixmap
+		self.iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
+		self.iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
 
 	def paint(self, painter, option, index):
-		shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		del(itemX, rowDataX)
+
+		view = self.parent()
+		cbRect, cursorLocalPos, hovering = None, None, None
+		underCursor = view._underCursor['index']
+		if underCursor\
+	       and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
+	       and (option.state & QtGui.QStyle.State_MouseOver):
+				cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
+
+		##	#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
+		##	#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
+		##	#                               cursorLocalPos.y() - self.parent().header().height())
+		##		##visualRect = self.parent().visualRect(index)
+		##	#hovering = cbRect.contains(cursorLocalPos)		##
+		##			#pos = event.pos()
+		##			#visualRect = self.parent().visualRect(index)
+		##			#localPos = cursorLocalPos.x() - self.parent().visualRect(index).x()
+		##			rect = option.rect
+		##			middle = rect.width() / 2
+		##			cbRect = QtCore.QRect(rect.x() + middle - 10, 0, rect.width() - middle + 10, 50)
+		##			if cbRect.contains(cursorLocalPos):
+		##				print 'cbRect', QtGui.QCursor.pos().x(), mouseLocalX
+		##				underCursorTest = True
+		##			print 'localPos cursorLocalPos',cursorLocalPos
+		##			print 'localPos cbRect',cbRect
+		##			print
+		###mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
+		###print 'mus2', QtGui.QCursor.pos().x(), mouseLocalX
+
+		icon = self.iconOff
+		if cellDataX['value']:
+			if hovering:
+				icon = colConfigX.get('iconHoverOn', self.iconHoverOn)
+			else:
+				icon = colConfigX.get('iconOn', self.iconOn)
+		else:
+			if hovering:
+				icon = colConfigX.get('iconHoverOn', self.iconHoverOff)
+			else:
+				icon = colConfigX.get('iconOff', self.iconOff)
+
+		self.paintBackground(painter, option, index, colConfigX)
+		super(CheckBoxDelegate, self)._paintIcon(icon, option, painter)
+
+		if hovering:
+			#painter.drawRect(cbRect)
+			if self._CHECKBOX_DEBUG:
+				pen = QtGui.QPen(QtGui.QColor('white'))
+				painter.setPen(pen)
+
+				text = '%s  - %s/%s' % (hovering, index.row(), index.column())
+				text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(),cursorLocalPos.y())
+				text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(),option.rect.y(),option.rect.width(),option.rect.height())
+				text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(),
+					                               cbRect.width(),cbRect.height())
+
+				painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()
@@ -423,6 +429,17 @@ class CheckBoxDelegate(ImageDelegate):
 			return self.sizeHint_groupRow(option, index)
 
 		return QtCore.QSize(1, 20)
+
+def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
+	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
+	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
+                                   cursorLocalPos.y() - view.header().height())
+	#else:
+	#	cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
+	rectSize = 24
+	middle = int(rect.width() / 2)
+	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
+	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
 
 
 
@@ -543,7 +560,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 class CompleterDelegate(BaseDelegate):
-	"""This is deprecated, I think"""
+	"""This is deprecated, I think - except the asset page still uses it"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,
