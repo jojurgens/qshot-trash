@@ -300,23 +300,16 @@ def checBox_view_mouseReleaseEvent(self, event, indexes):
 	tm = time.time()
 	indexAt = self.indexAt(event.pos())
 	cbRect, cursorLocalPos, hovering = checkBoxRect(self, self.visualRect(indexAt))
-	#print '\ncbRect',cbRect
-	#print 'cursorLocalPos',cursorLocalPos
 	if hovering:
 		item = indexAt.internalPointer()
 		if qshot.QGRID_ROWS:
-			colConfigX, rowDataX = item.rowInfo(['col','row'], index2017=indexAt)
+			colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt)
 		else:
 			itemX, colConfigX, rowDataX, cellDataX = \
 				            item.rowObject.getRowDataDeprecated(indexAt, item)
 
 		if colConfigX.datatype=='bool':
-			# fixme 2018
-			self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
-				                                {'after_save_NEW_callback': None,
-				                                 'entities': [(rowDataX['entity_type'],
-				                                               rowDataX['id'])],
-				                                 'tm': tm,
-				                                 'key': colConfigX.code,
-				                                 'highlight': False,
-				                                 'value': not cellDataX['value']})
+			self.model().modelDataEdited.emit({'column': colConfigX.code,
+			                                   'rows':   [rowDataX],
+			                                   'value':  not cellDataX['value'],
+			                                   'caller': 'Model.setData'})
