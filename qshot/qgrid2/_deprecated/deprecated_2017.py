@@ -206,3 +206,39 @@ class _TreeViewHeader:
 				painter.drawText(QRectF(x+offsetX,y+4, rect.width()+[666,0][_DOUBLE_HEADER], 20),text)
 		else:
 			painter.drawText(QRectF(x+offsetX,y+4, rect.width()+[666,0][_DOUBLE_HEADER], 40), text)
+
+
+
+
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+# icons are non-resizable images. Just draw it
+
+"""
+# Tried to load thumbnails in thread, but it crashes quite a lot, and the delay
+# for each thumbnail is annoying. Try preloading in the background instead
+BACKGROUND_IMAGE_LOAD = False
+if BACKGROUND_IMAGE_LOAD:
+	import time
+	class PixThread(QtCo re.QTh read):
+		loadedImage = QtCore.pyqtSignal(str, QtGui.QPixmap)
+		def __init__(self, parent):
+			super(PixThread, self).__init__(parent)
+			self.queue = []
+			self.done = []
+			self.i = 0
+
+		def run(self):
+			while 1:
+				if self.i < len(self.queue):
+					tm = time.time()
+					pixmap = QtGui.QPixmap(self.queue[self.i]) # shold we store this somewhere or keep redrawing?
+					#prinxt round(time.time()-tm, 4),'    ',
+					self.loadedImage.emit(self.queue[self.i], pixmap)
+					self.i += 1
+				else:
+					time.sleep(0.1)
+"""

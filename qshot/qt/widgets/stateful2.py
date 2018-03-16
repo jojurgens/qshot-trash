@@ -30,6 +30,12 @@ class StatefulWidget(object):
 
 		self._settingsApplied = False
 
+	def __enter__(self):
+		return self
+
+	def __exit__(self, *x):
+		pass
+
 	def settings(self):
 		data =  {'geometry': self.saveGeometry()}
 		if hasattr(self, 'saveState'):

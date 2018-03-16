@@ -388,9 +388,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		# args: colName, rows, value, caller
 		self.modelDataEdited.emit({'column': colConfigX.code,
-		                       'rows':   [rowDataX],
-		                       'value':  newValue,
-		                       'caller': 'Model.setData'})
+		                           'rows':   [rowDataX],
+		                           'value':  newValue,
+		                           'caller': 'Model.setData'})
 
 	what_flag_returned  = None # debug
 	def flags(self, index):

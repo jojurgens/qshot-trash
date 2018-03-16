@@ -928,7 +928,6 @@ class _ViewBase(_DragDropMixin):
 				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			return
 
-
 		# mouseReleased is emitted every time - @d939 Subtab change NotePanel etc
 		self.signal_mouseReleased.emit(self, indexes)
 

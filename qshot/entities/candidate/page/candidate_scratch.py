@@ -1,7 +1,7 @@
 from qshot.api.cache import GigaCache
 
 def contextMenuItems(self):
-	code = self.first.columnConfig.code
+	code = self.first['kolumnConfig'].code
 	self.makeAction(self.first.columnConfig.nicename, enabled=False)
 	self.addSeparator()
 

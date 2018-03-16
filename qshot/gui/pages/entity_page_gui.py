@@ -441,7 +441,7 @@ class EntityPage_Gui(object):
 		# if this has a parent grid, reroute requests for refresh to the parent
 
 		if self._parentPage:
-			toolbar.signal_reload_grid.connect(NotImplemented) # okay... so?
+			toolbar.signal_reload_grid.connect(lambda x: x) # okay... so?
 		else:
 			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
