@@ -1392,49 +1392,11 @@ class EntityPage(__PageDeprecated):
 		elif what == 'play':
 			self.cmd_play(**args)
 
-		elif (what in ('save'+'_multiple', 'save'+'_multiple_sep2014',
-		               'save'+'_multiple_jan2017', 'gridSave2018', C.grSave_saveTask)
+		elif (what in ('save_multiple', 'save_multiple_sep2014',
+		               'save_multiple_jan2017', 'gridSave2018', C.grSave_saveTask)
 		      and CONFIG.debugging.grid_save_refactor):
 			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 			return
-
-		elif what=='save'+'_multiple':
-			if self.page_type=='Shot':
-				import qshot.sm.gui.shotform_scratch as scratch
-				scratch.save_MULTI_SHITBANG(self, **args)
-			else:
-				data = []
-				for id in args['ids']:
-					data.append({'entity_type': self.page_type, 'id': id})
-
-				self.GRID._onDataChanged(column = args['colname'],
-				                         rowdata = data,
-				                         value = args['value'],
-				                         caller = '_command_delegator>save_multiple')
-
-		elif what=='save'+'_multiple_sep2014':
-			self.GRID._onDataChanged(column = args['key'],
-			                         rows = [{'entity_type': x[0], 'id': x[1]}
-			                                 for x in args['entities']],
-			                         value = args['value'],
-			                         highlight = args.get('highlight'),
-			                         caller = '_command_delegator>save'+'_multiple_sep2014')
-
-		elif what=='save'+'_multiple_jan2017':
-			##if self.page_type=='Shot':
-			##	import qshot.sm.gui.shotform_scratch as scratch
-			##	scratch.save_MULTI_SHITBANG(self, **args)
-			self.GRID._onDataChanged(caller='save'+'_multiple_jan2017', **args)
-			if 'tm' in args:
-				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-			# from save _multiple_sep2014
-			##		if self.page_type == 'Take' and key=='main'
-			#    or args.get('reloadGrid')):
-			##			self.reloadGridFromPage('saved Take.main')
-			##			if self.GUI.subTabParent():
-			##				self.GUI.subTabParent().reloadGridFromPage()
-
-
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac

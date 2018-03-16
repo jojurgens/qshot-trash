@@ -1,7 +1,7 @@
 """
 Over several years, there have been multiple different implementations of how
 to save the grid - in both Qshot 2 and 3. We're collecting all the different
-functionality in this one script, yto try to make sense of them and reduce
+functionality in this one script, to try to make sense of them and reduce
 everything down to ONE method.
 
 Set qshot.config.debug2.grid_save_refactor to True to enable this.
@@ -249,73 +249,3 @@ def saveTask2018(self, args):
 		self.panels['noteWidget'].reloadNotes()
 
 	self.widget.setCursor(Qt.ArrowCursor)
-
-
-def PAGE_set_task_value(self, args):
-	raise DeprecationWarning('old task save system')
-##	# Todo: Move this to app, merge with set_task_multiple_values()
-##	#self.__log.debug('')
-##	C.gr2Save_saveTask
-##	isinstance(self.GRID.gridUpdater, GridInject)
-##	import qshot.api.task as api_task
-##	from qshot.lib.debug import typecheck
-##
-##	typecheck(args['entities'], (list, tuple), True)
-##	typecheck(args['key'], basestring, True)
-##	typecheck(args['step'], basestring, True)
-##
-##	self.widget.setCursor(Qt.BusyCursor)
-##
-##	saved_tasks = api_task.create_or_update(args['step'],
-##                                            args['entities'],
-##                                            return_entities = True,
-##                                            **args['values'])
-##	saved_tasks = dict((x['id'], x.extract()) for x in saved_tasks)
-##	if saved_tasks:
-##		if self.page_type=='Task':
-##			if args['key']=='artist':
-##				args['key'] = 'usernames'
-##			self.GRID.gridUpdater.injectColumn2017(args['key'], saved_tasks,
-##			                                       'set_task_value')
-##		else:
-##			# FixMe 2017-05-13>
-##			# This method is getting both value and values as args
-##			#   {'entities': [('Task', 7700L)],
-##			#    'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
-##			#    'key': 'status',
-##			#    'step': 'block',
-##			#    'value': 'rdy',
-##			#    'values': {'status': 'rdy'}}
-##			self.GRID.gridUpdater._injectTasksAfterSave(saved_tasks, args['step'],
-##		                                                args['key'], args['value'])
-##
-##	from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
-##	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
-##                                        args['step'], self.selectedEntities(),
-##                                        args['values'])
-##	if note and self.note_widget:
-##		# todo: Reload parent when this is called from subtab
-##		self.note_widget.reloadNotes()
-##
-##	self.widget.setCursor(Qt.ArrowCursor)
-
-
-def PAGE_set_task_multiple_values(self, step, entities, values, **swallow):
-	raise DeprecationWarning('old task save system')
-##	self.widget.setCursor(Qt.BusyCursor)
-##	import qshot.api.task as api_task # lazy import
-##	assert isinstance(values, dict)
-##
-##	for k, v in values.items():
-##		values[str(k)] = v
-##	api_task.create_or_update(step, entities, **values)
-##
-##	import qshot.entities.note.create_task_status_notes as cr_notes
-##	create_status_note = \
-##        cr_notes.show_taskstatus_notes_dialog(self.widget, self.page_type, step,
-##                                              self.selectedEntities(), values)
-##
-##	self.reloadGridFromPage('set_task_multiple_values', busyCursor=False)
-##	if create_status_note:
-##		self.note_widget.reloadNotes()
-##	self.widget.setCursor(Qt.ArrowCursor)
