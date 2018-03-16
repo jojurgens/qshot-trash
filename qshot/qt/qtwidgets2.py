@@ -1,6 +1,9 @@
 """
 Build Qt widgets in a declarative style.
-Supports contexts with auto parenting for layouts. ::
+
+Supports contexts with auto parenting for layouts (as long as widgets created
+inside the ``with ~BoxLayout`` context are derrived from widgets in this
+module). ::
 
 The following... ::
 
@@ -147,12 +150,13 @@ class _LayoutBase(Base):
 			self.addWidget(w)
 
 	def __enter__(self):
-		self.print_(" ENTER (%i layouts)" % len(Base.LAYOUTS))
+		##self.print_(" ENTER (%i layouts)" % len(Base.LAYOUTS))
 		Base.LAYOUTS.append(self)
+		return self
 
 	def __exit__(self, *x):
 		Base.LAYOUTS.pop(-1)
-		self.print_(" LEAVE (%i layouts)" % len(Base.LAYOUTS))
+		##self.print_(" LEAVE (%i layouts)" % len(Base.LAYOUTS))
 
 
 class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):

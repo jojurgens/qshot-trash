@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget', 'spacer']
+__all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
 
 import sys
@@ -11,34 +11,34 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.qt.widgets.stateful as stfl
+import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter, StatefulTabWidget
 from qshot.gui.widgets.searchField import SearchField, omniShotSearch
 
 _LOGNAME = get_logname(__file__)
-TIP = CONFIG._set_tooltip
-
+DEPRECATE_SUBTAB_METHODS = True
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
-#_DEBUG_BORDER = True
-if _DEBUG_LABEL:
-	from qshot.qt.widgets.misc import RotatedLabel
-
-from qshot.qt.color import namedColors as nc
-_COLORS = {
-    'colors': [nc.lavender, nc.khaki, nc.mint, nc.yellow_light, nc.blue_light,
-               nc.powder_blue, nc.cadet, nc.green_dark, nc.orchid_dark],
-	'color_index': 0
-}
-def _debugColor(widget):
-	if _DEBUG_COLORS:
+if _DEBUG_COLORS:
+	from qshot.qt.color import namedColors as nc
+	_COLORS = {
+		'colors': [nc.lavender, nc.khaki, nc.mint, nc.yellow_light, nc.blue_light,
+				   nc.powder_blue, nc.cadet, nc.green_dark, nc.orchid_dark],
+		'color_index': 0
+	}
+	def _debugColor(widget):
 		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
 			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
 		widget.setStyleSheet('background-color: rgb(%s)' \
-		                     % ','.join(map(str, color)))
+	                         % ','.join(map(str, color)))
 		_COLORS['color_index'] += 1
+else:
+	_debugColor = lambda x: x
+
+if _DEBUG_LABEL:
+	from qshot.qt.widgets.misc import RotatedLabel
 
 
 _GUI_DEFAULTS = {
@@ -50,38 +50,48 @@ _GUI_DEFAULTS = {
 def WITH(x):
 	return True
 
-class _Widget(qtw.qWidget):
-	_instances = []
-	def __init__(self, *args, **kwargs):
-		super(_Widget, self).__init__(*args, **kwargs)
-##		if _DEBUG_BORDER:
-##			self._instances.append(self)
-##
-##	if _DEBUG_BORDER:
-##		def enterEvent(self, event):
-##			print 'enter _Widget', self.objectName()
-##			for spl in self._instances:
-##				spl.setStyleSheet('border: 1px solid transparent;')
-##
-##			self.setStyleSheet('border: 1px solid green; background-color: rgb(157, 97, 53);')
-##			for c in self.children():
-##				if hasattr(c, 'setStyleSheet'):
-##					c.setStyleSheet('border: transparent;')
-##			super(_Widget, self).enterEvent(event)
-##
-##		def leaveEvent(self, event):
-##			print 'leave _Widget', self.objectName()
-##			self.setStyleSheet('border: 1px solid transparent;')
-##			super(_Widget, self).leaveEvent(event)
+
+class _Widget(QtGui.QWidget):
+	def __init__(self, parent,
+	             objectName = '',
+	             parentLayout = None,
+	             margin = 0,
+	             spacing = 0,
+	             direction = ''):
+		QtGui.QWidget.__init__(self, parent)
+		assert objectName
+
+		layout = None
+		if direction in ('vertical', Qt.Vertical):
+			layout = qtw.qVBoxLayout(self, objectName+'/VBoxLayout',
+			                         margin=margin, spacing=spacing)
+		elif direction in ('horizontal', Qt.Horizontal):
+			layout =  qtw.qHBoxLayout(self, objectName+'/HBoxLayout',
+			                          margin=margin, spacing=spacing)
+		elif direction:
+			raise qshot.ArgumentError("direction")
+
+		if layout:
+			self.setLayout(layout)
+		if parentLayout is not None:
+			parentLayout.addWidget(self)
+
+	def __enter__(self):
+		return self
+	def __exit__(self, *x):
+		pass
+
 
 class PageLayout(_Widget):
 	"""
-	Builds the layout and default widgets in a Qshot page. This is probably the
-	messiest class in all of Qshot, but it's too much work to refactor, so leave
-	it as is for now.
+	Builds the layout and default widgets in a Qshot page. This class has always
+	been amazingly messy, but we're trying to clean it up. We *could* just use
+	a ui file, but that would make future changes to support QDockWidgets hard
+	to achieve.
 
-	Note that if you set `page_layout._DEBUG_LABEL` to `True`, this class adds
-	groupBoxes around most widgets, which makes it easier to figure out what goes where.
+	Note that if you set `page_layout._DEBUG_LABEL` to ``True```, ``PageLayout``
+	adds groupBoxes around most widgets, which makes it easier to figure out
+	what goes where.
 	"""
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
@@ -118,7 +128,8 @@ class PageLayout(_Widget):
 			self._classes.update(classes)
 
 		self.build()
-		self._setup_subtabs()
+		if not DEPRECATE_SUBTAB_METHODS:
+			self._setup_subtabs()
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -126,7 +137,6 @@ class PageLayout(_Widget):
 
 	def build(self):
 		self.__debug('')
-		self.mainPageLayout = qtw.qHBoxLayout(self, 'mainPageLayout')
 
 		if self._config['hasMainTabs']:
 			# this is parented later, but we need it BEFORE building grids, in order
@@ -135,7 +145,7 @@ class PageLayout(_Widget):
 			    StatefulTabWidget(self, self.objectName2018+'/centerTabWidget')
 			self.centerTabWidget.setDocumentMode(True)
 
-		if WITH(self.mainPageLayout):
+		with qtw2.HBoxLayout(self, 'mainPageLayout') as self.mainPageLayout:
 			if _DEBUG_LABEL:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
 			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
@@ -156,6 +166,7 @@ class PageLayout(_Widget):
 				_debugColor(self.main_tabWidget)
 
 		self._add_main_tabwidget()
+
 
 	def _add_splitter_main_vertical(self):
 		self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
@@ -226,34 +237,40 @@ class PageLayout(_Widget):
 						        _box(self, u'centerSplitter_bottomContent',
 							         self.centerSplitter)
 
-							self.spacer(self.mainSplitter_contentLeftLayout, 1, 10)
+							_spacer(self.mainSplitter_contentLeftLayout, 1, 10)
 
-	def _setup_subtabs(self, cls=None):
-		self.__debug('')
-		if cls is None and self._classes.get('subtabs'):
-			cls = self._classes['subtabs']
-		if cls is not None:
-			self._subtabs_widget = cls(self)
-			self._add_subtabs(self._subtabs_widget)
 
-	def _add_subtabs(self, widget_instance):
-		# adds the subtabs widget to the layout
-		self.__debug('')
-		self.centerSplitter_bottomContentLayout.addWidget(widget_instance)
+	if not DEPRECATE_SUBTAB_METHODS:
+		def _setup_subtabs(self, cls=None):
+			self.__debug('')
+			if cls is None and self._classes.get('subtabs'):
+				cls = self._classes['subtabs']
+			if cls is not None:
+				self._subtabs_widget = cls(self)
+				self._add_subtabs(self._subtabs_widget)
+
+		def _add_subtabs(self, widget_instance):
+			# adds the subtabs widget to the layout
+			self.__debug('')
+			self.centerSplitter_bottomContentLayout.addWidget(widget_instance)
 
 	def insertGrid(self, grid):
 		if _DEMO:
-			self.grid_mainLayout = QtGui.QVBoxLayout()
-			b = qtw2.PushButton(self, 'GRID', minimumWidth=400, minimumHeight=200)
-			self.grid_mainLayout.addWidget(b)
-			self.centerSplitter_topContentLayout.addLayout(self.grid_mainLayout)
+##			self.grid_mainLayout = qtw2.VBoxLayout()
+			with qtw2.VBoxLayout(parentLayout=self.centerSplitter_topContentLayout)\
+			     as self.grid_mainLayout:
+				b = qtw2.PushButton(self, 'GRID', minimumWidth=400, minimumHeight=200)
+				if self._config['hasMainTabs']:
+					self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
+					self.centerTabWidget.addTab(b, self._config['page_type']+' List')
 		else:
 			self.grid_mainLayout = grid.views.setupLayout(self)
 			if _DEBUG_LABEL:
 				self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
+
 			if self._config['hasMainTabs']:
-				self.centerTabWidget.setDocumentMode(True)
+				#self.centerTabWidget.setDocumentMode(True)
 				self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
 
 				gridWidget = _Widget(self, 'gridWidget')
@@ -276,9 +293,10 @@ class PageLayout(_Widget):
 		else:
 			self.grid_mainLayout.insertWidget(0, toolbar)
 
-	def insertMainTab(self, widget, label, icon):
+	def insertDetailsTab(self, widget, label, icon):
 		self.centerTabWidget.addTab(widget, label)
-		self.centerTabWidget.setTabIcon(1, icon)
+		if icon:
+			self.centerTabWidget.setTabIcon(1, icon)
 		if 'maya' in sys.executable.lower():
 			widget.hide()
 
@@ -317,20 +335,20 @@ def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=
 		                      padding: 0 3px;}""")
 		if parentLayout is not None:
 			parentLayout.addWidget(widget)
-		layout = (QtGui.QHBoxLayout(widget) if direction == 'horizontal' \
+		layout = (QtGui.QHBoxLayout(widget) if direction == 'horizontal'
 		          else QtGui.QVBoxLayout(widget))
 		layout.setContentsMargins(10,10,10,10)
 		widget.setLayout(layout)
 		return widget, layout
 	else:
 		widget = _Widget(parent, objectName, parentLayout,
-		                     margin=0, direction=direction)
+		                 margin=0, direction=direction)
 
 	_debugColor(widget)
 
 	layout = widget.layout()
 	if tip:
-		TIP(widget, tip)
+		raise qshot.DebugError('tip')
 	return widget, layout
 
 
@@ -350,19 +368,6 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 	return lab
 
 
-class _AssetDetails(object): # is this in use?
-	def __init__(self, parent):
-		self.widget = QtGui.QScrollArea(parent)
-
-		import qshot.gui.ui.asset_page_ui as asset_page_ui
-		self.gui = asset_page_ui.Ui_ScrollArea()
-		self.gui.setupUi(self.widget)
-
-	def load(self, data):
-		import qshot.gui.scratch as scratch
-		scratch._AssetDetails__load(self, data)
-
-
 class SidebarParentWidget(_Widget):
 	__debug = register_logger(_LOGNAME+'.SidebarParentWidget').debug
 
@@ -374,7 +379,7 @@ class SidebarParentWidget(_Widget):
 		self.setMinimumWidth(sidebar_width)
 		self.setMaximumWidth(sidebar_width)
 
-		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarParentWidget.main_layout')
+		self.sidebarWidgetMainLayout = qtw2.VBoxLayout(self, 'SidebarParentWidget.main_layout')
 		_debugColor(self)
 
 		if WITH(self.sidebarWidgetMainLayout):
@@ -393,8 +398,8 @@ class SidebarParentWidget(_Widget):
 		# add a little space under search line to line up with grid
 		## self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
 
-		# spacer that controls the padding of the search icon button
-		spacer(self.search_layout, 5, 35)
+		# _spacer that controls the padding of the search icon button
+		_spacer(self.search_layout, 5, 35)
 
 		if WITH(self.search_layout):
 			if not _DEBUG_LABEL:
@@ -406,7 +411,7 @@ class SidebarParentWidget(_Widget):
 			self.searchButton_UGLY = SearchIconButton(self)
 
 			self.search_layout.addWidget(self.searchButton_UGLY)
-			spacer(self.search_layout, 1, 15)
+			_spacer(self.search_layout, 1, 15)
 
 			self._buildSearchField(page_type, projectname, has_text_search)
 			self.search_layout.addWidget(self.search_lineedit_UGLY)
@@ -441,53 +446,45 @@ class SidebarParentWidget(_Widget):
 
 
 class _MainSplitterRight(_Widget):
-	def __init__(self, parent, objectName, direction, tip, APPX):
+	def __init__(self, parent, APPX, objectName, direction):
 		super(_MainSplitterRight, self).__init__(parent, objectName)
-		self.appx = qshot.core.connect_to_app2(self, APPX, '_MainSplitterRight')
+		#self.appx = qshot.core.connect_to_app2(self, APPX, '_MainSplitterRight')
 
 		self._stuff = {}
 		self.setObjectName(objectName)
 		if direction == 'vertical':
-			layout = self._stuff['_mainLayout'] = qtw.qVBoxLayout(self, objectName)
+			layout = self._stuff['_mainLayout'] = qtw2.VBoxLayout(self, objectName)
 		else:
-			layout = self._stuff['_mainLayout']  = qtw.qHBoxLayout(self, name)
+			layout = self._stuff['_mainLayout']  = qtw2.HBoxLayout(self, objectName)
 		self.setLayout(self._stuff['_mainLayout'])
 
 		if _DEBUG_LABEL:
 			self.setStyleSheet('border: 1px solid darkblue;')
-			self.setToolTip(tip)
 			layout.setContentsMargins(5,5,5,5)
-
 			_debugLabel(layout, objectName, direction)
 		else:
 			self.setContentsMargins(0,0,0,0)
 			layout.setContentsMargins(0,0,0,0)
 
-	def insertTabWidget(self, config, HACK_SHIT_daddy_Page=None,
-	                    tabPosition=QtGui.QTabWidget.North):
-		import qsh2ot.gui.pages.entity_tabs as entity_tabs
-		self.tabWidget = entity_tabs.SidebarRight(self, self.appx, config,
-		                                          HACK_SHIT_daddy_Page)
-		self.tabWidget.setTabPosition(tabPosition)
-		return self.tabWidget
-
-
-def spacer(layout, width, height):
-	spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
-                                   QtGui.QSizePolicy.Minimum)
-	layout.addItem(spacerItem)
-	return spacerItem
-
-
 
 class SearchIconButton(QtGui.QPushButton):
+	class _UrlMenu(QtGui.QMenu):
+		copyLink_all = QtCore.Signal()
+		copyLink_selected = QtCore.Signal()
+		pasteLink = QtCore.Signal()
+		def __init__(self, parent):
+			super(SearchIconButton._UrlMenu, self).__init__(parent)
+			qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
+			qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
+			qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
+
 	def __init__(self, parent):
 		super(SearchIconButton, self).__init__(parent)
 		self.setMaximumWidth(16)
 		self.setMaximumHeight(16)
 		self.setFlat(True)
 		self.setIcon(qicons.actions.search.getQIcon())
-		self.menu = _UrlMenu(self)
+		self.menu = self._UrlMenu(self)
 		self.setMenu(self.menu)
 		self.setStyleSheet("""
                 QPushButton::menu-indicator {
@@ -498,19 +495,16 @@ class SearchIconButton(QtGui.QPushButton):
                 }""")
 
 
-class _UrlMenu(QtGui.QMenu):
-	copyLink_all = QtCore.Signal()
-	copyLink_selected = QtCore.Signal()
-	pasteLink = QtCore.Signal()
-	def __init__(self, parent):
-		super(_UrlMenu, self).__init__(parent)
-		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
-		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
-		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
 
 
-if __name__=='__main__':
-	_DEMO = True
+def _spacer(layout, width, height):
+	spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
+                                   QtGui.QSizePolicy.Minimum)
+	layout.addItem(spacerItem)
+	return spacerItem
+
+
+def _demo():
 	import qshot.application
 	class App(qshot.application.QshotApp):
 		__id__ = ['qScripts','PageLayoutDemo']
@@ -536,7 +530,7 @@ if __name__=='__main__':
 			                             projectname = 'ViggoVaskerTissen',
 			                             page_type = 'Shot',
 			                             has_text_search = True,
-			                             hasMainTabs=False)
+			                             hasMainTabs=True)
 			self.setCentralWidget(self.pageLayout)
 
 	qapp = QtGui.QApplication([])
@@ -546,6 +540,13 @@ if __name__=='__main__':
 	pageLayout.insertToolbar(None)
 	pageLayout.insertSubTabs(None)
 	pageLayout.insertSidePanel(None)
+	pageLayout.insertDetailsTab(QtGui.QPushButton('sldklskdlskd'), 'lklskdslkdlskd', None)
 	qth.addWidgetToolTips(widget)
 	widget.show()
+	pageLayout.mainSplitter_contentLeft
 	qapp.exec_()
+
+
+if __name__=='__main__':
+	_DEMO = True
+	_demo()

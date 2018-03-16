@@ -120,7 +120,7 @@ def App_save_preferences(self):
 		for app in self._child_apps:
 			if app.preferences2018:
 				app.preferences2018.save()
-	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
+##	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
 
 
 # @093 Signals to App experiment

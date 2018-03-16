@@ -1,9 +1,8 @@
 import os, time
 import warnings
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui
 import qshot.qt.widgets.stateful
 import qshot.icons2 as qicons
-import qshot.config.projects as config_projects
 from qshot.lib.debug import typecheck
 
 from circlejerk import *
@@ -68,7 +67,7 @@ class LazyWidget(__LazyWidgetBase):
 			msg = ('Bult lazy tab: %s in %.3f sec'
 			       % (self.child_widget.__class__.__name__, time.time()-tm))
 			self._log.important(msg)
-			print '\n'+msg+'\n'
+
 			loggers.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
 			loggers.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)
 
@@ -412,19 +411,17 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			splitterHeight = splitter.height()
 			frame.setMinimumHeight(splitterHeight-350)
 			frame.setMaximumHeight(splitterHeight-350)
-			print 'SET INITIAL HEIGHT', splitterHeight-350
+			self.__log.info('Set initial widget height on `%s` to %i'
+			                % (self.objectName(), splitterHeight-350))
 
 		super(EntityTabWidget, self).showEvent(event)
 
 		if not self.hasState():
 			def doooobi():
-				print 'SubTabs SPLITTER BOOM---------------------------------------'
 				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-				#QtGui.QApplication.pro2cessEvents()
 				sizes = splitter.sizes()
-				print 'sizes',sizes, '-', splitterHeight-350
+##				print 'sizes',sizes, '-', splitterHeight-350
 				frame.setMinimumHeight(16777215)
 				frame.setMaximumHeight(16777215)
 				splitter.setSizes(sizes)
-				print 'badabing----------------------------------------------------'
 			QtCore.QTimer.singleShot(3000, doooobi)

@@ -209,7 +209,7 @@ class EntityPage_Gui(object):
 		self._built = True
 		self.__log.debug('parent views to layout')
 
-		# we're inserting the toolbar into the grid's mainLayout, so do that last
+		# We're inserting the toolbar into the grid's mainLayout, so do that last
 		# FixMe: maybe we should do the toolbar WITH the grid?
 		#        ...No, I think it needs stuff from page
 		if not self.toolBar:
@@ -223,7 +223,7 @@ class EntityPage_Gui(object):
 
 		# The Details tab must be built last - which is silly and should be changed
 		if self.hasMainTabs() and not self.isFormTab():
-			tab = self._build_details_tab()
+			self._build_details_tab()
 		self._hide_stuff()
 
 		self._afterBuild() # this must be last
@@ -252,21 +252,7 @@ class EntityPage_Gui(object):
 		                           'config_global': self.config_global},
 		            HACK_SHIT_daddy_Page = self.page)
 		panel.setTabPosition(QtGui.QTabWidget.East)
-
-		FUCKBOING = 1
-		if FUCKBOING:
-			self.page_layout.insertSidePanel(panel)
-		else:
-			lay = self.page_layout
-			lay.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
-
-			from qshot.qt.widgets.stateful import StatefulSplitter
-			rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
-			                                 initialSize = (None, 100))
-			lay.mainSplitter_right_horSplitter = rightSplitter
-
-			rightSplitter.addWidget(panel)
-			lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+		self.page_layout.insertSidePanel(panel)
 
 		panel.signal_subTabs_lazyWidgetBuilt.connect(
 	        lambda *x: self.page.subTabBuilt2018(*x))
@@ -280,12 +266,12 @@ class EntityPage_Gui(object):
 			# this page already is IN a subtab
 			return
 
-		def on_subtabs_tearoff(parentWidget):
-			parentWidget.hide()
+		##def on_subtabs_tearoff(parentWidget):
+		##	parentWidget.hide()
 
-		def on_subtabs_restore(parentWidget, parentLayout, widget):
-			parentLayout.addWidget(widget)
-			parentWidget.show()
+		##def on_subtabs_restore(parentWidget, parentLayout, widget):
+		##	parentLayout.addWidget(widget)
+		##	parentWidget.show()
 
 		tm = ttm()
 		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
@@ -323,7 +309,7 @@ class EntityPage_Gui(object):
 
 
 	def _build_sidebar(self):
-		'''Todo: Make this page and project dependent'''
+		"""Todo: Make this page and project dependent"""
 		self.__log.debug('')
 		module = self._get_module('sidebar')
 		if not module:
@@ -356,7 +342,7 @@ class EntityPage_Gui(object):
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 
 		if qshot.PRINTING['build_main_gui']:
-			print 'BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3)
+			print('BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3))
 		return sidebar
 
 
@@ -401,9 +387,9 @@ class EntityPage_Gui(object):
 		self.tab_details = LazyWidget(self.widget, lazy_build)
 		self.lazyWidgets['entityForm'] = self.tab_details
 		self.mainTabs['entityForm'] = None
-		self.page_layout.insertMainTab(self.tab_details,
-		                               self.page_type+' Details',
-	                                   qicons.gui.form.QIcon)
+		self.page_layout.insertDetailsTab(self.tab_details,
+		                                  self.page_type+' Details',
+		                                  qicons.gui.form.QIcon)
 
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
@@ -412,10 +398,10 @@ class EntityPage_Gui(object):
 	def _onSwitchMainTab(self, tabnum):
 		# Some kind'a thing for switching back and forth between grid and details tabs.
 		# I think...
-		# Doesnt sem to be in use at the emoment
+		# Doesn't appear to be in use at the moment
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
-				# How can we know it hasnt been built?
+				# How can we know it hasn't been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
 					self.page.reloadGridFromPage('_onSwitchMainTab')
@@ -451,12 +437,11 @@ class EntityPage_Gui(object):
 			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
 			                                  blockSignals=True)
 
-		# PARENT GRID HACK
+		# PARENT GRID HACK (broken, it seems)
 		# if this has a parent grid, reroute requests for refresh to the parent
-		def releoelel(*x):
-			raise NotImplemented('sdksjkdjkskdjks')
+
 		if self._parentPage:
-			toolbar.signal_reload_grid.connect(releoelel) # okay... so?
+			toolbar.signal_reload_grid.connect(NotImplemented) # okay... so?
 		else:
 			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
@@ -472,14 +457,6 @@ class EntityPage_Gui(object):
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
-		if qshot.USERNAME=='jo':
-			try:
-				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>'
-				                   % (str(self).split(' ')[-1][:-1],
-				                      str(self.GRID).split(' ')[-1][:-1],
-				                      str(self.CONTROLLER.VIEW).split(' ')[-1][:-1]))
-			except:
-				pass
 
 		return toolbar
 
@@ -508,16 +485,17 @@ class EntityPage_Gui(object):
 
 
 	def _afterBuild(self):
-		self
+		pass
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 
 	def disableToolbar(self, busycursor=True):
-		'''Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
-		just in case something goes south and the method that is supposeed to
-		re-enable it is never called'''
+		"""
+		Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
+		just in case something goes south and the method that is supposed to
+		re-enable it is never called"""
 		self.__log.debug('')
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
@@ -624,7 +602,7 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 
 
-	def __QUERY_GUI(): pass
+	def __QUERY_GUI(self): pass
 
 	def subTabParent(self):
 		if not self.isSubTab():
@@ -790,7 +768,7 @@ class EntityPage_Gui(object):
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]
 		elif what.capitalize() in self.config_page.classes:
-			print 'WARNING: Capitalized class name'
+			warnings.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
 
 		return qshot._get_page_module(self.page_type, self.projectname, what, default)

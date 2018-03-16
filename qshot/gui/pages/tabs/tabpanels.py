@@ -19,21 +19,14 @@ _LOGNAME = loggers.get_logname(__file__)
 
 class NoteTab(PagePanel):
 	def build(self):
-		pageType = self.parent_page_config.page_type
-		if pageType == 'Cut':
-			# the cut page shows notes for shots
-			config_page = self.parent_page_config.copy()
-			config_page['page_type'] = 'Shot'
-		else:
-			config_page = self.parent_page_config
-
+		conf = self.parent_page_config
 		tm = time.time()
 
 		import qshot.entities.note.note_application as note_application
 		self.noteApp = note_application.NoteGuiApp(parent_app = self.appx,
 		                                           parent_widget = self,
-		                                           config_page = config_page,
-		                                           projectname = config_page['projectname'])
+		                                           config_page = conf,
+		                                           projectname = conf['projectname'])
 		noteWidget = self.noteApp.build(self)
 		noteWidget.setContentsMargins(9,4,9,9)# ltrb
 		self.content = noteWidget
@@ -42,7 +35,6 @@ class NoteTab(PagePanel):
 			'''Hides the grid that is normally shown in the Note sidebar and
 			rearrange the furniture slightly. This is just a quick hack to get the
 			NodeSideBar to work with the minuimum of fuzz on the main Note page.'''
-			#super(Page, self)._build_note_panel()
 			noteWidget.GRID.CONTROLLER.gridView.hide() # need a method for this
 			if hasattr(noteWidget, 'show_closed_notes_checkBox'):
 				noteWidget._set_show_closed_notes_visibility(False)
@@ -190,28 +182,6 @@ WHERE `Asset`.retired = 0
 		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
 
 
-##class LinkedVersionsTab(EntityTab):
-##	_showSubPanel = True
-##	_widget_namex = TABNAMES.version
-##	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
-##	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
-##
-##	def __init__(self, parent, APPX, config_page):
-##		self.__debug('')
-##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES.version
-##		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES.version, config_page)
-##
-####		if self._showSubPanel:
-####			self.sub_panel = VersionSubPanel(self, config_page)
-####			#self.sub_panel.setContentsMargins(35,35,35,35)
-####
-####			self.addWidget(self.content.widget)
-####			self.addWidget(self.sub_panel)
-####
-####			self.content.widget.load_media_from_versionpage.connect(
-####				self.sub_panel.load)
-
-
 class LinkedVersionsTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersions').debug
 
@@ -327,34 +297,6 @@ class LinkedTasksTab(PagePanel):
 		self.load(self._last_loaded_data)
 
 
-##class TabBar(QtGui.QTabBar):
-##	pass
-
-##class AssetfileTab(EntityTab):
-##	_widget_namex = TABNAMES.gallery
-##	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
-##
-##	def __init__(self, parent, APPX, config_page, link_type):
-##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES.gallery
-##		self._link_type = link_type
-##		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES.gallery, config_page)
-##
-##	def build(self): # bug737 lazy showEvent build not working
-##		super(AssetfileTab, self).build()
-##		self.content.link_type = self._link_type # hack hack hack
-##
-##		# @d939 Subtab change NotePanel etc
-##		self.content.widget.signal_gridSelectionChanged\
-##		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
-##		#self.setAcceptDrops(True)
-##
-##	def load(self, data):
-##		self.content.load2(data)
-##
-##	def load_siblings(self, data):
-##		self.content.load2(data)
-
-
 class GalleryPanel(PagePanel):
 	"""Feeble attempt at refactoring this godawful mess"""
 	_tabRefactor = True
@@ -399,14 +341,6 @@ class LinkedAssetsTab(PagePanel):
 	def __init__(self, *args, **kwargs):
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
-##	def __init__(self, parent, APPX, linked_entity_type, config_page):
-##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
-##		import qshot.entities.asset.page.linked_assets_toolbar as module
-##		self.linked_entity_type = linked_entity_type
-##		super(LinkedAssetsTab, self).__init__(parent, APPX, 'Asset', config_page,
-##				                              initialView='gridView',
-##				                              toolbar_module = module)
-
 	def load(self, data):
 		from qshot.sql.model import Asset,Shot,Sequence
 		if self.linked_entity_type=='Sequence':
@@ -433,9 +367,8 @@ class LinkedAssetsTab(PagePanel):
 class LinkedTakesTab(PagePanel):
 	def load(self, entities):
 		self.__debug('Load takes')
-		# some kind of bug here, not always reproducible
-		# seems after take is created, we may be passed the first row in shotlist,
-		# not the actual one
+		# Some kind of bug here, not always reproducible. It seems that after take
+		# is created, we may be passed the first row in shotlist, not the actual one
 		passed_id = entities[0]['id']
 		parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
 		if parentPageSelection[0]['id'] != entities[0]['id']:
@@ -451,53 +384,4 @@ class LinkedTakesTab(PagePanel):
 
 	def reload(self):
 		raise Exception('reload')
-		self.content.GRID.reload()
-
-_base = qshot.qt.widgets.stateful.StatefulFrame
-if _SPLITTABWIDGET:
-	_base = _TabWidget
-
-
-
-if 1:
-	def initNoteApp(self):
-		import qshot.entities.note.note_application as note_application
-		# hacky - when on note page, pass the main app, in order to do reload and stuff
-		# maybe apps hould just be QObject and pass signals. Nooo
-		#parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
-		noteApp = note_application.NoteGuiApp(config_page = self.config_page,
-			                                  parent_app = self.APP,
-			                                  parent_widget = self.widget,
-			                                  projectname = self.projectname)
-		return noteApp
-
-	# extracted some methods for easier merge to 3.0
-	def buildNotePanel(self):
-		# TOTAL GODDAMN REFACTOR 2016-09-14
-		tm = time.time()
-		if not hasattr(self, 'noteApp'):
-			self.noteApp = initNoteApp(self)
-		self.note_widget = self.noteApp.build(self.widget)
-		loggers.time_build(tm, 'note widget')
-
-		if self.page_type=='Note':
-			def _onNoteUpdated(self, action, data):
-				self.GRID.injectRows([x.extract() for x in data])
-			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
-		return self.note_widget
-
-	def  buildFunkyMoviePanel(self, TAB):
-		if not hasattr(self, 'HACKSHIT_EntityTab'):
-			if config_projects.show_movie_panel(self.page_type,
-				                                self.config_page['project']['id']):
-				# Needs testing: Each page has a NoteApp belonging to the Notepanel
-				# This is used by the InfoPanel as well. We also have a NoteApp
-				# on the main App
-				if not hasattr(self, 'noteApp'):
-					self.noteApp = initNoteApp(self)
-
-				from qshot.entities.movie.page.movie_widgets import MoviePanel
-				panel = MoviePanel(self.widget, self.APP, self.noteApp,
-					                         self.objectName()+'/MoviePanel')
-				TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
-				return panel
+		##self.content.GRID.reload()
