@@ -36,6 +36,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
+		if pageType in ('Asset','Sequence','Shot'):
+			self._addLinkedAssetSeqShot()
+
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
 			             {'class': panels.LinkedShotsTab,
@@ -95,62 +98,61 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self._project = self._pageConfig['project']
 		link_asset_shot = self._project['code'] in config_projects.link_asset_shot
 		link_asset_seq  = self._project['code'] in config_projects.link_asset_seq
+		config_projects.link_asset_seq
 
 		if self._pageType == 'Shot':
 			# Shot page Asset tab
 			linked_entity_type = ['Sequence','Shot'][link_asset_shot]
 			if link_asset_shot or link_asset_seq:#self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES.assetsLinkedToShots,
+				TABS.append([TABNAMES.shotPage_linkedAssets,
 				             {'class': panels.LinkedAssetsTab,
 				              'trf_pageType': 'Asset',
-				              'code': TABNAMES.assetsLinkedToShots,
-				              'title': 'Assets (shot)',
+				              'code': TABNAMES.shotPage_linkedAssets,
+				              'title': TABNAMES.shotPage_linkedAssets+' (%s)' % linked_entity_type,
 				              'icon': qicons.shotgun.Asset.QIcon,
-				              'tip': TABNAMES.assetsLinkedToShots +linked_entity_type,
+				              'trf_hello': 'skdsqaodk',
 				              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
 
 		elif self._pageType == 'Sequence':
-			# Seq page Asset tab
+			# Seq page Asset tab - projects that track assets on a seq by seq basis
 			if link_asset_seq:
-				TABS.append([TABNAMES.assetsLinkedToSeqs,
+				TABS.append([TABNAMES.seqPage_assetsLinkedToSeqs,
 				             {'class': panels.LinkedAssetsTab,
 				              'trf_pageType': 'Asset',
-				              'code': TABNAMES.assetsLinkedToSeqs,
-				              'title': 'Assets (seq)',
+				              'code': TABNAMES.seqPage_assetsLinkedToSeqs,
+				              'title': 'LinkedAssetsTab/'+TABNAMES.seqPage_assetsLinkedToSeqs,
 				              'icon': qicons.shotgun.Asset.QIcon,
-				              'args': {'linked_entity_type': 'Sequence'}}])
+				              'trf_hello': '33kdked',
+				              'trf_tabConfig': {'linked_entity_type': 'Sequence'}}])
 
-			elif link_asset_shot:# self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES.assetsLinkedToSeqs,
+			elif link_asset_shot:
+				# Seq page Asset tab - projects that track assets on a seq by seq basis
+				TABS.append([TABNAMES.seqPage_assetsLinkedToShots,
 				             {'class': panels.SeqTab_Linked_Assets,
 				              'trf_pageType': 'Asset',
-				              'code': TABNAMES.assetsLinkedToSeqs,
+				              'code': TABNAMES.seqPage_assetsLinkedToShots,
 				              'title': 'Assets (seq)',
+				              'trf_hello': '23e2qsd',
 				              'icon': qicons.shotgun.Asset.QIcon}])
 
 		elif self._pageType == 'Asset':
-##			import qshot.apps.published.published_tab as tab
-##			TABS.append(['qload', {'class': tab.ProjectFilesTab,
-##		                           'code': 'qload',
-##		                           'name': 'QLoad',
-##		                           'icon': qicons.qshot.load4.QIcon}])
-
-			# Asset page Seq/Shot tabs 'Sequences'
-			if link_asset_seq:#self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES.seqsLinkedToAsset,
-				             {'class': panels.SeqList_on_AssPage,
-				              'trf_pageType': 'Sequence',
-				              'code': TABNAMES.seqsLinkedToAsset,
-				              'title': 'Sequences',
-				              'icon': qicons.qshot.Sequence.QIcon}])
+			if link_asset_seq:
+				TABS.append([TABNAMES.seqList_on_AssPage,
+					         {'class': panels.SeqList_on_AssPage,
+					          'trf_pageType': 'Sequence',
+					          'code': TABNAMES.seqList_on_AssPage,
+					          'title': TABNAMES.seqList_on_AssPage,
+					          'trf_hello': 'eekep3w',
+					          'icon': qicons.qshot.Sequence.QIcon}])
 
 			if link_asset_shot:
-				TABS.append([TABNAMES.shotsLinkedToAsset,
-				             {'class': panels.ShotList_on_AssPage,
-				              'trf_pageType': 'Shot',
-				              'code': TABNAMES.shotsLinkedToAsset,
-				              'title': 'vagina',
-				              'icon': qicons.shotgun.Shot.QIcon}])
+				TABS.append([TABNAMES.shotList_on_AssPage,
+					         {'class': panels.ShotList_on_AssPage,
+					          'trf_pageType': 'Shot',
+					          'code': TABNAMES.shotList_on_AssPage,
+					          'title': TABNAMES.shotList_on_AssPage,
+					          'trf_hello': 'FADsa;D',
+					          'icon': qicons.shotgun.Shot.QIcon}])
 
 	def _addGalleryTab(self):
 		label = ['Gallery',' Related Images2'][self._pageType==_GALLERY]

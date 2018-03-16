@@ -67,11 +67,12 @@ class PagePanel(stateful.StatefulSplitter):
 		#self._log.debug('')
 		self._built = False
 		self._trf_pageType = trf_pageType
+		self._trf_tabConfig = trf_tabConfig
+		self
 
 		self.HACKSHIT_EntityTabWidget_Page = trf_parentPage
 		self.HACKSHIT_EntityTabWidget = parent
 		self.trf_parentPageConfig = trf_parentPage.config_page
-		self.trf_pageType = trf_parentPage.config_page.page_type
 
 		trf_gridConfig = trf_gridConfig or {}
 		trf_gridConfig.setdefault('trf_sortBy', trf_sortBy)

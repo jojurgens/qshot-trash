@@ -303,7 +303,7 @@ class GalleryPanel(PagePanel):
 
 	def build(self): # bug737 lazy showEvent build not working
 		super(GalleryPanel, self).build()
-		self.content.link_type = self.trf_pageType # hack hack hack
+		self.content.link_type = self.trf_parentPageConfig.page_type # hack hack hack
 
 		# @d939 Subtab change NotePanel etc
 		# (object, object, object, list) # @d939 Subtab change NotePanel etc
@@ -339,11 +339,13 @@ class GalleryPanel(PagePanel):
 class LinkedAssetsTab(PagePanel):
 	_widget_namex = 'LinkedAssetsTab'
 	def __init__(self, *args, **kwargs):
+		#self._linked_entity_type = kwargs['linked_entity_type']
+		#self._asset_tracking_level = kwargs['asset_tracking_level']
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
 	def load(self, data):
 		from qshot.sql.model import Asset,Shot,Sequence
-		if self.linked_entity_type=='Sequence':
+		if self._trf_tabConfig['linked_entity_type']=='Sequence':
 			if data[0]['entity_type'] == 'Shot':
 				ids = [x['sequence_id'] for x in data]
 				ids = list(set(ids))

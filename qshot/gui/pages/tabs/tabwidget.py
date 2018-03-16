@@ -195,7 +195,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		for code, function_or_config in tabs:
 			if isinstance(function_or_config, dict):
 				config = function_or_config
-				self.addLazyTab(class_ = config['class'],
+				config = config
+				self.addLazyTab(class_ = config.pop('class'),
 				                tabname = config['code'],
 				                label = config.get('title',
 				                            config.get('name',
@@ -203,7 +204,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 								icon = config.get('icon'),
 								trf_pageType = config.get('trf_pageType',
 				                                          config.get('code')),
-				                **config.get('args',{}))
+				                trf_tabConfig = config.get('trf_tabConfig'))
+				allow  = ['trf_pageType', 'code', 'icon', 'title',
+				          'trf_tabConfig','trf_hello']
+				if any([k not in  allow for k in config.keys()]):
+					raise qshot.DebugError('damnit')
+
 			else:
 				function_or_config()
 
