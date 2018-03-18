@@ -51,6 +51,57 @@ class SidebarRight(QtGui.QWidget):
 		self.splitter.addWidget(self.tabWidget)
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
+##	def setContext(self, entity):
+##		if not entity:
+##			self.noteApp18.clear_context()
+##			self.activityPanel.clear()
+##			self.setTitle(None)
+
+
+
+	def _onSwitchTabsRight(self, tabnum):
+		activeTab = self.sidebar_right_tabwidget.currentWidget()
+		selected = self.get_selected_entities(quiet=True)
+		className = activeTab.__class__.__name__
+		if className == 'NoteWidget':
+			if selected:
+				# stupid ugly hack shit
+				self._loadManager.loadNotes(selected[0])
+			else:
+				self.noteApp.clear_context()
+				self.notePanel.box.clearNoteEdit() # breakpoint 2017-04-16
+		elif className=='MoviePanel':
+			if selected:
+				self._loadManager.loadMoviePanel(selected[0])
+			else:
+				activeTab.clear()
+		elif activeTab.__class__.__name__=='DetailsForm':
+			self
+		else:
+			if 'project_details_form' in str(activeTab):
+				warnings.warn('project_details_form.DetailsForm has no load method')
+				return
+			activeTab.load(selected)
+			try:
+				self.notePanel.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
+			except:
+				pass
+
+
+	def _ensureNotepanelVisible(self):
+		if (self.sidebar_right_tabwidget\
+		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
+		   or (not self.notePanel \
+			   or self.notePanel.width() < 50):
+			# Ensure that panel is showing
+			splitter = self.notePanel.parent().parent().parent().parent().parent()
+			sizes = splitter.sizes()
+			splitter.setSizes([sizes[0]-300, 300])
+			self.sidebar_right_tabwidget.setCurrentWidget(self.notePanel)
+			self.noteApp.set_context(self.selectedEntities()[0])
+			#self.notePanel._on_hotkey_pressed(hotkey)
+			#QtGui.QApplication.processEvents()
+
 	def _buildNotePanel(self, page):
 		noteApp = NoteGuiApp(config_page = page.config_page,
 	                         parent_app = self.app18,
@@ -158,22 +209,6 @@ class SidebarRight(QtGui.QWidget):
 		if self.mediaPanel.isVisible() and self.mediaPanel.height() > 10:
 			panels.append('Media')
 		return panels
-
-
-def buildNewFunkyStyle(self):
-##	self.noteApp = initNoteApp(self)
-##	self.note_widget = self.noteApp.build(self.widget)
-##
-##	if self.page_type=='Note':
-##		def _onNoteUpdated(self, action, data):
-##			self.GRID.injectRows([x.extract() for x in data])
-##		self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
-##
-##	panel = MoviePanel(self.widget, self.APP, self.noteApp,
-##                       self.objectName()+'/MoviePanel')
-
-	PANEL = SidebarRight(self.widget, self, self.APP, self.objectName() + '/rightPane')
-	return PANEL
 
 
 def initNoteApp(self):

@@ -132,9 +132,6 @@ class EntityPage_Gui(object):
 		    = None, None, None, None, None
 
 		config = self.config_page
-		has_activity = config_projects.show_activity_panel(self.page_type,
-		                                                   self.config_page['project']['id'])
-
 		pg = self.page_layout
 
 		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
@@ -153,20 +150,13 @@ class EntityPage_Gui(object):
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
 		# Right Pane - doing some major refactoring here
-		import qshot._compat.sidePane as sidePane
-		reload(sidePane)
-		if not hasattr(self, 'HACKSHIT_EntityTab')\
-		   and (config['has_details'] \
-		        or config.get('has_notes') \
-		        or config.get('has_movie')\
-		        or config.get('page_type')=='Candidate'\
-		        or has_activity):
-			layout, TAB = sidePane._hacky_sidebar_right_pane(self, pg)
-			self.sidebar_right_tabwidget = TAB
-			TAB.hide()
-		else:
-			pg._widget_right.hide()
-			return
+		import qshot._compat.sidePane2 as sidePane2
+
+		if self.panels.hasRightPane:
+			self.rightPane = sidePane2.SidebarRight(self.widget, self, self.APP,
+			                                        self.objectName() + '/rightPane')
+			self.sidebar_right = self.rightPane
+			pg._layout_right.addWidget(self.rightPane)
 
 		if config['has_details']:
 			#raise Exception('Oops this is called after all, I guess')
@@ -174,43 +164,15 @@ class EntityPage_Gui(object):
 			TAB.addTab(self.details,
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
-
-		if hasattr(self, 'HACKSHIT_EntityTab') \
-		   or not config_projects.show_movie_panel(self.page_type,
-		                                           self.config_page['project']['id']):
-			self.infoPanel = None
-		else:
-			self.infoPanel = qshot._compat.sidePane.buildFunkyMoviePanel(self, TAB)
-
-		if config.get('has_notes'):
-			sidePane.page_buildNotePanel(self, TAB, layout)
+		self.infoPanel = None
 
 		if config['page_type']=='Candidate':
 			sidePane.page_buildCandidatePanel(self, TAB)
 
-
-##		if self.projectname in ('solan2','hakkebakke')\
-##		   and self.page_type=='Shot'\
-##		   and 'qshot-dev' in __file__:
-##			SCRATCH.addDragonframeTab(self, TAB)
-
-		# ACTIVITY TAB
-		if has_activity and self.infoPanel is None:
-			SCRATCH.addActivityTab(self, TAB)
-			prefs = self.config_global._saved_settings
-
-		if self.page_type == 'Cut':# 2.37 CutPage
-			import qshot.entities.cut.page.cut_widgets as cut_widgets
-			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
-			TAB.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
-			TAB.setTabPosition(QtGui.QTabWidget.North)
-			TAB.setContentsMargins(0,10,0,0)
-
-		if self.sidebar_right:
-			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-	def buildOldStyle(self):
-		sidePane.buildOldStyle(self, pg)
+	@property
+	def sidebar_right_tabwidget(self):
+		warn('Deprecated property: sidebar_right_tabwidget')
+		return self.rightPane.tabWidget
 
 	@qshot.catch_errors
 	def build(self, subtabNameHack=None):
@@ -542,20 +504,6 @@ class EntityPage_Gui(object):
 
 
 	def __PANELS(self): pass
-
-	def _ensureNotepanelVisible(self):
-		if (self.sidebar_right_tabwidget\
-		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
-		   or (not self.note_widget \
-			   or self.note_widget.width() < 50):
-			# Ensure that panel is showing
-			splitter = self.note_widget.parent().parent().parent().parent().parent()
-			sizes = splitter.sizes()
-			splitter.setSizes([sizes[0]-300, 300])
-			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
-			self.noteApp.set_context(self.selectedEntities()[0])
-			#self.note_widget._on_hotkey_pressed(hotkey)
-			#QtGui.QApplication.processEvents()
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
