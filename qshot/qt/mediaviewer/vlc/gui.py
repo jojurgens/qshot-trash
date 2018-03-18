@@ -133,6 +133,9 @@ class PlayerWidget(QtGui.QWidget):
 		self.timer.setInterval(10)
 		self.timer.timeout.connect(self.updateUI)
 		self.gui.volumeSlider.valueChanged.connect(self.volumeChanged)
+
+		self.setContentsMargins(0,0,0,0)
+		self.gui.verticalLayout.setContentsMargins(0,0,0,0)
 		#self.mediaPlayer.audio_set_volume(0)
 
 	def togglePlay(self):
@@ -316,7 +319,7 @@ if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
 	from _qshot_core import Application
 	import qshot.gui.main_config as main_config
-	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	app = Application(app_id_2018='MediaPlayerDemo')
 	conf = main_config.Config(None, APP=app)
 	app.global_config = conf
 

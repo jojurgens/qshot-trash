@@ -21,7 +21,6 @@ import qshot.entities.note as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 
-
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = note_init.get_logname(__file__)
 

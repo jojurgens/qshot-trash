@@ -5,16 +5,19 @@ so that we can refactor this shit
 """
 import time
 
-import qshot
-from qshot import loggers as loggers, icons2 as qicons
-from qshot.config import projects as config_projects
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as GUI_CONFIG
+import qshot.icons2 as qicons
+import qshot.qt.mediaviewer.vlc.gui as vlcgui
+from qshot import loggers as loggers
+from qshot._compat.sidePane2 import buildNewFunkyStyle
+from qshot.qt import QtGui, QtCore
+from qshot.qt.widgets.stateful import StatefulSplitter
 
-def _hacky_sidebar_right_pane(self, pg):
+def _hacky_sidebar_right_pane(self, pageLayout):
 	"""Make NoteWidget tearoffable"""
+	self.rightPane = buildNewFunkyStyle(self)
+	pageLayout._layout_right.addWidget(self.rightPane)
 
 	def SidebarRightTabs(*args, **kwargs):
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget # Avoid circular
@@ -24,11 +27,11 @@ def _hacky_sidebar_right_pane(self, pg):
 		return SidebarRightTabs(*args, **kwargs)
 
 	sillyHackFrame = QtGui.QWidget(self.widget)
-	pg._layout_right.addWidget(sillyHackFrame)
+	pageLayout._layout_right.addWidget(sillyHackFrame)
 	layout = QtGui.QVBoxLayout(sillyHackFrame)
 	sillyHackFrame.setContentsMargins(0,0,0,0)
 	layout.setContentsMargins(0,0,0,0)
-	pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
+	pageLayout._layout_right.setContentsMargins(5,0,0,0) # ltrb
 
 	TAB = SidebarRightTabs(self.widget,
                            self.objectName()+'/rightSidebar',
@@ -82,20 +85,17 @@ def buildNotePanel(self):
 
 
 def  buildFunkyMoviePanel(self, TAB):
-	if not hasattr(self, 'HACKSHIT_EntityTab'):
-		if config_projects.show_movie_panel(self.page_type,
-                                            self.config_page['project']['id']):
-			# Needs testing: Each page has a NoteApp belonging to the Notepanel
-			# This is used by the InfoPanel as well. We also have a NoteApp
-			# on the main App
-			if not hasattr(self, 'noteApp'):
-				self.noteApp = initNoteApp(self)
+	# Needs testing: Each page has a NoteApp belonging to the Notepanel
+	# This is used by the InfoPanel as well. We also have a NoteApp
+	# on the main App
+	if not hasattr(self, 'noteApp'):
+		self.noteApp = initNoteApp(self)
 
-			from qshot.entities.movie.page.movie_widgets import MoviePanel
-			panel = MoviePanel(self.widget, self.APP, self.noteApp,
-                               self.objectName()+'/MoviePanel')
-			TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
-			return panel
+	from qshot.entities.movie.page.movie_widgets import MoviePanel
+	panel = MoviePanel(self.widget, self.APP, self.noteApp,
+                       self.objectName()+'/MoviePanel')
+	TAB.addTab(panel, qicons.apps.quicktime_grey.getQIcon(), 'Info')
+	return panel
 
 
 def page_buildCandidatePanel(self, TAB):
@@ -116,3 +116,4 @@ def page_buildNotePanel(self, TAB, layout):
 	notewidget.headerWidget.setContentsMargins(10, 0, 35, 0)
 	TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
 	notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
+	notewidget.headerWidget.hide()

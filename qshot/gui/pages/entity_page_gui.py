@@ -163,6 +163,7 @@ class EntityPage_Gui(object):
 		        or has_activity):
 			layout, TAB = sidePane._hacky_sidebar_right_pane(self, pg)
 			self.sidebar_right_tabwidget = TAB
+			TAB.hide()
 		else:
 			pg._widget_right.hide()
 			return
@@ -174,9 +175,9 @@ class EntityPage_Gui(object):
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
 
-		hasMovie = config_projects.show_movie_panel(self.page_type,
-		                                            self.config_page['project']['id'])
-		if hasattr(self, 'HACKSHIT_EntityTab') or not hasMovie:
+		if hasattr(self, 'HACKSHIT_EntityTab') \
+		   or not config_projects.show_movie_panel(self.page_type,
+		                                           self.config_page['project']['id']):
 			self.infoPanel = None
 		else:
 			self.infoPanel = qshot._compat.sidePane.buildFunkyMoviePanel(self, TAB)
@@ -207,6 +208,9 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
+
+	def buildOldStyle(self):
+		sidePane.buildOldStyle(self, pg)
 
 	@qshot.catch_errors
 	def build(self, subtabNameHack=None):

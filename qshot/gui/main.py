@@ -1032,20 +1032,6 @@ class QshotWindow(qtwindow.MainWindow):
 	def _debug_info(self):
 		return self.page()._debug_info()
 
-
-##	def eventFilter(self, e):
-##		if (e.type() == QtCore.QEvent.KeyPress):
-##			if (e.matches(QtGui.QKeySequence.Paste)):
-##				print 'PASTE', QtGui.QApplication.clipboard().text()
-##				return True
-##		return QtGui.QMainWindow.eventFilter(obj, e)
-
-
-
-
-
-
-
 _INSTANCE = None
 def main(*args, **kwargs):
 	qshot._save_session_info()
@@ -1053,11 +1039,6 @@ def main(*args, **kwargs):
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
-
-##	for a in args:
-##		if a.startswith('load:'):
-##			load_entity = a.split('load:')[1].split('/')
-##			load_entity = load_entity[0], int(load_entity[1])
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:

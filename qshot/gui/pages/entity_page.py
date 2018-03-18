@@ -122,6 +122,15 @@ class LoadManager(object):
 			self.__log.debug('Clear NoteApp context')
 			self.page.noteApp.clear_context()
 
+	def loadNotes2(self, sourcedata):
+		# TODO: Better testing of whether it's visible
+		if sourcedata:
+			self.__log.debug('call load on NotePanel')
+			self.page.rightPane.noteApp18.set_context(sourcedata)
+		else:
+			self.__log.debug('Clear NoteApp context')
+			self.page.rightPane.noteApp18.clear_context()
+
 	def loadCutInfo(self, sourcedata):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
 
@@ -131,10 +140,13 @@ class LoadManager(object):
 		else:
 			if hasattr(self.page, 'noteApp') and sourcedata:
 				self.page.noteApp.set_context(sourcedata, refresh_gui=False)
+				self.page.rightPane.noteApp18.set_context(sourcedata, refresh_gui=False)
 				notes = self.page.noteApp.context.notes
 			else:
 				notes = []
 			self.page.infoPanel.load(sourcedata, notes)
+			self.page.rightPane.infoPanel.load(sourcedata, notes)
+			self.page.rightPane.setTitle(sourcedata, notes)
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
@@ -332,7 +344,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				self.noteApp.clear_context()
 				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
-			#self.note_widget.headerWidget.titleLabel.show()
 		elif className=='MoviePanel':
 			if selected:
 				self._loadManager.loadMoviePanel(selected[0])
