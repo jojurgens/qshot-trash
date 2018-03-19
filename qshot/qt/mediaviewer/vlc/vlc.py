@@ -180,7 +180,7 @@ def find_lib():
 
     else:
         raise NotImplementedError('%s: %s not supported' % (sys.argv[0], sys.platform))
-
+    print('Load %s from %s' % (dll, plugin_path))
     return (dll, plugin_path)
 
 # plugin_path used on win32 and MacOS in override.py
@@ -5412,6 +5412,7 @@ def libvlc_media_player_get_position(p_mi):
     f = _Cfunctions.get('libvlc_media_player_get_position', None) or \
         _Cfunction('libvlc_media_player_get_position', ((1,),), None,
                     ctypes.c_float, MediaPlayer)
+    # got this error when switching page: 1
     return f(p_mi)
 
 def libvlc_media_player_set_position(p_mi, f_pos):

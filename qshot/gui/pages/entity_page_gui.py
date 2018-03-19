@@ -3,31 +3,28 @@ from warnings import warn
 import sys, time
 ttm = time.time
 
-import qshot.loggers as _loggers
-import qshot.loggers as loggers
-_LOGNAME = _loggers.get_logname(__file__)
-
+import qshot
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-
-
-import qshot
-import qshot.config_tasks as config_tasks
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
 import qshot.qgrid.controller
 import qshot.gui.menus
 import qshot.qt.widgets.stateful
 import qshot.config as CONFIG
 import qshot.configg.gui as GUI_CONFIG
 import qshot.config.projects as config_projects
-import qshot.icons2 as qicons
 import qshot.gui.pages.tabs.right_pane as right_pane
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-LABELS = False
-SPACE = 0
+
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 class Panels(object):
-	"""Temporary solution for handling right side tabs. This system is completely different in Qshot 3."""
+	"""
+	Temporary solution for handling right side tabs.
+	This system is completely different in Qshot 3."""
 	def __init__(self, page):
 		self.page = page
 		self.config_page = page.config_page
@@ -44,7 +41,6 @@ class Panels(object):
 		self.hasRightPane = (not config['is_subtab']\
 		                     and any([self.hasDetails, self.hasNotes, config.get('has_movie'),
 		                              config.get('page_type')=='Candidate', self.hasActivity]))
-
 
 
 class LoadManager(object):
@@ -86,7 +82,7 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
+	__log = loggers.register_logger(_LOGNAME+'.EntityPage_Gui')
 
 	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):

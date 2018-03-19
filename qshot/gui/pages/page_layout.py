@@ -194,14 +194,12 @@ class PageLayout(qWidget):
 					self._layout_left = silly[1]
 
 
+					#if _DEBUG:
 					silly = _silly_frame(self, u'_layout_right',
-					                     self.splitter_main_vertical,
-					                     'horizontal')
+				                     self.splitter_main_vertical,
+				                     'horizontal')
 					self._widget_right = silly[0]
 					self._layout_right = silly[1]
-
-					TIP(self._widget_left, 'splitter_main_vertical > _widget_left 2342')
-					TIP(self._widget_right, 'splitter_main_vertical > _widget_right 23433')
 
 					#def _add_main_tabwidget_tabs(self):
 					if _MAIN_AREA_TABS:
@@ -221,7 +219,6 @@ class PageLayout(qWidget):
 							            self.config_page['name']+'/splitter_center',
 										initialSize = (None, 100),
 							            stretchFactor = [(0,1),(1,0)])
-							TIP(self._widget_right, '_layout_left > _splitter_center 2341')
 
 							if WITH(self._splitter_center):
 								self._splitter_center.setOrientation(Qt.Vertical)
@@ -536,40 +533,3 @@ class SidebarWidget(qWidget):
 		qth.makeAction(menu, 'Some shit I saved')
 
 		bookmarks_button.setMenu(menu)
-
-
-if __name__=='__main__':
-	def demo():
-		from qshot.qgrid._dependencies.window3 import MainWindow
-
-		class SubTabs(QtGui.QTabWidget):
-			def __init__(self, parent):
-				super(SubTabs, self).__init__(parent)
-				self.addTab(QtGui.QWidget(), 'x1')
-				self.addTab(QtGui.QWidget(), 'y2')
-				self.addTab(QtGui.QWidget(), 'z3')
-
-		class Demo(MainWindow):
-			_app_id = ('x', 'y')
-			def __init__(self, parent=None):
-				super(Demo, self).__init__(parent)
-				self.resize(250, 900)
-
-			def setupUi(self, parent):
-				widget = PageLayout(None, 'test',
-				                    classes={'subtabs': SubTabs}, widget_name='WidgetName')
-				self.setCentralWidget(widget)
-
-				#subtabs = SubTabs()
-				#widget._splitter_center__bottom_frame.addWidget(subtabs)
-				#widget.setLayout(widget.mainLayout)
-
-		Demo.launch(dark=True)
-
-
-	demo()
-
-
-	# TODO: launch only works w qmainwindow
-	#from qshot.qgrid._dependencies.window2 import launch
-	#launch(PageLayout, None, 'test', None)

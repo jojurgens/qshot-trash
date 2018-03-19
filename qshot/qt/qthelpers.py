@@ -388,62 +388,99 @@ def addWidgetToolTips(parentWidget):
 
 
 # dammit - can't get this to work
-##def findByAddress(parent, address=''):
-##	"""
-##	Brute force hack to find a widget under ``parent`` by its memory address
-##	- eg *0xa0db500*. This is to be able to identify stylesheet errors where Qt
-##	will just print *Could not parse stylesheet of widget 0xa0db500* or similar.
-##
-##	This usually takes forever to run on a big gui, but at least it works more or less."""
-##	if not address:
-##		address, ok = QtGui.QInputDialog.getText(parent, 'Find Widget',
-##		                                         'Enter address:')
-##	address = address.lower()
-##	seen = []
-##	result = []
-##	#0xaf94280
-##	def searcher(startWidget):
-##		for w in startWidget.children():#(QtGui.QWidget):
-##			if result:
-##				return
-##			if w in seen:
-##				continue
-##			#seen.append(w)
-##			if hasattr(w, 'objectName'):
-##				try:
-##					print w.objectName(), w
-##				except UnicodeEncodeError:
-##					print w
-##			else:
-##				print w
-##
-##			widgetAddress = hex(id(w))[:-1]
-##			if widgetAddress.lower() == address:
-##				wohoo = '%s - %s (parent: %s)\n children: %s' % (w, w.objectName(), w.parent(), w.children())
-##				result.extend[w, wohoo]
-##				return
-##			try:
-##				children = w.children()
-##			except:
-##				children = []
-##			for c in children:
-##				if result:
-##					return
-##				#if c not in seen:
-##				searcher(c)
-##				#seen.append(c)
-####			for c in w.findChildren(QtGui.QWidget):
-####				if result:
-####					return
-####				#if c not in seen:
-####				searcher(c)
-####				#seen.append(c)
-##
-##	searcher(parent)
-##	if result:
-##		QtGui.QMessageBox.information(parent, 'Found it', result[0][1],
-##		                              QtGui.QMessageBox.Ok)
-##		return result[1]
-##	else:
-##		QtGui.QMessageBox.information(parent, 'Meh', 'Nothing found',
-##		                              QtGui.QMessageBox.Ok)
+def findByAddress(parent, address=''):
+	"""
+	Brute force hack to find a widget under ``parent`` by its memory address
+	- eg *0xa0db500*. This is to be able to identify stylesheet errors where Qt
+	will just print *Could not parse stylesheet of widget 0xa0db500* or similar.
+
+	This usually takes forever to run on a big gui, but at least it works more or less."""
+	if not address:
+		address, ok = QtGui.QInputDialog.getText(parent, 'Find Widget',
+		                                         'Enter address:')
+	address = address.lower()
+	seen = []
+	result = []
+	#0xaf94280
+	def searcher(startWidget):
+		if not callable(startWidget.children):
+			return
+		for w in startWidget.children():#(QtGui.QWidget):
+			if result:
+				return
+			if w in seen:
+				continue
+			#seen.append(w)
+			if hasattr(w, 'objectName'):
+				try:
+					print w.objectName(), w
+				except UnicodeEncodeError:
+					print w
+			else:
+				print w
+
+			widgetAddress = hex(id(w))[:-1]
+			if widgetAddress.lower() == address:
+				wohoo = '%s - %s (parent: %s)\n children: %s' % (w, w.objectName(), w.parent(), w.children())
+				result.extend[w, wohoo]
+				return
+			try:
+				children = w.children()
+			except:
+				children = []
+			for c in children:
+				if result:
+					return
+				#if c not in seen:
+				searcher(c)
+				#seen.append(c)
+
+	def searcher2(startWidget):
+		if not callable(startWidget.children):
+			return
+		for w in startWidget.findChildren(QtGui.QWidget):
+			if result:
+				return
+			if w in seen:
+				continue
+			#seen.append(w)
+			if getattr(w, 'styleSheet', None):
+				print '\n------------------------------------------------------\n',w.styleSheet()
+				if hasattr(w, 'objectName'):
+					try:
+						print w.objectName(), w
+					except UnicodeEncodeError:
+						print w
+				else:
+					print w
+
+			widgetAddress = hex(id(w))[:-1]
+			if widgetAddress.lower() == address:
+				wohoo = '%s - %s (parent: %s)\n children: %s' % (w, w.objectName(), w.parent(), w.children())
+				result.extend[w, wohoo]
+				return
+			try:
+				children = w.findChildren(QtGui.QWidget)
+			except:
+				children = []
+			for c in children:
+				if result:
+					return
+				if c not in seen:
+					searcher2(c)
+					seen.append(c)
+
+	for topWidget in QtGui.QApplication.topLevelWidgets():
+		searcher(topWidget)
+	if not result:
+		for topWidget in QtGui.QApplication.topLevelWidgets():
+			searcher2(topWidget)
+
+	if result:
+		QtGui.QMessageBox.information(parent, 'Found it', result[0][1],
+		                              QtGui.QMessageBox.Ok)
+		return result[1]
+	else:
+		QtGui.QMessageBox.information(parent, 'Meh', 'Nothing found',
+		                              QtGui.QMessageBox.Ok)
+	#0xdfb68f0

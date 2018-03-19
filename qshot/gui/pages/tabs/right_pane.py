@@ -9,6 +9,8 @@ import qshot.projectpaths as prp
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 from qshot.entities.movie.page.movie_widgets import MoviePanel
 from qshot.entities.note.note_application import NoteGuiApp
+import qshot.entities.note.note_sidepanel__refactor as note
+import qshot.entities.movie.page.movie_widgets as movie_widgets
 
 
 class RightPane(QtGui.QWidget):
@@ -75,7 +77,7 @@ class RightPane(QtGui.QWidget):
 			if 'Media' in visiblePanels or force:
 				movie = self.getMovie(entity)
 				self.mediaPanel.openFile(movie)
-
+				setVlcStyleSheet(self.mediaPanel)
 			self.setTitle(entity)
 
 	def _ensureNotepanelVisible(self):
@@ -88,18 +90,6 @@ class RightPane(QtGui.QWidget):
 		if 'Note' not in self.visiblePanels():
 			self.tabWidget.setCurrentIndex(0)
 
-		#if (self.sidebar_right_tabwidget\
-		#   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
-		#   or (not self.notePanel \
-		#	   or self.notePanel.width() < 50):
-		#	# Ensure that panel is showing
-		#	splitter = self.notePanel.parent().parent().parent().parent().parent()
-		#	sizes = splitter.sizes()
-		#	splitter.setSizes([sizes[0]-300, 300])
-		#	self.sidebar_right_tabwidget.setCurrentWidget(self.notePanel)
-		#	self.noteApp.set_context(self.selectedEntities()[0])
-		#	#self.notePanel._on_hotkey_pressed(hotkey)
-		#	#QtGui.QApplication.processEvents()
 
 	def _buildNotePanel(self, page):
 		noteApp = NoteGuiApp(config_page = page.config_page,
@@ -289,7 +279,7 @@ class InfoPanel(QtGui.QWidget):
 		self.newNoteWidget.saveBitch.connect(self.saveNote)
 		#self.newNoteWidget._defaultHeight = None
 
-		self.webView = MovieView(self)
+		self.webView = movie_widgets.MovieView(self)
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.addWidget(self.newNoteWidget)
@@ -318,3 +308,39 @@ class InfoPanel(QtGui.QWidget):
 		        }
 		self.noteApp18.SAVE(**data)
 		self.load(self._current[0], self.noteApp18.context.notes)
+
+def setVlcStyleSheet(widget):
+	return
+	widget.setStyleSheet('background:rgb(35,35,35)')
+	widget.gui.timeSlider.setStyleSheet("""
+QSlider::groove:horizontal {
+    height: 6px; /* the groove expands to the size of the slider by default. by giving it a height, it has a fixed size */
+    background: rgb(20,20,20);
+    margin: 2px 0;
+}
+
+QSlider::handle:horizontal {
+    background: rgb(180,180,180);
+     height: 10px;
+    width: 10px;
+    margin: -1px 0; /* handle is placed by default on the contents rect of the groove. Expand outside the groove */
+}
+QSlider::groove:vertical {
+    background: red;
+    position: absolute; /* absolutely position 4px from the left and right of the widget. setting margins on the widget should work too... */
+    left: 4px; right: 4px;
+}
+
+QSlider::handle:vertical {
+    height: 10px;
+    background: green;
+    margin: 0 -4px; /* expand outside the groove */
+}
+
+QSlider::add-page:vertical {
+    background: white;
+}
+
+QSlider::sub-page:vertical {
+    background: pink;
+}""")

@@ -7,7 +7,6 @@ from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.config_tasks as config_tasks
 from qshot.qt.mediaviewer.vlc import gui
 import qshot.projectpaths.projectpaths as prp
-import qshot.entities.note.note_sidepanel__refactor as note
 
 
 class MoviePanel(QtGui.QWidget):
@@ -112,44 +111,6 @@ class MoviePanel(QtGui.QWidget):
 	def settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
-
-
-class GigaPanel(QtGui.QWidget):
-	def __init__(self, parent, noteApp18):
-		super(GigaPanel, self).__init__(parent)
-		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
-
-		# Pass the NoteApp to NewNoteBox, NOT the main app18!
-		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
-		#self.newNoteWidget.setStyleSheet('background:pink')
-		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
-		self.newNoteWidget.saveBitch.connect(self.saveNote)
-		#self.newNoteWidget._defaultHeight = None
-
-		self.webView = MovieView(self)
-
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.mainLayout.addWidget(self.newNoteWidget)
-		self.mainLayout.addWidget(self.webView)
-
-	def load(self, entity, notes=None):
-		self._current = (entity, notes)
-		self.newNoteWidget.reset()
-		self.newNoteWidget.fillStepCombo(entity)
-		tm = time.time()
-		self.webView.load(entity, notes)
-		print 'Load panel:', round(time.time()-tm, 3)
-
-	def saveNote(self):
-		data = {'author':    qshot.LoggedInUser.name.capitalize(),
-		        'link_type': self.noteApp18.context.entity_type,
-		        'link_ids':  self.noteApp18.context['id'],
-		        'subject':   self.newNoteWidget.f_subject.text(),
-		        'content':   self.newNoteWidget.f_content.toPlainText(),
-		        'step':      self.newNoteWidget.nb2_stepCombo.get_value()
-		        }
-		self.noteApp18.SAVE(**data)
-		self.load(self._current[0], self.noteApp18.context.notes)
 
 
 class MovieView(QtWebKit.QWebView):
