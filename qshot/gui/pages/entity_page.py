@@ -236,7 +236,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			pass
 
 		self._current_filters = qshot.NULL
-		self.note_widget = None
 		self.movie_view = None
 		self._is_loading = False
 		#self.DADDY = parent
@@ -260,6 +259,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
+		self.panels = entity_page_gui.Panels(self)
 ##		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
@@ -960,15 +960,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		import qshot._compat.qgrid_dragdrop as dragdrop
 		dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
 
-	def _on_hotkey_pressed(self, hotkey):
-		# this method exists below as well
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
-		   and self.note_widget:
-			self.note_widget._on_hotkey_pressed(hotkey)
-
-
-
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1179,29 +1170,25 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		# this method exists above as well
-##		if hotkey in ('Ctrl+C', 'Ctrl+V') and not self.GRID.view().isEditing:
-##			return
 		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
 			self.widget.signal_command.emit('copy_link',
 			                                {'page': self,
 			                                 'time_called': time.time(),
-			                                 'secretArgument':2309309})
-		if hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
-			self.widget.signal_command.emit('paste_link',
-			                                 {'secretArgument':2309309})
+			                                 'secretArgument': 2309309})
 
-		if not hasattr(self, 'sidebar'):
-			return
-		bar = self.sidebar
-		if hasattr(self, 'note_widget') \
-		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
+		elif hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('paste_link',
+			                                 {'secretArgument': 2309309})
+
+		elif (hasattr(self, 'rightPane') and hotkey in ('Ctrl+S','Ctrl+R',
+		                                            'Ctrl+N','Ctrl+D','Ctrl+K')):
 			if hotkey=='Ctrl+N':
-				self._ensureNotepanelVisible()
-			self.note_widget._on_hotkey_pressed(hotkey)
+				self.rightPane._ensureNotepanelVisible()
+			self.rightPane.notePanel._on_hotkey_pressed(hotkey)
+
 		elif hotkey in ('Escape','Esc','esc'):
 			if self.custom_filter():
-				bar.clear_custom_search()
+				self.sidebar.clear_custom_search()
 			else:
 				self.GRID.CONTROLLER.clearSelection(True)
 

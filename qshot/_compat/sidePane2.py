@@ -5,6 +5,7 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 from qshot.configg import gui as GUI_CONFIG
+import qshot.projectpaths as prp
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 from qshot.entities.movie.page.movie_widgets import MoviePanel, GigaPanel
 from qshot.entities.note.note_application import NoteGuiApp
@@ -25,17 +26,18 @@ class SidebarRight(QtGui.QWidget):
 		self.app18 = qshot.connect_to_app(self, app18)
 		self._vlcHeight = self.settings().get('vlcHeight', 200)
 		self._shown = False
+		self.context = None
 
 		self._buildNotePanel(page)
-		self.infoPanel = GigaPanel(self, self.noteApp18)
+		self.activityPanel = GigaPanel(self, self.noteApp18)
 		self.mediaPanel = app18.vlc_widget(self)
-		self.mediaPanel.setContentsMargins(0, 0, 0, 0)
-		self._buildTabWidget()
+
+		self.tabWidget = self._buildTabWidget()
+		self.tabWidget.currentChanged.connect(
+		    lambda *x: self.setContext(self.context.entity))
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)
-		self.setContentsMargins(0, 0, 0, 0)
-		self.mainLayout.setContentsMargins(0, 0, 0, 0)
 
 		self.titleWidget = TitleWidget(self, page)
 
@@ -49,9 +51,14 @@ class SidebarRight(QtGui.QWidget):
 
 		self.splitter.addWidget(self.mediaPanel)
 		self.splitter.addWidget(self.tabWidget)
+
+		self.setContentsMargins(10, 0, 5, 0)
+		self.mainLayout.setContentsMargins(0, 0, 0, 0)
+		self.mediaPanel.setContentsMargins(0, 0, 0, 5)# ltrb
+		self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
-	def setContext(self, entity):
+	def setContext(self, entity, force=False):
 		if not entity:
 			self.noteApp18.clear_context()
 			#self.notePanel.box.clearNoteEdit()
@@ -60,32 +67,42 @@ class SidebarRight(QtGui.QWidget):
 			self.context = None
 		else:
 			visiblePanels = self.visiblePanels()
-			ctx = self.noteApp18.set_context(entity,
-			                                 refresh_gui='Note' in visiblePanels)
+			refreshGui = 'Note' in visiblePanels or force
+			ctx = self.noteApp18.set_context(entity, refresh_gui=refreshGui)
 			self.context = ctx
 			notes = ctx.notes
-			if 'Activity' in visiblePanels:
+
+			if 'Activity' in visiblePanels or force:
 				self.activityPanel.load(entity, notes)
 
-			if 'Media' in visiblePanels:
+			if 'Media' in visiblePanels or force:
 				movie = self.getMovie(entity)
 				self.mediaPanel.openFile(movie)
 
 			self.setTitle(entity)
 
 	def _ensureNotepanelVisible(self):
-		if (self.sidebar_right_tabwidget\
-		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
-		   or (not self.notePanel \
-			   or self.notePanel.width() < 50):
-			# Ensure that panel is showing
-			splitter = self.notePanel.parent().parent().parent().parent().parent()
+		if self.width() < 50:
+			splitter = self.parent().parent()
 			sizes = splitter.sizes()
-			splitter.setSizes([sizes[0]-300, 300])
-			self.sidebar_right_tabwidget.setCurrentWidget(self.notePanel)
-			self.noteApp.set_context(self.selectedEntities()[0])
-			#self.notePanel._on_hotkey_pressed(hotkey)
-			#QtGui.QApplication.processEvents()
+			splitter.setSizes([splitter.width()-300, 300])
+			if self.context:
+				self.setContext(self.context.entity)
+		if 'Note' not in self.visiblePanels():
+			self.tabWidget.setCurrentIndex(0)
+
+		#if (self.sidebar_right_tabwidget\
+		#   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
+		#   or (not self.notePanel \
+		#	   or self.notePanel.width() < 50):
+		#	# Ensure that panel is showing
+		#	splitter = self.notePanel.parent().parent().parent().parent().parent()
+		#	sizes = splitter.sizes()
+		#	splitter.setSizes([sizes[0]-300, 300])
+		#	self.sidebar_right_tabwidget.setCurrentWidget(self.notePanel)
+		#	self.noteApp.set_context(self.selectedEntities()[0])
+		#	#self.notePanel._on_hotkey_pressed(hotkey)
+		#	#QtGui.QApplication.processEvents()
 
 	def _buildNotePanel(self, page):
 		noteApp = NoteGuiApp(config_page = page.config_page,
@@ -99,17 +116,18 @@ class SidebarRight(QtGui.QWidget):
 		if page.page_type=='Note':
 			def _onNoteUpdated(page, action, data):
 				page.GRID.injectRows([x.extract() for x in data])
-			self.self.noteApp18.signals.note_updated.connect(
+			self.noteApp18.signals.note_updated.connect(
 			    lambda *x: _onNoteUpdated(self, *x))
 
 	def _buildTabWidget(self):
-		self.tabWidget = SidebarRightTabs(self,
-		                                  self.objectName()+'/tabs',
-		                                  paintTearoffButton=False)
-		self.tabWidget.setTabPosition(QtGui.QTabWidget.East)
-		self.tabWidget.setDocumentMode(GUI_CONFIG.look['documentMode'])
-		self.tabWidget.addTab(self.notePanel, 'Notes')
-		self.tabWidget.addTab(self.infoPanel, 'Info')
+		tabw = SidebarRightTabs(self,
+		                        self.objectName()+'/tabs',
+		                        paintTearoffButton=False)
+		tabw.setTabPosition(QtGui.QTabWidget.East)
+		tabw.setDocumentMode(GUI_CONFIG.look['documentMode'])
+		tabw.addTab(self.notePanel, 'Notes')
+		tabw.addTab(self.activityPanel, 'Info')
+		return tabw
 
 	#def buildNotePane(self):
 
@@ -130,12 +148,13 @@ class SidebarRight(QtGui.QWidget):
 		super(SidebarRight, self).showEvent(event)
 
 	def hideEvent(self, event):
-		self._vlcHeight = self.mediaPanel.height()
-		if self.app18._destroy_vlc and self.mediaPanel:
-			self.destroyVlcWidget()
-		elif self.mediaPanel in self.splitter.children():
-			self.mediaPanel.openFile('')
-			self.mediaPanel.hide()
+		if self.mediaPanel:
+			self._vlcHeight = self.mediaPanel.height()
+			if self.app18._destroy_vlc and self.mediaPanel:
+				self.destroyVlcWidget()
+			elif self.mediaPanel in self.splitter.children():
+				self.mediaPanel.openFile('')
+				self.mediaPanel.hide()
 		super(SidebarRight, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
@@ -150,7 +169,7 @@ class SidebarRight(QtGui.QWidget):
 		self.mediaPanel.deleteLater()
 		self.mediaPanel =  None
 
-	def setTitle(self, entity, notes=None):
+	def setTitle(self, entity):
 		if entity and isinstance(entity, (list,tuple)):
 			entity = entity[0]
 		if entity:
@@ -189,8 +208,8 @@ class SidebarRight(QtGui.QWidget):
 		panels = []
 		if self.notePanel.isVisible() and self.notePanel.width() > 10:
 			panels.append('Note')
-		if self.infoPanel.isVisible() and self.infoPanel.width() > 10:
-			panels.append('Info')
+		if self.activityPanel.isVisible() and self.activityPanel.width() > 10:
+			panels.append('Activity')
 		if self.mediaPanel.isVisible() and self.mediaPanel.height() > 10:
 			panels.append('Media')
 		return panels
@@ -206,20 +225,6 @@ def initNoteApp(self):
                                           parent_widget = self.widget,
                                           projectname = self.projectname)
 	return noteApp
-
-def buildNotePanel(self):
-	# TOTAL GODDAMN REFACTOR 2016-09-14
-	tm = time.time()
-	if not hasattr(self, 'noteApp'):
-		self.noteApp = initNoteApp(self)
-	self.note_widget = self.noteApp.build(self.widget)
-	loggers.time_build(tm, 'note widget')
-
-	if self.page_type=='Note':
-		def _onNoteUpdated(self, action, data):
-			self.GRID.injectRows([x.extract() for x in data])
-		self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
-	return self.note_widget
 
 
 def SidebarRightTabs(*args, **kwargs):

@@ -1,7 +1,5 @@
-import qshot._compat.sidePane
-
 __all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
-
+from warnings import warn
 import sys, time
 ttm = time.time
 
@@ -26,6 +24,25 @@ import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 LABELS = False
 SPACE = 0
+
+class Panels(object):
+	"""Temporary solution for handling right side tabs. This system is completely different in Qshot 3."""
+	def __init__(self, page):
+		self.page = page
+		self.config_page = page.config_page
+		self.notes = None
+		self.media = None
+		self.activity = None
+		self.rightPane = None
+
+		config = page.config_page
+		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
+		self.hasNotes = config.get('has_notes')
+		self.hasDetails = config['has_details']
+
+		self.hasRightPane = (not config['is_subtab']\
+		                     and any([self.hasDetails, self.hasNotes, config.get('has_movie'),
+		                              config.get('page_type')=='Candidate', self.hasActivity]))
 
 
 
@@ -167,7 +184,12 @@ class EntityPage_Gui(object):
 		self.infoPanel = None
 
 		if config['page_type']=='Candidate':
-			sidePane.page_buildCandidatePanel(self, TAB)
+			import qshot.entities.candidate.form.candidate_form as form
+			self.form = form.Form(self.widget, self.APP)
+			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+			TAB.addTab(self.form.widget,
+					   qicons.shotgun.User.getQIcon(),
+					   'Details')
 
 	@property
 	def sidebar_right_tabwidget(self):
