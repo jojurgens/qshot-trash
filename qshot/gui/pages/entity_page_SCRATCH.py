@@ -90,24 +90,10 @@ if 1:
 			else:
 				sourcedata = rows[0]
 
-		if (self.note_widget and self.note_widget.isVisible()
-		    and self.note_widget.width() > 10):
-			if sourcedata:
-				self._loadManager.loadNotes(sourcedata)
-			else:
-				self._loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
-
-		if 'Note' in self.rightPane.visiblePanels():
-			if sourcedata:
-				self._loadManager.loadNotes2(sourcedata)
-			else:
-				self._loadManager.loadNotes2('NO_NOTES_CLEAR_PANEL')
+		self._loadManager.loadRightPane(sourcedata)
 
 		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)
-
-		if getattr(self, 'infoPanel', None) and self.infoPanel.isVisible():
-			self._loadManager.loadMoviePanel(sourcedata)
 
 
 	def _on_received_drop(self, view, cell, dropped): # anchor

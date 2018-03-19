@@ -51,42 +51,27 @@ class SidebarRight(QtGui.QWidget):
 		self.splitter.addWidget(self.tabWidget)
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
-##	def setContext(self, entity):
-##		if not entity:
-##			self.noteApp18.clear_context()
-##			self.activityPanel.clear()
-##			self.setTitle(None)
-
-
-
-	def _onSwitchTabsRight(self, tabnum):
-		activeTab = self.sidebar_right_tabwidget.currentWidget()
-		selected = self.get_selected_entities(quiet=True)
-		className = activeTab.__class__.__name__
-		if className == 'NoteWidget':
-			if selected:
-				# stupid ugly hack shit
-				self._loadManager.loadNotes(selected[0])
-			else:
-				self.noteApp.clear_context()
-				self.notePanel.box.clearNoteEdit() # breakpoint 2017-04-16
-		elif className=='MoviePanel':
-			if selected:
-				self._loadManager.loadMoviePanel(selected[0])
-			else:
-				activeTab.clear()
-		elif activeTab.__class__.__name__=='DetailsForm':
-			self
+	def setContext(self, entity):
+		if not entity:
+			self.noteApp18.clear_context()
+			#self.notePanel.box.clearNoteEdit()
+			self.activityPanel.clear()
+			self.setTitle(None)
+			self.context = None
 		else:
-			if 'project_details_form' in str(activeTab):
-				warnings.warn('project_details_form.DetailsForm has no load method')
-				return
-			activeTab.load(selected)
-			try:
-				self.notePanel.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
-			except:
-				pass
+			visiblePanels = self.visiblePanels()
+			ctx = self.noteApp18.set_context(entity,
+			                                 refresh_gui='Note' in visiblePanels)
+			self.context = ctx
+			notes = ctx.notes
+			if 'Activity' in visiblePanels:
+				self.activityPanel.load(entity, notes)
 
+			if 'Media' in visiblePanels:
+				movie = self.getMovie(entity)
+				self.mediaPanel.openFile(movie)
+
+			self.setTitle(entity)
 
 	def _ensureNotepanelVisible(self):
 		if (self.sidebar_right_tabwidget\

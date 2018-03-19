@@ -113,12 +113,24 @@ class LoadManager(object):
 		                        self.page.projectname, seqname='', what='',
 		                        LOAD_ID = LOAD_ID)
 
-		if sourcedata:
-			self.__log.debug('call load on NotePanel')
-			self.page.rightPane.noteApp18.set_context(sourcedata)
-		else:
-			self.__log.debug('Clear NoteApp context')
-			self.page.rightPane.noteApp18.clear_context()
+	def loadRightPane(self, sourcedata):
+		if isinstance(sourcedata, (list,tuple)):
+			sourcedata = sourcedata[0]
+		self.page.rightPane.setContext(sourcedata)
+##		rightPane = self.page.rightPane
+##		visiblePanels = rightPane.visiblePanels()
+##		if sourcedata:
+##			ctx = rightPane.noteApp18.set_context(sourcedata,
+##			                                      refresh_gui=True)
+##			notes = ctx.notes
+##			if 'Activity' in visiblePanels:
+##				rightPane.activityPanel.load(sourcedata, notes)
+##
+##			rightPane.setTitle(sourcedata)
+##		else:
+##			rightPane.noteApp18.clear_context()
+##			rightPane.activityPanel.clear()
+##			rightPane.setTitle(None)
 
 	def loadCutInfo(self, sourcedata):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
@@ -636,9 +648,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if CONFIG.INJECT:
 			self.GRID.inject_task(tasks, step, key, value)
-			if create_status_note and self.note_widget:
+			if create_status_note:
 				# todo: Reload parent when this is called from subtab
-				self.note_widget.reloadNotes()
+				self._loadManager.loadRightPane(self.selectedEntities())
 		else:
 			self.reloadGrid('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -660,7 +672,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		self.reloadGrid('after task saved', busyCursor=False)
 		if create_status_note:
-			self.note_widget.reloadNotes()
+			self._loadManager.loadRightPane(entities)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass
