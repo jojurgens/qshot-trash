@@ -7,16 +7,13 @@ import qshot.icons2 as qicons
 from qshot.configg import gui as GUI_CONFIG
 import qshot.projectpaths as prp
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
-from qshot.entities.movie.page.movie_widgets import MoviePanel, GigaPanel
+from qshot.entities.movie.page.movie_widgets import MoviePanel
 from qshot.entities.note.note_application import NoteGuiApp
 
-class Panels(object):
-	def __init__(self, page):
-		pass
 
-class SidebarRight(QtGui.QWidget):
-	def __init__(self, parent, page, app18, objectName='MoviePanel'):
-		super(SidebarRight, self).__init__(parent)
+class RightPane(QtGui.QWidget):
+	def __init__(self, parent, page, app18, objectName):
+		super(RightPane, self).__init__(parent)
 		assert parent is not None
 		self.DICT = self.__dict__
 		tm = time.time()
@@ -29,7 +26,7 @@ class SidebarRight(QtGui.QWidget):
 		self.context = None
 
 		self._buildNotePanel(page)
-		self.activityPanel = GigaPanel(self, self.noteApp18)
+		self.activityPanel = InfoPanel(self, self.noteApp18)
 		self.mediaPanel = app18.vlc_widget(self)
 
 		self.tabWidget = self._buildTabWidget()
@@ -145,7 +142,7 @@ class SidebarRight(QtGui.QWidget):
 				self._vlcHeight = height - 150
 			self.splitter.setSizes([self._vlcHeight,
 			                        height-self._vlcHeight])
-		super(SidebarRight, self).showEvent(event)
+		super(RightPane, self).showEvent(event)
 
 	def hideEvent(self, event):
 		if self.mediaPanel:
@@ -155,7 +152,7 @@ class SidebarRight(QtGui.QWidget):
 			elif self.mediaPanel in self.splitter.children():
 				self.mediaPanel.openFile('')
 				self.mediaPanel.hide()
-		super(SidebarRight, self).hideEvent(event)
+		super(RightPane, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
 		"""
@@ -276,3 +273,48 @@ class TitleWidget(QtGui.QWidget):
 
 	def setText(self, text):
 		self.titleLabel.setText(text)
+
+
+
+
+class InfoPanel(QtGui.QWidget):
+	def __init__(self, parent, noteApp18):
+		super(InfoPanel, self).__init__(parent)
+		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
+
+		# Pass the NoteApp to NewNoteBox, NOT the main app18!
+		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
+		#self.newNoteWidget.setStyleSheet('background:pink')
+		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
+		self.newNoteWidget.saveBitch.connect(self.saveNote)
+		#self.newNoteWidget._defaultHeight = None
+
+		self.webView = MovieView(self)
+
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.addWidget(self.newNoteWidget)
+		self.mainLayout.addWidget(self.webView)
+
+	def load(self, entity, notes=None):
+		self._current = (entity, notes)
+		self.newNoteWidget.reset()
+		self.newNoteWidget.fillStepCombo(entity)
+		tm = time.time()
+		self.webView.load(entity, notes)
+		print 'Load panel:', round(time.time()-tm, 3)
+
+	def clear(self):
+		self._current = None
+		self.webView.setHtml('')
+		self.newNoteWidget.reset()
+
+	def saveNote(self):
+		data = {'author':    qshot.LoggedInUser.name.capitalize(),
+		        'link_type': self.noteApp18.context.entity_type,
+		        'link_ids':  self.noteApp18.context['id'],
+		        'subject':   self.newNoteWidget.f_subject.text(),
+		        'content':   self.newNoteWidget.f_content.toPlainText(),
+		        'step':      self.newNoteWidget.nb2_stepCombo.get_value()
+		        }
+		self.noteApp18.SAVE(**data)
+		self.load(self._current[0], self.noteApp18.context.notes)

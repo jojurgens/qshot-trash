@@ -21,6 +21,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as GUI_CONFIG
 import qshot.config.projects as config_projects
 import qshot.icons2 as qicons
+import qshot.gui.pages.tabs.right_pane as right_pane
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 LABELS = False
 SPACE = 0
@@ -166,12 +167,9 @@ class EntityPage_Gui(object):
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
-		# Right Pane - doing some major refactoring here
-		import qshot._compat.sidePane2 as sidePane2
-
 		if self.panels.hasRightPane:
-			self.rightPane = sidePane2.SidebarRight(self.widget, self, self.APP,
-			                                        self.objectName() + '/rightPane')
+			self.rightPane = right_pane.RightPane(self.widget, self, self.APP,
+			                                      self.objectName() + '/rightPane')
 			self.sidebar_right = self.rightPane
 			pg._layout_right.addWidget(self.rightPane)
 
