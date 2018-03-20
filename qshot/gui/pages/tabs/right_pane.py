@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 
 import qshot
@@ -81,6 +82,8 @@ class RightPane(QtGui.QWidget):
 			if self._paneConfig.hasMedia and ('Media' in visiblePanels or force):
 				movie = self.getMovie(entity)
 				self.mediaPanel.openFile(movie)
+				self.mediaPanel.gui.filmStripWidget.setThumbnail(entity['version_latest'])
+				self.mediaPanel.gui.filmStripWidget.repaint()
 				setVlcStyleSheet(self.mediaPanel)
 			self.setTitle(entity)
 
@@ -349,3 +352,22 @@ QSlider::add-page:vertical {
 QSlider::sub-page:vertical {
     background: pink;
 }""")
+
+if __name__=='__main__':
+	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
+	                 'thumbnail_sizes': '64,128,240,320,512,720',
+	                 'thumbnail_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
+	                 'filmstrip_framenums': [1501, 1504, 1507, 1510, 1513, 1516, 1519, 1522, 1525, 1528, 1531, 1534, 1537, 1540, 1543, 1546],
+	                 'filmstrip_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
+	                 'thumbnail_path': (u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/83009/q032.0_s003.0_thumbnail_%i.jpg'),
+	                 'source_out': 1546L, 't-rev': '2.6.10g', 'filmstrip_path': (u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/83009/q032.0_s003.0_filmstrip_%i.jpg'),
+	                 'source_in': 1501L, 'thumbnail_sourceframe': 1525, 'source': (u'N:/kutoppen/footage/q032.0/shots/q032.0_s003.0/output_comp/v001/q032.0_s003.0_comp_v001.%04d.jpg'),
+	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
+
+	app = QtGui.QApplication([])
+	widget = MediaPanel(None)
+	widget.resize(480, 300)
+	widget.show()
+	widget.setThumbnail({'_thumbnail':_thumbnail})
+	#widget.filmStrip.setStyleSheet('border:1px solid rgb(80,80,80);')
+	app.exec_()

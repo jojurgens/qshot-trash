@@ -18,10 +18,11 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
 #
-
+from __future__ import division
 import sys
 import os.path
 import vlc
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import QPalette, QColor
@@ -31,37 +32,6 @@ from qshot.qt.QtGui import QMainWindow, QWidget, QFrame, QSlider, QHBoxLayout, Q
 
 # https://wiki.videolan.org/VLC_command-line_help/
 # https://www.olivieraubert.net/vlc/python-ctypes/doc/vlc.MediaPlayer-class.html
-
-##class PlayControl(QObject):
-##    stateChanged = QtCore.Signal(str)
-##    def __init__(self, parent):
-##        super(PlayControl, self).__init__(parent)
-##        self.GUI = parent
-##        self.mediaPlayer = parent.mediaPlayer
-##
-##
-##    def togglePlay(self):
-##        if self.mediaPlayer.is_playing():
-##            self.mediaPlayer.pause()
-##            self.GUI.playbutton.setText("Play")
-##            self.isPaused = True
-##            self.stateChanged.emit('paused')
-##        else:
-##            if self.mediaPlayer.play() == -1:
-##                self.openFile()
-##                return
-##            self.mediaPlayer.play()
-##            self.GUI.playbutton.setText("Pause")
-##            self.timer.start()
-##            self.isPaused = False
-##            self.stateChanged.emit('playing')
-
-##class SomeFilter(QtCore.QObject):
-##	def eventFilter(self, obj, event):
-##		if event.type()  in  (QtCore.QEvent.MouseMove,
-##                              QtCore.QEvent.MouseButtonDblClick):
-##			print("Event filtering ok", obj.objectName())
-##		return False
 
 
 # FixMe: --qt-system-tray=0
@@ -79,18 +49,18 @@ class PlayerWidget(QtGui.QWidget):
 		self.instance = vlc.Instance(['vlc',
                                       '--plugin-path='+vlc.plugin_path,
                                       '--input-repeat=999999'])
-		# creating an empty vlc media player
-		self.mediaPlayer = self.instance.media_player_new()
-		#self.mediaPlayer = self.instance.media_list_player_new()
-		#self.mediaPlayer.video_set_mouse_input(False)
 
-##        eventManager = self.mediaPlayer.event_manager()
-##        def cb(*x):
-##            print x
-##        eventManager.event_attach(vlc.EventType.MediaListPlayerNextItemSet, cb)
+		# Create an empty vlc media player
+		self.mediaPlayer = self.instance.media_player_new()
+		##self.mediaPlayer.video_set_mouse_input(False)
+
+##      eventManager = self.mediaPlayer.event_manager()
+##      def cb(*x):
+##          print x
+##      eventManager.event_attach(vlc.EventType.MediaListPlayerNextItemSet, cb)
 ##
-##        self.mediaPlayer.set_fullscreen(True)
-##        self.mediaPlayer.video_set_key_input(True)
+##      self.mediaPlayer.set_fullscreen(True)
+##      self.mediaPlayer.video_set_key_input(True)
 		isinstance(self.mediaPlayer, vlc.MediaPlayer)
 		self.setMouseTracking(True)
 		self.build()
@@ -108,6 +78,10 @@ class PlayerWidget(QtGui.QWidget):
 		import qshot.qt.mediaviewer.vlc.player_ui as ui
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(self)
+
+##		# Modding the gui a bit to put Vlc and FilmStrip widgets in to same parent frame
+
+		# Add a
 
 		# In this widget, the video will be drawn
 		"""if sys.platform == "darwin": # for MacOS
@@ -315,6 +289,184 @@ class SettingsMenu(main_config.SettingsMenu):
 ##		           checked=settings.get('loop'))
 
 
+import qshot.thumbnail.widgets as thumbnail_widgets
+_STRIP_DEBUG = False
+class FilmStripButton(thumbnail_widgets.FilmStripButton):
+	shown = False
+	debug = False
+
+	def setFilmStripSize(self):
+		parentWidth, parentHeight = self.parent().width(), self.parent().height()
+		aspect = round(parentWidth/parentHeight,1)
+		h2 = parentWidth // 1.777777
+		w2 = int(parentHeight * 1.777777)
+		self.scale_factor = aspect
+		result = []
+		if _STRIP_DEBUG:
+			self.setStyleSheet('background:lightblue')
+			self.info = {'parentWidth': parentWidth,
+				         'parentHeight': parentHeight,
+				         'rect': self.rect()}
+
+		if aspect > 1.8:
+			QtGui.QApplication.instance().blockSignals(True)
+			w2 = int(parentHeight * 1.777777)
+##			print 'HIGHER: w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (parentWidth,parentHeight,w2,h2,w2, parentHeight)
+			self.resize(w2, parentHeight)
+			if not self.shown:
+				self.setMaximumWidth(w2)
+				self.setMaximumHeight(parentHeight)
+				self.setMaximumWidth(1111111)
+				self.setMaximumHeight(1111111)
+##			QtGui.QApplication.instance().blockSignals(False)
+			self.shown = True
+			if _STRIP_DEBUG:
+				self.info.update({'width': w2, 'height': parentHeight})
+			else:
+				return (w2, parentHeight)
+		else:
+			QtGui.QApplication.instance().blockSignals(True)
+##			print 'orig: %ix%i - new %ix%i - change: %ix%i' % (parentWidth,parentHeight, parentWidth,h2, 0, parentHeight-h2)
+			self.resize(parentWidth, h2)
+			if not self.shown:
+				self.setMaximumWidth(parentWidth)
+				self.setMaximumHeight(h2)
+				self.setMaximumWidth(1111111)
+				self.setMaximumHeight(1111111)
+			self.shown = True
+
+			if _STRIP_DEBUG:
+				self.info.update({'width': parentWidth,
+				                  'height': h2})
+			else:
+				return (parentWidth, h2)
+
+		if _STRIP_DEBUG:
+			self.info['aspectRatio'] = (self.info['width'] /  self.info['height'])
+
+			return self.info['width'], self.info['height']
+
+	if _STRIP_DEBUG:
+		def paintEvent(self, event):
+			super(FilmStripButton, self).paintEvent(event)
+			painter = QtGui.QPainter(self)
+			text = ('rect: {rect}'
+		            '\nfilmstrip w/h: {width}/{height}'
+		            '\nparent w/h: {parentWidth}/{parentHeight}'
+		            '\n{aspectRatio}').format(**self.info)
+			painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, text)
+
+
+class FilmStripWidget(QtGui.QFrame):
+	spacerLabel = False
+	def __init__(self, parent):
+		super(FilmStripWidget, self).__init__(parent)
+		self.setStyleSheet('background:black')
+		#self.widget = QtGui.QWidget(parent)
+
+		self.filmStrip = FilmStripButton(self)
+		self.filmStrip.setMaximumSize(QtCore.QSize(720, 16777215))
+		self.filmStrip.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.filmStrip.setFlat(True)
+
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		self.mainLayout.setContentsMargins(0,0,0,0)
+##		def label(x):
+##			label = QtGui.QLabel(x)
+##			label.setStyleSheet('background:yellow')
+##			return label
+##
+##		if self.spacerLabel:
+##			self.spacer1 = label('1')
+##			self.spacer2 = label('2')
+##			self.mainLayout.addWidget(self.spacer1)
+##			self.mainLayout.addWidget(self.filmStrip)
+##			self.mainLayout.addWidget(self.spacer2)
+##		else:
+		self.spacer1 = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Expanding,
+	                                     QtGui.QSizePolicy.Minimum)
+		self.spacer2 = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
+	                                     QtGui.QSizePolicy.Minimum)
+		self.mainLayout.addItem(self.spacer1)
+		self.mainLayout.addWidget(self.filmStrip)
+		self.mainLayout.addItem(self.spacer2)
+
+
+	def setThumbnail(self, entity):
+		if not entity:
+			self.gui.filmStrip.setSource(None, None, None)
+			return
+		if not entity.get('thumbnail') and entity.get('_thumbnail'):
+			entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
+
+		if entity.get('thumbnail'):
+			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+				self.filmStrip.setSource(entity['thumbnail']['thumbnail'],
+				                                  entity['thumbnail']['filmstrip'],
+				                                  entity['thumbnail'].get('movie'),
+				                                  reallyDoShowHaha = False)
+				self.show()
+				return
+		self.filmStrip.setSource(None,None,None)
+
+	def setFilmStripSize(self):
+		w, h = self.filmStrip.setFilmStripSize()
+		remainingWidth = self.width()-w
+##		if self.spacerLabel:
+##			self.spacer1.resize(remainingWidth//2, 20)
+##			self.spacer2.resize(remainingWidth//2, 20)
+##		else:
+		self.spacer1.changeSize(remainingWidth // 2, 20)
+		self.spacer2.changeSize(remainingWidth // 2, 20)
+		self.mainLayout.invalidate()
+
+
+	def resizeEvent(self, event):
+		if self.filmStrip.shown:
+			self.setFilmStripSize()
+		super(FilmStripWidget, self).resizeEvent(event)
+
+
+	def showEvent(self, event):
+		self.setFilmStripSize()
+
+##def setVlcStyleSheet(widget):
+##	return
+##	widget.setStyleSheet('background:rgb(35,35,35)')
+##	widget.gui.timeSlider.setStyleSheet("""
+##QSlider::groove:horizontal {
+##    height: 6px; /* the groove expands to the size of the slider by default. by giving it a height, it has a fixed size */
+##    background: rgb(20,20,20);
+##    margin: 2px 0;
+##}
+##
+##QSlider::handle:horizontal {
+##    background: rgb(180,180,180);
+##     height: 10px;
+##    width: 10px;
+##    margin: -1px 0; /* handle is placed by default on the contents rect of the groove. Expand outside the groove */
+##}
+##QSlider::groove:vertical {
+##    background: red;
+##    position: absolute; /* absolutely position 4px from the left and right of the widget. setting margins on the widget should work too... */
+##    left: 4px; right: 4px;
+##}
+##
+##QSlider::handle:vertical {
+##    height: 10px;
+##    background: green;
+##    margin: 0 -4px; /* expand outside the groove */
+##}
+##
+##QSlider::add-page:vertical {
+##    background: white;
+##}
+##
+##QSlider::sub-page:vertical {
+##    background: pink;
+##}""")
+
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
 	from _qshot_core import Application
@@ -331,4 +483,16 @@ if __name__ == "__main__":
 	player.resize(640, 480)
 
 	player.openFile(r"N:\kutoppen\editorial\q032.0_s028.0_render.mov")
+
+	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
+	                 'thumbnail_sizes': '64,128,240,320,512,720',
+	                 'thumbnail_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
+	                 'filmstrip_framenums': [1501, 1504, 1507, 1510, 1513, 1516, 1519, 1522, 1525, 1528, 1531, 1534, 1537, 1540, 1543, 1546],
+	                 'filmstrip_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
+	                 'thumbnail_path': (u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/83009/q032.0_s003.0_thumbnail_%i.jpg'),
+	                 'source_out': 1546L, 't-rev': '2.6.10g', 'filmstrip_path': (u'S:/pipeline/qshot_storage2/thumbnails/kutoppen/Version/83009/q032.0_s003.0_filmstrip_%i.jpg'),
+	                 'source_in': 1501L, 'thumbnail_sourceframe': 1525, 'source': (u'N:/kutoppen/footage/q032.0/shots/q032.0_s003.0/output_comp/v001/q032.0_s003.0_comp_v001.%04d.jpg'),
+	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
+
+	player.gui.filmStripWidget.setThumbnail({'_thumbnail':_thumbnail})
 	sys.exit(qapp.exec_())

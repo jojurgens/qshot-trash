@@ -37,7 +37,7 @@ class FilmStrip(object):
 			self.repaint()
 
 
-	def paintEvent( self, event ):
+	def paintEvent(self, event, text=None):
 		if not self._thumbnail:
 			return super(self.__class__, self).paintEvent(event)
 		painter = QtGui.QPainter()
@@ -52,6 +52,8 @@ class FilmStrip(object):
 		                               parentIsWidget = True,
 		                               showQuicktimeIcon = self._showQuicktimeIcon,
 		)
+		if text:
+			painter.drawText(*text)
 		painter.end()
 		#return super(self.__class__, self).paintEvent(event)
 ##		painter.begin(self)
