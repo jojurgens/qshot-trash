@@ -38,8 +38,13 @@ class Panels(object):
 		self.hasNotes = config.get('has_notes')
 		self.hasDetails = config['has_details']
 
+		self.hasMedia = (page.page_type=='Shot'
+		                 and page.projectname in ("elias","hakkebakke","knerten4",
+		                                          "knutsen","kutoppen","odd","solan3",
+		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
+
 		self.hasRightPane = (not config['is_subtab']\
-		                     and any([self.hasDetails, self.hasNotes, config.get('has_movie'),
+		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
 		                              config.get('page_type')=='Candidate', self.hasActivity]))
 
 
@@ -165,7 +170,8 @@ class EntityPage_Gui(object):
 
 		if self.panels.hasRightPane:
 			self.rightPane = right_pane.RightPane(self.widget, self, self.APP,
-			                                      self.objectName() + '/rightPane')
+			                                      self.objectName() + '/rightPane',
+			                                      self.panels)
 			self.sidebar_right = self.rightPane
 			pg._layout_right.addWidget(self.rightPane)
 

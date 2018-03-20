@@ -14,7 +14,7 @@ import qshot.entities.movie.page.movie_widgets as movie_widgets
 
 
 class RightPane(QtGui.QWidget):
-	def __init__(self, parent, page, app18, objectName):
+	def __init__(self, parent, page, app18, objectName, paneConfig):
 		super(RightPane, self).__init__(parent)
 		assert parent is not None
 		self.DICT = self.__dict__
@@ -23,13 +23,16 @@ class RightPane(QtGui.QWidget):
 
 		self.page = page
 		self.app18 = qshot.connect_to_app(self, app18)
+		self.context = None
+
 		self._vlcHeight = self.settings().get('vlcHeight', 200)
 		self._shown = False
-		self.context = None
+		self._paneConfig = paneConfig
 
 		self._buildNotePanel(page)
 		self.activityPanel = InfoPanel(self, self.noteApp18)
-		self.mediaPanel = app18.vlc_widget(self)
+		if self._paneConfig.hasMedia:
+			self.mediaPanel = app18.vlc_widget(self)
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(
@@ -48,12 +51,13 @@ class RightPane(QtGui.QWidget):
 
 		#TAB.currentChanged.connect(self._onSwitchTabsRight)
 
-		self.splitter.addWidget(self.mediaPanel)
+		if paneConfig.hasMedia:
+			self.splitter.addWidget(self.mediaPanel)
+			self.mediaPanel.setContentsMargins(0, 0, 0, 5)# ltrb
 		self.splitter.addWidget(self.tabWidget)
 
 		self.setContentsMargins(10, 0, 5, 0)
 		self.mainLayout.setContentsMargins(0, 0, 0, 0)
-		self.mediaPanel.setContentsMargins(0, 0, 0, 5)# ltrb
 		self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
@@ -74,7 +78,7 @@ class RightPane(QtGui.QWidget):
 			if 'Activity' in visiblePanels or force:
 				self.activityPanel.load(entity, notes)
 
-			if 'Media' in visiblePanels or force:
+			if self._paneConfig.hasMedia and ('Media' in visiblePanels or force):
 				movie = self.getMovie(entity)
 				self.mediaPanel.openFile(movie)
 				setVlcStyleSheet(self.mediaPanel)
@@ -112,30 +116,31 @@ class RightPane(QtGui.QWidget):
 		                        paintTearoffButton=False)
 		tabw.setTabPosition(QtGui.QTabWidget.East)
 		tabw.setDocumentMode(GUI_CONFIG.look['documentMode'])
-		tabw.addTab(self.notePanel, 'Notes')
-		tabw.addTab(self.activityPanel, 'Info')
+		tabw.addTab(self.notePanel, qicons.qshot.Note.QIcon, 'Notes')
+		tabw.addTab(self.activityPanel, qicons.qshot.info.QIcon, 'Info')
 		return tabw
 
 	#def buildNotePane(self):
 
 	def showEvent(self, event):
-		if self.app18._destroy_vlc:
-			if self.mediaPanel is None:
-				self.mediaPanel = self.app18.vlc_widget(self)
+		if self._paneConfig.hasMedia:
+			if self.app18._destroy_vlc:
+				if self.mediaPanel is None:
+					self.mediaPanel = self.app18.vlc_widget(self)
+					self.splitter.insertWidget(0, self.mediaPanel)
+			elif self.mediaPanel not in self.splitter.children():
 				self.splitter.insertWidget(0, self.mediaPanel)
-		elif self.mediaPanel not in self.splitter.children():
-			self.splitter.insertWidget(0, self.mediaPanel)
 
-		if not self._shown:
-			height = self.height()
-			if self._vlcHeight > height:
-				self._vlcHeight = height - 150
-			self.splitter.setSizes([self._vlcHeight,
-			                        height-self._vlcHeight])
+			if not self._shown:
+				height = self.height()
+				if self._vlcHeight > height:
+					self._vlcHeight = height - 150
+				self.splitter.setSizes([self._vlcHeight,
+			                            height-self._vlcHeight])
 		super(RightPane, self).showEvent(event)
 
 	def hideEvent(self, event):
-		if self.mediaPanel:
+		if self._paneConfig.hasMedia:
 			self._vlcHeight = self.mediaPanel.height()
 			if self.app18._destroy_vlc and self.mediaPanel:
 				self.destroyVlcWidget()
