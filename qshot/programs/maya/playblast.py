@@ -41,10 +41,8 @@ except:
 import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths.resolve_path as resolve_path
 
-#if qshot.USERNAME in ('jo','joju'):
 reload(qhud)
 reload(commands)
-#reload(playblast_qube)
 reload(prp)
 reload(resolve_path)
 
@@ -81,27 +79,39 @@ class PlayBlast(object):
 	             tail = 0,
 	             **swallow):
 		self.__log.info('INIT PLAYBLAST CLASS')
+		self.rvpush_tag = str(randint(1000, 9999))
 		self.blasts = []
 		self.TEST = test
 		self.step = step
 
+		self.projectname = os.getenv('PROJECTNAME',os.getenv('PROJECT_CODE'))
+		projectdir = os.getenv('PROJECTDIR', '')
+		if not self.projectname or not projectdir:
+			p.confirmDialog(t='Ehhh...',
+			                m=('Not sure which project this is. Please restart'
+			                   ' Maya with the correct project settings'))
+			return
 		sceneNameLower = p.sceneName().lower().replace('\\','')
-		self.projectname = resolve_path.project(sceneNameLower)
+		resolved_projectname = resolve_path.project(sceneNameLower)
+
+		if resolved_projectname != self.projectname:
+			from  qshot.qt import QtGui, getWindowParent
+			msg =  ("It looks like Maya isn't set to the project that this file"
+			        " belongs to.\n\n'"
+			        "The files will be saved in the project '%s'."
+			        "\nIf this is wrong, restart Maya with the correct project settings."
+			        "\nDo you want to continue playblasting?") % self.projectname
+			reply = QtGui.QMessageBox.question(getWindowParent(), 'Project Name?',
+			                                   msg, QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			                                   QtGui.QMessageBox.Yes)
+			if reply==QtGui.QMessageBox.No:
+				return
 
 		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
 
-		self.rvpush_tag = str(randint(1000, 9999))
-
-		if self.projectname == 'amnesty_international':
-			projectdir = 'P:/Amnesty_international'
-		else:
-			if sceneNameLower.startswith(COMMERCIAL.lower()):
-				projectdir = COMMERCIAL+self.projectname
-			else:
-				projectdir = FEATURE+self.projectname
 
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
-	                                   projectdir=projectdir)
+		                               projectdir=projectdir)
 
 		# get shots from sequencer or use passed
 		if not shots:
@@ -162,7 +172,7 @@ class PlayBlast(object):
 				return
 		self.panel = getBlastPanel()
 		self.runConfig = {
-		    'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg} # this is used if resubmitting blast - I think
+            'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg} # this is used if resubmitting blast - I think
 
 		if applyRenderSetup:
 			blastSetup(self.panel, **self.config)
@@ -178,7 +188,7 @@ class PlayBlast(object):
 		p.mel.evalDeferred('progressWindow -ep')
 
 		for i, shot in enumerate(self.shots):
-			 # blast a single shot. This should be refactored to separate method
+				# blast a single shot. This should be refactored to separate method
 			seqname = self.seqname
 
 			version, filepath = self.get_shot_output_path(shot)
@@ -213,7 +223,8 @@ class PlayBlast(object):
 			p.currentTime(p.currentTime(q=1))
 
 			if blast:
-				blasted = self.doBlast(seqname, shotName, camera, start, end, filepath)
+				blasted = self.doBlast(seqname, shotName, camera, start, end,
+				                       filepath.replace('\\','/'))
 				if not blasted:
 					return self._onCancel(True, currentSelection, currentTimeRange)
 

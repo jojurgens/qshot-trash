@@ -14,6 +14,7 @@ import integrator
 import lib
 import qshot.loggers as _loggers
 import publish_scratch
+from constants import HOOKS
 ## crashprint = qshot.crashprint
 
 ##def refresh():
@@ -42,112 +43,106 @@ def _tooltip(command, text):
 
 _ACTIONS = {
 
-    'integrator_launch_file': {'label': 'Launch',
-                               'icon': qicons.qshot.maya_launch_20,
-                               'shortcut': 'Ctrl+L',
-                               'tooltip': _tooltip('integrator_launch_file',
-                                                  "Open file in new Maya. On Elias, the correct"
-                                                  " bat startup' file will be used. On all other"
-                                                  " projects, vanilla Maya 2016 is used")},
+    HOOKS.launch_file:          {'label': 'Launch',
+                                 'icon': qicons.qshot.maya_launch_20,
+                                 'shortcut': 'Ctrl+L',
+                                 'tooltip': _tooltip(HOOKS.launch_file,
+                                                    "Open file in new Maya. On Elias, the correct"
+                                                    " bat startup' file will be used. On all other"
+                                                    " projects, vanilla Maya 2016 is used")},
 
-    'integrator_create_file': {'label': 'Create',
-                               'icon': qicons.qshot.maya_create,
-                               'shortcut': 'Ctrl+K',
-                               'tooltip': _tooltip('integrator_create_file',
-                                                  'Create file and add to database')},
+    HOOKS.create_file:          {'label': 'Create',
+                                 'icon': qicons.qshot.maya_create,
+                                 'shortcut': 'Ctrl+K',
+                                 'tooltip': _tooltip(HOOKS.create_file,
+                                               'Create file and add to database')},
 
-    'integrator_open_file': {'label': 'Open',
-                             'icon': qicons.qshot.maya3_open,
-                             'shortcut': 'Ctrl+O',
-                             'tooltip': _tooltip('integrator_open_file',
-                                                'Open file')},
+    HOOKS.open_file:            {'label': 'Open',
+                                'icon': qicons.qshot.maya3_open,
+                                'shortcut': 'Ctrl+O',
+                                'tooltip': _tooltip(HOOKS.open_file, 'Open file')},
 
-    'integrator_import_file': {'label': 'Import',
-                               'icon': qicons.qshot.maya3_import,
-                               'shortcut': 'Ctrl+I',
-                               'tooltip': _tooltip('integrator_import_file',
-                                                  'Import file')},
+    HOOKS.import_file:          {'label': 'Import',
+                                 'icon': qicons.qshot.maya3_import,
+                                 'shortcut': 'Ctrl+I',
+                                 'tooltip': _tooltip(HOOKS.import_file, 'Import file')},
 
-    'integrator_reference_file': {'label': 'Reference',
-                                  'icon': qicons.qshot.maya3_reference,
-                                  #'shortcut': 'Ctrl+Shift+R',
-                                  'tooltip': _tooltip('integrator_reference_file',
-                                                      'Create reference')},
+    HOOKS.reference_file:       {'label': 'Reference',
+                                 'icon': qicons.qshot.maya3_reference,
+                                 #'shortcut': 'Ctrl+Shift+R',
+                                 'tooltip': _tooltip(HOOKS.reference_file, 'Create reference')},
 
-    'integrator_reference_workfile': {'label': 'Reference WorkFile (ma)',
-                                      'icon': qicons.qshot.maya3_reference,
-                                      'tooltip': _tooltip('integrator_reference_workfile',
-                                                          'Create reference to the master dev file.')},
+    HOOKS.reference_workfile:   {'label': 'Reference WorkFile (ma)',
+                                 'icon': qicons.qshot.maya3_reference,
+                                 'tooltip': _tooltip(HOOKS.reference_workfile,
+                                                     'Create reference to the master dev file.')},
 
-    'integrator_reference_default': {'label': 'Reference',
-                                      'icon': qicons.qshot.maya3_reference,
-                                      'shortcut': 'Ctrl+R',
-                                      'tooltip': _tooltip('integrator_reference_workfile',
-                                                          'Create reference to default file (usually _rig.mb')},
+    HOOKS.reference_default:    {'label': 'Reference',
+                                 'icon': qicons.qshot.maya3_reference,
+                                 'shortcut': 'Ctrl+R',
+                                 'tooltip': _tooltip(HOOKS.reference_workfile,
+                                                     'Create reference to default file (usually _rig.mb')},
 
-    'integrator_reference_pubfile': {'label': 'Reference PubFile (mb)',
-                                     'icon': qicons.qshot.maya3_reference,
-                                     'tooltip': _tooltip('integrator_reference_pubfile',
-                                                         'Create reference to the published mb file (if it exists)')},
+    HOOKS.reference_pubfile:    {'label': 'Reference PubFile (mb)',
+                                 'icon': qicons.qshot.maya3_reference,
+                                 'tooltip': _tooltip(HOOKS.reference_pubfile,
+                                                     'Create reference to the published mb file (if it exists)')},
 
-    'integrator_unload_reference': {'label': 'Unload Reference',
-                                     'icon': qicons.qshot.maya3_reference_unload,
-                                     'tooltip': _tooltip('integrator_unload_reference',
-                                                         'Unload Reference')},
+    HOOKS.unload_reference:     {'label': 'Unload Reference',
+                                 'icon': qicons.qshot.maya3_reference_unload,
+                                 'tooltip': _tooltip(HOOKS.unload_reference, 'Unload Reference')},
 
-    'integrator_load_reference': {'label': 'Load Reference',
-                                  'icon': qicons.qshot.maya3_reference_unload,
-                                  'tooltip': _tooltip('integrator_load_reference',
-                                                      'Unload Reference')},
+    HOOKS.load_reference:       {'label': 'Load Reference',
+                                 'icon': qicons.qshot.maya3_reference_unload,
+                                 'tooltip': _tooltip(HOOKS.load_reference, 'Unload Reference')},
 
-    'integrator_remove_reference': {'label': 'Remove Reference',
-                                     'icon': qicons.qshot.maya3_reference_remove,
-                                     'tooltip': _tooltip('integrator_remove_reference',
-                                                         'Remove Reference')},
+    HOOKS.remove_reference:     {'label': 'Remove Reference',
+                                 'icon': qicons.qshot.maya3_reference_remove,
+                                 'tooltip': _tooltip(HOOKS.remove_reference, 'Remove Reference')},
 
-    'register_existing_file': {'label': 'Register',
-                               #'menulabel':'Register in database',
-                               'icon': qicons.actions.database_add,
-                               'shortcut': '',
-                               'tooltip': _tooltip('register_existing_file',
-                                                  'Add file to database')},
+    HOOKS.register_existing_file: {'label': 'Register',
+                                   #'menulabel':'Register in database',
+                                   'icon': qicons.actions.database_add,
+                                   'shortcut': '',
+                                   'tooltip': _tooltip(HOOKS.register_existing_file,
+                                                      'Add file to database')},
 
-    'integrator_save_snapshot': {'label': 'Snapshot',
+    HOOKS.save_snapshot:        {'label': 'Snapshot',
                                  #'menulabel':'Save Snapshot',
                                  'icon': qicons.actions.save_blue,
                                  'shortcut': 'Ctrl+S',
-                                 'tooltip': _tooltip('integrator_save_snapshot',
+                                 'tooltip': _tooltip(HOOKS.save_snapshot,
                                                     'Save a snapshot of currently open file')},
 
-    'integrator_save_as': {'label': 'Save As',
-                           #'menulabel':'Save Snapshot',
-                           'icon': qicons.actions.save_blue,
-                           'shortcut': 'Ctrl+S',
-                           'tooltip': _tooltip('integrator_save_as',
-                                              ('Save the currently open file as selected file.\n'
-                                               'If a file already exists in that location, it will be overwritten'))},
+    HOOKS.save_as:              {'label': 'Save As',
+                                 #'menulabel':'Save Snapshot',
+                                 'icon': qicons.actions.save_blue,
+                                 'shortcut': 'Ctrl+S',
+                                 'tooltip': _tooltip(HOOKS.save_as,
+                                                    ('Save the currently open file as selected file.\n'
+                                                     'If a file already exists in that location, it will be overwritten'))},
 
-    'integrator_publish': {'label': 'Publish',
-                           'icon': qicons.qshot.qpublish16,
-                           'shortcut': 'Ctrl+P',
-                           'tooltip': _tooltip('integrator_publish',
-                                              'Publish currently open file')},
-
-##    'integrator_save_as': {'label': 'Save to',
-##                           #'menulabel':'Save Current As',
-##                           'icon': qicons.actions.save_as,
-##                           'shortcut': 'Ctrl+Shift+S',
-##                           'tooltip': _tooltip('integrator_save_as',
-##                                              'Save current file as the default workfile for selected task')},
+    HOOKS.publish:              {'label': 'Publish',
+                                 'icon': qicons.qshot.qpublish16,
+                                 'shortcut': 'Ctrl+P',
+                                 'tooltip': _tooltip(HOOKS.publish,
+                                                    'Publish currently open file')},
 }
 
 
-##		actions['integrator_import_file'] = \
+
+##    HOOKS.save_as: {'label': 'Save to',
+##                           #'menulabel':'Save Current As',
+##                           'icon': qicons.actions.save_as,
+##                           'shortcut': 'Ctrl+Shift+S',
+##                           'tooltip': _tooltip(HOOKS.save_as,
+##                                              'Save current file as the default workfile for selected task')},
+##		actions[HOOKS.import_file] = \
 ##		    qth.makeAction(self, 'Import',
-##		                   lambda: emit('integrator_import_file'),
+##		                   lambda: emit(HOOKS.import_file),
 ##		                   maya_impr,
 ##		                   shortcut = 'Ctrl+I',
-##		                   tooltip = _tooltip('integrator_create_file',
+##		                   tooltip = _tooltip(HOOKS.create_file,
 ##		                                     'mport file'))
 
 
@@ -166,37 +161,37 @@ class CommandManager(QtCore.QObject):
 		        'APPX': self.appx,
 		        'integrator': self._integrator}
 
-		self._open_file          = OpenCommand(operation='integrator_open_file', **args)
-		self._create_file        = CreateCommand(operation='integrator_create_file', **args)
-		self._save_snapshot      = SnapShotCommand(operation='integrator_create_file', **args)
-		self._save_as            = SaveAsCommand(operation='integrator_save_as', **args)
+		self._open_file          = OpenCommand(operation=HOOKS.open_file, **args)
+		self._create_file        = CreateCommand(operation=HOOKS.create_file, **args)
+		self._save_snapshot      = SnapShotCommand(operation=HOOKS.create_file, **args)
+		self._save_as            = SaveAsCommand(operation=HOOKS.save_as, **args)
 		self._register_file      = RegisterCommand(operation='', **args)
-		self._launch_file        = LaunchFile(operation='integrator_launch_file', **args)
-		self._import_file        = ImportCommand(operation='integrator_import_file', **args)
-		self._reference_file     = ReferenceCommand(operation='integrator_reference_file', **args)
-		self._reference_workfile = ReferenceCommand(operation='integrator_reference_workfile', **args)
-		self._reference_pubfile  = ReferenceCommand(operation='integrator_reference_pubfile', **args)
-		self._reference_default  = ReferenceCommand(operation='integrator_reference_default', **args)
-		self._unload_reference   = ReferenceCommand(operation='integrator_unload_reference', **args)
-		self._load_reference     = ReferenceCommand(operation='integrator_load_reference', **args)
-		self._remove_reference   = RemoveReferenceCommand(operation='integrator_remove_reference', **args)
+		self._launch_file        = LaunchFile(operation=HOOKS.launch_file, **args)
+		self._import_file        = ImportCommand(operation=HOOKS.import_file, **args)
+		self._reference_file     = ReferenceCommand(operation=HOOKS.reference_file, **args)
+		self._reference_workfile = ReferenceCommand(operation=HOOKS.reference_workfile, **args)
+		self._reference_pubfile  = ReferenceCommand(operation=HOOKS.reference_pubfile, **args)
+		self._reference_default  = ReferenceCommand(operation=HOOKS.reference_default, **args)
+		self._unload_reference   = ReferenceCommand(operation=HOOKS.unload_reference, **args)
+		self._load_reference     = ReferenceCommand(operation=HOOKS.load_reference, **args)
+		self._remove_reference   = RemoveReferenceCommand(operation=HOOKS.remove_reference, **args)
 
 		self._commands = {
-			'integrator_open_file':          self._open_file,
-			'integrator_launch_file':        self._launch_file,
-			'integrator_create_file':        self._create_file,
-			'integrator_save_as':            self._save_as,
-			'integrator_save_snapshot':      self._save_snapshot,
-			'register_default_file':         self._register_file,
-			'register_existing_file':        self._register_file,
-		    'integrator_import_file':        self._import_file,
-		    'integrator_reference_file':     self._reference_file,
-		    'integrator_reference_default':  self._reference_default,
-		    'integrator_reference_workfile': self._reference_workfile,
-		    'integrator_reference_pubfile':  self._reference_pubfile,
-		    'integrator_load_reference':     self._load_reference,
-		    'integrator_unload_reference':   self._unload_reference,
-		    'integrator_remove_reference':   self._remove_reference,
+			HOOKS.open_file:          self._open_file,
+			HOOKS.launch_file:        self._launch_file,
+			HOOKS.create_file:        self._create_file,
+			HOOKS.save_as:            self._save_as,
+			HOOKS.save_snapshot:      self._save_snapshot,
+			HOOKS.register_default_file:  self._register_file,
+			HOOKS.register_existing_file: self._register_file,
+		    HOOKS.import_file:        self._import_file,
+		    HOOKS.reference_file:     self._reference_file,
+		    HOOKS.reference_default:  self._reference_default,
+		    HOOKS.reference_workfile: self._reference_workfile,
+		    HOOKS.reference_pubfile:  self._reference_pubfile,
+		    HOOKS.load_reference:     self._load_reference,
+		    HOOKS.unload_reference:   self._unload_reference,
+		    HOOKS.remove_reference:   self._remove_reference,
 		}
 
 		self._create_file.shit_created.connect(
@@ -224,7 +219,7 @@ class CommandManager(QtCore.QObject):
 		# Currently, all commands are executed in the main thread, but in the
 		# future, some things may be handled by QThreads. So we need som kind'a
 		# sensible callback system. Just hack it for now...
-		if operation=='integrator_save_as':
+		if operation==HOOKS.save_as:
 			sourcepath = 'PYTHON BOOBS'
 			if MAYA:
 				sourcepath = p.sceneName()
@@ -238,7 +233,7 @@ class CommandManager(QtCore.QObject):
 				# TODO: offer saving snapshot at this point
 				pass
 			else:
-				self.register_file(filepath, context, 'register_existing_file',
+				self.register_file(filepath, context, HOOKS.register_existing_file,
 			               show_thumbnail_dialog=True,
 			               message='Save as of %s' % sourcepath)
 
@@ -246,7 +241,7 @@ class CommandManager(QtCore.QObject):
 		# CommandManager.something_happened.emit; dont use result from execute method
 		#if result is False:
 		if result:
-			if qshot.DEV and not MAYA and operation=='integrator_open_file':
+			if qshot.DEV and not MAYA and operation==HOOKS.open_file:
 				# CURRENT_FILE is a hack used while debugging, to pretend that
 				# selected file is loaded in Maya
 				import __main__
@@ -259,23 +254,23 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_open_file(self, filepath, context):
-		self._execute_command('integrator_open_file', filepath, context)
+		self._execute_command(HOOKS.open_file, filepath, context)
 
 
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
 		if context:
-			warnings.warn('The `integrator_launch_file` command has no context')
-		self._execute_command('integrator_launch_file', filepath, None)
+			warnings.warn('The `%s` command has no context' % HOOKS.launch_file)
+		self._execute_command(HOOKS.launch_file, filepath, None)
 
 
 	def integrator_create_file(self, filepath, context):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
-		created_scene = self._execute_command('integrator_create_file',
+		created_scene = self._execute_command(HOOKS.create_file,
 		                                      filepath, context)
 		if created_scene:
-			self.register_file(filepath, context, 'register_default_file')
+			self.register_file(filepath, context, HOOKS.register_default_file)
 
 
 	def on_shit_created(self, filepath, context):
@@ -285,10 +280,10 @@ class CommandManager(QtCore.QObject):
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
 		                              'context':context})
-		self.register_file(filepath, context, 'register_default_file')
+		self.register_file(filepath, context, HOOKS.register_default_file)
 
 
-	def register_file(self, filepath, context, operation='register_default_file',
+	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
 	                  show_thumbnail_dialog=True, message=''):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
@@ -331,7 +326,7 @@ class CommandManager(QtCore.QObject):
 		raise NotImplementedError('remove_reference')
 
 	def register_existing_file(self, *args, **kwargs):
-		raise NotImplementedError('register_existing_file')
+		raise NotImplementedError(HOOKS.register_existing_file)
 
 	def save_snapshot(self, *args, **kwargs):
 		raise NotImplementedError('save_snapshot')
@@ -400,9 +395,9 @@ class OpenCommand(Command):
 				raise integrator.IntegratorFileMissingError(path)
 		return True
 ##		try:
-##			self._integrator.execute('integrator_open_file', path, context)
+##			self._integrator.execute(HOOKS.open_file, path, context)
 ##		except integrator.IntegratorFileMissingError as err:
-##			self.__log.info("ERROR: self._integrator.execute('integrator_open_file', path, context)")
+##			self.__log.info("ERROR: self._integrator.execute(HOOKS.open_file, path, context)")
 ##			if self.parent()\
 ##			   and errors=='interactive'\
 ##			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
@@ -414,7 +409,7 @@ class OpenCommand(Command):
 ##					self._manager.integrator_create_file(path, context)
 ##
 ##					# okay, now open it
-##					self._integrator.execute('integrator_open_file', path, context)
+##					self._integrator.execute(HOOKS.open_file, path, context)
 ##				else:
 ##					return False
 ##			else:
@@ -479,11 +474,11 @@ class _SnapShot_Register_base(Command):
 		self.filepath = filepath
 		self.context = context
 
-		if operation == 'register_default_file':
+		if operation == HOOKS.register_default_file:
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
 		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
-			if not message and operation=='register_existing_file':
+			if not message and operation==HOOKS.register_existing_file:
 				message = 'Registered existing file'
 			self._show_thumbnail_dialog(message)
 		else:
@@ -690,7 +685,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 				reload(publish_scratch)
 
 				publish_scratch.register_new_workfile(filepath, context,
-				                                      'register_existing_file',
+				                                      HOOKS.register_existing_file,
 				                                      '', '')
 			else:
 				return False
@@ -795,7 +790,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self.register(self._message, self._thumbnail_path)
 		self.appx.setArrowCursor()
 
-		self._manager.something_happened.emit('integrator_save_snapshot',
+		self._manager.something_happened.emit(HOOKS.save_snapshot,
 	                                          {'context': self.context,
 	                                           'filepath': self.snapshot_compressed})
 
@@ -822,7 +817,7 @@ class ImportCommand(Command):
 
 ##	def execute(self, filepath, context):
 ##		self.__log.info('%s - %s' % (filepath, context))
-##		self.result = self._integrator.execute('integrator_import_file',
+##		self.result = self._integrator.execute(HOOKS.import_file,
 ##		                                       filepath, context, self._options)
 ##		return self.result
 
@@ -869,40 +864,43 @@ def enabled_actions(projectfile, context):
 		if not MAYA or current_selected:
 			enabled.append('register')
 	else:
-		enabled.append('integrator_create_thumbnail')
+		enabled.append(HOOKS.create_thumbnail)
 
 	if projectfile['dev']['exists']:
-		enabled.append('integrator_launch_file')
+		enabled.append(HOOKS.launch_file)
 		if current_selected:
-			enabled.extend(['integrator_launch_file',
-		                    'integrator_publish',
-			                'integrator_open_file',
-		                    'integrator_import_file',
-		                    'integrator_save_snapshot',])
-		elif current_referenced:
-			enabled.extend(['integrator_unreference_file',])
+			# Current file is loaded
+			enabled.extend([HOOKS.launch_file,
+			                HOOKS.publish,
+			                HOOKS.open_file,
+			                HOOKS.save_snapshot,])
 		else:
+			if current_referenced:
+				# Current file is referenced
+				enabled.extend(['integrator_unreference_file',
+						        HOOKS.remove_reference])
 			if MAYA:
-				enabled.append('integrator_import_file')
 				if projectfile['dev']['exists']:
-					#'integrator_reference_file',
-					enabled.extend(['integrator_reference_workfile',
-					                'integrator_open_file',
-					                'integrator_save_as'])
+					#HOOKS.reference_file,
+					enabled.extend([HOOKS.reference_workfile,
+				                    HOOKS.open_file,
+				                    HOOKS.save_as])
 				if projectfile['pub']['exists']:
-					enabled.append('integrator_reference_pubfile')
+					enabled.extend([HOOKS.reference_pubfile,
+					                HOOKS.import_file])
+
 	elif projectfile['pub']['exists']:
 		if MAYA:
-			enabled.extend(['integrator_import_file',
-		                    'integrator_reference_file',
-		                    'integrator_reference_default-FUCKNO',
-		                    'integrator_reference_pubfile',
-		                    'integrator_open_file',
-		                    'integrator_save_as'])
-			enabled.append('integrator_create_file')
+			enabled.extend([HOOKS.import_file,
+			                HOOKS.reference_file,
+			                'integrator_reference_default-FUCKNO',
+			                HOOKS.reference_pubfile,
+			                HOOKS.open_file,
+			                HOOKS.save_as])
+			enabled.append(HOOKS.create_file)
 
 	if  qshot.DEV or (MAYA and p.sceneName() != context.filepath):
-		enabled.append('integrator_save_as')
+		enabled.append(HOOKS.save_as)
 
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']
@@ -915,7 +913,7 @@ def enabled_actions(projectfile, context):
 def _set_actions_enable(self, sourceData):
 	enable = enabled_actions(sourceData, self.context)
 	for k,v in self._toolBar._actions.items():
-		if k=='integrator_save_snapshot'\
+		if k==HOOKS.save_snapshot\
 		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
 			v.setEnabled(False)
 		else:

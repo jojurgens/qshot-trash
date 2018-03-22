@@ -87,6 +87,8 @@ def size(path, kb=True, mb=False, gb=False):
 
 def size_pretty(path, size=None):
 	'''Returns file size formatted as ``14kb``, ``2mb``, etc.'''
+	if not size:
+		return 0
 	size = size and size or os_path.getsize(path)
 	suffixes = [("bytes",2**10), ("kb",2**20), ("mb",2**30), ("gb",2**40), ("tb",2**50)]
 	for suf, lim in suffixes:

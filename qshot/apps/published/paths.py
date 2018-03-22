@@ -62,13 +62,13 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 
 
 
-def get_default_paths(entities):
+def get_default_paths(entities, steps=None):
 	"""Same as ``Context.get_default_paths()``"""
 	paths = []
 	for entity in entities:
 		if entity['entity_type']=='Asset':
 			import qshot.projectpaths.assetpath as asspth
-			entity_paths = asspth.get_all(entity['project'], entity,
+			entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
 			                              flatten=True, qshot_gui_hack=True)
 
 			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances

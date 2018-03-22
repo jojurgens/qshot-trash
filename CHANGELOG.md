@@ -1,4 +1,13 @@
-﻿QSHOT 3.0-beta31
+﻿3.0-PySide2-beta9
+
+* Fix playblasting to correct project folder
+* QLoad 2.2.2:
+  - Constants
+  - Fixed actions enable state
+  - Added fur, cloth, mockup to Sabeltann
+  - Only show actual task steps for each project
+
+QSHOT 3.0-beta31
 
 ==================================================
 3.0-beta30

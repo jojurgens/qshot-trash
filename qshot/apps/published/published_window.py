@@ -34,6 +34,8 @@ mange ganger fra qload daglig, hadde vært fint om kan kunne høyreklikka
 og unreference i stedet for å finne tak i refference editorn hver gang man
 skal fjerne en refference.
 """
+# bugs 2018:
+# Snapshot fails and window hangs when registering currently open file
 
 from __init__ import __version__
 import os,sys,time
@@ -69,6 +71,7 @@ import sidebar
 import toolbar
 import paths
 import actions
+from constants import HOOKS
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -353,11 +356,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Run the OpenFile command"""
 		self._log.debug('_onFileListDoubleClick')
 		item = index.internalPointer()
-		data = item.sourceData()
+		data = item.sourceData
 		self.appx.set_context(**data['context_data'])
 		filepath = data['code']
 
-		self.appx.execute_command('integrator_open_file')
+		self.appx.execute_command(HOOKS.open_file)
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 

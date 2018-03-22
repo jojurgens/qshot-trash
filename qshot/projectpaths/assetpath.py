@@ -5,6 +5,7 @@ import qshot
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import drives
+from qshot._config.step import get_steps3
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
@@ -295,23 +296,23 @@ class AssetPath(_AssetPathBase):
 	def texture(self):
 		return AssetTexture(**self._get_data('texture'))
 	@property
+	def setdress(self):
+		return AssetModel(**self._get_data('setdress'))
+	@property
 	def fur(self):
-		return AssetLook(**self._get_data('fur'))
+		return AssetStepDir(**self._get_data('fur'))
 	@property
 	def hair(self):
 		return AssetLook(**self._get_data('hair'))
 	@property
 	def cloth(self):
-		return AssetCloth(**self._get_data('cloth'))
+		return AssetStepDir(**self._get_data('cloth'))
 	@property
 	def shading(self):
 		return AssetLook(**self._get_data('shading'))
 	@property
 	def look(self):
 		return AssetLook(**self._get_data('look'))
-	@property
-	def sim(self):
-		raise NotImplementedError
 	@property
 	def rig(self):
 		return AssetRig(**self._get_data('rig'))
@@ -534,6 +535,7 @@ class AssetLook(AssetStepDir):
 	def default_files(self):
 		#return self.master, + self.published()
 		if self.projectname == 'knutsen':
+			# Totally outdated folder structure!
 			files = [
 				AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
 				MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
@@ -676,23 +678,46 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	# Very hacky.
 	#``flatten`` arg will be removed; page.load() is using it
 	import qshot.api.publish
-	steps = steps or ['design','model','look','rig']
-	assdir = assetdir(project, asset)
+	if not steps:
+		steps = map(str, get_steps3('Asset', project['code']))
+
+	asspath = assetdir(project, asset)
 	paths = {
-		'root':          [assdir],
-		'public':        [assdir.public],
-		'design.dirs':   assdir.design.default_dirs(),
-		'model.dirs':    assdir.model.default_dirs(),
-		'model.files':   assdir.model.default_files(),
-		'look.dirs':     assdir.look.default_dirs(),
-		'look.files':    assdir.look.default_files(),
-		'shapes.dirs':   assdir.shapes.default_dirs(),
-		'shapes.files':  assdir.shapes.default_files(),
-		'texture.dirs':  assdir.texture.default_dirs(),
-		'texture.files': assdir.texture.default_files(),
-		'rig.dirs':      assdir.rig.default_dirs(),
-		'rig.files':     assdir.rig.default_files()
-	}
+		'root':          [asspath],
+		'public':        [asspath.public]}
+	for step in steps:
+		if step not in ('design','sculpt'):
+			func = getattr(asspath, step, None)
+			if func:
+				paths[step+'.dirs'] = func.default_dirs()
+				paths[step+'.files'] = func.default_files()
+			else:
+				assdir = AssetStepDir(**asspath._get_data(step))
+				paths[step+'.dirs'] = assdir.default_dirs()
+				paths[step+'.files'] = assdir.default_files()
+
+##		'design.dirs':   asspath.design.default_dirs(),
+##		'model.dirs':    asspath.model.default_dirs(),
+##		'model.files':   asspath.model.default_files(),
+##		'look.dirs':     asspath.look.default_dirs(),
+##		'look.files':    asspath.look.default_files(),
+##		'shapes.dirs':   asspath.shapes.default_dirs(),
+##		'shapes.files':  asspath.shapes.default_files(),
+##		'texture.dirs':  asspath.texture.default_dirs(),
+##		'texture.files': asspath.texture.default_files(),
+##		'setdress.dirs':  asspath.setdress.default_dirs(),
+##		'setdress.files': asspath.setdress.default_files(),
+##		'rig.dirs':      asspath.rig.default_dirs(),
+##		'rig.files':     asspath.rig.default_files()
+##	}
+
+	# projectsteps
+##	if project['code'] == 'sabeltann':
+##		paths.update({
+##		    'fur.dirs':     asspath.fur.default_dirs(),
+##		    'fur.files':    asspath.fur.default_files(),
+##		    'cloth.dirs':   asspath.cloth.default_dirs(),
+##		    'cloth.files':  asspath.cloth.default_files(),})
 
 	if flatten:
 		flat = []

@@ -208,11 +208,11 @@ if 1:
 ##			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
 ####			for k,v in self._toolBar._actions.items():
 ####				v.setEnabled(k in enable)
-####				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
+####				#v.setEnabled(k in ('open_parent', HOOKS.create_file))
 ##			return
 ####		else:
 ####			for k,v in self._toolBar._actions.items():
-####				v.setEnabled(k != 'integrator_create_file')
+####				v.setEnabled(k != HOOKS.create_file)
 		if qshot.DEV:
 			loadSnapshotList(self, sourceData['full_path'], publishPage)
 		else:
@@ -428,7 +428,7 @@ def fetch_assets_tasks(projectname):
 	LOG.info('')
 	# caching assets, used when developing gui
 	if USE_CACHE:
-		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
 		try:
 			assets_sorted = cache.read(pickle=True)
 			return assets_sorted
@@ -452,7 +452,7 @@ def fetch_assets_tasks(projectname):
 		assets_sorted[x['type']].append(x)
 
 	if USE_CACHE is not False:
-		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
 		cache.write(assets_sorted, pickle=True)
 	return assets_sorted
 ##

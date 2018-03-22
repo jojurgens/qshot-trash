@@ -209,7 +209,8 @@ class LoadManager(object):
 			self.page.sub_tabs.load(rows,
 						            self.page.projectname, seqname='', what='')
 
-		self.page.sidePanel.load(rows)
+		if self.page.sidePanel:
+			self.page.sidePanel.load(rows)
 
 	# notebranch
 	def loadNotes(self, sourcedata):

@@ -9,6 +9,8 @@ import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.misc
 import qshot.lib.debug
 from actions import _ACTIONS, _tooltip
+from constants import HOOKS
+
 MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
 
@@ -22,8 +24,8 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addActions(self):
 		def emit(x):
-##			if x in ('integrator_reference_workfile',
-##					 'integrator_reference_pubfile',)
+##			if x in (HOOKS.reference_workfile,
+##					 HOOKS.reference_pubfile,)
 ##				and nothing selected
 			self.signal_command.emit(x)
 		maya = 3
@@ -49,11 +51,11 @@ class ToolBar(QtGui.QToolBar):
 				           shortcut = 'Altt+F',
 				           tooltip = 'Open parent folder')
 
-		for op in ('integrator_create_file',
-				   'integrator_launch_file',
-				   'integrator_open_file',
-				   'integrator_import_file',
-				   'integrator_reference_default'):
+		for op in (HOOKS.create_file,
+				   HOOKS.launch_file,
+				   HOOKS.open_file,
+				   HOOKS.import_file,
+				   HOOKS.reference_default):
 			actions[op] = qth.makeAction(self,
 						                 callback = lambda x, op=op: emit(op),
 						                 **_ACTIONS[op])
@@ -65,27 +67,27 @@ class ToolBar(QtGui.QToolBar):
 		#m_ui->action_NewDataType->menu()->popup(w->mapToGlobal(QPoint(0, w->height())))
 
 		if not MAYA:
-			actions['register_existing_file'] = \
+			actions[HOOKS.register_existing_file] = \
 				qth.makeAction(self,
-						       callback=lambda: emit('register_existing_file'),
-						       **_ACTIONS['register_existing_file'])
+						       callback=lambda: emit(HOOKS.register_existing_file),
+						       **_ACTIONS[HOOKS.register_existing_file])
 
 		if self._options['show_snapshot_action']:
-			actions['integrator_save_snapshot'] = \
+			actions[HOOKS.save_snapshot] = \
 			    qth.makeAction(self, 'Snapshot',
-			                   lambda: emit('integrator_save_snapshot'),
+			                   lambda: emit(HOOKS.save_snapshot),
 			                   qicons.actions.save_blue,
 			                   shortcut = 'Ctrl+S',
-			                   tooltip = _tooltip('integrator_save_snapshot',
+			                   tooltip = _tooltip(HOOKS.save_snapshot,
 			                                      'Save a snapshot of currently open file'))
 
 		if self._options['show_publish_action']:
-			actions['integrator_publish'] = \
+			actions[HOOKS.publish] = \
 				qth.makeAction(self, 'Publish...',
-				               lambda: emit('integrator_publish'),
+				               lambda: emit(HOOKS.publish),
 				               qicons.qshot.qpublish16,
 				               shortcut = 'Ctrl+U',
-				               tooltip = _tooltip('integrator_publish',
+				               tooltip = _tooltip(HOOKS.publish,
 				                                  'Publish currently open file'))
 
 		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
@@ -93,12 +95,12 @@ class ToolBar(QtGui.QToolBar):
 		self._busySpinnner.hide()
 		self.addWidget(self._busySpinnner)
 
-##		actions['integrator_save_as'] = \
+##		actions[HOOKS.save_as] = \
 ##		    qth.makeAction(self, 'Save As',
-##		                   lambda: emit('integrator_save_as'),
+##		                   lambda: emit(HOOKS.save_as),
 ##		                   qicons.actions.save_as,
 ##		                   shortcut = 'Shift+Ctrl+S',
-##		                   tooltip = _tooltip('integrator_save_as',
+##		                   tooltip = _tooltip(HOOKS.save_as,
 ##		                                     'Save current file as the default workfile for selected task'))
 		#self.addSeparator()
 
@@ -115,12 +117,12 @@ class ToolBar(QtGui.QToolBar):
 			                   tooltip = _tooltip('',
 			                                      'Create a new Asset in Qshot'))
 
-		actions['integrator_create_thumbnail'] = \
+		actions[HOOKS.create_thumbnail] = \
 			qth.makeAction(self, 'Thumbnail',
-				           lambda: emit('integrator_create_thumbnail'),
+				           lambda: emit(HOOKS.create_thumbnail),
 				           qicons.film.camera_negative,
 				           shortcut = 'Ctrl+T',
-				           tooltip = _tooltip('integrator_create_thumbnail',
+				           tooltip = _tooltip(HOOKS.create_thumbnail,
 				                              'Create a screengrab to use as thumbnail'))
 		for ac in actions.values():
 			ac._TEXT = ac.text()
@@ -157,21 +159,21 @@ class ToolBar(QtGui.QToolBar):
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Reference Default File (rig.mb)',
-				       lambda *x: emit('integrator_reference_default'),
+				       lambda *x: emit(HOOKS.reference_default),
 				       icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference WorkFile (ma)',
-				       lambda *x: emit('integrator_reference_workfile'),
+				       lambda *x: emit(HOOKS.reference_workfile),
 				       icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference PubFile (mb)',
-				       lambda *x: emit('integrator_reference_pubfile'),
+				       lambda *x: emit(HOOKS.reference_pubfile),
 				       icon=qicons.filetypes.mb)
 		def showMenu(toolbar):
 			menu.move(toolbar.cursor().pos())
 			menu.show()
 
-		#ac = actions['integrator_reference_file'] = \
-		# qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS['integrator_reference_file'])
-		button = self.widgetForAction(actions['integrator_reference_default'])
+		#ac = actions[HOOKS.reference_file] = \
+		# qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS[HOOKS.reference_file])
+		button = self.widgetForAction(actions[HOOKS.reference_default])
 		button.setMenu(menu)
 
 ##		for thing in self.children():
