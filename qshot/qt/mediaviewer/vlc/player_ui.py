@@ -28,7 +28,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.videoFrame)
 
 		self.filmStripWidget = FilmStripWidget(Form)
-		self.filmStripWidget.setObjectName(_fromUtf8("FilmStripWidget"))
+		self.filmStripWidget.setObjectName(_fromUtf8("filmStripWidget"))
 		self.verticalLayout.addWidget(self.filmStripWidget)
 
 		self.controlsBar = QtGui.QWidget(Form)
