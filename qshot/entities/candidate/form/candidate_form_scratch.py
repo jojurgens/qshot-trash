@@ -157,7 +157,7 @@ def getFilters(self):
 		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
 		# **filters)
 		conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
-		print '#ed23-3 conditions', conditions
+		#print '#ed23-3 conditions', conditions
 		#import pprint
 		#pprint.pprint(conditions)
 		return conditions
