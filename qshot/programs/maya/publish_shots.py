@@ -79,13 +79,15 @@ class CachedShots(object):
 		self.path = Path(sequence.path, '.config', 'maya_shotlist.py').append_date(now=True)
 
 
-	def read(self): # Read the newest cachefile
+	def read(self): 
+		"""Read the newest cachefile"""
 		self._log.debug('')
 		if not self.previousCache:
 			self._log.debug('No previous cache found in %s' % self.cacheDir)
 			self.shots = sdict()
 		else:
-			try: # reading failed, maybe saving it failed. Just remove it and use the previous one
+			try: 
+				# Reading failed, maybe saving it failed. Just remove it and use the previous one
 				self._log.debug('Read previous shot cache: ' + self.previousCache)
 				cached_shots = imp.load_source('shots', self.previousCache)
 				self.shots = sdict(dict([(s['shotName'],s) \
@@ -98,7 +100,7 @@ class CachedShots(object):
 				self.path.replace('.py','.pyc').remove()
 				self.shots = sdict()
 
-		# Backwards compatibilty, sceneName
+		# Backwards compatibilty, sceneName (2016)
 		for s in self.shots.values():
 			if 'sceneName' in s:
 				# no idea when this is from
@@ -107,15 +109,15 @@ class CachedShots(object):
 						s['sceneName'] = None
 					elif '/' in s['sceneName']:
 						raise Exception('sceneName is path')
-					#s['scenePath'] =s['scenePath']
-					#s['sceneName'] = resolve_path.scene(s['scenePath'])
+					##s['scenePath'] =s['scenePath']
+					##s['sceneName'] = resolve_path.scene(s['scenePath'])
 			else:
 				s['scenePath'] = s.pop('scene')
 				s['sceneName'] = resolve_path.scene(s['scenePath'])
 		return self.shots
 
 
-	def write(self, data): # this shouldnt be a class?
+	def write(self, data):
 		self._log.debug('')
 		writedata = {}
 		for code, shot in data.items():
@@ -163,7 +165,7 @@ class MayaPublish(object):
 	             writeCache=True,
 	             print_=True,
 	             lazy=False):
-		# tell logview to clear its contents
+		# Tell logview to clear its contents
 		self._log.info("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
 		      % (seqName, sceneName, replaceCache, writeCache))
 

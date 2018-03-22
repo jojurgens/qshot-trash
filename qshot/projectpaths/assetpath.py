@@ -113,7 +113,8 @@ class _AssetPathBase(Path):
 		kwargs['stepdir'] = ''
 		step = kwargs.get('step')
 		if step:
-			if step in ('fur','hair','cloth','sim','shading'):
+			# This ought to be a config somewhere
+			if step in ('hair', 'sim','shading'):
 				kwargs['stepdir'] = '/look'
 			elif step=='proxy':
 				kwargs['stepdir'] = '/model'
@@ -293,19 +294,22 @@ class AssetPath(_AssetPathBase):
 		return AssetModel(**self._get_data('setdress'))
 	@property
 	def fur(self):
-		return AssetLook(**self._get_data('fur'))
+		return AssetStepDir(**self._get_data('fur'))
 	@property
 	def hair(self):
 		return AssetLook(**self._get_data('hair'))
 	@property
 	def cloth(self):
-		return AssetLook(**self._get_data('cloth'))
+		return AssetStepDir(**self._get_data('cloth'))
 	@property
 	def shading(self):
 		return AssetLook(**self._get_data('shading'))
 	@property
 	def look(self):
 		return AssetLook(**self._get_data('look'))
+	@property
+	def make_ugly(self):
+		return AssetLook(**self._get_data('make_ugly'))
 	@property
 	def sim(self):
 		raise NotImplementedError
@@ -525,6 +529,7 @@ class AssetLook(AssetStepDir):
 
 	def default_files(self):
 		#return self.master, + self.published()
+		# Totally outdated folder structure!
 		files = [
 			AssetFile(u'{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
 			MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
@@ -684,6 +689,14 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 		'rig.dirs':      assdir.rig.default_dirs(),
 		'rig.files':     assdir.rig.default_files()
 	}
+
+	# projectsteps
+	if project['code'] == 'sabeltann':
+		paths.update({
+		    'fur.dirs':     assdir.fur.default_dirs(),
+		    'fur.files':    assdir.fur.default_files(),
+		    'cloth.dirs':   assdir.cloth.default_dirs(),
+		    'cloth.files':  assdir.cloth.default_files(),})
 
 	if flatten:
 		flat = []

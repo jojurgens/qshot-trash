@@ -182,8 +182,8 @@ class CommandManager(QtCore.QObject):
 			HOOKS.create_file:        self._create_file,
 			HOOKS.save_as:            self._save_as,
 			HOOKS.save_snapshot:      self._save_snapshot,
-			'register_default_file':         self._register_file,
-			HOOKS.register_existing_file:        self._register_file,
+			HOOKS.register_default_file:  self._register_file,
+			HOOKS.register_existing_file: self._register_file,
 		    HOOKS.import_file:        self._import_file,
 		    HOOKS.reference_file:     self._reference_file,
 		    HOOKS.reference_default:  self._reference_default,
@@ -270,7 +270,7 @@ class CommandManager(QtCore.QObject):
 		created_scene = self._execute_command(HOOKS.create_file,
 		                                      filepath, context)
 		if created_scene:
-			self.register_file(filepath, context, 'register_default_file')
+			self.register_file(filepath, context, HOOKS.register_default_file)
 
 
 	def on_shit_created(self, filepath, context):
@@ -280,10 +280,10 @@ class CommandManager(QtCore.QObject):
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
 		                              'context':context})
-		self.register_file(filepath, context, 'register_default_file')
+		self.register_file(filepath, context, HOOKS.register_default_file)
 
 
-	def register_file(self, filepath, context, operation='register_default_file',
+	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
 	                  show_thumbnail_dialog=True, message=''):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
@@ -474,7 +474,7 @@ class _SnapShot_Register_base(Command):
 		self.filepath = filepath
 		self.context = context
 
-		if operation == 'register_default_file':
+		if operation == HOOKS.register_default_file:
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
 		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:

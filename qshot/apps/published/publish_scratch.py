@@ -177,7 +177,7 @@ def register_new_workfile(filepath, context, operation, message='',
                           screengrab_path='', creating_snapshot=True):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
-	if operation==HOOKS.register_existing_file:
+	if operation==HOOKS.register_default_file:
 		message = message or 'Default file created by Qshot Loader'
 	elif operation==HOOKS.register_existing_file:
 		message = message or 'Registered existing file'

@@ -34,6 +34,8 @@ mange ganger fra qload daglig, hadde vært fint om kan kunne høyreklikka
 og unreference i stedet for å finne tak i refference editorn hver gang man
 skal fjerne en refference.
 """
+# bugs 2018:
+# Snapshot fails and window hangs when registering currently open file
 
 from __init__ import __version__
 import os,sys,time

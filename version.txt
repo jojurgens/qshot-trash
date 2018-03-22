@@ -1,7 +1,13 @@
-3.0-PySide2-beta8
-3.0-PySide2-beta8
+3.0-PySide2-beta9
+3.0-PySide2-beta9
 doc:3.0-beta17x
 released:2016-11-07
+
+3.0-PySide2-beta9
+Fix playblasting to correct project folder
+QLoad constants
+Fixed Qload actions enable state
+
 
 3.0-PySide2-beta4
 NEW QLOAD/SNAPSHOT
