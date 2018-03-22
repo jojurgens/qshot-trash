@@ -17,6 +17,7 @@ import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
 
@@ -142,6 +143,11 @@ class FormWidget(QtGui.QFrame):
 		self.gui = candidate_form_ui.Ui_Frame()
 		self.gui.setupUi(self)
 		self.gui.messageBox.hide()
+		for w in self.gui.__dict__.values():
+			if isinstance(w, AutoResizingTextEdit):
+				w.setMaximumHeight(100)
+		self.gui.w_comment.setMaximumHeight(200)
+		self.gui.w_main_text.setMaximumHeight(200)
 
 
 		# All widgets in the ui file that we inted to populate with data are

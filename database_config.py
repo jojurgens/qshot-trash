@@ -24,7 +24,7 @@ else:
 
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-	TEST_DB = True
+	TEST_DB = False
 
 	if TEST_DB:
 		# Make absolutely sure that we're actually supposed to run with test db,

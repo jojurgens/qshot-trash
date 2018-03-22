@@ -22,7 +22,7 @@ except ImportError:
     sys.exit(1)
 
 if os.getenv('USERNAME')=='jo':
-    CSV = r"C:\Users\jo\Downloads\job-application-2018-02-23.csv"
+    CSV = r"C:\Users\jo\Downloads\job-application-2018-03-19.csv"
 else:
     CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
 CSV = CSV.replace('"','')
@@ -204,7 +204,7 @@ def main(dry_run=False):
 
 
 if __name__=='__main__':
-    main()
+    main(dry_run=False)
 
 
 
