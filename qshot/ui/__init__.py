@@ -9,6 +9,8 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot import Path
+PYRCC4 = "C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe"
+PYRCC4 = "C:\Python26_x64\Lib\site-packages\PyQt4\pyrcc4.exe"
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -26,12 +28,10 @@ if __name__=='__main__':
 	import subprocess
 	print 'Build qrc...'
 	pr1 = subprocess.Popen(
-	    (r'"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe" '
-	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
+	    (PYRCC4 + r' -o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
 	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.qrc"'))
 	pr2 = subprocess.Popen(
-	    (r'"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe" '
-	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui_qrc.py" '
+	    (PYRCC4 + r' -o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui_qrc.py" '
 	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui.qrc"'))
 	# wait for the processes to finish before replacing text in them
 	pr1.communicate()

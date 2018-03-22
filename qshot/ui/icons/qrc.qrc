@@ -58,6 +58,8 @@
     <file alias="design">step/design.png</file>
     <file alias="model">step/model.png</file>
     <file alias="sculpt">step/sculpt.png</file>
+    <file alias="mockup">step/proxy.png</file>
+    <file alias="setdress">step/shotgun_home.png</file>
     <file alias="proxy">step/proxy.png</file>
     <file alias="texture">step/texture.png</file>
     <file alias="shading">step/shading.png</file>

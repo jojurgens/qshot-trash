@@ -28,7 +28,7 @@ class ToolBar(ToolBar):
 		lay.addWidget(QtGui.QLabel('  Step: '))
 		self.stepCombo = QtGui.QComboBox(self)
 		lay.addWidget(self.stepCombo)
-		for step in ['','model','look','shapes','rig','setdress']: # projectsteps
+		for step in ['','model','look','shapes','rig','fur','setdress']: # projectsteps
 			self.stepCombo.addItem(step)
 		self.stepCombo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 

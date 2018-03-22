@@ -174,7 +174,7 @@ STEP_STATUS_CONFIG = _(
             # The following is used to set the weight on each step, so that
             # they're sorted chronologically:
             steps = _(
-                Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
+                Asset    = ('design', 'sculpt', 'mockup', 'model', 'proxy', 'shapes',
                             'rig', 'facerig', 'customrig', 'skin',
                             'uv', 'texture', 'shading', 'look',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
@@ -214,6 +214,10 @@ STEP_STATUS_CONFIG = _(
         All = _(
             steps = _(
                 Asset = ('design','model','rig'))
+        ),
+        pode = _(
+            steps = _(
+                Asset = ('model','rig'))
         ),
 
         solan = _(
@@ -376,6 +380,9 @@ STEP_STATUS_CONFIG = _(
     ) # end tasks
 )
 
+STEP_STATUS_CONFIG.tasks.qshot_test_project = STEP_STATUS_CONFIG.tasks.all
+
+
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
             'qvisten_assets','qvisten_characters']
@@ -492,6 +499,7 @@ def get_step_icon(step):
 	    'design':   qicons2.qshot.design,
 	    'model':    qicons2.qshot.model,
 	    'sculpt':   qicons2.qshot.sculpt,
+	    'mockup':   qicons2.qshot.sculpt,
 	    'proxy':    qicons2.qshot.proxy,
 	    'texture':  qicons2.qshot.texture,
 	    'shading':  qicons2.qshot.shading,
@@ -504,6 +512,7 @@ def get_step_icon(step):
 	    'sim':      qicons2.qshot.fur,
 	    'focus':    qicons2.qshot.focus,
 	    'cloth':    qicons2.qshot.cloth,
+	    'setdress': qicons2.shotgun.Home,
 
 	    # solan2
 	    'func_rig':      qicons2.qshot.rig,

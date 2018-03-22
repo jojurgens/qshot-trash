@@ -5,6 +5,7 @@ import qshot
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
+from qshot._config.step import get_steps3
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
@@ -307,12 +308,6 @@ class AssetPath(_AssetPathBase):
 	@property
 	def look(self):
 		return AssetLook(**self._get_data('look'))
-	@property
-	def make_ugly(self):
-		return AssetLook(**self._get_data('make_ugly'))
-	@property
-	def sim(self):
-		raise NotImplementedError
 	@property
 	def rig(self):
 		return AssetRig(**self._get_data('rig'))

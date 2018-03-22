@@ -4,9 +4,14 @@ doc:3.0-beta17x
 released:2016-11-07
 
 3.0-PySide2-beta9
-Fix playblasting to correct project folder
-QLoad constants
-Fixed Qload actions enable state
+
+* Fix playblasting to correct project folder
+* QLoad 2.2.2:
+  - Constants
+  - Fixed actions enable state
+  - Added fur, cloth, mockup to Sabeltann
+  - Only show actual task steps for each project
+
 
 
 3.0-PySide2-beta4
