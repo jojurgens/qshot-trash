@@ -670,33 +670,46 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	# Very hacky.
 	#``flatten`` arg will be removed; page.load() is using it
 	import qshot.api.publish
-	steps = steps or ['design','model','look','rig']
-	assdir = assetdir(project, asset)
+	if not steps:
+		steps = map(str, get_steps3('Asset', project['code']))
+
+	asspath = assetdir(project, asset)
 	paths = {
-		'root':          [assdir],
-		'public':        [assdir.public],
-		'design.dirs':   assdir.design.default_dirs(),
-		'model.dirs':    assdir.model.default_dirs(),
-		'model.files':   assdir.model.default_files(),
-		'look.dirs':     assdir.look.default_dirs(),
-		'look.files':    assdir.look.default_files(),
-		'shapes.dirs':   assdir.shapes.default_dirs(),
-		'shapes.files':  assdir.shapes.default_files(),
-		'texture.dirs':  assdir.texture.default_dirs(),
-		'texture.files': assdir.texture.default_files(),
-		'setdress.dirs':  assdir.setdress.default_dirs(),
-		'setdress.files': assdir.setdress.default_files(),
-		'rig.dirs':      assdir.rig.default_dirs(),
-		'rig.files':     assdir.rig.default_files()
-	}
+		'root':          [asspath],
+		'public':        [asspath.public]}
+	for step in steps:
+		if step not in ('design','sculpt'):
+			func = getattr(asspath, step, None)
+			if func:
+				paths[step+'.dirs'] = func.default_dirs()
+				paths[step+'.files'] = func.default_files()
+			else:
+				assdir = AssetStepDir(**asspath._get_data(step))
+				paths[step+'.dirs'] = assdir.default_dirs()
+				paths[step+'.files'] = assdir.default_files()
+
+##		'design.dirs':   asspath.design.default_dirs(),
+##		'model.dirs':    asspath.model.default_dirs(),
+##		'model.files':   asspath.model.default_files(),
+##		'look.dirs':     asspath.look.default_dirs(),
+##		'look.files':    asspath.look.default_files(),
+##		'shapes.dirs':   asspath.shapes.default_dirs(),
+##		'shapes.files':  asspath.shapes.default_files(),
+##		'texture.dirs':  asspath.texture.default_dirs(),
+##		'texture.files': asspath.texture.default_files(),
+##		'setdress.dirs':  asspath.setdress.default_dirs(),
+##		'setdress.files': asspath.setdress.default_files(),
+##		'rig.dirs':      asspath.rig.default_dirs(),
+##		'rig.files':     asspath.rig.default_files()
+##	}
 
 	# projectsteps
-	if project['code'] == 'sabeltann':
-		paths.update({
-		    'fur.dirs':     assdir.fur.default_dirs(),
-		    'fur.files':    assdir.fur.default_files(),
-		    'cloth.dirs':   assdir.cloth.default_dirs(),
-		    'cloth.files':  assdir.cloth.default_files(),})
+##	if project['code'] == 'sabeltann':
+##		paths.update({
+##		    'fur.dirs':     asspath.fur.default_dirs(),
+##		    'fur.files':    asspath.fur.default_files(),
+##		    'cloth.dirs':   asspath.cloth.default_dirs(),
+##		    'cloth.files':  asspath.cloth.default_files(),})
 
 	if flatten:
 		flat = []
