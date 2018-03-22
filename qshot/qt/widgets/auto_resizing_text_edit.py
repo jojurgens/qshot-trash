@@ -20,6 +20,7 @@ import qshot.loggers as _loggers
 class AutoResizingTextEdit(QTextEdit):
 	looseFocus = Signal()
 	log = _loggers.register_logger(_loggers.get_logname(__file__)+'.AutoResizingTextEdit')
+	_maximumHeight = None
 
 	def __init__(self, parent = None):
 		super(AutoResizingTextEdit, self).__init__(parent)
@@ -35,15 +36,28 @@ class AutoResizingTextEdit(QTextEdit):
 
 		self.textChanged.connect(lambda: self.updateGeometry())
 
+	def setText(self, text):
+		#print('> AutoResizingTextEdit.setText(<% chars>)' % len(text))
+		super(AutoResizingTextEdit, self).setText(text)
+		self.updateGeometry()
+
 	def setMinimumLines(self, num_lines):
 		""" Sets minimum widget height to a value corresponding to specified number of lines
 		    in the default font. """
 		w, h = self.minimumSize().width(), self.lineCountToWidgetHeight(num_lines)
-		##print('setMinimumSize: %i/%i' % (w,h))
+		#print('> AutoResizingTextEdit.setMinimumLines(%i)' % num_lines)
 		self.setMinimumSize(w, h)
 
 	def hasHeightForWidth(self):
+		#print('> AutoResizingTextEdit.hasHeightForWidth() # True')
 		return True
+
+	def maximumHeight(self):
+		if self._maximumHeight:
+			return self._maximumHeight
+
+	def setMaximumHeight(self, height):
+		self._maximumHeight = height
 
 	def heightForWidth(self, width):
 		margins = self.contentsMargins()
@@ -51,32 +65,39 @@ class AutoResizingTextEdit(QTextEdit):
 		if width >= margins.left() + margins.right():
 			document_width = width - margins.left() - margins.right()
 		else:
-			# If specified width can't even fit the margin, there's no space left for the document
+			# If specified width can't even fit the margin, there's no space left
+			# for the document
 			document_width = 0
 
-		# Cloning the whole document only to check its size at different width seems wasteful
-		# but apparently it's the only and preferred way to do this in Qt >= 4. QTextDocument does not
-		# provide any means to get height for specified width (as some QWidget subclasses do).
-		# Neither does QTextEdit. In Qt3 Q3TextEdit had working implementation of heightForWidth()
-		# but it was allegedly just a hack and was removed.
+		# Cloning the whole document only to check its size at different width
+		# seems wasteful but apparently it's the only and preferred way to do this
+		# in Qt >= 4. QTextDocument does not provide any means to get height for
+		# specified width (as some QWidget subclasses do). Neither does QTextEdit.
+		# In Qt3 Q3TextEdit had working implementation of heightForWidth() but it
+		# was allegedly just a hack and was removed.
 		#
-		# The performance probably won't be a problem here because the application is meant to
-		# work with a lot of small notes rather than few big ones. And there's usually only one
-		# editor that needs to be dynamically resized - the one having focus.
+		# The performance probably won't be a problem here because the application
+		# is meant to work with a lot of small notes rather than few big ones. And
+		# there's usually only one editor that needs to be dynamically resized -
+		# the one having focus.
 		document = self.document().clone()
 		document.setTextWidth(document_width)
-##		print('heightForWidth: doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
-##		      % (document_width, margins.top(), document.size().height(), margins.bottom(),
-##		         margins.top() + document.size().height() + margins.bottom()))
-
-		return margins.top() + document.size().height() + margins.bottom()
+		##print('heightForWidth: doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
+		##      % (document_width, margins.top(), document.size().height(), margins.bottom(),
+		##         margins.top() + document.size().height() + margins.bottom()))
+		result = margins.top() + document.size().height() + margins.bottom()
+		if self.maximumHeight() and result > self.maximumHeight() :
+			result = self.maximumHeight()
+		#print('> AutoResizingTextEdit.heightForWidth(%s) # %s' % (width, result))
+		return result
 
 	def sizeHint(self):
 		original_hint = super(AutoResizingTextEdit, self).sizeHint()
 		new_hint = (original_hint.width(), self.heightForWidth(original_hint.width()))
-##		print('sizeHint (%s): original: %i/%i - new: %i/%i'\
-##		               % (self.objectName(), original_hint.width(), original_hint.height(),
-##		                  new_hint[0], new_hint[1])), self.minimumHeight()
+		##print('sizeHint (%s): original: %i/%i - new: %i/%i'\
+		##               % (self.objectName(), original_hint.width(), original_hint.height(),
+		##                  new_hint[0], new_hint[1])), self.minimumHeight()
+		#print('> AutoResizingTextEdit.sizeHint() # %s' % str(new_hint))
 		return QSize(*new_hint)
 
 	def lineCountToWidgetHeight(self, num_lines):
@@ -92,13 +113,15 @@ class AutoResizingTextEdit(QTextEdit):
 		font_metrics    = QFontMetrics(self.document().defaultFont())
 
 		# font_metrics.lineSpacing() is ignored because it seems to be already included in font_metrics.height()
-		return (
+		result = (
 			widget_margins.top()                      +
 			document_margin                           +
 			max(num_lines, 1) * font_metrics.height() +
 			self.document().documentMargin()          +
 			widget_margins.bottom()
 		)
+		#print('> AutoResizingTextEdit.lineCountToWidgetHeight(%s) # %s' % (num_lines, result))
+		return result
 
 		#return QSize(original_hint.width(), minimum_height_hint)
 
@@ -115,7 +138,7 @@ class AutoResizingTextEdit(QTextEdit):
 
 
 class AutoSizeTextEdit2(AutoResizingTextEdit):
-	"""Extended version with placeHolderText and hacky default height"""
+	"""Extended version with placeHolderText."""
 	looseFocus = Signal()
 	heightChanged = Signal(int)
 
