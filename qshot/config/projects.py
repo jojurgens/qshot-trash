@@ -21,7 +21,7 @@ has_takes = ['solan', 'solan2', 'solan3', 'knerten4',
 
 def show_movie_panel(pagetype, projectname):
 	if pagetype == 'Movie':
-		return False
+		return True
 	if pagetype != 'Shot':
 		return False
 	##if 'show_movie_panel' not in _CHECK_DB_STUFF:

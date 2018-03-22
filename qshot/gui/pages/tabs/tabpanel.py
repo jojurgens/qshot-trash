@@ -2,7 +2,6 @@
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.gui.pages.entity_page import EntityPage
 import qshot.qt.widgets.stateful2 as stateful
 from qshot.lib.debug import typecheck
 
@@ -48,6 +47,7 @@ class PagePanel(stateful.StatefulSplitter):
 	             trf_tabConfig=None,
 	             trf_gridConfig=None,
 	             lazy = False):
+		from qshot.gui.pages.entity_page import EntityPage
 		typecheck(parent, QtGui.QWidget, True)
 		typecheck(app, qshot.core.Application, True)
 		typecheck(trf_parentPage, EntityPage, True)

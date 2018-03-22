@@ -569,6 +569,10 @@ class _Constants:
 
 	precommit = True
 	precommit_true = True
+	
+	mediaviewer_enableStuff = False
+	mediaviewer_separate_window = 'separate_window'
+	mediaviewer_reuse_window = 'reuse_window'
 
 C = constants = _Constants()
 NOCOMMIT = False

@@ -212,6 +212,25 @@ class LoadManager(object):
 		if self.page.sidePanel:
 			self.page.sidePanel.load(rows)
 
+	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
+		if isinstance(sourcedata, (list,tuple)):
+			sourcedata = sourcedata[0]
+		self.page.rightPane.setContext(sourcedata)
+##		rightPane = self.page.rightPane
+##		visiblePanels = rightPane.visiblePanels()
+##		if sourcedata:
+##			ctx = rightPane.noteApp18.set_context(sourcedata,
+##			                                      refresh_gui=True)
+##			notes = ctx.notes
+##			if 'Activity' in visiblePanels:
+##				rightPane.activityPanel.load(sourcedata, notes)
+##
+##			rightPane.setTitle(sourcedata)
+##		else:
+##			rightPane.noteApp18.clear_context()
+##			rightPane.activityPanel.clear()
+##			rightPane.setTitle(None)
+
 	# notebranch
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible (not working w subtabs)
@@ -1320,12 +1339,13 @@ class EntityPage(__PageDeprecated):
 						                    {'page': self,
 						                     'time_called': time.time(),
 						                     'secretArgument':2309309})
-		if hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+
+		elif hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
 			self.widget.signal_command.emit('paste_link',
 						                    {'secretArgument':2309309})
 
-		if not hasattr(self, 'sidebar'):
 			return
+		#elif (hasattr(self, 'rightPane') and hotkey in ('Ctrl+S','Ctrl+R',
 		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			if hotkey=='Ctrl+N':

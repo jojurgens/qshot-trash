@@ -2,6 +2,7 @@ __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, os, time
 import warnings
+from warnings import warn
 ttm = time.time
 
 import qshot.loggers as _loggers
@@ -18,9 +19,38 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
+import qshot.gui.pages.tabs.right_pane as right_pane
 import qshot.gui.menus
 import entity_grid
 import page_layout
+
+
+
+class Panels(object):
+	"""
+	Temporary solution for handling right side tabs.
+	This system is completely different in Qshot 3."""
+	def __init__(self, page):
+		self.page = page
+		self.config_page = page.config_page
+		self.notes = None
+		self.media = None
+		self.activity = None
+		self.rightPane = None
+
+		config = page.config_page
+		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
+		self.hasNotes = config.get('has_notes')
+		self.hasDetails = config['has_details']
+
+		self.hasMedia = (page.page_type=='Shot'
+		                 and page.projectname in ("elias","hakkebakke","knerten4",
+		                                          "knutsen","kutoppen","odd","solan3",
+		                                          "olsenbanden_2016","pode","solan2")) # dbconfig
+
+		self.hasRightPane = (not config['is_subtab']\
+		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
+		                              config.get('page_type')=='Candidate', self.hasActivity]))
 
 
 class LazyWidget(QtGui.QWidget):
@@ -510,6 +540,7 @@ class EntityPage_Gui(object):
 
 	def __PANELS(self): pass
 
+	# moved in 2.7 - not sure about 3.0
 	def _ensureNotepanelVisible(self):
 		if (self.sidebar_right_tabwidget\
 		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\

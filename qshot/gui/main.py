@@ -78,7 +78,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
-		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
+		self._imageViewers = {'gallery':None,
+		                      'gallery_windows': None,
+		                      'note': None,
+		                      'explorer': None}
 		self.pasteBuffer = {}
 
 		self.project = None

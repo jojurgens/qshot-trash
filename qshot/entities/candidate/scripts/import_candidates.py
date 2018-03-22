@@ -204,7 +204,7 @@ def main(dry_run=False):
 
 
 if __name__=='__main__':
-    main()
+    main(dry_run=False)
 
 
 

@@ -27,6 +27,10 @@ class Ui_Form(object):
 		self.videoFrame.setObjectName(_fromUtf8("videoFrame"))
 		self.verticalLayout.addWidget(self.videoFrame)
 
+		self.filmStripWidget = FilmStripWidget(Form)
+		self.filmStripWidget.setObjectName(_fromUtf8("FilmStripWidget"))
+		self.verticalLayout.addWidget(self.filmStripWidget)
+
 		self.controlsBar = QtGui.QWidget(Form)
 		self.controlsBar.setMaximumSize(QtCore.QSize(16777215, 30))
 		self.controlsBar.setObjectName(_fromUtf8("controlsBar"))
@@ -40,7 +44,7 @@ class Ui_Form(object):
 		self.playButton.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\qt\mediaviewer\vlc\sg\play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.playButton.setIcon(icon)
 		self.playButton.setIconSize(QtCore.QSize(25, 25))
 		self.playButton.setFlat(True)
@@ -90,7 +94,7 @@ class Ui_Form(object):
 		self.audioButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\qt\mediaviewer\vlc\sg\chrome_2017-10-20_20-57-35.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/chrome_2017-10-20_20-57-35.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.audioButton.setIcon(icon1)
 		self.audioButton.setIconSize(QtCore.QSize(25, 25))
 		self.audioButton.setFlat(True)
@@ -142,7 +146,7 @@ class Ui_Form(object):
 		self.fullScreenButton.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\qt\mediaviewer\vlc\sg\fullscreenOff.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/fullscreenOff.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.fullScreenButton.setIcon(icon2)
 		self.fullScreenButton.setIconSize(QtCore.QSize(25, 25))
 		self.fullScreenButton.setFlat(True)
@@ -155,7 +159,7 @@ class Ui_Form(object):
 		self.tolsButton.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(r"C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\qt\mediaviewer\vlc\sg\tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.tolsButton.setIcon(icon3)
 		self.tolsButton.setIconSize(QtCore.QSize(25, 25))
 		self.tolsButton.setFlat(True)
@@ -169,6 +173,7 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 
+from qshot.qt.mediaviewer.vlc.gui import FilmStripWidget
 
 if __name__ == "__main__":
 	import sys

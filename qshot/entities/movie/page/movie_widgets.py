@@ -8,7 +8,6 @@ from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.config_tasks as config_tasks
 from qshot.qt.mediaviewer.vlc import gui
 import qshot.projectpaths.projectpaths as prp
-import qshot.entities.note.note_sidepanel__refactor as note
 
 
 class MoviePanel(QtGui.QWidget):
@@ -86,7 +85,8 @@ class MoviePanel(QtGui.QWidget):
 		if entity and isinstance(entity, (list,tuple)):
 			entity = entity[0]
 
-		self.webView.load(entity, notes)
+		if entity['entity_type']!='Movie':
+			self.webView.load(entity, notes)
 		if entity:
 			movie = self.getMovie(entity)
 			self.vlcWidget.openFile(movie)
@@ -121,7 +121,7 @@ class MoviePanel(QtGui.QWidget):
 		return qsettings.value('widgets///'+self.objectName(), {})
 
 
-class WebViewPanel(QtGui.QWidget):
+class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
 	def __init__(self, parent, noteApp18):
 		super(WebViewPanel, self).__init__(parent)
 		self.noteApp18 = qshot.connect_app2018(self, noteApp18)

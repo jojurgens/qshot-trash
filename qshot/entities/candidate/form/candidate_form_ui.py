@@ -52,10 +52,11 @@ class Ui_Frame(object):
 
 		self.undoButton = QtGui.QPushButton(self.messageBox)
 		self.undoButton.setMaximumSize(QtCore.QSize(44, 25))
+		self.undoButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.undoButton.setStyleSheet(_fromUtf8("color:black"))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/deploy/qshot_2_7/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.undoButton.setIcon(icon)
 		self.undoButton.setIconSize(QtCore.QSize(12, 12))
 		self.undoButton.setFlat(True)
@@ -64,6 +65,7 @@ class Ui_Frame(object):
 
 		self.hideMessageButton = QtGui.QPushButton(self.messageBox)
 		self.hideMessageButton.setMaximumSize(QtCore.QSize(19, 25))
+		self.hideMessageButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.hideMessageButton.setStyleSheet(_fromUtf8("color:black"))
 		self.hideMessageButton.setFlat(True)
 		self.hideMessageButton.setObjectName(_fromUtf8("hideMessageButton"))
@@ -76,7 +78,7 @@ class Ui_Frame(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 371, 1146))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 371, 1225))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -321,7 +323,7 @@ class Ui_Frame(object):
 		self.b_url_cv.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/applications/chrome.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/deploy/qshot_2_7/icons/applications/chrome.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_url_cv.setIcon(icon1)
 		self.b_url_cv.setFlat(True)
 		self.b_url_cv.setObjectName(_fromUtf8("b_url_cv"))
@@ -374,6 +376,40 @@ class Ui_Frame(object):
 		self.horizontalLayout_25.addWidget(self.b_url_showreel)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_25)
 
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.positionLabel_6 = QtGui.QLabel(self.groupBox)
+		self.positionLabel_6.setMinimumSize(QtCore.QSize(68, 0))
+		self.positionLabel_6.setMaximumSize(QtCore.QSize(68, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.positionLabel_6.setFont(font)
+		self.positionLabel_6.setObjectName(_fromUtf8("positionLabel_6"))
+		self.verticalLayout.addWidget(self.positionLabel_6)
+
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem1)
+		self.horizontalLayout_6.addLayout(self.verticalLayout)
+
+		self.w_comment = AutoResizingTextEdit(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		font.setBold(False)
+		font.setWeight(50)
+		self.w_comment.setFont(font)
+		self.w_comment.setTabChangesFocus(True)
+		self.w_comment.setObjectName(_fromUtf8("w_comment"))
+		self.horizontalLayout_6.addWidget(self.w_comment)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_6)
+
 		self.horizontalLayout_18 = QtGui.QHBoxLayout()
 		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
 
@@ -394,8 +430,8 @@ class Ui_Frame(object):
 		self.positionLabel_8.setObjectName(_fromUtf8("positionLabel_8"))
 		self.verticalLayout_11.addWidget(self.positionLabel_8)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_11.addItem(spacerItem1)
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_11.addItem(spacerItem2)
 		self.horizontalLayout_18.addLayout(self.verticalLayout_11)
 
 		self.w_tagstr = TagEditor3(self.groupBox)
@@ -488,6 +524,7 @@ class Ui_Frame(object):
 		font.setBold(False)
 		font.setWeight(50)
 		self.w_work_permit_nor.setFont(font)
+		self.w_work_permit_nor.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_work_permit_nor.setObjectName(_fromUtf8("w_work_permit_nor"))
 		self.horizontalLayout_11.addWidget(self.w_work_permit_nor)
 
@@ -498,11 +535,12 @@ class Ui_Frame(object):
 		font.setBold(False)
 		font.setWeight(50)
 		self.work_permit_eu.setFont(font)
+		self.work_permit_eu.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.work_permit_eu.setObjectName(_fromUtf8("work_permit_eu"))
 		self.horizontalLayout_11.addWidget(self.work_permit_eu)
 
-		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_11.addItem(spacerItem2)
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_11.addItem(spacerItem3)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_11)
 
 		self.horizontalLayout_14 = QtGui.QHBoxLayout()
@@ -527,6 +565,7 @@ class Ui_Frame(object):
 
 		self.interview_dateEdit = QtGui.QDateEdit(self.groupBox_4)
 		self.interview_dateEdit.setMaximumSize(QtCore.QSize(18, 16777215))
+		self.interview_dateEdit.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.interview_dateEdit.setDateTime(QtCore.QDateTime(QtCore.QDate(2018, 1, 1), QtCore.QTime(0, 0, 0)))
 		self.interview_dateEdit.setCalendarPopup(True)
 		self.interview_dateEdit.setObjectName(_fromUtf8("interview_dateEdit"))
@@ -683,7 +722,7 @@ class Ui_Frame(object):
 		self.b_open_root.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/deploy/qshot_2_7/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon2)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
@@ -696,7 +735,7 @@ class Ui_Frame(object):
 		self.b_select_root.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/deploy/qshot_2_7/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon3)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
@@ -866,16 +905,16 @@ class Ui_Frame(object):
 		self.verticalLayout_4.addWidget(self.w_job_ad)
 		self.verticalLayout_6.addWidget(self.groupBox_4)
 
-		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_6.addItem(spacerItem3)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_6.addItem(spacerItem4)
 		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_12.addWidget(self.scrollArea)
 
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem4)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem5)
 
 		self.w_id = QtGui.QLineEdit(Frame)
 		self.w_id.setEnabled(False)
@@ -908,6 +947,7 @@ class Ui_Frame(object):
 		self.onlineLabel_5.setText(_translate("Frame", "Reel/passw", None))
 		self.w_url_showreel.setWhatsThis(_translate("Frame", "single_entity_save", None))
 		self.w_showreel_password.setWhatsThis(_translate("Frame", "single_entity_save", None))
+		self.positionLabel_6.setText(_translate("Frame", "Comment", None))
 		self.positionLabel_8.setText(_translate("Frame", "Tags", None))
 		self.groupBox_2.setTitle(_translate("Frame", "Application", None))
 		self.positionLabel_2.setText(_translate("Frame", "Application Text", None))
@@ -941,10 +981,10 @@ class Ui_Frame(object):
 		self.positionLabel_5.setText(_translate("Frame", "How did you find us", None))
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
-from qshot.sm.gui.shotform_widgets import ComboBox, LineEdit
-from qshot.qt.widgets.datewidgets import DateLineEdit
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+from qshot.qt.widgets.datewidgets import DateLineEdit
+from qshot.sm.gui.shotform_widgets import ComboBox, LineEdit
 
 if __name__ == "__main__":
 	import sys

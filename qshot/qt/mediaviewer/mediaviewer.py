@@ -66,6 +66,7 @@ class MediaViewer(QtGui.QWidget):
 	# same MediaViewer for the Gallery - maybe we want to do that here as well?
 	# Otherwise, we'll risk ending up with lot of VLC instances all over the
 	# place
+	# TODO: Destroy the VLC player when it's not needed.
 	closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
 	_log = register_logger(_LOGNAME+'.MediaViewer')
@@ -88,6 +89,7 @@ class MediaViewer(QtGui.QWidget):
 		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
 		self._firstShow = False
+		self._attachedToMainWindow = False
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MediaViewer, self).__init__(parent)
@@ -133,7 +135,7 @@ class MediaViewer(QtGui.QWidget):
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		tb = ToolBar(self, self._imageViewer, self._parentWindow)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app)
 		tb.toggleFullscreen.connect(self.toggleFullscreen)
 		return tb
 
@@ -141,6 +143,7 @@ class MediaViewer(QtGui.QWidget):
 		self._log.debug('')
 		self._parentWindow.centralWidget().layout().addWidget(self)
 		self._showInMainWindow()
+		self._attachedToMainWindow = True
 
 	def _restoreMainWindow(self):
 		self._log.debug('')
@@ -311,19 +314,17 @@ class ToolBar(QtGui.QToolBar):
 	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
-	def __init__(self, parent, viewer, parentWindow=None):
+	def __init__(self, parent, viewer, parentWindow=None, app=None):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow
+		self.app = qshot.connect_app2018(self, app)
 		self._viewer = viewer
 		self._actions = {}
 		self.build()
 
 	def build(self):
 		self.setMaximumHeight(30)
-		if self._parentWindow:
-			self._returnToParentButton()
-			self.addSeparator()
 		self._addNavButtons()
 		self.addSeparator()
 		self._addZoomButtons()
@@ -357,13 +358,15 @@ class ToolBar(QtGui.QToolBar):
 		                                        jsdhsjhdjsdjh,
 		                                        None, 'Shortcut: Enter')
 
-	def _returnToParentButton(self):
-		"""This only makes sense when viewer is shown full size inside a parent gui"""
-		butt = QtGui.QPushButton('Return to Qshot (esc) ')
-		butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
-		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
-		butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])
-		self.addWidget(butt)
+
+	# 3.0 version
+	#def _returnToParentButton(self):
+	#	"""This only makes sense when viewer is shown full size inside a parent gui"""
+	#	butt = QtGui.QPushButton('Return to Qshot (esc) ')
+	#	butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
+	#	butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
+	#	butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+	#	self.addWidget(butt)
 
 	def wheelEvent(self, wheelEvent):
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
@@ -384,7 +387,8 @@ if __name__ == '__main__':
 	from qshot.qt.launch import launch
 	from _qshot_core import Application
 	import qshot.gui.main_config as main_config
-	app = Application(application_id=['qshot','MeidaPlayerDemo'])
+	Application._app_id_2018 = 'MeidaPlayerDemo'
+	app = Application()
 	conf = main_config.Config(None, APP=app)
 	app.global_config = conf
 

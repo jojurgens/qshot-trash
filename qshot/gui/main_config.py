@@ -482,7 +482,7 @@ def _fix_string_bools(x):
 
 class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
-	settingChanged = QtCore.Signal()
+	settingChanged = QtCore.Signal(dict)
 
 	def __init__(self, parent, config_global, config_page):
 		super(SettingsMenu, self).__init__(parent)
@@ -500,7 +500,7 @@ class SettingsMenu(QtGui.QMenu):
 		self.settings()[what] = value
 		if not blockSignals:
 			self.update()
-		self.settingChanged.emit()
+		self.settingChanged.emit({what: value})
 
 	def showEvent(self, event):
 		##import pprint

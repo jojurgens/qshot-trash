@@ -1,7 +1,7 @@
 import os, sys, socket
 
-__version__ = '3.0-beta31e'
-__detailed_version__ = '3.0-beta31e'
+__version__ = '3.0-beta32'
+__detailed_version__ = '3.0-beta32'
 __doc_version__ = '3.0-beta17x'
 __release_date__ = '2063-04-05'
 __previous_version__ = '3.0'

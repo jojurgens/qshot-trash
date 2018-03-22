@@ -270,7 +270,7 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	path_cv           = sq.Column(sq.Unicode(256),   default=u'')
 	path_showreel     = sq.Column(sq.Unicode(256),   default=u'')
 	project_id        = sq.Column(sq.Integer,        default=1188)
-	sent_mail         = sq.Column(sq.Boolean,        default=False)
+##	sent_mail         = sq.Column(sq.Boolean,        default=False)
 	assign_to         = sq.Column(sq.String(256),    default='')
 
 	work_permit_nor   = sq.Column(sq.Boolean, default=False)
