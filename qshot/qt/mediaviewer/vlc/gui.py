@@ -293,28 +293,37 @@ class SettingsMenu(main_config.SettingsMenu):
 
 import qshot.thumbnail.widgets as thumbnail_widgets
 _STRIP_DEBUG = False
+_PAINT_DEBUG = False
 class FilmStripButton(thumbnail_widgets.FilmStripButton):
 	shown = False
 	debug = False
 
 	def setFilmStripSize(self):
+##		print QtGui.QApplication.mouseButtons() == Qt.LeftButton
+##		print QtGui.QApplication.mouseButtons() == Qt.RightButton
+##		print QtGui.QApplication.mouseButtons() == Qt.MiddleButton
+##		if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+##			return
 		parentWidth, parentHeight = self.parent().width(), self.parent().height()
 		aspect = round(parentWidth/parentHeight,1)
 		h2 = parentWidth // 1.777777
 		w2 = int(parentHeight * 1.777777)
 		self.scale_factor = aspect
 		result = []
-		if _STRIP_DEBUG:
-			self.setStyleSheet('background:lightblue')
-			self.info = {'parentWidth': parentWidth,
-				         'parentHeight': parentHeight,
-				         'rect': self.rect()}
+		if _STRIP_DEBUG or _PAINT_DEBUG:
+##			self.setStyleSheet('background:lightblue')
+			if _PAINT_DEBUG:
+				self.info = {'parentWidth': parentWidth,
+					         'parentHeight': parentHeight,
+					         'rect': self.rect()}
 
 		if aspect > 1.8:
 			QtGui.QApplication.instance().blockSignals(True)
 			w2 = int(parentHeight * 1.777777)
-##			print 'HIGHER: w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (parentWidth,parentHeight,w2,h2,w2, parentHeight)
+			print 'A, w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (parentWidth,parentHeight,w2,h2,w2, parentHeight)
 			self.resize(w2, parentHeight)
+##			self.updateGeometry()
+			self.parent().resize(w2, parentHeight)
 			if not self.shown:
 				self.setMaximumWidth(w2)
 				self.setMaximumHeight(parentHeight)
@@ -350,21 +359,27 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 
 	if _STRIP_DEBUG:
 		def paintEvent(self, event):
-			super(FilmStripButton, self).paintEvent(event)
-			painter = QtGui.QPainter(self)
+			thumbnail_widgets.FilmStrip.paintEvent(self, event)
 			text = ('rect: {rect}'
 		            '\nfilmstrip w/h: {width}/{height}'
 		            '\nparent w/h: {parentWidth}/{parentHeight}'
 		            '\n{aspectRatio}').format(**self.info)
-			painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, text)
+			if _PAINT_DEBUG:
+				painter = QtGui.QPainter(self)
+				painter.setPen(QtGui.QPen(QtGui.QColor('white')))
+				painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, text)
+			print '\n'+text
 
-
+from qshot.qt.delayedSignalProxy import SignalProxy
 class FilmStripWidget(QtGui.QFrame):
+	requestResize = QtCore.Signal()
 	spacerLabel = False
 	def __init__(self, parent):
 		super(FilmStripWidget, self).__init__(parent)
 		self.setStyleSheet('background:black')
+		self.delayedSignal = SignalProxy(self.requestResize, 0.3, self.setFilmStripSize)
 		#self.widget = QtGui.QWidget(parent)
+		self.setMouseTracking(True)
 
 		self.filmStrip = FilmStripButton(self)
 		self.filmStrip.setMaximumSize(QtCore.QSize(720, 16777215))
