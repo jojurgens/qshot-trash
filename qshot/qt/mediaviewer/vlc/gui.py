@@ -78,6 +78,8 @@ class PlayerWidget(QtGui.QWidget):
 		import qshot.qt.mediaviewer.vlc.player_ui as ui
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(self)
+		if not isinstance(self, PlayerWithFilmstrip) and hasattr(self.gui, 'filmStripWidget'):
+			self.gui.filmStripWidget.hide()
 
 ##		# Modding the gui a bit to put Vlc and FilmStrip widgets in to same parent frame
 
@@ -421,51 +423,29 @@ class FilmStripWidget(QtGui.QFrame):
 		self.spacer2.changeSize(remainingWidth // 2, 20)
 		self.mainLayout.invalidate()
 
+class PlayerWithFilmstrip(PlayerWidget):
+	def __init__(self, parent=None, app=None):
+		super(PlayerWithFilmstrip, self).__init__(parent, app)
+		self._deferredMovie = None
 
-	def resizeEvent(self, event):
-		if self.filmStrip.shown:
-			self.setFilmStripSize()
-		super(FilmStripWidget, self).resizeEvent(event)
+	def build(self):
+		super(PlayerWithFilmstrip, self).build()
+		self.gui.videoFrame.hide()
+		self.gui.filmStripWidget.show()
+		self.gui.filmStripWidget.filmStrip.clicked.connect(
+		    self.gui.filmStripWidget.filmStrip.setFilmStripSize)
 
+	def setDeferredMovie(self, movie):
+		self._deferredMovie = movie
 
-	def showEvent(self, event):
-		self.setFilmStripSize()
+	def loadDeferredMovie(self):
+		if self._deferredMovie:
+			self.openFile(self._deferredMovie)
+		self._deferredMovie = None
 
-##def setVlcStyleSheet(widget):
-##	return
-##	widget.setStyleSheet('background:rgb(35,35,35)')
-##	widget.gui.timeSlider.setStyleSheet("""
-##QSlider::groove:horizontal {
-##    height: 6px; /* the groove expands to the size of the slider by default. by giving it a height, it has a fixed size */
-##    background: rgb(20,20,20);
-##    margin: 2px 0;
-##}
-##
-##QSlider::handle:horizontal {
-##    background: rgb(180,180,180);
-##     height: 10px;
-##    width: 10px;
-##    margin: -1px 0; /* handle is placed by default on the contents rect of the groove. Expand outside the groove */
-##}
-##QSlider::groove:vertical {
-##    background: red;
-##    position: absolute; /* absolutely position 4px from the left and right of the widget. setting margins on the widget should work too... */
-##    left: 4px; right: 4px;
-##}
-##
-##QSlider::handle:vertical {
-##    height: 10px;
-##    background: green;
-##    margin: 0 -4px; /* expand outside the groove */
-##}
-##
-##QSlider::add-page:vertical {
-##    background: white;
-##}
-##
-##QSlider::sub-page:vertical {
-##    background: pink;
-##}""")
+##	def showEvent(self, event):
+##		self.loadDeferredMovie()
+##		super(PlayerWidget, self).showEvent(event)
 
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
@@ -477,12 +457,12 @@ if __name__ == "__main__":
 
 	#app.installEventFilter(SomeFilter(app))
 	#from qshot.qt.darkscheme import applyScheme
-	player = PlayerWidget(app=app)
+	player = PlayerWithFilmstrip(app=app)
 	#applyScheme(player)
 	player.show()
 	player.resize(640, 480)
 
-	player.openFile(r"N:\kutoppen\editorial\q032.0_s028.0_render.mov")
+	player.setDeferredMovie(r"N:\kutoppen\editorial\q032.0_s028.0_render.mov")
 
 	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
 	                 'thumbnail_sizes': '64,128,240,320,512,720',

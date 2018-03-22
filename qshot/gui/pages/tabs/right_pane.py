@@ -33,7 +33,7 @@ class RightPane(QtGui.QWidget):
 		self._buildNotePanel(page)
 		self.activityPanel = InfoPanel(self, self.noteApp18)
 		if self._paneConfig.hasMedia:
-			self.mediaPanel = app18.vlc_widget(self)
+			self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(

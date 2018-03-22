@@ -705,11 +705,14 @@ class Application(object):
 
 	_vlc_widget = None
 	_destroy_vlc = True
-	def vlc_widget(self, parent):
+	def vlc_widget(self, parent, showFilmstrip=False):
 		parent = self.window#.centralWidget()
 		if self._destroy_vlc:
-			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			widget = vlcgui.PlayerWidget(parent, self)
+			import qshot.qt.mediaviewer.vlc as vlc
+			if showFilmstrip:
+				widget = vlc.PlayerWithFilmstrip(parent, self)
+			else:
+				widget = vlc.PlayerWidget(parent, self)
 			return widget
 		elif not self._vlc_widget:
 			import qshot.qt.mediaviewer.vlc.gui as vlcgui
