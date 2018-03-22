@@ -325,12 +325,6 @@ class QLaunch(_base):
 				action = qth.makeAction(self.menu_maya, name,
 				                        callback, qicons.logos.maya)
 
-		self.menu_maya.addSeparator()
-		action = qth.makeAction(self.menu_maya, 'Maya Launcher...',
-		                        lambda: self.startfileandclose(self.menu_maya,
-		                                                       r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw"),
-		                        qicons.launcher.launch)
-
 	def startfileandclose(self, menu, path):
 		os.startfile(path)
 		#menu.hide()
@@ -655,10 +649,29 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.apps.qtray.qtray as qtray
 		self._qtrayMenu = qtray.StandaloneMenu(self)
 		import qshot.qt.qthelpers as qth
-		qth.makeAction(self, 'ScreenGrab',
-		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
-		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
+
+		qth.makeAction(self, 'QBoot...',
+		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"),
+		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
+
+##		qth.makeAction(self, 'ScreenGrab',
+##		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
+##		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
 		acs = self._qtrayMenu.actions
+
+		bootMenu = QtGui.QMenu(self)
+		bootMenu.setTitle('Maya Beta Boot')
+		bootMenu.setIcon(qicons.logos.maya.QIcon)
+		self.addMenu(bootMenu)
+
+		for label, bat in [
+		   ['Kutoppen - Current',                   r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_current.bat'],
+		   ['Kutoppen - Current, Local Checkout',   r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_current_local.bat'],
+		   ['Kutoppen - Old (Jan-March 2018)',      r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_old.bat'],
+		   ['Kutoppen - QRender 2.7',               r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_qrender_2.7.bat']]:
+			qth.makeAction(bootMenu, label, partial(os.startfile, bat), qicons.logos.maya)
+
+
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
@@ -667,13 +680,7 @@ class ToolsMenu(QtGui.QMenu):
 ##		qth.makeAction(self, 'Tripletex Sync',
 ##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
 ##		               icon=qicons2.logos.tripletex_16)
-##
-##		def run_ipython(*x):
-##			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
-##			os.startfile('jupyter.bat')
-##		qth.makeAction(self, 'Tripletex Jupyter',
-##		               run_ipython,
-##		               icon=qicons2.logos.tripletex_16)
+
 ##		self.addSeparator()
 ##		qth.makeAction(self, 'Qube Statistics',
 ##		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
@@ -751,7 +758,7 @@ class MayaMenu(QtGui.QMenu):
 def _get_maya_versions():
 	studiodir = r'S:\pipeline\qscripts\studio\studio_1.0\studio'
 	if 'qshot-dev' in __file__:
-		studiodir = r'S:\pipeline\qscripts\studio\studio_1.0-dev\studio'
+		studiodir = r'S:\pipeline\qscripts\studio\studio-dev\studio'
 	import imp
 	x = imp.load_module('qtray_maya_versions',
                         *imp.find_module('qtray_maya_versions', [studiodir]))
