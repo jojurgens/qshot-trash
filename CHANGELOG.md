@@ -1,5 +1,11 @@
-﻿2.6.12
+﻿2.7-beta-18
 =============
+
+**2018-03-19**
+
+* Improved AutoResizingTextEdit
+* Added Comment column to Candidate page
+
 
 **2018-02-15**
 
@@ -22,7 +28,7 @@
 2.6.11
 =============
 
-**2.6.11 d-c** 2018-01-19: 
+**2.6.11 d-c** 2018-01-19:
 * Added Preview step to Kutoppen
 * Added 'properties' column to Project (tags)
 * Use qshot_3_0_pyside2, not old beta, for Eport Mov and Seq Thumbnails
@@ -31,7 +37,7 @@
 * Reverse sidebar_seqlist Production Order sorting
 
 
-**2.6.11b** 2018-01-12: 
+**2.6.11b** 2018-01-12:
 SeqList FilterBox sorting, Qtray tweaks
 
 * Fixed File Explorer on Solan.
@@ -41,7 +47,7 @@ SeqList FilterBox sorting, Qtray tweaks
 * Downported LogView, error_reporting.py
 * Moved scripts folder again
 * ShotSidebar: Shot Data box on Kutoppen (tags only)
-* TaskStatus: 
+* TaskStatus:
   - Updated for Kutoppen
   - Logging, cleaning
   - How to calculate values over time when number of shots change from one week to another
@@ -83,13 +89,13 @@ SeqList FilterBox sorting, Qtray tweaks
 NEW CANDIDATE PAGE!
  * Much improved form widget
  * Improved TagEditor
- 
+
  PROJECTPATHS
 * Scan render versions on Kutoppen works with output folder system
-* Updated projectpaths_template to work with the new output folder system. 
+* Updated projectpaths_template to work with the new output folder system.
   Added projectpaths/projectpaths_template_old.py - for use with older movies (Knutsen, Elias)
 * ProjectPaths: Deprecated/deleted old stuff
- 
+
 * THUMBNAIL JSON REFACTOR:
   - Completely replace thumbnail on Assetfile and Version
   - Doing sync to new Thumbnail table
@@ -98,7 +104,7 @@ NEW CANDIDATE PAGE!
   - SQL: Added Thumbnail_mixin class to all tables
          Added Thumbnail table
          Added _thumbnail2 column to all relevant tables
-         
+
 * STOP MOTION
   - Dont die if needs_conform() fails
   - Disable dirs_equal() on move jobs
@@ -106,8 +112,8 @@ NEW CANDIDATE PAGE!
   - SUBSHOTS: Very hacky custom search
   - INDENTATION ERROR - completely ruined it for Carlos
   - Fixed ShotDetails clear-grid bug
-  - GeoTrack path  
- 
+  - GeoTrack path
+
 * CONFIG
   - Start new qshot.config folder
   - Moved details_config to subfolder
@@ -169,7 +175,7 @@ NEW CANDIDATE PAGE!
   - model parent/child works (kind'a)
   - improved api duplicate_shot()
   - show parent/child shots in gui
-  - 
+  -
 **SM**
   - Auto denoise when completing shoot tasks (Alvaro request)
   - Solan scan footage fixes - avoid '_5k' in all denoise version names
