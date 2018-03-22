@@ -14,7 +14,7 @@ _fromUtf8 = unicode
 class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(724, 458)
+		Form.resize(902, 779)
 		Form.setStyleSheet(_fromUtf8("background:black"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
@@ -40,11 +40,12 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.playButton = QtGui.QPushButton(self.controlsBar)
-		self.playButton.setMinimumSize(QtCore.QSize(30, 30))
+		self.playButton.setMinimumSize(QtCore.QSize(0, 0))
+		self.playButton.setMaximumSize(QtCore.QSize(20, 20))
 		self.playButton.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("sg/play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.playButton.setIcon(icon)
 		self.playButton.setIconSize(QtCore.QSize(25, 25))
 		self.playButton.setFlat(True)
@@ -90,11 +91,12 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addWidget(self.timeSlider)
 
 		self.audioButton = QtGui.QPushButton(self.controlsBar)
-		self.audioButton.setMinimumSize(QtCore.QSize(30, 30))
+		self.audioButton.setMinimumSize(QtCore.QSize(0, 0))
+		self.audioButton.setMaximumSize(QtCore.QSize(20, 20))
 		self.audioButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/chrome_2017-10-20_20-57-35.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("sg/chrome_2017-10-20_20-57-35.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.audioButton.setIcon(icon1)
 		self.audioButton.setIconSize(QtCore.QSize(25, 25))
 		self.audioButton.setFlat(True)
@@ -141,30 +143,30 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addWidget(self.volumeSlider)
 
 		self.fullScreenButton = QtGui.QPushButton(self.controlsBar)
-		self.fullScreenButton.setMinimumSize(QtCore.QSize(21, 30))
-		self.fullScreenButton.setMaximumSize(QtCore.QSize(31, 16777215))
+		self.fullScreenButton.setMinimumSize(QtCore.QSize(0, 0))
+		self.fullScreenButton.setMaximumSize(QtCore.QSize(16, 16))
 		self.fullScreenButton.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/fullscreenOff.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("sg/fullscreenOff.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.fullScreenButton.setIcon(icon2)
 		self.fullScreenButton.setIconSize(QtCore.QSize(25, 25))
 		self.fullScreenButton.setFlat(True)
 		self.fullScreenButton.setObjectName(_fromUtf8("fullScreenButton"))
 		self.horizontalLayout_2.addWidget(self.fullScreenButton)
 
-		self.tolsButton = QtGui.QPushButton(self.controlsBar)
-		self.tolsButton.setMinimumSize(QtCore.QSize(30, 30))
-		self.tolsButton.setMaximumSize(QtCore.QSize(25, 16777215))
-		self.tolsButton.setText(_fromUtf8(""))
+		self.settingsButton = QtGui.QPushButton(self.controlsBar)
+		self.settingsButton.setMinimumSize(QtCore.QSize(30, 30))
+		self.settingsButton.setMaximumSize(QtCore.QSize(20, 28))
+		self.settingsButton.setText(_fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/qt/mediaviewer/vlc/sg/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.tolsButton.setIcon(icon3)
-		self.tolsButton.setIconSize(QtCore.QSize(25, 25))
-		self.tolsButton.setFlat(True)
-		self.tolsButton.setObjectName(_fromUtf8("tolsButton"))
-		self.horizontalLayout_2.addWidget(self.tolsButton)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("sg/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.settingsButton.setIcon(icon3)
+		self.settingsButton.setIconSize(QtCore.QSize(25, 25))
+		self.settingsButton.setFlat(True)
+		self.settingsButton.setObjectName(_fromUtf8("settingsButton"))
+		self.horizontalLayout_2.addWidget(self.settingsButton)
 		self.verticalLayout.addWidget(self.controlsBar)
 
 		self.retranslateUi(Form)

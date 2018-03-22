@@ -5,10 +5,11 @@ from future_builtins import *
 
 import os, time
 from qshot.qt import QtCore, QtGui, Qt
-import vlc
-import imageviewer
 import qshot.icons as qicons
 import qshot.configg.gui
+import imageviewer
+import vlc
+
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 

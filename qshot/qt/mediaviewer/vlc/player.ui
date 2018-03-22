@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>724</width>
-    <height>458</height>
+    <width>902</width>
+    <height>779</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -49,8 +49,14 @@
        <widget class="QPushButton" name="playButton">
         <property name="minimumSize">
          <size>
-          <width>30</width>
-          <height>30</height>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>20</width>
+          <height>20</height>
          </size>
         </property>
         <property name="text">
@@ -123,8 +129,14 @@ QSlider::sub-page:vertical {
        <widget class="QPushButton" name="audioButton">
         <property name="minimumSize">
          <size>
-          <width>30</width>
-          <height>30</height>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>20</width>
+          <height>20</height>
          </size>
         </property>
         <property name="text">
@@ -199,14 +211,14 @@ QSlider::sub-page:vertical {
        <widget class="QPushButton" name="fullScreenButton">
         <property name="minimumSize">
          <size>
-          <width>21</width>
-          <height>30</height>
+          <width>0</width>
+          <height>0</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
-          <width>31</width>
-          <height>16777215</height>
+          <width>16</width>
+          <height>16</height>
          </size>
         </property>
         <property name="text">
@@ -228,7 +240,7 @@ QSlider::sub-page:vertical {
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="tolsButton">
+       <widget class="QPushButton" name="settingsButton">
         <property name="minimumSize">
          <size>
           <width>30</width>
@@ -237,8 +249,8 @@ QSlider::sub-page:vertical {
         </property>
         <property name="maximumSize">
          <size>
-          <width>25</width>
-          <height>16777215</height>
+          <width>20</width>
+          <height>28</height>
          </size>
         </property>
         <property name="text">
