@@ -106,10 +106,9 @@ class PublishApp(qshot.core.application.Application):
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
 
-		elif operation in (HOOKS.open_file, HOOKS.import_file,
+		elif operation in (HOOKS.open_file, HOOKS.import_file, HOOKS.launch_file,
 		                   HOOKS.reference_file, HOOKS.reference_workfile,
 		                   HOOKS.reference_pubfile, HOOKS.reference_default,
-		                   HOOKS.launch_file,
 		                   HOOKS.create_file, HOOKS.register_existing_file):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
@@ -161,7 +160,7 @@ class PublishApp(qshot.core.application.Application):
 		                 'register_workfile',
 		                 HOOKS.register_existing_file,
 		                 HOOKS.save_snapshot,
-		                 'integrator_create_thumbnail',
+		                 HOOKS.create_thumbnail,
 		                 HOOKS.reference_file,
 		                 HOOKS.reference_workfile,
 		                 HOOKS.reference_default,

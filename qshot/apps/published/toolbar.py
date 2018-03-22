@@ -117,12 +117,12 @@ class ToolBar(QtGui.QToolBar):
 			                   tooltip = _tooltip('',
 			                                      'Create a new Asset in Qshot'))
 
-		actions['integrator_create_thumbnail'] = \
+		actions[HOOKS.create_thumbnail] = \
 			qth.makeAction(self, 'Thumbnail',
-				           lambda: emit('integrator_create_thumbnail'),
+				           lambda: emit(HOOKS.create_thumbnail),
 				           qicons.film.camera_negative,
 				           shortcut = 'Ctrl+T',
-				           tooltip = _tooltip('integrator_create_thumbnail',
+				           tooltip = _tooltip(HOOKS.create_thumbnail,
 				                              'Create a screengrab to use as thumbnail'))
 		for ac in actions.values():
 			ac._TEXT = ac.text()

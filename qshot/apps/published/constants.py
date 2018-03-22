@@ -15,3 +15,4 @@ class HOOKS:
 	reference_file          = 'integrator_reference_file'
 	register_existing_file  = 'register_existing_file'
 	register_default_file   = 'register_default_file'
+	create_thumbnail        = 'integrator_create_thumbnail'

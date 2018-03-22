@@ -51,7 +51,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		if args['entities'][0]['full_path'] != self.context.filepath:
 			print 'WRONG PATH OR EMPTY CONTEXT'
 
-	if operation=='integrator_create_thumbnail':
+	if operation==HOOKS.create_thumbnail:
 		screenGrab(self, args['entities'])
 
 	elif operation=='copy_path':
@@ -143,7 +143,7 @@ def screenGrab(appi, entities):
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
-		appi._something_happened('integrator_create_thumbnail',
+		appi._something_happened(HOOKS.create_thumbnail,
 				                 {'filepath':images[-1],
 				                  'context':None,
 				                  'entity': entities[0]})

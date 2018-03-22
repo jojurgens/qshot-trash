@@ -873,7 +873,7 @@ def enabled_actions(projectfile, context):
 		if not MAYA or current_selected:
 			enabled.append('register')
 	else:
-		enabled.append('integrator_create_thumbnail')
+		enabled.append(HOOKS.create_thumbnail)
 
 	if projectfile['dev']['exists']:
 		enabled.append(HOOKS.launch_file)
@@ -895,8 +895,8 @@ def enabled_actions(projectfile, context):
 				                    HOOKS.open_file,
 				                    HOOKS.save_as])
 				if projectfile['pub']['exists']:
-					enabled.append(HOOKS.reference_pubfile,
-					               HOOKS.import_file)
+					enabled.extend([HOOKS.reference_pubfile,
+					                HOOKS.import_file])
 
 	elif projectfile['pub']['exists']:
 		if MAYA:

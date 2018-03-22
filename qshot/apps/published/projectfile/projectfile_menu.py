@@ -39,7 +39,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-                           lambda: emit('integrator_create_thumbnail', entity_arg),
+                           lambda: emit(HOOKS.create_thumbnail, entity_arg),
                            qicons.film.camera_negative,
                            enabled = self.single and data['id'] is not None)
 			if qshot.USERNAME in ('jo','joju'):
