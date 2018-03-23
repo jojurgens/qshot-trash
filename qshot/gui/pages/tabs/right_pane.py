@@ -33,7 +33,7 @@ class RightPane(QtGui.QWidget):
 		self._buildNotePanel(page)
 		self.activityPanel = InfoPanel(self, self.noteApp18)
 		if self._paneConfig.hasMedia:
-			self.mediaPanel = app18.vlc_widget(self)
+			self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(
@@ -82,7 +82,10 @@ class RightPane(QtGui.QWidget):
 			if self._paneConfig.hasMedia and ('Media' in visiblePanels or force):
 				movie = self.getMovie(entity)
 				self.mediaPanel.openFile(movie)
-				self.mediaPanel.gui.filmStripWidget.setThumbnail(entity['version_latest'])
+				if entity['entity_type']=='Version':
+					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity)
+				else:
+					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity['version_latest'])
 				self.mediaPanel.gui.filmStripWidget.repaint()
 				setVlcStyleSheet(self.mediaPanel)
 			self.setTitle(entity)

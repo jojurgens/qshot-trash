@@ -439,15 +439,15 @@ viewManager() viewManager
 
 	_vlc_widget = None
 	_destroy_vlc = True
-	def vlc_widget(self, parent):
+	def vlc_widget(self, parent, showFilmstrip=False):
+		from qshot.qt.mediaviewer.vlc import PlayerWidget, PlayerWithFilmstrip
+		widget_class = PlayerWithFilmstrip if showFilmstrip else PlayerWidget
 		parent = self.window
 		if self._destroy_vlc:
-			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			widget = vlcgui.PlayerWidget(parent, self.app)
+			widget = widget_class(parent, self)
 			return widget
 		elif not self._vlc_widget:
-			import qshot.qt.mediaviewer.vlc.gui as vlcgui
-			self.__class__._vlc_widget = vlcgui.PlayerWidget(parent, self)
+			self.__class__._vlc_widget = widget_class(parent, self)
 		return self._vlc_widget
 
 QshotApp._gui_class = Gui

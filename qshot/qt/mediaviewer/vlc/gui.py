@@ -19,31 +19,31 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
 #
 from __future__ import division
-import sys
+
 import os.path
+import sys
+
+import qshot.icons2 as qicons
 import vlc
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.QtCore import Qt, QTimer
-from qshot.qt.QtGui import QPalette, QColor
-from qshot.qt.QtGui import QMainWindow, QWidget, QFrame, QSlider, QHBoxLayout, QPushButton, \
-     QVBoxLayout, QAction, QFileDialog, QApplication
+from qshot.qt import QtGui, QtCore
+from qshot.qt.QtCore import QTimer
+# FixMe: --qt-system-tray=0
+import qshot.qt.spyder.icon_manager as ima
+from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
 # https://www.olivieraubert.net/vlc/python-ctypes/doc/vlc.MediaPlayer-class.html
-
-
-# FixMe: --qt-system-tray=0
 class PlayerWidget(QtGui.QWidget):
 	"""A simple Media Player using VLC and Qt
 	"""
 	toggledFullScreen = QtCore.Signal(bool)
+	toggledPlay = QtCore.Signal(bool)
 
 	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.app = qshot.connect_app2018(self, app, 'PlayerWidget')
+		self.app = app
 		self.setWindowTitle("Media Player")
 		# creating a basic vlc instance
 		self.instance = vlc.Instance(['vlc',
@@ -52,7 +52,10 @@ class PlayerWidget(QtGui.QWidget):
 
 		# Create an empty vlc media player
 		self.mediaPlayer = self.instance.media_player_new()
-		##self.mediaPlayer.video_set_mouse_input(False)
+		self._deferredMovie = None
+		self._currentMovie = None
+		self._fullScreenWidget = None
+##		self.mediaPlayer.video_set_mouse_input(False)
 
 ##      eventManager = self.mediaPlayer.event_manager()
 ##      def cb(*x):
@@ -64,13 +67,16 @@ class PlayerWidget(QtGui.QWidget):
 		isinstance(self.mediaPlayer, vlc.MediaPlayer)
 		self.setMouseTracking(True)
 		self.build()
+		self.setIcons()
 		self.isPaused = False
 		settings = self.settings()
+
 		if 'volume' in settings:
 			self.gui.volumeSlider.setValue(settings['volume'])
+		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):
-		return self.app.preferences2018.mediaviewer
+		return self.app.global_config.mediaviewer
 
 	def build(self):
 		"""Set up the user interface, signals & slots
@@ -78,10 +84,8 @@ class PlayerWidget(QtGui.QWidget):
 		import qshot.qt.mediaviewer.vlc.player_ui as ui
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(self)
-
-##		# Modding the gui a bit to put Vlc and FilmStrip widgets in to same parent frame
-
-		# Add a
+		if not isinstance(self, PlayerWithFilmstrip) and hasattr(self.gui, 'filmStripWidget'):
+			self.gui.filmStripWidget.hide()
 
 		# In this widget, the video will be drawn
 		"""if sys.platform == "darwin": # for MacOS
@@ -97,54 +101,77 @@ class PlayerWidget(QtGui.QWidget):
             lambda e: _sliderMousePress(self, self.gui.timeSlider, e)
 
 		self.gui.playButton.clicked.connect(self.togglePlay)
+		self.gui.stopButton.clicked.connect(self.stop)
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
 
+		from qshot.lib.debug import wing
+		self.gui.audioButton.clicked.connect(wing)
+
 		self.settingsMenu = SettingsMenu(self, self.app)
-		self.gui.tolsButton.setMenu(self.settingsMenu)
+		self.gui.settingsButton.setMenu(self.settingsMenu)
 
 		self.timer = QTimer(self)
-		self.timer.setInterval(10)
+		self.timer.setInterval(1)
 		self.timer.timeout.connect(self.updateUI)
 		self.gui.volumeSlider.valueChanged.connect(self.volumeChanged)
 
 		self.setContentsMargins(0,0,0,0)
 		self.gui.verticalLayout.setContentsMargins(0,0,0,0)
-		#self.mediaPlayer.audio_set_volume(0)
+##		self.mediaPlayer.audio_set_volume(0)
+
+	def setIcons(self, isPlaying=False):
+		if isPlaying:
+			self.gui.playButton.setIcon(ima.icon2('fa.pause'))
+		else:
+			self.gui.playButton.setIcon(ima.icon2('fa.play'))
+		self.gui.stopButton.setIcon(ima.icon2('fa.stop'))
+		self.gui.audioButton.setIcon(ima.icon2('fa.volume-off'))
+		self.gui.fullScreenButton.setIcon(qicons.actions.fullscreen.QIcon)
+		self.gui.settingsButton.setIcon(ima.icon2('fa.cog'))
 
 	def togglePlay(self):
 		"""Toggle play/pause status
 		"""
 		if self.mediaPlayer.is_playing():
-			self.mediaPlayer.pause()
-			#self.gui.playButton.setText("Play")
-			self.isPaused = True
+			self.pause()
+##			self.mediaPlayer.pause()
+##			self.toggledPlay.emit(False)
+####			self.gui.playButton.setText("Play")
+##			self.isPaused = True
 		else:
 			if self.mediaPlayer.play() == -1:
 				self.openFile()
 				return
-			self.mediaPlayer.play()
-			#self.gui.playButton.setText("Pause")
-			self.timer.start()
-			self.isPaused = False
+			self.play()
+##			self.mediaPlayer.play()
+##			self.toggledPlay.emit(True)
+####			self.gui.playButton.setText("Pause")
+##			self.timer.start()
+##			self.isPaused = False
 
 	def play(self):
-		if not self.mediaPlayer.is_playing():
-			self.mediaPlayer.play()
-			self.isPaused = False
+		#if not self.mediaPlayer.is_playing():
+		self.mediaPlayer.play()
+		self.isPaused = False
+		self.toggledPlay.emit(True)
+		self.timer.start()
 
 	def pause(self):
-		if self.mediaPlayer.is_playing():
-			self.mediaPlayer.pause()
-			self.isPaused = True
+		#if self.mediaPlayer.is_playing():
+		self.mediaPlayer.pause()
+		self.isPaused = True
+		self.toggledPlay.emit(False)
+		self.timer.stop()
 
 	def stop(self):
 		"""stop player
 		"""
 		self.mediaPlayer.stop()
 		self.gui.playButton.setText("Play")
+		self.toggledPlay.emit(False)
 
-	def openFile(self, filename=None): # N:\kutoppen\editorial\sequences\q015.0\shots\layout
+	def openFile(self, filename):
 		"""Open a media file in a MediaPlayer
 		"""
 		import vlc
@@ -154,11 +181,16 @@ class PlayerWidget(QtGui.QWidget):
 ##			return
 		if not filename or not os.path.exists(filename):
 			filename = r"S:\pipeline\qshot_storage2\placeholders\black.mov"
+		if self._currentMovie == filename:
+			return
+		self._currentMovie = filename
+
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
 		self.media = self.instance.media_new(filename)##,  '--input-repeat=999999')
 		isinstance(self.media, vlc.Media)
+
 		# put the media in the media player
 		self.mediaPlayer.set_media(self.media)
 
@@ -170,6 +202,12 @@ class PlayerWidget(QtGui.QWidget):
 		# set the title of the track as window title
 		self.setWindowTitle(self.media.get_meta(0))
 
+		self._embedVLC()
+
+		if self.settings()['auto_play']:
+			self.mediaPlayer.play()
+
+	def _embedVLC(self):
 		# the media player has to be 'connected' to the QFrame
 		# (otherwise a video would be displayed in it's own window)
 		# this is platform specific!
@@ -181,9 +219,6 @@ class PlayerWidget(QtGui.QWidget):
 			self.mediaPlayer.set_hwnd(self.gui.videoFrame.winId())
 		elif sys.platform == "darwin": # for MacOS
 			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
-
-		if self.settings()['auto_play']:
-			self.mediaPlayer.play()
 
 	def setVolume(self, volume):
 		"""Set the volume
@@ -220,14 +255,32 @@ class PlayerWidget(QtGui.QWidget):
 				self.stop()
 
 	def toggleFullScreen(self):
-		if self.isFullScreen():
-			#if hasattr(self,'_defaultLayout'):
-			#	self._defaultLayout
-			self.showNormal()
-			self.toggledFullScreen.emit(False)
+		if self.parent() is None:
+			if self.isFullScreen():
+				#if hasattr(self,'_defaultLayout'):
+				#	self._defaultLayout
+				self.showNormal()
+				self.toggledFullScreen.emit(False)
+			else:
+				self.showFullScreen()
+				self.toggledFullScreen.emit(True)
+		elif self._fullScreenWidget and self._fullScreenWidget.isFullScreen():
+			self.restoreFullscreen()
 		else:
-			self.showFullScreen()
-			self.toggledFullScreen.emit(True)
+			if not self._fullScreenWidget:
+				self._fullScreenWidget = FullScreenWidget(self.gui.mainWidget)
+				self._fullScreenWidget.restore.connect(self.restoreFullscreen)
+			pos = self.mapToGlobal(self.pos())
+			self._fullScreenWidget.move(pos)
+			self._fullScreenWidget.resize(self.width(), self.height())
+			self._fullScreenWidget.show()
+			self._fullScreenWidget.showFullScreen()
+
+	def restoreFullscreen(self):
+		self._fullScreenWidget.showNormal()
+		self._fullScreenWidget.hide()
+		self.layout().addWidget(self.gui.mainWidget)
+
 
 ##	def destroy(self):
 ##		self
@@ -247,19 +300,17 @@ class PlayerWidget(QtGui.QWidget):
 
 
 def _sliderMousePress(parent, slider, event):
-	# Make handle jump right to mouse position. Doesnt work pervertly, but better than nothing
+	# Make handle jump right to mouse position. Doesnt work perfectly, but better than nothing
 	sl = slider
 	if parent.mediaPlayer.is_playing():
 		parent.pause()
 		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 		QtGui.QApplication.processEvents()
-		#sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
+##		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 	sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
 	QtGui.QSlider.mousePressEvent(slider, event)
 
-class ControlBar(QtGui.QWidget):
-	def __init__(self, parent):
-		super(ControlBar, self).__init__(parent)
+
 ##		self.setAutoFillBackground(False);
 ##		##setWindowFlags(Qt::FramelessWindowHint);
 ##		self.setAttribute(Qt.WA_TranslucentBackground)
@@ -272,200 +323,66 @@ class ControlBar(QtGui.QWidget):
 ##		painter.drawRect(0, 0, self.width(),  self.height());
 
 
-import qshot.gui.main_config as main_config
-class SettingsMenu(main_config.SettingsMenu):
-	_what = 'mediaviewer'
-	def __init__(self, parent, app):
-		self.app = qshot.connect_app2018(self, app, 'PlayerWidget/SettingsMenu')
-		super(SettingsMenu, self).__init__(parent, app.global_config, None)
-
-	def build(self):
-		settings = self.settings()
-		self.createAction('Auto Play', 'auto_play', None,
-		           lambda x: self.setValue('auto_play', x),
-		           checked=settings.get('auto_play'))
 ##		self.createAction('Loop', 'loop', None,
 ##		           lambda x: self.setValue('loop', x),
 ##		           checked=settings.get('loop'))
 
 
-import qshot.thumbnail.widgets as thumbnail_widgets
-_STRIP_DEBUG = False
-class FilmStripButton(thumbnail_widgets.FilmStripButton):
-	shown = False
-	debug = False
+class PlayerWithFilmstrip(PlayerWidget):
+	def __init__(self, parent=None, app=None):
+		super(PlayerWithFilmstrip, self).__init__(parent, app)
+		self._deferredMovie = None
 
-	def setFilmStripSize(self):
-		parentWidth, parentHeight = self.parent().width(), self.parent().height()
-		aspect = round(parentWidth/parentHeight,1)
-		h2 = parentWidth // 1.777777
-		w2 = int(parentHeight * 1.777777)
-		self.scale_factor = aspect
-		result = []
-		if _STRIP_DEBUG:
-			self.setStyleSheet('background:lightblue')
-			self.info = {'parentWidth': parentWidth,
-				         'parentHeight': parentHeight,
-				         'rect': self.rect()}
+	def build(self):
+		super(PlayerWithFilmstrip, self).build()
+		self.gui.videoFrame.hide()
+		self.gui.filmStripWidget.show()
+		self.gui.filmStripWidget.filmStrip.clicked.connect(
+		    self.gui.filmStripWidget.filmStrip.setFilmStripSize)
 
-		if aspect > 1.8:
-			QtGui.QApplication.instance().blockSignals(True)
-			w2 = int(parentHeight * 1.777777)
-##			print 'HIGHER: w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (parentWidth,parentHeight,w2,h2,w2, parentHeight)
-			self.resize(w2, parentHeight)
-			if not self.shown:
-				self.setMaximumWidth(w2)
-				self.setMaximumHeight(parentHeight)
-				self.setMaximumWidth(1111111)
-				self.setMaximumHeight(1111111)
-##			QtGui.QApplication.instance().blockSignals(False)
-			self.shown = True
-			if _STRIP_DEBUG:
-				self.info.update({'width': w2, 'height': parentHeight})
-			else:
-				return (w2, parentHeight)
+	def setDeferredMovie(self, movie):
+		self._deferredMovie = movie
+
+	def loadDeferredMovie(self):
+		if self._deferredMovie:
+			self.openFile(self._deferredMovie)
+		#self._deferredMovie = None
+
+	def showPlayer(self):
+		self.gui.filmStripWidget.hide()
+		self.gui.videoFrame.show()
+		self.loadDeferredMovie()
+		self.play()
+
+	def showFilmStrip(self):
+		super(PlayerWithFilmstrip, self).pause()
+		self.gui.videoFrame.hide()
+		self.gui.filmStripWidget.show()
+
+
+	def togglePlayerFilmstrip(self):
+		if self.gui.filmStripWidget.isVisible():
+			self.showPlayer()
 		else:
-			QtGui.QApplication.instance().blockSignals(True)
-##			print 'orig: %ix%i - new %ix%i - change: %ix%i' % (parentWidth,parentHeight, parentWidth,h2, 0, parentHeight-h2)
-			self.resize(parentWidth, h2)
-			if not self.shown:
-				self.setMaximumWidth(parentWidth)
-				self.setMaximumHeight(h2)
-				self.setMaximumWidth(1111111)
-				self.setMaximumHeight(1111111)
-			self.shown = True
+			self.showFilmStrip()
 
-			if _STRIP_DEBUG:
-				self.info.update({'width': parentWidth,
-				                  'height': h2})
-			else:
-				return (parentWidth, h2)
+	def togglePlay(self):
+		if self.gui.filmStripWidget.isVisible():
+			self.showPlayer()
+			self.toggledPlay.emit(True)
+		#elif self.gui.videoFrame.isVisible() and not self.isPaused:
+		#	self.showFilmStrip()
+		else:
+			super(PlayerWithFilmstrip, self).togglePlay()
 
-		if _STRIP_DEBUG:
-			self.info['aspectRatio'] = (self.info['width'] /  self.info['height'])
+	def stop(self):
+		self.showFilmStrip()
+		self.toggledPlay.emit(False)
 
-			return self.info['width'], self.info['height']
+##	def showEvent(self, event):
+##		self.loadDeferredMovie()
+##		super(PlayerWidget, self).showEvent(event)
 
-	if _STRIP_DEBUG:
-		def paintEvent(self, event):
-			super(FilmStripButton, self).paintEvent(event)
-			painter = QtGui.QPainter(self)
-			text = ('rect: {rect}'
-		            '\nfilmstrip w/h: {width}/{height}'
-		            '\nparent w/h: {parentWidth}/{parentHeight}'
-		            '\n{aspectRatio}').format(**self.info)
-			painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, text)
-
-
-class FilmStripWidget(QtGui.QFrame):
-	spacerLabel = False
-	def __init__(self, parent):
-		super(FilmStripWidget, self).__init__(parent)
-		self.setStyleSheet('background:black')
-		#self.widget = QtGui.QWidget(parent)
-
-		self.filmStrip = FilmStripButton(self)
-		self.filmStrip.setMaximumSize(QtCore.QSize(720, 16777215))
-		self.filmStrip.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.filmStrip.setFlat(True)
-
-		self.mainLayout = QtGui.QHBoxLayout(self)
-		self.setLayout(self.mainLayout)
-		self.mainLayout.setContentsMargins(0,0,0,0)
-##		def label(x):
-##			label = QtGui.QLabel(x)
-##			label.setStyleSheet('background:yellow')
-##			return label
-##
-##		if self.spacerLabel:
-##			self.spacer1 = label('1')
-##			self.spacer2 = label('2')
-##			self.mainLayout.addWidget(self.spacer1)
-##			self.mainLayout.addWidget(self.filmStrip)
-##			self.mainLayout.addWidget(self.spacer2)
-##		else:
-		self.spacer1 = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Expanding,
-	                                     QtGui.QSizePolicy.Minimum)
-		self.spacer2 = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
-	                                     QtGui.QSizePolicy.Minimum)
-		self.mainLayout.addItem(self.spacer1)
-		self.mainLayout.addWidget(self.filmStrip)
-		self.mainLayout.addItem(self.spacer2)
-
-
-	def setThumbnail(self, entity):
-		if not entity:
-			self.gui.filmStrip.setSource(None, None, None)
-			return
-		if not entity.get('thumbnail') and entity.get('_thumbnail'):
-			entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
-
-		if entity.get('thumbnail'):
-			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
-				self.filmStrip.setSource(entity['thumbnail']['thumbnail'],
-				                                  entity['thumbnail']['filmstrip'],
-				                                  entity['thumbnail'].get('movie'),
-				                                  reallyDoShowHaha = False)
-				self.show()
-				return
-		self.filmStrip.setSource(None,None,None)
-
-	def setFilmStripSize(self):
-		w, h = self.filmStrip.setFilmStripSize()
-		remainingWidth = self.width()-w
-##		if self.spacerLabel:
-##			self.spacer1.resize(remainingWidth//2, 20)
-##			self.spacer2.resize(remainingWidth//2, 20)
-##		else:
-		self.spacer1.changeSize(remainingWidth // 2, 20)
-		self.spacer2.changeSize(remainingWidth // 2, 20)
-		self.mainLayout.invalidate()
-
-
-	def resizeEvent(self, event):
-		if self.filmStrip.shown:
-			self.setFilmStripSize()
-		super(FilmStripWidget, self).resizeEvent(event)
-
-
-	def showEvent(self, event):
-		self.setFilmStripSize()
-
-##def setVlcStyleSheet(widget):
-##	return
-##	widget.setStyleSheet('background:rgb(35,35,35)')
-##	widget.gui.timeSlider.setStyleSheet("""
-##QSlider::groove:horizontal {
-##    height: 6px; /* the groove expands to the size of the slider by default. by giving it a height, it has a fixed size */
-##    background: rgb(20,20,20);
-##    margin: 2px 0;
-##}
-##
-##QSlider::handle:horizontal {
-##    background: rgb(180,180,180);
-##     height: 10px;
-##    width: 10px;
-##    margin: -1px 0; /* handle is placed by default on the contents rect of the groove. Expand outside the groove */
-##}
-##QSlider::groove:vertical {
-##    background: red;
-##    position: absolute; /* absolutely position 4px from the left and right of the widget. setting margins on the widget should work too... */
-##    left: 4px; right: 4px;
-##}
-##
-##QSlider::handle:vertical {
-##    height: 10px;
-##    background: green;
-##    margin: 0 -4px; /* expand outside the groove */
-##}
-##
-##QSlider::add-page:vertical {
-##    background: white;
-##}
-##
-##QSlider::sub-page:vertical {
-##    background: pink;
-##}""")
 
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
@@ -477,12 +394,16 @@ if __name__ == "__main__":
 
 	#app.installEventFilter(SomeFilter(app))
 	#from qshot.qt.darkscheme import applyScheme
-	player = PlayerWidget(app=app)
-	#applyScheme(player)
-	player.show()
-	player.resize(640, 480)
 
-	player.openFile(r"N:\kutoppen\editorial\q032.0_s028.0_render.mov")
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+
+	player = PlayerWithFilmstrip(app=app)
+	layout.addWidget(player)
+	mainWidget.show()
+	mainWidget.resize(640, 480)
+
+	player.setDeferredMovie(r"N:\kutoppen\editorial\sequences\q031.0\shots\comp\q031.0_s039.0_comp.mov")
 
 	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
 	                 'thumbnail_sizes': '64,128,240,320,512,720',
@@ -495,4 +416,11 @@ if __name__ == "__main__":
 	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
 
 	player.gui.filmStripWidget.setThumbnail({'_thumbnail':_thumbnail})
+
+	import qshot.qt.qthelpers as qth
+	qth.addWidgetToolTips(player)
+
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(player)
+
 	sys.exit(qapp.exec_())
