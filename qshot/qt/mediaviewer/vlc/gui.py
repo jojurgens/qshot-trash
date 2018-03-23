@@ -28,6 +28,7 @@ import vlc
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QTimer
 # FixMe: --qt-system-tray=0
+import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 
 
@@ -37,6 +38,7 @@ class PlayerWidget(QtGui.QWidget):
 	"""A simple Media Player using VLC and Qt
 	"""
 	toggledFullScreen = QtCore.Signal(bool)
+	toggledPlay = QtCore.Signal(bool)
 
 	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
@@ -51,6 +53,7 @@ class PlayerWidget(QtGui.QWidget):
 		# Create an empty vlc media player
 		self.mediaPlayer = self.instance.media_player_new()
 		self._deferredMovie = None
+		self._fullScreenWidget = None
 ##		self.mediaPlayer.video_set_mouse_input(False)
 
 ##      eventManager = self.mediaPlayer.event_manager()
@@ -66,8 +69,10 @@ class PlayerWidget(QtGui.QWidget):
 		self.setIcons()
 		self.isPaused = False
 		settings = self.settings()
+
 		if 'volume' in settings:
 			self.gui.volumeSlider.setValue(settings['volume'])
+		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):
 		return self.app.global_config.mediaviewer
@@ -95,6 +100,7 @@ class PlayerWidget(QtGui.QWidget):
             lambda e: _sliderMousePress(self, self.gui.timeSlider, e)
 
 		self.gui.playButton.clicked.connect(self.togglePlay)
+		self.gui.stopButton.clicked.connect(self.stop)
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
 
@@ -110,9 +116,12 @@ class PlayerWidget(QtGui.QWidget):
 		self.gui.verticalLayout.setContentsMargins(0,0,0,0)
 ##		self.mediaPlayer.audio_set_volume(0)
 
-	def setIcons(self):
-		import qshot.qt.spyder.icon_manager as ima
-		self.gui.playButton.setIcon(ima.icon2('fa.play'))
+	def setIcons(self, isPlaying=False):
+		if isPlaying:
+			self.gui.playButton.setIcon(ima.icon2('fa.pause'))
+		else:
+			self.gui.playButton.setIcon(ima.icon2('fa.play'))
+		self.gui.stopButton.setIcon(ima.icon2('fa.stop'))
 		self.gui.audioButton.setIcon(ima.icon2('fa.volume-off'))
 		self.gui.fullScreenButton.setIcon(qicons.actions.fullscreen.QIcon)
 		self.gui.settingsButton.setIcon(ima.icon2('fa.cog'))
@@ -122,6 +131,7 @@ class PlayerWidget(QtGui.QWidget):
 		"""
 		if self.mediaPlayer.is_playing():
 			self.mediaPlayer.pause()
+			self.toggledPlay.emit(False)
 ##			self.gui.playButton.setText("Play")
 			self.isPaused = True
 		else:
@@ -129,6 +139,7 @@ class PlayerWidget(QtGui.QWidget):
 				self.openFile()
 				return
 			self.mediaPlayer.play()
+			self.toggledPlay.emit(True)
 ##			self.gui.playButton.setText("Pause")
 			self.timer.start()
 			self.isPaused = False
@@ -137,17 +148,20 @@ class PlayerWidget(QtGui.QWidget):
 		if not self.mediaPlayer.is_playing():
 			self.mediaPlayer.play()
 			self.isPaused = False
+			self.toggledPlay.emit(True)
 
 	def pause(self):
 		if self.mediaPlayer.is_playing():
 			self.mediaPlayer.pause()
 			self.isPaused = True
+			self.toggledPlay.emit(False)
 
 	def stop(self):
 		"""stop player
 		"""
 		self.mediaPlayer.stop()
 		self.gui.playButton.setText("Play")
+		self.toggledPlay.emit(False)
 
 	def openFile(self, filename):
 		"""Open a media file in a MediaPlayer
@@ -322,6 +336,36 @@ class PlayerWithFilmstrip(PlayerWidget):
 			self.openFile(self._deferredMovie)
 		self._deferredMovie = None
 
+	def showPlayer(self):
+		self.gui.filmStripWidget.hide()
+		self.gui.videoFrame.show()
+		self.loadDeferredMovie()
+
+	def showFilmStrip(self):
+		super(PlayerWithFilmstrip, self).pause()
+		self.gui.videoFrame.hide()
+		self.gui.filmStripWidget.show()
+
+
+	def togglePlayerFilmstrip(self):
+		if self.gui.filmStripWidget.isVisible():
+			self.showPlayer()
+		else:
+			self.showFilmStrip()
+
+	def togglePlay(self):
+		if self.gui.filmStripWidget.isVisible():
+			self.showPlayer()
+			self.toggledPlay.emit(True)
+		#elif self.gui.videoFrame.isVisible() and not self.isPaused:
+		#	self.showFilmStrip()
+		else:
+			super(PlayerWithFilmstrip, self).togglePlay()
+
+	def stop(self):
+		self.showFilmStrip()
+		self.toggledPlay.emit(False)
+
 ##	def showEvent(self, event):
 ##		self.loadDeferredMovie()
 ##		super(PlayerWidget, self).showEvent(event)
@@ -342,7 +386,6 @@ if __name__ == "__main__":
 	layout = QtGui.QVBoxLayout(mainWidget)
 
 	player = PlayerWithFilmstrip(app=app)
-	#applyScheme(player)
 	layout.addWidget(player)
 	mainWidget.show()
 	mainWidget.resize(640, 480)
@@ -360,7 +403,11 @@ if __name__ == "__main__":
 	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
 
 	player.gui.filmStripWidget.setThumbnail({'_thumbnail':_thumbnail})
+
 	import qshot.qt.qthelpers as qth
 	qth.addWidgetToolTips(player)
+
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(player)
 
 	sys.exit(qapp.exec_())

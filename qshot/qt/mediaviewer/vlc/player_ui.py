@@ -14,43 +14,62 @@ _fromUtf8 = unicode
 class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(902, 779)
-		Form.setStyleSheet(_fromUtf8("background:black"))
+		Form.resize(955, 869)
+		Form.setStyleSheet(_fromUtf8(""))
 
-		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_2.setMargin(0)
+		self.verticalLayout_2.setSpacing(0)
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
+		self.mainWidget = QtGui.QWidget(Form)
+		self.mainWidget.setObjectName(_fromUtf8("mainWidget"))
+
+		self.verticalLayout = QtGui.QVBoxLayout(self.mainWidget)
+		self.verticalLayout.setMargin(0)
 		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.videoFrame = QtGui.QFrame(Form)
+		self.videoFrame = QtGui.QFrame(self.mainWidget)
 		self.videoFrame.setFrameShape(QtGui.QFrame.NoFrame)
 		self.videoFrame.setFrameShadow(QtGui.QFrame.Raised)
 		self.videoFrame.setObjectName(_fromUtf8("videoFrame"))
 		self.verticalLayout.addWidget(self.videoFrame)
 
-		self.filmStripWidget = FilmStripWidget(Form)
+		self.filmStripWidget = FilmStripWidget(self.mainWidget)
 		self.filmStripWidget.setObjectName(_fromUtf8("filmStripWidget"))
 		self.verticalLayout.addWidget(self.filmStripWidget)
 
-		self.controlsBar = QtGui.QWidget(Form)
+		self.controlsBar = QtGui.QWidget(self.mainWidget)
 		self.controlsBar.setMaximumSize(QtCore.QSize(16777215, 30))
 		self.controlsBar.setObjectName(_fromUtf8("controlsBar"))
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.controlsBar)
-		self.horizontalLayout_2.setMargin(0)
+		self.horizontalLayout_2.setContentsMargins(13, 0, 0, 0)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.playButton = QtGui.QPushButton(self.controlsBar)
 		self.playButton.setMinimumSize(QtCore.QSize(0, 0))
-		self.playButton.setMaximumSize(QtCore.QSize(20, 20))
+		self.playButton.setMaximumSize(QtCore.QSize(17, 18))
 		self.playButton.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8("sg/play.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.playButton.setIcon(icon)
-		self.playButton.setIconSize(QtCore.QSize(25, 25))
+		self.playButton.setIconSize(QtCore.QSize(20, 20))
 		self.playButton.setFlat(True)
 		self.playButton.setObjectName(_fromUtf8("playButton"))
 		self.horizontalLayout_2.addWidget(self.playButton)
+
+		self.stopButton = QtGui.QPushButton(self.controlsBar)
+		self.stopButton.setMinimumSize(QtCore.QSize(0, 0))
+		self.stopButton.setMaximumSize(QtCore.QSize(17, 18))
+		self.stopButton.setText(_fromUtf8(""))
+		self.stopButton.setIcon(icon)
+		self.stopButton.setIconSize(QtCore.QSize(20, 20))
+		self.stopButton.setFlat(True)
+		self.stopButton.setObjectName(_fromUtf8("stopButton"))
+		self.horizontalLayout_2.addWidget(self.stopButton)
 
 		self.timeSlider = QtGui.QSlider(self.controlsBar)
 		self.timeSlider.setStyleSheet(_fromUtf8("QSlider::groove:horizontal {\n"
@@ -168,13 +187,18 @@ class Ui_Form(object):
 		self.settingsButton.setObjectName(_fromUtf8("settingsButton"))
 		self.horizontalLayout_2.addWidget(self.settingsButton)
 		self.verticalLayout.addWidget(self.controlsBar)
+		self.videoFrame.raise_()
+		self.controlsBar.raise_()
+		self.videoFrame.raise_()
+		self.controlsBar.raise_()
+		self.filmStripWidget.raise_()
+		self.verticalLayout_2.addWidget(self.mainWidget)
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-
 
 from qshot.qt.mediaviewer.vlc.player_widgets import FilmStripWidget
 
