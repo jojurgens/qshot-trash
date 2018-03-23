@@ -74,6 +74,8 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 ##		print QtGui.QApplication.mouseButtons() == Qt.MiddleButton
 ##		if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 ##			return
+		#scrollArea = self.parent().parent().parent().parent()
+		#parentWidth, parentHeight = scrollArea.viewport().width(), scrollArea.viewport().height()
 		parentWidth, parentHeight = self.parent().width(), self.parent().height()
 		aspect = round(parentWidth/parentHeight,1)
 		h2 = parentWidth // 1.777777
@@ -90,7 +92,7 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 		if aspect > 1.8:
 			QtGui.QApplication.instance().blockSignals(True)
 			w2 = int(parentHeight * 1.777777)
-			print 'A, w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (parentWidth,parentHeight,w2,h2,w2, parentHeight)
+##			print 'A, w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (parentWidth,parentHeight,w2,h2,w2, parentHeight)
 			self.resize(w2, parentHeight)
 ##			self.updateGeometry()
 			self.parent().resize(w2, parentHeight)
@@ -173,14 +175,49 @@ class FilmStripWidget(QtGui.QFrame):
 ##			self.mainLayout.addWidget(self.filmStrip)
 ##			self.mainLayout.addWidget(self.spacerRight)
 ##		else:
-		self.spacerLeft = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Expanding,
-	                                     QtGui.QSizePolicy.Minimum)
-		self.spacerRight = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
-	                                     QtGui.QSizePolicy.Minimum)
-		self.mainLayout.addItem(self.spacerLeft)
-		self.mainLayout.addWidget(self.filmStrip)
-		self.mainLayout.addItem(self.spacerRight)
+		if self.SPACER:
+			self.spacerLeft = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
+				                             QtGui.QSizePolicy.Minimum)
+			self.spacerRight = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
+				                             QtGui.QSizePolicy.Minimum)
 
+			self.spacerTop = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum,
+				                             QtGui.QSizePolicy.Fixed)
+			self.spacerBottom = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum,
+				                             QtGui.QSizePolicy.Fixed)
+
+			self.filmstripLayout = QtGui.QVBoxLayout(self)
+			self.filmstripLayout.addItem(self.spacerTop)
+			self.filmstripLayout.addWidget(self.filmStrip)
+			self.filmstripLayout.addItem(self.spacerBottom)
+
+			self.mainLayout.addItem(self.spacerLeft)
+			self.mainLayout.addLayout(self.filmstripLayout)
+			self.mainLayout.addItem(self.spacerRight)
+		else:
+			self.spacerLeft = QtGui.QPushButton('l')
+			self.spacerRight = QtGui.QPushButton('r')
+			self.spacerTop = QtGui.QPushButton('t')
+			self.spacerBottom = QtGui.QPushButton('b')
+
+			self.filmstripLayout = QtGui.QVBoxLayout(self)
+			self.filmstripLayout.addWidget(self.spacerTop)
+			self.filmstripLayout.addWidget(self.filmStrip)
+			self.filmstripLayout.addWidget(self.spacerBottom)
+
+			self.mainLayout.addWidget(self.spacerLeft)
+			self.mainLayout.addLayout(self.filmstripLayout)
+			self.mainLayout.addWidget(self.spacerRight)
+
+
+		for x in (self.mainLayout, self.filmstripLayout):
+			x.setContentsMargins(0,0,0,0)
+			x.setSpacing(0)
+		self._currentWidth = 0
+		self._currentHeight = 0
+
+
+	SPACER = True
 	def setThumbnail(self, entity):
 		if not entity:
 			self.gui.filmStrip.setSource(None, None, None)
@@ -199,10 +236,15 @@ class FilmStripWidget(QtGui.QFrame):
 		self.filmStrip.setSource(None,None,None)
 
 	def resizeEvent(self, event):
-		if self.filmStrip.shown:
-			#self.setFilmStripSize()
-			self.requestResize.emit()
-			self.fuckThisShit = True
+		#if self.filmStrip.shown:
+		#	#self.setFilmStripSize()
+		#	self.requestResize.emit()
+		#	self.fuckThisShit = True
+		if self.parent().width() != self._currentWidth or self.parent().height() != self._currentHeight:
+			self._currentWidth = self.parent().width()
+			self._currentHeight = self.parent().height()
+			self.setFilmStripSize()
+		print 'w/h %i/%i - current w/h %i/%i' % (self.parent().width(), self.parent().height(), self._currentWidth, self._currentHeight)
 		super(FilmStripWidget, self).resizeEvent(event)
 
 	def showEvent(self, event):
@@ -217,10 +259,26 @@ class FilmStripWidget(QtGui.QFrame):
 	def setFilmStripSize(self):
 		w, h = self.filmStrip.setFilmStripSize()
 		remainingWidth = self.width()-w
+		remainingHeight = self.height()-h
 ##		if self.spacerLabel:
 ##			self.spacerLeft.resize(remainingWidth//2, 20)
 ##			self.spacerRight.resize(remainingWidth//2, 20)
 ##		else:
-		self.spacerLeft.changeSize(remainingWidth // 2, 20)
-		self.spacerRight.changeSize(remainingWidth // 2, 20)
-		self.mainLayout.invalidate()
+		#print 'remaioningWidth', remainingWidth, remainingWidth // 2
+		if self.SPACER:
+			self.spacerLeft.changeSize(remainingWidth // 2, 11)
+			self.spacerRight.changeSize(remainingWidth // 2, 11)
+			self.spacerTop.changeSize(1, remainingHeight // 2)
+			self.spacerBottom.changeSize(1, remainingHeight // 2)
+			self.mainLayout.invalidate()
+		else:
+			self.spacerLeft.setMinimumWidth(remainingWidth // 2)
+			self.spacerRight.setMinimumWidth(remainingWidth // 2)
+			self.spacerLeft.setMaximumWidth(remainingWidth // 2)
+			self.spacerRight.setMaximumWidth(remainingWidth // 2)
+
+			self.spacerTop.setMinimumHeight(remainingHeight // 2)
+			self.spacerBottom.setMinimumHeight(remainingHeight // 2)
+			self.spacerTop.setMaximumHeight(remainingHeight // 2)
+			self.spacerBottom.setMaximumHeight(remainingHeight // 2)
+			self.mainLayout.invalidate()
