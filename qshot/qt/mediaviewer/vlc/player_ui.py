@@ -175,7 +175,8 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 
-from qshot.qt.mediaviewer.vlc.gui import FilmStripWidget
+
+from qshot.qt.mediaviewer.vlc.player_widgets import FilmStripWidget
 
 if __name__ == "__main__":
 	import sys
