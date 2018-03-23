@@ -8,27 +8,38 @@ from qshot.thumbnail import widgets as thumbnail_widgets
 
 
 class FullScreenWidget(QtGui.QWidget):
-	hidden = QtCore.Signal()
-	def __init__(self, mediaPlayer):
-		self.mediaPlayer = mediaPlayer
+	restore = QtCore.Signal()
+	def __init__(self, videoFrame):
 		super(FullScreenWidget, self).__init__(None)
+		self.videoFrame = videoFrame
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		#self.widget = QtGui.QWidget(self)
+		#self.setCentralWidget(self.widget)
 
 	def showFullScreen(self):
-		self._embedVLC()
+		self.mainLayout.addWidget(self.videoFrame)
+		#self._embedVLC()
 		super(FullScreenWidget, self).showFullScreen()
 
-	def _embedVLC(self):
-		# the media player has to be 'connected' to the QFrame
-		# (otherwise a video would be displayed in it's own window)
-		# this is platform specific!
-		# you have to give the id of the QFrame (or similar object) to
-		# vlc, different platforms have different functions for this
-		if sys.platform.startswith('linux'): # for Linux using the X Server
-			self.mediaPlayer.set_xwindow(self.winId())
-		elif sys.platform == "win32": # for Windows
-			self.mediaPlayer.set_hwnd(self.winId())
-		elif sys.platform == "darwin": # for MacOS
-			self.mediaPlayer.set_nsobject(int(self.winId()))
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape:
+			self.restore.emit()
+		super(FullScreenWidget, self).keyPressEvent(event)
+
+
+##	def _embedVLC(self):
+##		# the media player has to be 'connected' to the QFrame
+##		# (otherwise a video would be displayed in it's own window)
+##		# this is platform specific!
+##		# you have to give the id of the QFrame (or similar object) to
+##		# vlc, different platforms have different functions for this
+##		if sys.platform.startswith('linux'): # for Linux using the X Server
+##			self.mediaPlayer.set_xwindow(self.widget.winId())
+##		elif sys.platform == "win32": # for Windows
+##			self.mediaPlayer.set_hwnd(self.widget.winId())
+##		elif sys.platform == "darwin": # for MacOS
+##			self.mediaPlayer.set_nsobject(int(self.widget.winId()))
 
 
 class ControlBar(QtGui.QWidget):

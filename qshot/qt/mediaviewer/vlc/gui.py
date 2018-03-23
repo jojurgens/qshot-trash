@@ -238,12 +238,22 @@ class PlayerWidget(QtGui.QWidget):
 			else:
 				self.showFullScreen()
 				self.toggledFullScreen.emit(True)
+		elif self._fullScreenWidget and self._fullScreenWidget.isFullScreen():
+			self.restoreFullscreen()
 		else:
-			if not hasattr(self, '_fullScreenWidget'):
-				self._fullScreenWidget = FullScreenWidget(self.mediaPlayer)
-				self._fullScreenWidget
+			if not self._fullScreenWidget:
+				self._fullScreenWidget = FullScreenWidget(self.gui.mainWidget)
+				self._fullScreenWidget.restore.connect(self.restoreFullscreen)
+			pos = self.mapToGlobal(self.pos())
+			self._fullScreenWidget.move(pos)
+			self._fullScreenWidget.resize(self.width(), self.height())
 			self._fullScreenWidget.show()
 			self._fullScreenWidget.showFullScreen()
+
+	def restoreFullscreen(self):
+		self._fullScreenWidget.showNormal()
+		self._fullScreenWidget.hide()
+		self.layout().addWidget(self.gui.mainWidget)
 
 
 ##	def destroy(self):
