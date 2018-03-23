@@ -114,6 +114,8 @@ class LoadManager(object):
 		                        LOAD_ID = LOAD_ID)
 
 	def loadRightPane(self, sourcedata):
+		#if not getattr(self, 'rightPane', None):
+		#	return
 		if isinstance(sourcedata, (list,tuple)):
 			sourcedata = sourcedata[0]
 		self.page.rightPane.setContext(sourcedata)
@@ -903,9 +905,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _onSubTabSelectionChanged(self, subtab, subpage, view, rows):
 		self._loadFromSubtabsKaboohm = True
 		if rows:
-			self._loadManager.loadNotes(rows[0].sourcedata)
+			self._loadManager.loadRightPane(rows[0].sourcedata)
 		else:
-			self._loadManager.loadNotes(None)
+			self._loadManager.loadRightPane(None)
 
 	def _onGridMouseReleased(self, view, indexes):
 		if self._loadFromSubtabsKaboohm:

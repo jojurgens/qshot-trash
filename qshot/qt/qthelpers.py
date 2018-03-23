@@ -213,12 +213,13 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 
 
 def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
+	"""Same as ``setValue()``, but with ``blockSignals`` default False, and ``useSetValueMethod`` default True"""
 	setValue(widget, value, blockSignals, useSetValueMethod)
 
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
-	if hasattr(widget, 'setValue') \
-	   and not isinstance(widget, QtGui.QSpinBox):
+	if (hasattr(widget, 'setValue') \
+	    and not isinstance(widget, QtGui.QSpinBox)):
 		if useSetValueMethod:
 			return widget.setValue(value, blockSignals)
 		else:
