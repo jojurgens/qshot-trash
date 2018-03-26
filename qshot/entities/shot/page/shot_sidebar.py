@@ -1,11 +1,8 @@
-# -*- coding: utf-8 -*-
-
 __all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmShoot',
            'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
            'DateEdit',  'Separator', 'SideBar']
 
-import os, sys, time
-import datetime as dt
+import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
@@ -16,31 +13,27 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.help
 import qshot.qt.widgets.lineEdit as qLineEdit
-import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
-import qshot.gui.taskfilters as taskfilters
 from qshot.gui.pages.filterwidgets import ClearableComboWidget
+import qshot.config.projects as config_projects
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
-import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
-import qshot.gui.pages.filterwidgets as filterwidgets
-import qshot.config.projects as config_projects
+from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
 
-# Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 	_debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
-	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
+               if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
@@ -869,8 +862,7 @@ class Box_SmVfx(sidebar_box2.Box):
 	@qshot.catch_errors
 	def apply_settings(self, blockSignals=True):
 		import qshot.qt.qthelpers as qth
-		settings = QtCore.QSettings(*qshot.__id__)\
-			.value('widgets///'+self._settings_name, {})
+		settings = QtCore.QSettings(*qshot.__id__).value('widgets///'+self._settings_name, {})
 		clauses = dict((x[0], x[2]) for x in settings.get('clauses', []))
 
 		self.setOperator(settings.get('operator'), True)
@@ -888,7 +880,7 @@ class Box_SmVfx(sidebar_box2.Box):
 
 
 
-class Box_Qube(sidebar_box2.Box):
+class __Box_Qube(sidebar_box2.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 
 	def __init__(self, parent, *args, **kwargs):
@@ -1060,9 +1052,6 @@ class Box_Qube(sidebar_box2.Box):
 		self.gui.w_filter_by_date_what.setEnabled(enableDateWidgets)
 		self.gui.label.setEnabled(enableDateWidgets)
 		self.gui.w_from_date.setEnabled(enableDateWidgets)
-
-
-
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
 	def __init__(self, parent):
@@ -1177,10 +1166,10 @@ if __name__ == '__main__':
 				  and callable(globals()[x])])
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'solan3',
-		                    'project': {'code':'solan3','id':1000,
-		                                'technique':'Stop Motion'},
-		                    'name':'solan3',
-		                    'page_type':'Shot'},
-		          )
+	sidebar._demo(SideBar, {'projectname': 'kutoppen',
+                            'project': {'code':'kutoppen','id':999,
+                                        'technique':'3d'},
+                            'name':'solan3',
+                            'page_type':'Shot'},
+                  )
 # bitnami exo user/qvisten123 - root/Qvisten123

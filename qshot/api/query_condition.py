@@ -34,6 +34,18 @@ def do_custom_search(E, condition):
 
 		else:
 			raise Exception('ssdkjdkjfkdjf')
+	elif condition.get('this_gonna_be_changed_in_qshot3'):
+		from qshot.api.find import find
+		from qshot.api.db import execute
+		renderquery = find('Renderjob', condition['conditions'], return_query=True)
+		querystr = renderquery.format_query()
+		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
+		shot_ids = execute(querystr)
+		print '/*-'*30
+		print querystr
+		print '/*-'*30
+
+		return E.id.in_([x['shot_id'] for x in shot_ids])
 	else:
 		import qshot.programs.qube.resolve as qubresolve
 		shotnames = qubresolve.get_jobs(**condition['filters'])

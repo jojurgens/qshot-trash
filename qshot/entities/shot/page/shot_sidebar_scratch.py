@@ -1,4 +1,144 @@
 import datetime as dt
+import pprint
+import qshot.qt.qthelpers as qth
+
+def getQubeGuiValues(self):
+	values = {}
+##	for w in (
+##	    'w_status_complete',
+##	    'w_status_failed',
+##	    'w_status_pending',
+##	    'w_status_running',
+##	    'w_date',
+##	    'w_rendertype',
+##	    'w_date_action',
+##	    'w_date_action'
+##	    ):
+	for name, widget in self.gui.__dict__.items():
+		if name.startswith('w_'):
+			values[name[2:]] = qth.getValue(widget)
+
+	if not isinstance(values['date'], dt.date):
+		values['date'] = values['date'].toPyDate()
+	values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
+                                           for w in ['w_status_complete', 'w_status_failed',
+                                                     'w_status_pending', 'w_status_running']])
+	return values
+
+def getQubeFilters(project_id, values):
+	filters = []
+	if values['status_pending']:
+		filters.append(['status', 'is', ['blocked', 'pending']])
+	if values['status_running']:
+		filters.append(['status', 'is', 'running'])
+	if values['status_failed']:
+		filters.append(['status', 'is', 'failed'])
+	if values['status_complete']:
+		filters.append(['status', 'is', 'complete'])
+
+	if filters:
+		if values['rendertype'] == 'All':
+			filters.append(['rendertype', 'is', ['render',
+				                                 'render_extra',
+				                                 'render_main',
+				                                 'render_preview',
+				                                 'render_still',
+				                                 'render_test']])
+		elif values['rendertype'] == 'Render (main)':
+			filters.append(['rendertype', 'is', 'render_main'])
+		elif values['rendertype'] == 'Preview':
+			filters.append(['rendertype', 'is', ['render_preview', 'render_still']])
+		elif values['rendertype'] == 'Preview':
+			filters.append(['rendertype', 'is', ['render_preview', 'render_still']])
+		elif values['rendertype'] == 'Extra Layers':
+			filters.append(['rendertype', 'is', 'render_extra'])
+		elif values['rendertype'] == 'Render Main/Extra':
+			filters.append(['rendertype', 'is', ['render_main', 'render_preview']])
+		elif values['rendertype'] == 'Stills':
+			filters.append(['rendertype', 'is', 'render_still'])
+		elif values['rendertype']  == 'Nuke':
+			filters.append(['rendertype', 'is', 'comp'])
+		elif values['rendertype'] in ('Ass','Houdini','Comp'):
+			filters.append(['rendertype', 'is', values['rendertype'].lower()])
+	if filters:
+		filters.append(['project_id','is','project_id'])
+	pprint.pprint(filters)
+
+	if values['enable_date_search'] or 1:
+		columns = {'All':['timesubmit','timestart','timecomplete'],
+		           'Submitted':['timesubmit'],
+		           'Started':['timestart'],
+		           'Completed':['timecomplete']}
+		columns = columns[values['date_action']]
+		date = values['date']
+		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
+		if values['date_action']=='All':
+			filters.append({'operator': 'any',
+			                'conditions':[['timesubmit',   operator, date],
+			                              ['timestart',    operator, date],
+			                              ['timecomplete', operator, date]]})
+		else:
+			column = {'Submitted':['timesubmit'],
+			          'Started':['timestart'],
+			          'Completed':['timecomplete']}[values['date_action']]
+			filters.append([column, operator, values['date']])
+
+	if filters:
+		return {'conditions': filters,
+	            'this_gonna_be_changed_in_qshot3':'qube',
+	            'custom_search':True}
+	return filters
+
+def qubeSetEnabledWidgets(self):
+	try:
+		filters = self.get_filters()
+		if self.gui.w_filter_by_status.isChecked():
+			if filters:
+				f = filters['filters']
+				enableStatusWidget = True
+				if ((f['status_pending'] or f['status_running'])\
+			        and not f['status_failed']
+			        and not f['status_complete']):
+					enableDateWidgets = False
+				else:
+					enableDateWidgets = True
+			else:
+				enableStatusWidget = True
+				enableDateWidgets = True
+		else:
+			enableStatusWidget = False
+			enableDateWidgets = False
+
+		for w in ('w_rendertype', 'w_status_pending', 'w_status_running',
+	              'w_status_failed', 'w_status_complete'):
+			getattr(self.gui, w).setEnabled(enableStatusWidget)
+
+		self.gui.w_date_action.setEnabled(enableDateWidgets)
+		self.gui.label.setEnabled(enableDateWidgets)
+		self.gui.w_date.setEnabled(enableDateWidgets)
+	except:
+		pass
+
+##	jobTypes = {
+##	    "ass"
+##	    "cache"
+##	    "command"
+##	    "comp"
+##	    "denoise"
+##	    "houdini"
+##	    "movie"
+##	    "render"
+##	    "render_extra"
+##	    "render_main"
+##	    "render_preview"
+##	    "render_still"
+##	    "render_test"
+##	    "rvio"
+##	    "sim"
+##	    "test"
+##	    """
+
+
 
 
 def get_sm_quickFilters(self, filters):
