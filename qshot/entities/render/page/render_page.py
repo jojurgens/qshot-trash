@@ -20,7 +20,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, entities, *x, **xx):
 		import qshot.entities.render.page.scratch as scratch
-		scratch.load(self, entities, self.toolBar.getFilters())
+		toolbarFilters = self.toolBar.getFilters()
+
+		scratch.load(self, entities,
+		             arnold_only=toolbarFilters['arnold_only'],
+		             last_7_days=toolbarFilters['last_7_days'],
+		             limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
 
 	def _command_delegator(self, what, args):

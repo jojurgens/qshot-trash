@@ -43,37 +43,36 @@ class ToolBar(ToolBar):
 ##		self.addWidget(self.fartViewButt)
 ##
 ####		self.addWidget(QtGui.QLabel('  '))
-##		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
-##		self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
-##		self.addWidget(self.arnoldCheckBox)
-##		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
-##		self.addWidget(self.last7daysCheckBox)
-##
-##		self.limitShots = QtGui.QCheckBox('Show maximum')
-##		self.limitShots.setChecked(True)
-##		self.limitShotsSpin = QtGui.QSpinBox()
-##		self.limitShotsSpin.setValue(10)
-##		self.limitShotsSpin.setMaximum(255)
-##		#self.limitShotsSpin.setEnabled(False)
-##		self.limitShots.clicked.connect(lambda x: self.limitShotsSpin.setEnabled(x))
-##
-##
-##		self.addWidget(self.limitShots)
-##		self.addWidget(self.limitShotsSpin)
-##		self.addWidget(QtGui.QLabel(' shots'))
-##
-##		self.arnoldCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-##		self.last7daysCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-##		self.limitShots.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-##		self.limitShotsSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
-##
+		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
+		self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
+		self.addWidget(self.arnoldCheckBox)
+		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
+		self.addWidget(self.last7daysCheckBox)
+
+		self.limitShots = QtGui.QCheckBox('Show maximum')
+		self.limitShots.setChecked(True)
+		self.limitShotsSpin = QtGui.QSpinBox()
+		self.limitShotsSpin.setValue(3)
+		self.limitShotsSpin.setMaximum(255)
+		#self.limitShotsSpin.setEnabled(False)
+		self.limitShots.clicked.connect(lambda x: self.limitShotsSpin.setEnabled(x))
+
+
+		self.addWidget(self.limitShots)
+		self.addWidget(self.limitShotsSpin)
+		self.addWidget(QtGui.QLabel(' shots'))
+
+		self.arnoldCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+		self.last7daysCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+		self.limitShots.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+		self.limitShotsSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
+
 ##		self.arnoldCheckBox.hide()
 ##		self.last7daysCheckBox.hide()
 ##		self.limitShots.hide()
 ##		self.limitShotsSpin.hide()
 
 	def getFilters(self):
-		return {}
 		filters = {'arnold_only': self.arnoldCheckBox.isChecked(),
 		           'last_7_days': self.last7daysCheckBox.isChecked(),
 		           'limit_shots': None,

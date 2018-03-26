@@ -8,7 +8,10 @@ from decimal import Decimal
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
-def load(self, entities, filters=None):
+
+from qshot.api.find import find
+
+def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 	"""
 	Get jobs from the renderjob cache table.
 	A query may look something like this: ::
@@ -33,55 +36,57 @@ def load(self, entities, filters=None):
 	"""
 
 	LOG.info('Load renders %s')
-	filters = filters or {}
-	if filters.get('limit_shots'):
-		entities = entities[:filters['limit_shots']]
+	#filters = filters or {}
+	if limit_shots:
+		entities = entities[:limit_shots]
 
-	jobname_clauses = []
-	for ent in entities:
-		jobname_clauses.append(
-	        "name LIKE '{0}%{1}%'".format(ent['projectname'], ent['code']))
-	if len(jobname_clauses)>1:
-		jobname_clauses = '(%s)' % ' OR '.join(jobname_clauses)
-	else:
-		jobname_clauses = jobname_clauses[0]
+	filters = [['shot_id','is', [x['id'] for x in entities]]]
 
-	if filters.get('arnold_only'):
-		jobname_clauses += " AND software='arnold'"
-	else:
-		jobname_clauses += " AND rendertype NOT IN ('rvio','','ass')"
+	if arnold_only:
+		filters.append(['rendertype','is',['render',
+		                                   'render_extra',
+		                                   'render_main',
+		                                   'render_preview',
+		                                   'render_still',
+		                                   'render_test']])
+		filters.append(['name','contains', '(arnold'])
 
-	if filters.get('last_7_days'):
-		weekago = (dt.datetime.now() - dt.timedelta(days=7)).strftime('%Y-%m-%d')
-		weekago = (" AND (timesubmit>'{0}' OR timestart>'{0}' OR timecomplete>'{0}')"\
-				   .format(weekago+' 00:00:00'))
-		jobname_clauses = '(%s)' % jobname_clauses
-	else:
-		weekago = ''
+	if last_7_days:
+		date = (dt.datetime.now() - dt.timedelta(days=7)).date()
+		filters.append({'operator': 'any',
+		                'conditions':[['timesubmit',   '>=', date],
+		                              ['timestart',    '>=', date],
+		                              ['timecomplete', '>=', date]]})
 
-	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
-		        % (jobname_clauses, weekago))
+	conditions = {'operator':'all', 'conditions': filters}
+	jobquery = find('Renderjob', conditions=conditions, return_query=True)
+	import qshot.sql.helpers as sqh
 
-	##tm1 = time.time()
-	jobs = sqh.execute(jobquery)
-	print jobquery.replace(' AND','\n\t\tAND')
-	##tm1 =  time.time()-tm1
+	tm1 = time.time()
+	jobs = sqh.execute(jobquery.format_query())
+	tm1 = time.time()-tm1
 
 	if not jobs:
+		self.clear()
 		return
 
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
-	##tm2 = time.time()
+	tm2 = time.time()
 	pfx_jobfacts = get_job_facts(jobs)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	##tm2 =  time.time()-tm2
+	tm2 =  time.time()-tm2
 
 	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
 	##                        jobquery.replace(' AND','\n\t\tAND'))
 
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
+		if job['rendertype'].startswith('render_'):
+			job['rendertype']=job['rendertype'].replace('render_','').capitalize()
+		else:
+			job['rendertype']=job['rendertype'].capitalize()
+
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
 				job[str(k)] = pfx_jobfacts[job['id']][k]
@@ -105,34 +110,34 @@ def load(self, entities, filters=None):
 
 	jobs.reverse()
 
-	rendertypes = {
-	    "ass"           : 'Ass',
-	    "cache"         : 'Cache',
-	    "comp"          : 'Comp',
-	    "render_extra"  : 'Extra layers',
-	    "render_main"   : 'Main',
-	    "render_preview": 'Preview',
-	    "render_still"  : 'Still',
-	    "rvio"          : 'Rvio'
-	    }
-	# Set a few more columns programmatically
-	for i, job in enumerate(jobs):
-		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
-		for k in ('peak','cpu_use',):
-			if job[k]==-2:
-				job[k] = None
-
-		if 'houdini' in job['name'].lower():
-			job['type'] = 'Houdini'
-			job['frames'] = ''
-		elif 'nuke' in job['name'].lower():
-			job['type'] = 'Nuke'
-		else:
-			job['type'] = 'Arnold'
-
-		job['code']       = '%03d' % i
-		job['projectname'] = 'projectname'
-		job['entity_type']= 'Render'
+##	rendertypes = {
+##	    "ass"           : 'Ass',
+##	    "cache"         : 'Cache',
+##	    "comp"          : 'Comp',
+##	    "render_extra"  : 'Extra layers',
+##	    "render_main"   : 'Main',
+##	    "render_preview": 'Preview',
+##	    "render_still"  : 'Still',
+##	    "rvio"          : 'Rvio'
+##	    }
+##	# Set a few more columns programmatically
+##	for i, job in enumerate(jobs):
+##		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
+##		for k in ('peak','cpu_use',):
+##			if job[k]==-2:
+##				job[k] = None
+##
+##		if 'houdini' in job['name'].lower():
+##			job['type'] = 'Houdini'
+##			job['frames'] = ''
+##		elif 'nuke' in job['name'].lower():
+##			job['type'] = 'Nuke'
+##		else:
+##			job['type'] = 'Arnold'
+##
+##		job['code']       = '%03d' % i
+##		job['projectname'] = 'projectname'
+##		job['entity_type']= 'Render'
 
 
 
