@@ -780,9 +780,13 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
+			lay = QtGui.QHBoxLayout()
 			import qshot.lib.debug
 			button = qshot.lib.debug.build_reload_button(self)
-			self.sidebar.mainLayout.insertWidget(0, button)
+			button2 = qshot.lib.debug.build_wing_button(self)
+			lay.addWidget(button)
+			lay.addWidget(button2)
+			self.sidebar.mainLayout.insertLayout(0, lay)
 
 			# load demo seqs
 			#if config_page['page_type'] == 'Shot':

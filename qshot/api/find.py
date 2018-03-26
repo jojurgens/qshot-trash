@@ -314,7 +314,7 @@ class QueryResult2(object):
 
 		self._data = None
 		self._records = None
-		self.count = int(queryset.query.count())
+		#self.count = int(queryset.query.count())
 
 	def __getitem__(self, key):
 		if key == 'data':
