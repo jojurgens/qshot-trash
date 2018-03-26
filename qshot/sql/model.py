@@ -1739,6 +1739,38 @@ sqh.setup_many_to_many(Shot,     ProjectFile,  second_attr='project_files', lazy
 sqh.setup_many_to_many(PublishEvent, ProjectFile, first_attr='publish_events', second_attr='files', lazy='select')
 
 
+class Renderjob(Base, DeclarativeBase):
+	__tablename__ = 'Renderjob'
+
+	id              = sq.Column(sq.Integer, primary_key=True, unique=True)
+	name            = sq.Column(sq.String(255), default='')
+	status          = sq.Column(sq.String(16), default='')
+	status_override = sq.Column(sq.String(16), default='')
+	rendertype      = sq.Column(sq.String(32), default='')
+	peak            = sq.Column(sq.Integer)
+	cpu_use         = sq.Column(sq.Integer)
+	deleted         = sq.Column(sq.Integer, default=0)
+	projectname     = sq.Column(sq.String(32), default='')
+	user            = sq.Column(sq.String(64), default='')
+	groups          = sq.Column(sq.Text)
+	timesubmit      = sq.Column(sq.DateTime)
+	timestart       = sq.Column(sq.DateTime)
+	timecomplete    = sq.Column(sq.DateTime)
+	waiting         = sq.Column(sq.Integer, default=0)
+	fucked          = sq.Column(sq.Integer, default=0)
+	running         = sq.Column(sq.Integer, default=0)
+	complete        = sq.Column(sq.Integer, index=True, default=0)
+	chunks          = sq.Column(sq.Integer, default=0)
+	api             = sq.Column(sq.Integer, default=0)
+	arnold_log      = sq.Column(sq.Integer, default=0)
+	dirty           = sq.Column(sq.Integer, default=0)
+	shot_id         = sq.Column(sq.Integer)
+	project_id      = sq.Column(sq.Integer)
+	tm_timesubmit   = sq.Column(sq.Integer)
+	tm_timestart    = sq.Column(sq.Integer)
+	tm_timecomplete = sq.Column(sq.Integer)
+	project_done    = sq.Column(sq.Integer, index=True, default=0)
+	retired         = sq.Column(sq.Boolean)
 
 
 class Media(_b.EntityBase, DeclarativeBase,
@@ -2140,6 +2172,7 @@ TABLES = {
     'Version': Version,
     #'Versionfiles': Versionfiles,
     'Retired':    Retired,
+    'Renderjob':  Renderjob,
     'Activity':   Activity,
 }
 
