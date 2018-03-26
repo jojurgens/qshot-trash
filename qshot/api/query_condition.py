@@ -41,9 +41,8 @@ def do_custom_search(E, condition):
 		querystr = renderquery.format_query()
 		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
 		shot_ids = execute(querystr)
-		print '/*-'*30
+		print '393h3', '/*-'*30
 		print querystr
-		print '/*-'*30
 
 		return E.id.in_([x['shot_id'] for x in shot_ids])
 	else:

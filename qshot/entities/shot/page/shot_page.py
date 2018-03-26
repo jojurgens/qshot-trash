@@ -29,7 +29,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        'sidebar_width': 280,
+	        'sidebar_width': 290,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777,
 	            'defaultGrouping': 'seqname'

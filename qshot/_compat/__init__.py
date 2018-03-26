@@ -248,11 +248,11 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		else:
 			result['peak'] = ''
 
-		result['cpu_use']   = [x['cpu_use'].value for x in ROWDATA if x['cpu_use'].value]
-		if result['cpu_use']:
-			result['cpu_use']   = max(result['cpu_use'])
-		else:
-			result['cpu_use'] = ''
+##		result['cpu_use']   = [x['cpu_use'].value for x in ROWDATA if x['cpu_use'].value]
+##		if result['cpu_use']:
+##			result['cpu_use']   = max(result['cpu_use'])
+##		else:
+##			result['cpu_use'] = ''
 
 		result['work_avg']  = [x['work_avg'].value  for x in ROWDATA if x['work_avg'].value]
 		if result['work_avg']:

@@ -797,8 +797,11 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 		def onChanged_filters(self, *x):
 			print '-'*80
-			filters = self.sidebar.get_filters()
-			print pprint.pformat(filters)
+			filters = self.sidebar.get_filters(caller='Demo.onChanged_filters')
+
+##			print '-'*30, '#35365','-'*30
+##			import pprint
+##			pprint.pprint(filters)
 
 
 	if not launch:

@@ -255,8 +255,8 @@ class Base(object):
 			if isinstance(k, unicode):
 				raise TypeError('unicode: '+k)
 
-		if data.get('project_id') \
-		   and self.__tablename__ not in ('Candidate','Project'):
+		if (data.get('project_id')
+		    and self.__tablename__ not in ('Candidate','Project', 'Renderjob')):
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
 			return data
 
