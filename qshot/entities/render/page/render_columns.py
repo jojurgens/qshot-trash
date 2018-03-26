@@ -53,8 +53,7 @@ jobStatusColors = {
     }
 }
 """
-class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
-	pass
+
 class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
@@ -115,19 +114,18 @@ class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 		self.drawGrid(painter, option, index)
 
 
-##	def getColors(self, painter, option, index, data, **kwargs):
-##		fontColor, backgroundColor = super(QubeStatusDelegate, self)\
-##		    .getColors(painter, option, index, data, **kwargs)
-##		status = self.columnSingle.status
-##		if code in ('shotname', 'seq_in', 'seq_out', 'length_shot'):
-##			fontColor = QtGui.QColor(117,244,255)
-##		elif code in ('seq_audio_in', 'seq_audio_out', 'length_audio', 'offset_sec_str', 'audio_shot_name'):
-##			fontColor = QtGui.QColor(255,194,160)
-##		elif code in ('pre_silence', 'head', 'tail', 'post_silence'):
-##			fontColor = QtGui.QColor(178,255,160)
-##		else:
-##			fontColor = QtGui.QColor(255,249,160)
-##		#data['tooltip'] = 'sdjskjfkdjfkdjf'
+
+import qshot.entities.render.page.scratch as scratch
+class QubeTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+
+	def getColors(self, painter, option, index, data, **kwargs):
+		fontColor, backgroundColor = super(QubeTextDelegate, self)\
+		    .getColors(painter, option, index, data, **kwargs)
+
+		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
+		                                          data, fontColor, backgroundColor, **kwargs)
+
+
 ##
 ##		return fontColor, backgroundColor
 ##
@@ -258,7 +256,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				col = {
 					'code':     code,
 					'name':     code,
-				    #'cellDelegateClass': CutTextDelegate,
+				    #'cellDelegateClass': QubeTextDelegate if not config.get('cellDelegateClass'),
 				    'cellClass': CutTextCell,
 				    'tooltip': _help(code),
 				    #'toolTip': cuts.HELP.get('code',''),

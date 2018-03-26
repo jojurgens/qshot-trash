@@ -11,29 +11,77 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 from qshot.api.find import find
 
-def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
-	"""
-	Get jobs from the renderjob cache table.
-	A query may look something like this: ::
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.color import Color2
+def QubeTextDelegate_getColors(self, painter, option, index, data,
+                               fontColor, backgroundColor, **kwargs):
+	colname = self.columnSingle.code
+	customBgColor = False
+	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
+		backgroundColor = Color2([46, 78, 78])
+		customBgColor = True
+	elif colname in ('cpu_hours','work_avg'):
+		backgroundColor = Color2([142, 94, 153])
+		customBgColor = True
+	elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
+		backgroundColor = Color2([61, 89, 170])
+		customBgColor = True
 
-	   SELECT *
-	   FROM   renderjob
-	   WHERE  (( NAME LIKE 'kutoppen%q031.0_s001.0%arno%'
-	              OR NAME LIKE '%kutoppen%redshift%q031.0_s001.0%'
-	              OR NAME LIKE '%kutoppen%houdini%q031.0_s001.0%'
-	              OR NAME LIKE '%kutoppen%q031.0_s001.0%nuke%' ))
-	          AND ( timesubmit > '2018-02-20 00:00:00'
-	                 OR timestart > '2018-02-20 00:00:00'
-	                 OR timecomplete > '2018-02-20 00:00:00' )
-	          AND deleted = 0
-	   ORDER  BY id ASC
+	status = data._rowSourceData['status']
+	if status=='running':# and colname=='name':
+		fontColor = QtGui.QColor(124, 251, 0)
+	elif status in ('deleted','ignored'):# and colname=='name':
+		fontColor = QtGui.QColor(155, 155, 155)
 
-	Currently supported filters: ::
+	if colname=='rendertype':
+		rtype = data._rowSourceData['rendertype']
+		rtypeColors = {
+		    'Main': (255, 214, 0),
+		    'Extra': (221, 160, 221),
+		    'Still': (217, 165, 32),
+		    'Preview': (172, 216, 230),
+		    'Command': (150, 150, 150),
+		    'Ass': (180, 180, 180),
+		    'Other': (219, 219, 219)}
+		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
+		fontColor = QtGui.QColor(*renderColor)
 
-	   {'arnold_only': False,
-	    'last_7_days': True,
-	    'limit_shots': 10}
-	"""
+	# The original row hover/selected color code is horribly messy.
+	# Testing a little i this method to try to clean it up a bit
+	if customBgColor:
+		HOVER = (option.state & QtGui.QStyle.State_MouseOver)
+
+		# selected row
+		hey = 0
+		if option.state & QtGui.QStyle.State_Selected:
+			if index.row() % 2==0:
+				hey = 'A selected hsv(0, 30, 30)'
+				backgroundColor = backgroundColor.hsvChange(0, 30, 30)
+			else:
+				hey = 'B hsv(0, 30, 30)'
+				backgroundColor = backgroundColor.hsvChange(0, 30, 20)
+			if HOVER:
+				hey += ' HOVER hsvChange(0, 20, 10)'
+				backgroundColor = backgroundColor.hsvChange(0, 20, 10)
+		else:
+			if index.row() % 2==0:
+				if HOVER:
+					hey = 'A hsv(0, 10, -10) HOVER'
+					backgroundColor = backgroundColor.hsvChange(0, 10, -10)
+				else:
+					hey = 'A hsv(0, 0, 10)'
+					backgroundColor = backgroundColor.hsvChange(0, 0, 10)
+			elif HOVER:
+				hey = 'B hsv(0, 0, -15)'
+				backgroundColor = backgroundColor.hsvChange(0, 0, -15)
+
+		backgroundColor = backgroundColor.qcolor
+
+		item = index.internalPointer()
+		cell = item.cell('colorDebug')
+		cell.value_display = str(hey)
+
+	return fontColor, backgroundColor
 
 	LOG.info('Load renders %s')
 	#filters = filters or {}
