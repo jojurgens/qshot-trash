@@ -126,9 +126,30 @@ class QubeTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 		                                          data, fontColor, backgroundColor, **kwargs)
 
 
+##import qshot.entities.render.page.scratch as scratch
+##class ColorDebugDelegate(QubeTextDelegate):
 ##
+##	def paint(self, *args, **kwargs):
+##		fontColor, backgroundColor = super(ColorDebugDelegate, self).getColors(*args, **kwargs)
+##
+##		rect = args[1].rect
+##		height = rect.height()
+##		painter = QtGui.QPainter()
+##		painter.save()
+##		#try:
+##		#	painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+##		#except:
+##		#	painter.setPen(fontColor)
+##
+##		painter.drawText(rect.x() + 2, rect.y() + 2,
+##	                     rect.width() - 4, rect.height() - 4,
+##	                     Qt.AlignTop | Qt.AlignLeft,
+##	                     "ANAL")
+##		painter.restore()
 ##		return fontColor, backgroundColor
 ##
+##	def paintText(self, *args, **kwargs):
+##		pass
 
 import qshot.entities.prettydate as prdate
 class DateCell(qshot.qgrid.data.Cell):
@@ -207,12 +228,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('name',          'Qube\nName',     'str',   False,   True,  {}),
 			('rendertype',    'Render\nType',   'str',   True,   False,  {'forceVisible': True}),
 			('type',          '\nSoftware',     'str',   False,   False, {}),
+			('colorDebug',    'Color\nDebug',     'str',   False,   False, {'cellDelegateClass': ColorDebugDelegate,}),
 			('waiting',       'Work\nWait',     'int',   False,   True,  {}),
 			('fucked',        'Work\nFail/Kill','int',   False,   True,  {}),
 			('running',       'Work\nRun',      'int',   False,   True,  {}),
 			('complete',      'Work\nDone',     'int',   False,   True,  {}),
 			('chunks',        '\nTotal',        'int',   False,   True,  {}),
 			('peak',          'Peak\nRAM',      'int',   False,   True,  {}),
+			#('colorDebug',     'Color\nDebug',   'int',   False,   True,  {}),
 			#('cpu_use',       'Max\nCPU',       'int',   False,   True,  {}),
 		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,  {}),
 			('cpu_hours',     'Cpu\nhours',     'int',   True,    True,  {}),
