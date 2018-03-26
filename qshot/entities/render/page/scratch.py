@@ -83,6 +83,7 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 
 	return fontColor, backgroundColor
 
+def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 	LOG.info('Load renders %s')
 	#filters = filters or {}
 	if limit_shots:
@@ -130,10 +131,15 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
+		job['entity_type'] = 'Renderjob'
 		if job['rendertype'].startswith('render_'):
 			job['rendertype']=job['rendertype'].replace('render_','').capitalize()
 		else:
 			job['rendertype']=job['rendertype'].capitalize()
+
+		if job['status_override']:
+			job['status_orig'] = job['status']
+			job['status'] = job['status_override']
 
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
@@ -157,38 +163,6 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 						'work_avg': None})
 
 	jobs.reverse()
-
-##	rendertypes = {
-##	    "ass"           : 'Ass',
-##	    "cache"         : 'Cache',
-##	    "comp"          : 'Comp',
-##	    "render_extra"  : 'Extra layers',
-##	    "render_main"   : 'Main',
-##	    "render_preview": 'Preview',
-##	    "render_still"  : 'Still',
-##	    "rvio"          : 'Rvio'
-##	    }
-##	# Set a few more columns programmatically
-##	for i, job in enumerate(jobs):
-##		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
-##		for k in ('peak','cpu_use',):
-##			if job[k]==-2:
-##				job[k] = None
-##
-##		if 'houdini' in job['name'].lower():
-##			job['type'] = 'Houdini'
-##			job['frames'] = ''
-##		elif 'nuke' in job['name'].lower():
-##			job['type'] = 'Nuke'
-##		else:
-##			job['type'] = 'Arnold'
-##
-##		job['code']       = '%03d' % i
-##		job['projectname'] = 'projectname'
-##		job['entity_type']= 'Render'
-
-
-
 	self.GRID._afterLoad(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 

@@ -201,6 +201,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		_columns_config = [
 		    # code            name     datatype editable  visible  config
 		    ('status',        '\nStatus',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
+		    ('status_orig',   'Status\nOrig',   'str',   False,   True,  {'private': True}),
 		    ('id',            'Qube\nId',       'int',   False,   True,  {}),
 			('code',          'SORTCOLUMN',     'str',   False,   False, {'private':True}),
 			('name',          'Qube\nName',     'str',   False,   True,  {}),
@@ -214,7 +215,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('peak',          'Peak\nRAM',      'int',   False,   True,  {}),
 			#('cpu_use',       'Max\nCPU',       'int',   False,   True,  {}),
 		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,  {}),
-			('cpu_hours',     'Total Minutes',  'int',   True,    True,  {}),
+			('cpu_hours',     'Cpu\nhours',     'int',   True,    True,  {}),
 			('work_avg',      'Work\nAvg',      'int',   True,    True,  {}),
 		    ('week',          '\nWeek',         'int',   False,   True,  {'cellClass': WeekCell, 'textAlign':'right'}),
 			('timesubmit',    'Submitted',      'str',   True,    True,  {'cellClass': DateCell,}),
