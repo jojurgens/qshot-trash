@@ -171,7 +171,13 @@ class SideBar(sidebar.SideBar):
 		return box_has_filters or filters.get('text_search','').strip() != ''
 
 
+
 	def get_filters(self, caller='?'):
+		if 'qshot-dev' in __file__:
+			reload(scratch)
+		return scratch.ShotSidebar_getFilters(self, caller)
+
+	def __get_filters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters

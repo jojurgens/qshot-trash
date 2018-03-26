@@ -27,34 +27,17 @@ class Box_Qube(sidebar_box2.Box):
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(Frame)
 
-		for w in ('w_status_complete',
-                  'w_status_failed',
-                  'w_status_pending',
-                  'w_status_running',
-		          'w_rendertype',
-		          'w_date_when',
-                  'w_date'):
-			w = self.gui.__dict__[w]
-			if isinstance(w, QtGui.QComboBox):
-				w.currentIndexChanged.connect(self.onChanged)
-			elif isinstance(w, QtGui.QDateEdit):
-				w.dateChanged.connect(self.onChanged)
-			else:
-				w.clicked.connect(self.onChanged)
-			##self.gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
+		for name, widget in self.gui.__dict__.items():
+			if name.startswith('w_'):
+				if isinstance(widget, QtGui.QComboBox):
+					widget.currentIndexChanged.connect(self.onChanged)
+				elif isinstance(widget, QtGui.QDateEdit):
+					widget.dateChanged.connect(self.onChanged)
+				else:
+					widget.clicked.connect(self.onChanged)
+				##self.gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
 
 		self.gui.w_date.setDate(dt.date.today()-dt.timedelta(days=7))
-
-		def clickedCompletedButton(*x):
-			what = qth.getComboValue(self.gui.w_date_what)
-			if what=='Completed':
-				self.gui.w_status_pending.setChecked(False)
-				self.gui.w_status_running.setChecked(False)
-				self.gui.w_status_failed.setChecked(False)
-				self.gui.w_status_all.setChecked(False)
-				self.gui.w_status_complete.setChecked(True)
-				self.onChanged()
-		self.gui.w_date_action.currentIndexChanged.connect(clickedCompletedButton)
 
 		#self.gui.w_date_what.setEnabled(False)
 		self.gui.w_status_pending.setIcon(qicons.balls.white.QIcon)
@@ -96,7 +79,7 @@ class Box_Qube(sidebar_box2.Box):
 		return scratch.getQubeFilters(self.config_page['project']['id'], values)
 
 	def has_filters(self):
-		return self.get_filters('has_filters') is not None
+		return self.get_filters('has_filters') != None
 
 	@qshot.catch_errors
 	def save_settings(self):

@@ -14,7 +14,7 @@ class Ui_Form(object):
 		Form.setEnabled(True)
 		Form.resize(230, 168)
 		Form.setMinimumSize(QtCore.QSize(230, 0))
-		Form.setMaximumSize(QtCore.QSize(239, 16777215))
+		Form.setMaximumSize(QtCore.QSize(230, 16777215))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
 		brush.setStyle(QtCore.Qt.SolidPattern)
