@@ -162,8 +162,9 @@ class QuerySet(object):
 
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):
-				if '>' in f[0]:
-					joins.append(fancyfilters.pop(i))
+				if isinstance(f, (list,tuple)):
+					if '>' in f[0]:
+						joins.append(fancyfilters.pop(i))
 
 			conditions = {
 			        'operator': 'and',
