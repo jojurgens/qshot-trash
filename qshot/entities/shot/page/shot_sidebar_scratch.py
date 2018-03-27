@@ -139,9 +139,28 @@ def getQubeGuiValues(self):
                                                      'w_status_pending', 'w_status_running']])
 	return values
 
+##class SimpleFilter(list):
+##	def __init__(self, column, operator, value):
+##		super(SimpleFilter, self).__init__([column, operator, value])
+##	def __repr__(self):
+##		return 'FLT'+str([self[0],self[1],self[2]])
+##if __name__=='__main__':
+##	assert isinstance(SimpleFilter(1,2,3), list)
+##	#assert isinstance(SimpleFilter(1,2,3), tuple)
+##	assert isinstance(SimpleFilter(1,2,3), SimpleFilter)
+
+
 def getQubeFilters(project_id, values):
-	filters = []
 	statuses = []
+	filters = [['project_id', 'is', project_id]]
+	OP, COND = 'operator', 'conditions'
+	FLT = list
+	conditions = {
+	    OP: 'all',
+	    COND: filters,
+	    'this_gonna_be_changed_in_qshot3':'qube',
+	    'custom_search':True}
+
 	if values['status_pending']:
 		statuses.extend(['blocked', 'pending'])
 	if values['status_running']:
@@ -149,43 +168,79 @@ def getQubeFilters(project_id, values):
 	if values['status_failed']:
 		statuses.append('failed')
 	if values['status_complete']:
-		statuses.append('complete')
-	if statuses:
-		filters.append(['status','is',statuses])
+		statuses.append('completed')
+
+	# TODO @3404a: API query builder fails if FIRST entry in a condition is another
+	# condition, and the subsequent entries are simple filters. It works when
+	# putting a simple filter before the condition (as we do above with project_id).
+	if 'completed' in statuses:#==['complete']:
+		# pil of bugs here: Test soon
+##		cond = {OP: 'any',
+##	            COND:[{OP: 'all',
+##	                   COND: [FLT(['status', 'is', 'completed']),
+##		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
+##		                      # but should to do some testing with this query
+##	                          FLT(['status_override', 'is_not', 'ignored'])]},
+##		              #FLT(['status_override', 'is', 'complete'])
+##		              ]}
+
+		other_statuses = [x for x in statuses if x!='completed']
+		cond = {OP: 'any',
+	            COND:[
+		            FLT(['status', 'is', ['completed']+other_statuses]),
+		            FLT(['status_override', 'is', 'completed'])
+		        ]
+		    }
+
+##		other_statuses = [x for x in statuses if x!='completed']
+##		if other_statuses:
+##			cond[COND].append(FLT(['status', 'is', other_statuses]))
+		filters.append(cond)
+		filters.append(FLT(['status_override', 'is_not', 'ignored']))
+	elif statuses:
+		filters.extend([FLT(['status', 'is', statuses]),
+	                    FLT(['status_override', 'is', ''])])
 
 	if filters:
-		if values['rendertype'] == 'All':
-			filters.append(['rendertype', 'is', ['render',
-				                                 'render_extra',
-				                                 'render_main',
-				                                 'render_preview',
-				                                 'render_still',
-				                                 'render_test']])
+		if values['rendertype'] == 'Render (all)':
+			filters.append(FLT(['rendertype', 'is', ['render',
+			                                        'render_extra',
+			                                        'render_main',
+			                                        'render_preview',
+			                                        'render_still',
+			                                        'render_test']]))
 		elif values['rendertype'] == 'Render (main)':
 			filters.append(['rendertype', 'is', 'render_main'])
+
 		elif values['rendertype'] == 'Preview':
 			filters.append(['rendertype', 'is', ['render_preview', 'render_still']])
-		elif values['rendertype'] == 'Preview':
-			filters.append(['rendertype', 'is', ['render_preview', 'render_still']])
-		elif values['rendertype'] == 'Extra Layers':
+
+		elif values['rendertype'] == 'Render (extra layers)':
 			filters.append(['rendertype', 'is', 'render_extra'])
+
 		elif values['rendertype'] == 'Render Main/Extra':
 			filters.append(['rendertype', 'is', ['render_main', 'render_preview']])
+
 		elif values['rendertype'] == 'Stills':
 			filters.append(['rendertype', 'is', 'render_still'])
-		elif values['rendertype']  == 'Nuke':
+
+		elif values['rendertype']  in ('Nuke', 'Comp'):
 			filters.append(['rendertype', 'is', 'comp'])
+
 		elif values['rendertype'] in ('Ass','Houdini','Comp'):
 			filters.append(['rendertype', 'is', values['rendertype'].lower()])
+
+		elif values['rendertype'] != 'All':
+			raise ArithmeticError(values['rendertype'])
 
 	if values['enable_date_search']:
 		date = values['date']
 		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
 		if values['date_action']=='All':
-			filters.append({'operator': 'any',
-			                'conditions':[['timesubmit',   operator, date],
-			                              ['timestart',    operator, date],
-			                              ['timecomplete', operator, date]]})
+			filters.append({OP: 'any',
+			                COND:[['timesubmit',   operator, date],
+			                      ['timestart',    operator, date],
+			                      ['timecomplete', operator, date]]})
 		else:
 			column = {'Submitted': 'timesubmit',
 			          'Started': 'timestart',
@@ -193,12 +248,8 @@ def getQubeFilters(project_id, values):
 			column = column[values['date_action']]
 			filters.append([column, operator, values['date']])
 
-	if filters:
-		filters.append(['project_id', 'is', project_id])
-		result = {'conditions': filters,
-		          'this_gonna_be_changed_in_qshot3':'qube',
-		          'custom_search':True}
-		return result
+	if len(filters) > 1:
+		return conditions
 	return {}
 
 def qubeSetEnabledWidgets(self):

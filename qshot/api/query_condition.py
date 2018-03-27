@@ -41,20 +41,24 @@ def do_custom_search(E, condition):
 		querystr = renderquery.format_query()
 		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
 		shot_ids = execute(querystr)
-		print '393h3', '/*-'*30
+		shot_ids = set([x['shot_id'] for x in shot_ids if x['shot_id']])
+		print '393h3', '/.'*30
+		print '%i fuckers:' % len(shot_ids)
 		print querystr
-
-		return E.id.in_([x['shot_id'] for x in shot_ids])
-	else:
-		import qshot.programs.qube.resolve as qubresolve
-		shotnames = qubresolve.get_jobs(**condition['filters'])
-		if shotnames:
-			clause = E.code.in_(shotnames)
-			return clause
-		else:
-			# Found no matching shotnames - make a clause that will in fact return
-			# nothing - otherwise we'll end up fetching all shots in project
+		if not shot_ids:
 			return E.code == 'DONT RETURN SHIT'
+		return E.id.in_(shot_ids)
+	else:
+		raise DeprecationWarning('old que resolve')
+##		import qshot.programs.qube.resolve as qubresolve
+##		shotnames = qubresolve.get_jobs(**condition['filters'])
+##		if shotnames:
+##			clause = E.code.in_(shotnames)
+##			return clause
+##		else:
+##			# Found no matching shotnames - make a clause that will in fact return
+##			# nothing - otherwise we'll end up fetching all shots in project
+##			return E.code == 'DONT RETURN SHIT'
 
 def do_condition(E, condition):
 	"""

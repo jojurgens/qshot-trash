@@ -25,6 +25,11 @@ import qshot.api.query_condition as query_condition
 
 REFACTOR_RELATION_SHIT = False#'qshot-dev' in __file__
 
+# TODO @3404a: API query builder fails if FIRST entry in a condition is another
+# condition, and the subsequent entries are simple filters. It works when
+# putting a simple filter before the condition.
+# See render page getFilters()
+
 
 COLUMNS = {
     'Version.id': m.Version.id,
