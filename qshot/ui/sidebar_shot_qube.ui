@@ -460,6 +460,64 @@
        <number>0</number>
       </property>
       <item>
+       <widget class="QPushButton" name="w_status_blocked">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>27</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
+        <property name="toolTip">
+         <string>Qube status: Blocked/Pending</string>
+        </property>
+        <property name="statusTip">
+         <string>Qube status: Blocked/Pending</string>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+	padding: 7px;
+    background: rgb(80,80,80);
+    border: 1px solid  rgb(54,54,54);
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: rgb(100,100,100);
+ }
+QPushButton::checked {
+    /*background: rgb(50,50,50);*/
+	
+    background: #4479BA;
+    border: 1px solid rgb(34,34,34);
+ }
+QPushButton::disabled {
+    background:  rgb(70,70,70);
+ }</string>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>../../../qshot/icons/icons/ball/yellow.png</normaloff>../../../qshot/icons/icons/ball/yellow.png</iconset>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QPushButton" name="w_status_pending">
         <property name="enabled">
          <bool>true</bool>
@@ -694,60 +752,6 @@ QPushButton::disabled {
         </property>
        </widget>
       </item>
-      <item>
-       <widget class="QPushButton" name="w_status_a">
-        <property name="enabled">
-         <bool>true</bool>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>27</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>16777215</height>
-         </size>
-        </property>
-        <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
-        </property>
-        <property name="toolTip">
-         <string>Qube status: Blocked/Pending</string>
-        </property>
-        <property name="statusTip">
-         <string>Qube status: Blocked/Pending</string>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">QPushButton {
-	padding: 7px;
-    background: rgb(80,80,80);
-    border: 1px solid  rgb(54,54,54);
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: rgb(100,100,100);
- }
-QPushButton::checked {
-    /*background: rgb(50,50,50);*/
-	
-    background: #4479BA;
-    border: 1px solid rgb(34,34,34);
- }
-QPushButton::disabled {
-    background:  rgb(70,70,70);
- }</string>
-        </property>
-        <property name="text">
-         <string>All</string>
-        </property>
-        <property name="checkable">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
      </layout>
     </widget>
    </item>
@@ -800,7 +804,7 @@ QPushButton::disabled {
            <string notr="true">c</string>
           </property>
           <property name="currentIndex">
-           <number>2</number>
+           <number>0</number>
           </property>
           <item>
            <property name="text">
@@ -814,7 +818,7 @@ QPushButton::disabled {
           </item>
           <item>
            <property name="text">
-            <string>Render (shot)</string>
+            <string>Render (main)</string>
            </property>
           </item>
           <item>
@@ -824,7 +828,12 @@ QPushButton::disabled {
           </item>
           <item>
            <property name="text">
-            <string>Render (still)</string>
+            <string>Preview</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Stills</string>
            </property>
           </item>
           <item>
@@ -983,7 +992,6 @@ QPushButton::disabled {
        </layout>
       </item>
      </layout>
-     <zorder></zorder>
      <zorder></zorder>
      <zorder></zorder>
      <zorder>line</zorder>

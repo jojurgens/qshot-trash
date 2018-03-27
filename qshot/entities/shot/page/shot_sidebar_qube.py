@@ -40,6 +40,7 @@ class Box_Qube(sidebar_box2.Box):
 		self.gui.w_date.setDate(dt.date.today()-dt.timedelta(days=7))
 
 		#self.gui.w_date_what.setEnabled(False)
+		self.gui.w_status_blocked.setIcon(qicons.balls.yellow.QIcon)
 		self.gui.w_status_pending.setIcon(qicons.balls.white.QIcon)
 		self.gui.w_status_running.setIcon(qicons.balls.green.QIcon)
 		self.gui.w_status_failed.setIcon(qicons.balls.red.QIcon)
