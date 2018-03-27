@@ -4,7 +4,7 @@ from qshot.api import find, execute, batch_update
 
 def fix_version_sequence_link():
 	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired'
-	                  ' FROM Version WHERE retired=0 AND project_id NOT IN (869,409)')
+	                  ' FROM Version WHERE retired=0 AND project_id NOT IN (869,409,1002)')
 	seqs = execute('SELECT id,projectname,project_id,code,retired FROM Sequence')
 	shots = execute('SELECT id, projectname,sequence_id,project_id, code,retired FROM Shot')
 	#versions = dict((x['id'],x) for x in versions)
@@ -16,7 +16,7 @@ def fix_version_sequence_link():
 	VERSION_NO_SHOT = []
 	PROJECT_MISMATCH = []
 	SHOTS_NO_SEQ = []
-	TOTALFUCK = {'version_shot__Project_mismatch':[],
+	VERY_WRONG = {'version_shot__Project_mismatch':[],
 		         'version_seq__Project_mismatch':[], }
 
 	for v in versions:
@@ -27,7 +27,7 @@ def fix_version_sequence_link():
 		elif version_shot:# and version_shot['sequence_id']:
 
 			if version_shot['project_id'] != v['project_id']:
-				TOTALFUCK['version_shot__Project_mismatch'].append(
+				VERY_WRONG['version_shot__Project_mismatch'].append(
 					([(v['project_id'],v),
 					  (version_shot['project_id'], version_shot)]))
 				continue
@@ -37,7 +37,7 @@ def fix_version_sequence_link():
 				SHOTS_NO_SEQ.append((v, version_shot))
 			else:
 				if version_seq and version_seq['project_id'] != v['project_id']:
-					TOTALFUCK['version_seq__Project_mismatch'].append(
+					VERY_WRONG['version_seq__Project_mismatch'].append(
 						([(v['project_id'],v),
 						  (version_shot['project_id'], version_shot)]))
 					continue
@@ -53,7 +53,7 @@ def fix_version_sequence_link():
 	updates = []
 	ids = []
 	if MISMATCH:
-		print 'Found % versions with sequence/shot mismatch' % len(MISMATCH)
+		print 'Found %s versions with sequence/shot mismatch' % len(MISMATCH)
 	for mis in MISMATCH:
 		#print 'proj: shot_seq[projectname]}, shot: %s, seq: %s, version: %s'
 		updates.append({'__x': [mis['shot_seq']['projectname'],mis['shot_seq']['code'],mis['version']['code']],

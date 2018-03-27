@@ -310,11 +310,6 @@ def set_(target, new_value, old_value, initiator):
 			qshot.RAISE_HELL('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
-# Apr 29, 2014
-##		import qshot.sql.maintenance as maintenance
-##		if target.tasks:
-##			#maintenance.task_set_note_count(target.tasks, commit=False)
-
 	if old_value == new_value:
 		# Apr 29, 2014 - dont generate event when value hasnt changed
 		# Apr 29, 2014 - todo: set obj.changed
@@ -746,21 +741,10 @@ def _append(target, value, initiator):
 
 
 def set_count_notes(target):
-	import qshot.sql.maintenance as maintenance # avoid circular import
+	import qshot.sql._maintenance.maintenance as maintenance # avoid circular import
 	maintenance.task_set_note_count(tasks=[target], commit=False,
 	                                precommit=qshot.NOCOMMIT)
 	del(target.__TASK__CHANGED_NOTES__)
-
-# Apr 29, 2014
-##def set_note_thumbnail(target):
-##	import qshot.sql.maintenance as maintenance # avoid circular import
-##	maintenance.note_set_thumbnail(target, commit=False)
-
-
-def __set_puppet_count(shot):
-	count = len([x for x in shot.assets if x.type.lower()=='char'])
-	if count != shot.sm_puppet_count:
-		shot.sm_puppet_count = count
 
 
 def _install_event(target, event_name, fn):

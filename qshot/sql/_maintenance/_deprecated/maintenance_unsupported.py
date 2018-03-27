@@ -277,44 +277,6 @@ def notes_cleanup2():
 	m.Note.commit()
 	qshot.sql.events.NO_EVENTS = False
 
-import pprint
-def solan_notes_cleanup():
-	qshot.sql.events.NO_EVENTS = True
-	shots = m.Shot.query_include_retired(joinedload=['tasks'], precommit=False)\
-	    .filter(m.Shot.projectname=='solan').all()
-	for i, s in enumerate(shots):
-		if s.comments_cleanup or s.comments:
-			print '\n%i/%i' % (i, len(shots))
-		if s.comments_cleanup:
-			_do_solan_note('comments_cleanup', s, 'cleanup')
-		if s.comments:
-			_do_solan_note('comments', s, 'comp')
-	m.Note.commit()
-	qshot.sql.events.NO_EVENTS = False
-
-def _do_solan_note(f, s, step):
-	#qshot.sql.events.NO_EVENTS = True
-	tasks = dict((t.step, t) for t in s.tasks)
-	comment = getattr(s, f)
-	args = dict(code='solan/%s/%s'%(s.code, 'cleanup'),
-	            author = 'Steven',
-	            #subject = comment[:25]+'...',
-	            content = comment,
-	            shots = [s],
-	            link_code = s.code,
-	            linked_entity_type = 'Shot',
-	            type = 'sticky',
-	            step = step,
-	            projectname ='solan',
-	            project_id = s.project_id,
-	            tasks = [tasks.get(step)])
-
-	print pprint.pformat(args)
-
-	note = m.Note(**args)
-	m.Note.session.add(note)
-	#qshot.sql.events.NO_EVENTS = False
-
 def knutsen_descr2note():
 	qshot.sql.events.NO_EVENTS = True
 	assets = m.Asset.find(m.Asset.projectname=='knutsen', joinedload=['tasks'])

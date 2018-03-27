@@ -114,50 +114,6 @@ def main():
 ##	#	PRINT('cleanup_files')
 ##	#	maint.cleanup_files('knutsen', events=True)
 
-	# Stopped stop motion jobs, March 1 2018. Grini is done :-(
-	"""
-	if 'set_sm_dop_animator' in what or what==['all']:
-		PRINT('set_sm_dop_animator')
-		APP.set_sm_dop_animator()
-	#if 'set_sm_shoot_dates' in what or what==['all']:
-	#	PRINT('set_sm_shoot_dates')
-	#	import qshot.sm.footage.set_shoot_dates as setdates
-	#	setdates.main()
-
-	#if 'sm_set_hakke_shoot_week' in what or what==['all']:
-	#	maint.sm_set_hakke_shoot_'week()
-
-##	if 'set_main_take' in what or what==['all']:
-##		PRINT('set_main_take')
-##		import qshot.apps.sm_footage.set_main_take as maintake
-##		maintake.set_main_take()
-
-	#if 'solan_puppet_count' in what or what==['all']:
-	#	#PRINT('solan_puppet_count')
-	#	maint.solan_puppet_count()
-
-	#if 'solan_set_master' in what or what==['all']:
-	#	maint.solan_set_master()
-
-	if 'refresh_takes_in_progress' in what or what==['all']:
-		import qshot.sm.footage.refresh_take_data as refresh
-		refresh.refresh_takes('solan3', ignore_task_status=False);
-
-	if 'refresh_all_takes' in what or what==['all']:
-		import qshot.sm.footage.refresh_take_data as refresh
-		refresh.refresh_takes('solan3', ignore_task_status=True);
-
-		import qshot.programs.dragon.scan_scene as scan
-		errors = []
-		results = []
-		for t in self.selected:
-			if 1:
-				result = scan.scan_takedir(t.sourcedata,
-				                           return_refactor = True,
-				                           force = force,
-				                           refresh_thumbnail=['maybe',True][force])
-	"""
-
 	if what!=['all']:
 		PRINT(' - %s' % round(time.time()-TM, 3))
 
