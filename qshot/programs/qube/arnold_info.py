@@ -1,4 +1,4 @@
-
+from warnings import warn
 import os,sys,time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -108,10 +108,13 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 def _parse_highlights(job, highlights):
 	peaks, cpu_uses = [],[]
 	for line in highlights:
+		if not line:
+			continue
 		# I'm sure I should use a regex for this. If only I knew how
 		if 'total peak' in line and not 'INFO: scanning logs' in line:
 			peak = line.split('total peak')[1].strip()
-			peaks.append(float(peak))
+			if peak:
+				peaks.append(float(peak))
 
 		if '% machine utilization)' in line:
 			use = line.split('(')[-1].strip().split('%')[0]
@@ -124,6 +127,8 @@ def _parse_highlights(job, highlights):
 		# eg '00:14:35 15212MB | 75% done - 1680 rays/pixel'
 		memuse = []
 		for line in highlights:
+			if not line:
+				continue
 			tokens = [x for x in line.split(' ') if x] # regex schmegex
 			if (len(tokens) > 1
 			    and tokens[1].endswith('MB')
@@ -137,9 +142,10 @@ def _parse_highlights(job, highlights):
 		cpu_uses = [None]
 
 	if len(peaks) > 1: # huh - did this ever happen?
-		raise RuntimeError('TOO PEAKY: %s/%s' % (job['id'],job['name']))
+		# yes> 138922/storeblink_look (arnold, borja),  140118, 140552, 141218, 142134, 142709 176499 176499
+		warn('TOO PEAKY: %s/%s' % (job['id'],job['name']))
 	if len(cpu_uses) > 2:
-		raise RuntimeError('TOO USEY: %s/%s' % (job['id'],job['name']))
+		warn('TOO USEY: %s/%s' % (job['id'],job['name'])) # 168930 176499 180617 181137
 	return peaks[0],  cpu_uses[-1]
 
 
@@ -191,5 +197,5 @@ def main(jobids, updatedAfter=60, chunksize=100):
 
 
 if __name__=='__main__':
-	dt.datetime(2018, 1, 1)
+	dt.datetime(2018, 3, 26)
 	main(None, updatedAfter=600)

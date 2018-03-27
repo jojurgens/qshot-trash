@@ -31,10 +31,10 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 		cached_jobs = sqh.execute(cached_jobs_query)
 		cached_jobs = dict((x['id'],x) for x in cached_jobs)
 		return cached_jobs, cached_jobs_query
-	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs)
+	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs) # Fetch any jobs already cached in the renderjob table
 
 	# --------------------------------------------------------------------------
-	def insert_new_jobs_in_cache(qube_jobs, cached_jobs):
+	def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 		""" Create new jobs in cache"""
 		new_jobs = False
 		for qjob in qube_jobs:
@@ -48,7 +48,7 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 				sqh.execute(statement)
 				new_jobs = True
 		return new_jobs
-	new_jobs = insert_new_jobs_in_cache(qube_jobs, cached_jobs)
+	new_jobs = _insert_new_jobs_in_cache(qube_jobs, cached_jobs) # Create new jobs in cache
 	# --------------------------------------------------------------------------
 
 	if new_jobs:
@@ -82,7 +82,7 @@ def setvalue(qjob, cjob, k):
 		return [k, old_value, new_value]
 	return []
 
-SAVE_CACHE = True
+SAVE_CACHE = False
 def _do_update_jobs_api(qjob, cjob):
 	if SAVE_CACHE:
 		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
@@ -100,6 +100,7 @@ def _do_update_jobs_api(qjob, cjob):
 			qjob = qjob[0]
 		else:
 			return
+
 	updates = {}
 	# Convert Qube timestamps to datetime (should use both.
 	timing = qdb.time_to_datetime(qjob)
@@ -114,6 +115,24 @@ def _do_update_jobs_api(qjob, cjob):
 		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
 		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
 		cache.write(qjob, pickle=True)
+
+	# Get Arnold info
+	if 'arnold' in qjob['name']:
+		arninfo = arnie.extract_arnold_info_from_agenda(qjob)
+		if arninfo:
+			if cjob['peak'] != arninfo['highest_peak'] and arninfo['highest_peak'] not in (None,-1, 0):
+				statement = (("UPDATE renderjob SET peak={highest_peak}"
+					          " WHERE id={id};").format(**arninfo))
+				print(('    Change peak on job {id} from {old_peak} to {highest_peak}')
+				      .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+				sqh.execute(statement)
+
+			if cjob['cpu_use']!=arninfo['highest_cpu_use'] and arninfo['highest_cpu_use'] not in (None,-1, 0):
+				statement = (("UPDATE renderjob SET cpu_use={highest_cpu_use}"
+				              " WHERE id={id};").format(**arninfo))
+				print(('    Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
+				      .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+				sqh.execute(statement)
 
 
 def _update_tally(qjob, cjob):
@@ -199,5 +218,6 @@ def main(jobids=None, updatedAfter=60, chunksize=100):
 		count_offset += len(jobs)
 
 if __name__=='__main__':
-	dt.datetime(2018, 1, 1)
-	main(updatedAfter=600)
+	while 1:
+		main(updatedAfter=10)
+		time.sleep(300)

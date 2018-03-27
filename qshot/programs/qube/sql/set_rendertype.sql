@@ -1,13 +1,15 @@
 UPDATE `renderjob` SET `chunks` = (`complete` + `waiting` +`fucked` + `running`) WHERE chunks = 0;
 
 UPDATE renderjob SET rendertype='denoise'  WHERE `name`  LIKE '%denoise%' AND rendertype='';
-UPDATE renderjob SET rendertype='comp'     WHERE (`name` LIKE '%_comp%' OR `name` LIKE '%(nuke%' OR `name` LIKE '%_cleanup_%') AND rendertype='';
 UPDATE renderjob SET rendertype='command'  WHERE `name`  LIKE '%(qshot%' AND rendertype='';
-UPDATE renderjob SET rendertype='ass'      WHERE `name`  LIKE '%(ass%' AND rendertype='';
+UPDATE renderjob SET rendertype='ass'      WHERE `name`  LIKE '%(ass%'   AND rendertype='';
 UPDATE renderjob SET rendertype='test'     WHERE `name`  LIKE '%cache test %' AND rendertype='';
-UPDATE renderjob SET rendertype='cache'    WHERE `name`  LIKE '% cache %' AND rendertype='';
+UPDATE renderjob SET rendertype='cache'    WHERE `name`  LIKE '% cache %'     AND rendertype='';
 UPDATE renderjob SET rendertype='sim'      WHERE `name`  LIKE '%Houdini_sim%' AND rendertype='';
-UPDATE renderjob SET rendertype='movie'    WHERE (`name` LIKE '%rvio%') AND rendertype='';
+UPDATE renderjob SET rendertype='movie'    WHERE (`name` LIKE '%rvio%')       AND rendertype='';
+UPDATE renderjob SET rendertype='comp'     WHERE (`name` LIKE '%_comp%'
+                                                  OR `name` LIKE '%(nuke%'
+                                                  OR `name` LIKE '%_cleanup_%') AND rendertype='';
 
 UPDATE renderjob SET rendertype='houdini'
 	WHERE (`name` LIKE '%houdini%' OR `name` LIKE '%Aurora Borealis%' OR `name` LIKE 'snot%' OR `name` LIKE '%mantra%')
@@ -52,6 +54,7 @@ UPDATE renderjob SET rendertype='render_still'
 UPDATE renderjob SET rendertype='render_still'
 WHERE `name` LIKE 'kutoppen:%arnold%'
 	AND `name` NOT LIKE '%test%'
+	AND rendertype=''
 	AND deleted=0
 	AND chunks=1;
 
@@ -65,20 +68,21 @@ UPDATE renderjob SET rendertype='render_preview'
 # ---------------------------------------------------------------------------
 # MAIN
 UPDATE renderjob SET rendertype = 'render_main'
-WHERE  (     `name` LIKE '% main %'
-         AND `name` NOT LIKE '%test%'
-         AND `name` NOT LIKE '%preview%'
-         AND `name` NOT LIKE '%main main%')
-        OR ( `name` LIKE 'knutsen: q%.%_s% -  (arnold%'
-              OR `name` LIKE '%_light_%' )
-           AND rendertype='' AND project_id!=999;
+WHERE  (       `name` LIKE '% main %'
+           AND `name` NOT LIKE '%test%'
+           AND `name` NOT LIKE '%preview%'
+           AND `name` NOT LIKE '%main main%')
+           OR ( `name` LIKE 'knutsen: q%.%_s% -  (arnold%'
+                OR `name` LIKE '%_light_%' )
+        AND rendertype='' AND project_id!=999;
 
 UPDATE renderjob SET rendertype='render_main'
 WHERE `name` LIKE 'kutoppen:%main%arnold%'
 	AND `name` NOT LIKE '%test%'
 	AND deleted=0
 	AND chunks>1
-	AND `name` NOT LIKE '%preview%';
+	AND `name` NOT LIKE '%preview%'
+	AND rendertype='';
 
 # ---------------------------------------------------------------------------
 # TEST
@@ -126,7 +130,8 @@ WHERE `name` LIKE 'kutoppen:%arnold%'
 	AND `name` NOT LIKE '%preview%'
 	AND `name` NOT LIKE '%test%'
 	AND deleted=0
-	AND chunks>1;
+	AND chunks>1
+	AND rendertype='';
 # ---------------------------------------------------------------------------
 # OTHERS
 

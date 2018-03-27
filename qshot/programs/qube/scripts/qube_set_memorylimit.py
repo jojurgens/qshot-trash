@@ -51,8 +51,10 @@ def set_memory_limit(jobids):
 	print 'Updated %i of %i running/pending jobs' % (len(updated), len(jobids))
 
 def main():
-	jobids = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
+	jobs = qb.jobinfo(status=['running','pending'])
+	jobids = [j['id'] for j in jobs if 'arnold' in j['name']]
 	set_memory_limit(jobids)
+	return jobs
 
 if __name__=='__main__':
 	main()
