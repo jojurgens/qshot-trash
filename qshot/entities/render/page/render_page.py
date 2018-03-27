@@ -17,6 +17,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		    'has_subtabs': False,
 		}
 	}
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
 
 	def load(self, entities, *x, **xx):
 		import qshot.entities.render.page.scratch as scratch
@@ -75,7 +77,7 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 	def build(self, *args, **kwargs):
 		super(RenderTab, self).build(*args, **kwargs)
-		self.content.CONTROLLER.setGroupingNEW('type', caller='RenderPage.build')
+		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
 ##		self.currentlyLoadedShit = None
 ##

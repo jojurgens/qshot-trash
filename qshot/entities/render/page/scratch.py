@@ -77,9 +77,9 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 
 		backgroundColor = backgroundColor.qcolor
 
-		item = index.internalPointer()
-		cell = item.cell('colorDebug')
-		cell.value_display = str(hey)
+		##item = index.internalPointer()
+		##cell = item.cell('colorDebug')
+		##cell.value_display = str(hey)
 
 	return fontColor, backgroundColor
 

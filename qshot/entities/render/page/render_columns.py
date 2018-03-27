@@ -68,7 +68,9 @@ class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 		    'waiting':   qicons.balls.white.QPixmap,
 		    'unknown':   qicons.balls.greyDark.QPixmap,
 		    'warning':   qicons.balls.greyDark.QPixmap,
-		    'badlogin':  qicons.balls.greyDark.QPixmap}
+		    'badlogin':  qicons.balls.greyDark.QPixmap,
+		    'ignored':   qicons.balls.greyDark.QPixmap,
+		    'deleted':   qicons.balls.greyDark.QPixmap}
 
 	def paint(self, painter, option, index):
 		painter.save()
@@ -227,15 +229,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('code',          'SORTCOLUMN',     'str',   False,   False, {'private':True}),
 			('name',          'Qube\nName',     'str',   False,   True,  {}),
 			('rendertype',    'Render\nType',   'str',   True,   False,  {'forceVisible': True}),
-			('type',          '\nSoftware',     'str',   False,   False, {}),
-			('colorDebug',    'Color\nDebug',     'str',   False,   False, {'cellDelegateClass': ColorDebugDelegate,}),
+			#('type',          '\nSoftware',     'str',   False,   False, {}),
+			#('colorDebug',    'Color\nDebug',     'str',   False,   False, {'hidden':True, 'private':True}),
 			('waiting',       'Work\nWait',     'int',   False,   True,  {}),
 			('fucked',        'Work\nFail/Kill','int',   False,   True,  {}),
 			('running',       'Work\nRun',      'int',   False,   True,  {}),
 			('complete',      'Work\nDone',     'int',   False,   True,  {}),
 			('chunks',        '\nTotal',        'int',   False,   True,  {}),
 			('peak',          'Peak\nRAM',      'int',   False,   True,  {}),
-			#('colorDebug',     'Color\nDebug',   'int',   False,   True,  {}),
 			#('cpu_use',       'Max\nCPU',       'int',   False,   True,  {}),
 		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,  {}),
 			('cpu_hours',     'Cpu\nhours',     'int',   True,    True,  {}),
@@ -292,6 +293,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					'hidden':   config.get('hidden', False),
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
+				if not config.get('cellDelegateClass'):
+					col['cellDelegateClass'] = QubeTextDelegate
+
 				if code in ('id','pending','running','fucked','complete','peak','cpu_use','work_avg','cpu_hours'):
 					col['cellClass'] = HideZeroCell
 				if config:

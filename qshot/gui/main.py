@@ -397,7 +397,8 @@ class QshotWindow(qtwindow.MainWindow):
 	def setFontSize(self, x='', processEvents=True):
 		self._log.debug('')
 		cnf = self.config_global
-
+		if not getattr(QtGui, 'qApp', None):
+			return # pyside
 		font = QtGui.qApp.font();
 		size = font.pixelSize()
 		if not x:

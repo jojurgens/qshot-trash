@@ -108,7 +108,7 @@ def ShotSidebar_getFilters(self, caller):
 
 	print '.' + ('-'*20) + ('#94839 getFilters() (%s)'  % caller) + ('.'*20)
 	import pprint
-	pprint.pprint(filters)
+	pprint.pprint(filters, width=200)
 	#from qshot.api.find import find
 	#renderquery = find('Renderjob', conditions=filters, return_query=True)
 	#print renderquery.format_query()
@@ -118,22 +118,16 @@ def ShotSidebar_getFilters(self, caller):
 
 def getQubeGuiValues(self):
 	values = {}
-##	for w in (
-##	    'w_status_complete',
-##	    'w_status_failed',
-##	    'w_status_pending',
-##	    'w_status_running',
-##	    'w_date',
-##	    'w_rendertype',
-##	    'w_date_action',
-##	    'w_date_action'
-##	    ):
 	for name, widget in self.gui.__dict__.items():
 		if name.startswith('w_'):
 			values[name[2:]] = qth.getValue(widget)
 
 	if not isinstance(values['date'], dt.date):
-		values['date'] = values['date'].toPyDate()
+		if hasattr(values['date'], 'toPyDate'):
+			values['date'] = values['date'].toPyDate()
+		else:
+			values['date'] = values['date'].toPython()
+
 	values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
                                            for w in ['w_status_complete', 'w_status_failed',
                                                      'w_status_pending', 'w_status_running']])
@@ -192,9 +186,6 @@ def getQubeFilters(project_id, values):
 		        ]
 		    }
 
-##		other_statuses = [x for x in statuses if x!='completed']
-##		if other_statuses:
-##			cond[COND].append(FLT(['status', 'is', other_statuses]))
 		filters.append(cond)
 		filters.append(FLT(['status_override', 'is_not', 'ignored']))
 	elif statuses:
