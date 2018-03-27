@@ -300,12 +300,25 @@ def date(field, comparison, value):
 	date = str(value) # for printing
 	a = ' 00:00:00'
 	b = ' 23:59:99'
+	if comparison in ('<=', 'smaller_or_equal'):
+		return field <= date ##(date+a)
 	if comparison in ('>=', 'larger_or_equal'):
-		return field >= (date+a)
-	elif comparison == 'is':
-		return field == date # breakpoint; wasnt returning before
-	else:
-		raise NotImplementedError('fancy date find')
+		return field >= date ##(date+a)
+
+	if comparison in ('is', '='):
+		return field == date
+	if comparison in ('is_not', '!='):
+		return field != date
+
+	if comparison in ('<', 'smaller'):
+		return field < date
+	if comparison in ('>', 'larger'):
+		return field != date
+
+	#if comparison=='between':
+	#	return field <= date[0] and field >= date[1]
+
+	raise NotImplementedError('fancy date find')
 
 
 def tag_hack(field, comparison, value):
