@@ -82,12 +82,20 @@ def setvalue(qjob, cjob, k):
 		return [k, old_value, new_value]
 	return []
 
+SAVE_CACHE = True
 def _do_update_jobs_api(qjob, cjob):
+	if SAVE_CACHE:
+		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
+		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
+		if cache.exists():
+			print 'skip',qjob['id']
+			return
+
 	tm = time.time()
 	if isinstance(qjob, (int, long)):
 		# Usually qjob will be the result from qb.jobinfo already, but in case
 		# we're just passing job ids here...
-		qjob = qb.jobinfo2(id=qjob, agenda=True)
+		qjob = qb.jobinfo2(id=qjob, agenda=True, subjobs=SAVE_CACHE)
 		if qjob:
 			qjob = qjob[0]
 		else:
@@ -101,6 +109,11 @@ def _do_update_jobs_api(qjob, cjob):
 	# Update tally columns - running, complete, waiting etc
 	_update_tally(qjob, cjob)
 	setvalue(qjob, cjob, 'status')
+
+	if SAVE_CACHE:
+		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
+		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
+		cache.write(qjob, pickle=True)
 
 
 def _update_tally(qjob, cjob):
