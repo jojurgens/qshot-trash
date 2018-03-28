@@ -9,6 +9,7 @@ import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 import qube_db as qdb
 import arnold_info as arnie
+SAVE_CACHE = False
 
 def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
@@ -82,7 +83,6 @@ def setvalue(qjob, cjob, k):
 		return [k, old_value, new_value]
 	return []
 
-SAVE_CACHE = False
 def _do_update_jobs_api(qjob, cjob):
 	if SAVE_CACHE:
 		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
@@ -112,9 +112,7 @@ def _do_update_jobs_api(qjob, cjob):
 	setvalue(qjob, cjob, 'status')
 
 	if SAVE_CACHE:
-		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
-		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
-		cache.write(qjob, pickle=True)
+		pickle_job(qjob)
 
 	# Get Arnold info
 	if 'arnold' in qjob['name']:
@@ -133,6 +131,37 @@ def _do_update_jobs_api(qjob, cjob):
 				print(('    Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
 				      .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
 				sqh.execute(statement)
+
+def pickle_job(qbjob):
+	jobdata = {}
+	for k, v in qbjob.items():
+		if k not in ('data') and v != '':
+			jobdata[k] = v
+	if 'agenda' in qbjob:
+		jobdata['agenda'] = []
+		for i, x in enumerate(qbjob['agenda']):
+			agenda_data = {}
+			for k, v in x.items():
+				if k not in ('result',):
+					agenda_data[k] = v
+			jobdata['agenda'].append(agenda_data)
+
+	# Remove '.' from beginning of keys, for compatibility with MongoDb
+	for k in jobdata['package'].keys():
+		if k.startswith('.'):
+			jobdata['package']['-'+k[1:]] = jobdata['package'].pop(k)
+
+	if 'subjobs' in qbjob:
+		jobdata['subjobs'] = []
+		for i, x in enumerate(qbjob['subjobs']):
+			subjob_data = {}
+			for k, v in x.items():
+				subjob_data[k] = v
+			jobdata['subjobs'].append(subjob_data)
+
+	cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
+	             % (int(round(jobdata['id']/1000)*1000), jobdata['id']))
+	cache.write(jobdata, pickle=True)
 
 
 def _update_tally(qjob, cjob):
@@ -208,7 +237,7 @@ def main(jobids=None, updatedAfter=60, chunksize=100):
 		# Get the actual Qube jobs - using either the jobs that have been updated
 		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
 		tm = time.time()
-		jobs = qb.jobinfo2(id=chunk, agenda=True)
+		jobs = qb.jobinfo2(id=chunk, agenda=True, subjobs=SAVE_CACHE)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
 		      % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
 
@@ -218,6 +247,6 @@ def main(jobids=None, updatedAfter=60, chunksize=100):
 		count_offset += len(jobs)
 
 if __name__=='__main__':
-	while 1:
-		main(updatedAfter=10)
-		time.sleep(300)
+	#while 1:
+	main(updatedAfter=None)
+	#time.sleep(300)
