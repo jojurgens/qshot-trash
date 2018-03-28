@@ -233,7 +233,8 @@ class PlayList(sdict):
 		self.__dict__[key] = value
 
 
-	def rvio_command(self, output=None, tempname=True, head=0, tail=0, **kwargs):
+	def rvio_command(self, output=None, tempname=True, head=0, tail=0,
+	                 max_width=None, max_height=None, **kwargs):
 		self.__debug('')
 		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
 		for k,v in kwargs.items():
@@ -263,10 +264,16 @@ class PlayList(sdict):
 
 		args['source'] = source
 		args['output'] = dest
-		if args.get('force_size_hack'):
-			args['outres'] = ' -resize %i %i ' % args['force_size_hack']
+		if max_width or max_height:
+			# Temp fix for 5k stop motion plates. This needs to be approved, and standardized
+			max_width = max_width or 0
+			max_height = max_height or 0
+			args['outres'] = ' -resize %i %i ' % (max_width, max_height)
 		else:
-			args['outres'] = self.set_maximum_size(args)
+			if args.get('force_size_hack'):
+				args['outres'] = ' -resize %i %i ' % args['force_size_hack']
+			else:
+				args['outres'] = self.set_maximum_size(args)
 
 		# add overlay if maybe
 # 3.0 version

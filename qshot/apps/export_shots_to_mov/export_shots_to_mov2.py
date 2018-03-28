@@ -62,8 +62,8 @@ _OPTIONS = {'audio_offset': 0,
 ##            'fullscreen': False,
             'play_audio': True,
             'playback_range': {},
-            'max_width': 1280,
-            'max_height': 720,
+            'max_width': 1920,
+            'max_height': 1080,
             'rvpush': 'set',
             'session_beta': True}
 
@@ -328,7 +328,16 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
 
-	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
+	MAX_SIZES = { # this belongs somewhere elsem of course
+	    'solan3': {
+	        'comp': (1998, 1080),
+	        'denoise': (2103, 1401),
+	        'cleanup':  (2103, 1401),}}
+	max_width, max_height = None, None
+	if version.projectname in MAX_SIZES and version.step in MAX_SIZES[version.projectname]:
+		max_width = MAX_SIZES[version.projectname][version.step][0]
+		max_height = MAX_SIZES[version.projectname][version.step][1]
+	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height, outfps=fps)
 
 	entry = {'version_code': version['code'],
 	         'version_id': version['id'],
