@@ -35,17 +35,16 @@ if __name__=='__main__':
 	else:
 		tm = time.time()
 		print '\nScanning Solan, Kutoppen, Pode'
-		api.movie.scan_movies('solan3', ['shoot', 'denoise', 'cleanup', 'comp'])
+		api.movie.scan_movies('solan3', ['denoise', 'cleanup', 'comp'])
 		api.movie.scan_movies('kutoppen', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
-		#api.movie.scan_movies('sabeltann', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
-		#api.movie.scan_movies('pode', ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp'])
 
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
-	                                      Movie.info_date==None,
+	                                      Movie._info=='',
+		                                  Movie.info_date==None,
 	                                      Movie.info_date < Movie.file_date),
-	                                Movie.projectname.in_(['pode', 'kutoppen', 'pode'])).all()
+		                              Movie.projectname.in_(['kutoppen', 'solan3'])).all()
 
-		api.movie.set_movie_info(MOVIES)
+		api.movie.set_movie_info(MOVIES, clear=True)
 
 		print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes'
 	           % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
@@ -55,3 +54,4 @@ if __name__=='__main__':
 		replace_sessions()
 		import time
 		time.sleep(60*1)
+

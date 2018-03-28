@@ -149,7 +149,7 @@ class MediaInfo(sdict):
 				mktime = time.mktime(time.strptime(rekeyed[k], time_format))
 				rekeyed[k] = datetime.datetime.fromtimestamp(mktime)
 
-		rekeyed['path'] = Path(rekeyed.pop('complete_name'))
+		rekeyed['path'] = Path(rekeyed.pop('complete_name', ''))
 
 		self.__dict__ = rekeyed
 		self._info = info

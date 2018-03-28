@@ -280,18 +280,31 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 				ORPHANS.append((seq.code, mov))
 
 
-def set_movie_info(movies, commit=100):
+def set_movie_info(movies, clear=False, commit=100):
+	errors = []
 	if not movies:
 		return
 	if not isinstance(movies, (list,set,tuple)):
 		movies = [movies]
 	import qshot.lib.video as video
 	for i, movie in enumerate(movies):
+##		if i<646:
+##			continue
+		if clear:
+			movie.status = ''
+			movie._info = ''
+			movie.info_date = None
 		#try:
 		info = video.MediaInfo(movie['path_base'])
 		print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
 		#except:
 		#	continue
+		if (info['duration'],info['width']) == ('?','?'):
+			errors.append(movie)
+			movie.status = 'rej'
+			print 'CORRUPT MOVIE: %s (%i)' % (movie.code, movie.id)
+			continue
+
 		movie._info = unicode(info._info)
 		movie.info_date = NOW
 		if isinstance(commit, int):
@@ -299,6 +312,7 @@ def set_movie_info(movies, commit=100):
 				Movie.commit()
 		elif commit is True:
 			Movie.commit()
+
 	Movie.commit()
 
 

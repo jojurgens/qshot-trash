@@ -3,11 +3,54 @@ from qshot.sql.helpers import print_query
 from qshot.api import resolve
 resolve('Project','big_buck_bunny')
 
-project = Project.find_one(Project.code=='big_buck_bunny')
+q = Project.find_one(Project.code=='big_buck_bunny')
 
-print_query(q)
+#print_query(q)
 #result = q.first()
 #result.code, result.id
+
+# Find shots that have corrupt movies AND comp version
+from sqlalchemy.orm import aliased
+Movie1 = aliased(Movie)
+
+has_comp =  Shot.query(Shot.id.label('shot_id'), Shot.code.label('shot_code'),
+                       Movie.code.label('mov1_code'), Movie.status.label('mov1_status'),
+                       Movie1.code.label('mov2_code'), Movie1.status.label('mov2_status'))\
+                .join(Shot.movies)\
+                .filter(Shot.projectname=='solan3',
+                        Movie.status=='rej',
+                        Movie1.step=='comp')\
+                .group_by(Shot.id)
+
+denoise = has_comp.filter(Movie.step=='denoise')
+cleanup = has_comp.filter(Movie.step=='cleanup')
+
+q2 = Shot.query(Shot.id.label('shot_id'), Shot.code.label('shot_code'),
+                Movie.code.label('mov1_code'), Movie.status.label('mov1_status'))\
+                .join(Shot.movies)\
+                .filter(Shot.projectname=='solan3',
+                        Movie.status=='rej')\
+                .group_by(Shot.id)\
+                .order_by(Shot.code)
+
+q2_denoise = q2.filter(Shot.id.notin_([x.shot_id for x in denoise]))
+q2_cleanup = q2.filter(Shot.id.notin_([x.shot_id for x in cleanup])).group_by(Shot.id)
+
+result_denoise = q2_denoise.all()
+result_cleanup = q2_cleanup.all()
+
+
+# Now get the shots that have rejected movies, but do NOT appear in list of shots
+# that have comp movie. It might be possible to do this with a subquery, but let's
+# figure out that later
+
+
+##print_query(has_comp)
+##print_query(denoise)
+##print_query(cleanup)
+##shots_with_comp = has_comp.all()
+
+print_query(q2)
 
 rabbit = Asset.find_one(Asset.project==project, Asset.code=='rabbit')
 q = Shot.query()\
