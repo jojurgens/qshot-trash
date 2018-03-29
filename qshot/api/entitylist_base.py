@@ -458,18 +458,32 @@ class Entity(_basebase):
 	def copy_data(self):
 		return self.__dict__.copy()
 
-	def extract(self):
-		data = self.__dict__.copy()
-		for k,v in data.items():
-			if isinstance(data, (Entity, EntityList)):
-				data[k] = v.extract()
-		for k in ('NAME',
-		          '_KoLuMnS',
-		          '_UnKn0Wn_bOogErs',
-		          '__tablename__',
-		          '_overrides'):
-			data.pop(k,None)
-		return _sdict(data)
+	def extract(self, depth=0, pop=None):
+		def do_extract(data, depth, pop=None):
+			if hasattr(data, '__dict__'):
+				data = data.__dict__.copy()
+
+			pop = pop or []
+			pop2 = pop + ['NAME', 'DICT', '_UPDATES', '_KoLuMnS', '_meta', '_ID',
+			                '_UnKn0Wn_bOogErs', '__tablename__', '_overrides']
+			for k in pop2:
+				data.pop(k,None)
+
+			for k, v in data.items():
+				if isinstance(v, (Entity, EntityList)):
+					if depth > 0:
+						del(data[k])
+					else:
+						if k.startswith('_'):
+							data[k[1:]] = v.extract(depth+1, pop=pop)
+							del(data[k])
+						else:
+							data[k] = v.extract(depth+1, pop=pop)
+				elif hasattr(v, '__dict__') or isinstance(v, dict):
+					data[k] = do_extract(v, depth+1, pop=pop)
+			return data
+		data = do_extract(self, depth, pop)
+		return data
 
 	def update_data(self, data):
 		"""Similar to ``dict.update``"""
@@ -853,8 +867,8 @@ class EntityList(_List_BaseClass, _basebase):
 			raw = self._iter_or_len_or_fuck()
 		return self._raw
 
-	def extract(self):
-		return [x.extract() for x in self]
+	def extract(self, depth=0, pop=None):
+		return [x.extract(depth=depth, pop=pop) for x in self]
 
 	def _iter_or_len_or_fuck(self, force=False):
 		if self._raw is None:
