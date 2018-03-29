@@ -429,7 +429,7 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 def _advancedGroupingButtons(toolbar):
 	def tryToGetMultiGroupingToWork(button, level, code):
 		button.setText('%s: %s' % (level+1, code))
-		toolbar.view_controller.setMultiGrouping(level, code)
+		toolbar.view_controller._setMultiGrouping(level, code)
 	#columns = config_columns.ColumnConfig()
 	toolbar.groupingButtons = []
 	for i in range(3):

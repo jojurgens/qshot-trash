@@ -1956,7 +1956,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	             objectName2018 = '',
 	             APPX = None):
 		import qshot.qgrid2.controller, qshot.qgrid2.view_manager, qshot.qgrid2.model, qshot.core
-		assert isinstance(parent, QtGui.QWidget)
+		assert parent is None or isinstance(parent, QtGui.QWidget)
 		assert isinstance(controller, qshot.qgrid2.controller.Controller)
 		assert isinstance(viewManager, qshot.qgrid2.view_manager.ViewManager)
 		assert isinstance(model, qshot.qgrid2.model.TreeModel)

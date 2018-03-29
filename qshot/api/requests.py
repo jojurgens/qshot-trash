@@ -36,6 +36,19 @@ def _asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	ignore_projects = ''
 	if projectname.lower() in ('qvisten','qvisten characters'):
+		# Show assets from multiple projects. Broken. Should be made into its own custom page
+		# dbconf
+		_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
+	                        'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+	                        'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+	                        'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
+	                        'elias_filmkam','elias_island')
+
+		_ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
+	                             'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+	                             'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+	                             'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
+
 		if projectname.lower() == 'qvisten':
 			ignore_projects =  ','.join(['"%s"'%p for p in _base._ASSETLIB_IGNORE])
 			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects

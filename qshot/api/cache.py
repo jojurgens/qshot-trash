@@ -170,45 +170,6 @@ class TagCache(object):
 			class_._tags[entity_type][project_id] = sorted(set(tags), key=lambda x: x.lower()) # 2.6.5 tags
 		return class_._tags[entity_type][project_id]
 
-	@classmethod
-	def __qvisten_asset_hack(self):
-		if projectname.lower() in ('qvisten','qvisten characters'):
-			import qshot.api as api_init
-			if projectname.lower() == 'qvisten':
-				ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_IGNORE])
-				ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
-			elif projectname.lower() == 'qvisten characters':
-				import qshot.api as api_init
-				ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_CHAR_IGNORE])
-				ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
-
-		if column == 'tags':
-			if projectname.lower() == 'qvisten':
-				query = ('SELECT tagstr, id FROM Asset '
-					     'WHERE retired = 0 %s'
-					     'GROUP BY `tagstr`') % ignore_projects
-			elif projectname.lower() == 'qvisten characters':
-				query = ('SELECT tagstr, id FROM Asset '
-					     'WHERE retired = 0 %s AND type = "char"'
-					     'GROUP BY `tagstr`') % ignore_projects
-			else:
-				query = ('SELECT tagstr, id FROM Asset '
-					     'WHERE projectname="%s" AND retired = 0 '
-					     'GROUP BY `tagstr`') % projectname
-			tagstrs = sqh.execute(query)
-			tags = {}
-			for entry in tagstrs:
-				if entry['tagstr']:
-					tgs = entry['tagstr'].split('#')
-					#if tgs:
-					for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
-						tags.setdefault(t, [])
-						tags[t].append(entry['id'])
-			values = []
-			for t, ids in tags.items():
-				values.append({'count': len(ids), 'value': t})
-			return sorted([x['value'] for x in values], key=lambda x: x.lower())
-
 Tags = TagCache
 
 

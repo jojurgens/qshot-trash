@@ -637,8 +637,8 @@ class TreeModel(_TreeModelCore):
 		caller += 'Mod.setupModelData > '
 		import store2
 		self.store = store2.GroupingStore(self.DATA, self.rootItem,
-	                                     self.modelGroupBy2, self.COLUMNS,
-		                                 self.savedSettings)
+		                                  self.modelGroupBy2, self.COLUMNS,
+		                                  self.savedSettings)
 
 		if self.modelSortConfig:
 			try:

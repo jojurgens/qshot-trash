@@ -6,7 +6,7 @@ import qshot.gui.columns.status as columns_status
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 
 # som bug with grid colors with this specific gui
-import qshot.qgrid.config as qgcnf
+import qshot.qgrid2.config as qgcnf
 
 # 3.0 incompatibility
 ##qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
@@ -32,7 +32,7 @@ class StatusGrid(Controller):
 		    app_id = app_id,
 		    columnConfig = self.columns().columns
 		)
-		import qshot.qgrid.config as qgcnf
+		import qshot.qgrid2.config as qgcnf
 		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
 		                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
 		                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
@@ -47,8 +47,8 @@ class StatusGrid(Controller):
 					defaults = StatusColumn.defaults(self)
 					defaults['cellContextMenu'] = columns_status.TaskStatusContextMenu
 
-			import qshot.qgrid.columns
-			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+			import qshot.qgrid2.columns
+			class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
 				def __init__(self):
 					self._columns_config = [
@@ -205,8 +205,8 @@ class DetailsGrid(StatusGrid):
 	__name = 'DetailsGrid2'
 
 	def columns(self):
-		import qshot.qgrid.columns
-		class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+		import qshot.qgrid2.columns
+		class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
 			def __init__(self):
 				self._columns_config = [
 				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),

@@ -1,5 +1,4 @@
-__all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE', '_ASSETLIB_IGNORE',
-           '_ASSETLIB_CHAR_IGNORE', '_auto_session',
+__all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE',  '_auto_session',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
@@ -52,52 +51,6 @@ class Keywords:
 	                   not_contains, endswith, not_endswith)
 	_operators = []
 Keywords._operators = [getattr(Keywords, x) for x in dir(Keywords) if not x.startswith('_')]
-
-
-"""
-    A ``condition`` is a ``condition_group`` dict, containing
-    an ``operator`` and a ``condition_list``: ::
-
-        {'operator': 'and',
-        'conditions': [['status', 'is', ['rdy']],
-                       ['usernames', 'is', [u'Jo']]]}
-
-    A ``condition_list`` can contain other ``condition_group`` entries,
-    or individual ``condition_expression`` lists:
-
-	"""
-
-# dbconfig
-_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
-                    'elias_filmkam','elias_island')
-
-_ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-                         'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                         'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-                         'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
-
-
-
-# import _base as xx; print [x for x in dir(xx) if not x.startswith('_')]
-"""
-By default, qshot will use a MySql server, but with these examples, we'll use
-an in-memory SqLite database. This database only exists while the script is run,
-and is not saved to disk.
-
-The database connection is handled by qshot.sql.session. Usually, this is set up
-automatically, but to create an SqLite database, we need to do this manually at
-the very beginning of the script.
-
-If a connection to the MySql server has already been established, we cannot
-replace it.
-"""
-# Do the following first:
-#import qshot.sql.qshot.sql as qshot.sql
-#qshot.sql.DATABASE = 'sqlite'
-#qshot.sql.IN_MEMORY = False
 
 """
 The session itself will be created the moment we import session.py

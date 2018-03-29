@@ -139,7 +139,7 @@ if 1:
 		elif colConfigX.datatype == 'str':
 			value_sort = value.lower()
 
-		elif colConfigX.datatype in ('int','float',):
+		elif colConfigX.datatype in ('int','float', 'id'):
 			if colConfigX.hideZero and value in (0,'',None):
 				value_display = ''
 			else:
@@ -147,7 +147,7 @@ if 1:
 				value_sort = value
 
 		else:
-			value_display = '<hy32>'+str(value)
+			value_display = str(value)+'#hy32 '+str(type(value))
 		# /NEW SORT
 
 		cellDataX = {'value':   value,
