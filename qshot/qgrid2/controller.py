@@ -705,8 +705,11 @@ class Controller(QtCore.QObject):
 		        'direction':Qt.AscendingOrder}
 
 	def grouping(self):
-		return self.savedSettings.grouping()
-
+		savedGrouping = self.savedSettings.grouping()
+		# temp hack to ignore saved multi grouping
+		if savedGrouping:
+			savedGrouping = [savedGrouping[0]]
+		return savedGrouping
 	"""
 	def __grouping(self):
 		if not hasattr(self, '_grouping'):
@@ -756,23 +759,23 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW('task:%s/%s'%(step, what), caller='setTaskGrouping')
 
 	def _setMultiGrouping(self, level, thing):
-		currentGrouping = self._grouping
-		if not self._grouping:
-			self._grouping = []
+		currentGrouping = self.grouping()
+##		if not currentGrouping:
+##			self._grouping = []
 		if level==0:
-			self._grouping = [None]
-		elif level==1 and len(self._grouping)==1:
-			self._grouping.append(None)
-		elif level==2 and len(self._grouping)==2:
-			self._grouping.append(None)
+			currentGrouping = [None]
+		elif level==1 and len(currentGrouping)==1:
+			currentGrouping.append(None)
+		elif level==2 and len(currentGrouping)==2:
+			currentGrouping.append(None)
 
-		self._grouping[level] = {'column': thing}
-		self.setGroupingNEW(self._grouping)
+		currentGrouping[level] = {'column': thing}
+		self.setGroupingNEW(currentGrouping)
 
 
 	def setGroupingNEW(self, grouping2017=None, caller=''):# grouping 2017
 		if not grouping2017:
-			grouping2017 = self.savedSettings.grouping()
+			grouping2017 = self.grouping()
 		return compat.setGroupingNEW(self, grouping2017, caller)
 
 
