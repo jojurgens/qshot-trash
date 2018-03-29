@@ -27,13 +27,11 @@ import data as qgrid_data
 DEFAULT_COLNUM = 1
 CACHE_ITEMS = True
 SIGNALS = True
-OLD_GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
 
 if qsconfig.debug2.PYSIDE_CRASH:
-	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
-
+	_KEEP_ALIVE_HACK = []
 
 def _assertModelIndex(func):
 	def wrapper(slef, index):
@@ -99,9 +97,12 @@ def _timing2(func):
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
-	             isGroupingRow=False, secret=''):
-		if secret!='93jdk':
-			raise Exception('secret')
+	             isGroupingRow=False, caller=''):
+		if caller not in ('TreeModel.setupModelData',
+		                  'TreeModel._initModel',
+		                  'RowStore.createItems',
+		                  'GroupingStore.setupModelData_addGroupRow'):
+			raise Exception('caller')
 		self.parentItem = parent
 		self.sourceData = rowObject
 
@@ -562,7 +563,7 @@ class TreeModel(_TreeModelCore):
 	             caller = '',
 	             objectName2018 = ''):
 		if qsconfig.debug2.PYSIDE_CRASH:
-			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
+			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
 
 		# Primitive way of avoiding crashes: preserves indexes
@@ -600,7 +601,8 @@ class TreeModel(_TreeModelCore):
 
 		headers = self.COLUMNS.getColumnNames()
 		self.PREVIOUS_GOT_ITEMS2 = []
-		self.rootItem = RootItem(headers, root=True, secret='93jdk') # move down to store
+		self.rootItem = RootItem(headers, root=True,
+		                         caller='TreeModel._initModel') # move down to store
 		self.setupModelData(caller)
 
 
@@ -635,7 +637,10 @@ class TreeModel(_TreeModelCore):
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
-		import store2
+		##headers = self.COLUMNS.getColumnNames()
+		##self.rootItem = RootItem(headers, root=True, caller='TreeModel.setupModelData') # move down to store?
+
+		import store2 # avoid circular
 		self.store = store2.GroupingStore(self.DATA, self.rootItem,
 		                                  self.modelGroupBy2, self.COLUMNS,
 		                                  self.savedSettings)
