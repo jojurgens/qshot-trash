@@ -233,7 +233,7 @@ class RowDragTable(QtGui.QTableWidget):
 			self.blockSignals(False)
 
 
-class DataTableDialog(QtGui.QDialog):
+class DataTableDialog(QtGui.QWidget):
 	finished = QtCore.Signal(object)
 	dataChangedStr  = QtCore.Signal(unicode)
 	dataChangedList = QtCore.Signal(list)
@@ -245,7 +245,7 @@ class DataTableDialog(QtGui.QDialog):
 		self.build()
 		if data:
 			self.load(data)
-		self.resize(300, 450)
+##		self.resize(300, 450)
 		self.setWindowTitle('Edit data')
 
 	def load(self, data):
@@ -272,13 +272,13 @@ class DataTableDialog(QtGui.QDialog):
 		self.textArea  = QtGui.QPlainTextEdit(self)
 		self.textArea.textChanged.connect(lambda: self.onTextChanged())
 
-		self.cancelButton =  QtGui.QPushButton('Cancel')
-		self.cancelButton.clicked.connect(lambda: self.close())
+##		self.cancelButton =  QtGui.QPushButton('Cancel')
+##		self.cancelButton.clicked.connect(lambda: self.close())
 
 		self.insertButton =  QtGui.QPushButton('Insert Row')
 		self.insertButton.clicked.connect(lambda *x: self.insertRow())
 
-		self.okButton =  QtGui.QPushButton('OK')
+		self.okButton =  QtGui.QPushButton('Save')
 		self.okButton.clicked.connect(lambda: self.onOkay())
 
 		lay1.addWidget(self.table)
@@ -291,7 +291,7 @@ class DataTableDialog(QtGui.QDialog):
 		lay2.addWidget(lab)
 		lay2.addWidget(self.okButton)
 		lay2.addWidget(self.insertButton)
-		lay2.addWidget(self.cancelButton)
+##		lay2.addWidget(self.cancelButton)
 
 		mainLay = QtGui.QVBoxLayout(self)
 		mainLay.addLayout(lay1)
@@ -303,15 +303,16 @@ class DataTableDialog(QtGui.QDialog):
 		t.blockSignals(True)
 		t.clear()
 		rowCount = len(data)
-		t.setRowCount(rowCount+1)
-		for i in range(rowCount):
-			item = QtGui.QTableWidgetItem(data[i])
-			t.setItem(i, 0, item)
-			t.setRowHeight(i, 20)
+		if rowCount:
+			t.setRowCount(rowCount+1)
+			for i in range(rowCount):
+				item = QtGui.QTableWidgetItem(data[i])
+				t.setItem(i, 0, item)
+				t.setRowHeight(i, 20)
 
-		emptyItem = QtGui.QTableWidgetItem('')
-		t.setItem(i+1, 0, emptyItem)
-		t.setRowHeight(i+1, 20)
+			emptyItem = QtGui.QTableWidgetItem('')
+			t.setItem(i+1, 0, emptyItem)
+			t.setRowHeight(i+1, 20)
 		t.blockSignals(False)
 
 	def insertRow(self, *x):
@@ -358,7 +359,7 @@ class DataTableDialog(QtGui.QDialog):
 	def onOkay(self):
 		self._debug('')
 		self.finished.emit(self.getData())
-		self.close()
+		#self.close()
 
 
 

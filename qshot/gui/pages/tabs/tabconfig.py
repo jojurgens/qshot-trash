@@ -207,11 +207,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 
 	def _addWhateverTab(self):
-		if self._pageType == 'Config':
-			import qshot.entities.config.page.config_page as page
-			self.daddy.addLazyTab(page.EditDataWidget,
-						          'Edit', 'Edit',
-						          qicons.actions.edit_document.getQIcon())
+		pass
 
 	def addRightTabs(self):
 		TABS = self.tabs['bottom']
@@ -233,7 +229,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		if pageConfig.get('side_tabs'):
 			for name, tabCallable in pageConfig['side_tabs']:
-				self.tabs['bottom'].append([name, tabCallable])
+				TABS.append([name, tabCallable])
+
+		if self._pageType == 'Config':
+			import qshot.entities.config.page.config_page as page
+			TABS.append(['Edit',
+				         {'class': page.EditTab,
+				          'trf_pageType': 'ConfigEdit',
+				          'code': 'edit',
+				          'title': 'ConfigEdit',
+				          'icon': 'qicons.actions.edit_document'}])
+
 
 	def _addInfoTab(self):
 		cnf = {'class': 'qshot.entities.movie.page.movie_widgets.MoviePanel',

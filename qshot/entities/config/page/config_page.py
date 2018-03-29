@@ -33,10 +33,13 @@ import qshot.entities.config.page.config_menu as config_menu
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 TM_QUERY  = 0
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(qshot.gui.pages.entity_page.EntityPage2):
 	page_type = 'Config'
 
 	_config_overrides = {
+	    'pageConfig2017': {
+	        'has_right_sidebar': True,
+	        },
 	    'classes': {
 	        'GridContextMenuX': config_menu.ViewContextMenu,
 	        'GridContextMenuX_module': config_menu
@@ -46,8 +49,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#super(Page, self).build(*args, **kwargs)
 		self.toolBar.filters_changed.connect(self.filterData)
 
-		self.config_page['project'] = {'project': {}} # hack
-		self._sidePanelLalaalal = self.GUI._buildSidePanel()
+##		self.config_page['project'] = {'project': {}} # hack
+##		self._sidePanelLalaalal = self.GUI._buildSidePanel()
 
 	def editPanel(self):
 		return self._sidePanelLalaalal.tabs['Edit']
@@ -103,14 +106,15 @@ class ConfigWindow(QtGui.QMainWindow):
 		tm = TM = time.time()
 		self.page = Page(self, self.appx,
 		                 objectName2018 = 'ConfigGrid',
-		                 projectname='',
 		                 project = CONFIG.default_projects['kutoppen'],
-		                 config_global = self.config_global,
 		                 gridConfig = {'defaultGrouping': 'category'}
 		                 )
 		self.page.build()
 ##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
+
+		import qshot.gui.header as header
+		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
 ##		self.view().doubleClicked.connect(self._onDoubleClicked)
 ##
@@ -147,13 +151,23 @@ class ConfigWindow(QtGui.QMainWindow):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
 
-
+from qshot.gui.pages.tabs import tabpanel
 from qshot.qt.widgets.editDataTable import DataTableDialog
-class EditDataWidget(DataTableDialog):
-	def __init__(self, parent, **swallow):
-		super(EditDataWidget, self).__init__(parent)
-		self.okButton.hide()
-		self.cancelButton.hide()
+class EditTab(tabpanel.PagePanel):
+	def build(self):
+		self.content = DataTableDialog(self)
+		self.addWidget(self.content)
+		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
+		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
+		self.content.HACKSHIT_EntityTab = self
+
+	def load(self, parent_page_data):
+		datatype = parent_page_data[0]['datatype']
+		value = parent_page_data[0]['value']
+		if datatype=='list':
+			self.content.load(value.split(','))
+		else:
+			self.content.load('')
 
 
 class ConfigEditorApp(qshot.application.QshotApp):
@@ -176,6 +190,7 @@ if __name__=='__main__':
 	qapp, splashcreen = _show_splashscreen('qconfig.jpg')
 	import qshot
 	appx = ConfigEditorApp()
-	appx.window.show()
+	appx.build_gui()
+	appx.show()
 	splashcreen.hide()
-	appx.exec_()
+	appx.gui.qapplication().exec_()
