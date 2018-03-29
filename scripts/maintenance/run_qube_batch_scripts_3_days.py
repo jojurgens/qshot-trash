@@ -6,9 +6,8 @@ from run_qube_batch_scripts import *
 
 if __name__=='__main__':
 	tm = time.time()
-	cache.main(updatedAfter=((60*24)*7))
 	try:
-		cache.main(updatedAfter=((60*24)*7))
+		cache.main(updatedAfter=((60*24)*3))
 	except Exception as err:
 		print repr(err)
 		errhandl.send_error_mail('Qube batchscript fail: qube_cache')

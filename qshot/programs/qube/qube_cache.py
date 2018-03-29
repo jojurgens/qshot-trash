@@ -9,7 +9,7 @@ import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 import qube_db as qdb
 import arnold_info as arnie
-SAVE_CACHE = False
+SAVE_CACHE = True
 
 def __get_syncpoint():
 	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
@@ -84,12 +84,12 @@ def setvalue(qjob, cjob, k):
 	return []
 
 def _do_update_jobs_api(qjob, cjob):
-	if SAVE_CACHE:
-		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
-		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
-		if cache.exists():
-			print 'skip',qjob['id']
-			return
+##	if SAVE_CACHE:
+##		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
+##		             % (int(round(qjob['id']/1000)*1000), qjob['id']))
+##		if cache.exists():
+##			print 'skip',qjob['id']
+##			return
 
 	tm = time.time()
 	if isinstance(qjob, (int, long)):
@@ -202,7 +202,7 @@ def _update_tally(qjob, cjob):
 			       .format(k=k, old=cjob[k], new=tally[k], jobid=qjob['id']))#, jobname=qjob['name']))
 
 
-def main(jobids=None, updatedAfter=60, chunksize=100):
+def main(jobids=None, updatedAfter=60, chunksize=100, **kwargs):
 	"""
 	* ``updatedAfter`` can be number of minutes or a datetime instance.
 
@@ -222,7 +222,7 @@ def main(jobids=None, updatedAfter=60, chunksize=100):
 			assert isinstance(updatedAfter, (dt.date, dt.datetime))
 
 		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
-		                                 updatedAfter=updatedAfter)
+		                                 updatedAfter=updatedAfter, **kwargs)
 
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
@@ -247,6 +247,6 @@ def main(jobids=None, updatedAfter=60, chunksize=100):
 		count_offset += len(jobs)
 
 if __name__=='__main__':
-	#while 1:
-	main(updatedAfter=None)
+	# jobinfo2 failed on 156167-156230 , where='id>156230'
+	main(updatedAfter=60)
 	#time.sleep(300)

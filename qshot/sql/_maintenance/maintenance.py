@@ -18,7 +18,6 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
-import qshot.sql._maintenance.maintenance_deprecated as legacy
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03'
@@ -502,7 +501,7 @@ def task_set_thumbnail_shot(projectname = '',
 ##							print 'mismatch',task['code'], k
 
 	CHANGES = []
-	NO_THUMBNAILS = []
+	#NO_THUMBNAILS = []
 
 	for shot in shots:
 		if not shot['tasks']:
@@ -539,30 +538,27 @@ def task_set_thumbnail_shot(projectname = '',
 				if previous_versions:
 					version_thumb = eval_thumbstr(previous_versions['_thumbnail'])
 
-
-			if not (task_thumb and version_thumb)\
-		       or  task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'):
-				CHANGES.append({'id': task['id'],
-			                    '__code': task['code'],
-			                    '__projectname': task['projectname'],
-			                    #'__hello': 'a',
-			                    #'__record': task,
-			                    #'_thumbnail_old': task['_thumbnail'],
-			                    '_thumbnail': str(version_thumb)})
+##			if not (task_thumb in (None, '') and version_thumb in (None, '')\
+##			    and (not (task_thumb and version_thumb)\
+##			         or task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'))):
+			if task_thumb in (None, '')  and version_thumb not in (None, ''):
+				task
+			if task_thumb not in (None, '')  and version_thumb in (None, '') :
+				task
+			thumb_date_task = task_thumb.get('thumbnail_created_at') if task_thumb else None
+			thumb_date_vers = version_thumb.get('thumbnail_created_at') if version_thumb else None
+			if thumb_date_task != thumb_date_vers:
+				task.setattr('_thumbnail', str(version_thumb))
+				CHANGES.append((task, version_thumb))
 				if printt:
 					PRINT('Set version thumbnail on', api.repr_(task))
-			elif printt:
-				PRINT('NO THUMBNAIL %s' % api.repr_(task))
-				NO_THUMBNAILS.append(task.id)
+			#elif printt:
+			#	PRINT('NO THUMBNAIL %s' % api.repr_(task))
+			#	NO_THUMBNAILS.append(task.id)
 	PRINT('LEN CHANGES 2 %s' %len(CHANGES))
 
-	if CHANGES and (declarative or commit or execute_raw_sql):
-		legacy.update('Task', CHANGES,
-		              declarative = declarative,
-		              execute_raw_sql = execute_raw_sql,
-		              events = False,
-		              return_records = return_records,
-		              commit = True)
+	if CHANGES:# and (declarative or commit or execute_raw_sql):
+		api.TaskEntity.commit()
 
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('task_set_thumbnail_shot')

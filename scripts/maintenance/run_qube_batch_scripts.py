@@ -15,7 +15,7 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		updated_after = int(sys.argv[1])
 	else:
-		updated_after = 10 # last 10 minutes
+		updated_after = 6 # last 10 minutes
 
 	while 1:
 		tm = time.time()

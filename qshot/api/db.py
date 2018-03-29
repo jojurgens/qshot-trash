@@ -64,7 +64,7 @@ def batch_update(entity_type,
 	_log.info(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
 	typecheck(entity_type, str)
 	typecheck(changes, (list, tuple))
-	typecheck(entity_type, (list, tuple))
+	typecheck(entity_type, basestring)
 	typecheck(activity, dict)
 	typecheck(events, bool)
 	typecheck(precommit, bool)
@@ -161,11 +161,10 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
-	typecheck(entity_type, str)
 	typecheck(changes, (list, tuple))
-	typecheck(entity_type, (list, tuple))
 	typecheck(activity, dict)
 	typecheck(events, bool)
+	typecheck(precommit, bool)
 
 	changes_by_type = {}
 	for entry in changes:

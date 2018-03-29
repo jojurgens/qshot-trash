@@ -306,8 +306,6 @@ def set_(target, new_value, old_value, initiator):
 		old_value = unicode(old_value, 'latin1')
 
 	if isinstance(new_value, str):
-		if _RAISE_HELL:
-			qshot.RAISE_HELL('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
 	if old_value == new_value:
