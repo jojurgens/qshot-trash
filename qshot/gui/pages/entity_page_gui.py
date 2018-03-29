@@ -98,7 +98,7 @@ class EntityPage_Gui(object):
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
 			setattr(self, k, getattr(page, k))
 
-		for k in ('sidePanel', 'sidebar_right_tabwidget', 'tab_details',
+		for k in ('rightPane', 'sidebar_right_tabwidget', 'tab_details',
 		          'toolBar','sub_tabs','sidebar','sidebar_right','details'):
 			setattr(self, k, None)
 
@@ -181,7 +181,7 @@ class EntityPage_Gui(object):
 				# stupid hack on Qube and Computer pages to NOT show SideBar
 				## not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
-				self.sidePanel = self._buildSidePanel()
+				self.rightPane = self._buildSidePanel()
 
 
 	def __buildSidePanel(self):
@@ -597,7 +597,7 @@ class EntityPage_Gui(object):
 		if detailsX:
 			return self.tab_details is not None
 		if editPaneX:
-			return self.sidePanel is not None
+			return self.rightPane is not None
 		if subTabsX:
 			return self.sub_tabs is not None
 

@@ -7,8 +7,8 @@ _LOGNAME = _loggers.get_logname(__file__)+'-mayarigs'
 
 class LoadManager(entity_page.LoadManager):
 	def loadWhatever(self, sourcedata):
-		self.page.sidePanel.tabWidget.currentIndex()
-		currentTabWidget = self.page.sidePanel.tabWidget.currentWidget()
+		self.page.rightPane.tabWidget.currentIndex()
+		currentTabWidget = self.page.rightPane.tabWidget.currentWidget()
 		if currentTabWidget.objectName()=='assetWebView':
 			url = sourcedata['url'] or ''
 			currentTabWidget.setUrl(QtCore.QUrl(url))
@@ -24,7 +24,7 @@ class Page(asset_page.Page):
 		webWidget = QtWebKit.QWebView(self.widget)
 		#webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com/blends/view/44360'))
 		webWidget.setObjectName('assetWebView')
-		self.sidePanel.tabWidget.addTab(webWidget,
+		self.rightPane.tabWidget.addTab(webWidget,
 		                                qicons.icons.publish.getQIcon(),
 		                                'Info')
 		return self.sidePanel

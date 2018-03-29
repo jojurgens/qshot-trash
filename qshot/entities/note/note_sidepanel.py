@@ -77,7 +77,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		if 'rv/bin' not in sys.executable.replace('\\','/').lower()\
 		   and (not self.isVisible() and self.state!='hidden'\
 				or self.width()==0):
-			self._log.debug('note sidepanel hidden; cancel load')
+			self._log.debug('note rightPane hidden; cancel load')
 			return
 
 ##		# Show warning if unsaved changes, and save before this method continues.
@@ -209,7 +209,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##
 ####		# This is called after saving
 ####		if self.config_page['page_type']=='Note':
-####			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
+####			# When in NoteWidget on Note page, reload hidden Note rightPane grid and
 ####			# select same same row; so that saved note is loaded in form.
 ####			# Original comment here said reload 'after saving Reply' - no idea what
 ####			# that means

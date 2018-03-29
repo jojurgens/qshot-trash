@@ -309,7 +309,6 @@ class EmbeddedPage(Page):
 		self.CONTROLLER = self.GUI.CONTROLLER
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = None#self.GUI.sub_tabs
-		self.sidePanel = None#self.GUI.sidePanel
 		self.sidebar = None#self.GUI.sidebar
 		self.details = None#self.GUI.details
 		self.panels = None#self.GUI.panels

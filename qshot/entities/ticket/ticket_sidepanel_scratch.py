@@ -3,7 +3,7 @@ from qshot.entities.note.note_sidepanel_scratch import *
 def reload_all(self, current_note_id=-1):
 	LOG('')
 	if self.config_page['page_type']=='Note':
-		# reload Note SidePanel grid and select same same row, after saving Reply
+		# reload Note rightPane grid and select same same row, after saving Reply
 		import qshot.sql.model as m
 		current_note = m.Note.find_one(m.Note.id==current_note_id,
 		                               joinedload=['replies'])

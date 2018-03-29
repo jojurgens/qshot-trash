@@ -114,9 +114,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# We do that so we can set breakpoints in one place to track all sub page loading
 		rows = gridSelectionData['selectedRowsData']
 		if not self.details:
-			if self.sidePanel:
+			if self.rightPane:
 				# ugly hack, but this page will be rewritten anyway, so don't bother
-				self.details = self.sidePanel.tabs['Fuxk UO']
+				self.details = self.rightPane.tabs['Fuxk UO']
 		if not self.details:
 			return
 

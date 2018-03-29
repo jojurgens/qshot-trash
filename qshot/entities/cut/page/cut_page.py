@@ -43,7 +43,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 		import qshot.entities.cut.page.cut_widgets as cut_widgets
 		self.panels['cutInfo'] = cut_widgets.CutInfo(self.widget, self.config_page)
-		rightTabs = self.sidePanel.tabWidget
+		rightTabs = self.rightPane.tabWidget
 		rightTabs.insertTab(0, self.panels['cutInfo'],
 		                    qicons.qshot.editorial.getQIcon(), 'Cut')
 		rightTabs.setTabPosition(QtGui.QTabWidget.North)

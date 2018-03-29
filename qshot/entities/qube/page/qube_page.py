@@ -58,7 +58,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# TODO: Right subtabs have no automatic loading
 		if not rows\
 		   or not rows[0].sourcedata['job_id']:
-			self.sidePanel.tabs['QubeFramesTab'].clear()
+			self.rightPane.tabs['QubeFramesTab'].clear()
 		else:
 			import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 			agendas = qube_jobinfo3.get_agenda(rows[0].sourcedata['job_id'])
@@ -73,8 +73,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			for i, ag in enumerate(agendas):
 				for k,v in ag.items():
 					ag[k] = str(v)
-			self.sidePanel.tabs['QubeFramesTab'].load(agendas)
-			self.sidePanel.tabs['ZabbixTab'].load(rows[0].sourcedata)
+			self.rightPane.tabs['QubeFramesTab'].load(agendas)
+			self.rightPane.tabs['ZabbixTab'].load(rows[0].sourcedata)
 
 
 import qshot.gui.main_config as main_config

@@ -358,25 +358,25 @@ class PageDebugMenu(QtGui.QMenu):
 		self.page = page
 		self.APP_HACK = page.appx
 		from  pages.entity_page_gui import EntityPage_Gui
-		isinstance(page.gui, EntityPage_Gui)
+		isinstance(page.GUI, EntityPage_Gui)
 		if hasattr(self.page, '_NAME'):
 			qth.makeAction(self, self.page._NAME)
 		else:
 			qth.makeAction(self, str(self.page.__class__))
 		self.addSeparator()
-		if hasattr(page.gui, 'hasPane'):
-			if page.gui.hasPane(sideBarX=True):
+		if hasattr(page.GUI, 'hasPane'):
+			if page.GUI.hasPane(sideBarX=True):
 				qth.makeAction(self, 'Toggle SideBar',
-					           lambda: page.gui.togglePane(sideBarX=True))
+					           lambda: page.GUI.togglePane(sideBarX=True))
 
 				qth.makeAction(self, 'Toggle Right Pane',
-					           lambda: page.gui.togglePane(editPaneX=True))
+					           lambda: page.GUI.togglePane(editPaneX=True))
 
 				qth.makeAction(self, 'Toggle Bottom Pane',
-					           lambda: page.gui.togglePane(subTabsX=True))
+					           lambda: page.GUI.togglePane(subTabsX=True))
 
 				qth.makeAction(self, 'Toggle All Panes',
-					           lambda: page.gui.toggleAllPanes())
+					           lambda: page.GUI.toggleAllPanes())
 		self.addSeparator()
 
 		qth.makeAction(self, 'Show Log Window',

@@ -446,9 +446,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		Use ``getPanel()`` to get the actual panel widget."""
 		from projectfile.projectfile_entity_tabs import TABNAMES
 		if name=='notes':
-			return  self.fileList.sidePanel.tabs[TABNAMES.notes]
+			return  self.fileList.rightPane.tabs[TABNAMES.notes]
 		if name=='publishEvents':
-			return  self.fileList.sidePanel.tabs[TABNAMES.publishEvents]
+			return  self.fileList.rightPane.tabs[TABNAMES.publishEvents]
 		elif name == 'explorer':
 			return self.fileList.sub_tabs.tabs[TABNAMES.explore]
 		elif name == 'childFiles':

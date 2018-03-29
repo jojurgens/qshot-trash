@@ -8,8 +8,8 @@ _LOGNAME = _loggers.get_logname(__file__)+'-assetlib_demo'
 
 class LoadManager(entity_page.LoadManager):
 	def loadWhatever(self, sourcedata):
-		self.page.sidePanel.tabWidget.currentIndex()
-		currentTabWidget = self.page.sidePanel.tabWidget.currentWidget()
+		self.page.rightPane.tabWidget.currentIndex()
+		currentTabWidget = self.page.rightPane.tabWidget.currentWidget()
 		if currentTabWidget.objectName()=='assetlib_demo-webView':
 			url = sourcedata['url'] or ''
 			currentTabWidget.setUrl(QtCore.QUrl(url))
@@ -21,12 +21,12 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com/blends/view/44360'))
 		webWidget.setObjectName('assetlib_demo-webView')
 		try:
-			self.sidePanel.tabWidget.addTab(webWidget,
+			self.rightPane.tabWidget.addTab(webWidget,
 				                            qicons.apps.blender.getQIcon(),
 				                            'BlendSwap')
 		except:
 			print 'Add tabWidget blendSwap fail'
-		return self.sidePanel
+		return self.rightPane
 
 class Page(asset_page.Page):
 	__log = _loggers.register_logger(_LOGNAME+'.Page')

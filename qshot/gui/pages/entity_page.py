@@ -209,8 +209,8 @@ class LoadManager(object):
 			self.page.sub_tabs.load(rows,
 						            self.page.projectname, seqname='', what='')
 
-		if self.page.sidePanel:
-			self.page.sidePanel.load(rows)
+		if self.page.rightPane:
+			self.page.rightPane.load(rows)
 
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
 		if isinstance(sourcedata, (list,tuple)):
@@ -490,12 +490,13 @@ class EntityPage(__PageDeprecated):
 	def build(self, subtabNameHack=False):
 		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
+
 		self.GUI = guiClass(self, APPX=self.appx,
 		                    parentName2018=self.objectName2018)
-		self.gui = self.GUI
+##		self.gui = self.GUI
 		self.GUI.build()
 
-		self._widget = dict
+##		self._widget = dict
 
 		self.GRID = self.GUI.GRID
 
@@ -507,9 +508,8 @@ class EntityPage(__PageDeprecated):
 		self.panels = self.GUI.panels
 
 		# rename stuff to this
-		self.sidePanel = self.GUI.sidePanel
-		self.sidePane   = self.GUI.sidePanel
-		self.bottomPane = self.GUI.sub_tabs
+		self.rightPane = self.GUI.rightPane
+		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 		self.detailsTab = self.GUI.details
 
 		self._mainWidgets = dict((k, self.__dict__[k]) for k in ['GRID',
@@ -1163,7 +1163,7 @@ class EntityPage(__PageDeprecated):
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 
-		if self.GUI.sub_tabs is not None:
+		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type=='PublishFile':
 				#print 'HACK: self.loadManager.loadSubtabs(rows)'
 				return
@@ -1610,8 +1610,8 @@ class EntityPage(__PageDeprecated):
 	def notePanel(self, lazy=False):
 		if lazy:
 			warnings.warn('notePanel lazy not implemented')
-		if self.GUI.sidePanel:
-			panel = self.GUI.sidePanel.tabs.get('NotePanelXYZ')
+		if self.rightPane:
+			panel = self.rightPane.tabs.get('NotePanelXYZ')
 			if panel:
 				if 'LazyWidget' not in str(panel):
 					return panel.content
@@ -1621,8 +1621,8 @@ class EntityPage(__PageDeprecated):
 	def infoPanel(self, lazy=False):
 		if lazy:
 			warnings.warn('infoPanel lazy not implemented')
-		if self.GUI.sidePanel:
-			return self.GUI.sidePanel.tabs.get('Movie')
+		if self.rightPane:
+			return self.rightPane.tabs.get('Movie')
 
 	def noteApp(self, lazy=False):
 		panel = self.notePanel()
