@@ -287,43 +287,45 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 ##		                             emit_selection_changed=True)
 
 
-class EmbeddedPage_LoadManager(qshot.gui.pages.entity_page.LoadManager):
-	def megaLoad(self, *args, **kwargs):
-		super(EmbeddedPage_LoadManager, self).megaLoad(*args, **kwargs)
-	def load(self, *args, **kwargs):
-		super(EmbeddedPage_LoadManager, self).load(*args, **kwargs)
-
-class EmbeddedPage(Page):
-	"""Special page for embedding in other guis, or showing in a popup.
-	Only has main grid and toolbar, while sidebar, navbar and subtabs aren't built"""
-
-	_loadManagerClass = EmbeddedPage_LoadManager
-
-	def get_info(self, length_key=''):
-		return ''
-
-	def build(self):
-		self.GUI = self._guiClass(self)
-		self.GUI.build()
-		self.GRID = self.GUI.GRID
-		self.CONTROLLER = self.GUI.CONTROLLER
-		self.toolBar = self.GUI.toolBar
-		self.sub_tabs = None#self.GUI.sub_tabs
-		self.sidebar = None#self.GUI.sidebar
-		self.details = None#self.GUI.details
-		self.panels = None#self.GUI.panels
-		self._init_slots_after_build()
-		self._afterBuild()
-		self._internal['built'] = True
-
-	def _after_grid_selection_changed_DATA(self, view, rows):
-		#if self.config_page['main_area_tabs_for_fucks_sake']:
-		#	raise Exception('main_area_tabs_for_fucks_sake')
-		import qshot.sm.gui.shotform_scratch as details_scratch
-		details_scratch._after_grid_selection_changed(self, view, rows)
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	widget = EmbeddedPage(None, 'odd')
-	widget.show()
-	qapp.exec_()
+# Special page for embedding in other guis, or showing in a popup.
+# Only has main grid and toolbar, while sidebar, navbar and subtabs aren't built
+##class EmbeddedPage_LoadManager(qshot.gui.pages.entity_page.LoadManager):
+##	def megaLoad(self, *args, **kwargs):
+##		super(EmbeddedPage_LoadManager, self).megaLoad(*args, **kwargs)
+##	def load(self, *args, **kwargs):
+##		super(EmbeddedPage_LoadManager, self).load(*args, **kwargs)
+##
+##class EmbeddedPage(Page):
+##	"""Special page for embedding in other guis, or showing in a popup.
+##	Only has main grid and toolbar, while sidebar, navbar and subtabs aren't built"""
+##
+##	_loadManagerClass = EmbeddedPage_LoadManager
+##
+##	def get_info(self, length_key=''):
+##		return ''
+##
+##	def build(self):
+##		self.GUI = self._guiClass(self)
+##		self.GUI.build()
+##		self.GR___ID = self.GUI.guiGrid
+##		self.CO___NTROLLER = self.guiGrid
+##		self.to___olBar = self.GUI.toolBar
+##		self.su___b_tabs = None #self.GUI.sub_tabs
+##		self.si___debar = None #self.GUI.sidebar
+##		self.de___tails = None #self.GUI.details
+##		self.pa___nels = None #self.GUI.panels
+##		self._i___nit_slots_after_build()
+##		self._a___fterBuild()
+##		self._i___nternal['built'] = True
+##
+##	def _after_grid_selection_changed_DATA(self, view, rows):
+##		#if self.config_page['main_area_tabs_for_fucks_sake']:
+##		#	raise Exception('main_area_tabs_for_fucks_sake')
+##		import qshot.sm.gui.shotform_scratch as details_scratch
+##		details_scratch._after_grid_selection_changed(self, view, rows)
+##
+##if __name__=='__main__':
+##	qapp = QtGui.QApplication([])
+##	widget = EmbeddedPage(None, 'odd')
+##	widget.show()
+##	qapp.exec_()
