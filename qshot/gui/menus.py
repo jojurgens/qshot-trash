@@ -51,6 +51,11 @@ class ViewContextMenu(QtGui.QMenu):
 		##qshot.core.connect_to_app2(self, APPX, self.__class__.__name__, persistent=False)
 		self.APP_HACK = APPX
 
+
+		guiWidget = parent.CONTROLLER.parent()
+		self.parentPage = guiWidget.page
+		assert hasattr(self.parentPage, 'pageGrid')
+
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
@@ -202,7 +207,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
 
 	def _addSelectionMenu(self):
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', qshot.constants.GALLERY, 'Movie', 'Candidate')\
+		if self.parentPage.page_type not in ('Note','User','Sequence', qshot.constants.GALLERY, 'Movie', 'Candidate')\
 	        and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
@@ -284,13 +289,9 @@ class ViewContextMenu(QtGui.QMenu):
 	                    partial(self.showAppMessage, 'error', 'Wrongness',
 		                        'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
 
-	def parent_page(self):
-		# hacky
-		return self.parent().CONTROLLER.parent()
-
 	def parent_is_subtab(self):
-		page = self.parent_page()
-		return page.config_page['is_subtab']
+		page = self.parentPage
+		return self.parentPage.config_page['is_subtab']
 
 	def showAppMessage(self, level, title, message):
 		self.appCommand.emit(C.signal_showAppMessage,
@@ -895,10 +896,10 @@ class SelectionMenu(QtGui.QMenu):
 
 		self.actions = {
 		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
-		                                   lambda: self.parentPage().daddy.hide_rows(selected=False),
+		                                   lambda: self.parentPage.daddy.hide_rows(selected=False),
 		                                   qicons.actions.select_row_plus.getQIcon()),
 		    'hideSelected': makeAction(self, 'Hide Selected (Alt+Backspace)',
-		                                   lambda: self.parentPage().daddy.hide_rows(selected=True),
+		                                   lambda: self.parentPage.daddy.hide_rows(selected=True),
 		                                   qicons.actions.select_row_x.getQIcon())}
 		self.addSeparator()
 		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
@@ -923,7 +924,7 @@ class SelectionMenu(QtGui.QMenu):
 
 ##	def showSelectedOnly(self, *x):
 ##		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
-##		sidebar = self.parentPage().daddy.sidebar
+##		sidebar = self.parentPage.daddy.sidebar
 ##		sidebar.custom_search_checkbox.setVisible(True)
 ##		sidebar.custom_search_checkbox.setText('Show Selected Only')
 ##		sidebar.custom_search.setVisible(False)
@@ -949,7 +950,7 @@ class SelectionMenu(QtGui.QMenu):
 		views.selectRows(indexes)
 
 ##	def hideSelected(self, *x):
-##		self.parentPage().daddy.hide_rows(selected=True)
+##		self.parentPage.daddy.hide_rows(selected=True)
 
 
 class CopyMenu(QtGui.QMenu):

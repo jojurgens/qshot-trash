@@ -185,14 +185,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.entities.version.page.version_actions as vact
 		vact.loadSiblings(self, self.selectedEntities())
 
-	def parent_page(self):
-		# hacky
-		return self.parent().CONTROLLER.parent()
-
-	def parent_is_subtab(self):
-		page = self.parent_page()
-		return page.config_page['is_subtab']
-
 
 class DuplicateVersionDialog(QtGui.QDialog):
 	def __init__(self, parent):
