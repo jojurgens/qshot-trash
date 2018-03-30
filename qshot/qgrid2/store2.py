@@ -227,12 +227,15 @@ class GroupingStore(object):
 		return True
 
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
-		"""Sort the children in each group. Not recursive, so probably won't work on subgroups, but what do I know"""
+		"""Sort the children in each group. """
 		items = parent.childItems
-		for it in items: # it = GroupItem
-			if it._store:
-				isinstance(it._store, RowStore)
-				it._store.sort(parent, numcol, direction, is_summary_column)
+		for item in parent.childItems: # item = GroupItem
+			if item._store:
+				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
+					self._sortGroupChildren(item, numcol, direction, is_summary_column)
+				else:
+					assert isinstance(item._store, RowStore)
+					item._store.sort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
 ##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
