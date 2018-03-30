@@ -167,8 +167,11 @@ class ViewManager(object):
 
 		if which=='gridView':
 			self.controller.MODEL.groupable = True
-			self.gridView.show()
-			self.boxView.hide()
+			if self.gridView.parent():
+				# Stop widget from popping up for a brief moment during
+				# gui build, before it has been parented
+				self.gridView.setVisible(True)
+			self.boxView.setVisible(False)
 			self.currentView = self.gridView
 
 			if hasattr(self, 'toolbar'):
@@ -182,8 +185,11 @@ class ViewManager(object):
 		elif which in ('boxView', 'cardView'):
 			self.controller.MODEL.groupable = False
 
-			self.gridView.hide()
-			self.boxView.show()
+			self.gridView.setVisible(False)
+			if self.boxView.parent():
+				# Stop widget from popping up for a brief moment during
+				# gui build, before it has been parented
+				self.boxView.setVisible(True)
 			self.currentView = self.boxView
 
 			self.boxView.delegate.FISKEFEST = which=='cardView'
