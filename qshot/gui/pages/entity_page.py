@@ -277,81 +277,81 @@ _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
     'GridContextMenuX_module': qshot.gui.menus,
 }
-class __PageDeprecated(object):
+##class __PageDeprecated(object):
+##
+##	def __length(self, entity_list=None):
+##		entity_list = entity_list or self.ENTITY_LIST2
+##		if isinstance(entity_list, list):
+##			return len(entity_list)
+##		else:
+##			return len(entity_list._raw) # query iter
+##
+##	def __iter(self, entity_list=None):
+##		entity_list = entity_list or self.ENTITY_LIST2
+##		if isinstance(entity_list, list):
+##			return iter(entity_list)
+##		else:
+##			return iter(entity_list._raw) # query iter
+##
+##
+##	def allThemPanels(self):
+##		panels = {}
+##		if self.notePanel():
+##			panels['Note'] = self.notePanel()
+##		if self.sidebar:
+##			panels['sideBar'] = self.sidebar
+##		if self.rightPane:
+##			panels['sideBar_right_tabWidget'] = self.rightPane.tabs
+##			panels.update(self.rightPane.tabs)
+####			if self.rightPane.m:
+####				panels['Movie'] = self.panels['movieView']
+####		if hasattr(self, 'cutInfoPanel'):
+####			panels['cutInfo'] = self.panels['cutInfo']
+##		if self.GUI.sub_tabs:
+##			panels['subTabs'] = self.GUI.sub_tabs
+##			panels.update(self.GUI.sub_tabs.tabs)
+##		if self.GUI.tab_details:
+##			panels['tab_details'] = self.GUI.tab_details
+##		return panels
+##
+##	def _setPageId(self, projectname=None):
+##		# FixMe: this is only used once
+##		if not projectname:
+##			self
+##		pageId = [self.page_type, projectname]
+##		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
+##				        if x[0]==pageId[0] and x[1]==pageId[1]]
+##		pageId.append(len(siblingPages))
+##		self._pageId = tuple(pageId)
+##		return self._pageId
+##
+##
+##	def __get_url_data(self, items=None):
+##		return {
+##			'project': self.projectname,
+##			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
+##		}
+##
+##	def __set_thumbnail_size(self, value):
+##		self.__log.debug('')
+##		self.CONTROLLER.views.setThumbSize(value)
+##
+##
+##	def __set_projectname(self, projectname):
+##		# this should be deprecated
+##		self.__log.debug('')
+##		projectname = str(projectname) # sip
+##		self.__log.debug("EntityPage.set_projectname('%s')" % projectname)
+##
+##		self.clear()
+##		self.projectname = projectname
+##
+##		if self._internal['built']:
+##			# save current project's view settings???
+##			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
+##			self._view_settings_apply() # this not exist
 
-	def __length(self, entity_list=None):
-		entity_list = entity_list or self.ENTITY_LIST2
-		if isinstance(entity_list, list):
-			return len(entity_list)
-		else:
-			return len(entity_list._raw) # query iter
-
-	def __iter(self, entity_list=None):
-		entity_list = entity_list or self.ENTITY_LIST2
-		if isinstance(entity_list, list):
-			return iter(entity_list)
-		else:
-			return iter(entity_list._raw) # query iter
-
-
-	def allThemPanels(self):
-		panels = {}
-		if self.notePanel():
-			panels['Note'] = self.notePanel()
-		if self.sidebar:
-			panels['sideBar'] = self.sidebar
-		if self.GUI.sidePanel:
-			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabs
-			panels.update(self.GUI.sidePanel.tabs)
-##			if self.GUI.sidePanel.m:
-##				panels['Movie'] = self.panels['movieView']
-##		if hasattr(self, 'cutInfoPanel'):
-##			panels['cutInfo'] = self.panels['cutInfo']
-		if self.GUI.sub_tabs:
-			panels['subTabs'] = self.GUI.sub_tabs
-			panels.update(self.GUI.sub_tabs.tabs)
-		if self.GUI.tab_details:
-			panels['tab_details'] = self.GUI.tab_details
-		return panels
-
-	def _setPageId(self, projectname=None):
-		# FixMe: this is only used once
-		if not projectname:
-			self
-		pageId = [self.page_type, projectname]
-		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
-				        if x[0]==pageId[0] and x[1]==pageId[1]]
-		pageId.append(len(siblingPages))
-		self._pageId = tuple(pageId)
-		return self._pageId
-
-
-	def __get_url_data(self, items=None):
-		return {
-			'project': self.projectname,
-			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
-		}
-
-	def __set_thumbnail_size(self, value):
-		self.__log.debug('')
-		self.CONTROLLER.views.setThumbSize(value)
-
-
-	def __set_projectname(self, projectname):
-		# this should be deprecated
-		self.__log.debug('')
-		projectname = str(projectname) # sip
-		self.__log.debug("EntityPage.set_projectname('%s')" % projectname)
-
-		self.clear()
-		self.projectname = projectname
-
-		if self._internal['built']:
-			# save current project's view settings???
-			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
-			self._view_settings_apply() # this not exist
-
-class EntityPage(__PageDeprecated):
+class EntityPage(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 	_loadlog = _loggers.LOADLOG
 	_loadlog2 = _loggers.LOADLOG2
@@ -512,22 +512,22 @@ class EntityPage(__PageDeprecated):
 		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 		self.detailsTab = self.GUI.details
 
-		self._mainWidgets = dict((k, self.__dict__[k]) for k in ['GRID',
-		                                                         'bottomPane',
-		                                                         'details',
-		                                                         'detailsTab',
-		                                                         'sidePane',
-		                                                         'sidebar',
-		                                                         'toolBar'])
-		for k, widget in self._mainWidgets.items():
-			if not widget:
-				print 'No %s widget' % k
-			elif not widget.objectName():
-				print 'no objectName', k
-			elif widget.objectName() == self.objectName():
-				print 'dupe objectName', k
-			elif not widget.objectName().startswith(self.objectName()):
-				print 'objectName mismatch', k
+##		self._mainWidgets = dict((k, self.__dict__[k]) for k in ['GRID',
+##		                                                         'bottomPane',
+##		                                                         'details',
+##		                                                         'detailsTab',
+##		                                                         'rightPane',
+##		                                                         'sidebar',
+##		                                                         'toolBar'])
+##		for k, widget in self._mainWidgets.items():
+##			if not widget:
+##				print 'No %s widget' % k
+##			elif not widget.objectName():
+##				print 'no objectName', k
+##			elif widget.objectName() == self.objectName():
+##				print 'dupe objectName', k
+##			elif not widget.objectName().startswith(self.objectName()):
+##				print 'objectName mismatch', k
 
 		self._init_slots_after_build()
 		self._afterBuild()
@@ -2043,31 +2043,6 @@ class PageConfig(sdict):
 		#	self[k] = self.page_type in self._pageTypeSpecific[k]
 		if 'sidebar_width' not in self:
 			self.sidebar_width = 280
-
-
-
-class __Wrapper(object):
-	def __init__(self, page):
-		p = self.page = page
-		self.pageWidget = page.widget
-		self.pageConfig = page.config_page
-		self.project = p.project
-		self.selectedEntities = p.selectedEntities
-		#self.panels = page.allThemPanels()
-		self.sidePanel = page.GUI.sidePanel
-		self.sideBar = page.sidebar
-		self.subTabs = page.sub_tabs
-		self.grid = page.GRID
-		self.gridController = page.CONTROLLER
-		self.toolBar = page.toolBar
-		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_contentRightLayout
-
-		if p.appx:
-			key = '%s/%s' % (p.projectname, p.page_type)
-			if p.GUI.isSubTab():
-				p.appx.gui.registry.subpages[key] = p, self
-			else:
-				p.appx.registry.pages[key] = p, self
 
 
 def __onSwitchTabsRight(self, tabnum):
