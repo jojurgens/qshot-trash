@@ -787,9 +787,8 @@ class QshotWindow(qtwindow.MainWindow):
 				warnings.warn('set_dirty not implemented on hidden pages')
 
 		elif what == 'export_excel':
-			page = self.page()
-			controller = self.parent().parent().CONTROLLER
-			headers, data, x = controller.copyData(setClipboard=False)
+			grid = self.page().pageGrid
+			headers, data, x = grid.copyData(setClipboard=False)
 
 			import qshot.commands
 			def callback(x):

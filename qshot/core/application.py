@@ -629,10 +629,10 @@ class Gui(object):
 
 
 	def register_thing(self, what, widget, weakref=False):
-		if isinstance(self.registry.things['what'], list):
-			self.registry.things['what'].append(widget)
+		if isinstance(self.registry.things[what], list):
+			self.registry.things[what].append(widget)
 		else:
-			self.registry.things['what'] = widget
+			self.registry.things[what] = widget
 
 	#def register_app(self, what, app, widget):
 	#	if what in self._apps:

@@ -1,5 +1,6 @@
 import os,sys, imp
 import datetime as dt
+from warnings import warn
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -12,7 +13,6 @@ from qshot.qt import QtCore, Qt, QtGui
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
-import qshot.qt.widgets.pathWidget as pathWidget
 from qshot.qt.widgets.separator import Separator
 
 
@@ -314,7 +314,14 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 			x.clicked.connect(self._onChecked)
 		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 	                                QtGui.QSizePolicy.Minimum))
-		self.customPath = pathWidget.PathWidget(self)
+
+		try:
+			import qshot.qt.widgets.pathWidget as pathWidget
+			self.customPath = pathWidget.PathWidget(self)
+		except Exception as err:
+			warn(repr(err))
+			self.customPath = QtGui.QLineEdit(self)
+
 		self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
 

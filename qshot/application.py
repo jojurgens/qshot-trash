@@ -154,7 +154,7 @@ class Gui(qshot.core.Gui):
 		appx = scan_footage.BatchGuiApp(self.app, self.window, project, # app ok
 		                                what = operation, shots = entities)
 		self.register_thing('BatchGuiApp', appx)
-		appx.show()
+		appx.window.show()
 
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
