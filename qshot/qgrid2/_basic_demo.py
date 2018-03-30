@@ -7,6 +7,43 @@ if __name__=='__main__':
 import qshot
 from qshot.qt import QtGui
 
+
+
+def _advancedGroupingButtons(toolbar, app, grid, parentLayout=None):
+	import menus as qgrid_menus
+	if parentLayout is None:
+		parentLayout = toolbar
+
+	def tryToGetMultiGroupingToWork(button, level, code):
+		button.setText('%s: %s' % (level+1, code))
+		grid._setMultiGrouping(level, code)
+
+	#columns = config_columns.ColumnConfig()
+	toolbar.groupingButtons = []
+	for i in range(3):
+		groupButt = QtGui.QPushButton('Group %i' % (i+1))
+		menu = qgrid_menus.GroupingMenu(toolbar, app, grid.COLUMNS,
+	                                    view = grid.viewManager.gridView)
+		menu.sig_setGrouping.connect(
+	        lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
+		groupButt.setMenu(menu)
+		toolbar.groupingButtons.append(groupButt)
+		parentLayout.addWidget(groupButt)
+
+	import qshot.qt.qtwidgets as qtwidgets
+	def clearPriority():
+		grid.setGroupingNEW('turnOffMotherFucker')
+		for i,w in enumerate(toolbar.groupingButtons):
+			w.setText('Group %i' % (i+1))
+
+	removeGrouping = \
+            qtwidgets.FlatHoverButt2(toolbar, text='x',
+                                     parentLayout = parentLayout,
+                                     fixedSize = (20,20),
+                                     clicked=clearPriority)
+
+
+
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	import qshot.configg.gui

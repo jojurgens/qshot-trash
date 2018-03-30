@@ -426,7 +426,9 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 ##		buttons[butt].setStyleSheet(cssRadius[i])
 
 
-def _advancedGroupingButtons(toolbar):
+def _advancedGroupingButtons(toolbar, app, grid):
+	app = app or toolbar.appx
+
 	def tryToGetMultiGroupingToWork(button, level, code):
 		button.setText('%s: %s' % (level+1, code))
 		toolbar.view_controller._setMultiGrouping(level, code)
@@ -434,8 +436,8 @@ def _advancedGroupingButtons(toolbar):
 	toolbar.groupingButtons = []
 	for i in range(3):
 		groupButt = QtGui.QPushButton('Group %i' % (i+1))
-		menu = qgrid_menus.GroupingMenu(toolbar, toolbar.appx, toolbar.view_controller.COLUMNS,
-                                        view = toolbar.view_controller.viewManager.gridView)
+		menu = qgrid_menus.GroupingMenu(toolbar, app, grid.COLUMNS,
+                                        view = grid.viewManager.gridView)
 		menu.sig_setGrouping.connect(
             lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
 		groupButt.setMenu(menu)
