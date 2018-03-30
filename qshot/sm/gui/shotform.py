@@ -361,8 +361,8 @@ class Details(QtGui.QWidget):
 		tb = self.entity_page.toolBar
 		tb.playback_menu_button.setText('Rv Settings')
 
-##		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
-##	        self._after_grid_selection_changed)
+		self.formGrid.signal_afterGridSelectionChanged.connect(
+	        self._formGridSelectionChanged)
 
 		self.GRID.CONTROLLER.signal_command_view.connect(
 		    lambda *x: self._receive_command_from_view(*x))
@@ -372,6 +372,10 @@ class Details(QtGui.QWidget):
 	def disable(self, state=True):
 		if state:
 			1
+
+	def _formGridSelectionChanged(self, data):
+		if data['selectedRowsData']:
+			self.load(data['selectedRowsData'][0])
 
 
 	def load(self, entity, force=False):
