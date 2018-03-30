@@ -13,6 +13,7 @@ import qshot._compat as compat
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 import model as qgrid_model
+import data as qgrid_data
 
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
@@ -296,31 +297,32 @@ class GroupingStore(object):
 						                                                  'groupValue': 'in progress',
 						                                                  'group_columnName': 'status'},
 						                                        'children': {145432360L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
-			self._make_groupItems_and_add_children(group, self.rootItem, caller)
+			self._createGroupItem(group, self.rootItem, caller)
 
-	def _make_groupItems_and_add_children(self, groupDefinition, parentItem, caller):
+	def _createGroupItem(self, groupDefinition, parentItem, caller):
 		"""Called by setupGrouping(). Also calls itself recursively when making subGroups."""
 		_KEY = groupDefinition['key']
 		_LEVEL = groupDefinition['groupLevel']
 		if groupDefinition['hasChildGroups']:
 			children = []
 			for subGroup in groupDefinition['children'].values():
-				children.append(self._make_groupItems_and_add_children(subGroup, None, 'anal'))
+				children.append(self._createGroupItem(subGroup, None, 'anal'))
 		else:
 			children = groupDefinition['children'].values()
 
-		ARGS = dict(groupKey        = groupDefinition['key'],
-				    groupValue      = groupDefinition['value'],
-				    groupSortValue  = 'code',# implement this
-				    count           = len(groupDefinition['children']),
-				    columnNames     = self.COLUMNS.getColumnNames(),
-				    #parents         = parentItem,
-				    caller          = caller + ' > _make_groupItems_and_add_children',
-				    childItems      = children,
-				    groupLevel      = groupDefinition['groupLevel'])
+		ARGS = dict(
+		    #groupKey        = groupDefinition['key'],
+		    #groupValue      = groupDefinition['value'],
+		    groupSortValue  = 'code',# implement this
+		    #count           = len(groupDefinition['children']),
+		    #columnNames     = self.COLUMNS.getColumnNames(),
+		    #parents         = parentItem,
+		    childItems      = children,
+		    #groupLevel      = groupDefinition['groupLevel'],
+		    groupDefinition = groupDefinition)
 
 		# Wing debugging removed from here - _x_parentItem_ = [str(getattr(parentItem,'groupLevel','x'))
-		groupItem = self.setupModelData_addGroupRow(**ARGS)
+		groupItem = self._doCreateGroupItem(**ARGS)
 		"""
 		When making top level groups, that are parented to the rootItem, we will
 		have passed rootItem to here and do the row parenting as soon as the
@@ -351,9 +353,9 @@ class GroupingStore(object):
 
 ##		if groupDefinition['hasChildGroups']:
 ##			for childGroup in groupDefinition['children'].values():
-##				childGroup = self._make_groupItems_and_add_children(childGroup,
+##				childGroup = self._createGroupItem(childGroup,
 ##				                                                   parentItem=groupItem,
-##				                                                   caller='_make_groupItems_and_add_children recurse >')
+##				                                                   caller='_createGroupItem recurse >')
 ##
 ##				childStore = RowStore(groupDefinition['children'].values(), None,
 ##				                     self.COLUMNS, self.savedSettings)
@@ -367,59 +369,53 @@ class GroupingStore(object):
 ####			try:
 ####				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
 ####			except:
-####				#print '_make_groupItems_and_add_children: sort fail'
+####				#print '_createGroupItem: sort fail'
 ####				children_sorted = children
 ####
 ####			#children_sorted = [children[0].getSortValue('code'])
 ####			for c in children_sorted: # sort here?
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
 
-	def setupModelData_addGroupRow(self,
-		                           groupKey,
-		                           groupValue,
-		                           groupSortValue,
-		                           count,
-		                           columnNames,
-		                           #parents,
-		                           childItems,
-		                           groupLevel,
-		                           caller, **swallow):
-		GROUP_COLNAME = self.modelGroupBy2[groupLevel]['column']
+	def _doCreateGroupItem(self, groupDefinition, groupSortValue, childItems):
+		grp = groupDefinition
+		GROUP_COLNAME = self.modelGroupBy2[grp['groupLevel']]['column']
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
 		if SKIP_QSHOT_CRAP:
-			frames_seconds, frames, seconds = '',None,None
+			frames_seconds, frames, seconds = '', None, None
 			itemType = 'things'
 		else:
-			frames_seconds, frames, seconds = _groupHeader_calculateLength(columnNames, ROWDATA) # groupColSummary
+			frames_seconds, frames, seconds = \
+			    _groupHeader_calculateLength(self.COLUMNS.getColumnNames(), ROWDATA) # groupColSummary
 			itemType = _groupHeader_entity_type(childItems)
 
-		if groupKey not in self.rows:
+		if grp['key'] not in self.rows:
+			count = len(grp['children'])
 			# create top level node (ie project, when showing project/seq/shot
 			if not SKIP_QSHOT_CRAP and 'task:' in GROUP_COLNAME:
-				self.setupModelData_addGroupRow_task(GROUP_COLNAME, self, groupValue, count, itemType)
+				self._doCreateGroupItem_task(GROUP_COLNAME, self, grp['value'], count, itemType)
 			else:
-				groupByname = GROUP_COLNAME.capitalize()
+				##groupByname = GROUP_COLNAME.capitalize()
 				if 'task:' in GROUP_COLNAME and '/' in GROUP_COLNAME:
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME.split('/')[0]).nicename
 				else:
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
 
-				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, groupValue, count, itemType)
+				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, grp['value'], count, itemType)
+				del colNiceName
 			groupText += frames_seconds
+			del(GROUP_COLNAME, frames_seconds, frames, seconds, count, itemType)
 
 			# add the row
-			path = groupKey.split('|')
-			path = [x.split('-')[0] for x in groupKey.split('|')]
-			path = ' @ '.join([x.split('-')[0] for x in groupKey.split('|') if x]).replace('>','.').replace('@','>')
+			path = [x.split('-')[0] for x in grp['key'].split('|')]
+			path = ' @ '.join([x.split('-')[0] for x in grp['key'].split('|') if x])
+			tooltip = '<b>%s:</b>: %s' % (path.replace('>','.').replace('@','>'), grp['value'])
+			del(path, x)
 
-			#groupColSummary = {
-			#	'cut_duration': frames,
-			#	'seconds': seconds,
-			#}
 			try:
 				entitiesInGroup = [x.itemRowSourceData for x in childItems]
-				groupSummaryData = compat.doGroupColSummary(columnNames, entitiesInGroup)
+				groupSummaryData = compat.doGroupColSummary(self.COLUMNS.getColumnNames(),
+				                                            entitiesInGroup)
 			except:
 				groupSummaryData = {}
 
@@ -433,25 +429,27 @@ class GroupingStore(object):
 				'value': groupText,
 				'value_display': groupText,
 				'value_edit': groupText,
-				# 'value_sort': groupSortValue,
+				# 'value_sort': grp['groupSortValue'],
 				'editable': False,
 				'font': {'bold': True},
-				'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
+				'tooltip': tooltip,
 				'textColor': None,
 				'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 			}
+		else:
+			self
 
-		import data
-		groupRowObject = data.GroupingRow(groupCellData)
+		groupRowObject = qgrid_data.GroupingRow(groupCellData)
 		item = qgrid_model.TreeItem.__init__ # ide navigation
 		item = qgrid_model.GroupItem(groupRowObject,
 				                     isGroupingRow=True,
-				                     groupLevel=groupLevel,
-				                     caller='GroupingStore.setupModelData_addGroupRow')
+				                     groupLevel = grp['groupLevel'],
+				                     caller = 'GroupingStore._doCreateGroupItem')
+		#item.groupDefinition = gr
 		item.groupSortValue = groupSortValue
-		item.groupKey = groupKey
+		item.groupKey = grp['key']
 		item.rowObject = groupRowObject
-		self.rows[groupKey] = item
+		self.rows[grp['key']] = item
 		# Make subsequent rows children of the group row
 		parent = item
 		return parent
