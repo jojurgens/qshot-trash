@@ -379,7 +379,7 @@ class PageManager(QtGui.QWidget):
 			headerWidget.setActive(True)
 
 		try:
-			page.GRID.view2().setFocus()
+			page.pageGrid.view2().setFocus()
 		except:
 			pass
 

@@ -153,6 +153,6 @@ def standalone(parent, config_global):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	page = standalone(None, None)
-	page.GRID.view().show()
+	page.pageGrid.view().show()
 	page.widget.show()
 	qapp.exec_()

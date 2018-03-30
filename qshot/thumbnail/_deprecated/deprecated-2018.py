@@ -176,10 +176,10 @@ def __convert_thumbnail():
 
 
 def create(entity=None, projectname='', entity_type='', entity_id=None,):
-	self.GRID.inject2([[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
+	self.grudd.inject2([[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
 ##		# hacky: inject directly if this in dropped into grid; emit signal if
 ##		# this is dropped on thumbnail box in details pane
-##		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
+##		self.pageGrid.INJECT_PROJECT_CHANGES_LALALA([
 ##			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
 ##			(ENTITY.ID, 'path_thumbnail', source)])
 	self._sig_detailpage_save_updates.emit([

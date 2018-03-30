@@ -119,7 +119,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		super(Page, self).subTabBuilt2018(tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
 		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
-			tabWidget.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._on_data_edited(**x))
 
 
 

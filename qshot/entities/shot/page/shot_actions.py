@@ -550,11 +550,11 @@ def after_shoot_finished(parent):
 	page = parent.page()
 	slected = page.get_selected_entities()
 	# todo: check that qtake's shot/take is actually showing
-	page.GRID.LOADER.reload('after_shoot_finished',
+	page.pageGrid.LOADER.reload('after_shoot_finished',
 	                        busyCursor=False,
 	                        include_ids = [slected[0]['id']],
 	                        emit_selection_changed=True)
-	take_subtab_grid = page.sub_tabs.tabs['Take'].content.GRID
+	take_subtab_grid = page.sub_tabs.tabs['Take'].content.pageGrid
 ##	# need to clear saved filters on Take tab in order to force reload to happen
 ##	take_subtab_grid._current_filters = None
 	take_subtab_grid.reload()

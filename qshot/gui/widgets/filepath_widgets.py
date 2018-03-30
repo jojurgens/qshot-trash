@@ -7,7 +7,7 @@ import qshot.projectpaths.fix_paths as fix_paths
 class ChangePathsAction(object):
 	def __init__(self, appi, entity_type, column, getEntitiesFunction):
 		self.appx = qshot.core.connect_to_app2(self, appi, 'ChangePathsAction')
-		self.grid = self.appx.page().GRID
+		self.grid = self.appx.page().pageGrid
 		self.entity_type = entity_type
 		self.column = column
 		self.getEntitiesFunction = getEntitiesFunction

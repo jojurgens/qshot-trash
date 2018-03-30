@@ -229,7 +229,7 @@ class PageGrid(qgrid_controller.Controller):
 class GridInject(object):
 	_log = loggers.register_logger(_LOGNAME+'.GridInject')
 	def __init__(self, grid):
-		self.GRID = grid
+		self.daddyGrid = grid
 
 	# deprecated __inject_update_records()
 
@@ -240,7 +240,7 @@ class GridInject(object):
 		# Theres probably a better way, but let's wait until Qshot 3.0
 		if not isinstance(rows, list):
 			rows = [rows]
-		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.GRID.data())
+		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.daddyGrid.data())
 		update_rows = []
 		new_rows = []
 
@@ -282,14 +282,14 @@ class GridInject(object):
 		ids = [x['id'] for x in rows]
 		if selectRows is True:
 			selectRows = ids
-		self.GRID.LOADER.fillGrid(rows, inject=True, caller='PageGrid.insertGridRows',
+		self.daddyGrid.LOADER.fillGrid(rows, inject=True, caller='PageGrid.insertGridRows',
 		                          emit_selection_changed=True, highlight=highlight,
 		                          selectRows=selectRows)
 
 		if scrollTo:
-			self.GRID.scrollToById(ids[0])
+			self.daddyGrid.scrollToById(ids[0])
 
-		self.GRID._emit_layoutChanged()
+		self.daddyGrid._emit_layoutChanged()
 
 
 	# TODO: Shouldnt need to eager load task cells when new tasks have been created
@@ -313,7 +313,7 @@ class GridInject(object):
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
 
-		if self.GRID.page_type=='Task':
+		if self.daddyGrid.page_type=='Task':
 			raise Exception('Should be using inject_update_records()')
 
 		# Make dict TaskEnity's, keyed by id
@@ -327,10 +327,10 @@ class GridInject(object):
 
 		# hakke hack - also update date column - don't remember why
 		if key.startswith('str'):
-			self.GRID.gridUpdater.inject_update_records('datetime'+key[-1], tasks)
+			self.daddyGrid.gridUpdater.inject_update_records('datetime'+key[-1], tasks)
 
 	def _afterSaveTask_updateExisting(self, tasks, step):
-		for e in self.GRID.ENTITY_LIST2:
+		for e in self.daddyGrid.ENTITY_LIST2:
 			entity_tasks = e[C._+'tasks'] or []
 			# update the tasks that already exist on entity
 			for t in entity_tasks:
@@ -346,7 +346,7 @@ class GridInject(object):
 					else:
 						self._log.nag('Replace %s on task' % key)
 						t[key] = value
-					row = self.GRID.data().find_one('id', e['id'])
+					row = self.daddyGrid.data().find_one('id', e['id'])
 
 					if 'task:'+step in row._cachedAttributes:
 						# Delete the previously cached data for this task
@@ -358,7 +358,7 @@ class GridInject(object):
 
 	def _afterSaveTask_injectNew(self, tasks, step):
 		tasks_by_entity = {}
-		entities_by_id = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)
+		entities_by_id = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
 		for t in tasks.values():
 			# tasks entries are complete TaskEntity instances,
 			# not just the reader data
@@ -376,7 +376,7 @@ class GridInject(object):
 				#if '_tasks' in parent:
 				parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
 				for t in tasks:
-					row = self.GRID.data().find_one('id', parent['id'])
+					row = self.daddyGrid.data().find_one('id', parent['id'])
 					assert id(row._rowSourceData) == id(entities_by_id[parent_id])
 					if 'task:'+step in row._cachedAttributes:
 						row._cachedAttributes.pop('task:'+step)
@@ -391,8 +391,8 @@ class GridInject(object):
 		 {'entity_type': 'Shot', 'id': 28277, 'title': u'titties'}]
 		 """
 		#self._log.debug('inject_update_records: %s %s' % (colname, len(entities)))
-		sourceData = self.GRID.CONTROLLER.sourceData()
-		if self.GRID.ENTITY_LIST2 is not sourceData:
+		sourceData = self.daddyGrid.sourceData()
+		if self.daddyGrid.ENTITY_LIST2 is not sourceData:
 			raise RuntimeError('Controller data mismatch')
 
 		log_inject = True
@@ -406,7 +406,7 @@ class GridInject(object):
 
 			# find grid row with matching id. In pivotGrid, this may
 			# actually be multiple rows
-			gridRows = self.GRID.data().find('id', entity['id'])
+			gridRows = self.daddyGrid.data().find('id', entity['id'])
 
 			for row in gridRows:
 				for k,v in entry.items():
@@ -414,7 +414,7 @@ class GridInject(object):
 						row._cachedAttributes.pop(k)
 
 		if not highlight:
-			self.GRID.model().layoutChanged.emit()
+			self.daddyGrid.model().layoutChanged.emit()
 		# Temporarily deprecated updateOthers functionality - Look for any
 		# other cells that may have changed and update those
 
@@ -451,9 +451,9 @@ class GridInject(object):
 			qshot.RAISE_HELL('injectColumn2017: %s' % caller)
 
 		DATA = {}
-		loaded_rows = dict((x['id'],x) for x in self.GRID.ENTITY_LIST2)
+		loaded_rows = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
 
-		for row in self.GRID.CONTROLLER.DATA.rows:
+		for row in self.daddyGrid.DATA.rows:
 			if row._cachedAttributes:
 				# If any of the columns being injected are already stored as
 				# cached attributes (on task columns, for example), remove them
@@ -503,8 +503,8 @@ class GridInject(object):
 		# Removed various stuff from 2.6.6 for updating secondary grid
 
 	def _emit_layoutChanged(self):
-		self.GRID._log.debug('')
-		self.GRID.CONTROLLER.model().layoutChanged.emit()
+		self.daddyGrid._log.debug('')
+		self.daddyGrid.model().layoutChanged.emit()
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}

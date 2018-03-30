@@ -725,7 +725,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self._log.debug('clear %s'%self._WIDGETNAMEX)
 		if self._built and hasattr(self.content, 'CONTROLLER'):# bug737 lazy showEvent build not working
 			self.content.CONTROLLER.clear()
-			#print '2.4: self.content.GRID._current_filters = None'
+			#print '2.4: self.content.pageGrid._current_filters = None'
 			self.content.GRID.LOADER._current_filters = None
 
 
@@ -1051,7 +1051,7 @@ class SidebarRight(EntityTabWidget):
 	if config['page_type']=='Candidate':
 		import qshot.entities.candidate.form.candidate_form as form
 		self.form = form.Form(self.widget, self.APP)
-		self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+		self.form.widget.formSaved.connect(lambda x: self.pageGrid._on_data_edited(**x))
 		TAB.addTab(self.form.widget,
 				   qicons.shotgun.User.getQIcon(),
 				   'Details')
@@ -1132,7 +1132,7 @@ class NoteTab(EntityTab):
 
 			### notebranch 3
 			##def _onNoteUpdated(self, action, data):
-			##	self.GRID.injectRows([x.extract() for x in data])
+			##	self.pageGrid.injectRows([x.extract() for x in data])
 			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
@@ -1438,7 +1438,7 @@ class LinkedTasksTab(EntityTab):
 ##			    'result':    result,
 ##			    'data':       extract
 ##			})
-##			self.content.GRID.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+##			self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 ##		else:
 		self.content.GRID.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
@@ -1569,7 +1569,7 @@ class LinkedTakesTab(EntityTab):
 		####	if hasattr(self.content.toolBar, 'subtabLabel'):
 		####		self.content.toolBar.subtabLabel.setText(
 		####			','.join([x['code'] for x in data])[:100])
-		##self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+		##self.content.pageGrid.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		raise Exception('reload')
@@ -1763,11 +1763,11 @@ class __ProjectUsersTab(_base):
 ##		linked_entities = entity.users
 ##		linked_entities = [e.extract() \
 ##				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-##		self.content.GRID.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
+##		self.content.pageGrid.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
 ##		self._setDebugLabelText(entities)
 ##
 ##	def clear(self):
-##		self.content.GRID.clear()
+##		self.content.pageGrid.clear()
 
 ##import qshot.entities.user.page.user_page
 ##class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):

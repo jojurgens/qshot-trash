@@ -326,7 +326,7 @@ def pretty_number(n):
 
 
 ##	def load(self, *args, **kwargs):
-##		return self.GRID.load(*args, **kwargs)
+##		return self.pageGrid.load(*args, **kwargs)
 
 	def _on_grid_selection_changed(self, view, rows):
 		super(Page, self)._on_grid_selection_changed(view, rows)

@@ -206,7 +206,7 @@ def _standalone(filepath, parent=None, config_global=None):
 	#page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
 	#page.toolBar.view_buttons_menuButton.hide()
 	#page.toolBar.view_buttons_menuButton.ALWAYS_HIDE_HACK = True
-	page.GRID.LOADER._afterLoad(files)
+	page.pageGrid.LOADER._afterLoad(files)
 	app.window = page.widget
 	app.gui.apply_dark_scheme()
 	app.window.resize(500, 700)
@@ -218,7 +218,7 @@ def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	page = _standalone(filepath, parent, config_global)
-	page.GRID.view().show()
+	page.pageGrid.view().show()
 	page.widget.show()
 	page.widget.setWindowTitle('Snapshot History')
 	page.widget.setWindowIcon(qicons.actions.save_grey.QIcon)
@@ -240,7 +240,7 @@ def standalone_maya(filepath, config_global=None):
 	lay = QtGui.QVBoxLayout(dialog)
 
 	page = _standalone(filepath, dialog, config_global)
-	page.GRID.view().show()
+	page.pageGrid.view().show()
 	lay.addWidget(page.widget)
 	dialog.show()
 

@@ -143,7 +143,7 @@ class ToolBar(tb3.ToolBar):
 					                      QtGui.QMessageBox.Ok)
 
 				# hohom, that command is pretty far away:
-				grid = self.mainWindow().currentPage().GRID.CONTROLLER.viewManager.gridView
+				grid = self.mainWindow().currentPage().pageGrid.viewManager.gridView
 				grid.showColumn('audio')
 				grid.showColumn('seq_grouping')
 				grid.gridConfig['delegates']['verticalHighlight']=='audio'

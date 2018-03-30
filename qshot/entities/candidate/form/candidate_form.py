@@ -66,8 +66,8 @@ class Form(object):
 	@qshot.catch_errors
 	def columns(self, refresh=False):
 		if not self._columns or refresh:
-			self.appx.page().GRID.CONTROLLER.COLUMNS
-			self._columns = self.appx.page().GRID.CONTROLLER.COLUMNS
+			self.appx.page().pageGrid.COLUMNS
+			self._columns = self.appx.page().pageGrid.COLUMNS
 		return self._columns
 
 	def save(self, values=None):

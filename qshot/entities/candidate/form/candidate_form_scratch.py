@@ -76,7 +76,7 @@ def emitBadaBing(self, saved_changes):
 			        'highlight': True}
 			self.widget.formSaved.emit(args)
 
-##	self.GRID._on_data_edited({'column': {'code':colname},
+##	self.pageGrid._on_data_edited({'column': {'code':colname},
 ##			                   'rowdata': self.current_entity,
 ##			                   'value':
 ##

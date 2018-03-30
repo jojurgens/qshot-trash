@@ -5,7 +5,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self, projectname, seqname):
 		import qshot.programs.dragon.cuts as cuts
 		cutlist = cuts.get_cutlist(projectname, seqname)
-		self.page.GRID.LOADER.fillGrid(cutlist, emit_selection_changed=True, caller='SmCuts Page.load')
+		self.page.pageGrid.LOADER.fillGrid(cutlist, emit_selection_changed=True, caller='SmCuts Page.load')
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Smcuts'
@@ -22,4 +22,4 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		cutlist = cuts.get_cutlist(projectname, seqname, use_path_cache=False)
 		for cut in cutlist:
 			cut.update(cut.pop('all_data'))
-		self.GRID.LOADER.fillGrid(cutlist, emit_selection_changed=True, caller='SmCuts Page.load')
+		self.pageGrid.LOADER.fillGrid(cutlist, emit_selection_changed=True, caller='SmCuts Page.load')

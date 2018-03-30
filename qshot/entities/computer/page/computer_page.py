@@ -46,7 +46,7 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 ##		data = machines.workstations()._names.values()
 ##		data = machines._names.values()
 ##		data = [x.__dict__ for x in data]
-##		self.page.GRID.LOADER._afte2rLoad(data)
+##		self.page.pageGrid.LOADER._afte2rLoad(data)
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
@@ -110,7 +110,7 @@ class Window(QtGui.QMainWindow):
 		#self.GUI.mainSplitter_contentRight.hide()
 
 	def view(self):
-		return self.page.GRID.view2()
+		return self.page.pageGrid.view2()
 
 
 	def show(self):

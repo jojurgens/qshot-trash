@@ -200,7 +200,7 @@ class LinkedTakesTab(EntityTab):
 	                    #['project_id','is', self.parent_page_config['project']['id']],
 	                    ['status','is_not', 'planned']]
 		print 'take fancyfilters #9e494', fancyfilters
-		self.content.GRID.LOADER.load17(fancyfilters)
+		self.content.pageGrid.LOADER.load17(fancyfilters)
 
 		##if self.parent_page_config['projectname']=='knerten4':
 		##	tb = self.content.toolBar
@@ -220,7 +220,7 @@ class LinkedTakesTab(EntityTab):
 		####	if hasattr(self.content.toolBar, 'subtabLabel'):
 		####		self.content.toolBar.subtabLabel.setText(
 		####			','.join([x['code'] for x in data])[:100])
-		##self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+		##self.content.pageGrid.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 class __ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
@@ -255,11 +255,11 @@ class __ProjectUsersTab(_base):
 ##		linked_entities = entity.users
 ##		linked_entities = [e.extract() \
 ##				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-##		self.content.GRID.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
+##		self.content.pageGrid.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
 ##		self._setDebugLabelText(entities)
 ##
 ##	def clear(self):
-##		self.content.GRID.clear()
+##		self.content.pageGrid.clear()
 
 ##import qshot.entities.user.page.user_page
 ##class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):

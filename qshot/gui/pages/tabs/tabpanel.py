@@ -211,27 +211,27 @@ class PagePanel(stateful.StatefulSplitter):
 
 
 	def setGrouping(self, colName, parentEntityIds):
-		cont = self.content.GRID.CONTROLLER
-		groupColumns = cont.groupColumns()
+		grid = self.content.pageGrid
+		groupColumns = grid.groupColumns()
 
 		if not groupColumns and len(parentEntityIds)>1:
-			cont.setGroupingNEW(colName)
+			grid.setGroupingNEW(colName)
 		elif len(parentEntityIds)==1 \
 			 and (groupColumns==[colName]):
-			cont.setGroupingNEW("turnOffMotherFucker")
+			grid.setGroupingNEW("turnOffMotherFucker")
 
 
 	def clear(self):
 		self._log.debug('clear %s'%self._WIDGETNAMEX)
 		if self._built and hasattr(self.content, 'CONTROLLER'):
-			self.content.CONTROLLER.clear()
-			self.content.GRID.LOADER._current_filters = None
+			self.content.pageGrid.clear()
+			self.content.pageGrid.LOADER._current_filters = None
 
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
 			try:
-				x = self.content.GRID.view2()
+				x = self.content.pageGrid.view2()
 			except:
 				x = self.content
 			x.IS_SUBTAB_HACKBANG = True

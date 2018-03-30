@@ -248,10 +248,10 @@ def create_thumbnail_th25(entity=None,
 		         (ENTITY.ID, 'path_thumbnail', source))
 
 
-##		self.GRID.inject2([[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
+##		self.pageGrid.inject2([[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
 ####		# hacky: inject directly if this in dropped into grid; emit signal if
 ####		# this is dropped on thumbnail box in details pane
-####		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
+####		self.pageGrid.INJECT_PROJECT_CHANGES_LALALA([
 ####			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
 ####			(ENTITY.ID, 'path_thumbnail', source)])
 ##	self._sig_detailpage_save_updates.emit([
@@ -583,12 +583,12 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 			                     if k.startswith(x+'_'))
 
 	# do in caller
-	if self is not None and hasattr(self, 'GRID'):
-		self.GRID.inject2(
+	if self is not None and hasattr(self, 'pageGrid'):
+		self.grudd.inject2(
 		    [[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
 ##		# hacky: inject directly if this in dropped into grid; emit signal if
 ##		# this is dropped on thumbnail box in details pane
-##		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
+##		self.pageGrid.INJECT_PROJECT_CHANGES_LALALA([
 ##			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
 ##			(ENTITY.ID, 'path_thumbnail', source)])
 	elif widget:

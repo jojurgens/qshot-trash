@@ -48,8 +48,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#	args['limit'] = self.pageConfig.loadRowLimit
 		#
 		self.widget.setCursor(Qt.BusyCursor)
-		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
-		self.GRID.LOADER.reload17(filters=filters)
+		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
+		self.pageGrid.LOADER.reload17(filters=filters)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -116,7 +116,7 @@ class Window(QtGui.QMainWindow):
 		#self.GUI.mainSplitter_contentRight.hide()
 
 	def view(self):
-		return self.page.GRID.view2()
+		return self.page.pageGrid.view2()
 
 
 	def show(self):

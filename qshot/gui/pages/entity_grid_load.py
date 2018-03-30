@@ -305,7 +305,7 @@ class GridLoader(object):
 			# inject tasks
 			self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
 			                                         caller = 'GridLoader._loadTasks')
-			self.DADDY.CONTROLLER.refreshGrouping()
+			self.DADDY.guiGrid.refreshGrouping()
 			self.repaint()
 
 			_print_timing_1267(self, tasks, TITS)

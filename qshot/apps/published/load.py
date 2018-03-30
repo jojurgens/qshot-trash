@@ -150,16 +150,16 @@ def load_custom_filelist(window):
 		                             {'step': u'model'})
 		files.extend(step_records)
 	#window.fileList.load(records, window.ctx)
-	#self.GRID.LOADER._beforeLoad(maintain_selection=True)
+	#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)
 	selectFirstRow = True
-	window.fileList.GRID.LOADER.fillGrid(files,
+	window.fileList.pageGrid.LOADER.fillGrid(files,
 	                                     emit_selection_changed = not selectFirstRow,
 	                                     caller = 'load_custom_filelist')
 
 
 	# Select first, unless a previously saved selection has already been applied
-	if selectFirstRow and not window.fileList.GRID.CONTROLLER.selectedItems():
-		v = window.fileList.GRID.view()
+	if selectFirstRow and not window.fileList.pageGrid.selectedItems():
+		v = window.fileList.pageGrid.view()
 		v.selectRows(0)
 
 
@@ -310,7 +310,7 @@ if 1:
 		#-----------------------------------------------------------------------
 
 		if publishPage:
-			#pybranch publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
+			#pybranch publishPage.pageGrid._afterLoad(files2, emit_selection_changed=True,
 			#                            caller='loadSnapshotList')
 			publishPage.GRID.LOADER.fillGrid(files2,
 			                                 emit_selection_changed=True,

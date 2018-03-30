@@ -416,8 +416,8 @@ class QshotWindow(qtwindow.MainWindow):
 		def clear_grid_selection():
 			self._log.debug('')
 			page = self.current_page()
-			if hasattr(page, 'GRID'):
-				page.GRID.CONTROLLER.clearSelection(True)
+			if hasattr(page, 'pageGrid'):
+				page.pageGrid.clearSelection(True)
 
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
@@ -675,7 +675,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._log.debug('')
 		page = self.page()
 		if CONFIG.use_view_under_mouse:
-			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
+			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
 			if hasattr(page, 'cmd_play'):
@@ -714,11 +714,11 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
 				page.megaLoadFromPage(caller='jump_to', load_secret='QshotWindow.jump_to')
 				if args.get('shot_ids'):
-					page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
+					page.pageGrid.viewManager.selectRowsById(args['shot_ids'],
 						                                       emit_selection_changed = True,
 						                                       highlight = 1000,
 						                                       highlightColor = (56,132,54))
-					modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
+					modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 			else:
 				ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
 				page.setCustomSearch(ids)

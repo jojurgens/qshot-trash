@@ -60,7 +60,7 @@ class showScheduleWindow(qshot.Command):
 		page = self.parent.page()
 		if page.page_type == 'Shot' and page.projectname == 'hakkebakke'\
 			and shot['id'] in [x['id'] for x in page.ENTITY_LIST2]:
-				page.GRID.select_rows_by_id([shot['id']],
+				page.pageGrid.select_rows_by_id([shot['id']],
 				                             emit_selection_changed=True)
 
 		else:
@@ -71,10 +71,10 @@ class showScheduleWindow(qshot.Command):
 	def shotUpdated(self, args):
 		shotPage = self.shotPage()
 		if shotPage:
-			shotPage.GRID.gridUpdater.injectColumn2017('sched_date', {args['id']: args['sched_date']},
-			                                           'showScheduleWindow.shotUpdated')
-			shotPage.GRID.gridUpdater.injectColumn2017('sched_unit', {args['id']: args['sched_unit']},
-			                                           'showScheduleWindow.shotUpdated')
+			shotPage.pageGrid.gridUpdater.injectColumn2017('sched_date', {args['id']: args['sched_date']},
+			                                               'showScheduleWindow.shotUpdated')
+			shotPage.pageGrid.gridUpdater.injectColumn2017('sched_unit', {args['id']: args['sched_unit']},
+			                                               'showScheduleWindow.shotUpdated')
 
 
 def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):

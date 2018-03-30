@@ -1055,14 +1055,14 @@ def runPageTest(window):
 
 	def setPage(typ):
 		page = window.setPage(typ)
-		view = page.GRID.view2()
+		view = page.pageGrid.view2()
 		view.selectRows(0)
 		QtGui.QApplication.processEvents() # ok
 		QTest.mouseClick(view, Qt.RightButton)
 		#except:
 		#	pass
 		if page.sub_tabs:
-			view = page.GRID.view2()
+			view = page.pageGrid.view2()
 			#try: # 2.6 new
 			# attempt to make SubTab visible by setting QSplitter sizes
 			splitter = page.GUI.page_layout.centerSplitter
@@ -1131,7 +1131,7 @@ def runPageTest(window):
 
 def runClickTest(window, clicks=100, doubleClick=False):
 	window.page()
-	view = window.page().GRID.view2()
+	view = window.page().pageGrid.view2()
 	w = view.width()
 	h = view.height()
 	thumbCol = view.columns().get('thumbnail').num

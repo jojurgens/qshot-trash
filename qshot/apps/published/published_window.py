@@ -181,7 +181,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.contextLabel.setMaximumHeight(20)
 			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
-		self.fileList.GRID.CONTROLLER.signal_afterGridSelectionChanged\
+		self.fileList.pageGrid.signal_afterGridSelectionChanged\
 		    .connect(lambda *x: self._onFileListClicked(*x))
 
 		self.fileList.toolBar.filters_changed.connect(

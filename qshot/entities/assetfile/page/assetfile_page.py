@@ -269,7 +269,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 		images, startAt = [], 0
-		for i, row in enumerate(self.GRID.ENTITY_LIST2):
+		for i, row in enumerate(self.pageGrid.ENTITY_LIST2):
 			img = row['path']
 			#if Path(img).filetype != 'image':
 			#	continue
@@ -328,9 +328,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
 			page = self.HACKSHIT_EntityTabWidget_Page
-			page.GRID.gridUpdater._injectTasksAfterSave(result, kwargs['step'],
+			page.pageGrid.gridUpdater._injectTasksAfterSave(result, kwargs['step'],
 			                                            'status', kwargs['status'])
-			page.GRID.view2().model().layoutChanged.emit()
+			page.pageGrid.view2().model().layoutChanged.emit()
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab

@@ -136,7 +136,7 @@ def load(self, entities, filters=None):
 
 
 
-	self.GRID.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
+	self.pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 

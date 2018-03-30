@@ -96,9 +96,9 @@ class Page(shot_page.Page):
 
 		filtered = filterData(self, **filters)
 		if filtered is not False:
-			self.GRID.LOADER.fillGrid(filtered,
-			                          caller='filterData',
-			                          emit_selection_changed=False)
+			self.pageGrid.LOADER.fillGrid(filtered,
+			                              caller='filterData',
+			                              emit_selection_changed=False)
 
 	def _get_quicktime(self):
 		for x in ('.mov','.mp4','m4v','avi'):
@@ -115,7 +115,7 @@ class Page(shot_page.Page):
 			return
 		data = load_edl.load(projectname, edl, load_tasks=True)
 
-		self.GRID.LOADER.fillGrid(data,
+		self.pageGrid.LOADER.fillGrid(data,
 		                          caller='CutPage.load',
 		                          emit_selection_changed=False)
 		self._orig_data = self.ENTITY_LIST2
@@ -197,14 +197,14 @@ def filterData(self, filters):
 								 edl,
 								 load_tasks = True,
 								 step = 'date')
-			self.GRID.LOADER.fillGrid(data,
+			self.pageGrid.LOADER.fillGrid(data,
 									  caller='CutPage.filterData',
 									  emit_selection_changed=False)
 			self._orig_data = self.ENTITY_LIST2
 	if any([x for x in filters.values()]):
 		filtered = kuk.filterData(self, **filters)
 		if filtered:
-			self.GRID.LOADER.fillGrid(filtered,
+			self.pageGrid.LOADER.fillGrid(filtered,
 								      caller = 'filterData',
 								      emit_selection_changed = False)
 	self.GUI.pathWidget.setText(self.currentEdl)
@@ -434,7 +434,7 @@ class CutListWindow(QtGui.QMainWindow):
 				self.page()._on_hotkey_pressed(key)
 
 		def clear_grid_selection():
-			self.page().GRID.CONTROLLER.clearSelection(True)
+			self.page().pageGrid.clearSelection(True)
 
 
 		self._hotkeyActions = [

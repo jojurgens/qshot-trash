@@ -35,7 +35,7 @@ class NoteTab(PagePanel):
 			'''Hides the grid that is normally shown in the Note sidebar and
 			rearrange the furniture slightly. This is just a quick hack to get the
 			NodeSideBar to work with the minuimum of fuzz on the main Note page.'''
-			noteWidget.GRID.CONTROLLER.gridView.hide() # need a method for this
+			noteWidget.noteGrid.gridView.hide() # need a method for this
 			if hasattr(noteWidget, 'show_closed_notes_checkBox'):
 				noteWidget._set_show_closed_notes_visibility(False)
 			else:
@@ -47,13 +47,13 @@ class NoteTab(PagePanel):
 								emit_selection_changed=True)
 
 			noteWidget.signal_note_saved.connect(request_reload)
-			noteWidget.GRID.HACK_SHOW_CLOSED_NOTES = True
+			noteWidget.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 			noteWidget.signal_note_closed.connect(request_reload)
 			noteWidget.signal_note_opened.connect(request_reload)
 
 			### notebranch 3
 			##def _onNoteUpdated(self, action, data):
-			##	self.GRID.injectRows([x.extract() for x in data])
+			##	self.pageGrid.injectRows([x.extract() for x in data])
 			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
@@ -289,9 +289,9 @@ class LinkedTasksTab(PagePanel):
 ##			    'result':    result,
 ##			    'data':       extract
 ##			})
-##			self.content.GRID.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+##			self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 ##		else:
-		self.content.GRID.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
 	def __reload(self): # 2.6.5
 		self.load(self._last_loaded_data)
@@ -362,7 +362,7 @@ class LinkedAssetsTab(PagePanel):
 		asset_id = [x[0] for x in assets]
 		conndition = {'conditions': {'conditions': [['id', 'is', asset_id]],
 		                             'operator': 'and'}}
-		self.content.GRID.LOADER.load17(conndition)
+		self.content.pageGrid.LOADER.load17(conndition)
 
 
 
@@ -382,8 +382,8 @@ class LinkedTakesTab(PagePanel):
 	                    #['project_id','is', self.parent_page_config['project']['id']],
 	                    ['status','is_not', 'planned']]
 		print 'take fancyfilters #9e494', fancyfilters
-		self.content.GRID.LOADER.load17(fancyfilters)
+		self.content.pageGrid.LOADER.load17(fancyfilters)
 
 	def reload(self):
 		raise Exception('reload')
-		##self.content.GRID.reload()
+		##self.content.pageGrid.reload()

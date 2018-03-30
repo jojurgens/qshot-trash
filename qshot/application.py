@@ -221,7 +221,7 @@ class Gui(qshot.core.Gui):
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()
 		page = self.window.page()
-		if page.GRID.view().isEditing:
+		if page.pageGrid.view().isEditing:
 			return
 		if not entities:
 			entities = page.selectedEntities()
@@ -313,9 +313,8 @@ class Gui(qshot.core.Gui):
 		glob = super(Gui, self)._shell_globals(print_=False)
 
 		glob['page']       = lambda: self.window.page()
-		glob['grid']       = lambda: self.window.page().GRID
-		glob['controller'] = lambda: self.window.page().GRID.CONTROLLER
-		glob['view']       = lambda: self.window.page().GRID.CONTROLLER.VIEW
+		glob['grid']       = lambda: self.window.page().pageGrid
+		glob['view']       = lambda: self.window.page().pageGrid.CONTROLLER.VIEW
 		glob['subtabs']    = lambda: self.window.page().subtabs
 		glob['noteWidget'] = lambda: self.window.page().note_edit
 		#glob['refreshGlobals'] = self._shell_globals

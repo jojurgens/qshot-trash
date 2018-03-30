@@ -75,12 +75,12 @@ class LoadManager(object):
 
 	@property
 	def grid(self):
-		return self.page.GRID
+		return self.page.pageGrid
 
 	@property
 	def gridLoader(self):
-		#isinstance(self.page.GRID.LOADER, entity_gridX_load.Grid Loader)
-		return self.page.GRID.LOADER
+		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.Grid Loader)
+		return self.page.pageGrid.LOADER
 
 	def setLoadId(self, what):
 		"""Deprecated"""
@@ -113,7 +113,7 @@ class LoadManager(object):
 				filters = self.page.sidebar.getSidebarFilters('load')
 			import qshot.entities.note.page.note_page_scratch as note_page_scratch
 			result = note_page_scratch.loadNotes(widget=None, filters=filters, **kwargs)
-			self.page.GRID.LOADER.fillGrid(result, caller='note_page_scratch.load')
+			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
 			self.load(MEGALOAD=self.loadId, *args, **kwargs)
 		h.setStyleSheet('')
@@ -134,7 +134,7 @@ class LoadManager(object):
 			print 'NOt MEGALOAD'
 
 		if hasattr(self.page, 'step'):
-			self.page.GRID.STEPSTEPSTEP = self.page.step
+			self.page.pageGrid.STEPSTEPSTEP = self.page.step
 		if not filters and '_initialLoad' not in caller:
 			filters # breakpoint 2017-05-13
 		filters = filters or self.page.getPageFilters('load')
@@ -148,7 +148,7 @@ class LoadManager(object):
 				    load_secret = load_secret,
 				    limit = self.pageConfig.loadRowLimit)
 
-		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
+		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
 		self._doLoadGrid(filters,
 		                 loadObject = LoadObject(args),
 		                 clear = clear,
@@ -163,7 +163,7 @@ class LoadManager(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 
 	def _doLoadGrid(self, *args, **kwargs):
-		self.page.GRID.LOADER.load17(*args, **kwargs)
+		self.page.pageGrid.LOADER.load17(*args, **kwargs)
 
 	def managerReload(self, caller='', load_secret='',
 	                  loadRowLimit = None,
@@ -180,8 +180,8 @@ class LoadManager(object):
 			args['limit'] = self.pageConfig.loadRowLimit
 
 		self.page.widget.setCursor(Qt.BusyCursor)
-		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
-		self.page.GRID.LOADER.reload17(**args)
+		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
+		self.page.pageGrid.LOADER.reload17(**args)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
@@ -271,7 +271,7 @@ class LoadManager(object):
 		page = self.page
 		if page.GUI.mainTabs.get('entityForm'):
 			page.GUI.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
-						                                    page.GRID.LOADER._current_filters)
+						                                    page.pageGrid.LOADER._current_filters)
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -493,14 +493,15 @@ class EntityPage(object):
 
 		self.GUI = guiClass(self, APPX=self.appx,
 		                    parentName2018=self.objectName2018)
-##		self.gui = self.GUI
+		self.gui = self.GUI
 		self.GUI.build()
 
 ##		self._widget = dict
 
-		self.GRID = self.GUI.GRID
+		self.pageGrid = self.GUI.guiGrid
+		assert isinstance(self.pageGrid, qgrid_controller.Controller)
 
-		self.CONTROLLER = self.GUI.CONTROLLER
+		self.CONTROLLER = self.GUI.guiGrid
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
 		self.sidebar = self.GUI.sidebar
@@ -533,6 +534,16 @@ class EntityPage(object):
 		self._afterBuild()
 		self._internal['built'] = True
 
+	@property
+	def GRID(self):
+		warnings.warn('Page.GRID is deprecated')
+		return self.pageGrid
+
+	@property
+	def grid(self):
+		warnings.warn('Page.grid is deprecated')
+		return self.pageGrid
+
 	def _debug_info(self):
 		return {
 		    'isMainTab': self.gui.isMainTab(),
@@ -546,17 +557,17 @@ class EntityPage(object):
 
 	def sourceDataX(self, grid=None):
 		if not self.ENTITY_LIST2:
-			assert not self.GRID.ENTITY_LIST2
+			assert not self.pageGrid.ENTITY_LIST2
 			assert not self.CONTROLLER.DATA
 			return None
 		id_grid = id(self.ENTITY_LIST2)
-		id_page = id(self.GRID.ENTITY_LIST2)
+		id_page = id(self.pageGrid.ENTITY_LIST2)
 		id_cont = id(self.CONTROLLER.DATA.sourceData)
 		self.CONTROLLER.sourceData
 		if not id_grid == id_page and id_page is id_cont:
 			print 'sourcedata mismatch'
 		if grid:
-			return self.GRID.ENTITY_LIST2
+			return self.pageGrid.ENTITY_LIST2
 		return self.ENTITY_LIST2
 
 	def __signal(): pass
@@ -618,8 +629,8 @@ class EntityPage(object):
 			# used by Shot, Version, Task, Take etc
 			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
-		self.GRID.CONTROLLER.views.gridView.receivedDropShit.connect(self._on_received_drop)
-		self.GRID.CONTROLLER.views.boxView.receivedDropShit.connect(self._on_received_drop)
+		self.pageGrid.CONTROLLER.views.gridView.receivedDropShit.connect(self._on_received_drop)
+		self.pageGrid.CONTROLLER.views.boxView.receivedDropShit.connect(self._on_received_drop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -693,7 +704,7 @@ class EntityPage(object):
 
 	@property
 	def ENTITY_LIST2(self):
-		return self.GRID.ENTITY_LIST2
+		return self.pageGrid.ENTITY_LIST2
 
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
@@ -713,7 +724,7 @@ class EntityPage(object):
 				# probably not built yet
 				return
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-						                         self.GRID.LOADER._current_filters)
+												 self.pageGrid.LOADER._current_filters)
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
@@ -730,9 +741,9 @@ class EntityPage(object):
 
 	def reloadSubtabs(self):
 		# Cheap hack
-		v = self.GRID.view2()
+		v = self.pageGrid.view2()
 		rows = self.ENTITY_LIST2
-		self.afterGridSelectionChangedSlot(v, rows) # this will fail 2017
+		self.afterGridSelectionChangedSlot(rows) # this will fail 2017
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		##self.appx.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
@@ -766,7 +777,7 @@ class EntityPage(object):
 
 	def getInfoText(self, selectedRowsData=None):
 		tm = time.time()
-		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
+		if not hasattr(self, 'pageGrid') or not self.sourceDataX(True):
 			return ''
 		count_all = len(self.ENTITY_LIST2)#self.length()
 		items = self.get_selected_entities()
@@ -819,10 +830,10 @@ class EntityPage(object):
 		# figure out that filters haven't changed, in order to avoid reloading the
 		# exact same data. Set to None to make sure we do load stuff if calling
 		# it next time with the same filters as before.
-		self.GRID.LOADER._current_filters = None
+		self.pageGrid.LOADER._current_filters = None
 
-		self.GRID.views.clear()
-		#self.GRID.view2().setCursor(Qt.ArrowCursor)
+		self.pageGrid.views.clear()
+		#self.pageGrid.view2().setCursor(Qt.ArrowCursor)
 
 		if hasattr(self, 'clearSubtabs'):
 			self.clearSubtabs()
@@ -847,7 +858,7 @@ class EntityPage(object):
 
 		self.__log.debug('selectRows: %s'%ids)
 		indexes = []
-		view = self.GRID.view()
+		view = self.pageGrid.view()
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()
 			if item.isGroupingRow:
@@ -875,7 +886,7 @@ class EntityPage(object):
 			                 'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
 
-		rows = self.GRID.view2().getSelected() # something selected signal
+		rows = self.pageGrid.view2().getSelected() # something selected signal
 		self.__log.debug('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
@@ -1020,14 +1031,14 @@ class EntityPage(object):
 		else:
 			self.appx.gui.setBusyCursor(3000)
 			##self.clear()
-			h = self.GRID.view2().header()
+			h = self.pageGrid.view2().header()
 			h.setDisabledStyleSHeet(True)
 
 			QtGui.QApplication.processEvents()
 			self.loadManager.megaLoad(filters=filters,
 						              caller=caller,
 						              load_secret='e39uirejd')
-			#self.GRID.view2().setDisabled(False)
+			#self.pageGrid.view2().setDisabled(False)
 			self.appx.gui.setArrowCursor()
 			h.setDisabledStyleSHeet(False)
 
@@ -1077,9 +1088,9 @@ class EntityPage(object):
 	def _onGridMouseReleased(self, view, indexes):
 		if self._loadFromSubtabsKaboohm:
 			self._loadFromSubtabsKaboohm = False
-			view = self.GRID.CONTROLLER.viewManager.currentView
+			view = self.pageGrid.CONTROLLER.viewManager.currentView
 			rows = view.getSelected()
-			self.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.emit(view, rows)
+			self.pageGrid.CONTROLLER.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 
 	def afterGridSelectionChanged(self, gridSelectionData):
@@ -1334,13 +1345,13 @@ class EntityPage(object):
 		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
+		if hotkey == 'Ctrl+C' and not self.pageGrid.view().isEditing:
 			self.widget.signal_command.emit('copy_link',
 						                    {'page': self,
 						                     'time_called': time.time(),
 						                     'secretArgument':2309309})
 
-		elif hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+		elif hotkey == 'Ctrl+V' and not self.pageGrid.view().isEditing:
 			self.widget.signal_command.emit('paste_link',
 						                    {'secretArgument':2309309})
 
@@ -1354,8 +1365,8 @@ class EntityPage(object):
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
 				self.sidebar.clear_custom_search()
-			elif hasattr(self, 'GRID'):
-				self.GRID.CONTROLLER.clearSelection(True)
+			elif hasattr(self, 'pageGrid'):
+				self.pageGrid.CONTROLLER.clearSelection(True)
 
 		elif hotkey=='Backspace':
 			self.hide_rows(selected=True)
@@ -1555,7 +1566,7 @@ class EntityPage(object):
 			rows = self.CONTROLLER.viewUnderMouse().getSelected()
 			raise Exception('not Implemented')
 		else:
-			rows = self.GRID.views.currentView.getSelected()
+			rows = self.pageGrid.views.currentView.getSelected()
 
 		if not rows:
 			self.showAppMessage('warn', '', 'Nothing selected.')
@@ -1635,8 +1646,8 @@ class EntityPage(object):
 				  '-is_subtab':   self.GUI.isSubTab(),
 				  '-is_subtab':   self.GUI.isFormTab()}
 		if detailed:
-			errlog.update({'-current_filters': self.GRID._current_filters,
-						   '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			errlog.update({'-current_filters': self.pageGrid._current_filters,
+						   '-entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
 						   '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 

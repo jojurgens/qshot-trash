@@ -510,12 +510,11 @@ def internalShell(parent, commands=None):
 			glob['app'] = glob['qs'].APP
 			glob['gui'] = glob['qs'].APP
 			glob['page'] = glob['qs'].page()
-			glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
-			glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
+			glob['data'] = getattr(glob['page'], 'ENTITY_LIST2', None)
+			glob['grid'] = getattr(glob['page'], 'pageGrid', None)
 			if glob['grid']:
-				glob['controller'] = glob['page'].GRID.CONTROLLER
-				glob['view'] = glob['page'].GRID.CONTROLLER.VIEW
-				glob['viewManager'] = glob['page'].GRID.CONTROLLER.viewManager
+				glob['view'] = glob['page'].pageGrid.VIEW
+				glob['viewManager'] = glob['page'].pageGrid.viewManager
 			else:
 				for k in ('controller', 'view', 'viewManager'):
 					glob[k] = None

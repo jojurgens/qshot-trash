@@ -53,7 +53,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		assert query._raw is None
 		#query.execute(True)
 
-		self.page.GRID.LOADER.fillGrid(query)
+		self.page.pageGrid.LOADER.fillGrid(query)
 
 
 class PissPanel(QtGui.QWidget):

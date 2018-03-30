@@ -15,22 +15,22 @@ class GridInject:
 				if row.get('anim_days'):
 					row.get('anim_days').clear()
 
-			for c in self.GRID.columns().getColumnNames():
+			for c in self.pageGrid.columns().getColumnNames():
 				if c in entity and c in record\
 		           and entity[c] != record[c]:
 					cell = row.rowGet(c)
 					if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
 						continue
-					cell.cellInject(record[c], self.GRID.model(), highlight, log_inject)
+					cell.cellInject(record[c], self.pageGrid.model(), highlight, log_inject)
 					entity[c] = record[c]
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):#, load_id=None, highlight=False):
 		# Not implemented: various stuff from 2.6.6 for updating secondary grid
 		##detailsTabGrid = None
-		##if hasattr(self.GRID._pageGui, 'tab_details') \
-		##   and hasattr(self.GRID._pageGui.tab_details, 'GRID'):
+		##if hasattr(self.pageGrid._pageGui, 'tab_details') \
+		##   and hasattr(self.pageGrid._pageGui.tab_details, 'pageGrid'):
 		##	# goddamn cheap bugfix for loading thumbnails in secondary grid
-		##	grids.append(self.GRID._pageGui.tab_details.GRID)
+		##	grids.append(self.pageGrid._pageGui.tab_details.pageGrid)
 		##	detailsTabGrid = grids[-1]
 		##...
 		### goddamn cheap bugfix for loading thumbnails in secondary grid
@@ -50,9 +50,9 @@ class GridInject:
 		# TODO: Merge entity_grid._onDataChanged / entity_grid.inject_update_records
 		# TODO: Move to Controller
 		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
-		sourceData = self.GRID.CONTROLLER.sourceData()
-		if self.GRID.ENTITY_LIST2 and self.GRID.ENTITY_LIST2 is not sourceData:
-			_debug = self.GRID.ENTITY_LIST2, sourceData
+		sourceData = self.daddyGrid.sourceData()
+		if self.pageGrid.ENTITY_LIST2 and self.pageGrid.ENTITY_LIST2 is not sourceData:
+			_debug = self.pageGrid.ENTITY_LIST2, sourceData
 			raise RuntimeError('WARNING 8751: Controller data mismatch', dev=True)
 			self.__log.warn('8751: Controller data mismatch')
 
@@ -65,13 +65,13 @@ class GridInject:
 				entity = [e for e in sourceData._raw if e['id']==record['id']][0]
 
 			# find row with matching id. In pivotGrid, this may actually be multiple rows
-			rows = self.GRID.data().find('id', record['id'])
+			rows = self.pageGrid.data().find('id', record['id'])
 			for row in rows:
 				# Inject the actual cell that was changed
 				entity[colname] = record[colname]
 				cell = row.rowGet(colname)
 				if cell:
-					cell.cellInject(record[colname], self.GRID.model(),
+					cell.cellInject(record[colname], self.pageGrid.model(),
 					                highlight, log_inject)
 					log_inject = False
 
@@ -86,17 +86,17 @@ class GridInject:
 						if row.get('anim_days'):
 							row.get('anim_days').clear()
 
-					for c in self.GRID.columns().getColumnNames():
+					for c in self.pageGrid.columns().getColumnNames():
 						if c in entity and c in record\
 						   and entity[c] != record[c]:
 							cell = row.rowGet(c)
 							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
 								continue
-							cell.cellInject(record[c], self.GRID.model(), highlight, log_inject)
+							cell.cellInject(record[c], self.pageGrid.model(), highlight, log_inject)
 							entity[c] = record[c]
 
 		if not highlight: # 2.6.5
-			self.GRID.model().layoutChanged.emit()
+			self.pageGrid.model().layoutChanged.emit()
 
 class CustomTabNavigation:
 	"""Deprecated old custom tab navigation. Never worked all that great, and now completely broken"""
@@ -131,12 +131,12 @@ class CustomTabNavigation:
 				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
 				                        self.sidebar.boxes['seqlist'].content)
 				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-				                        self.GRID.view())
+				                        self.pageGrid.view())
 				subTabWhat = self.sub_tabs.mainShitWidget()
 				if subTabWhat:
-					kuk = self.GRID.view()
+					kuk = self.pageGrid.view()
 					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
+					self.widget.setTabOrder(self.pageGrid.view(),
 					                        self.sub_tabs.mainShitWidget())
 					#except:
 					#	pass # fixme
@@ -148,8 +148,8 @@ class CustomTabNavigation:
 			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
 			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
 				return self.sidebar.SEARCH_FIELD_UGLY_HACK
-			elif self.GRID.view().hasFocus():
-				return self.GRID.view()
+			elif self.pageGrid.view().hasFocus():
+				return self.pageGrid.view()
 			else:
 				mainShit = self.sub_tabs.mainShitWidget()
 				if mainShit and mainShit.hasFocus():
@@ -168,12 +168,12 @@ class CustomTabNavigation:
 				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
 					                    self.sidebar.boxes['seqlist'].content)
 				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-					                    self.GRID.view())
+					                    self.pageGrid.view())
 				subTabWhat = self.sub_tabs.mainShitWidget()
 				if subTabWhat:
-					kuk = self.GRID.view()
+					kuk = self.pageGrid.view()
 					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
+					self.widget.setTabOrder(self.pageGrid.view(),
 						                    self.sub_tabs.mainShitWidget())
 
 		def focused(self):
@@ -183,8 +183,8 @@ class CustomTabNavigation:
 			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
 				 and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
 				return self.sidebar.SEARCH_FIELD_UGLY_HACK
-			elif self.GRID.view().hasFocus():
-				return self.GRID.view()
+			elif self.pageGrid.view().hasFocus():
+				return self.pageGrid.view()
 			else:
 				mainShit = self.sub_tabs.mainShitWidget()
 				if mainShit and mainShit.hasFocus():

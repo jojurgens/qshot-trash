@@ -112,7 +112,7 @@ class RightPane(QtGui.QWidget):
 
 		if page.page_type=='Note':
 			def _onNoteUpdated(page, action, data):
-				page.GRID.injectRows([x.extract() for x in data])
+				page.pageGrid.injectRows([x.extract() for x in data])
 			self.noteApp18.signals.note_updated.connect(
 			    lambda *x: _onNoteUpdated(self, *x))
 

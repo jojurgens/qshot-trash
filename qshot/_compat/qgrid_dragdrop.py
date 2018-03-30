@@ -166,7 +166,7 @@ if 1:
 
 		#self.load(self.current_entities, force=True, clear=False)
 		self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
-		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
+		self.pageGrid.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
 	def EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
@@ -176,7 +176,7 @@ if 1:
 			import qshot.entities.version.scan_folders4 as scan
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
 			                                      dropped):
-				self.GRID.reload('Version _on_received_drop')
+				self.pageGrid.reload('Version _on_received_drop')
 			return
 
 READNODE = """

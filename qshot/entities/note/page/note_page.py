@@ -40,7 +40,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 ##		self._notePanel = self.page.notePanel()
 ##		self._notePanel._set_show_closed_notes_visibility(False)
 
-		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
+		self.pageGrid.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
 
 ##		layout, TAB = self._hacky_sidebar_right_tabs(self.GUI.page_layout)
@@ -91,7 +91,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
-		#	self.GRID.load(caller=caller)
+		#	self.pageGrid.load(caller=caller)
 		self._notePanel.signal_note_saved.connect(request_reload)
 		self._notePanel.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 		self._notePanel.signal_note_closed.connect(request_reload)
@@ -200,10 +200,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		import qshot.entities.note.page.note_page_scratch as scratch
 		result = scratch.find_notes(filters=kwargs.get('filters'), add_project=True)
 		if result:
-			self.GRID._afterLoad(result, caller='NotePage.load')
 			widget.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
+			self.pageGrid._afterLoad(result, caller='NotePage.load')
 		else:
-			self.GRID.CONTROLLER.clear()
+			self.pageGrid.CONTROLLER.clear()
 
 		if 'qshot-dev' in __file__\
 		   and ('filters' not in kwargs
@@ -233,10 +233,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 
 
 	def _onNoteOpenClose(self, what, ids, caller):
-		self.GRID.gridUpdater.injectColumn2017('closed',
-		                                       dict((x, what=='closed') for x in ids),
+		self.pageGrid.gridUpdater.injectColumn2017('closed',
+												   dict((x, what=='closed') for x in ids),
 		                                       'NotePage._onNoteOpenClose',
-		                                       highlight=True)
+												   highlight=True)
 
 
 	def _build_note_panel(self):
@@ -249,12 +249,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 
 		def request_reload(ids, caller):
 			print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
-			self.GRID.reload(caller=caller, force_load=ids,
-			                 emit_selection_changed=True)
+			self.pageGrid.reload(caller=caller, force_load=ids,
+								 emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
 		#	print("NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller))
-		#	self.GRID.load(caller=caller)
+		#	self.pageGrid.load(caller=caller)
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
 		self.note_widget.noteGrid.HACK_SHOW_CLOSED_NOTES = True

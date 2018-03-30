@@ -55,15 +55,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 		files = load.load_filelist(self, data, context,
 		                           filters=filters)
 
-		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
-		self.GRID.LOADER.fillGrid(files,
-		                          emit_selection_changed = not selectFirstRow,
-		                          caller = 'publishfile_page.Page.load')
+		#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)
+		self.pageGrid.LOADER.fillGrid(files,
+									  emit_selection_changed = not selectFirstRow,
+									  caller = 'publishfile_page.Page.load')
 
 
 		# Select first, unless a previously saved selection has already been applied
-		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
-			v = self.GRID.view()
+		if selectFirstRow and not self.pageGrid.CONTROLLER.selectedItems():
+			v = self.pageGrid.view()
 			v.selectRows(0)
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
@@ -97,7 +97,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 		ctx = self.appx.context
 		ctx.entity['id'] == rowdata['id']
 		if ctx.step != rowdata['step']:
-			self.GRID.CONTROLLER.viewManager.currentView.clearSelection(blockSignals=True)
+			self.pageGrid.CONTROLLER.viewManager.currentView.clearSelection(blockSignals=True)
 			self.appx.set_context(rowdata)
 		if dropped[0].startswith('qshot_drag'):
 			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya
@@ -141,7 +141,7 @@ if __name__=='__main__':
 	page = standalone(None, None)
 	import qshot.qt.darkscheme as scheme
 	scheme.applyScheme(page.widget)
-	page.GRID.view().show()
+	page.pageGrid.view().show()
 	page.widget.show()
 	page.widget.resize(900, 600)
 	qapp.exec_()

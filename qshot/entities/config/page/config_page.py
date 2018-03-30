@@ -56,7 +56,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 		return self._sidePanelLalaalal.tabs['Edit']
 
 	def filterData(self, filters):
-		self.GRID.LOADER.load(filters)
+		self.pageGrid.LOADER.load(filters)
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
@@ -129,7 +129,7 @@ class ConfigWindow(QtGui.QMainWindow):
 ##			self.editWidget.show()
 
 	def view(self):
-		return self.page.GRID.view2()
+		return self.page.pageGrid.view2()
 
 
 	def show(self):

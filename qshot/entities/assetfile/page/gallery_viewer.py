@@ -32,7 +32,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		if self._statusChanged:
 			statusdata = [{'id':id, 'status': value['code']}
 			              for id,value in self._statusChanged]
-			self.currentParentHack.GRID.inject_update_records('status', statusdata)
+			self.currentParentHack.pageGrid.inject_update_records('status', statusdata)
 		self._statusChanged = []
 
 	def openFile(self, rv=False):

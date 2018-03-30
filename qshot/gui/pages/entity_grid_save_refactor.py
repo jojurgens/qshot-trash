@@ -155,7 +155,7 @@ def _onTakeStatusChanged(rows, self, value):
 
 
 def PAGE_command_delegator(self, what, args):
-	isinstance(self.GRID, PageGrid)
+	isinstance(self.pageGrid, PageGrid)
 	if what==C.grSave_saveTask:
 		saveTask2018(self, args)
 
@@ -168,14 +168,14 @@ def PAGE_command_delegator(self, what, args):
 			for id in args['ids']:
 				data.append({'entity_type': self.page_type, 'id': id})
 
-			GRID_onDataChanged(self.GRID,
+			GRID_onDataChanged(self.pageGrid,
 			                   column = args['colname'],
 			                   entities = data,
 			                   value = args['value'],
 			                   caller = '_command_delegator>save_multiple')
 
 	elif what=='save_multiple_sep2014':
-		GRID_onDataChanged(self.GRID,
+		GRID_onDataChanged(self.pageGrid,
 		                   column = args['key'],
 		                   entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
 		                   value = args['value'],
@@ -193,7 +193,7 @@ def PAGE_command_delegator(self, what, args):
 ##		if self.page_type=='Shot':
 ##			import qshot.sm.gui.shotform_scratch as scratch
 ##			scratch.save_MULTI_SHITBANG(self, **args)
-		GRID_onDataChanged(self.GRID, caller='save'+'_multiple_jan2017', **args)
+		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
 			print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
 		# from save _multiple_sep2014
@@ -206,7 +206,7 @@ def PAGE_command_delegator(self, what, args):
 
 
 def saveTask2018(self, args):
-	isinstance(self.GRID.gridUpdater, GridInject)
+	isinstance(self.pageGrid.gridUpdater, GridInject)
 	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 
@@ -228,7 +228,7 @@ def saveTask2018(self, args):
 				column = 'usernames'
 
 			injectData = dict((t['id'], t[column]) for t in tasks)
-			self.GRID.gridUpdater.injectColumn2017(column, injectData,
+			self.pageGrid.gridUpdater.injectColumn2017(column, injectData,
 			                                       C.grSave_saveTask)
 		else:
 			injectData = {}#
@@ -237,7 +237,7 @@ def saveTask2018(self, args):
 				linkId = t[linkType+'_id']
 				injectData[linkId] = t
 			#dict((t['id'], t) for t in tasks)
-			self.GRID.gridUpdater._injectTasksAfterSave(
+			self.pageGrid.gridUpdater._injectTasksAfterSave(
 			    injectData, args['step'], column, args[C.grSave_values][column])
 
 	from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog

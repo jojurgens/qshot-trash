@@ -108,7 +108,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 			self.__log.debug('no shotlist; abort')
 			return
 
-		self.GRID.LOADER.reload17('set_step')
+		self.pageGrid.LOADER.reload17('set_step')
 
 
 	def getInfoText(self, selectedRowsData, length_key=''):
@@ -278,7 +278,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 			self.widget.signal_command.emit('after_shoot_finished',{})
 ##			try:
 ##				# need to clear saved filters on Take tab in order to force reload to happen
-##				self.sub_tabs.tabs['Take'].content.GRID._curr ent_filters = None
+##				self.sub_tabs.tabs['Take'].content.pageGrid._curr ent_filters = None
 ##			except:
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
 ##			self.reloadGridFromPage('after shoot fin',

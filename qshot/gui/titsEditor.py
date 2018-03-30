@@ -37,7 +37,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 	if commit:
 		m.Shot.commit()
 
-	parent.GRID.gridUpdater.injectColumn2017('assets', refreshData, 'titseditor.clear', highlight=True)
+	self.grid.gridUpdater.injectColumn2017('assets', refreshData, 'titseditor.clear', highlight=True)
 	if refreshGui:
 		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
 
@@ -106,7 +106,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	m.Shot.commit()
 	print 'SAVE ASSETS', round(time.time()-tm, 3)
 	#after_save(shot_id, assets)
-	parent.GRID.inject_column('assets',
+	self.grid.inject_column('assets',
 	                          {shot_id: [x.extract() for x in SHOT.assets]},
 	                          highlight = True)
 	if refreshGui:
@@ -159,7 +159,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 ##		for s in shots:
 ##			s.assets = []
 ##		m.Shot.commit()
-##		menu.parent().topLevelWidget().current_page().GRID.reload()
+##		menu.parent().topLevelWidget().current_page().pageGrid.reload()
 ##
 ##
 ##
@@ -195,7 +195,7 @@ def shotPanel_clear_assets(shotPanel):
 		for s in shots:
 			s.assets = []
 		m.Shot.commit()
-		menu.parent().topLevelWidget().current_page().GRID.reload()
+		menu.parent().topLevelWidget().current_page().pageGrid.reload()
 
 
 
