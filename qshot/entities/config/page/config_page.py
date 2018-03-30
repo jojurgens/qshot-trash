@@ -74,7 +74,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 	def _command_delegator(self, what, args):
 		if what == 'duplicate_entry':
 			new = db.duplicate(args['firstSelected'])
-			self.GRID.insertGridRows([new.extract()])
+			self.pageGrid.insertGridRows([new.extract()])
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('Config', args['selected'])

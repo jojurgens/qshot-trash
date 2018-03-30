@@ -232,27 +232,27 @@ GROUP BY Note.id""".format(**args)
 ##	print('\n' + custom_query)
 	return result
 
-def _do_query(widget, query_string, scoped_session):
-	#print('_do_query()')
-	#print( query_string)
-	result = sqh.execute(query_string, scoped_session=scoped_session)
-
-##	print('-'*80)
-##	print( query)
-##	print('filters:', filters)
-##	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
-##	print('-'*80)
-
-	for rec in result:
-		for k,v in rec.items():
-			rec[k.replace('Note_','')] = rec.pop(k)
-		rec['entity_type'] = 'Note'
-	if widget:
-		if result:
-			widget.GRID._afterLoad(result, caller='NooNONONONON.load')
-		else:
-			widget.GRID.CONTROLLER.clear()
-	return result
+##def _do_query(widget, query_string, scoped_session):
+##	#print('_do_query()')
+##	#print( query_string)
+##	result = sqh.execute(query_string, scoped_session=scoped_session)
+##
+####	print('-'*80)
+####	print( query)
+####	print('filters:', filters)
+####	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
+####	print('-'*80)
+##
+##	for rec in result:
+##		for k,v in rec.items():
+##			rec[k.replace('Note_','')] = rec.pop(k)
+##		rec['entity_type'] = 'Note'
+##	if widget:
+##		if result:
+##			widget.GRID._afterLoad(result, caller='NooNONONONON.load')
+##		else:
+##			widget.GRID.CONTROLLER.clear()
+##	return result
 
 ##	def __init__(widget, *args, **kwargs):
 ##		super(Page, widget).__init__(*args, **kwargs)

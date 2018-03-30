@@ -314,7 +314,7 @@ class Gui(qshot.core.Gui):
 
 		glob['page']       = lambda: self.window.page()
 		glob['grid']       = lambda: self.window.page().pageGrid
-		glob['view']       = lambda: self.window.page().pageGrid.CONTROLLER.VIEW
+		glob['view']       = lambda: self.window.page().pageGrid.VIEW
 		glob['subtabs']    = lambda: self.window.page().subtabs
 		glob['noteWidget'] = lambda: self.window.page().note_edit
 		#glob['refreshGlobals'] = self._shell_globals

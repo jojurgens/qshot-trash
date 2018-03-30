@@ -340,16 +340,19 @@ class SettingsContextMenu(QtGui.QMenu):
 		super(SettingsContextMenu, self).__init__(parent)
 		self.setTitle("Viewer Settings")
 		self.app = app # Don't connect menu to app; it is recraeted every time it is shown
-		conf = self.app.global_config.mediaviewer
-		qth.makeAction(self, 'Show in Separate Window',
-		               callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
-		               checkable = True,
-		               checked = conf.get(C.mediaviewer_separate_window))
-		qth.makeAction(self, 'Reuse Same Window',
-		               callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
-		               checkable = True,
-		               checked = conf.get(C.mediaviewer_reuse_window),
-		               enabled = conf.get(C.mediaviewer_separate_window))
+		if hasattr(self.app.global_config, 'mediaviewer'):
+			conf = self.app.global_config.mediaviewer
+			qth.makeAction(self, 'Show in Separate Window',
+				           callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
+				           checkable = True,
+				           checked = conf.get(C.mediaviewer_separate_window))
+			qth.makeAction(self, 'Reuse Same Window',
+				           callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
+				           checkable = True,
+				           checked = conf.get(C.mediaviewer_reuse_window),
+				           enabled = conf.get(C.mediaviewer_separate_window))
+		else:
+			qth.makeAction(self, 'ERROR j48s')
 
 	def setValue(self, key, value):
 		self.app.global_config.mediaviewer[key] = value

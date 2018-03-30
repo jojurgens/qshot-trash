@@ -24,6 +24,7 @@ import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
+import qshot.qgrid2.controller as qgrid_controller
 
 import _stuff as _stuff
 import entity_grid as entity_grid
@@ -187,8 +188,7 @@ class LoadManager(object):
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		if isinstance(rows[0], list):
 			rows = rows[0]
-		self.page.afterGridSelectionChangedSlot(None, rows,
-		                                        thisSuckerIsCalledByDetailsTab=True)
+		self.page.afterGridSelectionChangedSlot(rows)
 
 	def loadSubtabs(self, rows):
 		self._loadlog('call load on subtabs')
@@ -512,23 +512,6 @@ class EntityPage(object):
 		self.rightPane = self.GUI.rightPane
 		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 		self.detailsTab = self.GUI.details
-
-##		self._mainWidgets = dict((k, self.__dict__[k]) for k in ['GRID',
-##		                                                         'bottomPane',
-##		                                                         'details',
-##		                                                         'detailsTab',
-##		                                                         'rightPane',
-##		                                                         'sidebar',
-##		                                                         'toolBar'])
-##		for k, widget in self._mainWidgets.items():
-##			if not widget:
-##				print 'No %s widget' % k
-##			elif not widget.objectName():
-##				print 'no objectName', k
-##			elif widget.objectName() == self.objectName():
-##				print 'dupe objectName', k
-##			elif not widget.objectName().startswith(self.objectName()):
-##				print 'objectName mismatch', k
 
 		self._init_slots_after_build()
 		self._afterBuild()

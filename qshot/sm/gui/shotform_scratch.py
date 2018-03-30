@@ -334,7 +334,7 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			self.appx.tags_updated(colname, self.current_entity, value.split('#'))
+			self.appx.gui.tags_updated(colname, self.current_entity, value.split('#'))
 			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 
 ##	except Exception as err:
