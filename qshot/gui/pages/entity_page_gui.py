@@ -393,7 +393,7 @@ class EntityPage_Gui(object):
 				import qshot
 				if qshot.QGRID1:
 					import qshot.qgrid.gridCombo
-				qshot.qgrid.gridCombo.connectComboToGrid(self.guiGrid.CONTROLLER,
+				qshot.qgrid.gridCombo.connectComboToGrid(self.guiGrid,
 				                                         tab_details.gui.gridCombo)
 
 			_loggers.timing('Build', 'details_tab', tm)

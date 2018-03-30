@@ -455,7 +455,7 @@ class GuiConfig(object):
 		grids = getGrids(self._parent)
 		for grid in grids:
 			try:
-				grid.CONTROLLER.savedSettings.save()
+				grid.savedSettings.save()
 			except Exception as err:
 				print 'GuiConfig.save_grids', repr(err)
 

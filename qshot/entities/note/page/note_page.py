@@ -107,16 +107,16 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			                                 project = {'code': self.projectname},
 			                                 config_global = self.config_global,
 			                                 config_page = self.config_page,
-			                                 view_controller = self.CONTROLLER) # todo: self.classes
+			                                 view_controller = self.guiGrid) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget, page=self.page,
 			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			                      view_controller=self.guiGrid)# todo: self.classes
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
+			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
 			                                  blockSignals=True)
 
 		#-----------------------------------------------------------------------
@@ -271,11 +271,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		                               project = {'code': self.projectname},
 		                               config_global = self.config_global,
 		                               config_page = self.config_page,
-		                               view_controller = self.CONTROLLER)
+		                               view_controller = self.pageGrid)
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
+			toolbar.view_buttons.set_view_state(self.pageGrid.viewManager.currentViewType,
 			                                    blockSignals=True)
 
 		#-----------------------------------------------------------------------

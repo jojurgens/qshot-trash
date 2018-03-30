@@ -223,7 +223,7 @@ class PagePanel(stateful.StatefulSplitter):
 
 	def clear(self):
 		self._log.debug('clear %s'%self._WIDGETNAMEX)
-		if self._built and hasattr(self.content, 'CONTROLLER'):
+		if self._built and hasattr(self.content, 'pageGrid'):
 			self.content.pageGrid.clear()
 			self.content.pageGrid.LOADER._current_filters = None
 

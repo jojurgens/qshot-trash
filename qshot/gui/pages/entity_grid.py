@@ -43,25 +43,24 @@ class PageGrid(qgrid_controller.Controller):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
 		assert self in self.appx.registry.connected_widgets_dict['PageGrid']
 
-		#self._DADDY = DADDY # never accessed?
-		self.CONTROLLER = self # Needed for backwards compatibility
+##		#self._DADDY = DADDY # never accessed?
+##		self.CONTROLLER = self # Needed for backwards compatibility
 
 		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridInject(self)
-		self._pageGui = DADDY
-		if hasattr(DADDY, 'DADDY'):
-			self._parentPage = DADDY.DADDY
-		else:
-			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
+##		self._pageGui = DADDY
+##		if hasattr(DADDY, 'DADDY'):
+##			self._parentPage = DADDY.DADDY
+##		else:
+##			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
 		self.gridConfig = gridConfig
 		self.page_type = page_type
-		self.projectname = project
 		self.projectname = projectname
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
 		self.ENTITY_LIST2 = []
-		self.RECEIVED = []
+##		self.RECEIVED = []
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 

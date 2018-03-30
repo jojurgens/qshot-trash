@@ -556,7 +556,7 @@ class NoteGrid(grid.PageGrid):
 ##		#if activeRows:
 ##		# this will emit the signal that will then clear the grid
 ##		# when grouping is on. Obscure shit
-		isGrouping = view.CONTROLLER.gridConfig.get('grouping_NEW_CONFIG') is not None
+		isGrouping = self.gridConfig.get('grouping_NEW_CONFIG') is not None
 		if len(rows) > 1:
 			lastItem = rows[-1].internalPointer()
 			if lastItem._sourceData_['id']==current_note_id:
@@ -572,7 +572,7 @@ class NoteGrid(grid.PageGrid):
 		"""Show the status and type menus if clicking in the icon area of the row"""
 		self._log.nag('Grid mousePressed - show menu')
 		v = self.view2()
-		selectedIndexes = self.CONTROLLER.selectedIndexes()
+		selectedIndexes = self.selectedIndexes()
 		if not selectedIndexes:
 			return
 		x,y = event.x(), event.y()

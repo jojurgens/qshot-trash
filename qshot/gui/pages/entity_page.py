@@ -334,7 +334,7 @@ _DEFAULT_CLASSES = {
 ##
 ##	def __set_thumbnail_size(self, value):
 ##		self.__log.debug('')
-##		self.CONTROLLER.views.setThumbSize(value)
+##		self.pageGrid.views.setThumbSize(value)
 ##
 ##
 ##	def __set_projectname(self, projectname):
@@ -501,7 +501,6 @@ class EntityPage(object):
 		self.pageGrid = self.GUI.guiGrid
 		assert isinstance(self.pageGrid, qgrid_controller.Controller)
 
-		self.CONTROLLER = self.GUI.guiGrid
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
 		self.sidebar = self.GUI.sidebar
@@ -516,6 +515,11 @@ class EntityPage(object):
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
+
+	@property
+	def CONTROLLER(self):
+		warnings.warn('Page.CONTROLLER is deprecated')
+		return self.pageGrid
 
 	@property
 	def GRID(self):
@@ -541,17 +545,15 @@ class EntityPage(object):
 	def sourceDataX(self, grid=None):
 		if not self.ENTITY_LIST2:
 			assert not self.pageGrid.ENTITY_LIST2
-			assert not self.CONTROLLER.DATA
+			assert not self.pageGrid.DATA
 			return None
 		id_grid = id(self.ENTITY_LIST2)
 		id_page = id(self.pageGrid.ENTITY_LIST2)
-		id_cont = id(self.CONTROLLER.DATA.sourceData)
-		self.CONTROLLER.sourceData
-		if not id_grid == id_page and id_page is id_cont:
-			print 'sourcedata mismatch'
-		if grid:
-			return self.pageGrid.ENTITY_LIST2
-		return self.ENTITY_LIST2
+
+		if not id_grid == id_page:
+			qshot.RAISE_HELL('sourcedata mismatch')
+
+		return self.pageGrid.ENTITY_LIST2
 
 	def __signal(): pass
 
@@ -559,9 +561,9 @@ class EntityPage(object):
 		self.__log.debug('')
 		# connect to contextMenu signal on view
 
-		if hasattr(self, 'CONTROLLER'):
+		if hasattr(self, 'page'):
 			# A lot of filthy old mess here. Putting verified signal/slots first
-			grid = self.CONTROLLER
+			grid = self.pageGrid
 			grid.signal_dataLoaded.connect(self.onControllerLoaded)
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
@@ -602,7 +604,7 @@ class EntityPage(object):
 			# this is completely stupid:
 			#grid.signal_somethingHappened.connect(
 			#    lambda *x: self.somethingHappened(*x))
-			self.CONTROLLER.signal_mouseReleased.connect(self._onGridMouseReleased)
+			self.pageGrid.signal_mouseReleased.connect(self._onGridMouseReleased)
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(
@@ -1315,7 +1317,7 @@ class EntityPage(object):
 			self.__log.debug('cancelled; page not visible')
 		else:
 			self.__log.debug('call controller.views.setLayout')
-			self.CONTROLLER.views.setLayout(which)
+			self.pageGrid.views.setLayout(which)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1546,7 +1548,7 @@ class EntityPage(object):
 			raise qshot.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
 
 		if use_view_under_mouse:
-			rows = self.CONTROLLER.viewUnderMouse().getSelected()
+			rows = self.pageGrid.viewUnderMouse().getSelected()
 			raise Exception('not Implemented')
 		else:
 			rows = self.pageGrid.views.currentView.getSelected()
