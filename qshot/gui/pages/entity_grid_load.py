@@ -33,7 +33,7 @@ class GridLoader(object):
 	_loadlog2 = loggers.LOADLOG2
 
 	def __init__(self, grid, APPX, project):
-		self.parent = grid
+		self.daddyGrid = grid
 		import entity_grid
 		isinstance(grid, entity_grid.PageGrid)
 
@@ -254,14 +254,14 @@ class GridLoader(object):
 		same time as shots or the sorting will be wrong.
 		"""
 		if what=='Task':
-			#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
+			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
 			# seq_has_tasks = self.appx.dbconfig.get_projects_with('sequence_has_tasks', True)
 			import qshot.configg.step_status_config as cnf
 			if self.projectname in cnf.NO_TASKS:
 				return None
 
-			grouping = self.parent.CONTROLLER.grouping()
-			#sorting = self.parent.CONTROLLER.sorting()
+			grouping = self.daddyGrid.grouping()
+			#sorting = self.daddyGrid.sorting()
 			if grouping:
 				if isinstance(grouping, basestring):
 					return grouping.startswith('task')
@@ -282,7 +282,7 @@ class GridLoader(object):
 				TITS.tm = time.time()
 
 			self._log.debug('fetch tasks right away; sorting by '+\
-			                self.parent.model().modelSortConfig['name'].split(':')[-1])
+			                self.daddyGrid.model().modelSortConfig['name'].split(':')[-1])
 			tm = time.time()
 			result = read._fetch_linked_tasks(entity_type, entity_list,
 			                                  caller='_loadTasks2')
@@ -303,7 +303,7 @@ class GridLoader(object):
 			_print_timing_0931(self, tasks, caller)
 
 			# inject tasks
-			self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
+			self.daddyGrid.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
 			                                         caller = 'GridLoader._loadTasks')
 			self.DADDY.guiGrid.refreshGrouping()
 			self.repaint()
@@ -315,7 +315,7 @@ class GridLoader(object):
 		import qshot.entities.version.summary as summary
 		import qshot.api.cache as api_cache
 		import qshot.api.version as api_version
-		parent = self.parent
+		parent = self.daddyGrid
 		self._loadlog('')
 		import qshot.reader_new as read3 # lazy import
 
@@ -415,7 +415,7 @@ class GridLoader(object):
 
 		for s in entity_list:
 			if s['version_latest'] == 'deferred_load':
-				for c in self.parent.COLUMNS:
+				for c in self.daddyGrid.COLUMNS:
 					if c.code.startswith('Version>'):
 						s[c.code] = ''
 
@@ -428,7 +428,7 @@ class GridLoader(object):
 
 
 	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
-		parent = self.parent
+		parent = self.daddyGrid
 		self._loadlog('')
 		tm = time.time()
 		import qshot.reader_new as read3 # lazy import
@@ -520,31 +520,31 @@ class GridLoader(object):
 			# Only implemented on Solan. We should either deprecate this or improve it.
 			# Probably deprecate...
 			for sn, values in puppets.items():
-				self.parent.gridUpdater.injectColumn2017(sn, values, 'GridLoader.injectAssets_callback')
-			self.parent.gridUpdater.injectColumn2017('set', locations, 'GridLoader.injectAssets_callback')
+				self.daddyGrid.gridUpdater.injectColumn2017(sn, values, 'GridLoader.injectAssets_callback')
+			self.daddyGrid.gridUpdater.injectColumn2017('set', locations, 'GridLoader.injectAssets_callback')
 		else:
-			self.parent.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
+			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.parent.gridUpdater.updateChangedColumn(inject.values())
-		self.parent.CONTROLLER.refreshGrouping()
-		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
+		self.daddyGrid.gridUpdater.updateChangedColumn(inject.values())
+		self.daddyGrid.refreshGrouping()
+		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
 	def _injectShotCount_callback(self, data):
 		self._loadlog('')
 		for col, values in data.items():
-			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
-				self.parent.gridUpdater.injectColumn2017(col, data[col],
+			if col in self.daddyGrid.COLUMNS.getColumnNames():
+				self.daddyGrid.gridUpdater.injectColumn2017(col, data[col],
 				                                         'GridLoader._injectShotCount_callback')
 		# eh...
-		self.parent.CONTROLLER.refreshGrouping()
-		self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
+		self.daddyGrid.refreshGrouping()
+		self.daddyGrid.signal_delayedLoad.emit('shot_count', data)
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
 	                 caller='', reader_call_balooba='', loadObject=None, load_secret=''):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
-		grid = self.parent
+		grid = self.daddyGrid
 		import qshot.reader2
 		import qshot.reader_compat as reader_compat
 
@@ -589,7 +589,7 @@ class GridLoader(object):
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
 		self._loadlog('')
-		grid = self.parent
+		grid = self.daddyGrid
 
 		if not load_secret:
 			load_secret # breakpoint 2016-07-17
@@ -625,7 +625,7 @@ class GridLoader(object):
 	                select_rows=None, clear_subtabs=True):
 		"""Save current row selection and clear grid and subtabs"""
 		self._log.debug('')
-		grid = self.parent
+		grid = self.daddyGrid
 		self.DADDY.disableToolbar()
 
 		if select_rows:
@@ -663,7 +663,7 @@ class GridLoader(object):
 	             emit_selection_changed=False, caller='?',
 	             selectRows=None,
 	             highlight=0, highlightColor=None):
-		grid = self.parent
+		grid = self.daddyGrid
 
 		nonetype = type(None)
 		from qshot.api import EntityList
@@ -695,21 +695,21 @@ class GridLoader(object):
 				# We want to have the SAME entitylist everywhere. Lots of TODO
 				id_grid = id(self.entityList)
 				id_page = id(self.DADDY.ENTITY_LIST2)
-				id_cont = id(grid.CONTROLLER.DATA.sourceData)
+				id_cont = id(grid.DATA.sourceData)
 
-				grid.CONTROLLER.clear()
+				grid.clear()
 
 				del(self.entityList[:])
 				id_grid2 = id(self.entityList)
 				id_page2 = id(self.DADDY.ENTITY_LIST2)
-				id_cont2 = id(grid.CONTROLLER.DATA.sourceData)
+				id_cont2 = id(grid.DATA.sourceData)
 				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
 					print 'data mismatch after clear'
 			else:
-				grid.CONTROLLER.clear()
+				grid.clear()
 				#2.6.6# 2016 this so goddamn buggy. poor coding from 2014
 				# self.DADDY.ENTITY_LIST2 is property method
-				##self.ENTITY_LIST2 = grid.CONTROLLER.DATA.sourceData
+				##self.ENTITY_LIST2 = grid.DATA.sourceData
 			return
 
 		tm = time.time()
@@ -722,16 +722,16 @@ class GridLoader(object):
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self._loadlog('PageGrid.fillGrid > call CONTROLLER.updateView')
+		self._loadlog('PageGrid.fillGrid > call grid.updateView')
 
-		h = grid.CONTROLLER.VIEW.header()
+		h = grid.VIEW.header()
 		h.setStyleSheet('')
-		grid.CONTROLLER.load(entitylist,
-		                     emit_layout_changed = True,
-		                     inject = inject)
-		self._loadlog('PageGrid.fillGrid > CONTROLLER.updateView DONE')
+		grid.load(entitylist,
+		          emit_layout_changed = True,
+		          inject = inject)
+		self._loadlog('PageGrid.fillGrid > grid.updateView DONE')
 
-		if self.entityList is not grid.CONTROLLER.sourceData():
+		if self.entityList is not grid.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
 			self.__log.warn('9856: Controller data mismatch')
 
@@ -750,17 +750,17 @@ class GridLoader(object):
 
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loaded data', True)
-		#parent.CONTROLLER.signal_dataLoaded.emit(entitylist)
+		#grid.signal_dataLoaded.emit(entitylist)
 
 	@property
 	def entityList(self):
-		return self.parent.ENTITY_LIST2
+		return self.daddyGrid.ENTITY_LIST2
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
 
 	def repaint(self):
-		self.parent.view2().repaint()
+		self.daddyGrid.view2().repaint()
 
 
 ##	def _printTiming(self, text, tm, bugfix='', time_build=None, time_load=None):
