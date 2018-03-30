@@ -101,7 +101,7 @@ class TreeItem(object):
 		if caller not in ('TreeModel.setupModelData',
 		                  'TreeModel._initModel',
 		                  'RowStore.createItems',
-		                  'GroupingStore.setupModelData_addGroupRow'):
+		                  'GroupingStore._doCreateGroupItem'):
 			raise Exception('caller')
 		self.parentItem = parent
 		self.sourceData = rowObject

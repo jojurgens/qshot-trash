@@ -446,7 +446,7 @@ def _advancedGroupingButtons(toolbar, app, grid):
 
 	import qshot.qt.qtwidgets as qtwidgets
 	def clearPriority():
-		toolbar.view_controller.setGroupingNEW('turnOffMotherFucker')
+		grid.setGroupingNEW('turnOffMotherFucker')
 		for i,w in enumerate(toolbar.groupingButtons):
 			w.setText('Group %i' % (i+1))
 

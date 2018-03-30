@@ -88,7 +88,7 @@ class RowStore(object):
 			return
 		args = locals().copy()
 		del(args['self'], args['parent'])
-		del(numcol, direction, is_summary_column, sortConfigRefactoring)
+		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
 
 		#-----------------------------------------------------------------------
 		def _sortRows(self, args, colConfig):
@@ -100,7 +100,7 @@ class RowStore(object):
 			sortDict = {}
 			for i, item in enumerate(self.items):
 				if isinstance(item, qgrid_model.GroupItem):
-					qshot.RAISE_HELL('aslkslkd')#return self.sort(self, parent, numcol, direction
+					return self.sort(self, item, numcol, direction)
 				cellDataX = item.rowInfo('cell', colConfig)
 
 				if hasattr(colConfig, 'sortSetter'):
@@ -110,19 +110,16 @@ class RowStore(object):
 					#                cellDataX.get('value_sort', cellDataX['value']))
 
 				sortDict[sortValue, i] = item
-				# Moved a lot of deprecated sorting code to C:\qvisten_pipeline\qshot-dev\qshot\qgrid2\_deprecated\model_sort.py
+				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
 			return sortDict, 0
 		#-----------------------------------------------------------------------
 
-
-		TM = time.time()
+		tm = time.time()
 		colConfig = self.columns.get(args['numcol'])
 		sortDict, xxx = _sortRows(self, args, colConfig)
 
 		##if len(sortDict)>1000:
-		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-TM, 3))
-
-		tm = time.time()
+		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm, 3))
 
 		keys = sorted(sortDict.keys())
 
@@ -219,9 +216,7 @@ class GroupingStore(object):
 		_ROOTITEM
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
-		     sortConfigRefactoring=None): # called by Mode.sort
-		if not self.mainStore:
-			raise DepracationCheck('not self.mainStore')
+		     sortConfigRefactoring=None):
 		assert parent is self.rootItem
 		if self.modelGroupBy2:
 			# Sort the children in each group.
@@ -331,7 +326,7 @@ class GroupingStore(object):
 		method that creates the subgroup must do the partenting after the parent
 		groupItem has been created.
 
-		We ought to refactor this so that setupModelData_addGroupRow doesn't need
+		We ought to refactor this so that _doCreateGroupItem doesn't need
 		to know about the children, but that will have to wait.
 
 		"""

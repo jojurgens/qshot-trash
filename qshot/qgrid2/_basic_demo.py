@@ -78,16 +78,16 @@ if __name__=='__main__':
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Annie',     'status': 'In Progress'},
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Bobby',     'status': 'Final'},
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Benny',     'status': 'Final'},
-	        {'project': 'Movie2', 'type': 'Char', 'code': 'Cat',        'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Cat',       'status': 'Final'},
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Ollie',     'status': 'In Progress'},
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Monkey',    'status': 'Final'},
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Zephaniah', 'status': 'Final'},
 	        {'project': 'Movie2', 'type': 'Char', 'code': 'Marvin',    'status': 'Final'},
 
-	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Ball',    'status': 'Final'},
-	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Apple',       'status': 'Final'},
-	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Trumpet',  'status': 'Not Started'},
-	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Bucket',     'status': 'Not Started'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Ball',      'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Apple',     'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Trumpet',   'status': 'Not Started'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Bucket',    'status': 'Not Started'},
 	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Stuff',     'status': 'In Progress'},
 	        {'project': 'Movie2', 'type': 'Set',  'code': 'House',     'status': 'In Progress'},
 	        {'project': 'Movie2', 'type': 'Set',  'code': 'GasStation','status': 'In Progress'},
@@ -96,7 +96,7 @@ if __name__=='__main__':
 	        ]
 
 	for i, row in enumerate(DATA):
-		row['SORT_FIELD'] = '%03d' % i
+		row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
 		row['id'] = str(i)
 
 	app = qshot.core.Application()
@@ -107,24 +107,46 @@ if __name__=='__main__':
 	                  clearSettings = True,
 	                  sort2016 = 'c',
 		              columnConfig = [{'code': 'id',     'nicename':'id'},
+	                                  {'code': 'project','nicename':'Project'},
 	                                  {'code': 'type',   'nicename':'Type'},
 	                                  {'code': 'code',   'nicename':'Name'},
 	                                  {'code': 'status', 'nicename':'Status'},
 	                                  {'code': 'created_at', 'hidden':True, 'private': True}])
+
+	dialog = QtGui.QDialog()
+	lay = QtGui.QVBoxLayout(dialog)
+	#widget = QtGui.QWidget(dialog)
+	dialog.setLayout(lay)
+	#widget.setLayout(lay)
+
+	#from toolbar import _advancedGroupingButtons
+	from qshot.lib.debug import build_reload_button, build_wing_button
+	toolbar = QtGui.QWidget(dialog)
+	toolbar.setMaximumHeight(45)
+	toolbarLayout = QtGui.QHBoxLayout(toolbar)
+	toolbar.setLayout(toolbarLayout)
+
+	_advancedGroupingButtons(toolbar, app, grid, toolbarLayout)
+	build_reload_button(toolbar, toolbarLayout)
+	build_wing_button(toolbar, toolbarLayout)
+
+	lay.addWidget(toolbar)
+	lay.addWidget(grid.gridView)
+
+	# ModelTest doesnt work w grouping
+	##import _ModelTest as m
+	##m.ModelTest(grid.model())
+	dialog.move(1000,100)
+	dialog.resize(350,900)
+	app.window = dialog
+	app.gui.apply_dark_scheme()
+	dialog.show()
+
 	grid.load(DATA)
 	grid.setGroupingNEW('turnOffMotherFucker')
+	grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}])
+	#grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}, {'column': u'status'}])
 
-	#grouping = [{'column': u'type'}]
-	grid.setGroupingNEW([{'column': u'type'}, {'column': u'status'}])
-
-	import _ModelTest as m
-	# ModelTest doesnt work w grouping
-##	m.ModelTest(grid.model())
-	grid.gridView.move(1000,100)
-	grid.gridView.resize(350,380)
-	grid.gridView.show()
-	import qshot.qt.darkscheme
-	qshot.qt.darkscheme.applyScheme(grid.gridView)
 
 	grid.VIEW.closeEvent = lambda x: grid.savedSettings.save()
 	qapp.exec_()
