@@ -247,7 +247,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def onDoubleClicked(self, view, index):
 		from qshot import Path
-		if self.CONTROLLER.viewManager.currentViewType == 'gridView':
+		if self.pageGrid.viewManager.currentViewType == 'gridView':
 			# dont show ImageViewer when double clicking editable cells
 			col = index.internalPointer().columnConfig(index)
 			if col.editable or col.code=='path_origin':

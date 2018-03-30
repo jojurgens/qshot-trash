@@ -95,12 +95,12 @@ class LoadManager(object):
 
 	def megaLoad(self, *args, **kwargs):
 		self._loadlog2("%s.megaLoad()" % (self.__class__.__name__))
-		h = self.page.CONTROLLER.VIEW.header()
+		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
 		self.setLoadId('main')
 		if not kwargs['load_secret']:
 			raise Exception('raisin')
-		##self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
+		##self.page.pageGrid.VIEW.LOADING_SHABABAB  = True
 
 		# does emitting megaLoad serve any purpose?
 		# not, not at the moment. Its just bumped all the way ip to App
@@ -368,7 +368,7 @@ class EntityPage(object):
 		         config_page = None,
 		         config_global = None,
 	             objectName2018 = '',
-		         parentPage = None, # PARENT GRID HACK
+		         parentPage = None, # PARENT pageGrid HACK
 		         select_initial_entity = None,
 		         is_subtab = False,
 		         gridConfig = None,
@@ -612,8 +612,8 @@ class EntityPage(object):
 			# used by Shot, Version, Task, Take etc
 			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
-		self.pageGrid.CONTROLLER.views.gridView.receivedDropShit.connect(self._on_received_drop)
-		self.pageGrid.CONTROLLER.views.boxView.receivedDropShit.connect(self._on_received_drop)
+		self.pageGrid.views.gridView.receivedDropShit.connect(self._on_received_drop)
+		self.pageGrid.views.boxView.receivedDropShit.connect(self._on_received_drop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -1071,9 +1071,9 @@ class EntityPage(object):
 	def _onGridMouseReleased(self, view, indexes):
 		if self._loadFromSubtabsKaboohm:
 			self._loadFromSubtabsKaboohm = False
-			view = self.pageGrid.CONTROLLER.viewManager.currentView
+			view = self.pageGrid.viewManager.currentView
 			rows = view.getSelected()
-			self.pageGrid.CONTROLLER.signal_afterSelectionChanged_DATA.emit(view, rows)
+			self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 
 	def afterGridSelectionChanged(self, gridSelectionData):
@@ -1349,7 +1349,7 @@ class EntityPage(object):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
 				self.sidebar.clear_custom_search()
 			elif hasattr(self, 'pageGrid'):
-				self.pageGrid.CONTROLLER.clearSelection(True)
+				self.pageGrid.clearSelection(True)
 
 		elif hotkey=='Backspace':
 			self.hide_rows(selected=True)
@@ -1389,9 +1389,9 @@ class EntityPage(object):
 		elif what == 'open_dir_2018':
 			entities = args.pop('entities', self.selectedEntities())
 			if not entities:
-				self.APP.show_warning('Nothing selected.')
+				self.app.show_warning('Nothing selected.')
 				return
-			self.APP.open_dir(entities, page=self, **args)
+			self.app.open_dir(entities, page=self, **args)
 
 		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
@@ -1519,7 +1519,7 @@ class EntityPage(object):
 				paths = [url.toLocalFile() for url in mimedata.urls()]
 				#self._on_received_drop(None, selected[0], paths)
 			else:
-				self.APP.show_warning('No image found in memory')
+				self.app.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
@@ -1674,7 +1674,7 @@ class EntityPage2(EntityPage):
 	             has_editMenu = None,
 	             side_tabs = None,
 
-	             # GRID ARGUMENTS.
+	             # pageGrid ARGUMENTS.
 	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
 	             # in which case, this takes precedence
 	             thumbnailRatio = None

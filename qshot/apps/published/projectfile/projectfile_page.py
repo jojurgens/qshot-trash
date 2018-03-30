@@ -62,7 +62,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 
 
 		# Select first, unless a previously saved selection has already been applied
-		if selectFirstRow and not self.pageGrid.CONTROLLER.selectedItems():
+		if selectFirstRow and not self.pageGrid.selectedItems():
 			v = self.pageGrid.view()
 			v.selectRows(0)
 
@@ -74,9 +74,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 		selectedCodes = [x['code'] for x in self.selectedEntities()]
 		parentEntity, context = self._loadArguments_hack
 		self.load(parentEntity, context, selectFirstRow=False)
-		self.CONTROLLER.viewManager\
-	        .selectRowsByKey('code', selectedCodes,
-	                         blockSignals=False, highlight=highlight)
+		self.pageGrid.viewManager.selectRowsByKey('code', selectedCodes,
+		                                          blockSignals=False,
+		                                          highlight=highlight)
 
 	def signal_from_subtab_2019(self, what, args):
 		print what, args
@@ -97,7 +97,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 		ctx = self.appx.context
 		ctx.entity['id'] == rowdata['id']
 		if ctx.step != rowdata['step']:
-			self.pageGrid.CONTROLLER.viewManager.currentView.clearSelection(blockSignals=True)
+			self.pageGrid.viewManager.currentView.clearSelection(blockSignals=True)
 			self.appx.set_context(rowdata)
 		if dropped[0].startswith('qshot_drag'):
 			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya

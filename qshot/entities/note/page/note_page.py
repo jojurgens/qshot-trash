@@ -203,7 +203,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 			widget.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
 			self.pageGrid._afterLoad(result, caller='NotePage.load')
 		else:
-			self.pageGrid.CONTROLLER.clear()
+			self.pageGrid.clear()
 
 		if 'qshot-dev' in __file__\
 		   and ('filters' not in kwargs

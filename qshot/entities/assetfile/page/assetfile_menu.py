@@ -265,7 +265,7 @@ class TaskStatusMenu(QtGui.QMenu):
 def view(self):
 	debug('')
 	#self.__signal('%i/%i' % (index.row(),index.column()))
-	sourcedata = self.parent().CONTROLLER.getSourceData()
+	sourcedata = self.parent().pageGrid.getSourceData()
 	current_selection = self.first.sourcedata['path']
 
 	images, startAt = [], 0

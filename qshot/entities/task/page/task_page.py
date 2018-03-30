@@ -40,9 +40,9 @@ class Page(entity_page.EntityPage2,
 		super(Page, self)._onDataLoaded(sourceData)
 		# TODO: DONT RECEIVE SOURCEDATA?
 		if CONFIG.TASK_TOTAL:
-			sourceData = self.CONTROLLER.sourceData()
-			bottomBar = self.CONTROLLER.viewManager.bottomBar
-			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
+			sourceData = self.pageGrid.sourceData()
+			bottomBar = self.pageGrid.viewManager.bottomBar
+			bottomLabel = self.pageGrid.viewManager.bottomLabel
 			if sourceData.count == sourceData.total_count:
 				bottomBar.hide()
 			elif sourceData.limit:
@@ -55,9 +55,9 @@ class Page(entity_page.EntityPage2,
 
 		if sourceData:
 			if any([x['link_type']=='stupid_tasknote_hack' for x in sourceData]):
-				self.CONTROLLER.VIEW.showColumn('code')
+				self.pageGrid.VIEW.showColumn('code')
 			else:
-				self.CONTROLLER.VIEW.hideColumn('code')
+				self.pageGrid.VIEW.hideColumn('code')
 
 
 	# 3.0 only
@@ -65,10 +65,10 @@ class Page(entity_page.EntityPage2,
 		# Show 'Load All' link on on Take page. Really stupid to do this here
 		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':
 			# why in heaven's name is this done here
-			sourceData == self.CONTROLLER.sourceData()
+			sourceData == self.pageGrid.sourceData()
 			sourceData = self.ENTITY_LIST2
-			bottomBar = self.CONTROLLER.viewManager.bottomBar
-			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
+			bottomBar = self.pageGrid.viewManager.bottomBar
+			bottomLabel = self.pageGrid.viewManager.bottomLabel
 			if hasattr(sourceData, 'total_count'):
 				if sourceData.length() == sourceData.total_count:
 					bottomBar.hide()

@@ -172,7 +172,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.fileList.widget.signal_command.connect(
 		#    lambda *x: self.appx.execute_command(*x))
 
-		self.fileList.CONTROLLER.signal_doubleClick.connect(self._onFileListDoubleClick)
+		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
 		if 'qshot-dev' in __file__:
