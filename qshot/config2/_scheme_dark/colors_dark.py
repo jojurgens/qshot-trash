@@ -85,7 +85,9 @@ _blueHighlight = {0: '#394a68', # default
 
 grid = _qshot.sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-    'gridLines':   COLORS3['window_value']-10,
+    #'gridLines':   COLORS3['window_value']+110,
+    #'gridLines':   40,
+    'gridLines':   65,
     'rowLight':    COLORS3['window_value'],
     'rowDark':     COLORS3['window_value']-4,
 
