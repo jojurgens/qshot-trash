@@ -207,8 +207,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				                trf_tabConfig = config.get('trf_tabConfig'))
 				allow  = ['trf_pageType', 'code', 'icon', 'title',
 				          'trf_tabConfig','trf_hello']
-				if any([k not in  allow for k in config.keys()]):
-					raise qshot.DebugError('damnit')
+				fail = []
+				for k in config.keys():
+					if k not in allow:
+						fail.append(k)
+				if fail:
+					warnings.warn('Unknown tab args: '+', '.join(fail))
 
 			else:
 				function_or_config()

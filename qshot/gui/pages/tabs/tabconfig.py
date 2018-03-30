@@ -25,7 +25,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self._stopMotion = self._project.get('technique')=='Stop Motion'
 
 ##		super(TabConfig, self).__init__(daddy)
-		self.tabs = {'bottom': [], 'right': []}
+		self.tabs = {'bottom': [], 'right': []} # FIXME: make this a class with arg validation
 
 	def addBottomTabs(self):
 		TABS = self.tabs['bottom']
@@ -265,8 +265,14 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addCandidateTab(self):
 		import qshot.entities.candidate.form.candidate_form as form
-		self.daddy.addLazyTab(form.Form, TABNAMES.candidate, 'Details',
-		                      qicons.shotgun.User.getQIcon())
+		cnf =  {'class': form,
+		        'trf_pageType': 'Candidate',
+		        'code': 'candidate',
+		        'name': 'Candidate',
+		        'icon': 'shotgun.User'}
+		self.tabs['bottom'].append(['Candidate', cnf])
+		#self.daddy.addLazyTab(form.Form, TABNAMES.candidate, 'Details',
+		#                      qicons.shotgun.User.getQIcon())
 
 
 
