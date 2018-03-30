@@ -77,7 +77,7 @@ class WebView(QtWebKit.QWebView):
 		self.PANEL = detailsPanel
 		self.gui = detailsPanel.gui
 		self.projectname = detailsPanel.projectname
-		self.config_global = detailsPanel.DADDY.config_global
+		self.config_global = detailsPanel.mainPage.config_global
 		self.WEBVIEW = self
 
 

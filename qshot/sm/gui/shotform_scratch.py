@@ -119,7 +119,7 @@ def _after_grid_selection_changed(self, view, rows):
 
 
 def setValue_assetBoxes(self, assets):
-##	if self.DADDY.projectname == 'odd':
+##	if self.mainPage.projectname == 'odd':
 ##		setValue_assetBoxes_ODD(self, assets)
 ##		return
 	try:
@@ -212,7 +212,7 @@ def save_assets(self, widget, colname, value):
 		                          '-     No shot selected     -',
 		                          QtGui.QMessageBox.Ok)
 		return
-##	if self.GRID.CONTROLLER.viewManager.currentView.hasFocus():
+##	if self.formGrid.viewManager.currentView.hasFocus():
 ##		print 'GONNA CRASH NOW BABY'
 ##		return
 	import qshot.gui.titsEditor as tits
@@ -286,7 +286,7 @@ def save(self, widget, colname, value):
 			LOG('save done')
 			return
 
-		# Call GRID._onDataChanged()
+		# Call grid._onDataChanged()
 		if not self.gui.f_id.text():
 			self.appx.gui.show_error('No shot selected')
 			return
@@ -298,12 +298,14 @@ def save(self, widget, colname, value):
 			self.appx.gui.show_warning('No shot loaded')
 
 		# Do the actual saving and injects the updated data in the grid
-		self.GRID._onDataChanged(column = colname,
-		                         rowdata = {'entity_type': 'Shot',
-		                                    'id': int(self.gui.f_id.text())},
-		                         value = value,
-		                         highlight = True,
-		                         caller = 'details_scratch.save')
+		#def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
+		self.formGrid._onDataChanged(column = colname,
+		                             rows = [{'entity_type': 'Shot',
+		                                      'id': int(self.gui.f_id.text())}],
+		                             value = value,
+		                             highlight = True,
+		                             hello = '30ied03',
+		                             caller = 'details_scratch.save')
 		name = ''
 		cnf = self.pconfig
 		config = cnf.CONFIG.get('f_'+colname, cnf.CONFIG.get('vfx_'+colname))
@@ -356,8 +358,8 @@ def save(self, widget, colname, value):
 
 
 def _restorePreviousSelection(self):
-		self.GRID.reload(select_rows=[self.current_entity['id']])
-		self.reloadPanels()
+	self.formGrid.reload(select_rows=[self.current_entity['id']])
+	self.reloadPanels()
 
 
 
@@ -374,7 +376,7 @@ def _restorePreviousSelection(self):
 ##		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
 ##
 ##		# add tags to filterBox combo
-##		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+##		combo = self.mainPage.sidebar.boxes['sm_misc'].f_tagstr
 ##		combo.blockSignals(True)
 ##		combo.clear()
 ##		combo.addItem('')
@@ -398,11 +400,11 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
 
-	self.GRID._onDataChanged(column = colname,
-	                         rowdata = data,
-	                         value = value,
-	                         caller = 'details_scratch.save_MULTI_SHITBANG')
-	name = self.GRID.CONTROLLER.COLUMNS[colname]['nicename']
+	self.formGrid._onDataChanged(column = colname,
+	                             rowdata = data,
+	                             value = value,
+	                             caller = 'details_scratch.save_MULTI_SHITBANG')
+	name = self.formGrid.COLUMNS[colname]['nicename']
 	try:
 		if len(ids)==1:
 			self.form.show_message(['Saved %s on 1 shot' % name])
@@ -419,9 +421,9 @@ def wheelEvent(self, event):
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
-			self.GRID.CONTROLLER.selectNext()
+			self.formGrid.selectNext()
 		else:
-			self.GRID.CONTROLLER.selectPrevious()
+			self.formGrid.selectPrevious()
 
 
 def _on_hotkey_pressed(self, hotkey):
@@ -429,13 +431,13 @@ def _on_hotkey_pressed(self, hotkey):
 	# Cheap hack to ensure that anything currently being edited is saved
 	self.gui.gridCombo.combo.setFocus(True)
 	if hotkey=='Ctrl+Left':
-		self.GRID.CONTROLLER.selectPrevious()
+		self.formGrid.selectPrevious()
 	else:
-		self.GRID.CONTROLLER.selectNext()
+		self.formGrid.selectNext()
 
 
 def Form_copy_solan_data(self, entities=None):
-	entities = entities or self.DADDY.GRID.views().getSelected()
+	entities = entities or self.mainPageGrid.views().getSelected()
 	for ent in entities:
 		if not isinstance(ent, dict):
 			ent = ent.sourcedata
@@ -460,13 +462,13 @@ def Form_copy_solan_data(self, entities=None):
 			this.commit()
 			self.clear()
 
-	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+	self.mainPage.current_entity = None
+	self.mainPage.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
+	self.mainPage.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
-	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+	current_entity = [e for e in self.mainPage.entity_page.GRID.ENTITY_LIST2 \
                       if e['id']==this.id][0]
-	self.DADDY.set_entity(current_entity, force=True)
+	self.mainPage.set_entity(current_entity, force=True)
 	self.gui.f_title.setFocus()
 
 def Form__drag_drop_solan_data(self, that_id, this_id):
@@ -496,13 +498,13 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 		this.commit()
 		self.clear()
 
-	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+	self.mainPage.current_entity = None
+	self.mainPage.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
+	self.mainPage.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
-	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+	current_entity = [e for e in self.mainPage.entity_page.GRID.ENTITY_LIST2 \
                       if e['id']==this.id][0]
-	self.DADDY.set_entity(current_entity, force=True)
+	self.mainPage.set_entity(current_entity, force=True)
 	self.gui.f_title.setFocus()
 
 
@@ -513,7 +515,7 @@ def Form__set_shotgroup_field(self):
 
 def setFontSize(self, x=''):
 	LOG('')
-	cnf = self.DADDY.config_global
+	cnf = self.mainPage.config_global
 	cnf['panelFontSize'].setdefault(self.projectname, None)
 
 	size = cnf['panelFontSize'][self.projectname]

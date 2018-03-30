@@ -698,14 +698,13 @@ class EditMenu(QtGui.QMenu):
 				daddy.appx.gui.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
-			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot,
+			shot_actions.pasteShotData(daddy, source_shot_id, current_shot,
 			                           tags_only = (what=='paste_tags'))
 
 		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
-			shot_actions.clearShotData(self.parent(), self.parent().GRID.CONTROLLER, what)
+			shot_actions.clearShotData(daddy, daddy.formGrid, what)
 		else:
-			shot_actions.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER,
-			                             what, refreshGui=False)
+			shot_actions.copyPasteAssets(daddy, daddy.formGrid, what, refreshGui=False)
 
 		daddy.reloadPanels(reloadGrid=True)
 
