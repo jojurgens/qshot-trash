@@ -233,8 +233,8 @@ class EntityPage_Gui(object):
 		self.mainLayout.addWidget(self.page_layout_widget)
 
 		self._pageGui_buildGrid(subtabNameHack)
-		self.page_layout.insertGrid(self.CONTROLLER)
-		self.CONTROLLER.views.currentView.show()
+		self.page_layout.insertGrid(self.guiGrid)
+		self.guiGrid.views.currentView.show()
 
 		self._built = True
 		self.__log.debug('parent views to layout')
@@ -393,7 +393,7 @@ class EntityPage_Gui(object):
 				import qshot
 				if qshot.QGRID1:
 					import qshot.qgrid.gridCombo
-				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
+				qshot.qgrid.gridCombo.connectComboToGrid(self.guiGrid.CONTROLLER,
 				                                         tab_details.gui.gridCombo)
 
 			_loggers.timing('Build', 'details_tab', tm)
@@ -453,21 +453,21 @@ class EntityPage_Gui(object):
 			                                 config_global = self.config_global,
 			                                 config_page = self.config_page,
 			                                 #is_subtab = self.is_subtab,
-			                                 view_controller = self.CONTROLLER,
+			                                 view_controller = self.guiGrid,
 			                                 toolbarParentPage = self, # 2016-01-23 # e38378973
 			                                 ) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget, self.app2018, self.page,
 			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			                      view_controller=self.guiGrid)# todo: self.classes
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
+			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
 			                                  blockSignals=True)
 
-		# PARENT GRID HACK (broken, it seems)
+		# PARENT pageGrid HACK (broken, it seems)
 		# if this has a parent grid, reroute requests for refresh to the parent
 
 		if self._parentPage:
@@ -508,11 +508,25 @@ class EntityPage_Gui(object):
 		            )
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
-		self.grid = self.GRID = module.PageGrid(**args)
-		self.gridLoader = self.GRID.LOADER
-		self.CONTROLLER = self.GRID.CONTROLLER
+		self.guiGrid = module.PageGrid(**args)
+		self.gridLoader = self.guiGrid.LOADER
 		self.__log.nag('Building grids done (%s)' % self.parentName2018)
 
+
+	@property
+	def GRID(self):
+		warnings.warn('EntityPage_Gui.GRID is deprecated')
+		return self.guiGrid
+
+	@property
+	def grid(self):
+		warnings.warn('EntityPage_Gui.grid is deprecated')
+		return self.guiGrid
+
+	@property
+	def CONTROLLER(self):
+		warnings.warn('EntityPage_Gui.CONTROLLER is deprecated')
+		return self.guiGrid
 
 	def _afterBuild(self):
 		pass
@@ -697,19 +711,19 @@ class EntityPage_Gui(object):
 ##	def __controller():pass
 ##
 ####	def views(self):
-####		return self.CONTROLLER.views
+####		return self.guiGrid.views
 ####	def view(self):
-####		return self.CONTROLLER.VIEW
+####		return self.guiGrid.VIEW
 ####	def data(self):
-####		data = self.CONTROLLER.DATA
+####		data = self.guiGrid.DATA
 ####		isinstance(data, qshot.qgrid.data.DisplayData)
 ####		return data
 ####	def model(self):
-####		return self.CONTROLLER.MODEL
+####		return self.guiGrid.MODEL
 ####	def columns(self):
-####		return self.CONTROLLER.COLUMNS
+####		return self.guiGrid.COLUMNS
 ##	def view2(self):
-##		return self.CONTROLLER.views.currentView
+##		return self.guiGrid.views.currentView
 
 
 ##	def __SETTINGS():pass
