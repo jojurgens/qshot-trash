@@ -81,7 +81,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		quick hack to get the NodeSideBar to work with the minuimum of fuzz on the
 		main Note page.'''
 		super(Page, self)._build_note_panel()
-		self._notePanel.GRID.CONTROLLER.gridView.hide() # need a method for this
+		self._notePanel.noteGrid.gridView.hide() # need a method for this
 		self._notePanel._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
@@ -93,7 +93,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
 		#	self.GRID.load(caller=caller)
 		self._notePanel.signal_note_saved.connect(request_reload)
-		self._notePanel.GRID.HACK_SHOW_CLOSED_NOTES = True
+		self._notePanel.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 		self._notePanel.signal_note_closed.connect(request_reload)
 		self._notePanel.signal_note_opened.connect(request_reload)
 		return self._notePanel
@@ -200,8 +200,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		import qshot.entities.note.page.note_page_scratch as scratch
 		result = scratch.find_notes(filters=kwargs.get('filters'), add_project=True)
 		if result:
-			widget.GRID.LOADER.fillGrid(result, caller='NooNONONONON.load')
 			self.GRID._afterLoad(result, caller='NotePage.load')
+			widget.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
 		else:
 			self.GRID.CONTROLLER.clear()
 
@@ -219,9 +219,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
 		if rows:
-			self.note_widget.GRID.load_notes([rows[-1]['sourcedata']])
+			self.note_widget.noteGrid.load_notes([rows[-1]['sourcedata']])
 		else:
-			self.note_widget.GRID.load_notes([])
+			self.note_widget.noteGrid.load_notes([])
 
 
 	def _on_show_contextmenu(self, menu):
@@ -245,7 +245,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		This is just a quick hack to get the NodeSideBar to work with a minimum
 		of fuzz on the main Note page.'''
 		super(Page, self)._build_note_panel()
-		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
+		self.note_widget.noteGrid.gridView.hide() # need a method for this
 
 		def request_reload(ids, caller):
 			print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
@@ -257,7 +257,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		#	self.GRID.load(caller=caller)
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
-		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
+		self.note_widget.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 		self.note_widget.signal_note_closed.connect(
 		    lambda *x: self._onNoteOpenClose('closed', *x))
 		self.note_widget.signal_note_opened.connect(

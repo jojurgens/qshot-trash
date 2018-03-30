@@ -729,7 +729,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		# Usually we always load the saved note, but if user is leaving...
 ##		if inject:
 ##			note_data = note.extract()
-##			self.DADDY.GRID.inject2([
+##			self.DADDY.noteGrid.inject2([
 ##			    (note.id, 'subject', note.subject),
 ##			    (note.id, 'content', note.content),
 ##			    (note.id, 'step', note.step),
@@ -751,7 +751,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		Add the note that was created to those displayed
 		TODO: Should use standardized inject method"""
 		self._log.debug('')
-		current_notes = self.DADDY.GRID.ENTITY_LIST2
+		current_notes = self.DADDY.noteGrid.ENTITY_LIST2
 
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
@@ -792,10 +792,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			QtCore.QTimer.singleShot(1000, highlightStepButton)
 
 			# highlight new rows
-			rows = self.DADDY.GRID.view().getRows()
-			for row in self.DADDY.GRID.view().getRows():
+			rows = self.DADDY.noteGrid.view().getRows()
+			for row in self.DADDY.noteGrid.view().getRows():
 				if row.internalPointer().getCell('id').get('value')==note.id:
-					self.DADDY.GRID.data().highlightRows([row])
+					self.DADDY.noteGrid.data().highlightRows([row])
 
 
 	def saveReply(self, refresh_context=True, caller=''):
@@ -832,7 +832,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('Cancel adding reply')
 		self.gui.add_reply_textedit.setText('')
 		self.set_create_note_mode(False, 'cancel_add_reply')
-		self.DADDY.GRID.view2().setFocus()
+		self.DADDY.noteGrid.view2().setFocus()
 
 	def __attachments(): pass
 

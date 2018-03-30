@@ -173,7 +173,7 @@ def make_horizontal_layout2(noteWidget):
 ##			if layLeft!=1:
 ##				widgetLeft.setLayout(layLeft)
 	leftLayout.insertWidget(0, noteWidget.title_label)
-	leftLayout.insertWidget(1, noteWidget.GRID.CONTROLLER.VIEW)
+	leftLayout.insertWidget(1, noteWidget.noteGrid.VIEW)
 	leftLayout.addWidget(noteWidget.show_closed_notes_checkBox)
 	leftLayout.addWidget(noteWidget.openCloseButtons)
 ##
@@ -218,7 +218,7 @@ def adjust_horizontal_panel(note_widget):
 	leftWidget = note_widget.edit_area.gui.mainWidget1
 	leftLayout = leftWidget.layout()
 	leftLayout.insertWidget(0, note_widget.title_label)
-	leftLayout.insertWidget(1, note_widget.GRID.CONTROLLER.VIEW)
+	leftLayout.insertWidget(1, note_widget.noteGrid.VIEW)
 	leftLayout.addWidget(note_widget.show_closed_notes_checkBox)
 	leftLayout.addWidget(note_widget.openCloseButtons)
 
@@ -251,10 +251,10 @@ if __name__=='__main__':
 		note_widget.show()
 
 		note_widget.load('Shot', SHOT)
-		note_widget.GRID.load_notes(NOTES)
+		note_widget.noteGrid.load_notes(NOTES)
 
 		if horizontal:
-			note_widget.GRID.load(SHOT['notes'])
+			note_widget.noteGrid.load(SHOT['notes'])
 		#w = make_horizontal_layout2(note_widget)
 		note_widget.move(pos, 100)
 		note_widget.show()

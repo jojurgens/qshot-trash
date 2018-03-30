@@ -556,7 +556,7 @@ class NoteGuiApp(NoteApplication):
 			self.window.loadNotePanel2(self.context)
 		if grid:
 			self._log.important('Load Grid (%i notes)' % len(notes))
-			self.window.GRID.loadNotesGrid2(notes,
+			self.window.noteGrid.loadNotesGrid2(notes,
 			                                self.context.current_note)
 		if form:
 			self._log.important('Load Form: %s' % self.context._note_text())
@@ -604,7 +604,7 @@ class NoteGuiApp(NoteApplication):
 ##			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 ##			#       from firing set_current_note so that we end up with multiple calls
 ##			self.window.loadingGrid_blockSignals = True
-##			self.window.GRID.CONTROLLER.clear()
+##			self.window.noteGrid.clear()
 ##			self.window.box.clearNoteEdit(force_refresh_gui=True)
 ##			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 ##			del(self.window.loadingGrid_blockSignals)

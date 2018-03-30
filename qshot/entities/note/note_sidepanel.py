@@ -106,7 +106,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		notes = context.notes
 ##		if notes:
 ##			if context.current_note:
-##				self.GRID.load_notes(notes)
+##				self.noteGrid.load_notes(notes)
 ##			else:
 ##			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(context['id']))
@@ -151,7 +151,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			"Create Note on %s \n'%s'" % (self.context.entity['entity_type'],
 				                          self.context.entity['code']))
 
-		view = self.GRID.view()
+		view = self.noteGrid.view()
 		view.blockSignals(True)
 		view.clearSelection()
 		view.blockSignals(False)
@@ -216,10 +216,10 @@ class NoteWidget(note_widgets._NoteWidget):
 ####			import qshot.sql.model as m
 ####			current_note = Note.find_one(Note.id==current_note_id,
 ####						                 joinedload=['replies'])
-####			#self.GRID.load([current_note.extract()])
-####			self.GRID.load_notes(notes, selectRows=current_note_id)
+####			#self.noteGrid.load([current_note.extract()])
+####			self.noteGrid.load_notes(notes, selectRows=current_note_id)
 ####			# removed 2.3.9 2015-09-01:
-####			## self.GRID.select_rows_by_id([current_note_id])
+####			## self.noteGrid.select_rows_by_id([current_note_id])
 ####			return
 ##
 ##		# just fetch all notes again
@@ -227,7 +227,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		if current_note_id == -1:
 ##			print 'no_value break 989797' # breakpoint 2015-09-01
 ##		if current_note_id in (-1, qshot.NO_VALUE):
-##			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
+##			current_selection = self.noteGrid.view2().getSelected() # breakpoint 2015-09-01
 ##			if current_selection:
 ##				current_note_id = current_selection[0].sourcedata['id']
 ##			else:
@@ -259,7 +259,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		# FixMe: Move this dowenstairs
 		self._log.debug('$No notes - clear grid and form')
 		self.loadingGrid_blockSignals = True
-		self.GRID.CONTROLLER.clear()
+		self.noteGrid.clear()
 		self.box.clearNoteEdit(force_refresh_gui=True, caller='clearWholeShit')
 		self.headerWidget.setText('','')
 		self.box._hideAttachmentPreviews()
@@ -274,7 +274,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.headerWidget.setStyleSheet('background: rgb(43, 65, 26)')
 			self.setStyleSheet('background: rgb(85, 76, 61)')
 
-		self.GRID = self._build_grid()
+		self.noteGrid = self._build_grid()
 
 		if self.config_page['page_type'] != 'Note':
 			splitterTopFrame = note_widgets._NoteWidget(self)
@@ -282,7 +282,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			splitterTopLayout = qvBoxLayout(None, 'splitterTopLayout')
 			splitterTopFrame.setLayout(splitterTopLayout)
 			splitterTopLayout.addWidget(self.headerWidget)
-			splitterTopLayout.addWidget(self.GRID.CONTROLLER.gridView)
+			splitterTopLayout.addWidget(self.noteGrid.gridView)
 			splitterTopFrame.setContentsMargins(0,0,0,0)
 			splitterTopLayout.setContentsMargins(0,0,0,0)
 			if DEBUG_COLORS:
@@ -316,11 +316,11 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
 			self.mainLayout.addWidget(self.edit_area)
-			self.GRID.CONTROLLER.gridView.hide()
+			self.noteGrid.gridView.hide()
 			#self.box.gui._mainWidget.hide()
 		else:
 			self.splitter = note_widgets._Splitter(self)
-			self.splitter.GRID = self.GRID.CONTROLLER.gridView
+			self.splitter.noteGrid = self.noteGrid.gridView
 			self.splitter.setOrientation(QtCore.Qt.Vertical)
 			self.mainLayout.addWidget(self.splitter)
 
@@ -328,9 +328,14 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.addWidget(self.widgets['edit_area'])
 			self.splitter.setStretchFactor(1,100)
 
-		self.GRID._setupMenus(self.box, callback=self.edit_area.updateNote)
-		#self.GRID.stepStatusTypeChanged.connect(
+		self.noteGrid._setupMenus(self.box, callback=self.edit_area.updateNote)
+		#self.noteGrid.stepStatusTypeChanged.connect(
 		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
+
+	@property
+	def grid(self):
+		warnings.warn('NoteWidget.grid is deprecated')
+		return self.noteGrid
 
 	def showClosed(self):
 		self._log.debug('')
@@ -360,20 +365,20 @@ class NoteWidget(note_widgets._NoteWidget):
 			args['app_id_REFACTOR_2015'] = qshot.__id__
 		else:
 			args['app_id'] = qshot.__id__"""
-		self.GRID = NoteGrid(**args)
-##		self.GRID.HACK_SHOW_CLOSED_NOTES = False
-##		self.GRID.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
+		self.noteGrid = NoteGrid(**args)
+##		self.noteGrid.HACK_SHOW_CLOSED_NOTES = False
+##		self.noteGrid.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
-		#self.GRID._buildGrid()
-		self.GRID.view().header().hide()
-		self.GRID.view().setUniformRowHeights(False)
-		#self.GRID.view().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
-		self.GRID.CONTROLLER.gridView.setSelectionMode(
+		#self.noteGrid._buildGrid()
+		self.noteGrid.view().header().hide()
+		self.noteGrid.view().setUniformRowHeights(False)
+		#self.noteGrid.view().setStyle-Sheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+		self.noteGrid.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 
-		self.GRID.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
-		self.widgets['grid'] = self.GRID
-		return self.GRID
+		self.noteGrid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
+		self.widgets['grid'] = self.noteGrid
+		return self.noteGrid
 
 
 	def _build_editbox(self): # gui
@@ -451,7 +456,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def toggleShowClosedNotes(self, on_off):
 		self._log.nag('')
-##		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
+##		self.noteGrid.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 ##	def _on_reply_saved(self, note_id, reply_id, caller=''):
@@ -460,7 +465,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def set_focus_to_grid(self):
 		self._log.nag('')
-		self.GRID.CONTROLLER.VIEW.setFocus()
+		self.noteGrid.VIEW.setFocus()
 
 	def _debug_info(self, detailed=True):
 		errlog = {
@@ -508,7 +513,7 @@ class NoteGrid(grid.PageGrid):
 		self._log.info('Load %i notes in grid (current note: %i' % (len(notes), current_note['id']))
 		assert notes
 ##		if not context:
-##			#self.CONTROLLER.clear()
+##			#self.noteGrid.clear()
 ##			#return
 ##			raise qshot.ArgumentError('context is None')
 ##
