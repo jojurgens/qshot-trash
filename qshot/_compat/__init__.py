@@ -279,9 +279,6 @@ def setGroupingNEW(self, grouping2017, caller):
 		self.gridView.setGroupingOff2(secretArgument=2383823)
 		self.updateView(self.sourceData(), emit_layout_changed=False)
 
-	elif not grouping2017 and self.MODEL.GROUPING_2015: # huh
-		raise Exception('shitbag')
-
 	elif grouping2017:
 		grouping2017 = self.savedSettings._setGrouping2017(grouping2017, caller)
 		if grouping2017:

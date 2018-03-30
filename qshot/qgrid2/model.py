@@ -560,8 +560,6 @@ class TreeModel(_TreeModelCore):
 	             savedSettings = None,
 		         groupConfig='',
 		         sortConfig='',
-	             GROUPING_2015 = None,
-		         modelGroupByFORFUCKSSAKE = '',
 		         parent=None,
 		         darkScheme = False,
 	             caller = '',
@@ -580,14 +578,12 @@ class TreeModel(_TreeModelCore):
 		self.DICT = self.__dict__
 		self._initial_sort_done = False
 		self._running_modelTest = False
-		self.GROUPING_2015 = GROUPING_2015
-		self.ORIG_ROWS_NO_GROUP = None
 		self.savedSettings = savedSettings
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 		qtdb.monitor_qobject_lifetime(self)
 
-		self.modelGroupBy2 = modelGroupByFORFUCKSSAKE
+		self.modelGroupBy2 = None
 		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
 		caller += 'Mod.__init__ > '

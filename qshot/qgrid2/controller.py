@@ -327,7 +327,6 @@ class Controller(QtCore.QObject):
 		                      sortConfig = self.getSort(),
 		                      darkScheme = True, # fix!
 		                      caller = caller,
-		                      GROUPING_2015 = self.grouping(),
 		                      objectName2018 = self.objectName2018+'/Model-8e9')
 
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
@@ -737,8 +736,6 @@ class Controller(QtCore.QObject):
 	def refreshGrouping(self): # 2016-11
 		grouping = self.savedSettings.grouping()
 		if not grouping:
-			if self.MODEL.GROUPING_2015:# grouping 2017
-				raise Exception('GROUPING_2015')
 			return
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
