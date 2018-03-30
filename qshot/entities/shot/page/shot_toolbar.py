@@ -26,7 +26,6 @@ class ToolBar(tb3.ToolBar,
 
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
-	play_both_solan_hack = QtCore.pyqtSignal()
 	export        = QtCore.pyqtSignal()
 	show_panel    = QtCore.pyqtSignal(str)
 	set_playback_option = QtCore.pyqtSignal(str, str)

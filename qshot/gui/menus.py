@@ -51,7 +51,6 @@ class ViewContextMenu(QtGui.QMenu):
 		##qshot.core.connect_to_app2(self, APPX, self.__class__.__name__, persistent=False)
 		self.APP_HACK = APPX
 
-
 		guiWidget = parent.CONTROLLER.parent()
 		self.parentPage = guiWidget.page
 		assert hasattr(self.parentPage, 'pageGrid')

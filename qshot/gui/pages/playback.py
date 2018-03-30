@@ -42,9 +42,6 @@ class PlaybackMixin(object):
 			self._debug('call play (selected)')
 			self.cmd_play(True)
 
-		def play_both_solan_hack(*x):
-			self.cmd_play_both_solan_hack(True)
-
 		for bar in ('toolBar', 'sidebar_left', 'sidebar_right', 'bottombar'):
 			bar = getattr(self, bar, None)
 			if bar is None:
@@ -55,9 +52,6 @@ class PlaybackMixin(object):
 
 			if hasattr(bar, 'play_selected'):
 				bar.play_selected.connect(lambda: self.cmd_play(slectedOnly=True))
-
-			if hasattr(bar, 'play_both_solan_hack'):
-				bar.play_both_solan_hack.connect(lambda: self.play_both_solan_hack())
 
 			if hasattr(bar, 'export'):
 				bar.export.connect(lambda: self.cmd_export(True))
@@ -96,26 +90,6 @@ class PlaybackMixin(object):
 		if value=='True': value = True
 		if value=='False': value = False
 		self.config_global['playback'][key] = value
-
-
-	def cmd_play_both_solan_hack(self, *x):
-		slected =self.CONTROLLER.viewManager.getSelected()
-		#slec = slected[0]
-		for slec in slected:
-			code = slec.sourcedata['code']
-			animatic2 = drives.feature+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' \
-				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
-			animatic3 = drives.feature+'solan2_animatic3/editorial/sequences/%s/shots/anim/%s_anim_v001.mov' \
-				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
-			import qconfig.environment as qenv
-			rv = qenv.get_rv()
-			cmd = '"%s" "%s" "%s"  -fps 24  -noaudio  -view defaultLayout' % (rv, animatic2, animatic3)
-			# "c:/qvisten_pipeline/programfiles/rv/bin/rv.exe"   "N:/solan2/editorial/sequences/q059.0/shots/animatic2/q059.0_s001.0_animatic2.mov"
-			# "N:/solan2_animatic3/editorial/sequences/q059.0/shots/anim/q059.0_s001.0_anim_v001.mov"  -fps 24  -noaudio  -view defaultLayout
-
-			import subprocess
-			prc = subprocess.Popen(cmd, shell=0)
-			print prc.communicate()
 
 
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
@@ -565,15 +539,6 @@ class PlaybackButtons(object):
 		                                lambda *x: self.signal_command.emit('play_quicktime_sjksjk', {}),
 		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
-
-
-##	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
-##		self.play_selected_button = tb3.make_iconbutton(
-##		                                owner, layout, label,
-##		                                qicons2.film.play_versions_darktheme_16,
-##		                                lambda *x: self.play_both_solan_hack.emit(),
-##		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
-##		return self.play_selected_button
 
 
 class StepCombo(QtGui.QComboBox):
