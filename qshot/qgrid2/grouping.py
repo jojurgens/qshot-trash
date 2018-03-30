@@ -1,3 +1,4 @@
+from warnings import warn
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -6,47 +7,94 @@ import menus as qgrid_menus
 
 
 class Grouping2018(object):
+	#sig_changeGrouping = QtCore.Signal(object)
 	def __init__(self, grid):
 		self.grid = grid
+		self.savedSettings = grid.savedSettings
 
-	def setGrouping2018(self, grouping2017, caller=''):
-		if grouping2017 is False:
-			self.grouping2017 = None
+	def setGrouping2018(self, groupConf18, caller=''):
+		if groupConf18 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
+			# some bug with preference saving
+			qshot.RAISE_HELL('Saved grouping has wrongness in it')
 			return
-		if isinstance(grouping2017, basestring):
-			grouping2017 = _makeGroupingConfig(self, grouping2017)
-			if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping', 'setTaskGrouping'):
-				warnings.warn('_setGrouping2017 - Unknown calller %s' % caller)
-		elif isinstance(grouping2017, dict):
-			raise TypeError('grouping2017')
 
-		groupCol = grouping2017[0]['column']
-		if not grouping2017:
-			self.grouping2017 = None
-		elif groupCol not in self.grid.COLUMNS:
-			if groupCol.startswith('task:') and '/' in groupCol:
-				if groupCol.split('/')[0] not in self.grid.COLUMNS:
-					warnings.warn("Trying to group by none existing key: '%s'" % grouping2017[0]['column'])
-					grouping2017 = None
-					self.grouping2017 = grouping2017
+		if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping', 'setTaskGrouping'):
+			warn('_setgroupConf18 - Unknown calller %s' % caller)
+
+##		if groupConf18 is False:
+##			qshot.RAISE_HELL('Pass None to clear grouping')
+##			self.groupConf18 = 'turnOffMotherFucker'
+
+		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
+			self.clearGrouping()
+			return
+
+		groupConf18 = self._validateAndClean(groupConf18)
+
+		# Check that column exists and deal with task columns and so on
+		##if colName not in self.grid.COLUMNS:
+		##	if colName.startswith('task:') and '/' in colName:
+		##		if colName.split('/')[0] not in self.grid.COLUMNS:
+		##			warn("Trying to group by none existing key: '%s'" % groupConf18[0]['column'])
+		##			groupConf18 = None
+		##			self.groupConf18 = groupConf18
+		##		else:
+		##			self.groupConf18 = groupConf18
+		##	else:
+		##		# Stupid bugfix which should be fixed upstairs:
+		##		# Group column does not exist. This usually happens when a column has
+		##		# been removed from the columnCOnfig, but it is specified as group column
+		##		# in saved settings. Just cancel grouping and move on.
+		##		warn("Trying to group by none existing key: '%s'" % groupConf18[0]['column'])
+		##		groupConf18 = None
+		##		self.groupConf18 = groupConf18
+		##else:
+		##	self.groupConf18 = groupConf18
+		##return self.groupConf18
+		self.groupConf18 = groupConf18
+		self._doSetGrouping(groupConf18)
+
+	def _validateAndClean(self, groupConf18):
+		if isinstance(groupConf18, dict):
+			groupConf18 = [groupConf18]
+		if isinstance(groupConf18, basestring):
+			groupConf18 = 	[{'column': groupConf18, 'groupSort': [], 'rowSort': []}]
+		elif isinstance(groupConf18, (list, tuple)):
+			confClean = []
+			for c in groupConf18:
+				if isinstance(c, basestring):
+					confClean.append([{'column': c, 'groupSort': [],
+				                       'rowSort': [], 'collapse': False}])
+				elif isinstance(c, dict):
+					assert 'column' in c, KeyError(c)
+					c.setdefault('groupSort', [])
+					c.setdefault('rowSort', [])
+					c.setdefault('collapse', False)
+					assert len(c) == 4
+					confClean.append(c)
 				else:
-					self.grouping2017 = grouping2017
-			else:
-				# Stupid bugfix which should be fixed upstairs:
-				# Group column does not exist. This usually happens when a column has
-				# been removed from the columnCOnfig, but it is specified as group column
-				# in saved settings. Just cancel grouping and move on.
-				warnings.warn("Trying to group by none existing key: '%s'" % grouping2017[0]['column'])
-				grouping2017 = None
-				self.grouping2017 = grouping2017
+					raise TypeError('groupConf18 must be list of dicts')
+				groupConf18 = confClean
 		else:
-			self.grouping2017 = grouping2017
-		return self.grouping2017
+			raise TypeError('groupConf18 must be list of dicts')
+		return groupConf18
 
+	def _doSetGrouping(self, groupConf18):
+		# This belongs on Controller, but keeping it here for a while
+		self.savedSettings.grouping2017 = groupConf18
+		if groupConf18 is None:
+			self.grid.MODEL.setGrouping(None)
+			self.grid.gridView.setGroupingOff2(secretArgument=2383823)
+			self.grid.updateView(self.grid.sourceData(), emit_layout_changed=False)
+		else:
+			self.grid.MODEL.setGrouping(groupConf18, caller='')
+			self.grid.gridView.setGrouping(groupConf18, secretArgument=2383823)
+			if self.savedSettings.autoCollapseGroups:
+				self.grid.gridView.collapseAll()
 
 	def clearGrouping(self):
-		self.grouping2017 = None
-
+		self.groupConf18 = None
+		self._doSetGrouping(None)
 
 	def setAutoCollapseGroups(self, state=None):
 		"""Sets auto collapse, or toggles existing value if `state` is None"""
@@ -60,13 +108,9 @@ class Grouping2018(object):
 SAVE = False
 
 def CONTROLLER_setGrouping2018(self, grouping2017, caller):
+
 	if hasattr(self.MODEL, 'GROUPING_2015'):
 		qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
-
-	if grouping2017 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
-		# some bug with preference saving
-		qshot.RAISE_HELL('Saved grouping has wrongness in it')
-		return
 
 	if not self.gridView:
 		# This may be called by viewManager while gui is being built, at which point
@@ -75,16 +119,8 @@ def CONTROLLER_setGrouping2018(self, grouping2017, caller):
 	if self.viewManager.currentViewType in ('cardView', 'boxView'):
 		return
 
-	if grouping2017 == 'turnOffMotherFucker':
-		if SAVE:
-			self.savedSettings._setGrouping2017(False)
-		self.MODEL.setGrouping(None)
-		self.gridView.setGroupingOff2(secretArgument=2383823)
-		self.updateView(self.sourceData(), emit_layout_changed=False)
-
 	elif grouping2017:
 		grouping2017 = self.grouping2018.setGrouping2018(grouping2017, caller)
-		self.savedSettings.grouping2017 = grouping2017
 		if grouping2017:
 			self.MODEL.setGrouping(grouping2017, caller='')
 			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
@@ -232,7 +268,7 @@ class GroupingControl(QtGui.QWidget):
 		self.grid._setMultiGrouping(level, colname)
 
 	def clearGrouping(self):
-		grid.setGroupingNEW('turnOffMotherFucker')
+		self.grid.setGroupingNEW('turnOffMotherFucker')
 ##		for i,w in enumerate(toolbar.groupingButtons):
 ##			w.setText('Group %i' % (i+1))
 

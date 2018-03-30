@@ -27,3 +27,6 @@ DEBUG_SETTINGS = {
     'raise_caught_exceptions': qshot.DEV,
     'raise_swallowed_exceptions': qshot.DEV
 }
+
+
+GROUP_REFACTOR_2018 = True

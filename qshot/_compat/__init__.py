@@ -149,6 +149,8 @@ class SavedSettings(object):
 		return self.get('grouping2017', [])
 
 	def _setGrouping2017(self, grouping2017, caller=''):
+		if CONFIG.GROUP_REFACTOR_2018:
+			qshot.RAISE_HELL('this shouldnt be called when GROUP_REFACTOR_2018 is True')
 		if grouping2017 is False:
 			self.grouping2017 = None
 			return
@@ -184,6 +186,8 @@ class SavedSettings(object):
 
 
 	def clearGrouping(self):
+		if CONFIG.GROUP_REFACTOR_2018:
+			qshot.RAISE_HELL('this shouldnt be called when GROUP_REFACTOR_2018 is True')
 		self.grouping2017 = None
 
 
@@ -227,10 +231,14 @@ class SavedSettings(object):
 			'columnsVisible': [c['name'] for c in self.DADDY.COLUMNS.getVisible()],
 			'columnOrder':    [c['name'] for c in self.DADDY.gridView.getColumnOrder()],
 			'sort2016':       self.DADDY.MODEL.modelSortConfig,
-			'grouping2017':   self.grouping(),
+			#'grouping2017':   self.grouping(),
 			'appliedDefaultGrouping': 1,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
+		if CONFIG.GROUP_REFACTOR_2018:
+			saveSettings['grouping2017'] = 1
+		else:
+			saveSettings
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
 			slected = map(int, [x.sourcedata['id'] \

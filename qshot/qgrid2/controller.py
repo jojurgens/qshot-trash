@@ -24,7 +24,7 @@ import grouping as _qgrid_grouping
 
 _HEADER_STATE = False
 DATA_THREAD = False
-GROUP_REFACTOR_2018 = True
+
 
 if DATA_THREAD:
 	_base_class = QtCore.QThread
@@ -231,7 +231,7 @@ class Controller(QtCore.QObject):
 			}
 		}
 		self.savedSettings = compat.SavedSettings(self)
-		if GROUP_REFACTOR_2018:
+		if _qsconfig.GROUP_REFACTOR_2018:
 			self.grouping2018 = _qgrid_grouping.Grouping2018(self)
 
 		self._initialLoadDone = False
@@ -775,8 +775,26 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW(currentGrouping)
 
 	def setGroupingNEW(self, grouping2017=None, caller=''):# grouping 2017
-		if GROUP_REFACTOR_2018:
-			return _qgrid_grouping.CONTROLLER_setGrouping2018(self, grouping2017, caller)
+		if _qsconfig.GROUP_REFACTOR_2018:
+			if hasattr(self.MODEL, 'GROUPING_2015'):
+				qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
+
+			if not self.gridView:
+				# This may be called by viewManager while gui is being built, at which point
+				# view doesnt exist yet
+				return
+
+			if self.viewManager.currentViewType in ('cardView', 'boxView'):
+				return
+
+			savedGrouping = self.grouping()
+			if savedGrouping == grouping2017:
+				return
+			if not grouping2017:
+				# Get saved grouping or whatever. Bit of a mess, but leave it as is for now
+				grouping2017 = savedGrouping
+
+			return self.grouping2018.setGrouping2018(grouping2017, caller)
 		else:
 			if not grouping2017:
 				grouping2017 = self.grouping()
