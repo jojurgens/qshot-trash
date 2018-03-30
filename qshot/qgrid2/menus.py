@@ -125,10 +125,6 @@ class ViewMenu(_BaseMenu):
 		if hasattr(columnConfig,'_customHeaderActions'):
 			columnConfig._customHeaderActions(self)
 
-		if hasattr(self.VIEW, 'groupBy'):
-			is_grouped = self.VIEW.groupBy not in ('', None)
-		else:
-			is_grouped = False
 		# add grid view subMenu
 		action = qth.makeAction(self, 'Grid View',
 		                        lambda *x: self.emit_signal('setViewLayout_grid'),

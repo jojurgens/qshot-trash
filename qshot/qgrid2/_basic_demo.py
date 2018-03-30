@@ -13,19 +13,50 @@ if __name__=='__main__':
 	import qshot.core
 	qshot.configg.gui.SCHEME = 'light'
 	from qshot.qgrid2.controller import Controller
-	DATA = [{'type': 'Char', 'code': 'Larry',     'status': 'Final'},
-	        {'type': 'Char', 'code': 'Bunny',     'status': 'In Progress'},
-	        {'type': 'Char', 'code': 'Benny',     'status': 'Final'},
-	        {'type': 'Char', 'code': 'Bobby',     'status': 'In Progress'},
-	        {'type': 'Char', 'code': 'Billy',     'status': 'Final'},
-	        {'type': 'Prop', 'code': 'House',     'status': 'Final'},
-	        {'type': 'Prop', 'code': 'AnalPlug',  'status': 'Not Started'},
-	        {'type': 'Prop', 'code': 'Thing',     'status': 'Not Started'},
-	        {'type': 'Prop', 'code': 'Stuff',     'status': 'In Progress'},
-	        {'type': 'Set',  'code': 'House',     'status': 'In Progress'},
-	        {'type': 'Set',  'code': 'GasStation','status': 'In Progress'},
-	        {'type': 'Set',  'code': 'Car',       'status': 'In Progress'},
-	        {'type': 'Set',  'code': 'Boat',      'status': 'Final'}]
+	DATA = [{'project': 'MyMovie', 'type': 'Char', 'code': 'Larry',     'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'BooBoo',    'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Billy',     'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Bunny',     'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Zach',      'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Albert',    'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Frank',     'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Alban',     'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Fritz',     'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Alfred',    'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Zephaniah', 'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Char', 'code': 'Marvin',    'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Prop', 'code': 'Hammer',    'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Prop', 'code': 'Gun',       'status': 'Final'},
+	        {'project': 'MyMovie', 'type': 'Prop', 'code': 'Bottle',    'status': 'Not Started'},
+	        {'project': 'MyMovie', 'type': 'Prop', 'code': 'Thing',     'status': 'Not Started'},
+	        {'project': 'MyMovie', 'type': 'Prop', 'code': 'Stuff',     'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Set',  'code': 'House',     'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Set',  'code': 'Garage',    'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Set',  'code': 'Car',       'status': 'In Progress'},
+	        {'project': 'MyMovie', 'type': 'Set',  'code': 'Boat',      'status': 'Final'},
+
+
+
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Dog',       'status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Annie',     'status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Bobby',     'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Benny',     'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Cat',        'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Ollie',     'status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Monkey',    'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Zephaniah', 'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Char', 'code': 'Marvin',    'status': 'Final'},
+
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Ball',    'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Apple',       'status': 'Final'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Trumpet',  'status': 'Not Started'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Bucket',     'status': 'Not Started'},
+	        {'project': 'Movie2', 'type': 'Prop', 'code': 'Stuff',     'status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Set',  'code': 'House',     'status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Set',  'code': 'GasStation','status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Set',  'code': 'Car',       'status': 'In Progress'},
+	        {'project': 'Movie2', 'type': 'Set',  'code': 'Boat',      'status': 'Final'},
+	        ]
 
 	for i, row in enumerate(DATA):
 		row['SORT_FIELD'] = '%03d' % i

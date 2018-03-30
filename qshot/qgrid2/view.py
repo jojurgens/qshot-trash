@@ -51,27 +51,27 @@ class _GroupingMixin(object):
 	__logname = 'qgrid.view._GroupingMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	def setGrouping(self, columnName=None, secretArgument=None):#, refreshModel=True):
-		'''Set grouping to given column. Remove all grouping if columnName is None'''
+	def setGrouping(self, columns=None, secretArgument=None):#, refreshModel=True):
+		"""
+		Make a few changes to view when grouping
+		"""
 		self.__debug('')
 		if not secretArgument:
 			secretArgument
-		columnName = str(columnName)
 		if self.columns()._columns_[0]['name']==' ':
 			self.showColumn(' ')
-		self.groupBy = columnName
+			extraWidth = 10 if len(columns)==1 else 1
+			self.setColumnWidth(0, (20 * len(columns))+extraWidth)
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)
-		self.setIndentation(12)
+		self.setIndentation(20)
 
 		self.expandAll()
 		self.spanAll(True)
 
-
 	def setTaskGrouping(self, step, what):
 		step, what = str(step), str(what)
 		self.setGrouping('task:%s/%s'%(step, what))
-
 
 	def _setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self.setGroupingOff2(groupingHACK, setModelShit, secretArgument) # breakpoint 2014-10-02
@@ -88,6 +88,8 @@ class _GroupingMixin(object):
 
 		if self.columns()._columns_[0]['name']==' ':
 			self.hideColumn(' ')
+		else:
+			qshot.RAISE_HELL('cant find first spacer column')
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
@@ -98,7 +100,6 @@ class _GroupingMixin(object):
 			row_count = self.model().rowCount(QtCore.QModelIndex())
 			for row in range(row_count):
 				self.setFirstColumnSpanned(row, QtCore.QModelIndex(), state)
-
 
 	def expandGroups(self, matchText=''):
 		self.__debug('')
@@ -1538,7 +1539,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
-
 
 	def onDoubleClicked(self, index):
 		# show contextMenu if required

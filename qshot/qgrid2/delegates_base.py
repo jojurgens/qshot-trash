@@ -901,7 +901,9 @@ class BaseDelegate(GridDelegate):
 			#lines = []
 			#lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
 			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
-
+			drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
+			if drawBlueLineLeft:
+				painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 			pen = QtGui.QPen(self.cachedColors('groupRowBorder'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
