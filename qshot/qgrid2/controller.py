@@ -20,9 +20,11 @@ import model as _qgrid_model
 import data as _qgrid_data
 import columns as _qgrid_columns
 import menus as _qgrid_menus
+import grouping as _qgrid_grouping
 
 _HEADER_STATE = False
 DATA_THREAD = False
+GROUP_REFACTOR_2018 = True
 
 if DATA_THREAD:
 	_base_class = QtCore.QThread
@@ -229,6 +231,9 @@ class Controller(QtCore.QObject):
 			}
 		}
 		self.savedSettings = compat.SavedSettings(self)
+		if GROUP_REFACTOR_2018:
+			self.grouping2018 = _qgrid_grouping.Grouping2018(self)
+
 		self._initialLoadDone = False
 
 		self.args = {
@@ -769,76 +774,13 @@ class Controller(QtCore.QObject):
 		currentGrouping.append({'column': thing})
 		self.setGroupingNEW(currentGrouping)
 
-
 	def setGroupingNEW(self, grouping2017=None, caller=''):# grouping 2017
-		if not grouping2017:
-			grouping2017 = self.grouping()
-		return compat.setGroupingNEW(self, grouping2017, caller)
-
-
-	def __setGrouping____deprecated(self, grouping=None, caller=''):
-		self.__debug(str(grouping))
-		caller += 'Ctr.setGroupingNEW > '
-
-		if not hasattr(self, 'gridView'):
-			# 2014-08-16 grouping: This may be called by viewManager during build,
-			# at which point view doesnt exist yet
-			return
-		if hasattr(self, 'viewManager'):
-			if self.viewManager.currentViewType in ('cardView', 'boxView'):
-				raise Exception('booga booger')
-
-		if grouping == 'turnOffMotherFucker':
-			self.gridConfig['grouping2'] = None
-			self.savedSettings['grouping2'] = None
-			self._grouping = None
-			self.model().setGrouping(None)
-			self.gridView.setGroupingOff2(secretArgument=2383823)
-			self.updateView(self.sourceData(), emit_layout_changed=False)
-			return
-
-		sourcedata = self.sourceData()
-		if sourcedata:
-			# todo:
-			{u'column': 'type',
-			 'sortGroups': 'anotherType',
-			 'sortGroupsDirection': 'asc',
-			 'sortRows': 'thirdType',
-			 'sortRowsDirection': 'desc'}
-
-			# Apply multi grouping preset hack for testing
-##			etype = sourcedata[0]['entity_type']
-##			if etype=='Asset': # HACK multi grouping of shit
-##				grouping = [{u'column': 'type'},
-##					                  {u'column': 'subtype'}]
-##			elif etype == 'Project':
-##				grouping = [{u'column': 'project_type'},
-##				                      {u'column': 'technique'},
-##				                      {u'column': 'status'}]
-##			elif etype=='Shot':
-##				grouping = [{'column': u'seqname'},
-##				                      {'column': u'task:comp/status'},
-##				                      {'column': u'task:comp/artist'}]
-##			elif etype=='Version':
-##				grouping = [{'column': u'shotname'},
-##				                      {'column': u'step'},
-##				                      {'column': u'layer'}]
-##			elif etype == 'Drit':
-##				grouping = [{u'column': 'type'},
-##				                      {u'column': 'artist',   'sort': 'asc'},
-##				                      {u'column': 'status',   'sort': 'asc'}]
-##			elif etype == 'Take':
-##				grouping = [{u'column': 'Shot>seqname'},
-##				                      {u'column': 'animator'},
-##				                      {u'column': 'layer'}]
-##			elif isinstance(grouping, basestring):
-			grouping = self._groupingConfig(grouping)
-
-
-		self.model().setGrouping(grouping, caller='')
-		self.gridView.setGrouping(grouping, secretArgument=2383823)
-		self.gridConfig['grouping2'] = grouping
-		self._grouping = grouping
+		if GROUP_REFACTOR_2018:
+			return _qgrid_grouping.CONTROLLER_setGrouping2018(self, grouping2017, caller)
+		else:
+			if not grouping2017:
+				grouping2017 = self.grouping()
+			return compat.setGroupingNEW(self, grouping2017, caller)
 
 
 	def __settings(self):pass
