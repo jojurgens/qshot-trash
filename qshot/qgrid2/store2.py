@@ -439,18 +439,25 @@ class GroupingStore(object):
 
 		groupRowObject = qgrid_data.GroupingRow(groupCellData)
 		item = qgrid_model.TreeItem.__init__ # ide navigation
-		item = qgrid_model.GroupItem(groupRowObject,
-				                     isGroupingRow=True,
-				                     groupLevel = grp['groupLevel'],
-				                     caller = 'GroupingStore._doCreateGroupItem')
-		#item.groupDefinition = gr
-		item.groupSortValue = groupSortValue
-		item.groupKey = grp['key']
-		item.rowObject = groupRowObject
-		self.rows[grp['key']] = item
+		args = dict(rowObject = groupRowObject,
+		            groupLevel = grp['groupLevel'],
+		            groupSortValue = groupSortValue,
+		            groupKey = grp['key'],
+		            groupDefinition = grp,
+		            caller = 'GroupingStore._doCreateGroupItem')
+		groupItem = qgrid_model.GroupItem(**args)
+
+		assert groupItem.groupDefinition == grp
+		assert groupItem.groupSortValue == groupSortValue
+		assert groupItem.groupKey == grp['key']
+		assert groupItem.rowObject == groupRowObject
+
+		#groupItem.groupKey = grp['key']
+		#groupItem.rowObject = groupRowObject
+		self.rows[grp['key']] = groupItem
 		# Make subsequent rows children of the group row
-		parent = item
-		return parent
+		##parent = groupItem
+		return groupItem
 
 
 class GroupDefinition(sdict):

@@ -272,9 +272,13 @@ class RootItem(TreeItem):
 		self.ID = 'root'
 
 class GroupItem(TreeItem):
-	def __init__(self, *args, **kwargs):
-		self.groupLevel = kwargs.pop('groupLevel')
-		super(GroupItem, self).__init__(*args, **kwargs)
+	def __init__(self, rowObject, groupLevel, groupSortValue, groupDefinition, groupKey, caller=''):
+		self.groupLevel = groupLevel
+		self.groupDefinition = groupDefinition
+		self.groupSortValue = groupSortValue
+		self.groupKey = groupKey
+		super(GroupItem, self).__init__(rowObject, parent=None, root=False,
+		                                displayData=None, isGroupingRow=True, caller=caller)
 		self.ROOT = False
 
 
