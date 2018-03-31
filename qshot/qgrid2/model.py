@@ -293,7 +293,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
-
 	def data(self, index, role, secretArgument=''):
 		# Most data() functionality is unused. This is never called with DisplayRole
 		# or EditRole - only tooltip role. We're changing this to use
@@ -341,10 +340,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			except:
 				# fastgrid whatev
 				return item.rowObject['code']['value']
-		if qshot.QGRID_ROWS:
-			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
-		else:
-			itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataDeprecated(index, item)
+		colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
 
 		if role == Qt.DisplayRole:
 			return cellDataX['display']

@@ -198,11 +198,7 @@ class _DragDropMixin(QtCore.QObject):
 
 			itemAt = indexAt.internalPointer()
 			if itemAt and not itemAt.isGroupingRow:
-				if qshot.QGRID_ROWS:
-					colConfigX, cellDataX = itemAt.rowInfo(['col','cell'], index2017=indexAt)
-				else:
-					itemX, colConfigX, rowDataX, cellDataX = \
-					    itemAt.rowObject.getRowDataDeprecated(indexAt, itemAt)
+				colConfigX, cellDataX = itemAt.rowInfo(['col','cell'], index2017=indexAt)
 
 				if colConfigX.datatype=='bool': # 2.6.5 gridCheckBox
 					# FixMe: Having to emit dataChanged constantly while hovering
@@ -903,11 +899,7 @@ class _ViewBase(_DragDropMixin):
 			    delegates.checkBoxRect(self, self.visualRect(indexAt))
 			if hovering:
 				item = indexAt.internalPointer()
-				if qshot.QGRID_ROWS:
-					colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt)
-				else:
-					itemX, colConfigX, rowDataX, cellDataX = \
-							        item.rowObject.getRowDataDeprecated(indexAt, item)
+				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt)
 
 				if colConfigX.datatype=='bool':
 					self.model().modelDataEdited.emit({'column': colConfigX.code,

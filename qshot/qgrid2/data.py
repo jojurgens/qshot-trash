@@ -50,10 +50,8 @@ class Row(DictMixin):
 	def __repr__(self):
 		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
 
-	def getRowDataDeprecated(self, *args, **kwargs):
-		return getRowData2017(self, *args, **kwargs)
-
 if 1:
+	# Standalone function, also
 	def getRowData2017(self, index, item, colConfigX=None):
 		# index: Required if colConfigX isnt passed, suxch as from delegate.
 		# But is an optional argument at the end
@@ -70,15 +68,9 @@ if 1:
 			qshot.RAISE_HELL('index and not item')
 
 		if isinstance(colConfigX, basestring):
-			if qshot.QGRID_ROWS:
-				colConfigX = self['_qgrid']['columnConfig'].get(colConfigX)
-			else:
-				colConfigX = self.DATA.columns.get(colConfigX)
+			colConfigX = self['_qgrid']['columnConfig'].get(colConfigX)
 		elif not colConfigX:
-			if qshot.QGRID_ROWS:
-				colConfigX = self['_qgrid']['columnConfig'].get(index.column())
-			else:
-				colConfigX = self.DATA.columns[index.column()]
+			colConfigX = self['_qgrid']['columnConfig'].get(index.column())
 
 		if colConfigX.code in self._cachedAttributes:
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
@@ -201,69 +193,21 @@ class DisplayData(QtCore.QObject):
 		self.rows = []
 
 		tm = time.time()
-		if qshot.QGRID_ROWS:
-			self.rows = []#self.sourceData
-			from qshot import sdict
-			from functools import partial
-			for x in self.sourceData:
-				xx = sdict(x.copy())
-				xx._rowSourceData = x
-				xx.DATA = self
-				xx._cachedAttributes = {}
-				xx._qgrid = {'columnConfig':self.columns,
-				             'cache': xx._cachedAttributes}
-				self.rows.append(xx)
-		else:
-			for i, row in enumerate(self.sourceData):
-				self.rows.append(self.setRowData(i, row))
-
-			if _TIMING and self.sourceData:
-				_TIMING['Data.setRowData'][0] += i
-				_TIMING['Data.setRowData'][1] += time.time()-tm
-
-				tm = time.time()
-				for i, row in enumerate(self.sourceData):
-					self.setRowData(i, row, testSpeed_tupleOnly=True)
-				_TIMING['Data.setRowData-tupleOnly'][0] += i
-				_TIMING['Data.setRowData-tupleOnly'][1] += time.time()-tm
-
-				tm = time.time()
-				for i, row in enumerate(self.sourceData):
-					self.setRowData(i, row, testSpeed_dictOnly=True)
-				_TIMING['Data.setRowData-dictOnly'][0] += i
-				_TIMING['Data.setRowData-dictOnly'][1] += time.time()-tm
-
-				tm = time.time()
-				for i, row in enumerate(self.sourceData):
-					self.setRowData(i, row, testSpeed_miniDict=True)
-				_TIMING['Data.setRowData-miniDict'][0] += i
-				_TIMING['Data.setRowData-miniDict'][1] += time.time()-tm
+		self.rows = []#self.sourceData
+		from qshot import sdict
+		from functools import partial
+		for x in self.sourceData:
+			xx = sdict(x.copy())
+			xx._rowSourceData = x
+			xx.DATA = self
+			xx._cachedAttributes = {}
+			xx._qgrid = {'columnConfig':self.columns,
+		                 'cache': xx._cachedAttributes}
+			self.rows.append(xx)
 
 	def clear(self):
 		self.rows = []
 		self.sourceData = []
-
-	if not qshot.QGRID_ROWS:
-		@property
-		def length(self):
-			if isinstance(self.sourceData, list)\
-			   or 'api.note.NoteList' in str(type(self.sourceData)):
-				return len(self.sourceData)
-			else:
-				return len(self.sourceData._raw) # query iter
-
-		def insertRows(self, entries):
-			new_rows = []
-			for entry in entries:
-				new_rows.append(self.insertRow(entry))
-			return new_rows
-
-		def insertRow(self, entry):
-			self.sourceData.append(entry)
-			row = self.setRowData(len(self.sourceData), entry)
-			self.rows.append(row)
-			return row
-
 
 ##	def __highlightRows(self, rows, milliseconds=1500):
 ##		self.__debug('')
@@ -305,64 +249,6 @@ class DisplayData(QtCore.QObject):
 ##				# todo 2015-11-09: should Data class really have signals?
 ##				self.emitLayoutChanged.emit()
 ##			QtCore.QTimer.singleShot(milliseconds, restore_color)
-
-	if not qshot.QGRID_ROWS:
-		def setRowData(self, rowNum, rowdata, testSpeed_tupleOnly=False, testSpeed_dictOnly=False, testSpeed_miniDict=False):
-			# Moved sickening amount of timing code to data_deprecating.setRowData__LOTS_OF_TIMING()
-			if testSpeed_tupleOnly:
-				rowObject = []
-			elif testSpeed_dictOnly or testSpeed_miniDict:
-				rowObject = {}
-			else:
-				rowObject = Row(rowdata, self.columns)
-				rowObject.DATA = self
-				rowObject.ROWNUMBER = rowNum
-
-			for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
-				# get column config (directly from Column class __dict__,
-				# to avoid a *lot* of calls to Columns.__getitems__
-				columnConfig = self.columns.__dict__[cn]
-				##cellClass = columnConfig.cellClass or data_deprecating.Cell
-
-				if testSpeed_tupleOnly:
-					rowObject.append((rowNum, i, rowdata))
-				elif testSpeed_dictOnly:
-					rowObject[cn] = {#'_deprecated_cellClass': cellClass,
-						             'rowNum': rowNum,
-						             'key': cn,
-						             'rowSourceData': rowdata, # not a copy
-						             #'_columnConfig': columnConfig,
-						             'columnConfig': columnConfig,
-						             'requestRefreshCallback': self.requestRefreshCallback,
-						             'gridConfig': self.gridConfig,
-						             'sourceData':  self.sourceData,
-						             'controller': self.controller
-						       }
-				elif testSpeed_miniDict:
-					rowObject[cn] = {'rowNum': rowNum,
-						             'key': cn,
-						             'rowSourceData': rowdata,
-						             'columnConfig': columnConfig,
-						       }
-				else:
-					rowObject.__dict__[cn] = data_deprecating.PLACEHOLDER
-					rowObject._lazyColumns[cn] = {#'_deprecated_cellClass': cellClass,
-						                          'rowNum': rowNum,
-						                          'key': cn,
-						                          'rowSourceData': rowdata, # not a copy
-						                          #'_columnConfig': columnConfig,
-						                          'columnConfig': columnConfig,
-						                          'requestRefreshCallback': self.requestRefreshCallback,
-						                          'gridConfig': self.gridConfig,
-						                          'sourceData':  self.sourceData,
-						                          'controller': self.controller
-						                    }
-					rowObject.LAZY.append(rowObject._lazyColumns[cn])
-
-			return rowObject
-
-		def _testSpeed_rowDataTuple(self, rownum, rowdata):
-			self._boooo = tuple()
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):

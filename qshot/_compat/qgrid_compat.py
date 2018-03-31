@@ -246,12 +246,9 @@ def _selectChildrenById(view, item, index, indexes, ids):
 		#	child_isValid
 		item = child.internalPointer()
 		if item:
-			if qshot.QGRID_ROWS:
-				row = item.rowObject
-				getter = row['_qgrid']['getter']
-				itemX, colConfigX, rowDataX, cellDataX = getter(index=None, item=item, colConfigX='id')
-			else:
-				itemX, colConfigX, rowDataX, cellDataX = item.rowObject.getRowDataDeprecated(index=None, item=item, colConfigX='id')
+			row = item.rowObject
+			getter = row['_qgrid']['getter']
+			itemX, colConfigX, rowDataX, cellDataX = getter(index=None, item=item, colConfigX='id')
 			if cellDataX['value'] in ids:
 				indexes.append(child)
 		#child = index.child(childRowNum,colNum)
@@ -293,10 +290,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 			##	_selectChildrenById(view, item, index, indexes, values)
 			continue
 
-		if qshot.QGRID_ROWS:
-			cellDataX = item.rowInfo('cell', key)
-		else:
-			x, y, x, cellDataX = item.rowObject.getRowDataDeprecated(index=None, item=item, colConfigX=key)
+		cellDataX = item.rowInfo('cell', key)
 		if cellDataX['value'] in values:
 			indexes.append(index)
 

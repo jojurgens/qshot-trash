@@ -120,8 +120,5 @@ class LogTab(tabs.PagePanel):
 
 
 	def load(self, data):
-		if qshot.QGRID1:
-			import qshot.qgrid.scratch as scratch
-		else:
-			import qshot.qgrid2.scratch as scratch
+		import qshot.qgrid2.scratch as scratch
 		scratch.injectRow(self.content.grid, data)

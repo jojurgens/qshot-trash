@@ -640,10 +640,7 @@ class GridLoader(object):
 			for x in slected:
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
 				if not selectedItem.isGroupingRow:
-					if qshot.QGRID_ROWS:
-						rowDataX = selectedItem.rowInfo('row', index2017=selectedIndex)
-					else:
-						itemX, colConfigX, rowDataX, cellDataX =  selectedItem.rowObject.getRowDataDeprecated(selectedIndex, selectedItem)
+					rowDataX = selectedItem.rowInfo('row', index2017=selectedIndex)
 					grid._selected_rows.append(rowDataX['id'])
 		else:
 			grid._selected_rows = []

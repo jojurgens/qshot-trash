@@ -375,11 +375,8 @@ class BaseDelegate(GridDelegate):
 		if item.isGroupingRow:
 			return item, None, None, None
 		else:
-			if qshot.QGRID_ROWS:
-				colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
-				return item, colConfigX, rowDataX, cellDataX
-			else:
-				return item.rowObject.getRowDataDeprecated(index, item)
+			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
+			return item, colConfigX, rowDataX, cellDataX
 
 
 	def paint(self, painter, option, index):

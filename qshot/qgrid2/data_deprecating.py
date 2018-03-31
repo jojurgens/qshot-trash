@@ -26,7 +26,8 @@ TOTALLY_FUCKING_REFACTOR = True
 LAZY_TUPLES = False
 print_all = False
 # fastgrid----------------------------------------------------------------------
-class Row_DEPRECATED(object):
+
+class __DEPRECATED_Row(object):
 	#LAZY_TUPLES = LAZY_TUPLES
 	#TOTALLY_FUCKING_REFACTOR = TOTALLY_FUCKING_REFACTOR
 
@@ -455,7 +456,7 @@ qgrid.data
 
 """
 
-class DisplayData_DEPRECATED:
+class __DEPRECATED_DisplayData:
 	'''Convert list of keys/values to list of dicts for each entry,
 	containing all required formatting info etc.
 
@@ -653,6 +654,8 @@ class DisplayData_DEPRECATED:
 		self.rows.append(rowdata)
 		return rowdata
 
+
+# fastgrid----------------------------------------------------------------------
 
 # fastgrid----------------------------------------------------------------------
 class PlaceHolderCell(Cell):
