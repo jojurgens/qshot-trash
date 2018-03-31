@@ -100,5 +100,5 @@ if __name__=='__main__':
 	grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}, {'column': u'status'}])
 
 
-	grid.VIEW.closeEvent = lambda x: grid.savedSettings.save()
+	grid.VIEW.closeEvent = lambda x: grid.savedSettings.saveGridSettings()
 	qapp.exec_()

@@ -105,7 +105,13 @@ class Base(object):
 				except TypeError:
 					func(*v)
 			else:
-				func(v)
+				if k=='icon':
+					try:
+						self.setIcon(v)
+					except:
+						self.setIcon(v.QIcon)
+				else:
+					func(v)
 
 	def print_(self, text='', prefix=''):
 		print("{depth}{prefix}<{className} '{objectName}'>{text}"

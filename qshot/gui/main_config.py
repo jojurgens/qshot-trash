@@ -442,7 +442,7 @@ class GuiConfig(object):
 			grids = []
 			def recurse_children(widget):
 				if isinstance(widget, qgrid_view.TreeView):
-					grids.append(widget)
+					grids.append(widget.CONTROLLER)
 				else:
 					try:
 						for c in widget.children():
@@ -454,10 +454,10 @@ class GuiConfig(object):
 
 		grids = getGrids(self._parent)
 		for grid in grids:
-			try:
-				grid.savedSettings.save()
-			except Exception as err:
-				print 'GuiConfig.save_grids', repr(err)
+			#try:
+			grid.savedSettings.saveGridSettings()
+			#except Exception as err:
+			#	print 'GuiConfig.save_grids', repr(err)
 
 	def restore(self):
 		self.__debug('')

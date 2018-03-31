@@ -12,6 +12,37 @@ class Grouping2018(object):
 		self.grid = grid
 		self.savedSettings = grid.savedSettings
 
+# trash from SavedSettings
+##		self.appliedDefaultGrouping = 0
+##		self.sort2016 = sort2016
+##		self.grouping2016 = grouping2016
+##		self.defaultGrouping = defaultGrouping
+##		self.defaultSorting = defaultSorting
+
+##		if not self.grouping2016 \
+##		   and self.defaultGrouping\
+##		   and not self.appliedDefaultGrouping:
+##			self.grouping2016 = self.defaultGrouping
+##		self.appliedDefaultGrouping = 1
+##
+##		if self.grouping2016 \
+##		   and isinstance(self.grouping2016, basestring):
+##			self.grouping2016 = [{'column': self.grouping2016,
+##				                  'sortGroups': [['x','asc']],
+##				                  'sortRows': [['x','asc'], ['y','desc']]}]
+##
+##		if not self.sort2016 \
+##		   and self.defaultSorting\
+##		   and not self.appliedDefaultGrouping:
+##			self.sort2016 = self.defaultSorting
+##
+##		if self.sort2016 \
+##		   and isinstance(self.sort2016, basestring):
+##			self.sort2016 = [{'direction': 0,
+##			                  'name': self.sort2016}]
+##
+##		#self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
+
 	def setGrouping2018(self, groupConf18, caller=''):
 		if groupConf18 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
 			# some bug with preference saving

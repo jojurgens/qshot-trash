@@ -13,7 +13,7 @@ class SavedSettings(object):
 	#             defaultGrouping, defaultSorting):
 	def __init__(self, parent):
 		self.DADDY = parent
-		self.appx = parent.appx
+		self.app18 = qshot.connect_app2018(self, parent.appx)
 		for k, default in (['columnOrder',    None],
 		                   ['columnsHidden',  None],
 		                   ['columnsHidden',  None],
@@ -27,12 +27,6 @@ class SavedSettings(object):
 		                   ['selected',       []],
 		                   ['appliedDefaultGrouping', 0]):
 			setattr(self, k, default)
-
-##		self.appliedDefaultGrouping = 0
-##		self.sort2016 = sort2016
-##		self.grouping2016 = grouping2016
-##		self.defaultGrouping = defaultGrouping
-##		self.defaultSorting = defaultSorting
 
 		settings = self.savedSettings()
 
@@ -48,30 +42,6 @@ class SavedSettings(object):
 ##		settings['columnConfigVersion'] = columnConfigVersion
 ##		qsettings.setValue('columnConfigVersion', columnConfigVersion)
 		self.__dict__.update(settings)
-
-##		if not self.grouping2016 \
-##		   and self.defaultGrouping\
-##		   and not self.appliedDefaultGrouping:
-##			self.grouping2016 = self.defaultGrouping
-##		self.appliedDefaultGrouping = 1
-##
-##		if self.grouping2016 \
-##		   and isinstance(self.grouping2016, basestring):
-##			self.grouping2016 = [{'column': self.grouping2016,
-##				                  'sortGroups': [['x','asc']],
-##				                  'sortRows': [['x','asc'], ['y','desc']]}]
-##
-##		if not self.sort2016 \
-##		   and self.defaultSorting\
-##		   and not self.appliedDefaultGrouping:
-##			self.sort2016 = self.defaultSorting
-##
-##		if self.sort2016 \
-##		   and isinstance(self.sort2016, basestring):
-##			self.sort2016 = [{'direction': 0,
-##			                  'name': self.sort2016}]
-##
-##		#self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 
 
 	def __getitem__(self, key):
@@ -92,7 +62,7 @@ class SavedSettings(object):
 
 	def savedSettings(self, qsettings=None):
 		tm = time.time()
-		if not self.appx:
+		if not self.app18:
 			return {}
 
 		qsettings = qsettings or self.qsettings()
@@ -201,7 +171,7 @@ class SavedSettings(object):
 			self.DADDY.VIEW.collapseAll()
 
 
-	def save(self): # move to qtlib_window
+	def saveGridSettings(self): # move to qtlib_window
 		#self._log('write settings to views:'+self.DADDY.objectName2018)
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
@@ -231,14 +201,11 @@ class SavedSettings(object):
 			'columnsVisible': [c['name'] for c in self.DADDY.COLUMNS.getVisible()],
 			'columnOrder':    [c['name'] for c in self.DADDY.gridView.getColumnOrder()],
 			'sort2016':       self.DADDY.MODEL.modelSortConfig,
-			#'grouping2017':   self.grouping(),
+			'grouping2017':  self.get('grouping2017', []),
 			'appliedDefaultGrouping': 1,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
-		if CONFIG.GROUP_REFACTOR_2018:
-			saveSettings['grouping2017'] = 1
-		else:
-			saveSettings
+
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
 			slected = map(int, [x.sourcedata['id'] \

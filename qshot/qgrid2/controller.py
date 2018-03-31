@@ -556,7 +556,7 @@ class Controller(QtCore.QObject):
 	# /deprecated --------------------------------------------------------------
 
 
-	def _onDisplayDataBuilt(self, data):
+	def _onDisplayDataBuilt(self, data, setGrouping=True):
 		self.DATA = data
 		emit_layout_changed = True
 		inject = False
@@ -570,7 +570,8 @@ class Controller(QtCore.QObject):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
-		# dev branch: self.doGroupingShit()
+##		# This gets calle----------------d after reload following a grouping change, at whicvh
+##		# point we obviou----------------sly don't want to call setGrouping again
 		self.setGroupingNEW()
 ##		else:
 ##			# SORTING FIXME 2014-10-24
@@ -762,6 +763,11 @@ class Controller(QtCore.QObject):
 
 	def _setMultiGrouping(self, level, thing):
 		currentGrouping = self.grouping() or []
+		if len(currentGrouping)==level+1:
+			if thing==currentGrouping[-1]['column']:
+				return
+			else:
+				currentGrouping = []
 ##		if not currentGrouping:
 ##			self._grouping = []
 ##		if level==0:

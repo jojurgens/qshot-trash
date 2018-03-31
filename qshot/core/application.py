@@ -62,6 +62,17 @@ class Application(object):
 	    'debug': 'Debug'
 	}
 	_preferences_default = {}
+	# Dear God, what a mess:
+	## page.app.__id__
+	## ('qScripts', 'QshotApp_3.0-beta32-b')
+	## page.app.app_id
+	## ('qScripts', 'QshotApp_3.0-beta32-b')
+	## page._app_id
+	## ('qScripts', 'QshotApp_3.0-beta32-b')
+	## qshot.__id2__
+	## 3.0
+	## qshot.__id__
+	## ['qshot', '3.0']
 
 	def __init__(self,
 	             parent_app=None,
