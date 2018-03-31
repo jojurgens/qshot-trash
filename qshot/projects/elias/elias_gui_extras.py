@@ -4,32 +4,34 @@ import qshot.icons2 as qicons
 
 
 
-class CustomColumns(object):
+class ShotColumns(object):
 	def shot(self, columns):
 		insert_after = [i for i,x in enumerate(columns) if x['code']=='time_of_day']
-		columns.insert(insert_after[0], {'code': 'sm_mattepaint',
-		                                 #'columnGroup': 'Auditing',
-		                                 'datatype': 'str',
-		                                 'editable': True,
-		                                 'grouping': True,
-		                                 'hidden': True,
-		                                 'multiEdit': False,
-		                                 'name': 'SkyMap',
-		                                 'nicename': 'SkyMap',
-		                                 'width': 50,
-		                                 'cellContextMenu': SkymapMenu})
+		sm_mattepaint = {'code': 'sm_mattepaint',
+		                 #'columnGroup': 'Auditing',
+		                 'datatype': 'str',
+		                 'editable': True,
+		                 'grouping': True,
+		                 'hidden': True,
+		                 'multiEdit': False,
+		                 'name': 'SkyMap',
+		                 'nicename': 'SkyMap',
+		                 'width': 50,
+		                 'cellContextMenu': SkymapMenu}
+		shoot_week = {'code': 'shoot_week',
+		              #'columnGroup': 'Auditing',
+		               'datatype': 'int',
+		               'editable': True,
+		               'grouping': True,
+		               'hidden': False,
+		               'multiEdit': True,
+		               'name': 'Reel',
+		               'nicename': 'Reel',
+		               'width': 30}
 
-		columns.insert(2, {'code': 'shoot_week',
-                          #'columnGroup': 'Auditing',
-                           'datatype': 'int',
-                           'editable': True,
-                           'grouping': True,
-                           'hidden': False,
-                           'multiEdit': True,
-                           'name': 'Reel',
-                           'nicename': 'Reel',
-                           'width': 30})
-
+		columns.insert(insert_after[0], sm_mattepaint)
+		columns.insert(2, shoot_week)
+		return sm_mattepaint, shoot_week
 
 
 

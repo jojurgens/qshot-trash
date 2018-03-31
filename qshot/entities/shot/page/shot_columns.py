@@ -36,7 +36,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.projectname, self.gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
-		K4 = projectname == 'knerten4'
 
 		options = {
 		    'show_title': not SM and projectname not in ('kongsberg_uae','odd',
@@ -198,12 +197,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if SM:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmColumns(self)
-		elif projectname == 'knerten4':
-			self._add_knerten_columns()
-		elif projectname == 'odd':
-			self._add_odd_columns(SM, SOLAN2)
-		elif projectname == 'knerten4':
-			self.add_knerten_columns()
 
 		if not SM:
 			index = [i for i,x in enumerate(self._columns_config)
@@ -226,114 +219,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return self._columns_config
 
 
-	def addExtraStuff(self):
+	def _addStuffLast(self):
 		if self.projectname == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
-			extra = extras.SColumns().shot(self.columns)
+			extra = extras.ShotColumns().shot(self.columns)
 
 		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:# and 'jj' in __file__:
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
-
-		elif 'knutsen' in self.projectname:
-			import qshot.sm.gui.shotform_widgets as det
-			contextmenus = {
-			    'sm_breakdown_status': det.AssetContextMenu
-			}
-
-			for code, col in columns_by_name.items():
-				if not columns_by_name[code].get('cellContextMenu')\
-				   and contextmenus.get(code):
-					columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-
-
-	def _add_odd_columns(self, SM, SOLAN):
-		for code in ('sm_anim',
-		             'sm_set',
-		             'sm_rig',
-		             'sm_camera',
-		             'sm_moco',
-		             'sm_passes',
-		             'sm_mattepaint',
-		             'sm_vfx',
-		             'vfx_chromakey',
-		             'vfx_mattepainting',
-		             'vfx_backdrop',
-		             'vfx_setextension',
-		             'vfx_rigremoval',
-		             'vfx_tracking',
-		             'vfx_cg',
-		             'vfx_roto',
-		             'vfx_prep',
-		             'vfx_deflicker',
-		             'vfx_5k',
-		             'vfx_comp'):
-			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-			name = {
-			    'sm_rig': '2d Animation',
-			    'sm_set': 'Set Comments',
-			    'sm_passes': 'Extra Layers'}.get(code, name)
-
-			datatype = ['str','bool'][code.startswith('vfx_')]
-			if code=='sm_puppet_count':
-				datatype = 'int'
-
-			#hidden = code not in ('sm_puppet','sm_puppet_count',)
-			self._columns_config.append([code, name, datatype, True,
-			                             {'hidden': True,
-			                              'wordwrap': False,
-			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
-			                              'lineBreaks': code.startswith('sm_'),
-			                              'width': 50}])
-
-
-
-	def _add_knerten_columns(self):
-		for code in (
-		    #'sm_puppet_count',
-		    #'sm_anim',
-		    #'sm_set',
-		    #'sm_prop_anim',
-		    #'sm_rig',
-		    'sm_camera',
-		    'sm_moco',
-		    'sm_notes',
-		    'sm_passes',
-			'f_sm_vfx',
-		    #'sm_mattepaint',
-		    #'sm_vfx',
-		    #'vfx_chromakey',
-		    #'vfx_mattepainting',
-		    #'vfx_backdrop',
-		    #'vfx_setextension',
-		    #'vfx_rigremoval',
-		    #'vfx_tracking',
-		    #'vfx_cg',
-		    #'vfx_roto',
-		    #'vfx_prep',
-		    #'vfx_deflicker',
-		    #'vfx_5k',
-		    #'vfx_comp'
-			):
-				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				name = {
-				    'sm_notes':  'Shoot Comments',
-				    'sm_passes': 'Take Comments',
-				    'sm_moco': 'Lens',
-				    #'sm_set': 'Set Comments',
-				    #'sm_passes': 'Extra Layers'
-					}.get(code, name)
-
-				datatype = ['str','bool'][code.startswith('vfx_')]
-				if code=='sm_puppet_count':
-					datatype = 'int'
-				self._columns_config.append([code, name, datatype, True,
-			                                 {'hidden': False,
-			                                  'wordwrap': False,
-			                                  'columnGroup': ['Shoot Data', 'Vfx']['vfx' in code],
-			                                  'lineBreaks': code.startswith('sm_'),
-			                                  'width': 50}])
 
 
 	def getSettingsData(self):
