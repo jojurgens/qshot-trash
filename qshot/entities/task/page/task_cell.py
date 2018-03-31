@@ -12,15 +12,9 @@ import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_menu as task_menu
 import task_summary
-
-if qshot.QGRID1:
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.delegates as qgrid_delegates
-else:
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

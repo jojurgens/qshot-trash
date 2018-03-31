@@ -2,11 +2,8 @@ import qshot
 qshot.QGRID1  = False
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-if qshot.QGRID1:
-	import qshot.qgrid.menus as qgrid_menus
-else:
-	import qshot.qgrid2.menus as qgrid_menus
-	import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.qgrid2.menus as qgrid_menus
+import qshot.qgrid2.toolbar as qgrid_toolbar
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):

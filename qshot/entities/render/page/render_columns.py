@@ -1,16 +1,15 @@
 import time
+import qshot.qgrid2 as qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
-import qshot.qgrid.data
-import qshot.qgrid.delegates
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.prettydate as prdate
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
-class CutTextCell(qshot.qgrid.data.Cell):
+class CutTextCell(qgrid.Cell):
 	def set_data(self):
 		tm = time.time()
 		super(CutTextCell, self).set_data()
@@ -53,9 +52,9 @@ jobStatusColors = {
     }
 }
 """
-class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+class CutTextDelegate(qgrid.BaseDelegate):
 	pass
-class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
+class QubeStatusDelegate(qgrid.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
 		self._icons = {
@@ -134,7 +133,7 @@ class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 """
 import qshot.entities.prettydate as prdate
-class DateCell(qshot.qgrid.data.Cell):
+class DateCell(qgrid.Cell):
 	_lazy = True
 
 	def set_data(self):
@@ -159,7 +158,7 @@ class DateCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
-class HideZeroCell(qshot.qgrid.data.Cell):
+class HideZeroCell(qgrid.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = True
 	def set_data(self):
@@ -176,7 +175,7 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 """
 
-class WeekCell(qshot.qgrid.data.Cell):
+class WeekCell(qgrid.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = True
 	def set_data(self):
@@ -195,7 +194,7 @@ class WeekCell(qshot.qgrid.data.Cell):
 
 
 IS_DEV = False
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(object):
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')

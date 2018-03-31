@@ -17,6 +17,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.qgrid2 as qgrid
 import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
@@ -31,20 +32,6 @@ import qshot.apps.moviedrop.ui.export_movie_ui as ui
 import qshot.apps.moviedrop.export as export
 import qshot.apps.moviedrop.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
-
-if qshot.QGRID1:
-	import qshot.qgrid.controller as qgrid_controller
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.delegates as qgrid_delegates
-	import qshot.qgrid.view as qgrid_view
-	import qshot.qgrid.model as qgrid_model
-else:
-	import qshot.qgrid2.controller as qgrid_controller
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.delegates as qgrid_delegates
-	import qshot.qgrid2.view as qgrid_view
-	import qshot.qgrid2.model as qgrid_model
-	import qshot.qgrid2.controller
 
 RELOAD = False
 
@@ -722,7 +709,7 @@ class ExportMovieWindow(MainWindow):
 				'model': Model,
 				'data': DisplayData},
 			columnConfig = COLUMNS)
-		controller = qgrid_controller.Controller(**args)
+		controller = qgrid.Controller(**args)
 		controller.views.setAcceptDrops(True)
 
 		controller.signal_modelDataEdited.connect(self._on_data_changed)
@@ -887,7 +874,7 @@ class ToolBar(tb2.ToolBar):
 ##		self.view_buttons = tb2.ViewButtons(self, )
 ##		self.mainLayout.addWidget(self.view_buttons)
 
-##class HtmlDelegate(qgrid_delegates.HtmlDelegate):
+##class HtmlDelegate(qgrid.HtmlDelegate):
 ##	def getColors(self, painter, option, index, data=None):
 ##		fontColor, backgroundColor = \
 ##		        super(HtmlDelegate, self).getColors(painter, option, index, data)
@@ -898,7 +885,7 @@ class ToolBar(tb2.ToolBar):
 
 
 
-class View(qgrid_view.TreeView):
+class View(qgrid.TreeView):
 ##	def __init__(self, *args, **kwargs):
 ##		super(View, self).__init__(*args, **kwargs)
 ##
@@ -924,7 +911,7 @@ class View(qgrid_view.TreeView):
 
 
 
-class Model(qgrid_model.TreeModel):
+class Model(qgrid.TreeModel):
 	def __init__(self, *args, **kwargs):
 		super(Model, self).__init__(*args, **kwargs)
 
@@ -1021,7 +1008,7 @@ class ContextMenu(QtGui.QMenu):
 
 # FOUNDRY_LICENSE_FILE S:\installers\licenser\Nuke\client.lic
 
-class DisplayData(qgrid_data.DisplayData):
+class DisplayData(qgrid.DisplayData):
 	def setRowData(self, i, rowdata):
 		row = super(self.__class__, self).setRowData(i, rowdata)
 		row['type'] = 'shot'

@@ -3,14 +3,9 @@ import qshot
 from qshot.qt import QtGui
 from qshot.loggers import register_logger
 import qshot.programs.dragon.cuts as cuts
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.delegates as qgrid_delegates
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.delegates as qgrid_delegates
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
@@ -45,7 +40,7 @@ class CutTextDelegate(qgrid_delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(object):
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')

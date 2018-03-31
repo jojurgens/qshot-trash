@@ -6,12 +6,8 @@ import qshot.config_tasks as config_tasks
 from qshot.qt.color import Color2
 from qshot.qt.color import Color2
 import qshot.entities.version.page.version_columns as vcol
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.data as qgrid_data
 
 edit = True
 
@@ -121,7 +117,7 @@ class RenderSummaryCell(qgrid_data.Cell):
 		return self.value_display
 
 
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(object):
 
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
 		# TODO: Need to pass ENTIRE project dict, WITH future implementation of projectConfig

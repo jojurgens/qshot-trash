@@ -7,16 +7,11 @@ import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
-if qshot.QGRID1:
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.delegates as qgrid_delegates
-	import qshot.qgrid.config as QGRID_CONFIG2
-else:
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
-	import qshot.qgrid2.config as QGRID_CONFIG2
+
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.config as QGRID_CONFIG2
 
 # merge w project.ProjectDelegate
 # deprecate identical class in task_cell
@@ -191,30 +186,3 @@ class AnimDaysCell(qgrid_data.Cell):
 		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
 		self.value_sort = self.value
 		self._cellTime = time.time()-tm
-
-
-
-
-class __ListOfThings(qgrid_data.Cell):
-
-	def setCellData(self):
-		tm = time.time()
-		super(ListOfThings, self).setCellData()
-
-		#self.value = self._rowSourceData.get(self._columnConfig.code)
-		#self.value = sourcedata
-		if self.value:
-			#self.value_sort = str(self.value)
-			self.value_display = ', '.join([x.strip() for x in self.value.split('\n') if x])
-			self.value_edit = self.value_display +', '
-		else:
-			#self.value_sort = 'zzzzzz'
-			self.value_edit = self.value_display = ''
-
-		self.value_edit = self.value_display
-		self._cellTime = time.time()-tm
-
-	def validateColumn(self, value):
-		if value:
-			value = '\n'.join([x.strip() for x in value.split(',') if x])
-		return True, value, ''

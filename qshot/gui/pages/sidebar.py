@@ -17,11 +17,7 @@ import qshot
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar_filters as sbf
-
-if qshot.QGRID1:
-	import qshot.qgrid.methods as qgrid_methods
-else:
-	import qshot.qgrid2.methods as qgrid_methods
+import qshot.qgrid2.methods as qgrid_methods
 
 import qshot.loggers as loggers
 

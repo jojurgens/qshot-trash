@@ -18,11 +18,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qgrid2.delegates_base as delegates_base
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.entities.task.page import BOXNAMES
-
-if qshot.QGRID1:
-	from qshot.qgrid.controller import Controller
-else:
-	from qshot.qgrid2.controller import Controller
+from qshot.qgrid2.controller import Controller
 
 import qshot.api as api
 PROJECTCACHE = api.cache.ProjectCache()

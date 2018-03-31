@@ -3,14 +3,9 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.shot.shot_info as shot_info
 from qshot.qt.color import Color2
-if qshot.QGRID1:
-	import qshot.qgrid.delegates as qgrid_delegates
-	import qshot.qgrid.delegates_base as delegates_base
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.delegates as qgrid_delegates
-	import qshot.qgrid2.delegates_base as delegates_base
-	import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.delegates_base as delegates_base
+import qshot.qgrid2.data as qgrid_data
 
 
 class CutDataCell(qgrid_data.Cell):

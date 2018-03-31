@@ -1,16 +1,12 @@
 import qshot
-import qshot
+import qshot.qgrid2.columns as qgrid_columns
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
 import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.columns as qgrid_columns
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')

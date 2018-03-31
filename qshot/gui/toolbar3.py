@@ -8,11 +8,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
-
-if qshot.QGRID1:
-	import qshot.qgrid.toolbar as qgrid_toolbar
-else:
-	import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.qgrid2.toolbar as qgrid_toolbar
 
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()

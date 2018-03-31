@@ -10,12 +10,9 @@ from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
 import qshot.config as CONFIG
 _LOGNAME = get_logname(__file__)
-if qshot.QGRID1:
-	import qshot.qgrid.controller as qgrid_controller
-	import qshot.qgrid.delegates as qgrid_delegates
-else:
-	import qshot.qgrid2.controller as qgrid_controller
-	import qshot.qgrid2.delegates as qgrid_delegates
+
+import qshot.qgrid2.controller as qgrid_controller
+import qshot.qgrid2.delegates as qgrid_delegates
 
 class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):

@@ -808,8 +808,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	import qshot.qgrid2.controller as qgrid_controller
 	if standalone:
 		qapp = QtGui.QApplication([])
-	if qshot.QGRID1:
-		from qshot.qgrid.controller import Controller
+	from qshot.qgrid2.controller import Controller
 
 	columns = []
 	column_widths = {'attribute_name': 106,

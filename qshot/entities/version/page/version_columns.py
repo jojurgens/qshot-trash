@@ -14,14 +14,10 @@ import qshot.configg.layers as cnf_layers
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot import Path
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.delegates as qgrid_delegates
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.delegates as qgrid_delegates
+
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -54,7 +50,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('project_id',      '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_thumbnail',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('age_difference',  '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('age_difference',  '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_id_passes',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 

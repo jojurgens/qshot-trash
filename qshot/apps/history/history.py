@@ -15,10 +15,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.api.db as db
 import qshot.lib.helpers
-if qshot.QGRID1:
-	from qshot.qgrid.controller import Controller
-else:
-	from qshot.qgrid2.controller import Controller
+from qshot.qgrid2.controller import Controller
 
 """ EVENTS
 
@@ -244,7 +241,7 @@ WHERE entity_type = 'Task'
 		super(TaskHistory, self).keyPressEvent(event)
 
 
-import qshot.qgrid.menus as qgrid_menus
+import qshot.qgrid2.menus as qgrid_menus
 class TaskHistoryContextMenu(qgrid_menus.ViewContextMenu):
 	def setup_menu(self):
 		self.makeAction2(self, 'Restore to Old Value',

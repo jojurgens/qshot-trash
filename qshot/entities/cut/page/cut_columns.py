@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.qgrid2 as qgrid
 import qshot.lib.timedate as timedate
 from qshot.qt.color import Color2
 import qshot.entities.task.page.task_cell as task_cell
@@ -8,19 +9,12 @@ import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.prettydate as prdate
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.cell as qgrid_cell
-	import qshot.qgrid.delegates as qgrid_delegates
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.cell as qgrid_cell
-	import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.cell as qgrid_cell
+import qshot.qgrid2.delegates as qgrid_delegates
 
 import socket
 SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
@@ -63,7 +57,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                'hidden': SOLAN,
 		                'html': True,
 		                'cellClass':version_cell.VersionCodeCell,
-		                'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                'cellDelegateClass':qgrid.HtmlDelegate,
 		                }),
 		            ('seqname',         '\nSeq',                'str',  False,  {'hidden':True}),
 		            ('shotname',        '\nShot',               'str',  False,  {'hidden':True, 'textColor': shotnameText}),

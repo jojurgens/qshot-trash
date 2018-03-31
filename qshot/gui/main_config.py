@@ -434,10 +434,7 @@ class GuiConfig(object):
 		self.__debug('')
 
 		def getGrids(topWidget):
-			if qshot.QGRID1:
-				import qshot.qgrid.view as qgrid_view
-			else:
-				import qshot.qgrid2.view as qgrid_view
+			import qshot.qgrid2.view as qgrid_view
 
 			grids = []
 			def recurse_children(widget):

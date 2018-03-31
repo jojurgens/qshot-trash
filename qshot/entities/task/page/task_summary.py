@@ -44,17 +44,11 @@ import qshot.config2.color as colorconf
 
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
-if qshot.QGRID1:
-	import qshot.qgrid.config as QGRID_CONFIG2
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.delegates as qgrid_delegates
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.config as QGRID_CONFIG2
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
-	import qshot.qgrid2.data as qgrid_data
-	from qshot.qgrid2.delegates_base import TIMING
+import qshot.qgrid2.config as QGRID_CONFIG2
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.data as qgrid_data
+from qshot.qgrid2.delegates_base import TIMING
 
 import qshot.entities.prettydate as prdate
 
@@ -929,7 +923,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 
 from qshot import Path
 import qshot.ui.icons.qrc
-import qshot.qgrid.delegates_scratch as delegates_scratch
+import qshot.qgrid2.delegates_scratch as delegates_scratch
 import qshot.configg.step_status_config as stepstatconf
 import qshot.reader2 as read
 	# Must put html in separate file, due to bug in WingIde's that makes the app extremely slow at times

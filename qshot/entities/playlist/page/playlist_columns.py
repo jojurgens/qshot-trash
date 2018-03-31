@@ -6,10 +6,7 @@ import qshot.config as CONFIG
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor as tagEditor
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.columns as qgrid_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 

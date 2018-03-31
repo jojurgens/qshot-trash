@@ -1,9 +1,5 @@
 import qshot
-qshot.QGRID1  = 1
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.columns as qgrid_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 

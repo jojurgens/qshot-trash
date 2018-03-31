@@ -8,10 +8,7 @@ import qshot.sql.helpers as sqh
 import qshot.api as api
 import qshot.sql.model as m
 import qshot.loggers as loggers
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.columns as qgrid_columns
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

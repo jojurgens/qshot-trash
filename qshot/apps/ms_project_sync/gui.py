@@ -28,11 +28,7 @@ import qshot.qt.qtwidgets2 as qtw2
 import qshot.lib.debug as debug
 from qshot.entities.task.page.task_columns import TaskStepColumn3
 import __init__
-
-if qshot.QGRID1:
-	from qshot.qgrid.controller import Controller
-else:
-	from qshot.qgrid2.controller import Controller
+from qshot.qgrid2.controller import Controller
 
 import qshot.programs.msproject as msproject
 import config as appconfig

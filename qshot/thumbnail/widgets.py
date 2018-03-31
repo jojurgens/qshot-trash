@@ -12,10 +12,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 import qshot
 from  qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
-if qshot.QGRID1:
-	import qshot.qgrid.delegates_filmstrip as qgrid_delegates_filmstrip
-else:
-	import qshot.qgrid2.delegates_filmstrip as qgrid_delegates_filmstrip
+import qshot.qgrid2.delegates_filmstrip as qgrid_delegates_filmstrip
 
 imageWidth = 240
 frames = 20
