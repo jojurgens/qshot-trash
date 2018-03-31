@@ -70,8 +70,8 @@ class GridSelectCombo(QtGui.QWidget):
 		self.__debug('')
 		self.combo = CompleterCombo()
 		if HAKKE_REFACTOR==1:
-			linnnn = mYHappyCOmboLineedit(self)
-			self.combo.setLineEdit(linnnn)
+			lineEdit = _comboLineEdit(self)
+			self.combo.setLineEdit(lineEdit)
 
 		self.combo.setMinimumContentsLength(8)
 		self.combo.setMaxVisibleItems(50)
@@ -180,9 +180,9 @@ class GridSelectCombo(QtGui.QWidget):
 		return  qth.getValue(self.combo)
 
 
-class mYHappyCOmboLineedit(QtGui.QLineEdit):
+class _comboLineEdit(QtGui.QLineEdit):
 	def __init__(self, parent):
-		super(mYHappyCOmboLineedit, self).__init__(parent)
+		super(_comboLineEdit, self).__init__(parent)
 		self.setReadOnly(True)
 
 	def paintEvent(self, event):

@@ -10,11 +10,12 @@ import qshot.config2.color as colorconf
 
 import menus as qgrid_menus
 
-WIDTH = 193
-WIDTH_W_SLIDER = 298
-utf = str
-INDIVIDUAL_BUTTONS = True
-TIP = QCONFIG._set_tooltip
+_WIDTH = 193
+##_WIDTH_W_SLIDER = 298
+_INDIVIDUAL_BUTTONS = True
+_TIP = QCONFIG._set_tooltip
+_FLAT = False
+_ICON_SIZE = 'small'
 
 class ViewButtonsController(QtCore.QObject):
 	signal_setView = QtCore.pyqtSignal(str)
@@ -219,10 +220,9 @@ class ViewButtonRow(QtGui.QFrame):
 
 
 
-FLAT = False
-ICON_SIZE = 'small'
+
 class ViewButton(QtGui.QPushButton):
-	def __init__(self, parent, icon, doc, flat=FLAT, size=ICON_SIZE):
+	def __init__(self, parent, icon, doc, flat=_FLAT, size=_ICON_SIZE):
 		super(ViewButton, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._flat = flat
@@ -275,7 +275,7 @@ class ViewMenuButton(QtGui.QPushButton):
 	def __init__(self, parent):#, viewButtonRow):
 		super(ViewMenuButton, self).__init__(parent)
 		self.DICT = self.__dict__
-		TIP(self, 'ViewMenuButton:ef021')
+		_TIP(self, 'ViewMenuButton:ef021')
 		self._hasButtonRow = False
 		self._menu = ViewWidgetMenu(parent)
 		self.setStyleSheet('color:rgb(175,175,175)')
@@ -307,7 +307,7 @@ class ViewMenuButton(QtGui.QPushButton):
 			self._menu._widget.setMinimumWidth(180)
 			v = self._viewButtonRow
 			lay = self._menu._layout
-			if INDIVIDUAL_BUTTONS:
+			if _INDIVIDUAL_BUTTONS:
 				lay.addWidget(v.buttons['reload'])
 				lay.addWidget(v.buttons['setGrouping'])
 				lay.addWidget(v.buttons['setColumnVisibility'])
@@ -358,7 +358,7 @@ class ViewWidgetMenu(QtGui.QMenu):
 
 
 
-def set_view_icon(button, icon_on, icon_disabled='', size=ICON_SIZE):
+def set_view_icon(button, icon_on, icon_disabled='', size=_ICON_SIZE):
 	icondir = qshot.ROOT + '/qgrid/icons/' + ('10/','16/')[size=='large']
 	icon = qicons.Icon(icondir+icon_on)
 	if qshot.SCHEME=='light':

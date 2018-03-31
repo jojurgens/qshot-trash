@@ -20,13 +20,12 @@ from _import_modules import *
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_filmstrip import FilmStripDelegate, ImageDelegate, HtmlBoxDelegate
 
-WORDWRAP = False
-REUSE = True
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
-	_manualWordWrap = WORDWRAP
+	_manualWordWrap = False
+
 	_timing = (qshot.loggers.MAIN_TIMING['HtmlDelegate'] \
 	           if qshot.loggers.MAIN_TIMING['HtmlDelegate_timing']\
 	           else None)
@@ -52,13 +51,14 @@ class HtmlDelegate(BaseDelegate):
 			if CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
 			   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
 				return
-			self.__paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
+			# Paint text with QTextDocument
+			self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
 
 		if self._timing:
 			if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
-				print '__paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
+				print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
 				pprint.pprint(self._timing)
-				print '__paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
+				print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
 			self._timing['calls'] += 1
 
 
@@ -93,7 +93,7 @@ class HtmlDelegate(BaseDelegate):
 		rectWidth = rect.width() - self._margin_left - self._margin_right
 		rectHeight = rect.height()
 
-		wrappedText = self._wrapText(rectHeight, metrics, rectWidth,
+		wrappedText = self.__wrapText(rectHeight, metrics, rectWidth,
 		                             colConfigX, rowDataX, cellDataX['display'])
 
 		textRect = QtCore.QRect(rect.x() + self._margin_left,
@@ -110,7 +110,7 @@ class HtmlDelegate(BaseDelegate):
 			self._timing['wrap-total'] += time.time() - tm_total
 
 
-	def _wrapText(self, rectHeight, metrics, rectWidth, columnConfig, rowSourceData, text):
+	def __wrapText(self, rectHeight, metrics, rectWidth, columnConfig, rowSourceData, text):
 		tm = time.time()
 		if not rowSourceData:
 			return ''
@@ -184,7 +184,7 @@ class HtmlDelegate(BaseDelegate):
 
 	_qTextDoumentsCount = 0
 
-	def __paintText_Qdoc(self, painter, option, columnConfig, fontColor, text):
+	def _paintText_Qdoc(self, painter, option, columnConfig, fontColor, text):
 		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
 		tm = time.time()
 
@@ -539,7 +539,7 @@ class CompleterDelegate(BaseDelegate):
 	def onItemSelected(self, text):
 		self._editorShowing = False
 		self.parent().DELEGATE_WITH_EDITOR = None
-		show_message(self.parent(), 'onItemSelected: '+ text)
+		_show_message(self.parent(), 'onItemSelected: '+ text)
 		self.commitData
 		self.setModelData(text)
 
@@ -565,7 +565,7 @@ class CompleterDelegate(BaseDelegate):
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
 		if qshot.DEV:
 			message += ' (CompleterDelegate.onUnknownEntered)' # breakpoint
-		show_message(self.parent(), message)
+		_show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
 			self.commitData
 			self.closeEditor
@@ -658,7 +658,7 @@ class ComboDelegate(BaseDelegate):
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
 		if qshot.DEV:
 			message += ' (CompleterDelegate.onUnknownEntered)' # breapoint
-		show_message(self.parent(), message)
+		_show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
 			self.commitData
 			self.closeEditor
@@ -677,7 +677,7 @@ class ComboDelegate(BaseDelegate):
 		self.parent().model().setData(self.index, value, QtCore.Qt.EditRole)
 
 
-def show_message(widget, text, timeout=2000):
+def _show_message(widget, text, timeout=2000):
 	'''Display overlay messages. Debug only'''
 	assert widget is not None
 	from qshot.qt.gpl.message import PopupMessageWidget
@@ -685,4 +685,3 @@ def show_message(widget, text, timeout=2000):
 	popup.showMessage(text, timeout=timeout)
 	popup.updatePosition(QtCore.QPoint((widget.width()-popup.width()-20), 20))
 	return popup
-

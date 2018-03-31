@@ -33,14 +33,14 @@ if DATA_THREAD:
 else:
 	_base_class = QtCore.QObject
 
-class DataLoader(_base_class):
+class _DataLoader(_base_class):
 	data_inited = QtCore.Signal(object, object)
 
 ##	def __init__(self, parent, app):
 ##		self._app = app
 ##		self._running = False
 ##		self._calls = []
-##		super(DataLoader, self).__init__(parent)
+##		super(_DataLoader, self).__init__(parent)
 
 	def push(self, columns, data_class, data, gridConfig):
 		self._columns = columns
@@ -501,7 +501,7 @@ class Controller(QtCore.QObject):
 			if DATA_THREAD:
 				def onShitDone(data):
 					self.DATA = data
-				self.thread = DataLoader(self)
+				self.thread = _DataLoader(self)
 				self.thread.push(self.COLUMNS, self._classes['Data'],
 					             data, self.gridConfig)
 				self.thread.data_inited.connect(onShitDone)

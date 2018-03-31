@@ -12,15 +12,10 @@ import qshot.config as qsconfig
 import model as qgrid_model
 import data as qgrid_data
 
-SKIP_QSHOT_CRAP = True
-FASTFUCK = False
-
+_SKIP_QSHOT_CRAP = True
 _TIMING = None
 if qshot._timing.OPTIONS['tx_qgrid.data']:
 	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
-
-class DepracationCheck(Exception):
-	"""If this is raised, it means something is still in use"""
 
 class RowStore(object):
 	def __init__(self, items, displayData, columns, savedSettings):
@@ -376,7 +371,7 @@ class GroupingStore(object):
 		GROUP_COLNAME = self.modelGroupBy2[grp['groupLevel']]['column']
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
-		if SKIP_QSHOT_CRAP:
+		if _SKIP_QSHOT_CRAP:
 			frames_seconds, frames, seconds = '', None, None
 			itemType = 'things'
 		else:
@@ -387,7 +382,7 @@ class GroupingStore(object):
 		if grp['key'] not in self.rows:
 			count = len(grp['children'])
 			# create top level node (ie project, when showing project/seq/shot
-			if not SKIP_QSHOT_CRAP and 'task:' in GROUP_COLNAME:
+			if not _SKIP_QSHOT_CRAP and 'task:' in GROUP_COLNAME:
 				self._doCreateGroupItem_task(GROUP_COLNAME, self, grp['value'], count, itemType)
 			else:
 				##groupByname = GROUP_COLNAME.capitalize()

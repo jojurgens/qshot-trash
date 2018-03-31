@@ -8,20 +8,19 @@ import qshot.loggers
 import qshot.config as QCONFIG
 #from _import_modules import *
 
-icondir = qshot.ROOT + '/qgrid/icons/10/'
-_view_IcOnS = {
-    'sidebar': icondir+'sidebar.png',
-    'columns': icondir+'columns-darkbg.png',
-    'thumbnails': icondir+'thumbnails-darkbg.png',
-    'columnVisibility': icondir+'columnVisibility-darkbg.png',
-    'columnVisibilityOff': icondir+'columnVisibility-darkbg-disabled.png',
-    'grouping': icondir+'grouping-darkbg.png',
-    'groupingOff': icondir+'grouping-darkbg-disabled.png',
-    'cards': icondir+'cards_darkbg.png'
+_iconDir = qshot.ROOT + '/qgrid/icons/10/'
+_viewIcons = {
+    'sidebar': _iconDir+'sidebar.png',
+    'columns': _iconDir+'columns-darkbg.png',
+    'thumbnails': _iconDir+'thumbnails-darkbg.png',
+    'columnVisibility': _iconDir+'columnVisibility-darkbg.png',
+    'columnVisibilityOff': _iconDir+'columnVisibility-darkbg-disabled.png',
+    'grouping': _iconDir+'grouping-darkbg.png',
+    'groupingOff': _iconDir+'grouping-darkbg-disabled.png',
+    'cards': _iconDir+'cards_darkbg.png'
 }
-for k,v in _view_IcOnS.items():
-	_view_IcOnS[k] = qicons.Icon(v)
-
+for _k,_v in _viewIcons.items():
+	_viewIcons[_k] = qicons.Icon(_v)
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
@@ -109,7 +108,7 @@ class ViewMenu(_BaseMenu):
 		self.TIMING['calls'] += 1
 		# todo: buildthis once, them get clicked column in another way
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
-		icons = _view_IcOnS
+		icons = _viewIcons
 		if self.APP_HACK:
 			settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
 				        if self.APP_HACK else {})
@@ -129,17 +128,17 @@ class ViewMenu(_BaseMenu):
 		# add grid view subMenu
 		action = qth.makeAction(self, 'Grid View',
 		                        lambda *x: self.emit_signal('setViewLayout_grid'),
-		                        icon = _view_IcOnS['columns'])
+		                        icon = _viewIcons['columns'])
 		action = qth.makeAction(self, 'Box View',
 		                        lambda x: self.emit_signal('setViewLayout_box'),
-		                        icon = _view_IcOnS['thumbnails'])
+		                        icon = _viewIcons['thumbnails'])
 
 		# fix config_page passing
 
 		if self.gridConfig['hasCards']:#.config_page.get('viewLayout_card'):
 			action = qth.makeAction(self, 'Card View',
 			                        lambda x: self.emit_signal('setViewLayout_card'),
-			                        icon = _view_IcOnS['cards'])
+			                        icon = _viewIcons['cards'])
 
 		self.addSeparator()
 

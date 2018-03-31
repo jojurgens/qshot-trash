@@ -78,7 +78,7 @@ __all__ = ['DragDropDialog', '_dragFile', '_dragToNuke']
 
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-def dragFile(entity_type, what, entities, mimeData):
+def _dragFile(entity_type, what, entities, mimeData):
 	import datetime
 	from qshot import Path
 	i = 0

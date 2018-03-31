@@ -33,15 +33,15 @@ import columns
 import methods
 import scratch
 
-CHECKBOX_BETA = False
-KEYPRESS = True
 import qshot.loggers
 NAG = qshot.loggers.annoying_logging
 
-CRAZYPRINT = False
+_CRAZYPRINT = False
+_CHECKBOX_BETA = False
+_KEYPRESS = True
 
 def _DEBUG(text):
-	if CRAZYPRINT:
+	if _CRAZYPRINT:
 		tits(text)
 
 # ==============================================================================
@@ -119,7 +119,7 @@ class _GroupingMixin(object):
 class _DragDropMixin(QtCore.QObject):
 
 	__logname = 'qgrid.view._DragDropMixin'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 	def _mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
@@ -309,17 +309,17 @@ class _DragDropMixin(QtCore.QObject):
 		elif sourcedata['entity_type'] == 'Shot':
 			mimeData.setData('shot_id', str(sourcedata['id']))
 			if dragOptions['Shot']=='nukeReadNode':
-				view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
+				view_drag_drop._dragToNuke('Shot', slected, mimeData)
 			else:
-				view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
+				view_drag_drop._dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 				DRAG_ACTION = Qt.CopyAction
 
 		elif sourcedata['entity_type'] in ('Take', 'Version'):
 			if dragOptions['Shot']=='nukeReadNode':
-				view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
-			                                sourcedata, mimeData)
+				view_drag_drop._dragToNuke(sourcedata['entity_type'],
+				                           sourcedata, mimeData)
 			else:
-				view_drag_drop.dragFile(sourcedata['entity_type'],
+				view_drag_drop._dragFile(sourcedata['entity_type'],
 			                            dragOptions['Shot'], slected, mimeData)
 
 		elif sourcedata['entity_type'] == 'Movie':
@@ -856,7 +856,7 @@ class _ViewBase(_DragDropMixin):
 			    'indexAt': None,
 			    'isDragging': False
 			}
-		if KEYPRESS:
+		if _KEYPRESS:
 			from qshot.qt.delayedSignalProxy import SignalProxy
 			self._delayedSignalProxy =SignalProxy(self,
 			                                      self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
@@ -1525,7 +1525,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if qshotConfig.ASSTOOL_TEST:
 			self.setActiveCell(index)
 
-		if CHECKBOX_BETA:
+		if _CHECKBOX_BETA:
 			cell = index.internalPointer().itemData[index.column()]
 			if cell.datatype=='bool':
 				cell.value = not data['value']
@@ -1676,7 +1676,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
 				self.clearSelection()
-			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
+			elif _KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
 			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
 				if SIGNALS:
 					self._delayedSignalReceiver.emit('keyPress')

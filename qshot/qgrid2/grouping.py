@@ -138,7 +138,7 @@ class Grouping2018(object):
 		if self.autoCollapseGroups:
 			self.grid.VIEW.collapseAll()
 
-SAVE = False
+_SAVE = False
 
 def CONTROLLER_setGrouping2018(self, grouping2017, caller):
 
@@ -157,7 +157,7 @@ def CONTROLLER_setGrouping2018(self, grouping2017, caller):
 		if grouping2017:
 			self.MODEL.setGrouping(grouping2017, caller='')
 			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
-			if SAVE and self.savedSettings.autoCollapseGroups:
+			if _SAVE and self.savedSettings.autoCollapseGroups:
 				self.gridView.collapseAll()
 
 
