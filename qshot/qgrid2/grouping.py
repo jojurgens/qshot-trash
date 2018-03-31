@@ -1,3 +1,5 @@
+__all__ = ['Grouping2018']
+
 from warnings import warn
 import qshot
 from qshot.qt import QtGui, QtCore, Qt

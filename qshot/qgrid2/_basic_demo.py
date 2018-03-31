@@ -53,8 +53,8 @@ DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': 
 
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.core
-from qshot.qgrid2.controller import Controller
-from qshot.qgrid2.grouping import GroupingControl
+from controller import Controller
+from grouping import GroupingControl
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

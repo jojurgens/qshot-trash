@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
-__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
-           'FilmStripDelegate', 'HtmlBoxDelegate', 'HtmlDelegate', 'ImageDelegate',
-           'PixmapThread', 'ProgressBarDelegate', 'SpinBoxDelegate', 'show_message']
+__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
+           'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 
 
 '''

@@ -1,5 +1,9 @@
-'''A collection of methods that *should* work with any view and model,
-including views that aren't based on qgrid'''
+"""
+A collection of methods that *should* work with any view and model,
+including views that aren't based on qgrid
+"""
+__all__ = ['selectRows', 'getViewIndexes']
+
 from qshot.qt import QtGui, QtCore, Qt
 
 # VIEW

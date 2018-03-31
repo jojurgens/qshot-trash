@@ -397,17 +397,6 @@ def show_multi_edit_gui(parent_menu):
 		                                 'hello': 'show_multi_edit_gui-32313'})
 	dialog.goBaby.connect(save)
 
-import qshot
-if qshot.QGRID1:
-	import qshot.qgrid.config as QGRID_CONFIG2
-else:
-	import qshot.qgrid2.config as QGRID_CONFIG2
-""" ISSUES
-first hld; rest wtg
-"""
-
-
-
 
 RELOAD_STATUS_PAINT = False
 def StatusDelegate__paint(self, painter, option, index):

@@ -1,4 +1,5 @@
 def drag_to_nuke(entity_type, sourcedata, mimeData):
+__all__ = ['DragDropDialog', '_dragFile', '_dragToNuke']
 	i = 0
 	nuke_readNode_text = []
 	passes = []

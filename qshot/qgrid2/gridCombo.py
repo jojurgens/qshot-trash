@@ -1,3 +1,4 @@
+__all__ = ['GridSelectCombo', 'connectComboToGrid']
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
 from qshot.loggers import register_logger, get_logname

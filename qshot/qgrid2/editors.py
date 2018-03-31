@@ -3,6 +3,7 @@ Taken from Camelot
 
 Todo: Complete rewrite (none-GPL)
 """
+__all__ = ['TextLineEditor', 'PlainTextEditor']
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.configg.gui

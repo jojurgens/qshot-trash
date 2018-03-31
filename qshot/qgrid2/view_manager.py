@@ -1,3 +1,5 @@
+__all__ = ['ViewManager']
+
 import os, time
 import warnings
 from qshot.qt import QtGui, QtCore

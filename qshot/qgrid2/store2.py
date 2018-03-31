@@ -1,8 +1,5 @@
-# -*- coding: utf-8-*-
-"""
-The ``secret`` argument is just a hack that helps us quickly search for
-occurrences of a method call, and to make sure we don't have calls coming from
-places we don't know ahbout"""
+__all__ = ['GroupingStore']
+
 import datetime as dt
 import warnings
 import time

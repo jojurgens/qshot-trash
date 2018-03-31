@@ -1,3 +1,4 @@
+__all__ = ['ViewMenu', 'ColumnsMenu', 'GroupingMenu', 'ViewContextMenu']
 import os, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt

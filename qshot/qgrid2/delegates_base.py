@@ -1,5 +1,3 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
 '''
 http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
 
@@ -8,6 +6,7 @@ MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
 after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
+__all__ = ['GridDelegate', 'BaseDelegate']
 import time
 import datetime as dt
 import warnings

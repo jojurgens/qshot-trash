@@ -1,3 +1,5 @@
+__all__ = ['Controller']
+
 import sys, time
 import warnings
 

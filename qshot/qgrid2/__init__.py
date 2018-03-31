@@ -1,45 +1,69 @@
-def import_all(print_=False):
-	import time
-	import qshot.loggers as _loggers
-	_time_load = _loggers._time_load
+if __name__=='__main__':
+	import qshot.api
+	print 'Start qgrid import'
+	import time as _time
+	_tm = _time.time()
 
-	from qshot.qt import QtCore, QtGui, Qt
-	tm = time.time()
-##	import config as qgrid_config
-##	tm = _time_load('qgrid.config', tm, print_)
-##
-##	import qshot.scratch
-##	tm = _time_load('qshot.scratch', tm, print_)
-
-	import editors
-	tm = _time_load('   qgrid.editors', tm, print_)
-
-	import delegates_base
-	tm = _time_load('   qgrid.delegates_base', tm, print_)
-
-	import delegates_filmstrip as delegates_filmstrip
-	tm = _time_load('   qgrid.delegates_filmstrip', tm, print_)
-
-	import delegates
-	tm = _time_load('   qgrid.delegates', tm, print_)
-
-	import columns as _columns
-	tm = _time_load('   qgrid.columns', tm, print_)
-
-	import model as _model
-	tm = _time_load('   qgrid.model', tm, print_)
-
-	import data as _data
-	tm = _time_load('   qgrid.data', tm, print_)
-
-	import view as _view
-	tm = _time_load('   qgrid.view', tm, print_)
-
-	import view_manager
-	tm = _time_load('   qgrid.view_manager', tm, print_)
-
-	import menus
-	tm = _time_load('   qgrid.menus', tm, print_)
+import columns
+import config
+import controller
+import data
+import delegates_base
+import delegates
+import delegates_filmstrip
+import editors
+import gridCombo
+import grouping
+import menus
+import methods
+import model
+import store2 as store
+import toolbar
+import view
+import view_manager
 
 if __name__=='__main__':
-	import_all()
+	all_items = []
+	from types import ModuleType
+	glob = globals().copy()
+	for k, v in glob.items():
+		if k not in ('qshot', 'config', '__builtins__', '_time'):
+			if isinstance(v, ModuleType):
+				if getattr(v, '__all__', None):
+					for x in getattr(v, '__all__'):
+						if x in all_items:
+							print('Duplicate name: %s.%s' % (v.__name__, x))
+						else:
+							all_items.append(x)
+				else:
+					print 'Module %s has no __all__' % k
+
+
+from columns import *
+from controller import *
+from data import *
+from delegates_base import *
+from delegates import *
+from delegates_filmstrip import *
+from editors import *
+from gridCombo import *
+from grouping import *
+from menus import *
+from methods import *
+from model import *
+from store2 import *
+from toolbar import *
+from view import *
+from view_manager import *
+
+if __name__=='__main__':
+	print 'Imported modules in {0:.2f}'.format(_time.time()-_tm)
+
+##if __name__=='__main__':
+##	import qshot.lib.debug
+##	qshot.lib.debug.list_callable(__file__, print_names=True, all_string=True)
+
+##"""
+##The ``secret`` argument is just a hack that helps us quickly search for
+##occurrences of a method call, and to make sure we don't have calls coming from
+##places we don't know ahbout"""
