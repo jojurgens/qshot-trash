@@ -505,7 +505,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		                                                         'columnGroup': 'Schedule'}),
 
 ##		    VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
-##		    version_columns.VersionCountColumn('version_count', 'Count'),
 
 		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
 		                                                                   'hidden': not SM,

@@ -27,22 +27,6 @@ import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 NAG = qshot.loggers.annoying_logging['Version.cell']
 
-
-
-class VersionCountColumn(qgrid_columns.Column):
-	_defaults = {
-	    'datatype':   'int',
-	    'name':       'version_count',
-	    'nicename':   'Version Count',
-	    'FANCY_NEW': True,
-	    'width': 30
-	}
-	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionCountColumn').debug
-	def __init__(self, *args, **kwargs):
-		if NAG:
-			self.__debug('')
-		super(VersionCountColumn, self).__init__(*args, **kwargs)
-
 class VersionCodeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
@@ -259,30 +243,6 @@ class VersionErrorsCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-# todo: VersionCountCell shows TOTAL cvount.
-# todo: move version count to reader
-class VersionCountCell(qgrid_data.Cell):
-	_required_keys = ('backgroundColor',)
-	_lazySetData = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
-
-##	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionCountCell').debug
-##	def __init__(self, *args, **kwargs):
-##		if NAG:
-##			self.__debug('')
-##		super(VersionCountCell, self).__init__(*args, **kwargs)
-
-	def setCellData(self):
-		tm = time.time()
-		versions = self._rowSourceData['versions']
-		if versions=='deferred_load':
-			return ''#<font color=darkGrey>Loading...</font>'
-		self.value_display = str(len(versions))
-		self.value_sort = len(versions)
-		self.value = versions
-
-		self._cellTime = time.time()-tm
-
-
 
 class EntityCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)
@@ -338,7 +298,6 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 
 #VersionColumn._defaults['cellClass'] = VersionSummaryCell
 VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
-VersionCountColumn._defaults['cellClass'] = VersionCountCell
 
 
 def _versionSizeSetter(itemX, rowObjectX, colConfigX, rowDataX):

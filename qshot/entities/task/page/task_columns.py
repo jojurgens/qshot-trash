@@ -12,7 +12,7 @@ import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
+from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 
 
 edit = True
