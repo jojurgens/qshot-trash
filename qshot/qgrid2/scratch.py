@@ -178,68 +178,6 @@ class GroupingMenuButton(QtGui.QPushButton):
 		return self._menu.setChecked(status)
 
 
-class GroupingDialog(q.QDialog):
-	def __init__(self, parent, view):
-		super(GroupingDialog, self).__init__(parent)
-		self.mainLayout = q.QVBoxLayout(self)
-		self.setLayout(self.mainLayout)
-		self.view = view
-		self.build()
-
-	def build(self):
-		for x in ('svik', 'pikk', 'fitte'):
-			#row = q.QWidget()
-			lay = q.QHBoxLayout()
-			butt = GroupingMenuButton(self, self.view)
-			butt.signal_value_changed
-			butt.setMinimumWidth(90)
-			lay.addWidget(butt)
-
-			actionGroup = q.QButtonGroup(self)
-			sortAZ = q.QPushButton('A-Z')
-			sortAZ.setCheckable(True)
-			sortAZ.setChecked(True)
-			#sortAZ.setEnabled(False)
-			#sortAZ.setAutoExclusive(True)
-			actionGroup.addButton(sortAZ)
-			lay.addWidget(sortAZ)
-
-			sortZA = q.QPushButton('Z-A')
-			sortZA.setCheckable(True)
-			sortZA.setAutoExclusive(True)
-			actionGroup.addButton(sortZA)
-			lay.addWidget(sortZA)
-
-			for b in (sortAZ,sortZA):
-				b.setStyleSheet("""
-QPushButton {
-	padding: 5px;
-	font-weight: bold;
-    background: transparent;
-    color: rgb(200,200,200);
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: rgb(73,73,73);
-	color: white;
- }
-QPushButton::checked {
-    background: rgb(90,90,90);
-	color: white;
- }
-QPushButton::disabled {
-    background:  transparent;
-	color:  rgb(88,88,88);
- }
-QPushButton::checked:disabled {
-    background:  rgb(40,40,40);
-	color:  rgb(88,88,88);
- }""")
-
-			self.mainLayout.addLayout(lay)
-
-
 def injectRow(controller, rowData):
 	"""Very hacky solution for inserting a row. Will be improved and changed a lot"""
 	import datetime as dt
@@ -365,12 +303,3 @@ def treeViewPaintDebug(self, event, TreeView):
 
 	TIMING['view.paintEvent'][0] +=  1
 	TIMING['view.paintEvent'][1] +=  time.time()-tm
-
-
-if __name__=='__main__':
-	#from model import _demo
-	#_demo()
-	app = QtGui.QApplication([])
-	widget = GroupingDialog(None)
-	widget.show()
-	app.exec_()

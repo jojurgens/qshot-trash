@@ -306,29 +306,130 @@ class GroupingControl(QtGui.QWidget):
 ##			w.setText('Group %i' % (i+1))
 
 
-def _advancedGroupingButtons(toolbar, app, grid, parentLayout=None):
-	import menus as qgrid_menus
-	if parentLayout is None:
-		parentLayout = toolbar
+##def _advancedGroupingButtons(toolbar, app, grid, parentLayout=None):
+##	import menus as qgrid_menus
+##	if parentLayout is None:
+##		parentLayout = toolbar
+##
+##	#columns = config_columns.ColumnConfig()
+##	toolbar.groupingButtons = []
+##	for i in range(3):
+##		groupButt = QtGui.QPushButton('Group %i' % (i+1))
+##		menu = qgrid_menus.GroupingMenu(toolbar, app, grid.COLUMNS,
+##	                                    view = grid.viewManager.gridView)
+##		groupButt.setMenu(menu)
+##		toolbar.groupingButtons.append(groupButt)
+##		parentLayout.addWidget(groupButt)
+##
+##	import qshot.qt.qtwidgets as qtwidgets
+##	def clearPriority():
+##		grid.setGroupingNEW('turnOffMotherFucker')
+##		for i,w in enumerate(toolbar.groupingButtons):
+##			w.setText('Group %i' % (i+1))
+##
+##	removeGrouping = \
+##            qtwidgets.FlatHoverButt2(toolbar, text='x',
+##                                     parentLayout = parentLayout,
+##                                     fixedSize = (20,20),
+##                                     clicked=clearPriority)
+##
+##
+##
+##
+##class GroupingDialog(q.QDialog):
+##	def __init__(self, parent, view):
+##		super(GroupingDialog, self).__init__(parent)
+##		self.mainLayout = q.QVBoxLayout(self)
+##		self.setLayout(self.mainLayout)
+##		self.view = view
+##		self.build()
+##
+##	def build(self):
+##		for x in ('svik', 'pikk', 'fitte'):
+##			#row = q.QWidget()
+##			lay = q.QHBoxLayout()
+##			butt = GroupingMenuButton(self, self.view)
+##			butt.signal_value_changed
+##			butt.setMinimumWidth(90)
+##			lay.addWidget(butt)
+##
+##			actionGroup = q.QButtonGroup(self)
+##			sortAZ = q.QPushButton('A-Z')
+##			sortAZ.setCheckable(True)
+##			sortAZ.setChecked(True)
+##			#sortAZ.setEnabled(False)
+##			#sortAZ.setAutoExclusive(True)
+##			actionGroup.addButton(sortAZ)
+##			lay.addWidget(sortAZ)
+##
+##			sortZA = q.QPushButton('Z-A')
+##			sortZA.setCheckable(True)
+##			sortZA.setAutoExclusive(True)
+##			actionGroup.addButton(sortZA)
+##			lay.addWidget(sortZA)
+##
+##			for b in (sortAZ,sortZA):
+##				b.setStyleSheet("""
+##QPushButton {
+##	padding: 5px;
+##	font-weight: bold;
+##    background: transparent;
+##    color: rgb(200,200,200);
+##    border: solid 1px #20538D;
+##    border-radius: 4px;
+## }
+##QPushButton::hover {
+##    background: rgb(73,73,73);
+##	color: white;
+## }
+##QPushButton::checked {
+##    background: rgb(90,90,90);
+##	color: white;
+## }
+##QPushButton::disabled {
+##    background:  transparent;
+##	color:  rgb(88,88,88);
+## }
+##QPushButton::checked:disabled {
+##    background:  rgb(40,40,40);
+##	color:  rgb(88,88,88);
+## }""")
+##
+##			self.mainLayout.addLayout(lay)
 
-	#columns = config_columns.ColumnConfig()
-	toolbar.groupingButtons = []
-	for i in range(3):
-		groupButt = QtGui.QPushButton('Group %i' % (i+1))
-		menu = qgrid_menus.GroupingMenu(toolbar, app, grid.COLUMNS,
-	                                    view = grid.viewManager.gridView)
-		groupButt.setMenu(menu)
-		toolbar.groupingButtons.append(groupButt)
-		parentLayout.addWidget(groupButt)
 
-	import qshot.qt.qtwidgets as qtwidgets
-	def clearPriority():
-		grid.setGroupingNEW('turnOffMotherFucker')
-		for i,w in enumerate(toolbar.groupingButtons):
-			w.setText('Group %i' % (i+1))
-
-	removeGrouping = \
-            qtwidgets.FlatHoverButt2(toolbar, text='x',
-                                     parentLayout = parentLayout,
-                                     fixedSize = (20,20),
-                                     clicked=clearPriority)
+##class MultiGroupingButtons(QtGui.QWidget):
+##	def __init__(self, parent):
+##		super(MultiGroupingButtons, self).__init__(parent)
+##		lay = QtGui.QHBoxLayout(self)
+##		self.setLayout(lay)
+##
+##		def tryToGetMultiGroupingToWork(button, level, code):
+##			button.setText('%s: %s' % (level+1, code))
+##			self.view_controller.setMultiGrouping(level, code)
+##		#columns = config_columns.ColumnConfig()
+##		self.groupingButtons = []
+##		for i in range(3):
+##			groupButt = QtGui.QPushButton('Group %i' % (i+1), self)
+##			menu = qgrid_menus.GroupingMenu(parent,
+##			                                parent.APP,
+##			                                parent.view_controller.COLUMNS,
+##		                                    view = parent.view_controller.viewManager.gridView)
+##			menu.sig_setGrouping.connect(
+##		        lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
+##			groupButt.setMenu(menu)
+##			lay.addWidget(groupButt)
+##			self.groupingButtons.append(groupButt)
+##
+##		import qshot.qt.qtwidgets as qtwidgets
+##		def clearPriority():
+##			self.view_controller.setGroupingNEW('turnOffMotherFucker')
+##			for i,w in enumerate(self.groupingButtons):
+##				w.setText('Group %i' % (i+1))
+##
+##		removeGrouping = \
+##	        qtwidgets.FlatHoverButt2(self, text='x',
+##	                                 parentLayout = self,
+##	                                 fixedSize = (20,20),
+##	                                 clicked=clearPriority)
+##		self.add_spacer(1,1,True)

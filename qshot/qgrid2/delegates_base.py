@@ -30,33 +30,6 @@ import qshot.configg.gui as config_gui
 import qshot.config2.gui as confgui
 
 DISABLE_SHIT = False
-##TIMING = {#'getColorPissPerColumn': {},
-##          '__init__': [0, 0],
-##          'drawGrid': [0, 0],
-##          'view.paintEvent': [0, 0],
-##          'BaseDelegate.paint': [0, 0],
-##          'BaseDelegate.paint - option.state': [0,0],
-##          'BaseDelegate.drawGrid': [0, 0],
-##          'BaseDelegate.getData': [0, 0],
-##          'BaseDelegate.paintText': [0, 0],
-##          'BaseDelegate.paintBackground': [0, 0],
-##          'BaseDelegate.getColors-total': [0, 0],
-##          'BaseDelegate.getColors': [0, 0],
-##          'BaseDelegate.getColors-pissHack': [0, 0],
-##          'checkBoxDelegatePaint': [0,0],
-##          'paintIcon': [0,0],
-##
-##          'getColors': {
-##			'highlightSelectedRow': [0,0],
-##			'HtmlBoxDelegate-QColor-hover': [0,0],
-##			'HtmlBoxDelegate-QColor-default': [0,0],
-##			'hover': [0,0],
-##			'backgroundColor': [0,0],
-##			'default backgroundColor': [0,0],
-##			'option.state': [0,0],
-##		    'ASSTOOL_TEST': [0,0],
-##		    'mouseHovering': [0,0]
-##		}}
 
 if qshot._timing.OPTIONS['tx_delegates']:
 	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
@@ -136,23 +109,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
 			print 'GridDelegate.aboutToBeDestroyed() -', err
-
-##	# man, i dont understand this at all. Are we taking delegate colors from here or from config
-##	gridColors2016 = {'colors_updated_by_gui': False,
-##		              'gridLines': (47, 47, 47),
-##		              'groupRowBackground': (33, 33, 33),
-##		              'groupRowLine': (72, 100, 178),
-##		              'hoverCells': (62, 76, 52),
-##		              'light:rowHover': (255, 251, 209),
-##		              'light:rowSelected': (218, 234, 254),
-##		              'note:rowDark': (218, 234, 254),
-##		              'note:rowLight': (255, 251, 209),
-##		              'row Dark':  (47, 47, 47),
-##		              'row Light': (53, 53, 53),
-##		              'rowHover': (36, 50, 87),
-##		              'rowSelected': '#394a68',
-##		              'rowSelectedBlue': (1, 1, 1),
-##		              'text': (220, 220, 220)}
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
@@ -365,32 +321,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.eeditor.setAlignment(
 	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
-	"""
-		#if getattr(option, 'version')option.version != 5:
-		#	self.eeditor.setAutoFillBackground(True)
-		#self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
-		return self.eeditor
-
-
-	def commitAndCloseEditor(self):
-		#camelot: editor = self.sender()
-		#camelot: assert editor != None
-		#camelot: assert isinstance(editor, (QtGui.QWidget,))
-		self.__debug('')
-		print 'commitAndCloseEditor > commitData', self.eeditor
-		self.commitData.emit(self.eeditor)
-		# * Closing the editor results in the calculator not working
-		# * not closing the editor results in the virtualaddresseditor not
-		#   getting closed always
-		# jj: jan2014 - EditDelegateMixin raises OR CRASHES on commitAndCloseEditor()
-		# if editor is unexpected type
-		try:
-			print 'closeEditor',self.eeditor, type(self.eeditor)
-			self.closeEditor.emit(self.eeditor, QtGui.QAbstractItemDelegate.NoHint)
-		except Exception as err:
-			print 'EditDelegateMixin ERROR: ', err
-	"""
-
 	def _onCloseEditor(self, editor, endEditHint):
 		self.parent().isEditing = False
 
@@ -460,16 +390,16 @@ class BaseDelegate(GridDelegate):
 
 		# Hacky test for issue with paint getting hammered constantly. Doesnt
 		# seem to be a problem at the moment, so it's disabled
-		#print 'paint', colConfigX.code, QtGui.QCursor.pos().x()
+		##print 'paint', colConfigX.code, QtGui.QCursor.pos().x(), '#30939'
 		##if colConfigX is not None \
 		##   and QtGui.QCursor.pos().x() > 2600:
-		##	# Goddamn bug: paint keeps getting called even when it shouldnt.
+		##	# Goddamn bug: paint keeps getting called even when it shouldn't.
 		##	# Print all calls when cursor is OUTSIDE window - normally there
 		##	# shouldnt be any, so if we keep seeing a gazillion prints here,
 		##	# it means something fishy is still going on.
-		##	print 'paint', colConfigX.code, QtGui.QCursor.pos().x(),\
+		##	print 'PAINT OUTSIDE', colConfigX.code, QtGui.QCursor.pos().x(),\
 		##	      (self.parent().topLevelWidget().width()
-		##	       - self.parent().topLevelWidget().pos().x())
+		##	       - self.parent().topLevelWidget().pos().x(), '#3k092')
 
 		if TIMING:
 			tm = time.time()
@@ -499,7 +429,6 @@ class BaseDelegate(GridDelegate):
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
-		#print 'p'
 		if TIMING:
 			tm = time.time()
 		value, value_display = cellDataX, cellDataX['display']
@@ -613,31 +542,7 @@ class BaseDelegate(GridDelegate):
 			fontColor = columnConfig.textColor_qcolor
 		else:
 			fontColor = COLORS['fontColor']
-		#fontColor = COLORS['fontColor']
-		#DISABLE_FUCKERS
-		#if columnConfig.code in ('xsheet_created','audio_created')\
-	#   and cell.value and cell.value > dt.date(2015, 3, 1):
-		#	fontColor = QtGui.QColor(246,255,0) # temp hack 2015-04-30
-		#elif cell.get('textColor'):
-		#	fontColor = cell['textColor'].qcolor
-		#elif 'Shot>' in columnConfig.code:
-		#	fontColor = COLORS['textDimmed']
-		#else:
-		#	fontColor = COLORS['fontColor']
-
-		#DISABLE_FUCKERS:
-		#if cell._rowSourceData.get('entity_type')=='Note'\
-		#   and 'new_value' not in cell._rowSourceData: # EventLog
-		#	if cell._rowSourceData['closed']:
-		#		# closed notes textColor hack
-		#		fontColor = QtGui.QColor(133,133,133)
-		#	elif columnConfig['code']=='subject':
-		#		fontColor = QtGui.QColor(240,240,240)
-	#
-		#if isinstance(cell, dict):
-		#	# version_latest error wtf
-		#	return fontColor, QtGui.QBrush(QtGui.QColor('red'))
-
+		# moved entity_type specific things to qgrid2\_deprecated\deprecated_2018_delegates.py
 
 # Well, this was a surprise: Checking hover and selected is actually a bit heavy.
 # 200 000 calls: 2.3 seconds
@@ -662,17 +567,6 @@ class BaseDelegate(GridDelegate):
 			TIMING_COLOR['option.state'][1] += time.time()-tm1
 			TIMING_COLOR['option.state'][0] += 1
 			tm1 = time.time()
-
-		#if cell.foregroundColor:
-		#	raise Exception("return fontColor, cell.foregroundColor.qbrush")
-
-		# selected
-		#elif self.delegateConfig.get('verticalHighlight') == columnConfig.code:
-		#	backgroundColor = COLORS['rowVerticalSelect']#.qbrush
-	#
-		#	if index.row()%2==0:
-		#		backgroundColor = COLORS['rowVerticalSelectDark']
-		#	self.__colorWhere = 1
 
 		if SELECTED and self.delegateConfig['highlightSelectedRow']:
 			if index.row() % 2==0:
@@ -709,23 +603,6 @@ class BaseDelegate(GridDelegate):
 				TIMING_COLOR['hover'][1] += time.time()-tm1
 				TIMING_COLOR['hover'][0] += 1
 
-		#elif cell['backgroundColor']:
-		#	# user specified color
-		#	color = cell['backgroundColor']
-		#	self.__colorWhere = 4
-		#
-		#	if (option.state & QtGui.QStyle.State_MouseOver):
-		#		# mouseover; increase saturation and brightness
-		#		color = color.mouseOver
-		#		self.__colorWhere = 5
-		#
-		#	elif index.row()%2==0:
-		#		# odd row; increase brightness
-		#		color = color.alternateRow
-		#		self.__colorWhere = 6
-		#	TIMING_COLOR['cell.backgroundColor'][0] += 1
-		#	TIMING_COLOR['cell.backgroundColor'][1] += time.time()-tm1
-
 		else:
 			# default colors
 			if self.delegateConfig['alternatingRowColors']\
@@ -751,22 +628,6 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.getColors'][1] += time.time()-tm1
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
 			TIMING['BaseDelegate.getColors-total'][0] += 1
-
-##		if qsconfig.ASSTOOL_TEST:
-##			tm1 = time.time()
-##			#view = self.parent()
-##			#if hasattr(view, 'ACTIVE_ITEM'):
-##			#	HIHIHIJHIHIHI = self.parent().ACTIVE_ITEM == [index.row(), index.column()]
-##	#
-##			#	if HIHIHIJHIHIHI:
-##			#		if columnConfig.code.startswith('task:'):
-##			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
-##			#			return fontColor, backgroundColor
-##			self.__class__.__name__ != 'HtmlBoxDelegate'
-##			TIMING_COLOR['ASSTOOL_TEST'][1] += time.time()-tm1
-##			TIMING_COLOR['ASSTOOL_TEST'][0] += 1
-
-		#print backgroundColor.rgb
 		return fontColor, backgroundColor.qbrush
 
 
@@ -845,9 +706,9 @@ class BaseDelegate(GridDelegate):
 
 		if TIMING:
 			tm = time.time()-tm
-##			TIMING['getColorPissPerColumn'].setdefault(colName, [0,0])
-##			TIMING['getColorPissPerColumn'][colName][0] += 1
-##			TIMING['getColorPissPerColumn'][colName][1] += tm
+##			TIMING['getColorPerColumn'].setdefault(colName, [0,0])
+##			TIMING['getColorPerColumn'][colName][0] += 1
+##			TIMING['getColorPerColumn'][colName][1] += tm
 
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm
@@ -909,21 +770,8 @@ class BaseDelegate(GridDelegate):
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 
-##			text = model.data(index, QtCore.Qt.DisplayRole)
-
-##			font = QtGui.QFont()
-##			font.setBold(True)
-##			painter.setFont(font)
-##			ic_offset = 5
-##			painter.drawText( x + ic_offset, y + 6, w, 16,
-##			                  Qt.AlignLeft | Qt.AlignTop, text)
-
-
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-##			print 'sav-x1'
 			painter.save()
-##			print 'sav-x1'
-
 
 			# set text offset
 			topLeft = option.rect.topLeft()
@@ -934,7 +782,6 @@ class BaseDelegate(GridDelegate):
 
 			dl = self._doc.documentLayout()
 			self._doc.documentLayout().draw(painter, ctx)
-
 
 			#-------------------------------------------------------------------
 			# groupColSummary
@@ -964,13 +811,11 @@ class BaseDelegate(GridDelegate):
 
 	def sizeHint(self, option, index):
 		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
-##			print 'sizeHint_groupRow', self._groupRow_height
 			return QtCore.QSize(1, self._groupRow_height)
 		return QtCore.QSize(1, self.delegateConfig['rowHeight'])
 
 
 	def sizeHint_groupRow(self, option, index): # deprecate - use super calls
-##		print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 
 	def _debug_info(self, detailed=True):

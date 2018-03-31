@@ -3,23 +3,8 @@ __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelega
            'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 
 
-'''
-http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
-
-I'm not sure if there is a better way of doing this, but your
-MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
-after calling its sizeHint(). Usually view takes this responsibility but you
-are not returning the editor to the view
-
-FILMSTRIP FIX
-import qshot . config as QCONFIG
-
-import qshot.config as CONFIG
-
-'''
 import time
 import warnings
-tm = time.time()
 import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
@@ -269,9 +254,6 @@ class HtmlDelegate(BaseDelegate):
 				del(self._wrappedTextCache[key])
 		super(HtmlDelegate, self).setModelData(editor, model, index)
 
-##	def createEditor(self, parent, option, index):
-##		# BaseDelegate's createEditor isn't called by PySide for some reason
-##		pass
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -370,26 +352,7 @@ class CheckBoxDelegate(ImageDelegate):
 	       and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
 	       and (option.state & QtGui.QStyle.State_MouseOver):
 				cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
-
-		##	#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
-		##	#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
-		##	#                               cursorLocalPos.y() - self.parent().header().height())
-		##		##visualRect = self.parent().visualRect(index)
-		##	#hovering = cbRect.contains(cursorLocalPos)		##
-		##			#pos = event.pos()
-		##			#visualRect = self.parent().visualRect(index)
-		##			#localPos = cursorLocalPos.x() - self.parent().visualRect(index).x()
-		##			rect = option.rect
-		##			middle = rect.width() / 2
-		##			cbRect = QtCore.QRect(rect.x() + middle - 10, 0, rect.width() - middle + 10, 50)
-		##			if cbRect.contains(cursorLocalPos):
-		##				print 'cbRect', QtGui.QCursor.pos().x(), mouseLocalX
-		##				underCursorTest = True
-		##			print 'localPos cursorLocalPos',cursorLocalPos
-		##			print 'localPos cbRect',cbRect
-		##			print
-		###mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
-		###print 'mus2', QtGui.QCursor.pos().x(), mouseLocalX
+		# moved some code to qgrid2\_deprecated\deprecated_2018_delegates.py
 
 		icon = self.iconOff
 		if cellDataX['value']:
@@ -474,11 +437,6 @@ class ProgressBarDelegate(BaseDelegate):
 		bar.setMinimum(0);
 		bar.setMaximum(100)
 		bar.setValue(cellDataX['value'])
-
-##		font = QtGui.QFont()
-##		font.setBold(False)
-##		bar.setFont(font)
-##		bar.text = ''
 		bar.setTextVisible(False)
 
 
@@ -559,7 +517,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 class CompleterDelegate(BaseDelegate):
-	"""This is deprecated, I think - except the asset page still uses it"""
+	"""Only used by Asset page"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,
@@ -682,15 +640,6 @@ class ComboDelegate(BaseDelegate):
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return combo
 
-
-##	def onItemSelected(self, text):
-##		self._editorShowing = False
-##		self.parent().DELEGATE_WITH_EDITOR = None
-##		show_message(self.parent(), 'onItemSelected: '+ text)
-##		self.commitData
-##		self.setModelData(text)
-
-
 	def onUnknownEntered(self, text):
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(self.parent(),
@@ -737,15 +686,3 @@ def show_message(widget, text, timeout=2000):
 	popup.updatePosition(QtCore.QPoint((widget.width()-popup.width()-20), 20))
 	return popup
 
-
-DELEGATES = {
-    'HtmlBoxDelegate': HtmlBoxDelegate,
-    'SpinBoxDelegate':  SpinBoxDelegate,
-    'ImageDelegate': ImageDelegate,
-    'FilmStripDelegate': FilmStripDelegate,
-    'HtmlBoxDelegate': HtmlBoxDelegate,
-    'CheckBoxDelegate': CheckBoxDelegate,
-    'ProgressBarDelegate': ProgressBarDelegate,
-    'CompleterDelegate': CompleterDelegate,
-    'ComboDelegate': ComboDelegate,
-}

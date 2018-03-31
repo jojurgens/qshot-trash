@@ -185,3 +185,157 @@ class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
 					QtCore.QTimer.singleShot(5000, lambda: emit(index))
 			else:
 				self.qt5_emit.emit(index)
+
+# deprecated 2018:
+class FilmStripDelegate(_FilmStripMixin):
+
+	def sizeHint(self, option, index):
+		data = index.internalPointer().itemData[index.column()]
+		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+			return self.sizeHint_groupRow(option, index)
+		"""
+		# speedup fail
+		elif isinstance(data, dict):
+			class_ = data.pop('class')
+			args = data.copy()
+			args.pop('isGroupingRow')
+			data = class_(**args)
+			index.internalPointer().itemData[index.column()] = data
+		"""
+
+		if data._columnConfig.datatype=='icon':
+			pixmap = QtGui.QPixmap(data['value'])
+			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
+		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
+
+class HtmlBoxDelegate:
+	def sizeHint(self, option, index):
+		# ...
+
+		if 1:
+			pass
+		elif (entity_type == 'Sequence' \
+		      and projectname in ('knutsen','solan2')\
+		      and self.parent().CONTROLLER.viewManager.currentViewType=='cardView'):
+			minimumHeight = {'knutsen':170, 'solan2':115}
+			if self.totalHeight < minimumHeight[projectname]:
+				addHeight = minimumHeight[projectname] - self.totalHeight
+
+		elif (entity_type == 'Shot' \
+		      and projectname in ('knutsen','solan2')\
+		      and self.parent().CONTROLLER.viewManager.currentViewType=='cardView'):
+			minimumHeight = {'knutsen':190, 'solan2':142}
+			if self.totalHeight < minimumHeight[projectname]:
+				addHeight = minimumHeight[projectname] - self.totalHeight
+
+class ImageDelegate(BaseDelegate):
+	pass
+	"""
+		if BACKGROUND_IMAGE_LOAD:
+			self.PICFUCK = QtGui.QPixmap(r"D:\sync\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\gui\transparent.png")
+
+			self.pixThread = PixThread(self)
+			self.pixThread.loadedImage.connect(
+				lambda path, pixmap: self.onImageLoaded(path, pixmap))
+			self.pixThread.start()
+	if BACKGROUND_IMAGE_LOAD:
+		def onImageLoaded(self, path, pixmap):
+			#prinxt 'onImageLoaded', path, pixmap
+			self.PIXMAPS[path] = pixmap
+			self.parent().model().layoutChanged.emit()
+			pass
+	"""
+
+##	def _paintImage(self, painter, option, index, cell, pth=''):
+##		# fastgrid----------------------------------------------------------------------
+##		try:
+##			_paintImage(self, painter, option, index, cell, pth)
+##		except:
+##			self.paintText(painter, option, index, cell, None, '#-21')
+##		# /end fastgrid-----------------------------------------------------------------
+
+
+
+
+# SPEED TEST
+def _scalePixmap__SPEEDTEST(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
+                                thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
+
+	if is_thumbnail and int(origFactor) != int(finalFactor):
+
+		tm = ttime()
+		pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+	                           *TCNF['quality'])
+		TIMING_PIXMAPS['scale_1'] += ttime()-tm
+
+		tm = ttime()
+		pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
+	        .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+	                *TCNF['quality'])
+		TIMING_PIXMAPS['scale_2'] += ttime()-tm
+
+	elif thumbnail:
+		# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+		scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+		if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+			# square thumb
+			scaledImageWidth = scaledImageHeight
+
+		tm = ttime()
+		pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
+	                           *TCNF['quality'])
+		TIMING_PIXMAPS['scale_1'] += ttime()-tm
+
+
+		tm = ttime()
+		pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
+	        .scaled(scaledImageWidth, scaledImageHeight,
+	                *TCNF['quality'])
+		TIMING_PIXMAPS['scale_2'] += ttime()-tm
+	return pixmap
+
+
+
+
+"""
+_paintFilmStrip timing
+	ITERS = 1000
+	tm = ttime()
+	for i in range(ITERS):
+			x = index.internalPointer().itemData[index.column()]
+			#index.model().data(index, Qt.DisplayRole)
+	print round(ttime()-tm, 3), 'index.internalPointer().itemData[index.column()]'
+	# 0.051
+
+	tm = ttime()
+	for i in range(ITERS):
+		self.getData(index, True)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	tm = ttime()
+	for i in range(ITERS):
+		index.model().data(index, Qt.DisplayRole)
+	print round(ttime()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
+
+	tm = ttime()
+	for i in range(ITERS):
+		index.column()
+	print round(ttime()-tm, 3), 'index.column()'
+
+	tm = ttime()
+	for i in range(ITERS):
+		self.getData(index, False)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	tm = ttime()
+	for i in range(ITERS):
+			self.getData(index, True)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	0.001 index.internalPointer().itemData[index.column()]
+	0.001 self.getData()
+	0.008 index.model().data(index, Qt.DisplayRole)
+	0.0 index.column()
+	0.016 self.getData() # all
+	0.001 self.getData()
+"""

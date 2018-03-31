@@ -60,7 +60,7 @@ MAIN_TIMING = {
         },
     'subTabs': {},
 
-    'tx_delegates': {#'getColorPissPerColumn': {},
+    'tx_delegates': {#'getColorPerColumn': {},
                      '__init__': [0, 0],
                      'drawGrid': [0, 0],
                      'view.paintEvent': [0, 0],
@@ -311,7 +311,7 @@ def printTiming2016(app, do_print=True):
 		if OPTIONS['time_qgrid_delegates']:
 			result['delegates_colors'] = _print_table('delegates colors', colors, do_print=do_print)
 			result['delegates_timing'] = _print_table('delegates timing', timing_base, do_print=do_print)
-		#_print_table('vanilla colors, per column', timing_base['getColorPissPerColumn'])
+		#_print_table('vanilla colors, per column', timing_base['getColorPerColumn'])
 		if OPTIONS['task_summary']:
 			result['task_summary'] = _print_table('task_summary colors', TIMING_DELEGATES['task_summary'],
 						                          show_calls=False, do_print=do_print)
