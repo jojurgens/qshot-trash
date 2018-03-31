@@ -195,10 +195,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
 			self._columns_config.extend(xversion_columns)
-
-		# project overrides
 		if SM:
-			self._add_sm_columns(SM, SOLAN2, projectname)
+			from qshot.sm.gui.extend import columns_shot
+			columns_shot.addSmColumns(self)
 		elif projectname == 'knerten4':
 			self._add_knerten_columns()
 		elif projectname == 'odd':
@@ -227,37 +226,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return self._columns_config
 
 
-	def _addExtraStuff(self):
-
-		if projectname == 'elias':
+	def addExtraStuff(self):
+		if self.projectname == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
-			extra = extras.CustomColumns().shot(self.columns)
+			extra = extras.SColumns().shot(self.columns)
 
-		SM = 'solan' in self.projectname or 'hakkebakke' in self.projectname
-		if SM:# and 'jj' in __file__:
-			columns_by_name  = self.columns_by_name
-			import qshot.sm.gui.shotform_widgets as det
-			contextmenus = {
-	            'sm_custom_light': det.AssetContextMenu ,
-			    'sm_mattepaint':   det.AssetContextMenu,
-	            'sm_passes':       det.AssetContextMenu,
-			    'time_of_day':     det.AssetContextMenu,
-	            'location':        det.AssetContextMenu,
-			}
-
-			for code, col in columns_by_name.items():
-				if not columns_by_name[code].get('cellContextMenu')\
-				   and contextmenus.get(code):
-					columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-
-			columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
-			columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
-
-			if self.gridConfig.get('thisIsGoddamnFormGrid'):
-				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
-				for c in self.columns:
-					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
+		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:# and 'jj' in __file__:
+			from qshot.sm.gui.extend import columns_shot
+			columns_shot.addSmStuff(self)
 
 		elif 'knutsen' in self.projectname:
 			import qshot.sm.gui.shotform_widgets as det
@@ -359,158 +336,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                                  'width': 50}])
 
 
-	def _add_sm_columns(self, SM, SOLAN2, projectname):
-		S12H = projectname in ('solan','solan2','hakkebakke')
-
-		"""Add columns that are only used on stop motion projects"""
-		for char in CONFIG.SOLAN3_PUPPET_COUNT:
-			self._columns_config.append([char, char, 'bool', False,
-			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
-			                              'width': 30}])
-		for code in ('sm_puppet_count',
-		             'sm_anim',
-		             'sm_set',
-		             'sm_rig',
-		             'sm_camera',
-		             'sm_moco',
-		             'sm_custom_light',
-		             'sm_passes',
-		             'sm_mattepaint',
-		             'sm_vfx',
-		             'vfx_chromakey',
-		             'vfx_mattepainting',
-		             'vfx_backdrop',
-		             'vfx_setextension',
-		             'vfx_rigremoval',
-		             'vfx_tracking',
-		             'vfx_cg',
-		             'vfx_roto',
-		             'vfx_prep',
-		             'vfx_deflicker',
-		             'vfx_comp'):
-			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-			name = {
-			    'sm_set': 'Set Comments',
-			    'sm_passes': 'Extra Layers'}.get(code, name)
-
-			datatype = ['str','bool'][code.startswith('vfx_')]
-			self._columns_config.append([code, name, datatype, True,
-			                             {'private': not SM,
-			                              'hidden': True,
-			                              'wordwrap': False,
-			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
-			                              #'cellContextMenu': contextmenus.get(code),
-			                              'lineBreaks': code.startswith('sm_'),
-			                              'showCellTooltip': code.startswith('sm_'),
-			                              ##'cellClass': cellClass,
-			                              'width': 50}])
-
-			if code=='sm_puppet_count':
-				self._columns_config[-1][3] = 'int'
-				self._columns_config[-1][-1]['columnGroup'] \
-				        = 'Puppets' if projectname!='hakkebakke' else ''
-
-		schedule_cols = [
-		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not SM,
-		                                                         				 'private': not SM,
-		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                                         'wordwrap': True}),
-		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not SM,
-		                                                         				 'private': not SM,
-		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                                         'wordwrap': True}),
-		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
-                                                  'private': not SM,
-                                                  'columnGroup': 'Editorial'}),
-
-		    ##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
-		    ##                                                     'columnGroup': 'Schedule Estimate'}),
-            ##
-		    ##('anim_days',        '',        'float',    False,  {'hidden': False,
-		    ##                                                     'cellClass': qgrid.AnimDaysCell,
-		    ##                                                     'columnGroup': 'Schedule Estimate'}),
-            ##
-##		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': True,
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Schedule Estimate'}),
-##
-##		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Schedule Estimate'}),
-
-		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
-		                                                                         'private': not S12H,
-		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
-		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
-		                                                                         'columnGroup': 'Schedule'}),
-		    ('sched_date',      'Sceduled Start',       'date',     True,       {'wordwrap': False,
-		                                                                         'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                                     'This is set by Hugo in the Schedule editor. '
-		                                                                                     "This may be different from the <i>Shoot Started</i>, "
-		                                                                                     'which is set automatically when the first frame is taken'),
-		                                                                         'hidden': not S12H,
-		                                                                         'private': not S12H,
-		                                                                         'columnGroup': 'Schedule',
-		                                                                         'width':80}),
-		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
-		                                                                         'private': not SM,
-		                                                                         'tooltip': ('By default, the week that the shoot was started. This is used to '
-		                                                                                     'figure out the weekly output, so it is very important '
-		                                                                                     'that this value is correct. The week number is set '
-		                                                                                     'automatically when the first frame is taken, so when a '
-		                                                                                     'shoot continues over the weekend, it may be necessary to '
-		                                                                                     'edit it manually.'),
-		                                                                         'hideZero': True,
-		                                                                         'columnGroup': 'Shooting'}),
-##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
-##		                                                            'private': not SM,
-##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
-##		                                                            'hideZero': True,,
-##		                                                            'columnGroup': 'Schedule'}),
-		    ('shoot_started',   '',                     'date',     True,       {'wordwrap': True,
-		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
-		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                                                                                     'which is set by the production manager'),
-		                                                                         'hidden': True, 'private': not SM,
-		                                                                         'columnGroup': 'Shooting',
-		                                                                         'width':80}),
-##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
-##		                                                    'hidden': True, 'private': not SM,
-##		                                                    'columnGroup': 'Schedule',
-##		                                                    'width':80}),
-		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
-		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                                         'hidden': True, 'private': not SM,
-		                                                                         'columnGroup': 'Shooting',
-		                                                                         'width':80}),
-		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
-		                                                                         'private': not SM,
-		                                                                         'columnGroup': 'Shooting'}),
-			('sched_dop',       'D.O.P.',               'str',      True,       {'hidden': not SM,
-		                                                                         'private': not SM,
-		                                                                         'columnGroup': 'Shooting'}),
-
-##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
-##		                                                                            'hidden': True,'private': not SM}),
-
-##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SM, 'private': not SM,
-##		                                                         'columnGroup': 'Schedule'}),
-
-		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
-		                                                                   'hidden': not SM,
-		                                                                   'showCellTooltip': True,
-		                                                                   'wordwrap': True,
-		                                                                   'lineBreaks': True})]
-		start_at = 0
-		for i, col in enumerate(self._columns_config):
-			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':
-				start_at = i+1
-		for i, col in enumerate(schedule_cols):
-			self._columns_config.insert(start_at+i, col)
-
-
 	def getSettingsData(self):
+		# This includes the sm columns, which are defined in qshot.sm.gui.extend
 		settings = {
 		    'no_grouping': ['id','project_id', 'sequence_id',
 		                    #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
@@ -641,19 +468,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if code in TIPS.keys():
 				columns[code]['headerTooltip'] = TIPS[code]
 
-		if 'solan' in self.projectname:
-			from qshot.sm.gui.shotform_config import CONFIG as sm
-			for code, coldata in columns.items():
-				tip = ''
-				entry = sm.get(code, sm.get('f_'+code))
-				if isinstance(entry, dict):
-					tip = entry.get('help')
-				elif isinstance(entry, basestring):
-					tip = entry
-				if tip:
-					columns[code]['headerTooltip'] = tip
-
-
 		# Editorial columns
 		_tip = '''\
 	    The in/out point of the shot in the Maya timeline.
@@ -687,12 +501,10 @@ are used in the Maya Camera Sequencer.'''
 		if 'scenename' in self.columns_by_name:
 			self.columns_by_name['scenename']['tooltip'] = 'The Maya scene file that contains this shot'
 
+		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:
+			from qshot.sm.gui.extend import columns_shot
+			columns_shot.setHeaderToolTips(self)
 
-		if 'solan' in self.projectname:
-			import qshot.sm.gui.shotform_config as cnf
-			for code, col in self.columns_by_name.items():
-				if 'f_'+code in cnf.CONFIG:
-					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
 
 if __name__=='__main__':
 	from qshot.qt import QtGui
