@@ -24,7 +24,7 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 
-DEV = qshot.USERNAME.lower() in ('carl','hugo','jo','joju')
+DEV = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
 
 import qshot.icons2 as qicons
 WORDWRAP = True
@@ -129,13 +129,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                     'hideZero': True,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
-		    # Only used on Solan 2, probably deprecate:
-		    ##('cut_data',          '',           'str',     True,    {'hidden': True,
-		    ##                                                     'private': not SOLAN2,
-		    ##                                                         'html': True,
-		    ##                                                         'wordwrap': True,
-		    ##                                                         'cellClass': shot_cell.CutDataCell,
-		    ##                                                     'clumnGroup': 'Editorial'}),
 		    ('rotate',            '',       'int',  True,    {'hidden': True,
 		                                                      'private': not SM,
 		                                                      'hideZero': True,
@@ -503,8 +496,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SM, 'private': not SM,
 ##		                                                         'columnGroup': 'Schedule'}),
-
-##		    VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
 
 		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
 		                                                                   'hidden': not SM,
