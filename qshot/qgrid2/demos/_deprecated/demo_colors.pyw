@@ -1,27 +1,10 @@
-# -*- coding: utf-8-*-
-import sys, os
-from qscripts_config import icondir
+# BROKEN!
 
-from qshot.qt import QtCore, QtGui
+import sys, os
 from random import randint
 
-# modify sys.path for this Python session, so that this version of qshot will load
-if os.name=='posix':
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qpath/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qshot/qshot_1_5_3/')
-else:
-	here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-	for i, p in enumerate(sys.path):
-		if 'qshot' in p and here not in p:
-			sys.path[i] = here
-			print "sys.path[%i] = '%s'" % (i, here)
-			break
-	if not any(['qshot' in x for x in sys.path]):
-		sys.path.append(here)
-		print "sys.path[%i] = '%s'" (i, here)
-
+import _bootstrap
+from qshot.qt import QtCore, QtGui
 from qshot.qt.color import Color2
 
 
@@ -156,34 +139,6 @@ DATA = []
 for i in range(10):
 	data = deepcopy(_data)
 	DATA.extend(data)
-# ------------------------------------------------------------------------------
-
-from qshot.qgrid.controller import Controller
-
-class DemoWindow(QtGui.QMainWindow):
-	def __init__(self, parent=None):
-		super(DemoWindow, self).__init__(parent)
-
-		self.centralwidget = QtGui.QWidget(self)
-		self.verticalLayout = QtGui.QVBoxLayout(self.centralwidget)
-		self.setCentralWidget(self.centralwidget)
-
-		self.grid = Controller(
-		    name = 'qGrid Demo',
-			app_id = ['demo', '1'],
-			data = DATA,
-		    globalGridConfig = {
-		        'showGridLines': True,
-		        'hoverCells': True
-		    },
-			columnConfig = COLUMNS)
-
-		self.verticalLayout.addWidget(self.grid.VIEW)
-		self.resize(1100, 800)
-
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	from qshot.qgrid._dependencies.window2 import launch, applyScheme, DarkScheme
-	DarkScheme().generateScheme()
-	launch(DemoWindow, dark=True)
+	_bootstrap.run_demo(COLUMNS, DATA)

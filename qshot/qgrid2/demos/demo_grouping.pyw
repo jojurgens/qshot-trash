@@ -1,8 +1,8 @@
-if __name__=='__main__':
-	import os,sys,imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module("startup", *imp.find_module('startup', [x])).startup()
-	del(x,imp)
+import _bootstrap
+from qshot.qt import QtGui, Qt, QtCore
+import qshot.core
+from qshot.qgrid2.controller import Controller
+from qshot.qgrid2.grouping import GroupingControl
 
 
 DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': '3 Final'},
@@ -51,17 +51,12 @@ DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': 
         {'project': 'Movie2', 'type': '1 Set',  'code': 'Boat',      'status': '3 Final'},
         ]
 
-from qshot.qt import QtGui, Qt, QtCore
-import qshot.core
-from controller import Controller
-from grouping import GroupingControl
+for i, row in enumerate(DATA):
+	row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
+	row['id'] = str(i)
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-
-	for i, row in enumerate(DATA):
-		row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
-		row['id'] = str(i)
 
 	app = qshot.core.Application()
 	grid = Controller(None,

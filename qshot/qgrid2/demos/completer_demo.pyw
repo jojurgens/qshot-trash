@@ -1,74 +1,11 @@
-from qshot.qt import QtGui, QtCore
-from qshot.qt import *
-from qshot.qt import *
-Qt = QtCore.Qt
-from qshot.qgrid.delegates import BaseDelegate
-
-THINGS = ['accessories', 'accessory', 'airplane', 'animal', 'appliance',
-          'architecture', 'background', 'bike', 'building', 'car', 'cargo',
-          'cartoon_animal', 'cartoon_human', 'Character', 'city', 'clothes', 'comp',
-          'electronics', 'environment', 'exterior', 'extra', 'food', 'furniture',
-          'hero', 'hospital', 'human', 'instrument', 'interior', 'kitchen',
-          'kitchenware', 'leisure', 'liquid', 'lowpoly', 'machine', 'main',
-          'medical', 'minor', 'misc', 'money', 'nature', 'none', 'robot', 'scene',
-          'setdress', 'stationary', 'stationery', 'tool', 'toy', 'trash',
-          'vegetation', 'vehicle', 'weapon']
-
-
-
-class MouseTrackingDelegate(QtGui.QStyledItemDelegate):
-	def __init__(self, parent):
-		super(MouseTrackingDelegate, self).__init__(parent)
-		self._editorShowing = 0
-
-	def paint(self, painter, option, index):
-		if self._editorShowing:
-			return
-		data = index.data()
-
-		rect = option.rect
-		QStyle, QCursor = QtGui.QStyle, QtGui.QCursor
-
-		mouseOver = option.state & QStyle.State_MouseOver \
-			and rect.contains(self.parent().viewport() \
-				              .mapFromGlobal(QCursor.pos())) \
-			and option.state & QStyle.State_Enabled
-
-		isSelected = option.state & QStyle.State_Selected \
-			and rect.contains(self.parent().viewport() \
-				              .mapFromGlobal(QCursor.pos())) \
-			and option.state & QStyle.State_Enabled
-
-		text = ''
-		row, col, pos = index.row(), index.column(), QCursor.pos()
-		viewport = self.parent().viewport()
-		viewport_pos = viewport.mapFromGlobal(pos)
-		viewport_rect = rect.getCoords()
-		viewport_xy = QtCore.QPoint(viewport_rect[0], viewport_rect[1])
-		qtree_corner = self.parent().mapToGlobal(viewport_xy)
-
-		if mouseOver:
-			text = ['row/column: %i/%i' % (index.row(), index.column())]
-			text.append('cell local coordinates: x:%i, y:%i, w:%i, h:%i' \
-			             % (rect.x(), rect.y(), rect.width(), rect.height()))
-			text.append('viewport_rect - cell coordinates relative to viewport: %s' % str(viewport_rect))
-			text.append('cell coordinates relative to treeview: %s' % str(qtree_corner))
-			text.append('mouse position: %i/%i' % (pos.x(), pos.y()))
-			text = '\n'.join(text)
-
-		elif isSelected:
-			text = 'selected'
-
-		else:
-			text = data
-
-		painter.save()
-		painter.drawText(rect.x()+2, rect.y()+2, rect.width()-2, rect.height()-2,
-				         Qt.AlignLeft | Qt.AlignTop, text)
-		painter.restore()
-
-	def sizeHint(self, option, index):
-		return QtCore.QSize(200, 100)
+"""
+The Completer widget is a piece of shit and needs to be updated or replaced.
+"""
+import _bootstrap
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qgrid2.delegates import BaseDelegate
+from qshot.lib.debug import ANIMALS
+from _demo_delegates import MouseTrackingDelegate
 
 
 class EditWidget(QtGui.QWidget):
@@ -114,7 +51,6 @@ class FancyEditorExample(QtGui.QStyledItemDelegate):
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 		return None
-
 
 
 
@@ -178,7 +114,7 @@ class _CompleterDelegateBase(object):
 	def getList(self, parent, option, index):
 		if self.listGetter:
 			return self.listGetter(parent, option, index)
-		return THINGS
+		return ANIMALS
 
 
 	def onItemSelected(self, text):
@@ -217,7 +153,7 @@ class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): 
 		super(CompleterDelegateDemo, self).__init__(parent, **kwargs)
 
 	def listGetter(self, parent, option, index):
-		return THINGS
+		return ANIMALS
 
 	def paint(self, painter, option, index):
 		rect = option.rect
@@ -232,7 +168,7 @@ class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): 
 
 	def createEditor(self, parent, option, index):
 		# inline import, to speed up initial load
-		import qshot.qt.widgets.fancyCompleter as cmpl
+		import qshot.qt.widgets.completer as cmpl
 
 		self.model = option.widget.model()
 		self.index = index
@@ -263,7 +199,7 @@ class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): 
 	def getList(self, parent, option, index):
 		if self.listGetter:
 			return self.listGetter(parent, option, index)
-		return THINGS
+		return ANIMALS
 
 
 	def onItemSelected(self, text):
@@ -319,15 +255,15 @@ class Window(QtGui.QMainWindow):
 		for i in range(10):
 			model.insertRow(i)
 			model.setData(model.index(i, 0), str(i))
-			model.setData(model.index(i, 1), THINGS[i])
+			model.setData(model.index(i, 1), ANIMALS[i])
 			model.setData(model.index(i, 2), str(i))
 		self.sourceView.setModel(model)
 
 if __name__ == '__main__':
-
-	import sys
-
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication([])
 	window = Window()
+	##app = _bootstrap.QgridDemoApp()
+	##app.window = app.window
+	##app.gui.apply_dark_scheme()
 	window.show()
-	sys.exit(app.exec_())
+	qapp.exec_()

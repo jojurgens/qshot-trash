@@ -305,6 +305,15 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
+THINGS = ['accessories', 'accessory', 'airplane', 'animal', 'appliance',
+          'architecture', 'background', 'bike', 'building', 'car', 'cargo',
+          'cartoon_animal', 'cartoon_human', 'Character', 'city', 'clothes', 'comp',
+          'electronics', 'environment', 'exterior', 'extra', 'food', 'furniture',
+          'hero', 'hospital', 'human', 'instrument', 'interior', 'kitchen',
+          'kitchenware', 'leisure', 'liquid', 'lowpoly', 'machine', 'main',
+          'medical', 'minor', 'misc', 'money', 'nature', 'none', 'robot', 'scene',
+          'setdress', 'stationary', 'stationery', 'tool', 'toy', 'trash',
+          'vegetation', 'vehicle', 'weapon']
 
 # find debug statements w line breaks. Partly outdated, since we now use
 #self.log.debug/self._log.debug, not self.__debug

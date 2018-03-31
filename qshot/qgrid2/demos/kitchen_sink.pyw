@@ -1,22 +1,21 @@
 # -*- coding: utf-8-*-
 import sys, os
+import _bootstrap
 #from qscripts_config import icondir
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-
-dirname = os.path.dirname
-here = dirname(dirname(dirname(dirname(__file__))))
-for i, p in enumerate(sys.path):
-	if 'qshot' in p and p!=here:
-		sys.path[i] = here
-		break
-if not any(['qshot' in x for x in sys.path]):
-	sys.path.append(here)
-
-
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
+
+from qshot.qgrid2.controller import Controller
+
+
+import qshot.core
+class QgridDemoApp(qshot.core.Application):
+	pass
+
+
 #import gui as gui
 
 #icon = 'S:/pipeline/qScripts/qScripts_jj/qscripts/packages/qshot/qcut_1_1/qshot/ui/icons/'
@@ -33,15 +32,17 @@ def image_getter(data, size):
 def image_groupText_getter(data):
 	return Path(data['value']).name
 
-COLUMNS = [{
+COLUMNS = [
+    {
         'code': 'image',
-        'nicename': 'kuk',
+        'nicename': 'Picture',
         'datatype': 'image',
         'editable': False,
         'width': 100,
         'thumbnail_sizes': [(64,36),(128,72),(320,180)],
         'image_ratio': 1.7777 #16:9
-    },{
+    },
+    {
         'code': 'icon',
         'datatype': 'icon',
         'hoverImage': qicons.balls.yellow,
@@ -91,15 +92,15 @@ COLUMNS = [{
         'backgroundColor': ([(242, 227, 225), (36,50,38)],
                             [(237, 219, 216), (33,45,32)]) # dark row > windows theme / dark theme
     },
-    {
-        'code': 'progressBar',
-        'name': 'ProgressBar',
-        'datatype': 'int',
-        'delegate': 'ProgressBar',
-        'editable': True,
-        'backgroundColor': ([(242, 227, 225), (36,50,38)],
-                            [(237, 219, 216), (33,45,32)]) # dark row > windows theme / dark theme
-    }
+##    {
+##        'code': 'progressBar',
+##        'name': 'ProgressBar',
+##        'datatype': 'int',
+##        'delegate': 'ProgressBar',
+##        'editable': True,
+##        'backgroundColor': ([(242, 227, 225), (36,50,38)],
+##                            [(237, 219, 216), (33,45,32)]) # dark row > windows theme / dark theme
+##    }
 ]
 
 
@@ -161,17 +162,36 @@ for i,d in enumerate(DATA):
 	d['image']  = qicons.ICONS + 'BigBuckBunny_640.png'
 	if not d.get('icon'):
 		d['icon'] = qicons.balls.green
-	d['html']   = d.get('html', '''<b>Bold</b>,
-<em>emphasized</em>,
-<b>bold</b>,
-<strong>strong</strong>,
-<i>italic</i>,
-plain,
-<font color=red>color</font>,
-<font size=+1>larger</font>,
-<font size=-1>smaller</font>,
-<del>struckthrough</del>,
-<code>Computer Code</code>''')
+
+	d['html']   = d.get('html', ('<b>Bold</b>,'
+	                             ' <em>emphasized</em>,'
+	                             ' <b>bold</b>,'
+	                             ' <strong>strong</strong>,'
+	                             ' <i>italic</i>,'
+	                             ' plain,'
+	                             ' <font color=red>color</font>,'
+	                             ' <font size=+1>larger</font>,'
+	                             ' <font size=-1>smaller</font>,'
+	                             ' <del>struckthrough</del>,'
+	                             ' <code>Computer Code</code>'))
+	d['_thumbnail'] = str({#'created_at': '594000',
+	                       #'ext': u'png',
+	                       'filmstrip_frames': 16,
+	                       #'filmstrip_gapsize': 11L,
+	                       'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
+	                       'filmstrip_sizes': '320',
+	                       #'moved': True,
+	                       #'shot_id': 1757L,
+	                       #'source': u'S:/pipeline/qshot_test_projects/big_buck_bunny/output/08_a-team/001/COMP/v003/BBB_08_a-team_001_COMP.%04d.%s',
+	                       #'source_in': 1L,
+	                       #'source_out': 175L,
+	                       #'step': 'comp',
+	                       'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
+	                       'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
+	                       #'thumbnail_sourceframe': 89,
+	                       #'time_convert': 7.335,
+	                       #'version_id': 1757L
+	                       })
 
 #DATA[5]['image'] = ''
 
@@ -184,70 +204,5 @@ for i, row in enumerate(DATA):
 		if k not in row:
 			row[k] = None
 
-##from qshot.sql.util.write_csv import write_csv
-##write_csv(DATA[0].keys(), [d.values() for d in
-
-# ------------------------------------------------------------------------------
-
-from qshot.qgrid.controller import Controller
-#from qshot.qgrid._dependencies.window2
-
-class DemoWindow(QtGui.QMainWindow):
-	def __init__(self, parent=None):
-		super(DemoWindow, self).__init__(parent)
-
-		self.centralwidget = QtGui.QWidget(self)
-		self.verticalLayout = QtGui.QVBoxLayout(self.centralwidget)
-		self.setCentralWidget(self.centralwidget)
-
-		self.grid = Controller(
-		    name = 'qGrid Demo',
-			app_id = ['demo', '1'],
-			data = DATA,
-			columnConfig = COLUMNS,
-		    #globalGridConfig = {'showGridLines': True, 'hoverCells': True}
-		)
-
-		self.verticalLayout.addWidget(self.grid.VIEW)
-		self.resize(1100, 800)
-
-##app = QtGui.QApplication([])
-##window = DemoWindow()
-##window.show()
-##app.exec_()
-
-def _profile():
-	print 'START PROFILINGx'
-
-	# http://code.google.com/appengine/kb/commontasks.html#profiling
-	import cProfile, pstats, StringIO
-
-
-	def profile_main(func):
-		# This is the main function for profiling
-		# We've renamed our original main() above to real_main()
-		prof = cProfile.Profile()
-		prof = prof.runctx(func, globals(), locals())
-		stats = pstats.Stats(prof)
-		stats.sort_stats("time")  # Or cumulative, time
-		stats.print_stats(1000)  # 80 = how many to print
-
-	profile_main('DemoWindow2.launch(data=DATA, columns=COLUMNS, dark=False, sysexit=False)')
-	raw_input('')
-
-
 if __name__=='__main__':
-	#app = QtGui.QApplication([])
-	#from qshot.qgrid._dependencies.window2 import launch, applyScheme, DarkScheme
-	#DarkScheme().generateScheme()
-	from qshot.qt.launch import launch
-	launch(DemoWindow, dark=True)
-#	launch(DemoWindow, dark=True)
-##	app = QtGui.QApplication([])
-##	window = DemoWindow()
-##
-##	if len(sys.argv)>1 and sys.argv[1] == 'profile':
-##		window = DemoWindow()
-
-	#DemoWindow2.launch(data=DATA, columns=COLUMNS, dark=True, decoration=True)
-	#sys.exit(app.exec_())
+	_bootstrap.run_demo(COLUMNS, DATA)

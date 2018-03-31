@@ -1,21 +1,16 @@
 '''
-Basic implemntation of the PyQt AbstractItemModel demo, stripped down as much as possible for clarity.
-
+Basic implemntation of the PyQt AbstractItemModel demo (witout any QGrid funkiness),
+stripped down as much as possible for clarity.
 
 Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies).
 
 BSD license, bla bla bla
+
+Copyright (C) 2010 Riverbank Computing Limited.
+Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies).
+All rights reserved.
 '''
-## Copyright (C) 2010 Riverbank Computing Limited.
-## Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies).
-## All rights reserved.
-
-
-
-# This is only needed for Python v2 but is harmless for Python v3.
-#import sip
-#sip.setapi('QVariant', 2)
-
+import _bootstrap
 from qshot.qt import QtCore, QtGui
 
 class TreeItem(object):
@@ -212,7 +207,6 @@ class TreeModel(QtCore.QAbstractItemModel):
 			number += 1
 
 
-import qshot.qgrid.grid_delegate as dlgt
 
 class TreeView(QtGui.QTreeView):
 	def __init__(self, parent=None):
@@ -235,15 +229,18 @@ class TreeView(QtGui.QTreeView):
 
 
 	def setDelegates(self, grid=True, thumbnail=True):
-		if grid:
-			self.setItemDelegate(dlgt.GridDelegate(self))
-
-		if thumbnail:
-			self.delegate_image = dlgt.ImageDelegate(self)
-			self.setItemDelegateForColumn(0, self.delegate_image)
+		return
+##	import qshot.qgrid.grid_delegate as dlgt
+##		if grid:
+##			self.setItemDelegate(dlgt.GridDelegate(self))
+##
+##		if thumbnail:
+##			self.delegate_image = dlgt.ImageDelegate(self)
+##			self.setItemDelegateForColumn(0, self.delegate_image)
 
 	def onColumnResized(self, old, new):
-		self.delegate_image.sizeHint(None, None)
+		#self.delegate_image.sizeHint(None, None)
+		pass
 
 
 
