@@ -11,7 +11,7 @@ import config as qgrid_config
 import view as qgrid_view
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
-SYNC_SELECTION = False
+
 class ViewManager(object):
 
 	__logname = 'qgrid.ViewManager'
@@ -206,7 +206,7 @@ class ViewManager(object):
 				self.controller.MODEL.modelGroupBy = ''
 				self.controller.MODEL.setupModelData()
 		#self.switchViews.emit(which)
-
+		self
 ##	def onSwitchView(self, which):
 ##		if which=='treeView':
 ##			self.toolbar.groupingButton.setEnabled(True)

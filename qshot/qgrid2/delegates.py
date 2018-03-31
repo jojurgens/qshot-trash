@@ -45,6 +45,7 @@ class HtmlDelegate(BaseDelegate):
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		if self._manualWordWrap and not colConfigX.html:
+			# Caculate wordwrap with QFontMetrics rather than using a QTextDocument.
 			self.__paintText_wordWrap(painter, option, index, colConfigX,
 			                          rowDataX, cellDataX, fontColor)
 		else:
@@ -69,7 +70,7 @@ class HtmlDelegate(BaseDelegate):
 		for wordwrap. This appears to be signifantly faster, but is currently
 		disabled, because it's a bit too buggy
 
-		Html is not supported, so the delegate will switch to __paintText_Qdoc
+		Html is not supported, so the delegate will switch to _paintText_Qdoc
 		automatically when needed.
 
 		TODO:
@@ -255,8 +256,7 @@ class HtmlDelegate(BaseDelegate):
 		super(HtmlDelegate, self).setModelData(editor, model, index)
 
 
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
+# =============================================================================
 
 
 class SpinBoxDelegate(BaseDelegate):
@@ -326,6 +326,9 @@ class SpinBoxDelegate(BaseDelegate):
 
 	def updateEditorGeometry(self, editor, option, index):
 		editor.setGeometry(option.rect)
+
+
+# =============================================================================
 
 
 class CheckBoxDelegate(ImageDelegate):
@@ -404,12 +407,9 @@ def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
 	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
 
 
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
+# =============================================================================
 
 
-WIDTH = 200
 class ProgressBarDelegate(BaseDelegate):
 
 	def paintText(self, painter, option, index, cell, fontColor, text, **kwargs):
@@ -513,8 +513,8 @@ class ProgressBarDelegate(BaseDelegate):
 		model.setData(index, int(value), QtCore.Qt.EditRole)
 
 
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
+# =============================================================================
+
 
 class CompleterDelegate(BaseDelegate):
 	"""Only used by Asset page"""
@@ -585,9 +585,11 @@ class CompleterDelegate(BaseDelegate):
 		self.model.setData(self.index, value, QtCore.Qt.EditRole)
 
 
+# =============================================================================
 
 
 class ComboDelegate(BaseDelegate):
+	"""Only used by Version page"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,

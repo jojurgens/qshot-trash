@@ -1,5 +1,10 @@
-def drag_to_nuke(entity_type, sourcedata, mimeData):
 __all__ = ['DragDropDialog', '_dragFile', '_dragToNuke']
+
+from qshot.qt import QtCore, QtGui
+import qshot.icons2 as qicons
+from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+
+def _dragToNuke(entity_type, sourcedata, mimeData):
 	i = 0
 	nuke_readNode_text = []
 	passes = []
@@ -76,8 +81,6 @@ __all__ = ['DragDropDialog', '_dragFile', '_dragToNuke']
 	mimeData.setText('\n'.join(nuke_readNode_text))
 
 
-from qshot.qt import QtCore, QtGui
-import qshot.icons2 as qicons
 def _dragFile(entity_type, what, entities, mimeData):
 	import datetime
 	from qshot import Path
@@ -140,7 +143,6 @@ def _dragFile(entity_type, what, entities, mimeData):
 	mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, thumbnails))
 
 
-from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 class DragDropDialog(QtGui.QDialog):
 	def __init__(self, parent):
 		super(DragDropDialog, self).__init__(parent)

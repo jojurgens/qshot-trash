@@ -1,4 +1,5 @@
 __all__ = ['ViewMenu', 'ColumnsMenu', 'GroupingMenu', 'ViewContextMenu']
+
 import os, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -573,7 +574,6 @@ class GroupingMenu(_BaseMenu):
 			for groupEntry in grouping:
 				if groupEntry['column'] in self.actions:
 					self.actions[groupEntry['column']].setChecked(True)
-
 
 class ViewContextMenu(QtGui.QMenu):
 	__logname = 'qgrid.menus.ViewContextMenu'

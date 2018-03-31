@@ -12,7 +12,6 @@ _LOGNAME = _loggers.get_logname(__file__)
 import qshot
 import qshot._compat as compat
 import qshot.config as _qsconfig
-import qshot.configg.gui as _guiConfig
 import qshot._timing
 
 import config as _qgrid_config
@@ -35,12 +34,6 @@ else:
 
 class _DataLoader(_base_class):
 	data_inited = QtCore.Signal(object, object)
-
-##	def __init__(self, parent, app):
-##		self._app = app
-##		self._running = False
-##		self._calls = []
-##		super(_DataLoader, self).__init__(parent)
 
 	def push(self, columns, data_class, data, gridConfig):
 		self._columns = columns
@@ -423,14 +416,13 @@ class Controller(QtCore.QObject):
 
 		self.viewManager = _view_manager.ViewManager(**args)
 		self.views = self.viewManager
-		self.vm = self.viewManager
+		vm = self.vm = self.viewManager
 
 		for view in self.viewManager.views():
 			view.signal_gridSelectionChanged.connect(self.signal_gridSelectionChanged)
 			view.signal_afterGridSelectionChanged.connect(self.signal_afterGridSelectionChanged)
 			view.signal_mouseReleased.connect(self.signal_mouseReleased) # @d939 Subtab change NotePanel etc
 
-		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
 		vm.gridView.signal_setGrouping.connect(
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))

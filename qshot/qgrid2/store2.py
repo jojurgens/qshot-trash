@@ -3,6 +3,7 @@ __all__ = ['GroupingStore']
 import datetime as dt
 import warnings
 import time
+
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
@@ -620,7 +621,3 @@ def _groupHeader_entity_type(rows):
 	if len(set(entity_types))==1:
 		return entity_types[0].lower()+s
 	return 'item'+s
-
-if __name__=='__main__':
-	from model import _demo
-	_demo()

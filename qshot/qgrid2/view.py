@@ -33,8 +33,7 @@ import columns
 import methods
 import scratch
 
-import qshot.loggers
-NAG = qshot.loggers.annoying_logging
+from qshot import loggers
 
 _CRAZYPRINT = False
 _CHECKBOX_BETA = False
@@ -49,7 +48,7 @@ def _DEBUG(text):
 class _GroupingMixin(object):
 
 	__logname = 'qgrid.view._GroupingMixin'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 	def setGrouping(self, columns=None, secretArgument=None):#, refreshModel=True):
 		"""
@@ -665,8 +664,8 @@ class _DragDropMixin(QtCore.QObject):
 class _ResizeImage_mixin(object):
 
 	__logname = 'qgrid.view._ResizeImage_mixin'
-	__info     = qshot.loggers.register_logger(__logname).info
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__info     = loggers.register_logger(__logname).info
+	__debug   = loggers.register_logger(__logname).debug
 	__nag     = __debug
 
 	def printColumnWidths(self):
@@ -675,7 +674,7 @@ class _ResizeImage_mixin(object):
 		print pprint.pformat(self.getColumnWidths())
 
 	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()
-		if qshot.loggers.annoying_logging['TreeView.onColumnResized']:
+		if loggers.annoying_logging['TreeView.onColumnResized']:
 			self.__nag('onColumnResized')
 
 		# todo: setting for whether grid has thumbnail or not
@@ -693,7 +692,7 @@ class _ResizeImage_mixin(object):
 		self._resizingColumns = True
 
 	def _updateThumbnailSize(self, num=None):
-		if qshot.loggers.annoying_logging['TreeView.thumbnail_resize']:
+		if loggers.annoying_logging['TreeView.thumbnail_resize']:
 			self.__nag('_updateThumbnailSize')
 
 		column = None
@@ -752,7 +751,7 @@ class _ResizeImage_mixin(object):
 
 
 	def getThumbnailSize(self, column, rowHeight=None):
-		if qshot.loggers.annoying_logging['TreeView.thumbnail_resize']:
+		if loggers.annoying_logging['TreeView.thumbnail_resize']:
 			self.__nag('getThumbnailSize')
 
 		sizes = CONFIG.thumbnail_sizes[:]
@@ -782,7 +781,7 @@ class _ViewBase(_DragDropMixin):
 	_last_under_mouse = [None]
 
 	__logname = 'qgrid.view._ViewBase'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 
 	if 'dark' in qshot._color_scheme():
@@ -1175,13 +1174,13 @@ class _ViewBase(_DragDropMixin):
 
 
 	def getSelectedIndexes(self, caller=''): # rename
-		if NAG['View.getSelected']:
+		if loggers.annoying_logging['View.getSelected']:
 			self.__debug('')
 		return self.selectionModel().selectedRows()
 
 
 	def getSelectedItems(self): # rename
-		if qshot.loggers.annoying_logging['View.getSelected']:
+		if loggers.annoying_logging['View.getSelected']:
 			self.__debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
@@ -1364,7 +1363,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.TreeView'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 	def __init__(self,
 		         parent = None,
@@ -1944,7 +1943,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.ListView'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 	def __init__(self, parent,
 	             controller = None,
@@ -1955,11 +1954,11 @@ class ListView(QtGui.QListView, _ViewBase):
 	             columnConfig = None,
 	             objectName2018 = '',
 	             APPX = None):
-		import qshot.qgrid2.controller, qshot.qgrid2.view_manager, qshot.qgrid2.model, qshot.core
+		import qshot.core
 		assert parent is None or isinstance(parent, QtGui.QWidget)
-		assert isinstance(controller, qshot.qgrid2.controller.Controller)
-		assert isinstance(viewManager, qshot.qgrid2.view_manager.ViewManager)
-		assert isinstance(model, qshot.qgrid2.model.TreeModel)
+		assert any([x in str(controller) for x in ('Controller', 'PageGrid', 'NoteGrid')])
+		assert 'ViewManager' in str(viewManager)
+		assert 'model' in str(model)
 		assert isinstance(gridConfig, dict)
 		assert isinstance(objectName2018, basestring)
 		assert isinstance(APPX, qshot.core.Application)

@@ -13,7 +13,8 @@ class SavedSettings(object):
 	#             defaultGrouping, defaultSorting):
 	def __init__(self, parent):
 		self.DADDY = parent
-		self.app18 = qshot.connect_app2018(self, parent.appx)
+		self.app18 = qshot.connect_app2018(self, parent.appx,
+		                                   parent.objectName()+'/SavedSettings')
 		for k, default in (['columnOrder',    None],
 		                   ['columnsHidden',  None],
 		                   ['columnsHidden',  None],

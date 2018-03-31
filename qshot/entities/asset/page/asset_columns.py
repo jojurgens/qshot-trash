@@ -10,15 +10,9 @@ import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.gui.columns.path_columns as path_columns
 from qshot.configg.gui import COLORS
-
-if qshot.QGRID1:
-	import qshot.qgrid.delegates as qgrid_delegates
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.delegates as qgrid_delegates
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
 
 EDIT = True
 _MAYA = False#'maya' in sys.executable
