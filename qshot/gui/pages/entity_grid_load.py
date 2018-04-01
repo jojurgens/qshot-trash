@@ -260,7 +260,7 @@ class GridLoader(object):
 			if self.projectname in cnf.NO_TASKS:
 				return None
 
-			grouping = self.daddyGrid.grouping()
+			grouping = self.daddyGrid.hasGrouping()
 			#sorting = self.daddyGrid.sorting()
 			if grouping:
 				if isinstance(grouping, basestring):

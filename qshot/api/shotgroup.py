@@ -5,7 +5,7 @@ from qshot.sql.helpers import print_query
 import qconfig.naming as qname
 from qconfig.naming import shotnum
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. import _base as base
 	from .. import db
 else:

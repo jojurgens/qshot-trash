@@ -184,7 +184,7 @@ class Page(EntityPage):
 
 
 	def _set_projectdata(self):
-		values = qshot.compatibility.copy_data(self.project)
+		values = qshot.core.compatibility.copy_data(self.project)
 		self.detailsTabHack.load([values])
 
 		self.gui.label.setText(u'''

@@ -124,7 +124,7 @@ BUTTON_CSS = {
             left:21px;
             right:21px;
         }}"""}
-if qshot.SCHEME == 'light':
+if qshot.core.SCHEME == 'light':
 	BUTTON_CSS['grey'] = (BUTTON_CSS['grey']
 	                            .replace('rgb(100,100,100)', 'rgb(200,200,200)')
 	                            .replace('rgb(20,20,20)', 'rgb(70,70,70)'))

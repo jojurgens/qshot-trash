@@ -128,7 +128,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
 
-		if not qshot.SCHEME=='light':
+		if not qshot.core.SCHEME=='light':
 			from darkscheme import applyScheme
 			widget.colorScheme = applyScheme(widget, dark)
 

@@ -27,7 +27,7 @@ class AssetCodeColumn(qgrid_columns.Column):
 		text= rowDataX['code']
 		asstype = rowDataX['type'].lower()
 		html = ''
-		if qshot.SCHEME == 'dark':
+		if qshot.core.SCHEME == 'dark':
 			if asstype == 'char':
 				html = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
 			elif 'morten' in asstype or 'bakery' in asstype:

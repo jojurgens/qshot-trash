@@ -371,7 +371,7 @@ class EntityPage_Gui(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 
-		if qshot.PRINTING['build_main_gui']:
+		if qshot.debug.PRINTING['build_main_gui']:
 			print('BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3))
 		return sidebar
 
@@ -797,7 +797,7 @@ class EntityPage_Gui(object):
 		import qshot # wtf
 		modules = self.config_page.classes
 		if what=='entity_tabs':
-			module = qshot._get_page_module(self.page_type, self.projectname,
+			module = qshot.core.get_page_module(self.page_type, self.projectname,
 			                                what, default, modules)
 			if not module:
 				import qshot.gui
@@ -814,4 +814,4 @@ class EntityPage_Gui(object):
 			warnings.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
 
-		return qshot._get_page_module(self.page_type, self.projectname, what, default)
+		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)

@@ -3,7 +3,8 @@ import qshot.sql.events as events
 events.NO_EVENTS = True
 from qshot.gui.thumbnail.thumbnail import get_dimensions, copy_source_image
 import datetime as dt
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 from qshot.qt import QtGui
 app = QtGui.QApplication([])
 from pprint import pformat
@@ -46,7 +47,7 @@ def cleanup_thumbnail_source_path(table):
 	ORIGIN = [[], []]
 	PATH = [[], []]
 	for ent in entities:
-		thumbnail = _extract_thumbnail(ent)
+		thumbnail = extract_thumbnail(ent)
 		for k, v in thumbnail.items():
 			if isinstance(v, Path):
 				changed = True
@@ -97,7 +98,7 @@ def cleanup_empty_sourcefolder(table):
 	changed = False
 	for ent in entities:
 		#thumbnail = ent.thumbnail
-		thumbnail = _extract_thumbnail(ent)
+		thumbnail = extract_thumbnail(ent)
 		if thumbnail.get('thumbnail_source'):
 			source = Path(thumbnail['thumbnail_source'])
 			if source.lower().startswith('r:'):
@@ -124,7 +125,7 @@ if CLEANUP_EMPTY_SOURCEFOLDERS:
 assets = m.Asset.find(m.Asset.projectname=='rulletrappen',
                       m.Asset._thumbnail!=None)
 for asset in assets:
-	thumbnail = _extract_thumbnail(assets)
+	thumbnail = extract_thumbnail(assets)
 
 ##			continue
 ##		origin = thumbnail.get('thumbnail_origin')

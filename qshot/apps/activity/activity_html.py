@@ -213,7 +213,7 @@ def html(entity_type, entities, options=None, APP=None):
 ##		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
 ##			thumbnail = ''
 ##			if x['_thumbnail']:
-##				thumbnail = qshot._extract_thumbnail(x)
+##				thumbnail = qshot.core.extract_thumbnail(x)
 ##				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
 ##			else:
 ##				x['thumbnail'] = ''
@@ -241,7 +241,7 @@ def html(entity_type, entities, options=None, APP=None):
 			x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
 
 			if x['_thumbnail']:
-				thumbnail = qshot._extract_thumbnail(x)
+				thumbnail = qshot.core.extract_thumbnail(x)
 				x['thumbnail'] = '<IMG SRC="file:///%s" width=250 height=141>' % (thumbnail['thumbnail_path'])
 				x['thumbnail'] = '<IMG SRC="file:///%s" width=200 height=113>' % (thumbnail['thumbnail_path'])
 			else:
@@ -272,7 +272,7 @@ def html(entity_type, entities, options=None, APP=None):
 			if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
 				#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
 				if x['_thumbnail']:
-					thumbnail = qshot._extract_thumbnail(x)
+					thumbnail = qshot.core.extract_thumbnail(x)
 					x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
 				else:
 					x['thumbnail'] = ''

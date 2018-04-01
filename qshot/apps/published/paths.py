@@ -108,7 +108,7 @@ def get_default_paths(entities, steps=None):
 					entry = DefaultFile(entry)
 					paths.append(entry)
 
-		elif qshot.QLOAD_SHOTS:
+		elif qshot.debug.QLOAD_SHOW_SHOTS:
 			shot = qshot._entity_dict(entities[0])
 			animfile = 'N:/knerten4/footage/{seqname}/shots/{code}/anim/{code}_anim.ma'.format(**shot)
 			paths = [{'category': 'Master',

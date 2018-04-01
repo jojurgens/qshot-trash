@@ -101,10 +101,10 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	                          'q::entgridload2.DataLoader',
 	                          'q::reader.add_master_version_to_shot',
 	                          'q::load_takes'):
-		if qshot.WARNINGS['api']:
+		if qshot.debug.WARNINGS['api']:
 			print 'Warning: missing query_name argument (%s)' % entity_type
 
-		if qshot.EXCEPTIONS['api'] and not os.getenv('RUNNING_UNITTEST'):
+		if qshot.debug.EXCEPTIONS['api'] and not os.getenv('RUNNING_UNITTEST'):
 			raise qshot.ArgumentError('missing query_name argument (%s)' % entity_type)
 
 	if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
@@ -147,12 +147,12 @@ def validate_project_argument(project, entity_type, query_name, CLS):
                               'q::reader2.load_takes',
                               'q::reader2.load_takes>versions',
                               ):
-		if qshot.EXCEPTIONS['api']:
+		if qshot.debug.EXCEPTIONS['api']:
 			raise RuntimeError('project is None')
 		##if 'qshot-dev' in __file__:
 		##	raise qshot.QueryRefactorError('project is None')
 		##else:
-		##if qshot.WARNINGS['api']:
+		##if qshot.debug.WARNINGS['api']:
 		##	print 'Warning: Project not specified in query'
 
 

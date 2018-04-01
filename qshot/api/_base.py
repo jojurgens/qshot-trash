@@ -225,7 +225,7 @@ def resolve_entities_by_id(entity_type, ids, joinedload):
 
 
 def resolve_entity(*args, **kwargs):
-	if qshot.WARNINGS['api']:
+	if qshot.debug.WARNINGS['api']:
 		print 'WARNING: Function renamed to resolve_one'
 	return resolve_one(*args, **kwargs)
 

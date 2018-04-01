@@ -156,7 +156,7 @@ class NukeActions(QtCore.QObject):
 
 
 	def _createResubmitActions(self):
-		app = qshot._get_app_from_parent(self.parent())
+		app = qshot.core.get_app_from_parent(self.parent())
 		qth.makeAction(self.menu, "Resubmit Comp Render (beta)",
 	                   lambda: self.signal_command.emit('resubmit_comp_render',
 	                                                    {'entities': [self.shot],

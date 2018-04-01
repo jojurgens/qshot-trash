@@ -222,7 +222,7 @@ class FilmStripWidget(QtGui.QFrame):
 			self.gui.filmStrip.setSource(None, None, None)
 			return
 		if not entity.get('thumbnail') and entity.get('_thumbnail'):
-			entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
+			entity['thumbnail'] = qshot.core.extract_thumbnail(entity, sql=True)
 
 		if entity.get('thumbnail'):
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:

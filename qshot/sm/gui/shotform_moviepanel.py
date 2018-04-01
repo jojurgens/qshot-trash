@@ -288,7 +288,7 @@ class ThumbnailController(object):
 			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
-				entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
+				entity['thumbnail'] = qshot.core.extract_thumbnail(entity, sql=True)
 
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
 				self.__debug('Set thumbnail')

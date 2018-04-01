@@ -3,7 +3,8 @@
 import datetime as dt
 import warnings
 
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 import qshot.application
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -463,7 +464,7 @@ class ProjectDetails(QtGui.QWidget):
 			self.thumbnail.setImage(None)
 		elif rows[0]['_thumbnail']:
 			import datetime
-			thumbnail = _extract_thumbnail(rows[0])
+			thumbnail = extract_thumbnail(rows[0])
 			if '%' in thumbnail['thumbnail_path']:
 				thumbpath =  thumbnail['thumbnail_path'] \
 				    % thumbnail['thumbnail_sizes'][0][0]

@@ -24,7 +24,8 @@
 """Omnibar widget"""
 import os, sys, datetime, time
 from fnmatch import fnmatch
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.omnibar.constants as constants
 import qshot.qt.omnibar.omnibar as omnibar
@@ -51,7 +52,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		# todo: what if no thumbnail
 		if 'thumbnail' not in data:
 			try:
-				data['thumbnail'] = _extract_thumbnail(data)['thumbnail_path'] % 128
+				data['thumbnail'] = extract_thumbnail(data)['thumbnail_path'] % 128
 			except:
 				data['thumbnail'] = ''
 

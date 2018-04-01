@@ -87,7 +87,7 @@ elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
 else:
 	if hasattr(qshot, 'SCHEME'):
-		SCHEME = qshot.SCHEME
+		SCHEME = qshot.core.SCHEME
 	else:
 		SCHEME = 'dark'
 

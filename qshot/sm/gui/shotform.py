@@ -458,7 +458,7 @@ class Details(QtGui.QWidget):
 ####		if not entity['thumbnail'] and entity['_thumbnail']:
 ####			try:
 ####				import qshot.sql.base as base
-####				entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
+####				entity['thumbnail'] = qshot.core.extract_thumbnail(entity, sql=True)
 ####			except:
 ####				entity = None
 ##
@@ -1314,7 +1314,7 @@ class Form(_FormBase):
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
-			data = qshot.compatibility.entity_dict(sourcedata[0])
+			data = qshot.core.compatibility.entity_dict(sourcedata[0])
 			self.gui.label_length.setText(
 				'{cut_duration} fr/{seconds}'.format(**data))
 		else:

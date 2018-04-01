@@ -79,7 +79,7 @@ class PageGrid(qgrid_controller.Controller):
 			if 'columns' in self.modules and callable(self.modules['columns']):
 				columnClass = self.modules['columns']
 			else:
-				module = qshot._get_page_module(self.page_type, self.projectname,
+				module = qshot.core.get_page_module(self.page_type, self.projectname,
 					                            'columns', modules=self.modules)
 				columnClass = module.ColumnConfig
 			# this shit, man - classes is passing the module, not the class. Need to refactor

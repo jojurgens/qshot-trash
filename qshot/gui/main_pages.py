@@ -195,7 +195,7 @@ class PageManager(QtGui.QWidget):
 
 	def _get_module(self, entity_type, projectname):
 		import qshot
-		return qshot._get_page_module(entity_type, projectname, 'page')
+		return qshot.core.get_page_module(entity_type, projectname, 'page')
 
 
 	def add_entity_page(self, entity_type, project=None, **kwargs):

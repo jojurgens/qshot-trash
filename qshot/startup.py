@@ -145,8 +145,8 @@ def _maya_startup(maya_mel):
 def setup_ipython():
 	from IPython.core.display import display, HTML
 	import qshot
-	qshot.WARNINGS['api'] = False
-	qshot.PRINTING['disabled'] = True
+	qshot.debug.WARNINGS['api'] = False
+	qshot.debug.PRINTING['disabled'] = True
 	import qshot.api as api
 	from qshot.lib.debug import wing
 

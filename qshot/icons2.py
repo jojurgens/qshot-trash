@@ -2,7 +2,7 @@ import time
 import os as _os
 tm = time.time()
 
-import qshot as _qshot__init__
+import qshot as _qshot
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 _QSHOT_ROOT = Path(__file__).up(2)
@@ -24,7 +24,7 @@ class Icon(Path):
 		return icon
 
 	def getQPixmap(self, invert=False):
-		if invert=='maybe' and _qshot__init__._color_scheme()=='light':
+		if invert=='maybe' and _qshot.core.SCHEME=='light':
 			invert = True
 		if invert:
 			if str(self)+'-inverted' not in self.__cached_pixmaps__:

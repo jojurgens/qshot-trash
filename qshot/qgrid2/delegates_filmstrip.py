@@ -949,7 +949,7 @@ if 1:
 			rowDataX['thumbnail'] = 'not_extracted'
 
 		if rowDataX['thumbnail'] in ('deferred',None,'not_extracted'):
-			thumbnailData = qshot._extract_thumbnail(rowDataX, sql=True, inject=True)
+			thumbnailData = qshot.core.extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']
 ##

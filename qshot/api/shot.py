@@ -12,7 +12,7 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as config_tasks
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. import _base as base
 	from .. import db
 else:

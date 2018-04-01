@@ -6,7 +6,7 @@ Note = m.Note
 import qshot.sql.events as events
 from qshot.lib.helpers import assert_raises
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. import db
 	from .. import _base as base
 else:

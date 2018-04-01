@@ -17,7 +17,7 @@ from qshot.sql.model import Assetfile as AF
 from qshot.projectpaths import is_local
 from qshot import Path
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. import db
 	from .. _base import resolve
 else:
@@ -454,7 +454,7 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
 		import qshot.programs.qube._qb as qb
 		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
-		
+
 		jobs = qb.jobinfo2(filters={'label': qube_label, 'kind':'arnold'}, agenda=True, subjobs=True)
 		if jobs:
 			job = jobs[0]

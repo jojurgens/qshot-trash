@@ -1,4 +1,6 @@
 from application import *
+from preferences import *
+from support import *
 from base_application import BaseApplication
 
 

@@ -113,7 +113,7 @@ class QuerySet(object):
 				elif '>!>' in f[0]:
 					raise ArgumentError('>!>')
 					#joins.append(fancyfilters.pop(i))
-			if not os.getenv('RUNNING_UNITTEST') and qshot.EXCEPTIONS['api']:
+			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']:
 				raise RuntimeError('conditions')
 			conditions = {
 			    'operator': 'and',
@@ -229,7 +229,7 @@ class QuerySet(object):
 			self.order_by(CLS.code)
 
 		if fancyfilters and fancyfilters_unsullied == fancyfilters \
-		   and qshot.WARNINGS['api']:
+		   and qshot.debug.WARNINGS['api']:
 			print 'api.QuerySet fail, fancyfilters_unsullied == fancyfilters'
 
 		query_debug.print_at_end(self)

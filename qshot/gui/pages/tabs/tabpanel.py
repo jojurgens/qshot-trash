@@ -146,7 +146,7 @@ class PagePanel(stateful.StatefulSplitter):
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.apps.published.publishevents_panel as page_module
 		else:
-			page_module = qshot._get_page_module(self._page_type,
+			page_module = qshot.core.get_page_module(self._page_type,
 			                                     self.parent_page_config['projectname'],
 			                                     'page')
 

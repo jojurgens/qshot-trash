@@ -10,7 +10,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 import datetime
 import qshot.api as api
 import qshot.sql.model as m
@@ -40,9 +41,9 @@ def go_baby(projectname):
 		for s in seq.shots:
 			if s.version_latest:
 				if s.version_latest['_thumbnail']:
-					shot_thumbnails.append(_extract_thumbnail(s.version_latest))
+					shot_thumbnails.append(extract_thumbnail(s.version_latest))
 			if s.code == seqthumb_sourceshot and s.version_latest['_thumbnail']:
-				seq_thumbnail = _extract_thumbnail(s.version_latest)
+				seq_thumbnail = extract_thumbnail(s.version_latest)
 			if len(shot_thumbnails)<3:
 				continue
 

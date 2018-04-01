@@ -203,7 +203,7 @@ def load(parent, mediaItems, startAt=0,
 	args = locals().copy()
 	LOG.info('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
 
-	app = qshot._get_app_from_parent(parent)
+	app = qshot.core.get_app_from_parent(parent)
 	conf = app.global_config.mediaviewer
 	separate_window = conf.get('separate_window')
 	if separate_window:
@@ -240,7 +240,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
                        closeOnEscapePressed=False, launchNewOnDoubleClick=False,
                        floatingImages = True, showGalleryStatusWidgets=True):
 	if not app:
-		app = qshot._get_app_from_parent(parent)
+		app = qshot.core.get_app_from_parent(parent)
 	mainWindow = app.window
 
 	allViewers = mainWindow._imageViewers

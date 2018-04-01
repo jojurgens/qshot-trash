@@ -11,7 +11,6 @@ if __name__=='__main__':
 
 import qshot.core
 import qshot
-qshot.QGRID1  = False
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.config import default_projects
 import qshot.qt.spyder.icon_manager as ima

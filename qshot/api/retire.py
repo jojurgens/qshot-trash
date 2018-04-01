@@ -21,7 +21,7 @@ import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. _base import resolve_entity, resolve_entities
 else:
 	from _base import resolve_entity, resolve_entities

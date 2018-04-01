@@ -57,7 +57,6 @@
   Beggars; in all the Land there is no other Relic of the Disciplines of
   Geography.
 """
-
 from __future__ import print_function
 import os as _os
 import sys as _sys
@@ -84,17 +83,8 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-_QSHOT_3 = True
-QGRID1 = False
-QGRID2 = not QGRID1
-QSHOT_3 = True
-QLOAD_SHOTS = False
 QGRID_ENTITY = True
 RELX = '_'
-_API_ORGANIZE = False
-
-# Try to load api and stuff without having to import gui config. Causing pain in Py3
-_IMPORT_GUICONFIG = True
 
 
 def __IMPORTS(): pass
@@ -107,12 +97,11 @@ from qshot.lib.dicts import sdict, odict
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
+import qshot.core as core
+import qshot.core.debug as debug
 from qshot.core.exceptions import *
-from qshot.core import connect_to_app2, SCHEME, get_app_from_parent, connect_app2018
-
-def _get_app_from_parent(x):
-	return get_app_from_parent(x)
-
+from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors,
+                        swallow)
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
@@ -126,15 +115,6 @@ if not _os.path.exists(PYTHON):
 
 def __CONSTANTS(): pass
 
-WARNINGS   = {'api': False}
-EXCEPTIONS = {'api': False}
-PRINTING   = {'disabled': True,
-              'build_main_gui': False,
-              'create_filmstrip': False,
-              'create_thumbnails': False,
-              'create_thumbnails_detailed': False}
-
-KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 
@@ -217,10 +197,6 @@ def moviedrop(startfile=True):
 	else:
 		export_movie_gui.main()
 
-
-##def log(level, text):
-##	print '[qshot %i]' % level, text
-
 def find(*args, **kwargs):
 	import qshot.api
 	return qshot.api.find(*args, **kwargs)
@@ -228,61 +204,6 @@ def find(*args, **kwargs):
 def find_one(*args, **kwargs):
 	import qshot.api
 	return qshot.api.find_one(*args, **kwargs)
-
-def _color_scheme():
-	import qshot.configg.gui as gnfgui
-	return gnfgui.SCHEME
-
-
-def __SESSION():pass
-
-_MODULES = {}
-def get_page_module(page_type, projectname, what, default=None, modules=None):
-	# C:\Python27\Lib\site-packages\numpy\_import_tools.py
-	import os
-	if modules and what in modules:
-		return modules[what]
-	import imp
-	page_type = page_type.lower()
-	if page_type=='mytasks':
-		page_type = 'task'
-
-	# Look in qshot/projects/gui for an override module.
-	# This is only on a page by page basis at this point; for example, we can
-	# have a file named asset_entitytab in order to override the EntityTabs on
-	# the asset page; but we can't override the EntityTabs for every page in the
-	# current project
-	project_override_dir = (ROOT + '/projects/%s/gui' % projectname)
-	module_name = '%s_%s' % (page_type, what)
-	if Path(project_override_dir, module_name+'.py').exists():
-		key = '%s-%s' % (projectname, module_name)
-		if key in _MODULES:
-			return _MODULES[key]
-		module = imp.load_module(module_name,
-		                         *imp.find_module(module_name, [project_override_dir]))
-		_MODULES['%s-%s' % (projectname, module_name)] = module
-		return module
-	module = None
-	shitdir = ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
-
-	# Eh.. tried changing repr to . separator instead of /
-	##module_name = ROOT_PACKAGE.split('qshot')[-1].replace('/','.').replace('\\','.')
-	##module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
-
-	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
-	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
-
-	if module_name in _MODULES:
-		module = _MODULES[module_name]
-	elif os.path.exists(module_path):
-		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [shitdir]))
-		_MODULES[module_name] = module
-	if not module:
-		return default
-	return module
-_get_page_module = get_page_module
 
 
 import qshot.loggers as _loggers
@@ -399,24 +320,6 @@ class Command(object):
 		self.__log.debug('%s %s' % (what, gui))
 		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 		windowList[what].append(gui)
-
-
-
-class _Compatibility(object):
-	def copy_data(self, entity):
-		"""Extracts a copy of the __dict__ on an Entity instance, or just copies it
-		if given entity is a dict already"""
-		try:
-			return entity.__dict__.copy()
-		except:
-			return entity.copy()
-
-	def entity_dict(self, entity):
-		if isinstance(entity, dict):
-			return entity
-		return entity.copy_data()
-
-compatibility = _Compatibility()
 
 
 def storage(what=''):
@@ -536,71 +439,6 @@ def entity_hash(entity, update_entity=True):
 	if update_entity and '_HASH' not in entity:
 		entity['_HASH'] = hush
 	return hush
-
-
-import datetime
-try:
-	# ujson is a lot faster than standard json. msgpack is even faster when it
-	# comes to deserializing, but it's not completely reliable
-	import ujson as _json
-except:
-	import json as _json
-THUMBNAIL_JSON = False
-THUMBNAIL_COMPARE = False
-
-def _eval_old_thumbnail(text):
-	if text in ('None',''):
-		return {}
-	if text.startswith('{') and text.endswith('}'):
-		return eval(text)
-	else:
-		raise DebugError('thumbnail')
-
-def _extract_thumbnail(entity, sql=False, inject=False):
-	"""Old version from Qshot 2 - creating thumbnails broke"""
-	if isinstance(entity, basestring):
-		text = entity
-
-	# Todo: thumbnail placeholder data MUST be set by the reader
-	thumbnail = entity['_thumbnail2'] if THUMBNAIL_JSON else entity['_thumbnail']
-	if THUMBNAIL_COMPARE:
-		compare   = entity['_thumbnail'] if THUMBNAIL_JSON else entity['_thumbnail2']
-	else:
-		compare = None
-
-	if thumbnail in (None,{},'deferred',''):
-		##if inject:
-		##	  entity['thumbnail'] = 'deferred'
-		return {}
-
-	if compare in (None,{},'deferred',''):
-		compare = ''
-
-	if THUMBNAIL_JSON:
-		thumbnail = _json.loads(thumbnail)
-		if compare:
-			compare = _eval_old_thumbnail(compare)
-	else:
-		# old school eval
-		thumbnail = _eval_old_thumbnail(thumbnail)
-		if compare:
-			compare = _json.loads(compare)
-
-	if compare:
-		print('%s\n%s' % (thumbnail['thumbnail_path'], compare['thumbnail_path']))
-		assert unicode(thumbnail['thumbnail_path']) == unicode(compare['thumbnail_path'])
-
-	if sql:
-		if ',' in thumbnail.get('thumbnail_sizes', ''):
-			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
-
-		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))
-		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
-	if inject:
-		entity['thumbnail'] = thumbnail
-	return thumbnail
 
 
 if __name__=='__main__':

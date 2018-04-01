@@ -202,10 +202,10 @@ class ToolBar(QtGui.QToolBar):
 
 
 	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
-		appi = qshot._get_app_from_parent(self)
+		appi = qshot.core.get_app_from_parent(self)
 ##		def after_save(records):
 ##			ids = [r['id'] for r in records]
-##			appi = qshot._get_app_from_parent(self)
+##			appi = qshot.core.get_app_from_parent(self)
 ##			appi.assets_created(records)
 ##			#self.filelireloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
 ##			#                      force_load=ids, select_rows=ids)

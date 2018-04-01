@@ -4,7 +4,8 @@ import subprocess
 import warnings
 
 import qshot
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api as api
 import qshot.thumbnail.create_thumbnail as cr_thumb
@@ -175,7 +176,7 @@ def clear_thumbnails(entities):
 	table = m.TABLES[entity_type[0]]
 	records = table.find(table.id.in_(ids))
 	for rec in records:
-		thumbnail = _extract_thumbnail(rec)
+		thumbnail = extract_thumbnail(rec)
 		for k in thumbnail.keys():
 			if k.startswith('thumbnail'):
 				del(thumbnail[k])
@@ -195,7 +196,7 @@ def clear_filmstrips(entities):
 	table = m.TABLES[entity_type[0]]
 	records = table.find(table.id.in_(ids))
 	for rec in records:
-		thumbnail = _extract_thumbnail(rec)
+		thumbnail = extract_thumbnail(rec)
 		for k in thumbnail.keys():
 			if k.startswith('filmstrip'):
 				del(thumbnail[k])

@@ -7,7 +7,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. import db
 	from .. import _base
 else:

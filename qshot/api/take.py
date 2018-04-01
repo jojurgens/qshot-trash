@@ -1,7 +1,7 @@
 import qshot
 import qshot.sql.model as m #import Project, Shot, Take, Activity
 
-if qshot._API_ORGANIZE:
+if qshot.debug.API_REORGANIZE:
 	from .. import _base as base
 	from .. find import find
 else:

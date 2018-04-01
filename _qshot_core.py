@@ -174,7 +174,7 @@ def restart_app(current):
 def connect_to_app(widget, app, mega=None):
 	if not app:
 		import qshot
-		qshot._get_app_from_parent(widget)
+		qshot.core.get_app_from_parent(widget)
 	app._connected_widgets.append(widget)
 	if mega:
 		assert app is mega
@@ -421,7 +421,7 @@ class Application(object):
 			darkscheme.applyScheme(self.window.centralWidget(), style=None)
 		else:
 			import qshot
-			#if not qshot.SCHEME=='light':
+			#if not qshot.core.SCHEME=='light':
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
 				widget = self.window

@@ -1,5 +1,6 @@
 import datetime
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 
 # background-color:#099
 PUPPET_SHAPES = True
@@ -70,7 +71,7 @@ def do_shot(s):
 		# Truls fix - always show animatic thumbnail
 		animatic_version = [v for v in s['versions'] if v['step']=='animatic']
 		if animatic_version:
-			thumb = _extract_thumbnail(animatic_version[0])
+			thumb = extract_thumbnail(animatic_version[0])
 			thumb = 'file:///' + thumb['thumbnail_path'] % 240
 		else:
 			thumb = ''
@@ -78,7 +79,7 @@ def do_shot(s):
 		thumb = ''
 	else:
 		if s['_thumbnail']:
-			thumb = _extract_thumbnail(s)
+			thumb = extract_thumbnail(s)
 			thumb = 'file:///' + thumb['thumbnail_path']
 		else:
 			try:

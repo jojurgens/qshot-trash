@@ -57,7 +57,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		self.DICT = self.__dict__
 		self.__debug('')
 		if not APPX:
-			APPX = qshot.get_app_from_parent(parent)
+			APPX = qshot.core.get_app_from_parent(parent)
 		try:
 			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
 		except:

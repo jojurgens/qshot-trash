@@ -1,4 +1,6 @@
-__all__ = ['ErrorLogger', 'catch_errors', 'swallow', 'RAISE_HELL', 'get_rollbar']
+__all__ = ['ErrorLogger', 'catch_errors', 'swallow', 'RAISE_HELL',
+           'get_rollbar', 'get_page_module', 'compatibility',
+           'extract_thumbnail']
 
 import os, sys
 import warnings
@@ -126,8 +128,6 @@ class ErrorLogger(object):
 		return result
 
 
-
-
 class Debug(object):
 	def __init__(self, app):
 		self.app = app # app ok
@@ -193,3 +193,136 @@ def RAISE_HELL(message):
 def get_rollbar():
 	from support import ErrorLogger
 	return qshot.core.ErrorLogger.rollbar
+
+
+_MODULES = {}
+def get_page_module(page_type, projectname, what, default=None, modules=None):
+	import qshot
+	# C:\Python27\Lib\site-packages\numpy\_import_tools.py
+	import os
+	if modules and what in modules:
+		return modules[what]
+	import imp
+	page_type = page_type.lower()
+	if page_type=='mytasks':
+		page_type = 'task'
+
+	# Look in qshot/projects/gui for an override module.
+	# This is only on a page by page basis at this point; for example, we can
+	# have a file named asset_entitytab in order to override the EntityTabs on
+	# the asset page; but we can't override the EntityTabs for every page in the
+	# current project
+	project_override_dir = (qshot.ROOT + '/projects/%s/gui' % projectname)
+	module_name = '%s_%s' % (page_type, what)
+	if qshot.Path(project_override_dir, module_name+'.py').exists():
+		key = '%s-%s' % (projectname, module_name)
+		if key in _MODULES:
+			return _MODULES[key]
+		module = imp.load_module(module_name,
+		                         *imp.find_module(module_name, [project_override_dir]))
+		_MODULES['%s-%s' % (projectname, module_name)] = module
+		return module
+	module = None
+	shitdir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
+	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
+
+	# Eh.. tried changing repr to . separator instead of /
+	##module_name = ROOT_PACKAGE.split('qshot')[-1].replace('/','.').replace('\\','.')
+	##module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
+
+	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
+	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
+
+	if module_name in _MODULES:
+		module = _MODULES[module_name]
+	elif os.path.exists(module_path):
+		module = imp.load_module(module_name,
+		                         *imp.find_module(page_type+'_'+what, [shitdir]))
+		_MODULES[module_name] = module
+	if not module:
+		return default
+	return module
+
+
+class _Compatibility(object):
+	def copy_data(self, entity):
+		"""Extracts a copy of the __dict__ on an Entity instance, or just copies it
+		if given entity is a dict already"""
+		try:
+			return entity.__dict__.copy()
+		except:
+			return entity.copy()
+
+	def entity_dict(self, entity):
+		if isinstance(entity, dict):
+			return entity
+		return entity.copy_data()
+
+compatibility = _Compatibility()
+
+
+
+
+import datetime
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as _json
+except:
+	import json as _json
+THUMBNAIL_JSON = False
+THUMBNAIL_COMPARE = False
+
+def _eval_old_thumbnail(text):
+	if text in ('None',''):
+		return {}
+	if text.startswith('{') and text.endswith('}'):
+		return eval(text)
+	else:
+		raise DebugError('thumbnail')
+
+def extract_thumbnail(entity, sql=False, inject=False):
+	"""Old version from Qshot 2 - creating thumbnails broke"""
+	if isinstance(entity, basestring):
+		text = entity
+
+	# Todo: thumbnail placeholder data MUST be set by the reader
+	thumbnail = entity['_thumbnail2'] if THUMBNAIL_JSON else entity['_thumbnail']
+	if THUMBNAIL_COMPARE:
+		compare   = entity['_thumbnail'] if THUMBNAIL_JSON else entity['_thumbnail2']
+	else:
+		compare = None
+
+	if thumbnail in (None,{},'deferred',''):
+		##if inject:
+		##	  entity['thumbnail'] = 'deferred'
+		return {}
+
+	if compare in (None,{},'deferred',''):
+		compare = ''
+
+	if THUMBNAIL_JSON:
+		thumbnail = _json.loads(thumbnail)
+		if compare:
+			compare = _eval_old_thumbnail(compare)
+	else:
+		# old school eval
+		thumbnail = _eval_old_thumbnail(thumbnail)
+		if compare:
+			compare = _json.loads(compare)
+
+	if compare:
+		print('%s\n%s' % (thumbnail['thumbnail_path'], compare['thumbnail_path']))
+		assert unicode(thumbnail['thumbnail_path']) == unicode(compare['thumbnail_path'])
+
+	if sql:
+		if ',' in thumbnail.get('thumbnail_sizes', ''):
+			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
+
+		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))
+		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
+	if inject:
+		entity['thumbnail'] = thumbnail
+	return thumbnail

@@ -1,6 +1,7 @@
 import datetime
 import datetime as dt
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 #import qshot.carlos_paint as carlos_paint
@@ -58,7 +59,7 @@ def _extract_shotdata(shotdata):
 			ss['days_total'] = 0
 
 		if s.get('_thumbnail'):
-			ss['thumbnail'] = _extract_thumbnail(s)
+			ss['thumbnail'] = extract_thumbnail(s)
 		else:
 			ss['thumbnail'] = ''
 

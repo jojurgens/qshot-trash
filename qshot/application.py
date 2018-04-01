@@ -388,7 +388,7 @@ viewManager() viewManager
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
 			for e in entities:
-				takedata = qshot.compatibility.entity_dict(e)
+				takedata = qshot.core.compatibility.entity_dict(e)
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				paths.append(takedir)
 
@@ -700,7 +700,7 @@ class EntityWindow(QtGui.QMainWindow):
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
 			for e in entities:
-				takedata = qshot.compatibility.entity_dict(e)
+				takedata = qshot.core.compatibility.entity_dict(e)
 				drpath = dragon_paths.get_paths(**takedata)
 				drpath = dragon_paths.local_machine_hack(drpath)
 				paths.append(drpath['take_dir'])
@@ -748,7 +748,7 @@ class EntityWindow(QtGui.QMainWindow):
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
 			for e in entities:
-				takedata = qshot.compatibility.entity_dict(e)
+				takedata = qshot.core.compatibility.entity_dict(e)
 				drpath = dragon_paths.get_paths(**takedata)
 				drpath = dragon_paths.local_machine_hack(drpath)
 				paths.append(drpath['take_dir'])

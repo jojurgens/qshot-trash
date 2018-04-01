@@ -62,7 +62,8 @@ def photoshop_jalla_balla(entities):
 
 import time
 import qshot
-from qshot import Path, _extract_thumbnail
+from qshot import Path
+from qshot.core import extract_thumbnail
 from qshot.qt import QtCore, QtGui
 import qshot.sql.model as m
 import qshot._shameful_hacks as shame
@@ -395,7 +396,7 @@ if __name__=='__main__':
 ##	                          m.Shot._thumbnail!=None)
 ##	for s in SOLAN_SHOTS:
 ##		import datetime
-##		thumb = _extract_thumbnail(s)
+##		thumb = extract_thumbnail(s)
 ##		if 'movie' not in thumb:
 ##			print s
 ##		else:
@@ -744,7 +745,7 @@ def version_thumbnails():
 ####THUMBS = {}
 ####version_thumbs = Version.find(Version._thumbnail!=None)
 ####for v in version_thumbs:
-####	thumb = _extract_thumbnail(v)
+####	thumb = extract_thumbnail(v)
 ####	THUMBS[v.code] = thumb
 ####	thumb['VERSION'] = v
 ####error = [t for t in THUMBS.values() if t.get('errors')]

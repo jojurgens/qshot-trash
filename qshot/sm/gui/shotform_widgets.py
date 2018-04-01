@@ -589,7 +589,7 @@ def AssetContextMenu(*args, **kwargs):
 					self.makeAction(entry, callback)
 
 ##			if code =='sm_breakdown_status':
-##				for value in qshot.KNUTSEN_FIX_SHOT:
+##				for value in  ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']:
 ##					callback = lambda x, value=value: \
 ##					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
 ##					self.makeAction(value, callback)

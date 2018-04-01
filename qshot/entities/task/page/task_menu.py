@@ -94,7 +94,7 @@ class _TaskSummaryMenu_base(object):
 		except Exception as err:
 			qth.makeAction(self.parent_menu,
 			               'Comp menu error. Please tell Jo')
-			appi = qshot._get_app_from_parent(self)
+			appi = qshot.core.get_app_from_parent(self)
 			appi.report_exception(sys.exc_info())
 
 		# asset actions refactor

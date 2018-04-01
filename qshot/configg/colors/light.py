@@ -35,7 +35,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 	    },
 """
 
-DARKEST = qshot.SCHEME=='darkest'
+DARKEST = qshot.core.SCHEME=='darkest'
 ##_BASE = 55
 ##_WINDOW = 65
 ##

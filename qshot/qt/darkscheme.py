@@ -351,7 +351,7 @@ def applyScheme(gui, dark=True, style=None,
 		tm = time.time()
 
 		if applyNewStyleSheet_yesReally\
-		   and qshot.SCHEME!='light':
+		   and qshot.core.SCHEME!='light':
 			tm = time.time()
 			##tm = time.time()
 			##import qshot.ui.icons_gui.gui_qrc

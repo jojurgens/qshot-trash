@@ -780,7 +780,7 @@ class _ViewBase(_DragDropMixin):
 	__debug   = loggers.register_logger(__logname).debug
 
 
-	if 'dark' in qshot._color_scheme():
+	if 'dark' in qshot.core.SCHEME:
 		_focusColor = '87,102,124'
 		_noFocusColor = 'rgb(22,22,22)' # transparent
 	else:
