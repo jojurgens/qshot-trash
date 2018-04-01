@@ -22,6 +22,7 @@ import data as _qgrid_data
 import columns as _qgrid_columns
 import menus as _qgrid_menus
 import grouping as _qgrid_grouping
+import preferences as _qgrid_preferences
 
 _HEADER_STATE = False
 DATA_THREAD = False
@@ -234,7 +235,7 @@ class Controller(QtCore.QObject):
 		        'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = compat.SavedSettings(self)
+		self.savedSettings = _qgrid_preferences.GridPreferences(self)
 		if _qsconfig.GROUP_REFACTOR_2018:
 			self.grouping2018 = _qgrid_grouping.Grouping2018(self)
 
