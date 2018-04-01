@@ -1,3 +1,10 @@
+GLOBAL_GRID_OPTIONS = {
+    'singleclick_edit': False,
+    'show_filmstrip_overlay': False,
+    'pixmap_thread': True,
+    'local_cache': False,
+}
+
 if __name__=='__main__':
 	import qshot.api
 	print 'Start qgrid import'

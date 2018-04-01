@@ -46,7 +46,7 @@ class _PixmapThread(QtCore.QThread):
 
 	def __init__(self, parent):
 		super(_PixmapThread, self).__init__(parent)
-		self.globalGridOptions = parent.globalGridOptions
+		self._globalGridOptions2018 = parent._globalGridOptions2018
 
 	def run(self):
 		while 1:
@@ -60,7 +60,7 @@ class _PixmapThread(QtCore.QThread):
 					if TNEW:
 						TNEW['tm'] = ttime()
 
-					path = _getThumbnailPath(pathTemplate, thumbSize, self.globalGridOptions)
+					path = _getThumbnailPath(pathTemplate, thumbSize, self._globalGridOptions2018)
 					"""
 					QImageReader is a specialized class which gives you more control when
 					reading images. For example, you can read an image into a specific size
@@ -106,9 +106,8 @@ class _FilmStripMixin(BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
 		self._loadedPixmaps2 = {}
-		self.globalGridOptions = parent.globalGridOptions
 		self._pixmapThread = None
-		if self.globalGridOptions['pixmap_thread']:
+		if self._globalGridOptions2018['pixmap_thread']:
 			self._setupPixmapThread()
 		else:
 			self._loadedPixmaps = {}
@@ -652,12 +651,12 @@ if 1:
 			# done in a separate thread
 			##useThreading = _useThreading(self)
 
-			if not self.globalGridOptions['pixmap_thread']:
+			if not self._globalGridOptions2018['pixmap_thread']:
 				# Threaded loading is disabled, so instance QImage directly. Caching is
 				# currently disabled in Qt5, due to insane amounts of crashing when running
 				# on Python27. To implement this properly, we should use QPixmap when threaded
 				# load is disabled, as QImage is at least 10 slower than QPIxmap.
-				path = _getThumbnailPath(path_template, thumbOrigWidth, self.globalGridOptions)
+				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 ##				if '%' in path_template:
 ##					pth = path_template % thumbOrigWidth
 ## 					##tm = time.time()
@@ -880,7 +879,7 @@ if 1:
 				do_timing_stuff('_paintFilmStrip-D', T['_paintFilmStrip-D'])
 				T['_paintFilmStrip-E'] = ttime()
 
-		if is_filmstrip and self.globalGridOptions['show_filmstrip_overlay']:
+		if is_filmstrip and self._globalGridOptions2018['show_filmstrip_overlay']:
 			_drawFilmstripDebugOverlay(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
@@ -1060,7 +1059,7 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-##		#if (self.globalGridOptions['local_cache'] \
+##		#if (self._globalGridOptions2018['local_cache'] \
 ##		#   and '/kutoppen/' in thumbnail_path):
 ##		#	thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
 ##		#	                                        'C:/qvisten_pipeline/qshot_storage')

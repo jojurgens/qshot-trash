@@ -27,7 +27,7 @@ import data as qg_data
 import menus
 import delegates
 from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS,
-                    DELEGATE_DRAW_GRID, GLOBAL_GRID_OPTIONS)
+                    DELEGATE_DRAW_GRID)
 from model import TreeModel
 import columns
 import methods
@@ -1430,6 +1430,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setRootIsDecorated(False)
 
+
 	# GRID SETTINGS
 	def setGlobalGridOption(self, **kwargs):
 		settings = self.getAppHack().global_config.savedQsettings.get('qgrid',{})
@@ -1606,6 +1607,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
+				'globalGridOptions2018': self.CONTROLLER._globalGridOptions2018,
 			    'columnSingle': col,
 				'editable': col['editable'],
 				'underCursor': self._underCursor
@@ -1971,6 +1973,7 @@ class ListView(QtGui.QListView, _ViewBase):
 
 		self.delegate = \
 		    delegates.HtmlBoxDelegate(self,
+		                              globalGridOptions2018 = self.CONTROLLER._globalGridOptions2018,
 		                              delegateConfig = gridConfig['delegates'],
 		                              underCursor = self._underCursor)
 		self.setItemDelegate(self.delegate)

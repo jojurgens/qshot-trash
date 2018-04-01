@@ -53,6 +53,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	_DELEGATE_DRAW_GRID = DELEGATE_DRAW_GRID
 
 	def __init__(self, parent,
+	             globalGridOptions2018 = None,
 		         columnSingle = None,
 		         delegateConfig = None,
 		         editable = True,
@@ -60,9 +61,17 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		         underCursor = None,
 		         colors = None,
 		         dark = None,
+
+	             # not sure what these are good for - defined by TagDelegate
+	             allow_custom = None,
+	             listGetter = None,
+	             listWidth = None,
+	             whatsThisThing = '',
 		         **swallow):
 		assert parent is not None
-		assert colors is None
+		# deprecating args - make sure they're not being passed
+		assert all([x is None for x in (colors, dark, minimumHeight)])
+		assert swallow == {}
 		if TIMING:
 			tm = time.time()
 		if TIMING:
@@ -73,6 +82,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.DICT = self.__dict__
 		self.CALLS = 0
 		self._parent = parent
+		assert globalGridOptions2018 is not None
+		self._globalGridOptions2018 = globalGridOptions2018
 		self._viewport = parent.viewport()
 		self._cachedColors = {}
 		self._cachedColors2 = {}

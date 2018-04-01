@@ -20,6 +20,7 @@ class ViewManager(object):
 
 	def __init__(self, parent,
 	             APPX=None,
+	             globalGridOptions2018 = None,
 	             classes=None,
 	             controller = None,
 	             model = None,
@@ -38,6 +39,7 @@ class ViewManager(object):
 			self.__debug('ViewManager kwargs:' + unicode(kwargs))
 
 		self._parent = parent
+		self._globalGridOptions2018 = globalGridOptions2018
 		self.classes = classes
 		self.controller = controller
 		self.gridConfig = gridConfig
@@ -64,6 +66,7 @@ class ViewManager(object):
 			'viewManager': self,
 			'classes': self.classes,
 			'model': self.controller.MODEL,
+		    'gridConfig': self.gridConfig
 		    }
 		##'APPX': APPX}
 		klass = self.classes['View']
