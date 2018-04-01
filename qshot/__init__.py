@@ -124,60 +124,6 @@ if not _os.path.exists(PYTHON):
 
 # ==============================================================================
 
-_DIE_ON_ALL  = USERNAME in ('jo','joju')
-_DIE_ON_ALL2 = USERNAME in ('jo','joju')
-from qshot.lib.error_reporting import report_exception, report_message
-def catch_errors(func):
-	def catch_errors_wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as e:
-			print('CAUGHT ERROR: '+repr(e))
-			if _DIE_ON_ALL:
-				raise type(e), e, _sys.exc_info()[2]
-			return
-		return res
-	return catch_errors_wrapper
-
-_DIE_ON_ALL2 = False # 'qshot-dev' in __file__
-def swallow(func):
-	def swallow_wrapper(*args, **kw):
-		if _DIE_ON_ALL2:
-			return func(*args, **kw)
-		try:
-			res = func(*args, **kw)
-		except Exception as err:
-			return
-		return res
-	return swallow_wrapper
-
-def fuckface(func):
-	def goddamn_idiot(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as err:
-			import qshot.lib.error_handling as liberr
-			stakk = liberr.stacktrace(err)
-			print('\n'.join(stakk))
-			##liberr.send_mail(subject='Fuckface made a booboo',
-			##                 message='\n'.join(stakk))
-			return
-		return res
-	return goddamn_idiot
-
-def RAISE_HELL(message):
-	if _DIE_ON_ALL:
-		raise DebugError(message)
-	else:
-		import warnings
-		warnings.warn(message)
-
-def get_rollbar():
-	import qshot.core
-	return qshot.core.ErrorLogger.rollbar
-
-#-------------------------------------------------------------------------------
-
 def __CONSTANTS(): pass
 
 WARNINGS   = {'api': False}

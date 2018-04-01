@@ -1,6 +1,9 @@
-import sys
+__all__ = ['ErrorLogger', 'catch_errors', 'swallow', 'RAISE_HELL', 'get_rollbar']
+
+import os, sys
 import warnings
-import qshot
+USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+
 class ErrorLogger(object):
 	"""
 	**Rollbar** is an online error tracking tool that Qvisten currently has a
@@ -36,6 +39,7 @@ class ErrorLogger(object):
 
 	@classmethod
 	def init_rollbar(cls):
+		import qshot
 		if cls._rollbar:
 			warnings.warn('Rollbar already inited')
 
@@ -150,3 +154,42 @@ class Debug(object):
 			import qshot
 			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
 		return errorlogger
+
+_DIE_ON_ALL  = USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = USERNAME in ('jo','joju')
+from qshot.lib.error_reporting import report_exception, report_message
+
+def catch_errors(func):
+	def catch_errors_wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as e:
+			print('CAUGHT ERROR: '+repr(e))
+			if _DIE_ON_ALL:
+				raise type(e), e, sys.exc_info()[2]
+			return
+		return res
+	return catch_errors_wrapper
+
+_DIE_ON_ALL2 = False # 'qshot-dev' in __file__
+def swallow(func):
+	def swallow_wrapper(*args, **kw):
+		if _DIE_ON_ALL2:
+			return func(*args, **kw)
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
+			return
+		return res
+	return swallow_wrapper
+
+def RAISE_HELL(message):
+	if _DIE_ON_ALL:
+		raise DebugError(message)
+	else:
+		import warnings
+		warnings.warn(message)
+
+def get_rollbar():
+	from support import ErrorLogger
+	return qshot.core.ErrorLogger.rollbar
