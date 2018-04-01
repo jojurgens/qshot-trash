@@ -79,14 +79,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    }),
 
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
-
-		    ('code',          'Code',             'str',    True,     {
-		        'html': True,
-		        'cellClass': version_cell.VersionCodeCell,
-		        'cellDelegateClass': qgrid_delegates.HtmlDelegate,
-		    	}),
-
 		    ('comment',         '',                'str',    True,     {'wordwrap': True,
+		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
 					                                                   'hidden': False,
 					                                                   'lineBreaks': True}),
 		    ('errors',          'Errors',          'str',    DEV,      {'hidden': False,
@@ -281,29 +275,37 @@ def TAKE_CODE_setDATA(self):
 	return text
 
 
-def CODE_setDATA(self):
-	data = self._rowSourceData
+def dataSetter_code(item, rowObject, colConfig, rowData):
+	import qshot.entities.version.page.version_columns as col
+	reload(col)
+	return col.dingdangdong(item, rowObject, colConfig, rowData)
+
+def dingdangdong(item, rowObject, colConfig, rowData):
+	data = rowData
+	result = {'value': data['code'],
+	          'sort': data['code']}
+	value = data['code']
+
+
 	# 2.37 CutPage
-
-	CUT = self.sourceData[0]['entity_type'] == 'Cut'
-	if CUT:
-		if 'Black Video' in data['code']:
-			self.value_display = '<FONTCOLOR=orange>Black Video</font>'
-			return self.value_display
-		shotname = data['shotname']
-		version  = data['version']
+	##if rowData['entity_type'] == 'Cut':
+	##	if 'Black Video' in data['code']:
+	##		result['display'] = '<font color=orange>Black Video</font>'
+	##		return result
+	##	shotname = data['shotname']
+	##	version  = data['version']
+	##else:
+	#shotname = data['shot']['code']
+	# temp hack while we're lazy loading shots
+	if 'shot' not in data:
+		shotname = data['code'].split('_'+step)[0]
 	else:
-		#shotname = data['shot']['code']
-		# temp hack while we're lazy loading shots
-		if 'shot' not in data:
-			shotname = data['code'].split('_'+step)[0]
-		else:
-			shotname = data['shot']['code']
-		version  = '' # no no
-	layer    = data['layer']
-	step    = data['step']
+		shotname = data['shot']['code']
 
-	text = self.value
+	layer = data['layer']
+	step  = data['step']
+
+	text = value
 	#text = '<FONTCOLOR=grey>'+self.value+'</font>'
 
 	# --------------------------------------------------------------------------
@@ -313,15 +315,14 @@ def CODE_setDATA(self):
 			shotname = text[:13]# @SHOTNAME_FAIL
 
 	if text == shotname:
-		text = '<FONTCOLOR=lightblue>%s</font>' % text
-		self.value_display = text
-		return text
+		result['display'] = '<font color=lightblue>%s</font>' % text
+		return result
 
 	elif shotname and shotname in text:
 		splat = text.split(shotname)
 		if len(splat) != 2:
-			self.value_display = text
-			return text
+			result['display'] = text
+			return result
 
 		x, text = text.split(shotname)
 		#text =
@@ -356,8 +357,8 @@ def CODE_setDATA(self):
 			text = text.replace(k, '<FONTCOLOR=red>%s</font>'%k)
 	# --------------------------------------------------------------------------
 
-	if CUT:
-		text = text.replace('.mov', '<FONTCOLOR=grey>.mov</font>')
+	##if rowData['entity_type'] == 'Cut'
+	##	text = text.replace('.mov', '<FONTCOLOR=grey>.mov</font>')
 
 	for spelling in ('volumetrics','volumetric','VolumeLight','volumeLight','Volume','volumes','Vol',):
 		if spelling in text:
@@ -371,17 +372,22 @@ def CODE_setDATA(self):
 			if layershort in text:
 				text = text.replace(layershort, '<FONTCOLOR=#fc6>%s</font>'%layershort)
 
-	if version and version in text:
-		text = text.replace(version, '<FONTCOLOR=#cf6>%s</font>'%version)
-	elif text[-5:-2] == '-v0':
+	##if rowData['entity_type'] == 'Cut' and version and version in text:
+	##	text = text.replace(version, '<FONTCOLOR=#cf6>%s</font>'%version)
+	# Add version to code, not to grouping value
+	result['group'] = text
+	if text[-5:-2] == '-v0':
+		result['group'] = text[:-5]
 		text = text[:-5] + '-<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
 	elif text[-5:-2] == '_v0':
+		result['group'] = text[:-5]
 		text = text[:-5] + '_<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
 	elif '-v0' in text:
 		splat = text.split('-v0')
 		if len(splat)==2:
 			splot = splat[1].split('_')
 			if len(splot)==2:
+				result['group'] = splat[0]
 				text = '%s_<FONTCOLOR=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
 ##			else:
 ##				splot = splat[1].split('-')
@@ -391,15 +397,19 @@ def CODE_setDATA(self):
 
 	if '_main-' in text and layer!='main':
 		text = text.replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-') # gray cloud
+		result['group'] = result['group'].replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-')
 	elif '_main_' in text and layer!='main':
+		result['group'] = result['group'].replace('_main_', '_<FONTCOLOR=#B6B6B4>main</font>_')
 		text = text.replace('_main_', '_<FONTCOLOR=#B6B6B4>main</font>_')
+
+	result['group'] = result['group'].replace('FONTCOLOR', 'font color')\
+	                                 .replace('[LITEBLUE]', 'lightblue')
 
 	text = text.replace('FONTCOLOR', 'font color')\
 	           .replace('[LITEBLUE]', 'lightblue')
-	self.value_display = text
-	self.value_sort = data['code']
-	return text
 
+	result['display'] = text
+	return result
 
 
 from qshot.qt import QtGui

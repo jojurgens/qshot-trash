@@ -27,17 +27,6 @@ import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 NAG = qshot.loggers.annoying_logging['Version.cell']
 
-class VersionCodeCell(qgrid_data.Cell):
-	def setCellData(self):
-		tm = time.time()
-		import qshot.entities.version.page.version_columns as version_columns
-		try:
-			version_columns.CODE_setDATA(self)
-		except:
-			self.value_display = self._rowSourceData['code']
-
-		self._cellTime = time.time()-tm
-
 
 class TakeCodeCell(qgrid_data.Cell):
 	def setCellData(self):
