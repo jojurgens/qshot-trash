@@ -55,8 +55,8 @@ class AppRegistry(object):
 
 
 class Application(object):
-	__version__ = __detailed_version__
-	__id__ = None
+	#__version__ = __detailed_version__
+	#__id__ = None
 	_log = lambda x: x
 	_classes = {
 	    'api': 'Api',
@@ -84,15 +84,34 @@ class Application(object):
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
-	             application_name='',
-	             application_id='',
-	             app_id_2018 = None,):
+	             id_2018 = None,
+	             save_prefs_to_db = False,
+	             #application_name='',
+	             #application_id='',
+	             #app_id_2018 = None,):
 		super(Application, self).__init__()
+		if id_2018:
+			self.id_2018 = id_2018
+		elif not hasattr(self.__class__, 'id_2018'):
+			raise qshot.ArgumentError('id_2018')
+		assert isinstance(self.id_2018, (list, tuple)) and len(self.id_2018)==2
+##		if app_id_2018:
+##			if not hasattr(self, '_app_id_2018') or app_id_2018 != self._app_id_2018:
+##				self._app_id_2018 = app_id_2018
+##		elif not hasattr(self, '_app_id_2018'):
+##			warnings.warn("Missing 'app_id_2018'. User settings will not be saved for this application")
+##			self._app_id_2018 = None
+##		if application_id:
+##			raise Exception('application_id')
+##		if application_name:
+##			raise Exception('application_name')
 		self._parent_app = parent_app
 
 		loc = locals().copy()
 		import qshot._compat.app_compat as app_compat
 		app_compat.App__init__(**loc)
+##		import qshot._compat.app_compat as app_compat
+##		app_compat.App__init__(**loc)
 
 		# Things from Note branch for restarting apps. Currently not supported
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',

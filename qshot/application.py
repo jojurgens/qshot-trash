@@ -11,8 +11,8 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 class QshotApp(qshot.core.Application):
-	__id__ = ('qScripts','QshotApp_%s%s-b' \
-	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	#__id__ = ('qScripts','QshotApp_%s%s-b' \
+	#           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	# @app-id-mess:
 	# Refactoring to use _app_id_2018 (temporary name, of course)
@@ -33,17 +33,22 @@ class QshotApp(qshot.core.Application):
 	    },
 	}
 
-	def __init__(self, appx=None, widget=None, projectname='', errorlogger='', name='', **gui_args):
-		self.app_id = self.__id__
-		if name:
-			self.__name__ = name
-		self.id = self.__id__
+	def __init__(self, appx=None, widget=None, projectname='', errorlogger='',
+	             name='', id_2018=None, **gui_args):
+		assert name==''
+		assert appx is None
+		assert widget is None
+##		self.app_id = self.__id__
+##		if name:
+##			self.__name__ = name
+##		self.id = self.__id__
 		self.gui_args = gui_args
-		super(QshotApp, self).__init__(appx, widget, projectname, errorlogger=errorlogger)
+		qshot.core.Application.__init__(self, appx, widget, projectname,
+		                                errorlogger=errorlogger, id_2018=id_2018) # super
 		#self.APPS = {'BatchGuiApp':[]}
 
 		# WingIDE helpers
-		import qshot.gui.main
+		from qshot.gui.main import QshotWindow
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
 
