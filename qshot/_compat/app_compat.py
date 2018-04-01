@@ -82,37 +82,6 @@ class Preferences(object):
 		self._widget_registry[name] = widget
 		self.widgets.setdefault(name, {})
 		return self.widgets[name]
-
-def App__init__(self, app=None,
-                save_settings_on_close=False,
-                application_id = None,
-                application_name = None,
-                app_id_2018 = None,
-                **swallow):
-	if app_id_2018:
-		if not hasattr(self, '_app_id_2018') or app_id_2018 != self._app_id_2018:
-			self._app_id_2018 = app_id_2018
-	elif not hasattr(self, '_app_id_2018'):
-		warnings.warn("Missing 'app_id_2018'. User settings will not be saved for this application")
-		self._app_id_2018 = None
-	if self._parent_app:
-		self.preferences2018 = None
-	else:
-		defaults = getattr(self, '_preference_defaults', {})
-		self.preferences2018 = Preferences(self._app_id_2018, defaults)
-
-	if application_id:
-		raise Exception('application_id')
-	if application_name:
-		raise Exception('application_name')
-
-
-	if save_settings_on_close:
-		# notebranch
-		def widgetCloseEvent(app, event):
-			app.saveSettings(window=True)
-		widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
-
 def App_save_preferences(self):
 	tm = time.time()
 	self.preferences2018.save()
