@@ -1,7 +1,7 @@
 import warnings
 import qshot
 from qshot.qt import Qt, QtGui, QtCore
-from qshot.gui.tagEditor import Editor
+from qshot.gui.tagEditor2 import Editor2
 import qshot.entities.user.find as user_find
 
 
@@ -141,10 +141,11 @@ def SgTag_UserWidget(*args, **kwargs):
 	return SgTag_UserWidget(*args, **kwargs)
 
 
-class UserTagWidget(Editor, _Base):
+class UserTagWidget(Editor2, _Base):
 	"""
 	A tag widget with completer for selecting users.
 	Derrived from `projectui.XMultiTagEdit`. No license restrictions."""
+
 	def __init__(self, parent):
 		super(UserTagWidget, self).__init__(parent)
 		self._users = False
@@ -153,9 +154,9 @@ class UserTagWidget(Editor, _Base):
 		if not self._users:
 			self._users = self._fetchUsers()
 			completer = UserCompleter(sorted(self._users.keys()), self)
-
-			super(Editor, self).setCompleter(completer)
-		super(Editor, self).enterEvent(event)
+			import qshot.qt.projexui.xmultitagedit as xmultitagedit
+			xmultitagedit.XMultiTagEdit.setCompleter(self, completer)
+		super(Editor2, self).enterEvent(event)
 
 	def getValue(self, error_level='warn'):
 		usernames = self.tags()
@@ -176,6 +177,15 @@ class UserTagWidget(Editor, _Base):
 					raise qshot.ArgumentError('Invalid email address: %s' % usr)
 		return users
 
+	def setCompleter(self, completer=None):
+		pass
+		#import qshot.qt.projexui.xmultitagedit as xmultitagedit
+		#if completer is None:
+		#	completer = UserCompleter(self._users, self)
+		#xmultitagedit.XMultiTagEdit.setCompleter(self, completer)
+		##super(Editor2, self).setCompleter(completer)
+		#return
+
 
 
 if __name__=='__main__':
@@ -186,7 +196,7 @@ if __name__=='__main__':
 		values = pprint.pformat(tagw.getValue())
 		textEd.setPlainText(values)
 
-	with qtw2.Widget(darkScheme=True) as mainWidget:
+	with qtw2.Widget() as mainWidget:
 		with qtw2.HBoxLayout(mainWidget) as mainLayout:
 			mainWidget.setLayout(mainLayout)
 
@@ -195,7 +205,7 @@ if __name__=='__main__':
 				layout1.addWidget(tagWidget1)
 
 				with qtw2.HBoxLayout(parentLayout=layout1) as layout1a:
-					butt1 = QtGui.QPushButton('Get Values 1')
+					butt1 = QtGui.QPushButton('Get Values 1', styleSheet='background:grey')
 					textEditor1 = QtGui.QTextEdit()
 					butt1.clicked.connect(lambda: showValues(tagWidget1, textEditor1))
 					layout1a.addWidgets(butt1, textEditor1)
@@ -205,10 +215,12 @@ if __name__=='__main__':
 				layout2.addWidget(tagWidget2)
 
 				with qtw2.HBoxLayout(parentLayout=layout2) as layout2a:
-					butt2 = QtGui.QPushButton('Get Values 1')
+					butt2 = QtGui.QPushButton('Get Values 1', styleSheet='background:grey')
 					textEditor2 = QtGui.QTextEdit()
 					butt2.clicked.connect(lambda: showValues(tagWidget2, textEditor2))
 					layout2a.addWidgets(butt2, textEditor2)
 
 	mainWidget.show()
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(mainWidget)
 	app.exec_()

@@ -1259,10 +1259,17 @@ class Form(_FormBase):
 		if hasattr(widget, '_defaultValue') \
 		   and widget._defaultValue in (None, '') and value in (None,''):
 			return
-		if widget._defaultValue != value:
-			self.daddy.save(widget, value)
-		elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+		if not hasattr(widget, '_defaultValue'):
+			warnings.warn("widget has no property '_defaultValue'")
+			if key == 'sm_prop_anim':# and (widget._defaultValue or value):
+				warnings.warn('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
+			else:
+				self.daddy.save(widget, value)
+		else:
+			if widget._defaultValue != value:
+				self.daddy.save(widget, value)
+			elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+				print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 
 	def __load(): pass
