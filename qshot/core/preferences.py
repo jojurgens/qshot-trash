@@ -1,3 +1,5 @@
+__all__ = ['Preferences']
+
 import warnings
 import qshot
 
@@ -117,6 +119,7 @@ class Preferences(object):
 ##		qshot.LoggedInUser.user.commit()
 
 	def get_widget_pref(self, widget):
+		return
 		if hasattr(widget, '_WIDGETNAMEX'):
 			assert widget._WIDGETNAMEX == widget.objectName()
 		assert hasattr(widget, 'applySettings2018')

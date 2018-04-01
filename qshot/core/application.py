@@ -87,6 +87,7 @@ class Application(object):
 	             #application_name='',
 	             #application_id='',
 	             #app_id_2018 = None,):
+	             ):
 		super(Application, self).__init__()
 		if id_2018:
 			self.id_2018 = id_2018

@@ -62,6 +62,7 @@ class ViewButtonsController(QtCore.QObject):
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
 			menu = qgrid_menus.ColumnsMenu(self.buttonWidget,
+			                               viewController.appGrid,
 			                               viewController.COLUMNS)
 			def gagag(X):
 				viewController.gridView.showHideColumn(X)
@@ -70,6 +71,7 @@ class ViewButtonsController(QtCore.QObject):
 
 			# groupingMenu
 			menu = qgrid_menus.GroupingMenu(self.buttonWidget,
+			                                viewController.appGrid,
 			                         	    viewController.COLUMNS, '',
 			                          	    viewController.gridView)
 			butts['setGrouping'].setMenu(menu)

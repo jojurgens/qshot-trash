@@ -12,12 +12,8 @@ import qshot.config_tasks as config_tasks
 import qshot.configg.gui as config_gui
 from  qshot.entities.note import ENABLE_NOTE_STATUS
 
-if qshot.QSHOT_3:
-	import qshot.entities.qgrid_entities as qgrid_entities
-	import qshot.qgrid2.delegates_filmstrip as filmstrip
-else:
-	import qshot.entities.qgrid as qgrid_entities
-
+import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.qgrid2.delegates_filmstrip as filmstrip
 
 _ICONS = qicons.noteIcons()
 _iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui/icons'

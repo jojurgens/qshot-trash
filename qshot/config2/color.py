@@ -167,7 +167,7 @@ def buttonStyle(what='', radius=2, padding=4, paddingSide=6, color=80):
 	return BUTTSTYLE
 
 
-def greyButtonStyle(size='', radius=4, 
+def greyButtonStyle(size='', radius=4,
                     padding=None,
                     background_color=100, background_color_hover=None, background_color_press=None):
 	"""Quick hack to construct the stylesheet for a button. Don't expect this to work too well"""

@@ -925,7 +925,8 @@ class Thumbnail_mixin(object):
 			return None
 		if not value.startswith('{') \
 		   or not value.endswith('}'):
-			raise qshot.DebugError('THUMBNAIL FUCK: %s, %s' % (self.__tablename__, self.id))
+			qshot.RAISE_HELL('Thumbnail error: %s, %s' % (self.__tablename__, self.id))
+			return None
 
 		data = eval(value)
 		data.pop('thumbnail', None)

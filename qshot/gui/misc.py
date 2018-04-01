@@ -102,7 +102,7 @@ class ConfigMenu(QtGui.QMenu):
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu')
-		self._app_id = self.appx.__id__
+		self._app_id = self.appx.id_2018
 
 		self.report_window = None
 		self.setTearOffEnabled(True)

@@ -348,7 +348,7 @@ def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=
 
 	layout = widget.layout()
 	if tip:
-		raise qshot.DebugError('tip')
+		qshot.RAISE_HELL('tip')
 	return widget, layout
 
 

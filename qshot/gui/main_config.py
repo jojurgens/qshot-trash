@@ -106,7 +106,7 @@ class GuiConfig(object):
 		# When restarting app, we will need it to set global_config to this object
 		# Or perhaps recreate it, but then iy must be connected to the gui as well.
 		# It's much better if we get rid of widget.config_global alltogheter and always go through app
-		self.app18 = qshot.core.connect_app2018(self, app, persistent=True, is_widget=False)
+		self.app18 = qshot.core.connect_app2018(self, app, persistent=True)
 		self.app18.global_config = self
 
 		self._parent = parent
@@ -489,6 +489,7 @@ class SettingsMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 		self.setTearOffEnabled(True)
 		self.app18 = qshot.connect_app2018(self, app)
+		self.config_page = config_page
 		self.actions = {}
 		self.build()
 

@@ -179,7 +179,7 @@ class ToolBar(QtGui.QToolBar):
 			if self.config_page['page_type']=='Shot':
 				import qshot.entities.shot.page.shot_menu as shot_menu
 				if self.config_page['project']['technique'] == 'Stop Motion':
-					self.folderMenu = shot_menu.SmFolderButtonMenu(self,   )
+					self.folderMenu = shot_menu.SmFolderButtonMenu(self, self.app18)
 				else:
 					self.folderMenu = shot_menu.FolderButtonMenu(self, self.app18)
 				butt.setMenu(self.folderMenu)
@@ -197,7 +197,7 @@ class ToolBar(QtGui.QToolBar):
 		                       minimumWidth=90)
 		self.setPlayerIcon()
 
-		self.playbackMenu = PlaybackSettingsMenu(self, self.config_global, self.config_page)
+		self.playbackMenu = PlaybackSettingsMenu(self, self.app18, self.config_page)
 		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
 		self.playbackMenu.settingChanged.connect(self.setPlayerIcon)

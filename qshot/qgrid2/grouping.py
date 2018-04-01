@@ -286,6 +286,10 @@ class GroupingControl(QtGui.QWidget):
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                           QtGui.QSizePolicy.Fixed))
 				self.setMaximumWidth(190)
+				saveButt = qtw2.PushButton(self, fixedSize=(20,29),
+				                           icon = qicons.actions.save_grey,
+				                           flat = True,
+				                           clicked = self.app18.preferences2018.save)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
 

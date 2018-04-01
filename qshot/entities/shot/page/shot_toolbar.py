@@ -227,8 +227,9 @@ class EntityCommandsMenu(QtGui.QMenu):
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
 		tb = self.parent()
-		self.exportMenu	= menus.ExportMenuController(self, tb.appx,
-		                                tb.config_page['page_type'], 'toolbar')
+		self.exportMenu	= menus.ExportMenuController(self, tb.app18,
+		                                                tb.config_page['page_type'],
+		                                                'toolbar')
 		def dang(*x):
 			tb.signal_command.emit(*x)
 		self.exportMenu.signal_command.connect(

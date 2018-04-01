@@ -89,7 +89,7 @@ class PlaybackMixin(object):
 		self._debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
-		self.config_global['playback'][key] = value
+		self.app18.global_config['playback'][key] = value
 
 
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
@@ -106,7 +106,7 @@ class PlaybackMixin(object):
 
 		# solan quicktime playback
 		if self.projectname == 'solan2'\
-		   and self.config_global['playback'].get('play_with') == 'quicktime'\
+		   and self.app18.global_config['playback'].get('play_with') == 'quicktime'\
 		   and self.config_page['page_type'] in ('Shot','Sequence'):
 			self._solan_play_qucikckc(slected, slectedOnly)
 			return
@@ -145,7 +145,7 @@ class PlaybackMixin(object):
 		rrvv = do_rv(self.page_type, entities,
 		             step = getattr(self, 'step', None),
 		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
-	                 playback_settings = self.config_global['playback'],
+	                 playback_settings = self.app18.global_config['playback'],
 	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
 		if rrvv:
 			rrvv.play()
@@ -154,7 +154,7 @@ class PlaybackMixin(object):
 
 
 ##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
-##		   and not self.config_global['playback'].get('quicktime_in_rv'):
+##		   and not self.app18.global_config['playback'].get('quicktime_in_rv'):
 ##			# QVISTEN HACK 2014-04 --- DEPRECATE
 ##			print 'SOLAN HACK: Playing Quicktimes'
 ##			entities = self.get_selected_entities()
@@ -250,12 +250,12 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self.createAction('Skip Omitted', 'skip_omit', None,
 		           lambda x: self.setValue('skip_omit', x),
 		           tooltip="Don't play shots with status Omit.",
-		           ##checked = self.config_global.savedQsettings['playback']['skip_omit'])
-		           checked = self.config_global.savedQsettings['playback'].get('skip_omit'))
+		           ##checked = self.app18.global_config.savedQsettings['playback']['skip_omit'])
+		           checked = self.app18.global_config.savedQsettings['playback'].get('skip_omit'))
 		self.createAction('Skip SubShots', 'skip_subshots', None,
 		           lambda x: self.setValue('skip_subshots', x),
 		           tooltip="Don't play subshots.",
-		           checked = self.config_global.savedQsettings['playback'].get('skip_subshots'))
+		           checked = self.app18.global_config.savedQsettings['playback'].get('skip_subshots'))
 
 
 		# quicktime_in_rv

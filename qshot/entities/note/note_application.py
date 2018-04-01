@@ -301,23 +301,13 @@ class NoteApplication(qshot.core.Application):
 ##			if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
-			find_by_ent = api_note.find_notes_by_linked_entity
-			if qshot.QSHOT_3:
-				notes = find_by_ent(link_type, linked_entity, caller=caller,
-	                                force_include_notes = force_include_notes)
-			else:
-				notes = find_by_ent(link_type, linked_entity,
-				                    caller=caller, extract=True,
-	                                force_include_notes = force_include_notes)
+			func = api_note.find_notes_by_linked_entity
+			notes = func(link_type, linked_entity, caller=caller,
+			             force_include_notes = force_include_notes)
 		for n in notes:
 			for k in ('versions','tasks','assetfiles'):
 				if n.get(k):
 					n['content'] = n['content'] or ''
-##					n['content'] += ' %s:%s' % (k, n[k][0]['id'])
-##					n['content'] += ' #xeftt1'
-
-		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
-			raise TypeError('notes should be dict')
 		return notes
 
 

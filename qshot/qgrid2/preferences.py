@@ -16,21 +16,22 @@ class GridPreferences(object):
 	#             defaultGrouping, defaultSorting):
 	def __init__(self, parent):
 		self.DADDY = parent
-		self.app18 = qshot.connect_app2018(self, parent.appGrid,
-		                                   parent.objectName()+'/GridPreferences')
-		for k, default in (['columnOrder',    None],
-		                   ['columnsHidden',  None],
-		                   ['columnsHidden',  None],
-		                   ['columnsVisible', None],
-		                   ['currentView',    None],
-		                   ['grouping2017',   None],
-		                   ['defaultGrouping',None],
-		                   ['defaultSorting',None],
-		                   ['sort2016',       None],
-		                   ['columnsWidth',   {}],
-		                   ['selected',       []],
-		                   ['appliedDefaultGrouping', 0]):
-			setattr(self, k, default)
+		self.objectName = parent.objectName()+'/GridPreferences'
+		self.app18 = qshot.connect_app2018(self, parent.appGrid)
+
+		self.columnOrder        = None
+		self.columnsHidden      = None
+		self.columnsHidden      = None
+		self.columnsVisible     = None
+		self.currentView        = None
+		self.grouping2018       = None
+		self.defaultGrouping    = None
+		self.defaultSorting     = None
+		self.sort2016           = None
+		self.columnsWidth       = {}
+		self.selected           = []
+		self.autoCollapseGroups = False
+		self.appliedDefaultGrouping = False
 
 		settings = self.savedSettings()
 

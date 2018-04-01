@@ -4,8 +4,6 @@ class ArgumentError(QshotError):
 	pass
 class UserError(QshotError):
 	pass
-class DeprecationError(QshotError):
-	pass
 class DebugError(QshotError):
 	pass
 
