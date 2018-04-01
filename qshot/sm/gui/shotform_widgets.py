@@ -563,7 +563,7 @@ def AssetContextMenu(*args, **kwargs):
 			super(AssetContextMenu, self).add_items_last()
 
 		def add_items(self):
-			code = self.first.columnConfig.code
+			code = self.first.kolumnConfig.code
 		##	if code=='sm_puppet':
 		##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
 		##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
@@ -718,4 +718,4 @@ class SmAssetCompleter(tagEditor2.Completer):
 		elif column=='set':
 			words = pconfig.SETS
 
-		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
+		super(SmAssetCompleter, self).__init__(words, parent, APPX, column)

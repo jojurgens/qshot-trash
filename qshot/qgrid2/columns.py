@@ -269,12 +269,12 @@ class ColumnConfig2(ColumnConfig):
 
 class _EmptyCellValues(object):
 	_borg = {'value': '',
-	          'display': '<empty>',
-	          'group': '<EMPTY>',
-	          'sort': 'zzzzz',
-	          'pixmap': None,
-	          'called': 0,
-	          'hello':'03dsldfk30i'}
+	         'display': '<empty>',
+	         'group': '<EMPTY>',
+	         'sort': 'zzzzz',
+	         'pixmap': None,
+	         'called': 0,
+	         'hello':'03dsldfk30i'}
 
 	def __init__(self):
 		self.__dict__ = self._borg
@@ -285,8 +285,10 @@ class _EmptyCellValues(object):
 	def __getitem__(self, key):
 		return self._borg[key]
 
+EMPTY_CELL = _EmptyCellValues()
+
 class Column(DictMixin):
-	_empty = _EmptyCellValues()
+	_empty = EMPTY_CELL
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
 	    # Key                      Type         Default    Help

@@ -200,7 +200,7 @@ class ColumnConfig(object):
 				col = {
 					'code':     code,
 					'name':     code,
-					#'grouping': code !  no_grouping,
+					'grouping': code not in ('hack','thumbnail','id','frame','_thumbnail','summary','render'),
 				    'width':    _widths.get(code, 50),
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
@@ -229,11 +229,6 @@ class ColumnConfig(object):
 
 
 
-if __name__=='__main__':
-	from qshot.sql.model import Assetfile
-	files = Assetfile.find(Assetfile.projectname==None)
-	for f in files:
-		if f.project:
-			f.projectname = f.project.code
-			print f.projectname
-	Assetfile.commit()
+	return {'value':   text,
+	        'display': text,
+	        'sort':    data['time2']}

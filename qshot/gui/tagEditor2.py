@@ -289,7 +289,7 @@ class TagColumn(qgrid_columns.Column):
 				                     'listWidth': 80}}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		tags = rowDataX[self.code]
+		tags = rowDataX.get(self.code)
 		if not tags:
 			return self._emptyPlaceholder
 		else:

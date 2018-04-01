@@ -1,32 +1,24 @@
-import os, sys, time
-
-import qshot.gui.columns.status
 
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
+import qshot.qgrid2.columns as qgrid_columns
+from qshot.qt.color import Color2
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.columns.icon_columns as icon_columns
-import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
+import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
-from qshot.qt.color import Color2
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
 
-DEV = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
+_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
 
-import qshot.icons2 as qicons
 WORDWRAP = True
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
@@ -34,7 +26,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.projectname, self.gridConfig
-		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 
 		options = {
@@ -52,16 +43,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    (' ',              '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',      '',          'filmstrip',False,  {'width':128}),
 			('id',             '',          'int',      False,  {'hidden': True,
-		                                                         'columnGroup': 'Main',
-		                                                         'textColor': Color2('grey'),
-		                                                         'columnGroup': 'Auditing'}),
+		                                                         'textColor': Color2('grey')}),
 
-
-			('projectname',    'Project',   'str',      DEV,    _audit_column),
-			('sequence_id',    '',          'int',      DEV,    _audit_column),
-			('project_id',     '',          'int',      DEV,    _audit_column),
+			('projectname',    'Project',   'str',      _EDIT,  _audit_column),
+			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
+			('project_id',     '',          'int',      _EDIT,  _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
-		    ('seqname',        'Sequence',  'str',      DEV,    {'hidden': True,
+		    ('seqname',        'Sequence',  'str',      _EDIT,  {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
 		    ('shotgroup_id',    '',         'int',      True,   {'hidden': True,
 		                                                         'multiEdit': True,
@@ -70,11 +58,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'private': SM,
 		                                                         'columnGroup': 'Main'}),
-
 		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
-
 		    ('title',          '',         'str',      True,    {'hidden': options['show_title'],
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
@@ -87,18 +73,18 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                        editable=False),
 		    tagEditor.AssetColumn(),
 
-			('set',         'Set',          'str',  False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
-		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
-			('location',    'Location',     'str',  True,     {'hidden': not SM,
-		                                                       'private': SM,
-		                                                       'multiEdit': True}),
-		    ('cut_duration','Frames',       'int',  True,   {'align': 'right',
-		                                                     'hidden': True,
-		                                                     'columnGroup': 'Editorial'}),
-		    ('seconds',     'Seconds',      'str',  False,   {'hidden': True,
-		                                                      'align': 'right',
-		                                                      'cellClass': editorial_columns.SecondsCell,
-		                                                      'columnGroup': 'Editorial'}),
+			('set',         'Set',          'str',  False,      {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
+			('location',    'Location',     'str',  True,       {'hidden': not SM,
+		                                                         'private': SM,
+		                                                         'multiEdit': True}),
+		    ('cut_duration','Frames',       'int',  True,       {'align': 'right',
+		                                                         'hidden': True,
+		                                                         'columnGroup': 'Editorial'}),
+		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
+		                                                         'align': 'right',
+		                                                         'dataSetter': editorial_columns.setter_seconds,
+		                                                         'columnGroup': 'Editorial'}),
 
 		    editorial_columns.EditSummaryColumn(columnGroup='Editorial', hidden=not _MAYA),
 
@@ -132,9 +118,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                      'private': not SM,
 		                                                      'hideZero': True,
 		                                                      'columnGroup': 'Editorial'}),
-		    ('splitscreen',       '',       'str',  True,    {'hidden': True,
-		                                                      'private': not SOLAN2,
-		                                                      'columnGroup': 'Editorial'}),
 		    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
@@ -142,12 +125,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
 		                                                      'columnGroup': 'Editorial'}),
-
-		    ##('screenplay',        '',           'str',     edit,    {'private': projectname != 'elias',
-		    ##                                                         'width':250,
-		    ##                                                         'lineBreaks': True,
-		    ##                                                         'showCellTooltip': True}),
-            ##
 		    ('description',     '',          'str', edit,   {'hidden': options['show_description'],
 		                                                     'lineBreaks': True,
 		                                                     'width':50,
@@ -165,7 +142,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                        'columnGroup': 'Vfx'}),
 			]
 		if CONFIG.VERSIONS_IN_SHOTLIST:
-			import qshot.entities.version.page.version_cell as version_cell2
 			grey = Color2('#BAA793')
 			xversion_columns = [
 			    ('Version>id',             'Ver Id',                'int',    False,    {'textColor':grey}),
@@ -194,7 +170,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
 			self._columns_config.extend(xversion_columns)
+
 		if SM:
+			# Add a whole lot of stop motion specific columns
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmColumns(self)
 

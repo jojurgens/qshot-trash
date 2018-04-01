@@ -110,7 +110,7 @@ class ViewMenu(_BaseMenu):
 		# todo: buildthis once, them get clicked column in another way
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _viewIcons
-		if self.APP_HACK:
+		if self.APP_HACK and hasattr(self.APP_HACK, 'global_config'):
 			settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
 				        if self.APP_HACK else {})
 		else:
@@ -262,15 +262,16 @@ class ViewMenu(_BaseMenu):
 			qth.makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
-			menu = DebugMenu(self, self.APP_HACK.global_config.savedQsettings['qgrid'])
-			menu.setTitle('Thumbnail Debug')
-			menu.setTearOffEnabled(True)
-			self.addAction(menu.menuAction())
+			if hasattr(self.APP_HACK, 'global_config'):
+				menu = DebugMenu(self, self.APP_HACK.global_config.savedQsettings['qgrid'])
+				menu.setTitle('Thumbnail Debug')
+				menu.setTearOffEnabled(True)
+				self.addAction(menu.menuAction())
 
-			menu = TaskDisplayMenu(self)
-			menu.setTitle('Task Display')
-			menu.setTearOffEnabled(True)
-			self.addAction(menu.menuAction())
+				menu = TaskDisplayMenu(self)
+				menu.setTitle('Task Display')
+				menu.setTearOffEnabled(True)
+				self.addAction(menu.menuAction())
 
 		qth.makeAction(self, "Drag'n Drop...",
 		           lambda: self.showDragnDropOptions(),

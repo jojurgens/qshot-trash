@@ -312,9 +312,9 @@ if 1:
 		if publishPage:
 			#pybranch publishPage.pageGrid._afterLoad(files2, emit_selection_changed=True,
 			#                            caller='loadSnapshotList')
-			publishPage.GRID.LOADER.fillGrid(files2,
-			                                 emit_selection_changed=True,
-			                                 caller='loadSnapshotList')
+			publishPage.pageGrid.LOADER.fillGrid(files2,
+			                                     emit_selection_changed=True,
+			                                     caller='loadSnapshotList')
 		return files2
 
 

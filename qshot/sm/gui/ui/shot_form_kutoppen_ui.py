@@ -1246,7 +1246,7 @@ from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.gui.tagEditor2 import TagEditor
 from qshot.sm.gui.shotform_widgets import ComboBox, CompletionTextEdit, LineEdit
 from qshot.sm.gui.shotform_moviepanel import MovieAgeWarning, _AutoResizeScrollArera, WebView
-from qshot.qgrid.gridCombo import GridSelectCombo
+from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.thumbnail.widgets import FilmStripButton
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc

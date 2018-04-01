@@ -14,14 +14,14 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
 
-COLORS = {
+_COLORS = {
     'grey': Color2('grey'),
     'red': Color2('grey'),
     'yellow': Color2('yellow')
 }
 
-LAZY_VERSIONS = False
-LAZY_ERRORS = False
+_LAZY_VERSIONS = False
+_LAZY_ERRORS = False
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -158,7 +158,7 @@ class VersionColumn(qgrid_columns.Column):
 	def set_color(self):
 		if self.value and getattr(self.value, '_placeholder', None):
 			#if 'VERSION' in self.value_display:
-			self.textColor = COLORS['grey']
+			self.textColor = _COLORS['grey']
 
 
 	def get_tooltip(self):

@@ -141,7 +141,7 @@ if 1:
 				value_sort = value
 
 		else:
-			value_display = str(value)+'#hy32 '+str(type(value))
+			value_display = unicode(value)+'#hy32 '+str(type(value))
 		# /NEW SORT
 
 		cellDataX = {'value':   value,

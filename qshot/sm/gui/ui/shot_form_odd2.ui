@@ -3755,7 +3755,7 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
-   <header>qshot.qgrid.gridCombo</header>
+   <header>qshot.qgrid2.gridCombo</header>
   </customwidget>
   <customwidget>
    <class>TagEditor</class>

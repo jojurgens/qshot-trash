@@ -151,8 +151,8 @@ class FilmStripWidget(QtGui.QFrame):
 	def __init__(self, parent):
 		super(FilmStripWidget, self).__init__(parent)
 		self.setStyleSheet('background:black')
-		self.delayedSignal = SignalProxy(self.requestResize, 0.3, self.setFilmStripSize)
-		#self.widget = QtGui.QWidget(parent)
+		##self.delayedSignal = SignalProxy(self.requestResize, 0.3, self.setFilmStripSize)
+		##self.widget = QtGui.QWidget(parent)
 		self.setMouseTracking(True)
 
 		self.filmStrip = FilmStripButton(self)
