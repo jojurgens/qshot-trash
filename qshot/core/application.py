@@ -24,10 +24,8 @@ class AppRegistry(object):
 		# FixMe: We've been using both dict and list for keepig track of widgets
 		# Not sure which us better - though list is newer. Need to figure this
 		# out, but we'll support both for now.
-		self.connected_widgets_dict = {}
-		self.connected_widgets_list = []
-		self.connected_objects_list = []
-		self.connected_objects_dict = {}
+		self.connected_list = []
+		self.connected_dict = {}
 		self.connected_signals = [] # only used once by QLoad
 
 		self.things = {'popupThing':None,
@@ -189,20 +187,12 @@ class Application(object):
 		self.overrides = overrides or {}
 
 	def register_widget(self, name, widget, persistent=True):
-		# FIXME: `not persistent` not implemented
+		# FIXME: `not persistent` not implemented (though kind'a pointless)
 		from qshot.qt.QtGui import QWidget
-		#if not isinstance(widget, QWidget):
-		#	raise TypeError('widget')
-		self.registry.connected_widgets_list.append(widget)
-		self.registry.connected_widgets_dict.setdefault(name, [])
-		self.registry.connected_widgets_dict[name].append(widget)
-		widget._app_registered = True
+		self.registry.connected_list.append(widget)
 
-	def register_object(self, name, widget, persistent=True):
-		# FIXME: `not persistent` not implemented
-		self.registry.connected_objects_list.append(widget)
-		self.registry.connected_objects_dict.setdefault(name, [])
-		self.registry.connected_objects_dict[name].append(widget)
+		self.registry.connected_dict.setdefault(name, [])
+		self.registry.connected_dict[name].append(widget)
 		widget._app_registered = True
 
 	def connect_signal(self, signal, slot=None):
@@ -1239,7 +1229,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 
 
 def connect_app2018(thing, app=None, name='', signals=None,
-                    get_from_parent=True, is_widget=True, persistent=True):
+                    get_from_parent=True, persistent=True):
 	if not app:
 		if get_from_parent:
 			app = get_app_from_parent(thing)
@@ -1247,20 +1237,29 @@ def connect_app2018(thing, app=None, name='', signals=None,
 			warnings.warn('app is None')
 			return
 
-	# this doesnt work properly with restarting:
-	if not isinstance(app, Application) \
-	   and not any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]):
-		raise TypeError('app')
+	### this doesnt work properly with restarting:
+	##if not isinstance(app, Application) \
+	##   and not any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]):
+	##	raise TypeError('app')
 
-	if is_widget:
-		app.register_widget(name or thing.objectName(), thing)
-	else:
-		app.register_object(name, thing)
+	if not name and hasattr(thing, 'objectName'):
+		if callable(thing.objectName):
+			name = thing.objectName()
+		else:
+			name = thing.objectName
+	if not name:
+		name = thing.__class__.__name__
+	if not name:
+		raise AttributeError('Could not determine name')
+
+	app.register_widget(name or thing.objectName(), thing)
 
 	if signals:
-		# @093 Signals to App experiment
-		import qshot._compat.app_compat as compat
-		compat.App_connect_signals(app, signals)
+		#for name, signal in signals:
+		#	if name == 'sign2018_send_note_mail':
+		#		signal.connect(App_send_note_mail)
+		#		return
+		raise NotImplementedError('app signals')
 	return app
 
 def restart_app(current):
