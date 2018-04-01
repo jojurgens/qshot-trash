@@ -235,14 +235,14 @@ class GroupingRow(QtGui.QWidget):
 
 	def __init__(self, parent, app, grid):
 		super(GroupingRow, self).__init__(parent)
-		self.app = qshot.connect_app2018(self, app)
+		self.app18 = qshot.connect_app2018(self, app)
 		self.grid = grid
 		self.build()
 
 	def build(self):
 		with qtw2.HBoxLayout(self, spacing=1, contentsMargins=(0,0,0,0)) as self.mainLayout:
 			self.setLayout(self.mainLayout)
-			self.menu = qgrid_menus.GroupingMenu(self, self.app, self.grid.COLUMNS,
+			self.menu = qgrid_menus.GroupingMenu(self, self.app18, self.grid.COLUMNS,
 				                            view = self.grid.viewManager.gridView)
 			self.menuButton = qtw2.PushButton(self, fixedSize=(100,25),
 				                              menu = self.menu)
@@ -257,12 +257,10 @@ class GroupingRow(QtGui.QWidget):
 			self.menu.sig_setGrouping.connect(self.menuChanged)
 			#    lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
 
-		self
-
 class GroupingControl(QtGui.QWidget):
 	def __init__(self, parent, app, grid):
 		super(GroupingControl, self).__init__(parent)
-		self.app = qshot.connect_app2018(self, app)
+		self.app18 = qshot.connect_app2018(self, app)
 		self.grid = grid
 		self.rows = []
 		self.build()
@@ -272,7 +270,7 @@ class GroupingControl(QtGui.QWidget):
 			self.setLayout(self.mainLayout)
 
 			for i in range(3):
-				row = GroupingRow(self, self.app, self.grid)
+				row = GroupingRow(self, self.app18, self.grid)
 				row.setFixedHeight(30)
 				self.mainLayout.addWidget(row) #
 				self.rows.append(row)

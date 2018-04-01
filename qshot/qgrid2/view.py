@@ -814,14 +814,15 @@ class _ViewBase(_DragDropMixin):
 		qtdb.monitor_qobject_lifetime(self)
 
 		if APPX:
-			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
-			if hasattr(self.APP_HACK, 'global_config'): # eh...
-				self.globalGridOptions = APPX.global_config.savedQsettings['qgrid']
-			else:
-				self.globalGridOptions =  GLOBAL_GRID_OPTIONS
-		else:
-			self.APP_HACK = None
-			self.globalGridOptions =  GLOBAL_GRID_OPTIONS
+			qshot.RAISE_HELL('app on view')
+##			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
+##			if hasattr(self.APP_HACK, 'global_config'): # eh...
+##				self.globalGridOptions = APPX.global_config.savedQsettings['qgrid']
+##			else:
+##				self.globalGridOptions =  GLOBAL_GRID_OPTIONS
+##		else:
+##			self.APP_HACK = None
+##			self.globalGridOptions =  GLOBAL_GRID_OPTIONS
 
 		self.CONTROLLER = controller
 		self.viewManager = viewManager
@@ -858,6 +859,9 @@ class _ViewBase(_DragDropMixin):
 
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
+
+	def getAppHack(self):
+		return self.CONTROLLER.appGrid
 
 	def _focusInEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
@@ -1219,7 +1223,7 @@ class _ViewBase(_DragDropMixin):
 
 		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			menu = first.kolumnConfig.cellContextMenu(self, self.APP_HACK)
+			menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1227,7 +1231,7 @@ class _ViewBase(_DragDropMixin):
 			# TODO: clean this up a lot better later
 			#if qshotConfig.debug['reload_menu']
 			func = self._classes['GridContextMenuX']
-			menu = func(self, self.APP_HACK)
+			menu = func(self, self.getAppHack())
 
 		self.showingContextMenu.emit(menu)
 
@@ -1241,15 +1245,13 @@ class _ViewBase(_DragDropMixin):
 		if qshotConfig.debug['reload_menu']:
 			reload(menus) # ok
 
-		menu = menus.ViewMenu(
-	                   parent,
-	                   self.APP_HACK,
-	                   view = self,
-	                   columns = self.columns(),
-	                   gridConfig = self.gridConfig,
-	                   tearOff = False,
-		               itemAt = itemAt
-	    )
+		menu = menus.ViewMenu(parent = parent,
+		                      appGrid = self.getAppHack(),
+		                      view = self,
+		                      columns = self.columns(),
+		                      gridConfig = self.gridConfig,
+		                      tearOff = False,
+		                      itemAt = itemAt)
 		menu.setupMenu(colname)
 
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
@@ -1430,7 +1432,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	# GRID SETTINGS
 	def setGlobalGridOption(self, **kwargs):
-		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
+		settings = self.getAppHack().global_config.savedQsettings.get('qgrid',{})
 		if not self.__all_instances:
 			# probably due to code reload while debugging
 			self.__all_instances.append(self)
@@ -1450,8 +1452,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		AnyKeyPressed	Editing starts when any key is pressed over an item.
 		AllEditTriggers	Editing starts for all above actions.
 		"""
-		if self.APP_HACK and hasattr(self.APP_HACK, 'global_config'):
-			settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
+		app = self.getAppHack()
+		if app and hasattr(app, 'global_config'):
+			settings = app.global_config.savedQsettings.get('qgrid',{})
 			singleClick = settings.get('singleClickEdit', False)
 		else:
 			singleClick = False
@@ -1603,7 +1606,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
-				'app': self.APP_HACK,
 			    'columnSingle': col,
 				'editable': col['editable'],
 				'underCursor': self._underCursor
@@ -1953,17 +1955,10 @@ class ListView(QtGui.QListView, _ViewBase):
 		assert 'model' in str(model)
 		assert isinstance(gridConfig, dict)
 		assert isinstance(objectName2018, basestring)
-		assert isinstance(APPX, qshot.core.Application)
 
 		QtGui.QListView.__init__(self, parent)
 		loc = locals().copy(); del(loc['self'])
 		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
-
-		if APPX:
-			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ListView')
-		else:
-			qshot.RAISE_HELL('no app')
-			self.APP_HACK = None
 
 		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}

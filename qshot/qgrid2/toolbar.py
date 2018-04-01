@@ -22,9 +22,8 @@ class ViewButtonsController(QtCore.QObject):
 	signal_setThumbSize = QtCore.pyqtSignal(int)
 	signal_viewSliderPressed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, APPX, viewController, gridViews):
+	def __init__(self, parent, viewController, gridViews):
 		super(ViewButtonsController, self).__init__(parent)
-		self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ViewButtonsController')
 
 		self.menuButton = ViewMenuButton(parent)
 		self.menuRow = self.menuButton._menu.viewButtonRow
@@ -63,7 +62,6 @@ class ViewButtonsController(QtCore.QObject):
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
 			menu = qgrid_menus.ColumnsMenu(self.buttonWidget,
-			                               self.APP_HACK,
 			                               viewController.COLUMNS)
 			def gagag(X):
 				viewController.gridView.showHideColumn(X)
@@ -72,7 +70,6 @@ class ViewButtonsController(QtCore.QObject):
 
 			# groupingMenu
 			menu = qgrid_menus.GroupingMenu(self.buttonWidget,
-										    self.APP_HACK,
 			                         	    viewController.COLUMNS, '',
 			                          	    viewController.gridView)
 			butts['setGrouping'].setMenu(menu)

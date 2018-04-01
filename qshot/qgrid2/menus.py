@@ -27,15 +27,16 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
 class _BaseMenu(QtGui.QMenu):
-	def __init__(self, parent, APP_HACK):
+	def __init__(self, parent, appGrid):
 		super(_BaseMenu, self).__init__(parent)
-		if APP_HACK:
+		if appGrid:
 			# Passing app all the way down here is just laziness and crappy coding
 			# This is rebuilt every time it's shown, so don't connect to App
-			self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
-		                                           persistent=False)
+			self.appGrid = qshot.core.connect_to_app2(self, appGrid, self.__class__.__name__,
+			                                           persistent=False)
 		else:
-			self.APP_HACK = None
+			self.appGrid = None
+
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
 		self.DICT = self.__dict__
@@ -67,11 +68,11 @@ class ViewMenu(_BaseMenu):
 
 	TIMING = qshot.loggers.MAIN_TIMING['menu']
 
-	def __init__(self, parent, APP_HACK, view, columns, gridConfig=None,
+	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
 		tm = time.time()
 		self._debug('')
-		super(ViewMenu, self).__init__(parent, APP_HACK)
+		super(ViewMenu, self).__init__(parent, appGrid)
 		self.setTitle('View')
 
 		self.actions = {'hideColumn': None, 'groupBy': None}
@@ -110,9 +111,9 @@ class ViewMenu(_BaseMenu):
 		# todo: buildthis once, them get clicked column in another way
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _viewIcons
-		if self.APP_HACK and hasattr(self.APP_HACK, 'global_config'):
-			settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
-				        if self.APP_HACK else {})
+		if self.appGrid and hasattr(self.appGrid, 'global_config'):
+			settings = (self.appGrid.global_config.savedQsettings.get('qgrid',{})\
+				        if self.appGrid else {})
 		else:
 			settings = {}
 
@@ -120,7 +121,6 @@ class ViewMenu(_BaseMenu):
 			import scratch
 			dlg = scratch.GroupingDialog(self, self.VIEW)
 			dlg.show()
-
 
 		qth.makeAction(self, 'Grouping Test', lambda: showGroupingDialog)
 		if hasattr(columnConfig,'_customHeaderActions'):
@@ -262,8 +262,8 @@ class ViewMenu(_BaseMenu):
 			qth.makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
-			if hasattr(self.APP_HACK, 'global_config'):
-				menu = DebugMenu(self, self.APP_HACK.global_config.savedQsettings['qgrid'])
+			if hasattr(self.appGrid, 'global_config'):
+				menu = DebugMenu(self, self.appGrid.global_config.savedQsettings['qgrid'])
 				menu.setTitle('Thumbnail Debug')
 				menu.setTearOffEnabled(True)
 				self.addAction(menu.menuAction())
@@ -286,7 +286,7 @@ class ViewMenu(_BaseMenu):
 	def editColumnColors(self):
 		import qshot.config2.editors as ed
 		self._colorEditor = ed.ColorEditor(self,
-	                                       self.APP_HACK.page().project['id'],
+	                                       self.appGrid.page().project['id'],
 		                                   qshot.LoggedInUser.id)
 		self._colorEditor.show()
 
@@ -316,7 +316,7 @@ class ViewMenu(_BaseMenu):
 		super(ViewMenu, self).showEvent(event)
 
 	def columnsMenu(self):
-		menu = ColumnsMenu(self, self.APP_HACK, self.COLUMNS)#, columnsOnly=True)
+		menu = ColumnsMenu(self, self.appGrid, self.COLUMNS)#, columnsOnly=True)
 		self.addAction(menu.menuAction())
 
 		menu.setTitle("Columns")
@@ -326,7 +326,7 @@ class ViewMenu(_BaseMenu):
 
 
 	def buildGroupingMenu(self):
-		gmenu = GroupingMenu(self, self.APP_HACK, self.COLUMNS,
+		gmenu = GroupingMenu(self, self.appGrid, self.COLUMNS,
 		                     columnsOnly=False, view=self.VIEW)
 		self.addAction(gmenu.menuAction())
 
@@ -468,10 +468,10 @@ class GroupingMenu(_BaseMenu):
 		super(GroupingMenu, self).__init__(parent)
 	"""
 
-	def __init__(self, parent, APP_HACK, columns, title='', view=None,
+	def __init__(self, parent, appGrid, columns, title='', view=None,
 	             columnsOnly=False, addNoneValue=False):
 		assert parent is not None
-		super(GroupingMenu, self).__init__(parent, APP_HACK)
+		super(GroupingMenu, self).__init__(parent, appGrid)
 		self.DICT = self.__dict__
 		self.VIEW = view
 		self.columnsOnly = columnsOnly

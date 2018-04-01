@@ -161,15 +161,24 @@ class Controller(QtCore.QObject):
 		super(Controller, self).__init__(parent)
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-		for k in ('app', 'app_id','app_id_REFACTOR_2015','name','objectName'):
+		for k in ('app', 'app_id', 'app_id_REFACTOR_2015', 'name', 'objectName'):
 			if swallow.get(k):
 				qshot.RAISE_HELL(k)
 
 		if APPX:
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
-			#qshot.RAISE_HELL('APPX')
+			# self.appGrid is the same as self.app on parent, but we name it
+			# like that to make finding it easier
+			self.appGrid = qshot.core.connect_to_app2(self, APPX, 'Controller')
 		else:
-			self.appx = None
+			self.appGrid = None
+			qshot.RAISE_HELL('no app passed to grid controller')
+
+		self._globalGridOptions2018 = None
+		if self.appGrid and hasattr(self.appGrid, 'global_config'):
+			self._globalGridOptions2018 = self.appGrid.global_config.savedQsettings['qgrid']
+		if not self._globalGridOptions2018:
+			import __init__
+			self._globalGridOptions2018 = __init__.GLOBAL_GRID_OPTIONS
 
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
@@ -407,7 +416,7 @@ class Controller(QtCore.QObject):
 			groupBy = self.savedSettings.grouping(),
 			gridConfig = self.gridConfig, # merge
 		    parentName2018 = self.objectName2018,
-		    APPX = self.appx
+		    ##APPX = self.appGrid
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']

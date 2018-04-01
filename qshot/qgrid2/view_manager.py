@@ -18,7 +18,8 @@ class ViewManager(object):
 	__info    = qshot.loggers.register_logger(__logname).info
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, parent, APPX,
+	def __init__(self, parent,
+	             APPX=None,
 	             classes=None,
 	             controller = None,
 	             model = None,
@@ -30,6 +31,8 @@ class ViewManager(object):
 	             parentName2018 = '',
 	             **kwargs):
 		self.__debug('')
+		if APPX:
+			qshot.RAISE_HELL('app')
 		#assert parent is not None # oh but why
 		if kwargs:
 			self.__debug('ViewManager kwargs:' + unicode(kwargs))
@@ -61,8 +64,8 @@ class ViewManager(object):
 			'viewManager': self,
 			'classes': self.classes,
 			'model': self.controller.MODEL,
-		    'gridConfig': self.gridConfig,
-		    'APPX': APPX}
+		    }
+		##'APPX': APPX}
 		klass = self.classes['View']
 		self.gridView = klass(objectName2018=self._parentName2018+'/TreeView-8b4', **args)
 
