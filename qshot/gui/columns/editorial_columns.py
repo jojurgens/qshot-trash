@@ -9,19 +9,13 @@ import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.gui.menus
 
 
-
-
-class SecondsCell(qgrid_data.Cell):
-	def setCellData(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = rowdata['seconds']
-		self.value_display = rowdata['seconds']
-		if rowdata['cut_duration']:
-			self.value_sort = '%05d' % rowdata['cut_duration']
-		else:
-			self.value_sort = 'zzzzzz'
-		self._cellTime = time.time()-tm
+def dataSetter_seconds(item, rowObject, colConfig, rowData):
+	assert isinstance(rowData, dict)
+	return {
+	    'value': rowData['seconds'],
+	    'display':  rowData['seconds'],
+	    'sort': ('%08d' % rowData['cut_duration']
+	             if rowData['cut_duration'] else 'zzzZZZzzz')}
 
 
 ##class TimeCodeCell(IntCell): # downported from 3.0

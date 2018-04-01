@@ -43,20 +43,56 @@ class TakeCodeCell(qgrid_data.Cell):
 class VersionErrorsColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'str',
-	    'name':       'version_errors',
-	    'nicename':   'Render Errors',
+	    #'name':       'version_errors',
+	    #'nicename':   'Render Errors',
 	    'html':       True,
 	    'wordwrap':   True,
 	    'editable':   False,
-	    'FANCY_NEW': True,
-	    'width': 230
+	    #'FANCY_NEW': True,
+	    #'width': 230
 	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
 	}
-	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionErrorsColumn').debug
-	def __init__(self, *args, **kwargs):
-		if NAG:
-			self.__debug('')
-		super(VersionErrorsColumn, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		if rowDataX['entity_type'] != 'Version':
+			version = rowDataX['version_latest']
+		else:
+			version = rowDataX # Version
+
+		if version=='deferred_load':
+			return ''
+
+		if version in (None, []):
+			return self._empty
+
+		if 'errors' in version:
+			qshot.RAISE_HELL('errors in version, should just be _errors?')
+		#	errors = version['errors']
+		#else:
+		errors = version['_errors']
+		if not version['_errors']:
+			return self._empty
+
+		errors = sorted([x for x in version['_errors'].split('#') if x])
+
+		result = {'value':'', 'display': '', 'sort': ''}
+
+		error_text = []
+		for line in errors:
+			if line.startswith('1:'):
+				##error_text.append('<font color=orange>%s</font>'%line[2:])
+				error_text.append(line[2:])
+			elif line.startswith('2:'):
+				##error_text.append('<font color=yellow>%s</font>'%line[2:])
+				error_text.append(line[2:])
+			else:
+				error_text.append(line[2:])
+		return {
+		    'value': version['_errors'],
+		    'display': '<font color=pink>%s</font>' % ('<br>'.join(error_text)).replace(';;',''),
+		    'sort': errors[0],
+		    'group': errors[0]
+		}
 
 
 class VersionColumn(qgrid_columns.Column):
@@ -186,53 +222,6 @@ class VersionColumn(qgrid_columns.Column):
 
 
 
-class VersionErrorsCell(qgrid_data.Cell):
-	_required_keys = ('backgroundColor',)
-	_lazySetData = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
-
-	def setCellData(self):
-		tm = time.time()
-		if self._rowSourceData['entity_type'] != 'Version':
-			VERSION = self._rowSourceData['version_latest']
-		else:
-			VERSION = self._rowSourceData # Version
-
-		if VERSION=='deferred_load':
-			return ''
-
-		if VERSION in (None, []): # oh what the fuxk. Why suddenly [] - yeah cause of reader, shouyld never be none?
-			self.value, self.value_sort,  self.value_display = None, '',''
-			self._cellTime = time.time()-tm
-			return
-
-		self.value_sort = self.value_display = ''
-
-		self.value = None
-		if (VERSION is not None and VERSION['errors']):
-			errors = []
-
-			for i, e in enumerate(errors):
-				if not e.startswith('#'):
-					errors[i] = '#9:'+e
-				errors.sort()# = [e for e in sorted(errors.split(';;')) if e]
-			self.value_sort = str(errors)
-			err = []
-			for line in errors:
-				if not line:
-					continue
-				if line.startswith('#1'):
-					err.append('<font color=red>%s</font>'%line[3:])
-				elif line.startswith('#2'):
-					err.append('<font color=yellow>%s</font>'%line[3:])
-				else:
-					err.append(line[3:])
-			self.value_display = '<br>'.join(err)
-			self.value = VERSION
-
-		self._cellTime = time.time()-tm
-
-
-
 class EntityCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)
 
@@ -282,11 +271,6 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		else:
 			icon = qicons.gui.checkbox_12_grey
 		return icon
-
-
-
-#VersionColumn._defaults['cellClass'] = VersionSummaryCell
-VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
 
 
 def _versionSizeSetter(itemX, rowObjectX, colConfigX, rowDataX):

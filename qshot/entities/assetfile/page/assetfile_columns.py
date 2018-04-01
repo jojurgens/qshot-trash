@@ -11,111 +11,6 @@ import qshot.qgrid2.data as qgrid_data
 
 edit = True
 
-class SummaryCell(qgrid_data.Cell):
-	def setCellData(self):
-		tm = time.time()
-		if qshot.DEV:
-			vcol.SummaryCell_setDATA(self)
-		else:
-			try:
-				vcol.SummaryCell_setDATA(self)
-			except Exception as err:
-				self.value_display = self._rowSourceData['code']
-
-		self._cellTime = time.time()-tm
-
-
-class __RenderSummaryCell(qgrid_data.Cell): # 3.0 version
-	def setCellData(self):
-		tm = time.time()
-
-		import qshot.entities.version.page.version_columns as vcol
-##		if 0:
-####			if not self._rowSourceData['data']:
-####				self.value_display = ''
-####				return ''
-####			data = self._rowSourceData['data'].copy()
-####
-####			data.update({'date':'?', 'ext': '?', 'age': '?'})
-####			if data['file_modified']:
-####				data['date'] = str(data['file_modified']).split(' ')[0]
-####			data['age'] = h.time_ago(data['file_modified'])
-####			if data['path_origin']:
-####				data['ext']  = data['path_origin'].split('.')[-1]
-####			elif data['path']:
-####				data['ext']  = data['path'].split('.')[-1]
-####
-####			data['f'] = '<b><font color=grey>'
-####			data['ff'] = '<font></b>'
-####			text = ' '
-####			if data['status']:
-####				text = '<img src=":/status/{status}"> '.format(**data)
-####			text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
-####			if data['version']:
-####				text += '{f}Version:{ff} {version}<br>'.format(**data)
-####			if  data['type']:
-####				text += '{f}Type:{ff} {type}<br>'.format(**data)
-####			text += ('{f}Date:{ff} {date} ({age})<br>'
-####					 '{f}Added By:{ff} {created_by_str}<br>').format(**data)
-####			self.value = data['code']
-####			self.value_display = text
-####			return text
-		try:
-			vcol.RenderSummaryCell_setDATA(self)
-		except Exception as err:
-			self.value_display = 'RenderSummaryCell error: '+repr(err)
-		self._cellTime = time.time()-tm
-
-def __RenderSummaryCell_setDATA(self): # 3.0
-	#def tr(k, v):
-	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
-	if not self._rowSourceData['data']:
-		self.value_display = ''
-		return ''
-	data = self._rowSourceData['data'].copy()
-
-	data['f'] = '<b><font color=grey>'
-	data['ff'] = '<font></b>'
-
-	#import qshot.lib.helpers as h
-	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
-	data['time2'] = data['duration']['total']
-	data['highest'] =  data['memory']['highest']
-	if data['highest']:
-		data['highest'] = '%s mb' % data['highest']
-	else:
-		data['highest'] = ''
-	data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
-
-	text = ('{f}Time:{ff} {time2}<br>'
-	        '{f}Memory:{ff} {highest}<br>'
-	        '{f}Sampling:{ff} {sampling}<br>'
-	        '{f}Qube id: {ff}{id}').format(**data)
-
-	self.value = data['id']
-	self.value_display = text
-	self.value_display = str(time2)
-	return text
-
-
-
-
-class RenderSummaryCell(qgrid_data.Cell):
-	def setCellData(self):
-		tm = time.time()
-		if not self._rowSourceData['data']:
-			self.value_display = ''
-			return ''
-		# bugfix in 2.6.10
-		"""if 'qubeinfo' in self._rowSourceData:
-			self.value = self._rowSourceData['qubeinfo']
-			self.value_display = self.value['html']
-		else:
-			self.value = self.value_display = ''
-		"""
-		self._time = time.time()-tm
-		return self.value_display
-
 
 class ColumnConfig(object):
 
@@ -150,14 +45,13 @@ class ColumnConfig(object):
 			('frame',          '',          'str',      False, _audit_column),
 			('link_code',      '',          'str',      False, _audit_column),
 			('link_type',      '',          'str',      False, _audit_column),
-			('link_type',      '',          'str',      False, _audit_column),
 			('step',           '',          'str',      False, _audit_column),
 			('show_in_project_gallery','',  'bool',     True, _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column_wordwrap),
 
 		    ('code',          '',          'str',      True  , {'hidden':True}),
-		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),
-		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': RenderSummaryCell}),
+		    ('summary',       '',          'str',      False  , {'html': True, 'dataSetter': dataSetter_summary}),
+		    ('render',        '',          'str',      False  , {'html': True, 'dataSetter': dataSetter_render}),
 		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
 		    ('name',          '',          'str',      True   , {'hidden':True}),
 		    ('type',          '',          'str',      True   , {'hidden':True}),
@@ -228,6 +122,71 @@ class ColumnConfig(object):
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
 
+import qshot.lib.helpers as h
+import qshot.ui.icons.qrc
+
+def dataSetter_summary(item, rowObject, colConfig, rowData):
+	assert isinstance(rowData, dict)
+	data = rowData.copy()
+	data.update({'date':'?', 'ext': '?', 'age': '?'})
+
+	if data['file_modified']:
+		data['date'] = str(data['file_modified']).split(' ')[0]
+	data['age'] = h.time_ago(data['file_modified'])
+
+	if data['path_origin']:
+		data['ext']  = data['path_origin'].split('.')[-1]
+	elif data['path']:
+		data['ext']  = data['path'].split('.')[-1]
+
+	data['f'] = '<b><font color=grey>'
+	data['ff'] = '<font></b>'
+
+	text = ' '
+	if data['status']:
+		text = '<img src=":/status/{status}"> '.format(**data)
+
+	text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
+	if data['version']:
+		text += '{f}Version:{ff} {version}<br>'.format(**data)
+
+	if  data['type']:
+		text += '{f}Type:{ff} {type}<br>'.format(**data)
+
+	text += ('{f}Date:{ff} {date} ({age})<br>'
+	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
+
+	return {'value':   data['code'],
+	        'display':  text,
+	        #'group':   '%s d' % round(value, 1),
+	        'sort':    str(data['date'])}
+
+def dataSetter_render(item, rowObject, colConfig, rowData):
+	assert isinstance(rowData, dict)
+	data = rowData.copy()
+	#def tr(k, v):
+	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
+	if not rowData['data']:
+		return qgrid_columns._EmptyCellValues()
+
+	data = rowData['data'].copy()
+
+	data['f'] = '<b><font color=grey>'
+	data['ff'] = '<font></b>'
+
+	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
+	data['time2'] = data['duration']['total']
+	data['highest'] =  data['memory']['highest']
+	if data['highest']:
+		data['highest'] = '%s mb' % data['highest']
+	else:
+		data['highest'] = ''
+	data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
+
+	text = ('{f}Time:{ff} {time2}<br>'
+	        '{f}Memory:{ff} {highest}<br>'
+	        '{f}Sampling:{ff} {sampling}<br>'
+	        '{f}Qube id: {ff}{id}').format(**data)
 
 	return {'value':   text,
 	        'display': text,

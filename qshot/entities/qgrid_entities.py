@@ -32,9 +32,10 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		painter.save()
 		self.paintBackground(painter, option, index, colConfigX)
 
-		if cellDataX.get('pixmap'):
+		icon = cellDataX.get('icon', cellDataX.get('pixmap'))
+		if icon:
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, cell['pixmap'])
+			                   option.rect.y()+2, icon)
 
 		if rowDataX.get('entity_type')=='Note'\
 		   and rowDataX.get('closed'):
@@ -167,22 +168,3 @@ class IntCell(qgrid_data.Cell):
 			self.value_display = self.value_grouping = str(self.value)
 		self._cellTime = time.time()-tm
 		return self.value_display
-
-
-# ------------------------------------------------------------------------------
-
-
-def __moreshit(): pass
-
-
-
-
-class AnimDaysCell(qgrid_data.Cell):
-
-	def set_data(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = (rowdata['cut_duration'] / 24) / rowdata['sec_per_day']
-		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
-		self.value_sort = self.value
-		self._cellTime = time.time()-tm

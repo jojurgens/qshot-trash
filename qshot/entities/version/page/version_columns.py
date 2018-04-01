@@ -79,14 +79,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    }),
 
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
-		    ('comment',         '',                'str',    True,     {'wordwrap': True,
 		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
+		    ('comment',        '',                'str',    True,     {'wordwrap': True,
 					                                                   'hidden': False,
 					                                                   'lineBreaks': True}),
-		    ('errors',          'Errors',          'str',    DEV,      {'hidden': False,
-		                                                                'wordwrap': True,
-		                                                                'cellClass': version_cell.VersionErrorCell,
-		                                                                'columnGroup': 'Files'}),
+		    version_cell.VersionErrorsColumn('errors', 'Errors', columnGroup='Files'),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
@@ -195,40 +192,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 	def set_colors(self):
 		import qshot._compat.qgrid_compat as compat
 		compat.setColumnColors(self)
-
-
-import qshot.lib.helpers as h
-import qshot.ui.icons.qrc
-def SummaryCell_setDATA(self):
-	#def tr(k, v):
-	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
-	tm = time.time()
-	data = self._rowSourceData.copy_data()
-	data.update({'date':'?', 'ext': '?', 'age': '?'})
-	if data['file_modified']:
-		data['date'] = str(data['file_modified']).split(' ')[0]
-	data['age'] = h.time_ago(data['file_modified'])
-	if data['path_origin']:
-		data['ext']  = data['path_origin'].split('.')[-1]
-	elif data['path']:
-		data['ext']  = data['path'].split('.')[-1]
-
-	data['f'] = '<b><font color=grey>'
-	data['ff'] = '<font></b>'
-	text = ' '
-	if data['status']:
-		text = '<img src=":/status/{status}"> '.format(**data)
-	text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
-	if data['version']:
-		text += '{f}Version:{ff} {version}<br>'.format(**data)
-	if  data['type']:
-		text += '{f}Type:{ff} {type}<br>'.format(**data)
-	text += ('{f}Date:{ff} {date} ({age})<br>'
-	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
-	self.value = data['code']
-	self.value_display = str(round(time.time()-tm, 3)) + ' !321 ' + text
-	self.value_sort = '{type}{name}'.format(**data)
-	return text
 
 
 # slate: A056 take: C016 date: 160331 R10R

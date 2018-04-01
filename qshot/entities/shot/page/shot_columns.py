@@ -83,7 +83,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Editorial'}),
 		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'dataSetter': editorial_columns.setter_seconds,
+		                                                         'dataSetter': editorial_columns.dataSetter_seconds,
 		                                                         'columnGroup': 'Editorial'}),
 
 		    editorial_columns.EditSummaryColumn(columnGroup='Editorial', hidden=not _MAYA),
@@ -184,7 +184,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
 			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
 				                                  {'hidden': False,
-	                                               'cellClass': qgrid_entities.AnimDaysCell,
+	                                               'dataSetter': dataSetter_anim_days,
 				                                   'columnGroup': 'Schedule Estimate'}))
 
 
@@ -378,8 +378,18 @@ are used in the Maya Camera Sequencer.'''
 			columns_shot.setHeaderToolTips(self)
 
 
+def dataSetter_anim_days(item, rowObject, colConfig, rowData):
+	fps = rowData['project'].get('fps') or qshot.constants.FPS_DEFAULT
+	try:
+		value = (rowData['cut_duration'] / fps) / rowData['sec_per_day']
+	except ZeroDivisionError:
+		return qgrid_columns.EMPTY_CELL
+
+	return {'value':   value,
+	        'display': '%s d' % round(value, 1),
+	        'group':   '%s d' % round(value, 1),
+	        'sort':    value}
+
 if __name__=='__main__':
-	from qshot.qt import QtGui
-	qapp = QtGui.QApplication([])
 	cols = ColumnConfig()
-	print [c['code'] for c in cols.columns_by_name]
+	print [c['code'] for c in cols.columns_by_name.values()]

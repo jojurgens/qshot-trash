@@ -261,8 +261,3 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				v = v.replace('  ', ' ')
 			tips[k] = v
 		return tips
-
-
-class AssetSeqCountCell(qgrid_data.Cell):
-	def get_tooltip(self):
-		return self._column.code

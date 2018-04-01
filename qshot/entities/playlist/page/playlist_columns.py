@@ -4,7 +4,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.tagEditor as tagEditor
 import qshot.qgrid2.columns as qgrid_columns
 
@@ -25,7 +25,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': qgrid_entities.SecondsCell,
+		                                                         'dataSetter': editorial_columns.dataSetter_seconds,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'columnGroup': 'Editorial'}),
 			('cut_out',       'Cut Out',   'int',      True   , {'columnGroup': 'Editorial'}),

@@ -264,25 +264,3 @@ class __FloatCell(qgrid_data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-
-
-# ------------------------------------------------------------------------------
-
-
-class __AnimDaysCell(qshot.qgrid.data.Cell):
-
-	def set_data(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		if rowdata['cut_duration'] and rowdata['sec_per_day']:
-			self.value = (rowdata['cut_duration'] / 24) / rowdata['sec_per_day']
-			self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
-			self.value_sort = self.value
-		else:
-			self.value_display = self.value_grouping = self.value = self.value_sort = ''
-
-		self._cellTime = time.time()-tm
-
-	def clear(self):
-		for k in ('value','value_display','value_sort'):
-			self.__dict__.pop(k,None)
