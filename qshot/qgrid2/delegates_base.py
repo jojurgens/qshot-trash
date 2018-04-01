@@ -625,6 +625,8 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.getColors'][1] += time.time()-tm1
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
 			TIMING['BaseDelegate.getColors-total'][0] += 1
+		if cellDataX and cellDataX['display'] == 'col not in rowDataX':
+			return fontColor, QtGui.QBrush(QtGui.QColor('pink'))
 		return fontColor, backgroundColor.qbrush
 
 

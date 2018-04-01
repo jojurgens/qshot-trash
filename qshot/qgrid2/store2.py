@@ -98,8 +98,10 @@ class RowStore(object):
 
 				if hasattr(colConfig, 'sortSetter'):
 					sortValue = colConfig.sortSetter(args, cellDataX)
-				else:
+				elif 'sort' in cellDataX:
 					sortValue = cellDataX['sort']
+				else:
+					sortValue = cellDataX['display']
 					#                cellDataX.get('value_sort', cellDataX['value']))
 
 				sortDict[sortValue, i] = item

@@ -579,23 +579,25 @@ class DataReader(QtCore.QObject):
 
 import qshot.application
 
+
+class EntityWindowApp(QshotApp):
+	__id__ = ('qScripts','AssetWindow')
+	name = 'AssetWindow'
+
 class EntityWindow(QtGui.QMainWindow):
 	def __init__(self, parent, pageClass, **kwargs):
 		super(EntityWindow, self).__init__(parent)
 		self._tm = time.time()
-		class App(QshotApp):
-			__id__ = ('qScripts','AssetWindow')
-			name = 'AssetWindow'
-		self.appx = qshot.core.connect_to_app2(self, App(), 'EntityWindow')
+		self.app18 = qshot.connect_app2018(self, EntityWindowApp(), 'EntityWindow')
 
 		from qshot.gui.main_config import GuiConfig
-		self.config_global = GuiConfig(self, self.appx)
+		self.config_global = GuiConfig(self, self.app18)
 		self.config_global.mainwindow_instance = self
-		project = self.appx.set_project('kutoppen')
+		project = self.app18.set_project('sabeltann')
 
 		if pageClass._refactor_page_constructor:
 			args2 = dict(parent     = self,
-			             APPX        = self.appx,
+			             APPX        = self.app18,
 			             project     = project,
 			             app_id      = None, # deprecating
 			             config_page = kwargs.pop('config_page', None),
@@ -650,23 +652,23 @@ class EntityWindow(QtGui.QMainWindow):
 		cls.launch(page.Page)
 
 
-class FuckYourFace:
-	def set_task_value(self, link_type, link_id, step, **kwargs):
-		from qshot.sql.model import Task
-		link_column = getattr(Task, link_type.lower()+'_id')
-		tasks = Task.find(link_column==link_id, Task.step==step)
-		if not tasks:
-			import qshot.api.task as api_task
-			task = api_task.create({'entity_type': link_type, 'id': link_id},
-			                       step = step, **kwargs)
-			return [task]
-		else:
-			for t in tasks:
-				for k,v in kwargs.items():
-					print('set_task_value', t,k,v)
-					setattr(t, k, v)
-			tasks[0].commit()
-			return tasks
+##class __xxxx:
+##	def set_task_value(self, link_type, link_id, step, **kwargs):
+##		from qshot.sql.model import Task
+##		link_column = getattr(Task, link_type.lower()+'_id')
+##		tasks = Task.find(link_column==link_id, Task.step==step)
+##		if not tasks:
+##			import qshot.api.task as api_task
+##			task = api_task.create({'entity_type': link_type, 'id': link_id},
+##			                       step = step, **kwargs)
+##			return [task]
+##		else:
+##			for t in tasks:
+##				for k,v in kwargs.items():
+##					print('set_task_value', t,k,v)
+##					setattr(t, k, v)
+##			tasks[0].commit()
+##			return tasks
 
 # leftovers from QshotApp
 """
