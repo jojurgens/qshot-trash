@@ -1,0 +1,91 @@
+import warnings
+import qshot
+
+class Preferences(object):
+	"""Save user settings to database. Qshot mostly uses QSettings, but we will
+	be changing to saving preferences to db, so that user settings remain the
+	same on all machines"""
+	def __init__(self, app_id_2018, preference_defaults):
+		if isinstance(app_id_2018, basestring):
+			warnings.warn('App has no version number - settings will not be saved')
+		self._app_id_2018 = app_id_2018
+		if self._app_id_2018 is None:
+			return
+		name, version = self._app_id_2018 = app_id_2018
+		self._user_settings = qshot.LoggedInUser.user.settings
+		if not self._user_settings:
+			# no data exists yet - first time this is run
+			self._user_settings = {}
+		self._user_settings.setdefault(name, {})
+		self._user_settings[name].setdefault(version, {})
+
+		# The following are changed once we replace `self.__dict__` with
+		# `self._user_settings` - we just have it here to get syntax completion
+		self.widgets = {}
+		self.mediaviewer = {}
+
+		# Apply `self._user_settings` to `self` or use defaults
+		self.__dict__.update(self._user_settings[name][version])
+		self._qshot_version = qshot.__version__
+
+		# debug hack
+		self._widget_registry = {}
+		if preference_defaults:
+			for code, data in preference_defaults.items():
+				if not self.__dict__.get(code):
+					self.__dict__[code] = data.copy()
+
+	def keys(self):
+		return self.__dict__.keys()
+
+	def __getitem__(self, key, value):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	def save(self):
+		if isinstance(self._app_id_2018, basestring):
+			return
+		data = self.__dict__.copy()
+		[data.pop(k) for k in data.keys() if k.startswith('_')]
+
+		widget_values = {}
+		for k,v in self.widgets.items():
+			if v != {}:
+				widget_values[k] = v
+		data['widgets'] = widget_values
+
+		name, version = self._app_id_2018
+
+		saved_settings = qshot.LoggedInUser.user.settings
+		if not saved_settings:
+			# no data exists yet - first time this is run
+			saved_settings = {}
+		saved_settings.setdefault(name, {})
+		saved_settings[name][version] = data
+
+		qshot.LoggedInUser.user.settings = saved_settings
+		qshot.LoggedInUser.user.commit()
+
+	def get_widget_pref(self, widget):
+		if hasattr(widget, '_WIDGETNAMEX'):
+			assert widget._WIDGETNAMEX == widget.objectName()
+		assert hasattr(widget, 'applySettings2018')
+		assert hasattr(widget, 'app2018')
+
+		name = widget.objectName()
+		if name in self._widget_registry and self._widget_registry[name] is not widget:
+			print('DUPE WIDGET NAME 2018')
+
+		self._widget_registry[name] = widget
+		self.widgets.setdefault(name, {})
+		return self.widgets[name]
+
+def __App_save_preferences(self):
+	tm = time.time()
+	self.preferences2018.save()
+	if hasattr(self, '_child_apps'):
+		for app in self._child_apps:
+			if app.preferences2018:
+				app.preferences2018.save()
