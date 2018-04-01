@@ -23,6 +23,7 @@ from __future__ import division
 import os.path
 import sys
 
+import qshot
 import qshot.icons2 as qicons
 import vlc
 from qshot.qt import QtGui, QtCore
@@ -43,7 +44,7 @@ class PlayerWidget(QtGui.QWidget):
 	def __init__(self, parent=None, app=None):
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.app = app
+		self.app18 = qshot.connect_app2018(self, app)
 		self.setWindowTitle("Media Player")
 		# creating a basic vlc instance
 		self.instance = vlc.Instance(['vlc',
@@ -76,7 +77,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):
-		return self.app.global_config.mediaviewer
+		return self.app18.global_config.mediaviewer
 
 	def build(self):
 		"""Set up the user interface, signals & slots
@@ -108,7 +109,7 @@ class PlayerWidget(QtGui.QWidget):
 		from qshot.lib.debug import wing
 		self.gui.audioButton.clicked.connect(wing)
 
-		self.settingsMenu = SettingsMenu(self, self.app)
+		self.settingsMenu = SettingsMenu(self, self.app18)
 		self.gui.settingsButton.setMenu(self.settingsMenu)
 
 		self.timer = QTimer(self)

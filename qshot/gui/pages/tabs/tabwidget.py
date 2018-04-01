@@ -108,7 +108,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self._side = side
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
@@ -234,7 +234,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				tabpanels.PagePanel.__init__
 
 				tab = class_(parent = self,
-				             app             = self.appx,
+				             app             = self.app18,
 				             trf_pageType    = trf_pageType or getattr(class_, 'trf_pageType'),
 				             trf_parentPage  = self.HACK_SHIT_daddy_Page,
 				             trf_objectName  = self.objectName()+'/'+tabname,
@@ -247,7 +247,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				if kwargs:
 					qshot.ArgumentError('Unused arguments to _buildTabCallback')
 			else:
-				tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
+				tab = class_(self, self.app18, config_page=self.config_page, **kwargs)
 
 			if hasattr(tab, 'signal_subtab_to_parent_2019'):
 				tab.signal_subtab_to_parent_2019.connect(

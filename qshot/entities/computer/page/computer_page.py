@@ -79,8 +79,8 @@ class Window(QtGui.QMainWindow):
 				                                              'sm_schedule_board':[]}
 
 	def bootstrap(self, APPX):
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'Window')
-		self.config_global = main_config.GuiConfig(self, APPX=self.appx,
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Window')
+		self.config_global = main_config.GuiConfig(self, APPX=self.app18,
 		                                           standalone=True)
 
 
@@ -91,7 +91,7 @@ class Window(QtGui.QMainWindow):
 
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
-		self.page = Page(None, self.appx,
+		self.page = Page(None, self.app18,
 		                 project = no_project,
 		                 projectname = no_project['code'],
 				         config_global = self.config_global,
@@ -124,7 +124,7 @@ class Window(QtGui.QMainWindow):
 		qsettings.setValue('Window_state', self.saveState())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.appx.__id__)
+		qsettings = QtCore.QSettings(*self.app18.__id__)
 		if not qsettings.allKeys():
 			self.resize(1500, 800)
 		if qsettings.value('Window_geo'):

@@ -87,9 +87,9 @@ class ConfigWindow(QtGui.QMainWindow):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.appx = qshot.core.connect_to_app2(self, APPX, '')
-		self._app_id = self.appx.__id__
-		self.config_global = main_config.GuiConfig(self, self.appx, standalone=True)
+		self.app18 = qshot.connect_app2018(self, APPX, 'ConfigWindow')
+		self._app_id = self.app18.__id__
+		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		#self.build()
 		self.setWindowTitle('QConfig')
@@ -104,7 +104,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		    'config_global': self.config_global}
 
 		tm = TM = time.time()
-		self.page = Page(self, self.appx,
+		self.page = Page(self, self.app18,
 		                 objectName2018 = 'ConfigGrid',
 		                 project = CONFIG.default_projects['kutoppen'],
 		                 gridConfig = {'defaultGrouping': 'category'}

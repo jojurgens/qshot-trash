@@ -180,7 +180,7 @@ class Reader(object):
 		self._entity_type = entity_type
 		self._projectname = projectname
 		self._snapshots = {}
-		self.APP = app
+		self.APP = app # app ok
 		if SNAPSHOT_READER and not isinstance(self, SnapshotReader):
 			self.snapshot_reader = SnapshotReader(entity_type, projectname, app)
 		self.options = {
@@ -521,7 +521,7 @@ class Weeks(object):
 	_log = _loggers.register_logger(_LOGNAME+'.Weeks')
 
 	def __init__(self, entity_type, projectname, app, summary_statuses):
-		self.app = qshot.connect_app2018(self, app, 'TaskStatus/weeks')
+		self.app18 = qshot.connect_app2018(self, app, 'TaskStatus/weeks')
 		isinstance(app, StatusApp)
 		assert projectname
 		self.entity_type = entity_type
@@ -542,7 +542,7 @@ class Weeks(object):
 					                   summary_statuses = self.__summary_statuses)
 			else:
 				(data, flattened, displaydata) = \
-				    self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
+				    self.app18.get_data(self.entity_type, self.projectname, snapshot_filename)
 
 			self.data.append({
 			    'weeknum': weeknum,
@@ -557,7 +557,7 @@ class Weeks(object):
 		# Add current status
 ##		data, flattened, displaydata = self.get_data(None)
 		(data, flattened, displaydata) = \
-		    self.app.get_data(self.entity_type, self.projectname)
+		    self.app18.get_data(self.entity_type, self.projectname)
 
 		self.data.append({'snapshot': None,
 		                  'weeknum': 'now',
@@ -572,7 +572,7 @@ class Weeks(object):
 ##	def get_data(self, snapshot_filename, flattened=True, displaydata=False):
 ##		# FixMe: Make this standalone
 ##		# FixMe: bah
-##		return self.app.get_data(self.entity_type, self.projectname, snapshot_filename)
+##		return self.app18.get_data(self.entity_type, self.projectname, snapshot_filename)
 
 
 	def calculate_progress(self):
@@ -684,8 +684,8 @@ class Days(Weeks):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS
 	_log = _loggers.register_logger(_LOGNAME+'.Days')
 
-	def __init__(self, entity_type, projectname, app):
-		self.app = qshot.connect_app2018(self, app, 'TaskStatus/Days')
+	def __init__(self, entity_type, projectname):
+		#self.app = qshot.connect_app2018(self, app, 'TaskStatus/Days')
 		isinstance(app, StatusApp)
 		self.entity_type = entity_type
 		self.projectname = projectname

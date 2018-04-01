@@ -119,8 +119,7 @@ class LoadManager(object):
 			self.load(MEGALOAD=self.loadId, *args, **kwargs)
 		h.setStyleSheet('')
 		if not self.page.config_page.is_subtab:
-			app = getattr(self.page, 'app', getattr(self.page, 'appx'))
-			app.window.statusbar_contents.setStatusbarInfo(self.page, None)
+			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
@@ -319,7 +318,7 @@ _DEFAULT_CLASSES = {
 ##		if not projectname:
 ##			self
 ##		pageId = [self.page_type, projectname]
-##		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
+##		siblingPages = [x for x in self.app18.registry.pages_complete.keys()
 ##				        if x[0]==pageId[0] and x[1]==pageId[1]]
 ##		pageId.append(len(siblingPages))
 ##		self._pageId = tuple(pageId)
@@ -389,23 +388,23 @@ class EntityPage(object):
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesnt matter (for now)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'Page')
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
-		if app_id and app_id != self.appx.__id__:
+		if app_id and app_id != self.app18.__id__:
 			raise qshot.ArgumentError('app_id')
 
-		# Don't think this matters - self.appx.global_config will have changed after restart
-		##if config_global and config_global is not self.appx.global_config:
+		# Don't think this matters - self.app18.global_config will have changed after restart
+		##if config_global and config_global is not self.app18.global_config:
 		##	warnings.warn(qshot.ArgumentError('config_global'))
 
-		app_id = self.appx.__id__
-		config_global = self.appx.global_config
+		app_id = self.app18.__id__
+		config_global = self.app18.global_config
 
 		# WingIDE auto completion:
-		isinstance(self.appx, qshot.core.Application) # WingIDE
+		isinstance(self.app18, qshot.core.Application) # WingIDE
 		#import qshot.application
-		#isinstance(self.appx, qshot.application.QshotApp) # WingIDE
+		#isinstance(self.app18, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._pageWindows = {}
@@ -413,7 +412,7 @@ class EntityPage(object):
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-		self.appx.registry.pages_complete[self.objectName2018] = self
+		self.app18.registry.pages_complete[self.objectName2018] = self
 		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
@@ -476,11 +475,11 @@ class EntityPage(object):
 ####			self._NAME = 'x-%s' % (self.page_type)
 ####			pageId = [self.page_type, None]
 ####
-####		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
+####		siblingPages = [x for x in self.app18.registry.pages_complete.keys()
 ####		                if x[0]==pageId[0] and x[1]==pageId[1]]
 ####		pageId.append(len(siblingPages))
 ####		self._pageId = tuple(pageId)
-####		self.appx.registry.pages_complete[self._pageId] = self
+####		self.app18.registry.pages_complete[self._pageId] = self
 
 
 	def objectName(self):
@@ -491,7 +490,7 @@ class EntityPage(object):
 		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
 
-		self.GUI = guiClass(self, APPX=self.appx,
+		self.GUI = guiClass(self, APPX=self.app18,
 		                    parentName2018=self.objectName2018)
 		self.gui = self.GUI
 		self.GUI.build()
@@ -731,12 +730,12 @@ class EntityPage(object):
 		self.afterGridSelectionChangedSlot(rows) # this will fail 2017
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
-		##self.appx.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
+		##self.app18.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
 		##                             underMouse=True, closable=True,
 		##                             dev=True)
 		# @8474874 laziness: Connect signals later
 		args = locals().copy(); del args['self']
-		self.appx.execute_command('subTabs_lazyWidgetBuilt', args)
+		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
 
 
 
@@ -1014,7 +1013,7 @@ class EntityPage(object):
 				self._loadlog('clear page')
 				self.clear()
 		else:
-			self.appx.gui.setBusyCursor(3000)
+			self.app18.gui.setBusyCursor(3000)
 			##self.clear()
 			h = self.pageGrid.view2().header()
 			h.setDisabledStyleSHeet(True)
@@ -1024,7 +1023,7 @@ class EntityPage(object):
 						              caller=caller,
 						              load_secret='e39uirejd')
 			#self.pageGrid.view2().setDisabled(False)
-			self.appx.gui.setArrowCursor()
+			self.app18.gui.setArrowCursor()
 			h.setDisabledStyleSHeet(False)
 
 		if self.page_type in ('Shot','Task'):
@@ -1391,9 +1390,9 @@ class EntityPage(object):
 		elif what == 'open_dir_2018':
 			entities = args.pop('entities', self.selectedEntities())
 			if not entities:
-				self.app.show_warning('Nothing selected.')
+				self.app18.show_warning('Nothing selected.')
 				return
-			self.app.open_dir(entities, page=self, **args)
+			self.app18.open_dir(entities, page=self, **args)
 
 		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
@@ -1467,14 +1466,14 @@ class EntityPage(object):
 					qshot.RAISE_HELL("Cannot pass signal '%s' up to mainWindow" % what)
 
 			"""
-			self.appx.window._command_delegator(what, args)
+			self.app18.window._command_delegator(what, args)
 
 	def appCommand(self, what, args):
 		args['page'] = self
-		self.appx.app_command(what, args)
+		self.app18.app_command(what, args)
 
 	def showAppMessage(self, level, title, message):
-		self.appx.app_command(C.signal_showAppMessage,
+		self.app18.app_command(C.signal_showAppMessage,
 		                     {'level':level, 'title':title, 'message':message})
 
 
@@ -1521,7 +1520,7 @@ class EntityPage(object):
 				paths = [url.toLocalFile() for url in mimedata.urls()]
 				#self._on_received_drop(None, selected[0], paths)
 			else:
-				self.app.show_warning('No image found in memory')
+				self.app18.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
@@ -1532,11 +1531,11 @@ class EntityPage(object):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
 		try:
-			self.appx.thumbnail_command(operation, entities)
+			self.app18.thumbnail_command(operation, entities)
 			self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
 		except Exception as err:
-			self.appx.show_error(err)
-			self.appx.raise_exception(err)
+			self.app18.show_error(err)
+			self.app18.raise_exception(err)
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
@@ -1557,13 +1556,13 @@ class EntityPage(object):
 			self.showAppMessage('warn', '', 'Nothing selected.')
 			return
 
-		if len(rows) > 10 and not self.appx.gui.show_question(
+		if len(rows) > 10 and not self.app18.gui.show_question(
 			'Are you sure you want to open %i folders?' % len(rows),
 			'Lots of folders'):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.appx.gui.open_dir(entities)
+		self.app18.gui.open_dir(entities)
 
 
 	def cmd_create(self):
@@ -1590,7 +1589,7 @@ class EntityPage(object):
 
 
 		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.appx, self.page_type,
+		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
 				             project=self.projectname)
 		gui.after_save.connect(after_save)
 		self._pageWindows.setdefault('createEntity',[])
@@ -1693,21 +1692,21 @@ class EntityPage2(EntityPage):
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesnt matter (for now)
-		self.app = self.appx = qshot.core.connect_app2018(self, APPX, 'Page')
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
 		self._app_id = app_id # deprecating
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
 
-		# Don't think this matters - self.appx.global_config will have changed after restart
-		##if config_global and config_global is not self.appx.global_config:
+		# Don't think this matters - self.app18.global_config will have changed after restart
+		##if config_global and config_global is not self.app18.global_config:
 		##	warnings.warn(qshot.ArgumentError('config_global'))
 
-		#app_id = self.appx.__id__
-		config_global = self.appx.global_config
+		#app_id = self.app18.__id__
+		config_global = self.app18.global_config
 
-		isinstance(self.appx, qshot.core.Application)
+		isinstance(self.app18, qshot.core.Application)
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
@@ -1715,7 +1714,7 @@ class EntityPage2(EntityPage):
 		self.project = project
 		self.projectname = project['code']
 
-		self.appx.registry.pages_complete[self.objectName2018] = self
+		self.app18.registry.pages_complete[self.objectName2018] = self
 		self._parentPage = parentPage
 
 		# _internal['built'] will be set to True when page contents
@@ -1726,7 +1725,7 @@ class EntityPage2(EntityPage):
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
-		self.config_global = self.app.global_config
+		self.config_global = self.app18.global_config
 		self._setPageConfig(gridConfig, config_page, initialView, subTab, pageArguments)
 		self.loadManager  = self._loadManagerClass(self)
 

@@ -243,8 +243,8 @@ class ToolBar(QtGui.QWidget):
 
 	def showSettingsWindow(self):
 		page = self.parent()
-		self.settingsDialog = SettingsWidget(page, page.app)
-		self.settingsDialog.setStatuses.connect(page.app.set_summary_statuses)
+		self.settingsDialog = SettingsWidget(page, page.app18)
+		self.settingsDialog.setStatuses.connect(page.app18.set_summary_statuses)
 		self.settingsDialog.exec_()
 
 
@@ -263,7 +263,7 @@ class StatusWidget(QtGui.QWidget):
 		self._projectname = projectname
 		self._built = False
 		self._cachedData = None
-		self.app = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
+		self.app18 = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
 		self.DICT = self.__dict__
 
 	def load(self, data, initialLoad=False):
@@ -290,7 +290,7 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
-		data = self.app.get_data(self._entity_type, self._projectname,
+		data = self.app18.get_data(self._entity_type, self._projectname,
 		                         snapshot, forceRefresh=forceRefresh,
 		                         ignore=ignore, conform_length=True)
 		self._sourceData, self._displayData = data[0],data[2]
@@ -442,14 +442,14 @@ class StatusWidget(QtGui.QWidget):
 
 		if rows:
 			steps = list(set([x.sourcedata[COL.step] for x in rows]))
-			weekdata = self.app.weekdata(self._projectname, steps)
+			weekdata = self.app18.weekdata(self._projectname, steps)
 			self.detailsPanel.load(weekdata)
 		else:
 			items = self.grid.selectedItems()
 			if items and items[0].isGroupingRow:
 				step = items[0].itemData[0]['value'].lower()
 				step = step.split('>')[1].split('<')[0]
-				weekdata = self.app.weekdata(self._projectname, step)
+				weekdata = self.app18.weekdata(self._projectname, step)
 				self.detailsPanel.load(weekdata)
 			else:
 				self.detailsPanel.grid.clear()
@@ -464,7 +464,7 @@ class StatusWidget(QtGui.QWidget):
 			STATUS, STEP = d[COL.status], d[COL.step]
 			steps_statuses.setdefault(STEP, [])
 			if STATUS in COL.summary_status_names:
-				sumr_status_values = self.app.summary_statuses()[STATUS]
+				sumr_status_values = self.app18.summary_statuses()[STATUS]
 				steps_statuses[STEP].extend(sumr_status_values)
 			else:
 				steps_statuses[STEP].append(STATUS)
@@ -568,7 +568,7 @@ class StatusWindow(MainWindow):
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow3'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
-		self.APP = app
+		self.app18 = qshot.connect_app2018(self, app)
 
 		import database_config
 		if database_config.mysql_test_database:
@@ -597,7 +597,7 @@ class StatusWindow(MainWindow):
 	def addTab(self, entity_type, projectname, label):
 		def callback(entity_type, projectname, label):
 			if entity_type=='Shot':
-				widget = StatusWidget(self.tabWidget, entity_type, projectname, self.APP)
+				widget = StatusWidget(self.tabWidget, entity_type, projectname, self.app18)
 			else:
 				# Use old asset gui for now
 				import qshot.apps.task_status
@@ -672,11 +672,11 @@ class SettingsWidget(QtGui.QDialog):
 
 	def __init__(self, parent, app):
 		super(SettingsWidget, self).__init__(parent)
-		self.APP = app
+		self.app18 = qshot.connect_app2018(self, app)
 		self.ui = ui.Ui_Dialog()
 		self.ui.setupUi(self)
 
-		statuses = self.APP.summary_statuses()
+		statuses = self.app18.summary_statuses()
 		self.ui.w_none.setText(' '.join(statuses['NONE']))
 		self.ui.w_work.setText(' '.join(statuses['WORK']))
 		self.ui.w_done.setText(' '.join(statuses['DONE']))

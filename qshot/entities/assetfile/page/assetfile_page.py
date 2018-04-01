@@ -285,7 +285,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			viewer.load(self, images, startAt)
 
-		self.appx.window.settingsWrite() # huh, why here? We probably want to restore window correctly, but I think restore errors have been fixed
+		self.app18.window.settingsWrite() # huh, why here? We probably want to restore window correctly, but I think restore errors have been fixed
 
 
 	def get_info(self):

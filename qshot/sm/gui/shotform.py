@@ -61,8 +61,8 @@ class Details(QtGui.QWidget):
 		assert isinstance(mainPage, entity_page.EntityPage)
 
 		self.mainPage = mainPage
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'Details')
-		isinstance(self.appx, qshot.application.QshotApp)
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Details')
+		isinstance(self.app18, qshot.application.QshotApp)
 
 		self.config_page = self.mainPage.config_page
 		self.current_entity = None
@@ -74,7 +74,7 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		self.form = Form(self, self.appx, self.pconfig)
+		self.form = Form(self, self.app18, self.pconfig)
 
 		self.dirty = False
 		self.initial_values = {}
@@ -84,7 +84,7 @@ class Details(QtGui.QWidget):
 		self.gui = self._setupUi()
 		self.form.gui = self.gui
 
-		qshot.core.connect_to_app2(self.gui.f_tagstr, self.appx, 'TagEditor2')
+		qshot.core.connect_to_app2(self.gui.f_tagstr, self.app18, 'TagEditor2')
 
 		self.setting_initial_values = False
 		self.form.main()
@@ -328,7 +328,7 @@ class Details(QtGui.QWidget):
 		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
 	            )
 
-		self.entity_page = shot_page.Page(self, self.appx, **args)
+		self.entity_page = shot_page.Page(self, self.app18, **args)
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.formGrid = self.entity_page.pageGrid
@@ -664,7 +664,7 @@ class _FormBase(object):
 	def __init__(self, daddy, APPX, pconfig):
 		self.__debug('_FormBase.__init__')
 		self.daddy = daddy
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'DetailsForm')
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'DetailsForm')
 		self.pconfig = pconfig
 		self._popup_messages = []
 		self._popup_messages_showing = False
@@ -703,7 +703,7 @@ class _FormBase(object):
 
 		self.set_dirty(False, '_load_form')
 
-		self.appx.gui.hidePopupThing()
+		self.app18.gui.hidePopupThing()
 		self.daddy.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if not sourcedata:
@@ -719,7 +719,7 @@ class _FormBase(object):
 
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
-		if self.appx.global_config['playback']['quicktime']['auto_load']:
+		if self.app18.global_config['playback']['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
 		else:
 			self.daddy.showThumbnail() # always hide webview when loading new entity
@@ -917,7 +917,7 @@ class _FormBase(object):
 
 		self.__debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
-##		self.appx.gui.hidePopupThing()
+##		self.app18.gui.hidePopupThing()
 
 
 	def check_for_unsaved_changes(self):
@@ -1234,9 +1234,9 @@ class Form(_FormBase):
 		tags, props, puppets = (self.gui.f_tagstr,
 								self.gui.f_sm_prop_anim,
 		                        self.gui.f_sm_puppet)
-		tags.appx = qshot.core.connect_to_app2(tags, self.appx, 'DetailsForm/tagsCompleter')
-		props.appx = qshot.core.connect_to_app2(props, self.appx, 'DetailsForm/propsCompleter')
-		puppets.appx = qshot.core.connect_to_app2(puppets, self.appx, 'DetailsForm/puppetsCompleter')
+		tags.appx = qshot.core.connect_to_app2(tags, self.app18, 'DetailsForm/tagsCompleter')
+		props.appx = qshot.core.connect_to_app2(props, self.app18, 'DetailsForm/propsCompleter')
+		puppets.appx = qshot.core.connect_to_app2(puppets, self.app18, 'DetailsForm/puppetsCompleter')
 
 		if not which or 'tags' in which:
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
@@ -1291,8 +1291,8 @@ class Form(_FormBase):
 		# It feels faster
 		self.daddy.setCursor(Qt.ArrowCursor)
 
-		assert self.daddy.mainPage.config_global == self.appx.global_config
-		if self.appx.global_config['playback']['quicktime']['auto_load']:
+		assert self.daddy.mainPage.config_global == self.app18.global_config
+		if self.app18.global_config['playback']['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
 		else:
 			self.daddy.showThumbnail() # always hide webview when loading new entity

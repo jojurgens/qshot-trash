@@ -26,7 +26,7 @@ class ToolBar(QtGui.QToolBar):
 	             toolbarParentPage = None, # 2016-01-23 # e38378973
 	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'ToolBar')
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
@@ -136,10 +136,7 @@ class ToolBar(QtGui.QToolBar):
 				                   text = 'Add %s ' % self.config_page['page_type'],
 				                   icon = qicons.actions.new.getQIcon(),
 				                   clicked = lambda *x: self.signal_create.emit(),
-				                   parentLayout = self.mainLayout,
-				                   APPX = self.appx,
-				                   #namedStyleSheet = 'greyButton2'
-				                   )
+				                   parentLayout = self.mainLayout)
 				self.createButton = b
 
 	def _addTaskStatusButton(self):
@@ -158,8 +155,7 @@ class ToolBar(QtGui.QToolBar):
 			                              qicons.view.bar_chart_grey.QIcon, flat=False,
 			                              objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
-		##self.appx.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
-
+		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
 
 	def _add_edit_button(self, force=False):
@@ -183,9 +179,9 @@ class ToolBar(QtGui.QToolBar):
 			if self.config_page['page_type']=='Shot':
 				import qshot.entities.shot.page.shot_menu as shot_menu
 				if self.config_page['project']['technique'] == 'Stop Motion':
-					self.folderMenu = shot_menu.SmFolderButtonMenu(self, self.appx)
+					self.folderMenu = shot_menu.SmFolderButtonMenu(self,   )
 				else:
-					self.folderMenu = shot_menu.FolderButtonMenu(self, self.appx)
+					self.folderMenu = shot_menu.FolderButtonMenu(self, self.app18)
 				butt.setMenu(self.folderMenu)
 				butt.setFixedWidth(80)
 			else:
@@ -224,7 +220,7 @@ class ToolBar(QtGui.QToolBar):
 		gridViews = self.config_page.get('gridViews-2017',
 		                                 ['grid','box','card'])
 		v = self.view_buttons_controller = \
-	        qgrid_toolbar.ViewButtonsController(self, self.appx, self.view_controller, gridViews)
+	        qgrid_toolbar.ViewButtonsController(self, self.view_controller, gridViews)
 		self.view_buttons = v.buttonWidget
 		self.view_buttons_menuButton = v.menuButton
 		self.mainLayout.addWidget(v.menuButton)
@@ -257,6 +253,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance
+
 
 
 class TripleTexLabel(QtGui.QPushButton):
@@ -352,8 +349,7 @@ class PageDebugMenu(QtGui.QMenu):
 		super(PageDebugMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.page = page
-		self.APP_HACK = page.appx
-		from  pages.entity_page_gui import EntityPage_Gui
+		from pages.entity_page_gui import EntityPage_Gui
 		isinstance(page.GUI, EntityPage_Gui)
 		if hasattr(self.page, '_NAME'):
 			qth.makeAction(self, self.page._NAME)
@@ -376,13 +372,13 @@ class PageDebugMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'Show Log Window',
-	                lambda: self.page.appx.execute_command('show_logwindow'),
+	                lambda: self.page.app18.execute_command('show_logwindow'),
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(self, 'Wing Debug',
-		               lambda: self.page.appx.debug.wing_debug(),
+		               lambda: self.page.app18.debug.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(self, 'Reload Code',
-		               lambda: self.page.appx.debug.reload_scripts(),
+		               lambda: self.page.app18.debug.reload_scripts(),
 		               qicons.actions.refresh)

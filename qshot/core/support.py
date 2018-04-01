@@ -126,7 +126,7 @@ class ErrorLogger(object):
 
 class Debug(object):
 	def __init__(self, app):
-		self.app = app
+		self.app = app # app ok
 
 	def show_logwindow(self, *x):
 		import qshot.lib.debug

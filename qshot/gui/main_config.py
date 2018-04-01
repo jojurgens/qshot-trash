@@ -98,19 +98,22 @@ class GuiConfig(object):
 	    }
     }
 
-	def __init__(self, parent, APPX,
+	def __init__(self, parent, app,
 	             clear_settings=False,
 	             standalone=False,
 	             app_id=None,):
 		self.__dict__ = self.__shared_state
-		self.appx = qshot.core.connect_to_app2(self, APPX)
-		self.appx.global_config = self
+		# When restarting app, we will need it to set global_config to this object
+		# Or perhaps recreate it, but then iy must be connected to the gui as well.
+		# It's much better if we get rid of widget.config_global alltogheter and always go through app
+		self.app18 = qshot.core.connect_app2018(self, app, persistent=True, is_widget=False)
+		self.app18.global_config = self
 
 		self._parent = parent
 		self._standalone = standalone
 
 		# # @app-id-mess - expecting App.__id__ but should be using _app_id_2018
-		self.app_id = self.appx.__id__
+		self.app_id = self.app18.__id__
 
 		if clear_settings:
 			self.savedQsettings = {}
@@ -301,7 +304,7 @@ class GuiConfig(object):
 		qsettings = QtCore.QSettings(*self.app_id)
 
 		if not self._standalone:
-			SAVE['initial_page'] = self.appx.page().page_type
+			SAVE['initial_page'] = self.app18.page().page_type
 			if SAVE['initial_page']=='Candidate':
 				# Avoid getting password question when starting Qshot
 				SAVE['initial_page'] = 'Help'
@@ -481,17 +484,16 @@ class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
 	settingChanged = QtCore.Signal(dict)
 
-	def __init__(self, parent, config_global, config_page):
+	def __init__(self, parent, app, config_page):
 		super(SettingsMenu, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setTearOffEnabled(True)
-		self.config_global = config_global
-		self.config_page = config_page
+		self.app18 = qshot.connect_app2018(self, app)
 		self.actions = {}
 		self.build()
 
 	def settings(self):
-		return self.config_global.savedQsettings[self._what]
+		return self.app18.global_config.savedQsettings[self._what]
 
 	def setValue(self, what, value, blockSignals=False):
 		self.settings()[what] = value

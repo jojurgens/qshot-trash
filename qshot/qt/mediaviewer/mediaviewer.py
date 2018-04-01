@@ -83,7 +83,7 @@ class MediaViewer(QtGui.QWidget):
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-		self.app = qshot.connect_app2018(self, app, 'MediaViewer')
+		self.app18 = qshot.connect_app2018(self, app, 'MediaViewer')
 
 		self._parentWindow = parentWindow
 		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
@@ -113,7 +113,7 @@ class MediaViewer(QtGui.QWidget):
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
-		self.vlcPlayer = vlc.PlayerWidget(self, self.app)
+		self.vlcPlayer = vlc.PlayerWidget(self, self.app18)
 		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 
 		if STACKLAYOUT:
@@ -135,7 +135,7 @@ class MediaViewer(QtGui.QWidget):
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app18)
 		tb.toggleFullscreen.connect(self.toggleFullscreen)
 		return tb
 
@@ -285,10 +285,10 @@ class MediaViewer(QtGui.QWidget):
 
 	def toggleFullscreen(self, escape=False):
 		if self._parentWindow is not None:
-			if self.app.window.isFullScreen():
-				self.app.window.showNormal()
+			if self.app18.window.isFullScreen():
+				self.app18.window.showNormal()
 			else:
-				self.app.window.showFullScreen()
+				self.app18.window.showFullScreen()
 		elif escape and self.closeOnEscapePressed:
 			self.parent().close() # hacky
 			return
@@ -318,7 +318,7 @@ class ToolBar(QtGui.QToolBar):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow
-		self.app = qshot.connect_app2018(self, app)
+		self.app18 = qshot.connect_app2018(self, app)
 		self._viewer = viewer
 		self._actions = {}
 		self.build()

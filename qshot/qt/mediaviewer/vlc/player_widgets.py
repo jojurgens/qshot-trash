@@ -50,8 +50,7 @@ class ControlBar(QtGui.QWidget):
 class SettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 	def __init__(self, parent, app):
-		self.app = app
-		super(SettingsMenu, self).__init__(parent, app.global_config, None)
+		super(SettingsMenu, self).__init__(parent, app, None)
 
 	def build(self):
 		settings = self.settings()

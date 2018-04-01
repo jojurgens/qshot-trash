@@ -19,13 +19,15 @@ _PLASTIQUE = True
 
 class AppRegistry(object):
 	def __init__(self, app):
-		self.app = app
+		self.app = app # app ok
 
 		# FixMe: We've been using both dict and list for keepig track of widgets
 		# Not sure which us better - though list is newer. Need to figure this
 		# out, but we'll support both for now.
 		self.connected_widgets_dict = {}
 		self.connected_widgets_list = []
+		self.connected_objects_list = []
+		self.connected_objects_dict = {}
 		self.connected_signals = [] # only used once by QLoad
 
 		self.things = {'popupThing':None,
@@ -156,9 +158,19 @@ class Application(object):
 
 	def register_widget(self, name, widget, persistent=True):
 		# FIXME: `not persistent` not implemented
+		from qshot.qt.QtGui import QWidget
+		#if not isinstance(widget, QWidget):
+		#	raise TypeError('widget')
 		self.registry.connected_widgets_list.append(widget)
 		self.registry.connected_widgets_dict.setdefault(name, [])
 		self.registry.connected_widgets_dict[name].append(widget)
+		widget._app_registered = True
+
+	def register_object(self, name, widget, persistent=True):
+		# FIXME: `not persistent` not implemented
+		self.registry.connected_objects_list.append(widget)
+		self.registry.connected_objects_dict.setdefault(name, [])
+		self.registry.connected_objects_dict[name].append(widget)
 		widget._app_registered = True
 
 	def connect_signal(self, signal, slot=None):
@@ -521,7 +533,7 @@ class Application(object):
 
 class Gui(object):
 	def __init__(self, app):
-		self.app = app
+		self.app = app # app ok
 		self.registry = app.registry
 		self._timing = {}
 		isinstance(app, Application)
@@ -1071,7 +1083,7 @@ Application._gui_class = Gui
 class Api(object):
 	data_source = 'api'
 	def __init__(self, app):
-		self.app = app
+		self.app = app # app ok
 		self.registry_find = []
 		self.registry_set_column_value = []
 		import qshot.api as api
@@ -1114,7 +1126,7 @@ class Commands(object):
 class Cache(object):
 	"""Different versions of this implemented all over the place"""
 	def __init__(self, app):
-		self.app = app
+		self.app = app # app ok
 		isinstance(app, Application)
 		self.registry = app.registry
 
@@ -1140,6 +1152,25 @@ class Cache(object):
 		return self.tags
 
 def __helpers(): pass
+
+##		import gc
+##		from types import FunctionType
+##		refcount = sys.getrefcount(self.appx)
+##
+##		gc.collect() #make sure all garbage cleared before collecting referrers.
+##		referrers = gc.get_referrers(self.appx)
+##
+##		objects = []
+##		for obj in gc.get_objects():
+##			if hasattr(obj, '__dict__'):
+##				if obj.__class__ == FunctionType:
+##					continue
+##				objects.append(obj)
+##				#if isinstance(obj, ClassType):
+##				#	objects.append(obj)
+##		print 'Found %i references to app %s' % (refcount, self.appx)
+##		print 'Found %i class instances' % len(objects)
+##		ob1000 = objects[:1000]
 
 def get_app_from_parent(widget):
 	i = 0
@@ -1175,10 +1206,11 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	return app
 
 
-def connect_app2018(widget, app=None, name='', signals=None, get_from_parent=True):
+def connect_app2018(thing, app=None, name='', signals=None,
+                    get_from_parent=True, is_widget=True, persistent=True):
 	if not app:
 		if get_from_parent:
-			app = get_app_from_parent(widget)
+			app = get_app_from_parent(thing)
 		else:
 			warnings.warn('app is None')
 			return
@@ -1188,7 +1220,10 @@ def connect_app2018(widget, app=None, name='', signals=None, get_from_parent=Tru
 	   and not any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]):
 		raise TypeError('app')
 
-	app.register_widget(name or widget.objectName(), widget)
+	if is_widget:
+		app.register_widget(name or thing.objectName(), thing)
+	else:
+		app.register_object(name, thing)
 
 	if signals:
 		# @093 Signals to App experiment

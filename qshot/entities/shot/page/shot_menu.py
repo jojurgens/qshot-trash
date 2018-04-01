@@ -417,20 +417,21 @@ class QuicktimeMenu(QtGui.QMenu):
 
 
 class FolderButtonMenu(FolderMenu):
-	def __init__(self, parent, APPX):
+	def __init__(self, parent, app):
 		QtGui.QMenu.__init__(self, parent)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'FolderButtonMenu')
+		qshot.C.app_check_need
+		self.app18 = qshot.core.connect_to_app2(self, app, 'FolderButtonMenu')
 		self.quickTimeMenu = QuicktimeMenu(self, None)
 
 	def showEvent(self, event):
 		QtGui.QMenu.showEvent(self, event)
 		#super(FolderButtonMenu, self).showEvent(event)
-		slected = self.appx.page().selectedEntities()
+		slected = self.app18.page().selectedEntities()
 		shotSelected = True
 		if not slected:
 			# This makes the button work with FIRST shot, which of course is pretty stupid
 			shotSelected = False
-			slected = sorted(self.appx.page().ENTITY_LIST2,
+			slected = sorted(self.app18.page().ENTITY_LIST2,
 			                 key=lambda x: x['code'])
 			if not slected:
 				return
@@ -445,10 +446,10 @@ class FolderButtonMenu(FolderMenu):
 			self.addAction(ac)
 
 	def _debug_info(self):
-		selected = self.appx.page().selectedEntities()
+		selected = self.app18.page().selectedEntities()
 		return {'-selected_entities': [(x['id'],x['code']) for x in selected],
 		        '-project': selected[0]['projectname'],
-		        '-page': self.appx.page()._debug_info()}
+		        '-page': self.app18.page()._debug_info()}
 
 
 class SmFolderButtonMenu(FolderButtonMenu):

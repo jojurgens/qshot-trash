@@ -60,8 +60,8 @@ class PagePanel(stateful.StatefulSplitter):
 
 		if not trf_objectName:
 			trf_objectName = trf_parentPage.objectName()+'/'+self._objectNameSuffix
-		self.app2018 = qshot.core.connect_to_app2(self, app, trf_objectName)
-		stateful.StatefulSplitter.__init__(self, parent, self.app2018, trf_objectName) # call super
+		self.app18 = qshot.core.connect_to_app2(self, app, trf_objectName)
+		stateful.StatefulSplitter.__init__(self, parent, self.app18, trf_objectName) # call super
 		self.setObjectName(trf_objectName)
 
 		#self._log.debug('')
@@ -113,7 +113,7 @@ class PagePanel(stateful.StatefulSplitter):
 
 	@property
 	def appx(self):
-		return self.app2018
+		return self.app18
 
 	@property
 	def _widget_namex(self):
@@ -153,7 +153,7 @@ class PagePanel(stateful.StatefulSplitter):
 		import qshot.gui.pages.entity_page as entity_page
 		if page_module.Page._refactor_page_constructor:
 			args = dict(parent      = self,
-			            APPX        = self.appx,
+			            APPX        = self.app18,
 			            project     = self.parent_page_config['project'],
 			            app_id      = self.parent_page_config.get('app_id'),
 			            gridConfig  = self.args['config_page'].get('gridConfig'),
@@ -162,7 +162,7 @@ class PagePanel(stateful.StatefulSplitter):
 			            objectName2018 = self._WIDGETNAMEX + '/subtab_page')
 			self.content = page_module.Page(**args)
 		else:
-			self.content = page_module.Page(self, self.appx, **self.args)
+			self.content = page_module.Page(self, self.app18, **self.args)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget

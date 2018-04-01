@@ -38,7 +38,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 
 	def __init__(self, parent, pageConfig, gridConfig=None, project=None):
 		super(ConfigTestWindow, self).__init__(parent, _refactor_restoreSettings = True)
-		self.app = app_factory('ConfigTestWindow', self._app_id_2018, self)
+		self.app18 = app_factory('ConfigTestWindow', self._app_id_2018, self)
 
 		self.config_page = pageConfig or {}
 		self.gridConfig = gridConfig or {}
@@ -60,7 +60,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 		layout = QtGui.QHBoxLayout(self.widget)
 
 		from qshot.apps.published.projectfile.projectfile_page import Page
-		page = Page(self.widget, self.app,
+		page = Page(self.widget, self.app18,
 		            project = default_projects['NO_PROJECT'],
 		            objectName2018 = 'BobbyBanana',
 		            #{'code': 'HappyProject', 'id': 0},
@@ -68,7 +68,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 		            #project = DEFAULT_PROJECTS['NO_PROJECT'],
 		            #projectname = DEFAULT_PROJECTS['NO_PROJECT']['code'],
 		            #config_page = self.config_page,
-		            #config_global = self.app.global_config,
+		            #config_global = self.app18.global_config,
 		            gridConfig = self.gridConfig)
 
 		layout.addWidget(page.widget)

@@ -320,7 +320,8 @@ import qshot.gui.main_config as main_config
 class ToolbarSettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 	def __init__(self, parent, app):
-		self.app = qshot.connect_app2018(self, app)
+		qshot.c.app_check_need
+		self.app18 = qshot.connect_app2018(self, app) # app_check_need
 		super(ToolbarSettingsMenu, self).__init__(parent, app.global_config, None)
 
 	def build(self):
@@ -339,9 +340,9 @@ class SettingsContextMenu(QtGui.QMenu):
 	def __init__(self, parent, app):
 		super(SettingsContextMenu, self).__init__(parent)
 		self.setTitle("Viewer Settings")
-		self.app = app # Don't connect menu to app; it is recraeted every time it is shown
-		if hasattr(self.app.global_config, 'mediaviewer'):
-			conf = self.app.global_config.mediaviewer
+		self.app18 = app # Don't connect menu to app; it is recraeted every time it is shown
+		if hasattr(self.app18.global_config, 'mediaviewer'):
+			conf = self.app18.global_config.mediaviewer
 			qth.makeAction(self, 'Show in Separate Window',
 				           callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
 				           checkable = True,
@@ -355,7 +356,7 @@ class SettingsContextMenu(QtGui.QMenu):
 			qth.makeAction(self, 'ERROR j48s')
 
 	def setValue(self, key, value):
-		self.app.global_config.mediaviewer[key] = value
+		self.app18.global_config.mediaviewer[key] = value
 
 
 if __name__ == '__main__':

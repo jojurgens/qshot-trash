@@ -43,7 +43,7 @@ class Page(EntityPage):
 		import qshot.entities.project.page.project_details_form as form
 		import qshot.entities.project.page.ui.project_details_horizontal_ui as horizontal_ui
 
-		self.detailsTabHack = form.DetailsForm(self.widget, self.appx, ui=horizontal_ui)
+		self.detailsTabHack = form.DetailsForm(self.widget, self.app18, ui=horizontal_ui)
 		self.detailsTabHack.setMaximumWidth(900)
 		self.gui.horizontalLayout.addWidget(self.detailsTabHack)
 		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
@@ -133,7 +133,7 @@ class Page(EntityPage):
 		config_page = self.config_page
 		self._WIDGETNAMEX = config_page['name']
 
-		self.content = page.Page(self.widget, self.appx,
+		self.content = page.Page(self.widget, self.app18,
 				                 project     = config_page['project'],
 				                 projectname = config_page['projectname'],
 				                 app_id      = config_page['app_id'],

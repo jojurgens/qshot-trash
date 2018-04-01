@@ -23,7 +23,7 @@ class NoteTab(PagePanel):
 		tm = time.time()
 
 		import qshot.entities.note.note_application as note_application
-		self.noteApp = note_application.NoteGuiApp(parent_app = self.appx,
+		self.noteApp = note_application.NoteGuiApp(parent_app = self.app18,
 		                                           parent_widget = self,
 		                                           config_page = conf,
 		                                           projectname = conf['projectname'])

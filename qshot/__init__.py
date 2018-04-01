@@ -573,6 +573,9 @@ class _Constants:
 	mediaviewer_separate_window = 'separate_window'
 	mediaviewer_reuse_window = 'reuse_window'
 
+	# debugging ap connections
+	app_check_need = True
+
 C = constants = _Constants()
 NOCOMMIT = False
 

@@ -87,8 +87,8 @@ class Window(QtGui.QMainWindow):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'QubeWindow')
-		self.config_global = main_config.GuiConfig(self, self.appx, standalone=True)
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'QubeWindow')
+		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
 		self.build()
 		self.setWindowTitle('Kuk')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
@@ -99,7 +99,7 @@ class Window(QtGui.QMainWindow):
 	def build(self):
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
-		self.page = Page(self, self.appx,
+		self.page = Page(self, self.app18,
 		                 project = no_project,
 		                 projectname = no_project['code'],
 				         config_global = self.config_global,
@@ -130,7 +130,7 @@ class Window(QtGui.QMainWindow):
 		qsettings.setValue('Window_state', self.saveState())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.appx.__id__)
+		qsettings = QtCore.QSettings(*self.app18.__id__)
 		if not qsettings.allKeys():
 			self.resize(1500, 800)
 		if qsettings.value('Window_geo'):

@@ -270,7 +270,7 @@ class AppCommands(object):
 	Same code exists on App, AppCommands, CommandManager
 	"""
 	def __init__(self, app):
-		self.app = app
+		self.app = app # dont connect
 		isinstance(self.app, PublishApp)
 		self._commands = app._commands
 
