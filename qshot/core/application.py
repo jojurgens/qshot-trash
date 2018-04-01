@@ -101,15 +101,28 @@ class Application(object):
 ##		elif not hasattr(self, '_app_id_2018'):
 ##			warnings.warn("Missing 'app_id_2018'. User settings will not be saved for this application")
 ##			self._app_id_2018 = None
+
+		if parent_app:
+			self.preferences2018 = None
+		else:
+			import preferences
+			defaults = getattr(self, '_preference_defaults', {})
+			self.preferences2018 = preferences.Preferences(self, defaults, save_prefs_to_db)
+
 ##		if application_id:
 ##			raise Exception('application_id')
 ##		if application_name:
 ##			raise Exception('application_name')
+
+		if save_settings_on_close:
+			# notebranch
+			def widgetCloseEvent(app, event):
+				app.saveSettings(window=True)
+			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+
 		self._parent_app = parent_app
 
 		loc = locals().copy()
-		import qshot._compat.app_compat as app_compat
-		app_compat.App__init__(**loc)
 ##		import qshot._compat.app_compat as app_compat
 ##		app_compat.App__init__(**loc)
 

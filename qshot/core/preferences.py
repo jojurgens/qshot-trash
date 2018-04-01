@@ -5,35 +5,58 @@ class Preferences(object):
 	"""Save user settings to database. Qshot mostly uses QSettings, but we will
 	be changing to saving preferences to db, so that user settings remain the
 	same on all machines"""
-	def __init__(self, app_id_2018, preference_defaults):
-		if isinstance(app_id_2018, basestring):
-			warnings.warn('App has no version number - settings will not be saved')
-		self._app_id_2018 = app_id_2018
-		if self._app_id_2018 is None:
-			return
-		name, version = self._app_id_2018 = app_id_2018
-		self._user_settings = qshot.LoggedInUser.user.settings
-		if not self._user_settings:
-			# no data exists yet - first time this is run
-			self._user_settings = {}
-		self._user_settings.setdefault(name, {})
-		self._user_settings[name].setdefault(version, {})
+	def __init__(self, app, preference_defaults, save_prefs_to_db):
+		if not isinstance(app.id_2018, (list, tuple)):
+			qshot.RAISE_HELL('App has no version number - settings will not be saved')
+		#self._save_prefs_to_db = save_prefs_to_db
+		self._app = app # app ok
+		self._children = {}
 
-		# The following are changed once we replace `self.__dict__` with
-		# `self._user_settings` - we just have it here to get syntax completion
-		self.widgets = {}
-		self.mediaviewer = {}
+		if save_prefs_to_db:
+			self._settings = DbSetting(self._app.id_2018)
+		else:
+			self._settings = QtSettings(self._app.id_2018)
+		for k, v in self._settings.settings().items():
+			self.__dict__[k] = v
+		self.__dict__
 
-		# Apply `self._user_settings` to `self` or use defaults
-		self.__dict__.update(self._user_settings[name][version])
-		self._qshot_version = qshot.__version__
+##		name, version = self._id_2018 = id_2018
+##
+##		# Setting are saved with QSettings by default, or to the database.
+##		if save_prefs_to_db:
+##			self._user_settings = qshot.LoggedInUser.user.settings
+##			if not self._user_settings:
+##				# no data exists yet - first time this is run
+##				self._user_settings = {}
+##			self._user_settings.setdefault(name, {})
+##			self._user_settings[name].setdefault(version, {})
+##		else:
+##
+##		# The following are changed once we replace `self.__dict__` with
+##		# `self._user_settings` - we just have it here to get syntax completion
+##		self.widgets = {}
+##		self.mediaviewer = {}
+##
+##		# Apply `self._user_settings` to `self` or use defaults
+##		self.__dict__.update(self._user_settings[name][version])
+##		self._qshot_version = qshot.__version__
+##
+##		# debug hack
+##		self._widget_registry = {}
+##		if preference_defaults:
+##			for code, data in preference_defaults.items():
+##				if not self.__dict__.get(code):
+##					self.__dict__[code] = data.copy()
 
-		# debug hack
-		self._widget_registry = {}
-		if preference_defaults:
-			for code, data in preference_defaults.items():
-				if not self.__dict__.get(code):
-					self.__dict__[code] = data.copy()
+	_marker = object()
+	def get(self, key, default=_marker):
+		if key in self.__dict__:
+			return self.__dict__[key]
+		elif key in self._children.keys():
+			return self._children[key]
+		elif default != self._marker:
+			return default
+		raise KeyError(key)
 
 	def keys(self):
 		return self.__dict__.keys()
@@ -45,28 +68,53 @@ class Preferences(object):
 		self.__dict__[key] = value
 
 	def save(self):
-		if isinstance(self._app_id_2018, basestring):
-			return
+		current_settings = self._settings.settings()
 		data = self.__dict__.copy()
 		[data.pop(k) for k in data.keys() if k.startswith('_')]
 
-		widget_values = {}
-		for k,v in self.widgets.items():
-			if v != {}:
-				widget_values[k] = v
-		data['widgets'] = widget_values
+		children = {}
+		for item in self._app.registry.connected_list:
+			if hasattr(item, 'getPreferences'):
+				if not hasattr(item, 'objectName'):
+					raise RuntimeError('Trying to save prefrences on object with no objectName property or method')
+				if callable(getattr(item, 'objectName')):
+					name = item.objectName()
+				else:
+					name = item.objectName
+				if not name:
+					raise RuntimeError('name is empty')
+				if not isinstance(name, basestring):
+					raise TypeError('objectName')
+				if name in children:
+					raise RuntimeError('Duplicate objectName: %s' % name)
 
-		name, version = self._app_id_2018
+				# Todo: Should we preserve existing settings?
+				#previous_settings = current_settings['children'][name]
+				#current_settings = item.getPreferences()
+				#previous_settings.update(current_settings)
+				children[name] = item.getPreferences()
 
-		saved_settings = qshot.LoggedInUser.user.settings
-		if not saved_settings:
-			# no data exists yet - first time this is run
-			saved_settings = {}
-		saved_settings.setdefault(name, {})
-		saved_settings[name][version] = data
+			data['children'] = children
+			self._children.update(children)
+		self._settings.save(data)
 
-		qshot.LoggedInUser.user.settings = saved_settings
-		qshot.LoggedInUser.user.commit()
+##		widget_values = {}
+##		for k,v in self.widgets.items():
+##			if v != {}:
+##				widget_values[k] = v
+##		data['widgets'] = widget_values
+##
+##		name, version = self._id_2018
+##
+##		saved_settings = qshot.LoggedInUser.user.settings
+##		if not saved_settings:
+##			# no data exists yet - first time this is run
+##			saved_settings = {}
+##		saved_settings.setdefault(name, {})
+##		saved_settings[name][version] = data
+##
+##		qshot.LoggedInUser.user.settings = saved_settings
+##		qshot.LoggedInUser.user.commit()
 
 	def get_widget_pref(self, widget):
 		if hasattr(widget, '_WIDGETNAMEX'):
@@ -82,6 +130,18 @@ class Preferences(object):
 		self.widgets.setdefault(name, {})
 		return self.widgets[name]
 
+	def _fix_string_bools(self, data):
+		if isinstance(data, dict):
+			for k,v in data.items():
+				if v in ('true','True'):
+					##print 'SETTING',k,v, '>', True
+					data[k] = True
+				elif v in ('false','False'):
+					##print 'SETTING',k,v, '>', False
+					data[k] = False
+				elif isinstance(v, dict):
+					self._fix_string_bools(v)
+
 def __App_save_preferences(self):
 	tm = time.time()
 	self.preferences2018.save()
@@ -89,3 +149,66 @@ def __App_save_preferences(self):
 		for app in self._child_apps:
 			if app.preferences2018:
 				app.preferences2018.save()
+##	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
+
+class DbSettings(object):
+	def __init__(self, id_2018):
+		from qshot.qt.QtCore import QSettings
+		self._qsettings = QSettings(*self.id_2018)
+
+
+class QtSettings(object):
+	def __init__(self, id_2018):
+		from qshot.qt.QtCore import QSettings
+		self._id_2018 = id_2018
+		self._qsettings = QSettings(*id_2018)
+		self._saved_settings = None
+
+	def settings(self, refresh=False):
+		if not self._saved_settings or refresh:
+			self._saved_settings = dict((k, self._qsettings.value(k))
+			                            for k in self._qsettings.allKeys())
+		return self._saved_settings
+
+	def save(self, data):
+		for k, v in data.items():
+			self._qsettings.setValue(k, v)
+			self._saved_settings[k] = v
+
+
+if __name__=='__main__':
+	import time
+	import uuid
+
+	class SomeObject(object):
+		def __init__(self, app):
+			self.app = qshot.connect_app2018(self, app)
+
+		def objectName(self):
+			return 'SomeFunkyObject'
+
+		def getPreferences(self):
+			return {'dritt1': time.time(),
+			        'dritt2': str(uuid.uuid1())}
+
+	class AnotherObject(SomeObject):
+		objectName = 'AnotherFunkyObject'
+
+	class HereWeGoAgain(SomeObject):
+		def __init__(self, app, objectName):
+			super(HereWeGoAgain, self).__init__(app)
+			self.objectName = objectName
+
+
+	from application import Application
+	app = Application(id_2018=('AppTest', 'PrefsTest'))
+	app.preferences2018.keys()
+
+	obj1 = SomeObject(app)
+	obj2 = AnotherObject(app)
+	obj3 = HereWeGoAgain(app, 'I Like this Object')
+
+	prefs = app.preferences2018
+	prefs.test_pref = time.time()
+	prefs.save()
+	abs
