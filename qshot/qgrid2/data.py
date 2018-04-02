@@ -5,19 +5,18 @@ import time
 import warnings
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-from columns import _EmptyCellValues
-
-from qshot.loggers import get_logname, register_logger
 import qshot._timing
+import qshot.loggers as loggers
+
+from columns import _EmptyCellValues
+import data_deprecating
+from data_deprecating import Cell
 
 _TIMING = None
 if qshot._timing.OPTIONS['tx_qgrid.data']:
 	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
+_LOGNAME = loggers.get_logname(__file__)
 
-_LOGNAME = get_logname(__file__)
-
-import data_deprecating
-from data_deprecating import Cell
 
 class Row(DictMixin):
 	def __init__(self, data, columns):
@@ -166,7 +165,7 @@ class GroupingRow(DictMixin):
 
 
 class DisplayData(QtCore.QObject):
-	__debug = register_logger(_LOGNAME+'.DisplayData').debug
+	__debug = loggers.register_logger(_LOGNAME+'.DisplayData').debug
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
 
 	COLOR2 = False

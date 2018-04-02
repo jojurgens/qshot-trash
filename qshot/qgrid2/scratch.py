@@ -195,7 +195,7 @@ def injectRow(controller, rowData):
 	grouping = controller.savedSettings.grouping()
 	model.clear()
 	model.setupModelData()
-	if controller.grouping():
+	if controller.gridGrouping():
 		controller.setGroupingNEW(grouping)
 
 from delegates_base import TIMING

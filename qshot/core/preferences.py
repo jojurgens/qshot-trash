@@ -72,6 +72,7 @@ class Preferences(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
+
 	def save(self):
 		current_settings = self._settings.settings()
 		data = self.__dict__.copy()

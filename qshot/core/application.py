@@ -489,6 +489,8 @@ class Application(object):
 
 	@property
 	def default_project(self):
+		#self._default_project = {'code': 'kutoppen'}
+		##return self._default_project
 		# TODO: Move to qshot.app? Also used by qload
 		if isinstance(self._default_project, basestring):
 			projectname = self._default_project

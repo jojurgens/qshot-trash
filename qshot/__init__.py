@@ -341,9 +341,11 @@ def storage(what=''):
 def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if dev and 'qshot-dev' not in __file__:
 		return
+	if what:
+		what # breakpoint
 
-	if PRINTING.get(what) is False:
-		return
+	##if debug.PRINTING.get(what) is False:
+	##	return
 	if isinstance(error_text, bool):
 		print('qshot.PRINT error_text is bool')
 		flush = error_text
@@ -422,6 +424,7 @@ class _Constants:
 	mediaviewer_separate_window = 'separate_window'
 	mediaviewer_reuse_window = 'reuse_window'
 
+	restore_defaults = 'restore_defaults'
 	# debugging ap connections
 	app_check_need = True
 

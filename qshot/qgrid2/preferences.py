@@ -11,8 +11,6 @@ from qshot.qt import QtCore, QtGui
 class GridPreferences(object):
 	_log = lambda *x: x
 
-	#def __init__(self, parent, sort2016, grouping2016,
-	#             defaultGrouping, defaultSorting):
 	def __init__(self, parent):
 		self._grid = parent
 		self.objectName = parent.objectName()+'/GridPreferences'
@@ -22,6 +20,16 @@ class GridPreferences(object):
 		settings = self.savedSettings()
 		self.__dict__.update(settings)
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def get(self, key, default=qshot.NULL):
+		if key not in self.__dict__:
+			if default != qshot.NULL:
+				return default
+			else:
+				raise KeyError(key)
+		return self.__dict__[key]
 
 	def setDefaults(self, preserve=None):
 		if preserve:
@@ -39,6 +47,9 @@ class GridPreferences(object):
 		self.selected           = []
 		self.autoCollapseGroups = False
 		self.appliedDefaultGrouping = False
+		if preserve:
+			for k, v in preservedValues.items():
+				setattr(self, k, v)
 
 	def getAll(self):
 		data = dict((k,v) for k, v in self.__dict__.items()

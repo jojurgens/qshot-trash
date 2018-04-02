@@ -144,21 +144,21 @@ class GuiConfig(object):
 		#  qshot.__id__ - ['qshot', '3.0']
 		# just screw this, fix later
 
-		qsettings1 = QtCore.QSettings(*self.app_id)
+		##qsettings1 = QtCore.QSettings(*self.app_id)
 		qsettings2 = QtCore.QSettings(*qshot.__id__)
 		try:
-			settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
+			##settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
 			settings2 = dict((k, qsettings2.value(k)) for k in qsettings2.allKeys())
 		except TypeError as err:
 			# TypeError: unable to convert a C++ 'PySide::PyObjectWrapper' instance to a Python object #
 			warnings.warn(repr(err))
-			qsettings1.clear()
+			##qsettings1.clear()
 			qsettings2.clear()
 			return
 
-		if any(['QVariant' in str(x) for x in settings1.values()]):
-			warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
-			qsettings1.clear()
+		##if any(['QVariant' in str(x) for x in settings1.values()]):
+		##	warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
+		##	qsettings1.clear()
 		if any (['QVariant' in str(x) for x in settings2.values()]):
 			warnings.warn('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
@@ -179,7 +179,7 @@ class GuiConfig(object):
 		exe = sys.executable.lower()
 
 		settings = {}
-		qsettings = QtCore.QSettings(*self.app_id)
+		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():

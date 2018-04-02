@@ -16,18 +16,15 @@ import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
 from qshot.lib.dicts import sdict
-
-import qshot.loggers
 import qshot.qt.tank.debug as qtdb
+import qshot.loggers as loggers
 
 import config as qgrid_config
 import data as qgrid_data
 
-DEFAULT_COLNUM = 1
-CACHE_ITEMS = True
-SIGNALS = True
-FASTGRID = True
-FASTGRID_WINS = True
+_DEFAULT_COLNUM = 1
+_CACHE_ITEMS = True
+_SIGNALS = True
 
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
@@ -284,7 +281,7 @@ class GroupItem(TreeItem):
 class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 	modelDataEdited = QtCore.pyqtSignal(dict)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing
@@ -439,34 +436,27 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 ##-		if parent.isValid() and parent.column() != 0:
 ##-			return QtCore.QModelIndex()
 		#-----------------------------------------------------------------------
-		if FASTGRID:
-			# The following duplicates the functionaliy of self.getItem(parent)
-			# This is to avoid thousands of calls to Model.getItem
-			if parent.isValid():
-				parentItem = parent.internalPointer()
-				if not parentItem:
-					parentItem = self.rootItem
-			else:
+		# The following duplicates the functionaliy of self.getItem(parent)
+		# This is to avoid thousands of calls to Model.getItem
+		if parent.isValid():
+			parentItem = parent.internalPointer()
+			if not parentItem:
 				parentItem = self.rootItem
 		else:
-			parentItem = self.getItem(parent, 'index')
+			parentItem = self.rootItem
 		#-----------------------------------------------------------------------
 
 		childItem = None
-		if FASTGRID:
-			#-----------------------------------------------------------------------
-			# The following duplicates the functionaliy of TreeItem.child
-			# This is to avoid thousands of calls to parentItem.child(row)
-			if parentItem.childItems:
-				if row >= len(parentItem.childItems):  # ModelTest
-					if not qgrid_config.MODELTEST:
-						print 'Called Model.index() with too high row number (%i/%i)' \
-						      % (row, len(parentItem.childItems))
-					return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
+		# The following duplicates the functionaliy of TreeItem.child
+		# This is to avoid thousands of calls to parentItem.child(row)
+		if parentItem.childItems:
+			if row >= len(parentItem.childItems):  # ModelTest
+				if not qgrid_config.MODELTEST:
+					print 'Called Model.index() with too high row number (%i/%i)' \
+				          % (row, len(parentItem.childItems))
+				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
-				childItem = parentItem.childItems[row]
-		else:
-			childItem = parentItem.child(row)
+			childItem = parentItem.childItems[row]
 
 		if childItem:
 			index = self.createIndex(row, colNum, childItem)
@@ -513,7 +503,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			if ii['getItem'] == 7:
 				ii
 			item = index.internalPointer()
-			refcount = sys.getrefcount(item)
+##			refcount = sys.getrefcount(item)
 			if not isinstance(item, TreeItem):
 				print 'eerror: getItem',index.row(),index.column()
 				item = index.internalPointer()
@@ -524,7 +514,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 ##-			else:
 ##-				FUCKPRINT('%i refs - %i: getItem 3 - got Root item' % refcount, ii['getItem'], )
 
-			if CACHE_ITEMS and item not in self.PREVIOUS_GOT_ITEMS2:
+			if _CACHE_ITEMS and item not in self.PREVIOUS_GOT_ITEMS2:
 				self.PREVIOUS_GOT_ITEMS2.append(item)
 			if item:
 				return item
@@ -546,7 +536,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 class TreeModel(_TreeModelCore):
 	__logname = 'qgrid.Model'
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	__debug   = loggers.register_logger(__logname).debug
 
 	def __init__(self,
 		         controller,
@@ -607,7 +597,7 @@ class TreeModel(_TreeModelCore):
 		if self.rootItem._store:
 			self.rootItem._store.clear()
 
-		if emitLayoutChanged and SIGNALS:
+		if emitLayoutChanged and _SIGNALS:
 			self.layoutChanged.emit()
 
 
@@ -721,7 +711,7 @@ class TreeModel(_TreeModelCore):
 			self.DATA_SORTED.emit(numcol, order, '')
 
 
-	def getIndexes(self, colNum=DEFAULT_COLNUM):
+	def getIndexes(self, colNum=_DEFAULT_COLNUM):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
 

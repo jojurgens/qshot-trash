@@ -282,8 +282,7 @@ if __name__=='__main__':
 	from controller import Controller
 	grid = Controller(None,
 		              lazy = False,
-		              name = 'asdfasf',
-		              app_id = ['sadassd', 'asdasd'],
+		              objectName2018 = 'asdfasf',
 		              columnConfig = [{'code': 'code'}, {'code': 'id'}],
 		              data = [{'code': 'a1', 'id': 0},
 		                      {'code': 'a2', 'id': 1},

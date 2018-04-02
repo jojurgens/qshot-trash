@@ -94,7 +94,7 @@ class ViewMenu(_BaseMenu):
 		elif what=='setViewLayout_card':
 			self.sig_setViewLayout_card.emit(*args)
 		elif what=='showHideColumn':
-			self.sig_showHideColumn.emizt(*args)
+			self.sig_showHideColumn.emit(*args)
 		elif what=='setGrouping':
 			self.sig_setGrouping.emit(*args)
 		elif what=='setGroupingOff':
@@ -137,13 +137,9 @@ class ViewMenu(_BaseMenu):
 		action = qth.makeAction(self, 'Box View',
 		                        lambda x: self.emit_signal('setViewLayout_box'),
 		                        icon = _viewIcons['thumbnails'])
-
-		# fix config_page passing
-
-		if self.gridConfig['hasCards']:#.config_page.get('viewLayout_card'):
-			action = qth.makeAction(self, 'Card View',
-			                        lambda x: self.emit_signal('setViewLayout_card'),
-			                        icon = _viewIcons['cards'])
+		action = qth.makeAction(self, 'Card View',
+	                            lambda x: self.emit_signal('setViewLayout_card'),
+	                            icon = _viewIcons['cards'])
 
 		self.addSeparator()
 
@@ -182,8 +178,7 @@ class ViewMenu(_BaseMenu):
 			self.addSeparator()
 
 		# Grouping
-		if self.gridConfig['enableGrouping']\
-		   and isinstance(self.parent().parent(), QtGui.QTreeView):
+		if isinstance(self.parent().parent(), QtGui.QTreeView):
 			action = self.buildGroupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(

@@ -434,8 +434,10 @@ class ColumnList(DictMixin):
 	__logname = 'qgrid.columns.Columns'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None, secretArgument=''):
+	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self.__debug('')
+		self._initialColumnConfig = columns[:]
+
 		if columns[0].get('code') != ' ':
 			columns.insert(0, {'code': ' ',
 			                   'datatype': 'str',
@@ -444,23 +446,21 @@ class ColumnList(DictMixin):
 			                   'nicename': ' ',
 			                   'hidden': True,
 			                   'width': 30})
-		if secretArgument != 'fuckDolly':
-			qshot.RAISE_HELL("secretArgument != 'fuckDolly'")
 		self.gridConfig = gridConfig
 
 		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)
 		columns = columns or []
 		if data:
-			print 'ColumnList.data?'
+			qshot.RAISE_HELL('ColumnList.data?')
 			self.DATA = data or []
 
 		self._columns_ = []#columns
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
 				c = Column(gridConfig=gridConfig, **c)
-				c.FANCY_NEW = False
-			else:
-				c.FANCY_NEW = True
+##				c.FANCY_NEW = False
+##			else:
+##				c.FANCY_NEW = True
 			c.num = i
 			self._columns_.append(c)
 
@@ -470,13 +470,9 @@ class ColumnList(DictMixin):
 			else:
 				c['tooltip'] = '<b>%s</b>' % c['nicename']
 
+			# add debug info to the header tooltip
 			if 'qshot-dev' in __file__:
-				# add debug data - but we only want this on the header
-				c['tooltip'] += '<br>-------------------------------------------<br><b>%s</b>' % c['code']
-				tooltipData = c.__dict__.copy()
-				for k in ('FANCY_NEW','CODE','tooltip','gridConfig'):
-					tooltipData.pop(k,None)
-				c['tooltip'] += '<pre>'+pprint.pformat(tooltipData)+' #3030211'
+				c['tooltip'] += self._addDebugTooltip(c)
 
 			if c['datatype'] in ('int','float'):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
@@ -492,7 +488,6 @@ class ColumnList(DictMixin):
 
 		self.__dict__.update(
 		    dict([(c['name'], c) for c in self._columns_]))
-		self
 
 
 	def __getattr__(self, key):
@@ -508,7 +503,7 @@ class ColumnList(DictMixin):
 		return iter(self._columns_)
 
 
-	def setColumnsVisibility(self, columnsHidden, columnsVisible):
+	def setColumnsVisibility(self, columnsHidden, columnsVisible, restoreDefaults=False):
 		self.__debug('')
 
 		if columnsHidden:
@@ -637,7 +632,7 @@ class ColumnList(DictMixin):
 	def get(self, x, default=qshot.NULL):#, default=-1):
 		self.__debug('')
 		if isinstance(x, QtCore.QModelIndex):
-			num = x.column() # fastgrid
+			num = x.column()
 		elif isinstance(x, int):
 			num = x
 		elif isinstance(x, basestring):
@@ -658,9 +653,11 @@ class ColumnList(DictMixin):
 			return self._columns_[default]
 		return self._columns_[num]
 
+
 	def find(self, key, value):
 		self.__debug('')
 		return [c for c in self if c[key]==value]
+
 
 	def findOne(self, key, value):
 		cols = [c for c in self if c.get(key)==value]
@@ -687,4 +684,20 @@ class ColumnList(DictMixin):
 		if errors=='ignore':
 			return None
 		else:
-			raise ColumnError("No column named %s found" % colName)
+			raise qshot.ArgumentError("No column named %s found" % colName)
+
+	def _addDebugTooltip(self, c):
+		def _tr(label, value):
+			colon = ['',':'][label!='']
+			return ('<tr><td align=right valign=top><b>{label}{colon}</b></td>'
+				    '<td> </td><td>{value}</td></tr>').format(**locals())
+		tip = '<br>-------------------------------------------<br><b>%s</b>' % c['code']
+		tip += '<font color=grey> - #934830</font><br><table>'
+		tooltipData = {}
+		for k, v in c.__dict__.items():
+			if k in ('CODE','tooltip','gridConfig'):#'FANCY_NEW',
+				continue
+			if Column._global_defaults.get(k) != v:
+				tip += _tr(k, v)
+		tip += '</table>'
+		return tip

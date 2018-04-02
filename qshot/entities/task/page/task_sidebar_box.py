@@ -121,7 +121,6 @@ class TaskFilterBox(QtGui.QFrame):
 				               objectName2018 = self.objectName()+'/grid-75b',
 				               columnConfig = self._columns,
 				               showGridLines = False,
-				               prettyBlue = True,
 				               alternatingRowColors = True)
 		self.boxGridController = self.grid # use silly name while refactoring
 		self.grid.VIEW.header().hide()

@@ -1955,7 +1955,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	             APPX = None):
 		import qshot.core
 		assert parent is None or isinstance(parent, QtGui.QWidget)
-		assert any([x in str(controller) for x in ('Controller', 'PageGrid', 'NoteGrid')])
+		##assert any([x in str(controller) for x in ('Controller', 'PageGrid', 'NoteGrid')])
 		assert 'ViewManager' in str(viewManager)
 		assert 'model' in str(model)
 		assert isinstance(gridConfig, dict)

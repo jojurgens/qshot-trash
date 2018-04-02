@@ -88,47 +88,6 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		## self.drawGrid(painter, option, index, colConfigX)
 
 
-class __EntityCodeDelegate(qgrid_delegates.BaseDelegate):
-##	def paint(self, painter, option, index):
-##		import qshot.enti ties.qgrid
-##		qshot.entit ies.q grid.paint(self, painter, option, index)
-
-	def paint(self, painter, option, index):
-		painter.save()
-		item = index.internalPointer()
-		data = item.itemData[index.column()]
-
-		if qsconfig.FASTGRID \
-		   and isinstance(data, qgrid_data.PlaceHolderCell):
-			data = item.replacePlaceHolderCell(index.row(), index.column())
-		value = data['value']
-
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index)
-
-		self.paintBackground(painter, option, index, cell)
-
-		font = QtGui.QFont()
-		font.setBold(True)
-		painter.setFont(font)
-
-		fontColor = self._CACHED_COLORS['fontQColor']
-		#fontColor = QtGui.QColor(235,235,235)
-		painter.setPen(fontColor.toRgb())
-
-		r = option.rect
-
-		painter.drawText(r.x()+3,
-			             r.y() + 2,
-			             r.width() - 6,
-			             r.height() - 2,
-			             Qt.AlignLeft | Qt.AlignTop,
-			             data['value_display'])
-		painter.restore()
-		self.drawGrid(painter, option, index)
-
-
-
 ##	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
 ##	               'open_comment':0, 'closed':0}
 ##	tasks = data._rowSourceData.get('tasks')

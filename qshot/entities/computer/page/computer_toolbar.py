@@ -42,9 +42,6 @@ class ToolBar(ToolBar):
 			debug.build_reload_button(self, layout)
 			debug.build_wing_button(self, layout)
 
-		qgrid_toolbar._advancedGroupingButtons(self)
-		self.add_spacer(1,1,True)
-
 	def _sync(self):
 		QtGui.QMessageBox.information(self, 'Boom Dah Boom',
 		                              'This gonna take about a minute',

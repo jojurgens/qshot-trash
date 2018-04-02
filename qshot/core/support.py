@@ -184,6 +184,7 @@ def swallow(func):
 	return swallow_wrapper
 
 def RAISE_HELL(message):
+	from exceptions import DebugError
 	if _DIE_ON_ALL:
 		raise DebugError(message)
 	else:
@@ -272,6 +273,7 @@ except:
 	import json as _json
 THUMBNAIL_JSON = False
 THUMBNAIL_COMPARE = False
+from qshot import Path
 
 def _eval_old_thumbnail(text):
 	if text in ('None',''):

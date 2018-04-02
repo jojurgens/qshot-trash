@@ -405,7 +405,7 @@ def show_history(what, appi, standalone=False, projectname=''):
 
 	if standalone and appi is None:
 		import qshot.core
-		appi = qshot.core.Application(application_id=['qshot','EventLog'])
+		appi = qshot.core.Application(id_2018=[qshot.__id2__,'History-%s' % what])
 		appi.gui.apply_dark_scheme()
 
 	if standalone:

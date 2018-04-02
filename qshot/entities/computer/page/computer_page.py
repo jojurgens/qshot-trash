@@ -79,8 +79,9 @@ class Window(QtGui.QMainWindow):
 
 	def bootstrap(self, APPX):
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Window')
-		self.config_global = main_config.GuiConfig(self, APPX=self.app18,
+		self.config_global = main_config.GuiConfig(self, app=self.app18,
 		                                           standalone=True)
+		self.app18.window = self
 
 
 	def _build(self):
@@ -89,8 +90,9 @@ class Window(QtGui.QMainWindow):
 ##			'config_global': self.config_global}
 
 		tm = TM = time.time()
-		no_project = default_projects['no_project']
+		no_project = default_projects['NO_PROJECT']
 		self.page = Page(None, self.app18,
+		                 objectName2018='PuterPage',
 		                 project = no_project,
 		                 projectname = no_project['code'],
 				         config_global = self.config_global,

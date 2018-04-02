@@ -266,8 +266,13 @@ class Controller(QtCore.QObject):
 	def __model(): pass
 
 	def _initColumns(self, columnConfig):
+		cls = self._classes['Columns']
+		self.COLUMNS = cls(columnConfig, None,
+		                   self.savedSettings.get('columnOrder'),
+		                   gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
+	def _setupModel(self, caller=''):
 		self.__debug('')
 		caller += 'Cntr._setupModel > '
 
@@ -456,10 +461,13 @@ class Controller(QtCore.QObject):
 
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
+		self.__debug('Controller.load > self.views.updateViews(self.MODEL)')
+		self.views.updateViews(self.MODEL)
 
 		if self.gridGrouping():
 			self.setGroupingNEW(self.grouping2018.groupConf18,
 			                    caller='_onDisplayDataBuilt')
+
 		self.signal_dataLoaded.emit(self.sourceData())
 
 		if emit_layout_changed:
@@ -653,7 +661,7 @@ class Controller(QtCore.QObject):
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		self.updateView(self.DATA.sourceData)
+		self.load(self.DATA.sourceData)
 		self.applyPreferences()
 
 		def doIt():
@@ -676,7 +684,7 @@ class Controller(QtCore.QObject):
 		# This is buggy, but running it several times seems to help. Deal with later
 		from qshot.qt import BlockAppSignals
 		with BlockAppSignals():
-			for i in range(10):
+			for i in range(5):
 				doIt()
 
 		if self.gridConfig['defaultGrouping']:

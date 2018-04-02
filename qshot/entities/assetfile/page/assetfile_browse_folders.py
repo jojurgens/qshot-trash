@@ -61,7 +61,7 @@ class FolderBrowseWidget(QtGui.QWidget):
 			mainLayout.setContentsMargins(0,0,0,0)
 			mainLayout.setSpacing(0)
 
-		if self.appx._gui_settings['sidebar_show_debug_buttons']:
+		if 1:#self.appx._gui_settings['sidebar_show_debug_buttons']:
 			debugButtons = QtGui.QHBoxLayout()
 			if WITH(debugButtons):
 				wingButton = qsdebug.build_reload_button(self)
@@ -410,14 +410,14 @@ def fetch_the_shit_this_should_be_merged(projectname):
 
 if __name__=='__main__':
 	PROJECT = {'code': 'elias', 'name':'elias', 'id':1001}
-	import qshot.core.application
-	class App(qshot.core.application.Application):
-		__id__ = ('qshot','sldklkdlsk')
-		__name__= 'GalleryBrowser'
-		project = PROJECT
-		_gui_settings = {'sidebar_show_debug_buttons': True}
+	import qshot.core
+##	class App(qshot.core.application.Application):
+##		__id__ = ('qshot','sldklkdlsk')
+##		__name__= 'GalleryBrowser'
+##		project = PROJECT
+##		_gui_settings = {'sidebar_show_debug_buttons': True}
 	qapp = QtGui.QApplication([])
-	APPX = App()
+	APPX = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/GalleryBrowser'])
 	widget = FolderBrowseWidget(None, APPX)
 	widget.resize(600, 800)
 	widget.folderList.load(PROJECT)

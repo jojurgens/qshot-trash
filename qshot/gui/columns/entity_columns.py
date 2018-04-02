@@ -81,18 +81,19 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 		for c in colorRange:
 			self._colorRange.append(c.get_hex())
 
-	def getColors2019(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+	def getColors2019(self, painter, option, index, columnConfig,
+	                  itemX, colConfigX, rowDataX, cellDataX):
 		PriorityDelegate._colorRange = []
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, data)
-		data = data or index.internalPointer().itemData[index.column()]
+		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(
+		                              self, painter, option, index, colConfigX)
 		#if not self._colorRange:
 		self.defineColors()
 
-		if int(data.value) > 100:
+		if int(cellDataX['value']) > 100:
 			priorityColor = self._grey
 		else:
 			try:
-				priorityColor = self._colorRange[int(data.value)]
+				priorityColor = self._colorRange[int(cellDataX['value'])]
 			except:
 				priorityColor = self._colorRange[0]
 

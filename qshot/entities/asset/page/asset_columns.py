@@ -19,11 +19,9 @@ _MAYA = False#'maya' in sys.executable
 
 
 def get_types(parent, option, index, projectname=None):
-	# fastgrid
 	if not projectname:
 		it = index.internalPointer()
 		it.itemRowSourceData['projectname']
-	# fastgrid//
 	return get_types_query(projectname)
 
 def get_types_query(projectname): # mov this to AssetCache

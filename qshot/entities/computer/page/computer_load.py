@@ -21,11 +21,13 @@ class ComputerLoader(object):
 
 def load(qube_only=False, query_name='', **xx):
 	tm = time.time()
-	hosts = qdb.execute_query(('SELECT name,state,description,resources,'
-	                           'properties,total_cpus FROM host'))
-	hosts = dict((x['name'].lower(),x) for x in hosts)
-	print 'HOST QUERY',round(time.time()-tm, 3)
-
+	try:
+		hosts = qdb.execute_query(('SELECT name,state,description,resources,'
+			                       'properties,total_cpus FROM host'))
+		hosts = dict((x['name'].lower(),x) for x in hosts)
+		print 'HOST QUERY',round(time.time()-tm, 3)
+	except:
+		hosts = []
 	tm = time.time()
 	#if qube_only:
 	#	puters = find('Computer', ['qbstate','is_not',None])
@@ -40,8 +42,9 @@ def load(qube_only=False, query_name='', **xx):
 	#		if v and not isinstance(v, basestring):
 	#			puter[k] = str(v)
 
-	_inject_qbhost_data(puters, hosts)
-	print 'PUTER QUERY',round(time.time()-tm, 3)
+	if hosts:
+		_inject_qbhost_data(puters, hosts)
+		print 'PUTER QUERY',round(time.time()-tm, 3)
 
 	for puter in puters:
 		if puter['human_readable_memory']=='0 Bytes':

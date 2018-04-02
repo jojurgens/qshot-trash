@@ -40,8 +40,9 @@ class PageGrid(qgrid_controller.Controller):
 		        or any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]))
 		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
 
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
-		assert self in self.appx.registry.connected_dict['PageGrid']
+		# no, don't register this class. Parent class Controller already does that
+		#self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
+		#assert self in self.appx.registry.connected_dict['PageGrid']
 
 ##		#self._DADDY = DADDY # never accessed?
 ##		self.CONTROLLER = self # Needed for backwards compatibility
@@ -64,7 +65,7 @@ class PageGrid(qgrid_controller.Controller):
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 
-		self.LOADER = entity_grid_load.GridLoader(self, self.appx, project)
+		self.LOADER = entity_grid_load.GridLoader(self, APPX, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type
 		self.LOADER.projectname = self.projectname
@@ -88,7 +89,7 @@ class PageGrid(qgrid_controller.Controller):
 			#parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
 
 		qgrid_controller.Controller.__init__(self, # super
-		                                     APPX = self.appx,
+		                                     APPX = APPX,
 		                                     parent = self._parent_widget,
 		                                     classes = self.modules,
 		                                     columnConfig = columnConfig.columns,
