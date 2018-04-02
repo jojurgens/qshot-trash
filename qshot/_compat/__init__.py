@@ -9,47 +9,6 @@ import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, Qt
 
 
-# grouping2017 -----------------------------------------------------------------
-def setGroupingNEW(self, grouping2017, caller):
-	if grouping2017 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
-		# some bug with preference saving
-		warnings.warn('Saved grouping has wrongness in it')
-		return
-	#caller += 'Ctr.setGroupingNEW > '
-	if not self.gridView:
-		# This may be called by viewManager while gui is being built, at which point
-		# view doesnt exist yet
-		return
-	if self.viewManager.currentViewType in ('cardView', 'boxView'):
-		return
-
-	if grouping2017 == 'turnOffMotherFucker':
-		self.savedSettings._setGrouping2017(False)
-		self.MODEL.setGrouping(None)
-		self.gridView.setGroupingOff2(secretArgument=2383823)
-		self.updateView(self.sourceData(), emit_layout_changed=False)
-
-	elif grouping2017:
-		grouping2017 = self.savedSettings._setGrouping2017(grouping2017, caller)
-		if grouping2017:
-			self.MODEL.setGrouping(grouping2017, caller='')
-			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
-			if self.savedSettings.autoCollapseGroups:
-				self.gridView.collapseAll()
-
-
-def _makeGroupingConfig(self, grouping2017):
-	if isinstance(grouping2017, (list,tuple)):
-		return grouping2017
-	elif isinstance(grouping2017, basestring):
-		return [{'column': grouping2017,
-		         'groupSort': [],
-		         'rowSort': []}]
-	else:
-		raise TypeError('grouping2017')
-
-
-
 @qshot.swallow
 def doGroupColSummary(columnNames, ROWDATA):
 	result = {}

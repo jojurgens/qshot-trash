@@ -16,37 +16,6 @@ class Grouping2018(object):
 		self.groupConf18 = self._savedSettings.grouping2018
 		self._dialog = None
 
-# trash from GridPreferences
-##		self.appliedDefaultGrouping = 0
-##		self.sort2016 = sort2016
-##		self.grouping2016 = grouping2016
-##		self.defaultGrouping = defaultGrouping
-##		self.defaultSorting = defaultSorting
-
-##		if not self.grouping2016 \
-##		   and self.defaultGrouping\
-##		   and not self.appliedDefaultGrouping:
-##			self.grouping2016 = self.defaultGrouping
-##		self.appliedDefaultGrouping = 1
-##
-##		if self.grouping2016 \
-##		   and isinstance(self.grouping2016, basestring):
-##			self.grouping2016 = [{'column': self.grouping2016,
-##				                  'sortGroups': [['x','asc']],
-##				                  'sortRows': [['x','asc'], ['y','desc']]}]
-##
-##		if not self.sort2016 \
-##		   and self.defaultSorting\
-##		   and not self.appliedDefaultGrouping:
-##			self.sort2016 = self.defaultSorting
-##
-##		if self.sort2016 \
-##		   and isinstance(self.sort2016, basestring):
-##			self.sort2016 = [{'direction': 0,
-##			                  'name': self.sort2016}]
-##
-##		#self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
-
 	def setGrouping2018(self, groupConf18, caller=''):
 		# FIXME: Seems this is getting called more than once during startup
 		if groupConf18 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
@@ -57,16 +26,26 @@ class Grouping2018(object):
 		if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping', 'setTaskGrouping'):
 			warn('_setgroupConf18 - Unknown calller %s' % caller)
 
-##		if groupConf18 is False:
-##			qshot.RAISE_HELL('Pass None to clear grouping')
-##			self.groupConf18 = 'turnOffMotherFucker'
 		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
 			raise qshot.ArgumentError('group what?')
 			return
 
 		groupConf18 = self._validateAndClean(groupConf18)
+		self.groupConf18 = groupConf18
+		self._doSetGrouping(groupConf18)
 
-		# Check that column exists and deal with task columns and so on
+
+		# Don't remember what this is:
+		##if not settings.get('task_status_changed_columns'):
+		##	if 'task' in self._grid.objectName2018.lower():
+		##		for k in ('status_changed','status_changed_by'):
+		##			for settingkey in ('columnOrder','columnsHidden'):
+		##				if settingkey in settings:
+		##					if settings[settingkey] and k in settings[settingkey]:
+		##						settings[settingkey].pop(settings[settingkey].index(k))
+		##	settings['columnsVisible'].extend(['status_changed','status_changed_by'])
+
+		# Deal with task columns and so on
 		##if colName not in self._grid.COLUMNS:
 		##	if colName.startswith('task:') and '/' in colName:
 		##		if colName.split('/')[0] not in self._grid.COLUMNS:
@@ -86,8 +65,6 @@ class Grouping2018(object):
 		##else:
 		##	self.groupConf18 = groupConf18
 		##return self.groupConf18
-		self.groupConf18 = groupConf18
-		self._doSetGrouping(groupConf18)
 
 	def _validateAndClean(self, groupConf18):
 		if isinstance(groupConf18, dict):
@@ -153,96 +130,6 @@ class Grouping2018(object):
 		self._dialog.setWindowIcon(qicons.view.grouping.QIcon)
 		self._dialog.setWindowTitle('Grouping')
 		self._dialog.show()
-_SAVE = False
-
-def CONTROLLER_setGrouping2018(self, grouping2017, caller):
-
-	if hasattr(self.MODEL, 'GROUPING_2015'):
-		qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
-
-	if not self.gridView:
-		# This may be called by viewManager while gui is being built, at which point
-		# view doesnt exist yet
-		return
-	if self.viewManager.currentViewType in ('cardView', 'boxView'):
-		return
-
-	elif grouping2017:
-		grouping2017 = self.grouping2018.setGrouping2018(grouping2017, caller)
-		if grouping2017:
-			self.MODEL.setGrouping(grouping2017, caller='')
-			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
-			if _SAVE and self._savedSettings.autoCollapseGroups:
-				self.gridView.collapseAll()
-
-
-
-class __CONTROLLER_deprecated:
-
-	def __setGrouping____deprecated(self, grouping=None, caller=''):
-		self.__debug(str(grouping))
-		caller += 'Ctr.setGroupingNEW > '
-
-		if not hasattr(self, 'gridView'):
-			# 2014-08-16 grouping: This may be called by viewManager during build,
-			# at which point view doesnt exist yet
-			return
-		if hasattr(self, 'viewManager'):
-			if self.viewManager.currentViewType in ('cardView', 'boxView'):
-				raise Exception('booga booger')
-
-		if grouping == 'turnOffMotherFucker':
-			self.gridConfig['grouping2'] = None
-			self._savedSettings['grouping2'] = None
-			self._grouping = None
-			self.model().setGrouping(None)
-			self.gridView.setGroupingOff2(secretArgument=2383823)
-			self.updateView(self.sourceData(), emit_layout_changed=False)
-			return
-
-		sourcedata = self.sourceData()
-		if sourcedata:
-			# todo:
-			{u'column': 'type',
-			 'sortGroups': 'anotherType',
-			 'sortGroupsDirection': 'asc',
-			 'sortRows': 'thirdType',
-			 'sortRowsDirection': 'desc'}
-
-			# Apply multi grouping preset hack for testing
-##			etype = sourcedata[0]['entity_type']
-##			if etype=='Asset': # HACK multi grouping of shit
-##				grouping = [{u'column': 'type'},
-##					                  {u'column': 'subtype'}]
-##			elif etype == 'Project':
-##				grouping = [{u'column': 'project_type'},
-##				                      {u'column': 'technique'},
-##				                      {u'column': 'status'}]
-##			elif etype=='Shot':
-##				grouping = [{'column': u'seqname'},
-##				                      {'column': u'task:comp/status'},
-##				                      {'column': u'task:comp/artist'}]
-##			elif etype=='Version':
-##				grouping = [{'column': u'shotname'},
-##				                      {'column': u'step'},
-##				                      {'column': u'layer'}]
-##			elif etype == 'Drit':
-##				grouping = [{u'column': 'type'},
-##				                      {u'column': 'artist',   'sort': 'asc'},
-##				                      {u'column': 'status',   'sort': 'asc'}]
-##			elif etype == 'Take':
-##				grouping = [{u'column': 'Shot>seqname'},
-##				                      {u'column': 'animator'},
-##				                      {u'column': 'layer'}]
-##			elif isinstance(grouping, basestring):
-			grouping = self._groupingConfig(grouping)
-
-
-		self.model().setGrouping(grouping, caller='')
-		self.gridView.setGrouping(grouping, secretArgument=2383823)
-		self.gridConfig['grouping2'] = grouping
-		self._grouping = grouping
-
 
 
 class GroupingRow(QtGui.QWidget):
@@ -276,6 +163,7 @@ class GroupingRow(QtGui.QWidget):
 			                                    clicked = lambda: self.removeGroup.emit())
 			self.menu.sig_setGrouping.connect(self.menuChanged)
 			#    lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
+
 
 class GroupingControl(QtGui.QWidget):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
@@ -373,132 +261,3 @@ class GroupingDialog(QtGui.QDialog):
 		super(GroupingDialog, self).__init__(parent)
 		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)
 		self.setLayout(self.mainWidget.mainLayout)
-
-
-##def _advancedGroupingButtons(toolbar, app, grid, parentLayout=None):
-##	import menus as qgrid_menus
-##	if parentLayout is None:
-##		parentLayout = toolbar
-##
-##	#columns = config_columns.ColumnConfig()
-##	toolbar.groupingButtons = []
-##	for i in range(3):
-##		groupButt = QtGui.QPushButton('Group %i' % (i+1))
-##		menu = qgrid_menus.GroupingMenu(toolbar, app, grid.COLUMNS,
-##	                                    view = grid.viewManager.gridView)
-##		groupButt.setMenu(menu)
-##		toolbar.groupingButtons.append(groupButt)
-##		parentLayout.addWidget(groupButt)
-##
-##	import qshot.qt.qtwidgets as qtwidgets
-##	def clearPriority():
-##		grid.setGroupingNEW('turnOffMotherFucker')
-##		for i,w in enumerate(toolbar.groupingButtons):
-##			w.setText('Group %i' % (i+1))
-##
-##	removeGrouping = \
-##            qtwidgets.FlatHoverButt2(toolbar, text='x',
-##                                     parentLayout = parentLayout,
-##                                     fixedSize = (20,20),
-##                                     clicked=clearPriority)
-##
-##
-##
-##
-##class GroupingDialog(q.QDialog):
-##	def __init__(self, parent, view):
-##		super(GroupingDialog, self).__init__(parent)
-##		self.mainLayout = q.QVBoxLayout(self)
-##		self.setLayout(self.mainLayout)
-##		self.view = view
-##		self.build()
-##
-##	def build(self):
-##		for x in ('svik', 'pikk', 'fitte'):
-##			#row = q.QWidget()
-##			lay = q.QHBoxLayout()
-##			butt = GroupingMenuButton(self, self.view)
-##			butt.signal_value_changed
-##			butt.setMinimumWidth(90)
-##			lay.addWidget(butt)
-##
-##			actionGroup = q.QButtonGroup(self)
-##			sortAZ = q.QPushButton('A-Z')
-##			sortAZ.setCheckable(True)
-##			sortAZ.setChecked(True)
-##			#sortAZ.setEnabled(False)
-##			#sortAZ.setAutoExclusive(True)
-##			actionGroup.addButton(sortAZ)
-##			lay.addWidget(sortAZ)
-##
-##			sortZA = q.QPushButton('Z-A')
-##			sortZA.setCheckable(True)
-##			sortZA.setAutoExclusive(True)
-##			actionGroup.addButton(sortZA)
-##			lay.addWidget(sortZA)
-##
-##			for b in (sortAZ,sortZA):
-##				b.setStyleSheet("""
-##QPushButton {
-##	padding: 5px;
-##	font-weight: bold;
-##    background: transparent;
-##    color: rgb(200,200,200);
-##    border: solid 1px #20538D;
-##    border-radius: 4px;
-## }
-##QPushButton::hover {
-##    background: rgb(73,73,73);
-##	color: white;
-## }
-##QPushButton::checked {
-##    background: rgb(90,90,90);
-##	color: white;
-## }
-##QPushButton::disabled {
-##    background:  transparent;
-##	color:  rgb(88,88,88);
-## }
-##QPushButton::checked:disabled {
-##    background:  rgb(40,40,40);
-##	color:  rgb(88,88,88);
-## }""")
-##
-##			self.mainLayout.addLayout(lay)
-
-
-##class MultiGroupingButtons(QtGui.QWidget):
-##	def __init__(self, parent):
-##		super(MultiGroupingButtons, self).__init__(parent)
-##		lay = QtGui.QHBoxLayout(self)
-##		self.setLayout(lay)
-##
-##		def tryToGetMultiGroupingToWork(button, level, code):
-##			button.setText('%s: %s' % (level+1, code))
-##			self.view_controller.setMultiGrouping(level, code)
-##		#columns = config_columns.ColumnConfig()
-##		self.groupingButtons = []
-##		for i in range(3):
-##			groupButt = QtGui.QPushButton('Group %i' % (i+1), self)
-##			menu = qgrid_menus.GroupingMenu(parent,
-##			                                parent.APP,
-##			                                parent.view_controller.COLUMNS,
-##		                                    view = parent.view_controller.viewManager.gridView)
-##			menu.sig_setGrouping.connect(
-##		        lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
-##			groupButt.setMenu(menu)
-##			lay.addWidget(groupButt)
-##			self.groupingButtons.append(groupButt)
-##
-##		import qshot.qt.qtwidgets as qtwidgets
-##		def clearPriority():
-##			self.view_controller.setGroupingNEW('turnOffMotherFucker')
-##			for i,w in enumerate(self.groupingButtons):
-##				w.setText('Group %i' % (i+1))
-##
-##		removeGrouping = \
-##	        qtwidgets.FlatHoverButt2(self, text='x',
-##	                                 parentLayout = self,
-##	                                 fixedSize = (20,20),
-##	                                 clicked=clearPriority)
-##		self.add_spacer(1,1,True)

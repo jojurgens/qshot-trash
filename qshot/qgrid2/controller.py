@@ -237,8 +237,7 @@ class Controller(QtCore.QObject):
 			}
 		}
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
-		if _qsconfig.GROUP_REFACTOR_2018:
-			self.grouping2018 = _qgrid_grouping.Grouping2018(self)
+		self.grouping2018 = _qgrid_grouping.Grouping2018(self)
 
 		self._initialLoadDone = False
 
@@ -708,22 +707,9 @@ class Controller(QtCore.QObject):
 		        'num': 0,
 		        'direction':Qt.AscendingOrder}
 
-	"""
-	def __grouping(self):
-		if not hasattr(self, '_grouping'):
-			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
-		if self._grouping:
-			if isinstance(self._grouping, basestring):
-				self._grouping = self._groupingConfig(self._grouping)
-		return self._grouping
+	def refreshGrouping(self):
+		pass
 
-	def __groupingConfig(self, colname):
-		# 2.5 - changed grouping config style. list of dicts
-		# eg {'column': 'task.anim', 'sort': 'asc', 'key': 'status'}
-		if isinstance(colname, basestring):
-			return [{'column': colname, 'sort': 'asc'}]
-		else:
-			return colname
 	def _setMultiGrouping(self, level, thing):
 		print '_setMultiGrouping', level, thing
 		currentGrouping = self.gridGrouping() or []
@@ -742,34 +728,7 @@ class Controller(QtCore.QObject):
 				currentGrouping[level] = thing
 			self.setGroupingNEW(currentGrouping)
 
-	def __groupColumns(self):
-		if self.grouping():
-			return self.grouping()['columns']
 		else:
-			return []
-	"""
-
-	def refreshGrouping(self): # 2016-11
-		grouping = self.savedSettings.grouping()
-		if not grouping:
-			return
-		self.setGroupingNEW(grouping, 'refreshGrouping')
-
-##	def _set_default_or_saved_grouping(self):
-##		self.setGroupingNEW()
-##		#"""BUG: data is set in different ways when doing initial construction and
-##		#updating later, so silly grouping shit has to happen in two places"""
-##		#if self.gridConfig['grouping2'] \
-##		#   and (not self.savedSettings['grouping2']
-##		#        or self.gridConfig['overrideSavedGrouping']):
-##		#	# is this ever reached?
-##		#	self.setGroupingNEW(self.gridConfig['grouping2'])
-##		#elif self.savedSettings.get('grouping2'):
-##		#	self.setGroupingNEW(self.savedSettings['grouping2'])
-
-
-	def setTaskGrouping(self, step, what):
-		self.setGroupingNEW('task:%s/%s'%(step, what), caller='setTaskGrouping')
 			newGroupConfig = []
 
 			currentThingIndex = currentGrouping.index(thing)
@@ -787,42 +746,6 @@ class Controller(QtCore.QObject):
 				elif entry != thing:
 					newGroupConfig.append(entry)
 			self.setGroupingNEW(newGroupConfig)
-
-##				newGrouping = []
-##				#for i, entry
-##				#elif currentThingIndex > level:
-##				#	currentGrouping.pop(currentThingIndex)
-##				#	currentGrouping[level] = thing
-##				#	#level -= 1
-##				#elif currentThingIndex < level:
-##				#	currentGrouping[level] = thing
-##				#	#if level+1 <= len(currentGrouping):
-##				#	#currentGrouping.pop(level)
-##				#	currentGrouping.pop(currentThingIndex)
-##					#level -= 1
-
-##		else:
-##			currentGrouping.append(thing)
-##			self.setGroupingNEW(currentGrouping)
-
-####		if len(currentGrouping)==level+1:
-####			if thing==currentGrouping[-1]['column']:
-####				return
-####			else:
-####				currentGrouping = []
-####		if not currentGrouping:
-####			self._grouping = []
-####		if level==0:
-####			currentGrouping = [None]
-####		elif level==1 and len(currentGrouping)==1:
-####			currentGrouping.append(None)
-####		elif level==2 and len(currentGrouping)==2:
-####			currentGrouping.append(None)
-##
-##		#currentGrouping.insert(level, thing)
-##		for grp in currentGrouping:
-##			print '\t',grp
-##		self.setGroupingNEW(currentGrouping)
 
 	def setGroupingNEW(self, grouping2018, caller=''):
 		# FixMe: Various bugs when saved column does not exist (eg Task.link)
@@ -864,14 +787,7 @@ class Controller(QtCore.QObject):
 		return self.savedSettings.getAll()
 
 	def applyPreferences(self, *x):
-		# From 2.7:
-		#for i, c in enumerate(self.savedSettings['columnsHidden']):
-		#	c = self.COLUMNS.get(c)
-		#	if c and getattr(c, 'forceVisible', False):
-		#		self.savedSettings['columnsHidden'].pop(i)
-		#		self.savedSettings['columnsVisible'].append(c.code)
 		self.__debug('')
-
 		self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
 		                                  self.savedSettings.columnsVisible)
 		self.gridView._columnHideHack()
@@ -880,11 +796,9 @@ class Controller(QtCore.QObject):
 		self.gridView.setColumnWidths()
 
 	def restoreDefaults(self):
-		#self.savedSettings.setDefaults()
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		#self._initColumns(self.COLUMNS._initialColumnConfig)
 		self.updateView(self.DATA.sourceData)
 		self.applyPreferences()
 
