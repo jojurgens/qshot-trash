@@ -547,7 +547,7 @@ class Controller(QtCore.QObject):
 	# /deprecated --------------------------------------------------------------
 
 
-	def _onDisplayDataBuilt(self, data, setGrouping=True):
+	def _onDisplayDataBuilt(self, data):
 		self.DATA = data
 		emit_layout_changed = True
 		inject = False
@@ -563,7 +563,9 @@ class Controller(QtCore.QObject):
 
 ##		# This gets calle----------------d after reload following a grouping change, at whicvh
 ##		# point we obviou----------------sly don't want to call setGrouping again
-		self.setGroupingNEW()
+		if self.gridGrouping():
+			self.setGroupingNEW(self.grouping2018.groupConf18,
+			                    caller='_onDisplayDataBuilt')
 ##		else:
 ##			# SORTING FIXME 2014-10-24
 ####			modelGroupBy = self.MODEL.modelGroupBy
@@ -671,6 +673,9 @@ class Controller(QtCore.QObject):
 
 	def __grouping__sorting(): pass
 
+	def gridGrouping(self):
+		return self.grouping2018.groupConf18
+
 	def getSort(self):
 		if hasattr(self, 'MODEL'):
 			return self.MODEL.modelSortConfig
@@ -700,12 +705,6 @@ class Controller(QtCore.QObject):
 		        'num': 0,
 		        'direction':Qt.AscendingOrder}
 
-	def grouping(self):
-		savedGrouping = self.savedSettings.grouping()
-		# temp hack to ignore saved multi grouping
-		if savedGrouping:
-			savedGrouping = [savedGrouping[0]]
-		return savedGrouping
 	"""
 	def __grouping(self):
 		if not hasattr(self, '_grouping'):
@@ -771,7 +770,7 @@ class Controller(QtCore.QObject):
 		currentGrouping.append({'column': thing})
 		self.setGroupingNEW(currentGrouping)
 
-	def setGroupingNEW(self, grouping2017=None, caller=''):# grouping 2017
+	def setGroupingNEW(self, grouping2018, caller=''):# grouping 2017
 		if _qsconfig.GROUP_REFACTOR_2018:
 			if hasattr(self.MODEL, 'GROUPING_2015'):
 				qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
@@ -783,18 +782,19 @@ class Controller(QtCore.QObject):
 
 			if self.viewManager.currentViewType in ('cardView', 'boxView'):
 				return
-
-			savedGrouping = self.grouping()
-			if savedGrouping == grouping2017:
-				return
-			if not grouping2017:
-				# Get saved grouping or whatever. Bit of a mess, but leave it as is for now
-				grouping2017 = savedGrouping
-
-			return self.grouping2018.setGrouping2018(grouping2017, caller)
+			if grouping2018 in (None, False, 'turnOffMotherFucker'):
+				self.grouping2018.clearGrouping()
+			else:
+				return self.grouping2018.setGrouping2018(grouping2018, caller)
+##			savedGrouping = self.grouping()
+##			if savedGrouping == grouping2017:
+##				return
+##			if not grouping2017:
+##				# Get saved grouping or whatever. Bit of a mess, but leave it as is for now
+##				grouping2017 = savedGrouping
 		else:
-			if not grouping2017:
-				grouping2017 = self.grouping()
+			if not grouping2018:
+				grouping2018 = self.grouping()
 			return compat.setGroupingNEW(self, grouping2017, caller)
 
 

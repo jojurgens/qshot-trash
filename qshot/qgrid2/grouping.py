@@ -47,6 +47,7 @@ class Grouping2018(object):
 ##		#self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 
 	def setGrouping2018(self, groupConf18, caller=''):
+		# FIXME: Seems this is getting called more than once during startup
 		if groupConf18 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
 			# some bug with preference saving
 			qshot.RAISE_HELL('Saved grouping has wrongness in it')
@@ -58,9 +59,8 @@ class Grouping2018(object):
 ##		if groupConf18 is False:
 ##			qshot.RAISE_HELL('Pass None to clear grouping')
 ##			self.groupConf18 = 'turnOffMotherFucker'
-
 		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
-			self.clearGrouping()
+			raise qshot.ArgumentError('group what?')
 			return
 
 		groupConf18 = self._validateAndClean(groupConf18)
@@ -122,6 +122,10 @@ class Grouping2018(object):
 			self._grid.gridView.setGroupingOff2(secretArgument=2383823)
 			self._grid.updateView(self._grid.sourceData(), emit_layout_changed=False)
 		else:
+			self._grid.MODEL.setGrouping(groupConf18, caller='')
+			self._grid.gridView.setGrouping(groupConf18, secretArgument=2383823)
+			if self._savedSettings.autoCollapseGroups:
+				self._grid.gridView.collapseAll()
 
 	def clearGrouping(self):
 		self.groupConf18 = None
@@ -286,12 +290,18 @@ class GroupingControl(QtGui.QWidget):
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                           QtGui.QSizePolicy.Fixed))
 				self.setMaximumWidth(190)
+
+				qtw2.PushButton(self, flat = True,
+				                fixedSize = (18, 18),
+				                icon = qicons.actions.duplicate_window.getQIcon(),
+				                clicked = self._startNew)
+
 				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 				                icon = qicons.actions.save_grey,
 				                clicked = self.app18.preferences2018.save)
 				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 				                icon = qicons.actions.undo_grey_16,
-				                clicked = self._grid.restorePreferences)
+				                clicked = self._grid.restoreDefaults)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
 
@@ -306,8 +316,12 @@ class GroupingControl(QtGui.QWidget):
 
 	def clearGrouping(self):
 		self._grid.setGroupingNEW('turnOffMotherFucker')
-##		for i,w in enumerate(toolbar.groupingButtons):
-##			w.setText('Group %i' % (i+1))
+
+	def _startNew(self):
+		import subprocess
+		command = r'%s %s\qgrid2\demos\demo_grouping.pyw' % (qshot.PYTHONW, qshot.ROOT)
+		print command
+		subprocess.Popen(command)
 
 
 ##def _advancedGroupingButtons(toolbar, app, grid, parentLayout=None):

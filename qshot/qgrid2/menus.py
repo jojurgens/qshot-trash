@@ -224,6 +224,8 @@ class ViewMenu(_BaseMenu):
 
 
 			if self.CONTROLLER.grouping():
+
+			if self.CONTROLLER.gridGrouping():
 				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
 				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
@@ -575,11 +577,11 @@ class GroupingMenu(_BaseMenu):
 		self._debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
-		grouping = self.VIEW.CONTROLLER.grouping()
-		if grouping: # needs reworking for multigrouping
-			for groupEntry in grouping:
+		if self.VIEW.CONTROLLER.gridGrouping():
+			for groupEntry in self.VIEW.CONTROLLER.grouping2018.groupConf18:
 				if groupEntry['column'] in self.actions:
 					self.actions[groupEntry['column']].setChecked(True)
+
 
 class ViewContextMenu(QtGui.QMenu):
 	__logname = 'qgrid.menus.ViewContextMenu'
