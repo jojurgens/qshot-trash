@@ -62,6 +62,7 @@ class ViewMenu(_BaseMenu):
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
+	sig_restoreGridDefaults = QtCore.Signal()
 
 	__logname = 'qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
@@ -101,6 +102,8 @@ class ViewMenu(_BaseMenu):
 			self.sig_expandGroups.emit(*args)
 		elif what=='collapseGroups':
 			self.sig_collapseGroups.emit(*args)
+		elif what=='restoreGridDefaults':
+			self.sig_restoreGridDefaults.emit()
 		else:
 			raise ValueError('unknown signal: '+what)
 
@@ -153,8 +156,10 @@ class ViewMenu(_BaseMenu):
 
 		if clicked_column_name:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
-			           lambda x: self.emit_signal('showHideColumn', clicked_column_name),
-			           )#icons['columnVisibility'])
+			           lambda x: self.emit_signal('showHideColumn', clicked_column_name))
+
+		qth.makeAction(self, 'Restore Defaults',
+	               lambda x: self.emit_signal('restoreGridDefaults', clicked_column_name))
 
 		self.addSeparator()
 

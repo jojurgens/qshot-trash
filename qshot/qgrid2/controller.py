@@ -822,6 +822,40 @@ class Controller(QtCore.QObject):
 		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
 		self.gridView.setColumnWidths()
 
+	def restoreDefaults(self):
+		#self.savedSettings.setDefaults()
+		self._RESTORE_DEFAULTS = True
+		self.savedSettings.setDefaults(preserve=['currentView',
+		                                         'autoCollapseGroups','selected'])
+		#self._initColumns(self.COLUMNS._initialColumnConfig)
+		self.updateView(self.DATA.sourceData)
+		self.applyPreferences()
+
+		def doIt():
+			columnOrder = self.COLUMNS.getColName
+
+			header = self.gridView.header()
+			for col in self.COLUMNS:
+				header.resizeSection(col.num, col.width)
+
+			for col in self.COLUMNS._initialColumnConfig:
+				if col.get('hidden'):
+					self.VIEW.hideColumn(col['code'])
+				else:
+					self.VIEW.showColumn(col['code'])
+
+			for i, col in enumerate(self.COLUMNS._initialColumnConfig):
+				logicalIndex = header.logicalIndex(i)
+				header.moveSection(logicalIndex,i)
+
+		# This is buggy, but running it several times seems to help. Deal with later
+		from qshot.qt import BlockAppSignals
+		with BlockAppSignals():
+			for i in range(10):
+				doIt()
+
+		if self.gridConfig['defaultGrouping']:
+			self.setGroupingNEW(self.gridConfig['defaultGrouping'], 'restorePreferences')
 
 	def __misc_qgrid(): pass
 

@@ -1257,6 +1257,7 @@ class _ViewBase(_DragDropMixin):
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
 		menu.sig_showHideMultipleColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
+		menu.sig_restoreGridDefaults.connect(self.CONTROLLER.restoreDefaults)
 
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 

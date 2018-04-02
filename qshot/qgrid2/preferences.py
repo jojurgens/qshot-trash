@@ -24,7 +24,9 @@ class GridPreferences(object):
 		self.__dict__.update(settings)
 
 
-	def setDefaults(self):
+	def setDefaults(self, preserve=None):
+		if preserve:
+			preservedValues = dict((k, getattr(self, k)) for k in preserve)
 		self.columnOrder        = None
 		self.columnsHidden      = None
 		self.columnsHidden      = None
@@ -123,18 +125,6 @@ class GridPreferences(object):
 		self.app18.preferences2018._fix_string_bools(settings)
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
-
-	def restore(self):
-		#  Deprecate? Some guis may need it?
-		# Triggered by _qgrid_menus.MenuView.restoreDefaults'''
-		self.DADDY.qsettings().clear()
-		self.DADDY.parent._RESTORED_DEFAULTS = True
-
-		QtGui.QMessageBox.information(self.DADDY.DADDY.views.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart Qshot to see changes',
-		                              QtGui.QMessageBox.Ok)
-
 
 	def grouping(self):
 		return self.get('grouping2017', [])
