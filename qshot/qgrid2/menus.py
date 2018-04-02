@@ -48,7 +48,7 @@ class ViewMenu(_BaseMenu):
 
 	By default, shows up when right clicking the view header.
 	'''
-	sig_setGlobalGridOption      = QtCore.Signal(dict)
+	sig_setGlobalGridOption = QtCore.Signal(dict)
 	sig_setViewLayout_grid = QtCore.pyqtSignal()
 	sig_setViewLayout_box = QtCore.pyqtSignal()
 	sig_setViewLayout_card = QtCore.pyqtSignal()
@@ -58,6 +58,7 @@ class ViewMenu(_BaseMenu):
 	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
 
 	sig_setGrouping = QtCore.pyqtSignal(str)
+	sig_showAdvancedGrouping = QtCore.Signal()
 	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
@@ -184,6 +185,11 @@ class ViewMenu(_BaseMenu):
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
 				lambda n: self.emit_signal('setGrouping', n))
+
+			qth.makeAction(self, 'Advanced Grouping...',
+		                   lambda: self.sig_showAdvancedGrouping.emit(),
+		                   icon=ima.icon2('fa.wrench'))
+			self.addSeparator()
 
 			if clicked_column_name:
 				if columnConfig.get('datatype') == 'task':
@@ -458,6 +464,7 @@ class ColumnsMenu(_BaseMenu):
 
 
 class GroupingMenu(_BaseMenu):
+	sig_showAdvancedGrouping = QtCore.Signal()
 	sig_setGrouping     = QtCore.pyqtSignal(str)
 	sig_setGrouping_emitColumn     = QtCore.pyqtSignal(object)
 	sig_setGroupingOff  = QtCore.pyqtSignal()

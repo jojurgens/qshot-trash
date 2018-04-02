@@ -1262,6 +1262,7 @@ class _ViewBase(_DragDropMixin):
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
 		if CONTEXT_SIGNALS and hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
+			menu.sig_showAdvancedGrouping.connect(self.sig_showAdvancedGrouping)
 			menu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
 			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit('turnOffMotherFucker'))
 			menu.sig_setTaskGrouping.connect(lambda *x:self.sig_setTaskGrouping.emit(*x))
@@ -1349,6 +1350,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
+	sig_showAdvancedGrouping = QtCore.pyqtSignal()
 	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 
 	showingContextMenu = QtCore.pyqtSignal(object)

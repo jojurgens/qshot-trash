@@ -89,8 +89,9 @@ class Controller(QtCore.QObject):
 	signal_modelDataEdited = QtCore.Signal(dict)
 ##	signal_modelSorted = QtCore.Signal(int, int, str)
 
-	signal_injectedColumn = QtCore.Signal(str, dict)
-	signal_delayedLoad    = QtCore.Signal(str, dict)
+	signal_injectedColumn  = QtCore.Signal(str, dict)
+	signal_delayedLoad     = QtCore.Signal(str, dict)
+	signal_groupingChanged = QtCore.Signal(list)
 
 	def __init__(self,
 		         parent = None,
@@ -423,6 +424,8 @@ class Controller(QtCore.QObject):
 		vm.gridView.signal_setGrouping.connect(
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
+		vm.gridView.sig_showAdvancedGrouping.connect(
+		    self.grouping2018.showAdvancedGroupingDialog)
 
 		for view in (vm.gridView, vm.boxView):
 			signal = view.doubleClicked

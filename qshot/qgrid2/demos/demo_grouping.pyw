@@ -3,7 +3,7 @@ import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 from qshot.qgrid2.controller import Controller
-from qshot.qgrid2.grouping import GroupingControl
+from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
 
 
 DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': '3 Final'},
@@ -82,7 +82,7 @@ if __name__=='__main__':
 	lay = QtGui.QHBoxLayout(dialog)
 	dialog.setLayout(lay)
 
-	groupingControl =  GroupingControl(dialog, app, grid)
+	groupingControl =  GroupingControl(dialog, app, grid,showDebugButtons=True)
 	lay.addWidget(grid.gridView)
 	lay.addWidget(groupingControl)
 
