@@ -751,24 +751,57 @@ class Controller(QtCore.QObject):
 	def setTaskGrouping(self, step, what):
 		self.setGroupingNEW('task:%s/%s'%(step, what), caller='setTaskGrouping')
 
-	def _setMultiGrouping(self, level, thing):
-		currentGrouping = self.grouping() or []
-		if len(currentGrouping)==level+1:
-			if thing==currentGrouping[-1]['column']:
+			currentThingIndex = currentGrouping.index(thing)
+			if currentThingIndex == level:
 				return
+			if level+1 > len(currentGrouping):
+				currentGrouping.append(thing)
+				level = len(currentGrouping)-1
 			else:
-				currentGrouping = []
-##		if not currentGrouping:
-##			self._grouping = []
-##		if level==0:
-##			currentGrouping = [None]
-##		elif level==1 and len(currentGrouping)==1:
-##			currentGrouping.append(None)
-##		elif level==2 and len(currentGrouping)==2:
-##			currentGrouping.append(None)
+				currentGrouping[level] = thing
 
-		currentGrouping.append({'column': thing})
-		self.setGroupingNEW(currentGrouping)
+			for i, entry in enumerate(currentGrouping):
+				if i==level:
+					newGroupConfig.append(entry)
+				elif entry != thing:
+					newGroupConfig.append(entry)
+			self.setGroupingNEW(newGroupConfig)
+
+##				newGrouping = []
+##				#for i, entry
+##				#elif currentThingIndex > level:
+##				#	currentGrouping.pop(currentThingIndex)
+##				#	currentGrouping[level] = thing
+##				#	#level -= 1
+##				#elif currentThingIndex < level:
+##				#	currentGrouping[level] = thing
+##				#	#if level+1 <= len(currentGrouping):
+##				#	#currentGrouping.pop(level)
+##				#	currentGrouping.pop(currentThingIndex)
+##					#level -= 1
+
+##		else:
+##			currentGrouping.append(thing)
+##			self.setGroupingNEW(currentGrouping)
+
+####		if len(currentGrouping)==level+1:
+####			if thing==currentGrouping[-1]['column']:
+####				return
+####			else:
+####				currentGrouping = []
+####		if not currentGrouping:
+####			self._grouping = []
+####		if level==0:
+####			currentGrouping = [None]
+####		elif level==1 and len(currentGrouping)==1:
+####			currentGrouping.append(None)
+####		elif level==2 and len(currentGrouping)==2:
+####			currentGrouping.append(None)
+##
+##		#currentGrouping.insert(level, thing)
+##		for grp in currentGrouping:
+##			print '\t',grp
+##		self.setGroupingNEW(currentGrouping)
 
 	def setGroupingNEW(self, grouping2018, caller=''):# grouping 2017
 		if _qsconfig.GROUP_REFACTOR_2018:
