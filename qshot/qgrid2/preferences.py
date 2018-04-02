@@ -19,6 +19,12 @@ class GridPreferences(object):
 		self.objectName = parent.objectName()+'/GridPreferences'
 		self.app18 = qshot.connect_app2018(self, parent.appGrid)
 
+		self.setDefaults()
+		settings = self.savedSettings()
+		self.__dict__.update(settings)
+
+
+	def setDefaults(self):
 		self.columnOrder        = None
 		self.columnsHidden      = None
 		self.columnsHidden      = None
@@ -60,6 +66,11 @@ class GridPreferences(object):
 				raise KeyError(key)
 		return self.__dict__[key]
 
+	def getAll(self):
+		data = dict((k,v) for k, v in self.__dict__.items()
+		            if not k.startswith('_') and k not in ('objectName','app18','DADDY'))
+		return data
+
 	def qsettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.beginGroup('views:'+self._grid.objectName2018)
@@ -69,42 +80,47 @@ class GridPreferences(object):
 		tm = time.time()
 		if not self.app18:
 			return {}
+		if not self.app18.preferences2018:
+			return {}
+		settings = self.app18.preferences2018.get(self._grid.objectName(), {})
+##		qsettings = qsettings or self.qsettings()
+##
+##		# grouping2017 - get rid of old settings
+##		settings = dict((k, qsettings.value(k))
+##	                    for k in qsettings.allKeys()
+##	                    if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
 
-		qsettings = qsettings or self.qsettings()
-
-		# grouping2017 - get rid of old settings
-		settings = dict((k, qsettings.value(k))
-	                    for k in qsettings.allKeys()
-	                    if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
-
+		# Do some cleanup of saved column values
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
 
-		settings.setdefault('columnsWidth', {})# grouping2017
-		settings.setdefault('grouping2017', {})# grouping2017
-		settings.setdefault('autoCollapseGroups', False)# grouping2017
+##		settings.setdefault('columnsWidth', {})# grouping2017
+##		settings.setdefault('grouping2018', {})# grouping2017
+##		settings.setdefault('autoCollapseGroups', False)# grouping2017
 
-		if not settings.get('task_status_changed_columns'):
-			if 'task' in self.DADDY.objectName2018.lower():
-				for k in ('status_changed','status_changed_by'):
-					for settingkey in ('columnOrder','columnsHidden'):
-						if settingkey in settings:
-							if settings[settingkey] and k in settings[settingkey]:
-								settings[settingkey].pop(settings[settingkey].index(k))
-			settings['columnsVisible'].extend(['status_changed','status_changed_by'])
+		# Don't remember what this is:
+		##if not settings.get('task_status_changed_columns'):
+		##	if 'task' in self._grid.objectName2018.lower():
+		##		for k in ('status_changed','status_changed_by'):
+		##			for settingkey in ('columnOrder','columnsHidden'):
+		##				if settingkey in settings:
+		##					if settings[settingkey] and k in settings[settingkey]:
+		##						settings[settingkey].pop(settings[settingkey].index(k))
+		##	settings['columnsVisible'].extend(['status_changed','status_changed_by'])
 
-		if not settings.get('grouping2017') \
-		   and self.DADDY.gridConfig['defaultGrouping']\
+		# Apply default grouping - this is only done first time gui is shown
+		if not settings.get('grouping2018') \
+		   and self._grid.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):
-			settings['grouping2017'] = self.DADDY.gridConfig['defaultGrouping']
-		settings['appliedDefaultGrouping'] = 1
+			settings['grouping2018'] = self._grid.gridConfig['defaultGrouping']
+		settings['appliedDefaultGrouping'] = True
 
-		if settings['grouping2017'] \
-		   and isinstance(settings['grouping2017'], basestring):
-			settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
-		# /end grouping
+		#if settings['grouping2017'] \
+		#   and isinstance(settings['grouping2017'], basestring):
+		#	settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
+		## /end grouping
 
-		sdiksjdiwjisjdo9wjd._fix_string_bools(settings)
+		self.app18.preferences2018._fix_string_bools(settings)
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
@@ -188,54 +204,60 @@ class GridPreferences(object):
 		qsettings = self.qsettings()
 
 		columnsWidth_current = self.DADDY.gridView.getColumnWidths().items()
+	def update(self):
+		"""Update ``self`` to match current gui state"""
+		grid = self._grid
+		columnsWidth_current = grid.gridView.getColumnWidths().items()
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 		columnsWidth_saved = self.columnsWidth
 		columnsWidth_saved.update(columnsWidth_current)
 
-		for col in self.DADDY.COLUMNS:
+		for col in grid.COLUMNS:
 			if col.saveWidthMinimum \
-		       and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
+		       and columnsWidth_saved.get(col.code, 9999) < col.saveWidthMinimum:
 				columnsWidth_saved[col.code] = col.saveWidthMinimum
 			if not col.saveWidth:
 				columnsWidth_saved.pop(col.code,None)
 
-		saveSettings = {
-		    'currentView':    self.DADDY.viewManager.currentViewType,
+		currentState = {
+		    'currentView':    grid.viewManager.currentViewType,
 			'columnsWidth':   columnsWidth_saved,
-			'columnsHidden':  [c['name'] for c in self.DADDY.COLUMNS.getHidden()],
-			'columnsVisible': [c['name'] for c in self.DADDY.COLUMNS.getVisible()],
-			'columnOrder':    [c['name'] for c in self.DADDY.gridView.getColumnOrder()],
-			'sort2016':       self.DADDY.MODEL.modelSortConfig,
+			'columnsHidden':  [c['name'] for c in grid.COLUMNS.getHidden()],
+			'columnsVisible': [c['name'] for c in grid.COLUMNS.getVisible()],
+			'columnOrder':    [c['name'] for c in grid.gridView.getColumnOrder()],
+			'sort2016':       grid.MODEL.modelSortConfig,
 			'grouping2017':  self.get('grouping2017', []),
-			'appliedDefaultGrouping': 1,
+			'appliedDefaultGrouping': True,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
 
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
 			slected = map(int, [x.sourcedata['id'] \
-			                    for x in self.DADDY.VIEW.getSelected()])
+			                    for x in grid.VIEW.getSelected()])
 		except ValueError, TypeError:
 			# fails on Task statusbox; id = 'ip', 'rej', etc
-			slected = [x.sourcedata['id'] for x in self.DADDY.VIEW.getSelected()]
+			slected = [x.sourcedata['id'] for x in grid.VIEW.getSelected()]
 
-		saveSettings['selected'] = slected
+		currentState['selected'] = slected
+		self.__dict__.update(currentState)
+		return currentState
 
-		for k, v in self.__dict__.items():
-			if k in ('appx','DADDY','defaultSorting','defaultGrouping'):
-				continue
-			if k not in saveSettings:
-				print 'qgrid.settings.GridPreferences: Not saving %s' % k
-			else:
-				qsettings.setValue(k, v)
-
-		settings1 = dict((k, qsettings.value(k))
-			                for k in qsettings.allKeys()
-			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
-		qsettings.endGroup()
-		settings2 = dict((k, qsettings.value(k))
-			                for k in qsettings.allKeys()
-			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
+##		for k, v in self.__dict__.items():
+##			if k in ('appx','DADDY','defaultSorting','defaultGrouping'):
+##				continue
+##			if k not in currentState:
+##				print 'qgrid.settings.GridPreferences: Not saving %s' % k
+##			else:
+##				qsettings.setValue(k, v)
+##
+##		settings1 = dict((k, qsettings.value(k))
+##			                for k in qsettings.allKeys()
+##			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
+##		qsettings.endGroup()
+##		settings2 = dict((k, qsettings.value(k))
+##			                for k in qsettings.allKeys()
+##			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
 
 
 

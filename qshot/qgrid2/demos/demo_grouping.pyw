@@ -1,6 +1,7 @@
 import _bootstrap
-from qshot.qt import QtGui, Qt, QtCore
 import qshot.core
+from qshot.qt import QtGui, Qt, QtCore
+import qshot.icons2 as qicons
 from qshot.qgrid2.controller import Controller
 from qshot.qgrid2.grouping import GroupingControl
 
@@ -65,6 +66,9 @@ if __name__=='__main__':
 		              objectName2018 = 'QGridDemo-Grouping',
 	                  clearSettings = True,
 	                  sort2016 = 'c',
+	                  defaultGrouping = [{'column': u'project'},
+	                                     {'column': u'type'},
+	                                     {'column': u'status'}],
 		              columnConfig = [{'code': 'id',     'nicename':'id'},
 	                                  {'code': 'project','nicename':'Project'},
 	                                  {'code': 'type',   'nicename':'Type'},
@@ -73,6 +77,7 @@ if __name__=='__main__':
 	                                  {'code': 'created_at', 'hidden':True, 'private': True}])
 
 	dialog = QtGui.QDialog()
+	dialog.setWindowIcon(qicons.view.grouping.QIcon)
 	lay = QtGui.QHBoxLayout(dialog)
 	dialog.setLayout(lay)
 
@@ -91,10 +96,13 @@ if __name__=='__main__':
 	dialog.show()
 
 	grid.load(DATA)
-	grid.setGroupingNEW('turnOffMotherFucker')
+	#grid.setGroupingNEW('turnOffMotherFucker')
 ##	grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}])
-	grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}, {'column': u'status'}])
+	#grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}, {'column': u'status'}])
 
 
 	grid.VIEW.closeEvent = lambda x: grid.savedSettings.saveGridSettings()
-	qapp.exec_()
+
+	import sys
+	sys.exit(qapp.exec_())
+

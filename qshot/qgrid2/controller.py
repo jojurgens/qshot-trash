@@ -289,7 +289,7 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		self.settingsApply()
+		self.applyPreferences()
 		self.__debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
 
@@ -400,7 +400,7 @@ class Controller(QtCore.QObject):
 			controller = self,
 			model = self.MODEL,
 			sortBy = self.getSort(),
-			groupBy = self.savedSettings.grouping(),
+			groupBy = self.savedSettings.grouping2018,
 			gridConfig = self.gridConfig, # merge
 		    parentName2018 = self.objectName2018,
 		    ##APPX = self.appGrid
@@ -799,15 +799,14 @@ class Controller(QtCore.QObject):
 
 
 
+	def getPreferences(self):
+		if getattr(self, '_RESTORE_DEFAULTS', False):
+			return qshot.C.restore_defaults
 
-	def settingsApply(self, *x): # not sure if and when this is used
-		"""
-		2.6.5 merge
-		if not settings.get('version')=='2.6.6'\
-		   and 'sm_notes' in settings['columnsHidden']:
-			settings['columnsVisible'].append('sm_notes')
-			settings['columnsHidden'].pop(settings['columnsVisible'].index('sm_notes'))
-		"""
+		self.savedSettings.update()
+		return self.savedSettings.getAll()
+
+	def applyPreferences(self, *x):
 		# From 2.7:
 		#for i, c in enumerate(self.savedSettings['columnsHidden']):
 		#	c = self.COLUMNS.get(c)
