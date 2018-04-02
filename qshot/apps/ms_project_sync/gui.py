@@ -502,7 +502,7 @@ class Grid(Controller):
 		self._log.debug(('Filtered out %i of %i rows - %i remaining'
 		                 % (len(data)-len(filtered), len(data), len(filtered))))
 		self._displayData = self.displayData(filtered)
-		self.updateView(self._displayData)
+		self.load(self._displayData)
 
 	def displayData(self, data):
 		"""Copy the relevant data into list of new dicts that will be used for display in the grid"""
@@ -533,10 +533,9 @@ class Grid(Controller):
 			displayData.append(entry)
 		return displayData
 
-	def updateView(self, data=None, **kwargs):
+	def load(self, data=None, **kwargs):
 		self._log.debug('Update view with %i rows' % len(data))
-		Controller.updateView(self, data, **kwargs) # super
-
+		Controller.load(self, data, **kwargs) # super
 
 _greenButton = """
     QPushButton {

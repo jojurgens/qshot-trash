@@ -79,7 +79,7 @@ class MovieDrop(QtCore.QObject):
 				dadata.append(d.__dict__)
 			else:
 				dadata.append(d)
-		self.gui.CONTROLLER.updateView(dadata)
+		self.gui.CONTROLLER.load(dadata)
 		QtGui.QApplication.processEvents()
 
 	def clear(self):

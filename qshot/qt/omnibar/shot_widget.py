@@ -118,7 +118,7 @@ class ShotGroupDialogController(object):
 			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
 			shots = [s.extract() for s in coll.shots]
 			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
-			self.widget.grid.updateView(shots)
+			self.widget.grid.load(shots)
 
 		self.widget.spinBox.setValue(self.currentGroup['id'])
 

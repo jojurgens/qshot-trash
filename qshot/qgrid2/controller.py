@@ -607,7 +607,6 @@ class Controller(QtCore.QObject):
 ##		if inject:
 ##			self._afterInsertRows(data)
 
-	updateView = load
 
 	def _afterInsertRows(self, rowdata):
 		self.__debug('call highlightRows')

@@ -719,14 +719,14 @@ class GridLoader(object):
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self._loadlog('PageGrid.fillGrid > call grid.updateView')
+		self._loadlog('PageGrid.fillGrid > call grid.load')
 
 		h = grid.VIEW.header()
 		h.setStyleSheet('')
 		grid.load(entitylist,
 		          emit_layout_changed = True,
 		          inject = inject)
-		self._loadlog('PageGrid.fillGrid > grid.updateView DONE')
+		self._loadlog('PageGrid.fillGrid > grid.load DONE')
 
 		if self.entityList is not grid.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)

@@ -524,7 +524,7 @@ class Details(QtGui.QWidget):
 		self.gui.webView.setHtml('')
 
 		sourcedata = self.mainPageGrid.sourceData()
-		#self.formGrid.updateView(sourcedata)
+		#self.formGrid.load(sourcedata)
 		self.formGrid.LOADER.fillGrid(sourcedata)
 		self.formGrid.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()

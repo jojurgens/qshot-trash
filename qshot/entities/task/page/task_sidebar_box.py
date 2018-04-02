@@ -218,7 +218,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.grid.vm.blockSignals(True)
 		self.grid.VIEW.setDisabled(False)
 
-		self.grid.updateView(self.records)
+		self.grid.load(self.records)
 		if self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
 			self.boxGridController.viewManager.selectRowsByKey('id', ids)
