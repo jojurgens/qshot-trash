@@ -97,10 +97,13 @@ class Grouping2018(object):
 			confClean = []
 			for c in groupConf18:
 				if isinstance(c, basestring):
-					confClean.append([{'column': c, 'groupSort': [],
-				                       'rowSort': [], 'collapse': False}])
+					confClean.append({'column': c, 'groupSort': [],
+				                       'rowSort': [], 'collapse': False})
 				elif isinstance(c, dict):
 					assert 'column' in c, KeyError(c)
+					# temp bug fix 2018-04-02
+					if isinstance(c['column'], dict):
+						c['column'] = c['column']['column']
 					c.setdefault('groupSort', [])
 					c.setdefault('rowSort', [])
 					c.setdefault('collapse', False)
@@ -108,9 +111,11 @@ class Grouping2018(object):
 					confClean.append(c)
 				else:
 					raise TypeError('groupConf18 must be list of dicts')
-				groupConf18 = confClean
+			groupConf18 = confClean
 		else:
 			raise TypeError('groupConf18 must be list of dicts')
+		if len(groupConf18)>3:
+			groupConf18 = groupConf18[:2]
 		return groupConf18
 
 	def _doSetGrouping(self, groupConf18):

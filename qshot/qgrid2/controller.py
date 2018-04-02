@@ -721,6 +721,23 @@ class Controller(QtCore.QObject):
 			return [{'column': colname, 'sort': 'asc'}]
 		else:
 			return colname
+	def _setMultiGrouping(self, level, thing):
+		print '_setMultiGrouping', level, thing
+		currentGrouping = self.gridGrouping() or []
+		if isinstance(thing, basestring):
+			thing = {'column': thing, 'groupSort': [],
+			         'rowSort': [], 'collapse': False}
+
+		if not currentGrouping:
+			currentGrouping.append(thing)
+			self.setGroupingNEW(currentGrouping)
+
+		elif thing not in currentGrouping:
+			if level+1 > len(currentGrouping):
+				currentGrouping.append(thing)
+			else:
+				currentGrouping[level] = thing
+			self.setGroupingNEW(currentGrouping)
 
 	def __groupColumns(self):
 		if self.grouping():
@@ -750,6 +767,7 @@ class Controller(QtCore.QObject):
 
 	def setTaskGrouping(self, step, what):
 		self.setGroupingNEW('task:%s/%s'%(step, what), caller='setTaskGrouping')
+			newGroupConfig = []
 
 			currentThingIndex = currentGrouping.index(thing)
 			if currentThingIndex == level:
@@ -803,34 +821,37 @@ class Controller(QtCore.QObject):
 ##			print '\t',grp
 ##		self.setGroupingNEW(currentGrouping)
 
-	def setGroupingNEW(self, grouping2018, caller=''):# grouping 2017
-		if _qsconfig.GROUP_REFACTOR_2018:
-			if hasattr(self.MODEL, 'GROUPING_2015'):
-				qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
+	def setGroupingNEW(self, grouping2018, caller=''):
+		# FixMe: Various bugs when saved column does not exist (eg Task.link)
+		if hasattr(self.MODEL, 'GROUPING_2015'):
+			qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
 
-			if not self.gridView:
-				# This may be called by viewManager while gui is being built, at which point
-				# view doesnt exist yet
-				return
+		if not self.gridView:
+			# This may be called by viewManager while gui is being built, at which point
+			# view doesnt exist yet
+			return
 
-			if self.viewManager.currentViewType in ('cardView', 'boxView'):
-				return
-			if grouping2018 in (None, False, 'turnOffMotherFucker'):
-				self.grouping2018.clearGrouping()
-			else:
-				return self.grouping2018.setGrouping2018(grouping2018, caller)
-##			savedGrouping = self.grouping()
-##			if savedGrouping == grouping2017:
-##				return
-##			if not grouping2017:
-##				# Get saved grouping or whatever. Bit of a mess, but leave it as is for now
-##				grouping2017 = savedGrouping
+		if self.viewManager.currentViewType in ('cardView', 'boxView'):
+			return
+		if grouping2018 in (None, False, 'turnOffMotherFucker'):
+			self.grouping2018.clearGrouping()
+			self.signal_groupingChanged.emit([])
 		else:
-			if not grouping2018:
-				grouping2018 = self.grouping()
-			return compat.setGroupingNEW(self, grouping2017, caller)
+			if isinstance(grouping2018, basestring):
+				grouping2018 = [grouping2018]
 
+			cleaned = []
+			for entry in grouping2018:
+				if isinstance(entry, basestring) and entry in self.COLUMNS:
+					cleaned.append(entry)
+				elif isinstance(entry, dict) and entry['column'] in self.COLUMNS:
+					cleaned.append(entry)
 
+			if cleaned:
+				self.grouping2018.setGrouping2018(cleaned, caller)
+				self.signal_groupingChanged.emit(self.grouping2018.groupConf18)
+			else:
+				self.grouping2018.clearGrouping()
 
 	def getPreferences(self):
 		if getattr(self, '_RESTORE_DEFAULTS', False):
