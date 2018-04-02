@@ -34,12 +34,10 @@ _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(qshot.core.application.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32x'
-	_app_id_2018 = ['QLoad', qshot.__id2__]
-	__version__ = __version__
+	id_2018 = ['QLoad', __version__]
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 	__restarts__= 0
-	__name__ = 'qload'
+	__name__ = 'QLoad'
 
 	_preference_defaults = None
 	_gui_settings = {

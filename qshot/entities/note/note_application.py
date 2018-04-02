@@ -160,10 +160,11 @@ class NoteContext(qshot.context.Context):
 class NoteApplication(qshot.core.Application):
 	_log = register_logger(_LOGNAME+'.NoteApplication')
 
-	def __init__(self, parent_app, parent_widget, projectname):
+	def __init__(self, parent_app, parent_widget, projectname, id_2018=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
 		assert projectname not in (None,'')
-		id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
+		if not id_2018:
+			id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
 		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018)
 
 		if parent_widget:
@@ -431,8 +432,8 @@ class NoteGuiApp(NoteApplication):
 	_log = register_logger(_LOGNAME+'NoteGuiApp')
 
 	def __init__(self, config_page=None, parent_app=None,
-	             parent_widget=None, projectname=''):
-		super(NoteGuiApp, self).__init__(parent_app, parent_widget, projectname)
+	             parent_widget=None, projectname='', id_2018=None):
+		super(NoteGuiApp, self).__init__(parent_app, parent_widget, projectname, id_2018)
 		#self.registry_preserve_attrs.extend(['form','config_page'])
 		self._threads = []
 		self.config_page = config_page
@@ -872,7 +873,9 @@ class _NoteDemoWindow(QtGui.QWidget):
 	_showDebugWidget = False
 	def __init__(self, parent=None, app=None, config_page=None, showToc=True):
 		super(_NoteDemoWindow, self).__init__(parent)
-		self.appOld = NoteGuiApp(parent_widget=self, config_page=config_page)
+		self.appOld = NoteGuiApp(parent_widget=self, config_page=config_page,
+		                         projectname='kutoppen',
+		                         id_2018=[qshot.__id2__, 'NoteDemo'])
 		self.config_page = config_page
 
 		self.noteWidget = self.appOld.build(self)

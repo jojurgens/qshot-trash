@@ -130,19 +130,11 @@ class Window(QtGui.QMainWindow):
 			self.restoreGeometry(qsettings.value('Window_geo'))
 			self.restoreState(qsettings.value('Window_state'), 1)
 
-
-class QMachinesApp(qshot.core.Application):
-	__id__ = ('qScripts','QMachines')
-	__name__ = 'QMachinesApp'
-
-	name = 'QMachines'
-	PAGES_COMPLETE = {}
-
-
 def launch():
-	appx = QMachinesApp()
+	appx = qshot.core.Application(id_2018=[qshot.__id2__,'QPuters'])
 	gui = Window()
 	gui.bootstrap(appx)
+	appx.gui.apply_dark_scheme()
 	gui._build()
 	gui.show()
 	qapp = appx.gui.qapplication()

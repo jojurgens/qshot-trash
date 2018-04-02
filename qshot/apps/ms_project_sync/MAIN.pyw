@@ -42,8 +42,8 @@ timing['tm'] = time.time()
 
 class MsGuiApp(qshot.core.Application):
 	"""Experiment with NOT having the whole App shebang on the main MsSync class"""
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
-	__name__ = 'MsSyncApp'
+	id_2018 = ['MsSync', __version__]
+
 	__version__ = qshot.__id__
 	_log = _loggers.register_logger(_loggers.get_logname(__file__)+'.MsGuiApp')
 
@@ -98,9 +98,7 @@ def launch(parent=None, splashscreen=None):
 	# First initialize the application
 	errorlogger = None if qshot.DEV else 'rollbar'
 	if appconfig.SEPARATE_APP:
-		APPX = MsGuiApp(parent,
-		                app_id_2018=['MsSync', qshot.__id2__],
-		                errorlogger=errorlogger)
+		APPX = MsGuiApp(parent, errorlogger=errorlogger)
 	else:
 		APPX = app.MsSyncApp(parent, errorlogger=errorlogger)
 
