@@ -57,8 +57,8 @@ class Preferences(object):
 	def get(self, key, default=_marker):
 		if key in self.__dict__:
 			return self.__dict__[key]
-		elif key in self._children.keys():
-			return self._children[key]
+		elif key in self.children.keys():
+			return self.children[key]
 		elif default != self._marker:
 			return default
 		raise KeyError(key)
@@ -97,10 +97,14 @@ class Preferences(object):
 				#previous_settings = current_settings['children'][name]
 				#current_settings = item.getPreferences()
 				#previous_settings.update(current_settings)
-				children[name] = item.getPreferences()
+				prefs = item.getPreferences()
+				if prefs==qshot.C.restore_defaults:
+					children.pop(name, None)
+				elif prefs:
+					children[name] = prefs
 
 			data['children'] = children
-			self._children.update(children)
+			self.children.update(children)
 		self._settings.save(data)
 
 ##		widget_values = {}
