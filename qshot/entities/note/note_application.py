@@ -163,8 +163,8 @@ class NoteApplication(qshot.core.Application):
 	def __init__(self, parent_app, parent_widget, projectname):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
 		assert projectname not in (None,'')
-		qshot.core.Application.__init__(self, parent_app, parent_widget,
-		                                 app_id_2018='NoteApp-%s' % projectname)
+		id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
+		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018)
 
 		if parent_widget:
 			self.signals = NoteApplicationSignals(parent_widget)

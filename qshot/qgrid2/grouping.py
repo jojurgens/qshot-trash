@@ -11,10 +11,11 @@ import menus as qgrid_menus
 class Grouping2018(object):
 	#sig_changeGrouping = QtCore.Signal(object)
 	def __init__(self, grid):
-		self.grid = grid
-		self.savedSettings = grid.savedSettings
+		self._grid = grid
+		self._savedSettings = grid.savedSettings
+		self.groupConf18 = self._savedSettings.grouping2018
 
-# trash from SavedSettings
+# trash from GridPreferences
 ##		self.appliedDefaultGrouping = 0
 ##		self.sort2016 = sort2016
 ##		self.grouping2016 = grouping2016
@@ -65,9 +66,9 @@ class Grouping2018(object):
 		groupConf18 = self._validateAndClean(groupConf18)
 
 		# Check that column exists and deal with task columns and so on
-		##if colName not in self.grid.COLUMNS:
+		##if colName not in self._grid.COLUMNS:
 		##	if colName.startswith('task:') and '/' in colName:
-		##		if colName.split('/')[0] not in self.grid.COLUMNS:
+		##		if colName.split('/')[0] not in self._grid.COLUMNS:
 		##			warn("Trying to group by none existing key: '%s'" % groupConf18[0]['column'])
 		##			groupConf18 = None
 		##			self.groupConf18 = groupConf18
@@ -114,16 +115,13 @@ class Grouping2018(object):
 
 	def _doSetGrouping(self, groupConf18):
 		# This belongs on Controller, but keeping it here for a while
-		self.savedSettings.grouping2017 = groupConf18
+		if self._savedSettings.grouping2018 != groupConf18:
+			self._savedSettings.grouping2018 = groupConf18
 		if groupConf18 is None:
-			self.grid.MODEL.setGrouping(None)
-			self.grid.gridView.setGroupingOff2(secretArgument=2383823)
-			self.grid.updateView(self.grid.sourceData(), emit_layout_changed=False)
+			self._grid.MODEL.setGrouping(None)
+			self._grid.gridView.setGroupingOff2(secretArgument=2383823)
+			self._grid.updateView(self._grid.sourceData(), emit_layout_changed=False)
 		else:
-			self.grid.MODEL.setGrouping(groupConf18, caller='')
-			self.grid.gridView.setGrouping(groupConf18, secretArgument=2383823)
-			if self.savedSettings.autoCollapseGroups:
-				self.grid.gridView.collapseAll()
 
 	def clearGrouping(self):
 		self.groupConf18 = None
@@ -136,7 +134,7 @@ class Grouping2018(object):
 			state = not self.autoCollapseGroups
 		self.autoCollapseGroups = state
 		if self.autoCollapseGroups:
-			self.grid.VIEW.collapseAll()
+			self._grid.VIEW.collapseAll()
 
 _SAVE = False
 
@@ -157,7 +155,7 @@ def CONTROLLER_setGrouping2018(self, grouping2017, caller):
 		if grouping2017:
 			self.MODEL.setGrouping(grouping2017, caller='')
 			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
-			if _SAVE and self.savedSettings.autoCollapseGroups:
+			if _SAVE and self._savedSettings.autoCollapseGroups:
 				self.gridView.collapseAll()
 
 
@@ -178,7 +176,7 @@ class __CONTROLLER_deprecated:
 
 		if grouping == 'turnOffMotherFucker':
 			self.gridConfig['grouping2'] = None
-			self.savedSettings['grouping2'] = None
+			self._savedSettings['grouping2'] = None
 			self._grouping = None
 			self.model().setGrouping(None)
 			self.gridView.setGroupingOff2(secretArgument=2383823)
@@ -236,14 +234,14 @@ class GroupingRow(QtGui.QWidget):
 	def __init__(self, parent, app, grid):
 		super(GroupingRow, self).__init__(parent)
 		self.app18 = qshot.connect_app2018(self, app)
-		self.grid = grid
+		self._grid = grid
 		self.build()
 
 	def build(self):
 		with qtw2.HBoxLayout(self, spacing=1, contentsMargins=(0,0,0,0)) as self.mainLayout:
 			self.setLayout(self.mainLayout)
-			self.menu = qgrid_menus.GroupingMenu(self, self.app18, self.grid.COLUMNS,
-				                            view = self.grid.viewManager.gridView)
+			self.menu = qgrid_menus.GroupingMenu(self, self.app18, self._grid.COLUMNS,
+				                            view = self._grid.viewManager.gridView)
 			self.menuButton = qtw2.PushButton(self, fixedSize=(100,25),
 				                              menu = self.menu)
 	##		self.menuButton.setMenu(self.menu)
@@ -260,8 +258,10 @@ class GroupingRow(QtGui.QWidget):
 class GroupingControl(QtGui.QWidget):
 	def __init__(self, parent, app, grid):
 		super(GroupingControl, self).__init__(parent)
+		#tGui.setObjectName2018(objectName2018)
 		self.app18 = qshot.connect_app2018(self, app)
-		self.grid = grid
+		isinstance(self.app18, qshot.core.Application)
+		self._grid = grid
 		self.rows = []
 		self.build()
 
@@ -270,7 +270,7 @@ class GroupingControl(QtGui.QWidget):
 			self.setLayout(self.mainLayout)
 
 			for i in range(3):
-				row = GroupingRow(self, self.app18, self.grid)
+				row = GroupingRow(self, self.app18, self._grid)
 				row.setFixedHeight(30)
 				self.mainLayout.addWidget(row) #
 				self.rows.append(row)
@@ -286,10 +286,12 @@ class GroupingControl(QtGui.QWidget):
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                           QtGui.QSizePolicy.Fixed))
 				self.setMaximumWidth(190)
-				saveButt = qtw2.PushButton(self, fixedSize=(20,29),
-				                           icon = qicons.actions.save_grey,
-				                           flat = True,
-				                           clicked = self.app18.preferences2018.save)
+				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+				                icon = qicons.actions.save_grey,
+				                clicked = self.app18.preferences2018.save)
+				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+				                icon = qicons.actions.undo_grey_16,
+				                clicked = self._grid.restorePreferences)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
 
@@ -300,10 +302,10 @@ class GroupingControl(QtGui.QWidget):
 
 	def setGrouping(self, level, colname):
 		#button.setText('%s: %s' % (level+1, code))
-		self.grid._setMultiGrouping(level, colname)
+		self._grid._setMultiGrouping(level, colname)
 
 	def clearGrouping(self):
-		self.grid.setGroupingNEW('turnOffMotherFucker')
+		self._grid.setGroupingNEW('turnOffMotherFucker')
 ##		for i,w in enumerate(toolbar.groupingButtons):
 ##			w.setText('Group %i' % (i+1))
 

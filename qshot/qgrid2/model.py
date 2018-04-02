@@ -618,8 +618,8 @@ class TreeModel(_TreeModelCore):
 		self.clear(emitLayoutChanged=False)
 
 		self.modelGroupBy2 = grouping
-		if self.savedSettings.grouping() and grouping:
-			assert self.savedSettings.grouping() == grouping
+##		if self.savedSettings.grouping() and grouping:
+##			assert self.savedSettings.grouping() == grouping
 		self.setupModelData()
 # DONT SORT
 ##- 		sort = self.modelSortConfig

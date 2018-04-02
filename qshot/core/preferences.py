@@ -12,7 +12,10 @@ class Preferences(object):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
 		#self._save_prefs_to_db = save_prefs_to_db
 		self._app = app # app ok
-		self._children = {}
+
+		# The following are set when reading prefs - but we set them here to help
+		# with code completion in Wing/PyCharm
+		self.children = {}
 
 		if save_prefs_to_db:
 			self._settings = DbSetting(self._app.id_2018)

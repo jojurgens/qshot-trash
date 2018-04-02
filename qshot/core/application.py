@@ -91,6 +91,8 @@ class Application(object):
 		super(Application, self).__init__()
 		if id_2018:
 			self.id_2018 = id_2018
+			self.app_id = id_2018
+			self.__id__ = id_2018
 		elif not hasattr(self.__class__, 'id_2018'):
 			raise qshot.ArgumentError('id_2018')
 		assert isinstance(self.id_2018, (list, tuple)) and len(self.id_2018)==2
@@ -462,8 +464,7 @@ class Application(object):
 	def __settings(): pass
 
 	def save_preferences(self):
-		import qshot._compat.app_compat as app_compat
-		app_compat.App_save_preferences(self)
+		self.preferences2018.save()
 
 	def saveSettings(self, window=False): # note branch
 		from qshot.qt import QtCore
@@ -1262,10 +1263,13 @@ def connect_app2018(thing, app=None, name='', signals=None,
 	app.register_widget(name or thing.objectName(), thing)
 
 	if signals:
-		#for name, signal in signals:
-		#	if name == 'sign2018_send_note_mail':
-		#		signal.connect(App_send_note_mail)
-		#		return
+		for name, signal in signals:
+			if name == 'sign2018_send_note_mail':
+				try:
+					signal.connect(App_send_note_mail)
+				except:
+					warnings.warn("You ain't got mail") # disappeared in a refactor
+				return
 		raise NotImplementedError('app signals')
 	return app
 

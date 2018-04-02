@@ -15,7 +15,7 @@ class GridPreferences(object):
 	#def __init__(self, parent, sort2016, grouping2016,
 	#             defaultGrouping, defaultSorting):
 	def __init__(self, parent):
-		self.DADDY = parent
+		self._grid = parent
 		self.objectName = parent.objectName()+'/GridPreferences'
 		self.app18 = qshot.connect_app2018(self, parent.appGrid)
 
@@ -62,7 +62,7 @@ class GridPreferences(object):
 
 	def qsettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.beginGroup('views:'+self.DADDY.objectName2018)
+		qsettings.beginGroup('views:'+self._grid.objectName2018)
 		return qsettings
 
 	def savedSettings(self, qsettings=None):

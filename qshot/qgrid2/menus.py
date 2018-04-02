@@ -225,7 +225,7 @@ class ViewMenu(_BaseMenu):
 
 			# fixMe: Only show if Grouping enabled on grid
 			qth.makeAction(self, 'Auto Collapse Groups',
-		                   self.CONTROLLER.savedSettings.setAutoCollapseGroups,
+		                   self.CONTROLLER.grouping2018.setAutoCollapseGroups,
 		                   checkable = True,
 		                   checked = self.CONTROLLER.savedSettings.autoCollapseGroups)
 

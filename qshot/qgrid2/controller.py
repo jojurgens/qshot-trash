@@ -289,20 +289,6 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		# BUG: data is set in different ways when doing initial construction and
-		# updating later, so silly grouping shit has to happen in two places
-
-
-
-
-
-		self.setGroupingNEW()
-
-
-
-
-		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
-		# Todo: move to Columns?
 		self.settingsApply()
 		self.__debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
@@ -447,8 +433,9 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
-		if not self.savedSettings.grouping():
-			vm.gridView.hideColumn(' ')
+		# always hide the grouphack column by default - view.SetGrouping will show it
+		##if not self.grouping2018.groupConf18:
+		vm.gridView.hideColumn(' ')
 
 ##	def somethingHappened(self, what, args):
 ##		# This is stupid. Only used by view.doubleClicked
@@ -811,7 +798,6 @@ class Controller(QtCore.QObject):
 			return compat.setGroupingNEW(self, grouping2017, caller)
 
 
-	def __settings(self):pass
 
 
 	def settingsApply(self, *x): # not sure if and when this is used
@@ -830,11 +816,11 @@ class Controller(QtCore.QObject):
 		#		self.savedSettings['columnsVisible'].append(c.code)
 		self.__debug('')
 
-		self.COLUMNS.setColumnsVisibility(self.savedSettings['columnsHidden'],
-		                                  self.savedSettings['columnsVisible'])
+		self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
+		                                  self.savedSettings.columnsVisible)
 		self.gridView._columnHideHack()
 
-		self.COLUMNS.setColumnsWidth(self.savedSettings['columnsWidth'])
+		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
 		self.gridView.setColumnWidths()
 
 

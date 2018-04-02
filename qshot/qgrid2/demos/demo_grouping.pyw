@@ -62,7 +62,7 @@ if __name__=='__main__':
 	grid = Controller(None,
 	                  APPX = app,
 		              lazy = False,
-		              objectName2018 = 'asdfasf-2.4-a',
+		              objectName2018 = 'QGridDemo-Grouping',
 	                  clearSettings = True,
 	                  sort2016 = 'c',
 		              columnConfig = [{'code': 'id',     'nicename':'id'},
@@ -86,6 +86,7 @@ if __name__=='__main__':
 	dialog.move(1000,100)
 	dialog.resize(700,900)
 	app.window = dialog
+	app.gui.save_on_close(True)
 	app.gui.apply_dark_scheme()
 	dialog.show()
 
