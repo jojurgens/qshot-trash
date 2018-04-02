@@ -114,10 +114,7 @@ class Application(object):
 ##			raise Exception('application_name')
 
 		if save_settings_on_close:
-			# notebranch
-			def widgetCloseEvent(app, event):
-				app.saveSettings(window=True)
-			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+			self.gui.save_on_close(True)
 
 		self._parent_app = parent_app
 
@@ -571,6 +568,15 @@ class Gui(object):
 	@property
 	def window(self):
 		return self.app.window
+
+	def save_on_close(self, enable):
+		# consider using QApplication.aboutToQuit
+		def widgetCloseEvent(app, event):
+			app.save_preferences()
+		if enable:
+			self.window.closeEvent = lambda ev: widgetCloseEvent(self.app, ev)
+		else:
+			self.window.closeEvent = lambda ev: ev
 
 	def _GUI_build(self, class_, parent=None, dark_scheme=True, **kwargs):
 		"""Implement in subclass"""
