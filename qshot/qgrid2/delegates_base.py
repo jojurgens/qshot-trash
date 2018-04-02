@@ -18,7 +18,6 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 
-from _import_modules import *
 import editors as qgrid_editors
 from config import DELEGATE_DRAW_GRID
 

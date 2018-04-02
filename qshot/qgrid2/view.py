@@ -10,13 +10,13 @@ import pprint
 tm = time.time()
 
 import qshot
-from qshot.qt.QtCore import *
-from qshot.qt.QtGui import *
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.QtGui import QTreeView
+#from qshot.qt.QtCore import *
+#from qshot.qt.QtGui import *
 import qshot.qt.delayedSignalProxy
 from qshot import Path
 
-from _import_modules import *
-import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
@@ -27,7 +27,7 @@ import data as qg_data
 import menus
 import delegates
 from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS,
-                    DELEGATE_DRAW_GRID)
+                    DELEGATE_DRAW_GRID, THUMBNAIL_SIZES)
 from model import TreeModel
 import columns
 import methods
@@ -750,7 +750,7 @@ class _ResizeImage_mixin(object):
 		if loggers.annoying_logging['TreeView.thumbnail_resize']:
 			self.__nag('getThumbnailSize')
 
-		sizes = CONFIG.thumbnail_sizes[:]
+		sizes = THUMBNAIL_SIZES[:]
 		sizes = column.get('thumbnail_sizes', sizes)[:]
 		sizes.reverse()
 

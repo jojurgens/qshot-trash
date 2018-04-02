@@ -3,8 +3,8 @@ __all__ = ['DisplayData', 'GroupingRow', 'getRowData2017'] # not Row
 
 import time
 import warnings
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-from _import_modules import *
 from columns import _EmptyCellValues
 
 from qshot.loggers import get_logname, register_logger

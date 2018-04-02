@@ -8,10 +8,6 @@ from qshot.lib.dicts import DictMixin, sdict
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2 # temp backw compatible hack
-
-from _import_modules import *
-import _import_modules as CONFIG
-
 import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
 import qshot._timing
@@ -264,7 +260,7 @@ class Cell(DictMixin):
 		self.highlighted = False
 
 		self.value = rowSourceData.get(key,
-		                               CONFIG.missing_celldata_placeholder)
+		                               'CONFIG.missing_celldata_placeholder')
 
 		if _TIMING:
 			tm = time.time()-tm

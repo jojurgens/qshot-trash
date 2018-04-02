@@ -8,7 +8,6 @@ import qshot.icons2 as qicons
 import qshot.loggers
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
-#from _import_modules import *
 
 _iconDir = qshot.ROOT + '/qgrid/icons/10/'
 _viewIcons = {

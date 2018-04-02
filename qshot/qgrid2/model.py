@@ -9,9 +9,8 @@ import time
 import datetime as dt
 import warnings
 
-from _import_modules import *
-import _import_modules as QGRID_CONFIG
 import qshot
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks

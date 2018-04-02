@@ -16,7 +16,6 @@ import qshot.configg.gui as guiConfig
 import qshot._shameful_hacks as shame
 import qshot.loggers
 
-from _import_modules import *
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_filmstrip import FilmStripDelegate, ImageDelegate, HtmlBoxDelegate
 

@@ -1,8 +1,8 @@
 __all__ = ['ColumnConfig', 'ColumnConfig2', '_EmptyCellValues', 'Column', 'ColumnList']
 
 import warnings
+from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
-from _import_modules import *
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 import qshot.loggers
