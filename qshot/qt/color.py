@@ -533,3 +533,25 @@ if __name__=='__main__':
 ##	applyScheme(widget)
 ##	widget.show()
 ##	app.exec_()
+
+
+##standardColors = {
+##    'black': QtCore.Qt.black,
+##    'darkBlue': QtCore.Qt.darkBlue,
+##    'darkCyan': QtCore.Qt.darkCyan,
+##    'darkGray': QtCore.Qt.darkGray,
+##    'darkGreen': QtCore.Qt.darkGreen,
+##    'darkMagenta': QtCore.Qt.darkMagenta,
+##    'darkRed': QtCore.Qt.darkRed,
+##    'darkYellow': QtCore.Qt.darkYellow,
+##    'gray': QtCore.Qt.gray,
+##    'blue': QtCore.Qt.blue,
+##    'cyan': QtCore.Qt.cyan,
+##    'green': QtCore.Qt.green,
+##    'lightGray': QtCore.Qt.lightGray,
+##    'magenta': QtCore.Qt.magenta,
+##    'red': QtCore.Qt.red,
+##    'transparent': QtCore.Qt.transparent,
+##    'white': QtCore.Qt.white,
+##    'yellow': QtCore.Qt.yellow,
+##}

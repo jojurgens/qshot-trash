@@ -104,11 +104,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._gridPen.setWidthF(0.8)
 		self._gridPen2 = None
 
-##		self._gridPen2 = QtGui.QPen(Qt.SolidLine)
-##		self._gridPen2.setColor(QtGui.QColor(90,90,90))
-##		self._gridPen2.setWidthF(0.5)
-
-		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
 
 		if TIMING:
@@ -138,17 +133,12 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				#'font_QColor':       QtGui.QColor(255,0,255),
 				#'textDimmed':        QtGui.QColor(175,175,175),
 
-			    # stupid old shit - refactor that was never completed
-				##'row Light':   Color2(gridColors['rowLight']),
-				##'row Dark':    Color2(gridColors['rowDark']),
-
 				'rowLightRefactor':   Color2(gridColors['rowLight']),
 				'rowDarkRefactor':    Color2(gridColors['rowDark']),
 
 				'groupRowBackground': Color2(gridColors['groupRowBackground']).qcolor,
 				'groupRowBorder':     Color2(gridColors['groupRowBorder']).qcolor,
 				'groupRowLine':       Color2(gridColors['groupRowLine']).qcolor,
-
 
 				'note:rowLight':      Color2(gridColors['rowLight']),
 				'note:rowDark':       Color2(gridColors['rowDark']),

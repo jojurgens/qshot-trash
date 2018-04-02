@@ -68,26 +68,16 @@ class Controller(QtCore.QObject):
 	signal_doubleClick = QtCore.Signal(object, object)
 
 	#signal_somethingHappened = QtCore.Signal(object, object)
-	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 	signal_mouseReleased = QtCore.Signal(object, list) # @d939 Subtab change NotePanel etc
 
-##		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
-##		signal_afterSelectionChanged_DATA         = QtCore.Signal(object, list)
-##		signal_selectionChanged_INDEXES      = QtCore.Signal(object, list)
-##		signal_afterSelectionChanged_INDEXES = QtCore.Signal(object, list)
-##		signal_selectionChanged_VIEW      = QtCore.Signal(object)
-##		signal_afterSelectionChanged_VIEW = QtCore.Signal(object)
-
 	signal_afterSelectionChanged_delayed = QtCore.Signal(object, list)
-
 	signal_viewSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 
 	signal_modelDataEdited = QtCore.Signal(dict)
-##	signal_modelSorted = QtCore.Signal(int, int, str)
 
 	signal_injectedColumn  = QtCore.Signal(str, dict)
 	signal_delayedLoad     = QtCore.Signal(str, dict)
@@ -103,10 +93,6 @@ class Controller(QtCore.QObject):
 		         columnConfig = None,
 	             config_page = None,
 
-		         # view arguments
-		         ##sortBy  = qshot.NULL,
-		         ##groupBy = qshot.NULL,
-
 		         # viewManager configs
 		         initialView = '',
 		         junior = False,
@@ -114,10 +100,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = True,
 
-	             ##grouping_NEW_CONFIG = None,
-		         #grouping2017 = None,# grouping 2017
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
 
@@ -133,7 +116,6 @@ class Controller(QtCore.QObject):
 		         maximumRowHeight     = None,
 		         rowHeight            = None,#_qgrid_config.delegate_defaults['minimumRowHeight'],
 		         cardWidth            = _qgrid_config.delegate_defaults['cardWidth'],
-	             prettyBlue           = False,
 	             #forceRowHeight       = None,
 
 		         # grid delegate
@@ -198,21 +180,12 @@ class Controller(QtCore.QObject):
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
-##			'hasGrid':    True,
-			'hasCards':   True,
-##			'hasBoxes':   True,
-			'enableGrouping':  enableGrouping,
-		    ##'grouping_NEW_CONFIG': grouping_NEW_CONFIG,      # NOT grouping branch
-		    ##'grouping2': grouping_NEW_CONFIG,                # grouping branch only
-		    'overrideSavedGrouping': overrideSavedGrouping,  # grouping branch only
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
 		    'sort2016': sort2016,
 		    'defaultSorting': defaultSorting,
 
-			#'sortable':   False,
-			#'editable':   None,
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
 
@@ -233,7 +206,6 @@ class Controller(QtCore.QObject):
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
 				'showBottomBorder': showBottomBorder,
-		        'prettyBlue': prettyBlue,
 			}
 		}
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
@@ -278,7 +250,6 @@ class Controller(QtCore.QObject):
 		if not lazy:
 			self.build(columnConfig, data)
 
-
 	def build(self, columnConfig, data):
 		self.__debug('')
 		tm = time.time()
@@ -292,27 +263,12 @@ class Controller(QtCore.QObject):
 		self.applyPreferences()
 		self.__debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
-
-	def emitSignal(self, name, signal, *args):
-		#print('emit %s)' % name)
-		self.__debug('emit %s' % name)
-		signal.emit(*args)
-
-
 	def __model(): pass
 
 	def _initColumns(self, columnConfig):
-		self.COLUMNS = self._classes['Columns'](columnConfig, None,
-		                                        self.savedSettings.get('columnOrder'),
-		                                        secretArgument = 'fuckDolly',
-		                                        gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
-
-	def _setupModel(self, sortBy='', groupBy='', caller=''):
 		self.__debug('')
-		##if sortBy or groupBy:
-		##	print DeprecationWarning('sortBy, groupBy')
 		caller += 'Cntr._setupModel > '
 
 		model = self._classes['Model'](
@@ -330,12 +286,10 @@ class Controller(QtCore.QObject):
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 
-##		model.DATA_SORTED.connect(lambda *x: self.signal_modelSorted(*x)) # does nothing
 		if _qsconfig.debug2.modelTest:
 			import _ModelTest
 			_ModelTest.installModelTest(model)
 		return model
-
 
 	def beforeSort(self, numcol, order, initialSort):
 		self._rowSelectionBeforeSort = [x.sourcedata['id'] \
@@ -343,7 +297,6 @@ class Controller(QtCore.QObject):
 
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
-
 
 	def __selection(): pass
 
@@ -445,11 +398,9 @@ class Controller(QtCore.QObject):
 ##		args['coontroller'] = self
 ##		self.signal_somethingHappened.emit(what, args)
 
-
 	def onSelectionChanged(self, which, indexes):
 		self.__debug('')
 		self.views.onSelectionChanged(which, indexes)
-
 
 	def onCellRequestRefresh(self, *x):
 		"""Called from lazy cell classes when display value has been set."""
@@ -463,23 +414,10 @@ class Controller(QtCore.QObject):
 	def load(self, data=None, emit_layout_changed=True,
 	         inject=False, caller='', highlight=None, selectRows=False,
 	         **DEPRECATE_KWARGS):
-		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
 		self.__debug('')
 		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
 			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
-
-		#data = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
-
-##		if inject:
-##			raise Exception('emit_layout_changed')
-####			new_rows = []
-####			for i, row in enumerate(data):
-####				new_rows.append(self.DATA.append(row))
-####			assert len(data)==len(new_rows)
-####			for i, d in enumerate(data):
-####				assert d['id']==int(new_rows[i]['id']['value'])
-####			self.DATA.highlightRows(new_rows)
 
 		if inject:
 			new_rows = self.DATA.insertRows(data)
@@ -510,91 +448,22 @@ class Controller(QtCore.QObject):
 				if selectRows:
 					self.viewManager.selectRowsById(selectRows)
 
-
-	# deprecated ---------------------------------------------------------------
-##	if 0:
-##		if 0:
-##			def __setupData(self, data, inject=False):
-##				self.__debug2014__ID_DATA__setupData = id(data)
-##				self.__debug('')
-##				if inject:
-##					new_rows = []
-##					for i, row in enumerate(data):
-##						new_rows.append(self.DATA.append(row))
-##					assert len(data)==len(new_rows)
-##					for i, d in enumerate(data):
-##						assert d['id']==int(new_rows[i]['id']['value'])
-##					self.DATA.highlightRows(new_rows)
-##				else:
-##					data_class = self._classes['Data']
-##
-##					self.DATA = data_class(data,
-##						                   columns = self.COLUMNS,
-##						                   gridConfig = self.gridConfig,
-##						                   requestRefreshCallback = self.onCellRequestRefresh,
-##						                   controller = self)
-##				return self.DATA
-##
-##			def __refreshModel(self, caller=''):
-##				caller += 'Cntr.refreshModel > '
-##				model = self._setupModel(caller=caller)
-##				self.MODEL = model
-##
-####		if _guiConfig.fancy_tooltip:
-####			import _dependencies.areatips as areatips
-####			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
-####			self.MODEL.VIEW = self.gridView
-##
-##				return model
-	# /deprecated --------------------------------------------------------------
-
-
 	def _onDisplayDataBuilt(self, data):
 		self.DATA = data
 		emit_layout_changed = True
 		inject = False
-		#self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
-		#self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
-		#model = self._setupModel(caller=caller)
 		self.MODEL = self._setupModel()# caller=caller)
 
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
-		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
-		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
-##		# This gets calle----------------d after reload following a grouping change, at whicvh
-##		# point we obviou----------------sly don't want to call setGrouping again
 		if self.gridGrouping():
 			self.setGroupingNEW(self.grouping2018.groupConf18,
 			                    caller='_onDisplayDataBuilt')
-##		else:
-##			# SORTING FIXME 2014-10-24
-####			modelGroupBy = self.MODEL.modelGroupBy
-####			if modelGroupBy:
-####				# hacky schmacky: If model/view is grouped already, set grouping through
-####				# view AFTER initing model for curent data
-####				# This is dirt and should be cleaned up
-####				self.gridView.setGrouping(modelGroupBy)
-####			else:
-##			modelSorting = self.getSort()
-##			# only call sort if not grouped; it's already called by
-##			# model.setGrouping() if the former is the case
-##			self.MODEL.sort(modelSorting['num'],
-##		                    modelSorting['direction'],
-##		                    _initial_sort=True)
-
-
-####		self.signal_dataLoaded.emit(data)
-# fastgrid disabled
-##		if _qsconfig.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
-##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
-##		else:
 		self.signal_dataLoaded.emit(self.sourceData())
 
 		if emit_layout_changed:
 			self.MODEL.layoutChanged.emit()
-			#self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
@@ -604,11 +473,7 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-##		if inject:
-##			self._afterInsertRows(data)
-
-
-	def _afterInsertRows(self, rowdata):
+	def __afterInsertRows(self, rowdata):
 		self.__debug('call highlightRows')
 
 		# if we just inserted new rows, select them and scroll to
@@ -637,7 +502,6 @@ class Controller(QtCore.QObject):
 			self.DATA.clear()
 			self.MODEL.clear()
 
-
 	def clearSelection(self, focusedOnly=False):
 		self.__debug('')
 		if not focusedOnly or self.viewManager.gridView.hasFocus():
@@ -652,7 +516,6 @@ class Controller(QtCore.QObject):
 		self.views.setLayout(x)
 		self.MODEL.layoutChanged.emit()
 
-
 	def _setupViewButtons(self, viewButtonsController):
 		self._widgets['viewButtons'] = viewButtonsController
 		if not self._widgets['toolBar']:
@@ -660,8 +523,6 @@ class Controller(QtCore.QObject):
 
 		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
 		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
-		#if self.config_page['page_type'] in ('Note','Take'):
-		#	viewButtonsController.buttons['setView_cards'].hide()
 		viewSlider = viewButtonsController.buttonWidget.viewSlider_thumbnails
 		viewSlider.setVisible(self.savedSettings.get('currentView') in ('boxView','cardView'))
 
@@ -688,12 +549,6 @@ class Controller(QtCore.QObject):
 
 		if self.savedSettings.sort2016:
 			return self.savedSettings.sort2016
-
-##		elif self._initialArguments['sortBy']:
-##			raise Exception('sortBy')
-##			#return {'name': self._initialArguments['sortBy'],
-##			#        'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
-##			#        'direction':Qt.AscendingOrder}
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
@@ -829,11 +684,6 @@ class Controller(QtCore.QObject):
 
 	def __misc_qgrid(): pass
 
-##	def VIEWS(self):
-##		return self.viewManager
-##	@property
-##	def views(self):
-##		return self.viewManager
 	@property
 	def VIEW(self):
 		return self.gridView
@@ -851,32 +701,6 @@ class Controller(QtCore.QObject):
 
 	def toolBar(self):
 		return self._toolBar
-
-	def _debugarooni(self):
-		wtf = {}
-		fail = []
-		timing = dict((k, [0,0, None])
-		              for k in self.DATA.columnNames
-		              if not k.startswith('_'))
-		for i, row in enumerate(self.DATA.rows):
-			for k, cell in row.__dict__.items():
-				if isinstance(cell, _qgrid_data.Cell):
-					if cell._cellTime is not None:
-						timing[cell.colName][0] += cell._cellTime
-						timing[cell.colName][1] += 1
-						timing[cell.colName][2] = cell.__class__.__name__
-				elif not isinstance(cell, (basestring,int,float,bool)):
-					wtf.setdefault(k, 0)
-					wtf[k] += 1
-		timing = sorted([(v, k) for k,v in timing.items() if v])
-		timing.reverse()
-		for v,k in timing:
-			#if v[1] > 0.001:
-			print '{0:>20} {1:.2f} {2} - {3}'.format(k,v[0],v[1],v[2])
-		#print wtf
-		if fail:
-			print 'fail:', ' '.join(sorted(set(fail)))
-
 
 	def copyData(self, visibleOnly=True, selectedOnly=False, setClipboard=False):
 		view = self.VIEW
