@@ -7,6 +7,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.loggers
 import qshot.config as QCONFIG
+import qshot.qt.spyder.icon_manager as ima
 #from _import_modules import *
 
 _iconDir = qshot.ROOT + '/qgrid/icons/10/'
@@ -94,7 +95,7 @@ class ViewMenu(_BaseMenu):
 		elif what=='setViewLayout_card':
 			self.sig_setViewLayout_card.emit(*args)
 		elif what=='showHideColumn':
-			self.sig_showHideColumn.emit(*args)
+			self.sig_showHideColumn.emizt(*args)
 		elif what=='setGrouping':
 			self.sig_setGrouping.emit(*args)
 		elif what=='setGroupingOff':
@@ -157,10 +158,13 @@ class ViewMenu(_BaseMenu):
 
 		if clicked_column_name:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
-			           lambda x: self.emit_signal('showHideColumn', clicked_column_name))
+			           lambda x: self.emit_signal('showHideColumn', clicked_column_name),
+			           #icon = ima.icon2('ei.eye-close')
+			           )
 
 		qth.makeAction(self, 'Restore Defaults',
-	               lambda x: self.emit_signal('restoreGridDefaults', clicked_column_name))
+	               lambda x: self.emit_signal('restoreGridDefaults', clicked_column_name),
+			           icon = ima.icon2('fa.undo'))
 
 		self.addSeparator()
 
@@ -206,35 +210,18 @@ class ViewMenu(_BaseMenu):
 					self.actions['groupBy'] = \
 						qth.makeAction(self, 'Group By '+columnConfig['nicename'],
 						           lambda x: self.emit_signal('setGrouping',
-						                                      clicked_column_name))
-
-##			if 'qshot-dev' in __file__:
-##				self.addSeparator()
-##				qth.makeAction(self, "gridConfig grouping",
-##				           checkable = True,
-##				           #checked = self.gridConfig['grouping_NEW_CONFIG'] is not None,
-##				           #enabled = self.gridConfig['grouping_NEW_CONFIG'] is not None
-##				           )
-##				grouping = self.CONTROLLER.grouping()
-##				if grouping:
-##					qth.makeAction(self, "grouping: %s" % grouping['columns'][0],
-##						       checkable = True,
-##						       checked = grouping is not None,
-##						       enabled = grouping is not None)
-##				else:
-##					qth.makeAction(self, "grouping off",
-##						       checkable = True,
-##						       checked = False,
-##						       enabled = False)
-##				self.addSeparator()
+						                                      clicked_column_name),
+					               icons['grouping'].QIcon)
 
 
-			if self.CONTROLLER.grouping():
-
-			if self.CONTROLLER.gridGrouping():
-				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
-				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
-				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
+				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit(),
+				               icon = ima.icon2('fa.ban'))
+				qth.makeAction(self, 'Expand All',
+				               lambda: self.sig_expandGroups.emit(),
+				               icon = ima.icon2('fa.angle-down'))
+				qth.makeAction(self, 'Collapse All',
+				               lambda: self.sig_collapseGroups.emit(),
+				               icon = ima.icon2('fa.angle-up'))
 
 			# fixMe: Only show if Grouping enabled on grid
 			qth.makeAction(self, 'Auto Collapse Groups',
@@ -251,12 +238,12 @@ class ViewMenu(_BaseMenu):
 		qth.makeAction(self, 'Single Click to Edit',
 		               lambda: emit({'singleClickEdit': True}),
 		               actionGroup = actionGroup_click,
-		               checkable = True,
+		               checkable = True, enabled = False,
 		               checked = settings.get('singleClickEdit', False))
 		qth.makeAction(self, 'Double Click to Edit',
 		               lambda: emit({'singleClickEdit': False}),
 		               actionGroup = actionGroup_click,
-		               checkable = True,
+		               checkable = True, enabled = False,
 		               checked = not settings.get('singleClickEdit', True))
 
 		if columnConfig.get('datatype') == 'task':
@@ -270,11 +257,6 @@ class ViewMenu(_BaseMenu):
 
 
 		if 'qshot-dev' in __file__:
-			if QCONFIG.debug['show_menu_labels']:
-				qth.makeAction(self, 'm-7133')
-			qth.makeAction(self, 'debug',
-			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
-
 			if hasattr(self.appGrid, 'global_config'):
 				menu = DebugMenu(self, self.appGrid.global_config.savedQsettings['qgrid'])
 				menu.setTitle('Thumbnail Debug')
