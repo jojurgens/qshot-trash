@@ -452,12 +452,12 @@ class GuiConfig(object):
 			recurse_children(self._parent)#, is_stateful)
 			return grids
 
-		grids = getGrids(self._parent)
-		for grid in grids:
-			#try:
-			grid.savedSettings.saveGridSettings()
-			#except Exception as err:
-			#	print 'GuiConfig.save_grids', repr(err)
+##		grids = getGrids(self._parent)
+##		for grid in grids:
+##			#try:
+##			grid.savedSettings.saveGridSettings()
+##			#except Exception as err:
+##			#	print 'GuiConfig.save_grids', repr(err)
 
 	def restore(self):
 		self.__debug('')

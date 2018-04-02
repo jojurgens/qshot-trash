@@ -72,8 +72,9 @@ if __name__=='__main__':
 		              columnConfig = [{'code': 'id',     'nicename':'id'},
 	                                  {'code': 'project','nicename':'Project'},
 	                                  {'code': 'type',   'nicename':'Type'},
-	                                  {'code': 'code',   'nicename':'Name'},
+	                                  {'code': 'code',   'nicename':'Name', 'width': 80},
 	                                  {'code': 'status', 'nicename':'Status'},
+	                                  {'code': 'hidden', 'hidden':True, 'width': 123},
 	                                  {'code': 'created_at', 'hidden':True, 'private': True}])
 
 	dialog = QtGui.QDialog()
