@@ -2,7 +2,7 @@
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.widgets.stateful2 as stateful
+import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.debug import typecheck
 
 import qshot.loggers as loggers
@@ -18,7 +18,7 @@ Panel - each tab in the TabWidget
 """
 
 
-class PagePanel(stateful.StatefulSplitter):
+class PagePanel(stateful2.StatefulSplitter):
 	"""
 	:param parent: The widget's Qt parent
 	:param app: Application
@@ -61,7 +61,7 @@ class PagePanel(stateful.StatefulSplitter):
 		if not trf_objectName:
 			trf_objectName = trf_parentPage.objectName()+'/'+self._objectNameSuffix
 		self.app18 = qshot.core.connect_to_app2(self, app, trf_objectName)
-		stateful.StatefulSplitter.__init__(self, parent, self.app18, trf_objectName) # call super
+		stateful2.StatefulSplitter.__init__(self, parent, self.app18, trf_objectName) # call super
 		self.setObjectName(trf_objectName)
 
 		#self._log.debug('')

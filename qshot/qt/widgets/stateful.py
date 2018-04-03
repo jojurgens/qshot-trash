@@ -324,30 +324,31 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 
 class StatefulFrame(QtGui.QFrame, StatefulWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
+	"""There is no point having a QFrame that saves state, but some children
+	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now"""
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QFrame.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-
-	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
-		self._settings_apply()
-		super(StatefulFrame, self).showEvent(event)
-
+		self.setObjectName(_WIDGETNAMEX)
+##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+##
+##	def showEvent(self, event):
+##		self.__debug('SHOWEVENT '+str(self))
+##		self._settings_apply()
+##		super(StatefulFrame, self).showEvent(event)
 
 class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
+	"""There is no point having a QScrollArea that saves state, but some children
+	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now"""
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QScrollArea.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-
-	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
-		#self._settings_apply()
-		super(StatefulScrollArea, self).showEvent(event)
-
+		self.setObjectName(_WIDGETNAMEX)
+		self._WIDGETNAMEX = _WIDGETNAMEX
+##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+##
+##	def showEvent(self, event):
+##		self.__debug('SHOWEVENT '+str(self))
+##		#self._settings_apply()
+##		super(StatefulScrollArea, self).showEvent(event)
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):

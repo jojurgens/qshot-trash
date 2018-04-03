@@ -12,7 +12,8 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
-from qshot.qt.widgets.stateful import StatefulSplitter, StatefulTabWidget
+from qshot.qt.widgets.stateful import StatefulSplitter
+from qshot.qt.widgets.stateful2 import StatefulTabWidget
 from qshot.gui.widgets.searchField import SearchField, omniShotSearch
 
 _LOGNAME = get_logname(__file__)
@@ -142,7 +143,7 @@ class PageLayout(_Widget):
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = \
-			    StatefulTabWidget(self, self.objectName2018+'/centerTabWidget')
+			    StatefulTabWidget(self, self.appx, self.objectName2018+'/centerTabWidget')
 			self.centerTabWidget.setDocumentMode(True)
 
 		with qtw2.HBoxLayout(self, 'mainPageLayout') as self.mainPageLayout:

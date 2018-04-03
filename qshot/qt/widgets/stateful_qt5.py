@@ -19,9 +19,9 @@ def qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page):
 		self._NAME = _WIDGETNAMEX
 		self.setObjectName(_WIDGETNAMEX)
 
-	def _settings_apply(*x):
+	def applygetPreferences(*x):
 		print '_settings_apply', x
-	self._settings_apply = _settings_apply
+	self.applygetPreferences = applygetPreferences
 
 class SplitterHandle(QtGui.QSplitterHandle):
 	def __init__(self, orientation,  parent):
@@ -58,7 +58,7 @@ class StatefulSplitter(QtGui.QSplitter):
 		if self._strethFactor:
 			for factor in self._strethFactor:
 				self.setStretchFactor(*factor)
-		use_saved_settings = self._settings_apply()
+		use_saved_settings = self.applygetPreferences()
 		super(StatefulSplitter, self).showEvent(event)
 
 ##		if self._collapse and not use_saved_settings:
@@ -80,7 +80,7 @@ class StatefulFrame(QtGui.QFrame):
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
-		self._settings_apply()
+		self.applygetPreferences()
 		super(StatefulFrame, self).showEvent(event)
 
 
@@ -93,7 +93,7 @@ class StatefulScrollArea(QtGui.QScrollArea):
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
-		#self._settings_apply()
+		#self.applygetPreferences()
 		super(StatefulScrollArea, self).showEvent(event)
 
 

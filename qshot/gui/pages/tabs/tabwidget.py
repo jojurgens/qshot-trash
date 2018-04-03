@@ -400,10 +400,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.setMinimumHeight(16777215)
 			self.setMaximumHeight(16777215)
 
-
 	def showEvent(self, event):
 		if not hasattr(self, 'hasState'):
 			return super(EntityTabWidget, self).showEvent(event)
+
+##		if not self._settingsApplied:
+##			self.applyPreferences2018()
 
 		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
 		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter
@@ -426,3 +428,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				frame.setMaximumHeight(16777215)
 				splitter.setSizes(sizes)
 			QtCore.QTimer.singleShot(3000, doooobi)
+
+##	def applyPreferences2018(self):
+##		prefs = self.app18.preferences2018.get(self.objectName(), '')
+##		if not self._beingTornOff and prefs:
+##			self.setCurrentIndex(prefs['currentIndex'])
+##			self._settingsApplied = True
+##
+##	# New app.preferences system
+##	def currentState(self):
+##		return {'state': self.currentIndex() }

@@ -25,8 +25,11 @@ class StatefulWidget(object):
 		self._OBJECTNAME = objectName2018
 		self.setObjectName(objectName2018)
 
-		self.app2018 = qshot.connect_app2018(self)
-		#self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
+		# Subclass may have already connected to app
+		if not hasattr(self, 'app18'):
+			self.app18 = qshot.connect_app2018(self)
+
+		#self.preferences2018 = self.app18.preferences2018.get_widget_pref(self)
 
 		self._settingsApplied = False
 
@@ -36,7 +39,7 @@ class StatefulWidget(object):
 	def __exit__(self, *x):
 		pass
 
-	def settings(self):
+	def currentState(self):
 		data =  {'geometry': self.saveGeometry()}
 		if hasattr(self, 'saveState'):
 			data['state'] = self.saveState()
@@ -49,18 +52,21 @@ class StatefulWidget(object):
 		Returns True if settings have been saved for this widget. If not, you can
 		chose to apply default settings that will subsequently be saved and used
 		the next time the widgets is built."""
-		return self.qsettings() is not None
+		return self.savedPreferences() is not None
 
-	def qsettings(self):
-		try:
-			return QtCore.QSettings(*qshot.__id__)\
-			       .value('widgets', {}).get(self.objectName2018)
-		except AttributeError:
-			return QtCore.QSettings(*qshot.__id__)\
-			       .value('widgets', {}).get(self.objectName())
-	get_qsettings = qsettings
+	def savedPreferences(self):
+		return self.app18.preferences2018.get(self.objectName(), None)
 
-	def applySettings(self):
+##	def __qsettings(self):
+##		try:
+##			return QtCore.QSettings(*qshot.__id__)\
+##			       .value('widgets', {}).get(self.objectName2018)
+##		except AttributeError:
+##			return QtCore.QSettings(*qshot.__id__)\
+##			       .value('widgets', {}).get(self.objectName())
+##	get_qsettings = qsettings
+
+	def applyPreferences(self):
 		self.__debug('')
 		if self._settingsApplied:
 			# Dont apply settings over and over again -it resets the layout
@@ -69,7 +75,7 @@ class StatefulWidget(object):
 		self._settingsApplied = True
 
 		try:
-			settings = self.get_qsettings()
+			settings = self.savedPreferences()
 			if not settings:
 				return False
 			self.restoreGeometry(settings['geometry'])
@@ -78,10 +84,7 @@ class StatefulWidget(object):
 				return True
 		except Exception as err:
 			return False
-	_settings_apply = applySettings
 
-	def _WIDGETNAMEX(self):
-		war
 
 class SplitterHandle(QtGui.QSplitterHandle):
 	def __init__(self, orientation,  parent):
@@ -198,7 +201,6 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName2018)
-##		self._instances.append(self)
 
 	def createHandle(self):
 		return SplitterHandle(self.orientation(), self)
@@ -230,7 +232,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 					self.setStretchFactor(*factor)
 
 			if self.hasState():
-				self.applySettings()
+				self.applyPreferences()
 			elif self._initialSize:
 				# We've *probably* never shown this widget before, so set to default size
 				self.setDefaultSize()
@@ -304,30 +306,30 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 
 
-class StatefulFrame(QtGui.QFrame, StatefulWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
-	def __init__(self, parent, app, objectName2018):
-		QtGui.QFrame.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, parent, app, objectName2018)
-
-	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
-		self._settings_apply()
-		super(StatefulFrame, self).showEvent(event)
-
-
-class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
-	def __init__(self, parent, app, objectName2018):
-		QtGui.QScrollArea.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, app, objectName2018)
-
-	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
-		#self._settings_apply()
-		super(StatefulScrollArea, self).showEvent(event)
+##class StatefulFrame(QtGui.QFrame, StatefulWidget):
+##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##
+##	def __init__(self, parent, app, objectName2018):
+##		QtGui.QFrame.__init__(self, parent)
+##		StatefulWidget.__init__(self, parent, parent, app, objectName2018)
+##
+##	def showEvent(self, event):
+##		self.__debug('SHOWEVENT '+str(self))
+##		self._settings_apply()
+##		super(StatefulFrame, self).showEvent(event)
+##
+##
+##class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
+##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##
+##	def __init__(self, parent, app, objectName2018):
+##		QtGui.QScrollArea.__init__(self, parent)
+##		StatefulWidget.__init__(self, parent, app, objectName2018)
+##
+##	def showEvent(self, event):
+##		self.__debug('SHOWEVENT '+str(self))
+##		#self._settings_apply()
+##		super(StatefulScrollArea, self).showEvent(event)
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
@@ -338,23 +340,27 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		StatefulWidget.__init__(self, parent, app, objectName2018)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
-		self.currentChanged.connect(self._currentChanged)
-		isinstance(self.app2018, qshot.core.Application) # WingIde
+##		self.currentChanged.connect(self._currentChanged)
+		isinstance(self.app18, qshot.core.Application) # WingIde
 
-	def applySettings2018(self):
-		if not self._beingTornOff and self.preferences2018:
-			self.setCurrentIndex(self.preferences2018['currentIndex'])
+	def applyPreferences2018(self):
+		prefs = self.app18.preferences2018.get(self.objectName(), '')
+		if not self._beingTornOff and prefs:
+			self.setCurrentIndex(prefs['currentIndex'])
 			self._settingsApplied = True
 
-	def _currentChanged(self, index):
-		if self.isVisible():
-			self.preferences2018['currentIndex'] = index
+##	def _currentChanged(self, index):
+##		if self.isVisible():
+##			self.preferences2018['currentIndex'] = index
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
 		if not self._settingsApplied:
-			self.applySettings2018()
+			self.applyPreferences2018()
 		super(StatefulTabWidget, self).showEvent(event)
+
+	def currentState(self):
+		return {'currentIndex': self.currentIndex() }
 
 
 def getStatefulWidgets(topWidget):
