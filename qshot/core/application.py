@@ -450,8 +450,8 @@ class Application(object):
 
 	def __settings(): pass
 
-	def save_preferences(self):
-		self.preferences2018.save()
+	def save_preferences(self, echo=False):
+		self.preferences2018.save(echo=echo)
 
 	def saveSettings(self, window=False): # note branch
 		from qshot.qt import QtCore

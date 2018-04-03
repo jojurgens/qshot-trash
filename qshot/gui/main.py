@@ -576,11 +576,11 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	@qshot.catch_errors
-	def settingsWrite(self):
+	def settingsWrite(self, echo=False):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
-		self.appx.save_preferences()
+		self.appx.save_preferences(echo=echo)
 		self.config_global.save()
 
 	@qshot.catch_errors

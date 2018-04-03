@@ -72,7 +72,7 @@ class Preferences(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
-	def save(self):
+	def save(self, echo=False):
 		current_settings = self._settings.settings()
 		data = self.__dict__.copy()
 		[data.pop(k) for k in data.keys() if k.startswith('_')]
@@ -103,6 +103,7 @@ class Preferences(object):
 					prefs = item.getPreferences()
 				elif hasattr(item, 'saveSidebarSettings_2019'):
 					prefs = item.saveSidebarSettings_2019()
+					prefs # breakpoint 2018-04-03
 				elif hasattr(item, 'saveBoxSettings'):
 					prefs = item.saveBoxSettings()
 				else:
@@ -126,7 +127,7 @@ class Preferences(object):
 		#for k in data.keys():
 		#	if k.startswith('_') or k.startswith('OVERRIDE'):
 		#		data.pop(k)
-		self._settings.save(data)
+		self._settings.save(data, echo=echo)
 
 ##	def get_widget_pref(self, widget):
 ##		if hasattr(widget, '_WIDGETNAMEX'):
@@ -170,22 +171,44 @@ class QtSettings(object):
 		from qshot.qt.QtCore import QSettings
 		self._id_2018 = id_2018
 		self._qsettings = QSettings(*id_2018)
+		#self._qsettings.clear()
 		self._saved_settings = None
 
-	def settings(self, refresh=False):
+	def settings(self, refresh=False, echo=False):
 		self._saved_settings = {}
 		#return self._saved_settings
 		if not self._saved_settings or refresh:
-			self._saved_settings = dict((k, self._qsettings.value(k))
-			                            for k in self._qsettings.allKeys())
+			for k in self._qsettings.allKeys():
+				try:
+					value = self._qsettings.value(k)
+					self._saved_settings[k] = value
+				except TypeError:
+					warnings.warn('QVariant: %s' % k)
+		print 'READ SETTINGS'
+		print self._saved_settings.keys()
+		print self._saved_settings['children'].keys()
+		print self._saved_settings['widgets'].keys()
 		return self._saved_settings
 
-	def save(self, data):
-		#self._qsettings.clear()
-		#return
+	def save(self, data, echo=False):
+		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
+			if echo:
+				print '   save pref-  %s: ' % k,
+				print v
 			self._qsettings.setValue(k, v)
 			self._saved_settings[k] = v
+			##if k=='children':
+			##	continue
+##		self._qsettings.beginGroup('children')
+##		for k, v in data['children'].items():
+##			try:
+##				print type(v), v
+##				self._qsettings.setValue(k, v)
+##				self._saved_settings['children'][k] = v
+##			except TypeError as err:
+##				print 'Error saving children/%s: %s' % (k, repr(err))
+		self.settings()
 
 class DbSettings(object):
 	def __init__(self, id_2018):
