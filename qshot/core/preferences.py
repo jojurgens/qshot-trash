@@ -46,8 +46,6 @@ class Preferences(object):
 ##		self.__dict__.update(self._user_settings[name][version])
 ##		self._qshot_version = qshot.__version__
 ##
-##		# debug hack
-##		self._widget_registry = {}
 ##		if preference_defaults:
 ##			for code, data in preference_defaults.items():
 ##				if not self.__dict__.get(code):
@@ -71,7 +69,6 @@ class Preferences(object):
 
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
-
 
 	def save(self):
 		current_settings = self._settings.settings()
@@ -186,6 +183,28 @@ class QtSettings(object):
 			self._qsettings.setValue(k, v)
 			self._saved_settings[k] = v
 
+class DbSettings(object):
+	def __init__(self, id_2018):
+		from qshot.qt.QtCore import QSettings
+		self._qsettings = QSettings(*self.id_2018)
+
+##		widget_values = {}
+##		for k,v in self.widgets.items():
+##			if v != {}:
+##				widget_values[k] = v
+##		data['widgets'] = widget_values
+##
+##		name, version = self._id_2018
+##
+##		saved_settings = qshot.LoggedInUser.user.settings
+##		if not saved_settings:
+##			# no data exists yet - first time this is run
+##			saved_settings = {}
+##		saved_settings.setdefault(name, {})
+##		saved_settings[name][version] = data
+##
+##		qshot.LoggedInUser.user.settings = saved_settings
+##		qshot.LoggedInUser.user.commit()
 
 if __name__=='__main__':
 	import time

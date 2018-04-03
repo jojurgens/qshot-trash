@@ -448,7 +448,7 @@ viewManager() viewManager
 		widget_class = PlayerWithFilmstrip if showFilmstrip else PlayerWidget
 		parent = self.window
 		if self._destroy_vlc:
-			widget = widget_class(parent, self)
+			widget = widget_class(parent, self.app)
 			return widget
 		elif not self._vlc_widget:
 			self.__class__._vlc_widget = widget_class(parent, self)

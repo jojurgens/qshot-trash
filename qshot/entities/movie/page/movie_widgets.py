@@ -109,6 +109,7 @@ class MoviePanel(QtGui.QWidget):
 			return ppaths.movie_shot
 
 	def save_settings(self):
+		return None, None
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		if self.vlcWidget:
 			self._vlcHeight = self.vlcWidget.height()

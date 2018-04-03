@@ -1,7 +1,6 @@
 import os, time
 import warnings
 from qshot.qt import QtCore, QtGui
-import qshot.qt.widgets.stateful
 import qshot.icons2 as qicons
 from qshot.lib.debug import typecheck
 
@@ -109,6 +108,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self._side = side
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
+		self._settingsApplied = False
 
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
@@ -162,12 +162,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self._tabConfig.addRightTabs()
 		return self._tabConfig
 
-
 	def _onTabMouseClick(self, pos):
 		"""If panel is hidden - or almost hidden (only tabs visible) - expand it
 		when tabs are clicked"""
 		self.expandPanel()
-
 
 	def expandPanel(self, size=None):
 		size = size or 300
@@ -185,10 +183,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.__log.debug('processEvents')
 				QtGui.QApplication.processEvents()
 
-
-	def setGeometry(self, *x):
-		super(EntityTabWidget, self).setGeometry(*x)
-
+	##def setGeometry(self, *x):
+	##	super(EntityTabWidget, self).setGeometry(*x)
 
 	def _buidLazyTabs(self):
 		tabs = self._tabConfig.tabs['bottom']
@@ -216,7 +212,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 			else:
 				function_or_config()
-
 
 	def addLazyTab(self, class_, tabname, label, icon, trf_pageType='', **kwargs):
 		if not trf_pageType:
@@ -325,14 +320,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				tab.clear()
 		self.__log.debug('EntityTabWidget.clearTabs() done')
 
-
 	def _on_current_changed(self, *x):
 		"""Load data after switching tabs."""
 		# TODO 2015-02-23: This isn't actually needed once initial load is done
 		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
 		if self._lastLoadData:
 			self.load(**self._lastLoadData)
-
 
 	def load(self, data, projectname='', seqname='', what='', caller=''):
 		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
@@ -388,10 +381,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				tab.content.loadManager.megaLoad(filters, clear=False,
 				                                 caller='EntityTabWidget',
 				                                 load_secret='ejdiejd2')
-
 			else:
 				LOAD(tab.load, allData)
-
 
 	def setDefaultSize(self, width, height):
 		self.__log('Set default size: %s/%s' % (width, height))

@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 _all__ = ['Box_FilterRows']
 
-import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
+import os
+import time
+
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -19,26 +21,17 @@ import qshot.help
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
-
-
 import qshot.qt.widgets.lineEdit as qLineEdit
-import qshot.qt.qtwidgets as qtwidgets
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.accordion as accordion
-accordion.AccordionWidget.NoDragDrop = True
-import qshot.icons2 as qicons2
-import qshot.gui.taskfilters as taskfilters
+
+import qshot.config.projects as config_projects
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.sm.gui.shotform_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
-##import qshot.gui.pages.filterwidgets as filterwidgets
-import qshot.config.projects as config_projects
 
-import qshot.config as CONFIG
-import qshot._shameful_hacks as shame
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 from qshot._timing import print_timing2 as PRTIME
@@ -46,7 +39,6 @@ from qshot._timing import print_timing2 as PRTIME
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = loggers.register_logger(_LOGNAME+'SideBar')
-
 
 	def _addItems2017(self, seqlist_height=120):
 		self._debug2('')

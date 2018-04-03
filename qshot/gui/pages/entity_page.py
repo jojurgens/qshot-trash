@@ -23,7 +23,6 @@ import qshot.lib.helpers as h
 import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
-import qshot.qt.widgets.stateful
 import qshot.qgrid2.controller as qgrid_controller
 
 import _stuff as _stuff

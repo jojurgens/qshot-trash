@@ -154,7 +154,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
-
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None,
 	             APPX=None):

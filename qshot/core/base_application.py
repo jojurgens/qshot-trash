@@ -14,8 +14,8 @@ class BaseApplication(object):
 	             errorlogger='',
 	             application_name='',
 	             window = None):
-		if not self.__id__:
-			raise Exception('Application.__id__ not set')
+		#if not self.__id__:
+		#	raise Exception('Application.__id__ not set')
 
 		if application_name:
 			self.__name__ = application_name

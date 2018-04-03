@@ -269,9 +269,10 @@ def connectComboToGrid(grid, combo, key='code'):
 			selected = None
 		combo.fill(selected, values)
 
-	data = grid.DATA.sourceData
-	items = [row[key] for row in grid.DATA.sourceData]
-	combo.fill(None, items)
+	if grid.DATA:
+		data = grid.DATA.sourceData
+		items = [row[key] for row in grid.DATA.sourceData]
+		combo.fill(None, items)
 
 	grid.signal_dataLoaded.connect(onGridDataLoaded)
 	combo.signal_changed.connect(onComboSelectionChanged)
