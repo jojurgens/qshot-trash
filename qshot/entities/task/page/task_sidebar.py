@@ -480,13 +480,12 @@ class SideBar(sidebar.SideBar):
 
 	def saveSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
-		qsettings, settings = scr.saveSidebarSettings_2019(self, caller)
-		save_text = pprint.pformat(settings)
-		self.setToolTip(save_text)
+		settings = scr.saveSidebarSettings_2019(self, caller)
+		if qshot.debug.SIDEBAR_SHOW_SETTINGS_AS_TOOLTIP:
+			save_text = pprint.pformat(settings)
+			self.setToolTip(save_text)
 		self.SAVED_SETTINGS_2017 = settings
-
-		qsettings.setValue('widgets///'+self.objectName(), settings)
-		return qsettings, settings # settings['guiFilters']
+		return settings
 
 	def restoreSidebarSettings_2019(self, caller=''):
 		return#self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])

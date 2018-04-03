@@ -58,15 +58,12 @@ if 1:
 		##	##except Exception as err:
 		##	##	print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), settings)
-
-		_printSettings('saveSidebarSettings_2019', settings)
+		#_printSettings('saveSidebarSettings_2019', settings)
 
 		##print 'project', save['guiFilters'][BOXNAMES.projects]
 		##print 'users  ',   save['guiFilters'][BOXNAMES.users]
 		##print 'status ', save['guiFilters'][BOXNAMES.status]
-		return qsettings, settings
+		return settings
 
 ##	def restoreSidebarSettings_2019(self, caller=''):
 ##		settings = self.sidebarSettings()
@@ -86,7 +83,6 @@ if 1:
 ##		                      restoringSettings=True)
 
 	def _printSettings(name, settings):
-		return
 		print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+'
 		print name
 		for k,v in settings['guiFilters'].items():
