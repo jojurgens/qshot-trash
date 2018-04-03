@@ -212,6 +212,12 @@ class QLaunch(_base):
 
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+
+		from qshot.apps.qtray import __version__
+		while not __version__[-1].isdigit():
+			__version__ = __version__[:-1]
+		self.setWindowTitle('QLaunch %s' % __version__)
+
 		if hasattr(self.gui, 'label'):
 			self.gui.label.hide() #beta label
 ##
