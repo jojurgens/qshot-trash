@@ -9,13 +9,13 @@ import qshot
 from qshot import constants as C
 import qshot.core
 from qshot import Path
+from qshot.qt import QtCore, QtGui
+import qshot.qt.qthelpers as qth
+from qshot.qt.color import Color2
 import qshot.application
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.config2.color import COLORCONFIG_STEP
-from qshot.qt import QtCore, QtGui
-from qshot.qt.color import Color2
-import qshot.qt.qthelpers as qth
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.icons2 as qicons
 

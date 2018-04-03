@@ -1,6 +1,6 @@
 import math, sys
-from PyQt4.QtCore import Qt, QTimer
-from PyQt4.QtGui import *
+from qshot.qt.QtCore import Qt, QTimer
+from qshot.qt.QtGui import *
 
 class Overlay(QWidget):
 

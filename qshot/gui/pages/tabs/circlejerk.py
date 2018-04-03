@@ -49,6 +49,7 @@ else:
 	# Use standard QTabWidget instead of funky SplitTabWidget with PyQt5/PySide2
 	# Todo: Implement auto expand on tab click when using standard QTabWidget
 	# Todo: Should probably use standard widget inside Maya
+	from qshot.qt import QtGui
 	class __LazyWidgetBase(QtGui.QWidget):
 		pass
 	class __EntityTabWidgetBase(QtGui.QTabWidget):

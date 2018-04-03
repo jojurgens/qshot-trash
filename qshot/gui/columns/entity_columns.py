@@ -113,7 +113,7 @@ class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 		painter.save()
 
 		if itemX.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index)
 
 		self.paintBackground(painter, option, index, colConfigX)
 

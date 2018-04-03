@@ -30,8 +30,8 @@ IGNORE = [46911, 46912, 46991, 46765, 47548, 40664, 40901, 40900, 40899,
 
 def create_missing_filmstrips(projectname, check_exists=True):
 	versions = api.find('Version',
-	                    [['projectname','is',projectname],
-		                 ['status','is_not',['omt','purge', 'purged', 'moved']]],
+	                    #[['projectname','is',projectname],
+		                # ['status','is_not',['omt','purge', 'purged', 'moved']]],
 	                    projectname=projectname)
 ##	                     _thumbnail=None)#, step='denoise'
 ##	versions = Version.find(Version.projectname==projectname,

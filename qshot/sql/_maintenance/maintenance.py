@@ -63,14 +63,13 @@ class MaintenanceError(Exception):
 
 import qshot.core
 class MaintenanceApp(qshot.core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MaintenanceApp'
+	id_2018 = qshot.__id2__, 'MaintenanceApp'
 	__name__ = 'MaintenanceApp'
 
 	def __init__(self, errorlogging=True, projectnames=None, *args, **kwargs):
 		super(MaintenanceApp, self).__init__(errorlogger = '',
 		                                     *args, **kwargs)
-		self.projectnames = projectnames or ['solan3', 'kutoppen', 'pode', 'sabeltann',
-		                                     'kreftforeningen_krafttak']#, 'qshot_test_project'
+		self.projectnames = projectnames or ['solan3', 'kutoppen', 'sabeltann']#, 'qshot_test_project'
 		#self.projectnames = projectnames or ['sabeltann']
 
 		if errorlogging:

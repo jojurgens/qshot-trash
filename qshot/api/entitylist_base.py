@@ -589,7 +589,7 @@ class Entity(_basebase):
 			self.setattr('tagstr', '#'.join(tags))
 		return tags
 
-
+	@classmethod
 	def commit(self, events=None,
 	           callback = None,
 	           commit_for_real = True,

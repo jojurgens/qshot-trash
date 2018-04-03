@@ -56,6 +56,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 			self.webView.set_webview(None, True)
 
 
+# We no longer support QuickTime, so this is no longer needed:
 class WebView(QtWebKit.QWebView):
 	__debug = register_logger(_LOGNAME+'.WebView').debug
 
@@ -64,7 +65,7 @@ class WebView(QtWebKit.QWebView):
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.setUrl(QtCore.QUrl('file://'))
-		self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
+		##self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 		self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 		self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 ##		if not SHITBANG_SPLITTER:

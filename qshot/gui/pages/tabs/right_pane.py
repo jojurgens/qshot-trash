@@ -8,7 +8,6 @@ import qshot.icons2 as qicons
 from qshot.configg import gui as GUI_CONFIG
 import qshot.projectpaths as prp
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
-from qshot.entities.movie.page.movie_widgets import MoviePanel
 from qshot.entities.note.note_application import NoteGuiApp
 import qshot.entities.note.note_sidepanel__refactor as note
 import qshot.entities.movie.page.movie_widgets as movie_widgets

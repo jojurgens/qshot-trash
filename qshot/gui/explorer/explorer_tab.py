@@ -4,7 +4,6 @@ import qshot.sql.model as m
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 from qshot.gui.explorer.explorer_widget import ExplorerWidget
-from qshot.gui.pages.tabs.circlejerk import _TabWidget
 import qshot.gui.pages.tabs as tabs
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)

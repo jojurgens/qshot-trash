@@ -11,7 +11,7 @@ import qshot.config.projects as config_projects
 import qshot.loggers as loggers
 
 from circlejerk import *
-from circlejerk import _SPLITTABWIDGET, _GALLERY, _TabWidget
+from circlejerk import _SPLITTABWIDGET, _GALLERY
 from tabpanel import PagePanel
 
 _LOGNAME = loggers.get_logname(__file__)

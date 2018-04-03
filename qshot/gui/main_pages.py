@@ -1,26 +1,11 @@
 # -*- coding: utf-8
-DOCKWIDGET_SETTINGS_HACK = True
-WINDOW_SAVE_GEOMETRY = False
-
 import os, sys, time
-
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
 import qshot
 import qshot.hooks
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from qshot.qt.QtCore import Qt
 from _qshot_bootstrap import SPLASHSCREEN
+
 
 SPLASHSCREEN.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
@@ -485,7 +470,3 @@ class PageManager(QtGui.QWidget):
 				shitbuttons[what].setChecked(False)
 
 		self.__debug('PageManager._on_page_selected - done, processEvents')
-
-
-if __name__=='__main__':
-	qtwindow.launch(PageManager, HACK=True, dark=True)

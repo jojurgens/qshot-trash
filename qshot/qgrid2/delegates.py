@@ -5,11 +5,13 @@ __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelega
 
 import time
 import warnings
+import pprint
+
 import qshot
-import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QPixmap
 from qshot.qt.color import Color2
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
@@ -507,7 +509,6 @@ class ProgressBarDelegate(BaseDelegate):
 	def setModelData(self, editor, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (progressBar)'
-		import qshot.qt.qthelpers as qth
 		value = qth.getValue(editor)
 		model.setData(index, int(value), QtCore.Qt.EditRole)
 
@@ -606,7 +607,6 @@ class ComboDelegate(BaseDelegate):
 ##		self.model = self.parent().model()
 		self.index = index
 
-##		import qshot.qt.qthelpers as qth
 		combo = self.widget = FuckDolly(parent)
 
 		entries = [x for x in self.listGetter(parent, option, index) if x!='']
