@@ -155,8 +155,10 @@ def getQubeFilters(project_id, values):
 	    'this_gonna_be_changed_in_qshot3':'qube',
 	    'custom_search':True}
 
+	if values['status_blocked']:
+		statuses.append('blocked')
 	if values['status_pending']:
-		statuses.extend(['blocked', 'pending'])
+		statuses.append('pending')
 	if values['status_running']:
 		statuses.append('running')
 	if values['status_failed']:
