@@ -34,10 +34,10 @@ def launch(parent=None, splashscreen=None):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = qshot.application.QshotApp(parent, id_2018 = (qshot.__id2__, 'QshotWindow'))
+	appi = qshot.application.QshotApp(widget=parent, id_2018 = (qshot.__id2__, 'QshotWindow'))
 
 	# Initialize the gui
-	gui = main.QshotWindow(parent=None)
+	gui = main.QshotWindow(parent=parent)
 
 	# Connect appi and gui
 	gui.bootstrap(appi)
@@ -58,3 +58,49 @@ def launch(parent=None, splashscreen=None):
 if __name__=='__main__':
 	launch(None, _splashscreen)
 	sys.exit(_qapp.exec_())
+'''
+import qshot
+qshot.wing()
+"""
+qshot.refresh()
+"""
+
+import qshot.gui.manage as manage
+reload(manage)
+qshotApp, qshotWindow = manage.launch()
+qshotWindow.centralWidget()
+
+from shiboken2 import wrapInstance
+from qshot.qt import QtGui, QtCore
+from maya import OpenMayaUI as OpenMayaUI
+from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
+
+class Window(MayaQWidgetDockableMixin, QtGui.QWidget):
+    def __init__(self, parent = None):
+        super(self.__class__, self).__init__(parent = parent)
+        mayaMainWindowPtr = OpenMayaUI.MQtUtil.mainWindow()
+        self.mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtGui.QWidget)
+        self.setWindowFlags(QtCore.Qt.Window)
+
+        self.setWindowTitle('Qshot')
+        #self.resize(200, 200)
+
+        #self.myButton = QtGui.QPushButton('TEMP')
+
+        self.mainLayout = QtGui.QVBoxLayout()
+        self.setLayout(self.mainLayout)
+        self.mainLayout.addWidget(qshotWindow.centralWidget())
+        qshotWindow.hide()
+        self.setContentsMargins(0,0,0,0)
+        self.mainLayout.setContentsMargins(0,0,0,0)
+
+    def dockCloseEventTriggered(self):
+        self.deleteLater()
+
+    def run(self):
+        self.show(dockable = True)
+
+myWin = Window()
+myWin.run()
+
+'''

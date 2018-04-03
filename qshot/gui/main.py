@@ -245,14 +245,18 @@ class QshotWindow(qtwindow.MainWindow):
 		#print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
 
 		# Set as window title as well, to easily see if we're doing our job
-		windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
-		               .format(version = qshot.__version_string__,
-		                       startup = self.appx.gui._timing['startup'],
-		                       scheme = self.appx.gui._timing['scheme']['total_nostyle']))
-		if self.appx.gui._timing['scheme']['apply_style']:
-			windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
-		else:
-			windowTitle += ')'
+		try:
+			windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
+				           .format(version = qshot.__version_string__,
+				                   startup = self.appx.gui._timing['startup'],
+				                   scheme = self.appx.gui._timing['scheme']['total_nostyle']))
+			if self.appx.gui._timing['scheme']['apply_style']:
+				windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
+			else:
+				windowTitle += ')'
+		except KeyError:
+			windowTitle = 'Qshot %s' % qshot.__version_string__
+
 		print('STARTED SHOT: ' + windowTitle)
 		self.setWindowTitle(windowTitle)
 

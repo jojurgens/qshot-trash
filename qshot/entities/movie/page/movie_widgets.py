@@ -6,7 +6,6 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.config_tasks as config_tasks
-from qshot.qt.mediaviewer.vlc import gui
 import qshot.projectpaths.projectpaths as prp
 
 
@@ -32,6 +31,7 @@ class MoviePanel(QtGui.QWidget):
 		self.splitter.setOrientation(Qt.Vertical)
 		mainLayout.addWidget(self.splitter)
 
+		from qshot.qt.mediaviewer.vlc import gui
 		self.vlcWidget = app18.gui.vlc_widget(self)
 
 		# Somewhat hacky way of getting hold of the Note App for the parent page

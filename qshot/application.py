@@ -37,7 +37,8 @@ class QshotApp(qshot.core.Application):
 	             name='', id_2018=None, **gui_args):
 		assert name==''
 		assert appx is None
-		assert widget is None
+		if qshot.EXECUTABLE != 'maya':
+			assert widget is None
 ##		self.app_id = self.__id__
 ##		if name:
 ##			self.__name__ = name

@@ -16,8 +16,11 @@ __version_string__ = __version__
 __id__ = ['qshot', '3.0']
 __id2__ = 'qshot-3.0'
 
-if not any([x in sys.executable.lower() for x in ('python','wing')]):
-	__id__ = ['qshot-'+sys.executable.lower(), '3.0']
+_hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
+if not any([x in _hostapp for x in ('python','wing')]):
+	__id__ = ['qshot-'+_hostapp, '3.0']
+	__id2__ += '-'+_hostapp
+del _hostapp
 
 __qscripts_version__ = 'release'
 if 'qshot-dev' in __file__.lower():
