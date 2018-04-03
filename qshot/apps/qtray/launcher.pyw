@@ -49,6 +49,7 @@ QSHOT = qshot.ROOT
 OMNIBAR = False
 NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE3 = True
+MAYA_LAUNCHSCRIPT_FOLDER = r"S:\pipeline\qscripts\studio\studio-dev\launchers"
 
 PROGRAMS  = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
@@ -219,13 +220,13 @@ class QLaunch(_base):
 		self.setWindowTitle('QLaunch %s' % __version__)
 
 		if hasattr(self.gui, 'label'):
-			self.gui.label.hide() #beta label
-##
-##		#self.layout().setMargin(10)
+			self.gui.label.hide()
 
-		mmmemeneu = ToolsMenu(self)
+		self.toolsMenu = ToolsMenu(self)
+		self.gui.b_create_project.setMenu(self.toolsMenu)
 
-		self.gui.b_create_project.setMenu(mmmemeneu)
+		self.mayaLaunchMenu = MayaLaunchMenu(self)
+		self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
 
 		self.config = PROGRAMS
 
@@ -368,29 +369,30 @@ class QLaunch(_base):
 
 	def _setup_houdini_menu(self):
 		# merge this with nuke method
-		self.menu_houdini = QtGui.QMenu(self)
-		for version in self.config['houdini_versions']:
-			if version == '-':
-				self.menu_houdini.addSeparator()
-				continue
-			if version not in self.config['houdini']:
-				continue
-			cnf = self.config['houdini'][version]
-			if isinstance(cnf, list):
-				icon, path = cnf
-				label = version
-				action = qth.makeAction(self.menu_houdini, version, icon=icon)
+		if hasattr(self.gui, 'b_houdini'):
+			self.menu_houdini = QtGui.QMenu(self)
+			for version in self.config['houdini_versions']:
+				if version == '-':
+					self.menu_houdini.addSeparator()
+					continue
+				if version not in self.config['houdini']:
+					continue
+				cnf = self.config['houdini'][version]
+				if isinstance(cnf, list):
+					icon, path = cnf
+					label = version
+					action = qth.makeAction(self.menu_houdini, version, icon=icon)
+					action.triggered[bool].connect(lambda x, v=version: \
+						                           self.set_app_version('houdini', v, True))
+				else:
+					action = qth.makeAction(self.menu_houdini,
+						                    cnf.get('menuLabel', version),
+						                    icon=cnf['icon'])
 				action.triggered[bool].connect(lambda x, v=version: \
-				                               self.set_app_version('houdini', v, True))
-			else:
-				action = qth.makeAction(self.menu_houdini,
-				                        cnf.get('menuLabel', version),
-				                        icon=cnf['icon'])
-			action.triggered[bool].connect(lambda x, v=version: \
-			                               self.set_app_version('houdini', v, True))
+					                           self.set_app_version('houdini', v, True))
 
-		self.set_app_version('houdini', self.versions['houdini'])
-		self.gui.l_houdini.setMenu(self.menu_houdini)
+			self.set_app_version('houdini', self.versions['houdini'])
+			self.gui.l_houdini.setMenu(self.menu_houdini)
 
 
 	def _setup_qube_menu(self):
@@ -434,7 +436,7 @@ class QLaunch(_base):
 			self.gui.b_nuke.setIcon(cnf['icon'].getQIcon())
 			self.gui.l_nuke.setText(cnf.get('buttonLabel', version))
 
-		if what == 'houdini':
+		if what == 'houdini' and hasattr(self.gui, 'b_houdini'):
 			if version not in self.config['houdini']:
 				version = self.config['houdini_default']
 			self.versions['houdini'] = version
@@ -647,6 +649,37 @@ def launch_something(what, version, widget):
 		path = stuff.PATHS[what]
 		startfile(path, widget)
 
+class MayaLaunchMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(MayaLaunchMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		import qshot.qt.qthelpers as qth
+
+		qth.makeAction(self, 'QBoot...',
+		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"),
+		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
+		self.addSeparator()
+
+		files = Path(MAYA_LAUNCHSCRIPT_FOLDER).files('*.bat')
+		items = []
+		for f in files:
+			text = f.read()
+			if text.startswith('::'):
+				label = text[2:].split('\n')[0].strip()
+				items.append([label, f])
+			else:
+				items.append([f.stem, f])
+
+		for label, bat in items:
+			qth.makeAction(self, label, partial(os.startfile, bat), qicons.logos.maya)
+
+
+		self.addSeparator()
+		qth.makeAction(self, 'Open LaunchScript Folder...',
+		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev"),
+		               qicons.folders.folder_open)
+		self.addSeparator()
+
 
 class ToolsMenu(QtGui.QMenu):
 	def __init__(self, parent):
@@ -656,27 +689,10 @@ class ToolsMenu(QtGui.QMenu):
 		self._qtrayMenu = qtray.StandaloneMenu(self)
 		import qshot.qt.qthelpers as qth
 
-		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"),
-		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
-
 ##		qth.makeAction(self, 'ScreenGrab',
 ##		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
 ##		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
 		acs = self._qtrayMenu.actions
-
-		bootMenu = QtGui.QMenu(self)
-		bootMenu.setTitle('Maya Beta Boot')
-		bootMenu.setIcon(qicons.logos.maya.QIcon)
-		self.addMenu(bootMenu)
-
-		for label, bat in [
-		   ['Kutoppen - Current',                   r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_current.bat'],
-		   ['Kutoppen - Current, Local Checkout',   r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_current_local.bat'],
-		   ['Kutoppen - Old (Jan-March 2018)',      r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_old.bat'],
-		   ['Kutoppen - QRender 2.7',               r'S:\pipeline\qscripts\studio\studio-dev\kutoppen_qrender_2.7.bat']]:
-			qth.makeAction(bootMenu, label, partial(os.startfile, bat), qicons.logos.maya)
-
 
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])

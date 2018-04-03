@@ -81,7 +81,7 @@ class Menu(object):
 
 
 	def createMenuItems(self, contents):
-		ac = self.menuItem(self.menu, 'Qtray ' + __version__, None)
+		ac = self.menuItem(self.menu, 'Qtray ' + version(), None)
 		ac.setDisabled(True)
 		self.menu.addSeparator()
 
