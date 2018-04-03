@@ -499,9 +499,10 @@ class Application(object):
 			projectname = None
 
 		if not self._default_project:
+			self.preferences2018.get('default_project')
 			#def _startup_get_project(self, projectname):
-			from qshot.qt import QtCore
-			qsettings = QtCore.QSettings(*self.__id__)
+			#from qshot.qt import QtCore
+			#qsettings = QtCore.QSettings(*self.__id__)
 			if not projectname:
 				if qsettings.value('app'):
 					try:

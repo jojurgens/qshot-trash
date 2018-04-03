@@ -16,6 +16,7 @@ class Preferences(object):
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm
 		self.children = {}
+		self.widgets = {}
 
 		if save_prefs_to_db:
 			self._settings = DbSetting(self._app.id_2018)
@@ -23,7 +24,8 @@ class Preferences(object):
 			self._settings = QtSettings(self._app.id_2018)
 		for k, v in self._settings.settings().items():
 			self.__dict__[k] = v
-		self.__dict__
+
+		self._stateful_widgets = {}
 
 ##		name, version = self._id_2018 = id_2018
 ##
@@ -91,54 +93,48 @@ class Preferences(object):
 				if name in children:
 					raise RuntimeError('Duplicate objectName: %s' % name)
 
-				# Todo: Should we preserve existing settings?
-				#previous_settings = current_settings['children'][name]
-				#current_settings = item.getPreferences()
-				#previous_settings.update(current_settings)
-				prefs = item.getPreferences()
-				if prefs==qshot.C.restore_defaults:
+				# Call the prefs getting methods on child widgets/objects.
+				# These currently use a few different names to locate usages in the code easier
+				if hasattr(item, 'getPreferences'):
+					prefs = item.getPreferences()
 				elif hasattr(item, 'saveSidebarSettings_2019'):
 					prefs = item.saveSidebarSettings_2019()
+				else:
+					prefs = item.currentState()
+
+				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
 					children.pop(name, None)
 				elif prefs:
 					children[name] = prefs
 
 			data['children'] = children
 			self.children.update(children)
+
+		for name, widget in self._stateful_widgets.items():
+			self.widgets[name] = widget.statefulSettings()
+
+		# Parts of the prefs are still in the old GuiConfig system, so call save
+		# on that as well. The actual data will be written by this class.
+		self._app.global_config.save()
+		data = data.copy()
+		#for k in data.keys():
+		#	if k.startswith('_') or k.startswith('OVERRIDE'):
+		#		data.pop(k)
 		self._settings.save(data)
 
-##		widget_values = {}
-##		for k,v in self.widgets.items():
-##			if v != {}:
-##				widget_values[k] = v
-##		data['widgets'] = widget_values
+##	def get_widget_pref(self, widget):
+##		if hasattr(widget, '_WIDGETNAMEX'):
+##			assert widget._WIDGETNAMEX == widget.objectName()
+##		assert hasattr(widget, 'applySettings2018')
+##		assert hasattr(widget, 'app2018')
 ##
-##		name, version = self._id_2018
+##		name = widget.objectName()
+####		if name in self._stateful_widgets and self._stateful_widgets[name] is not widget:
+####			qshot.RAISE_HELL('Stateful widget with duplicate name')
 ##
-##		saved_settings = qshot.LoggedInUser.user.settings
-##		if not saved_settings:
-##			# no data exists yet - first time this is run
-##			saved_settings = {}
-##		saved_settings.setdefault(name, {})
-##		saved_settings[name][version] = data
-##
-##		qshot.LoggedInUser.user.settings = saved_settings
-##		qshot.LoggedInUser.user.commit()
-
-	def get_widget_pref(self, widget):
-		return
-		if hasattr(widget, '_WIDGETNAMEX'):
-			assert widget._WIDGETNAMEX == widget.objectName()
-		assert hasattr(widget, 'applySettings2018')
-		assert hasattr(widget, 'app2018')
-
-		name = widget.objectName()
-		if name in self._widget_registry and self._widget_registry[name] is not widget:
-			print('DUPE WIDGET NAME 2018')
-
-		self._widget_registry[name] = widget
-		self.widgets.setdefault(name, {})
-		return self.widgets[name]
+##		self.children[name] = widget
+##		self.widgets.setdefault(name, {})
+##		return self.widgets[name]
 
 	def _fix_string_bools(self, data):
 		if isinstance(data, dict):
@@ -152,19 +148,15 @@ class Preferences(object):
 				elif isinstance(v, dict):
 					self._fix_string_bools(v)
 
-def __App_save_preferences(self):
-	tm = time.time()
-	self.preferences2018.save()
-	if hasattr(self, '_child_apps'):
-		for app in self._child_apps:
-			if app.preferences2018:
-				app.preferences2018.save()
-##	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
+##def __App_save_preferences(self):
+##	tm = time.time()
+##	self.preferences2018.save()
+##	if hasattr(self, '_child_apps'):
+##		for app in self._child_apps:
+##			if app.preferences2018:
+##				app.preferences2018.save()
+####	print 'SAVED USER PREFS {0:.2f}'.format(time.time()-tm)
 
-class DbSettings(object):
-	def __init__(self, id_2018):
-		from qshot.qt.QtCore import QSettings
-		self._qsettings = QSettings(*self.id_2018)
 
 
 class QtSettings(object):
@@ -175,12 +167,16 @@ class QtSettings(object):
 		self._saved_settings = None
 
 	def settings(self, refresh=False):
+		self._saved_settings = {}
+		#return self._saved_settings
 		if not self._saved_settings or refresh:
 			self._saved_settings = dict((k, self._qsettings.value(k))
 			                            for k in self._qsettings.allKeys())
 		return self._saved_settings
 
 	def save(self, data):
+		#self._qsettings.clear()
+		#return
 		for k, v in data.items():
 			self._qsettings.setValue(k, v)
 			self._saved_settings[k] = v

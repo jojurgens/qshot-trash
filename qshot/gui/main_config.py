@@ -14,6 +14,7 @@ DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
 
 class GuiConfig(object):
+	_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
 	__shared_state = {}
 	__debug = register_logger(_LOGNAME+'.Config').debug
 	#import qshot.api.cache as api_cache
@@ -107,13 +108,13 @@ class GuiConfig(object):
 		# Or perhaps recreate it, but then iy must be connected to the gui as well.
 		# It's much better if we get rid of widget.config_global alltogheter and always go through app
 		self.app18 = qshot.core.connect_app2018(self, app, persistent=True)
-		self.app18.global_config = self
+		#self.app18.global_config = self
 
 		self._parent = parent
 		self._standalone = standalone
 
 		# # @app-id-mess - expecting App.__id__ but should be using _app_id_2018
-		self.app_id = self.app18.__id__
+		#self.app_id = self.app18.__id__
 
 		if clear_settings:
 			self.savedQsettings = {}
@@ -141,11 +142,11 @@ class GuiConfig(object):
 	def _fixStupidSettings(self):
 		# Damnit - settings are saved with different ids:
 		#  self.app_id - ('qScripts', 'qShot_3.0-beta17x')
-		#  qshot.__id__ - ['qshot', '3.0']
+		#  self._QSETTINGS_ID - ['qshot', '3.0']
 		# just screw this, fix later
 
-		##qsettings1 = QtCore.QSettings(*self.app_id)
-		qsettings2 = QtCore.QSettings(*qshot.__id__)
+		##qsettings1 = QtCore.QSettings(*self._QSETTINGS_ID)
+		qsettings2 = QtCore.QSettings(*self._QSETTINGS_ID)
 		try:
 			##settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
 			settings2 = dict((k, qsettings2.value(k)) for k in qsettings2.allKeys())
@@ -179,7 +180,7 @@ class GuiConfig(object):
 		exe = sys.executable.lower()
 
 		settings = {}
-		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():
@@ -297,11 +298,11 @@ class GuiConfig(object):
 			# The user has just restored defaults. don't save prefs if that's the
 			# case, so we don't write the current settings over again.
 			self.__debug('Cancel settingsWrite')
-			qsettings = QtCore.QSettings(*self.app_id)
+			qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 			qsettings.setValue('restore_defaults', True)
 			return
 
-		qsettings = QtCore.QSettings(*self.app_id)
+		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 
 		if not self._standalone:
 			SAVE['initial_page'] = self.app18.page().page_type
@@ -366,7 +367,7 @@ class GuiConfig(object):
 
 	def save_widgets(self, qsettings=None):
 		self.__debug('')
-		qsettings = qsettings or QtCore.QSettings(*self.app_id)
+		qsettings = qsettings or QtCore.QSettings(*self._QSETTINGS_ID)
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
@@ -410,7 +411,8 @@ class GuiConfig(object):
 
 		for widget in widgets:
 			if hasattr(widget, 'saveSidebarSettings_2019'):
-				widget.saveSidebarSettings_2019()
+				#widget.saveSidebarSettings_2019()
+				continue
 			elif hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
@@ -461,7 +463,7 @@ class GuiConfig(object):
 
 	def restore(self):
 		self.__debug('')
-		settings = QtCore.QSettings(*self.app_id)
+		settings = QtCore.QSettings(*self._QSETTINGS_ID)
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
 

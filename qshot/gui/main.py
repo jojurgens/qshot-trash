@@ -111,8 +111,9 @@ class QshotWindow(qtwindow.MainWindow):
 	def bootstrap(self, APPX, clear_settings=False):
 		#self._app_id_refactor = APPX.__id__ # damnit
 		import qshot.gui.main_config as main_config
-		self.config_global = main_config.GuiConfig(self, APPX,
+		self.config_global = main_config.GuiConfig(self, app=APPX,
 		                                           clear_settings=clear_settings)
+		APPX.global_config = self.config_global
 
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = self._junior
@@ -579,8 +580,8 @@ class QshotWindow(qtwindow.MainWindow):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
-		self.config_global.save()
 		self.appx.save_preferences()
+		self.config_global.save()
 
 	@qshot.catch_errors
 	def restore_settings(self):
