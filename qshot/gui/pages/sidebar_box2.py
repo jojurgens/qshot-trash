@@ -33,6 +33,8 @@ class Box2(q.QFrame):
 		self._name = '%s/%s/%s' % (config_page['page_type'],
 		                           config_page['projectname'], name)
 		self.setObjectName(self._name)
+		self.app18 = qshot.connect_app2018(self)
+
 		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
 		self._debug("INIT %s" % (logname))
 		self.DICT = self.__dict__
@@ -141,18 +143,21 @@ class Box2(q.QFrame):
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
-		try:
-			return self.qsettings().value('box2:'+self.objectName(), {})
-		except TypeError:
-			# Probably QVariant or PyQt/PySide error
-			return {}
+		prefs = self.app18.preferences2018.get(self.objectName(), {})
+		return prefs
+		#try:
+		#	return self.qsettings().value('box2:'+self.objectName(), {})
+		#except TypeError:
+		#	# Probably QVariant or PyQt/PySide error
+		#	return {}
 
 	def saveBoxSettings(self, caller=''): # Box2
-		guiValues = self.getGuiValues()
-		qsettings = self.qsettings()
-		qsettings.setValue('box2:'+self.objectName(), guiValues)
-		qshot.lib.debug.pprintTooltip(self, guiValues, 's203')
-		return qsettings, guiValues
+		return self.getGuiValues()
+		#guiValues = self.getGuiValues()
+		#qsettings = self.qsettings()
+		#qsettings.setValue('box2:'+self.objectName(), guiValues)
+		#qshot.lib.debug.pprintTooltip(self, guiValues, 's203')
+		#return qsettings, guiValues
 
 
 

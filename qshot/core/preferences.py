@@ -79,7 +79,11 @@ class Preferences(object):
 
 		children = {}
 		for item in self._app.registry.connected_list:
-			if any([hasattr(item, x) for x in ('getPreferences', 'currentState', 'saveSidebarSettings_2019')]):
+			if any([hasattr(item, x) for x in ('getPreferences',
+			                                   'currentState',
+			                                   'saveSidebarSettings_2019',
+			                                   'saveBoxSettings',
+			                                   'thisFuckingPrefsSavingRefactor')]):
 				if not hasattr(item, 'objectName'):
 					raise RuntimeError('Trying to save prefrences on object with no objectName property or method')
 				if callable(getattr(item, 'objectName')):
@@ -99,6 +103,8 @@ class Preferences(object):
 					prefs = item.getPreferences()
 				elif hasattr(item, 'saveSidebarSettings_2019'):
 					prefs = item.saveSidebarSettings_2019()
+				elif hasattr(item, 'saveBoxSettings'):
+					prefs = item.saveBoxSettings()
 				else:
 					prefs = item.currentState()
 

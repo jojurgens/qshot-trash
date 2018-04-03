@@ -327,7 +327,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def sidebarSettings(self): # used by task_sidebar
 		self._debug('')
-		prefs = self.appx.preferences2018.get(self.objectName(), None)
+		prefs = self.appx.preferences2018.get(self.objectName(), {})
 		return prefs
 ##		assert self._WIDGETNAMEX == self.objectName()
 ##
@@ -628,6 +628,10 @@ class FilterBox(Box):
 	def destroy(self):
 		self._debug('')
 		super(FilterBox, self).destroy()
+
+##	def thisFuckingPrefsSavingRefactor(self):
+##		slected = [x.data(0) for x in self.listWidget.selectedItems()]
+##		return {'selected': slected}
 
 	@qshot.swallow
 	def saveBoxSettings(self, caller=None, settings=None): # FilterBox

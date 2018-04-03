@@ -407,8 +407,8 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 
-	def saveBoxSettings(self, caller=''):
-		super(_Box_ShotData, self).saveBoxSettings(caller)
+##	def saveBoxSettings(self, caller=''):
+##		super(_Box_ShotData, self).saveBoxSettings(caller)
 
 	def applyBoxSettings(self, blockSignals=True):
 		super(_Box_ShotData, self).applyBoxSettings(blockSignals)
