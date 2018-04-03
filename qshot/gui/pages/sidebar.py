@@ -317,18 +317,22 @@ class SideBar(stateful.StatefulScrollArea):
 				box.saveBoxSettings2019('saveSidebarSettings_2019')
 			else:
 				box.saveBoxSettings('saveSidebarSettings_2019')
-			#except Exception as err:
-			#	print 'sidebar.saveSettings() ERROR: ' + repr(err)
+		return save
+##			#except Exception as err:
+##			#	print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
+##		qsettings = QtCore.QSettings(*qshot.__id__)
+##		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
 
 
 	def sidebarSettings(self): # used by task_sidebar
 		self._debug('')
-		assert self._WIDGETNAMEX == self.objectName()
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self.objectName(), {})
+		prefs = self.appx.preferences2018.get(self.objectName(), None)
+		return prefs
+##		assert self._WIDGETNAMEX == self.objectName()
+##
+##		qsettings = QtCore.QSettings(*qshot.__id__)
+##		return qsettings.value('widgets///'+self.objectName(), {})
 
 
 	def __signals(self): pass

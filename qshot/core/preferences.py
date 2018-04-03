@@ -77,7 +77,7 @@ class Preferences(object):
 
 		children = {}
 		for item in self._app.registry.connected_list:
-			if hasattr(item, 'getPreferences'):
+			if any([hasattr(item, x) for x in ('getPreferences', 'currentState', 'saveSidebarSettings_2019')]):
 				if not hasattr(item, 'objectName'):
 					raise RuntimeError('Trying to save prefrences on object with no objectName property or method')
 				if callable(getattr(item, 'objectName')):
@@ -97,6 +97,8 @@ class Preferences(object):
 				#previous_settings.update(current_settings)
 				prefs = item.getPreferences()
 				if prefs==qshot.C.restore_defaults:
+				elif hasattr(item, 'saveSidebarSettings_2019'):
+					prefs = item.saveSidebarSettings_2019()
 					children.pop(name, None)
 				elif prefs:
 					children[name] = prefs
