@@ -38,9 +38,6 @@ class Box2(q.QFrame):
 		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
 		self._debug("INIT %s" % (logname))
 		self.DICT = self.__dict__
-##		self.values = values
-##		self.dirty = False
-##		#self.name = name
 		self.widgets = []
 		self.dwidgets = {}
 		self._noLeaks = [] # 2.6.5
@@ -69,9 +66,7 @@ class Box2(q.QFrame):
 		self.debugWidget = sbwidgets.DebugWidget(self)
 		self.mainLayout.addWidget(self.debugWidget)
 
-
 	def __filters(): pass
-
 
 	def getCondition(self, caller=''):
 		if self._refactorStuff_sep2017:
@@ -123,17 +118,6 @@ class Box2(q.QFrame):
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
 		self._debug2('')
-##        label = q.QLabel(text+' ')
-##        label.setMinimumWidth(66)
-##        label.setMaximumWidth(66)
-##        label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
-##
-##        layout = q.QHBoxLayout()
-##        layout.addWidget(label)
-##        layout.addWidget(widget)
-##
-##        if clearButton:
-##            butt = q.QPushButton
 		row = WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
 		self.widgets.append(widget)
@@ -145,20 +129,9 @@ class Box2(q.QFrame):
 	def boxSettings(self): # rename
 		prefs = self.app18.preferences2018.get(self.objectName(), {})
 		return prefs
-		#try:
-		#	return self.qsettings().value('box2:'+self.objectName(), {})
-		#except TypeError:
-		#	# Probably QVariant or PyQt/PySide error
-		#	return {}
 
 	def saveBoxSettings(self, caller=''): # Box2
 		return self.getGuiValues()
-		#guiValues = self.getGuiValues()
-		#qsettings = self.qsettings()
-		#qsettings.setValue('box2:'+self.objectName(), guiValues)
-		#qshot.lib.debug.pprintTooltip(self, guiValues, 's203')
-		#return qsettings, guiValues
-
 
 
 
@@ -178,14 +151,9 @@ class Box_FilterRows(Box2):
 			self._filterRowConfigs = self._getFilterRowConfigs()
 		return self._filterRowConfigs
 
-	def _applyRowDefaults(self, filterRowConfigs):##, defaults=None, **default_overrides):
-		##if defaults:
-		##	qshot.RAISE_HELL('defaults')
-		##if default_overrides:
-		##	qshot.RAISE_HELL('default_overrides')
+	def _applyRowDefaults(self, filterRowConfigs):
 		if isinstance(filterRowConfigs, dict):
 			filterRowConfigs = [filterRowConfigs]
-		##if not defaults:
 		defaults = {'widgetType': 'combo',
 	                'checkableCombo': True,
 	                'anyNoneClauses': True,
@@ -193,9 +161,6 @@ class Box_FilterRows(Box2):
 	                'operator': ['is','is_not'],
 	                'showOperatorButton': True}
 		for entry in filterRowConfigs:
-			##for k, v in default_overrides.items():
-			##	if k not in entry:
-			##		entry[k] = v
 			for k, v in defaults.items():
 				if k not in entry:
 					entry[k] = v
@@ -244,38 +209,10 @@ class Box_FilterRows(Box2):
 		self._debug2('Box_FilterRows.build DONE')
 		self._buildDebugBar()
 
-
-	def __addRow(self, code, label,
-	            values=None, operator=None, widgetType='combo',
-	            anyNoneClauses=None, viewWidth=None,
-	            checkableCombo=False, negate=True, **kwargs):
-		self._debug2('%s/%s' % (code, label))
-		if not operator:
-			if widgetType == 'date':
-				operator = ['before', 'on', 'after']
-			else:
-				operator = ['is','is_not']
-
-		if widgetType == 'combo':
-			values = values or []
-			#values = ['$NULL','$ALL'] + values
-			import sidebar
-			return sidebar.RowConfig('combo', code, label, operator, values,
-			                         anyNoneClauses=anyNoneClauses, negate=negate,
-			                         viewWidth=viewWidth, checkableCombo=checkableCombo)
-
-		kwargs.update({'code':  code,
-		               'label': label,
-		               'values': values,
-		               'operator': operator,
-		               'guiType':  widgetType})
-		return kwargs
-
 	def getWidget(self, key):
 		if hasattr(self, 'f_'+key):
 			return getattr(self, 'f_'+key)
 		return getattr(self, key, None)
-
 
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
@@ -320,10 +257,6 @@ class Box_FilterRows(Box2):
 		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_FilterRows__getCondition(self, caller,
 		                                        ignore=ignore, returnEmpty=returnEmpty)
-
-
-
-
 	def _buildComboWidget(self, entry):
 		"""Build a ``filterwidgets.ClearableComboWidget()``"""
 		self._debug3("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
@@ -403,8 +336,6 @@ class Box_FilterRows(Box2):
 ##		except:
 ##			print 'applySettings FAIL', self.objectName()
 		return settings
-
-
 
 
 class WidgetRow(q.QFrame):

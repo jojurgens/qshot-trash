@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-import warnings
-import qshot
 import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
@@ -12,7 +9,6 @@ getdata = api.requests._asset_sidebar__get_stuff
 
 class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
-
 
 	def _addItems(self):
 		self._debug('')
@@ -108,22 +104,6 @@ class SideBar(sidebar.SideBar):
 ##				    lambda b=box: b.clearSelection(False))
 
 
-
-	def __on_sidebar_filters_changed(self): # DEPRECATE?
-		self._debug('')
-		if not self.sidebar.has_filters():
-			self.views().clear()
-			self.set_sequence('', update_combo=True, update_sidebar=False)
-		else:
-			filters = self.sidebar.get_filters()
-			if len(filters['seqnames'])==1:
-				self.set_sequence(filters['seqnames'][0], update_combo=True,
-								  update_sidebar=False)
-			else:
-				self.set_sequence('', update_combo=True, update_sidebar=False)
-			self.load('_on_sidebar_filters_changed', filters)
-
-
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
@@ -173,112 +153,27 @@ class SideBar(sidebar.SideBar):
 		return self.get_filters('has_filters') != {}
 
 
-# think this is the old one w checkboxes:
-##class Box_FilterColumn(sidebar.Box):
+##def demo(sidebar_class):
+##	from qshot.qt.window import MainWindow
 ##
-##	def __init__(self, parent, entity_type, projectname, column, objectName=''):
-##		self._column = column
-##		self.DATA = self.__dict__
-##		self.content = self
-##		self.checkboxes = {}
-##		self.all_shit = []
+##	class Demo(MainWindow):
+##		_app_id = ('x', 'y')
+##		def __init__(self, parent):
+##			super(Demo, self).__init__(parent)
+##			self.resize(250, 900)
 ##
-##		super(Box_FilterColumn, self).__init__(parent, entity_type, projectname,
-##				                               objectName=objectName)
-####		self._NAME = objectName
-####		self.setObjectName(objectName)
+##		def setupUi(self, parent):
+##			widget = QtGui.QWidget()
+##			self.setCentralWidget(widget)
+##			self.sidebar = sidebar_class(self, 'assetlib_demo',
+##						                 config_page={'projectname':'assetlib_demo',
+##						                              'page_type': 'Asset'})
+##			widget.setLayout(self.sidebar.mainLayout)
 ##
-##	def refresh(self, asset_types):
-##		self
-##
-##	def getdata(self, asset_types=None):
-##		return api.requests._asset_sidebar__get_values_n_count_1(
-##			self._projectname, self._column, asset_types)
-##
-##	def build(self):
-##		super(Box_FilterColumn, self).build()
-##		self.load()
-##
-##	def load(self, asset_types=None):
-##		#if not CONFIG.debug['load_asset_sidebar']:
-##		#	return
-##		for lay, cb, spacer, label in self.all_shit:
-##			lay.removeWidget(cb)
-##			lay.removeWidget(label)
-##			lay.removeItem(spacer)
-##			cb.deleteLater()
-##			label.deleteLater()
-##
-##		self.checkboxes = {}
-##		self.all_shit = []
-##
-##		shit = self.getdata(asset_types)
-##		self.assets = shit
-##		for entry in shit:
-##			# hmmm this bug suddenly appeared:
-##			# QLayout: Attempting to add QLayout "" to SideBar "", which already has a layout
-##			lay = QtGui.QHBoxLayout() # self
-##			cb = QtGui.QCheckBox(self)
-##			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-##			label = QtGui.QLabel(self)
-##			self.all_shit.append((lay, cb, spacer, label))
-##
-##			cb.setText(entry['value'] or '')
-##			cb.clicked[bool].connect(lambda *x: self.onChanged(*x))
-##
-##			self.checkboxes[entry['value']] = cb
-##
-##			label.setText(str(entry['count']))
-##			label.setAlignment(Qt.AlignRight)
-##			label.setStyleSheet('color: rgb(120,120,12)')
-##
-##			lay.addWidget(cb)
-##			lay.addItem(spacer)
-##			lay.addWidget(label)
-##
-##			self.mainLayout.addLayout(lay)
+##		def sequence_selected(self, selected):
+##			print map(str, selected)
+##	Demo.launch(dark=True)
 ##
 ##
-##	def get_values(self):
-##		checked = []
-##		for key, checkbox in self.checkboxes.items():
-##			if checkbox.isChecked():
-##				checked.append(key)
-##		return checked
-##
-##	def has_filters(self):
-##		return self.get_values() != []
-
-
-##
-##class Box_Tags(sidebar.FilterBox):
-##
-##	def get_values_from_db(self):
-##		self
-def demo(sidebar_class):
-	from qshot.qt.window import MainWindow
-
-	class Demo(MainWindow):
-		_app_id = ('x', 'y')
-		def __init__(self, parent):
-			assert parent is not None
-			super(Demo, self).__init__(parent)
-			self.resize(250, 900)
-
-		def setupUi(self, parent):
-			widget = QtGui.QWidget()
-			self.setCentralWidget(widget)
-			self.sidebar = sidebar_class(self, 'assetlib_demo',
-						                 config_page={'projectname':'assetlib_demo',
-						                              'page_type': 'Asset'})
-			widget.setLayout(self.sidebar.mainLayout)
-
-		def sequence_selected(self, selected):
-			print map(str, selected)
-
-
-	Demo.launch(dark=True)
-
-
-if __name__ == '__main__':
-	demo(SideBar)
+##if __name__ == '__main__':
+##	demo(SideBar)
