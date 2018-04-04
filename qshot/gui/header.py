@@ -3,7 +3,7 @@ import warnings
 
 import qshot
 from qshot import Path, C
-from qshot.qt import QtCore, QtGui, Qt, __version__, NoCrashThread
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -19,10 +19,11 @@ import qshot.gui.custom_pages as custom_pages
 import qshot.core
 
 SHOW_MENUBAR = True
-if SHOW_MENUBAR:
+if SHOW_MENUBAR and not qsconfig.MINI:
 	import qshot.ui.qshot_header2_ui as qshot_ui
 else:
 	import qshot.ui.qshot_header_ui as qshot_ui
+	SHOW_MENUBAR = False
 
 
 extra_debug_buttons = qshot.USERNAME in ('jo','joju')
@@ -511,7 +512,7 @@ QMenu::indicator {
 
 
 	def _debug_stuff(self):
-		if CONFIG.debug['show_layout_labels']:
+		if qsconfig.debug['show_layout_labels']:
 			from qshot.qt.widgets.misc import RotatedLabel
 			self.verticalLayout.insertWidget(0, QtGui.QLabel('gui.verticalLayout'))
 			self.horizontalLayout_2.insertWidget(0, QtGui.QLabel('gui.horizontalLayout_2'))
@@ -520,11 +521,11 @@ QMenu::indicator {
 	def projectChanged(self, projectname):
 		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
 		showTabs = []
-		if 1:#projectname and 1:#projectname in config_projects.show_movie(self.pagety):
+		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
 			showTabs.append('Movie')
-		if 1:#projectname in config_projects.has_takes:
+		if 1:#projectname in qsconfig.projects.has_takes:
 			showTabs.append('Take')
-##		if projectname not in config_projects.has_scene:
+##		if projectname not in qsconfig.projects.has_scene:
 ##			hideTabs.append('Scene')
 		for x in hideTabs + showTabs:
 			for y in ('pageLink_'+x,'pageLinkSep_'+x):
@@ -550,7 +551,7 @@ QMenu::indicator {
 
 
 	def _adjust_button_widths(self):
-		if config_gui.SCHEME == 'motif':
+		if qsconfig.gui.SCHEME == 'motif':
 			for k in dir(self):
 				if 'pageLink_' in k and 'Sep' not in k:
 					widget = getattr(self, k)

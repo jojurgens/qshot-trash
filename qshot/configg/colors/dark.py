@@ -419,7 +419,7 @@ QPushButton:flat{
 		#stylesheet += 'QWidget { background-color: rgb(55,55,55);}'
 		return stylesheet
 	else:
-		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
+		return css.APPLICATION_STYLESHEET
 
 	import qshot.ui.icons_gui.gui_qrc
 	return CHECKBOX

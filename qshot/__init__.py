@@ -342,7 +342,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if dev and 'qshot-dev' not in __file__:
 		return
 	if what:
-		what # breakpoint
+		what # breakpoint 2018-04-03
 
 	##if debug.PRINTING.get(what) is False:
 	##	return

@@ -516,7 +516,10 @@ class Label(_Base, QtGui.QLabel):
 		args = list(args)
 		if isinstance(args[0], basestring):
 			kwargs['text'] = args.pop(0)
-		QtGui.QLabel.__init__(self, args.pop(0))
+		if args:
+			QtGui.QLabel.__init__(self, args.pop(0))
+		else:
+			QtGui.QLabel.__init__(self, None)
 		_Base.__init__(self, *args, **kwargs)
 ##		if len(args)==2:
 ##			assert isinstance(args[0], basestring)

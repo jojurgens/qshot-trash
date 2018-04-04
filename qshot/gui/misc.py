@@ -106,6 +106,22 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
+		icondir = r'C:\Users\Jo\Downloads\mattermost-webapp-master\images\emoji'
+		if qshot.USERNAME=='jo':
+			qth.makeAction(self, 'Wing Debug',
+				           lambda: self.appx.debug.wing_debug(),
+			               qicons.Icon(qshot.ROOT, r"apps/qtray/icons/wingIDE.png"))
+
+			qth.makeAction(self, 'Reload Code',
+				           lambda: self.appx.debug.reload_scripts(),
+				           qicons.actions.refresh)
+
+			qth.makeAction(self, 'Add Tooltips',
+				           lambda *x: qth.addWidgetToolTips(parent),
+			               qicons.stupid.clown,
+				           tooltip = ("Add tooltips to every widget showing their"
+				                      " objectName and parent hierarchy."))
+
 		self.add_items()
 
 
@@ -292,7 +308,6 @@ class ConfigMenu(QtGui.QMenu):
 
 	def mainWindow(self):
 		return self.parent()
-
 
 
 class DebugMenu(QtGui.QMenu):
@@ -692,7 +707,7 @@ def showTextDialog(parent, text, width=600, height=300):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.stupid.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 
 			self.plainTextEdit1 = QtGui.QPlainTextEdit(self)
@@ -729,7 +744,7 @@ def show_about_qshot(parent):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.stupid.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
@@ -785,7 +800,7 @@ class Message(QtGui.QDialog):
 	def __init__(self, parent, title='Message', message=""):
 		assert parent is not None
 		super(Message, self).__init__(parent)
-		unicorn = qicons.qvisten.rails_unicorn
+		unicorn = qicons.stupid.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)

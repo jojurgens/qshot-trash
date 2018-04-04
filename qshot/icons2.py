@@ -120,6 +120,7 @@ tasks   = _Icons(ICONS + 'icons/tasks/')
 film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
 qvisten = _Icons(ICONS + 'icons/qvisten')
+stupid  = _Icons(ICONS + 'icons/stupid')
 gui_checkboxes = _Icons(_QSHOT_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
 # ------------------------------------------------------------------------------

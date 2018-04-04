@@ -25,7 +25,6 @@ import entity_grid
 import page_layout
 
 
-
 class Panels(object):
 	"""
 	Temporary solution for handling right side tabs.
@@ -143,6 +142,7 @@ class EntityPage_Gui(object):
 		                            hasMainTabs    = self.hasMainTabs(),
 		                            has_text_search = pageConfig['has_text_search'],)
 		self.page_layout = pg
+
 ##		for k, v in self.page_layout.__dict__.items():
 ##			if v and hasattr(v, '__dict__'):
 ##				print k.ljust(40,'.'),v
@@ -182,7 +182,6 @@ class EntityPage_Gui(object):
 				## not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.rightPane = self._buildSidePanel()
-
 
 	def __buildSidePanel(self):
 		# This method has moved further down. Keeping this for a short while for diffing

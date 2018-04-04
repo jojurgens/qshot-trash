@@ -56,12 +56,12 @@ class HtmlDelegate(BaseDelegate):
 			# Paint text with QTextDocument
 			self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
 
-		if self._timing:
-			if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
-				print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
-				pprint.pprint(self._timing)
-				print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
-			self._timing['calls'] += 1
+		#if self._timing:
+		#	if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
+		#		print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
+		#		pprint.pprint(self._timing)
+		#		print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
+		#	self._timing['calls'] += 1
 
 
 	def __paintText_wordWrap(self, painter, option, index, colConfigX,

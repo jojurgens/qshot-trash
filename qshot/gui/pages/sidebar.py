@@ -1,25 +1,18 @@
-# -*- coding: utf-8 -*-
-
-# 2.5: _after_build() - @qshot.catch_errors # Georg bizarro bug - self.accordions empty
-
-import sys, time
 import pprint
 import warnings
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.accordion as accordion
-import qshot.qt.qtwidgets as qtwidgets
-import qshot.qt.widgets.stateful as stateful
-accordion.AccordionWidget.NoDragDrop = True
-import qshot
 import qshot.config as CONFIG
+from qshot.qt import QtGui, Qt, QtCore
+import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.widgets.accordion as accordion
+import qshot.qt.widgets.stateful as stateful
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar_filters as sbf
 import qshot.qgrid2.methods as qgrid_methods
-
 import qshot.loggers as loggers
+accordion.AccordionWidget.NoDragDrop = True
 
 class RowConfig(object):
 	_all = []
@@ -35,7 +28,8 @@ class RowConfig(object):
 		    negate, anyNoneClauses, viewWidth, checkableCombo
 
 		# Add 'none 'and 'all' to combos. entries - if the combo values are given
-		# as a old style list) - MOVE THIS TO COMBO OR SOMETHING
+		# as a old style list)
+		# Fixme: move this to combo or something
 		if widgetType == 'combo':
 			self.width = 135
 			if anyNoneClauses:
@@ -53,7 +47,7 @@ class RowConfig(object):
 		return '<RowConfig %s>' % self.code
 
 
-class SideBarGui(object): # this ain't no implementish
+class SideBarGui(object):
 	"""
 	Gui building related methods - failed attempt to make the main SideBar class
 	cleaner. This kind'a makes everything even more convoluted, so we should
@@ -1093,7 +1087,6 @@ _SEQS = [
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
-	from qshot.qt.window import MainWindow
 	import qshot
 	import pprint
 

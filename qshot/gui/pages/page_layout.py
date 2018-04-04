@@ -21,6 +21,7 @@ DEPRECATE_SUBTAB_METHODS = True
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
+
 if _DEBUG_COLORS:
 	from qshot.qt.color import namedColors as nc
 	_COLORS = {

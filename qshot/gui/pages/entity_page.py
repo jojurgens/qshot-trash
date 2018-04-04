@@ -1303,6 +1303,7 @@ class EntityPage(object):
 			self.loadManager.megaLoad(None, caller='_initialLoad>',
 						              load_secret='sdojwsdjs2')
 			self.config_page['auto_load'] = -1 # deprecate?
+
 		if self.sidebar and self.sidebar.hasFilters():
 			self.loadManager.megaLoad(None, caller='_initialLoad() - hasFilters',
 						              load_secret='sdojwsdjs3')
