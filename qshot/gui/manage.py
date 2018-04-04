@@ -26,7 +26,7 @@ import main
 import misc
 
 
-def launch(parent=None, splashscreen=None):
+def launch(parent=None, splashscreen=None, show=True):
 	if not misc.test_database_connection('noparent'):
 		return None, None
 
@@ -51,19 +51,70 @@ def launch(parent=None, splashscreen=None):
 		splashscreen.hide()
 		splashscreen.deleteLater()
 
-	gui.show()
+	if show:
+		gui.show()
 	return appi, gui
 
 
 if __name__=='__main__':
 	launch(None, _splashscreen)
 	sys.exit(_qapp.exec_())
-'''
+
+# Show as docked panel in Nuke
+"""
+import qshot
+from qshot.qt import QtGui
+import qshot.gui.manage as qsm
+qshot_app, qshot_gui = qsm.launch(show=True)
+
+# -------------------------------------------------------
+
+
+import PySide2.QtCore as QtCore
+import PySide2.QtWidgets as QtGui
+from nukescripts import panels
+
+class QshotWidget(QtGui.QWidget):
+    shown = False
+    def __init__(self, parent=None):
+        QtGui.QWidget.__init__(self, parent)
+        self.setLayout(QtGui.QVBoxLayout())
+        self.layout().addWidget(qshot_gui.centralWidget())
+        self.setContentsMargins(0,0,0,0)
+        self.layout().setContentsMargins(0,0,0,0)
+
+    def showEvent(self, event):
+        '''brute force - there may or may not be side effects
+        http://community.foundry.com/discuss/topic/103358'''
+        if QshotWidget.shown:
+            return
+        QshotWidget.shown = True
+        p = self
+        while True:
+            parentWidget = p.parentWidget()
+            print parentWidget
+            print parentWidget.layout()
+            try:
+                parentWidget.layout().setContentsMargins(0,0,0,0)
+            except:
+                break
+            p = parentWidget
+
+class QshotPanel(QtGui.QWidget):
+    def createPanel(self):
+        self.setStyleSheet('background:pink')
+        pane = nuke.getPaneFor("example.test.panel")
+        print pane
+        panels.registerWidgetAsPanel('QshotWidget', 'QshotWidget',"example.test.panel", True).addToPane(pane)
+
+mp = QshotPanel()
+mp.createPanel()
+"""
+
+# Show as docked panel in Maya
+"""
 import qshot
 qshot.wing()
-"""
-qshot.refresh()
-"""
 
 import qshot.gui.manage as manage
 reload(manage)
@@ -102,5 +153,4 @@ class Window(MayaQWidgetDockableMixin, QtGui.QWidget):
 
 myWin = Window()
 myWin.run()
-
-'''
+"""
