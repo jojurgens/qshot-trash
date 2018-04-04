@@ -37,8 +37,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
 		self.addSeparator()
-		self.makeAction('Mark as Completed', self.setCompleted, icon=qicons.balls.blue)
-		self.makeAction('Mark as Ignored', self.setIgnore, icon=qicons.balls.greyDark)
+		self.makeAction('Mark as Ignored',   lambda: self.overrideStatus('ignored'),  icon=qicons.balls.greyDark)
+		self.makeAction('Mark as Killed',    lambda: self.overrideStatus('killed'),   icon=qicons.balls.brown)
+		self.makeAction('Mark as Failed',    lambda: self.overrideStatus('failed'),   icon=qicons.balls.red)
+		self.makeAction('Mark as Completed', lambda: self.overrideStatus('complete'), icon=qicons.balls.blue)
+		self.addSeparator()
 
 		def copy(column):
 			values = [x[column] for x in self.selectedEntities()]
@@ -80,6 +83,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def setCompleted(self):
 		self.overrideStatus('complete')
+
+	def setIgnore(self):
+		self.overrideStatus('ignored')
 
 	def setIgnore(self):
 		self.overrideStatus('ignored')

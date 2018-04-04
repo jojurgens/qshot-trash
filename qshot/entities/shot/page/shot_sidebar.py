@@ -66,8 +66,8 @@ class SideBar(sidebar.SideBar):
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
-		if self.config_page['projectname'] in ('elias','kutoppen'):
-			boxes.qube = ('qube', 'Qube (beta)')
+		if self.config_page['projectname'] in ('elias','kutoppen','solan3','pode'):
+			boxes.qube = ('qube', 'Qube')
 
 		boxes.tasks = ('tasks', 'Tasks')
 

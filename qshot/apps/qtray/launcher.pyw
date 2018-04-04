@@ -21,10 +21,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
-if 'qshot-devs' in __file__:
-	import qshot.apps.qtray.ui.launcher3_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher_ui as ui
+import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
