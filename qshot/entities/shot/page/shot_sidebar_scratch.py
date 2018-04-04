@@ -194,7 +194,22 @@ def getQubeFilters(project_id, values):
 		filters.extend([FLT(['status', 'is', statuses]),
 	                    FLT(['status_override', 'is', ''])])
 
-	if filters:
+	if values['enable_date_search']:
+		date = values['date']
+		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
+		if values['date_action']=='All':
+			filters.append({OP: 'any',
+			                COND:[['timesubmit',   operator, date],
+			                      ['timestart',    operator, date],
+			                      ['timecomplete', operator, date]]})
+		else:
+			column = {'Submitted': 'timesubmit',
+			          'Started': 'timestart',
+			          'Completed': 'timecomplete'}
+			column = column[values['date_action']]
+			filters.append([column, operator, values['date']])
+
+	if len(filters) > 1:
 		if values['rendertype'] == 'Render (all)':
 			filters.append(FLT(['rendertype', 'is', ['render',
 			                                        'render_extra',
@@ -226,22 +241,6 @@ def getQubeFilters(project_id, values):
 		elif values['rendertype'] != 'All':
 			raise ArithmeticError(values['rendertype'])
 
-	if values['enable_date_search']:
-		date = values['date']
-		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
-		if values['date_action']=='All':
-			filters.append({OP: 'any',
-			                COND:[['timesubmit',   operator, date],
-			                      ['timestart',    operator, date],
-			                      ['timecomplete', operator, date]]})
-		else:
-			column = {'Submitted': 'timesubmit',
-			          'Started': 'timestart',
-			          'Completed': 'timecomplete'}
-			column = column[values['date_action']]
-			filters.append([column, operator, values['date']])
-
-	if len(filters) > 1:
 		return conditions
 	return {}
 
