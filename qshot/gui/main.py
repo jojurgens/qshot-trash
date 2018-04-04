@@ -1,4 +1,3 @@
-
 # -*- coding: utf-
 # 2.6
 __all__ = ['main','QshotWindow']
