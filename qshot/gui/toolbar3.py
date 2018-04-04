@@ -371,6 +371,17 @@ class PageDebugMenu(QtGui.QMenu):
 					           lambda: page.GUI.toggleAllPanes())
 		self.addSeparator()
 
+
+		def adjustGui(page):
+			import qshot.scratch
+			reload(qshot.scratch)
+			qshot.scratch.removeMargins(page)
+
+		qth.makeAction(self, 'Adjust Gui',
+	                   lambda *x: adjustGui(page),
+	                   qicons.stupid.trollface,)
+
+
 		qth.makeAction(self, 'Show Log Window',
 	                lambda: self.page.app18.execute_command('show_logwindow'),
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')

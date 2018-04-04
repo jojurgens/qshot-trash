@@ -151,6 +151,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		for tab in self.tabs.values():
 			if hasattr(tab, 'signal_subTabSelectionChanged'):
 				qshot.RAISE_HELL("tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)")
+		self.setContentsMargins(0,0,0,0)
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:

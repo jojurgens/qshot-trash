@@ -261,6 +261,30 @@ class EntityPage_Gui(object):
 		self.__log.info('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
+		#---------------------------------------------------------------------------
+		# Cheap hack: reset margins and then set them the way want. It's too much
+		# hassle to dig through the code and find the exact places where the values
+		# *should* be set
+		pg = self.page_layout
+		for name, widget in pg.__dict__.items():
+			if hasattr(widget, 'setContentsMargins'):
+				widget.setContentsMargins(0,0,0,0)
+
+		pg.sidebarParent.sidebarWidgetMainLayout.setContentsMargins(0,0,0,0)
+		#window.pages.stackedLayout.setContentsMargins(0,0,0,0)
+		#window.setContentsMargins(0,0,0,0)
+
+		# And then set the margins we want
+		if self.isSubTab():
+			self.page.widget.setContentsMargins(7,10,0,0)
+		else:
+			self.page.widget.setContentsMargins(7,0,0,0)
+			pg.centerSplitter.setContentsMargins(9,1,6,0)
+			pg.centerSplitter_topContentWidget.setContentsMargins(0,0,0,4)
+			pg.centerSplitter_bottomContentWidget.setContentsMargins(0,4,0,0)
+			pg.grid_mainLayout.setContentsMargins(0,4,0,0)
+			pg.sidebarParent.setContentsMargins(0,2,0,0)
+
 
 	def _hide_stuff(self):
 		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
@@ -653,7 +677,7 @@ class EntityPage_Gui(object):
 		return self.HACKSHIT_EntityTabWidget_Page
 
 	def isSubTab(self):
-		return hasattr(self, 'HACKSHIT_EntityTab')
+		return self.page.config_page['is_subtab']
 
 	def isMainTab(self):
 		return not self.config_page['is_subtab']

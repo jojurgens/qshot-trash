@@ -45,7 +45,7 @@
       <property name="maximumSize">
        <size>
         <width>16777215</width>
-        <height>90</height>
+        <height>66</height>
        </size>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -71,10 +71,7 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
 border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="styleSheet">
-          <string notr="true">background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
-                                                               stop:0 rgba(220, 220, 220, 255),
-                                                               stop:1 rgba(180, 180, 180, 255));
- border-bottom-color: rgb(0, 0, 0);</string>
+          <string notr="true">background-color: rgb(245, 245, 245)</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -94,7 +91,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
             <x>0</x>
             <y>0</y>
             <width>882</width>
-            <height>62</height>
+            <height>40</height>
            </rect>
           </property>
           <layout class="QHBoxLayout" name="horizontalLayout_6">
@@ -116,22 +113,6 @@ border-bottom-color: rgb(0, 0, 0);</string>
               <number>0</number>
              </property>
              <item>
-              <spacer name="spacerLogo1">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Fixed</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>6</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-             <item>
               <widget class="QPushButton" name="logoButton">
                <property name="minimumSize">
                 <size>
@@ -141,8 +122,8 @@ border-bottom-color: rgb(0, 0, 0);</string>
                </property>
                <property name="maximumSize">
                 <size>
-                 <width>57</width>
-                 <height>48</height>
+                 <width>32</width>
+                 <height>32</height>
                 </size>
                </property>
                <property name="focusPolicy">
@@ -156,12 +137,12 @@ border-bottom-color: rgb(0, 0, 0);</string>
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../gui/resources/icons/qvisten/rulletrappen.png</normaloff>../../../../gui/resources/icons/qvisten/rulletrappen.png</iconset>
+                 <normaloff>../../icons/icons/qvisten/cow_big.png</normaloff>../../icons/icons/qvisten/cow_big.png</iconset>
                </property>
                <property name="iconSize">
                 <size>
-                 <width>48</width>
-                 <height>48</height>
+                 <width>32</width>
+                 <height>32</height>
                 </size>
                </property>
                <property name="flat">
@@ -192,22 +173,6 @@ border-bottom-color: rgb(0, 0, 0);</string>
              <property name="spacing">
               <number>0</number>
              </property>
-             <item>
-              <spacer name="spacerLinks1">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Fixed</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>13</width>
-                 <height>22</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_2">
                <property name="spacing">
@@ -657,7 +622,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
+                   <pointsize>11</pointsize>
                    <weight>50</weight>
                    <bold>false</bold>
                    <kerning>true</kerning>
@@ -1130,7 +1095,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
+                   <pointsize>11</pointsize>
                    <weight>50</weight>
                    <bold>false</bold>
                    <kerning>true</kerning>
@@ -1600,7 +1565,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
+                   <pointsize>11</pointsize>
                    <weight>50</weight>
                    <bold>false</bold>
                    <kerning>true</kerning>
@@ -2075,7 +2040,7 @@ QPushButton:focus:pressed {
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>12</pointsize>
+                     <pointsize>11</pointsize>
                      <weight>50</weight>
                      <bold>false</bold>
                      <kerning>true</kerning>
@@ -2582,7 +2547,7 @@ color: rgb(88,88,88,222);
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
+                   <pointsize>11</pointsize>
                    <weight>50</weight>
                    <bold>false</bold>
                    <kerning>true</kerning>
@@ -3055,7 +3020,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
+                   <pointsize>11</pointsize>
                    <weight>50</weight>
                    <bold>false</bold>
                    <kerning>true</kerning>
@@ -3138,147 +3103,6 @@ QPushButton:focus:pressed {
              <property name="spacing">
               <number>0</number>
              </property>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_3">
-               <property name="spacing">
-                <number>0</number>
-               </property>
-               <item>
-                <spacer name="spacer_windowButtons">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>68</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-               <item>
-                <widget class="QPushButton" name="window_minimizeButton">
-                 <property name="minimumSize">
-                  <size>
-                   <width>27</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>27</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../icons/gui/windows7_minimize.png</normaloff>../../icons/gui/windows7_minimize.png</iconset>
-                 </property>
-                 <property name="iconSize">
-                  <size>
-                   <width>29</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QPushButton" name="window_maximizeButton">
-                 <property name="minimumSize">
-                  <size>
-                   <width>27</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>27</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../icons/gui/windows7_maximize.png</normaloff>../../icons/gui/windows7_maximize.png</iconset>
-                 </property>
-                 <property name="iconSize">
-                  <size>
-                   <width>27</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QPushButton" name="window_closeButton">
-                 <property name="minimumSize">
-                  <size>
-                   <width>49</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>49</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../icons/gui/windows7_close.png</normaloff>../../icons/gui/windows7_close.png</iconset>
-                 </property>
-                 <property name="iconSize">
-                  <size>
-                   <width>49</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <spacer name="spacerRight1">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Expanding</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>22</width>
-                 <height>29</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_5">
                <property name="spacing">
@@ -5008,24 +4832,7 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
   </action>
  </widget>
  <resources/>
- <connections>
-  <connection>
-   <sender>window_closeButton</sender>
-   <signal>clicked()</signal>
-   <receiver>MainWindow</receiver>
-   <slot>close()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>1142</x>
-     <y>47</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>1094</x>
-     <y>-18</y>
-    </hint>
-   </hints>
-  </connection>
- </connections>
+ <connections/>
  <buttongroups>
   <buttongroup name="buttonGroup"/>
  </buttongroups>

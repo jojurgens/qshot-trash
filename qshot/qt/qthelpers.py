@@ -438,6 +438,79 @@ def addWidgetToolTips(parentWidget):
 		w.setToolTip(tooltip)
 
 
+
+
+def testGuiMargins(page):
+	"""
+	Build a dialog with spinboxes for chaning the spacing and margins for
+	each widget. This is set up to work with Qshot's page layout, but can easily
+	be modified to work with other guis
+	"""
+	import qshot.qt.qtwidgets  as qtw1
+	import qshot.qt.qtwidgets2 as qtw2
+	widgets = {}
+	pg = page.gui.page_layout
+
+	for name, widget in pg.__dict__.items():
+		if hasattr(widget, 'setContentsMargins'):
+			widgets[name] = widget
+	widgets['sidebarWidgetMainLayout'] = pg.sidebarParent.sidebarWidgetMainLayout
+	widgets['PAGE'] = page.widget
+	widgets['PAGE.widget'] = page.widget
+
+	def spinBoxCallback(widget, index, value):
+		margin = widget.contentsMargins()
+		margins = [margin.left(), margin.top(), margin.right(), margin.bottom()]
+		margins[index] = value
+		widget.setContentsMargins(*margins)
+
+	def setStyleSheet(widget, state):
+		if state:
+			widget.setStyleSheet('background:pink')
+			for c in widget.children():
+				if hasattr(c, 'setStyleSheet'):
+					c.setStyleSheet('background:rgb(66,66,66)')
+		else:
+			widget.setStyleSheet('')
+			for c in widget.children():
+				if hasattr(c, 'setStyleSheet'):
+					c.setStyleSheet('')
+
+	dlg = QtGui.QDialog(page.widget)
+
+	with qtw2.VBoxLayout(dlg) as lay:
+		dlg.setLayout(lay)
+		for name in sorted(widgets.keys()):
+			widget = widgets[name]
+			margin = widget.contentsMargins()
+			margins = [margin.left(), margin.top(), margin.right(), margin.bottom()]
+
+			with qtw2.HBoxLayout() as lay2:
+				qtw2.Label(dlg, name, minimumWidth=120)
+				if hasattr(widget, 'setStyleSheet'):
+					qtw2.PushButton(dlg, '', fixedWidth=30, checkable=True,
+					                clicked=lambda state, w=widget: setStyleSheet(w, state))
+
+				# contentsmargins
+				qtw2.Label(dlg, 'ltrb', fixedWidth=20, styleSheet='color:grey')
+				for i in range(4):
+					qtw2.SpinBox(dlg,
+					             value=margins[i],
+					             fixedWidth=35,
+					             valueChanged=lambda v, i=i, w=widget: spinBoxCallback(w, i, v))
+				# spacing
+				qtw2.Label(dlg, 'sp:', fixedWidth=16, styleSheet='color:grey')
+				if hasattr(widget, 'setSpacing'):
+					qtw2.SpinBox(dlg,
+						         value=widget.spacing(),
+						         fixedWidth=30,
+						         valueChanged = lambda v, i=i, w=widget: w.setSpacing(v))
+				else:
+					qtw2.SpinBox(dlg, fixedWidth=30, enabled=False)
+
+	dlg.show()
+
+
 # dammit - can't get this to work
 def findByAddress(parent, address=''):
 	"""

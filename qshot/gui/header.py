@@ -9,10 +9,8 @@ import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.configg.colors.dark as dark_colors
 import qshot.configg.colors.dark_stylesheet as dark_stylesheet
-import qshot.config as CONFIG
+import qshot.config as qsconfig
 import qshot.icons2 as qicons
-import qshot.configg.gui as config_gui
-import qshot.config.projects as config_projects
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
@@ -344,10 +342,12 @@ QMenu::indicator {
 						  toolTip = tip,
 						  clicked = clicked,
 						  parentLayout = lay)
-
-		self.window_closeButton.hide()
-		self.window_minimizeButton.hide()
-		self.window_maximizeButton.hide()
+		if hasattr(self, 'window_closeButton'):
+			self.window_closeButton.hide()
+			self.window_minimizeButton.hide()
+			self.window_maximizeButton.hide()
+		if qsconfig.MINI:
+			return
 
 		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
@@ -579,13 +579,14 @@ QMenu::indicator {
 			if hasattr(self, 'movieLabel'):
 				self.movieLabel.hide()
 				self.logoButton.show()
-		self.logoButton.setIconSize(QtCore.QSize(60, 60))
+		if not qsconfig.MINI:
+			self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
 		icon = api_project.get_project_icon(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
-			if project['code']=='kutoppen':
+			if project['code']=='kutoppen' and not qsconfig.MINI:
 				self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
