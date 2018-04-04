@@ -260,13 +260,14 @@ def dingdangdong(item, rowObject, colConfig, rowData):
 	##else:
 	#shotname = data['shot']['code']
 	# temp hack while we're lazy loading shots
+	layer = data['layer']
+	step  = data['step']
+
 	if 'shot' not in data:
 		shotname = data['code'].split('_'+step)[0]
 	else:
 		shotname = data['shot']['code']
 
-	layer = data['layer']
-	step  = data['step']
 
 	text = value
 	#text = '<FONTCOLOR=grey>'+self.value+'</font>'

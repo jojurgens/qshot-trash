@@ -321,7 +321,7 @@ class DarkScheme(object):
 def applyScheme(gui, dark=True, style=None,
                 applyNewStyleSheet_yesReally=True):
 	import qshot
-	if qshot.EXECUTABLE in ('maya', 'nuke', 'rv'):
+	if qshot.EXECUTABLE in ('maya', 'nuke'):
 		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
 		return
 	#register_logger(_LOGNAME+'.applyScheme').debug(

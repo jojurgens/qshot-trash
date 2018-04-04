@@ -60,6 +60,18 @@ if __name__=='__main__':
 	launch(None, _splashscreen)
 	sys.exit(_qapp.exec_())
 
+# Houdini
+"""
+import sys
+if r'c:\qvisten_pipeline\qshot-dev' not in sys.path:
+    sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
+
+import qshot
+qshot.refresh()
+import qshot.gui.manage as qsm
+qshot_app, qshot_gui = qsm.launch(show=True)
+"""
+
 # Show as docked panel in Nuke
 """
 import qshot

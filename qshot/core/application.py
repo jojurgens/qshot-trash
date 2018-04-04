@@ -892,7 +892,7 @@ class Gui(object):
 		self.window.setStyleSheet(css)
 
 	def apply_dark_scheme(self, scheme=SCHEME, plastique=_PLASTIQUE):
-		if _IS_MAYA:
+		if _IS_MAYA or 'houdini' in sys.executable:
 			return
 		TM = time.time()
 		timing = {'text':[], 'apply_style':0, 'apply_palette': 0,
@@ -910,7 +910,7 @@ class Gui(object):
 			self.qapplication().setStyle('Plastique')
 		else:
 			import qshot
-			if 'rv' not in sys.executable:
+			if 'rv2' not in sys.executable:
 				tm = time.time()
 				widget = self.window.centralWidget() \
 				    if hasattr(self.window, 'centralWidget') else self.window

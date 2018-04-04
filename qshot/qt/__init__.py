@@ -282,8 +282,10 @@ def getWindowParent():
 	window. When running standalone, the default parent is ``None``."""
 	if qshot.EXECUTABLE=='nuke':
 		return QtGui.QApplication.activeWindow()
-
-	if qshot.EXECUTABLE=='maya':
+	elif qshot.EXECUTABLE=='houdini':
+		import hou
+		return hou.qt.mainWindow()
+	elif qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
 
 		if qshot._PYSIDE:

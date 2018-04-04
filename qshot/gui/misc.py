@@ -926,7 +926,7 @@ class HelpPage(QtGui.QWidget):
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
 		self.setObjectName('HelpPage')
-		if qshot.EXECUTABLE == 'nuke':
+		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
 		try:
 			from qshot.qt.QtWebKit import QWebView

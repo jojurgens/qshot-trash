@@ -84,29 +84,19 @@ class Preferences(object):
 			                                   'saveSidebarSettings_2019',
 			                                   'saveBoxSettings',
 			                                   'thisFuckingPrefsSavingRefactor')]):
-				if not hasattr(item, 'objectName'):
-					raise RuntimeError('Trying to save prefrences on object with no objectName property or method')
-				if callable(getattr(item, 'objectName')):
-					name = item.objectName()
-				else:
-					name = item.objectName
-				if not name:
-					raise RuntimeError('name is empty')
-				if not isinstance(name, basestring):
-					raise TypeError('objectName')
+				name = self._validate_widget(item)
+
 				if name in children:
 					raise RuntimeError('Duplicate objectName: %s' % name)
-
-				# Call the prefs getting methods on child widgets/objects.
-				# These currently use a few different names to locate usages in the code easier
-				if hasattr(item, 'getPreferences'):
-					prefs = item.getPreferences()
 				elif hasattr(item, 'saveSidebarSettings_2019'):
 					prefs = item.saveSidebarSettings_2019()
 					prefs # breakpoint 2018-04-03
 				elif hasattr(item, 'saveBoxSettings'):
 					prefs = item.saveBoxSettings()
+				elif hasattr(item, 'getPreferences'):
+					prefs = item.getPreferences()
 				else:
+					# StatefulWidget
 					prefs = item.currentState()
 
 				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
@@ -128,6 +118,69 @@ class Preferences(object):
 		#	if k.startswith('_') or k.startswith('OVERRIDE'):
 		#		data.pop(k)
 		self._settings.save(data, echo=echo)
+
+	def _validate_widget(self, item):
+		if not hasattr(item, 'objectName'):
+			raise RuntimeError('Trying to save preferences on object with no objectName property or method')
+		if callable(getattr(item, 'objectName')):
+			name = item.objectName()
+		else:
+			name = item.objectName
+		if not name:
+			raise RuntimeError('name is empty')
+		if not isinstance(name, basestring):
+			raise TypeError('objectName')
+		return name
+
+	def saveSidebars(self, current_settings=None, data=None, echo=False):
+		# IDE navigation helpers
+		import qshot.gui.pages.sidebar as sidebar
+		import qshot.gui.pages.sidebar_box2
+		import qshot.gui.pages.sidebar_filters
+		import qshot.gui.pages.sidebar_filters as sbf
+		import qshot.gui.pages.sidebar_filters_compat
+		import qshot.gui.pages.sidebar_seqlist
+		import qshot.gui.pages.sidebar_widgets
+		import qshot.gui.pages.filterwidgets
+		import qshot.gui.taskfilters
+		import qshot.entities.shot.page.shot_sidebar
+		import qshot.entities.shot.page.shot_sidebar_scratch
+		import qshot.entities.shot.page.shot_sidebar_sm_quicksearch
+		import qshot.entities.task.page.task_sidebar
+		import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+		import qshot.entities.task.page.task_sidebar_load
+		import qshot.entities.task.page.task_sidebar_thread_load
+
+		sidebar.SideBar.saveSidebarSettings_2019 # Save filterBox order and collapse state
+		sidebar.SideBar.settings # geometry/state
+		sidebar.SideBar.sidebarSettings # preferences2018
+		sidebar.SideBar.applySidebarSettings # calls box.applyBoxSettings
+		sidebar.SideBar.get_standard_filters
+		sidebar.SideBar.getSidebarFilters; sbf.getSidebarFilters
+
+		task_sidebar_box.TaskFilterBox.saveb
+
+		sidebars = {}
+		for item in self._app.registry.connected_list:
+			if any([hasattr(item, x) for x in ('saveSidebarSettings_2019',
+			                                   'saveBoxSettings',
+			                                   'thisFuckingPrefsSavingRefactor')]):
+
+				name = self._validate_widget(item)
+				if name in sidebars:
+					raise RuntimeError('Duplicate objectName: %s' % name)
+
+				if hasattr(item, 'saveSidebarSettings_2019'):
+					prefs = item.saveSidebarSettings_2019()
+					prefs # breakpoint 2018-04-03
+				elif hasattr(item, 'saveBoxSettings'):
+					prefs = item.saveBoxSettings()
+
+				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
+					sidebars.pop(name, None)
+				elif prefs:
+					sidebars[name] = prefs
+		return sidebars
 
 ##	def get_widget_pref(self, widget):
 ##		if hasattr(widget, '_WIDGETNAMEX'):

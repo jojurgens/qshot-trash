@@ -1014,8 +1014,8 @@ class EntityPage(object):
 		else:
 			self.app18.gui.setBusyCursor(3000)
 			##self.clear()
-			h = self.pageGrid.view2().header()
-			h.setDisabledStyleSHeet(True)
+			if hasattr(self.pageGrid.view2(), 'header'):
+				self.pageGrid.view2().header().setDisabledStyleSHeet(True)
 
 			QtGui.QApplication.processEvents()
 			self.loadManager.megaLoad(filters=filters,
@@ -1023,7 +1023,9 @@ class EntityPage(object):
 						              load_secret='e39uirejd')
 			#self.pageGrid.view2().setDisabled(False)
 			self.app18.gui.setArrowCursor()
-			h.setDisabledStyleSHeet(False)
+
+			if hasattr(self.pageGrid.view2(), 'header'):
+				self.pageGrid.view2().header().setDisabledStyleSHeet(False)
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False
