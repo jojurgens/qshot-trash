@@ -68,7 +68,16 @@ class Base(object):
 				sig = getattr(self, signal)
 				sig.connect(slot)
 
-		for k,v in kwargs.items():
+		# Avoid accidents if setting value AFTER connecting corresponding signal
+		self.blockSignals(True)
+
+		for k, v in kwargs.items():
+			k
+			#if 'function <lambda>' in str(v):
+			#	signal = getattr(self, k)
+			#	self.print_('.%s.connect(%s)' % (k, v), '  ')
+			#	signal.connect(v)
+			#	continue
 			if 'bound signal' in str(getattr(self, k, None)):
 				# If signals are just passed as normal arguments, eg clicked=widget.buttonClicked
 				# we will try our best to figure out that the argument is a signal.
@@ -110,8 +119,10 @@ class Base(object):
 						self.setIcon(v)
 					except:
 						self.setIcon(v.QIcon)
-				else:
+				elif v is not None:
 					func(v)
+
+		self.blockSignals(False)
 
 	def print_(self, text='', prefix=''):
 		print("{depth}{prefix}<{className} '{objectName}'>{text}"
@@ -214,18 +225,56 @@ class PushButton(QtGui.QPushButton, Base):
 		QtGui.QPushButton.__init__(self, parent)
 		Base.__init__(self, text=text, **kwargs)
 
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = Widget()
+class Label(QtGui.QLabel, Base):
+	def __init__(self, parent, text='', **kwargs):
+		if isinstance(parent, basestring):
+			if text:
+				text2 = parent
+				parent = text
+				text = text2
+			else:
+				text = parent
+				parent = None
+		QtGui.QLabel.__init__(self, parent)
+		Base.__init__(self, text=text, **kwargs)
 
-	with VBoxLayout(parent=widget, objectName='1') as lay1:
-		PushButton('a1')
-		with HBoxLayout(objectName='2') as lay1:
-			PushButton('b1')
-			PushButton('b2')
-		PushButton('a2')
-	widget.show()
-	app.exec_()
+
+class SpinBox(QtGui.QSpinBox, Base):
+	def __init__(self, parent, value=None, **kwargs):
+		QtGui.QSpinBox.__init__(self, parent)
+		Base.__init__(self, value=value, **kwargs)
+
+##		kwargs.update(locals())
+##		del(kwargs['self'], kwargs['kwargs'])
+##		_Base.__init__(self, **kwargs)
+##
+##		if kwargs['maximum'] is not None and kwargs['maximum'] < kwargs['value'] \
+##		   or kwargs['maximum'] is None and kwargs['value']>99:
+##			kwargs['maximum'] = kwargs['value']
+##
+##		if kwargs['minimum'] is not None and kwargs['minimum'] > kwargs['value']\
+##		   or kwargs['minimum'] is None and kwargs['value'] < 0:
+##			kwargs['minimum'] = kwargs['value']
+##
+##		self.set(self.setMinimum, kwargs['minimum'])
+##		self.set(self.setMaximum, kwargs['maximum'])
+##		self.set(self.setSuffix, kwargs['suffix'])
+##
+##		if kwargs.get('onChanged'):
+##			self.valueChanged.connect(kwargs['onChanged'])
+
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	widget = Widget()
+##
+##	with VBoxLayout(parent=widget, objectName='1') as lay1:
+##		PushButton('a1')
+##		with HBoxLayout(objectName='2') as lay1:
+##			PushButton('b1')
+##			PushButton('b2')
+##		PushButton('a2')
+##	widget.show()
+##	app.exec_()
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
