@@ -926,13 +926,17 @@ class HelpPage(QtGui.QWidget):
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
 		self.setObjectName('HelpPage')
-
-		from qshot.qt import QtWebKit
+		if qshot.EXECUTABLE == 'nuke':
+			return
+		try:
+			from qshot.qt.QtWebKit import QWebView
+		except:
+			return
 
 		layout = QtGui.QVBoxLayout(self)
-		self.webview = QtWebKit.QWebView(self)
-		if not qshot.QT_VERSION=='PySide2':
-			self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
+		self.webview = QWebView(self)
+		##if not qshot.QT_VERSION=='PySide2':
+		##	self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
 		self.webview.setUrl(QtCore.QUrl(self._url))
 

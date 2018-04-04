@@ -10,7 +10,6 @@ import qshot.projectpaths as prp
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 from qshot.entities.note.note_application import NoteGuiApp
 import qshot.entities.note.note_sidepanel__refactor as note
-import qshot.entities.movie.page.movie_widgets as movie_widgets
 
 
 class RightPane(QtGui.QWidget):
@@ -289,6 +288,7 @@ class InfoPanel(QtGui.QWidget):
 		self.newNoteWidget.saveBitch.connect(self.saveNote)
 		#self.newNoteWidget._defaultHeight = None
 
+		import qshot.entities.movie.page.movie_widgets as movie_widgets
 		self.webView = movie_widgets.MovieView(self)
 
 		self.mainLayout = QtGui.QVBoxLayout(self)

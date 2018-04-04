@@ -6,9 +6,13 @@ if QT_VERSION.lower() == 'pyside':
 	import PySide.QtWebKit as PyQt_or_PySide
 	PYSIDE = True
 elif QT_VERSION.lower() == 'pyside2':
-	from PySide2.QtWebKit import *
-	from PySide2.QtWebKitWidgets import QWebView
-	import PySide2.QtWebKit as PyQt_or_PySide
+	try:
+		from PySide2.QtWebKit import *
+		from PySide2.QtWebKitWidgets import QWebView
+		import PySide2.QtWebKit as PyQt_or_PySide
+	except ImportError:
+		PyQt_or_PySide = None
+		import PySide2.QtWidgets as PyQt_or_PySide
 	PYSIDE = True
 else:
 	if QT_VERSION=='PyQt5':
