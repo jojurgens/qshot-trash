@@ -269,7 +269,9 @@ _PYSIDE1 = QT_VERSION=='PySide'
 _PYSIDE2 = QT_VERSION=='PySide2'
 _QT5     = _PYQT5 or _PYSIDE2
 
-MAYA = 'maya' in _executable
+_IS_MAYA = 'maya' in _executable
+_IS_NUKE = 'nuke' in _executable
+_IS_RV = 'rv' in _executable
 del(_executable)
 
 

@@ -224,7 +224,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageConfig.get('has_notes'):
 			TABS.append(['Note', self._addNoteTab])
 
-		if self._pageType in ('Shot', 'Asset', 'Task'):
+			from _qshot_bootstrap import _IS_NUKE
+		if self._pageType in ('Shot', 'Asset', 'Task') and not _IS_NUKE:
 			self._addInfoTab()
 
 		if pageConfig.get('side_tabs'):

@@ -1,5 +1,5 @@
 """
-Set up logging for Qshot. By default, evey log statement is sent over
+Set up logging for Qshot. By default, every log statement is sent over
 TCP/IP, to be displayed in the LogWindow gui.
 
 By default, LOGGING is set to False, in which case we just use an empty lambda
@@ -16,8 +16,7 @@ import _qshot_bootstrap
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = (p.optionVar.get('qscripts_logging', False)
-	           or _qshot_bootstrap.LOGGING
-	           or qshot.USERNAME in ('jo','joju'))
+	           or _qshot_bootstrap.LOGGING)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = _qshot_bootstrap.LOGGING #or 'qshot-dev' in __file__
 else:

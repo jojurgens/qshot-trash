@@ -8,7 +8,7 @@ import os, sys, time
 import inspect
 import warnings
 import imp
-from _qshot_bootstrap import QT_VERSION, MAYA, __detailed_version__
+from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV, __detailed_version__
 from support import ErrorLogger, Debug
 
 # ------------------------------------------------------------------------------
@@ -141,7 +141,7 @@ class Application(object):
 
 		self._default_project = projectname
 
-		if MAYA and not parent_widget:
+		if _IS_MAYA and not parent_widget:
 			from qshot.qt import getWindowParent
 			self._parent_widget = getWindowParent()
 		else:
@@ -362,7 +362,7 @@ class Application(object):
 
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		raise RuntimeError('App.exec_() is deprecated. Use App,gui.exec_()')
-		if MAYA:
+		if _IS_MAYA:
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.gui.qapplication()
 		if not self.window:
@@ -658,7 +658,7 @@ class Gui(object):
 
 		self.window.show()
 
-		if MAYA:
+		if _IS_MAYA:
 			warnings.warn('Cannot call QApplication.exec_() in Maya')
 			return
 		else:
@@ -892,7 +892,7 @@ class Gui(object):
 		self.window.setStyleSheet(css)
 
 	def apply_dark_scheme(self, scheme=SCHEME, plastique=_PLASTIQUE):
-		if MAYA:
+		if _IS_MAYA:
 			return
 		TM = time.time()
 		timing = {'text':[], 'apply_style':0, 'apply_palette': 0,

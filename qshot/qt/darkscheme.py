@@ -320,10 +320,10 @@ class DarkScheme(object):
 
 def applyScheme(gui, dark=True, style=None,
                 applyNewStyleSheet_yesReally=True):
-	if 'maya' in sys.executable.lower():
-		LOG.debug('applyScheme - abort: this is Maya')
-		return
 	import qshot
+	if qshot.EXECUTABLE in ('maya', 'nuke', 'rv'):
+		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
+		return
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	TM = tm = time.time()

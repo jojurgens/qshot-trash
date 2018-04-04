@@ -212,7 +212,7 @@ def export_excel(what, headers, data, callback=None):
 def snapshot_history(path=''):
 	import qshot.apps.published.publishevents_panel as pubpanel
 	reload(pubpanel)
-	if qshot.MAYA:
+	if qshot.core._IS_MAYA:
 		import pymel.all as p
 		path = p.sceneName().parent
 		return pubpanel.standalone_maya(path)

@@ -63,7 +63,7 @@ import sys as _sys
 
 from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
                               __doc_version__, __release_date__, __previous_version__,
-                              __id__,  __id2__, QT_VERSION, _QT5, _PYSIDE, MAYA,
+                              __id__,  __id2__, QT_VERSION, _QT5, _PYSIDE,
                               DatabaseConfig)
 database_config = DatabaseConfig()
 
@@ -170,7 +170,7 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	import qshot.apps.snapshot.snapshot as snap
 	reload(snap)
 	snap.refresh()
-	if MAYA:
+	if qshot.core._IS_MAYA:
 		import pymel.all as p
 		sourcefile = p.sceneName()
 		if not sourcefile:

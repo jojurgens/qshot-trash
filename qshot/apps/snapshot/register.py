@@ -160,9 +160,9 @@ class WriteMeta(object):
 	        'references': references,
 		    'shots': [],
 		}
-		if qshot.MAYA:
+		if qshot.core._IS_MAYA:
 			if 1:
-				# Almost sam as publish_shots._maya_cache_to_cutlist
+				# Almost same as publish_shots._maya_cache_to_cutlist
 				keys = ('audio', 'published', 'qshotVersion', 'ratio')
 
 				map_keys = [
