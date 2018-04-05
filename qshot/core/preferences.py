@@ -16,6 +16,7 @@ class Preferences(object):
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm
 		self.children = {}
+		self.sidebars = {}
 		self.widgets = {}
 
 		if save_prefs_to_db:
@@ -59,6 +60,8 @@ class Preferences(object):
 			return self.__dict__[key]
 		elif key in self.children.keys():
 			return self.children[key]
+		elif key in self.sidebars.keys():
+			return self.sidebars[key]
 		elif default != self._marker:
 			return default
 		raise KeyError(key)
@@ -81,18 +84,16 @@ class Preferences(object):
 		for item in self._app.registry.connected_list:
 			if any([hasattr(item, x) for x in ('getPreferences',
 			                                   'currentState',
-			                                   'saveSidebarSettings_2019',
-			                                   'saveBoxSettings',
 			                                   'thisFuckingPrefsSavingRefactor')]):
 				name = self._validate_widget(item)
 
 				if name in children:
 					raise RuntimeError('Duplicate objectName: %s' % name)
-				elif hasattr(item, 'saveSidebarSettings_2019'):
-					prefs = item.saveSidebarSettings_2019()
-					prefs # breakpoint 2018-04-03
-				elif hasattr(item, 'saveBoxSettings'):
-					prefs = item.saveBoxSettings()
+##				elif hasattr(item, 'saveSidebarSettings_2019'):
+##					prefs = item.saveSidebarSettings_2019()
+##					prefs # breakpoint 2018-04-03
+##				elif hasattr(item, 'saveBoxSettings'):
+##					prefs = item.saveBoxSettings()
 				elif hasattr(item, 'getPreferences'):
 					prefs = item.getPreferences()
 				else:
@@ -110,9 +111,11 @@ class Preferences(object):
 		for name, widget in self._stateful_widgets.items():
 			self.widgets[name] = widget.statefulSettings()
 
+		data['sidebars'] = self.save_sidebars()
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by this class.
-		self._app.global_config.save()
+		if hasattr(self._app, 'global_config'):
+			self._app.global_config.save()
 		data = data.copy()
 		#for k in data.keys():
 		#	if k.startswith('_') or k.startswith('OVERRIDE'):
@@ -132,7 +135,7 @@ class Preferences(object):
 			raise TypeError('objectName')
 		return name
 
-	def saveSidebars(self, current_settings=None, data=None, echo=False):
+	def save_sidebars(self, echo=False):
 		# IDE navigation helpers
 		import qshot.gui.pages.sidebar as sidebar
 		import qshot.gui.pages.sidebar_box2
@@ -153,12 +156,11 @@ class Preferences(object):
 
 		sidebar.SideBar.saveSidebarSettings_2019 # Save filterBox order and collapse state
 		sidebar.SideBar.settings # geometry/state
-		sidebar.SideBar.sidebarSettings # preferences2018
 		sidebar.SideBar.applySidebarSettings # calls box.applyBoxSettings
 		sidebar.SideBar.get_standard_filters
 		sidebar.SideBar.getSidebarFilters; sbf.getSidebarFilters
 
-		task_sidebar_box.TaskFilterBox.saveb
+		# ---------------------------------------------------------------------
 
 		sidebars = {}
 		for item in self._app.registry.connected_list:
@@ -173,8 +175,8 @@ class Preferences(object):
 				if hasattr(item, 'saveSidebarSettings_2019'):
 					prefs = item.saveSidebarSettings_2019()
 					prefs # breakpoint 2018-04-03
-				elif hasattr(item, 'saveBoxSettings'):
-					prefs = item.saveBoxSettings()
+##				elif hasattr(item, 'saveBoxSettings'):
+##					prefs = item.saveBoxSettings()
 
 				if prefs==qshot.C.restore_defaults: # eh, forgot how this was supposed to work
 					sidebars.pop(name, None)

@@ -238,10 +238,9 @@ class TaskFilters(QtGui.QWidget):
 	def getSteps(self):
 		return config_tasks.get_steps3(self.entity_type, self.projectname)
 
-	def saveSettings(self): # TaskFilters
+	def boxState(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
+		return settings['gui']
 
 	#@qshot.swallow
 	def applySettings(self, settings=None): # TaskFilters

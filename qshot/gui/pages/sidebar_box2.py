@@ -33,7 +33,7 @@ class Box2(q.QFrame):
 		self._name = '%s/%s/%s' % (config_page['page_type'],
 		                           config_page['projectname'], name)
 		self.setObjectName(self._name)
-		self.app18 = qshot.connect_app2018(self)
+		self.app18 = qshot.connect_app2018(self) # not needed
 
 		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
 		self._debug("INIT %s" % (logname))

@@ -60,7 +60,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		self.loading = False
 
-		settings = self.SAVED_SETTINGS_2017
+		settings = self.savedSideBarSettings
 		collapse = settings.get('collapse',{})
 
 		boxes = odict()
@@ -680,14 +680,11 @@ class _DebugBox(QtGui.QWidget):
 def _demo():
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
-
 	from qshot.core import Application
-	class AppSb2019(Application):
-		__id__ = ['foo','bar']
-		pass
-	appSb2019 = AppSb2019()
+	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
+	                                      'SideBarDemo-Task'])
 
-	settings = qshot.gui.main_config.GuiConfig(None, appSb2019)
+	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
 	from qshot.gui.widgets.searchField import SearchField
 
 	class Demo(MainWindow):
@@ -704,7 +701,7 @@ def _demo():
 			self.setCentralWidget(widget)
 			uglySearchWidgetHack = SearchField(self)
 			self.sidebar = SideBar(self,
-			                       APPX = appSb2019,
+			                       APPX = sideBarDemoApp,
 			                       SEARCH_FIELD_UGLY_HACK = uglySearchWidgetHack,
 			                       config_page={'projectname':
 			                                    'test', 'name':'sidebarDemo',

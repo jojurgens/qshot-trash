@@ -230,10 +230,8 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 		if self.status:
 			values['status'] = self.status
 		return values
-		#qsettings = QtCore.QSettings(*qshot.__id__)
-		#qsettings.setValue('widgets///solan_quickLinks', values)
 
-	def boxSettings(self): # rename
+	def __boxSettings(self): # rename
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///solan_quickLinks', {})
 

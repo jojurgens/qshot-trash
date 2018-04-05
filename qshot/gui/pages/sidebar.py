@@ -62,10 +62,9 @@ class SideBarGui(object):
 
 	def __init__(self, daddy, settings=None):
 		self.DADDY = daddy
-		self.SAVED_SETTINGS_2017 = settings
+		self.savedSideBarSettings = settings
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
-		self.appx = qshot.core.connect_to_app2(self, daddy.appx, 'SideBarGui')
 		self.boxes = daddy.boxes
 		self.accordions = daddy.accordions
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
@@ -152,16 +151,16 @@ class SideBar(stateful.StatefulScrollArea):
 	             SEARCH_FIELD_UGLY_HACK = None,
 	             APPX=None):
 		self.DICT = self.__dict__
-		self.LOAD_IDS = []
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
 		assert SEARCH_FIELD_UGLY_HACK is not None
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-
+		if _WIDGETNAMEX:
+			qshot.RAISE_HELL('_WIDGETNAMEX')
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
-		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
@@ -171,7 +170,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.boxes = {}
 		self.accordions = {}
 		self._debug_printing = False
-		self.SAVED_SETTINGS_2017 = self.sidebarSettings()
+		self.SAVED_SETTINGS_2017 = self.app18.preferences2018.get(self.objectName(), {})
 
 		self._BUILDING = True
 		self.build()
@@ -284,49 +283,40 @@ class SideBar(stateful.StatefulScrollArea):
 		self.gui.refreshClearButtons()
 
 
-	def saveSidebarSettings_2019(self): # SideBar
+	def saveSidebarSettings_2019(self, saveBoxes=True): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._debug('')
-		# save accordion collapse state
-		collapse_state = {}
-		for code, accordion in self.accordions.items():
-			collapse_state[code] = accordion.isCollapsed()
 
-		# save accordionItem order
+		# AccordionItem order
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
-			if hasattr(itemAt, '_code'):
-				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
-			else:
+			box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 
-		save =  {'collapse': collapse_state,
-		         'box_order': box_order,
-		         'text_search': self.SEARCH_FIELD_UGLY_HACK.text()}
+		save = {
+		    'collapsed': [code for code, accordion in self.accordions.items()
+		                 if accordion.isCollapsed()],
+		    'box_order': box_order,
+		    'text_search': self.SEARCH_FIELD_UGLY_HACK.text(),
+		    'boxes': {}
+		}
 
-		for box in self.boxes.values():
-			if hasattr(box, 'saveBoxSettings2019'):
-				box.saveBoxSettings2019('saveSidebarSettings_2019')
-			else:
-				box.saveBoxSettings('saveSidebarSettings_2019')
-				warn('accordion save error')
+		if saveBoxes:
+			for name, box in self.boxes.items():
+				objectName = box.objectName()
+				if hasattr(box, 'saveBoxSettings2019'):
+					state = box.saveBoxSettings2019(caller='saveSidebarSettings_2019')
+				elif hasattr(box, 'saveBoxSettings'):
+					state = box.saveBoxSettings(caller='saveSidebarSettings_2019')
+				elif hasattr(box, 'boxState'):
+					# we need a better word than state - that's taken by Qt already
+					state = box.boxState(caller='saveSidebarSettings_2019')
+				else:
+					state = None
+				save['boxes'][name] = state
+		if len(self.boxes) != len(save['boxes']):
+			warn('Not all boxes saved')
 		return save
-##			#except Exception as err:
-##			#	print 'sidebar.saveSettings() ERROR: ' + repr(err)
-
-##		qsettings = QtCore.QSettings(*qshot.__id__)
-##		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
-
-
-	def sidebarSettings(self): # used by task_sidebar
-		self._debug('')
-		prefs = self.appx.preferences2018.get(self.objectName(), {})
-		return prefs
-##		assert self._WIDGETNAMEX == self.objectName()
-##
-##		qsettings = QtCore.QSettings(*qshot.__id__)
-##		return qsettings.value('widgets///'+self.objectName(), {})
-
 
 	def __signals(self): pass
 
@@ -370,25 +360,18 @@ class SideBar(stateful.StatefulScrollArea):
 
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
 
 
 	def __init__(self, parent, entity_type='', projectname='', what='',
 	             config_page=None, objectName='', **kwargs):
-		assert parent is not None
 		super(Box, self).__init__(parent)
 		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
-		if 'objectname' in kwargs:
-			raise ArithmeticError('Argument should be objectName, not objectname')
+		if kwargs:
+			qshot.RAISE_HELL('fokk you, kwargs')
 		if not objectName:
-			objectName # breakpoint 2015-02-27
-
-		if '_WIDGETNAMEX' in kwargs:
-			kwargs # breakpoint 2015-02-27
-			if kwargs['_WIDGETNAMEX'] != objectName:
-				print "kwargs['_WIDGETNAMEX'] != objectName", kwargs['_WIDGETNAMEX'], objectName
-				objectName # breakpoint
+			qshot.RAISE_HELL('objectName')
+		assert parent is not None
 
 		self.DICT = self.__dict__
 		self.setObjectName(objectName)
@@ -466,9 +449,9 @@ class Box_TaskFilters(Box):
 		self._debug2('')
 		self.content.clear_selection(blockSignals)
 
-	def saveBoxSettings(self, caller=''): # Box_TaskFilters
+	def boxState(self, caller=''): # Box_TaskFilters
 		self._debug2('')
-		self.content.saveSettings()
+		return self.content.boxState()
 
 	def applyBoxSettings(self): # Box_TaskFilters
 		print 'NOT IMPLEMENTED TaskBox applySetting'
@@ -499,7 +482,7 @@ class FilterBox(Box):
 		for k in ('what','objectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
 		if swallow:
-			warnings.warn('Unknown arguments to FilterBox: %s' % swallow.keys())
+			warn('Unknown arguments to FilterBox: %s' % swallow.keys())
 
 		if not what:
 			if 'code' in swallow:
@@ -864,10 +847,13 @@ class CustomSearchWidget(QtGui.QWidget):
 
 
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
+	import pprint
+	import qshot
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
-	import qshot
-	import pprint
+	import qshot.qt.qtwidgets2 as qtw2
+	from qshot.lib.debug import build_reload_button, build_wing_button
+	import qshot.icons2 as qicons
 
 	qapp = QtGui.QApplication([])
 
@@ -879,20 +865,19 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 		def setupUi(self):
 			widget = QtGui.QWidget()
+			self.mainLayout = QtGui.QVBoxLayout(self)
+			widget.setLayout(self.mainLayout)
+
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
 			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
 			                             config_page=config_page,
-			                             APPX=self.appx)
+			                             APPX=self.app18)
 			gui = self.sidebar.gui
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
-			widget.setLayout(gui.mainLayout)
-			gui.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
-
-			import qshot.gui.misc
-			button = qshot.lib.debug.build_reload_button(self)
-			gui.mainLayout.insertWidget(0, button)
+			self.mainLayout.addWidget(self.sidebar)
+			self.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
@@ -909,21 +894,46 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			import qshot.gui.main_config as main_config
 			self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
 
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
+			self.app18 = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
 			APPX.window = self
+
+
+	class _DebugWidget(QtGui.QFrame):
+		def __init__(self, parent, app):
+			super(_DebugWidget, self).__init__(parent)
+			self.app = app
+			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
+				self.setLayout(self.buttonLayout)
+				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+						                                       QtGui.QSizePolicy.Fixed))
+				#self.setMaximumWidth(190)
+
+				#qtw2.PushButton(self, flat = True,
+				#                    fixedSize = (18, 18),
+				#                    icon = qicons.actions.duplicate_window.getQIcon(),
+				#                    clicked = self._startNew)
+
+				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+						            icon = qicons.actions.save_grey,
+						            clicked = self.app.preferences2018.save)
+				#qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+				#                    icon = qicons.actions.undo_grey_16,
+				#                    clicked = self._grid.restoreDefaults)
+				build_reload_button(self, self.buttonLayout)
+				build_wing_button(self, self.buttonLayout)
 
 	import qshot.core
 	from qshot.core import Application
 	import qshot.gui.main_config
 
-	class AppDemo(Application):
-		__id__ = ['qshot','sidebarDemo']
-		__name__ = 'SidebarDemo'
+	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
+	                                      'SideBarDemo-'+config_page['page_type']])
 
-	APPX = AppDemo()
-	gui = DemoWindow(None)
-	gui.bootstrap(APPX)
-	gui.setupUi()
-	APPX.gui.apply_dark_scheme()
-	gui.show()
+	window = DemoWindow(None)
+	window.bootstrap(sideBarDemoApp)
+	window.setupUi()
+	debugRow = _DebugWidget(window, sideBarDemoApp)
+	window.mainLayout.insertWidget(0, debugRow)
+	sideBarDemoApp.gui.apply_dark_scheme()
+	window.show()
 	qapp.exec_()
