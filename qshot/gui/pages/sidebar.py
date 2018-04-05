@@ -170,7 +170,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.boxes = {}
 		self.accordions = {}
 		self._debug_printing = False
-		self.SAVED_SETTINGS_2017 = self.app18.preferences2018.get(self.objectName(), {})
+		self.sideBarSavedPrefs = self.app18.preferences2018.get(self.objectName(), {})
 
 		self._BUILDING = True
 		self.build()
@@ -183,7 +183,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 
-		self.gui = self._guiClass(self, self.SAVED_SETTINGS_2017)
+		self.gui = self._guiClass(self, self.sideBarSavedPrefs)
 		self.gui.build()
 
 		self.applySidebarSettings()
@@ -283,7 +283,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.gui.refreshClearButtons()
 
 
-	def saveSidebarSettings_2019(self, saveBoxes=True): # SideBar
+	def appPrefs_sidebarGetState(self, saveBoxes=True, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 
@@ -305,17 +305,18 @@ class SideBar(stateful.StatefulScrollArea):
 			for name, box in self.boxes.items():
 				objectName = box.objectName()
 				if hasattr(box, 'saveBoxSettings2019'):
-					state = box.saveBoxSettings2019(caller='saveSidebarSettings_2019')
+					state = box.saveBoxSettings2019(caller='appPrefs_sidebarGetState')
 				elif hasattr(box, 'saveBoxSettings'):
-					state = box.saveBoxSettings(caller='saveSidebarSettings_2019')
+					state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
 				elif hasattr(box, 'boxState'):
 					# we need a better word than state - that's taken by Qt already
-					state = box.boxState(caller='saveSidebarSettings_2019')
+					state = box.boxState(caller='appPrefs_sidebarGetState')
 				else:
 					state = None
-				save['boxes'][name] = state
-		if len(self.boxes) != len(save['boxes']):
+				save[c.sidebar_boxes][name] = state
+		if len(self.boxes) != len(save[c.sidebar_boxes]):
 			warn('Not all boxes saved')
+		self.sideBarSavedPrefs = save
 		return save
 
 	def __signals(self): pass

@@ -388,7 +388,7 @@ class EntityPage_Gui(object):
 		b.menu.pasteLink.connect(
 		    lambda: self._command_delegator('pasteLink', {'caller': self}))
 
-		saved_text = sidebar.sidebarSettings().get('text_search')
+		saved_text = sidebar.sideBarSavedPrefs.get('text_search')
 		if saved_text:
 			# todo 2015-06-02: completely wrong place for this to happen
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)

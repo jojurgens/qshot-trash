@@ -604,6 +604,11 @@ class DateBox(QtGui.QWidget):
 	def saveBoxSettings2019(self, caller=''):
 		pass
 
+	def loadTaskBox(self, *args, **kwargs):
+		"""
+		This is normally used to load values in Task box. It serves no purpose
+		here - we just have this method to avoid errors."""
+		pass
 
 
 

@@ -56,7 +56,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# Restore box order from prefs
 		# This should be done by main SideBar class, so box order is restored
 		# on all pages. Or is it already?
-		box_order = self.savedSideBarSettings.get('box_order', [])
+		box_order = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxOrder, [])
 
 		if any([x not in box_order for x in boxes]):
 			# New box has been added since last time prefs were saved.
@@ -66,7 +66,7 @@ class SideBarGui(sidebar.SideBarGui):
 			                  sorted(map(str, box_order)), sorted(boxes.keys())))
 			box_order = boxes.keys()
 
-		collapsed = self.savedSideBarSettings.get('collapsed', [])
+		collapsed = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
 		for code in box_order:
 			if code not in boxes:
 				# Box most likely has been removed from gui since last time prefs were saved
@@ -154,12 +154,6 @@ class SideBar(sidebar.SideBar):
 			self.boxes['tasks'].setValues(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
-
-	def getSidebarFilters(self, caller):
-		# This is exact same as super class method. Just added it here for easier debugging
-		import qshot.gui.pages.sidebar_filters as sbf
-		filters = sbf.getSidebarFilters(self, caller)
-		return filters
 
 
 class _Box_SmShoot(sidebar_box2.Box_FilterRows):

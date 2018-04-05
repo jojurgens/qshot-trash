@@ -378,8 +378,7 @@ class GuiConfig(object):
 
 			def recurse_children(widget):
 				if hasattr(widget, 'saveSettings')\
-					or hasattr(widget, 'save_settings')\
-					or hasattr(widget, 'saveSidebarSettings_2019'):
+					or hasattr(widget, 'save_settings'):
 					widgets.append(widget)
 				elif isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
@@ -410,10 +409,7 @@ class GuiConfig(object):
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
-			if hasattr(widget, 'saveSidebarSettings_2019'):
-				#widget.saveSidebarSettings_2019()
-				continue
-			elif hasattr(widget, 'saveSettings'):
+			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
 				# call the saveSettings method on each widget that has one

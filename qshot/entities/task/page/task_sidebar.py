@@ -227,8 +227,8 @@ class SideBarGui(sidebar.SideBarGui):
 		qtw.PushButton(DADDY, 's',
 				       parentLayout=lay2,
 				       #fixedSize=(25,25),
-		               tip = 'saveSidebarSettings_2019',
-				       clicked=DADDY.saveSidebarSettings_2019,
+		               tip = 'appPrefs_sidebarGetState',
+				       clicked=DADDY.appPrefs_sidebarGetState,
 		               namedStyleSheet='greyButton2')
 		qtw.PushButton(DADDY, 'r',
 				       parentLayout=lay2,
@@ -288,8 +288,8 @@ class SideBar(sidebar.SideBar):
 	def _afterBuild(self):
 		#with BlockAppSignals('TaskSideBar._afterBuild'):
 		#self._fillBoxesAfterBuild()
-		if self.SAVED_SETTINGS_2017.get('guiFilters'):
-			self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
+		if self.sideBarSavedPrefs.get('guiFilters'):
+			self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
 		else:
 			self.loadDefaults()
 			#qth.addWidgetToolTips(self)
@@ -478,17 +478,26 @@ class SideBar(sidebar.SideBar):
 			settings = {}
 		return settings
 
-	def saveSidebarSettings_2019(self, caller=''): # Box2
-		import qshot.entities.task.page.task_page_scratch as scr
-		settings = scr.saveSidebarSettings_2019(self, caller)
-		if qshot.debug.SIDEBAR_SHOW_SETTINGS_AS_TOOLTIP:
-			save_text = pprint.pformat(settings)
-			self.setToolTip(save_text)
-		self.SAVED_SETTINGS_2017 = settings
-		return settings
+	def appPrefs_sidebarGetState(self, caller=''): # Box2
+		save = sidebar.SideBar.appPrefs_sidebarGetState(self, caller='task appPrefs_sidebarGetState')
+		guiFilters = self.getSidebarFilters('appPrefs_sidebarGetState')
+		del save[c.sidebar_boxes], guiFilters['conditions']
+		save['guiFilters'] = guiFilters
+
+		print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
+		for k,v in save.items():
+			if k!='guiFilters' and v:
+				if v:
+					print k.ljust(18,'.')+str(v)
+		print 'guiFilters:'
+		for k,v in save['guiFilters'].items():
+			if v:
+				print '  ',k.ljust(18,'.')+str(v)
+		print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
+		return save
 
 	def restoreSidebarSettings_2019(self, caller=''):
-		return#self.loadBookmark(self.SAVED_SETTINGS_2017['guiFilters'])
+		return#self.loadBookmark(self.sideBarSavedPrefs['guiFilters'])
 
 
 	def applySidebarSettings(self):

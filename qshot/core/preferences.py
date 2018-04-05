@@ -89,11 +89,6 @@ class Preferences(object):
 
 				if name in children:
 					raise RuntimeError('Duplicate objectName: %s' % name)
-##				elif hasattr(item, 'saveSidebarSettings_2019'):
-##					prefs = item.saveSidebarSettings_2019()
-##					prefs # breakpoint 2018-04-03
-##				elif hasattr(item, 'saveBoxSettings'):
-##					prefs = item.saveBoxSettings()
 				elif hasattr(item, 'getPreferences'):
 					prefs = item.getPreferences()
 				else:
@@ -154,7 +149,7 @@ class Preferences(object):
 		import qshot.entities.task.page.task_sidebar_load
 		import qshot.entities.task.page.task_sidebar_thread_load
 
-		sidebar.SideBar.saveSidebarSettings_2019 # Save filterBox order and collapse state
+		sidebar.SideBar.appPrefs_sidebarGetState # Save filterBox order and collapse state
 		sidebar.SideBar.settings # geometry/state
 		sidebar.SideBar.applySidebarSettings # calls box.applyBoxSettings
 		sidebar.SideBar.get_standard_filters
@@ -164,7 +159,7 @@ class Preferences(object):
 
 		sidebars = {}
 		for item in self._app.registry.connected_list:
-			if any([hasattr(item, x) for x in ('saveSidebarSettings_2019',
+			if any([hasattr(item, x) for x in ('appPrefs_sidebarGetState',
 			                                   'saveBoxSettings',
 			                                   'thisFuckingPrefsSavingRefactor')]):
 
@@ -172,8 +167,8 @@ class Preferences(object):
 				if name in sidebars:
 					raise RuntimeError('Duplicate objectName: %s' % name)
 
-				if hasattr(item, 'saveSidebarSettings_2019'):
-					prefs = item.saveSidebarSettings_2019()
+				if hasattr(item, 'appPrefs_sidebarGetState'):
+					prefs = item.appPrefs_sidebarGetState()
 					prefs # breakpoint 2018-04-03
 ##				elif hasattr(item, 'saveBoxSettings'):
 ##					prefs = item.saveBoxSettings()
