@@ -49,36 +49,36 @@ class SideBarGui(sidebar.SideBarGui):
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 
-		if self.config_page['projectname'] in ('elias','kutoppen', 'solan3'):
-			boxes.qube = ('qube', 'Qube (beta)')
+##		if self.config_page['projectname'] in ('elias','kutoppen', 'solan3'):
+##			boxes.qube = ('qube', 'Qube (beta)')
 		boxes.tasks = ('tasks', 'Tasks')
 
 		# Restore box order from prefs
-		box_order = DADDY.sidebarSettings().get('box_order', [])# or boxes.keys()
+		# This should be done by main SideBar class, so box order is restored
+		# on all pages. Or is it already?
+		box_order = self.savedSideBarSettings.get('box_order', [])
+
 		if any([x not in box_order for x in boxes]):
-			# new box has been added since last time prefs were saved
+			# New box has been added since last time prefs were saved.
+			# Just restore defaults - anything else is too much hassle
+			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
+			               % (len(box_order), len(boxes.keys()),
+			                  sorted(map(str, box_order)), sorted(boxes.keys())))
 			box_order = boxes.keys()
-		if len(box_order) != len(boxes):
-			box_order = boxes.keys()
-		for x in box_order:
-			if x not in boxes:
-				# remembering the old box
-				box_order.pop(box_order.index(x))
 
+		collapsed = self.savedSideBarSettings.get('collapsed', [])
 		for code in box_order:
-			if code in boxes:
+			if code not in boxes:
+				# Box most likely has been removed from gui since last time prefs were saved
+				pass
+			else:
 				code, title = boxes[code]
-				self._add_box(code, title)
+				self._add_box(code, title, collapsed = code in collapsed)
 
-	def _add_box(self, code, title):
+	def _add_box(self, code, title, collapsed):
 		self._debug2('')
 		tm = time.time()
 		DADDY, pageConfig = self.DADDY, self.config_page
-		collapsed = DADDY.sidebarSettings().get('collapse',{}).get(code)
-		if collapsed is None and 'qshot-dev' not in __file__:
-			# default collapse some boxes
-			collapsed = code in ('sm_vfx','sm_shoot')
-
 		if code == 'quickfilters':
 			# 2016-09-04 moved quicksearch
 			import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
