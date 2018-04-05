@@ -33,8 +33,6 @@ class SideBar(shot_sidebar.SideBar):
 		                              setHeightFromItemCount = True)
 		self.accordions['step'] = ADD('step', 'Step', self.boxes['step'], False)
 
-
-
 		statuses = config_tasks.get_statuses('Movie', '')
 		statuses = [(st.name, st.icon) for st in statuses]
 

@@ -549,8 +549,8 @@ class DateBox(QtGui.QWidget):
 	def get_filters(self, caller='?'):
 		if not self.gui.enable_filters.isChecked():
 			return {}
-		start = self.gui.w_start.isChecked()
-		end   = self.gui.w_end.isChecked()
+		start = self.gui.start.isChecked()
+		end   = self.gui.end.isChecked()
 		# hm, there's no In Progress chackbox any longer, is there?
 		##ip    = self.gui.ip.isChecked()
 		ip = False

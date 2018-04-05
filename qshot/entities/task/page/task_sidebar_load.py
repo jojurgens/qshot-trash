@@ -216,9 +216,6 @@ def getGuiValues(SELF, caller):
               BOXNAMES.user_tasks_only:  user_tasks_only,
 	          BOXNAMES.text_search: SELF.SEARCH_FIELD_UGLY_HACK.text()
 	          }
-	##if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
-	##	# initial call to this method happens BEFORE search field is added
-	#result[BOXNAMES.text_search] = SELF.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
 

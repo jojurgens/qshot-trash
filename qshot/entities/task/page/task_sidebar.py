@@ -5,16 +5,7 @@ import itertools
 from functools import partial
 import pprint
 import warnings
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
+
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 if __name__=='__main__':
@@ -61,8 +52,8 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		self.loading = False
 
-		settings = self.savedSideBarSettings
-		collapse = settings.get('collapse',{})
+		appPrefs = self.appPrefs_sidebarSavedSettings
+		collapsed = appPrefs.get(c.sidebar_boxCollapsed,{})
 
 		boxes = odict()
 		boxes[BOXNAMES.projects]    = (BOXNAMES.projects,   'Projects',     None, collapse.get(BOXNAMES.projects))
@@ -73,6 +64,7 @@ class SideBarGui(sidebar.SideBarGui):
 		boxes[BOXNAMES.steps_shot]  = (BOXNAMES.steps_shot, 'Shot Steps',   None, collapse.get(BOXNAMES.steps_shot))
 
 		for code in settings.get('box_order', boxes.keys()):
+		for code in appPrefs.get(c.sidebar_boxOrder, boxes.keys()):
 			code, title, height, boxCollapse  = boxes[code]
 			self._addBox(code, title, height, boxCollapse)
 
@@ -101,16 +93,15 @@ class SideBarGui(sidebar.SideBarGui):
 		if code == BOXNAMES.users:
 			self.boxes[code] = taskbox.UserBox(DADDY, what=BOXNAMES.users,
 			                                   height=height,
-						                       APPX=self.appx)
 		elif code==BOXNAMES.dates:
 			self.boxes[code] = taskbox.DateBox(DADDY, what=BOXNAMES.dates,
 						                       APPX=self.appx)
 		elif code==BOXNAMES.status:
 			self.boxes[code] = taskbox.StatusBox(DADDY, what=BOXNAMES.status,
-						                         APPX=self.appx)
+						                       APPX=self.app18)
 		elif code.startswith('step'):
 			self.boxes[code] = taskbox.StepBox(DADDY, what=code,
-						                       APPX=self.appx)
+						                       APPX=self.app18)
 
 		BOX = self.boxes[code]
 		self.accordions[code] = \
@@ -152,7 +143,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    qtw.PushButton(DADDY, 'Clear Filters',
 		                   objectName = self.DADDY.objectName()+'/clearFiltersButton',
 		                   namedStyleSheet = 'blueButton',
-		                   APPX = self.appx,
+		                   APPX = self.app18,
 		                   clicked = lambda *x: self.clearGuiFilters(),
 		                   visible = False)
 
@@ -166,7 +157,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
-		saved_settings = self.appx.global_config['pages']['Task'].get('filters',{})
+		saved_settings = self.app18.global_config['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
 		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
 				                               self.boxes,
@@ -202,7 +193,7 @@ class SideBarGui(sidebar.SideBarGui):
 		def reloadBox():
 			guiValues = sb_load.getGuiValues(DADDY, caller='reloadBox')
 			self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-		self._reloadButton = qtw.PushButton(DADDY, 'Reload',  APPX=self.appx,
+		self._reloadButton = qtw.PushButton(DADDY, 'Reload',  APPX=self.app18,
 				                            clicked=reloadBox, parentLayout=lay1,
 		                                    namedStyleSheet='greyButton2')
 
@@ -592,8 +583,8 @@ class _DebugBox(QtGui.QWidget):
 				qtw.PushButton(DADDY, 's',
 					           parentLayout=self._lay2,
 					           #fixedSize=(25,25),
-					           tip = 'saveSidebarSettings_2019',
-					           clicked=DADDY.saveSidebarSettings_2019,
+					           tip = 'appPrefs_sidebarGetState',
+					           clicked=DADDY.appPrefs_sidebarGetState,
 					           namedStyleSheet='greyButton2')
 				qtw.PushButton(DADDY, 'r',
 					           parentLayout=self._lay2,

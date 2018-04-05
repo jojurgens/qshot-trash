@@ -163,7 +163,7 @@ class SideBar(sidebar.SideBar):
 		}
 		return filters
 
-	def saveSidebarSettings_2019(self): # SideBar
+	def appPrefs_sidebarGetState(self): # SideBar
 		return
 
 

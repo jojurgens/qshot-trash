@@ -31,7 +31,7 @@ class SideBar(sidebar.SideBar):
 		                                          height = 140)
 
 		key = ('Asset', self.config_page['project']['id'])
-		self.appx.registry.pagewidgets['tagListWidget'][key] = self.boxes['tags'].listWidget
+		self.app18.registry.pagewidgets['tagListWidget'][key] = self.boxes['tags'].listWidget
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]

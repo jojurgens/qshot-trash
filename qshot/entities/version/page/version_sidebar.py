@@ -103,7 +103,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ----------------------------------------------------------------------
 
 		# render date
-		DADDY.boxes['dates'] = task_sidebar_box.DateBox2(DADDY, 'dates', APPX=self.appx)
+		DADDY.boxes['dates'] = task_sidebar_box.DateBox2(DADDY, 'dates', APPX=self.app18)
 		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
 
 		# ----------------------------------------------------------------------

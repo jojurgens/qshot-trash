@@ -63,12 +63,17 @@ class SideBarGui(object):
 
 	def __init__(self, daddy, settings=None):
 		self.DADDY = daddy
-		self.savedSideBarSettings = settings
+		self.appPrefs_sidebarSavedSettings = settings
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
 		self.boxes = daddy.boxes
 		self.accordions = daddy.accordions
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
+
+	@property
+	def app18(self):
+		# task sidebar (and a few others maybe) need this. Deprecate
+		return self.DADDY.app18
 
 	def build(self):
 		DADDY = self.DADDY
