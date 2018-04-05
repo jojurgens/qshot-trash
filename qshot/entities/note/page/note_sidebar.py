@@ -18,7 +18,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
@@ -148,7 +148,7 @@ class SideBar(sidebar.SideBar):
 
 		#sent = self.gui.button_sentNotes.isChecked()
 		filters = {
-		    'text_search':     self.SEARCH_FIELD_UGLY_HACK.text(),
+		    c.sidebar_textSearch:     self.SEARCH_FIELD_UGLY_HACK.text(),
 		    'closed':          self.gui.checkBox_showClosedNotes.isChecked(),
 		    'active_projects': self.gui.checkBox_activeProjectsOnly.isChecked(),
 		    'sent':            self.gui.button_sentNotes.isChecked(),

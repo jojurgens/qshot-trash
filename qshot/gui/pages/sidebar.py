@@ -2,6 +2,7 @@ import pprint
 from warnings import warn
 
 import qshot
+from qshot import constants as c
 import qshot.config as CONFIG
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qthelpers as qth
@@ -217,7 +218,7 @@ class SideBar(stateful.StatefulScrollArea):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
-				    'text_search': customSearch.text()})
+				    c.sidebar_textSearch: customSearch.text()})
 				return filters
 			else:
 				key, value = customSearch.text().split(':')
@@ -229,7 +230,7 @@ class SideBar(stateful.StatefulScrollArea):
 				return filters
 
 		if self.SEARCH_FIELD_UGLY_HACK.text():
-			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+			filters[c.sidebar_textSearch] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
 			sequences = self.boxes['seqlist'].content.selectedEntities()
@@ -294,11 +295,11 @@ class SideBar(stateful.StatefulScrollArea):
 			box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 
 		save = {
-		    'collapsed': [code for code, accordion in self.accordions.items()
-		                 if accordion.isCollapsed()],
-		    'box_order': box_order,
-		    'text_search': self.SEARCH_FIELD_UGLY_HACK.text(),
-		    'boxes': {}
+		    c.sidebar_boxCollapsed: sorted([code for code, accordion in self.accordions.items()
+		                                    if accordion.isCollapsed()]),
+		    c.sidebar_boxOrder: sorted(box_order),
+		    c.sidebar_textSearch: self.SEARCH_FIELD_UGLY_HACK.text(),
+		    c.sidebar_boxes: {}
 		}
 
 		if saveBoxes:
@@ -351,7 +352,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _onSidebarTextSearch(self):
 		filters = self.getSidebarFilters('_build_sidebar')
 		filters.pop('uid', None)
-		if filters == {'custom_search_filter': False, 'text_search': u''}:
+		if filters == {'custom_search_filter': False, c.sidebar_textSearch: u''}:
 			self.clear()
 			return
 		else:

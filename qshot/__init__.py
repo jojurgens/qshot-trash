@@ -424,11 +424,26 @@ class _Constants:
 	mediaviewer_separate_window = 'separate_window'
 	mediaviewer_reuse_window = 'reuse_window'
 
-	restore_defaults = 'restore_defaults'
-	# debugging ap connections
+	# debugging app connections
 	app_check_need = True
 
+	# preferences
+	restore_defaults = 'restore_defaults'
+	sidebar_boxOrder = 'box_order'
+	sidebar_boxCollapsed = 'box_collapsed'
+	sidebar_textSearch = 'text_search'
+	sidebar_boxes = 'boxes'
+
+	# task box settings names something
+	t_showType_other = 'other_only'
+	t_showType_shot = 'shot_only'
+	t_showType_asset = 'asset_only'
+	t_status = 'status'
+	t_dates = 'dates'
+	t_project = 'project'
+
 C = constants = _Constants()
+
 NOCOMMIT = False
 
 def entity_hash(entity, update_entity=True):

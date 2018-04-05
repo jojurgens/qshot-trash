@@ -1,5 +1,6 @@
 import time
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.api as api
 import qshot.icons2 as qicons

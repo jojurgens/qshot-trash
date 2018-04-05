@@ -3,6 +3,7 @@ _all__ = ['Box_FilterRows']
 import time
 import datetime as dt
 import qshot
+from qshot import constants as c
 import qshot.help
 import qshot.config.projects as config_projects
 from qshot.qt import QtGui, QtCore, Qt
@@ -473,7 +474,7 @@ def _tagFiltersHack(self, api_cache, project_id):
 if __name__ == '__main__':
 	print sorted([x for x in globals().copy()\
 				  if not x.startswith('_')
-				  and any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
+				  and any([x.startswith(char) for char in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
 				  and callable(globals()[x])])
 
 if __name__ == '__main__':

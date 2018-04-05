@@ -8,6 +8,7 @@ from qshot import ArgumentError, FilterError, FindOneError, QueryError, QueryRef
 
 import qshot as _qshot
 import qshot
+from qshot import constants as c
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
@@ -172,11 +173,11 @@ def find(entity_type,
 	                               **QUERY_ARGS)
 
 	# --------------------------------------------------------------------------
-	if entity_type == 'Task' and ARGS.get('dates'):
+	if entity_type == 'Task' and ARGS.get(c.t_dates):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
 		# This shouldnt happen here
 		import query_condition
-		date_query = query_condition.DateQuery(queryset.query, ARGS['dates'])
+		date_query = query_condition.DateQuery(queryset.query, ARGS[c.t_dates])
 		date_query.print_query()
 		queryset.query = date_query.query
 
@@ -195,7 +196,7 @@ def _raise_on_unknown_kwargs(v, k, ARGS, TABLE):
 
 	for k, v in column_kwargs.items():
 		tname = TABLE.__name__
-		if (tname,k) not in [('Task','dates')]:
+		if (tname,k) not in [('Task',c.t_dates)]:
 			if k not in TABLE.columns():
 				qshot.RAISE_HELL("No column named '%s.%s'" % (tname,k))
 	return column_kwargs

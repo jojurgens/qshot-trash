@@ -1,6 +1,8 @@
 import os, pprint, time
 from sqlalchemy.sql.expression import func
+
 import qshot
+from qshot import constants as c
 import qshot.config as CONFIG
 import qshot.api as api
 import qshot.sql.model as m

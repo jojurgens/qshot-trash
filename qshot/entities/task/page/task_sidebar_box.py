@@ -4,6 +4,7 @@ import datetime as dt
 import warnings
 
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG

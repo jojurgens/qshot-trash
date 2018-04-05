@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import qshot
+from qshot import constants as c
 import qshot.api.db as db
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
@@ -60,7 +61,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 		# ----------------------------------------------------------------------
 
-		box_order = self.DADDY.sidebarSettings().get('box_order', [])# or boxes.keys()
+		box_order = self.DADDY.sidebarSettings().get(c.sidebar_boxOrder, [])# or boxes.keys()
 		if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
 			box_order = boxes.keys()
 
@@ -97,7 +98,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	def _addBoxWidget(self, code, label, box):
-		collapsed = self.DADDY.sidebarSettings().get('collapse',{}).get(code)
+		collapsed = self.DADDY.sidebarSettings().get(c.sidebar_boxCollapsed,{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
 			collapsed = code in ('shoot','camera','tagstr')
@@ -179,7 +180,7 @@ class SideBar(shot_sidebar.SideBar):
 		filters = {}
 		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 		if text_search:
-			filters['text_search'] = text_search
+			filters[c.sidebar_textSearch] = text_search
 		if condition_groups:
 			filters['conditions'] = make_condition(condition_groups)
 

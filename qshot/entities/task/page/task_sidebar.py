@@ -15,6 +15,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 if __name__=='__main__':
 	_qapp = QtGui.QApplication([])
