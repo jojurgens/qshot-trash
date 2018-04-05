@@ -138,7 +138,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status=''):
 		job['_shotname'] = shotname
 		job['_step'] = step
 		job['_rendertype'] = rtype
-	print 'piss pang: %s sec' % (round(time.time()-tm, 1))
+	print 'get_jobs: %s sec' % (round(time.time()-tm, 1))
 	return jobs
 
 #deprecated def __calculateAvgFrameDurationValue(job):

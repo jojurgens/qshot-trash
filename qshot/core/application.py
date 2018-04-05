@@ -92,7 +92,7 @@ class Application(object):
 		if id_2018:
 			self.id_2018 = id_2018
 		elif not hasattr(self.__class__, 'id_2018'):
-			raise qshot.ArgumentError('id_2018')
+			raise ArithmeticError('id_2018')
 		assert isinstance(self.id_2018, (list, tuple)) and len(self.id_2018)==2
 		self.app_id = id_2018
 		self.__id__ = id_2018
@@ -1195,7 +1195,7 @@ def __helpers(): pass
 def get_app_from_parent(widget):
 	i = 0
 	while 1:
-		for damn_mess in ('app','APP','appx','app2018'):
+		for damn_mess in ('app','APP','appx','app2018','app18'):
 			if hasattr(widget, damn_mess):
 				APP = getattr(widget, damn_mess)
 				if not APP:

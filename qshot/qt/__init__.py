@@ -14,7 +14,7 @@ Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be preferred.
 You can change the default, as long as you do it *before* importing Qt: ::
 
    >>> import qshot
-   >>> qshot.QT_VERSION = 'PySide'
+   >>> QT_VERSION = 'PySide'
    >>> from qshot.qt import QtGui
    >>> QtGui.PYSIDE
    True
@@ -38,17 +38,20 @@ The same goes for finding the main Maya window: ::
    mayaWindow()
    # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> #
 """
-import os, sys
-import __main__
-import qshot
-import sys, os
-import __main__
+__all__ = ['BlockAppSignals', 'CommandThread', 'CommandWrapper', 'MAYA_THREADING',
+           'NoCrashThread', 'PIXMAP_THREAD', 'PYSIDE_QSETTINGS', 'PainterSaveRestore',
+           'assertParent', 'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
+           'mayaWindow', 'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id']
 
-##if qshot.QT_VERSION.lower() == 'pyqt5':
+import os, sys
+import qshot
+from qshot import QT_VERSION
+
+##if QT_VERSION.lower() == 'pyqt5':
 ##	#import tank.pyside2_patcher as _patch
 ##	#_patch.main()
 
-if qshot.QT_VERSION == 'PyQt4':
+if QT_VERSION == 'PyQt4':
 	try:
 		import sip
 		sip.setapi(u'QDate', 2)
@@ -64,11 +67,11 @@ if qshot.QT_VERSION == 'PyQt4':
 
 PYSIDE_QSETTINGS = True
 
-##if qshot.QT_VERSION in ('PySide2','PyQt5'):
+##if QT_VERSION in ('PySide2','PyQt5'):
 ##	import _QtWrapper
 ##	from _QtWrapper import QtGui, QtWidgets, QtCore
 ##	Qt = QtCore.Qt
-##	#qshot.QT_VERSION = _QtWrapper.__qt_version__
+##	#QT_VERSION = _QtWrapper.__qt_version__
 ##	__version__ = _QtWrapper.__qt_version__
 ##	for k in dir(QtWidgets):
 ##		setattr(QtGui, k, getattr(QtWidgets, k))
@@ -80,7 +83,7 @@ if 1:
 
 	Qt = QtCore.Qt
 
-##	if qshot.QT_VERSION.startswith('PySide'):
+##	if QT_VERSION.startswith('PySide'):
 ##		QtCore.PYSIDE = True
 ##		QtGui.PYSIDE = True
 ##	else:
@@ -98,15 +101,15 @@ if 1:
 	print("PyQt version:", cfg.pyqt_version_str)
 	"""
 
-	if qshot.QT_VERSION.startswith('PySide'):
-		if qshot.QT_VERSION=='PySide':
+	if QT_VERSION.startswith('PySide'):
+		if QT_VERSION=='PySide':
 			import PySide as PyQt_or_PySide
 		else:
 			import PySide2 as PyQt_or_PySide
 		__versiondata__ = {'binding_version': PyQt_or_PySide.__version__,
 		                   'qt_version': PyQt_or_PySide.QtCore.__version__}
 	else:
-		if qshot.QT_VERSION=='PyQt5':
+		if QT_VERSION=='PyQt5':
 			import PyQt5 as PyQt_or_PySide
 		else:
 			import PyQt4 as PyQt_or_PySide
@@ -114,7 +117,7 @@ if 1:
 		__versiondata__ = {'binding_version': PyQt_or_PySide.QtCore.PYQT_VERSION_STR,
 		                   'qt_version': PyQt_or_PySide.QtCore.QT_VERSION_STR}
 
-	__versiondata__.update({'binding': qshot.QT_VERSION,
+	__versiondata__.update({'binding': QT_VERSION,
 	                        'binding_path': os.path.dirname(PyQt_or_PySide.__file__)})
 
 	del(PyQt_or_PySide)
@@ -125,11 +128,11 @@ __version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__version
 
 
 def _import_qtest():
-	if qshot.QT_VERSION=='PySide':
+	if QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
-	elif qshot.QT_VERSION=='PySide2':
+	elif QT_VERSION=='PySide2':
 		from PySide2.QtTest import QTest
-	elif qshot.QT_VERSION=='PyQt5':
+	elif QT_VERSION=='PyQt5':
 		from PyQt5.QtTest import QTest
 	else:
 		from PyQt4.QtTest import QTest
@@ -242,8 +245,8 @@ class PainterSaveRestore():
 		self.painter.restore()
 
 def isdeleted(widget):
-	if qshot.QT_VERSION.startswith('PySide'):
-		if qshot.QT_VERSION =='PySide':
+	if QT_VERSION.startswith('PySide'):
+		if QT_VERSION =='PySide':
 			import PySide.shiboken as shiboken
 		else:
 			import shiboken2 as shiboken
@@ -255,7 +258,7 @@ isValid = isdeleted
 
 
 def loadUi(path, parent):
-	if qshot.QT_VERSION.startswith('PySide'):
+	if QT_VERSION.startswith('PySide'):
 		from PySide import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
@@ -289,7 +292,7 @@ def getWindowParent():
 		import maya.OpenMayaUI as apiUI
 
 		if qshot._PYSIDE:
-			if qshot.QT_VERSION=='PySide':
+			if QT_VERSION=='PySide':
 				import shiboken
 			else:
 				import shiboken2 as shiboken
@@ -332,7 +335,7 @@ QtGui.setObjectName2018 = setObjectName2018
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash
 # PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
-PIXMAP_THREAD = qshot.QT_VERSION.lower() != 'pyqt5'
+PIXMAP_THREAD = QT_VERSION.lower() != 'pyqt5'
 
 MAYA_THREADING = False
 class NoCrashThread(QtCore.QThread):
@@ -483,3 +486,11 @@ class %s(QtGui.%s):
         setProperties(self, args)""" % thing
 
 '''
+if __name__=='__main__':
+	from types import ModuleType
+	globs = []
+	for k in sorted(globals()):
+		if not isinstance(globals()[k], ModuleType) and not k.startswith('_'):
+			print k
+			globs.append(k)
+	print globs

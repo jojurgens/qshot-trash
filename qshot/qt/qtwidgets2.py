@@ -92,6 +92,12 @@ class Base(object):
 				if k in ('fixedWidth','fixedHeight','fixedSize'):
 					# these only have setters
 					pass
+				elif k=='margins' and hasattr(self, 'setContentsMargins'):
+					if isinstance(v, int):
+						self.setContentsMargins(v,v,v,v)
+					elif v is not None:
+						self.setContentsMargins(*v)
+					continue
 				elif not hasattr(self, 'is'+K):
 					if k!='visible':
 						raise AttributeError(k)

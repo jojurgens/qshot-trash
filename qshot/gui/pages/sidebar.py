@@ -1,5 +1,5 @@
 import pprint
-import warnings
+from warnings import warn
 
 import qshot
 import qshot.config as CONFIG
@@ -100,7 +100,7 @@ class SideBarGui(object):
 		elif hasattr(self, '_addItems'):
 			self._addItems() # oh dear
 		else:
-			warnings.warn('Call outdated _addItems method on %s' % self.DADDY)
+			warn('Call outdated _addItems method on %s' % self.DADDY)
 			self.DADDY._addItems() # Project Asset
 
 		self.customSearch = CustomSearchWidget(DADDY)
@@ -198,7 +198,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _addItems(self):
 		raise DeprecationWarning('SideBar._addItems')
 ##	def _addItems(self):
-##		#warnings.warn('Deprecated method: Sidebar._addItems(). Use SideBar.gui._addItems()')
+##		#warn('Deprecated method: Sidebar._addItems(). Use SideBar.gui._addItems()')
 ##		# Eh... so some sidebars have silly new
 ##		return self.gui._addItems()
 
@@ -278,7 +278,6 @@ class SideBar(stateful.StatefulScrollArea):
 ##            event that will then call grid.load, as that is done no matter what by
 ##            EntityPage."""
 ##            quickf.applySettings()
-
 		for box in self.boxes.values():
 			if hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
@@ -300,7 +299,6 @@ class SideBar(stateful.StatefulScrollArea):
 			if hasattr(itemAt, '_code'):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 			else:
-				warnings.warn('accordion save error')
 
 		save =  {'collapse': collapse_state,
 		         'box_order': box_order,
@@ -311,6 +309,7 @@ class SideBar(stateful.StatefulScrollArea):
 				box.saveBoxSettings2019('saveSidebarSettings_2019')
 			else:
 				box.saveBoxSettings('saveSidebarSettings_2019')
+				warn('accordion save error')
 		return save
 ##			#except Exception as err:
 ##			#	print 'sidebar.saveSettings() ERROR: ' + repr(err)

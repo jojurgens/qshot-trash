@@ -237,7 +237,7 @@ class QtSettings(object):
 					self._saved_settings[k] = value
 				except TypeError:
 					warnings.warn('QVariant: %s' % k)
-		print 'READ SETTINGS'
+
 		if self._saved_settings:
 			print self._saved_settings.keys()
 			print self._saved_settings.get('children').keys()

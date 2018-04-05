@@ -1,50 +1,50 @@
 """
-# Qshot Qube Scripts
+Qshot Qube Scripts
+************************
+
+arnold_info
+--------------------
+
+**arnold_info.extract_arnold_info_from_agenda()**
+Extracts data from a job's agenda. For example: ::
+
+  {'average_cpu_use': 90,
+	'average_peak': 14682,
+	'highest_cpu_use': 97,
+	'highest_peak': 15318,
+	'id': 204489,
+	'lowest_cpu_use': 83,
+	'lowest_peak': 11722,
+	'name': 'kutoppen: q030.0_s007.0 - custom_fg v001 (arnold, borja) [15.3/15.3]',
+
+Extracts info on peak memory and max cpu usage from the log for each Arnold
+frame. Qube highlighting regexes must be set up for this to work.
+
+**arnold_info.main()**
+
+Runs ``extract_arnold_info_from_agenda()`` on all jobs since the point in
+time specified by ``updatedAfter``. This can be given as number of minutes or
+as a datetime instance.
+
+
+arnold_read_log
 ----------------------------------
 
-## arnold_info
+Extract the *machine utilization* and *total peak* entries from Arnold log files.
+This is insanely slow and should not be used except on jobs that are missing
+highlight regex in Qube.
 
-### extract_arnold_info_from_agenda()
-  Extracts data from a job's agenda
+## qube_cache
+Does a lot of stuff. I always forget what
 
- ### main()
-   Collects bunch of info, using `extract_arnold_info_from_agenda()`. For example:
-
-	   204507 kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja)
-
-	   Highest peak: 15327
-	   Lowest peak:  7706
-	   Average peak: 14124
-
-	   Highest cpu use: 96
-	   Lowest cpu use:  29
-	   Average cpu use: 87
-	   +------------+--------+-----+
-	   | host       | frames | avg |
-	   +------------+--------+-----+
-	   | RB11       |      5 |  70 |
-	   | RB14       |      7 |  47 |
-	   | RB19       |      9 |  40 |
-	   | RB23       |      9 |  67 |
-	   | RB25       |      1 |  42 |
-	   | RWS06      |      2 | 732 |
-	   +------------+--------+-----+
-
-	   +------+------------+-------+-----+------+
-	   | name | host       |  peak | cpu | time |
-	   +------+------------+-------+-----+------+
-	   | 2801 | Rb23       | 15230 |  91 |  280 |
-	   | 2802 | Stasjon46  | 14270 |  92 |  244 |
-	   | 2803 | Stasjon92  | 15232 |  90 |  128 |
-	   | 2804 | Stasjon92  | 15244 |  89 |   21 |
-	   | 2805 | Rws06      | 15234 |  90 | 1439 |
-	   +------+------------+-------+-----+------+
+qube_jobinfo3
+----------------------------------
+A lot of code for extracting info about jobs subjobs and agendas from Qube's db. Not currently in use.
 
 
-### extract_from_arnold_logs()
-  Extract the *machine utilization* and *total peak* entries from Arnold logs.
-  This is insanely slow and should not be used except on job that are missing
-  proper Job Highlights.
+qube_jobinfo3
+----------------------------------
+Figures out which project and shot a render belongs to. Deprecated. We use a much simpler batch SQL script now.
 
 ----------------------------------
 ## qube_cache
@@ -87,3 +87,36 @@ used by the Render Page. Some are deprecated.
  - play
 
 """
+
+
+
+##
+##	   204507 kutoppen: q030.0_s009.0 - custom_fg v001 (arnold, borja)
+##
+##	   Highest peak: 15327
+##	   Lowest peak:  7706
+##	   Average peak: 14124
+##
+##	   Highest cpu use: 96
+##	   Lowest cpu use:  29
+##	   Average cpu use: 87
+##	   +------------+--------+-----+
+##	   | host       | frames | avg |
+##	   +------------+--------+-----+
+##	   | RB11       |      5 |  70 |
+##	   | RB14       |      7 |  47 |
+##	   | RB19       |      9 |  40 |
+##	   | RB23       |      9 |  67 |
+##	   | RB25       |      1 |  42 |
+##	   | RWS06      |      2 | 732 |
+##	   +------------+--------+-----+
+##
+##	   +------+------------+-------+-----+------+
+##	   | name | host       |  peak | cpu | time |
+##	   +------+------------+-------+-----+------+
+##	   | 2801 | Rb23       | 15230 |  91 |  280 |
+##	   | 2802 | Stasjon46  | 14270 |  92 |  244 |
+##	   | 2803 | Stasjon92  | 15232 |  90 |  128 |
+##	   | 2804 | Stasjon92  | 15244 |  89 |   21 |
+##	   | 2805 | Rws06      | 15234 |  90 | 1439 |
+##	   +------+------------+-------+-----+------+

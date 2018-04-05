@@ -151,10 +151,11 @@ def _parse_highlights(job, highlights):
 
 def main(jobids, updatedAfter=60, chunksize=100):
 	"""
-	* ``updatedAfter`` can be number of minutes or a datetime instance.
-
-	Arguments use camel case, since that's what qb.jobinfo does.
+	Runs ``extract_arnold_info_from_agenda()`` on all jobs since the point in
+	time specified by ``updatedAfter``. This can be given as number of minutes
+	or as a datetime instance.
 	"""
+	# Arguments use camel case, since that's what qb.jobinfo does.
 	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
 	# FixMe: Should yield job chunks
 	jobids = jobids[:] if jobids else None

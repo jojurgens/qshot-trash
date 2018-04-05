@@ -109,6 +109,9 @@ class SideBarGui(sidebar.SideBarGui):
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
+		else:
+			acc.setContentsMargins(0,0,0,0)
+			acc.layout().setContentsMargins(0,0,0,0)
 
 		PRTIME('build_sidebar', DADDY.objectName(),
 		       'Sidebar added box '+code, tm, True)

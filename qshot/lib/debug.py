@@ -284,8 +284,8 @@ def typecheck(value, objtype, required=False, name=''):
 ####	print sorted([k for k,x in globals().items()
 ####	              if not k.startswith('_') and callable(x) and k not in ('Path','ProjectCache')])
 
-# various data used when debugging stuff
 
+# Various data used when debugging stuff
 ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	badger bat bear beaver bighorn bison boar buffalo bull bunny burro camel
 	canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow

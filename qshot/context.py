@@ -264,12 +264,15 @@ class Context(object):
 		return paths
 
 
-def _handle_error(level, message):
-	if level=='strict':
-		raise ResolveError(message)
-	elif level in ('warn','warning'):
+def _handle_error(message, error_level='strict'):
+	if error_level=='interactive':
+		raw_input(message+'\n')
+	elif error_level=='warn':
 		warnings.warn(message)
-
+	elif error_level=='print':
+		print(message)
+	elif error_level=='strict':
+		raise ResolveError(message)
 
 def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
