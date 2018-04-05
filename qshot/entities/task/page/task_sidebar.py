@@ -52,25 +52,26 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		self.loading = False
 
-		appPrefs = self.appPrefs_sidebarSavedSettings
-		collapsed = appPrefs.get(c.sidebar_boxCollapsed,{})
+##		appPrefs = self.appPrefs_sidebarSavedSettings
+##		boxCollapse = appPrefs.get(c.sidebar_boxCollapsed,[])
+##		boxOrder = appPrefs.get(c.sidebar_boxOrder, [])
 
+		collapsed = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
 		boxes = odict()
-		boxes[BOXNAMES.projects]    = (BOXNAMES.projects,   'Projects',     None, collapse.get(BOXNAMES.projects))
-		boxes[BOXNAMES.users]       = (BOXNAMES.users,      'Assignees',    200,  collapse.get(BOXNAMES.users))
-		boxes[BOXNAMES.status]      = (BOXNAMES.status,     'Status',       None, collapse.get(BOXNAMES.status))
-		boxes[BOXNAMES.dates]       = (BOXNAMES.dates,      'Date',         None, collapse.get(BOXNAMES.dates))
-		boxes[BOXNAMES.steps_asset] = (BOXNAMES.steps_asset,'Asset Steps',  None, collapse.get(BOXNAMES.steps_asset))
-		boxes[BOXNAMES.steps_shot]  = (BOXNAMES.steps_shot, 'Shot Steps',   None, collapse.get(BOXNAMES.steps_shot))
+		boxes[c.t_project]     = (c.t_project,   'Projects',      None, c.t_project in boxCollapse)
+		boxes[c.t_users]       = (c.t_users,      'Assignees',    200,  c.t_users in boxCollapse)
+		boxes[c.t_status]      = (c.t_status,     'Status',       None, c.t_status in boxCollapse)
+		boxes[c.t_dates]       = (c.t_dates,      'Date',         None, c.t_dates in boxCollapse)
+		boxes[c.t_steps_asset] = (c.t_steps_asset,'Asset Steps',  None, c.t_steps_asset in boxCollapse)
+		boxes[c.t_steps_shot]  = (c.t_steps_shot, 'Shot Steps',   None, c.t_steps_shot in boxCollapse)
 
-		for code in settings.get('box_order', boxes.keys()):
-		for code in appPrefs.get(c.sidebar_boxOrder, boxes.keys()):
-			code, title, height, boxCollapse  = boxes[code]
-			self._addBox(code, title, height, boxCollapse)
+		# ---------------------------------------------------------------------
+		# same code:
+
 
 		self._addShowWhatCheckBoxes()
 		self._addClearFilterButton()
-		self.accordions[BOXNAMES.dates].setCollapsed(True)
+		self.accordions[c.t_dates].setCollapsed(True)
 
 		for acc in self.accordions.values():
 			acc.setMinimumWidth(210)
@@ -86,19 +87,20 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 
-		if code==BOXNAMES.projects:
-			self.boxes[code] = taskbox.ProjectBox(DADDY, what=BOXNAMES.projects,
-						                          APPX=self.appx)
+		if code==c.t_project:
+			self.boxes[code] = taskbox.ProjectBox(DADDY, what=c.t_project,
+						                          APPX=self.app18)
 
-		if code == BOXNAMES.users:
-			self.boxes[code] = taskbox.UserBox(DADDY, what=BOXNAMES.users,
+		if code == c.t_users:
+			self.boxes[code] = taskbox.UserBox(DADDY, what=c.t_users,
 			                                   height=height,
-		elif code==BOXNAMES.dates:
-			self.boxes[code] = taskbox.DateBox(DADDY, what=BOXNAMES.dates,
-						                       APPX=self.appx)
-		elif code==BOXNAMES.status:
-			self.boxes[code] = taskbox.StatusBox(DADDY, what=BOXNAMES.status,
 						                       APPX=self.app18)
+		elif code==c.t_dates:
+			self.boxes[code] = taskbox.DateBox(DADDY, what=c.t_dates,
+						                       APPX=self.app18)
+		elif code==c.t_status:
+			self.boxes[code] = taskbox.StatusBox(DADDY, what=c.t_status,
+						                         APPX=self.app18)
 		elif code.startswith('step'):
 			self.boxes[code] = taskbox.StepBox(DADDY, what=code,
 						                       APPX=self.app18)
@@ -111,14 +113,14 @@ class SideBarGui(sidebar.SideBarGui):
 		BOX.signal_reloadBox.connect(lambda x: DADDY.reloadBox(code))
 
 		if isinstance(BOX, taskbox.TaskFilterBox)\
-		   or code==BOXNAMES.dates:
+		   or code==c.t_dates:
 			BOX.signal_boxfilters2_changed.connect(DADDY.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
 				lambda dirty: self._showAccordionClearButton(self.accordions[code], dirty))
 			self.accordions[code].clear_selection.connect(BOX.clearSelection)
 			self.accordions[code].clear_selection.connect(self._setBoxHeightsFromContent)
 
-			if code==BOXNAMES.status:
+			if code==c.t_status:
 				def load_statuses2():
 					gui_values = self.get_gui_values()
 					BOX.loadTaskBox(gui_values)
@@ -126,7 +128,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 					# move this somewhere else: Reload grid if NO statuses already
 					# selected in box
-					if not self.boxes[BOXNAMES.status].get_selected_text():
+					if not self.boxes[c.t_status].get_selected_text():
 						self.FILTERS_CHANGED('load_statuses2', True)
 
 				BOX.signal_show_work_steps.connect(load_statuses2)
@@ -220,7 +222,7 @@ class SideBarGui(sidebar.SideBarGui):
 				       parentLayout=lay2,
 				       #fixedSize=(25,25),
 		               tip = 'appPrefs_sidebarGetState',
-				       clicked=DADDY.appPrefs_sidebarGetState,
+				       clicked = DADDY.appPrefs_sidebarGetState,
 		               namedStyleSheet='greyButton2')
 		qtw.PushButton(DADDY, 'r',
 				       parentLayout=lay2,
@@ -356,15 +358,15 @@ class SideBar(sidebar.SideBar):
 		self._log.nag('')
 		filters = self.getSidebarFilters('hasDefaultFilters')
 		user_limit = False
-		if filters[BOXNAMES.users] and not filters[BOXNAMES.user_tasks_only]:
+		if filters[c.t_users] and not filters[c.t_user_tasks_only]:
 			user_limit = True
-		if filters[BOXNAMES.default_projects]\
+		if filters[c.t_default_projects]\
 		   and not user_limit\
-		   and not filters[BOXNAMES.steps_asset]\
-		   and not filters[BOXNAMES.steps_shot]\
-		   and not filters[BOXNAMES.dates]\
-		   and not filters[BOXNAMES.status]\
-		   and not filters[BOXNAMES.text_search]:
+		   and not filters[c.t_steps_asset]\
+		   and not filters[c.t_steps_shot]\
+		   and not filters[c.t_dates]\
+		   and not filters[c.t_status]\
+		   and not filters[c.sidebar_textSearch]:
 			return True
 		return False
 
@@ -376,19 +378,21 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 
 	def loadDefaults(self):
-		stupidDefaults = {'asset_only': False,
-		                  'dates': {},
-		                  'default_projects': False,
-		                  'other_only': False,
-		                  'project': [],
-		                  'shot_only': False,
-		                  'status': [],
-		                  'status_work_only': True,
-		                  'steps_asset': [],
-		                  'steps_shot': [],
-		                  'text_search': '',
-		                  'user_tasks_only': True,
-		                  'users': []}
+		stupidDefaults = {
+		    c.t_showType_asset: False,  # loadDefaults
+		    c.t_dates: {},              # loadDefaults
+		    c.t_default_projects: False,  # loadDefaults
+		    c.t_showType_other: False,  # loadDefaults
+		    c.t_project: [],            # loadDefaults
+		    c.t_showType_shot: False,   # loadDefaults
+		    c.t_status: [],             # loadDefaults
+		    c.t_workStatusesOnly:      True,   # loadDefaults
+		    #c.t_work_only:      True,   # loadDefaults
+		    c.t_steps_asset: [],          # loadDefaults
+		    c.t_steps_shot: [],           # loadDefaults
+		    c.sidebar_textSearch: '',   # loadDefaults
+		    c.t_user_tasks_only: True,    # loadDefaults
+		    c.t_users: []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
 			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
 		if not THREADED_LOAD:
@@ -476,7 +480,7 @@ class SideBar(sidebar.SideBar):
 		del save[c.sidebar_boxes], guiFilters['conditions']
 		save['guiFilters'] = guiFilters
 
-		print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
+		print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
 		for k,v in save.items():
 			if k!='guiFilters' and v:
 				if v:
@@ -623,45 +627,45 @@ class _DebugBox(QtGui.QWidget):
 
 	def set_bookmark(self, name):
 		bookmarks = {
-	        'Ku': {'asset_only': False,
-	               'dates': {},
-	               'default_projects': False,
-	               'other_only': False,
-	               'project': [u'kutoppen', u'solan3'],
-	               'shot_only': False,
-	               'status': ['rdy', 'smhld', 'rev', 'rej'],
-	               'status_work_only': True,
-	               'steps_asset': ['design'],
-	               'steps_shot': [],
-	               'text_search': u'',
-	               'user_tasks_only': False,
-	               'users': [u'Are', u'Carl', u'Eva', u'Henrik']},
-	        'So': {'asset_only': False,
-	               'dates': {},
-	               'default_projects': False,
-	               'other_only': False,
+	        'Ku': {c.t_showType_asset: False,
+	               c.t_dates: {},
+	               c.t_default_projects: False,
+	               c.t_showType_other: False,
+	               c.t_project: [u'kutoppen', u'solan3'],
+	               c.t_showType_shot: False,
+	               c.t_status: ['rdy', 'smhld', 'rev', 'rej'],
+	               c.t_work_only: True,
+	               c.t_steps_asset: ['design'],
+	               c.t_steps_shot: [],
+	               c.sidebar_textSearch: u'',
+	               c.t_user_tasks_only: False,
+	               c.t_users: [u'Are', u'Carl', u'Eva', u'Henrik']},
+	        'So': {c.t_showType_asset: False,
+	               c.t_dates: {},
+	               c.t_default_projects: False,
+	               c.t_showType_other: False,
 	               'project': [u'solan3'],
-	               'shot_only': False,
-	               'status': ['ip'],
-	               'status_work_only': True,
-	               'steps_asset': [],
-	               'steps_shot': ['comp'],
-	               'text_search': u'',
-	               'user_tasks_only': False,
-	               'users': [u'Alvaro', u'Torbjorn']},
-	        'Ass': {'asset_only': True,
-	                'dates': {},
-	                'default_projects': False,
-	                'other_only': False,
-	                'project': [u'kutoppen'],
-	                'shot_only': False,
-	                'status': ['rev', 'apr'],
-	                'status_work_only': True,
-	                'steps_asset': ['look'],
-	                'steps_shot': [],
-	                'text_search': u'',
-	                'user_tasks_only': False,
-	                'users': [u'Borja', u'Randi']}
+	               c.t_showType_shot: False,
+	               c.t_status: ['ip'],
+	               c.t_work_only: True,
+	               c.t_steps_asset: [],
+	               c.t_steps_shot: ['comp'],
+	               c.sidebar_textSearch: u'',
+	               c.t_user_tasks_only: False,
+	               c.t_users: [u'Alvaro', u'Torbjorn']},
+	        'Ass': {c.t_showType_asset: True,
+	                c.t_dates: {},
+	                c.t_default_projects: False,
+	                c.t_showType_other: False,
+	                c.t_project: [u'kutoppen'],
+	                c.t_showType_shot: False,
+	                c.t_status: ['rev', 'apr'],
+	                c.t_work_only: True,
+	                c.t_steps_asset: ['look'],
+	                c.t_steps_shot: [],
+	                c.sidebar_textSearch: u'',
+	                c.t_user_tasks_only: False,
+	                c.t_users: [u'Borja', u'Randi']}
 	    }
 		self.DADDY.loadBookmark(bookmarks[name])
 

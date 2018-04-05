@@ -442,6 +442,31 @@ class _Constants:
 	t_dates = 'dates'
 	t_project = 'project'
 
+	t_default_projects = 'default_projects'
+	t_user_tasks_only = 'user_tasks_only'
+	t_steps_shot = 'steps_shot'
+	t_steps_asset = 'steps_asset'
+	t_users = 'users'
+	t_workStatusesOnly = 'status_work_only' # eh...
+
+##class BOXNAMES:
+##	projects = 'project'
+##	status = 'status'
+##	dates = 'date'
+##	asset_only = 'asset_only'
+##	shot_only = 'shot_only'
+##	dates = 'dates'
+##	default_projects = 'default_projects'
+##	user_tasks_only = 'user_tasks_only'
+##	other_only = 'other_only'
+##
+##	steps_shot  = 'steps_shot'
+##	steps_asset = 'steps_asset'
+##
+##	text_search = 'text_search'
+##	users = 'users'
+##	work_only = c.t_status_workOnly
+
 C = constants = _Constants()
 
 NOCOMMIT = False

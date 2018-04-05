@@ -89,15 +89,15 @@ class BoxLoader(QtCore.QObject):
 				elif k.startswith('Task.'):
 					rec[k.split('.')[1]] = rec.pop(k)
 
-		if self._what==BOXNAMES.users:
+		if self._what==c.t_users:
 			records = sorted(records, key=lambda x: x['usernames'])
 
 		for i, r in enumerate(records):
-			if self._what==BOXNAMES.status:
+			if self._what==c.t_status:
 				nada, entries = self._entry_status(i, r, nada, entries)
-			elif self._what==BOXNAMES.users:
+			elif self._what==c.t_users:
 				nada, entries = self._entry_user(i, r, nada, entries)
-			elif self._what==BOXNAMES.projects:
+			elif self._what==c.t_project:
 				nada, entries = self._entry_project(i, r, nada, entries)
 			elif self._what.startswith('step'):
 				nada, entries = self._entry_step(i, r, nada, entries)
@@ -217,26 +217,26 @@ various gui data. Obviously this ought to be cleaned up, but I'm not entirely
 certain about side effects.
 
 Currently, filters may look like this...
-{'asset_only': False,
- 'steps_asset': [],
+{c.t_showType_asset: False,
+ c.t_steps_asset: [],
  'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 							  ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL']],
 							  ['link_type', 'is_not', ['Sequence']],
 							  ['usernames', 'is', [u'Jo']],
 							  ['step', 'is_not',  ['breakdown', 'editorial', 'shoot', 'xsheet']]],
 			   'operator': 'and'},
- 'dates': {},
- 'default_projects': False,
+ c.t_dates: {},
+ c.t_default_projects: False,
  'my_tasks': True,
- 'other_only': False,
- 'project': [u'big_buck_bunny'],
- 'shot_only': False,
- 'steps_asset': [],
- 'steps_shot': [],
- 'status': [],
+ c.t_showType_other: False,
+ c.t_project: [u'big_buck_bunny'],
+ c.t_showType_shot: False,
+ c.t_steps_asset: [],
+ c.t_steps_shot: [],
+ c.t_status: [],
  'text_search': u'',
- 'users': [u'Jo'],
- 'work_only': True}
+ c.t_users: [u'Jo'],
+ 'workStatusesOnly': True}
 
 And args passed to api.find look like this:
 {'columns': [<sqlalchemy.sql.functions.count at 0xbb123c8; count>,

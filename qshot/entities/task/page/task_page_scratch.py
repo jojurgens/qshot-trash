@@ -47,7 +47,7 @@ if 1:
 		             'conditions': guiFilters.pop('conditions'),
 		             'guiFilters': guiFilters}
 		##if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-		##	save[BOXNAMES.text_search] = self.SEARCH_FIELD_UGLY_HACK.text()
+		##	save[c.sidebar_textSearch] = self.SEARCH_FIELD_UGLY_HACK.text()
 		##
 		##for code, box in self.boxes.items():
 		##	guiValues = box.getGuiValues2019()
@@ -60,9 +60,9 @@ if 1:
 
 		#_printSettings('saveSidebarSettings_2019', settings)
 
-		##print 'project', save['guiFilters'][BOXNAMES.projects]
-		##print 'users  ',   save['guiFilters'][BOXNAMES.users]
-		##print 'status ', save['guiFilters'][BOXNAMES.status]
+		##print 'project', save['guiFilters'][c.t_project]
+		##print 'users  ',   save['guiFilters'][c.t_users]
+		##print 'status ', save['guiFilters'][c.t_status]
 		return settings
 
 ##	def restoreSidebarSettings_2019(self, caller=''):
@@ -73,8 +73,8 @@ if 1:
 ##		self.gui.show_what.setUserTasksOnly(settings['guiFilters'], blockSignals=True)
 ##
 ##		##self.show_what.show_my_tasks.setChecked(
-##		##    settings['guiFilters'].get(BOXNAMES.user_tasks_only) or False)
-##		##if settings['guiFilters'][BOXNAMES.shot_only]:
+##		##    settings['guiFilters'].get(c.t_user_tasks_only) or False)
+##		##if settings['guiFilters'][c.t_showType_shot]:
 ##		##	self.show_what
 ##
 ##		self._loadFilterBoxes(settings['guiFilters'],

@@ -203,7 +203,7 @@ class TaskFilterBox(QtGui.QFrame):
 			for x in self.previous_selection_by_id:
 				if x not in records_by_id:
 					x = self.previous_selection_by_id[x]
-					if self.what==BOXNAMES.status:
+					if self.what==c.t_status:
 						x['code'] = x['code'].split('-')[1]
 					x['count'] = 0
 					data.append(x)
@@ -282,7 +282,7 @@ class TaskFilterBox(QtGui.QFrame):
 ####			if id in ids:
 ####				select_indexes.append(index)
 ####
-####		#if wut==BOXNAMES.steps_shot:
+####		#if wut==c.t_steps_shot:
 ####			#print '@sdsd', select_indexes
 ####		#else:
 ####			#return
@@ -309,7 +309,7 @@ class TaskFilterBox(QtGui.QFrame):
 		#self._log.nag2('')
 		row_height = 22
 		box_chrome = 25
-		if self.what==BOXNAMES.status:
+		if self.what==c.t_status:
 			box_chrome = 50
 		if not hasattr(self, 'records'):
 			# new bug 2018-01-07
@@ -410,11 +410,11 @@ class ShowWhatBoxes(QtGui.QFrame):
 	def setShowType(self, gui_values, blockSignals=False):
 		self._log.debug('')
 
-		if gui_values.get(BOXNAMES.asset_only):
+		if gui_values.get(c.t_showType_asset):
 			self.show_asset.setChecked(True)
-		elif gui_values.get(BOXNAMES.shot_only):
+		elif gui_values.get(c.t_showType_shot):
 			self.show_shot.setChecked(True)
-		elif gui_values.get(BOXNAMES.other_only):
+		elif gui_values.get(c.t_showType_other):
 			self.show_other.setChecked(True)
 		else:
 			self.show_all.setChecked(True)
@@ -423,7 +423,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 	def setUserTasksOnly(self, gui_values, blockSignals=False):
 		self._log.debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
-		user_tasks_only = gui_values.get(BOXNAMES.user_tasks_only)
+		user_tasks_only = gui_values.get(c.t_user_tasks_only)
 		self.show_my_tasks.setChecked(user_tasks_only is not False)
 		if user_tasks_only is False:
 			self.showMyTasksToggled(False, blockSignals=blockSignals)
@@ -432,16 +432,16 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 	def showMyTasksToggled(self, state, blockSignals=False):
 		self._log.debug('')
-		acc = self.accordions[BOXNAMES.users]
-		self.accordions[BOXNAMES.users].setCollapsed(state)
-		self.accordions[BOXNAMES.users].setDisabled(state)
-		self.boxes[BOXNAMES.users].setDisabled(state)
+		acc = self.accordions[c.t_users]
+		self.accordions[c.t_users].setCollapsed(state)
+		self.accordions[c.t_users].setDisabled(state)
+		self.boxes[c.t_users].setDisabled(state)
 		if state:
-			self.boxes[BOXNAMES.users].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
-			self.accordions[BOXNAMES.users].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
+			self.boxes[c.t_users].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
+			self.accordions[c.t_users].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
 		else:
-			self.boxes[BOXNAMES.users].setToolTip('')
-			self.accordions[BOXNAMES.users].setToolTip('')
+			self.boxes[c.t_users].setToolTip('')
+			self.accordions[c.t_users].setToolTip('')
 		if not blockSignals:
 			self.FILTERS_CHANGED('show_my_tasks',
 						         resize_boxes_after_load=True)
@@ -474,11 +474,11 @@ class StatusBox(TaskFilterBox):
 	def build(self):
 		self._log.debug('')
 		super(StatusBox, self).build()
-		self.work_only = QtGui.QCheckBox('Show Work Statuses Only')
-		self.work_only.setChecked(True)
-		self.work_only.clicked[bool].connect(
+		self.workStatusesOnly = QtGui.QCheckBox('Show Work Statuses Only')
+		self.workStatusesOnly.setChecked(True)
+		self.workStatusesOnly.clicked[bool].connect(
 			lambda: self.signal_show_work_steps.emit())
-		self.mainLayout.addWidget(self.work_only)
+		self.mainLayout.addWidget(self.workStatusesOnly)
 
 
 	def _loadGrid(self, processEvents):
@@ -492,7 +492,7 @@ class StatusBox(TaskFilterBox):
 
 	def getGuiValues2019(self):
 		guiValues = super(StatusBox, self).getGuiValues2019()
-		guiValues[BOXNAMES.work_only] = self.work_only.isChecked()
+		guiValues[c.t_workStatusesOnly] = self.workStatusesOnly.isChecked()
 		return guiValues
 
 
@@ -705,15 +705,15 @@ class BuildBoxQuery(object):
 				elif k.startswith('Task.'):
 					rec[k.split('.')[1]] = rec.pop(k)
 
-		if self.what==BOXNAMES.users:
+		if self.what==c.t_users:
 			records = sorted(records, key=lambda x: x['usernames'])
 
 		for i, r in enumerate(records):
-			if self.what==BOXNAMES.status:
+			if self.what==c.t_status:
 				nada, entries = self._entry_status(i, r, nada, entries)
-			elif self.what==BOXNAMES.users:
+			elif self.what==c.t_users:
 				nada, entries = self._entry_user(i, r, nada, entries)
-			elif self.what==BOXNAMES.projects:
+			elif self.what==c.t_project:
 				nada, entries = self._entry_project(i, r, nada, entries)
 			elif self.what.startswith('step'):
 				nada, entries = self._entry_step(i, r, nada, entries)
