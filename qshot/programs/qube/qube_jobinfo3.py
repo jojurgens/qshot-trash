@@ -43,6 +43,7 @@ import qshot.entities.computer.page.computer_load as computer_load
 HOSTS = computer_load.load(qube_only=True)
 HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
+
 def get_agenda(jobid):
 	jobs = qb.jobinfo2(id=jobid, agenda=True)
 	calculate_durations(jobs[0])
@@ -323,10 +324,17 @@ def convert_timestamps(typ, entry, in_place=False):
 		if typ == 'agenda':
 			if entry['timestart']:
 				timings['week'] = timings['timestart'].isocalendar()[1]
-			elif entry['job']['timestart']:
-				timings['week'] = entry['job']['timestart'].isocalendar()[1]
 			else:
-				timings['week'] = entry['job']['timesubmit'].isocalendar()[1]
+				timings['week'] = None
+
+			# Not sure if this is a good idea, and it is currently broken anyway -
+			# setting week to job's week when agenda hasn't started yet.
+			# This assumes that timestart on job has been convereted from timestamp
+			# to datetime, which currently is not the case.
+			##elif entry['job']['timestart']:
+			##	timings['week'] = entry['job']['timestart'].isocalendar()[1]
+			##else:
+			##	timings['week'] = entry['job']['timesubmit'].isocalendar()[1]
 		else:
 			if entry['timestart']:
 				timings['week'] = entry['timestart'].isocalendar()[1]

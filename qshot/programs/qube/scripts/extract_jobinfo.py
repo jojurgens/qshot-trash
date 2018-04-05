@@ -54,7 +54,6 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 from qshot.programs.qube.arnold_info import *
-import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
 import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 
 def main(jobs=None, print_=True, timing=True, tables=True):
@@ -69,9 +68,7 @@ def main(jobs=None, print_=True, timing=True, tables=True):
 			print '-'*70
 		if timing:
 			# jobinfo2 is just so deprecated
-			timing = qube_jobinfo2.calculate_durations(job) # inplace
-			timing3 = qube_jobinfo3.calculate_durations(job) # inplace
-			assert timing == timing3
+			timing = qube_jobinfo3.calculate_durations(job) # inplace
 
 		info = extract_arnold_info_from_agenda(job)
 		if not info:
