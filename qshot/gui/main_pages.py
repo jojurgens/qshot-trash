@@ -12,7 +12,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
-STUPID_WEBKIT_SHITHACK = False
+ADD_TAB_TEST = True
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -110,20 +110,8 @@ class PageManager(QtGui.QWidget):
 			    self.add_entity_page(etype, project=project,
 			                         select_initial_entity=select_initial_entity)
 
-		if STUPID_WEBKIT_SHITHACK and etype=='MyTasks' and not page.isSubTab():
-			tabWidget = QtGui.QTabWidget(self.widget)
-			tabWidget.setTabPosition(QtGui.QTabWidget.West)
-			tabWidget.addTab(page.widget, 'Task List')
-
-			from qshot.qt import QtWebKit
-			self.taskWebWidget =  QtWebKit.QWebView(tabWidget)
-			#self.taskWebWidget.setUrl(
-			#    QtCore.QUrl('http://examples.sencha.com/extjs/6.0.2/examples/kitchensink/'))
-			self.taskWebWidget.setUrl(QtCore.QUrl('http://10.1.1.70:1234'))
-			tabWidget.addTab(self.taskWebWidget, 'Pivot Table')
-
-			self.stackedLayout.addWidget(tabWidget)
-			self._TASK_TABWIDGET_HACK = tabWidget
+		if ADD_TAB_TEST and etype=='MyTasks':# and not page.gui.isSubTab():
+			_setupDuplicateTabs(self, page)
 
 		else:
 			try:
@@ -309,12 +297,12 @@ class PageManager(QtGui.QWidget):
 
 
 
-##		if page_type=='Note':
-##			# When debugging the note page, destroy the last one that was built
-##			# and build a new one each time
-##			if self.pages['Note']:
-##				self.pages['Note'].widget.deleteLater()
-##				self.pages['Note'] = None
+		if page_type in ('Note','MyTasks'):
+			# When debugging the note page, destroy the last one that was built
+			# and build a new one each time
+			if self.pages['Note']:
+				self.pages['Note'].widget.deleteLater()
+				self.pages['Note'] = None
 
 		if page_type in standalone_pages:
 			if not self.pages[page_type]:
@@ -343,7 +331,7 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 				self.window().gui._update_projectbutton({'code':'qshot_test_project'})
 			return page
-		elif STUPID_WEBKIT_SHITHACK and page_type=='MyTasks':
+		elif ADD_TAB_TEST and page_type=='MyTasks':
 			self.stackedLayout.setCurrentWidget(self._TASK_TABWIDGET_HACK)
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
@@ -470,3 +458,41 @@ class PageManager(QtGui.QWidget):
 				shitbuttons[what].setChecked(False)
 
 		self.__debug('PageManager._on_page_selected - done, processEvents')
+
+
+class SecondaryTab(QtGui.QWidget):
+	def __init__(self, pageManager, tabWidget, pageType, project):
+		super(SecondaryTab, self).__init__(pageManager)
+		self.pageType = pageType
+		self.project = project
+		self.page = None
+		self.pageManager = pageManager
+		self.tabWidget = tabWidget
+
+	def showEvent(self, event):
+		if not self.page:
+			tabWidget = self.tabWidget
+			num = tabWidget._tabCount
+
+			tabWidget.setTabText(num, ' Tasks %i ' % num)
+			tabWidget._tabCount += 1
+			lay = QtGui.QVBoxLayout(self)
+			lay.setContentsMargins(0,0,0,0)
+			self.setLayout(lay)
+			self.page = self.pageManager.add_entity_page('MyTasks', self.project)
+			lay.addWidget(self.page.widget)
+			nextTab = self.__class__(self.pageManager, tabWidget, self.pageType, self.project)
+			tabWidget.addTab(nextTab, '+')
+			self.page.build()
+
+def _setupDuplicateTabs(self, page):
+	tabWidget = QtGui.QTabWidget(self.widget)
+	tabWidget.setTabPosition(QtGui.QTabWidget.West)
+	tabWidget.addTab(page.widget, ' Tasks ')
+	tabWidget.setDocumentMode(False)
+	tabWidget._tabCount = 1
+	#import qshot.configg.colors.dark as darkcss
+	nextTab = SecondaryTab(self, tabWidget, 'MyTasks', CONFIG.default_projects['NO_PROJECT'])
+	tabWidget.addTab(nextTab, '+')
+	self.stackedLayout.addWidget(tabWidget)
+	self._TASK_TABWIDGET_HACK = tabWidget
