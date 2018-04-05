@@ -495,6 +495,9 @@ class odict(sdict):
 			self._keys.append(key)
 	__setitem__ = __setattr__
 
+	def __len__(self):
+		return len(self.__dict__) - 1
+
 	def __iter__(self):
 		for k in self._keys:
 			yield k
