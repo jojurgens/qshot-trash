@@ -548,7 +548,7 @@ class AccordionWidget( QScrollArea ):
 			self.setVerticalScrollBar(stylesheetOld.ScrollBar(self))
 			self.setHorizontalScrollBar(stylesheetOld.ScrollBar(self))
 
-	def addItem(self, code, title, widget, collapsed = False ):
+	def addItem(self, code, title, widget, collapsed=False, **swallow):
 		self.setUpdatesEnabled(False)
 		item 	= self._itemClass( self, code, title, widget )
 		item.setRolloutStyle( self.rolloutStyle() )

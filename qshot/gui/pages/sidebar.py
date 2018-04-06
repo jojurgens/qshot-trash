@@ -97,7 +97,7 @@ class SideBarGui(object):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		if self.config_page['page_type'] in ('Task','TaskSidebarDemo'):
+		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot'):
 			self._addItems2018()
 		elif hasattr(self, '_addItems2017'):
 			# Eh... So Note Sidebar has this, and all others have _addItems, but
@@ -146,11 +146,45 @@ class SideBarGui(object):
 			else:
 				boxConfig = boxes[code]
 				self._buildBox2018(**boxConfig)
-		# ---------------------------------------------------------------------
+##		# ---------------------------------------------------------------------
+##
+####		for code in appPrefs.get(boxCollapse, boxes.keys()):
+####			code, title, height, boxCollapse  = boxes[code]
+####			self._addBox(code, title, height, boxCollapse)
+##
+##		self._addShowWhatCheckBoxes()
+##		self._addClearFilterButton()
+##		self.accordions[c.t_dates].setCollapsed(True)
+##
+##		for acc in self.accordions.values():
+##			acc.setMinimumWidth(210)
+##			acc.setMaximumWidth(210)
+##
+##		if SHOW_DEBUG_BOX:
+##			self._debugBox = _DebugBox(self.DADDY)
+##			self._debugBox.setMaximumWidth(210)
+##			self.mainLayout.addWidget(self._debugBox)
 
-##		for code in appPrefs.get(boxCollapse, boxes.keys()):
-##			code, title, height, boxCollapse  = boxes[code]
-##			self._addBox(code, title, height, boxCollapse)
+	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
+	                  boxCollapse=False, **kwargs):
+		DADDY, pageConfig = self.DADDY, self.config_page
+
+		box = boxClass(self.DADDY,
+		               name = boxCode,
+		               config_page = self.config_page,
+		               height = boxHeight, **kwargs)
+		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
+		                                    boxCollapse, **kwargs)
+
+		self.boxes[boxCode] = box
+		self.accordions[boxCode] = acc
+
+##		if code=='tasks':
+##			acc.setContentsMargins(0,0,0,0)
+##			acc.layout().setContentsMargins(5,0,0,0)
+##		else:
+##			acc.setContentsMargins(0,0,0,0)
+##			acc.layout().setContentsMargins(0,0,0,0)
 
 
 	def clearGuiFilters(self): # overridden by task_sidebar - only used by jump_to
@@ -332,7 +366,6 @@ class SideBar(stateful.StatefulScrollArea):
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 
-		# AccordionItem order
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
@@ -341,7 +374,7 @@ class SideBar(stateful.StatefulScrollArea):
 		save = {
 		    c.sidebar_boxCollapsed: sorted([code for code, accordion in self.accordions.items()
 		                                    if accordion.isCollapsed()]),
-		    c.sidebar_boxOrder: sorted(box_order),
+		    c.sidebar_boxOrder: box_order,
 		    c.sidebar_textSearch: self.SEARCH_FIELD_UGLY_HACK.text(),
 		    c.sidebar_boxes: {}
 		}
@@ -413,8 +446,8 @@ class Box(QtGui.QFrame):
 	             config_page=None, objectName='', **kwargs):
 		super(Box, self).__init__(parent)
 		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
-		if kwargs:
-			qshot.RAISE_HELL('fokk you, kwargs')
+##		if kwargs:
+##			qshot.RAISE_HELL('fokk you, kwargs')
 		if not objectName:
 			qshot.RAISE_HELL('objectName')
 		assert parent is not None
