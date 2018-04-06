@@ -1,12 +1,10 @@
-import qshot
 from qshot import odict
 from qshot import constants as c
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config_tasks as config_tasks
 import qshot.loggers as loggers
-
-import qshot.config as CONFIG
 
 
 class SideBarGui(shot_sidebar.SideBarGui):
@@ -99,7 +97,7 @@ class SideBar(shot_sidebar.SideBar):
 
 
 
-class Box_Status(sidebar.FilterBox):
+class Box_Status(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
 
 	def get_selected(self):
@@ -110,7 +108,7 @@ class Box_Status(sidebar.FilterBox):
 
 
 
-class Box_Step(sidebar.FilterBox):
+class Box_Step(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Step')
 
 	def get_selected(self):

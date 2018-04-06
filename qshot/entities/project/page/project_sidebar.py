@@ -5,6 +5,8 @@ import os, sys
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
+
+
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -23,6 +25,7 @@ import qshot.loggers as loggers
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
@@ -95,7 +98,7 @@ LOCATION = [
 
 del(ICONS, FOLDER)
 
-class ProjectFilterBox(sidebar.FilterBox):
+class ProjectFilterBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('ProjectFilterBox')
 
 # Asset

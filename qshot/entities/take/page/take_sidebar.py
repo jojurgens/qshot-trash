@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 import qshot
 from qshot import constants as c
-import qshot.api.db as db
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.sm.gui.shotform_config as cnf
 import qshot.loggers as loggers
@@ -56,8 +56,8 @@ class SideBarGui(sidebar.SideBarGui):
 		# tagstr
 		tagstr = getdata('tags', self.DADDY._projectname)
 		boxes['tagstr'] = self._addBoxEntry('tagstr', 'Tags', 220,
-		                                    sidebar.FilterBox,
-		                                    values=tagstr)
+											sidebar_box1.FilterBox,
+											values=tagstr)
 
 		# ----------------------------------------------------------------------
 
@@ -187,7 +187,7 @@ class SideBar(shot_sidebar.SideBar):
 		return filters
 
 
-class Box_Status(sidebar.FilterBox):
+class Box_Status(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
 
 	def get_selected(self):
@@ -210,7 +210,7 @@ class Box_Status(sidebar.FilterBox):
 
 
 
-class Box_Layer(sidebar.FilterBox):
+class Box_Layer(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
 
 	def get_selected(self):

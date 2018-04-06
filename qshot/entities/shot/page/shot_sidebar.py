@@ -13,6 +13,7 @@ import qshot.qt.widgets.lineEdit as qLineEdit
 from qshot.qt.widgets.separator import Separator
 import qshot.sm.gui.shotform_config as dconfig
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.loggers as loggers
@@ -55,7 +56,7 @@ class SideBarGui(sidebar.SideBarGui):
 ##		if pageConf['projectname'] in ('elias','kutoppen', 'solan3'):
 ##			boxes.qube = ('qube', 'Qube (beta)')
 
-		bx18['tasks'] = {'boxClass': sidebar.Box_TaskFilters,
+		bx18['tasks'] = {'boxClass': sidebar_box1.Box_TaskFilters,
 		                 'entity_type': DADDY.page_type,
 		                 'projectname': DADDY._projectname,
 		                 'objectName': DADDY._WIDGETNAMEX+'/TaskBox',

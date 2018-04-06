@@ -1,9 +1,9 @@
-# -*- coding: utf-8 -*-
-
+# -*- coding: utf-8 -
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar as sidebar*-
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Playlist'
@@ -49,7 +49,7 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 
-class PlayListBox(sidebar.FilterBox):
+class PlayListBox(sidebar_box1.FilterBox):
 	pass
 
 if __name__ == '__main__':

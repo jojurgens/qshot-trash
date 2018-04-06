@@ -4,7 +4,9 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot.loggers as loggers
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
 getdata = api.requests._asset_sidebar__get_stuff
+
 
 
 class SideBar(sidebar.SideBar):
@@ -19,30 +21,30 @@ class SideBar(sidebar.SideBar):
 
 		assetTypes = getdata('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
-		self.boxes['assetType2'] = sidebar.FilterBox(self, what = 'assetType2',
-				                                     objectName = self._WIDGETNAMEX+'/box/assetType2',
-				                                     values = assetTypes,
-		                                             height = 140)
+		self.boxes['assetType2'] = sidebar_box1.FilterBox(self, what ='assetType2',
+		                                                  objectName = self._WIDGETNAMEX+'/box/assetType2',
+		                                                  values = assetTypes,
+		                                                  height = 140)
 
 		tags = getdata('tags', self._projectname)
-		self.boxes['tags'] = sidebar.TagFilterBox(self, what = 'tagstr',
-		                                          objectName = self._WIDGETNAMEX+'/box/tags',
-		                                          values = tags,
-		                                          height = 140)
+		self.boxes['tags'] = sidebar_box1.TagFilterBox(self, what ='tagstr',
+		                                               objectName = self._WIDGETNAMEX+'/box/tags',
+		                                               values = tags,
+		                                               height = 140)
 
 		key = ('Asset', self.config_page['project']['id'])
 		self.app18.registry.pagewidgets['tagListWidget'][key] = self.boxes['tags'].listWidget
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
-		self.boxes['asset_subtype'] = sidebar.FilterBox(self, what = 'assetType2',
-				                                        objectName = self._WIDGETNAMEX+'/box/asset_subtype',
-				                                        values = subtypes,
-		                                                height = 140)
+		self.boxes['asset_subtype'] = sidebar_box1.FilterBox(self, what ='assetType2',
+		                                                     objectName = self._WIDGETNAMEX+'/box/asset_subtype',
+		                                                     values = subtypes,
+		                                                     height = 140)
 
 		self.boxes['taskfilters'] = \
-			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
-				                    objectName=self.objectName())
+			sidebar_box1.Box_TaskFilters(self, 'Asset', self._projectname,
+		                                 objectName=self.objectName())
 
 		acc = self.accordions
 		box = self.boxes

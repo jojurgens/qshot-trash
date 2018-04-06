@@ -6,7 +6,8 @@ import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
+#import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.config_tasks as config_tasks
 
@@ -78,7 +79,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ---------------------------------------------------------------------
 		# TASKS
 		bx18['tasks'] = {
-		    'boxClass': sidebar.Box_TaskFilters,
+		    'boxClass': sidebar_box1.Box_TaskFilters,
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
 		    'objectName': DADDY.objectName()+'/box/TaskFilters',
@@ -91,7 +92,7 @@ class SideBarGui(sidebar.SideBarGui):
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
 		bx18['tags'] = {
-		    'boxClass': sidebar.FilterBox,
+		    'boxClass': sidebar_box1.FilterBox,
 		    'objectName': self.DADDY.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
@@ -187,13 +188,13 @@ class SideBar(sidebar.SideBar):
 		return version_actions.scratch_getSidebarFilters(self, filters)
 
 
-class StepBox(sidebar.FilterBox):
+class StepBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
 
-class LayerBox(sidebar.FilterBox):
+class LayerBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.LayerBox')
 
-class StatusBox(sidebar.FilterBox):
+class StatusBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
 
 	def build(self):
@@ -216,7 +217,7 @@ class StatusBox(sidebar.FilterBox):
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
 
-class FileTypeBox(sidebar.FilterBox):
+class FileTypeBox(sidebar_box1.FilterBox):
 	def get_filters(self):
 		values = [x.text() for x in self.listWidget.selectedItems()]
 		if values:
@@ -235,7 +236,7 @@ class FileTypeBox(sidebar.FilterBox):
 		return filetypes
 
 
-class ErrorBox(sidebar.FilterBox):
+class ErrorBox(sidebar_box1.FilterBox):
 	_filter_operator = 'contains'
 
 	def selectedText(self):
