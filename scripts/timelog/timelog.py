@@ -3,7 +3,7 @@ from __future__ import division
 import time
 import os
 import datetime as dt
-
+import sys
 import sip
 sip.setapi(u'QDate', 2)
 sip.setapi(u'QDateTime', 2)
@@ -75,7 +75,7 @@ class StartButton(QtGui.QPushButton):
 		super(StartButton, self).__init__(parent)
 		self.setCheckable(True)
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\timelog\ui\stopwatch.png"))
+		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\scripts\timelog\stopwatch.png"))
 		self.setIcon(icon)
 
 class TimeField(QtGui.QDoubleSpinBox):
@@ -134,9 +134,9 @@ class TimeLogWindow(QtGui.QMainWindow):
 
 		self.logWidget = QtGui.QListWidget(self)
 		self._mainLayout.addWidget(self.logWidget)
-		with open('ui/qdarkstyle.qss','r') as f:
-			styleshit = f.read()
-			self.setStyleSheet(styleshit)
+##		with open('ui/qdarkstyle.qss','r') as f:
+##			styleshit = f.read()
+##			self.setStyleSheet(styleshit)
 
 	def toggle(self):
 		if self.gui.startButton.isChecked():
