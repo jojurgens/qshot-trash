@@ -12,7 +12,7 @@ del(imp, startup)
 from random import randint
 
 import qshot
-import _qshot_core
+import qshot.core
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
@@ -21,9 +21,9 @@ if __name__=='__main__':
 from qshot import loggers
 
 
-class MovieDropApp(_qshot_core.Application):
+class MovieDropApp(qshot.core.Application):
 	##__id__ = ('qScripts','MovieDrop-%s' % qshot.__version__)
-	app_id_2018 = 'MovieDropApp'
+	id_2018 = [qshot.__id2__, 'MovieDrop']
 	__logname = 'apps.export_movie.gui.MovieDropApp'
 	__debug = loggers.register_logger(__logname).debug
 	__signal = loggers.register_logger(__logname+'.signals').warn
@@ -82,7 +82,7 @@ class MovieDropApp(_qshot_core.Application):
 		         # override defaults/saved settings
 		         output = '', # default custom same parent common dailies
 		         **kwargs):
-		super(MovieDropApp, self).__init__(widget=parent_widget,
+		super(MovieDropApp, self).__init__(parent_widget=parent_widget,
 				                           projectname=projectname)
 		if standalone:
 			# tell logview to clear its contents

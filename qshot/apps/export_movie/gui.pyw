@@ -1,8 +1,18 @@
-import os, sys, time
+import os, sys, time, imp
 from socket import gethostname
+
+
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
 
 import gui
 import qshot
+import qshot.core
 from qshot.qt import QtCore, QtGui
 
 class SwallowStdOut:
@@ -16,12 +26,9 @@ class SwallowStdOut:
 
 
 if __name__=='__main__':
-	import qshot.core
-	import qshot
-	class BoffaBoffa(qshot.core.Application):
-		__id__ = ('qScripts','asdfasdf%s' % qshot.__version__)
-		_app_id_2018 = ['BoffaBoffa', qshot.__id2__]
-	APPX = BoffaBoffa()
+	APP = qshot.core.Application(id_2018=[qshot.__id2__, 'MovieDrop'])
+	gui.ExportMovieWindow.launch(standalone=True, dark=True,  MEGA = APP)
+
 
 	SPLASH = None
 ##	if not any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero')]):
@@ -37,20 +44,20 @@ if __name__=='__main__':
 ##		qapp.SPLASH_SCREEN_FUCK = True
 
 
-	try:
-		logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
-		if not os.path.exists(logdir):
-			os.mkdir(logdir)
-
-		fname =  '%s/moviedrop_%s_%s_%s_%s.txt' %\
-			(logdir, qshot.__version__, gethostname(),
-			 os.environ.get('USER', os.environ.get('USERNAME')),
-			 time.strftime("%Y-%m-%d %I-%M%p"))
-
-		sys.stdout = SwallowStdOut()
-		sys.stderr = open(fname, 'a')
-	except:
-		pass
-
-	gui.main(SPLASH, MEGA=APPX)
-	#gui.motif()
+##	try:
+##		logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
+##		if not os.path.exists(logdir):
+##			os.mkdir(logdir)
+##
+##		fname =  '%s/moviedrop_%s_%s_%s_%s.txt' %\
+##			(logdir, qshot.__version__, gethostname(),
+##			 os.environ.get('USER', os.environ.get('USERNAME')),
+##			 time.strftime("%Y-%m-%d %I-%M%p"))
+##
+##		sys.stdout = SwallowStdOut()
+##		sys.stderr = open(fname, 'a')
+##	except:
+##		pass
+##
+##	gui.main(SPLASH, MEGA=APPX)
+##	#gui.motif()

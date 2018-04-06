@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+"""
+Slightly newer than gui.py. Som functionality has been moved to moviedrop.MovieDropApp
+"""
 
 import os, time
 import subprocess, pprint
@@ -6,33 +9,36 @@ from copy import deepcopy
 
 import qshot
 import qshot.config as CONFIG
-import _qshot_core
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
 
-from qshot.qt.widgets.pathWidget import PathWidget
+from qshot.qt.widgets.pathWidget3 import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates
-import qshot.qgrid.view
-import qshot.qgrid.model
-import qshot.qgrid.menus
+
+import qshot.qgrid2.controller as qgrid_controller
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.view as qgrid_view
+import qshot.qgrid2.model as qgrid_model
+import qshot.qgrid2.menus as qgrid_menus
+import qshot.qgrid2.data as qgrid_data
+
+
 import qshot.programs.rv.rv as rv
 import qshot.lib.debug
 
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
-import qshot.apps.export_movie.ui.export_movie_ui as ui
-import qshot.apps.export_movie.output_paths as output_paths
-import qshot.qt.widgets.progressbar as progressbar
+import ui.export_movie_ui as ui
+import output_paths
+import moviedrop
 
 RELOAD = True
 
 from qshot import loggers
 LOG_ALL = True
 
-import qshot.qgrid.data as data
 
 DARK = True
 BUGGY = True
@@ -261,7 +267,9 @@ class ExportMovieWindow(MainWindow):
 		#self.view_layout = self.CONTROLLER.views.setupLayout(None)
 		#self.layout_views.addLayout(self.view_layout)
 
-		self.toolbar = ToolBar(self, self.appx,
+		self.toolbar = ToolBar(self,
+		                       APPX = self.appx,
+		                       page = self,
 		                       config_global = self.config_global,
 		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
@@ -310,9 +318,10 @@ class ExportMovieWindow(MainWindow):
 ##			self.gui.groupBox_slateOverlay.hide()
 ##			self.gui.groupBox_commands.hide()
 
+		data = self.data() or []
 		for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
-			butt.setEnabled(len(self.data())>0)
+			butt.setEnabled(len(data))
 
 		if self.args['hide_widgets']:
 			for name in self.args['hide_widgets']:
@@ -354,9 +363,9 @@ class ExportMovieWindow(MainWindow):
 		self.gui.f_subdir.textEdited.connect(self.load)
 		self.gui.f_prefix_parentdir.clicked.connect(self.load)
 
-		#self.views().connect('receivedDropShit', self.onReceivedDrop)
+		#self.currentView().connect('receivedDropShit', self.onReceivedDrop)
 		self.CONTROLLER.viewManager.connect('receivedDropShit', self.onReceivedDrop)
-		#self.CONTROLLER.views.views()[1].receivedDropShit.connect(self.onReceivedDrop)
+		#self.CONTROLLER.views.currentView()[1].receivedDropShit.connect(self.onReceivedDrop)
 
 		self.gui.button_clear.clicked[bool].connect(self.clear)
 		self.gui.button_refresh.clicked[bool].connect(self.rescan)
@@ -381,19 +390,19 @@ class ExportMovieWindow(MainWindow):
 		self.toolbar.tb_open_outputdir.connect(lambda: self.startfile('outputdir'))
 		self.toolbar.tb_open_movie.connect(    lambda: self.startfile('movie'))
 
-		#self.views().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
-		#self.views().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
+		#self.currentView().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
+		#self.currentView().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
 
-		#self.views().gridView.signal_selectionChanged.connect(self.on_selectionChanged)
-		#self.views().boxView.signal_selectionChanged.connect(self.on_selectionChanged)
+		#self.currentView().gridView.signal_selectionChanged.connect(self.on_selectionChanged)
+		#self.currentView().boxView.signal_selectionChanged.connect(self.on_selectionChanged)
 		self.CONTROLLER.signal_doubleClick.connect(self.on_doubleclicked)
-		self.CONTROLLER.signal_selectionChanged_DATA.connect(self.on_selectionChanged)
+		self.CONTROLLER.signal_gridSelectionChanged.connect(self.on_selectionChanged)
 
 		self.initHotkeys()
 
 
 	def startfile(self, what):
-		rows = self.views().getSelected()
+		rows = self.currentView().getSelected()
 		if not rows:
 			self.showError('Nothing selected')
 		else:
@@ -419,7 +428,7 @@ class ExportMovieWindow(MainWindow):
 				self.showError('%s not found' % ('Folder', 'Movie')[what=='movie'])
 
 	def on_selectionChanged(self, *x):
-		selected = self.views().getSelected()
+		selected = self.currentView().getSelected()
 
 		for butt in [self.toolbar.play_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
@@ -706,7 +715,7 @@ class ExportMovieWindow(MainWindow):
 		rows = []
 		if selected_only:
 			# figure out which shots to convert based on the imseq path for each selected row
-			selected = [r.sourcedata['image_sequence'] for r in self.views().getSelected()]
+			selected = [r.sourcedata['image_sequence'] for r in self.currentView().getSelected()]
 			shots = [s for s in self.shots if s.get('image_sequence', s.get('imseq_path')) in selected]
 		else:
 			shots = self.shots
@@ -729,7 +738,7 @@ class ExportMovieWindow(MainWindow):
 
 	def load(self, *x, **kwargs):
 		self.__debug('')
-		if not self.shots:
+		if not self.appx.shots:
 			return
 		args = self.get_args()
 
@@ -892,7 +901,7 @@ class ExportMovieWindow(MainWindow):
 
 
 	def _setup_progressbar(self, count):
-		self.progressBar = progressbar.ProgressBarDialog(self.gui.centralwidget)
+		self.progressBar = ProgressBarDialog(self.gui.centralwidget)
 		self.progressBar.setText('Starting...')
 		self.progressBar.setMinimumWidth(150)
 		self.progressBar.setMinimum(0)
@@ -926,8 +935,8 @@ class ExportMovieWindow(MainWindow):
 
 	def set_defaults(self):
 		self.__debug('')
-		if QtCore.PYSIDE:
-			return
+		#if QtCore.PYSIDE:
+		#	return
 		pr = self.get_qsetting
 		values = {}
 		for name, default, datatype in self.defaults:
@@ -1042,8 +1051,8 @@ class ExportMovieWindow(MainWindow):
 	def __view():pass
 	def data(self):
 		return self.CONTROLLER.DATA
-	def views(self):
-		return self.CONTROLLER.VIEWS()
+	def currentView(self):
+		return self.CONTROLLER.currentView()
 	def view(self):
 		return self.CONTROLLER.VIEW
 	def model(self):
@@ -1051,11 +1060,10 @@ class ExportMovieWindow(MainWindow):
 
 	def _setup_qgrid(self):
 		self.__debug('')
-		import qshot.qgrid.controller
 		args = dict(
 		    parent = self.gui.centralwidget,
-			app_id = self._app_id,
-			name = 'export_gui',
+			APPX = self.appx,
+			objectName2018 = 'MovieDrop2/grid',
 			#window = self,
 			#data = [],
 			dark = DARK,
@@ -1067,7 +1075,7 @@ class ExportMovieWindow(MainWindow):
 				'model': Model,
 				'data': DisplayData},
 			columnConfig = COLUMNS)
-		controller = qshot.qgrid.controller.Controller(**args)
+		controller = qgrid_controller.Controller(**args)
 		controller.views.setAcceptDrops(True)
 
 		controller.signal_modelDataEdited.connect(self._on_data_changed)
@@ -1084,7 +1092,7 @@ class ExportMovieWindow(MainWindow):
 	def play(self, selected_only=False, rvpush_operation=''):
 		self.__debug('')
 		shotdata = self.get_shots(selected_only)
-		selected_rows = self.views().getSelected()
+		selected_rows = self.currentView().getSelected()
 #djv
 ##		if os.getenv("USERDOMAIN") != "QVISTEN":
 ##			if not selected_rows and selected_only:
@@ -1224,6 +1232,9 @@ class ToolBar(tb2.ToolBar):
 		self.config_global = kwargs.pop('config_global')
 		super(ToolBar, self).__init__(*args, **kwargs)
 
+	def add_last(self):
+		pass
+
 	def add_items(self):
 		self.play_button = QtGui.QPushButton('Play')
 		self.play_selected_button = QtGui.QPushButton('Play Selected')
@@ -1268,7 +1279,7 @@ class ToolBar(tb2.ToolBar):
 ##		self.view_buttons = tb2.ViewButtons(self, )
 ##		self.mainLayout.addWidget(self.view_buttons)
 
-##class HtmlDelegate(qshot.qgrid.delegates.HtmlDelegate):
+##class HtmlDelegate(qgrid_delegates.HtmlDelegate):
 ##	def getColors(self, painter, option, index, data=None):
 ##		fontColor, backgroundColor = \
 ##		        super(HtmlDelegate, self).getColors(painter, option, index, data)
@@ -1279,7 +1290,7 @@ class ToolBar(tb2.ToolBar):
 
 
 
-class View(qshot.qgrid.view.TreeView):
+class View(qgrid_view.TreeView):
 ##	def __init__(self, *args, **kwargs):
 ##		super(View, self).__init__(*args, **kwargs)
 ##
@@ -1305,7 +1316,7 @@ class View(qshot.qgrid.view.TreeView):
 
 
 
-class Model(qshot.qgrid.model.TreeModel):
+class Model(qgrid_model.TreeModel):
 	def __init__(self, *args, **kwargs):
 		super(Model, self).__init__(*args, **kwargs)
 
@@ -1399,7 +1410,7 @@ class ContextMenu(QtGui.QMenu):
 
 # FOUNDRY_LICENSE_FILE S:\installers\licenser\Nuke\client.lic
 
-class DisplayData(qshot.qgrid.data.DisplayData):
+class DisplayData(qgrid_data.DisplayData):
 	def setRowData(self, i, rowdata):
 		row = super(self.__class__, self).setRowData(i, rowdata)
 		row['type'] = 'shot'
@@ -1425,11 +1436,77 @@ class DisplayData(qshot.qgrid.data.DisplayData):
 
 		return row
 
-def main(splashscreen=None, APPX=None):
-	ExportMovieWindow.launch(standalone=True,
-	                         dark=True,
-	                         APPX = APPX,
-	                         splashscreen=splashscreen)
+	from qshot.qt import QtCore, QtGui
+
+class ProgressBarDialog(QtGui.QDialog):
+	killThisBitch = QtCore.pyqtSignal()
+
+	def __init__(self, parent=None, app=None, width=200, exit_on_close=None,
+	             title='Here we go'):
+		super(ProgressBarDialog, self).__init__(parent)
+		self.setWindowTitle(title)
+		#self.setWindowIcon(qicons.icon(qicons.actions.sync))
+		self.width = width
+		self.exit_on_close = exit_on_close
+		self.cancelled = False
+		self.setupUi(self)
+		self.pushButton.clicked[bool].connect(self.cancel)
+		self.show()
+
+	def setupUi(self, Dialog):
+		Dialog.resize(self.width, 0)
+		Dialog.setMinimumSize(QtCore.QSize(self.width, 0))
+		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.progressBar = QtGui.QProgressBar(Dialog)
+		self.progressBar.setMinimum(0)
+		self.progressBar.setMaximum(0)
+		self.progressBar.setValue(-1)
+		self.horizontalLayout.addWidget(self.progressBar)
+		self.pushButton = QtGui.QPushButton(Dialog)
+		self.horizontalLayout.addWidget(self.pushButton)
+		self.verticalLayout.addLayout(self.horizontalLayout)
+		self.label = QtGui.QLabel(Dialog)
+		#self.label.setMinimumSize(QtCore.QSize(self.width-40, 30))
+		self.verticalLayout.addWidget(self.label)
+		QtCore.QMetaObject.connectSlotsByName(Dialog)
+		#Dialog.setWindowTitle(title)
+		self.pushButton.setText('Cancel')
+		#self.label.setText('Starting')
+
+	def closeEvent(self, x):
+		self.cancel()
+
+	def cancel(self, *x):
+		self.hide()
+		self.cancelled = True
+		if self.exit_on_close:
+			sys.exit(0)
+		self.killThisBitch.emit()
+
+	def setMinimum(self, size):
+		self.progressBar.setMinimum(size)
+
+	def setMaximum(self, size):
+		self.progressBar.setMaximum(size)
+
+	def setText(self, text):
+		#return
+		self.label.setText(text)
+
+	def setValue(self, value):
+		self.progressBar.setValue(value)
+
+	def increaseValue(self, value):
+		self.progressBar.setValue(self.progressBar.value()+1)
+		#self.progressBar.update()
+
+if __name__=='__main__':
+	import qshot
+	import qshot.core
+	APP = moviedrop.MovieDropApp()
+	ExportMovieWindow.launch(parent=None, APPX=APP, standalone=True, dark=True)
+
 
 ##def motif():
 ##	app = QtGui.QApplication([])

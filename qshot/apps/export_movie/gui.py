@@ -1,53 +1,38 @@
 # -*- coding: utf-8-*-
-
+"""
+Slightly older than gui2.py. In gui2, some functionality has been moved to moviedrop.MovieDropApp
+"""
+# Fatal Python error: GC object already tracked
 import os, time
-from random import randint
 import subprocess, pprint
+from random import randint
 from copy import deepcopy
-
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
 
 import qshot
 import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
-#from qshot.qt.widgets.pathWidget3 import PathWidget
-PathWidget = QtGui.QLineEdit
+
+from qshot.qt.widgets.pathWidget3 import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
+
+import qshot.qgrid2.controller as qgrid_controller
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.view as qgrid_view
+import qshot.qgrid2.model as qgrid_model
+import qshot.qgrid2.menus as qgrid_menus
+import qshot.qgrid2.data as qgrid_data
+
+
 import qshot.programs.rv.rv as rv
 import qshot.lib.debug
+
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
-import qshot.apps.export_movie.ui.export_movie_ui as ui
-import qshot.apps.export_movie.export as export
-import qshot.apps.export_movie.output_paths as output_paths
-#import qshot.qt.widgets.progressbar as progressbar
-
-if qshot.QGRID1:
-	import qshot.qgrid.controller as qgrid_controller
-	import qshot.qgrid.delegates as qgrid_delegates
-	import qshot.qgrid.view as qgrid_view
-	import qshot.qgrid.model as qgrid_model
-	import qshot.qgrid.menus as qgrid_menus
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.controller as qgrid_controller
-	import qshot.qgrid2.delegates as qgrid_delegates
-	import qshot.qgrid2.view as qgrid_view
-	import qshot.qgrid2.model as qgrid_model
-	import qshot.qgrid2.menus as qgrid_menus
-	import qshot.qgrid2.data as qgrid_data
+import ui.export_movie_ui as ui
+import output_paths
 
 RELOAD = False
 
@@ -279,6 +264,7 @@ class ExportMovieWindow(MainWindow):
 
 		self.toolbar = ToolBar(self,
 		                       APPX = self.APP,
+		                       page = self,
 		                       config_global = self.config_global,
 		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
@@ -327,9 +313,10 @@ class ExportMovieWindow(MainWindow):
 ##			self.gui.groupBox_slateOverlay.hide()
 ##			self.gui.groupBox_commands.hide()
 
+		data = self.data() or []
 		for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
-			butt.setEnabled(len(self.data())>0)
+			butt.setEnabled(len(data))
 
 		if self.args['hide_widgets']:
 			for name in self.args['hide_widgets']:
@@ -371,9 +358,9 @@ class ExportMovieWindow(MainWindow):
 		self.gui.f_subdir.textEdited.connect(self.load)
 		self.gui.f_prefix_parentdir.clicked.connect(self.load)
 
-		#self.views().connect('receivedDropShit', self.onReceivedDrop)
+		#self.currentView().connect('receivedDropShit', self.onReceivedDrop)
 		self.CONTROLLER.viewManager.connect('receivedDropShit', self.onReceivedDrop)
-		#self.CONTROLLER.views.views()[1].receivedDropShit.connect(self.onReceivedDrop)
+		#self.CONTROLLER.views.currentView()[1].receivedDropShit.connect(self.onReceivedDrop)
 
 		self.gui.button_clear.clicked[bool].connect(self.clear)
 		self.gui.button_refresh.clicked[bool].connect(self.rescan)
@@ -398,19 +385,19 @@ class ExportMovieWindow(MainWindow):
 		self.toolbar.tb_open_outputdir.connect(lambda: self.startfile('outputdir'))
 		self.toolbar.tb_open_movie.connect(    lambda: self.startfile('movie'))
 
-		#self.views().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
-		#self.views().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
+		#self.currentView().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
+		#self.currentView().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
 
-		#self.views().gridView.signal_selectionChanged.connect(self.on_selectionChanged)
-		#self.views().boxView.signal_selectionChanged.connect(self.on_selectionChanged)
+		#self.currentView().gridView.signal_selectionChanged.connect(self.on_selectionChanged)
+		#self.currentView().boxView.signal_selectionChanged.connect(self.on_selectionChanged)
 		self.CONTROLLER.signal_doubleClick.connect(self.on_doubleclicked)
-		self.CONTROLLER.signal_selectionChanged_DATA.connect(self.on_selectionChanged)
+		self.CONTROLLER.signal_gridSelectionChanged.connect(self.on_selectionChanged)
 
 		self.initHotkeys()
 
 
 	def startfile(self, what):
-		rows = self.views().getSelected()
+		rows = self.currentView().getSelected()
 		if not rows:
 			self.showError('Nothing selected')
 		else:
@@ -436,7 +423,7 @@ class ExportMovieWindow(MainWindow):
 				self.showError('%s not found' % ('Folder', 'Movie')[what=='movie'])
 
 	def on_selectionChanged(self, *x):
-		selected = self.views().getSelected()
+		selected = self.currentView().getSelected()
 
 		for butt in [self.toolbar.play_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
@@ -686,7 +673,7 @@ class ExportMovieWindow(MainWindow):
 		rows = []
 		if selected_only:
 			# figure out which shots to convert based on the imseq path for each selected row
-			selected = [r.sourcedata['image_sequence'] for r in self.views().getSelected()]
+			selected = [r.sourcedata['image_sequence'] for r in self.currentView().getSelected()]
 			shots = [s for s in self.shots if s.get('image_sequence', s.get('imseq_path')) in selected]
 		else:
 			shots = self.shots
@@ -796,7 +783,7 @@ class ExportMovieWindow(MainWindow):
 					except:
 						shotdata[-1]['seconds'] = ''
 
-				self.CONTROLLER.updateView(shotdata)
+				self.CONTROLLER.load(shotdata)
 
 				def select_rows_by_id(ids):
 					indexes = []
@@ -1063,8 +1050,8 @@ class ExportMovieWindow(MainWindow):
 	def __view():pass
 	def data(self):
 		return self.CONTROLLER.DATA
-	def views(self):
-		return self.CONTROLLER.VIEWS()
+	def currentView(self):
+		return self.CONTROLLER.vm.currentView
 	def view(self):
 		return self.CONTROLLER.VIEW
 	def model(self):
@@ -1104,7 +1091,7 @@ class ExportMovieWindow(MainWindow):
 	def play(self, selected_only=False, rvpush_operation=''):
 		self.__debug('')
 		shotdata = self.get_shots(selected_only)
-		selected_rows = self.views().getSelected()
+		selected_rows = self.currentView().getSelected()
 #djv
 ##		if os.getenv("USERDOMAIN") != "QVISTEN":
 ##			if not selected_rows and selected_only:
@@ -1246,6 +1233,9 @@ class ToolBar(tb2.ToolBar):
 	def __init__(self, *args, **kwargs):
 		self.config_global = kwargs.pop('config_global')
 		super(ToolBar, self).__init__(*args, **kwargs)
+
+	def add_last(self):
+		pass
 
 	def add_items(self):
 		self.play_button = QtGui.QPushButton('Play')
@@ -1507,11 +1497,7 @@ def main(splashscreen=None, MEGA=None):
 
 
 if __name__=='__main__':
-	import _qshot_core
 	import qshot
-	class BoffaBoffa(_qshot_core.Application):
-		__id__ = ('qScripts','asdfasdf%s' % qshot.__version__)
-	APP = BoffaBoffa()
-	ExportMovieWindow.launch(standalone=True,
-	                         dark=True,
-	                         MEGA = APP)
+	import qshot.core
+	APP = qshot.core.Application(id_2018=[qshot.__id2__, 'MovieDrop'])
+	ExportMovieWindow.launch(standalone=True, dark=True,  MEGA = APP)

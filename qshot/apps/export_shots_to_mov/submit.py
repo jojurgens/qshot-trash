@@ -7,7 +7,6 @@ sys.path.append(r'S:\pipeline\qscripts\studio\studio_1.0')
 
 import qshot
 import qshot.programs.qube._qb as qb
-from qrender import config as rconfig
 from studio.render_settings import RvioBatch as RVBATCH
 from qshot import Path
 
@@ -173,6 +172,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 
 def submit_rvio_to_qube(projectname, cmd):
 	"""Submit individual Rvio jobs to Qube:"""
+	from qrender import config as rconfig
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
