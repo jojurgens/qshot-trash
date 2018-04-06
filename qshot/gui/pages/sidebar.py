@@ -97,7 +97,9 @@ class SideBarGui(object):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		if hasattr(self, '_addItems2017'):
+		if self.config_page['page_type'] in ('Task','TaskSidebarDemo'):
+			self._addItems2018()
+		elif hasattr(self, '_addItems2017'):
 			# Eh... So Note Sidebar has this, and all others have _addItems, but
 			# maybe SOME have it on SideBar class. This is some refactor that
 			# was never finished, I guess
@@ -112,6 +114,43 @@ class SideBarGui(object):
 		self.mainLayout.insertWidget(0, self.customSearch)
 
 		self.refreshClearButtons()
+
+	def _addItems2018(self):
+		self._log.nag('')
+		self.loading = False
+
+
+		boxes = self._boxConfig2018()
+
+		# ---------------------------------------------------------------------
+		# same code:
+
+		# Restore box order from prefs
+		# This should be done by main SideBar class, so box order is restored
+		# on all pages. Or is it already?
+
+		boxOrder = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxOrder, [])
+		if any([x not in boxOrder for x in boxes]):
+			# New box has been added since last time prefs were saved.
+			# Just restore defaults - anything else is too much hassle
+			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
+			               % (len(boxOrder), len(boxes.keys()),
+			                  sorted(map(str, boxOrder)), sorted(boxes.keys())))
+			boxOrder = boxes.keys()
+
+		self.boxes = qshot.odict()
+		for code in boxOrder:
+			if code not in boxes:
+				# Box most likely has been removed from gui since last time prefs were saved
+				pass
+			else:
+				boxConfig = boxes[code]
+				self._buildBox2018(**boxConfig)
+		# ---------------------------------------------------------------------
+
+##		for code in appPrefs.get(boxCollapse, boxes.keys()):
+##			code, title, height, boxCollapse  = boxes[code]
+##			self._addBox(code, title, height, boxCollapse)
 
 
 	def clearGuiFilters(self): # overridden by task_sidebar - only used by jump_to

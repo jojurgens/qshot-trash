@@ -47,28 +47,63 @@ class SideBarGui(sidebar.SideBarGui):
 			self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
 				lambda text: self._searchTextChanged(text))
 
-
-	def _addItems2017(self):
-		self._log.nag('')
-		self.loading = False
-
-##		appPrefs = self.appPrefs_sidebarSavedSettings
-##		boxCollapse = appPrefs.get(c.sidebar_boxCollapsed,[])
-##		boxOrder = appPrefs.get(c.sidebar_boxOrder, [])
-
-		collapsed = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+	def _boxConfig2018(self):
 		boxes = odict()
-		boxes[c.t_project]     = (c.t_project,   'Projects',      None, c.t_project in boxCollapse)
-		boxes[c.t_users]       = (c.t_users,      'Assignees',    200,  c.t_users in boxCollapse)
-		boxes[c.t_status]      = (c.t_status,     'Status',       None, c.t_status in boxCollapse)
-		boxes[c.t_dates]       = (c.t_dates,      'Date',         None, c.t_dates in boxCollapse)
-		boxes[c.t_steps_asset] = (c.t_steps_asset,'Asset Steps',  None, c.t_steps_asset in boxCollapse)
-		boxes[c.t_steps_shot]  = (c.t_steps_shot, 'Shot Steps',   None, c.t_steps_shot in boxCollapse)
+		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
+		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
+		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
+		boxes[c.t_dates]       = {'boxClass': taskbox.DateBox,    'boxTitle': 'Date'}
+		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
+		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
 
-		# ---------------------------------------------------------------------
-		# same code:
+		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		for code, conf in boxes.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+		return boxes
 
+	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None, boxCollapse=False):
+		self._log.nag('')
+		DADDY = self.DADDY
 
+		box = boxClass(DADDY, what=boxCode, height=boxHeight, APPX=self.app18)
+		acc = self.accordion_widget.addItem(boxCode, boxTitle, box, boxCollapse)
+
+		self.boxes[boxCode] = box
+		self.accordions[boxCode] = acc
+
+		# signals
+		box.signal_reloadBox.connect(lambda x: DADDY.reloadBox(boxCode))
+
+		if isinstance(box, taskbox.TaskFilterBox)\
+		   or boxCode==c.t_dates:
+			box.signal_boxfilters2_changed.connect(DADDY.FILTERS_CHANGED)
+			box.signal_box_is_dirty.connect(
+				lambda dirty: self._showAccordionClearButton(acc, dirty))
+			acc.clear_selection.connect(box.clearSelection)
+			acc.clear_selection.connect(self._setBoxHeightsFromContent)
+
+			if boxCode==c.t_status:
+				def load_statuses2():
+					gui_values = self.get_gui_values()
+					box.loadTaskBox(gui_values)
+					self._setBoxHeightsFromContent()
+
+					# move this somewhere else: Reload grid if NO statuses already
+					# selected in box
+					if not self.boxes[c.t_status].get_selected_text():
+						self.FILTERS_CHANGED('load_statuses2', True)
+
+				box.signal_show_work_steps.connect(load_statuses2)
+				acc.clear_selection.connect(self._setBoxHeightsFromContent)
+
+		elif boxCode != 'notes':
+			acc.clear_selection.connect(box.listWidget.clearSelection)
+			box.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
+
+	def _addItems2018(self):
+		super(SideBarGui, self)._addItems2018()
+		self.boxes
 		self._addShowWhatCheckBoxes()
 		self._addClearFilterButton()
 		self.accordions[c.t_dates].setCollapsed(True)
@@ -81,62 +116,6 @@ class SideBarGui(sidebar.SideBarGui):
 			self._debugBox = _DebugBox(self.DADDY)
 			self._debugBox.setMaximumWidth(210)
 			self.mainLayout.addWidget(self._debugBox)
-
-
-	def _addBox(self, code, label, height=None, collapsed=False):
-		self._log.nag('')
-		DADDY = self.DADDY
-
-		if code==c.t_project:
-			self.boxes[code] = taskbox.ProjectBox(DADDY, what=c.t_project,
-						                          APPX=self.app18)
-
-		if code == c.t_users:
-			self.boxes[code] = taskbox.UserBox(DADDY, what=c.t_users,
-			                                   height=height,
-						                       APPX=self.app18)
-		elif code==c.t_dates:
-			self.boxes[code] = taskbox.DateBox(DADDY, what=c.t_dates,
-						                       APPX=self.app18)
-		elif code==c.t_status:
-			self.boxes[code] = taskbox.StatusBox(DADDY, what=c.t_status,
-						                         APPX=self.app18)
-		elif code.startswith('step'):
-			self.boxes[code] = taskbox.StepBox(DADDY, what=code,
-						                       APPX=self.app18)
-
-		BOX = self.boxes[code]
-		self.accordions[code] = \
-			self.accordion_widget.addItem(code, label, BOX, collapsed)
-
-		# signals
-		BOX.signal_reloadBox.connect(lambda x: DADDY.reloadBox(code))
-
-		if isinstance(BOX, taskbox.TaskFilterBox)\
-		   or code==c.t_dates:
-			BOX.signal_boxfilters2_changed.connect(DADDY.FILTERS_CHANGED)
-			BOX.signal_box_is_dirty.connect(
-				lambda dirty: self._showAccordionClearButton(self.accordions[code], dirty))
-			self.accordions[code].clear_selection.connect(BOX.clearSelection)
-			self.accordions[code].clear_selection.connect(self._setBoxHeightsFromContent)
-
-			if code==c.t_status:
-				def load_statuses2():
-					gui_values = self.get_gui_values()
-					BOX.loadTaskBox(gui_values)
-					self._setBoxHeightsFromContent()
-
-					# move this somewhere else: Reload grid if NO statuses already
-					# selected in box
-					if not self.boxes[c.t_status].get_selected_text():
-						self.FILTERS_CHANGED('load_statuses2', True)
-
-				BOX.signal_show_work_steps.connect(load_statuses2)
-				self.accordions[code].clear_selection.connect(self._setBoxHeightsFromContent)
-
-		elif code != 'notes':
-			self.accordions[code].clear_selection.connect(BOX.listWidget.clearSelection)
-			BOX.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
 
 	def _addClearFilterButton(self):
 		self._log.nag('')
@@ -159,13 +138,10 @@ class SideBarGui(sidebar.SideBarGui):
 		self._log.nag('')
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
-		saved_settings = self.app18.global_config['pages']['Task'].get('filters',{})
-		saved_settings = saved_settings or {}
 		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
-				                               self.boxes,
-				                               DADDY.FILTERS_CHANGED,
+				                               self.boxes, DADDY.FILTERS_CHANGED,
 				                               self._setBoxHeightsFromContent,
-				                               saved_settings)
+				                               self.appPrefs_sidebarSavedSettings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
 
@@ -711,7 +687,7 @@ def _demo():
 			                       config_page={'projectname':
 			                                    'test', 'name':'sidebarDemo',
 			                                    'config_global': settings,
-			                                    'page_type':'sidebarDemo',})
+			                                    'page_type':'TaskSidebarDemo',})
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 

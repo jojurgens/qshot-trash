@@ -516,7 +516,7 @@ class DateBox(QtGui.QWidget):
 
 	_log = _loggers.register_logger('SIDEBAR.taskbox.DateBox')
 
-	def __init__(self, parent, what, APPX):
+	def __init__(self, parent, what, APPX, **swallow):
 		super(DateBox, self).__init__(parent)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'DateBox')
 		self.what = what
