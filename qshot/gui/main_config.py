@@ -113,6 +113,9 @@ class GuiConfig(object):
 		self._parent = parent
 		self._standalone = standalone
 
+		# fix this later:
+		self.mediaviewer = self._defaults['mediaviewer']
+
 		# # @app-id-mess - expecting App.__id__ but should be using _app_id_2018
 		#self.app_id = self.app18.__id__
 

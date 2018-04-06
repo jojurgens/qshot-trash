@@ -49,9 +49,9 @@ class ImportTakeProgressWidget(ProcessWidget):
 
 	def build(self, showStartButton=False):
 		super(ImportTakeProgressWidget, self).build(False)
-		from qshot.qt.widgets import pathWidget2, separator
+		from qshot.qt.widgets import pathWidget, separator
 
-		self._path = pathWidget2.PathWidget(self, fileMode='ExistingFile')
+		self._path = pathWidget.PathWidget(self, fileMode='ExistingFile')
 		lab1 = QtGui.QLabel('1. Select the take.xml file for the take you want to import into this one. '
 		                    '(Click the folder button, or just drag and drop the take.xml file into the text field')
 

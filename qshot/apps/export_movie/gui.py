@@ -13,7 +13,7 @@ import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
 
-from qshot.qt.widgets.pathWidget3 import PathWidget
+from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
@@ -24,7 +24,6 @@ import qshot.qgrid2.view as qgrid_view
 import qshot.qgrid2.model as qgrid_model
 import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.data as qgrid_data
-
 
 import qshot.programs.rv.rv as rv
 import qshot.lib.debug

@@ -40,7 +40,7 @@ STYLESHEET = '''
 
 __license__= "Cecill-C"
 __revision__ = " $Id: __wralea__.py 2245 2010-02-08 17:11:34Z cokelaer $ "
-
+import time
 from qshot.qt.QtCore import QObject,Qt,SIGNAL,QTimer
 from qshot.qt.QtGui import (QMainWindow,QLabel,QToolBar,
                             QAction,QIcon,QSlider,
@@ -218,8 +218,10 @@ class FramePlayer(QMainWindow):
 		self.update_pix()
 
 	def load_imseq(self, i):
+		tm = time.time()
 		self.CURRENT_PLAYING = i
 		self.set_frames(self._playlist[i])
+		print 'Loaded imseq in {0:.2f} seconds'.format(time.time()-tm)
 
 	def set_frames (self, frames) :
 		"""Set frame names
@@ -388,17 +390,20 @@ if __name__=='__main__':
 
 	playlist = []
 	for p in (
-	    r'N:\solan2\footage\q002.0\shots\q002.0_s001.0\output_comp\v001',
-	    r'N:\solan2\footage\q002.0\shots\q002.0_s002.0\output_comp\v001',
-	    r'N:\solan2\footage\q002.0\shots\q002.0_s003.0\output_comp\v001',
+	    r'N:\kutoppen\output\render\q012.0\shots\q012.0_s001.0\main-v005',
+	    #r'N:\kutoppen\output\render\q012.0\shots\q012.0_s002.0\main-v016',
+	    #r'N:\kutoppen\output\render\q012.0\shots\q012.0_s003.0\main-v003',
 
 	    ):
 		from qshot import Path
 		p = Path(p)
 		if p.exists():
-			frames = Path(p).files('*.jpeg')
+			frames = Path(p).files('*.png')
 			frames = map(str, frames)
-			frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
+			print len(frames)
+			#frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
+			frames = frames[::2]
+			print len(frames)
 			playlist.append(frames)
 
 	player._playlist = playlist

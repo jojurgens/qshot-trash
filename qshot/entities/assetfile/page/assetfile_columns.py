@@ -167,7 +167,7 @@ def dataSetter_render(item, rowObject, colConfig, rowData):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 	if not rowData['data']:
-		return qgrid_columns._EmptyCellValues()
+		return qgrid_columns.EMPTY_CELL
 
 	data = rowData['data'].copy()
 

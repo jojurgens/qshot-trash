@@ -954,6 +954,8 @@ if 1:
 			thumbnailData = rowDataX['thumbnail']
 		if 'filmstrip' not in thumbnailData:
 			thumbnailData['filmstrip'] = {}
+		if 'thumbnail' not in thumbnailData:
+			thumbnailData['thumbnail'] = {}
 ##
 ##		if THUMBNAIL_TIMING:
 ##			THUMBNAIL_TIMING['all'] += ttime()-__tm_all
