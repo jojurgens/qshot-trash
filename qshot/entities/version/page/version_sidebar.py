@@ -1,4 +1,5 @@
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers as loggers
 import qshot.lib.helpers as h
@@ -12,19 +13,17 @@ import qshot.config_tasks as config_tasks
 
 class SideBarGui(sidebar.SideBarGui):
 
-	def _addItems(self):
+	def _boxConfig2018(self):
 		THIS = self
 		DADDY = self.DADDY
-		ADD = THIS.accordion_widget.addItem
-		boxes, accordions = DADDY.boxes, DADDY.accordions
 
-		# Sequences
-		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(DADDY,
-		                                               DADDY.objectName()+'/box/seqlist',
-		                                               self.config_page)
-		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
+		bx18 = qshot.odict()
 
-		# ----------------------------------------------------------------------
+		import qshot.gui.pages.sidebar_seqlist as sb
+		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
+		                   'boxTitle': 'Sequence'}
+
+		# ---------------------------------------------------------------------
 		# Step
 		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 
@@ -34,121 +33,127 @@ class SideBarGui(sidebar.SideBarGui):
 			for i, x in enumerate(steps3):
 				if x['code']=='light':
 					steps3[i] = config_tasks.STEPS3.get('Shot', step='render')
-
 		steps3 = [(st.name, st.icon) for st in steps3]
 
-		DADDY.boxes['step'] = StepBox(DADDY, 'step',
-		                             objectName = DADDY.objectName()+'/box/step',
-		                             values = steps3,
-		                             setHeightFromItemCount=True) # used to be 90, with less steps on none-knutsen
+		bx18['step'] = {
+		    'boxClass': StepBox,
+		    'boxTitle': 'Steps',
+		    'values': steps3,
+		    'boxSuper': 'FilterBox'
+		}
+		# ---------------------------------------------------------------------
 
-		DADDY.accordions['step'] = ADD('step', 'Pipeline Step', DADDY.boxes['step'], False)
-
-		# ----------------------------------------------------------------------
-		# Layers
 		if any([x[0]=='Render' for x in steps3]):
-			query = ("SELECT layer FROM Version WHERE project_id='%i' "
-				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
-				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
-			all_layers = db.execute(query, query_name='version._sidebar>get layers')
-			all_layers = [x['layer'] for x in all_layers]
+			bx18['layers'] = self._boxConf2018_layers(steps3)
 
-			layers = []
-			for layer in all_layers:
-				if 'fix' in layer:
-					if 'fix*' not in layers:
-						layers.append('fix*')
-					continue
-##				if 'bg_' in layer['layer'] or '_b2g' in layer['layer'] or layer['layer']=='bg':
-				if 'bg_' in layer or '_b2g' in layer or layer=='bg':
-					if 'bg*' not in layers:
-						layers.append('bg*')
-					continue
-##				if layer['layer'] in ('foam','smoke','splash',):
-##					if 'misc*' not in layers:
-##						layers.append('misc*')
-##					continue
-
-				if 'fx' in layer:
-					if 'fx*' not in layers:
-						layers.append('fx*')
-					continue
-				elif 'custom' in layer:
-					if 'custom*' not in layers:
-						layers.append('custom*')
-					continue
-				else:
-					layers.append(layer)
-			if 'main' in layers:
-				layers.insert(0, layers.pop(layers.index('main')))
-
-			DADDY.boxes['layer'] = LayerBox(DADDY, 'layer',
-										   values=layers,
-			                               objectName=DADDY.objectName()+'/box/layer',
-			                               setHeightFromItemCount=True)
-			DADDY.accordions['layer'] = ADD('layer', 'Render Layer', DADDY.boxes['layer'], False)
-
-		# ----------------------------------------------------------------------
-		# status
+		# ---------------------------------------------------------------------
+		# STATUS
 		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
 		statuses = [(st.name, st.icon) for st in statuses]
 
-		DADDY.boxes['status'] = StatusBox(DADDY, 'status',
-		                                 values = statuses,
-		                                 objectName = DADDY.objectName()+'/box/status',
-		                                 setHeightFromItemCount=True)
-
-		DADDY.accordions['status'] = ADD('status', 'Status', DADDY.boxes['status'], False)
-
-		# ----------------------------------------------------------------------
-
-		# render date
-		DADDY.boxes['dates'] = task_sidebar_box.DateBox2(DADDY, 'dates', APPX=self.app18)
-		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
-
-		# ----------------------------------------------------------------------
-		# The error box causes crash every time. Deal with later
-##		errors = ErrorBox.fetchValues(self.config_page['project']['id'])
-##		box = ErrorBox(DADDY, '_errors', values=errors,
-##		               objectName = self._WIDGETNAMEX+'/box/errors',
-##		               setHeightFromItemCount=True)
-##		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-##		accordions['errors'] = ADD('errors', 'Errors', box, False)
-##		DADDY.boxes['errors'] = box
-
-		# ----------------------------------------------------------------------
-
-		# filetype
+		bx18['status'] = {
+		    'boxClass': StatusBox,
+		    'values': statuses,
+		    'boxSuper': 'FilterBox'
+		}
+		# ---------------------------------------------------------------------
+		# DATES
+		bx18['dates'] = {
+		    'boxClass': task_sidebar_box.DateBox2,
+		    'boxTitle': 'Date',
+		    'what': 'dates',
+		    'APPX': self.DADDY.app18
+		}
+		# ---------------------------------------------------------------------
+		# FILE TYPES
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
-		DADDY.boxes['filetypes'] = FileTypeBox(DADDY, '_filetypes',
-		                                      values=filetypes,
-	                                          objectName = DADDY.objectName()+'/box/filetypes',
-		                                      setHeightFromItemCount=True)
-		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
-
-		# ----------------------------------------------------------------------
-
-		# tasks
-		boxes['tasks'] = sidebar.Box_TaskFilters(DADDY,
-		                                         entity_type = DADDY.page_type,
-		                                         projectname = DADDY._projectname,
-		                                         config_page = self.config_page,
-		                                         objectName  = DADDY.objectName()+'/box/TaskFilters')
-		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
-		accordions['tasks'].setTitle('Shot Tasks')
-
-
-		# ----------------------------------------------------------------------
-
+		bx18['filetypes'] = {
+		    'boxClass': FileTypeBox,
+		    'boxTitle': 'File Types',
+		    'objectName': self.DADDY.objectName()+'/box/filetypes',
+		    'values': filetypes,
+		    'maximumHeight': 100,
+		    'boxSuper': 'FilterBox'
+		}
+		# ---------------------------------------------------------------------
+		# TASKS
+		bx18['tasks'] = {
+		    'boxClass': sidebar.Box_TaskFilters,
+		    'entity_type': DADDY.page_type,
+		    'projectname': DADDY._projectname,
+		    'objectName': DADDY.objectName()+'/box/TaskFilters',
+		    'boxSuper': 'sidebar.Box',
+		    'boxTitle': 'Tasks'
+		}
+		# ---------------------------------------------------------------------
 		# TAGS
 		import qshot.api.requests as requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
-		DADDY.boxes['tags'] = sidebar.FilterBox(DADDY, 'tagstr',
-		                                       values = tags,
-		                                       objectName = DADDY.objectName()+'/box/tags',
-		                                       setHeightFromItemCount=True)
-		DADDY.accordions['tags'] = ADD('tags', 'Tags', DADDY.boxes['tags'], False)
+		bx18['tags'] = {
+		    'boxClass': sidebar.FilterBox,
+		    'objectName': self.DADDY.objectName()+'/box/tags',
+		    'values': tags,
+		    'maximumHeight': 150,
+		    'boxSuper': 'FilterBox'
+		}
+		# ---------------------------------------------------------------------
+
+		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+			if conf.get('boxSuper') == 'FilterBox':
+				conf.setdefault('boxTitle', code.capitalize())
+				conf.setdefault('objectName', self.DADDY.objectName()+'/box/'+code)
+				conf.setdefault('setHeightFromItemCount', True)
+				conf.setdefault('setHeightFromItemCount', True)
+		return bx18
+
+	def _boxConf2018_layers(self, steps3):
+		# Layers
+		layers = []
+		query = ("SELECT layer FROM Version WHERE project_id='%i' "
+	             "AND layer IS NOT NULL AND layer!='' AND retired=0 "
+	             "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
+		all_layers = db.execute(query, query_name='version._sidebar>get layers')
+		all_layers = [x['layer'] for x in all_layers]
+
+		for layer in all_layers:
+			if 'fix' in layer:
+				if 'fix*' not in layers:
+					layers.append('fix*')
+				continue
+##			if 'bg_' in layer['layer'] or '_b2g' in layer['layer'] or layer['layer']=='bg':
+			if 'bg_' in layer or '_b2g' in layer or layer=='bg':
+				if 'bg*' not in layers:
+					layers.append('bg*')
+				continue
+##			if layer['layer'] in ('foam','smoke','splash',):
+##				if 'misc*' not in layers:
+##					layers.append('misc*')
+##				continue
+
+			if 'fx' in layer:
+				if 'fx*' not in layers:
+					layers.append('fx*')
+				continue
+			elif 'custom' in layer:
+				if 'custom*' not in layers:
+					layers.append('custom*')
+				continue
+			else:
+				layers.append(layer)
+		if 'main' in layers:
+			layers.insert(0, layers.pop(layers.index('main')))
+
+		return {
+	        'boxClass': LayerBox,
+	        'boxTitle': 'Layers',
+	        'objectName': self.DADDY.objectName()+'/box/layers',
+	        'values': layers,
+	        'boxSuper': 'FilterBox'
+	    }
 
 
 class SideBar(sidebar.SideBar):
@@ -160,7 +165,6 @@ class SideBar(sidebar.SideBar):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
-
 	def _after_build(self):
 		super(SideBar, self)._after_build()
 
@@ -170,9 +174,9 @@ class SideBar(sidebar.SideBar):
 			self.accordions['status'].setCollapsed(True)
 		if not self.boxes['tasks'].has_filters():
 			self.accordions['tasks'].setCollapsed(True)
-
 		self.accordions['dates'].setCollapsed(True)
 		self.accordions['filetypes'].setCollapsed(True)
+		self.accordions['tags'].setCollapsed(True)
 
 
 	def getSidebarFilters(self, caller='?'):
