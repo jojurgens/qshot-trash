@@ -4,7 +4,7 @@ if not any(['spyderlib' in f for f in sys.path]):
 	sys.path.append(r'E:\PYTHON\spyder')
 os.environ['QT_API'] = 'pyqt'
 TM = time.time()
-import spyderlib.widgets.formlayout as formlayout
+import qshot.qt.spyder.formlayout as formlayout
 print('spyderlib import: %s sec' % round(time.time()-TM, 3))
 
 class FormDialog(formlayout.FormDialog):

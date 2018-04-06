@@ -952,6 +952,8 @@ if 1:
 			thumbnailData = qshot.core.extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']
+		if 'filmstrip' not in thumbnailData:
+			thumbnailData['filmstrip'] = {}
 ##
 ##		if THUMBNAIL_TIMING:
 ##			THUMBNAIL_TIMING['all'] += ttime()-__tm_all

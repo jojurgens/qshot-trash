@@ -1957,7 +1957,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		assert parent is None or isinstance(parent, QtGui.QWidget)
 		##assert any([x in str(controller) for x in ('Controller', 'PageGrid', 'NoteGrid')])
 		assert 'ViewManager' in str(viewManager)
-		assert 'model' in str(model)
+		assert 'model' in str(model).lower()
 		assert isinstance(gridConfig, dict)
 		assert isinstance(objectName2018, basestring)
 

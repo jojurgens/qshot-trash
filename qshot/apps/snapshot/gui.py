@@ -5,7 +5,7 @@ import qshot.core
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.apps.published.publishevents_panel as publishevents_panel
-from qshot._config import default_projects
+from qshot.config import default_projects
 
 def get_snapshots():
 	snapdir = Path(r'N:\kutoppen\asset\set\kutoppen\model\dev\_snapshots')

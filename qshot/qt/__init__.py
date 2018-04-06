@@ -41,7 +41,8 @@ The same goes for finding the main Maya window: ::
 __all__ = ['BlockAppSignals', 'CommandThread', 'CommandWrapper', 'MAYA_THREADING',
            'NoCrashThread', 'PIXMAP_THREAD', 'PYSIDE_QSETTINGS', 'PainterSaveRestore',
            'assertParent', 'getWindowParent', 'isValid', 'isdeleted', 'loadUi',
-           'mayaWindow', 'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id']
+           'mayaWindow', 'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id',
+           'QtGui', 'QtCore', 'Qt']
 
 import os, sys
 import qshot

@@ -1,4 +1,4 @@
-from qshot.api.all import resolve
+from qshot.api import resolve
 
 from qshot.sql.model import Project,Shot,Sequence,Version
 ##seq = Sequence.find_one(Sequence.projectname=='solan2_animatic35',

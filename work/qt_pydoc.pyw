@@ -42,7 +42,10 @@ import sys
 from PyQt4.QtCore import *
 from PyQt4.QtGui import *
 from PyQt4.QtWebKit import *
-
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    BeautifulSoup = None
 
 js = \
 """findAnchors = function()
@@ -97,33 +100,35 @@ getAnchorText = function(parent)
     return text;
 }
 """
-
+SHOW_MENU = False
 class Browser(QMainWindow):
 
-    default_url = QUrl("file:///C:/qvisten_pipeline/qshot-dev/docs/docs_api/api-main.html")
+    default_url = QUrl("https://docs.python.org/2/library/index.html")
 
-    def __init__(self, parent = None, what='hiero'):
+    def __init__(self, parent = None, what='hiero', showToolBar=True):
         self.what = what
 
         QMainWindow.__init__(self, parent)
-
-        fileMenu = QMenu(self.tr("&File"), self)
-        newAction = fileMenu.addAction(self.tr("&New Document"))
-        newAction.setShortcut(QKeySequence(QKeySequence.New))
-        self.connect(newAction, SIGNAL("triggered()"), self.newDocument)
-        exitAction = fileMenu.addAction(self.tr("E&xit"))
-        exitAction.setShortcut(QKeySequence(self.tr("Ctrl+Q")))
-        self.connect(exitAction, SIGNAL("triggered()"), self.close)
-        self.menuBar().addMenu(fileMenu)
+        if SHOW_MENU:
+            fileMenu = QMenu(self.tr("&File"), self)
+            newAction = fileMenu.addAction(self.tr("&New Document"))
+            newAction.setShortcut(QKeySequence(QKeySequence.New))
+            self.connect(newAction, SIGNAL("triggered()"), self.newDocument)
+            exitAction = fileMenu.addAction(self.tr("E&xit"))
+            exitAction.setShortcut(QKeySequence(self.tr("Ctrl+Q")))
+            self.connect(exitAction, SIGNAL("triggered()"), self.close)
+            self.menuBar().addMenu(fileMenu)
 
         toolbar = QToolBar(self.tr("Document"), self)
+        toolbar.setVisible(showToolBar)
         self.documentCombo = QComboBox()
         self.documentCombo.currentIndexChanged.connect(self.openDocument)
+        self.documentCombo.hide()
         self.addressEdit = QLineEdit()
         self.addressEdit.returnPressed.connect(self.openUrl)
-        toolbar.addWidget(QLabel(self.tr("Document:")))
-        toolbar.addWidget(self.documentCombo)
-        toolbar.addWidget(QLabel(self.tr("Address:")))
+##        toolbar.addWidget(QLabel(self.tr("Document:")))
+##        toolbar.addWidget(self.documentCombo)
+##        toolbar.addWidget(QLabel(self.tr("Address:")))
         toolbar.addWidget(self.addressEdit)
         self.addToolBar(toolbar)
 
@@ -134,8 +139,9 @@ class Browser(QMainWindow):
         self.headingsModel = QStandardItemModel()
         self.headingsList.setModel(self.headingsModel)
         headingsDockWindow.setWidget(self.headingsList)
-        self.addDockWidget(Qt.LeftDockWidgetArea, headingsDockWindow)
-
+        self.addDockWidget(Qt.RightDockWidgetArea, headingsDockWindow)
+        if BeautifulSoup is None:
+            headingsDockWindow.hide()
         self.headingsList.clicked.connect(self.goToAnchor)
 
         self.stackedWidget = QStackedWidget()
@@ -143,7 +149,6 @@ class Browser(QMainWindow):
         self.newDocument()
 
     def newDocument(self, url = default_url):
-
         self.documentCombo.addItem(url.toString())
         webview = QWebView()
         webview.setUrl(url)
@@ -193,7 +198,6 @@ class Browser(QMainWindow):
         html = webview.page().mainFrame().toHtml()
         self.headingsModel.clear()
 
-        from BeautifulSoup import BeautifulSoup
         soup = BeautifulSoup(unicode(html))
         for a in soup.findAll('a', {"class" : "headerlink" }):
             self.addHeadings(a['href'], 2, a['href'][1:], a['href'])

@@ -15,38 +15,6 @@ import qshot.qgrid2.methods as qgrid_methods
 import qshot.loggers as loggers
 accordion.AccordionWidget.NoDragDrop = True
 
-class RowConfig(object): # not sure if this is in use
-	_all = []
-	def __init__(self, widgetType, code, label, operator, values,
-	             active = True,
-	             negate = None,
-	             viewWidth = None,
-	             anyNoneClauses = True,
-	             checkableCombo = False):
-		self.widgetType, self.code, self.label, self.operator, self.values, self.active = \
-		    widgetType, code, label, operator, values, active
-		self.negate, self.anyNoneClauses, self.viewWidth, self.checkableCombo = \
-		    negate, anyNoneClauses, viewWidth, checkableCombo
-
-		# Add 'none 'and 'all' to combos. entries - if the combo values are given
-		# as an old style list)
-		# Fixme: move this to combo or something
-		if widgetType == 'combo':
-			self.width = 135
-			if anyNoneClauses:
-				self.values = ['- None','- Any'] + self.values
-		self._all.append(self)
-
-		tip = self.__dict__.copy()
-		tip['values'] = pprint.pformat(tip['values'])[:200]
-		self._tip = pprint.pformat(tip)
-
-	def __getitem__(self, k):
-		return self.__dict__[k]
-
-	def __repr__(self):
-		return '<RowConfig %s>' % self.code
-
 
 class SideBarGui(object):
 	"""
@@ -552,8 +520,8 @@ class Box_TaskFilters(Box):
 		return filters
 
 
-
 class FilterBox(Box):
+	"""Simply a QFrame with custom content. The box class itself has only a few some standard methods for """
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
