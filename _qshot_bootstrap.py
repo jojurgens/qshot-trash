@@ -90,6 +90,9 @@ class DatabaseConfig:
 				raise RuntimeError("This class has already been inited.")
 			return self
 
+		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
+		self._TEST_DB = self._use_test_db()
+
 		self.qube_hostname = 'qb.qvisten.no'
 		self.qube_user = 'qube_readonly'
 		self.qube_password = ''
@@ -127,9 +130,6 @@ class DatabaseConfig:
 
 			# Select MySQL server
 			self._db_name = 'qshot4'
-
-			# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-			self._TEST_DB = self._use_test_db()
 
 			mysql_test_database = False
 			# Jo's home machine
@@ -200,7 +200,7 @@ class DatabaseConfig:
 
 	def _use_test_db(self):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-		TESTDB = False
+		TESTDB = True
 		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
 			import _test_database
 			TESTDB = _test_database.USE_TEST_DB

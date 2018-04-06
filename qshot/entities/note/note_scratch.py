@@ -110,7 +110,7 @@ def APP_save(self,
 			notedata = SAVED_ENTITY.extract()
 			self.set_context(self.context.entity, notedata)
 		else:
-			qshot.RAISE_HELL('why the fuck not')
+			qshot.RAISE_HELL('why not')
 
 	return SAVED_ENTITY
 

@@ -29,7 +29,7 @@ class RowConfig(object): # not sure if this is in use
 		    negate, anyNoneClauses, viewWidth, checkableCombo
 
 		# Add 'none 'and 'all' to combos. entries - if the combo values are given
-		# as a old style list)
+		# as an old style list)
 		# Fixme: move this to combo or something
 		if widgetType == 'combo':
 			self.width = 135
@@ -66,7 +66,7 @@ class SideBarGui(object):
 		self.appPrefs_sidebarSavedSettings = settings
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
-		self.boxes = daddy.boxes
+		self.boxes = {}
 		self.accordions = daddy.accordions
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
 
@@ -238,8 +238,7 @@ class SideBar(stateful.StatefulScrollArea):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
-	             SEARCH_FIELD_UGLY_HACK = None,
-	             APPX=None):
+	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, sideBarSavedPrefs=None):
 		self.DICT = self.__dict__
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
 		assert SEARCH_FIELD_UGLY_HACK is not None
@@ -257,10 +256,10 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
-		self.boxes = {}
+		#self.boxes = {}
 		self.accordions = {}
 		self._debug_printing = False
-		self.sideBarSavedPrefs = self.app18.preferences2018.get(self.objectName(), {})
+		self.sideBarSavedPrefs = sideBarSavedPrefs or self.app18.preferences2018.get(self.objectName(), {})
 
 		self._BUILDING = True
 		self.build()
@@ -275,6 +274,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self.gui = self._guiClass(self, self.sideBarSavedPrefs)
 		self.gui.build()
+		self.boxes = self.gui.boxes
 
 		self.applySidebarSettings()
 		self._setupBoxSignals()

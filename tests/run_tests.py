@@ -7,7 +7,7 @@ sys.path.insert(0, root)
 def run(module):
 	module.run()
 
-COVERAGE = 1
+COVERAGE = False
 if __name__=='__main__':
 	if COVERAGE:
 		import coverage
@@ -18,23 +18,21 @@ if __name__=='__main__':
 		cov = coverage.coverage()
 		cov.start()
 
-	import test_api as m;                  run(m)
 	import test_api_asset as m;            run(m)
 	import test_api_base as m;             run(m)
 	import test_api_conditions as m;       run(m)
-	#import test_api_entitylist as m;       run(m)
 	import test_api_fetch as m;            run(m)
+	import test_api_fetch_LIVE as m;       run(m)
+	import test_api_filters as m;          run(m)
 	import test_api_note as m;             run(m)
 	import test_api_query as m;            run(m)
 	import test_api_task as m;             run(m)
 	import test_lib_helpers as m;          run(m)
-	#import test_linked_task_grouping as m; run(m)
 	import test_qpath as m;                run(m)
 	import test_qpath_imseq as m;          run(m)
-	import test_sql_model__note as m;      run(m)
-	import test_sql_model__query as m;     run(m)
-	import test_sql_model__shotgroup as m; run(m)
-	import test_sql_model__task as m;      run(m)
+	import test_sql_model_query as m;      run(m)
+	import test_sql_model_shotgroup as m;  run(m)
+	import test_sql_model_validators as m; run(m)
 
 	if COVERAGE:
 		cov.stop()

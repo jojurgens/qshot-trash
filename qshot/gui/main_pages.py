@@ -12,7 +12,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
-ADD_TAB_TEST = False
+ADD_TAB_TEST = True
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -466,6 +466,7 @@ class SecondaryTab(QtGui.QWidget):
 		self.pageType = pageType
 		self.project = project
 		self.page = None
+		self.app18 = qshot.connect_app2018(self, pageManager.appx)
 		self.pageManager = pageManager
 		self.tabWidget = tabWidget
 
@@ -481,12 +482,21 @@ class SecondaryTab(QtGui.QWidget):
 			self.setLayout(lay)
 			self.page = self.pageManager.add_entity_page('MyTasks', self.project)
 			lay.addWidget(self.page.widget)
+
+			# save current prefs
+			self.app18.preferences2018.save()
+
 			nextTab = self.__class__(self.pageManager, tabWidget, self.pageType, self.project)
 			tabWidget.addTab(nextTab, '+')
 			self.page.build()
 
+class PageSet(QtGui.QTabWidget):
+	page_type = 'Task'
+	projectname = 'NO_PROJECT'
+	project = CONFIG.default_projects['NO_PROJECT']
+
 def _setupDuplicateTabs(self, page):
-	tabWidget = QtGui.QTabWidget(self.widget)
+	tabWidget = PageSet(self.widget)
 	tabWidget.setTabPosition(QtGui.QTabWidget.West)
 	tabWidget.addTab(page.widget, ' Tasks ')
 	tabWidget.setDocumentMode(False)

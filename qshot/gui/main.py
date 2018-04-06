@@ -36,6 +36,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
+import qshot.commands
 import qshot.configg.gui as config_gui
 import qshot.gui.header as header
 import qshot.qt.window as qtwindow
@@ -762,11 +763,13 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			if 'qshot-dev' in __file__:
-				import qshot
+			version = qshot.__version_string__.replace('_', ' ')
+			try:
 				self.setWindowTitle('Qshot %s - %s %ss' \
-			                    	% (qshot.__version_string__.replace('_', ' '),
-			                      	   projectname, self.page().page_type))
+			                    	% (version, projectname, self.page().page_type))
+			except:
+				self.setWindowTitle('Qshot %s - %s' % (version,  projectname))
+
 			self.settingsWrite()
 
 		elif what == 'pasteLink':
@@ -781,7 +784,6 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
 			page = self.page()
 			entities = page.ENTITY_LIST2
-			import qshot.commands
 			qshot.commands.export_webpage(what, entities)
 
 		elif what=='set_dirty':
@@ -795,7 +797,6 @@ class QshotWindow(qtwindow.MainWindow):
 			grid = self.page().pageGrid
 			headers, data, x = grid.copyData(setClipboard=False)
 
-			import qshot.commands
 			def callback(x):
 				print x
 			qshot.commands.export_excel(what, headers, data, callback)

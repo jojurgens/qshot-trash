@@ -77,8 +77,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		#self.__debug('')
 		# Deprecatd arghuments. This hasn't raised anything in ages, so guess they're safe to remove
 		if assetname or asset_type or asset_category or classes or cut_in or template:
-			if 'qshot-dev' in __file__:
-				raise Exception('fuck a duck')
+			qshot.RAISE_HELL('fuck a duck')
 
 		if projectdir:
 			self.projectdir = projectdir

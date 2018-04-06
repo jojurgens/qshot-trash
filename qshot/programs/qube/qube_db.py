@@ -48,10 +48,9 @@ def status(x):
 	return QUBE_STATUS[x]
 
 def time_to_datetime(job):
-	'''Converts qube timestamps to datetime. Also calculates total CPU time'''
-	# Old version from qube_jobinfo.py - probably implemented elsewher as well
-	# Proably deprecated version in c:\qvisten_pipeline\qshot-dev\qshot\gui\datatypes\qube_render.py
+	"""Converts qube timestamps to datetime. Also calculates total CPU time"""
 	timings = {}
+	dt.datetime.to(job['timesubmit'])
 	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
 	timings['timestart'] = dt.datetime.fromtimestamp(job['timestart'])
 	timings['timecomplete'] = dt.datetime.fromtimestamp(job['timecomplete'])

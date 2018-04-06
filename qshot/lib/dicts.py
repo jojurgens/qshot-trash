@@ -496,6 +496,7 @@ class odict(sdict):
 	__setitem__ = __setattr__
 
 	def __len__(self):
+		# Return one less
 		return len(self.__dict__) - 1
 
 	def __iter__(self):
