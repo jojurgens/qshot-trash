@@ -1,9 +1,11 @@
+# -*- coding: utf-8-*-
+
 import sys
 import subprocess
 from qshot import Path
 
 # pathto ffmpeg:
-FFMPEG = r'S:\pipeline\programfiles\video\ffmpeg-20140928-git-3edb9aa-win32-static\bin\ffmpeg.exe'
+FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 
 # make sure you add spaces at the beginning of each line if you modify this:
 COMMAND = (r'"%s" '
