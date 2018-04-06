@@ -97,7 +97,8 @@ class SideBarGui(object):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot'):
+		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot',
+		                                     'Movie', 'Version'):
 			self._addItems2018()
 		elif hasattr(self, '_addItems2017'):
 			# Eh... So Note Sidebar has this, and all others have _addItems, but
@@ -116,7 +117,7 @@ class SideBarGui(object):
 		self.refreshClearButtons()
 
 	def _addItems2018(self):
-		self._log.nag('')
+		#self._log.nag('')
 		self.loading = False
 
 
@@ -133,9 +134,9 @@ class SideBarGui(object):
 		if any([x not in boxOrder for x in boxes]):
 			# New box has been added since last time prefs were saved.
 			# Just restore defaults - anything else is too much hassle
-			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
-			               % (len(boxOrder), len(boxes.keys()),
-			                  sorted(map(str, boxOrder)), sorted(boxes.keys())))
+			print('Restore box order old/new: %i/%i items - old: %s - new: %s'
+			      % (len(boxOrder), len(boxes.keys()),
+			         sorted(map(str, boxOrder)), sorted(boxes.keys())))
 			boxOrder = boxes.keys()
 
 		self.boxes = qshot.odict()
@@ -169,10 +170,20 @@ class SideBarGui(object):
 	                  boxCollapse=False, **kwargs):
 		DADDY, pageConfig = self.DADDY, self.config_page
 
-		box = boxClass(self.DADDY,
-		               name = boxCode,
-		               config_page = self.config_page,
-		               height = boxHeight, **kwargs)
+		if kwargs.get('boxSuper')=='FilterBox':
+			box = boxClass(self.DADDY, what=boxCode,
+			               objectName = kwargs['objectName'],
+			               values = kwargs.get('values'),
+			               height = boxHeight,
+			               show_count = kwargs.get('show_count'),
+			               setHeightFromItemCount = kwargs.get('setHeightFromItemCount'),
+			               maximumHeight = kwargs.get('maximumHeight'))
+
+		else:
+			box = boxClass(self.DADDY,
+			               name = boxCode,
+			               config_page = self.config_page,
+			               height = boxHeight, **kwargs)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)
 
@@ -555,6 +566,7 @@ class FilterBox(Box):
 	             show_count = False,
 	             objectName = '',
 	             setHeightFromItemCount = False,
+	             maximumHeight = None,
 	             **swallow):
 		self.DICT = self.__dict__
 		assert parent is not None
@@ -578,9 +590,12 @@ class FilterBox(Box):
 		self._debug('FilterBox.__init__')
 
 		if setHeightFromItemCount:
-			self.listWidget.setMinimumHeight(len(values)*16)
-			self.listWidget.setMaximumHeight(len(values)*16)
-		elif height:
+			height = len(values)*16
+			if maximumHeight and height>maximumHeight:
+				height = maximumHeight
+			#self.listWidget.setMinimumHeight(len(values)*16)
+			#self.listWidget.setMaximumHeight(len(values)*16)
+		if height:
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 

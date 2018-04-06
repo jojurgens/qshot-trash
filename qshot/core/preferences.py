@@ -144,12 +144,18 @@ class Preferences(object):
 		import qshot.entities.shot.page.shot_sidebar
 		import qshot.entities.shot.page.shot_sidebar_scratch
 		import qshot.entities.shot.page.shot_sidebar_sm_quicksearch
-		import qshot.entities.task.page.task_sidebar
+
+		import qshot.entities.task.page.task_sidebar as task_sidebar
 		import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 		import qshot.entities.task.page.task_sidebar_load
 		import qshot.entities.task.page.task_sidebar_thread_load
 
+		import qshot.entities.note.page.note_sidebar as note_sidebar
+
 		sidebar.SideBar.appPrefs_sidebarGetState # Save filterBox order and collapse state
+		task_sidebar.SideBar.appPrefs_sidebarGetState
+		note_sidebar.SideBar.appPrefs_sidebarGetState
+
 		sidebar.SideBar.settings # geometry/state
 		sidebar.SideBar.applySidebarSettings # calls box.applyBoxSettings
 		sidebar.SideBar.get_standard_filters

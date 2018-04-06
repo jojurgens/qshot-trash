@@ -24,83 +24,6 @@ from qshot._timing import print_timing2 as PRTIME
 class SideBarGui(sidebar.SideBarGui):
 	_log = loggers.register_logger(_LOGNAME+'SideBar')
 
-	def _boxConfig2018X(self):
-		boxes = odict()
-		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
-		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
-		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
-		boxes[c.t_dates]       = {'boxClass': taskbox.DateBox,    'boxTitle': 'Date'}
-		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
-		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
-
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
-		for code, conf in boxes.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-		return boxes
-
-
-	def _addItems2017(self, seqlist_height=120, fuckingRefactor=False):
-		self._debug2('')
-		DADDY = self.DADDY
-		self.boxes = DADDY.boxes
-
-
-		# hack
-		self.config_page['stopMotion'] = self.config_page['project']['technique'] == 'Stop Motion'
-
-		from qshot.lib.dicts import odict
-		boxes = odict()
-
-		# It's just too much bloody work to clean up this insane mess at this
-		# point (2018-04-06). The Task Sidebar has a very nice new build system,
-		# that has not been implemented for other Sidebar types.
-		# bx18 is set up the same way as the task config balbabla
-
-		# I think all the supers for these boxes are
-
-		bx18 = odict()
-
-		if self.config_page['stopMotion']:
-			boxes.quickfilters = ('quickfilters', 'Schedule')
-
-		boxes.seqlist = ('seqlist', 'Sequence')
-
-		if self.config_page['stopMotion'] \
-		   or self.config_page['projectname'] in ('kutoppen','elias','odd'):
-			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			boxes.sm_shoot = ('sm_shoot', 'Shoot')
-			boxes.sm_vfx = ('sm_vfx', 'Vfx')
-
-		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
-			boxes.sm_misc = ('sm_misc', 'Shot Data')
-
-##		if self.config_page['projectname'] in ('elias','kutoppen', 'solan3'):
-##			boxes.qube = ('qube', 'Qube (beta)')
-		boxes.tasks = ('tasks', 'Tasks')
-
-		# Restore box order from prefs
-		# This should be done by main SideBar class, so box order is restored
-		# on all pages. Or is it already?
-		boxOrder = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxOrder, [])
-		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
-
-		if any([x not in boxOrder for x in boxes]):
-			# New box has been added since last time prefs were saved.
-			# Just restore defaults - anything else is too much hassle
-			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
-		                   % (len(boxOrder), len(boxes.keys()),
-		                      sorted(map(str, boxOrder)), sorted(boxes.keys())))
-			boxOrder = boxes.keys()
-
-		for code in boxOrder:
-			if code not in boxes:
-				# Box most likely has been removed from gui since last time prefs were saved
-				pass
-			else:
-				code, title = boxes[code]
-				self._add_box(code, title, boxCollapse = code in boxCollapse)
-
 	def _boxConfig2018(self):
 		self._debug2('')
 		DADDY = self.DADDY
@@ -136,55 +59,14 @@ class SideBarGui(sidebar.SideBarGui):
 		                 'entity_type': DADDY.page_type,
 		                 'projectname': DADDY._projectname,
 		                 'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
-		                 'superClass': 'sidebar.Box',
-		                 'boxTitle': 'Shot Data'}
+		                 'boxSuper': 'sidebar.Box',
+		                 'boxTitle': 'Tasks'}
 
 		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-
-	def _add_box(self, code, title, boxCollapse):
-		self._debug2('')
-		tm = time.time()
-		DADDY, pageConfig = self.DADDY, self.config_page
-		if code == 'quickfilters':
-			# 2016-09-04 moved quicksearch
-			import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
-			box = quicksearch.Box_SmQuickFilters(DADDY, 'solan2_quickfilters', pageConfig)
-			box.signal_box_changed_2015.connect(DADDY._smQuickSearch_setTaskStatus)
-
-		if code == 'seqlist':
-			import qshot.gui.pages.sidebar_seqlist as sb
-			box = sb.Box_SeqList(DADDY, 'seqlist', pageConfig)
-		elif code == 'sm_misc':
-			box = _Box_ShotData(DADDY, 'sm_misc', pageConfig)
-		elif code == 'sm_shoot':
-			box = _Box_SmShoot(DADDY, 'sm_shoot', pageConfig)
-		elif code == 'sm_vfx':
-			box = _Box_SmVfx(DADDY, 'sm_vfx', pageConfig)
-		elif code == 'qube':
-			##box = Box_Qube(DADDY, 'qube', pageConfig)
-			return
-		elif code=='tasks':
-			box = sidebar.Box_TaskFilters(DADDY, DADDY.page_type,
-			                              DADDY._projectname,
-			                              objectName = DADDY._WIDGETNAMEX+'/TaskBox')
-
-		self.boxes[code] = box
-		acc = DADDY.accordions[code] = \
-		    self.accordion_widget.addItem(code, title, box, boxCollapse)
-
-		if code=='tasks':
-			acc.setContentsMargins(0,0,0,0)
-			acc.layout().setContentsMargins(5,0,0,0)
-		else:
-			acc.setContentsMargins(0,0,0,0)
-			acc.layout().setContentsMargins(0,0,0,0)
-
-		PRTIME('build_sidebar', DADDY.objectName(),
-		       'Sidebar added box '+code, tm, True)
 
 
 class SideBar(sidebar.SideBar):
