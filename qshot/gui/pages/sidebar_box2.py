@@ -9,9 +9,10 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
-import sidebar_widgets as sbwidgets
+
 import filterwidgets
 import sidebar_filters_compat
+import sidebar_widgets as sbwidgets
 
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -19,20 +20,29 @@ class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	_refactorStuff_sep2017 = False
 	signal_box_changed_2015 = QtCore.Signal(object)
+	signal_box_changed_2015_withoutArgumentsFuckYou = QtCore.pyqtSignal()
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 	_boxType = None
 
 
-	def __init__(self, parent, name, config_page, height=None, **swallow):
+	def __init__(self, parent, name, config_page, objectName2018='', height=None, **swallow):
 		self._debug('')
 		super(Box2, self).__init__(parent)
 		##assert isinstance(parent, QtGui.QWidget), str(parent)
 		assert isinstance(name, basestring)
+		if config_page:
+			assert ('PageConfig' in str(type(config_page))
+			        or 'sdict' in str(type(config_page)))
+		assert isinstance(objectName2018, basestring)
 		##assert isinstance(config_page, dict)
 
-		self._name = '%s/%s/%s' % (config_page['page_type'],
-		                           config_page['projectname'], name)
-		self.setObjectName(self._name)
+		if objectName2018:
+			self._name = objectName2018
+			QtGui.setObjectName2018(self, objectName2018)
+		else:
+			self._name = '%s/%s/%s' % (config_page['page_type'],
+			                           config_page['projectname'], name)
+			self.setObjectName(self._name)
 		self.app18 = qshot.connect_app2018(self) # not needed
 
 		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)

@@ -280,19 +280,19 @@ class QCustomDelegate (QtGui.QItemDelegate):
 if __name__=='__main__':
 	from qshot.core import Application
 	class App(Application):
-		_app_id_2018 = 'AssetListDemo'		
+		_app_id_2018 = 'AssetListDemo'
 		project = {'code': 'kutoppen'}
 		_gui_settings = {'multi_select': True,
 		                 'sidebar_show_debug_buttons': qshot.DEV,
 		                 'sidebar_show_workspace_combo': False}
-		
+
 	qapp = QtGui.QApplication([])
-	app = App()	
+	app = App()
 	widget = SideBar(None, App())
 	widget.resize(400, 800)
 	widget.assetList.load('elias')
 	app.window = widget
 	app.gui.apply_dark_scheme()
-	
+
 	widget.show()
 	qapp.exec_()

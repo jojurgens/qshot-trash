@@ -44,6 +44,13 @@ class TaskFilters(QtGui.QWidget):
 		super(TaskFilters, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._debug('')
+		assert isinstance(entity_type, basestring)
+		if steps:
+			assert isinstance(steps, list)
+		assert isinstance(projectname, basestring)
+		assert isinstance(useBoringCombo, bool)
+		assert isinstance(lazy, bool)
+		assert isinstance(objectName, basestring)
 		self.setObjectName(objectName)
 
 		if entity_type=='Version':

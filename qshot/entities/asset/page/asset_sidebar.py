@@ -43,8 +43,9 @@ class SideBar(sidebar.SideBar):
 		                                                     height = 140)
 
 		self.boxes['taskfilters'] = \
-			sidebar_box1.Box_TaskFilters(self, 'Asset', self._projectname,
-		                                 objectName=self.objectName())
+			sidebar_box1.Box_TaskFilters(self, name='',
+		                                 projectname=self._projectname,
+		                                 objectName2018=self.objectName()+'tasks')
 
 		acc = self.accordions
 		box = self.boxes

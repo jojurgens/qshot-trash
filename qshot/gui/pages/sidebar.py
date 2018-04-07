@@ -147,7 +147,8 @@ class SideBarGui(object):
 
 		else:
 			box = boxClass(self.DADDY,
-			               name = boxCode,
+			               name = self.DADDY.objectName()+'/'+boxCode,
+			               objectName2018 = self.DADDY.objectName()+'/'+boxCode,
 			               config_page = self.config_page,
 			               height = boxHeight, **kwargs)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
@@ -232,9 +233,8 @@ class SideBar(stateful.StatefulScrollArea):
 		self._BUILDING = False
 
 	@property
-	def boxes(self):
+	def boxes(self): # method rename hack
 		return self.gui.boxes
-
 
 	def buildSidebar(self):
 		self._debug('')

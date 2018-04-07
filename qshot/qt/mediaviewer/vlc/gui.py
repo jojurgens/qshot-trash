@@ -67,7 +67,7 @@ class PlayerWidget(QtGui.QWidget):
 ##      self.mediaPlayer.video_set_key_input(True)
 		isinstance(self.mediaPlayer, vlc.MediaPlayer)
 		self.setMouseTracking(True)
-		self.build()
+		self.buildWidget()
 		self.setIcons()
 		self.isPaused = False
 		settings = self.settings()

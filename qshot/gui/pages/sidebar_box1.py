@@ -17,7 +17,7 @@ import qshot.loggers as loggers
 ##
 ##
 ##	def __init__(self, parent, entity_type='', projectname='', what='',
-##	             config_page=None, objectName='', **kwargs):
+##	             config_page=None, objectName2018='', **kwargs):
 ##		super(Box, self).__init__(parent)
 ##		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
 ####		if kwargs:
@@ -27,7 +27,7 @@ import qshot.loggers as loggers
 ##		assert parent is not None
 ##
 ##		self.DICT = self.__dict__
-##		self.setObjectName(objectName)
+##		QtGui.setObjectName2018(self, objectName2018)
 ##		self.settingsId = 'widgets///'+objectName
 ##		self._built = False
 ##
@@ -82,13 +82,13 @@ class Box_TaskFilters(BOX_BASE):
 		self._debug('')
 		self.content = \
 		    taskfilters.TaskFilters(self,
-		                            entity_type = self._entity_type,
+		                            entity_type = self.config_page['page_type'],
 		                            steps = None,
-		                            projectname = self._projectname,
+		                            projectname = self.config_page['projectname'],
 		                            objectName = self.objectName()+'/taskfilters')
 		self.mainLayout.addWidget(self.content)
 		self.content.taskfilters_changed.connect(
-		    lambda *x: self.signal_box_changed_2015.emit(*x))
+		    lambda *x: self.signal_box_changed_2015_withoutArgumentsFuckYou.emit(*x))
 
 	def hasFilters(self): # Box_TaskFilters
 		#self._debug3('')
@@ -113,6 +113,10 @@ class Box_TaskFilters(BOX_BASE):
 		#self._debug3('')
 		filters = self.content.getCondition()
 		return filters
+
+	def getGuiValues(self): # eh? w
+		self.content
+		return {}
 
 
 class FilterBox(BOX_BASE):
@@ -149,7 +153,9 @@ class FilterBox(BOX_BASE):
 		self.what = what
 		self.show_count = show_count
 
-		super(FilterBox, self).__init__(parent, objectName=objectName)
+		super(FilterBox, self).__init__(parent=parent, name='',
+		                                config_page=None,
+		                                objectName2018=objectName)
 		self._debug('FilterBox.__init__')
 
 		if setHeightFromItemCount:
@@ -214,7 +220,7 @@ class FilterBox(BOX_BASE):
 		self._debug('')
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
-		                            lambda: self.signal_box_changed_2015.emit())
+		                            lambda: self.signal_box_changed_2015_withoutArgumentsFuckYou.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
