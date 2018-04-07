@@ -11,67 +11,67 @@ import qshot.qgrid2.methods as qgrid_methods
 import qshot.loggers as loggers
 
 
-class Box(QtGui.QFrame):
-	signal_box_changed_2015 = QtCore.pyqtSignal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
+##class Box(QtGui.QFrame):
+##	signal_box_changed_2015 = QtCore.pyqtSignal()
+##	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
+##
+##
+##	def __init__(self, parent, entity_type='', projectname='', what='',
+##	             config_page=None, objectName='', **kwargs):
+##		super(Box, self).__init__(parent)
+##		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
+####		if kwargs:
+####			qshot.RAISE_HELL('fokk you, kwargs')
+##		if not objectName:
+##			qshot.RAISE_HELL('objectName')
+##		assert parent is not None
+##
+##		self.DICT = self.__dict__
+##		self.setObjectName(objectName)
+##		self.settingsId = 'widgets///'+objectName
+##		self._built = False
+##
+##		if projectname in ('Shot','Asset'):
+##			raise Exception('Suck my duck, Mr Bojangles')
+##
+##		# who needs projectname etc?
+##		self._projectname = projectname
+##		self._entity_type = entity_type
+##		self._kwargs = kwargs
+##		self._what = what
+##		self.config_page = config_page
+##		self.buildBox()
+##
+##		CONFIG._set_frame(self, '9392 - sidebar.Box')
+##
+##	@property
+##	def _WIDGETNAMEX(self):
+##		return self.NAME
+##
+##	def buildBox(self):
+##		self._debug('')
+##		self.mainLayout = QtGui.QVBoxLayout(self)
+##		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
+##
+##	def onChanged(self, *x):
+##		self._debug('')
+##		self.signal_box_changed_2015.emit()
+##
+##	def qsettings(self, values=False):
+##		return QtCore.QSettings(*qshot.__id__)
+##
+####	def __saveBoxSettings(self, caller=''): # sidebar.Box
+####		return
+####		if isinstance(values, basestring):
+####			values
+####		if values:
+####			self.qsettings().setValue(self.settingsId, values)
+####		else:
+####			print '2015-05-29',self,'no settings to save'
 
-
-	def __init__(self, parent, entity_type='', projectname='', what='',
-	             config_page=None, objectName='', **kwargs):
-		super(Box, self).__init__(parent)
-		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
-##		if kwargs:
-##			qshot.RAISE_HELL('fokk you, kwargs')
-		if not objectName:
-			qshot.RAISE_HELL('objectName')
-		assert parent is not None
-
-		self.DICT = self.__dict__
-		self.setObjectName(objectName)
-		self.settingsId = 'widgets///'+objectName
-		self._built = False
-
-		if projectname in ('Shot','Asset'):
-			raise Exception('Suck my duck, Mr Bojangles')
-
-		# who needs projectname etc?
-		self._projectname = projectname
-		self._entity_type = entity_type
-		self._kwargs = kwargs
-		self._what = what
-		self.config_page = config_page
-		self.buildBox()
-
-		CONFIG._set_frame(self, '9392 - sidebar.Box')
-
-	@property
-	def _WIDGETNAMEX(self):
-		return self.NAME
-
-	def buildBox(self):
-		self._debug('')
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
-
-	def onChanged(self, *x):
-		self._debug('')
-		self.signal_box_changed_2015.emit()
-
-	def qsettings(self, values=False):
-		return QtCore.QSettings(*qshot.__id__)
-
-##	def __saveBoxSettings(self, caller=''): # sidebar.Box
-##		return
-##		if isinstance(values, basestring):
-##			values
-##		if values:
-##			self.qsettings().setValue(self.settingsId, values)
-##		else:
-##			print '2015-05-29',self,'no settings to save'
-
-
-
-class Box_TaskFilters(Box):
+from sidebar_box2 import Box2
+BOX_BASE = Box2
+class Box_TaskFilters(BOX_BASE):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box_TaskFilters')
 
 	def __init__(self, *args, **kwargs):
@@ -115,7 +115,7 @@ class Box_TaskFilters(Box):
 		return filters
 
 
-class FilterBox(Box):
+class FilterBox(BOX_BASE):
 	"""A QFrame with custom content. The box class itself has only a few some standard methods for """
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
