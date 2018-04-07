@@ -147,8 +147,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.imageViewer = None
 		self.step = ''
 
-	def build(self, subtabNameHack=False):
-		super(Page, self).build(subtabNameHack=subtabNameHack)
+	def buildPage(self, subtabNameHack=False):
+		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
 		signal = self.gui.toolBar.signal_assetfile_filters_changed
 		signal.connect(lambda: self.load2(self.current_entities,
 		                        caller='toolbar.signal_assetfile_filters_changed'))

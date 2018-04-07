@@ -267,7 +267,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __build(self): pass
 
-	def build(self): # gui
+	def buildPanel(self): # gui
 		self._log.debug('')
 		self.headerWidget = note_widgets.NotePanelHeader(self)
 		if DEBUG_COLORS:

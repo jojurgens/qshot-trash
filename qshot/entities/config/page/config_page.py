@@ -98,7 +98,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'sm_schedule_board':[]}
 
-	def build(self):
+	def buildWindow(self):
 		ARGS = {
 		    'app_id': qshot.__id__,
 		    'config_global': self.config_global}
@@ -109,7 +109,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		                 project = CONFIG.default_projects['kutoppen'],
 		                 gridConfig = {'defaultGrouping': 'category'}
 		                 )
-		self.page.build()
+		self.page.buildPage()
 ##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
@@ -154,7 +154,7 @@ class ConfigWindow(QtGui.QMainWindow):
 from qshot.gui.pages.tabs import tabpanel
 from qshot.qt.widgets.editDataTable import DataTableDialog
 class EditTab(tabpanel.PagePanel):
-	def build(self):
+	def buildPanel(self):
 		self.content = DataTableDialog(self)
 		self.addWidget(self.content)
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
@@ -177,7 +177,7 @@ class ConfigEditorApp(qshot.application.QshotApp):
 	def build_gui(self, parent=None):
 		"""Implement in subclass"""
 		self.window = ConfigWindow(parent, self)
-		self.window.build()
+		self.window.buildWindow()
 		self.gui.apply_dark_scheme()
 
 	def show(self):

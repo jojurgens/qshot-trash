@@ -63,9 +63,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##				                        toolbar_module = None,)
 ##
 ##
-##	def build(self, *args, **kwargs):
-##		super(RenderTab, self).build(*args, **kwargs)
-##		self.content.pageGrid.setGroupingNEW('type', caller='RenderPage.build')
+##	def buildPanel(self, *args, **kwargs):
+##		super(RenderTab, self).buildPanel(*args, **kwargs)
+##		self.content.pageGrid.setGroupingNEW('type', caller='RenderPage.buildPanel')
 ##
 ####		self.currentlyLoadedShit = None
 ####

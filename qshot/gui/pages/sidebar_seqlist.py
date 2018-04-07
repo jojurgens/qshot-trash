@@ -36,9 +36,9 @@ class Box_SeqList(sidebar_box2.Box2):
 		super(Box_SeqList, self).__init__(parent, name, config_page)
 
 
-	def build(self):
+	def buildBox(self):
 		self._debug2('')
-		super(Box_SeqList, self).build()
+		super(Box_SeqList, self).buildBox()
 
 		settings = self.boxSettings()
 		step = settings.get('step', 'all') or 'all'

@@ -27,9 +27,9 @@ class SideBar(QtGui.QWidget):
 		super(SideBar, self).__init__(parent)
 		#self._widget = QtGui.QWidget(self)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
-		self.build()
+		self.buildSidebar()
 
-	def build(self):
+	def buildSidebar(self):
 		project = self.appx.project
 		#if not project:
 		#	project = self.appx.default_project

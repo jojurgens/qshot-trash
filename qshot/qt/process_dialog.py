@@ -60,7 +60,7 @@ class ProcessWidget(QtGui.QWidget):
 		self.progressBar.setMaximum(self.count)
 
 
-	def build(self, showStartButton=True):
+	def buildWidget(self, showStartButton=True):
 		centralWidget = self#QtGui.QWidget(self)
 		#centralWidget.setLayout(self.verticalLayout)
 		#self.setCentralWidget(centralWidget)

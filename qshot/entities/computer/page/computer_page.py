@@ -100,7 +100,7 @@ class Window(QtGui.QMainWindow):
 		                                'project': no_project,
 		                                'projectname': no_project['code']},
 				         gridConfig = {})
-		self.page.build()
+		self.page.buildPage()
 
 		scheme.applyScheme(self)
 		self.setCentralWidget(self.page.widget)

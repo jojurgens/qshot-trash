@@ -62,7 +62,7 @@ class LazyWidget(QtGui.QWidget):
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
 
-	def build(self, load=False):
+	def buildPageGui(self, load=False):
 		SPACE = 0
 		if not self._built:
 			self.__log.debug('Build lazy widget')
@@ -219,7 +219,7 @@ class EntityPage_Gui(object):
 
 
 	#@qshot.catch_errors # window load will die if initial page fails
-	def build(self, subtabNameHack=''):
+	def buildGui(self, subtabNameHack=''):
 		tm = ttm()
 		self.__log.info('Build %sPage' % self.page_type)
 
@@ -459,7 +459,7 @@ class EntityPage_Gui(object):
 					self.tab_details.DIRTY = False
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
-			lazyWidget.build()
+			lazyWidget.buildLazyWidget()
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 

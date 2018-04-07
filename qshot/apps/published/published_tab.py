@@ -13,7 +13,7 @@ class ProjectFilesTab(tabs.PagePanel):
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
-		self.content.build(subtabNameHack=True)
+		self.content.buildPage(subtabNameHack=True)
 
 
 	def load(self, entities, *x, **xx):

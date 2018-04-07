@@ -28,8 +28,8 @@ _LOGNAME = get_logname(__file__)
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 	#@qshot.catch_errors
-	def build(self):
-		super(EntityPage_Gui, self).build()
+	def buildPageGui(self):
+		super(EntityPage_Gui, self).buildPageGui()
 
 ##		try:
 ##			super(EntityPage_Gui, self).build()
@@ -153,8 +153,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
-	def build(self, subtabNameHack=False):
-		super(Page, self).build(subtabNameHack=subtabNameHack)
+	def buildPageGui(self, subtabNameHack=False):
+		super(Page, self).buildPageGui(subtabNameHack=subtabNameHack)
 		self.toolBar.sig_note_filters_changed.connect(self.load)
 		"""
 					warnings.warn(repr(err))

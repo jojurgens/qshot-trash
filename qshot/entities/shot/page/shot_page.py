@@ -304,9 +304,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 ##	def get_info(self, length_key=''):
 ##		return ''
 ##
-##	def build(self):
+##	def bu ild(self):
 ##		self.GUI = self._guiClass(self)
-##		self.GUI.build()
+##		self.GUI.buildGui()
 ##		self.GR___ID = self.GUI.guiGrid
 ##		self.CO___NTROLLER = self.guiGrid
 ##		self.to___olBar = self.GUI.toolBar

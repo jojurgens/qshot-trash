@@ -197,8 +197,8 @@ class LayerBox(sidebar_box1.FilterBox):
 class StatusBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
 
-	def build(self):
-		super(StatusBox, self).build()
+	def buildBox(self):
+		super(StatusBox, self).buildBox()
 		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
 		self.mainLayout.addWidget(self.hidePurgedCheckbox)
 		self.hidePurgedCheckbox.clicked.connect(

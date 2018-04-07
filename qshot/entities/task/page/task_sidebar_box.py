@@ -108,10 +108,10 @@ class TaskFilterBox(QtGui.QFrame):
 			self.setMaximumHeight(height)
 
 		if not lazy:
-			self.build()
+			self.buildBox()
 
 
-	def build(self):
+	def buildBox(self):
 		self._log.debug('TaskFilterBox.build - %s' % self.what)
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		#self.mainLayout.setSpacing(0)
@@ -471,9 +471,9 @@ class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
 	_log = _loggers.register_logger('SIDEBAR.taskbox.StatusBox')
 
-	def build(self):
+	def buildBox(self):
 		self._log.debug('')
-		super(StatusBox, self).build()
+		super(StatusBox, self).buildBox()
 		self.workStatusesOnly = QtGui.QCheckBox('Show Work Statuses Only')
 		self.workStatusesOnly.setChecked(True)
 		self.workStatusesOnly.clicked[bool].connect(

@@ -187,7 +187,7 @@ def _standalone(filepath, parent=None, config_global=None):
                 project = _default_projects['no_project'],
                 projectname = _default_projects['no_project']['code'],
                 config_global = config_global)
-	page.build()
+	page.buildPage()
 	#page.toolBar.view_buttons.hide()
 	#page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
 	#page.toolBar.view_buttons_menuButton.hide()

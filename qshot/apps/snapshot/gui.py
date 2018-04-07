@@ -77,7 +77,7 @@ def standalone(parent, config_global):
 	                                project = default_projects['no_project'],
 	                                projectname = default_projects['no_project']['code'],
 	                                config_global = config_global)
-	page.build()
+	page.buildPage()
 	#page.toolBar.view_buttons.hide()
 	#page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
 	#page.toolBar.view_buttons_menuButton.hide()

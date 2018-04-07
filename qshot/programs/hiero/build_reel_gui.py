@@ -42,7 +42,7 @@ class BuildWindow(q.QMainWindow):
 				mainLayout.addWidget(cb)
 
 		self.buildButton = q.QPushButton('Go Baby')
-		self.buildButton.clicked.connect(self.build)
+		self.buildButton.clicked.connect(self.buildWindow)
 		mainLayout.addWidget(self.buildButton)
 
 	def fillSequenceList(self):
@@ -55,7 +55,7 @@ class BuildWindow(q.QMainWindow):
 		print 'Clicked', code, value
 		qhi.BUILD_REEL_SETTINGS[code][2] = value
 
-	def build(self):
+	def buildWindow(self):
 		print '\nBUILD:'
 		settings = {}
 		for code, widget in self.widgets.items():

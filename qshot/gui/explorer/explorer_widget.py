@@ -198,9 +198,9 @@ class ExplorerWidget(QtGui.QWidget):
 		# jj: make valid_types optional
 		valid_types = valid_types or [] # jj
 
-		self.build(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
+		self.buildWidget(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
 
-	def build(self, show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS):
+	def buildWidget(self, show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS):
 		self._debug('')
 		self.treewidget = ex.ExplorerTreeWidget(self, show_cd_only=show_cd_only)
 		self.treewidget.setObjectName(self.NAME+'/treewidget')

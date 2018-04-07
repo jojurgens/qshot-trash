@@ -240,9 +240,9 @@ class ColorEditor(QtGui.QMainWindow ):
 		set_windows_app_id('ColorEditor')
 		self.DICT = self.__dict__
 		self.colorConfig = COLORCONFIG_STEP
-		self.build()
+		self.buildWindow()
 
-	def build(self):
+	def buildWindow(self):
 		self.centralwidget = QtGui.QWidget(self)
 		self.setCentralWidget(self.centralwidget)
 

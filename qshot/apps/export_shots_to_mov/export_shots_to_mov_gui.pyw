@@ -40,11 +40,11 @@ class Window(QtGui.QDialog):
 
 		self.DICT = self.__dict__
 		#self.setWindowFlags(Qt..WindowMinimizeButtonHint)
-		self.build()
+		self.buildWindow()
 		self.applySettings()
 
 
-	def build(self):
+	def buildWindow(self):
 		settings = self.settings()
 		self.verticalLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.verticalLayout)

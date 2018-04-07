@@ -164,7 +164,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      #config_global = None,
 		                                      gridConfig = {'enableDragXXX': 1,
 		                                                    'acceptDropXXX': 123,})
-		self.fileList.build()
+		self.fileList.buildPage()
 		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
 		self.appx.register_widget('fileList', self.fileList)

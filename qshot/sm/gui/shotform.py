@@ -330,7 +330,7 @@ class Details(QtGui.QWidget):
 
 		self.entity_page = shot_page.Page(self, self.app18, **args)
 		self.entity_page.PARENT_DETAILS_PAGE = self
-		self.entity_page.build()
+		self.entity_page.buildPage()
 		self.formGrid = self.entity_page.pageGrid
 		self.formGrid.signal_command_view.connect(self._command_delegator)
 

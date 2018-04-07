@@ -47,18 +47,18 @@ class Box2(q.QFrame):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-		self.mainLayout = q.QVBoxLayout(self)
-		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
-		self.setLayout(self.mainLayout)
-
-		self.build()
+		self.buildBox()
 		self._debug2('Box2.__init__ DONE')
 
 	def __build(): pass
 
+	def buildBox(self):
+		self.mainLayout = q.QVBoxLayout(self)
+		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
+		self.setLayout(self.mainLayout)
+
 	def build(self):
-		#raise Exception('The build method must be implemented on the subclass')
-		pass
+		return self.buildBox()
 
 	def _buildDebugBar(self):
 		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
@@ -179,7 +179,7 @@ class Box_FilterRows(Box2):
 				for k in ('checkableCombo','anyNoneClauses','operator'):
 					entry.pop(k, '')
 
-	def build(self):
+	def buildBox(self):
 		"""
         Config example: ::
 
@@ -196,6 +196,7 @@ class Box_FilterRows(Box2):
 
         """
 		self._debug2('Box_FilterRows.build()')
+		super(Box_FilterRows, self).buildBox()
 		filterRowConfigs = self.filterRowConfigs()
 		for entry in filterRowConfigs:
 			if isinstance(entry, dict) and entry['widgetType'] == 'date':

@@ -166,8 +166,9 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		self._project = parent.config_page['project']
 		self._project_id = parent.config_page['project']['id']
 
-	def build(self):
+	def buildBox(self):
 		self._debug2('')
+		super(_Box_ShotData, self).buildBox()
 		# Text search combo
 		self._buildTextSearchWidget()
 		self.mainLayout.addWidget(Separator(self))
@@ -179,7 +180,8 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
-		super(_Box_ShotData, self).build()
+		# eh, what?
+		#super(_Box_ShotData, self).build()
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
@@ -269,9 +271,9 @@ class _Box_SmVfx(sidebar_box2.Box2):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(_Box_SmVfx, self).__init__(parent, name, config_page, **kwargs)
 
-	def build(self):
+	def buildBox(self):
 		self._debug2('')
-		super(_Box_SmVfx, self).build()
+		super(_Box_SmVfx, self).buildBox()
 		import qshot.sm.gui.ui.search_vfx_box_ui as ui
 
 		Frame = q.QWidget()

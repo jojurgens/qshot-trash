@@ -485,14 +485,14 @@ class EntityPage(object):
 		return self.objectName2018
 
 
-	def build(self, subtabNameHack=False):
+	def buildPage(self, subtabNameHack=False):
 		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
 
 		self.GUI = guiClass(self, APPX=self.app18,
 		                    parentName2018=self.objectName2018)
 		self.gui = self.GUI
-		self.GUI.build()
+		self.GUI.buildGui()
 
 ##		self._widget = dict
 
@@ -513,6 +513,9 @@ class EntityPage(object):
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
+
+	def build(self, *args, **kwargs):
+		return self.buildPage(*args, **kwargs)
 
 	@property
 	def CONTROLLER(self):
@@ -1234,7 +1237,7 @@ class EntityPage(object):
 
 
 			tm = ttm()
-			self.build(subtabNameHack=False)
+			self.buildPage(subtabNameHack=False)
 
 			_loggers.timing('Build', '%s %s' % (self.projectname,
 						                        self.config_page['page_type']), tm)

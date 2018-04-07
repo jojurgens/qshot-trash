@@ -37,10 +37,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(*args, **kwargs)
 
 	def _afterBuild(self): # signal?
-		#super(Page, self).build()
+		#super(Page, self).buildPage()
 		self.__log.debug('')
 		if self.___BUILT:
-			print 'project.Page.build() called twice'
+			print 'project.Page.buildPage() called twice'
 		self.___BUILT = True
 
 ##		# inject the toolbar. Have to do this after the ui file has loaded
@@ -87,9 +87,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		                             view_controller = self.CONTROLLER) # todo: self.classes
 ##		return tb
 
-##	def build(self):
+##	def buildPage(self):
 ##		# run normal build method, then parent page specific widget
-##		super(Page, self).build()
+##		super(Page, self).buildPage()
 ##		#view_owner_layout = self.GUI.page_layout._layout_left # NO, need one above, after kakakak
 ##		self.GUI.page_layout.kakkakak.insertWidget(0, self.toolbar_filters)
 ##		#self.GUI.page_layout.kakkakak.addWidget(self.toolbar_filters)
@@ -349,7 +349,7 @@ class ProjectWindow(QtGui.QMainWindow):
 		                 projectname = default_projects['no_project']['code'],
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)
-		self.page.build()
+		self.page.buildPage()
 
 	def showEvent(self, event):
 		super(ProjectWindow, self).showEvent(event)

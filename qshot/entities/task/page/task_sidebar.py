@@ -41,9 +41,9 @@ class SideBarGui(sidebar.SideBarGui):
 		super(SideBarGui, self).__init__(*args, **kwargs)
 		isinstance(self.DADDY, SideBar)
 
-	def build(self):
-		with BlockAppSignals('SideBarGui.build'):
-			super(SideBarGui, self).build()
+	def buildSidebar(self):
+		with BlockAppSignals('SideBarGui.buildSidebar'):
+			super(SideBarGui, self).buildSidebar()
 			self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
 				lambda text: self._searchTextChanged(text))
 

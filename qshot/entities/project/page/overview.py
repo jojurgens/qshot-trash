@@ -31,9 +31,9 @@ class Page(EntityPage):
 		self._filebrowser_startdir = ''
 		if Path('S:/').exists():
 			self._filebrowser_startdir = 'S:/'
-		self.build()
+		self.buildPage()
 
-	def build(self):
+	def buildPage(self):
 		if hasattr(self, 'gui'):
 			return
 		self.gui = ui.Ui_Form()
@@ -146,7 +146,7 @@ class Page(EntityPage):
 				                 has_details = False,
 				                 has_subtabs = False
 				                 )
-		self.content.build()
+		self.content.buildPage()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 
 		qth.setValue(self.content.toolBar.link_type, 0, blockSignals=True)

@@ -60,7 +60,7 @@ class TaskFilters(QtGui.QWidget):
 		self.setContentsMargins(0,9,0,9) # ltrb
 
 		if not lazy:
-			self.build()
+			self.buildBox()
 
 	def _get_things_from_db(self):
 		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
@@ -77,7 +77,7 @@ class TaskFilters(QtGui.QWidget):
 			                    first_empty=True)
 				combo.setEnabled(True)
 
-	def build(self):
+	def buildBox(self):
 		self._debug2('')
 ##		if not CONFIG.LAZY_ARTIST_COMBOS:
 ##		self.users_per_step = self._get_things_from_db()
@@ -295,7 +295,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.current_status_values = None
 		self.is_not = False
 		self.setMouseTracking(True)
-		self.build()
+		self.buildBox()
 ##		try:
 		self.setToolTip(step.name)
 		self.setStatusTip(step.name)
@@ -303,7 +303,7 @@ class TaskFilterRow(QtGui.QWidget):
 ##			self.setToolTip(step)
 ##			self.setStatusTip(step)
 
-	def build(self):
+	def buildBox(self):
 		self._debug('')
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)

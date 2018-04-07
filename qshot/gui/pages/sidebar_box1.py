@@ -40,7 +40,7 @@ class Box(QtGui.QFrame):
 		self._kwargs = kwargs
 		self._what = what
 		self.config_page = config_page
-		self.build()
+		self.buildBox()
 
 		CONFIG._set_frame(self, '9392 - sidebar.Box')
 
@@ -48,7 +48,7 @@ class Box(QtGui.QFrame):
 	def _WIDGETNAMEX(self):
 		return self.NAME
 
-	def build(self):
+	def buildBox(self):
 		self._debug('')
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
@@ -77,8 +77,8 @@ class Box_TaskFilters(Box):
 	def __init__(self, *args, **kwargs):
 		super(Box_TaskFilters, self).__init__(*args, **kwargs)
 
-	def build(self):
-		super(Box_TaskFilters, self).build()
+	def buildBox(self):
+		super(Box_TaskFilters, self).buildBox()
 		self._debug('')
 		self.content = \
 		    taskfilters.TaskFilters(self,
@@ -209,8 +209,8 @@ class FilterBox(Box):
 		#self._debug3('')
 		return [x.text() for x in self.listWidget.selectedItems()]
 
-	def build(self):
-		super(FilterBox, self).build()
+	def buildBox(self):
+		super(FilterBox, self).buildBox()
 		self._debug('')
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
@@ -411,10 +411,9 @@ class ListWidget(QtGui.QListWidget):
 
 class TagFilterBox(FilterBox):
 	# Deleted failed attempt at using XMultiTagDelegate in TagFilterBox, 2018-04-05
-	def build(self):
-		#super(TagFilterBox, self).build()
+	def buildBox(self):
 		self._debug('')
-		super(TagFilterBox, self).build()
+		super(TagFilterBox, self).buildBox()
 		self.listWidget.setStyleSheet("QListWidget::item{"
 	                                  "     background-color: rgb(77,77,77); "
 		                              "     border: 1px solid rgb(55,55,55);}"

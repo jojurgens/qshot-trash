@@ -15,7 +15,8 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 		self.date_filter = None
 		self.status = []
 
-	def build(self):
+	def buildBox(self):
+		super(Box_SmQuickFilters, self).buildBox()
 		self.setMaximumWidth(230)
 		vert = self.mainLayout
 

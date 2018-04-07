@@ -90,7 +90,7 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 	def parent(self):
 		return self.DADDY
 
-	def build(self):
+	def buildSidebar(self):
 		self.setupUi(self.DADDY)
 		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
 

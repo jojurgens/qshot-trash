@@ -208,7 +208,7 @@ def getGuiValues(SELF, caller):
 	    c.t_steps_asset:      [x.sourcedata['code']
 	                           for x in gui.boxes[c.t_steps_asset].getBoxSelected()],
 	    c.t_dates:            dates,
-	    c.t_workStatusesOnly:        gui.boxes[c.t_status].workStatusesOnly.isChecked(),
+	    c.t_workStatusesOnly: gui.boxes[c.t_status].workStatusesOnly.isChecked(),
 	    c.t_showType_asset:   gui.show_what.show_asset.isChecked(),
 	    c.t_showType_other:   gui.show_what.show_other.isChecked(),
 	    c.t_showType_shot:    gui.show_what.show_shot.isChecked(),

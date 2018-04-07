@@ -488,7 +488,7 @@ class SecondaryTab(QtGui.QWidget):
 
 			nextTab = self.__class__(self.pageManager, tabWidget, self.pageType, self.project)
 			tabWidget.addTab(nextTab, '+')
-			self.page.build()
+			self.page.buildPage()
 
 class PageSet(QtGui.QTabWidget):
 	page_type = 'Task'

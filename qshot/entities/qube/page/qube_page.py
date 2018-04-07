@@ -89,14 +89,14 @@ class Window(QtGui.QMainWindow):
 		self.DICT = self.__dict__
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'QubeWindow')
 		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
-		self.build()
+		self.buildWindow()
 		self.setWindowTitle('Kuk')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(66, 66, 66)))
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 				                                              'sm_schedule_board':[]}
 
-	def build(self):
+	def buildWindow(self):
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
 		self.page = Page(self, self.app18,
@@ -107,7 +107,7 @@ class Window(QtGui.QMainWindow):
 		                                'project': no_project,
 		                                'projectname': no_project['code']},
 				         gridConfig = {})
-		self.page.build()
+		self.page.buildPage()
 		#self.applyColorScheme()
 		scheme.applyScheme(self)
 		self.setCentralWidget(self.page.widget)

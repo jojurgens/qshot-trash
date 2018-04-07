@@ -79,7 +79,7 @@ class PlayerWidget(QtGui.QWidget):
 	def settings(self):
 		return self.app18.global_config.mediaviewer
 
-	def build(self):
+	def buildWidget(self):
 		"""Set up the user interface, signals & slots
 		"""
 		import qshot.qt.mediaviewer.vlc.player_ui as ui
@@ -334,8 +334,8 @@ class PlayerWithFilmstrip(PlayerWidget):
 		super(PlayerWithFilmstrip, self).__init__(parent, app)
 		self._deferredMovie = None
 
-	def build(self):
-		super(PlayerWithFilmstrip, self).build()
+	def buildWidget(self):
+		super(PlayerWithFilmstrip, self).buildWidget()
 		self.gui.videoFrame.hide()
 		self.gui.filmStripWidget.show()
 		self.gui.filmStripWidget.filmStrip.clicked.connect(

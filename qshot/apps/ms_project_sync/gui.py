@@ -110,7 +110,7 @@ class MsSyncWindow(QtGui.QMainWindow):
 				self.taskPage = Page(self, self.appx,
 				                     objectName2018='MsSync/TaskTab',
 					                 project = qshot.config.default_projects['NO_PROJECT'])
-				self.taskPage.build()
+				self.taskPage.buildPage()
 				self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
 
 				tabsRight.addTab(self.taskPage.widget, ' Qshot Task ')

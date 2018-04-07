@@ -480,7 +480,7 @@ class SvnTab(QtGui.QWidget):
 
 class CodePanel(QtGui.QWidget):
 	#def __init__(self, parent)
-	def build(self):
+	def buildWidget(self):
 		try:
 			import ui_mainwindow
 		except:
@@ -496,13 +496,13 @@ class CodePanel(QtGui.QWidget):
 
 	def showEvent(self, event):
 		if getattr(self, 'built', False) is not True:
-			self.build()
+			self.buildWidget()
 			self.built = True
 		super(CodePanel, self).showEvent(event)
 
 	def openFile(self, path):
 		if getattr(self, 'built', False) is not True:
-			self.build()
+			self.buildWidget()
 			self.built = True
 		self.panel.editor.file.open(path)
 

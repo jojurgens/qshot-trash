@@ -129,7 +129,7 @@ class PageLayout(_Widget):
 		if classes:
 			self._classes.update(classes)
 
-		self.build()
+		self.buildPageLayout()
 		if not DEPRECATE_SUBTAB_METHODS:
 			self._setup_subtabs()
 
@@ -137,7 +137,7 @@ class PageLayout(_Widget):
 		return self.__dict__[key]
 
 
-	def build(self):
+	def buildPageLayout(self):
 		self.__debug('')
 
 		if self._config['hasMainTabs']:

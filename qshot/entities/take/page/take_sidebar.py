@@ -236,7 +236,7 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 		return config
 
 ##	@qshot.swallow
-##	def build(self):
+##	def buildBox(self):
 ##		super(Box_Shoot, self).build()
 ##		for row in self.rows():
 ##			self._buildComboWidget(*row)
@@ -262,8 +262,8 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 		return config
 
 ##	@qshot.swallow
-##	def build(self):
-##		super(Box_Camera, self).build()
+##	def buildBox(self):
+##		super(Box_Camera, self).buildBox()
 ##		for entry in self.rows():
 ##			self._buildComboWidget(*entry)
 

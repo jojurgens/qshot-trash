@@ -62,16 +62,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage2):
 		super(Page, self).__init__(*args,**kwargs)
 
 
-	def build(self, subtabNameHack=None):
+	def buildPage(self, subtabNameHack=None):
 		if qshot.DEV:
-			return super(Page, self).build()
+			return super(Page, self).buildPage()
 
 		self.DIALOG_HACK = ''
 		while 1:
 			dlg = Dialog(self.widget)
 			result = dlg.exec_()
 			if self.widget.DIALOG_HACK=='ok':
-				return super(Page, self).build()
+				return super(Page, self).buildPage()
 			elif self.widget.DIALOG_HACK=='wrong':
 				pass
 			else:

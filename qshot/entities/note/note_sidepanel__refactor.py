@@ -30,9 +30,9 @@ class NewNoteBox(QtGui.QFrame):
 		self._disableReset = False
 		self.oldTitleEdit = oldTitleEdit
 		self.oldContentWidget = oldContentWidget
-		self.build()
+		self.buildWidget()
 
-	def build(self):
+	def buildWidget(self):
 		self.f_subject = NewNoteLineEdit(self)
 		self.f_subject.setObjectName('f_subject')
 		self.f_subject.textEdited.connect(self.startedEditing)
@@ -144,8 +144,8 @@ class NewNoteBox2(NewNoteBox):
 	                " }\n"
 	                " QPushButton:hover {background-color:  rgb(99,99,99);}\n"
 	                " QPushButton:pressed {background-color: rgb(121,121,121);}")
-	def build(self):
-		super(NewNoteBox2, self).build()
+	def buildWidget(self):
+		super(NewNoteBox2, self).buildWidget()
 
 		self.buttonLayout = QtGui.QHBoxLayout()
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,

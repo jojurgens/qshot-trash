@@ -623,7 +623,7 @@ class EntityWindow(QtGui.QMainWindow):
 		self.app18.window = self
 		self.setCentralWidget(self.page.widget)
 		self.resize(1200, 900)
-		self.page.build()
+		self.page.buildPage()
 
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)

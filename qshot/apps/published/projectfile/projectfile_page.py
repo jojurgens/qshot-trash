@@ -128,7 +128,7 @@ def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=
 	            #config_page = {'hello': 'publishfile_page.standalone()'},
                 config_global = config_global,
                 gridConfig = {'tiss': 'promp'})
-	page.build()
+	page.buildPage()
 ##	page.toolBar.view_buttons.hide()
 ##	page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
 ##	page.toolBar.view_buttons_menuButton.hide()

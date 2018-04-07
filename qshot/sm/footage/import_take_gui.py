@@ -48,7 +48,7 @@ class ImportTakeProgressWidget(ProcessWidget):
 		super(ImportTakeProgressWidget, self).__init__(parent)
 
 	def build(self, showStartButton=False):
-		super(ImportTakeProgressWidget, self).build(False)
+		super(ImportTakeProgressWidget, self).buildWidget(False)
 		from qshot.qt.widgets import pathWidget, separator
 
 		self._path = pathWidget.PathWidget(self, fileMode='ExistingFile')

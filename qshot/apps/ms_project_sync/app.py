@@ -327,7 +327,7 @@ def launch(parent=None, splashscreen=None):
 	gui.sync_to_qshot.connect(APPX.sync_to_qshot)
 
 	# Build the gui
-	gui.build()
+	gui.buildMainGui()
 	_timing['build'] = round(time.time()-_timing['tm'], 2)
 	APPX.gui.apply_dark_scheme()
 

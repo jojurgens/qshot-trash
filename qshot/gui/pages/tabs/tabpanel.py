@@ -97,7 +97,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		    is_subtab      = True
 		)
 		if not lazy:
-			self.build() # bug737 lazy showEvent build not working
+			self.buildPanel() # bug737 lazy showEvent build not working
 			#loggers.timing('Build PagePanel', self.objectName(), tm)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
@@ -139,7 +139,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		self._built = True
 
 
-	def build(self):
+	def buildPanel(self):
 		self._log.debug('')
 		tm = time.time()
 		if self._page_type == 'PublishEvent':
@@ -167,7 +167,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
-		self.content.build(subtabNameHack=True)
+		self.content.buildPage(subtabNameHack=True)
 
 		tmm = time.time()-tm
 		msg = 'BUILT TAB %s: %.02f sec' % (self._widget_namex, tmm)
@@ -176,8 +176,10 @@ class PagePanel(stateful2.StatefulSplitter):
 		elif tmm > 0.1: self._log.info(msg)
 		else: self._log.debug(msg)
 
+	def build(self):
+		return self.buildPanel()
 
-	def load(self, parent_page_data):
+	def loadPanel(self, parent_page_data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
 		data = parent_page_data
@@ -208,6 +210,9 @@ class PagePanel(stateful2.StatefulSplitter):
 		                                  caller='EntityTabWidget',
 		                                  load_secret='ewujdi')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
+
+	def load(self):
+		return self.loadPanel()
 
 
 	def setGrouping(self, colName, parentEntityIds):
