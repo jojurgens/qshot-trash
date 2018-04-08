@@ -152,6 +152,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
+	_refactor_page_constructor = True
+
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': ViewContextMenu,
+	        'GridContextMenuX_module': version_menu,
+	        'columns': ColumnConfig
+	    },
+	    'pageConfig2017': {
+	        'sidebar_width': 280,
+	        'has_toolbar': True,
+	        'gridViews-2017': ['grid'],
+	        'has_subtabs': False,
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
+	    }
+	}
+
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': ViewContextMenu,

@@ -129,7 +129,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage2,
+class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Note'
 	_refactor_page_constructor = True

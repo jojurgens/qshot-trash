@@ -1,7 +1,7 @@
 import os, time
 from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.config import default_projects
 import qshot.entities.project.page.project_columns  as project_columns
@@ -14,19 +14,17 @@ from qshot.loggers import register_logger
 _LOGNAME = 'qshot.entities.project.page.project_page'
 _debug = register_logger(_LOGNAME).debug
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(entity_page.EntityPage):
 	page_type = 'Project'
+	_refactor_page_constructor = True
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': project_menu.ViewContextMenu,
 	        'GridContextMenuX_module': project_menu
 	    },
-	    'config': {
+	    'pageConfig2017': {
 	        'has_details': True,
 	        'siderbar_width': 200,
-	        'gridConfig': {
-	            'cardWidth': 300
-	        }
 	    }
 	}
 	__log = register_logger(_LOGNAME + '.Page')

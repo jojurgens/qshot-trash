@@ -19,7 +19,6 @@ import qshot.icons2 as qicons
 
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
-from qshot.gui.pages.entity_page import EntityPage
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)

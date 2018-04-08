@@ -47,7 +47,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		super(NoteWidget, self).__init__(parent)
 		self.NoteApp = qshot.connect_to_app2(self, APPX, 'NoteWidget')
 
-		self.name = config_page['name']+'/NoteWidget'
+		self.name = config_page['objectName2018']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
 
 		import qshot.entities.note.note_application as note_application

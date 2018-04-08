@@ -1,18 +1,18 @@
 from qshot.qt import QtGui,QtCore, Qt
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.render.page.render_menu as render_menu
 
 from qshot.gui import getTabModule
 tabmodule = getTabModule()
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(entity_page.EntityPage):
 	page_type = 'Render'
+	_refactor_page_constructor = True
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': render_menu.ViewContextMenu,
 	        'GridContextMenuX_module': render_menu
-	    },
-		'config': {}
+	    }
 	}
 
 	def load(self, entities, *x, **xx):

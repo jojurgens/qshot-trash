@@ -38,7 +38,7 @@ class ToolBar(QtGui.QToolBar):
 		self.config_global = config_global
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
-		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
+		self._WIDGET_NAME = config_page['objectName2018'] + '/ToolBar'
 		self.setObjectName(self._WIDGET_NAME)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
@@ -68,7 +68,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def add_items_first(self):
 		self._addTitleLabel()
-		if self.config_page['name'] == 'MovieDrop':
+		if self.config_page['objectName2018'] == 'MovieDrop':
 			return
 		self._add_create_button()
 		self._add_edit_button()

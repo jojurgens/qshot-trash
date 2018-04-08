@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
-from qshot.gui.pages.entity_page import EntityPage
+import qshot.gui.pages.entity_page as entity_page
 
 #self.project = Project.find_one(Project.code=='big_buck_bunny').extract()
 
@@ -21,8 +21,9 @@ from qshot.gui.pages.entity_page import EntityPage
 ##        event.accept()
 
 
-class Page(EntityPage):
+class Page(entity_page.EntityPage):
 	page_type = 'Overview'
+	_refactor_page_constructor = True
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 		# yeah baby, why aint build called (through after page selected)
@@ -131,17 +132,13 @@ class Page(EntityPage):
 		import qshot.entities.assetfile.page.assetfile_page as page
 
 		config_page = self.config_page
-		self._WIDGETNAMEX = config_page['name']
+		self._WIDGETNAMEX = config_page['objectName2018']
 
 		self.content = page.Page(self.widget, self.app18,
 				                 project     = config_page['project'],
-				                 projectname = config_page['projectname'],
-				                 app_id      = config_page['app_id'],
 				                 initialView = 'boxView',
 				                 objectName2018= config_page['objectName2018']+'/assetfileHACKSCHMACK',
-				                 #hide_toolbar = False,
 				                 subtab = True,
-				                 config_global = self.config_global,
 				                 has_sidebar = False,
 				                 has_details = False,
 				                 has_subtabs = False

@@ -104,8 +104,8 @@ class MsSyncWindow(QtGui.QMainWindow):
 
 			if appconfig.TASK_TAB:
 				from qshot.entities.task.page.task_page import Page
-				from qshot.gui.pages.entity_page import EntityPage2
-				EntityPage2.__init__
+				from qshot.gui.pages.entity_page import EntityPage
+				EntityPage.__init__
 				import qshot.gui.main_config as main_config
 				self.taskPage = Page(self, self.appx,
 				                     objectName2018='MsSync/TaskTab',

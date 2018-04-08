@@ -9,7 +9,7 @@ import qshot.entities.take.page.take_actions as take_actions
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-class Page(shot_page.Page):
+class Page(shot_page.Page):# EntityPage
 	page_type = 'Take'
 
 	_config_overrides = {

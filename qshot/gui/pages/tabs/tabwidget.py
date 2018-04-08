@@ -105,7 +105,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
-		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
+		self._WIDGETNAMEX = self.config_page['objectName2018'] + '/SubTabs'
 		self._side = side
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self._settingsApplied = False

@@ -8,7 +8,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.projectpaths.fix_paths as fix_paths
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.gui.widgets.filepath_widgets as filepath_widgets
 from qshot.loggers import get_logname, register_logger
@@ -122,18 +122,36 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		}
 		return conditions
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = qshot.constants.GALLERY
+class Page(entity_page.EntityPage):
+##	page_type = qshot.constants.GALLERY
+##	_loadManagerClass = GalleryLoadManager
+##	_config_overrides = {
+##	    'classes': {
+##	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
+##	        'GridContextMenuX_module': assetfile_menu
+##	    },
+##	    'config': {
+##	            'gridConfig': {
+##	                'initialView': 'boxView'
+##	            }
+##	    }
+##	}
+	page_type = 'Assetfile'
 	_loadManagerClass = GalleryLoadManager
+	_refactor_page_constructor = True
+
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
 	        'GridContextMenuX_module': assetfile_menu
 	    },
-	    'config': {
-	            'gridConfig': {
-	                'initialView': 'boxView'
-	            }
+	    #'pageConfig2017': {
+	    #    'sidebar_width': 280
+	    #},
+	    'gridConfig2017': {
+	        'initialView': 'boxView',
+	        #'thumbnailRatio': 1,
+	        #'defaultGrouping': 'category'
 	    }
 	}
 	__log = register_logger(_LOGNAME+'.Page')

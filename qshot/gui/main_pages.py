@@ -16,7 +16,7 @@ ADD_TAB_TEST = True
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 tm = loggers._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
@@ -189,7 +189,6 @@ class PageManager(QtGui.QWidget):
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
 		# Refactor Page.__init__ @934034
-		import qshot.gui.pages.entity_page as entity_page
 		if page_module.Page._refactor_page_constructor:
 			name = '%s/%s' %  (project['code'], entity_type)
 			args2 = dict(parent     = self.gui.centralwidget,
@@ -204,17 +203,19 @@ class PageManager(QtGui.QWidget):
 			             objectName2018 = '%s/%s-dx2' % (project['code'], entity_type))
 			page = page_module.Page(**args2)
 		else:
-			args = {
-				'app_id': self._app_id,
-				'project': project,
-				'projectname': project['code'],
-				'config_global': self.config_global,
-				'objectName2018': '%s/%s' % (project['code'], entity_type)
-
-			}
+			qshot.RAISE_HELL('old page class')
+##			args = {
+##				'app_id': self._app_id,
+##				'project': project,
+##				'projectname': project['code'],
+##				'config_global': self.config_global,
+##				'objectName2018': '%s/%s' % (project['code'], entity_type)
+##
+##			}
 			args.update(kwargs)
 			page = page_module.Page(self.gui.centralwidget, self.appx, **args)
 		self.__debug('add_entity_page done')
+		assert isinstance(page, entity_page.EntityPage)
 		return page
 
 	def setPageXXX(self, project, page_type, after_switch_args=None,

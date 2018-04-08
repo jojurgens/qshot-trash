@@ -30,7 +30,7 @@ if __name__=='__main__':
 
 import qshot.icons2 as qicons
 #import qshot.api.db as db
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
 import qshot.entities.computer.page.computer_menu as computer_menu
@@ -48,14 +48,17 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 ##		self.page.pageGrid.LOADER._afte2rLoad(data)
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(entity_page.EntityPage):
 	page_type = 'Computer'
-	#_loadManagerClass = LoadManager
-	_config_overrides = {
+	_refactor_page_constructor = True
+
+	_config_overrides = { 'pageConfig2017': {
+	        'hideSidePanelFuckYouVeryMuch': True
+	    },
 	    'classes': {
 	        'GridContextMenuX': computer_menu.ViewContextMenu,
 	        'GridContextMenuX_module': computer_menu
-	    }
+	    },
 	}
 
 	def megaLoadFromPage(self, caller='', *x, **xx):
@@ -94,11 +97,14 @@ class Window(QtGui.QMainWindow):
 		self.page = Page(None, self.app18,
 		                 objectName2018='PuterPage',
 		                 project = no_project,
-		                 projectname = no_project['code'],
-				         config_global = self.config_global,
-				         config_page = {'hideSidePanelFuckYouVeryMuch': True,
-		                                'project': no_project,
-		                                'projectname': no_project['code']},
+		                 #projectname = no_project['code'],
+				         #config_global = self.config_global,
+				         #config_page = {'hideSidePanelFuckYouVeryMuch': True,
+		                 #               'project': no_project,
+		                 #               'projectname': no_project['code']},
+		                #hideSidePanelFuckYouVeryMuch = True,
+		                 #               'project': no_project,
+		                 #               'projectname': no_project['code']}
 				         gridConfig = {})
 		self.page.buildPage()
 

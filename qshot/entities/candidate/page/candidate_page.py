@@ -27,7 +27,7 @@ class PissPanel(QtGui.QWidget):
 		super(PissPanel, self).showEvent(event)
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage2):
+class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Candidate'
 	_config_overrides = {
 	    'classes': {

@@ -5,7 +5,7 @@ import qshot.loggers as _loggers
 
 _LOGNAME = _loggers.get_logname(__file__)
 
-class Page(Page):
+class Page(Page):# EntityPage
 	page_type = 'Scene'
 
 	_config_overrides = {

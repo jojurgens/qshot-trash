@@ -12,7 +12,7 @@ import projectfile_toolbar
 import projectfile_scratch
 import qshot.apps.published.load as load
 
-class Page(qshot.gui.pages.entity_page.EntityPage2):
+class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
 	_refactor_page_constructor = True
 

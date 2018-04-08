@@ -108,7 +108,7 @@ class GuiConfig(object):
 		# Or perhaps recreate it, but then iy must be connected to the gui as well.
 		# It's much better if we get rid of widget.config_global alltogheter and always go through app
 		self.app18 = qshot.core.connect_app2018(self, app, persistent=True)
-		#self.app18.global_config = self
+		self.app18.global_config = self # we still need this
 
 		self._parent = parent
 		self._standalone = standalone

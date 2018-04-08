@@ -108,7 +108,7 @@ class EntityPage_Gui(object):
 		self.lazyWidgets = {}
 
 		import entity_page
-		isinstance(page, entity_page.EntityPage2) # WingIDE
+		isinstance(page, entity_page.EntityPage) # WingIDE
 		self.page = page
 
 		# will be set to True when page contents are built, upon selecting the page
@@ -369,7 +369,8 @@ class EntityPage_Gui(object):
 			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
 		sidebar = module.SideBar(self.widget,
-		                         config_page=self.config_page,
+		                         config_page = self.config_page,
+		                         objectName2018 = self.page.objectName()+'SideBar',
 		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
 		                         APPX=self.app2018)
 

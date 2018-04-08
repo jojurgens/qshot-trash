@@ -39,7 +39,7 @@ class ToolBar(tb3.ToolBar,
 	def add_items_first(self):
 		self._addTitleLabel()
 		"""
-		if self.config_page['name'] == 'MovieDrop':
+		if self.config_page['objectName2018'] == 'MovieDrop':
 			return
 
 		self.entityButton = FlatHoverButt(self,
@@ -66,7 +66,7 @@ class ToolBar(tb3.ToolBar,
 			super(ToolBar, self).add_items_first()
 			return
 
-		if self.config_page['name'] == 'MovieDrop':
+		if self.config_page['objectName2018'] == 'MovieDrop':
 			return
 
 		self.toolbutton = butt = FlatHoverButt(self,

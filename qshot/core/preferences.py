@@ -243,8 +243,8 @@ class QtSettings(object):
 
 		if self._saved_settings:
 			print self._saved_settings.keys()
-			print self._saved_settings.get('children').keys()
-			print self._saved_settings.get('widgets').keys()
+			print self._saved_settings.get('children', {}).keys()
+			print self._saved_settings.get('widgets', {}).keys()
 		else:
 			self._saved_settings = {}
 		return self._saved_settings

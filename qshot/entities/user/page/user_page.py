@@ -74,7 +74,7 @@ class PissPanel(QtGui.QWidget):
 
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @934034
+class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @934034
 	page_type = 'User'
 	_loadManagerClass = LoadManager
 	_config_overrides = {

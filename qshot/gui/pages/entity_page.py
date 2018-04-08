@@ -1,4 +1,4 @@
-__all__ = [ 'EntityPage', 'EntityPage2', 'LoadManager', 'EntityPage_mainWidget' ]
+__all__ = [ 'EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget' ]
 
 import sys, os, time
 import datetime as dt
@@ -275,215 +275,151 @@ _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
     'GridContextMenuX_module': qshot.gui.menus,
 }
-##class __PageDeprecated(object):
-##
-##	def __length(self, entity_list=None):
-##		entity_list = entity_list or self.ENTITY_LIST2
-##		if isinstance(entity_list, list):
-##			return len(entity_list)
-##		else:
-##			return len(entity_list._raw) # query iter
-##
-##	def __iter(self, entity_list=None):
-##		entity_list = entity_list or self.ENTITY_LIST2
-##		if isinstance(entity_list, list):
-##			return iter(entity_list)
-##		else:
-##			return iter(entity_list._raw) # query iter
-##
-##
-##	def allThemPanels(self):
-##		panels = {}
-##		if self.notePanel():
-##			panels['Note'] = self.notePanel()
-##		if self.sidebar:
-##			panels['sideBar'] = self.sidebar
-##		if self.rightPane:
-##			panels['sideBar_right_tabWidget'] = self.rightPane.tabs
-##			panels.update(self.rightPane.tabs)
-####			if self.rightPane.m:
-####				panels['Movie'] = self.panels['movieView']
-####		if hasattr(self, 'cutInfoPanel'):
-####			panels['cutInfo'] = self.panels['cutInfo']
-##		if self.GUI.sub_tabs:
-##			panels['subTabs'] = self.GUI.sub_tabs
-##			panels.update(self.GUI.sub_tabs.tabs)
-##		if self.GUI.tab_details:
-##			panels['tab_details'] = self.GUI.tab_details
-##		return panels
-##
-##	def _setPageId(self, projectname=None):
-##		# FixMe: this is only used once
-##		if not projectname:
-##			self
-##		pageId = [self.page_type, projectname]
-##		siblingPages = [x for x in self.app18.registry.pages_complete.keys()
-##				        if x[0]==pageId[0] and x[1]==pageId[1]]
-##		pageId.append(len(siblingPages))
-##		self._pageId = tuple(pageId)
-##		return self._pageId
-##
-##
-##	def __get_url_data(self, items=None):
-##		return {
-##			'project': self.projectname,
-##			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
-##		}
-##
-##	def __set_thumbnail_size(self, value):
-##		self.__log.debug('')
-##		self.pageGrid.views.setThumbSize(value)
-##
-##
-##	def __set_projectname(self, projectname):
-##		# this should be deprecated
-##		self.__log.debug('')
-##		projectname = str(projectname) # sip
-##		self.__log.debug("EntityPage.set_projectname('%s')" % projectname)
-##
-##		self.clear()
-##		self.projectname = projectname
-##
-##		if self._internal['built']:
-##			# save current project's view settings???
-##			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
-##			self._view_settings_apply() # this not exist
 
 class EntityPage(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 	_loadlog = _loggers.LOADLOG
 	_loadlog2 = _loggers.LOADLOG2
 
-	_config_overrides = {}
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
-	_refactor_page_constructor = False
+	_refactor_page_constructor = True
+	_config_overrides  = {}
+	#_config_overrides = {
+	#    'classes': {
+	#        'GridContextMenuX': computer_menu.ViewContextMenu,
+	#        'GridContextMenuX_module': computer_menu
+	#    },
+	#    'pageConfig2017': {
+	#       'sidebar_width': 280
+	#       'hideSidePanelFuckYouVeryMuch
+	#       'sidebar_width': 280,
+	#       'auto_load': True,
+	#       'has_subtabs': False,
+	#       'has_toolbar': True,
+	#       'gridViews-2017': ['grid'],
+	#       'has_subtabs': False,
+	#    },
+	#    'gridConfig2017': { 'cardWidth': 300,
+	#        'thumbnailRatio': 1,
+	#        'defaultGrouping': 'category'
+	#    }
+	#}
+	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
-	def __init__(self, parent, APPX,
-		         project = None,
-		         projectname = '', # redundant, should be taken from App, or that changes? PageApp something
-		         app_id = None,
-		         config_page = None,
-		         config_global = None,
+	# Refactor Page.__init__ @934034
+	def __init__(self, parent, APPX, project,
+	             app_id = None,
+	             config_page = None,
+	             gridConfig = None,
+	             subTab = None,
+	             initialView = None,
+	             parentPage = None,
 	             objectName2018 = '',
-		         parentPage = None, # PARENT pageGrid HACK
-		         select_initial_entity = None,
-		         is_subtab = False,
-		         gridConfig = None,
-	             initialView = 'deprecated',
-		         **swallow):
-		# The `project` argument is still needed - in theory we could take it from
-		# app or context, but too much hassle. And app.project may end up out of
-		# sync with which page to show, in some obscure cases
-		tm = ttm()
+
+	             # Additional arguments that may also be passed through config_page
+	             # The argument passed here takes precedence over values set in comfig_page
+	             viewLayout_box = True,
+	             viewLayout_card = True,
+	             has_toolbar = True,
+
+	             # Various settings whose defaults will be set based on entity type
+	             # (for example, the Shot page has notes, while other pages may not)
+	             sidebar_width = None,
+	             auto_load = None,
+	             has_sidebar = None,
+	             has_details = None,
+	             has_subtabs = None,
+	             has_movie = None,
+	             has_notes = None,
+	             has_text_search = None,
+	             has_add_entity = None,
+	             has_edit_entity = None,
+	             has_open_dir =   None,
+	             has_tabs = None,
+	             hasDetailsForm = None,
+	             has_retire = None,
+	             has_editMenu = None,
+	             side_tabs = None,
+
+	             # pageGrid ARGUMENTS.
+	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
+	             # in which case, this takes precedence
+	             thumbnailRatio = None
+	             ):
+		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+		pageArguments = \
+		    dict((k,v) for k,v in locals().items()
+		         if k not in ('self','parent','APPX','project','app_id','config_page',
+		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
+		tm = time.time()
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
-		if swallow:
-			warnings.warn('Unknown arguments to EntityPage: %s' % swallow)
-
-		#if initialView:
-		#	raise qshot.ArgumentError('initialView must be passed in gridConfig dict')
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesnt matter (for now)
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Page')
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(APPX, qshot.application.QshotApp)
 
-		if app_id and app_id != self.app18.__id__:
-			raise qshot.ArgumentError('app_id')
+		self._app_id = app_id # deprecating
+		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
 		# Don't think this matters - self.app18.global_config will have changed after restart
 		##if config_global and config_global is not self.app18.global_config:
 		##	warnings.warn(qshot.ArgumentError('config_global'))
 
-		app_id = self.app18.__id__
+		#app_id = self.app18.__id__
 		config_global = self.app18.global_config
 
-		# WingIDE auto completion:
-		isinstance(self.app18, qshot.core.Application) # WingIDE
-		#import qshot.application
-		#isinstance(self.app18, qshot.application.QshotApp) # WingIDE
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		isinstance(self.app18, qshot.core.Application)
 
+		# Store references to windows that are children of this page
 		self._pageWindows = {}
-		self._loadFromSubtabsKaboohm = False
 
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+		self.project = project
+		self.projectname = project['code']
 
 		self.app18.registry.pages_complete[self.objectName2018] = self
-		self._app_id = app_id or config_global['app_id']
-		self.project = project
-		self.projectname = projectname
 		self._parentPage = parentPage
-		self.sidebar = None
 
-		# self._internal['built'] will be set to True when page contents
+		# _internal['built'] will be set to True when page contents
 		# are built, upon selecting the page
-
 		self._internal = {'built': False,
 				          'is_loading': False,
 				          'initialLoadDone': False}
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
-		self.config_global = config_global
-		self.config_page = PageConfig(self, config_page_passed=config_page,
-		                              subTab=is_subtab,
-				                      gridConfig=gridConfig, config_global=config_global,
-		                              config_overrides=self._config_overrides)
+		self.config_global = self.app18.global_config
+		self._setPageConfig(gridConfig, config_page, initialView, subTab, pageArguments)
 		self.loadManager  = self._loadManagerClass(self)
 
 		# ----------------------------------------------------------------------
 
-		self.widget = _stuff.EntityPage_mainWidget(parent, self, self.objectName2018+'/mainWidget-ef2')
+		self.widget = _stuff.EntityPage_mainWidget(parent, self,
+		                                           self.objectName2018+'/MainWidget-38d')
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
+		self._loadFromSubtabsKaboohm = False
 
 		self._internal['built'] = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+
+	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
+		self.config_page = PageConfig(owner = self,
+		                              config_page_passed = config_page,
+		                              subTab = subTab,
+		                              gridConfig = gridConfig,
+		                              config_global = self.config_global,
+		                              config_overrides = self._config_overrides,
+		                              pageArguments = pageArguments)
 
 	def parent(self):
 		return self.widget.parent()
 
 	def objectName(self):
 		return self.objectName2018
-
-##	def _setObjectName(self, objectName2018, project, projectname):
-##		# trashy merge mess SHIT
-##		if object Name:
-##			raise Exception('pageObjectName - not object Name')
-##		if pageObjectName:
-##			self._NAME = pageObjectName # breakpoint? 2016-02-02
-##			if self._NAME in self._PAGES_BY_NAMES:
-##				raise Exception('pageObjectName %s already registered')
-##		elif project:
-##			self._NAME = '%s-%s' % (projectname, self.page_type)
-##			if self._NAME in self._PAGES_BY_NAMES:
-##				print 'widget name %s already registered' # breakpoint 2016-02-02
-##			else:
-##				self._PAGES_BY_NAMES[self._NAME] = self
-##		else:
-##			self._NAME = 'x-%s' % (self.page_type)
-##
-####		# 2.6 _setObjectName(self, project, projectname, widget_name):
-####		if project:
-####			self._NAME = '%s-%s' % (projectname, self.page_type)
-####			pageId = [self.page_type, projectname]
-####		else:
-####			self._NAME = 'x-%s' % (self.page_type)
-####			pageId = [self.page_type, None]
-####
-####		siblingPages = [x for x in self.app18.registry.pages_complete.keys()
-####		                if x[0]==pageId[0] and x[1]==pageId[1]]
-####		pageId.append(len(siblingPages))
-####		self._pageId = tuple(pageId)
-####		self.app18.registry.pages_complete[self._pageId] = self
-
-
-	def objectName(self):
-		return self.objectName2018
-
 
 	def buildPage(self, subtabNameHack=False):
 		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
@@ -493,8 +429,6 @@ class EntityPage(object):
 		                    parentName2018=self.objectName2018)
 		self.gui = self.GUI
 		self.GUI.buildGui()
-
-##		self._widget = dict
 
 		self.pageGrid = self.GUI.guiGrid
 		assert isinstance(self.pageGrid, qgrid_controller.Controller)
@@ -541,7 +475,6 @@ class EntityPage(object):
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		pass
-
 
 	def sourceDataX(self, grid=None):
 		if not self.ENTITY_LIST2:
@@ -621,12 +554,6 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
-
-
-	#---------------------------------------------------------------------------
-	#---------------------------------------------------------------------------
-
-
 
 ##	# notebranch
 ##	def __onSwitchTabsRight(self, tabnum):
@@ -714,7 +641,6 @@ class EntityPage(object):
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
-
 	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
 		self.__log.debug('')
@@ -723,7 +649,6 @@ class EntityPage(object):
 		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
-
 
 	def reloadSubtabs(self):
 		# Cheap hack
@@ -1172,12 +1097,6 @@ class EntityPage(object):
 			firstrow = rows[0]
 		else:
 			firstrow = {}
-##			if hasattr(rows[0], 'sourcedata'):
-##				sourcedata = rows[0].sourcedata
-##			else:
-##				sourcedata = rows[0]
-##		else:
-##			sourcedata = []
 
 		notePanel, infoPanel = self.notePanel(), self.infoPanel()
 
@@ -1208,9 +1127,6 @@ class EntityPage(object):
 		   and self.notePanel():
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
-
-
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1229,13 +1145,7 @@ class EntityPage(object):
 		This may be used to synchronize selection/entities between pages.
 		"""
 		self.__log.debug('')
-
-
-
 		if not self.widget.children():
-
-
-
 			tm = ttm()
 			self.buildPage(subtabNameHack=False)
 
@@ -1640,125 +1550,6 @@ class EntityPage(object):
 						   '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
-
-
-class EntityPage2(EntityPage):
-	__log = _loggers.register_logger(_LOGNAME+'.EntityPage2')
-
-	# Refactor Page.__init__ @934034
-	def __init__(self, parent, APPX, project,
-	             app_id = None,
-	             config_page = None,
-	             gridConfig = None,
-	             subTab = None,
-	             initialView = None,
-	             parentPage = None,
-	             objectName2018 = '',
-
-	             # Additional arguments that may also be passed through config_page
-	             # The argument passed here takes precedence over values set in comfig_page
-	             viewLayout_box = True,
-	             viewLayout_card = True,
-	             has_toolbar = True,
-
-	             # Various settings whose defaults will be set based on entity type
-	             # (for example, the Shot page has notes, while other pages may not)
-	             sidebar_width = None,
-	             auto_load = None,
-	             has_sidebar = None,
-	             has_details = None,
-	             has_subtabs = None,
-	             has_movie = None,
-	             has_notes = None,
-	             has_text_search = None,
-	             has_add_entity = None,
-	             has_edit_entity = None,
-	             has_open_dir =   None,
-	             has_tabs = None,
-	             hasDetailsForm = None,
-	             has_retire = None,
-	             has_editMenu = None,
-	             side_tabs = None,
-
-	             # pageGrid ARGUMENTS.
-	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
-	             # in which case, this takes precedence
-	             thumbnailRatio = None
-	             ):
-		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
-		pageArguments = \
-		    dict((k,v) for k,v in locals().items()
-		         if k not in ('self','parent','APPX','project','app_id','config_page',
-		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
-		tm = time.time()
-		self.__log.debug('-----------------------------------------')
-		self.__log.info('%s.__init__()' % self.__class__.__name__)
-		self.DICT = self.__dict__
-
-		# We register each page as widgets in the app, even though they're not
-		# actually QWidgets. Doesnt matter (for now)
-		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
-		isinstance(APPX, qshot.application.QshotApp)
-
-		self._app_id = app_id # deprecating
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
-
-
-		# Don't think this matters - self.app18.global_config will have changed after restart
-		##if config_global and config_global is not self.app18.global_config:
-		##	warnings.warn(qshot.ArgumentError('config_global'))
-
-		#app_id = self.app18.__id__
-		config_global = self.app18.global_config
-
-		isinstance(self.app18, qshot.core.Application)
-
-		# Store references to windows that are children of this page
-		self._pageWindows = {}
-
-		self.project = project
-		self.projectname = project['code']
-
-		self.app18.registry.pages_complete[self.objectName2018] = self
-		self._parentPage = parentPage
-
-		# _internal['built'] will be set to True when page contents
-		# are built, upon selecting the page
-		self._internal = {'built': False,
-				          'is_loading': False,
-				          'initialLoadDone': False}
-
-		# ----------------------------------------------------------------------
-		# this is passed to all children
-		self.config_global = self.app18.global_config
-		self._setPageConfig(gridConfig, config_page, initialView, subTab, pageArguments)
-		self.loadManager  = self._loadManagerClass(self)
-
-		# ----------------------------------------------------------------------
-
-		self.widget = _stuff.EntityPage_mainWidget(parent, self,
-		                                           self.objectName2018+'/MainWidget-38d')
-		self.widget.setContentsMargins(1,1,0,1) # ltrb
-		self.widget.daddy = self
-		self._loadFromSubtabsKaboohm = False
-
-		self._internal['built'] = False
-		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
-
-	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
-		self.config_page = PageConfig(owner = self,
-		                              config_page_passed = config_page,
-		                              subTab = subTab,
-		                              gridConfig = gridConfig,
-		                              config_global = self.config_global,
-		                              config_overrides = self._config_overrides,
-		                              pageArguments = pageArguments,
-		                              NEW_FUCKSTYLE = True)
-
-	def _setPageId(self, *args, **kwargs):
-		qshot.RAISE_HELL('_setPageId')
-
-
 from qshot.lib.dicts import sdict
 class PageConfig(sdict):
 	_pageTypeSpecific = {
@@ -1789,31 +1580,9 @@ class PageConfig(sdict):
 	}
 
 	def __init__(self, owner, config_page_passed, subTab,
-		         gridConfig, config_global, config_overrides, pageArguments=None,
-	             NEW_FUCKSTYLE = False):
-		if NEW_FUCKSTYLE:
-			self.newFuckStyle(owner, config_page_passed, subTab,
-			                  gridConfig, config_overrides, pageArguments)
-			self._NEW_FUCKSTYLE = True
-		else:
-			self.oldFuckStyle(owner=owner, config_page_passed=config_page_passed,
-			                  subTab=subTab, gridConfig=gridConfig,
-			                  config_global=config_global,
-			                  config_overrides=config_overrides)
-			self._SHITTY_OLD_SHIT = True
-
-	def __getattr__(self, key):
-		if key=='name':
-			# Debug hack: name property has been renamed for easier tracking.
-			return self.objectName2018
-		else:
-			return self.__dict__[key]
-	__getitem__ = __getattr__
-
-
-	def newFuckStyle(self, owner, config_page_passed, subTab,
-	                 gridConfig, config_overrides, pageArguments):
+		         gridConfig, config_global, config_overrides, pageArguments=None):
 		if config_page_passed:
+			# Why exactly aren't we allowing this? Are we using kwargs?
 			qshot.RAISE_HELL('config_page_passed')
 		del(config_page_passed)
 
@@ -1909,140 +1678,6 @@ class PageConfig(sdict):
 			else:
 				return self['projectname']=='kutoppen' \
 				       and qshot.USERNAME in ('jo','arnfinn','morten')
-
-
-	def oldFuckStyle(self, owner, config_page_passed, subTab,
-	                 gridConfig, config_global, config_overrides):
-		self._config_overrides = config_overrides
-		self._page = owner
-
-		gridConfig = gridConfig or {}
-		config_page_passed = config_page_passed or {}
-
-		# ----------------------------------------------------------------------
-		# Preserving backwards compatibility - gridConfig can be passed several ways.
-
-		# gridConfig can be passed both through `gridConfig` and `config_page`
-		# arguments, which of course is stupid, buit we won't fix that just yet
-		if 'gridConfig' in config_page_passed:
-			dupe_keys = []
-			for k,v in config_page_passed['gridConfig'].items():
-				if k in gridConfig.keys():
-					dupe_keys.append(k)
-				else:
-					gridConfig[k] = v
-			if dupe_keys:
-				raise qshot.ArgumentError(('Received multiple gridConfigs with '
-								           'identical keys: %s') % ', '.join(dupe_keys))
-
-		# gridConfig can also be set in `Page._config_overrides['gridConfig']`.
-		# Configs that are passed to __init__ take precedense
-		if 'gridConfig' in config_overrides \
-		   and 'gridConfig' in config_overrides.get('config',{}):
-			raise qshot.ArgumentError('thats just too many gridConfigs, man')
-
-		default_gridConfig_overrides = config_overrides.get('gridConfig', {})\
-			or config_overrides.get('config',{}).pop('gridConfig', {})
-		h.dict_update(gridConfig, default_gridConfig_overrides)
-
-		self.gridConfig = gridConfig
-		gridConfig['config_page'] = self
-		# ----------------------------------------------------------------------
-
-		if config_page_passed:
-			if owner.page_type != 'Version'\
-			   and owner.page_type!='Shot':# and not hasattr(owner: # Details._build_entity_subpage passes config_page
-				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2016-02-02
-			self.update(config_page_passed) # breakpoint 2017
-
-		config_page = self.__dict__
-
-		config_page['gridConfig'] = gridConfig
-		gridConfig['config_page'] = config_page
-
-		h.dict_update(config_page, self._config_overrides.get('config', {}))
-		config_page.update({
-			'page_type':    owner.page_type,
-			'app_id':       owner._app_id,
-			'objectName2018': owner.objectName2018,
-			#'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-			#                                if projectname else self.page_type),
-			'project':      owner.project,
-			'projectname':  owner.projectname,
-		    'project_id':   owner.project['id'],
-			'config_global':owner.config_global,
-			#'initialView':  initialView,
-			'is_subtab':    subTab,
-			#'select_initial_entity': select_initial_entity,
-			'hello':       'dkjsiw3u'
-		})
-
-		config_page['classes'] = _DEFAULT_CLASSES.copy()
-		config_page['classes'].update(self._config_overrides.get('classes', {}))
-
-##		for key, pages in GUI_CONFIG.pages.items():
-##			# Some gui settings are stored in qshot.configg.gui
-##			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
-##			#	has_add_entity has_tabs has_movie has_open_dir
-##			# Add these if they haven't been passed or set in page override
-##			if key not in config_page:
-##				config_page[key] = config_page['page_type'] in pages
-
-		if hasattr(owner, '_defaults'):
-			print Exception('oh, so you do have')
-			for k, v in owner._defaults.items():
-				if k not in config_page:
-					config_page[k] = v
-
-		# default page config
-		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box
-		# has_details has_subtabs viewLayout_card sidebar_width auto_load textsearch_delay
-		# These are often overridden in Page._config_overrides
-		for k, v in GUI_CONFIG.default_page_config.items():
-			if k not in config_page:
-				config_page[k] = v
-
-		if config_page:
-			# configs that are passed explicitely to this constructor trump everything else
-			for k, v in config_page.items():
-				if isinstance(v, dict):
-					# eh, so should we update the dict if values not present or what?
-					config_page.setdefault(k, {})
-					for kk, vv in v.items():
-						config_page[k][kk] = vv
-				else:
-					config_page[k] = v
-
-		# enableDragXXX, acceptDropXXX
-		for k, v in GUI_CONFIG.grids.items():
-			if isinstance(v, dict):
-				gridConfig[k] = v.get(owner.page_type, v['default'])
-			elif k not in gridConfig:
-				gridConfig[k] = \
-					config_page['page_type'] in GUI_CONFIG.grids[k]
-
-		#gridConfig = config_page['gridConfig']
-		if ('enableDragXXX' not in gridConfig and config_page['has_notes'])\
-		   or (self.project and self.project['code']=='solan2' \
-			   and self.page_type == 'Shot'):
-			#qshot.PRINT('WARNING: Forcing dragEnabled on page with Notes', dev=True)
-			warnings.warn('WARNING: Forcing dragEnabled on page with Notes')
-			gridConfig['enableDragXXX'] = True
-
-		self.setLoadLimit()
-		self.has_details = self._setHasDetails()
-
-		for k,v in self._pageTypeSpecific.items():
-			#if k not in self:
-			if k in self._hideInSubtabs and subTab:
-				self[k] = False
-			else:
-				self[k] = self.page_type in self._pageTypeSpecific[k]
-
-		#for k in ('has_sidebar','has_open_dir', 'has_subtabs'):
-		#	self[k] = self.page_type in self._pageTypeSpecific[k]
-		if 'sidebar_width' not in self:
-			self.sidebar_width = 280
 
 
 def __onSwitchTabsRight(self, tabnum):

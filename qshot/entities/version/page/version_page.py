@@ -1,22 +1,27 @@
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qpath import pathstr
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
 from qshot.loggers import get_logname, register_logger
 import qshot.entities.version.page.version_menu as version_menu
 _LOGNAME = get_logname(__file__)
 
-class Page(qshot.gui.pages.entity_page.EntityPage,
-           qshot.gui.pages.playback.PlaybackMixin):
+
+class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Version'
+	_refactor_page_constructor = True
 
 	_config_overrides = {
-	    'classes':{
+	    'classes': {
 	        'GridContextMenuX': version_menu.ViewContextMenu,
 	        'GridContextMenuX_module': version_menu
 	    },
-	    'config': {
-	        #'auto_load_if_filters': True,
+	    'pageConfig2017': {
+	        'sidebar_width': 280
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
+	        'defaultGrouping': 'shotname'
 	    }
 	}
 	__log = register_logger(_LOGNAME+'.Page')
