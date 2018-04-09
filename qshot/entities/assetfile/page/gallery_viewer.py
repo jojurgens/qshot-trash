@@ -197,7 +197,7 @@ def showFloaters(parent, mediaItems):
 ##	print command
 
 def load(parent, mediaItems, startAt=0,
-         closeOnEscapePressed=True,
+         closeOnEscapePressed=True, newWindow=False,
          floatingImages = True, showGalleryStatusWidgets=True):
 	"""Run Floaters in a separate process"""
 	args = locals().copy()
@@ -205,7 +205,7 @@ def load(parent, mediaItems, startAt=0,
 
 	app = qshot._get_app_from_parent(parent)
 	conf = app.global_config.mediaviewer
-	separate_window = conf.get('separate_window')
+	separate_window = newWindow or conf.get('separate_window')
 	if separate_window:
 		return loadSeparateWindow(app=app, **args)
 
@@ -236,7 +236,7 @@ def load(parent, mediaItems, startAt=0,
 		viewer.currentParentHack = parent
 		return viewer
 
-def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
+def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
                        closeOnEscapePressed=False, launchNewOnDoubleClick=False,
                        floatingImages = True, showGalleryStatusWidgets=True):
 	if not app:
@@ -254,7 +254,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
 
 	visibleWindows = allViewers['gallery_windows'].getVisibleWidgets()
 
-	if not reuse_window or not visibleWindows:
+	if not reuse_window or not visibleWindows or newWindow:
 		name = '%s/GalleryViewer/%i' % (parent.objectName(), allViewers['gallery_windows'].count)
 		viewer = GalleryWindow(mainWindow, app=app,
 		                       mediaItems=[''],
@@ -357,6 +357,7 @@ class SettingsContextMenu(QtGui.QMenu):
 
 	def setValue(self, key, value):
 		self.app.global_config.mediaviewer[key] = value
+		reuse = self.actions[C.mediaviewer_reuse_window]
 
 
 if __name__ == '__main__':

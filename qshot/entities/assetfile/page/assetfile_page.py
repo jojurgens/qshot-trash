@@ -187,6 +187,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if getattr(self, 'popup', None):
 			self.popup.hide()
 
+	def _on_show_contextmenu(self, menu):
+		menu.showInNewWindow.connect(
+		    lambda currSelection: self.showViewer(currSelection, newWindow=True))
 
 	def on_double_clicked(self, view, index):
 		if self.CONTROLLER.viewManager.currentViewType == 'gridView':
@@ -196,8 +199,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				return
 
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
-		current_selection = self.get_selected_entities()
-		sel = current_selection[0]
+		currSelection = self.get_selected_entities()
+		sel = currSelection[0]
 
 		import qshot.scratch
 		reload(qshot.scratch)
@@ -209,13 +212,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		elif launch:
 			return
 
+		self.showViewer(currSelection)
 
+	def showViewer(self, currSelection, newWindow=False):
+		if isinstance(currSelection, (list, tuple)):
+			currSelection = currSelection[0]
 		images, startAt = [], 0
 		for i, row in enumerate(self.GRID.ENTITY_LIST2):
 			img = row['path']
 			#if Path(img).filetype != 'image':
 			#	continue
-			if row['path']==sel['path']:
+			if row['path']==currSelection['path']:
 				startAt = len(images)
 			images.append(row)
 
@@ -225,7 +232,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
 			viewer.showFloaters(self, [images[startAt]])
 		else:
-			viewer.load(self, images, startAt)
+			viewer.load(self, images, startAt, newWindow=newWindow)
 		self.APP.window.settingsWrite()
 
 
