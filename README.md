@@ -3,24 +3,24 @@ qshot
 
 The pipeline that ate Tokyo
 
-Current Status
+3.0-beta32a
 -----------------------------------------------
-Saving fixed in most places
-Tabs can be moved around, but *not* torn off. Tab layout is not saved
-Saving grid colors is broken
 
-**Broken**
-* Project page
+First beta release of Qshot 3.0 gui - 2018-04-09
 
-**Bugs that need fixing soon**
-* Shotlist pipeline step always set to animatic
+* Saving data fixed in most places
+* Preference saving very broken
+* Sidebars mostly work
+* Tabs can be moved around, but *not* torn off. Tab layout is not saved
+* Saving grid colors is broken
 
 
 3.0-beta31
 -------------------------------------
 *March 2018 - synced with ALL branches*
-Used by Carl for MsProjectSync; Arnfinn for Sabeltann TripleTex sync.
-Merged Nuke Qube submitter back into default submit_qube.py
+
+* Used by Carl for MsProjectSync; Arnfinn for Sabeltann TripleTex sync.
+* Merged Nuke Qube submitter back into default submit_qube.py
 
 3.0-beta30
 -------------------------------------
