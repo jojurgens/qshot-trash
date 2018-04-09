@@ -25,6 +25,7 @@ import data as qgrid_data
 _DEFAULT_COLNUM = 1
 _CACHE_ITEMS = True
 _SIGNALS = True
+_PRINT_CHILDNUMBER_ERROR = False
 
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
@@ -228,7 +229,8 @@ class TreeItem(object):
 			try:
 				return self.parentItem.childItems.index(self)
 			except ValueError:
-				print """
+				if _PRINT_CHILDNUMBER_ERROR:
+					print """
   model.childNumber() # BUG 3873874
   parent: %s
   parent.children: %s
