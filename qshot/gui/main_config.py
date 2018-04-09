@@ -1,5 +1,6 @@
 import time, sys
 import qshot
+from qshot import C
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -32,7 +33,9 @@ class Config(DictMixin):
 	        'volume': 0,
 	        'play_audio': True,
 	        'auto_play': True,
-	        'loop': True
+	        'loop': True,
+	        C.mediaviewer_separate_window: True,
+	        C.mediaviewer_reuse_window: True
 	    },
         'playback': {
 	        'play_with':       'rv',

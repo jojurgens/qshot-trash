@@ -34,6 +34,8 @@ class RightPane(QtGui.QWidget):
 		self.activityPanel = InfoPanel(self, self.noteApp18)
 		if self._paneConfig.hasMedia:
 			self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
+		else:
+			self.mediaPanel = None
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(
@@ -208,7 +210,7 @@ class RightPane(QtGui.QWidget):
 			panels.append('Note')
 		if self.activityPanel.isVisible() and self.activityPanel.width() > 10:
 			panels.append('Activity')
-		if self.mediaPanel.isVisible() and self.mediaPanel.height() > 10:
+		if self.mediaPanel and self.mediaPanel.isVisible() and self.mediaPanel.height() > 10:
 			panels.append('Media')
 		return panels
 

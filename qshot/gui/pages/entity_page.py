@@ -118,7 +118,8 @@ class LoadManager(object):
 		#	return
 		if isinstance(sourcedata, (list,tuple)):
 			sourcedata = sourcedata[0]
-		self.page.rightPane.setContext(sourcedata)
+		if getattr(self.page, 'rightPane', None):
+			self.page.rightPane.setContext(sourcedata)
 ##		rightPane = self.page.rightPane
 ##		visiblePanels = rightPane.visiblePanels()
 ##		if sourcedata:

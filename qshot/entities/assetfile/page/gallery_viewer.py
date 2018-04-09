@@ -212,7 +212,7 @@ def load(parent, mediaItems, startAt=0,
 	mainWindow = app.window
 	assert parent.objectName()
 
-	if mainWindow._imageViewers['gallery']:
+	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
 		                       mediaItems=[''],
@@ -249,8 +249,8 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
 
 	conf = app.global_config.mediaviewer
 
-	reuse_window = conf[C.mediaviewer_reuse_window]
-	separate_window = conf[C.mediaviewer_separate_window]
+	reuse_window = conf.get(C.mediaviewer_reuse_window, True)
+	separate_window = conf.get(C.mediaviewer_separate_window, True)
 
 	visibleWindows = allViewers['gallery_windows'].getVisibleWidgets()
 
