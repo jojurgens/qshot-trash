@@ -854,7 +854,7 @@ class _Constants:
 
 	STEP_SEPARATOR = '_'
 
-	mediaviewer_enableStuff = False
+	mediaviewer_enableStuff = True
 	mediaviewer_separate_window = 'separate_window'
 	mediaviewer_reuse_window = 'reuse_window'
 

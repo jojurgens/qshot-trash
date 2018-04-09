@@ -109,6 +109,7 @@ class MediaViewer(QtGui.QWidget):
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
 
 		self.toolbar = self._addToolBar()
+
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
@@ -336,23 +337,28 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addZoomButtons(self):
 		viewer = self._viewer
+		self.viewButton = QtGui.QPushButton('Display')
+		self.viewButton.setFlat(False)
+		self.viewMenu = QtGui.QMenu()
+		self.addWidget(self.viewButton)
+		self.viewButton.setMenu(self.viewMenu)
 		ac = self._actions
-		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',
+		ac['zoomIn']      = qth.makeAction(self.viewMenu, 'Zoom In',
 		                                   viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
-		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out',
+		ac['zoomOut']     = qth.makeAction(self.viewMenu, 'Zoom Out',
 		                                   viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
-		ac['actualSize']  = qth.makeAction(self, 'Actual Size',
+		ac['actualSize']  = qth.makeAction(self.viewMenu, 'Actual Size',
 		                                   viewer.actualSize, None, 'Shortcut: A')
-		ac['fitToWindow'] = qth.makeAction(self, 'Fit to Window',
+		ac['fitToWindow'] = qth.makeAction(self.viewMenu, 'Fit to Window',
 		                                   lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
-		ac['fitWidth']    = qth.makeAction(self, 'Fit Width',
+		ac['fitWidth']    = qth.makeAction(self.viewMenu, 'Fit Width',
 		                                   viewer.fitWidth, None, 'Shortcut: W')
-		ac['fitHeight']   = qth.makeAction(self, 'Fit Height',
+		ac['fitHeight']   = qth.makeAction(self.viewMenu, 'Fit Height',
 		                                   viewer.fitHeight, None, 'Shortcut: H')
-		self.addSeparator()
+		self.viewMenu.addSeparator()
 		def jsdhsjhdjsdjh():
 			self.toggleFullscreen.emit()
-		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen',
+		ac['toggleFullscreen'] = qth.makeAction(self.viewMenu, 'FullScreen',
 		                                        #lambda x: self.toggleFullscreen.emit(),
 		                                        jsdhsjhdjsdjh,
 		                                        None, 'Shortcut: Enter')
@@ -384,9 +390,7 @@ if __name__ == '__main__':
 	gui = MediaViewer(parent=None,
 	                  setMedia=True,
 	                  app=app,
-	                  mediaItems=[r"N:\kutoppen\editorial\q032.0_s028.0_render.mov",
-	                              r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640.png",
-	                              r"C:\qvisten_pipeline\qshot-dev\icons\launcher\launch.png"])
+	                  mediaItems=Path(qshot.ROOT_PACKAGE, 'splashscreens').files(['*jpg','*png']))
 	app.window = gui
 	app.apply_dark_scheme()
 	gui.show()

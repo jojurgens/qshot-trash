@@ -77,15 +77,14 @@ class ToolBar(mediaviewer.ToolBar):
 		self._addNavButtons()
 		self.addWidget(QtGui.QLabel(' '))
 
-		if C.mediaviewer_enableStuff:
-			butt = QtGui.QPushButton('Settings')
-			self.addWidget(butt)
-			self.ToolbarSettingsMenu = ToolbarSettingsMenu(butt, self.app)
-			butt.setMenu(self.ToolbarSettingsMenu)
-			self.addWidget(QtGui.QLabel(' '))
-
 		self._statusButtons()
 		self._addZoomButtons()
+		if C.mediaviewer_enableStuff:
+			butt = QtGui.QPushButton('Settings')
+			butt.setFlat(False)
+			self.addWidget(butt)
+			self.settingsMenu = ToolbarSettingsMenu(butt, self.app)
+			butt.setMenu(self.settingsMenu)
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
 	def _returnToParentButton(self):
@@ -275,6 +274,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
 class GalleryWindow(QtGui.QDialog):
 	def __init__(self, parent, **kwargs):
 		super(GalleryWindow, self).__init__(parent)
+		#self.setWindowFlags(Qt.WindowMaximizeButtonHint|Qt.WindowMinimizeButtonHint)
 		self._viewer = GalleryViewer(self, **kwargs)
 		if isinstance(self, QtGui.QMainWindow):
 			self.setCentralWidget(self._viewer)
@@ -349,6 +349,7 @@ class SettingsContextMenu(QtGui.QMenu):
 		               callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
 		               checkable = True,
 		               checked = conf.get(C.mediaviewer_separate_window))
+
 		qth.makeAction(self, 'Reuse Same Window',
 		               callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
 		               checkable = True,
