@@ -40,6 +40,7 @@ skal fjerne en refference.
 from __init__ import __version__
 import os,sys,time
 import datetime as dt
+from warnings import warn
 _TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -400,28 +401,31 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def settingsWrite(self):
 		self._log.debug('')
-		if hasattr(self, '_RESTORED_DEFAULTS'):
-			return
-		qsettings = super(PublishedWindow, self).settingsWrite()
-		#qsettings.clear()
-##		qsettings.beginGroup("MainWindow")
-##		qsettings.setValue('geometry', self.saveGeometry())
-##		qsettings.setValue('state', self.saveState(1))
-##		qsettings.setValue("size", self.size())
-##		qsettings.setValue("pos", self.pos())
-##		qsettings.endGroup()
-
-		self.config_global.save_widgets(qsettings)
-		self.config_global.save_grids(qsettings)
-		self.sidebar.assetList.saveSettings(qsettings)
-		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
-		self.appx.saveSettings()
+		warn('QSettings')
+		return
+##		if hasattr(self, '_RESTORED_DEFAULTS'):
+##			return
+##		qsettings = super(PublishedWindow, self).settingsWrite()
+##		#qsettings.clear()
+####		qsettings.beginGroup("MainWindow")
+####		qsettings.setValue('geometry', self.saveGeometry())
+####		qsettings.setValue('state', self.saveState(1))
+####		qsettings.setValue("size", self.size())
+####		qsettings.setValue("pos", self.pos())
+####		qsettings.endGroup()
+##
+##		self.config_global.save_widgets(qsettings)
+##		self.config_global.save_grids(qsettings)
+##		self.sidebar.assetList.saveSettings(qsettings)
+##		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
+##		self.appx.saveSettings()
 
 	def restoreDefaults(self):
-		qsettings = QtCore.QSettings(*self._app_id_refactor)
-		qsettings.clear()
-		self._RESTORED_DEFAULTS = True
-		self.appx.gui.show_info('Restored defaults. Restart for changes to take effect')
+		warn('QSettings')
+##		qsettings = QtCore.QSettings(*self._app_id_refactor)
+##		qsettings.clear()
+##		self._RESTORED_DEFAULTS = True
+##		self.appx.gui.show_info('Restored defaults. Restart for changes to take effect')
 
 
 	def __misc_gui(self): pass
