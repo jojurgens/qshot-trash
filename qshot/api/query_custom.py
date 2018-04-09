@@ -51,10 +51,10 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				seqs = execute(seq_query.replace('\t','').replace('\n',''))
 				seqs = [x['id'] for x in seqs]
 				if not seqs:
-					# hack: Query result is nada, so fuck up the query made by
+					# hack: Query result is nada, so mess up the query made by
 					# caller in order to return nada zip ingenting
-					shots_include = [-1]
-					return
+					return  [['id', 'is', -1]]
+
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
 				if print_queries:
 					print('\nfilter_shots_by_assets 1:\n%s\n%s' % (seq_query, shot_query))
@@ -84,7 +84,9 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				else:
 					shots_exclude.append(result)
 			else:
-				shots_include = [-1]
+				# hack: Query result is nada, so mess up the query made by
+				# caller in order to return nada zip ingenting
+				return [['id', 'is', -1]]
 
 	def shots_that_match_all(all_shots):
 		if len(all_shots)==1:
