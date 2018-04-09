@@ -98,14 +98,17 @@ class LoadManager(object):
 			result = note_page_scratch.loadNotes(widget=None, filters=filters, **kwargs)
 			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
-			self.load(MEGALOAD=self.loadId, *args, **kwargs)
+			self.loadManagerLoad(MEGALOAD=self.loadId, *args, **kwargs)
 		h.setStyleSheet('')
 		if not self.page.config_page.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 
-	def load(self, filters=None, clear=True, force=False, inject=None,
-		     caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
-		     select_rows=None, **swallow):
+	def load(self, *args, **kwargs):
+		self.loadManagerLoad(*args, **kwargs)
+
+	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
+	                    caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
+	                    select_rows=None, **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'megaLoad > '
 		if LOAD_ID:
@@ -934,6 +937,7 @@ class EntityPage(object):
 			# if details loading loads more data from db
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('load form')
+			qshot.RAISE_HELL('load form')
 			if not hasattr(self, 'PARENT_DETAILS_PAGE'):
 				warnings.warn('Page.GUI.isFormTab > PARENT_DETAILS_PAGE not set')
 			else:

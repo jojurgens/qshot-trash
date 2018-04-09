@@ -1,7 +1,6 @@
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.entities.shot.page.shot_toolbar import *
-import qshot.entities.cut.page as cut_page
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.icons2 as qicons
 import qshot.lib.debug as debug

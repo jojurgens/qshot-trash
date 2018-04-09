@@ -126,8 +126,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 
 	def megaload(self, caller, load_secret):
 		filters = self.getUserFilters()
-		self.loadManager.megaLoad(filters, caller=caller, load_secret=load_secret)
-
+		try:
+			self.loadManager.megaLoad(filters, caller=caller, load_secret=load_secret)
+		except:
+			print 'user page load error 383638'
 
 	def getUserFilters(self, caller='?'):
 		filters = {

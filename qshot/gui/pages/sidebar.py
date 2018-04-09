@@ -204,22 +204,23 @@ class SideBar(stateful.StatefulScrollArea):
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
+	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, sideBarSavedPrefs=None):
 		self.DICT = self.__dict__
-		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
-		assert SEARCH_FIELD_UGLY_HACK is not None
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-		if _WIDGETNAMEX:
-			qshot.RAISE_HELL('_WIDGETNAMEX')
-		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
-		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
+		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
+		assert SEARCH_FIELD_UGLY_HACK is not None
+		assert objectName2018
 
-		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
+		if not objectName2018:
+			objectName2018 = parent.page.objectName() + '/SideBar'
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
+
+		super(SideBar, self).__init__(parent, objectName2018, config_page)
 
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
@@ -349,11 +350,12 @@ class SideBar(stateful.StatefulScrollArea):
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
-			box_order.append(self.gui.accordion_widget.itemAt(i)._code)
+			if isinstance(itemAt, accordion.AccordionItem):
+				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 
 		save = {
-		    c.sidebar_boxCollapsed: sorted([code for code, accordion in self.accordions.items()
-		                                    if accordion.isCollapsed()]),
+		    c.sidebar_boxCollapsed: sorted([code for code, accItem in self.accordions.items()
+		                                    if accItem.isCollapsed()]),
 		    c.sidebar_boxOrder: box_order,
 		    c.sidebar_textSearch: self.SEARCH_FIELD_UGLY_HACK.text(),
 		    c.sidebar_boxes: {}

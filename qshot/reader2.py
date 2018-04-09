@@ -106,14 +106,14 @@ if 1:
 		elif entity_type=='Qube':
 			import qshot.entities.qube.page.qube_load as qube_load
 			result = qube_load.load(query_name=query_name, **filters)
-		# TASK
+
 		elif entity_type=='Computer':
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(query_name=query_name, **filters)
 
 		# OTHERS
 		else:
-			if entity_type not in ('Asset','Movie','Computer','User','Candidate'):
+			if entity_type not in ('Asset', 'Movie', 'Computer', 'User','Candidate'):
 				qshot.RAISE_HELL('yeah okay') # just checkin'
 			for k in ['custom_search_filter', ]:
 				filters.pop(k, None)

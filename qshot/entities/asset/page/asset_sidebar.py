@@ -42,10 +42,19 @@ class SideBar(sidebar.SideBar):
 		                                                     values = subtypes,
 		                                                     height = 140)
 
-		self.boxes['taskfilters'] = \
-			sidebar_box1.Box_TaskFilters(self, name='',
-		                                 projectname=self._projectname,
-		                                 objectName2018=self.objectName()+'tasks')
+##		self.boxes['taskfilters'] = \
+##		    	def __init__(self, parent, name, config_page, objectName2018='', height=None, **swallow):
+## {'boxClass': sidebar_box1.Box_TaskFilters,
+##		                 'entity_type': DADDY.page_type,
+##		                 'projectname': DADDY._projectname,
+##		                 'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
+##		                 'boxSuper': 'sidebar.Box',
+##		                 'boxTitle': 'Tasks'}
+
+		self.boxes['taskfilters'] = sidebar_box1.Box_TaskFilters(self, name='',
+		                                                         config_page = self.config_page,
+		                                                         projectname=self._projectname,
+		                                                         objectName2018=self.objectName()+'tasks')
 
 		acc = self.accordions
 		box = self.boxes

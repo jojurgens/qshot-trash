@@ -63,7 +63,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.setContentsMargins(0,0,0,0)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.mainLayout)
-		self.build()
+		self.buildPanel()
 
 	def __LOAD(self): pass
 

@@ -83,9 +83,9 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
 	assert isinstance(value, (basestring,int,float,bool)), TypeError("value")
 
-	isinstance(self.appx, qshot.core.Application)
+	isinstance(self.appGrid, qshot.core.Application)
 
-	self.appx.window.setCursor(Qt.BusyCursor)
+	self.appGrid.window.setCursor(Qt.BusyCursor)
 
 	if entities[0]['entity_type'] == 'Take' and column=='status':
 		return _onTakeStatusChanged(entities, self, value)
@@ -111,7 +111,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 			qshot.RAISE_HELL('sdlsdoojdojsd')
 		success, value, message = colConfig.validateColumn(value, entities[0])
 		if not success:
-			self.appx.gui.show_error(message)
+			self.appGrid.gui.show_error(message)
 			self.LOADER.reload17(caller='validation failed')
 			return
 
@@ -127,7 +127,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	   'return_type': 'dict',
 	   'value': 'asd'}
 	  """
-	result = self.appx.api.set_column_value(**ARGS)
+	result = self.appGrid.api.set_column_value(**ARGS)
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
 	# other affected columns - eg frames/seconds when changing cut_in/out
@@ -140,7 +140,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
 	self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
-	self.appx.window.setCursor(Qt.ArrowCursor)
+	self.appGrid.window.setCursor(Qt.ArrowCursor)
 
 
 def _onTakeStatusChanged(rows, self, value):

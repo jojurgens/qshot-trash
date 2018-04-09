@@ -18,7 +18,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 
 class NoteTab(PagePanel):
-	def build(self):
+	def buildPanel(self):
 		conf = self.parent_page_config
 		tm = time.time()
 
@@ -188,7 +188,7 @@ class LinkedVersionsTab(PagePanel):
 	def load(self, data):
 		super(LinkedVersionsTab, self).load(data)
 
-	def build(self):
+	def buildPanel(self):
 		super(LinkedVersionsTab, self).build()
 		self.content.GUI.toolBar.signal_toolbar_step_selected\
 			.connect(self._on_steps_changed)
@@ -301,8 +301,8 @@ class GalleryPanel(PagePanel):
 	"""Feeble attempt at refactoring this godawful mess"""
 	_tabRefactor = True
 
-	def build(self): # bug737 lazy showEvent build not working
-		super(GalleryPanel, self).build()
+	def buildPanel(self): # bug737 lazy showEvent build not working
+		PagePanel.buildPanel(self) # super
 		self.content.link_type = self.trf_parentPageConfig.page_type # hack hack hack
 
 		# @d939 Subtab change NotePanel etc
@@ -368,7 +368,7 @@ class LinkedAssetsTab(PagePanel):
 
 class LinkedTakesTab(PagePanel):
 	def load(self, entities):
-		self.__debug('Load takes')
+		self._log.debug('Load takes')
 		# Some kind of bug here, not always reproducible. It seems that after take
 		# is created, we may be passed the first row in shotlist, not the actual one
 		passed_id = entities[0]['id']

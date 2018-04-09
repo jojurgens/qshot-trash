@@ -182,7 +182,7 @@ class ConfigEditorApp(qshot.application.QshotApp):
 
 	def show(self):
 		self.window.show()
-		self.window.page.loadManager.megaLoad(load_secret='asdasdasd')
+		self.window.page.loadManager.megaLoad()
 
 
 if __name__=='__main__':

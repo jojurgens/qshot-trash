@@ -315,8 +315,6 @@ class Application(object):
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		elif operation == 'reload_app':
 			self._reload_app()
-		elif operation == 'megaLoad':
-			pass # swallowed
 		elif hasattr(self.debug, operation):
 			method = getattr(self.debug, operation)
 			method()

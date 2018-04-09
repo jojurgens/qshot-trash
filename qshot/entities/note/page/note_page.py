@@ -152,6 +152,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
 
 	def buildPageGui(self, subtabNameHack=False):
 		super(Page, self).buildPageGui(subtabNameHack=subtabNameHack)
