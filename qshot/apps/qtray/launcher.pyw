@@ -21,7 +21,10 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
-import qshot.apps.qtray.ui.launcher_ui as ui
+if qshot.USERNAME in ('frode','raymond','jo'):
+	import qshot.apps.qtray.ui.launcher2_ui as ui
+else:
+	import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
@@ -285,7 +288,7 @@ class QLaunch(_base):
 				pass
 
 		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
-		              'moviedrop', 'create_project', 'qsubmit','qsend',):
+		              'moviedrop', 'create_project', 'qsubmit', 'qsend','qshot_3',):
 			button = getattr(self.gui, 'b_'+thing, None)
 			if button:
 				button.clicked[bool].connect(lambda b, x=thing: self.launch_something(x))
