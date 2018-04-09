@@ -133,6 +133,8 @@ class Config(DictMixin):
 
 		if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
+			# such a goddamn hack
+			self._deleteOutdatedSettings(qsettings, settings)
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -367,6 +369,14 @@ class Config(DictMixin):
 		settings = QtCore.QSettings(*qshot.__id__)
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
+
+	def _deleteOutdatedSettings(self, qsettings, settings):
+		from fnmatch import fnmatch
+		for k, v in settings.items():
+			if fnmatch(k, 'views:*-Render/*'):
+				print 'Render prefs hack 2018', k
+				settings.pop(k)
+				qsettings.remove(k)
 
 
 ##		def recurseWidgets(topWidget):

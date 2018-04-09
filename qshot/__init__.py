@@ -69,8 +69,13 @@ def _get_version_info():
 	_text = _FILE.read().split('\n')
 	_FILE.close()
 
-	__version__	 = _text[0]
 	__detailed_version__  = _text[1]
+	__version__	 = _text[0].split('-')[0]
+	try:
+		while not __version__[-1].isdigit():
+			__version__ = __version__[:-1]
+	except:
+		pass
 	__version_number__  = _text[2].split(':')[-1]
 	__doc_version__  = _text[2].split(':')[-1]
 	__release_date__  = _text[3].split(':')[-1]
@@ -867,7 +872,7 @@ except:
 def _extract_thumbnail(entity, sql=False):
 	if isinstance(entity, basestring):
 		text = entity
-	elif entity['_thumbnail'] in (None,{},'deferred',''):
+	elif entity.get('_thumbnail') in (None,{},'deferred',''):
 		return {}
 	else:
 		data = None

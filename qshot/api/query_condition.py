@@ -34,16 +34,31 @@ def do_custom_search(E, condition):
 
 		else:
 			raise Exception('ssdkjdkjfkdjf')
-	else:
-		import qshot.programs.qube.resolve as qubresolve
-		shotnames = qubresolve.get_jobs(**condition['filters'])
-		if shotnames:
-			clause = E.code.in_(shotnames)
-			return clause
-		else:
-			# Found no matching shotnames - make a clause that will in fact return
-			# nothing - otherwise we'll end up fetching all shots in project
+	elif condition.get('this_gonna_be_changed_in_qshot3'):
+		from qshot.api.find import find
+		from qshot.api.db import execute
+		renderquery = find('Renderjob', condition['conditions'], return_query=True)
+		querystr = renderquery.format_query()
+		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
+		shot_ids = execute(querystr)
+		shot_ids = set([x['shot_id'] for x in shot_ids if x['shot_id']])
+		print '393h3', '/.'*30
+		print '%i fuckers:' % len(shot_ids)
+		print querystr
+		if not shot_ids:
 			return E.code == 'DONT RETURN SHIT'
+		return E.id.in_(shot_ids)
+	else:
+		raise DeprecationWarning('old que resolve')
+##		import qshot.programs.qube.resolve as qubresolve
+##		shotnames = qubresolve.get_jobs(**condition['filters'])
+##		if shotnames:
+##			clause = E.code.in_(shotnames)
+##			return clause
+##		else:
+##			# Found no matching shotnames - make a clause that will in fact return
+##			# nothing - otherwise we'll end up fetching all shots in project
+##			return E.code == 'DONT RETURN SHIT'
 
 def do_condition(E, condition):
 	"""
@@ -285,12 +300,25 @@ def date(field, comparison, value):
 	date = str(value) # for printing
 	a = ' 00:00:00'
 	b = ' 23:59:99'
+	if comparison in ('<=', 'smaller_or_equal'):
+		return field <= date ##(date+a)
 	if comparison in ('>=', 'larger_or_equal'):
-		return field >= (date+a)
-	elif comparison == 'is':
-		return field == date # breakpoint; wasnt returning before
-	else:
-		raise NotImplementedError('fancy date find')
+		return field >= date ##(date+a)
+
+	if comparison in ('is', '='):
+		return field == date
+	if comparison in ('is_not', '!='):
+		return field != date
+
+	if comparison in ('<', 'smaller'):
+		return field < date
+	if comparison in ('>', 'larger'):
+		return field != date
+
+	#if comparison=='between':
+	#	return field <= date[0] and field >= date[1]
+
+	raise NotImplementedError('fancy date find')
 
 
 def tag_hack(field, comparison, value):

@@ -1,4 +1,310 @@
+"""
+Various methods that are being actively developed, where we want to
+reload the code each time the method is called.
+
+Some of these should have been moved back into the maijn code long time ago,
+but we're keeping them here to preserver compatibility with QShot 3 for the
+time being.
+"""
 import datetime as dt
+import pprint
+import qshot.qt.qthelpers as qth
+
+
+def ShotSidebar_getFilters(self, caller):
+	filters = self.get_standard_filters(caller)
+	if filters.get('custom_search_filter', None):
+		return filters
+
+	if hasattr(self, 'custom_search_checkbox')\
+       and self.custom_search_checkbox.isChecked():
+		key, value = self.custom_search.text().split(':')
+		filters['conditions'] = {'operator': 'all',
+	                             'conditions': [[key, 'is', value.split(',')]]}
+		return filters
+
+	sequences = self.boxes['seqlist'].content.selected_entities()
+
+	if 'tasks' in self.boxes:
+		linked_tasks = self.boxes['tasks'].content.get_values()
+		#WHAT THE FLYING FUCK!
+		if linked_tasks \
+	       and 'quickfilters' in self.boxes \
+	       and self.boxes['quickfilters'].has_status_filters():
+			# 2016-09-04 moved quicksearch
+			import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
+			quicksearch._sidebar_get_quickfilters(self, linked_tasks)
+			"""
+			# hacky business - need to use 'any' operator if user has
+			# selected shoot AND clean/comp buttons
+			# Todo: Disable TaskBox while QuickFilters are active
+			# ToDoDo: Have a hidden TaskBox that QuickFilters can use
+			# ToDoDoDo: Don't depend on TaskBox at all
+			# ToDoDoDoDo: Why 'any' queries so goddamn slow
+			values = self.boxes['quickfilters'].status
+			status_shoot = [x for x in values \
+							if x in ('shoot_wtg','shoot_ip','shoot_fin')]
+			if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
+			   or sorted(values)==['clean_ip', 'comp_ip']:
+				linked_tasks['operator'] = 'any'
+			else:
+				linked_tasks['operator'] = 'all'
+			"""
+	else:
+		# no tasks in movie page, which inherits this
+		linked_tasks = None
+	#filters['deleted'] = not self.hide_deleted.isChecked()
+
+	if linked_tasks:
+		filters['linked'] = {'Task': linked_tasks}
+	del(linked_tasks)
+
+	filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+	filters['conditions'] = {'operator': 'all', 'conditions': []}
+	# todo 2015-05-12: Find boxes automatically
+	if 'sm_vfx' in self.boxes:
+		vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters')
+		if vfx_conditions:
+			filters['conditions']['conditions'].append(vfx_conditions)
+
+	# SOLAN MISC SHOT SEARCHES
+	if 'sm_misc' in self.boxes:
+		shot_data_conditions = self.boxes['sm_misc'].get_filters('SideBar.get_filters')
+		if shot_data_conditions:
+			filters['conditions']['conditions'].append(shot_data_conditions)
+
+	if 'qube' in self.boxes:
+		shot_data_conditions = self.boxes['qube'].get_filters('SideBar.get_filters')
+		if shot_data_conditions:
+			filters['conditions']['conditions'].append(shot_data_conditions)
+
+	if 'sm_shoot_more' in self.boxes:
+		shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
+		if shoot_conditions:
+			filters['conditions']['conditions'].append(shoot_conditions)
+
+		if 'sm_offline' in self.boxes:
+			shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
+		if shoot_conditions:
+			filters['conditions']['conditions'].append(shoot_conditions)
+
+	if 'knutsen_box' in self.boxes:
+		knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
+		if knut_conditions:
+			filters['conditions']['conditions'].append(knut_conditions)
+
+	if self._stopMotion and self.config_page['page_type']=='Shot':
+		# very hacky
+		import qshot.entities.shot.page.shot_sidebar_scratch as scr
+		quickfilters = scr.get_sm_quickFilters(self, filters)
+		if quickfilters:
+			filters['conditions']['conditions'].extend(quickfilters[0])
+			if quickfilters[1]:
+				filters['linked'] = {'Task': quickfilters[1]}
+
+	if not filters['conditions']['conditions']:
+		del(filters['conditions'])
+
+	print '.' + ('-'*20) + ('#94839 getFilters() (%s)'  % caller) + ('.'*20)
+	import pprint
+	pprint.pprint(filters, width=200)
+	#from qshot.api.find import find
+	#renderquery = find('Renderjob', conditions=filters, return_query=True)
+	#print renderquery.format_query()
+	print '.'*80
+
+	return filters
+
+def getQubeGuiValues(self):
+	values = {}
+	for name, widget in self.gui.__dict__.items():
+		if name.startswith('w_'):
+			values[name[2:]] = qth.getValue(widget)
+
+	if not isinstance(values['date'], dt.date):
+		if hasattr(values['date'], 'toPyDate'):
+			values['date'] = values['date'].toPyDate()
+		else:
+			values['date'] = values['date'].toPython()
+
+	values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
+                                           for w in ['w_status_complete', 'w_status_failed',
+                                                     'w_status_pending', 'w_status_running']])
+	return values
+
+##class SimpleFilter(list):
+##	def __init__(self, column, operator, value):
+##		super(SimpleFilter, self).__init__([column, operator, value])
+##	def __repr__(self):
+##		return 'FLT'+str([self[0],self[1],self[2]])
+##if __name__=='__main__':
+##	assert isinstance(SimpleFilter(1,2,3), list)
+##	#assert isinstance(SimpleFilter(1,2,3), tuple)
+##	assert isinstance(SimpleFilter(1,2,3), SimpleFilter)
+
+
+def getQubeFilters(project_id, values):
+	statuses = []
+	filters = [['project_id', 'is', project_id]]
+	OP, COND = 'operator', 'conditions'
+	FLT = list
+	conditions = {
+	    OP: 'all',
+	    COND: filters,
+	    'this_gonna_be_changed_in_qshot3':'qube',
+	    'custom_search':True}
+
+	if values['status_blocked']:
+		statuses.append('blocked')
+	if values['status_pending']:
+		statuses.append('pending')
+	if values['status_running']:
+		statuses.append('running')
+	if values['status_failed']:
+		statuses.append('failed')
+	if values['status_complete']:
+		statuses.append('completed')
+
+	# TODO @3404a: API query builder fails if FIRST entry in a condition is another
+	# condition, and the subsequent entries are simple filters. It works when
+	# putting a simple filter before the condition (as we do above with project_id).
+	if 'completed' in statuses:#==['complete']:
+		# pil of bugs here: Test soon
+##		cond = {OP: 'any',
+##	            COND:[{OP: 'all',
+##	                   COND: [FLT(['status', 'is', 'completed']),
+##		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
+##		                      # but should to do some testing with this query
+##	                          FLT(['status_override', 'is_not', 'ignored'])]},
+##		              #FLT(['status_override', 'is', 'complete'])
+##		              ]}
+
+		other_statuses = [x for x in statuses if x!='completed']
+		cond = {OP: 'any',
+	            COND:[
+		            FLT(['status', 'is', ['completed']+other_statuses]),
+		            FLT(['status_override', 'is', 'completed'])
+		        ]
+		    }
+
+		filters.append(cond)
+		filters.append(FLT(['status_override', 'is_not', 'ignored']))
+	elif statuses:
+		filters.extend([FLT(['status', 'is', statuses]),
+	                    FLT(['status_override', 'is', ''])])
+
+	if values['enable_date_search']:
+		date = values['date']
+		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
+		if values['date_action']=='All':
+			filters.append({OP: 'any',
+			                COND:[['timesubmit',   operator, date],
+			                      ['timestart',    operator, date],
+			                      ['timecomplete', operator, date]]})
+		else:
+			column = {'Submitted': 'timesubmit',
+			          'Started': 'timestart',
+			          'Completed': 'timecomplete'}
+			column = column[values['date_action']]
+			filters.append([column, operator, values['date']])
+
+	if len(filters) > 1:
+		if values['rendertype'] == 'Render (all)':
+			filters.append(FLT(['rendertype', 'is', ['render',
+			                                        'render_extra',
+			                                        'render_main',
+			                                        'render_preview',
+			                                        'render_still',
+			                                        'render_test']]))
+		elif values['rendertype'] == 'Render (main)':
+			filters.append(['rendertype', 'is', 'render_main'])
+
+		elif values['rendertype'] == 'Preview':
+			filters.append(['rendertype', 'is', ['render_preview', 'render_still']])
+
+		elif values['rendertype'] == 'Render (extra layers)':
+			filters.append(['rendertype', 'is', 'render_extra'])
+
+		elif values['rendertype'] == 'Render Main/Extra':
+			filters.append(['rendertype', 'is', ['render_main', 'render_preview']])
+
+		elif values['rendertype'] == 'Stills':
+			filters.append(['rendertype', 'is', 'render_still'])
+
+		elif values['rendertype']  in ('Nuke', 'Comp'):
+			filters.append(['rendertype', 'is', 'comp'])
+
+		elif values['rendertype'] in ('Ass','Houdini','Comp'):
+			filters.append(['rendertype', 'is', values['rendertype'].lower()])
+
+		elif values['rendertype'] != 'All':
+			raise ArithmeticError(values['rendertype'])
+
+		return conditions
+	return {}
+
+def qubeSetEnabledWidgets(self):
+##	def clickedCompletedButton(*x):
+##		what = qth.getComboValue(self.gui.w_date_what)
+##		if what=='Completed':
+##			self.gui.w_status_pending.setChecked(False)
+##			self.gui.w_status_running.setChecked(False)
+##			self.gui.w_status_failed.setChecked(False)
+##			self.gui.w_status_all.setChecked(False)
+##			self.gui.w_status_complete.setChecked(True)
+##			self.onChanged()
+##	self.gui.w_date_action.currentIndexChanged.connect(clickedCompletedButton)
+
+	try:
+		filters = self.get_filters()
+		if self.gui.w_filter_by_status.isChecked():
+			if filters:
+				f = filters['filters']
+				enableStatusWidget = True
+				if ((f['status_pending'] or f['status_running'])\
+			        and not f['status_failed']
+			        and not f['status_complete']):
+					enableDateWidgets = False
+				else:
+					enableDateWidgets = True
+			else:
+				enableStatusWidget = True
+				enableDateWidgets = True
+		else:
+			enableStatusWidget = False
+			enableDateWidgets = False
+
+		for w in ('w_rendertype', 'w_status_pending', 'w_status_running',
+	              'w_status_failed', 'w_status_complete'):
+			getattr(self.gui, w).setEnabled(enableStatusWidget)
+
+		self.gui.w_date_action.setEnabled(enableDateWidgets)
+		self.gui.label.setEnabled(enableDateWidgets)
+		self.gui.w_date.setEnabled(enableDateWidgets)
+	except:
+		pass
+
+##	jobTypes = {
+##	    "ass"
+##	    "cache"
+##	    "command"
+##	    "comp"
+##	    "denoise"
+##	    "houdini"
+##	    "movie"
+##	    "render"
+##	    "render_extra"
+##	    "render_main"
+##	    "render_preview"
+##	    "render_still"
+##	    "render_test"
+##	    "rvio"
+##	    "sim"
+##	    "test"
+##	    """
+
+
 
 
 def get_sm_quickFilters(self, filters):

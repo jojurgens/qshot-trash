@@ -8,80 +8,139 @@ from decimal import Decimal
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
-def load(self, entities, filters=None):
-	"""
-	Get jobs from the renderjob cache table.
-	A query may look something like this: ::
 
-	   SELECT *
-	   FROM   renderjob
-	   WHERE  (( NAME LIKE 'kutoppen%q031.0_s001.0%arno%'
-	              OR NAME LIKE '%kutoppen%redshift%q031.0_s001.0%'
-	              OR NAME LIKE '%kutoppen%houdini%q031.0_s001.0%'
-	              OR NAME LIKE '%kutoppen%q031.0_s001.0%nuke%' ))
-	          AND ( timesubmit > '2018-02-20 00:00:00'
-	                 OR timestart > '2018-02-20 00:00:00'
-	                 OR timecomplete > '2018-02-20 00:00:00' )
-	          AND deleted = 0
-	   ORDER  BY id ASC
+from qshot.api.find import find
 
-	Currently supported filters: ::
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.color import Color2
+def QubeTextDelegate_getColors(self, painter, option, index, data,
+                               fontColor, backgroundColor, **kwargs):
+	colname = self.columnSingle.code
+	customBgColor = False
+	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
+		backgroundColor = Color2([46, 78, 78])
+		customBgColor = True
+	elif colname in ('cpu_hours','work_avg'):
+		backgroundColor = Color2([142, 94, 153])
+		customBgColor = True
+	elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
+		backgroundColor = Color2([61, 89, 170])
+		customBgColor = True
 
-	   {'arnold_only': False,
-	    'last_7_days': True,
-	    'limit_shots': 10}
-	"""
+	status = data._rowSourceData['status']
+	if status=='running':# and colname=='name':
+		fontColor = QtGui.QColor(124, 251, 0)
+	elif status in ('deleted','ignored'):# and colname=='name':
+		fontColor = QtGui.QColor(155, 155, 155)
 
+	if colname=='rendertype':
+		rtype = data._rowSourceData['rendertype']
+		rtypeColors = {
+		    'Main': (255, 214, 0),
+		    'Extra': (221, 160, 221),
+		    'Still': (217, 165, 32),
+		    'Preview': (172, 216, 230),
+		    'Command': (150, 150, 150),
+		    'Ass': (180, 180, 180),
+		    'Other': (219, 219, 219)}
+		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
+		fontColor = QtGui.QColor(*renderColor)
+
+	# The original row hover/selected color code is horribly messy.
+	# Testing a little i this method to try to clean it up a bit
+	if customBgColor:
+		HOVER = (option.state & QtGui.QStyle.State_MouseOver)
+
+		# selected row
+		hey = 0
+		if option.state & QtGui.QStyle.State_Selected:
+			if index.row() % 2==0:
+				hey = 'A selected hsv(0, 30, 30)'
+				backgroundColor = backgroundColor.hsvChange(0, 30, 30)
+			else:
+				hey = 'B hsv(0, 30, 30)'
+				backgroundColor = backgroundColor.hsvChange(0, 30, 20)
+			if HOVER:
+				hey += ' HOVER hsvChange(0, 20, 10)'
+				backgroundColor = backgroundColor.hsvChange(0, 20, 10)
+		else:
+			if index.row() % 2==0:
+				if HOVER:
+					hey = 'A hsv(0, 10, -10) HOVER'
+					backgroundColor = backgroundColor.hsvChange(0, 10, -10)
+				else:
+					hey = 'A hsv(0, 0, 10)'
+					backgroundColor = backgroundColor.hsvChange(0, 0, 10)
+			elif HOVER:
+				hey = 'B hsv(0, 0, -15)'
+				backgroundColor = backgroundColor.hsvChange(0, 0, -15)
+
+		backgroundColor = backgroundColor.qcolor
+
+		##item = index.internalPointer()
+		##cell = item.cell('colorDebug')
+		##cell.value_display = str(hey)
+
+	return fontColor, backgroundColor
+
+def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 	LOG.info('Load renders %s')
-	filters = filters or {}
-	if filters.get('limit_shots'):
-		entities = entities[:filters['limit_shots']]
+	#filters = filters or {}
+	if limit_shots:
+		entities = entities[:limit_shots]
 
-	jobname_clauses = []
-	for ent in entities:
-		jobname_clauses.append(
-	        "name LIKE '{0}%{1}%'".format(ent['projectname'], ent['code']))
-	if len(jobname_clauses)>1:
-		jobname_clauses = '(%s)' % ' OR '.join(jobname_clauses)
-	else:
-		jobname_clauses = jobname_clauses[0]
+	filters = [['shot_id','is', [x['id'] for x in entities]]]
 
-	if filters.get('arnold_only'):
-		jobname_clauses += " AND software='arnold'"
-	else:
-		jobname_clauses += " AND rendertype NOT IN ('rvio','','ass')"
+	if arnold_only:
+		filters.append(['rendertype','is',['render',
+		                                   'render_extra',
+		                                   'render_main',
+		                                   'render_preview',
+		                                   'render_still',
+		                                   'render_test']])
+		filters.append(['name','contains', '(arnold'])
 
-	if filters.get('last_7_days'):
-		weekago = (dt.datetime.now() - dt.timedelta(days=7)).strftime('%Y-%m-%d')
-		weekago = (" AND (timesubmit>'{0}' OR timestart>'{0}' OR timecomplete>'{0}')"\
-				   .format(weekago+' 00:00:00'))
-		jobname_clauses = '(%s)' % jobname_clauses
-	else:
-		weekago = ''
+	if last_7_days:
+		date = (dt.datetime.now() - dt.timedelta(days=7)).date()
+		filters.append({'operator': 'any',
+		                'conditions':[['timesubmit',   '>=', date],
+		                              ['timestart',    '>=', date],
+		                              ['timecomplete', '>=', date]]})
 
-	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
-		        % (jobname_clauses, weekago))
+	conditions = {'operator':'all', 'conditions': filters}
+	jobquery = find('Renderjob', conditions=conditions, return_query=True)
+	import qshot.sql.helpers as sqh
 
-	##tm1 = time.time()
-	jobs = sqh.execute(jobquery)
-	print jobquery.replace(' AND','\n\t\tAND')
-	##tm1 =  time.time()-tm1
+	tm1 = time.time()
+	jobs = sqh.execute(jobquery.format_query())
+	tm1 = time.time()-tm1
 
 	if not jobs:
+		self.clear()
 		return
 
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
-	##tm2 = time.time()
+	tm2 = time.time()
 	pfx_jobfacts = get_job_facts(jobs)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	##tm2 =  time.time()-tm2
+	tm2 =  time.time()-tm2
 
 	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
 	##                        jobquery.replace(' AND','\n\t\tAND'))
 
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
+		job['entity_type'] = 'Renderjob'
+		if job['rendertype'].startswith('render_'):
+			job['rendertype']=job['rendertype'].replace('render_','').capitalize()
+		else:
+			job['rendertype']=job['rendertype'].capitalize()
+
+		if job['status_override']:
+			job['status_orig'] = job['status']
+			job['status'] = job['status_override']
+
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
 				job[str(k)] = pfx_jobfacts[job['id']][k]
@@ -104,38 +163,6 @@ def load(self, entities, filters=None):
 						'work_avg': None})
 
 	jobs.reverse()
-
-	rendertypes = {
-	    "ass"           : 'Ass',
-	    "cache"         : 'Cache',
-	    "comp"          : 'Comp',
-	    "render_extra"  : 'Extra layers',
-	    "render_main"   : 'Main',
-	    "render_preview": 'Preview',
-	    "render_still"  : 'Still',
-	    "rvio"          : 'Rvio'
-	    }
-	# Set a few more columns programmatically
-	for i, job in enumerate(jobs):
-		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
-		for k in ('peak','cpu_use',):
-			if job[k]==-2:
-				job[k] = None
-
-		if 'houdini' in job['name'].lower():
-			job['type'] = 'Houdini'
-			job['frames'] = ''
-		elif 'nuke' in job['name'].lower():
-			job['type'] = 'Nuke'
-		else:
-			job['type'] = 'Arnold'
-
-		job['code']       = '%03d' % i
-		job['projectname'] = 'projectname'
-		job['entity_type']= 'Render'
-
-
-
 	self.GRID._afterLoad(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 

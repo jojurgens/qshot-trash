@@ -782,9 +782,13 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
+			lay = QtGui.QHBoxLayout()
 			import qshot.lib.debug
 			button = qshot.lib.debug.build_reload_button(self)
-			self.sidebar.mainLayout.insertWidget(0, button)
+			button2 = qshot.lib.debug.build_wing_button(self)
+			lay.addWidget(button)
+			lay.addWidget(button2)
+			self.sidebar.mainLayout.insertLayout(0, lay)
 
 			# load demo seqs
 			#if config_page['page_type'] == 'Shot':
@@ -795,8 +799,11 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 		def onChanged_filters(self, *x):
 			print '-'*80
-			filters = self.sidebar.get_filters()
-			print pprint.pformat(filters)
+			filters = self.sidebar.get_filters(caller='Demo.onChanged_filters')
+
+##			print '-'*30, '#35365','-'*30
+##			import pprint
+##			pprint.pprint(filters)
 
 
 	if not launch:
