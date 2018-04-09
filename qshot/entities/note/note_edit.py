@@ -73,15 +73,6 @@ class NoteFormController(object):
 		form.signal_deleteAttachment.connect(self.NoteApp.attachments.delete_attachment)
 		form.signal_revertAnnotations.connect(self.NoteApp.attachments.revert_annotations)
 
-##		def editAttachment(what, args):
-##			if what=='delete_attachment':
-##				self.NoteApp.attachments.delete_attachment()
-##			if what=='revert_annotations':
-##				self.NoteApp.attachments.revert_annotations()
-##			if what=='save_annotated_image':
-##				self.NoteApp.attachments.save_annotated_image()
-##		self._form.editAttachment.connect(editAttachment)
-
 
 	def _onEditingStuff(self, what):
 		self._nag(what)
@@ -198,7 +189,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.reply_boxes = []
 		self.DICT = self.__dict__
 
-		self.build()
+		self.buildPanel()
 		self._connectSignals()
 
 	def _connectSignals(self):
@@ -209,20 +200,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_reply_save.clicked[bool].connect(lambda: self.saveReply())
-##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
-##		gui.button_close_note.clicked[bool].connect(self.DADDY.closeNote)
-
-##		for signal, command in ((gui.button_reopen_note.clicked, 'openNote'),
-##		                        (gui.button_close_note.clicked, 'closeNote')):
-##			signal.connect(lambda c=command: self.note_signal.emit(c, {}))
 
 		emit = self.note_signal.emit
 		gui.button_reopen_note.clicked[bool].connect(lambda: emit('openNote', {}))
 		gui.button_close_note.clicked[bool].connect(lambda: emit('closeNote', {}))
 
 
-	def build(self):
+	def buildPanel(self):
 		self._log.debug('')
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
@@ -254,9 +239,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.button_toolsMenu.setFlat(True)
 		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
 
-##		def resizeThumbnailBanana():
-##			for box in self.picture_boxes:
-##				box.resizeThumbnail()
 		gui._row4_noteContent.requestResize.connect(
 			lambda: [box.resizeThumbnail() for box in self.picture_boxes])
 
@@ -271,16 +253,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
 # Debug button that removes the App demo toc, for use in Rv
-##		fuckyouButt = QtGui.QPushButton('x')
-##		fuckyouButt.setFixedSize(16,16)
-##		gui._scrollAreaWidgetContents3.layout().insertWidget(2, fuckyouButt)
+##		butt = QtGui.QPushButton('x')
+##		butt.setFixedSize(16,16)
+##		gui._scrollAreaWidgetContents3.layout().insertWidget(2, butt)
 ##
 ##		# Debug: Remove stuff from gui, for use in Rv
 ##		def fuckyou():
 ##			self.DADDY.headerWidget.hide()
 ##			self.parent().parent().parent().tocWidget.hide()
-##			fuckyouButt.hide()
-##		fuckyouButt.clicked.connect(fuckyou)
+##			butt.hide()
+##		butt.clicked.connect(fuckyou)
 
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
@@ -399,9 +381,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		butt = note_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
-##		butt.signal_delete_attachment.connect(lambda: self.editAttachment.emit('delete_attachment'))
-##		butt.signal_revert_annotations.connect(lambda: self.editAttachment.emit('revert_annotations'))
-##		butt.signal_save_annotated_image.connect(lambda: self.editAttachment.emit('save_annotated_image'))
+
 		butt.signal_saveAnnotations.connect(self.signal_saveAnnotations)
 		butt.signal_deleteAttachment.connect(self.signal_deleteAttachment)
 		butt.signal_revertAnnotations.connect(self.signal_revertAnnotations)
@@ -426,9 +406,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			stepCombo.set_value(step['code'], blockSignals=True)
 			originalPalette = stepCombo.palette()
 
-# bug #993823: can't position stepCombo popup correctly
-##			#self.pipup = note_widgets.show_popup_message2(
-##			   self, 'step', 'Auto-set step', timeout=750, move_to2=stepCombo)
 			self.gui._label_step.setStyleSheet('color:yellow')
 			stepCombo.setStyleSheet('color:yellow')
 			QtCore.QTimer.singleShot(1000, lambda: self.gui._label_step.setStyleSheet(''))
@@ -469,10 +446,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# ----------------------------------------------------------------------
 
-##		if self.creating_something=='note':
-##			self.set_create_note_mode('create_note', 'load_note_in_form 1')
-##			self.gui.f_note_id.setText('fuck no')
-##		else:
 		# Set values on debug widgets
 		self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
@@ -640,36 +613,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		##	self.NoteApp.show_error(err)
 		##	self.NoteApp.raise_exception(err)
 
-	def saveNote(self,
-		          ##creating_new2 = 'WHAT THE FUCK',
-		          ##type = qshot.NULL,
-		          ##status = qshot.NULL,
-		          ##step = qshot.NULL,
-		          ##set_focus_to_grid = None,
-		          ##set_focus_to_new_note = True,
-		          caller = ''):
+	def saveNote(self, caller = ''):
 		self._log.info('save'+'Note called by %s' % caller)
 
 		gui = self.gui
 
 		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
-			#qshot.RAISE_HELL('saveNote, not update')
-			### Update existing note
-			### Todo: There's no real reason to go through form.saveNote when
-			### updating it - we only need to collect values fron the gui when
-			### creating a new one
-
-			# This is NOT called when step/status/type - we call updateNote directly then
-			#changing method may be called when user changes the type, status or
-			## step menus, or when editing the subject and/or content
-			##if type is not qshot.NULL:
-			##	data['type'] = type
-			##elif status is not qshot.NULL:
-			##	data['status'] = status
-			##elif step is not qshot.NULL:
-			##	data['step'] = step
-			##else:
 			data = {'id': self._note_values['id'],
 			        'subject': gui.f_subject_edit.text(),
 			        'content': gui.f_content_edit.toPlainText()}
@@ -725,18 +675,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 					self.NoteApp.show_error(err)
 					self.NoteApp.raise_exception(err)
 
-# Dec 2, 2015
-##		# Usually we always load the saved note, but if user is leaving...
-##		if inject:
-##			note_data = note.extract()
-##			self.DADDY.noteGrid.inject2([
-##			    (note.id, 'subject', note.subject),
-##			    (note.id, 'content', note.content),
-##			    (note.id, 'step', note.step),
-##			    (note.id, 'created_at', note.created_at),
-##			    (note.id, 'author', note.author)])
-##			return
-
 		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)
 
 		if creating_new_note:
@@ -782,10 +720,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			menu.setFlat(True)
 			menu.setStyleSheet('')
 			menu.parent().setStyleSheet('')
-
-# can't get highlight to show on stepButton. Very annoying
-##			menu.setIcon(qicons.balls.red.QIcon)
-##			menu.parent().setStyle-Sheet('background-color:darkMagenta;')
 			menu.setFlat(False)
 			menu.setStyleSheet(('background-color: rgb(1,222,0);'
 						        'border: 1px solid red;'))
@@ -868,10 +802,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		return self.gui.add_reply_textedit.isVisible()
 
 	def _debug_info(self, detailed=True):
-		#note = self._note_values.copy()
-		#del(note['project'], note['thumbnail'])
 		errlog = {'ERRLOG:current_note':    self._note_values['ID'],
-				  #'ERRLOG:current_note_id': self._note_values['id'],
 				  'ERRLOG:noteBox_subject': self.gui.f_subject.toPlainText(),
 				  'ERRLOG:noteBox_content': self.gui.f_content.toPlainText()}
 		if detailed:
@@ -897,9 +828,6 @@ def _debugWidget(parent, APPX):
 	dbw.button_wing = parent.NoteApp.gui.build_wing_button()
 	lay.addWidget(dbw.button_wing)
 
-	#logqtw.FlatHoverButt2(parent, '',
-	#                      clicked=lambda: app.execute_command('show_logwindow'),
-	#                      icon=qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 	dbw.button_logWindow = \
 		qtw.PushButton(parent, flat=True, fixedSize=(22, 22),
 		               icon = qicons.Icon(qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png').getQIcon(),

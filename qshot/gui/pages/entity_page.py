@@ -82,28 +82,11 @@ class LoadManager(object):
 		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.Grid Loader)
 		return self.page.pageGrid.LOADER
 
-	def setLoadId(self, what):
-		"""Deprecated"""
-		now = dt.datetime.now()
-		self.loadId = '%s/%s/%s ' % (self.pageConfig.page_type, what,
-				                     now.strftime('%H:%M:%S.%f'))
-
-		self.LOADS[self.loadId] = {'date': now,
-				                   'time': time.time()}
-
-
 	def megaLoad(self, *args, **kwargs):
 		self._loadlog2("%s.megaLoad()" % (self.__class__.__name__))
 		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
-		self.setLoadId('main')
-		if not kwargs['load_secret']:
-			raise Exception('raisin')
-		##self.page.pageGrid.VIEW.LOADING_SHABABAB  = True
-
-		# does emitting megaLoad serve any purpose?
-		# not, not at the moment. Its just bumped all the way ip to App
-		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
+		self.loadId = time.time()
 
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
@@ -194,10 +177,7 @@ class LoadManager(object):
 			self._loadlog('call clear on subtabs')
 			self.page.sub_tabs.clearTabs()
 			return
-		self.setLoadId('loadSubtabs')
-		#self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 
-##		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
 		if 'sourcedata' in rows[0]:
 			self._loadlog('Cancel load on subtabs - no rows')
 			rows = [r.sourcedata for r in rows]
@@ -476,26 +456,13 @@ class EntityPage(object):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		pass
 
-	def sourceDataX(self, grid=None):
-		if not self.ENTITY_LIST2:
-			assert not self.pageGrid.ENTITY_LIST2
-			assert not self.pageGrid.DATA
-			return None
-		id_grid = id(self.ENTITY_LIST2)
-		id_page = id(self.pageGrid.ENTITY_LIST2)
-
-		if not id_grid == id_page:
-			qshot.RAISE_HELL('sourcedata mismatch')
-
-		return self.pageGrid.ENTITY_LIST2
-
 	def __signal(): pass
 
 	def _init_slots_after_build(self):
 		self.__log.debug('')
 		# connect to contextMenu signal on view
 
-		if hasattr(self, 'page'):
+		if self.pageGrid:
 			# A lot of filthy old mess here. Putting verified signal/slots first
 			grid = self.pageGrid
 			grid.signal_dataLoaded.connect(self.onControllerLoaded)
@@ -555,49 +522,7 @@ class EntityPage(object):
 			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
 
-##	# notebranch
-##	def __onSwitchTabsRight(self, tabnum):
-##		activeTab = self.sidebar_right_tabwidget.currentWidget()
-##		selected = self.get_selected_entities(quiet=True)
-##		if activeTab.__class__.__name__ == 'NoteWidget':
-##			if selected:
-##				# stupid ugly hack shit
-##				self.loadManager.loadNotes(selected[0])
-##			else:
-##				self.noteApp.clear_context()
-##				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
-##			#self.note_widget.headerWidget.titleLabel.show()
-##		elif activeTab.__class__.__name__=='DetailsForm':
-##			self
-##		else:
-##			if 'project_details_form' in str(activeTab):
-##				warn2ings.warn('project_details_form.DetailsForm has no load method')
-##				return
-##			activeTab.load(selected)
-##			try:
-##				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
-##			except:
-##				pass
-
-##	def __currentMainTab(self, errors='ignore'):
-##		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-##			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-##		if not self.GUI.hasMainTabs():
-##			if errors=='ignore':
-##				return self
-##			else:
-##				print('This page has no mainTabs')
-##			if errors=='strict':
-##				raise qshot.UserError('This page has no mainTabs')
-##		else:
-##			curr = self.page_layout.shitTab.currentIndex()
-##			if curr==0:
-##				return self
-##			else:
-##				return self.tab_details
-
 	def __loadGrid():pass
-
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     caller='', LOAD_ID=None):
@@ -688,7 +613,7 @@ class EntityPage(object):
 
 	def getInfoText(self, selectedRowsData=None):
 		tm = time.time()
-		if not hasattr(self, 'pageGrid') or not self.sourceDataX(True):
+		if not hasattr(self, 'pageGrid') or not self.ENTITY_LIST2:
 			return ''
 		count_all = len(self.ENTITY_LIST2)#self.length()
 		items = self.get_selected_entities()
@@ -928,17 +853,8 @@ class EntityPage(object):
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
-			if self.config_page['auto_load'] in (True,1):
-				# Clean up this: supposed to show ALL assets etc on load
-				# ie show everything when no filters
-				# Shot Task Version NO.
-				# Asset yes
-				raise Exception('we not here')
-##				self._loadlog("no filters - show everything")
-##				self.load(filters=None, caller='_on_sidebar_filters_changed')
-			else:
-				self._loadlog('clear page')
-				self.clear()
+			self._loadlog('clear page')
+			self.clear()
 		else:
 			self.app18.gui.setBusyCursor(3000)
 			##self.clear()
@@ -985,12 +901,6 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
-##		if not qshot.SIGCMD_FROM_VIEW and hasattr(menu, 'signal_command'):
-##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
-
-	def gridSelectionChanging(self, gridSelectionData):
-		raise Exception('whats this')
-
 	def _onSubTabSelectionChanged(self, subtab, subpage, view, entities):
 		self._loadFromSubtabsKaboohm = True
 		if entities:
@@ -1015,16 +925,6 @@ class EntityPage(object):
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
 			return
-##		if self.GUI.details and self.GUI.details.isVisible()\
-##		   and self.page_type!='Project': # Project form has same name as newer Shot Details
-##			# This probably is never reached - project switching is done in
-##			# entity_scratch.signal_afterGridSelectionChanged, and should be done in project_page
-##			# Project form has same name as newer Shot Details
-##			# should do this in _after_grid_selection_changed()
-##			# if details loading loads more data from db
-##			# should do this in _after_grid_selection_changed() if details loading loads more data from db
-##			self.__log.debug('call self.GUI.details.set_values')
-##			self.GUI.details.set_values(sourceRows) # breakpoint 2016-05-02
 
 		if self.GUI.isFormTab():
 			# This probably is never reached - project switching is done in
@@ -1680,6 +1580,7 @@ class PageConfig(sdict):
 				       and qshot.USERNAME in ('jo','arnfinn','morten')
 
 
+# notebranch
 def __onSwitchTabsRight(self, tabnum):
 	activeTab = self.sidebar_right_tabwidget.currentWidget()
 	selected = self.get_selected_entities(quiet=True)
@@ -1708,3 +1609,22 @@ def __onSwitchTabsRight(self, tabnum):
 			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
 		except:
 			pass
+
+
+
+def __currentMainTab(self, errors='ignore'):
+	if hasattr(self, 'PARENT_DETAILS_PAGE'):
+		return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+	if not self.GUI.hasMainTabs():
+		if errors=='ignore':
+			return self
+		else:
+			print('This page has no mainTabs')
+		if errors=='strict':
+			raise qshot.UserError('This page has no mainTabs')
+	else:
+		curr = self.page_layout.shitTab.currentIndex()
+		if curr==0:
+			return self
+		else:
+			return self.tab_details

@@ -111,11 +111,6 @@ if 1:
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(query_name=query_name, **filters)
 
-##		# MOVIE
-##		elif entity_type=='Movie':
-##			result = api.find('Movie', filters,
-##			                  query_name=query_name)
-
 		# OTHERS
 		else:
 			if entity_type not in ('Asset','Movie','Computer','User','Candidate'):

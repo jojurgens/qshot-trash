@@ -287,32 +287,7 @@ class Details(QtGui.QWidget):
 
 	def _build_entity_subpage(self):
 		self._WIDGETNAMEX = 'sdjksjdkjskjdksjjdskdjksj'
-
 		import qshot.entities.shot.page.shot_page as shot_page
-		{'_NEW_FUCKSTYLE': True,
-		 'auto_load': -1,                                                                                                                                                                                                                                              'has_add_entity': True,
-		 'has_details': True,
-		 'has_editMenu': True,
-		 'has_edit_entity': False,
-		 'has_movie': False,
-		 'has_notes': True,
-		 'has_open_dir': True,
-		 'has_retire': True,
-		 'has_sidebar': True,
-		 'has_subtabs': True,
-		 'has_tabs': True,
-		 'has_text_search': True,
-		 'has_toolbar': True,
-		 'is_subtab': False,
-		 'loadRowLimit': None,
-		 'name': 'MainTaskPage',
-		 'page_type': 'Shot',
-		 'projectname': u'solan3',
-		 'sidebar_width': 300,
-		 'stopMotion': True,
-		 'viewLayout_box': True,
-		 'viewLayout_card': True}
-
 		args = dict(
 		        project       = self.config_page['project'],
 		        parentPage    = self.mainPage,
