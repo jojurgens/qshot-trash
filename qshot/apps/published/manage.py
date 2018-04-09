@@ -22,7 +22,7 @@ import application
 import actions
 import overrides
 
-def launch(parent=None):
+def launch(parent=None, show=True):
 	if not qshot.gui.misc.test_database_connection('noparent'):
 		return None, None
 
@@ -47,7 +47,8 @@ def launch(parent=None):
 	appi.gui.apply_dark_scheme()
 
 	# Show it
-	gui.show()
+	if show:
+		gui.show()
 
 	# set project again, so that gui updates
 	appi.set_project(appi.project, force=True)

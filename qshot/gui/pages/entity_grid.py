@@ -37,7 +37,7 @@ class PageGrid(qgrid_controller.Controller):
 
 		import qshot.core.application
 		assert (isinstance(APPX, qshot.core.application.Application)
-		        or any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]))
+		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
 		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
 
 		# no, don't register this class. Parent class Controller already does that

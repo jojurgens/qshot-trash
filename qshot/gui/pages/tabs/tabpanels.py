@@ -93,6 +93,22 @@ class LinkedShotsTab(PagePanel):
 		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
 
 
+class QloadTab(PagePanel):
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	def buildPanel(self):
+		#PagePanel.buildPanel(self) # super
+		import qshot.apps.published.manage as qload
+		app, window = qload.launch(self, show=False)
+		self.qloadApp = app
+		self.qloadWindow = window
+		self.content = window.fileList
+		window.sidebar.hide()
+		self.addWidget(window.centralWidget())
+
+	def load(self, entities):
+		self.qloadWindow.loadFileList([entities[0]])
+
+
 class SeqList_on_AssPage(PagePanel):
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
