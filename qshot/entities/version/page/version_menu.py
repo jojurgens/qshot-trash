@@ -49,14 +49,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                actionName = 'version_wipe_selected')
 		self.addSeparator()
 
-		self.makeAction("Move Files",
+		self.makeAction("Move Frames",
 	                    lambda *x: self.purgeMove('move'),
 	                    icon = qicons2.actions.move_files,
 				        actionName = 'version_move_files')
-		self.makeAction("Purge Files",
+		self.makeAction("Purge Frames",
 	                    lambda *x: self.purgeMove('purge'),
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_files')
+		self.makeAction("Purge Ass",
+	                    lambda *x: self.purgeMove('purge_ass'),
+	                    icon = qicons2.actions.kill,
+		                actionName = 'version_purge_ass')
 		self.addSeparator()
 
 		self.makeAction("Duplicate Version",
