@@ -12,6 +12,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 import os, time
+from warnings import warn
 import qshot
 from qshot.sql.model import Assetfile as AF
 from qshot.projectpaths import is_local
@@ -450,42 +451,43 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 
 
 def _extract_qube_data(qube_label, start_time, verbosity):
-	def DO_EXTRACT(qube_label, start_time, verbosity):
-		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-		import qshot.programs.qube._qb as qb
-		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
-
-		jobs = qb.jobinfo2(filters={'label': qube_label, 'kind':'arnold'}, agenda=True, subjobs=True)
-		if jobs:
-			job = jobs[0]
-			dur = qube_jobinfo.calculate_durations(job)
-			ram = qube_jobinfo.get_memory_info(jobs[0])
-			qube_data = {
-			    'duration': qube_jobinfo.calculate_durations(job),
-			    'memory': qube_jobinfo.get_memory_info(job)}
-			for k in ('id','user','label','env','package'):
-				qube_data[k] = job[k]
-			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-				qube_data['package'].pop(k, None)
-
-			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-			_log(3, '   Qube time total: %s' % qube_data['duration']['timetotal'], verbosity, start_time)
-			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
-
-			# set the LoggedInUser to whoever submitted this job
-			import qshot
-			qshot.LoggedInUser.set_user(job['user'])
-			return qube_data
-
-	##if 'qshot-dev' in __file__:
-	data = DO_EXTRACT(qube_label, start_time, verbosity)
-	##else:
-	##	try:
-	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
-	##	except Exception as err:
-	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
-	return data
+	warn('Unsupported: gallery._extract_qube_data')
+##	def DO_EXTRACT(qube_label, start_time, verbosity):
+##		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+##		import qshot.programs.qube._qb as qb
+##		import qshot.programs.qube.qube_jobinfo as qube_jobinfo
+##
+##		jobs = qb.jobinfo2(filters={'label': qube_label, 'kind':'arnold'}, agenda=True, subjobs=True)
+##		if jobs:
+##			job = jobs[0]
+##			dur = qube_jobinfo.calculate_durations(job)
+##			ram = qube_jobinfo.get_memory_info(jobs[0])
+##			qube_data = {
+##			    'duration': qube_jobinfo.calculate_durations(job),
+##			    'memory': qube_jobinfo.get_memory_info(job)}
+##			for k in ('id','user','label','env','package'):
+##				qube_data[k] = job[k]
+##			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
+##				qube_data['package'].pop(k, None)
+##
+##			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
+##			_log(3, '   Qube time total: %s' % qube_data['duration']['timetotal'], verbosity, start_time)
+##			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
+##
+##			# set the LoggedInUser to whoever submitted this job
+##			import qshot
+##			qshot.LoggedInUser.set_user(job['user'])
+##			return qube_data
+##
+##	##if 'qshot-dev' in __file__:
+##	data = DO_EXTRACT(qube_label, start_time, verbosity)
+##	##else:
+##	##	try:
+##	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
+##	##	except Exception as err:
+##	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+##	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+##	return data
 
 
 
