@@ -21,7 +21,9 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
-if qshot.USERNAME in ('frode','raymond','jo'):
+
+if qshot.USERNAME in ('frode','raymond','jo2','carl'):
+	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
 	import qshot.apps.qtray.ui.launcher_ui as ui
@@ -39,11 +41,10 @@ else:
 		pass
 
 
-PY_QSHOT = PY_QTRAY = PY_QTAKE = PYTHONW
 if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
 	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
-if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
-	PY_QTAKE = 'c:/python27/qvisten_pythons/qtake.exe'
+else:
+	PY_QSHOT = 'c:/python27/qvisten_pythons/pythonw.exe'
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
@@ -225,8 +226,9 @@ class QLaunch(_base):
 		self.toolsMenu = ToolsMenu(self)
 		self.gui.b_create_project.setMenu(self.toolsMenu)
 
-		self.mayaLaunchMenu = MayaLaunchMenu(self)
-		self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
+		if hasattr(self.gui, 'b_mayabeta'):
+			self.mayaLaunchMenu = MayaLaunchMenu(self)
+			self.gui.b_mayabeta.setMenu(self.mayaLaunchMenu)
 
 		self.config = PROGRAMS
 
@@ -653,16 +655,21 @@ class MayaLaunchMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(MayaLaunchMenu, self).__init__(parent)
 		self.DICT = self.__dict__
+
+	def showEvent(self, event):
+		self.clear()
 		import qshot.qt.qthelpers as qth
 
 		qth.makeAction(self, 'QBoot...',
 		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\qboot.pyw"),
 		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-dev\studio\qboot\ui\if_command_prompt_98682.png"))
-		self.addSeparator()
 
-		files = Path(MAYA_LAUNCHSCRIPT_FOLDER).files('*.bat')
+		scriptdir = Path(MAYA_LAUNCHSCRIPT_FOLDER)
+		if not scriptdir.exists():
+			return
+		self.addSeparator()
 		items = []
-		for f in files:
+		for f in scriptdir.files('*.bat'):
 			text = f.read()
 			if text.startswith('::'):
 				label = text[2:].split('\n')[0].strip()
@@ -676,9 +683,13 @@ class MayaLaunchMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		qth.makeAction(self, 'Open LaunchScript Folder...',
-		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev"),
+		               lambda: os.startfile(r"S:\pipeline\qscripts\studio\studio-dev\launchers"),
 		               qicons.folders.folder_open)
-		self.addSeparator()
+		qth.makeAction(self, 'Edit environment.py',
+		               lambda: Path("S:\pipeline\qscripts\studio\studio-dev\studio\environment\environment.py").selectfile(),
+		               qicons.fileicons.python_file_16)
+
+		super(MayaLaunchMenu, self).showEvent(event)
 
 
 class ToolsMenu(QtGui.QMenu):

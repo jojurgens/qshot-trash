@@ -192,6 +192,11 @@ class Ui_MainWindow(object):
 		self.l_qlaunch.setObjectName(_fromUtf8("l_qlaunch"))
 
 		self.horizontalLayout_7.addWidget(self.l_qlaunch)
+		self.label = QtGui.QLabel(self.widget)
+		self.label.setStyleSheet(_fromUtf8("color: rgb(255, 255, 255);"))
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.horizontalLayout_7.addWidget(self.label)
 		spacerItem = QtGui.QSpacerItem(143, 30, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_7.addItem(spacerItem)
 		self.verticalLayout_22 = QtGui.QVBoxLayout()
@@ -563,13 +568,12 @@ class Ui_MainWindow(object):
 		self.verticalLayout_2.addWidget(self.l_maya2)
 		self.horizontalLayout.addLayout(self.verticalLayout_2)
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
-		self.verticalLayout_4.setSpacing(0)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
-		self.b_mayabeta = QtGui.QPushButton(self.widget_2)
-		self.b_mayabeta.setMinimumSize(QtCore.QSize(70, 70))
-		self.b_mayabeta.setMaximumSize(QtCore.QSize(70, 70))
-		self.b_mayabeta.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_houdini = QtGui.QPushButton(self.widget_2)
+		self.b_houdini.setMinimumSize(QtCore.QSize(70, 70))
+		self.b_houdini.setMaximumSize(QtCore.QSize(70, 70))
+		self.b_houdini.setStyleSheet(_fromUtf8("QPushButton {\n"
 "   padding: 5px;\n"
 "}\n"
 "QPushButton::hover {\n"
@@ -580,26 +584,26 @@ class Ui_MainWindow(object):
 "   border: 1px solid lightBlue;\n"
 "   background-color:rgb(90,90,90)\n"
 "}"))
-		self.b_mayabeta.setText(_fromUtf8(""))
+		self.b_houdini.setText(_fromUtf8(""))
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/logos/maya_beta.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_mayabeta.setIcon(icon11)
-		self.b_mayabeta.setIconSize(QtCore.QSize(64, 64))
-		self.b_mayabeta.setFlat(True)
-		self.b_mayabeta.setObjectName(_fromUtf8("b_mayabeta"))
+		icon11.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/logos/houdini.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_houdini.setIcon(icon11)
+		self.b_houdini.setIconSize(QtCore.QSize(64, 64))
+		self.b_houdini.setFlat(True)
+		self.b_houdini.setObjectName(_fromUtf8("b_houdini"))
 
-		self.verticalLayout_4.addWidget(self.b_mayabeta)
-		self.l_mayabeta = QtGui.QPushButton(self.widget_2)
-		self.l_mayabeta.setMaximumSize(QtCore.QSize(65, 18))
-		self.l_mayabeta.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.verticalLayout_4.addWidget(self.b_houdini)
+		self.l_houdini = QtGui.QPushButton(self.widget_2)
+		self.l_houdini.setMaximumSize(QtCore.QSize(65, 18))
+		self.l_houdini.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.l_mayabeta.setFlat(True)
-		self.l_mayabeta.setObjectName(_fromUtf8("l_mayabeta"))
+		self.l_houdini.setFlat(True)
+		self.l_houdini.setObjectName(_fromUtf8("l_houdini"))
 
-		self.verticalLayout_4.addWidget(self.l_mayabeta)
+		self.verticalLayout_4.addWidget(self.l_houdini)
 		self.label_2 = QtGui.QLabel(self.widget_2)
 		self.label_2.setMinimumSize(QtCore.QSize(0, 25))
 		self.label_2.setMaximumSize(QtCore.QSize(16777215, 26))
@@ -807,6 +811,7 @@ class Ui_MainWindow(object):
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "QLaunch", None))
 		self.l_qlaunch.setText(_translate("MainWindow", "QLaunch", None))
+		self.label.setText(_translate("MainWindow", "beta", None))
 		self.l_qshot.setText(_translate("MainWindow", "Qshot", None))
 		self.label_16.setText(_translate("MainWindow", "Status", None))
 		self.label_17.setText(_translate("MainWindow", "Tools", None))
@@ -814,7 +819,7 @@ class Ui_MainWindow(object):
 		self.label_13.setText(_translate("MainWindow", "MovieDrop", None))
 		self.label_5.setText(_translate("MainWindow", "QSend", None))
 		self.l_maya.setText(_translate("MainWindow", "Maya", None))
-		self.l_mayabeta.setText(_translate("MainWindow", "Maya Beta", None))
+		self.l_houdini.setText(_translate("MainWindow", "Houdini", None))
 		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
 		self.l_rv.setText(_translate("MainWindow", "Rv", None))
 		self.l_qube.setText(_translate("MainWindow", "Qube", None))
