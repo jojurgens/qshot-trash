@@ -407,7 +407,7 @@ class SideBar(stateful.StatefulScrollArea):
 				self.accordions[code].clear_selection.connect(
 				    lambda b=box: b.clearSelection(blockSignals=False))
 			else:
-				print 'Missing accordion:',code
+				print 'Missing accordion:', code
 
 		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())

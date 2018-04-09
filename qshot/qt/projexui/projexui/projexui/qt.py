@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import *
 Signal = QtCore.Signal
 Slot = QtCore.Slot

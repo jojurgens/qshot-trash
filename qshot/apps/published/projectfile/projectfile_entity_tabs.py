@@ -40,8 +40,8 @@ class ProjectFile_TabConfig(tabs.TabConfig):
 	def addRightTabs(self):
 		tabs = self.tabs['bottom']
 		tabs.append([TABNAMES.publishEvents, self._addPublishEventTab])
-		tabs.append([TABNAMES.notes, self._addNoteTab])
-		tabs.append([TABNAMES.movie, self._addInfoTab])
+		#tabs.append([TABNAMES.notes, self._addNoteTab])
+		#tabs.append([TABNAMES.movie, self._addInfoTab])
 
 	def addBottomTabs(self):
 		tabs = self.tabs['bottom']

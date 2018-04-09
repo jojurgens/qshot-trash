@@ -452,6 +452,8 @@ class Application(object):
 		self.preferences2018.save(echo=echo)
 
 	def saveSettings(self, window=False): # note branch
+		warnings.warn('QSettings')
+		return
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
 		# notebranch
@@ -473,6 +475,7 @@ class Application(object):
 
 
 	def restoreSettings(self): # note branch
+		warnings.warn('QSettings')
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
 		try:
@@ -497,16 +500,7 @@ class Application(object):
 			projectname = None
 
 		if not self._default_project:
-			self.preferences2018.get('default_project')
-			#def _startup_get_project(self, projectname):
-			#from qshot.qt import QtCore
-			#qsettings = QtCore.QSettings(*self.__id__)
-			if not projectname:
-				if qsettings.value('app'):
-					try:
-						projectname = qsettings.value('app')['projectname']
-					except TypeError: # PySide QVariant
-						projectname = ''
+			self.preferences2018.get('default_project', '') or 'kutoppen'
 
 			if isinstance(projectname, basestring):
 				self._default_project = {'code': projectname}

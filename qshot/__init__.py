@@ -143,9 +143,9 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 def qshot(*args, **kwargs):
-	startup.startup()
-	import qshot.gui.main
-	return gui.main.main(*args, **kwargs)
+	import qshot.gui.manage as manage
+	app, window = manage.launch()
+	return app, window
 
 def qload():
 	print( 'import qshot; qshot.qload()')
