@@ -325,15 +325,19 @@ class ToolbarSettingsMenu(main_config.SettingsMenu):
 
 	def build(self):
 		settings = self.settings()
+		self_actions = {}
 		self.createAction('Show in Separate Window',
-		                  key = C.mediaviewer_separate_window, actionGroup=None,
-		                  callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
-		                  checked = False)
+		                  key = C.mediaviewer_separate_window, actionGroup=None)
 		self.createAction('Use Same Window',
-		                  key = C.mediaviewer_reuse_window, actionGroup=None,
-		                  callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
-		                  checked = False)
+		                  key = C.mediaviewer_reuse_window, actionGroup=None)
 
+		self.createAction('Knug og Knus', key='KnugOgKnus')
+
+	def updateSettingsMenu(self):
+		main_config.SettingsMenu.updateSettingsMenu(self) # super
+		separateWindow = self.actions[C.mediaviewer_separate_window].isChecked()
+		reuse = self.actions[C.mediaviewer_reuse_window]
+		reuse.setEnabled(separateWindow)
 
 class SettingsContextMenu(QtGui.QMenu):
 	def __init__(self, parent, app):

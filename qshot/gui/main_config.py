@@ -405,25 +405,33 @@ class SettingsMenu(QtGui.QMenu):
 	def settings(self):
 		return getattr(self.config_global, self._what)
 
-	def setValue(self, what, value, blockSignals=False):
+	def setSettingsValue(self, what, value, blockSignals=False):
 		self.settings()[what] = value
 		if not blockSignals:
 			self.update()
 		self.settingChanged.emit({what: value})
 
 	def showEvent(self, event):
-		##import pprint
-		##pprint.pprint(self.settings())
-		self.update()
+		self.updateSettingsMenu()
 
-	def createAction(self, label, key, actionGroup, callback, enabled=True,
-	                  checked=False, tooltip='', parent=None):
+	def createAction(self, label, key, actionGroup=None,
+	                 callback=None, enabled=True,
+	                 checked=None, tooltip='', parent=None):
 		parent = parent or self
-		action = qth.makeAction(parent, label, callback, checkable=True,
-	                            checked=checked, tooltip=tooltip)
+		if callback is None:
+			callback = lambda x: self.setSettingsValue(key, x)
+		action = qth.makeAction(parent, label, callback,
+		                        checkable=True, checked=checked,
+		                        tooltip=tooltip)
 		self.actions[key] = action
 		if actionGroup:
 			actionGroup.addAction(action)
 		#parent.addAction(action)
 		action.setEnabled(enabled)
 		return action
+
+	def updateSettingsMenu(self):
+		settings = self.settings()
+		for key, action in self.actions.items():
+			value = self.settings().get(key, False)
+			action.setChecked(value)
