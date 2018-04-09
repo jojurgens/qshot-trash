@@ -20,7 +20,7 @@ class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	_refactorStuff_sep2017 = False
 	signal_box_changed_2015 = QtCore.Signal(object)
-	signal_box_changed_2015_withoutArgumentsFuckYou = QtCore.pyqtSignal()
+	signal_boxChanged_2018 = QtCore.Signal()
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 	_boxType = None
 

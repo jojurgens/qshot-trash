@@ -397,6 +397,11 @@ class SideBar(stateful.StatefulScrollArea):
 		for code, box in self.boxes.items():
 			box.signal_box_changed_2015.connect(
 			    lambda *x: self._emit_filters_changed(*x))
+
+			if hasattr(box, 'signal_boxChanged_2018'):
+				box.signal_boxChanged_2018.connect(
+				    lambda *x: self._emit_filters_changed())
+
 			if code in self.accordions:
 				# shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
 				self.accordions[code].clear_selection.connect(

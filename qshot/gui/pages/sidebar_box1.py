@@ -87,8 +87,7 @@ class Box_TaskFilters(BOX_BASE):
 		                            projectname = self.config_page['projectname'],
 		                            objectName = self.objectName()+'/taskfilters')
 		self.mainLayout.addWidget(self.content)
-		self.content.taskfilters_changed.connect(
-		    lambda *x: self.signal_box_changed_2015_withoutArgumentsFuckYou.emit(*x))
+		self.content.taskfilters_changed.connect(lambda: self.signal_boxChanged_2018.emit())
 
 	def hasFilters(self): # Box_TaskFilters
 		#self._debug3('')
@@ -220,7 +219,7 @@ class FilterBox(BOX_BASE):
 		self._debug('')
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
-		                            lambda: self.signal_box_changed_2015_withoutArgumentsFuckYou.emit())
+		                            lambda: self.signal_boxChanged_2018.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)

@@ -35,7 +35,7 @@ class UsersPerStepThread(NoCrashThread):
 
 
 class TaskFilters(QtGui.QWidget):
-	taskfilters_changed = QtCore.pyqtSignal() # decrepating
+	taskfilters_changed = QtCore.pyqtSignal()
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('TaskFilters')
 
