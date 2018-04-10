@@ -57,9 +57,9 @@ elif HOSTNAME=='knut':
 else:
 	LOCATION = 'oslo'
 
-if USERNAME in ('frode',):#'jo','joju'):
-	# Frode was fired for stealing cookies, and got a new job at animando
-	LOCATION = 'animando'
+##if USERNAME in ('frode',):#'jo','joju'):
+##	# Frode was fired for stealing cookies, and got a new job at animando
+##	LOCATION = 'animando'
 
 
 def startup(): # print '\n'.join(sorted(sys.path))

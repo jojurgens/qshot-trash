@@ -404,7 +404,7 @@ class Base(object):
 		elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
 		    and not qshot.database_config.sqlite
 		    and not kwargs.get('scoped')):
-			self.test_connection()
+			cls.test_connection()
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
