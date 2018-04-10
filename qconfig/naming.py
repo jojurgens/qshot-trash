@@ -1,6 +1,31 @@
 import os, sys
 from qshot import Path
 
+##NAMES = """[qvisten] kutoppen: cache q038.0_anim.ma
+##solan3: denoise q018.0_s008.0b_anim1_t1_x3 (nuke, Unit) clip
+##solan3: denoise q018.0_s008.0_anim1_t1_x3 (nuke, Unit) clip
+##langemann_model_faceCam (qshot, martin)
+##kutoppen q023.0_s032.0 - preview_test preview v001 [preview] (qshot, ola.haldor)
+##kutoppen q055.0_s014.0 - main preview_still v001 [preview_still] (qshot, ola.haldor)
+##q005.7_s050_anim_v003 (qshot, steven)
+##amnesty_2018: q001.0_s003.0_amnesty_comp_v002_htd (nuke, henrik.dyrkorn)""".split('\n')
+##
+##import re
+##
+###REGEX1 = r'q\d{3}\.\d\_s\d{3,4}\.\d([a-z]{0,1}|[0-9]{0,1})$'
+###REGEX2 = r'q\d{3}\.\d\_s\d{3,4}\.\d([a-z]{0,1})'
+##REGEX1 = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
+##
+##print re.search(REGEX1, 'kutoppen q023.0_s032.0 - preview_test')
+###print re.match(REGEX2, 'kutoppen q023.0_s032.0 - preview_test')
+##print
+##
+##for name in NAMES:
+##	search = re.search(REGEX1, name)
+##	if search:
+##		print '%s - (%s)' % (search.group(), name)
+
+
 # subfolders we may expect to find in an asset's folder
 ASSET_SUBDIRS = ('assetdev', 'design', 'texture')
 
