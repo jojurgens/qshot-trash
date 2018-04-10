@@ -187,9 +187,9 @@ class EntityPage_Gui(object):
 			import qshot.entities.candidate.form.candidate_form as form
 			self.form = form.Form(self.widget, self.APP)
 			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
-			TAB.addTab(self.form.widget,
-					   qicons.shotgun.User.getQIcon(),
-					   'Details')
+			self.rightPane.tabWidget.addTab(self.form.widget,
+			                                qicons.shotgun.User.getQIcon(),
+			                                'Details')
 
 	@property
 	def sidebar_right_tabwidget(self):

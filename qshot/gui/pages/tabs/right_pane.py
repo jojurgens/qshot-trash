@@ -30,12 +30,18 @@ class RightPane(QtGui.QWidget):
 		self._shown = False
 		self._paneConfig = paneConfig
 
-		self._buildNotePanel(page)
-		self.activityPanel = InfoPanel(self, self.noteApp18)
-		if self._paneConfig.hasMedia:
-			self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
-		else:
+		if page.page_type=='Candidate':
 			self.mediaPanel = None
+			self.activityPanel = None
+			self.notePanel = None
+			self.noteApp18 = None
+		else:
+			self._buildNotePanel(page)
+			self.activityPanel = InfoPanel(self, self.noteApp18)
+			if self._paneConfig.hasMedia:
+				self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
+			else:
+				self.mediaPanel = None
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(
@@ -61,10 +67,13 @@ class RightPane(QtGui.QWidget):
 
 		self.setContentsMargins(10, 0, 5, 0)
 		self.mainLayout.setContentsMargins(0, 0, 0, 0)
-		self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
+		if self.notePanel:
+			self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
 	def setContext(self, entity, force=False):
+		if not self.noteApp18:
+			return
 		if not entity:
 			self.noteApp18.clear_context()
 			#self.notePanel.box.clearNoteEdit()

@@ -25,7 +25,6 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	storage = qshot.storage(projectname)
 
 	assert entity_type in m.TABLES.keys()
-	assert projectname not in m.TABLES.keys()
 	assert isinstance(id, (int,long))
 	thumbdir = storage / 'thumbnails/{entity_type}/{id}/'.format(**locals())
 
@@ -67,7 +66,6 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 	if entity_type=='Version':
 		return None
 	assert entity_type in m.TABLES.keys()
-	assert projectname not in m.TABLES.keys()
 	assert isinstance(entity_id, (int,long))
 	assert isinstance(source, basestring)
 	storage = qshot.storage(projectname)
