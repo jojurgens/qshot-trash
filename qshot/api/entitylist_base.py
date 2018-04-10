@@ -1217,7 +1217,7 @@ class EntityList(_List_BaseClass, _basebase):
 			data = dict((x[key],x) for x in self)
 		return data
 
-	def to_dict2(self, keys='code', use_list=False, sort_by='code', lowercase=False):
+	def to_dict2(self, keys='code', use_list=False, sort_by='code', string_keys=False):
 		"""
 		Convert an entitylist to a dict ordered by given keys.
 		(Attempt at funkier version of `to_dict()` - not properly tested.)
@@ -1236,15 +1236,16 @@ class EntityList(_List_BaseClass, _basebase):
 
 		    # While this works:
 		    >> assetlist.to_dict('code', to_list=True)
-		    {'bunny': [Asset(code='bunny', id=1), Asset(code='bunny', id=2)],
-		      'squirrel': [Asset(code='squirrel', id=3)]
+		    {'bunny':   [Asset(code='bunny', id=1), Asset(code='bunny', id=2)],
+			'squirrel': [Asset(code='squirrel', id=3)]
 
 		    # As does this:
 		    >> assetlist.to_dict(['code','id'])
-		    {'bunny/1': Asset(code='bunny', id=1),
-			 'bunny/2': Asset(code='bunny', id=2),
-			 'squirrel/3': Asset(code='squirrel', id=3)}
+		    {('bunny',1): Asset(code='bunny', id=1),
+			 ('bunny',2): Asset(code='bunny', id=2),
+			 ('squirrel', 3): Asset(code='squirrel', id=3)}
 		"""
+		# FIXME: 'key1/key2' format is lame. Support both string and tuple or only one?
 		if isinstance(keys, (tuple, list)) and len(keys)==1:
 			keys = keys[0]
 		elif isinstance(keys, (tuple, list)) and use_list:
@@ -1265,17 +1266,20 @@ class EntityList(_List_BaseClass, _basebase):
 
 			if isinstance(keys, basestring):
 				if len(self.collate(keys)) != len(set(self.collate(keys))):
-					raise KeyError("More than one entity in list has same value for keys '%s'. Pass 'use_list=True' for that to work." % keys)
+					raise KeyError(("More than one entity in list has the same value for keys '%s'."
+					                " Try to pass 'use_list=True'.") % keys)
 				data = dict((x[keys],x) for x in self)
 			else:
 				data = {}
 				for entry in self:
-					keystr = u'/'.join([unicode(entry[k]) for k in keys])
-					if lowercase:
-						keystr = keystr.lower()
-					if keystr in data:
-						print KeyError("More than one entity in list has same value for key '%s'. Pass 'use_list=True' for that to work." % keystr)
-					data[keystr] = entry
+					if string_keys:
+						key = u'/'.join([unicode(entry[k]) for k in keys])
+					else:
+						key = tuple([entry[x] for x in keys])
+					if key in data:
+						print KeyError(("More than one entity in list has same value for key %s."
+					                    " Try to pass 'use_list=True'.") % ('%s'%key if string_keys else key))
+					data[key] = entry
 ##				for entry in self:
 ##					key_tuple = [entry[k] for k in keys]
 ##					if lowercase:

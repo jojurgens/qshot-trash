@@ -76,6 +76,74 @@ def set_rendertype():
 		print i, ' '.join(statement.split()), '\n'
 		execute(statement)
 
+def entities_from_jobname(name, resolve_db=False, error_level='strict'):
+	"""
+	**Deprecated.** Qvisten specific function - still used by Qube page in Qshot
+	and qube_jobinfo3.get_jobs()
+
+	Attempts to figure out project, shot and pipeline
+	step from all the different ways Qube renders are named"""
+	if 'qshot' in name and 'resubmit' not in name:
+		name
+	#	#_handle_error('Please select an Arnold or Nuke job', error_level)
+	#	return None, None, None, None
+	if name.startswith('[qvisten] '):
+		name = name.replace('[qvisten] ','')
+
+	projectname, shotname, step, rtype = '', '', '', ''
+	if ':' in name:
+		projectname  = name.split(':')[0]
+
+	if 'denoise ' in name:
+		# This assumes standard shot name length, so will break on eg q001.0_s001.0b
+		shotname = name.replace('denoise ', '').split(': ')[1][:13]
+		return projectname, shotname, 'denoise', 'nuke_denoise'
+	elif 'solan3 move ' in name:
+		shotname = name.split(' ')[-1]
+		return 'solan3', shotname, '', 'command'
+	elif ': q' in name:
+		shotname = 'q'+name.split(': q')[1][:12]
+	elif 'Houdini_sim q' in name:
+		shotname = 'q'+name.split('Houdini_sim q')[1][:12]
+		step = 'water'
+		rtype = 'houdini'
+	elif ': cache ' in name:
+		step = 'cache_anim'
+		rtype = 'maya'
+	#else:
+	#	_handle_error('Cannot figure out what shot this is', error_level)
+	#	return None, None, None, None
+
+	if '(ass' in name or '(arnold' in name or '(redshift' in name:
+		if 'still ' in name or 'frame ' in name or 'main main' in name:
+			step = 'light'
+			if '(ass' in name:
+				rtype = 'ass_still'
+			elif '(redshift' in name:
+				rtype = 'redshift_still'
+			else:
+				rtype = 'arnold_still'
+		else:
+			step = 'render'
+	elif fnmatch(name, 'cache*anim'):
+		step = 'cache_anim'
+	elif 'houdini' in name.lower() and 'elias:' in name:
+		step = 'water'
+	elif 'cleanup' in name:
+		step = 'cleanup'
+	elif 'comp' in name:
+		step = 'comp'
+	if not rtype:
+		if '(nuke' in name:
+			rtype = 'nuke'
+		if '(arnold' in name:
+			rtype = 'arnold'
+		if '(redshift' in name:
+			rtype = 'redshift'
+	#else:
+	#	#_handle_error('Cannot figure out what task step this is', error_level)
+	#	#return None, None, None, None
+	return projectname, shotname, step, rtype
 
 if __name__=='__main__':
 	set_project_id()
