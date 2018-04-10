@@ -655,7 +655,7 @@
           <widget class="QWidget" name="widget_qshot" native="true">
            <property name="minimumSize">
             <size>
-             <width>80</width>
+             <width>73</width>
              <height>104</height>
             </size>
            </property>

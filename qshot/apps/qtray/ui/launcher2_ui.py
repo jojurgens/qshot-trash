@@ -244,7 +244,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.widget_qshot = QtGui.QWidget(self.widget_2)
-		self.widget_qshot.setMinimumSize(QtCore.QSize(80, 104))
+		self.widget_qshot.setMinimumSize(QtCore.QSize(73, 104))
 		self.widget_qshot.setObjectName(_fromUtf8("widget_qshot"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.widget_qshot)

@@ -820,17 +820,21 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(600, 700,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.7.jpg' \
+	elif filename=='qshot_2.6.7.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(500, 557,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.8.jpg' \
+	elif filename=='qshot_2.6.8.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(550, 668,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
-	if filename=='qshot_2.6.10.jpg' \
+	elif filename=='qshot_2.6.10.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(750, 500,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	elif filename=='qshot_2.6.13.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(700, 500,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	#if filename=='qshot_2.6.9.jpg' \
 	#   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:
