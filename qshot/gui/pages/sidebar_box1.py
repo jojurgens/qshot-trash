@@ -76,6 +76,7 @@ class Box_TaskFilters(Box2):
 
 	def __init__(self, *args, **kwargs):
 		super(Box_TaskFilters, self).__init__(*args, **kwargs)
+		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def buildBox(self):
 		super(Box_TaskFilters, self).buildBox()

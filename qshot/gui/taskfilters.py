@@ -86,8 +86,6 @@ class TaskFilters(QtGui.QWidget):
 
 	def buildBox(self):
 		self._debug2('')
-##		if not CONFIG.LAZY_ARTIST_COMBOS:
-##		self.users_per_step = self._get_things_from_db()
 		tm = time.time()
 		for step in self.steps:
 			if self.projectname=='solan2' \
@@ -105,7 +103,6 @@ class TaskFilters(QtGui.QWidget):
 			self.rows[step] = row
 
 			row.task_filters_changed.connect(lambda *x: self._emit_changed())
-##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		PRTIME('build_taskfilters', self.objectName(),
 		       'build rows', tm)
@@ -114,17 +111,6 @@ class TaskFilters(QtGui.QWidget):
 		self._MatchOptions = _MatchOptions(self)
 		self.layout().addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
-
-		self.applySettings()
-
-##		if 'qshot-dev' in __file__:
-##			butt1 = QtGui.QPushButton('Save Settings')
-##			butt1.clicked.connect(lambda *x: self.saveSettings())
-##			self.layout().addWidget(butt1)
-##
-##			butt2 = QtGui.QPushButton('Apply Settings')
-##			butt2.clicked.connect(lambda *x: self.applySettings())
-##			self.layout().addWidget(butt2)
 
 
 	def setValues(self, step, user, status):
@@ -138,8 +124,7 @@ class TaskFilters(QtGui.QWidget):
 		                                      operator: is/is_not}
 		NO IT DOESNT, BITCH
 		"""
-		self._debug('')
-		self
+		qshot.RAISE_HELL('TaskFilters.setValues2()')
 
 
 	def clear_selection(self, blockSignals=False):
@@ -254,8 +239,6 @@ class TaskFilters(QtGui.QWidget):
 					widget.setValues(status = clause['status'],
 						             artist = clause['user'],
 						             operator = clause['operator'])
-		PRTIME('build_taskfilters', self.objectName(),
-		       'applySettings', tm)
 
 
 class _ClearButton(QtGui.QPushButton):
@@ -293,12 +276,8 @@ class TaskFilterRow(QtGui.QWidget):
 		self.is_not = False
 		self.setMouseTracking(True)
 		self.buildBox()
-##		try:
 		self.setToolTip(step.name)
 		self.setStatusTip(step.name)
-##		except:
-##			self.setToolTip(step)
-##			self.setStatusTip(step)
 
 	def buildBox(self):
 		self._debug('')
@@ -310,7 +289,6 @@ class TaskFilterRow(QtGui.QWidget):
 		# step icon
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
-		#if self.step.lower() not in ('pedri_build','qvisten_build'):
 
 		img = config_tasks.get_step_icon(self.step).getQPixmap()
 		self.icon.setPixmap(self.step.icon.QPixmap)

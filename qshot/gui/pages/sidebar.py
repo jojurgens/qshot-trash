@@ -14,7 +14,6 @@ from qshot.qt import QtGui, QtCore
 
 accordion.AccordionWidget.NoDragDrop = True
 
-
 class SideBarGui(object):
 	"""
 	Gui building related methods - failed attempt to make the main SideBar class
@@ -377,9 +376,6 @@ class SideBar(stateful.StatefulScrollArea):
 					state = box.saveBoxSettings2019(caller='appPrefs_sidebarGetState')
 				elif hasattr(box, 'saveBoxSettings'):
 					state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
-				elif hasattr(box, 'boxState'):
-					# we need a better word than state - that's taken by Qt already
-					state = box.boxState(caller='appPrefs_sidebarGetState')
 				else:
 					state = None
 				save[c.sidebar_boxes][name] = state
@@ -395,7 +391,6 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug('')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
-
 
 	def leaveEvent(self, event): # used by task_sidebar
 		#self._debug3('')
@@ -520,10 +515,9 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	qapp = QtGui.QApplication([])
 
 	class DemoWindow(QtGui.QMainWindow):
-		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(DemoWindow, self).__init__(parent)
-			self.resize(270, 900)
+			self.resize(300, 900)
 
 		def setupUi(self):
 			widget = QtGui.QWidget()
@@ -532,6 +526,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
+			                             objectName2018 = 'SideBarDemo',
 			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
 			                             config_page=config_page,
 			                             APPX=self.app18)
@@ -548,7 +543,6 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			print '-'*80
 			filters = self.sidebar.getSidebarFilters('DemoWindow.onChanged_filters')
 			print pprint.pformat(filters)
-
 
 		def bootstrap(self, APPX):
 			self._app_id_refactor = APPX.__id__ # damnit

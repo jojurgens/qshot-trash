@@ -34,6 +34,13 @@ class Box_SeqList(sidebar_box2.Box2):
 		                                  appPrefsPassToBox=appPrefsPassToBox)
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
+		# Normally we won't load sequences until the widget is shown, but if it
+		# has saved prefs, we need to load them right away. Otherwise the widget
+		# won't return the correct filters
+		if self._appPrefsPassToBox:
+			self.appPrefs_boxApplyState()
+			self._boxInited = True
+
 
 	def buildBox(self):
 		self._debug2('')

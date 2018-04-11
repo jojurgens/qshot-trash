@@ -1,25 +1,23 @@
 _all__ = ['Box_FilterRows']
 
-import time
 import datetime as dt
-import qshot
-from qshot import constants as c
-import qshot.help
+import time
+
 import qshot.config.projects as config_projects
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.QtGui as q
-import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.lineEdit as qLineEdit
-from qshot.qt.widgets.separator import Separator
-import qshot.sm.gui.shotform_config as dconfig
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+import qshot.help
 import qshot.loggers as loggers
+import qshot.qt.QtGui as q
+import qshot.qt.qthelpers as qth
+import qshot.sm.gui.shotform_config as dconfig
+from qshot import constants as c
+from qshot.qt import QtCore
 
 _LOGNAME = loggers.get_logname(__file__)
 from qshot._timing import print_timing2 as PRTIME
-
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = loggers.register_logger(_LOGNAME+'SideBar')
@@ -116,6 +114,7 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(_Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
+		self.setToolTip('%s (FilterRows) - %s' % (self, __file__))
 
 	def _getFilterRowConfigs(self): #
 		weeks = [str(i) for i in range(1, 15)]

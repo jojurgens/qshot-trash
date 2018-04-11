@@ -49,7 +49,7 @@ class Box2(q.QFrame):
 		self.DICT = self.__dict__
 		self.widgets = []
 		self.dwidgets = {}
-		self._noLeaks = [] # 2.6.5
+		self._boxInited = False
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
@@ -130,7 +130,7 @@ class Box2(q.QFrame):
 
 	def showEvent(self, event):
 		if not self._boxInited:
-			self.appPrefs_boxApplyState(None, setGuiOptions=True)
+			self.appPrefs_boxApplyState()
 		self._boxInited = True
 		super(Box2, self).showEvent(event)
 
@@ -141,8 +141,6 @@ class Box2(q.QFrame):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()
 
 	def appPrefs_boxGetState(self, caller=''): # Box2
-		if 'quickfilters' in self._name:
-			return {}
 		return self.getGuiValues()
 
 	def qsettings(self, values=False):
@@ -163,6 +161,7 @@ class Box_FilterRows(Box2):
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 		self._debug2('Box_FilterRows.__init__ DONE')
+		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def filterRowConfigs(self):
 		if not self._filterRowConfigs:

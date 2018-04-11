@@ -57,8 +57,8 @@ def hasMainTabs(config_page):
 
 
 grids = {
-    'enableDragXXX': ['Asset',qshot.constants.GALLERY, 'Version', 'Shot', 'Note', 'Movie', 'Take'],
-    'acceptDropXXX': ['Asset',qshot.constants.GALLERY,'Sequence','Shot', 'Movie'	,
+    'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
+    'acceptDropXXX': ['Asset','Assetfile','Sequence','Shot', 'Movie'	,
                       'Project', 'User'],
     'thumbnailRatio': {'default': 1,
                        'Project': 1.7777777,
