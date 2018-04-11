@@ -111,7 +111,6 @@ class RightPane(QtGui.QWidget):
 		if 'Note' not in self.visiblePanels():
 			self.tabWidget.setCurrentIndex(0)
 
-
 	def _buildNotePanel(self, page):
 		noteApp = NoteGuiApp(config_page = page.config_page,
 	                         parent_app = self.app18,
@@ -136,8 +135,6 @@ class RightPane(QtGui.QWidget):
 		tabw.addTab(self.notePanel, qicons.qshot.Note.QIcon, 'Notes')
 		tabw.addTab(self.activityPanel, qicons.qshot.info.QIcon, 'Info')
 		return tabw
-
-	#def buildNotePane(self):
 
 	def showEvent(self, event):
 		if self._paneConfig.hasMedia:
