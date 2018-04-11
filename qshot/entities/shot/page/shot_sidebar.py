@@ -35,10 +35,11 @@ class SideBarGui(sidebar.SideBarGui):
 
 		bx18 = odict()
 
-		if pageConf['stopMotion']:
-			import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
-			bx18['quickfilters'] = {'boxClass': quicksearch.Box_SmQuickFilters,
-			                        'boxTitle': 'solan2_quickfilters'}
+		# removed 2016-09-04 SM_QUICKFILTERS
+		##if pageConf['stopMotion'] and _SM_QUICKFILTERS:
+		##	import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
+		##	bx18['quickfilters'] = {'boxClass': quicksearch.Box_SmQuickFilters,
+		##	                        'boxTitle': 'solan2_quickfilters'}
 
 		import qshot.gui.pages.sidebar_seqlist as sb
 		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
@@ -87,11 +88,12 @@ class SideBar(sidebar.SideBar):
 			self.boxes['tasks'].signal_box_changed_2015.connect(
 			    lambda *x: self.boxes['quickfilters'].clearStatusFilters(blockSignals=True))
 
-	def _smQuickSearch_setTaskStatus(self, status, blockSignals=False):
-		self._debug('')
-		# 2016-09-04 moved quicksearch
-		import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
-		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
+	# removed 2016-09-04 SM_QUICKFILTERS
+	#	def _smQuickSearch_setTaskStatus(self, status, blockSignals=False):
+	#		self._debug('')
+	#		# 2016-09-04 moved quicksearch
+	#		import qshot.entities.shot.page.shot_sidebox_sm_quicksearch as quicksearch
+	#		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21

@@ -1,10 +1,14 @@
+"""
+QuickFilters for stop motion projects. Currently removed from Qshot -
+we'll see if we bring it back later.
+To see how this works, check out Solan 3 in Qshot 2x
+"""
 __all__ = ['Box_SmQuickFilters', '_sidebar_setTaskStatus']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 from qshot import loggers
-
 
 class Box_SmQuickFilters(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
@@ -14,6 +18,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 		super(Box_SmQuickFilters, self).__init__(*args, **kwargs)
 		self.date_filter = None
 		self.status = []
+		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def buildBox(self):
 		super(Box_SmQuickFilters, self).buildBox()
@@ -254,8 +259,29 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			self.labels[settings['date']].setActive(True)
 			self.date_filter = settings['date']
 
+def get_sm_quickFilters(self, filters):
+	today = dt.datetime.now().strftime('%A').lower()
+	quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
+	#if quick_conditions:
+	#	filters['conditions']['conditions'].extend(quick_conditions)
 
+	# filthy hacking to make sure seqlist lights up in pretty blue if this
+	# is still initial load and something has been selected
+	if filters.get('sequences'):
+		self.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
+	# even filthier hacking to include shots that are still shooting but not on date in question
+	if quick_conditions and quick_conditions[0][2] in (today, 'this_week'):
+		linked = {'conditions': [{'conditions': [['status', 'is', ['ip','rev']],
+		                                         ['step', 'is', 'shoot'],
+		                                         ['link_type', 'is', 'Shot']],
+		                          'operator': 'and'}],
+		          'operator': 'all',
+		          'operator_above_hackyschmack': 'fuck yeah'}
+	else:
+		linked = None
+
+	return quick_conditions, linked
 
 def _sidebar_setTaskStatus(self, status, blockSignals):
 	"""
