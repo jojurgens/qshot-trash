@@ -24,7 +24,6 @@ class Box2(q.QFrame):
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 	_boxType = None
 
-
 	def __init__(self, parent, name, config_page, objectName2018='',
 	             appPrefsPassToBox=None, height=None, **swallow):
 		self._debug('')
@@ -81,19 +80,24 @@ class Box2(q.QFrame):
 	def __filters(): pass
 
 	def getCondition(self, caller=''):
-		if self._refactorStuff_sep2017:
-			return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
-		else:
-			filters = self.getBoxFilters()
-			if not filters:
-				return {}
-			condition = {
-				    'operator': 'all',
-				    '_hello': self.objectName()+'/e891',
-				    'conditions': filters
-				}
-			condition.update(self.extraFilterData())
-			return condition
+		try:
+			newStyleFilters = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+			newStyleFilters
+		except:
+			pass
+		##if self._refactorStuff_sep2017:
+		##	return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+		##else:
+		filters = self.getBoxFilters()
+		if not filters:
+			return {}
+		condition = {
+	            'operator': 'all',
+	            '_hello': self.objectName()+'/e891',
+	            'conditions': filters
+	        }
+		condition.update(self.extraFilterData())
+		return condition
 
 	def hasFilters(self): # Box2
 		return self.getCondition('hasFilters') != {}
@@ -123,10 +127,8 @@ class Box2(q.QFrame):
 				widget.setValue(None, blockSignals=True)
 			else:
 				qth.setValue(widget, None, blockSignals=True)
-##        self.set_dirty(False)
 		if not blockSignals:
 			self.onChanged()
-
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
 		self._debug2('')

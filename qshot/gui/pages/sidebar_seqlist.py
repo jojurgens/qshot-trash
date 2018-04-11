@@ -29,9 +29,9 @@ class Box_SeqList(sidebar_box2.Box2):
 	def __init__(self, parent, name, config_page, appPrefsPassToBox=None, **swallow):
 		self._debug2('')
 		self.gui = Gui()
+		self._boxInited = False
 		super(Box_SeqList, self).__init__(parent, name, config_page,
 		                                  appPrefsPassToBox=appPrefsPassToBox)
-
 
 	def buildBox(self):
 		self._debug2('')
@@ -41,10 +41,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		step = settings.get('step', 'all') or 'all'
 		order_by = settings.get('order_by', 'name') or 'name'
 
-		self.content = SeqListWidget(self,
-		                             config_page=self.config_page,
-		                             order_by = order_by,
-		                             step = step)
+		self.content = SeqListWidget(self, config_page=self.config_page)
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content._previousSelection = settings.get('selected')
 
@@ -64,22 +61,13 @@ class Box_SeqList(sidebar_box2.Box2):
 
 		self._buildDebugBar()
 
-
+	def showEvent(self, event):
+		if not self._boxInited:
+			self.appPrefs_boxApplyState(None, setGuiOptions=True)
+		self._boxInited = True
+		super(Box_SeqList, self).showEvent(event)
 	# --------------------------------------------------------------------------
 	def __load(): pass
-
-	def load(self, key, value):
-		self._debug('')
-		if key=='step':
-			self.gui.bottomButtons.button_step.setText(value.capitalize())
-			self.content.step = value
-		else:
-			if value=='production_order':
-				self.gui['bottomButtons'].button_sort.setText('Prod')
-			else:
-				self.gui['bottomButtons'].button_sort.setText(value.capitalize())
-			self.content.order_by = value
-		self.content.load()
 
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
@@ -94,7 +82,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		}
 		return values
 
-	def getBoxFilters(self):
+	def getBoxFilters(self): # kind'a redundant
 		slected = self.getGuiValues()['selected']
 		if slected:
 			return [['sequence', 'is', slected]]
@@ -124,12 +112,68 @@ class Box_SeqList(sidebar_box2.Box2):
 		if not blockSignals:
 			self.onChanged()
 
-	def applyBoxSettings(self): # Box_SeqList
-		settings = self._appPrefsPassToBox
+	def applyBoxSettings(self, setGuiOptions=False): # Box_SeqList
+		self.appPrefs_boxGetState()
+##		settings = self._appPrefsPassToBox
+##		if settings.get('selected'):
+##			self.content.selectEntListShit(settings['selected'])
+##		elif self.content.selectedEntities():
+##			self.content.clearSelection()
+
+	def appPrefs_boxApplyState(self, settings=None, setGuiOptions=True): # Box_SeqList
+		settings = settings or self._appPrefsPassToBox
+		if not settings:
+			settings['step'] = 'all'
+			settings['order_by'] = 'name'
+		#if settings['order_by']=='status':
+		#	self.load('status', '')
+		#else:
+		#self.load(settings['order_by', '')
+		#
+		#self.load(step=settings.get('step'),
+		#          order_by=settings.get('order_by'))
+		#
+
+		self.gui.bottomButtons.setSortButton(settings['order_by'])
+		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
+
+		#self.content.step = step
+		#self.content.order_by = order_by
+		self.content.load(None, settings['step'], settings['order_by'])
+
+##		self.loadBox(settings['step'], settings['order_by'])
+
 		if settings.get('selected'):
 			self.content.selectEntListShit(settings['selected'])
 		elif self.content.selectedEntities():
 			self.content.clearSelection()
+##		if setGuiOptions:
+##			self.loadBox(settings['step'], settings['order_by'])
+##			#self.gui.bottomButtons.setSortButton(settings['order_by'])
+
+	def load(self):
+		qshot.RAISE_HELL('load')
+
+	def changeLoadPref(self, key, value):
+		self._appPrefsPassToBox[key] = value
+		self.appPrefs_boxApplyState()
+
+##	def loadBox(self, order_by, step):
+##		self._debug('')
+##		self.content.step = step
+##		self.content.order_by = order_by
+##		self.gui.bottomButtons.setSortButton(order_by)
+####		if order_by=='step':
+####			#self.gui.bottomButtons.button_step.setText(value.capitalize())
+####			self.content.step = value
+####		else:
+####			self.gui.bottomButtons.setSortButton(value)
+####			#if value=='production_order':
+####			#	self.gui['bottomButtons'].button_sort.setText('Prod')
+####			#else:
+####			#	self.gui['bottomButtons'].button_sort.setText(value.capitalize())
+####			self.content.order_by = value
+##		self.content.load(sequences=None, step='anim', order_by='status')
 
 	def appPrefs_boxGetState(self):
 		"""Saves the selected step (in the bottom combo) and sorting.
@@ -213,32 +257,25 @@ class SeqListButtons(QtGui.QWidget):
 		if self.config_page['project']['technique'] == 'Stop Motion':
 			steps = [st for st in steps if st.code in ('xsheet','shoot','cleanup','comp')] # dbconfig
 			qth.makeAction(menu, 'All',
-			               lambda *x: self.DADDY.load('step', 'shoot'),
+			               lambda *x: self.DADDY.changeLoadPref('step', 'shoot'),
 			               objectName=name+'show_all_action')
 		else:
 			qth.makeAction(menu, 'All',
-				           lambda *x: self.DADDY.load('step', 'all'),
+				           lambda *x: self.DADDY.changeLoadPref('step', 'all'),
 				           objectName=name+'show_all_action')
 		menu.addSeparator()
 		for st in steps:
 			qth.makeAction(menu, st.capitalize(),
-			               lambda x, step=st: self.DADDY.load('step', step.code.lower()),
+			               lambda x, step=st: self.DADDY.changeLoadPref('step', step.code.lower()),
 			               st.icon,
 			               objectName=name+'show_step_action:'+st.code)
 		butt.setMenu(menu)
 		return butt
 
-
-	def _buildSortButton(self, order_by):
+	def _buildSortButton(self, x):
 		name = self.objectName()+'/sortButton'
-		if order_by=='production_order':
-			order_by_label = 'Prod'
-		else:
-			order_by_label = order_by.capitalize()
-		order_by_tip = 'Order list by name, status or production order'
-
-		butt = self._makeButton(order_by_label, 70, None,
-		                        order_by_tip,
+		butt = self._makeButton('sate not applied', 70, None,
+		                        'order_by_tip',
 		                        name)
 		butt.setIcon(qicons2.actions.sort_az.QIcon)
 
@@ -246,19 +283,30 @@ class SeqListButtons(QtGui.QWidget):
 		menu.setObjectName(name+'-menu')
 
 		qth.makeAction(menu, 'Name',
-		               lambda *x: self.DADDY.load('order_by', 'name'),
+		               lambda *x: self.DADDY.changeLoadPref('order_by', 'name'),
 		               qicons2.actions.sort_az,
 		               objectName=name+'-order_by_name_action')
 		qth.makeAction(menu, 'Status',
-		               lambda *x: self.DADDY.load('order_by', 'status'),
+		               lambda *x: self.DADDY.changeLoadPref('order_by', 'status'),
 		               qicons2.actions.sort_az,
 		               objectName=name+'-order_by_status_action')
 		qth.makeAction(menu, 'Production Order',
-	                   lambda *x: self.DADDY.load('order_by', 'production_order'),
+	                   lambda *x: self.DADDY.changeLoadPref('order_by', 'production_order'),
 	                   qicons2.actions.sort_az)
 		butt.setMenu(menu)
+		self.sortButton = butt
 		return butt
 
+	def setSortButton(self, value, blockSignals=True):
+		value = value or 'name'
+		if value=='production_order':
+			label = 'Prod'
+		else:
+			label = value.capitalize()
+		tip = 'Order list by name, status or production order'
+		self.sortButton.setText(label)
+		self.sortButton.setToolTip(tip)
+		self.sortButton.setStatusTip(tip)
 
 	def _makeButton(self, label, width, callback, tip='', objectName=''):
 		stylesheet = """QPushButton {color: rgb(180,180,180);}
@@ -283,15 +331,15 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def __init__(self, parent,
 	             config_page = None,
-	             step = 'all',
-	             order_by = 'name',
+##	             step = 'all',
+##	             order_by = 'name',
 	             height = None):
 		assert parent is not None
 		self._debug('INIT SeqListWidget')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.step = step or ''
-		self.order_by = order_by or ''
+##		self.step = step or ''
+##		self.order_by = order_by or ''
 		self.items = []
 		self.sequences = []
 		self.config_page = config_page
@@ -306,8 +354,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setMouseTracking(True)
 
-		self.load(step=step, order_by=order_by)
-
+##		self.load(step=step, order_by=order_by)
 
 ##    def selectedNames(self):
 ##		self.__debug('')
@@ -324,7 +371,6 @@ class SeqListWidget(QtGui.QListWidget):
 			entities[i] = entry
 		return entities
 
-
 	def selectionChanged(self, *x):
 		self._debug('')
 		super(SeqListWidget, self).selectionChanged(*x)
@@ -334,7 +380,6 @@ class SeqListWidget(QtGui.QListWidget):
 			return
 		slected = self.selectedEntities()
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
-
 
 	def mouseReleaseEvent(self, event):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
@@ -373,13 +418,14 @@ class SeqListWidget(QtGui.QListWidget):
 			self.sequences = [seqs[q] for q in nicesort]
 		return self.sequences
 
-	def load(self, sequences=None, step='', order_by=''):
+	def load(self, sequences, step, order_by):
 		self._debug('load 1')
 		import qshot.config2.gui as guiconfig3 # circular import
 		c = guiconfig3.colors.task_status
 
-		step = step or self.step
-		order_by = order_by or self.order_by
+		self.step = step
+		self.order_by = order_by
+
 		sequences = sequences or self.fetchSequences(step, order_by)
 		self._previousSelection = self.selectedEntities()
 
@@ -399,7 +445,6 @@ class SeqListWidget(QtGui.QListWidget):
 				item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
-
 
 			if seq['title']:
 				text = ('%s - %s' % (seq['code'], seq['title']))

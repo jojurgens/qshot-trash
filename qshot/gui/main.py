@@ -550,7 +550,6 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot.startup._update_session_info('result', 'started')
 			qshot.startup.check_drive_mapping(self)
 
-
 	def closeEvent(self, event):
 		self._log.debug('')
 		for k in ('gallery','note'):
@@ -578,7 +577,6 @@ class QshotWindow(qtwindow.MainWindow):
 			   and 'coverage' not in sys.argv\
 			   and 'python' in qshot.EXECUTABLE:
 				sys.exit(0)
-
 
 	@qshot.catch_errors
 	def settingsWrite(self, echo=False):

@@ -186,8 +186,9 @@ class SideBarGui(object):
 		"""Show clear button in accordion header if box has any active filters."""
 		#self._debug3('')
 		for code, box in self.boxes.items():
-			state = box.hasFilters()
-			self.accordions[code].setShowClearButton(state, repaint=True)
+			if getattr(box, '_boxInited', True):
+				state = box.hasFilters()
+				self.accordions[code].setShowClearButton(state, repaint=True)
 
 
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
@@ -342,7 +343,9 @@ class SideBar(stateful.StatefulScrollArea):
 ##            EntityPage."""
 ##            quickf.applySettings()
 		for box in self.boxes.values():
-			if hasattr(box, 'applyBoxSettings'):
+			if hasattr(box, 'appPrefs_boxApplyState'):# and box._boxInited:
+				print "box.appPrefs_boxApplyState()"
+			elif hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
 		self.gui.refreshClearButtons()
 

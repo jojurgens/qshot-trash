@@ -71,7 +71,7 @@ import qshot.loggers as loggers
 
 from sidebar_box2 import Box2
 BOX_BASE = Box2
-class Box_TaskFilters(BOX_BASE):
+class Box_TaskFilters(Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box_TaskFilters')
 
 	def __init__(self, *args, **kwargs):

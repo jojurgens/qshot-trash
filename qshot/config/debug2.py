@@ -31,7 +31,7 @@ printSaveSettings = True
 api_db_print_timing = False
 
 show_big_buck_bunny = True
-sidebarBoxes_saveRestoreButtons = False
+sidebarBoxes_saveRestoreButtons = True
 
 
 grid_save_refactor = True

@@ -222,9 +222,11 @@ class DebugWidget(q.QWidget):
 		text = '\n'.join(text)
 		from qshot.gui.misc import Message
 		dialog = Message(self, 'Environment', text)
-		dialog.resize(1000, 900)
+		dialog.resize(1000, 800)
+		dialog.move(200, 100)
 		dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
 		dialog.show()
+
 		#self.gsggsgsgs = dialog
 
 
