@@ -15,7 +15,6 @@ import qshot.sm.gui.shotform_config as dconfig
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
-import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.loggers as loggers
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -302,8 +301,8 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		    'value': tags}
 		return values
 
-	def getCondition(self, caller='?'): # kuken A
-		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+	def getCondition(self, caller='?'):
+		return Box_SmShotData__getCondition(self, caller)
 
 	def clearSelection(self, blockSignals=False):
 		sidebar_box2.Box2.clearSelection

@@ -11,7 +11,6 @@ import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
 
 import filterwidgets
-import sidebar_filters_compat
 import sidebar_widgets as sbwidgets
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -80,14 +79,6 @@ class Box2(q.QFrame):
 	def __filters(): pass
 
 	def getCondition(self, caller=''):
-		try:
-			newStyleFilters = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
-			newStyleFilters
-		except:
-			pass
-		##if self._refactorStuff_sep2017:
-		##	return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
-		##else:
 		filters = self.getBoxFilters()
 		if not filters:
 			return {}
