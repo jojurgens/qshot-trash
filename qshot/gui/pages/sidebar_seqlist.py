@@ -61,24 +61,22 @@ class Box_SeqList(sidebar_box2.Box2):
 
 		self._buildDebugBar()
 
-	def showEvent(self, event):
-		if not self._boxInited:
-			self.appPrefs_boxApplyState(None, setGuiOptions=True)
-		self._boxInited = True
-		super(Box_SeqList, self).showEvent(event)
 	# --------------------------------------------------------------------------
 	def __load(): pass
 
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
-		values = {
-		    'selected': [{'id': int(x['id']),
+		selected = [{'id': int(x['id']),
 		                  'code': x['code'],
 		                  'entity_type': 'Sequence'}
-		                 for x in self.content.selectedEntities()],
+		                 for x in self.content.selectedEntities()]
+		values = {
+		    'selected': selected,
 		    'step': self.content.step,
-		    'order_by': self.content.order_by
+		    'order_by': self.content.order_by,
+		    'condition': {'operator': 'all',
+		                  'conditions': [['sequence', 'is', selected]]}
 		}
 		return values
 
@@ -113,67 +111,12 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.onChanged()
 
 	def applyBoxSettings(self, setGuiOptions=False): # Box_SeqList
-		self.appPrefs_boxGetState()
+		qshot.RAISE_HELL('applyBoxSettings')
 ##		settings = self._appPrefsPassToBox
 ##		if settings.get('selected'):
 ##			self.content.selectEntListShit(settings['selected'])
 ##		elif self.content.selectedEntities():
 ##			self.content.clearSelection()
-
-	def appPrefs_boxApplyState(self, settings=None, setGuiOptions=True): # Box_SeqList
-		settings = settings or self._appPrefsPassToBox
-		if not settings:
-			settings['step'] = 'all'
-			settings['order_by'] = 'name'
-		#if settings['order_by']=='status':
-		#	self.load('status', '')
-		#else:
-		#self.load(settings['order_by', '')
-		#
-		#self.load(step=settings.get('step'),
-		#          order_by=settings.get('order_by'))
-		#
-
-		self.gui.bottomButtons.setSortButton(settings['order_by'])
-		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
-
-		#self.content.step = step
-		#self.content.order_by = order_by
-		self.content.load(None, settings['step'], settings['order_by'])
-
-##		self.loadBox(settings['step'], settings['order_by'])
-
-		if settings.get('selected'):
-			self.content.selectEntListShit(settings['selected'])
-		elif self.content.selectedEntities():
-			self.content.clearSelection()
-##		if setGuiOptions:
-##			self.loadBox(settings['step'], settings['order_by'])
-##			#self.gui.bottomButtons.setSortButton(settings['order_by'])
-
-	def load(self):
-		qshot.RAISE_HELL('load')
-
-	def changeLoadPref(self, key, value):
-		self._appPrefsPassToBox[key] = value
-		self.appPrefs_boxApplyState()
-
-##	def loadBox(self, order_by, step):
-##		self._debug('')
-##		self.content.step = step
-##		self.content.order_by = order_by
-##		self.gui.bottomButtons.setSortButton(order_by)
-####		if order_by=='step':
-####			#self.gui.bottomButtons.button_step.setText(value.capitalize())
-####			self.content.step = value
-####		else:
-####			self.gui.bottomButtons.setSortButton(value)
-####			#if value=='production_order':
-####			#	self.gui['bottomButtons'].button_sort.setText('Prod')
-####			#else:
-####			#	self.gui['bottomButtons'].button_sort.setText(value.capitalize())
-####			self.content.order_by = value
-##		self.content.load(sequences=None, step='anim', order_by='status')
 
 	def appPrefs_boxGetState(self):
 		"""Saves the selected step (in the bottom combo) and sorting.
@@ -185,14 +128,40 @@ class Box_SeqList(sidebar_box2.Box2):
 		}
 		return values
 
+	def appPrefs_boxApplyState(self, settings=None, setGuiOptions=True, blockSignals=True): # Box_SeqList
+		settings = settings or self._appPrefsPassToBox
+		if not settings:
+			settings['step'] = 'all'
+			settings['order_by'] = 'name'
+		self.gui.bottomButtons.setSortButton(settings['order_by'])
+		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
+		self.content.load(None, settings['step'], settings['order_by'])
+
+		if settings.get('selected'):
+			self.content.selectEntListShit(settings['selected'])
+		elif self.content.selectedEntities():
+			self.content.clearSelection()
+##		if setGuiOptions:
+##			self.loadBox(settings['step'], settings['order_by'])
+##			#self.gui.bottomButtons.setSortButton(settings['order_by'])
+			if not blockSignals:
+				self.onChanged()
+
+	def load(self):
+		qshot.RAISE_HELL('load')
+
+	def changeLoadPref(self, key, value):
+		self._appPrefsPassToBox[key] = value
+		self.appPrefs_boxApplyState()
+
 	def qsettings(self, values=False):
-		return None
+		raise qshot.RAISE_HELL('qsettings')
 
 	def boxSettings(self): # rename
-		return None
+		raise qshot.RAISE_HELL('boxSettings')
 
 	def saveBoxSettings(self, caller=''): # Box2
-		return None
+		raise qshot.RAISE_HELL('saveBoxSettings')
 
 
 class SeqListButtons(QtGui.QWidget):

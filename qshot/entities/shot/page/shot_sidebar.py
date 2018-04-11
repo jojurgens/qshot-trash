@@ -45,16 +45,14 @@ class SideBarGui(sidebar.SideBarGui):
 		                   'boxTitle': 'Sequence'}
 
 		if pageConf['stopMotion'] \
-		   or pageConf['projectname'] in ('kutoppen','elias','odd'):
+		   or pageConf['projectname'] in ('kutoppen','elias','odd','sabeltann'):
 			bx18['sm_misc']  = {'boxClass': _Box_ShotData, 'boxTitle': 'Shot Data'}
-			bx18['sm_shoot'] = {'boxClass': _Box_SmShoot,  'boxTitle': 'Shoot'}
-			bx18['sm_vfx']   = {'boxClass': _Box_SmVfx,    'boxTitle': 'Vfx'}
 
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
 			bx18['sm_misc'] = {'boxClass': _Box_ShotData, 'boxTitle': 'Shot Data'}
 
 ##		if pageConf['projectname'] in ('elias','kutoppen', 'solan3'):
-##			boxes.qube = ('qube', 'Qube (beta)')
+##			bx18['qube']= ('qube', 'Qube (beta)')
 
 		bx18['tasks'] = {'boxClass': sidebar_box1.Box_TaskFilters,
 		                 'entity_type': DADDY.page_type,

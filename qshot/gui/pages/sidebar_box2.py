@@ -137,14 +137,28 @@ class Box2(q.QFrame):
 		self.widgets.append(widget)
 		return row
 
+	def showEvent(self, event):
+		if not self._boxInited:
+			self.appPrefs_boxApplyState(None, setGuiOptions=True)
+		self._boxInited = True
+		super(Box2, self).showEvent(event)
+
+	def appPrefs_boxApplyState(self):
+		print 'NO APPLY STATE ON', self
+
+	def _hackSaveJustThisBox(self):
+		self._appPrefsPassToBox = self.appPrefs_boxGetState()
+
+	def appPrefs_boxGetState(self, caller=''): # Box2
+		if 'quickfilters' in self._name:
+			return {}
+		return self.getGuiValues()
+
 	def qsettings(self, values=False):
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
 		return {}
-
-	def saveBoxSettings(self, caller=''): # Box2
-		return self.getGuiValues()
 
 
 
@@ -271,6 +285,7 @@ class Box_FilterRows(Box2):
 		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_FilterRows__getCondition(self, caller,
 		                                        ignore=ignore, returnEmpty=returnEmpty)
+
 	def _buildComboWidget(self, entry):
 		"""Build a ``filterwidgets.ClearableComboWidget()``"""
 		self._debug3("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
@@ -328,16 +343,18 @@ class Box_FilterRows(Box2):
 
 
 	#@qshot.swallow
-	def applyBoxSettings(self, caller=''): # Box_FilterRows
+	def appPrefs_boxApplyState(self, blockSignals=True, caller=''): # Box_FilterRows
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
 		self._debug2('')
-		settings = self.boxSettings()
-		#try:
-		for key, entry in settings.items():
+		for key, entry in self._appPrefsPassToBox.items():
 			widget = self.getWidget(key)
-			# Settings may contain widgets that have been removed since last time, so check that `widget` isn't None
+			# Settings may contain widgets that have been removed since last time,
+			# so check that `widget` isn't None
 			if widget:
+				print widget
 				if hasattr(widget, 'setValue'):
-					widget.setValue(entry['value'], True)
+					widget.setValue(entry['value'], blockSignals=True)
 				elif isinstance(widget, QtGui.QComboBox):
 					qth.setComboValue(widget, entry, blockSignals=True, addMissing=False)
 				else:
@@ -347,9 +364,8 @@ class Box_FilterRows(Box2):
 					widget.setOperator('not' in entry['operator'],
 						               blockSignals=True,
 						               setChecked=True)
-##		except:
-##			print 'applySettings FAIL', self.objectName()
-		return settings
+		if not blockSignals:
+			self.onChanged()
 
 
 class WidgetRow(q.QFrame):
