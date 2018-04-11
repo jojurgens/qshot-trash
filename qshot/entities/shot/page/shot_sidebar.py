@@ -234,7 +234,40 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 			widget.setStatusTip(qshot.help.strip_html(tip))
 
 	def _buildTagsRow(self, api_cache, project_id):
-		_tagFiltersHack(self, api_cache, project_id)
+		import qshot.api.cache as api_cache
+		tags = api_cache.Tags.get('Shot', self.config_page.project['id'])
+
+		if self.config_page.projectname=='solan3':
+			tagstrings = [{'code': t, 'id': t}
+				          for t in tags if not t.lower().startswith('vfx')]
+		else:
+			tagstrings = [{'code': t, 'id': t} for t in tags]
+
+		rowConfig = dict(code = 'tagstr',
+			             label = 'Tags',
+			             operator = ['is','is_not'],
+			             values = tagstrings,
+			             active = True,
+			             viewWidth = None,
+			             anyNoneClauses = True,
+			             checkableCombo = True)
+		self._applyRowDefaults(rowConfig)
+
+		# Alvaro's vfx request
+		self.TAGS_2016 = self._buildComboWidget(rowConfig)
+
+		if self.config_page.projectname=='solan3': # dbconfig
+			vfx_tagstrings = [{'code': t, 'id': t}
+				          for t in tags if t.lower().startswith('vfx')]
+
+			rowConfigVfx = rowConfig.copy()
+			rowConfigVfx.update({'code': 'tagstr',
+				                 'label': 'Vfx',
+				                 'values': vfx_tagstrings,
+				                 'operator': ['is','is_not'],
+				                 'viewWidth': None})
+
+			self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
 
 
 	def getGuiValues(self):
@@ -244,8 +277,28 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		values = super(_Box_ShotData, self).getGuiValues()
 
 		# get additional values for textSearch, textSearchColumns, tagstr
-		import qshot.gui.pages.sidebar_filters as sbf
-		return sbf.Box_SmShotData__getGuiValues(self, values)
+		values['textSearch'] = {
+		    'code': 'textSearch',
+		    'operator': 'contains',
+		    'value': self.textSearch.text()}
+
+		values['textSearchColumns'] = {
+		    'code': 'textSearchColumns',
+		    'isFilter': False,
+		    'value': qth.getComboValue(self.textSearchColumns)}
+
+		tags = self.f_tagstr.getValue()
+		# Custom hack for Solan3 tags - we have two tag categories there
+		if self.config_page.projectname=='solan3': # dbconfig
+			tags = self.TAGS_2016.getValue() + self.TAGS_2016_vfx.getValue()
+
+		values['tagstr'] = {
+		    'code': 'tagstr',
+		    'enabled': True,
+		    'negate': False,
+		    'operator': 'contains',
+		    'value': tags}
+		return values
 
 	def getCondition(self, caller='?'): # kuken A
 		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
@@ -257,8 +310,14 @@ class _Box_ShotData(sidebar_box2.Box_FilterRows):
 		# Restore value in TextSearch combo
 		qth.setComboValue(self.textSearchColumns, textSearch, True)
 
+##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
+##		super(_Box_ShotData, self).appPrefs_boxApplyState(settings, blockSignals=True)
+##		if settings['']:
+##			qth.setValue2(self.textSearchColumns,
+
+
 	def applyBoxSettings(self, blockSignals=True):
-		super(_Box_ShotData, self).applyBoxSettings(blockSignals)
+		qshot.RAISE_HELL("super(_Box_ShotData, self).applyBoxSettings(blockSignals)")
 
 
 class _Box_SmVfx(sidebar_box2.Box2):
@@ -381,48 +440,6 @@ class _Box_SmVfx(sidebar_box2.Box2):
 				raise ArithmeticError('wasnt supposed to happen')
 
 
-def _tagFiltersHack(self, api_cache, project_id):
-	# put this where it belongs:
-	## if hasattr(self, 'TAGS_2016_vfx'):
-	##     TAGS_2016_vfx = self._getTAGS_clearableComboFilters(self.TAGS_2016_vfx)
-	##     if TAGS_2016_vfx:
-	##         entries.append(TAGS_2016_vfx)
-	import qshot.api.cache as api_cache
-	tags = api_cache.Tags.get('Shot', self.config_page.project['id'])
-
-	if self.config_page.projectname=='solan3':
-		tagstrings = [{'code': t, 'id': t}
-		              for t in tags if not t.lower().startswith('vfx')]
-	else:
-		tagstrings = [{'code': t, 'id': t} for t in tags]
-
-	rowConfig = dict(code = 'tagstr',
-	                 label = 'Tags',
-	                 operator = ['is','is_not'],
-	                 values = tagstrings,
-	                 active = True,
-	                 viewWidth = None,
-	                 anyNoneClauses = True,
-	                 checkableCombo = True)
-	self._applyRowDefaults(rowConfig)
-
-	# Alvaro's vfx request
-	self.TAGS_2016 = self._buildComboWidget(rowConfig)
-
-	if self.config_page.projectname=='solan3': # dbconfig
-		vfx_tagstrings = [{'code': t, 'id': t}
-	                  for t in tags if t.lower().startswith('vfx')]
-
-		rowConfigVfx = rowConfig.copy()
-		rowConfigVfx.update({'code': 'tagstr',
-		                     'label': 'Vfx',
-		                     'values': vfx_tagstrings,
-		                     'operator': ['is','is_not'],
-		                     'viewWidth': None})
-
-		self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
-
-
 if __name__ == '__main__':
 	print sorted([x for x in globals().copy()\
 				  if not x.startswith('_')
@@ -431,9 +448,9 @@ if __name__ == '__main__':
 
 if __name__ == '__main__':
 	import qshot
-	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'solan3',
-	                                      'project': {'code':'solan3','id':1000,
-	                                                  'technique':'Stop Motion'},
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
+	                                      'project': {'code':'solan3','id':999,
+	                                                  'technique':'3d'},
 	                                      'name':'solan3',
 	                                      'page_type':'Shot'}),
 		          )

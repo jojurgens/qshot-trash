@@ -143,7 +143,7 @@ class Box2(q.QFrame):
 		self._boxInited = True
 		super(Box2, self).showEvent(event)
 
-	def appPrefs_boxApplyState(self):
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box2 - nada
 		print 'NO APPLY STATE ON', self
 
 	def _hackSaveJustThisBox(self):
@@ -343,7 +343,8 @@ class Box_FilterRows(Box2):
 
 
 	#@qshot.swallow
-	def appPrefs_boxApplyState(self, blockSignals=True, caller=''): # Box_FilterRows
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
+		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		self._debug2('')
@@ -352,11 +353,11 @@ class Box_FilterRows(Box2):
 			# Settings may contain widgets that have been removed since last time,
 			# so check that `widget` isn't None
 			if widget:
-				print widget
 				if hasattr(widget, 'setValue'):
 					widget.setValue(entry['value'], blockSignals=True)
 				elif isinstance(widget, QtGui.QComboBox):
-					qth.setComboValue(widget, entry, blockSignals=True, addMissing=False)
+					qth.setComboValue(widget, entry['value'],
+					                  blockSignals=True, addMissing=False)
 				else:
 					qth.setValue(widget, entry['value'], True)
 

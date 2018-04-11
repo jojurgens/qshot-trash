@@ -32,6 +32,8 @@ class Box_SeqList(sidebar_box2.Box2):
 		self._boxInited = False
 		super(Box_SeqList, self).__init__(parent, name, config_page,
 		                                  appPrefsPassToBox=appPrefsPassToBox)
+		self.setToolTip('%s (Box2) - %s' % (self, __file__))
+
 
 	def buildBox(self):
 		self._debug2('')
@@ -128,11 +130,16 @@ class Box_SeqList(sidebar_box2.Box2):
 		}
 		return values
 
-	def appPrefs_boxApplyState(self, settings=None, setGuiOptions=True, blockSignals=True): # Box_SeqList
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		settings = settings or self._appPrefsPassToBox
+		assert isinstance(settings, (type(None), dict))
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
+
 		if not settings:
 			settings['step'] = 'all'
 			settings['order_by'] = 'name'
+
 		self.gui.bottomButtons.setSortButton(settings['order_by'])
 		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
 		self.content.load(None, settings['step'], settings['order_by'])
@@ -141,11 +148,8 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.content.selectEntListShit(settings['selected'])
 		elif self.content.selectedEntities():
 			self.content.clearSelection()
-##		if setGuiOptions:
-##			self.loadBox(settings['step'], settings['order_by'])
-##			#self.gui.bottomButtons.setSortButton(settings['order_by'])
-			if not blockSignals:
-				self.onChanged()
+		if not blockSignals:
+			self.onChanged()
 
 	def load(self):
 		qshot.RAISE_HELL('load')
