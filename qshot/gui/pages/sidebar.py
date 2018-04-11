@@ -1,3 +1,4 @@
+import datetime as dt
 from warnings import warn
 
 import qshot
@@ -146,11 +147,14 @@ class SideBarGui(object):
 			               maximumHeight = kwargs.get('maximumHeight'))
 
 		else:
+			appPrefs = self.appPrefs_sidebarSavedSettings
+			boxPrefs = appPrefs.get('boxes',{}).get(boxCode)
 			box = boxClass(self.DADDY,
 			               name = self.DADDY.objectName()+'/'+boxCode,
 			               objectName2018 = self.DADDY.objectName()+'/'+boxCode,
 			               config_page = self.config_page,
-			               height = boxHeight, **kwargs)
+			               height = boxHeight, appPrefsPassToBox = boxPrefs,
+			               **kwargs)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)
 
@@ -364,7 +368,9 @@ class SideBar(stateful.StatefulScrollArea):
 		if saveBoxes:
 			for name, box in self.boxes.items():
 				objectName = box.objectName()
-				if hasattr(box, 'saveBoxSettings2019'):
+				if hasattr(box, 'appPrefs_boxGetState'):
+					state = box.appPrefs_boxGetState()
+				elif hasattr(box, 'saveBoxSettings2019'):
 					state = box.saveBoxSettings2019(caller='appPrefs_sidebarGetState')
 				elif hasattr(box, 'saveBoxSettings'):
 					state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
@@ -376,6 +382,7 @@ class SideBar(stateful.StatefulScrollArea):
 				save[c.sidebar_boxes][name] = state
 		if len(self.boxes) != len(save[c.sidebar_boxes]):
 			warn('Not all boxes saved')
+		save['prefs_saved'] = dt.datetime.now()
 		self.sideBarSavedPrefs = save
 		return save
 

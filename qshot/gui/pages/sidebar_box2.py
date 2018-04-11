@@ -25,7 +25,8 @@ class Box2(q.QFrame):
 	_boxType = None
 
 
-	def __init__(self, parent, name, config_page, objectName2018='', height=None, **swallow):
+	def __init__(self, parent, name, config_page, objectName2018='',
+	             appPrefsPassToBox=None, height=None, **swallow):
 		self._debug('')
 		super(Box2, self).__init__(parent)
 		##assert isinstance(parent, QtGui.QWidget), str(parent)
@@ -51,6 +52,7 @@ class Box2(q.QFrame):
 		self.widgets = []
 		self.dwidgets = {}
 		self._noLeaks = [] # 2.6.5
+		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
 		if height:
@@ -137,8 +139,7 @@ class Box2(q.QFrame):
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
-		prefs = self.app18.preferences2018.get(self.objectName(), {})
-		return prefs
+		return {}
 
 	def saveBoxSettings(self, caller=''): # Box2
 		return self.getGuiValues()

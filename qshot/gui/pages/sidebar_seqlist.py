@@ -22,25 +22,22 @@ class Gui(object):
 		self.__dict__[key] = value
 
 
-# TODO 2015-06-03
-# - Standalone doesnt save sequence selction *would be useful for testing)
-# - SeqLsit box is only that doesnt use standard applyStating to restore state
 class Box_SeqList(sidebar_box2.Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 	_boxType = 'entityList'
-	_fistFuck = False
 
-	def __init__(self, parent, name, config_page, **swallow):
+	def __init__(self, parent, name, config_page, appPrefsPassToBox=None, **swallow):
 		self._debug2('')
 		self.gui = Gui()
-		super(Box_SeqList, self).__init__(parent, name, config_page)
+		super(Box_SeqList, self).__init__(parent, name, config_page,
+		                                  appPrefsPassToBox=appPrefsPassToBox)
 
 
 	def buildBox(self):
 		self._debug2('')
 		super(Box_SeqList, self).buildBox()
 
-		settings = self.boxSettings()
+		settings = self._appPrefsPassToBox
 		step = settings.get('step', 'all') or 'all'
 		order_by = settings.get('order_by', 'name') or 'name'
 
@@ -127,27 +124,31 @@ class Box_SeqList(sidebar_box2.Box2):
 		if not blockSignals:
 			self.onChanged()
 
-
 	def applyBoxSettings(self): # Box_SeqList
-		settings = self.boxSettings()
+		settings = self._appPrefsPassToBox
 		if settings.get('selected'):
 			self.content.selectEntListShit(settings['selected'])
 		elif self.content.selectedEntities():
 			self.content.clearSelection()
 
-	def saveSettings(self):
+	def appPrefs_boxGetState(self):
 		"""Saves the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
 		values = {
 		    'selected': [x['id'] for x in self.content.selectedEntities()],
 		    'step': self.content.step,
-		    'solan3hack': True,
 		    'order_by': self.content.order_by
 		}
-		try:
-			super(Box_SeqList, self).saveSettings(values)
-		except Exception as err:
-			warnings.warn(repr(err))
+		return values
+
+	def qsettings(self, values=False):
+		return None
+
+	def boxSettings(self): # rename
+		return None
+
+	def saveBoxSettings(self, caller=''): # Box2
+		return None
 
 
 class SeqListButtons(QtGui.QWidget):
