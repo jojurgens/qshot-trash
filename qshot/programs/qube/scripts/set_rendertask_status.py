@@ -1,47 +1,84 @@
 import datetime as dt
 
-syncpoint = dt.datetime.strptime('2018-04-10 00:00:01', '%Y-%m-%d %H:%M:%S')
 
 
-#renderjobs, taskdict = get_data(syncpoint)
-##test_render = {}
-##for key, jobs in renderjobs.items():
-##	for i, job in enumerate(jobs):
-##		jobs[i] = dict((k, job[k]) for k in ('id','name','status','timecomplete'))
+QS_VIEW = 'view'
+QS_PEND = 'pend'
+QS_START= 'started'
+QS_RUN = 'run'
 
-TESTDATA = {
-    'render': {
-        (1, 'render'): [{'id': 1001, 'status': 'complete', 'complete': 10}],
-        (2, 'render'): [{'id': 1002, 'status': 'pending',  'complete': 0}],
-        (3, 'render'): [{'id': 1003, 'status': 'pending',  'complete': 5}],
-    },
-    'tasks': {
-        (1, 'render'): {'id': 101, 'code': 't1', 'status': 'running'},
-        (2, 'render'): {'id': 102, 'code': 't2', 'status': 'view'},
-        (3, 'render'): {'id': 103, 'code': 't3', 'status': 'wtg'},
-    },
-}
-renderjobs, taskdict = TESTDATA['render'], TESTDATA['tasks']
+QB_RUN = 'running'
+QB_PEND = 'pending'
+QB_COMPL = 'complete'
 
+MAX_SYNCPOINT_OFFSET = 600
 
 class SetRenderStatus(object):
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
-		self._syncpoint = syncpoint
+		self.syncpoint = syncpoint
+		self.result = []
 		if renderjobs:
 			self.renderjobs, self.taskdict = renderjobs, taskdict
 		else:
 			self.renderjobs, self.taskdict = self.get_data(syncpoint)
 
+	def main(self, dry_run=False):
+		renderjobs, taskdict = self.renderjobs, self.taskdict
+		for key in sorted(taskdict.keys()):
+			task = taskdict[key]
+
+			jobs = renderjobs.get(key)
+			if jobs:
+				by_status = dict((j['status'],[]) for j in jobs)
+				for j in jobs:
+					by_status[j['status']].append(j)
+				del j, key
+
+				if by_status.get(QB_RUN):
+					# running
+					self.update_task(QS_RUN, task, by_status[QB_RUN],
+					                 dry_run=dry_run, hello=1)
+				elif by_status.get(QB_PEND):
+					if any([j.get(QB_COMPL) for j in by_status[QB_PEND]]):
+						# pending > started
+						self.update_task(QS_START, task, by_status[QB_PEND],
+						                 dry_run=dry_run, hello=2)
+					else:
+						# pending
+						self.update_task(QS_PEND, task, by_status[QB_PEND],
+						                 dry_run=dry_run, hello=3)
+				elif by_status.get(QB_COMPL):
+					# complete > view
+					# ['wtg', 'rdy', 'urg', 'ip', 'smhld', QS_VIEW, 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'omt']
+					if task['status'] in [QS_PEND, QS_START, QS_RUN]:
+						ok = False
+						for j in by_status[QB_COMPL]:
+							if j['timecomplete'] > self.syncpoint:
+								# Jobs have completed since last syncpoint.
+								# Unless it's been too long since the last sync,
+								# we will set the task status to View
+								offset = (j['timecomplete'] - self.syncpoint)
+								if offset <= dt.timedelta(MAX_SYNCPOINT_OFFSET):
+									ok = True
+						if ok:
+							self.update_task(QS_VIEW, task, by_status[QB_COMPL],
+							                 dry_run=dry_run, hello=4)
+						else:
+							# Been to long, and we can't know for sure whether
+							# the job was completed, failed or deleted.
+							# Just remove any pend/started/run status if that's
+							# what's currently set
+							#if task['status'] in (QS_PEND, QS_START, QS_RUN):
+							self.update_task('wtg', task, by_status[QB_COMPL],
+							                 dry_run=dry_run, hello=5)
+				else:
+					self.update_task('fuck', task, jobs,
+					                 dry_run=dry_run, hello=6)
+
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
 		import qshot.programs.qube.qube_cache as qube_cache
-		import qshot.programs.qube.qube_db as qdb
-
-		## We don't have lastUpdated on Renderjob table, so need to query qube for now
-		##SYNCPOINT = dt.datetime.strptime('2018-04-08 00:00:01', '%Y-%m-%d %H:%M:%S')
-		##qbjobs = qdb.jobquery_wait_retry(basicFields=['id'], updatedAfter=SYNCPOINT)
-		##
-		##job_ids = ','.join(map(str, [x['id'] for x in qbjobs]))
+		#import qshot.programs.qube.qube_db as qdb
 
 		renderjobs_querystr = ("SELECT * FROM renderjob"
 			                   " WHERE (timestart > '{0}'"
@@ -50,10 +87,6 @@ class SetRenderStatus(object):
 			                   " AND rendertype LIKE 'render%%'"
 			                   " ORDER BY id").format(syncpoint)
 		renderjobs = db.execute(renderjobs_querystr)
-		##for j in renderjobs:
-		##	for k, v in j.items():
-		##		if isinstance(v, long):
-		##			j[k] = int(v)
 		shot_ids = [x['shot_id'] for x in renderjobs]
 
 		shots = find('Shot', id=shot_ids)
@@ -70,51 +103,15 @@ class SetRenderStatus(object):
 		return renderjobs2, taskdict
 
 
-	def update_task(self, value, task, jobs, dry_run=False):
+	def update_task(self, value, task, jobs, echo=True, dry_run=False):
 		self.result.append([task, jobs, value])
-		print 'set %s = %s > %s - jobs: %s' % (str(task['code']).ljust(22), task['status'],
-		                                       value, [x['status'] for x in jobs])
+		ljust = max([len(t['code']) for t in self.taskdict.values()])
+		if echo:
+			message = ('{code}.status = {old} > {new} - jobs: {jobs})'
+			           .format(code = str(task['code']).rjust(ljust+2),
+			                   old = task['status'],
+			                   new = value,
+			                   jobs = ['{name}/{status}'.format(**x) for x in jobs])
+			print message
 		if not dry_run:
-			self
-
-	def main(self, dry_run=False):
-		renderjobs, taskdict
-		for key, task in taskdict.items():
-			### find matching task
-			##key = ((job['shot_id'], 'preview')
-			##       if 'preview' in job['rendertype'] else (job['shot_id'], 'render'))
-			##task = taskdict.get(key)
-
-			jobs = renderjobs.get(key)
-			if jobs:
-				by_status = dict((j['status'],[]) for j in jobs)
-				for j in jobs:
-					by_status[j['status']].append(j)
-
-				#running = [j for j in jobs if j['status']=='running']
-				#pending = [j for j in jobs if j['status'] in ('blocked', 'pending')]
-				#complete = [j for j in jobs if j['status'] == 'complete']
-				del j, key
-
-				if by_status.get('running'):
-					# running
-					update_task('run', task, by_status['running'], dry_run)
-				elif by_status.get('pending'):
-					if any([j['complete'] for j in by_status['pending']]):
-						# pending > started
-						update_task('started', task, by_status['pending'], dry_run)
-					else:
-						# pending
-						update_task('pending', task, by_status['pending'])
-				elif by_status.get('complete'):
-					# complete > view
-					# ['wtg', 'rdy', 'urg', 'ip', 'smhld', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'omt']
-					if task['status'] in ['wtg', 'rdy', 'pend', 'started', 'run']:
-						update_task('view', task, by_status['complete'], dry_run)
-				else:
-					update_task('fuck', task, jobs, dry_run)
-				#elif task.status in ('pend')
-
-
-renderjobs
-shot_ids
+			task.setattr('status', value)
