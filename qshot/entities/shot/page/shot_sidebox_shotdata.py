@@ -1,21 +1,184 @@
 import qshot
 import qshot.qt.qthelpers as qth
+from  qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
 import qshot.lib.debug
 import qshot.api.query_custom as query_custom
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
+import  qshot.gui.pages.sidebar_box2 as sidebar_box2
+from qshot.qt.widgets import lineEdit as qLineEdit
+from qshot.qt.widgets.separator import Separator
+from qshot.sm.gui import shotform_config as dconfig
+
 import qshot.loggers as _loggers
 LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 
-import sidebar_filters
-sidebar_filters.Box_SmShotData__getGuiValues
-sidebar_filters.Box_SmVfx__getGuiValues
-sidebar_filters.Box_SmVfx__getFiltersSHITBANG
-sidebar_filters.Box_SmVfx__getCondition
 
-# 2.6.9 merge
-MERGE = 0
+
+class Box_ShotData(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
+	_refactorStuff_sep2017 = True
+
+	def __init__(self, parent, name, config_page, **kwargs):
+		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
+		super(Box_ShotData, self).__init__(parent, name, config_page, **kwargs)
+		self._project = parent.config_page['project']
+		self._project_id = parent.config_page['project']['id']
+		self.setToolTip('%s (FilterRows) - %s' % (self, __file__))
+
+	def buildBox(self):
+		self._debug2('')
+		super(Box_ShotData, self).buildBox()
+		# Text search combo
+		self._buildTextSearchWidget()
+		self.mainLayout.addWidget(Separator(self))
+
+		# Tags
+		import qshot.api.cache as api_cache
+		project_id = self.parent().config_page.project['id']
+		self._buildTagsRow(api_cache, project_id)
+		self.mainLayout.addWidget(Separator(self))
+
+	def _getFilterRowConfigs(self):
+		"""Config for what combos to show in box"""
+		prj = self.config_page['project']
+		if prj['code']=='kutoppen':
+			filterRowConfigs = []
+		elif prj['code']=='elias':
+			filterRowConfigs =  [
+				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
+			     'values': self.dconfig.PUPPETS2 }]
+		elif prj['technique'] == 'Stop Motion':
+			filterRowConfigs =  [
+				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },
+				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2 },
+				{'code':'sm_prop_anim'   , 'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2 },
+				{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
+				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.LAYERS },
+				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
+			]
+		else:
+			filterRowConfigs = [
+				{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
+				{'code': 'sm_prop_anim',   'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
+				{'code': 'location',       'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2}]
+		self._applyRowDefaults(filterRowConfigs)
+		return filterRowConfigs
+
+	def _buildTextSearchWidget(self):
+		self.textSearchColumns = q.QComboBox()
+		self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
+		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
+		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
+			self.textSearchColumns.addItem(name)
+		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
+
+		# text search ClearableLineEdit
+		self.textSearch = qLineEdit.ClearableLineEdit(self)
+		self.textSearch.setPlaceholderText('Text search')
+		self.textSearch.setDelay(0.3)
+		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
+		self.mainLayout.addWidget(self.textSearch)
+		self.widgets.append(self.textSearch)
+
+		def onChangeSearchColumn(*x):
+			self._debug('')
+			if self.textSearch.text():
+				self.onChanged()
+		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
+
+		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
+			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			widget.setToolTip(tip)
+			widget.setStatusTip(qshot.help.strip_html(tip))
+
+	def _buildTagsRow(self, api_cache, project_id):
+		import qshot.api.cache as api_cache
+		tags = api_cache.Tags.get('Shot', self.config_page.project['id'])
+
+		if self.config_page.projectname=='solan3':
+			tagstrings = [{'code': t, 'id': t}
+				          for t in tags if not t.lower().startswith('vfx')]
+		else:
+			tagstrings = [{'code': t, 'id': t} for t in tags]
+
+		rowConfig = dict(code = 'tagstr',
+			             label = 'Tags',
+			             operator = ['is','is_not'],
+			             values = tagstrings,
+			             active = True,
+			             viewWidth = None,
+			             anyNoneClauses = True,
+			             checkableCombo = True)
+		self._applyRowDefaults(rowConfig)
+
+		# Alvaro's vfx request
+		self.TAGS_2016 = self._buildComboWidget(rowConfig)
+
+		if self.config_page.projectname=='solan3': # dbconfig
+			vfx_tagstrings = [{'code': t, 'id': t}
+				          for t in tags if t.lower().startswith('vfx')]
+
+			rowConfigVfx = rowConfig.copy()
+			rowConfigVfx.update({'code': 'tagstr',
+				                 'label': 'Vfx',
+				                 'values': vfx_tagstrings,
+				                 'operator': ['is','is_not'],
+				                 'viewWidth': None})
+
+			self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
+
+
+	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
+		# Get the ClearableCombo values
+		values = super(Box_ShotData, self).getGuiValues()
+
+		# get additional values for textSearch, textSearchColumns, tagstr
+		values['textSearch'] = {
+		    'code': 'textSearch',
+		    'operator': 'contains',
+		    'value': self.textSearch.text()}
+
+		values['textSearchColumns'] = {
+		    'code': 'textSearchColumns',
+		    'isFilter': False,
+		    'value': qth.getComboValue(self.textSearchColumns)}
+
+		tags = self.f_tagstr.getValue()
+		# Custom hack for Solan3 tags - we have two tag categories there
+		if self.config_page.projectname=='solan3': # dbconfig
+			tags = self.TAGS_2016.getValue() + self.TAGS_2016_vfx.getValue()
+
+		values['tagstr'] = {
+		    'code': 'tagstr',
+		    'enabled': True,
+		    'negate': False,
+		    'operator': 'contains',
+		    'value': tags}
+		return values
+
+	def getCondition(self, caller='?'):
+		return Box_SmShotData__getCondition(self, caller)
+
+	def clearSelection(self, blockSignals=False):
+		textSearch = qth.getValue(self.textSearchColumns)
+		super(Box_ShotData, self).clearSelection(blockSignals)
+		# Restore value in TextSearch combo
+		qth.setComboValue(self.textSearchColumns, textSearch, True)
+
+##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
+##		super(Box_ShotData, self).appPrefs_boxApplyState(settings, blockSignals=True)
+##		if settings['']:
+##			qth.setValue2(self.textSearchColumns,
+
+
+	def applyBoxSettings(self, blockSignals=True):
+		qshot.RAISE_HELL("super(Box_ShotData, self).applyBoxSettings(blockSignals)")
+
+
 
 def Box_SmShotData__getCondition(self, caller):
 	LOG.debug('')
