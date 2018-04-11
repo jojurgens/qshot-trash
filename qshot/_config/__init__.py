@@ -88,7 +88,7 @@ def qt_thumbnail_config():
 	from qshot.qt import Qt # temp
 	return {
 		'thread':      True,
-		'mouseDown':   True,
+		'mouseDown':   False,
 		'scrollWheel': True,
 		'threadMinimum': 100,
 		'scale':       True,

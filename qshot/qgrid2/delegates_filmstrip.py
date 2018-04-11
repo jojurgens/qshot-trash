@@ -956,12 +956,6 @@ if 1:
 			thumbnailData['filmstrip'] = {}
 		if 'thumbnail' not in thumbnailData:
 			thumbnailData['thumbnail'] = {}
-##
-##		if THUMBNAIL_TIMING:
-##			THUMBNAIL_TIMING['all'] += ttime()-__tm_all
-##			if THUMBNAIL_TIMING['count'] > 0 and THUMBNAIL_TIMING['count'] % 1000 == 0:
-##				print(('FilmStrip._getData() CALLS: {calls}, get data: {get_data:.3f},'
-##				       ' extract thumb: {extract:.3f} - total: {all:.3f}').format(**THUMBNAIL_TIMING))
 
 		if TNEW:
 			do_timing_stuff('tt_getData', __tm_all)

@@ -17,7 +17,7 @@ import qshot.configg.colors.dark as style
 ASSTOOL_TEST = True
 MULTI_GROUPING = True
 
-DONT_PAINT_WHILE_MOUSE_DOWN = [] # ['tasksX', 'doc']
+DONT_PAINT_WHILE_MOUSE_DOWN = ['tasks'] # ['tasksX', 'doc']
 
 
 DEBUG_SETTINGS = {

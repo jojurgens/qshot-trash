@@ -100,13 +100,14 @@ class Preferences(object):
 				elif prefs:
 					children[name] = prefs
 
-			data['children'] = children
+			data['children'].update(children)
 			self.children.update(children)
 
 		for name, widget in self._stateful_widgets.items():
 			self.widgets[name] = widget.statefulSettings()
 
-		data['sidebars'] = self.save_sidebars()
+		builtSidebars = self.save_sidebars()
+		data['sidebars'].update(builtSidebars)
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by this class.
 		if hasattr(self._app, 'global_config'):
@@ -166,8 +167,9 @@ class Preferences(object):
 		sidebars = {}
 		for item in self._app.registry.connected_list:
 			if any([hasattr(item, x) for x in ('appPrefs_sidebarGetState',
-			                                   'saveBoxSettings',
-			                                   'thisFuckingPrefsSavingRefactor')]):
+			                                   #'saveBoxSettings',
+			                                   #'thisFuckingPrefsSavingRefactor'
+			                                   )]):
 
 				name = self._validate_widget(item)
 				if name in sidebars:

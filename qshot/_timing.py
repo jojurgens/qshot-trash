@@ -15,9 +15,7 @@ OPTIONS = {
     'time_entity_grid_load':      False,
     'print_entity_grid_load':     False,
     'time_task_sidebar':          False ,
-    'filmstrip_timing':            'DEPRECTAED',
-    'FilmStrip._getData':          False,
-    'FilmStripDelegate-newTiming': False,
+    'FilmStripDelegate-newTiming': 1,
     'FilmStripDelegate-newTiming-print_every': 1000,
 }
 
