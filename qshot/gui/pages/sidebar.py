@@ -515,9 +515,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	import qshot
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
-	import qshot.qt.qtwidgets2 as qtw2
-	from qshot.lib.debug import build_reload_button, build_wing_button
-	import qshot.icons2 as qicons
+	import qshot.lib.debug
 
 	qapp = QtGui.QApplication([])
 
@@ -562,30 +560,6 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			APPX.window = self
 
 
-	class _DebugWidget(QtGui.QFrame):
-		def __init__(self, parent, app):
-			super(_DebugWidget, self).__init__(parent)
-			self.app = app
-			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
-				self.setLayout(self.buttonLayout)
-				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-						                                       QtGui.QSizePolicy.Fixed))
-				#self.setMaximumWidth(190)
-
-				#qtw2.PushButton(self, flat = True,
-				#                    fixedSize = (18, 18),
-				#                    icon = qicons.actions.duplicate_window.getQIcon(),
-				#                    clicked = self._startNew)
-
-				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-						            icon = qicons.actions.save_grey,
-						            clicked = self.app.preferences2018.save)
-				#qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-				#                    icon = qicons.actions.undo_grey_16,
-				#                    clicked = self._grid.restoreDefaults)
-				build_reload_button(self, self.buttonLayout)
-				build_wing_button(self, self.buttonLayout)
-
 	import qshot.core
 	from qshot.core import Application
 	import qshot.gui.main_config
@@ -596,7 +570,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	window = DemoWindow(None)
 	window.bootstrap(sideBarDemoApp)
 	window.setupUi()
-	debugRow = _DebugWidget(window, sideBarDemoApp)
+	debugRow = qshot.lib.debug.build_debugbar(window, sideBarDemoApp)
 	window.mainLayout.insertWidget(0, debugRow)
 	sideBarDemoApp.gui.apply_dark_scheme()
 	window.show()
