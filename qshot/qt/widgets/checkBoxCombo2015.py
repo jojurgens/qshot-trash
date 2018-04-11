@@ -282,14 +282,14 @@ class CheckBoxCombo(QComboBox):
 			self.hidePopup()
 
 
-	def setLineEditText(self, rows):
+	def setLineEditText(self, checkedItems):
 		lineEdit = self.lineEdit()
 		if hasattr(lineEdit, 'setFittableText'):
-			lineEdit.setFittableText(rows, self.separator)
+			lineEdit.setFittableText(checkedItems, self.separator)
 		else:
 			sep = [self.separator+' ', self.separator][self.separator==' ']
 			text = sep.join([v.code.strip()
-			                 for v in rows if v not in ('',None)])
+			                 for v in checkedItems if v not in ('',None)])
 			lineEdit.setText(text)
 
 
@@ -336,16 +336,21 @@ class CheckBoxCombo(QComboBox):
 		self.setCheckState(text.split(self.separator))
 
 
-	def setCheckState(self, checkedItems):
+	def setCheckState(self, checkedItems, setText=False):
 		self.__debug2('')
 		self.blockSignals(True)
 		checkedItems = checkedItems or []
-
+		if all([isinstance(x, basestring) for x in checkedItems]):
+			words = checkedItems
+		else:
+			words = [x.text() for x in checkedItems]
 		for item in self.children[1:]:
-			if item in checkedItems:
+			if item.text() in words:
 				item.setData(Qt.Checked, Qt.CheckStateRole)
 			else:
 				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
+		if setText:
+			self.setLineEditText(words)
 		self.blockSignals(False)
 
 
@@ -504,7 +509,10 @@ class _LineEdit(QtGui.QLineEdit):
 
 		words = []
 		for v in values:
-			if v.name not in ('',None):
+			if isinstance(v, basestring):
+				if v not in words:
+					words.append(v)
+			elif v.name not in ('',None):
 				words.append(v.name.strip())
 		text = separator.join(words)
 

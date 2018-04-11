@@ -282,7 +282,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			else:
 				words = [x.get('name', x['code']) for x in value]
 			# todo: check that `words` actually exist in combo
-			self.combo.setCheckState(words)
+			self.combo.setCheckState(words, setText=True)
 		else:
 			if value:
 				if isinstance(value, basestring):
