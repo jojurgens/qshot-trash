@@ -101,12 +101,11 @@ class Box_TaskFilters(Box2):
 		self._debug2('')
 		self.content.clear_selection(blockSignals)
 
-	def boxState(self, caller=''): # Box_TaskFilters
-		self._debug2('')
-		return self.content.boxState()
+	def appPrefs_boxGetState(self, caller=''):  # TaskFilters
+		return self.content.appPrefs_boxGetState()
 
-	def applyBoxSettings(self): # Box_TaskFilters
-		print 'NOT IMPLEMENTED TaskBox applySetting'
+	def appPrefs_boxApplyState(self): # Box_TaskFilters
+		return self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
 
 	def getCondition(self):
 		#self._debug3('')
@@ -114,8 +113,7 @@ class Box_TaskFilters(Box2):
 		return filters
 
 	def getGuiValues(self): # eh? w
-		self.content
-		return {}
+		qshot.RAISE_HELL('TaskBox getGuiValues')
 
 
 class FilterBox(BOX_BASE):

@@ -232,27 +232,17 @@ class TaskFilters(QtGui.QWidget):
 	def hasFilters(self):
 		return len(self.getCondition('has_filters'))>0
 
-	@qshot.swallow
 	def getSettings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		#qsettings.setValue('widgets///'+self.objectName(), {})
-		values = qsettings.value('widgets///'+self.objectName(), {})
-
-		for k,v in values.items():
-			values[str(k)] = v # wtf
-		return values
+		qshot.RAISE_HELL('TaskFilters.getSettings')
 
 	def getSteps(self):
 		return config_tasks.get_steps3(self.entity_type, self.projectname)
 
-	def boxState(self): # TaskFilters
+	def appPrefs_boxGetState(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
 		return settings['gui']
 
-	#@qshot.swallow
-	def applySettings(self, settings=None): # TaskFilters
-		tm = time.time()
-		settings = settings or self.getSettings()
+	def appPrefs_boxApplyState(self, settings=None): # TaskFilters
 		if 'clause_operator' in settings and hasattr(self._MatchOptions, 'setClauseOperator'):
 			self._MatchOptions.setClauseOperator(settings['clause_operator'])
 		if 'group_operator' in settings:
