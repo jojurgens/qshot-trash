@@ -145,6 +145,48 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+		supah = qgrid_delegates.BaseDelegate.getColors2019
+		fontColor, backgroundColor = supah(self, painter, option, index, columnConfig,
+		                                   itemX, colConfigX, rowDataX, cellDataX)
+		if not self._cachedColors:
+			# the contents of this is lost when running qshot.lib.refresh
+			self.cachedColors()
+
+		colorConfig = self._colors.qubeHostColors()
+
+		if not colorConfig:
+			# The _stepColors dict on the Colors class may have been emptied,
+			# for example by code reload
+			colorConfig = self._colors.qubeHostColors(refresh=True)
+##		fontColor = self._cachedColors['text'].qcolor
+##		fontColorSelected = colorConfig['textSelectedRow']['qcolor']
+
+		if (rowDataX['entity_type'] == 'Job' \
+		    and rowDataX['job_name'])\
+		   or (rowDataX['entity_type'] == 'Agenda' \
+		       and rowDataX['state']=='running'):
+			COLORS = colorConfig['running']
+
+		elif rowDataX['state'] in ('idle','pending'):
+			COLORS = colorConfig['idle']
+			#if rowDataX['hostinfo']['total_cpus'] == 0:
+			#	COLORS = COLORS['locked']
+			#else:
+			#	COLORS = COLORS['idle']
+		elif rowDataX['state']=='locked':
+			COLORS = colorConfig['locked']
+		elif rowDataX['state']=='down':
+			COLORS = colorConfig['down']
+		elif rowDataX['state']=='complete':
+			COLORS = colorConfig['complete']
+		fontColor = COLORS['qcolor']
+		return fontColor, backgroundColor
+
+	###def cachedColors(self, color=''):
+	##	super(QubeDelegate, self).cachedColors(color)
+
+	def getColors2019_backgroundColor(self, painter, option, index, columnConfig,
+	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		if not self._cachedColors:
 			# the contents of this is lost when running qshot.lib.refresh
 			self.cachedColors()
@@ -245,7 +287,7 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 				'note:rowLight':      Color2(gridColors['rowLight']),
 				'note:rowDark':       Color2(gridColors['rowDark']),
 
-				'gridLines':        Color2((180,180,180)),
+				'gridLines':        Color2(gridColors['gridLines']),
 				'text':             Color2((40,40,40)),
 				#'textDimmed':       QtGui.QColor(175,175,175),
 				'veryDimmed':       QtGui.QColor(140,140,140)
