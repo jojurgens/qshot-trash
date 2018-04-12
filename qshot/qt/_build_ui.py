@@ -40,6 +40,7 @@ def doIt(ui, py):
 	script = open(py, 'r').read()
 	script = script.split('\nclass ')
 	script = '''
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -54,8 +55,15 @@ class ''' + script[1]
 	for line in script.split('\n'):
 		if '.setObjectName(' in line:
 			code.append(line+'\n')
+
 		elif line=='from PyQt4 import QtWebKit':
 			code.append('from qshot.qt import QtWebKit')
+
+		elif 'setupUi(self' in line:
+			code.append("""
+	def __getitem__(self, key):
+		return self.__dict__[key]\n\n"""+line)
+
 		elif not any([x in line for x in \
 	               ('self.vboxlayout', 'self.placeHolderView', 'MainWindow.resize',
 	                #'self.label', 'self.xml_lineEdit'
@@ -72,17 +80,17 @@ class ''' + script[1]
 				#b = b.split(')), QtGui.QIcon.Normal')[0]
 				#line = ''\t\ticon2.addPixmap(QtGui.QPixmap('
 				line = '{a}("{icondir}{b}'.format(**locals())
-			elif "../../icons" in line:
-				a,b = line.split('_fromUtf8(')
-				b = b.split('../../icons/')[1]
-				line = '{a}("{icondir}{b}'.format(**locals())
 
 			if any([x in line for x in ('../project_type/', '../technique/', '../status/')]):
 				line = line.replace('../', parentdir + '/qshot/entities/project/page/')
 
 			else:
 				line = line.replace('import qrc_rc', 'import qshot.ui.icons.qrc')
-
+			if 'icons' in line:
+				line = line.replace('"../qshot/', 'ROOT_PACKAGE+"/')
+				line = line.replace('"../../qshot/', 'ROOT_PACKAGE+"/')
+				line = line.replace('"../../../qshot/', 'ROOT_PACKAGE+"/')
+				line = line.replace('"../../../../qshot/', 'ROOT_PACKAGE+"/')
 			code.append(line)
 	code = '\n'.join(code)
 
