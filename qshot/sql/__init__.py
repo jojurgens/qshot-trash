@@ -50,3 +50,8 @@ def whore(x): # oh, jurgens...
 def capitalize(x):
 	return x[0].upper() + x[1:]
 
+def lowercase(x):
+	"""
+	Make life easier when switching to PostGres. We will probably prefer to
+	switch to lower case table names at that point"""
+	return x

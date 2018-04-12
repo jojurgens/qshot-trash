@@ -25,8 +25,8 @@ def main():
 			old, new = getattr(db_cmp, k), spice_cmp[k]
 			if old != new\
 			   and not (old,new)==('',None):
-				if k != 'last_boot_up_time':					
-					qshot.PRINT('qshot.PRINT %s %s: %s > %s' % (code, k, old, new),
+				if k != 'last_boot_up_time':
+					qshot.PRINT('%s %s: %s > %s' % (code, k, old, new),
 					            '%s %s: ? > ?' % (code, k))
 				setattr(db_cmp, k, spice_cmp[k])
 		db_cmp.spiceworks_id = spice_cmp.id

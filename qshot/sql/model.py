@@ -24,6 +24,7 @@ import qshot.lib.qpath as _qpath
 
 import sqlalchemy
 from qshot.sql import capitalize as cap
+from qshot.sql import lowercase as low
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
 _DEFERRED = sq.deferred
@@ -678,6 +679,10 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	                             ' shot to shot relationships is exteremely slow,'
 	                             ' so we cache the data for display in gui.'))
 	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+
+
+##	renderjobs = sq.orm.relationship(low('RenderJob'), back_populates='shot', lazy='select',
+##	                                 primaryjoin=low('Shot.id==RenderJob.id'))
 
 	@sq.orm.validates('audio')
 	def _validate_audio(self, key, value):
@@ -1612,6 +1617,51 @@ Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy
 Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
+# =============================================================================
+"""
+class RenderJob(DeclarativeBase):
+	__tablename__ = 'RenderJob'
+	__events__ = False
+	id                = sq.Column(sq.Integer, primary_key=True)
+	name              = sq.Column(sq.String(255), default='')
+	status            = sq.Column(sq.String(16), default='')
+	status_override   = sq.Column(sq.String(16), default='')
+	rendertype        = sq.Column(sq.String(32), default='')
+	peak              = sq.Column(sq.Integer)
+	cpu_use           = sq.Column(sq.Integer)
+	deleted           = sq.Column(sq.Integer, default=0),
+	projectname       = sq.Column(sq.String(32), default='')
+	user              = sq.Column(sq.String(64), default='')
+	groups            = sq.Column(sq.Text)
+	timesubmit        = sq.Column(sq.DateTime)
+	timestart         = sq.Column(sq.DateTime)
+	timecomplete      = sq.Column(sq.DateTime)
+	waiting           = sq.Column(sq.Integer, default=0)
+	fucked            = sq.Column(sq.Integer, default=0)
+	running           = sq.Column(sq.Integer, default=0)
+	complete          = sq.Column(sq.Integer, index=True, default=0)
+	chunks            = sq.Column(sq.Integer, default=0)
+	api               = sq.Column(sq.Integer, default=0)
+	arnold_log        = sq.Column(sq.Integer, default=0)
+	dirty             = sq.Column(sq.Integer, default=0)
+	shot_id           = sq.Column(sq.Integer, sq.ForeignKey(low('Shot.id')))
+	project_id        = sq.Column(sq.Integer)
+	tm_timesubmit     = sq.Column(sq.Integer)
+	tm_timestart      = sq.Column(sq.Integer)
+	tm_timecomplete   = sq.Column(sq.Integer)
+	project_done      = sq.Column(sq.Integer, index=True, default=0)
+
+Shot.fuckers = sq.orm.relationship(cap('RenderJob'),
+                                   back_populates = 'shot',
+                                   lazy=True,
+                                   primaryjoin=low('RenderJob.shot_id==Shot.id'))
+RenderJob.shot        = sq.orm.relationship(low('Shot'),
+                                  #backref=sq.backref('renderjobs', uselist=True),
+                                  back_populates='fuckers',
+                                  lazy=True,
+                                  primaryjoin=low('RenderJob.shot_id==Shot.id')
+                                  )
+"""
 # =============================================================================
 
 

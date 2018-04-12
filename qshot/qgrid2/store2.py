@@ -374,13 +374,16 @@ class GroupingStore(object):
 		GROUP_COLNAME = self.modelGroupBy2[grp['groupLevel']]['column']
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
-		if _SKIP_QSHOT_CRAP:
-			frames_seconds, frames, seconds = '', None, None
-			itemType = 'things'
-		else:
+		#if _SKIP_QSHOT_CRAP:
+		#	frames_seconds, frames, seconds = '', None, None
+		#	itemType = 'shitfuckers'
+		#else:
+		try:
 			frames_seconds, frames, seconds = \
-			    _groupHeader_calculateLength(self.COLUMNS.getColumnNames(), ROWDATA) # groupColSummary
-			itemType = _groupHeader_entity_type(childItems)
+		        _groupHeader_calculateLength(self.COLUMNS.getColumnNames(), ROWDATA) # groupColSummary
+		except:
+			frames_seconds, frames, seconds = '','',''
+		itemType = _groupHeader_entity_type(childItems)
 
 		if grp['key'] not in self.rows:
 			count = len(grp['children'])
@@ -612,12 +615,12 @@ class _FlatGroupList(object):
 """
 
 
-def _groupHeader_entity_type(rows):
+def _groupHeader_entity_type(items):
 	entity_types = []
-	s = ['','s'][len(rows)>1]
-	#print '_groupHeader_entity_type', len(rows)
-	for row in rows:
-		sourcedata = row['id']._rowSourceData # ugly bugly - assumes we always have an id row
+	s = ['','s'][len(items)>1]
+	#print '_groupHeader_entity_type', len(items)
+	for item in items:
+		sourcedata = item._sourceData_# ugly bugly - assumes we always have an id item
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
 	if len(set(entity_types))==1:
