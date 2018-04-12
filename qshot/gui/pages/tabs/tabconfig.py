@@ -205,12 +205,12 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def _addQubeTab(self):
 		import qshot.entities.qube.page.qube_frames_tab as qubetab
 		tabs = self.tabs['bottom']
-##		tabs.append(['QubeFramesTab',
-##		             {'class': qubetab.QubeFramesTab,
-##		              'trf_pageType': 'QubeFramesTab',
-##		              'code': 'QubeFramesTab',
-##		              'title': 'Work/Frames',
-##		              'icon': 'qicons.apps.qube_grey'}])
+		tabs.append(['QubeFramesTab',
+		             {'class': qubetab.QubeFramesTab,
+		              'trf_pageType': 'QubeFramesTab',
+		              'code': 'QubeFramesTab',
+		              'title': 'Work/Frames',
+		              'icon': 'qicons.apps.qube_grey'}])
 ##
 ##		tabs.append(['QubeFramesTab',
 ##                     {'class': qubetab.ZabbixTab,

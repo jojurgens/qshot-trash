@@ -49,7 +49,7 @@ def get_agenda(jobid):
 	calculate_durations(jobs[0])
 	return jobs[0]['agenda']
 
-def get_jobs(jobs=None, agenda=True, subjobs=False, status=''):
+def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=False):
 	tm = time.time()
 	fields = ['agenda'] if agenda else []
 
@@ -64,7 +64,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status=''):
 			jobs = qb.jobinfo2(id=jobs, agenda=agenda, subjobs=subjobs)
 		print 'Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
 
-	jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]
+	#jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]
 	# --------------------------------------------------------------------------
 
 	# Convert Qube timestamps to datetime. `convert_timestamps()`.
@@ -121,24 +121,30 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status=''):
 		#	job['_arnold'] = arnie
 		#else:
 		#	job['arnold'] = None
-		projectname, shotname, step, rtype = \
-			qbresolve.entities_from_jobname(job['name'], error_level='warn')
+		if resolve_entities:
+			projectname, shotname, step, rtype = \
+				qbresolve.entities_from_jobname(job['name'], error_level='warn')
 
-		if 'main' in job['name'] and rtype=='arnold':
-			rtype = 'main'
+			if 'main' in job['name'] and rtype=='arnold':
+				rtype = 'main'
+			else:
+				rtype = 'extra'
+			if job['todotally']['complete']==1 \
+			   and job['todotally']['pending']==0 and job['todotally']['blocked']==0:
+				rtype = 'still'
+			##print rtype, job['name']
+
+			job['_qshot_data'] = projectname, shotname, step, rtype
+			job['_projectname'] = projectname
+			job['_seqname'] = shotname.split('_')[0]
+			job['_shotname'] = shotname
+			job['_step'] = step
+			job['_rendertype'] = rtype
 		else:
-			rtype = 'extra'
-		if job['todotally']['complete']==1 \
-		   and job['todotally']['pending']==0 and job['todotally']['blocked']==0:
-			rtype = 'still'
-		##print rtype, job['name']
+			for k in ['_qshot_data', '_projectname', '_seqname', '_shotname',
+			          '_step', '_rendertype']:
+				job[k] = ''
 
-		job['_qshot_data'] = projectname, shotname, step, rtype
-		job['_projectname'] = projectname
-		job['_seqname'] = shotname.split('_')[0]
-		job['_shotname'] = shotname
-		job['_step'] = step
-		job['_rendertype'] = rtype
 	print 'get_jobs: %s sec' % (round(time.time()-tm, 1))
 	return jobs
 

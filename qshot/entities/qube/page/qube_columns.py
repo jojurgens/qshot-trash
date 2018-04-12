@@ -179,6 +179,10 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 			COLORS = colorConfig['down']
 		elif rowDataX['state']=='complete':
 			COLORS = colorConfig['complete']
+		elif rowDataX['state']=='running':
+			COLORS = colorConfig['running']
+		else:
+			COLORS = colorConfig['none']
 		fontColor = COLORS['qcolor']
 		return fontColor, backgroundColor
 

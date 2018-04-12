@@ -48,9 +48,12 @@ def status(x):
 	return QUBE_STATUS[x]
 
 def time_to_datetime(job):
-	"""Converts qube timestamps to datetime. Also calculates total CPU time"""
+	"""Converts qube timestamps to datetime. Also calculates total CPU time.
+
+	This is a very basic old function. There's a more advanced one in
+	qube_jobinfo, which also does agendas.
+	"""
 	timings = {}
-	dt.datetime.to(job['timesubmit'])
 	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
 	timings['timestart'] = dt.datetime.fromtimestamp(job['timestart'])
 	timings['timecomplete'] = dt.datetime.fromtimestamp(job['timecomplete'])
