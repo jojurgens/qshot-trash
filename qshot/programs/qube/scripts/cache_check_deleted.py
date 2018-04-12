@@ -19,12 +19,15 @@ import qshot.programs.qube.qube_db as qdb
 def check_deleted():
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for projectname in ('solan3','kutoppen'):
+	for projectname in ('kutoppen', 'solan3'):
 		jobs = sqh.execute(("SELECT * FROM renderjob"
-			                " WHERE status_override!='deleted'"
+			                " WHERE status_override=''"
 		                    " AND id>180000 AND name LIKE '%{}%' ORDER BY id").format(projectname))
 		date_columns = ('timesubmit','timestart','timecomplete')
-		for i,job in enumerate(jobs):
+		for i, job in enumerate(jobs):
+			if i<1800:
+				continue
+			print '%s: %i of %i - %s' % (projectname, i+1, len(jobs), job['name'])
 			#print '-'*100
 			#qjob = qb.jobinfo(id=job['id'])
 			qjob = qdb.execute_query('SELECT * FROM job WHERE id=%i' % job['id'])
@@ -47,6 +50,14 @@ def check_deleted():
 
 				SESSION.commit()
 	print 'Done'
+
+"""
+SELECT id,NAME,STATUS,status_override,waiting,running,fucked,complete FROM renderjob WHERE NAME LIKE 'kutoppen%arnold%' AND NAME NOT LIKE '%jo)%' AND status_override='deleted'
+
+UPDATE renderjob SET status_override='killed' WHERE NAME LIKE 'kutoppen%arnold%' AND status_override='deleted' AND STATUS='killed'
+
+UPDATE renderjob SET status_override='killed' WHERE NAME LIKE 'kutoppen%arnold%' AND status_override='deleted' AND waiting>0 AND complete>0
+"""
 
 if __name__=='__main__':
 	while 1:

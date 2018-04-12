@@ -111,7 +111,7 @@ class SetRenderStatus(object):
 			           .format(code = str(task['code']).rjust(ljust+2),
 			                   old = task['status'],
 			                   new = value,
-			                   jobs = ['{name}/{status}'.format(**x) for x in jobs])
+			                   jobs = ['{name}/{status}'.format(**x) for x in jobs]))
 			print message
 		if not dry_run:
 			task.setattr('status', value)
