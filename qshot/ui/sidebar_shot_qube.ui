@@ -460,7 +460,7 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="QPushButton" name="w_status_blocked">
+       <widget class="QubeStatusButton" name="w_status_blocked">
         <property name="enabled">
          <bool>true</bool>
         </property>
@@ -480,10 +480,10 @@
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="toolTip">
-         <string>Qube status: Blocked/Pending</string>
+         <string>Qube status: &lt;b&gt;Blocked.&lt;/b&gt;&lt;br&gt;At least one of the status buttons must be&lt;br&gt;enabled for Qube search to work.&lt;br&gt;Double click any button to toggle all at once.</string>
         </property>
         <property name="statusTip">
-         <string>Qube status: Blocked/Pending</string>
+         <string>Qube status: Blocked</string>
         </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
@@ -518,7 +518,7 @@ QPushButton::disabled {
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="w_status_pending">
+       <widget class="QubeStatusButton" name="w_status_pending">
         <property name="enabled">
          <bool>true</bool>
         </property>
@@ -538,10 +538,10 @@ QPushButton::disabled {
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="toolTip">
-         <string>Qube status: Blocked/Pending</string>
+         <string>Qube status: &lt;b&gt;Pending.&lt;/b&gt;&lt;br&gt;At least one of the status buttons must be&lt;br&gt;enabled for Qube search to work.&lt;br&gt;Double click any button to toggle all at once.</string>
         </property>
         <property name="statusTip">
-         <string>Qube status: Blocked/Pending</string>
+         <string>Qube status: Pending</string>
         </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
@@ -576,7 +576,7 @@ QPushButton::disabled {
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="w_status_running">
+       <widget class="QubeStatusButton" name="w_status_running">
         <property name="enabled">
          <bool>true</bool>
         </property>
@@ -596,7 +596,7 @@ QPushButton::disabled {
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="toolTip">
-         <string>Qube status: Running</string>
+         <string>Qube status: &lt;b&gt;Running.&lt;/b&gt;&lt;br&gt;At least one of the status buttons must be&lt;br&gt;enabled for Qube search to work.&lt;br&gt;Double click any button to toggle all at once.</string>
         </property>
         <property name="statusTip">
          <string>Qube status: Running</string>
@@ -637,7 +637,7 @@ QPushButton::disabled {
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="w_status_failed">
+       <widget class="QubeStatusButton" name="w_status_failed">
         <property name="enabled">
          <bool>true</bool>
         </property>
@@ -657,7 +657,7 @@ QPushButton::disabled {
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="toolTip">
-         <string>Qube status: Failed</string>
+         <string>Qube status: &lt;b&gt;Failed.&lt;/b&gt;&lt;br&gt;At least one of the status buttons must be&lt;br&gt;enabled for Qube search to work.&lt;br&gt;Double click any button to toggle all at once.</string>
         </property>
         <property name="statusTip">
          <string>Qube status: Failed</string>
@@ -695,7 +695,7 @@ QPushButton::disabled {
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="w_status_complete">
+       <widget class="QubeStatusButton" name="w_status_complete">
         <property name="enabled">
          <bool>true</bool>
         </property>
@@ -715,7 +715,7 @@ QPushButton::disabled {
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="toolTip">
-         <string>Qube status: Complete</string>
+         <string>Qube status: &lt;b&gt;Complete.&lt;/b&gt;&lt;br&gt;At least one of the status buttons must be&lt;br&gt;enabled for Qube search to work.&lt;br&gt;Double click any button to toggle all at once.</string>
         </property>
         <property name="statusTip">
          <string>Qube status: Complete</string>
@@ -800,11 +800,14 @@ QPushButton::disabled {
             <height>16777215</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="styleSheet">
            <string notr="true">c</string>
           </property>
           <property name="currentIndex">
-           <number>0</number>
+           <number>1</number>
           </property>
           <item>
            <property name="text">
@@ -861,6 +864,9 @@ QPushButton::disabled {
        <layout class="QHBoxLayout" name="horizontalLayout_3">
         <item>
          <widget class="QCheckBox" name="w_enable_date_search">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
           <property name="minimumSize">
            <size>
             <width>75</width>
@@ -879,12 +885,18 @@ QPushButton::disabled {
           <property name="text">
            <string>Date</string>
           </property>
+          <property name="checked">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
          <widget class="QComboBox" name="w_date_action">
           <property name="enabled">
            <bool>false</bool>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
           </property>
           <property name="styleSheet">
            <string notr="true">c</string>
@@ -975,6 +987,9 @@ QPushButton::disabled {
             <height>0</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="styleSheet">
            <string notr="true">c</string>
           </property>
@@ -993,14 +1008,48 @@ QPushButton::disabled {
       </item>
      </layout>
      <zorder></zorder>
-     <zorder></zorder>
      <zorder>line</zorder>
     </widget>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_6">
      <item>
-      <widget class="QPushButton" name="pushButton">
+      <widget class="QCheckBox" name="num_days_checkBox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>76</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="text">
+        <string>Num Days:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="num_days_spinBox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="maximum">
+        <number>1000</number>
+       </property>
+       <property name="value">
+        <number>2</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="b_today">
        <property name="maximumSize">
         <size>
          <width>16777215</width>
@@ -1015,42 +1064,17 @@ QPushButton::disabled {
        </property>
       </widget>
      </item>
-     <item>
-      <widget class="QPushButton" name="pushButton_2">
-       <property name="maximumSize">
-        <size>
-         <width>16777215</width>
-         <height>16777215</height>
-        </size>
-       </property>
-       <property name="focusPolicy">
-        <enum>Qt::NoFocus</enum>
-       </property>
-       <property name="text">
-        <string>Last 24h</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButton_3">
-       <property name="maximumSize">
-        <size>
-         <width>16777215</width>
-         <height>16777215</height>
-        </size>
-       </property>
-       <property name="focusPolicy">
-        <enum>Qt::NoFocus</enum>
-       </property>
-       <property name="text">
-        <string>Last 7d</string>
-       </property>
-      </widget>
-     </item>
     </layout>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>QubeStatusButton</class>
+   <extends>QPushButton</extends>
+   <header>qshot.entities.shot.page.shot_sidebar_qube</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections>
   <connection>
@@ -1098,6 +1122,38 @@ QPushButton::disabled {
     <hint type="destinationlabel">
      <x>100</x>
      <y>120</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>num_days_checkBox</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>num_days_spinBox</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>29</x>
+     <y>157</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>94</x>
+     <y>157</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>w_enable_date_search</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>num_days_checkBox</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>24</x>
+     <y>87</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>28</x>
+     <y>157</y>
     </hint>
    </hints>
   </connection>

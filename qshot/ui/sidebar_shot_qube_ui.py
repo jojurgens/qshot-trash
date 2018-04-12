@@ -1,4 +1,5 @@
 
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -8,6 +9,10 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
@@ -165,7 +170,7 @@ class Ui_Form(object):
 		self.horizontalLayout.setSpacing(2)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.w_status_blocked = QtGui.QPushButton(self.typeDateFiltersWidget)
+		self.w_status_blocked = QubeStatusButton(self.typeDateFiltersWidget)
 		self.w_status_blocked.setEnabled(True)
 		self.w_status_blocked.setMinimumSize(QtCore.QSize(0, 27))
 		self.w_status_blocked.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -190,13 +195,13 @@ class Ui_Form(object):
 " }"))
 		self.w_status_blocked.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/ball/yellow.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/yellow.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_blocked.setIcon(icon)
 		self.w_status_blocked.setCheckable(True)
 		self.w_status_blocked.setObjectName(_fromUtf8("w_status_blocked"))
 
 		self.horizontalLayout.addWidget(self.w_status_blocked)
-		self.w_status_pending = QtGui.QPushButton(self.typeDateFiltersWidget)
+		self.w_status_pending = QubeStatusButton(self.typeDateFiltersWidget)
 		self.w_status_pending.setEnabled(True)
 		self.w_status_pending.setMinimumSize(QtCore.QSize(0, 27))
 		self.w_status_pending.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -221,13 +226,13 @@ class Ui_Form(object):
 " }"))
 		self.w_status_pending.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_pending.setIcon(icon1)
 		self.w_status_pending.setCheckable(True)
 		self.w_status_pending.setObjectName(_fromUtf8("w_status_pending"))
 
 		self.horizontalLayout.addWidget(self.w_status_pending)
-		self.w_status_running = QtGui.QPushButton(self.typeDateFiltersWidget)
+		self.w_status_running = QubeStatusButton(self.typeDateFiltersWidget)
 		self.w_status_running.setEnabled(True)
 		self.w_status_running.setMinimumSize(QtCore.QSize(0, 27))
 		self.w_status_running.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -252,14 +257,14 @@ class Ui_Form(object):
 " }"))
 		self.w_status_running.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_running.setIcon(icon2)
 		self.w_status_running.setCheckable(True)
 		self.w_status_running.setChecked(False)
 		self.w_status_running.setObjectName(_fromUtf8("w_status_running"))
 
 		self.horizontalLayout.addWidget(self.w_status_running)
-		self.w_status_failed = QtGui.QPushButton(self.typeDateFiltersWidget)
+		self.w_status_failed = QubeStatusButton(self.typeDateFiltersWidget)
 		self.w_status_failed.setEnabled(True)
 		self.w_status_failed.setMinimumSize(QtCore.QSize(0, 27))
 		self.w_status_failed.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -284,13 +289,13 @@ class Ui_Form(object):
 " }"))
 		self.w_status_failed.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_failed.setIcon(icon3)
 		self.w_status_failed.setCheckable(True)
 		self.w_status_failed.setObjectName(_fromUtf8("w_status_failed"))
 
 		self.horizontalLayout.addWidget(self.w_status_failed)
-		self.w_status_complete = QtGui.QPushButton(self.typeDateFiltersWidget)
+		self.w_status_complete = QubeStatusButton(self.typeDateFiltersWidget)
 		self.w_status_complete.setEnabled(True)
 		self.w_status_complete.setMinimumSize(QtCore.QSize(0, 27))
 		self.w_status_complete.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -315,7 +320,7 @@ class Ui_Form(object):
 " }"))
 		self.w_status_complete.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_complete.setIcon(icon4)
 		self.w_status_complete.setCheckable(True)
 		self.w_status_complete.setObjectName(_fromUtf8("w_status_complete"))
@@ -347,6 +352,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addWidget(self.rendertype_label)
 		self.w_rendertype = QtGui.QComboBox(self.widget)
 		self.w_rendertype.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_rendertype.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_rendertype.setStyleSheet(_fromUtf8("c"))
 		self.w_rendertype.setObjectName(_fromUtf8("w_rendertype"))
 
@@ -370,14 +376,17 @@ class Ui_Form(object):
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.w_enable_date_search = QtGui.QCheckBox(self.widget)
+		self.w_enable_date_search.setEnabled(True)
 		self.w_enable_date_search.setMinimumSize(QtCore.QSize(75, 0))
 		self.w_enable_date_search.setMaximumSize(QtCore.QSize(75, 16777215))
 		self.w_enable_date_search.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_enable_date_search.setChecked(True)
 		self.w_enable_date_search.setObjectName(_fromUtf8("w_enable_date_search"))
 
 		self.horizontalLayout_3.addWidget(self.w_enable_date_search)
 		self.w_date_action = QtGui.QComboBox(self.widget)
 		self.w_date_action.setEnabled(False)
+		self.w_date_action.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_date_action.setStyleSheet(_fromUtf8("c"))
 		self.w_date_action.setObjectName(_fromUtf8("w_date_action"))
 
@@ -409,6 +418,7 @@ class Ui_Form(object):
 		self.w_date = QtGui.QDateEdit(self.widget)
 		self.w_date.setEnabled(False)
 		self.w_date.setMinimumSize(QtCore.QSize(0, 0))
+		self.w_date.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_date.setStyleSheet(_fromUtf8("c"))
 		self.w_date.setLocale(QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates))
 		self.w_date.setCalendarPopup(True)
@@ -421,46 +431,51 @@ class Ui_Form(object):
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		self.pushButton = QtGui.QPushButton(Form)
-		self.pushButton.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.pushButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pushButton.setObjectName(_fromUtf8("pushButton"))
+		self.num_days_checkBox = QtGui.QCheckBox(Form)
+		self.num_days_checkBox.setEnabled(False)
+		self.num_days_checkBox.setMaximumSize(QtCore.QSize(76, 16777215))
+		self.num_days_checkBox.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.num_days_checkBox.setObjectName(_fromUtf8("num_days_checkBox"))
 
-		self.horizontalLayout_6.addWidget(self.pushButton)
-		self.pushButton_2 = QtGui.QPushButton(Form)
-		self.pushButton_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.pushButton_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
+		self.horizontalLayout_6.addWidget(self.num_days_checkBox)
+		self.num_days_spinBox = QtGui.QSpinBox(Form)
+		self.num_days_spinBox.setEnabled(False)
+		self.num_days_spinBox.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.num_days_spinBox.setMaximum(1000)
+		self.num_days_spinBox.setProperty("value", 2)
+		self.num_days_spinBox.setObjectName(_fromUtf8("num_days_spinBox"))
 
-		self.horizontalLayout_6.addWidget(self.pushButton_2)
-		self.pushButton_3 = QtGui.QPushButton(Form)
-		self.pushButton_3.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.pushButton_3.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
+		self.horizontalLayout_6.addWidget(self.num_days_spinBox)
+		self.b_today = QtGui.QPushButton(Form)
+		self.b_today.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.b_today.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_today.setObjectName(_fromUtf8("b_today"))
 
-		self.horizontalLayout_6.addWidget(self.pushButton_3)
+		self.horizontalLayout_6.addWidget(self.b_today)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_6)
 
 		self.retranslateUi(Form)
-		self.w_rendertype.setCurrentIndex(0)
+		self.w_rendertype.setCurrentIndex(1)
 		self.w_date_action.setCurrentIndex(1)
 		self.w_date_when.setCurrentIndex(2)
 		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("toggled(bool)")), self.w_date_action.setEnabled)
 		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_date_when.setEnabled)
 		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_date.setEnabled)
+		QtCore.QObject.connect(self.num_days_checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.num_days_spinBox.setEnabled)
+		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.num_days_checkBox.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.w_status_blocked.setToolTip(_translate("Form", "Qube status: Blocked/Pending", None))
-		self.w_status_blocked.setStatusTip(_translate("Form", "Qube status: Blocked/Pending", None))
-		self.w_status_pending.setToolTip(_translate("Form", "Qube status: Blocked/Pending", None))
-		self.w_status_pending.setStatusTip(_translate("Form", "Qube status: Blocked/Pending", None))
-		self.w_status_running.setToolTip(_translate("Form", "Qube status: Running", None))
+		self.w_status_blocked.setToolTip(_translate("Form", "Qube status: <b>Blocked.</b><br>At least one of the status buttons must be<br>enabled for Qube search to work.<br>Double click any button to toggle all at once.", None))
+		self.w_status_blocked.setStatusTip(_translate("Form", "Qube status: Blocked", None))
+		self.w_status_pending.setToolTip(_translate("Form", "Qube status: <b>Pending.</b><br>At least one of the status buttons must be<br>enabled for Qube search to work.<br>Double click any button to toggle all at once.", None))
+		self.w_status_pending.setStatusTip(_translate("Form", "Qube status: Pending", None))
+		self.w_status_running.setToolTip(_translate("Form", "Qube status: <b>Running.</b><br>At least one of the status buttons must be<br>enabled for Qube search to work.<br>Double click any button to toggle all at once.", None))
 		self.w_status_running.setStatusTip(_translate("Form", "Qube status: Running", None))
-		self.w_status_failed.setToolTip(_translate("Form", "Qube status: Failed", None))
+		self.w_status_failed.setToolTip(_translate("Form", "Qube status: <b>Failed.</b><br>At least one of the status buttons must be<br>enabled for Qube search to work.<br>Double click any button to toggle all at once.", None))
 		self.w_status_failed.setStatusTip(_translate("Form", "Qube status: Failed", None))
-		self.w_status_complete.setToolTip(_translate("Form", "Qube status: Complete", None))
+		self.w_status_complete.setToolTip(_translate("Form", "Qube status: <b>Complete.</b><br>At least one of the status buttons must be<br>enabled for Qube search to work.<br>Double click any button to toggle all at once.", None))
 		self.w_status_complete.setStatusTip(_translate("Form", "Qube status: Complete", None))
 		self.rendertype_label.setText(_translate("Form", "Render Type", None))
 		self.w_rendertype.setItemText(0, _translate("Form", "All", None))
@@ -480,10 +495,10 @@ class Ui_Form(object):
 		self.w_date_when.setItemText(1, _translate("Form", "On", None))
 		self.w_date_when.setItemText(2, _translate("Form", "Since", None))
 		self.w_date.setDisplayFormat(_translate("Form", "MMM dd, yyyy", None))
-		self.pushButton.setText(_translate("Form", "Today", None))
-		self.pushButton_2.setText(_translate("Form", "Last 24h", None))
-		self.pushButton_3.setText(_translate("Form", "Last 7d", None))
+		self.num_days_checkBox.setText(_translate("Form", "Num Days:", None))
+		self.b_today.setText(_translate("Form", "Today", None))
 
+from qshot.entities.shot.page.shot_sidebar_qube import QubeStatusButton
 
 if __name__ == "__main__":
 	import sys
