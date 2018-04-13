@@ -207,13 +207,20 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.set_note_count(all_notes, new_notes)
 
 
-	def show_takes(self, state):
-		self.pageLink_Take.setVisible(state)
-		self.pageLinkSep_Take.setVisible(state)
-		# I'm a lazy bastard:
+	def _showHideLinkButtons(self, project):
+		# Ugly hack - I'm a lazy bastard:
+		showTake = (project['technique']=='Stop Motion'\
+		            or project['code']=='knerten4')
+		self.pageLink_Take.setVisible(showTake)
+		self.pageLinkSep_Take.setVisible(showTake)
+
+		if project['code'] in ('kutoppen','solan3'):
+			self.pageLink_Playlist.setText('Render')
+		else:
+			self.pageLink_Playlist.hide()
+			self.pageLinkSep_Cut.hide()
+
 		self.pageLink_Cut.hide()
-		self.pageLinkSep_Cut.hide()
-		self.pageLink_Playlist.hide()
 		self.pageLinkSep_Playlist.hide()
 		self.pageLinkSep_Movie.hide()
 		self.pageLink_Movie.hide()

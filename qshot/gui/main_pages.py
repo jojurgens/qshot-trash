@@ -55,6 +55,7 @@ class PageManager(QtGui.QWidget):
 	    'Take':{},
 	    'Version':{},
 	    'Movie':{},
+	    'Render':{},
 	    'Playlist': {},
 	    'Assetfile':{}}
 
@@ -383,6 +384,8 @@ class PageManager(QtGui.QWidget):
 			else:
 				page = self.pages[page_type]
 		else:
+			if page_type=='Playlist':
+				page_type = 'Render' # hack, I'm too laszy to fix the gui
 			if not self.pages.get(page_type, {}).get(project['code']):
 				page = self.add_page(project, page_type,
 				                     select_initial_entity=select_initial_entity)

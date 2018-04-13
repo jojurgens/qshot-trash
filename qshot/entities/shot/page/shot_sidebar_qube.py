@@ -69,6 +69,15 @@ class Box_Qube(sidebar_box2.Box):
 	##		self.gui.w_date.setDate(today-dt.timedelta(days=-today.weekday()))
 	##	self.onChanged()
 
+		# A couple of differences between boxes in Render and Shot page
+		if self.config_page['page_type']:
+			[w.hide() for w in (gui.w_limit, gui.w_enable_limit, gui.limitLabel, gui.limitLine)]
+		else:
+			gui.w_enable_date_search.setChecked(False)
+			gui.rendertype_label.hide()
+			gui.w_rendertype.hide()
+			gui.line.hide()
+
 	def getGuiValues(self):
 		##if 'qshot-dev' in __file__:
 		##	reload(scratch)

@@ -2,6 +2,7 @@ from qshot.qt import QtGui,QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_tabs
 import qshot.entities.render.page.render_menu as render_menu
+import qshot.entities.render.page.scratch as render_scratch
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Render'
@@ -11,24 +12,32 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX_module': render_menu
 	    },
 		'config': {
+	        'sidebar_width': 290,
 		    'auto_load': True,
 		    'has_toolbar': True,
-		    'has_sidebar': False,
+		    'has_sidebar': True,
 		    'has_subtabs': False,
 		}
 	}
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-	def load(self, entities, *x, **xx):
-		import qshot.entities.render.page.scratch as scratch
+	def loadSubtab(self, entities, *x, **xx):
 		toolbarFilters = self.toolBar.getFilters()
 
-		scratch.load(self, entities,
-		             arnold_only=toolbarFilters['arnold_only'],
-		             last_7_days=toolbarFilters['last_7_days'],
-		             limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
+		render_scratch.loadSubTab(self, entities,
+		                          arnold_only=toolbarFilters['arnold_only'],
+		                          last_7_days=toolbarFilters['last_7_days'],
+		                          limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
+
+	def load(self, filters, *args, **kwargs):
+		filters = self.sidebar.get_filters(resolveShots=True)
+		if filters:
+			render_scratch.loadMainRenderPage(self, filters)
+		else:
+			self.clear()
+
 
 	def _command_delegator(self, what, args):
 		import qshot.programs.qube.commands as qcmd
@@ -108,7 +117,7 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 
 	def load(self, entities, *x, **xx):
-		self.content.load(entities)
+		self.content.loadSubtab(entities)
 		#self.currentlyLoadedShit = assets
 		#asses = [{'id':x['id'],'entity_type':x['entity_type'],'code':x['code'],
 		#          'projectname': x['projectname']} for x in assets]

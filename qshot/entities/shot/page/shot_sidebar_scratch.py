@@ -131,6 +131,9 @@ def getQubeGuiValues(self):
 	values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
                                            for w in ['w_status_complete', 'w_status_failed',
                                                      'w_status_pending', 'w_status_running']])
+	if not self.gui.w_rendertype.isVisible():
+		values['rendertype'] = ''
+
 	return values
 
 ##class SimpleFilter(list):
@@ -169,30 +172,58 @@ def getQubeFilters(project_id, values):
 	# TODO @3404a: API query builder fails if FIRST entry in a condition is another
 	# condition, and the subsequent entries are simple filters. It works when
 	# putting a simple filter before the condition (as we do above with project_id).
-	if 'completed' in statuses:#==['complete']:
-		# pil of bugs here: Test soon
+##	if 'completed' in statuses:#==['complete']:
+##		# pil of bugs here: Test soon
+####		cond = {OP: 'any',
+####	            COND:[{OP: 'all',
+####	                   COND: [FLT(['status', 'is', 'completed']),
+####		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
+####		                      # but should to do some testing with this query
+####	                          FLT(['status_override', 'is_not', 'ignored'])]},
+####		              #FLT(['status_override', 'is', 'complete'])
+####		              ]}
+##
+##		other_statuses = [x for x in statuses if x!='completed']
 ##		cond = {OP: 'any',
-##	            COND:[{OP: 'all',
-##	                   COND: [FLT(['status', 'is', 'completed']),
-##		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
-##		                      # but should to do some testing with this query
-##	                          FLT(['status_override', 'is_not', 'ignored'])]},
-##		              #FLT(['status_override', 'is', 'complete'])
-##		              ]}
+##	            COND:[
+##		            FLT(['status', 'is', ['completed']+other_statuses]),
+##		            FLT(['status_override', 'is', 'completed'])
+##		        ]
+##		    }
+##
+##		filters.append(cond)
+##		filters.append(FLT(['status_override', 'is_not', 'ignored']))
+##	elif statuses:
+	# kutoppen: q012.0_s003.0 - main v001 (ass, raymond) 192923
+	if statuses:
+##		statusclauses = []
+##		for stat in statuses:
+##			statusclauses.extend([
+##			    {'conditions': [['status', 'is', stat],
+##			                    ['status_override','is','']],
+##			     'operator': 'all'},
+##			    {'conditions': [['status_override','is',stat]],
+##			                      'operator': 'any'}])
+####			statusclauses.append({'conditions': [['status_override','is',stat]],
+####			                      'operator': 'any'})
+####			statusclauses.append([['status_override','is',stat]])
+##
+##		filters.append({'conditions': statusclauses,
+##		                 'operator': 'any'})
+		filters.append({
+		    'conditions': [{
+		        'conditions': [['status', 'is', statuses],
+		                       ['status_override','is','']],
+		        'operator': 'all'
+		        },{
+		        'conditions': [['status_override','is',statuses]],
+		        'operator': 'all'}],
+		    'operator': 'any'
+		})
 
-		other_statuses = [x for x in statuses if x!='completed']
-		cond = {OP: 'any',
-	            COND:[
-		            FLT(['status', 'is', ['completed']+other_statuses]),
-		            FLT(['status_override', 'is', 'completed'])
-		        ]
-		    }
-
-		filters.append(cond)
-		filters.append(FLT(['status_override', 'is_not', 'ignored']))
-	elif statuses:
-		filters.extend([FLT(['status', 'is', statuses]),
-	                    FLT(['status_override', 'is', ''])])
+		print '='*100
+		pprint.pprint(filters)
+		print '.'*100
 
 	if statuses and values['enable_date_search']:
 		date = values['date']
@@ -238,7 +269,7 @@ def getQubeFilters(project_id, values):
 		elif values['rendertype'] in ('Ass','Houdini','Comp'):
 			filters.append(['rendertype', 'is', values['rendertype'].lower()])
 
-		elif values['rendertype'] != 'All':
+		elif values['rendertype'] != '':
 			raise ArithmeticError(values['rendertype'])
 
 		return conditions

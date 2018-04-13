@@ -17,7 +17,7 @@ class Ui_Form(object):
 		Form.setObjectName(_fromUtf8("Form"))
 
 		Form.setEnabled(True)
-		Form.resize(230, 168)
+		Form.resize(239, 215)
 		Form.setMinimumSize(QtCore.QSize(230, 0))
 		Form.setMaximumSize(QtCore.QSize(239, 16777215))
 		palette = QtGui.QPalette()
@@ -158,7 +158,6 @@ class Ui_Form(object):
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		Form.setPalette(palette)
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
-		self.verticalLayout_2.setMargin(0)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.typeDateFiltersWidget = QtGui.QWidget(Form)
@@ -333,24 +332,17 @@ class Ui_Form(object):
 		self.line_2.setObjectName(_fromUtf8("line_2"))
 
 		self.verticalLayout_2.addWidget(self.line_2)
-		self.widget = QtGui.QWidget(Form)
-		self.widget.setObjectName(_fromUtf8("widget"))
-
-		self.verticalLayout = QtGui.QVBoxLayout(self.widget)
-		self.verticalLayout.setMargin(0)
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		self.rendertype_label = QtGui.QLabel(self.widget)
+		self.rendertype_label = QtGui.QLabel(Form)
 		self.rendertype_label.setMinimumSize(QtCore.QSize(75, 0))
 		self.rendertype_label.setMaximumSize(QtCore.QSize(75, 16777215))
 		self.rendertype_label.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.rendertype_label.setObjectName(_fromUtf8("rendertype_label"))
 
 		self.horizontalLayout_2.addWidget(self.rendertype_label)
-		self.w_rendertype = QtGui.QComboBox(self.widget)
+		self.w_rendertype = QtGui.QComboBox(Form)
 		self.w_rendertype.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.w_rendertype.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_rendertype.setStyleSheet(_fromUtf8("c"))
@@ -365,26 +357,26 @@ class Ui_Form(object):
 		self.w_rendertype.addItem(_fromUtf8(""))
 		self.w_rendertype.addItem(_fromUtf8(""))
 		self.horizontalLayout_2.addWidget(self.w_rendertype)
-		self.verticalLayout.addLayout(self.horizontalLayout_2)
-		self.line = QtGui.QFrame(self.widget)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
+		self.line = QtGui.QFrame(Form)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
 		self.line.setFrameShadow(QtGui.QFrame.Sunken)
 		self.line.setObjectName(_fromUtf8("line"))
 
-		self.verticalLayout.addWidget(self.line)
+		self.verticalLayout_2.addWidget(self.line)
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
-		self.w_enable_date_search = QtGui.QCheckBox(self.widget)
+		self.w_enable_date_search = QtGui.QCheckBox(Form)
 		self.w_enable_date_search.setEnabled(True)
 		self.w_enable_date_search.setMinimumSize(QtCore.QSize(75, 0))
 		self.w_enable_date_search.setMaximumSize(QtCore.QSize(75, 16777215))
 		self.w_enable_date_search.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.w_enable_date_search.setChecked(True)
+		self.w_enable_date_search.setChecked(False)
 		self.w_enable_date_search.setObjectName(_fromUtf8("w_enable_date_search"))
 
 		self.horizontalLayout_3.addWidget(self.w_enable_date_search)
-		self.w_date_action = QtGui.QComboBox(self.widget)
+		self.w_date_action = QtGui.QComboBox(Form)
 		self.w_date_action.setEnabled(False)
 		self.w_date_action.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_date_action.setStyleSheet(_fromUtf8("c"))
@@ -395,11 +387,14 @@ class Ui_Form(object):
 		self.w_date_action.addItem(_fromUtf8(""))
 		self.w_date_action.addItem(_fromUtf8(""))
 		self.horizontalLayout_3.addWidget(self.w_date_action)
-		self.verticalLayout.addLayout(self.horizontalLayout_3)
-		self.horizontalLayout_4 = QtGui.QHBoxLayout()
-		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
+		self.widget = QtGui.QWidget(Form)
+		self.widget.setObjectName(_fromUtf8("widget"))
 
-		self.verticalLayout.addLayout(self.horizontalLayout_4)
+		self.verticalLayout = QtGui.QVBoxLayout(self.widget)
+		self.verticalLayout.setMargin(0)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
@@ -426,7 +421,6 @@ class Ui_Form(object):
 
 		self.horizontalLayout_5.addWidget(self.w_date)
 		self.verticalLayout.addLayout(self.horizontalLayout_5)
-		self.line.raise_()
 		self.verticalLayout_2.addWidget(self.widget)
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
@@ -440,6 +434,7 @@ class Ui_Form(object):
 		self.horizontalLayout_6.addWidget(self.num_days_checkBox)
 		self.num_days_spinBox = QtGui.QSpinBox(Form)
 		self.num_days_spinBox.setEnabled(False)
+		self.num_days_spinBox.setMaximumSize(QtCore.QSize(57, 16777215))
 		self.num_days_spinBox.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.num_days_spinBox.setMaximum(1000)
 		self.num_days_spinBox.setProperty("value", 2)
@@ -453,6 +448,37 @@ class Ui_Form(object):
 
 		self.horizontalLayout_6.addWidget(self.b_today)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_6)
+		self.limitLine = QtGui.QFrame(Form)
+		self.limitLine.setFrameShape(QtGui.QFrame.HLine)
+		self.limitLine.setFrameShadow(QtGui.QFrame.Sunken)
+		self.limitLine.setObjectName(_fromUtf8("limitLine"))
+
+		self.verticalLayout_2.addWidget(self.limitLine)
+		self.horizontalLayout_7 = QtGui.QHBoxLayout()
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.w_enable_limit = QtGui.QCheckBox(Form)
+		self.w_enable_limit.setEnabled(True)
+		self.w_enable_limit.setMaximumSize(QtCore.QSize(76, 16777215))
+		self.w_enable_limit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_enable_limit.setChecked(True)
+		self.w_enable_limit.setObjectName(_fromUtf8("w_enable_limit"))
+
+		self.horizontalLayout_7.addWidget(self.w_enable_limit)
+		self.w_limit = QtGui.QSpinBox(Form)
+		self.w_limit.setEnabled(True)
+		self.w_limit.setMaximumSize(QtCore.QSize(57, 16777215))
+		self.w_limit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_limit.setMaximum(99999999)
+		self.w_limit.setProperty("value", 250)
+		self.w_limit.setObjectName(_fromUtf8("w_limit"))
+
+		self.horizontalLayout_7.addWidget(self.w_limit)
+		self.limitLabel = QtGui.QLabel(Form)
+		self.limitLabel.setObjectName(_fromUtf8("limitLabel"))
+
+		self.horizontalLayout_7.addWidget(self.limitLabel)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
 
 		self.retranslateUi(Form)
 		self.w_rendertype.setCurrentIndex(1)
@@ -463,6 +489,8 @@ class Ui_Form(object):
 		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_date.setEnabled)
 		QtCore.QObject.connect(self.num_days_checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.num_days_spinBox.setEnabled)
 		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.num_days_checkBox.setEnabled)
+		QtCore.QObject.connect(self.w_enable_limit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_limit.setEnabled)
+		QtCore.QObject.connect(self.w_enable_limit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.limitLabel.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
@@ -497,6 +525,8 @@ class Ui_Form(object):
 		self.w_date.setDisplayFormat(_translate("Form", "MMM dd, yyyy", None))
 		self.num_days_checkBox.setText(_translate("Form", "Num Days:", None))
 		self.b_today.setText(_translate("Form", "Today", None))
+		self.w_enable_limit.setText(_translate("Form", "Show Max", None))
+		self.limitLabel.setText(_translate("Form", "jobs", None))
 
 from qshot.entities.shot.page.shot_sidebar_qube import QubeStatusButton
 
