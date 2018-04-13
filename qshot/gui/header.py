@@ -15,6 +15,7 @@ import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.config import default_projects
 from qshot.gui.main import *
+import qshot.gui.info as info
 import _qshot_core
 
 extra_header_shit = '\\qshot\\qshot\\' not in __file__ #or os.getenv('USERNAME') in ('jo','joju')
@@ -680,20 +681,18 @@ class StatusBarContents(object):
 
 
 	@qshot.swallow
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
+	def set_info(self, text='', page=None, caller=None):#, selected=None):
 		if self.memory_thingy.isVisible():
 			self._setMemoryInfo()
-		if info == 'CLEAR':
+		if text == 'CLEAR':
 			# bug ENTITY_LIST2 isntcleared when grid is cleared
 			self.info_thingy.setText('')
 			return
 
-		if not info:
-			page = page or self.daddy.current_page() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info()
-		self.info_thingy.setText(info+'  ')
+		if not text and page:
+			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page.selectedEntities())
+			text = text.text()
+		self.info_thingy.setText(text+'  ')
 
 	_wmi_inited = False
 	@qshot.swallow
