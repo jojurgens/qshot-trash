@@ -264,12 +264,18 @@ class StatusBarInfo(object):
 		self.selected = selected
 
 	def text(self):
+##		if CONFIG.IS_DEV:
+##			return str(round(time.time()-tm,2)) + 's ' + text
+		if not self.entities:
+			return ''
 		if self.pageType=='Shot':
 			return self.shotText()
 		elif self.pageType == 'Version':
 			return self.versionText()
-		else:
+		elif self.pageType=='Take':
 			return self.takeText()
+		elif self.pageType=='Render':
+			return self.renderText()
 
 		count_all = len(self.entities)
 		items = self.selected
@@ -289,12 +295,7 @@ class StatusBarInfo(object):
 	def shotText(self, length_key=''):
 		tm = time.time()
 		what = self.pageType.lower() + 's'
-		if not length_key:
-			# cheap Shot/Take page hack
-			length_key = ['cut_duration', 'length_real'][self.pageType=='Take']
-
-		if not self.entities:
-			return ''
+		length_key = ['cut_duration', 'length_real'][self.pageType=='Take']
 
 		shots_by_type = {
 		    'main': {'shots': [x for x in self.entities if not x['parent_id']]},
@@ -343,7 +344,6 @@ class StatusBarInfo(object):
 				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
 				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
 
-
 				text = ('{main[count]} shots/{child[count]} subshots'
 				        ' - {main[length]}/{child[length]} frames,'
 				        ' ({main[seconds]}/{child[seconds]} seconds)'
@@ -375,25 +375,13 @@ class StatusBarInfo(object):
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
 			text = 'xxx'
-		#self.__debug(text)
-
-##		if CONFIG.IS_DEV:
-##			return str(round(time.time()-tm,2)) + 's ' + text
 		return text
 
 	def takeText(self):
-		if self.pageType=='Shot':
-			return self.shotText()
-		# Old style info
 		tm = time.time()
 		what = self.pageType.lower() + 's'
 
-		if self.pageType=='Take':
-			length_key = 'length_real'
-		elif self.pageType=='Version':
-			length_key = 'length'
-		else:
-			length_key = 'cut_duration'
+		length_key = 'length_real'
 
 		if not self.entities:
 			return ''
@@ -471,7 +459,28 @@ class StatusBarInfo(object):
 		return text
 
 	def renderText(self):
-		pass
+		tm = time.time()
+		counts = {}
+		for k in ('chunks','waiting','running','fucked','complete'):
+			counts['sel-'+k] = sum([x[k] for x in self.selected if x[k]])
+			counts['tot-'+k]  = sum([x[k] for x in self.entities if x[k]])
+
+		labels = {'chunks':'total',
+		          'waiting':'block/pending',
+		          'running':'running',
+		          'fucked':'fail/killed',
+		          'complete':'complete'}
+
+		if self.selected:
+			text = 'Selected: {sel-chunks} of {tot-chunks} frames -'.format(**counts)
+			for k in ('chunks','waiting','running','fucked','complete'):
+				text += (' {sel-%s} %s,' % (k, labels[k])).format(**counts)
+		else:
+			text = '{tot-chunks} frames -'.format(**counts)
+			for k in ('chunks','waiting','running','fucked','complete'):
+				text += (' {tot-%s} %s,' % (k, labels[k])).format(**counts)
+		return text[:-1]
+
 
 	def sec_or_min(self, frames, fps=24):
 		if frames > 86400:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
