@@ -15,6 +15,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
 import qshot.gui.misc as misc
+import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
 
@@ -645,10 +646,11 @@ class StatusBarContents(object):
 	#@qshot.swallow
 	def setStatusbarInfo(self, page=None, selectedRowsData=None, clear=False, caller=None):
 		if clear:
-			return self.infoLabel.setText('')
-		elif page and hasattr(page, 'getInfoText'):
-			info = page.getInfoText(selectedRowsData=selectedRowsData)
-			self.infoLabel.setText(info+'  ')
+			text = ''
+		elif page:
+			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page.selectedEntities())
+			text = text.text()
+		self.infoLabel.setText(text+'  ')
 
 
 import qshot.qt.qthelpers as qth

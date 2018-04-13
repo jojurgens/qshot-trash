@@ -279,3 +279,243 @@ def task_row(self, task, doc):
 
 	return  ('<tr><td width=70px><b> {c}{step}:{/c} </b></td> '
 	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
+
+
+import time
+class StatusBarInfo(object):
+	def __init__(self, pageType, entities, selected, ):
+		self.pageType = pageType
+		self.entities = entities
+		self.selected = selected
+
+	def text(self):
+		if self.pageType=='Shot':
+			return self.shotText()
+		elif self.pageType == 'Version':
+			return self.versionText()
+		elif self.pageType=='Take':
+			return self.takeText()
+
+		count_all = len(self.entities)#self.length()
+		items = self.selected
+		count_selected = len(items)
+
+		what = self.pageType.lower()
+		if what=='assetfile':
+			what = 'item'
+		if count_all==0:
+			text = ''
+		elif items and count_all!=count_selected:
+			text = '%i/%s %ss' % (count_selected, count_all, what)
+		else:
+			text = '%i %ss' % (count_all, what)
+		#self.__log.debug('Got info in {0:.3f} sec: {1}'.format(time.time()-tm, text))
+
+		return text
+
+	def shotText(self, length_key=''):
+		tm = time.time()
+		what = self.pageType.lower() + 's'
+		if not length_key:
+			# cheap Shot/Take page hack
+			length_key = ['cut_duration', 'length_real'][self.pageType=='Take']
+
+		if not self.entities:
+			return ''
+
+		shots_by_type = {
+		    'main': {'shots': [x for x in self.entities if not x['parent_id']]},
+		    'nochild': {'shots': [x for x in self.entities
+		                          if not x['parent_id'] and not x['_cache_parent_child']]},
+		    'parent': {'shots': [x for x in self.entities
+		                         if x['_cache_parent_child'] and not x['parent_id']]},
+		    'child': {'shots': [x for x in self.entities if x['parent_id']]},
+		    }
+
+		for k,v in shots_by_type.items():
+			if not v['shots']:
+				shots_by_type[k] = {}
+			else:
+				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
+
+		slected = self.selected
+		slected_mainshots = 0
+		slected_childshots = 0
+		count_selected = len(slected)
+		count_all = (shots_by_type['main'].get('count',0)
+		             + shots_by_type['child'].get('count',0))
+
+		if shots_by_type['main']:
+			text = '%i %s' % (shots_by_type['main']['count'], what)
+		else:
+			text = ''
+		approx = ''
+		#if shots_by_type['child']:
+		#	if not slected:
+		for category, data in shots_by_type.items():
+			if data:
+				for x in data['shots']:
+					if x[length_key]:
+						data['length'] += x[length_key]
+					else:
+						data['atleast'] = 'At least '
+
+		if shots_by_type['main'] and shots_by_type['child']\
+		   and (not slected or len(slected)==len(self.entities)):
+				fps = 24
+				shots_by_type['main']['seconds'] = int(shots_by_type['main']['length']) / fps
+				shots_by_type['child']['seconds'] = int(shots_by_type['child']['length']) / fps
+				shots_by_type['total'] = {
+				    'count': shots_by_type['main']['count'] + shots_by_type['child']['count'],
+				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
+				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
+
+
+				text = ('{main[count]} shots/{child[count]} subshots'
+				        ' - {main[length]}/{child[length]} frames,'
+				        ' ({main[seconds]}/{child[seconds]} seconds)'
+				        ' - Total: {total[count]} shots, {total[length]}'
+				       ' frames ({total[seconds]} seconds) ').format(**shots_by_type)
+				return text
+
+
+
+		if slected and count_all!=count_selected:
+			text = '%i/%s %s' % (count_selected, count_all, what)
+			frames = 0
+			for x in slected:
+				if x[length_key]:
+					frames += x[length_key]
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = self.sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+
+		elif self.entities:
+			frames = 0
+			for x in self.entities:
+				if x[length_key]:
+					frames += x[length_key]
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = self.sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+		else:
+			text = 'xxx'
+		#self.__debug(text)
+
+##		if CONFIG.IS_DEV:
+##			return str(round(time.time()-tm,2)) + 's ' + text
+		return text
+
+	def takeText(self):
+		if self.pageType=='Shot':
+			return self.shotText()
+		# Old style info
+		tm = time.time()
+		what = self.pageType.lower() + 's'
+
+		if self.pageType=='Take':
+			length_key = 'length_real'
+		elif self.pageType=='Version':
+			length_key = 'length'
+		else:
+			length_key = 'cut_duration'
+
+		if not self.entities:
+			return ''
+		count_all = len(self.entities)
+		items = self.selected
+		count_selected = len(items)
+
+		text = '%i %s' % (count_all, what)
+		approx = ''
+		if items and count_all!=count_selected:
+			text = '%i/%s %s' % (count_selected, count_all, what)
+			frames = 0
+			for x in items:
+				if x[length_key]:
+					frames += x[length_key]
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = self.sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+
+		elif self.entities:
+			frames = 0
+			for x in self.entities:
+				if x[length_key]:
+					frames += x[length_key]
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = self.sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+		else:
+			text = 'xxx'
+
+##		if CONFIG.IS_DEV:
+##			return str(round(time.time()-tm,2)) + 's ' + text
+		return text
+
+	def versionText(self):
+		import qshot.lib.qpath.pathstr as pathstr
+		if not self.entities:
+			return ''
+		count_all = len(self.entities)
+		slected = self.selected
+		count_selected = len(slected)
+		all_frames = 0
+		for v in self.entities:
+			if v['length']:
+				all_frames += v['length']
+
+		slected_frames = 0
+		for v in slected:
+			if v['length']:
+				slected_frames += v['length']
+
+		totalsize = 0
+		if count_selected and count_all!=count_selected:
+			text = '%i/%s versions (%i frames)' % (count_selected, count_all, slected_frames)
+			for v in slected:
+				if v['size']:
+					totalsize += v['size']
+
+		elif self.entities:
+			text = '%i version%s (%i frames)' % (count_all, ('','s')[count_all>1], all_frames)
+			for v in self.entities:
+				if v['size']:
+					totalsize += v['size']
+		else:
+			text = ''
+
+		if count_all and totalsize == 0:
+			text += ' - 0 kb'
+		elif totalsize:
+			text += ' - '+pathstr.size_pretty('', totalsize)
+		return text
+
+	def renderText(self):
+		pass
+
+	def sec_or_min(self, frames, fps=24):
+		if frames > 86400:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
+			frames -= 86400
+			seconds = round((frames/fps))
+
+			import datetime as dt
+			sec = dt.timedelta(seconds=seconds)
+			d = dt.datetime(1,1,1) + sec
+			return '1hr, %i min, %i sec' % (d.minute, d.second)
+		else:
+			seconds = round((frames/fps))
+			if seconds > 120:
+				import datetime as dt
+				sec = dt.timedelta(seconds=seconds)
+				d = dt.datetime(1,1,1) + sec
+				return '%i min, %i sec' % (d.minute, d.second)
+			return '%i sec' % seconds
