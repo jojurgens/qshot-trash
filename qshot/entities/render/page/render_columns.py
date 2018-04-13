@@ -7,6 +7,7 @@ import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.prettydate as prdate
+import qshot.entities.render.page.scratch as scratch
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
@@ -117,7 +118,6 @@ class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 
-import qshot.entities.render.page.scratch as scratch
 class QubeTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def getColors(self, painter, option, index, data, **kwargs):

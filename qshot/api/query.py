@@ -94,9 +94,8 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		PRINT = _PRINT
 ##		try:
-##			PRINT = conditions['conditions'][0]['hello'] == 'Box_SmShotData.filters'
+##			_PRINT = conditions['conditions'][0]['hello'] == 'Box_SmShotData.filters'
 ##		except:
 ##			pass
 		if not kwargs.get('caller'):
@@ -132,7 +131,7 @@ class QuerySet(object):
 
 		tm = time.time()
 
-		if PRINT or print_calls['api.query/args']:
+		if _PRINT or print_calls['api.query/args']:
 			print '*-'*100
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
@@ -278,8 +277,8 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
-		#if self.print_query(print_query):
-		self.print_query()
+		if _PRINT:
+			self.print_query()
 
 
 	def FANCY_NEW_QUERY(self, conditions):

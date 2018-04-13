@@ -151,6 +151,9 @@ if 1:
 			if entity_type=='Scene':
 				joinedload = ['tasks']
 
+			if entity_type=='Render':
+				entity_type='Renderjob' # hack - qshot/entities/render folder name doesnt mact name of table
+
 			if CONFIG.DEPRECATE_OLD_FIND:
 				import qshot.api.query as api_query
 				queryset = api_query.QuerySet(entity_type,

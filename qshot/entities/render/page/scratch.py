@@ -17,7 +17,8 @@ from qshot.qt.color import Color2
 
 jobStatusColors = {
     'bg': {
-        'complete': Color2([216, 229, 254]),
+        #'complete': Color2([216, 229, 254]),
+        'complete': Color2([206, 219, 244]),
         'failed':   Color2([255, 216, 216]),
         'killed':   Color2([230, 220, 200]),
         'dying':    Color2([245, 235, 215]),
@@ -27,7 +28,8 @@ jobStatusColors = {
         'failing':  Color2([225, 160, 122]),
         'blocked':  Color2([255, 255, 200]),
         #'pending':  Color2([255, 255, 255]),
-        'pending':  Color2([240, 240, 240]),
+        #'pending':  Color2([240, 240, 240]),
+        'pending':  Color2([220, 220, 220]),
     },
     'fg': {
         'complete':  Color2([  0,   0, 255]),
@@ -49,35 +51,57 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 	colname = self.columnSingle.code
 	customBgColor = False
 	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
-		backgroundColor = Color2([46, 78, 78])
+		#backgroundColor = Color2([46, 78, 78])
+		backgroundColor = Color2([47, 63, 63])
 		customBgColor = True
 	elif colname in ('cpu_hours','work_avg'):
-		backgroundColor = Color2([142, 94, 153])
+		#backgroundColor = Color2([142, 94, 153])
+		backgroundColor = Color2([78, 69, 92])
+
 		customBgColor = True
 	elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
-		backgroundColor = Color2([61, 89, 170])
+		#backgroundColor = Color2([61, 89, 170])
+		backgroundColor = Color2([55, 66, 99])
 		customBgColor = True
 
 	status = data._rowSourceData['status']
 	#if status=='running':# and colname=='name':
 	#	fontColor = QtGui.QColor(124, 251, 0)
 	if status in ('deleted','ignored'):# and colname=='name':
-		fontColor = QtGui.QColor(155, 155, 155)
+		fontColor = QtGui.QColor(135, 135, 135)
 	else:
 		fontColor = jobStatusColors['bg'][status].qcolor
 
-	if colname=='rendertype':
-		rtype = data._rowSourceData['rendertype']
-		rtypeColors = {
-		    'Main': (255, 214, 0),
-		    'Extra': (221, 160, 221),
-		    'Still': (217, 165, 32),
-		    'Preview': (172, 216, 230),
-		    'Command': (150, 150, 150),
-		    'Ass': (180, 180, 180),
-		    'Other': (219, 219, 219)}
-		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
-		fontColor = QtGui.QColor(*renderColor)
+##	if colname=='rendertype':
+####		rtype = data._rowSourceData['rendertype']
+####		rtypeColors = {
+####		    'Main': (255, 214, 0),
+####		    'Extra': (221, 160, 221),
+####		    'Still': (217, 165, 32),
+####		    'Preview': (172, 216, 230),
+####		    'Command': (150, 150, 150),
+####		    'Ass': (180, 180, 180),
+####		    'Other': (219, 219, 219)}
+####		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
+####		fontColor = QtGui.QColor(*renderColor)
+##
+##		rtype = data._rowSourceData['rendertype']
+##		rtypeColors = {
+##		    'Main': (232, 215, 133),
+##		    'Extra': (226, 196, 226),
+##		    'Comp': (204, 177, 110),
+##		    'Preview': (172, 216, 230),
+##		    'Still': (162, 156, 220),
+##		    'Command': (150, 150, 150),
+##		    'Test': (180, 180, 110),
+##		    'Render': (160, 195, 148),
+##		    'Ass': (190, 150, 190),
+##		    'Cache': (180, 180, 180),
+##		    'Other': (119, 119, 119)}
+##		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
+##		backgroundColor = Color2(renderColor).hsvChange(0,-44,-44)
+##		fontColor = QtGui.QColor(20,20,20).toRgb()
+##		customBgColor = True
 
 	# The original row hover/selected color code is horribly messy.
 	# Testing a little i this method to try to clean it up a bit
@@ -270,6 +294,7 @@ def cleanupResult(self, jobs):
 			job['rendertype']=job['rendertype'].replace('render_','').capitalize()
 		else:
 			job['rendertype']=job['rendertype'].capitalize()
+		job['rendertype'] = ' '+job['rendertype']
 
 		if job['status_override']:
 			job['status_orig'] = job['status']

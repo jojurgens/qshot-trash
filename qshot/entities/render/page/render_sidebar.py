@@ -33,8 +33,8 @@ class SideBar(SideBar):
 		self._add_box('seqlist', 'Sequence')
 
 		import qshot.entities.shot.page.shot_sidebar_qube as qubebox
-		box = self.boxes['qube'] = qubebox.Box_Qube(self)
-		self.accordions['qube'] = ADD('qube', 'Qube', box, False)
+		qbox = self.boxes['qube'] = qubebox.Box_Qube(self)
+		self.accordions['qube'] = ADD('qube', 'Qube', qbox, False)
 
 
 		rendertypes = sqh.execute(('SELECT rendertype FROM Renderjob'
@@ -43,11 +43,18 @@ class SideBar(SideBar):
 		rendertypes = sorted([x['rendertype'] for x in rendertypes
 		                      if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
 
-		box = Box_RenderType(self, 'rendertype',
-		                     self._WIDGETNAMEX+'/box/rendertype',
-		                     rendertypes, setHeightFromItemCount=True)
-		self.boxes['rendertype'] = box
-		self.accordions['rendertype'] = ADD('rendertype', 'Render Type', box, False)
+		tbox = Box_RenderType(self, 'rendertype',
+		                      self._WIDGETNAMEX+'/box/rendertype',
+		                      rendertypes, setHeightFromItemCount=True)
+		self.boxes['rendertype'] = tbox
+		self.accordions['rendertype'] = ADD('rendertype', 'Render Type', tbox, False)
+
+		self.boxes['seqlist'].content.clearSelection(blockSignals=True)
+		qbox.gui.w_status_running.setChecked(True)
+		qbox.gui.w_status_pending.setChecked(True)
+
+		tbox.listWidget.selectByValue(None, [x for x in rendertypes if x.startswith('render')],
+		                              blockSignals=True, emitSignals=False)
 
 
 ##		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)

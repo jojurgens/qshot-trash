@@ -25,10 +25,10 @@ class Box_Qube(sidebar_box2.Box):
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
-		self.gui = ui.Ui_Form()
-		self.gui.setupUi(Frame)
+		gui = self.gui = ui.Ui_Form()
+		gui.setupUi(Frame)
 
-		for name, widget in self.gui.__dict__.items():
+		for name, widget in gui.__dict__.items():
 			if name.startswith('w_'):
 				if isinstance(widget, QtGui.QComboBox):
 					widget.currentIndexChanged.connect(self.onChanged)
@@ -36,41 +36,30 @@ class Box_Qube(sidebar_box2.Box):
 					widget.dateChanged.connect(self.onChanged)
 				elif isinstance(widget, QubeStatusButton):
 					widget.checkStateChanged.connect(self.onChanged)
+				elif isinstance(widget, QtGui.QSpinBox):
+					widget.valueChanged.connect(self.onChanged)
 				else:
 					widget.clicked.connect(self.onChanged)
-				##self.gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
+				##gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
 
-		self.gui.w_date.setDate(dt.date.today()-dt.timedelta(days=2))
+		gui.w_date.setDate(dt.date.today()-dt.timedelta(days=2))
 
-		#self.gui.w_date_what.setEnabled(False)
-		self.gui.w_status_blocked.setIcon(qicons.balls.yellow.QIcon)
-		self.gui.w_status_pending.setIcon(qicons.balls.white.QIcon)
-		self.gui.w_status_running.setIcon(qicons.balls.green.QIcon)
-		self.gui.w_status_failed.setIcon(qicons.balls.red.QIcon)
-		self.gui.w_status_complete.setIcon(qicons.balls.blue.QIcon)
+		#gui.w_date_what.setEnabled(False)
+		gui.w_status_blocked.setIcon(qicons.balls.yellow.QIcon)
+		gui.w_status_pending.setIcon(qicons.balls.white.QIcon)
+		gui.w_status_running.setIcon(qicons.balls.green.QIcon)
+		gui.w_status_failed.setIcon(qicons.balls.red.QIcon)
+		gui.w_status_complete.setIcon(qicons.balls.blue.QIcon)
 
-		self.gui.b_today.clicked.connect(self.setToday)
-		self.gui.num_days_checkBox.clicked.connect(self.setNumDays)
-		self.gui.num_days_spinBox.valueChanged.connect(self.setNumDays)
+		gui.b_today.clicked.connect(self.setToday)
+		gui.num_days_checkBox.clicked.connect(self.setNumDays)
+		gui.num_days_spinBox.valueChanged.connect(self.setNumDays)
 
 		for b in self.statusButtons():
 			b.toggleAll.connect(lambda x: self.toggleAllStatusButtons(x))
-##		self.gui.label.setEnabled(False)
-##		self.gui.w_date.setEnabled(False)
-	##def onChangeTimePeriod(self):
-	##	period = qth.getValue(self.gui.w_filter_by_date_select_period)
-	##	#self.gui.w_date.setEnabled(period=='Since')
-	##	today = dt.date.today()
-	##	if period=='Today':
-	##		self.gui.w_date.setDate(today)
-	##	elif period=='Yesterday+Today':
-	##		self.gui.w_date.setDate(today-dt.timedelta(days=1))
-	##	elif period=='This Week':
-	##		self.gui.w_date.setDate(today-dt.timedelta(days=-today.weekday()))
-	##	self.onChanged()
 
 		# A couple of differences between boxes in Render and Shot page
-		if self.config_page['page_type']:
+		if self.config_page['page_type']=='Shot':
 			[w.hide() for w in (gui.w_limit, gui.w_enable_limit, gui.limitLabel, gui.limitLine)]
 		else:
 			gui.w_enable_date_search.setChecked(False)
