@@ -14,7 +14,6 @@ from qshot.qt import QtGui, QtCore
 
 accordion.AccordionWidget.NoDragDrop = True
 
-
 class SideBarGui(object):
 	"""
 	Gui building related methods - failed attempt to make the main SideBar class
@@ -377,9 +376,6 @@ class SideBar(stateful.StatefulScrollArea):
 					state = box.saveBoxSettings2019(caller='appPrefs_sidebarGetState')
 				elif hasattr(box, 'saveBoxSettings'):
 					state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
-				elif hasattr(box, 'boxState'):
-					# we need a better word than state - that's taken by Qt already
-					state = box.boxState(caller='appPrefs_sidebarGetState')
 				else:
 					state = None
 				save[c.sidebar_boxes][name] = state
@@ -395,7 +391,6 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug('')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
-
 
 	def leaveEvent(self, event): # used by task_sidebar
 		#self._debug3('')
@@ -515,17 +510,14 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	import qshot
 	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
-	import qshot.qt.qtwidgets2 as qtw2
-	from qshot.lib.debug import build_reload_button, build_wing_button
-	import qshot.icons2 as qicons
+	import qshot.lib.debug
 
 	qapp = QtGui.QApplication([])
 
 	class DemoWindow(QtGui.QMainWindow):
-		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(DemoWindow, self).__init__(parent)
-			self.resize(270, 900)
+			self.resize(300, 900)
 
 		def setupUi(self):
 			widget = QtGui.QWidget()
@@ -534,6 +526,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
+			                             objectName2018 = 'SideBarDemo',
 			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
 			                             config_page=config_page,
 			                             APPX=self.app18)
@@ -551,7 +544,6 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			filters = self.sidebar.getSidebarFilters('DemoWindow.onChanged_filters')
 			print pprint.pformat(filters)
 
-
 		def bootstrap(self, APPX):
 			self._app_id_refactor = APPX.__id__ # damnit
 
@@ -561,30 +553,6 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.app18 = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
 			APPX.window = self
 
-
-	class _DebugWidget(QtGui.QFrame):
-		def __init__(self, parent, app):
-			super(_DebugWidget, self).__init__(parent)
-			self.app = app
-			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
-				self.setLayout(self.buttonLayout)
-				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-						                                       QtGui.QSizePolicy.Fixed))
-				#self.setMaximumWidth(190)
-
-				#qtw2.PushButton(self, flat = True,
-				#                    fixedSize = (18, 18),
-				#                    icon = qicons.actions.duplicate_window.getQIcon(),
-				#                    clicked = self._startNew)
-
-				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-						            icon = qicons.actions.save_grey,
-						            clicked = self.app.preferences2018.save)
-				#qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-				#                    icon = qicons.actions.undo_grey_16,
-				#                    clicked = self._grid.restoreDefaults)
-				build_reload_button(self, self.buttonLayout)
-				build_wing_button(self, self.buttonLayout)
 
 	import qshot.core
 	from qshot.core import Application
@@ -596,7 +564,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	window = DemoWindow(None)
 	window.bootstrap(sideBarDemoApp)
 	window.setupUi()
-	debugRow = _DebugWidget(window, sideBarDemoApp)
+	debugRow = qshot.lib.debug.build_debugbar(window, sideBarDemoApp)
 	window.mainLayout.insertWidget(0, debugRow)
 	sideBarDemoApp.gui.apply_dark_scheme()
 	window.show()

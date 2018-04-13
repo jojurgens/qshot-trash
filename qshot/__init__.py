@@ -98,7 +98,7 @@ from qshot.lib.dicts import sdict, odict
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 import qshot.core as core
-import qshot.core.debug as debug
+import qshot.config.debug2 as debug
 from qshot.core.exceptions import *
 from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors,
                         swallow)

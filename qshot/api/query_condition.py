@@ -123,8 +123,8 @@ def do_condition(E, condition):
 			else:
 				if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
 					cond
-# deprecated
-##				elif isinstance(cond, list) and cond[0] == 'SOLAN_QUCKLINK_HACK':
+				# removed 2016-09-04 SM_QUICKFILTERS
+				##elif isinstance(cond, list) and cond[0] == 'SM_QUICKFILTERS':
 				elif isinstance(cond, list) and '>#>' in cond[0]: # join2
 					# 9786976 -relational condition removed
 					# Cheap hacks galore

@@ -17,7 +17,6 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 	for flter in filters:
 		if 1:
 			# Fixme: Fails on Kutoppen Bucket C
-			print_queries = True
 			# When printing these queries, we search by asset code instead of
 			# asset id, since it's easier to tell what we're actually doing then
 			if print_queries:
@@ -57,7 +56,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
 				if print_queries:
-					print('\nfilter_shots_by_assets 1:\n%s\n%s' % (seq_query, shot_query))
+					print('\nfilter_shots_by_assets 1:\n%s\n%s #98s49' % (seq_query, shot_query))
 			else:
 				shot_query = (
 				    '\t SELECT Shot.id, Shot.code FROM Shot'
@@ -71,7 +70,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				             asset_clause = asset_clause)
 
 			if print_queries:
-				print('\nfilter_shots_by_assets 2:\n%s' % shot_query)
+				print('\nfilter_shots_by_assets 2:\n%s #8e421' % shot_query)
 
 			result = execute(shot_query.replace('\t','').replace('\n',''))
 

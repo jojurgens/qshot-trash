@@ -11,7 +11,6 @@ import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
 
 import filterwidgets
-import sidebar_filters_compat
 import sidebar_widgets as sbwidgets
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -50,7 +49,7 @@ class Box2(q.QFrame):
 		self.DICT = self.__dict__
 		self.widgets = []
 		self.dwidgets = {}
-		self._noLeaks = [] # 2.6.5
+		self._boxInited = False
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
@@ -80,14 +79,6 @@ class Box2(q.QFrame):
 	def __filters(): pass
 
 	def getCondition(self, caller=''):
-		try:
-			newStyleFilters = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
-			newStyleFilters
-		except:
-			pass
-		##if self._refactorStuff_sep2017:
-		##	return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
-		##else:
 		filters = self.getBoxFilters()
 		if not filters:
 			return {}
@@ -139,19 +130,17 @@ class Box2(q.QFrame):
 
 	def showEvent(self, event):
 		if not self._boxInited:
-			self.appPrefs_boxApplyState(None, setGuiOptions=True)
+			self.appPrefs_boxApplyState()
 		self._boxInited = True
 		super(Box2, self).showEvent(event)
 
-	def appPrefs_boxApplyState(self):
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box2 - nada
 		print 'NO APPLY STATE ON', self
 
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()
 
 	def appPrefs_boxGetState(self, caller=''): # Box2
-		if 'quickfilters' in self._name:
-			return {}
 		return self.getGuiValues()
 
 	def qsettings(self, values=False):
@@ -172,6 +161,7 @@ class Box_FilterRows(Box2):
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 		self._debug2('Box_FilterRows.__init__ DONE')
+		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def filterRowConfigs(self):
 		if not self._filterRowConfigs:
@@ -343,7 +333,8 @@ class Box_FilterRows(Box2):
 
 
 	#@qshot.swallow
-	def appPrefs_boxApplyState(self, blockSignals=True, caller=''): # Box_FilterRows
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
+		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		self._debug2('')
@@ -352,11 +343,11 @@ class Box_FilterRows(Box2):
 			# Settings may contain widgets that have been removed since last time,
 			# so check that `widget` isn't None
 			if widget:
-				print widget
 				if hasattr(widget, 'setValue'):
 					widget.setValue(entry['value'], blockSignals=True)
 				elif isinstance(widget, QtGui.QComboBox):
-					qth.setComboValue(widget, entry, blockSignals=True, addMissing=False)
+					qth.setComboValue(widget, entry['value'],
+					                  blockSignals=True, addMissing=False)
 				else:
 					qth.setValue(widget, entry['value'], True)
 

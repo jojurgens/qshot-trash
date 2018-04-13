@@ -1,30 +1,5 @@
 import datetime as dt
 
-
-def get_sm_quickFilters(self, filters):
-	today = dt.datetime.now().strftime('%A').lower()
-	quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
-	#if quick_conditions:
-	#	filters['conditions']['conditions'].extend(quick_conditions)
-
-	# filthy hacking to make sure seqlist lights up in pretty blue if this
-	# is still initial load and something has been selected
-	if filters.get('sequences'):
-		self.accordions['seqlist'].setShowClearButton(True, repaint=True)
-
-	# even filthier hacking to include shots that are still shooting but not on date in question
-	if quick_conditions and quick_conditions[0][2] in (today, 'this_week'):
-		linked = {'conditions': [{'conditions': [['status', 'is', ['ip','rev']],
-		                                         ['step', 'is', 'shoot'],
-		                                         ['link_type', 'is', 'Shot']],
-		                          'operator': 'and'}],
-		          'operator': 'all',
-		          'operator_above_hackyschmack': 'fuck yeah'}
-	else:
-		linked = None
-
-	return quick_conditions, linked
-
 # deperecated:
 
 

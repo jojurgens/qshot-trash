@@ -132,39 +132,9 @@ class Preferences(object):
 		return name
 
 	def save_sidebars(self, echo=False):
-		# IDE navigation helpers
 		import qshot.gui.pages.sidebar as sidebar
-		import qshot.gui.pages.sidebar_box2
-		import qshot.gui.pages.sidebar_filters
-		import qshot.gui.pages.sidebar_filters as sbf
-		import qshot.gui.pages.sidebar_filters_compat
-		import qshot.gui.pages.sidebar_seqlist
-		import qshot.gui.pages.sidebar_widgets
-		import qshot.gui.pages.filterwidgets
-		import qshot.gui.taskfilters
-		import qshot.entities.shot.page.shot_sidebar
-		import qshot.entities.shot.page.shot_sidebar_scratch
-		import qshot.entities.shot.page.shot_sidebar_sm_quicksearch
-
-		import qshot.entities.task.page.task_sidebar as task_sidebar
-		import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
-		import qshot.entities.task.page.task_sidebar_load
-		import qshot.entities.task.page.task_sidebar_thread_load
-
-		import qshot.entities.note.page.note_sidebar as note_sidebar
-
-		sidebar.SideBar.appPrefs_sidebarGetState # Save filterBox order and collapse state
-		task_sidebar.SideBar.appPrefs_sidebarGetState
-		note_sidebar.SideBar.appPrefs_sidebarGetState
-
-		sidebar.SideBar.settings # geometry/state
-		sidebar.SideBar.applySidebarSettings # calls box.applyBoxSettings
-		sidebar.SideBar.get_standard_filters
-		sidebar.SideBar.getSidebarFilters; sbf.getSidebarFilters
-
-		# ---------------------------------------------------------------------
-
 		sidebars = {}
+
 		for item in self._app.registry.connected_list:
 			if any([hasattr(item, x) for x in ('appPrefs_sidebarGetState',
 			                                   #'saveBoxSettings',

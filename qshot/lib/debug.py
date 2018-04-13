@@ -121,6 +121,40 @@ def build_reload_button(parent, parentLayout=None):
 def build_wing_button(parent, parentLayout=None):
 	return build_debug_button('wing', parent, parentLayout)
 
+def build_debugbar(parent, app):
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.qt.qtwidgets2 as qtw2
+	import qshot.icons2 as qicons
+	from qshot.lib.debug import build_reload_button, build_wing_button
+
+	class DebugBar(QtGui.QFrame):
+		def __init__(self, parent, app):
+			super(DebugBar, self).__init__(parent)
+			self.app = app
+			self.setToolTip('fg31a3')
+			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
+				self.setLayout(self.buttonLayout)
+				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+					                                           QtGui.QSizePolicy.Fixed))
+
+				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+					                icon = qicons.icons.info_12,
+					                clicked = lambda: qth.addWidgetToolTips(parent))
+
+				#self.setMaximumWidth(190)
+
+				#qtw2.PushButton(self, flat = True,
+				#                    fixedSize = (18, 18),
+				#                    icon = qicons.actions.duplicate_window.getQIcon(),
+				#                    clicked = self._startNew)
+
+				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+					                icon = qicons.actions.save_grey,
+					                clicked = self.app.preferences2018.save)
+				build_reload_button(self, self.buttonLayout)
+				build_wing_button(self, self.buttonLayout)
+	return DebugBar(parent, app)
+
 
 def show_stacktrace(parent, err,
                     message2='',
