@@ -13,6 +13,37 @@ from qshot.api.find import find
 
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
+
+
+jobStatusColors = {
+    'bg': {
+        'complete': Color2([216, 229, 254]),
+        'failed':   Color2([255, 216, 216]),
+        'killed':   Color2([230, 220, 200]),
+        'dying':    Color2([245, 235, 215]),
+        'badlogin': Color2([255, 220, 220]),
+        #'running':  Color2([216, 255, 216]), # qube color
+        'running':  Color2([200, 251,  180]), # qshot color
+        'failing':  Color2([225, 160, 122]),
+        'blocked':  Color2([255, 255, 200]),
+        #'pending':  Color2([255, 255, 255]),
+        'pending':  Color2([240, 240, 240]),
+    },
+    'fg': {
+        'complete':  Color2([  0,   0, 255]),
+        'failed':    Color2([255,   0,   0]),
+        'killed':    Color2([  0,   0,   0]),
+        'dying':     Color2([ 25,  25,  25]),
+        'badlogin':  Color2([  0,   0,   0]),
+        'running':   Color2([  0, 178,   0]),
+        'pending':   Color2([128, 128, 128]),
+        'blocked':   Color2([255, 255,   0]),
+        'suspended': Color2([255, 255,   0]),
+        'failing':   Color2([225, 140, 105]),
+    }
+}
+
+
 def QubeTextDelegate_getColors(self, painter, option, index, data,
                                fontColor, backgroundColor, **kwargs):
 	colname = self.columnSingle.code
@@ -28,10 +59,12 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 		customBgColor = True
 
 	status = data._rowSourceData['status']
-	if status=='running':# and colname=='name':
-		fontColor = QtGui.QColor(124, 251, 0)
-	elif status in ('deleted','ignored'):# and colname=='name':
+	#if status=='running':# and colname=='name':
+	#	fontColor = QtGui.QColor(124, 251, 0)
+	if status in ('deleted','ignored'):# and colname=='name':
 		fontColor = QtGui.QColor(155, 155, 155)
+	else:
+		fontColor = jobStatusColors['bg'][status].qcolor
 
 	if colname=='rendertype':
 		rtype = data._rowSourceData['rendertype']
