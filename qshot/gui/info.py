@@ -295,6 +295,8 @@ class StatusBarInfo(object):
 			return self.versionText()
 		elif self.pageType=='Take':
 			return self.takeText()
+		elif self.pageType=='Render':
+			return self.renderText()
 
 		count_all = len(self.entities)#self.length()
 		items = self.selected
@@ -316,9 +318,7 @@ class StatusBarInfo(object):
 	def shotText(self, length_key=''):
 		tm = time.time()
 		what = self.pageType.lower() + 's'
-		if not length_key:
-			# cheap Shot/Take page hack
-			length_key = ['cut_duration', 'length_real'][self.pageType=='Take']
+		length_key = 'cut_duration'
 
 		if not self.entities:
 			return ''
@@ -416,13 +416,8 @@ class StatusBarInfo(object):
 		# Old style info
 		tm = time.time()
 		what = self.pageType.lower() + 's'
+		length_key = 'length_real'
 
-		if self.pageType=='Take':
-			length_key = 'length_real'
-		elif self.pageType=='Version':
-			length_key = 'length'
-		else:
-			length_key = 'cut_duration'
 
 		if not self.entities:
 			return ''
@@ -500,7 +495,28 @@ class StatusBarInfo(object):
 		return text
 
 	def renderText(self):
-		pass
+		tm = time.time()
+		counts = {}
+		for k in ('chunks','waiting','running','fucked','complete'):
+			counts['sel-'+k] = sum([x[k] for x in self.selected if x[k]])
+			counts['tot-'+k]  = sum([x[k] for x in self.entities if x[k]])
+
+		labels = {'chunks':'total',
+		          'waiting':'block/pending',
+		          'running':'running',
+		          'fucked':'fail/killed',
+		          'complete':'complete'}
+
+		if self.selected:
+			text = 'Selected: {sel-chunks} of {tot-chunks} frames -'.format(**counts)
+			for k in ('chunks','waiting','running','fucked','complete'):
+				text += (' {sel-%s} %s,' % (k, labels[k])).format(**counts)
+		else:
+			text = '{tot-chunks} frames -'.format(**counts)
+			for k in ('chunks','waiting','running','fucked','complete'):
+				text += (' {tot-%s} %s,' % (k, labels[k])).format(**counts)
+		return text[:-1]
+
 
 	def sec_or_min(self, frames, fps=24):
 		if frames > 86400:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours

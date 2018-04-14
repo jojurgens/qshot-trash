@@ -536,6 +536,14 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.mainLayout.addWidget(self.sidebar)
 			self.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
+			lay = QtGui.QHBoxLayout()
+			import qshot.lib.debug
+			button = qshot.lib.debug.build_reload_button(self)
+			button2 = qshot.lib.debug.build_wing_button(self)
+			lay.addWidget(button)
+			lay.addWidget(button2)
+			self.sidebar.mainLayout.insertLayout(0, lay)
+
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
 

@@ -19,6 +19,8 @@ link_asset_seq = ['knutsen','elias', 'kutoppen','qshot_test_project']
 has_takes = ['solan', 'solan2', 'solan3', 'knerten4',
              'hakkebakke_pilot', 'hakkebakke']
 
+has_render = ['solan3','kutoppen']
+
 def show_movie_panel(pagetype, projectname):
 	if pagetype == 'Movie':
 		return True

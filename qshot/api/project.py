@@ -72,23 +72,26 @@ class ProjectConfig(object):
 
 def get_project_icon(projectname):
 	import qshot.icons2 as qicons
-	if 'pelle' in projectname.lower():
+	projectname = projectname.lower()
+	if 'pelle' in projectname:
 		return qicons.qvisten.pelle
-	elif 'elias' in projectname.lower():
+	elif 'elias' in projectname:
 		return qicons.qvisten.elias
-	elif 'knerten' in projectname.lower():
+	elif 'knerten' in projectname:
 		return qicons.qvisten.knerten
-	elif 'olsenbanden' in projectname.lower():
+	elif 'olsenbanden' in projectname:
 		return qicons.qvisten.olsenbanden
-	elif 'knutsen' in projectname.lower():
+	elif 'sabeltann' in projectname:
+		return qicons.qvisten.sabeltann
+	elif 'knutsen' in projectname:
 		return qicons.qvisten.knutsen
-	elif 'solan' in projectname.lower():
+	elif 'solan' in projectname:
 		return qicons.qvisten.ludvig
 	elif projectname == 'odd':
 		return qicons.qvisten.odd
-	elif 'hakkebakke' in projectname.lower():
+	elif 'hakkebakke' in projectname:
 		return qicons.qvisten.klatremus
-	elif 'rulletrappen' == projectname.lower():
+	elif 'rulletrappen' == projectname:
 		return qicons.qvisten.rulletrappen
 	elif projectname == 'big_buck_bunny':
 		return qicons.qvisten.big_buck_bunny

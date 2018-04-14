@@ -19,12 +19,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
-		##slected = self.selectedEntities()
-		##for label, plugin in [('Retry', 'QubeMenuJobBlock'),
-		##                      ('Kill', 'QubeMenuJobKill'),
-		##                      ('Retry Failed Frames', 'QubeMenuJobRetryFailedFrames'),
-		##                      ('Browse Output Dir', 'QubeMenuJobBrowser')]:
-		##	self.makeAction(label, lambda x, pl=plugin: self.executePlugin(pl))
 		self.makeAction('Play',
 		            lambda *x: self.signal_command.emit('qube_play', {}),
 		            icon = qicons.film.play_smallArrow_darktheme)
@@ -34,14 +28,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		            icon = qicons.folder_open)
 		self.addSeparator()
 
-		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
-		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
-		self.addSeparator()
+##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
+##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
+##		self.addSeparator()
 		self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
 		self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
 		self.makeAction('Unblock', lambda *x: self.qubeCommand('unblock'))
 		self.addSeparator()
 		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
+		self.addSeparator()
+		self.makeAction('Mark as Ignored',   lambda: self.overrideStatus('ignored'),  icon=qicons.balls.greyDark)
+		self.makeAction('Mark as Killed',    lambda: self.overrideStatus('killed'),   icon=qicons.balls.brown)
+		self.makeAction('Mark as Failed',    lambda: self.overrideStatus('failed'),   icon=qicons.balls.red)
+		self.makeAction('Mark as Completed', lambda: self.overrideStatus('complete'), icon=qicons.balls.blue)
 		self.addSeparator()
 
 		def copy(column):
@@ -70,6 +69,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						              'Nothing Happened',
 						              QtGui.QMessageBox.Ok)
 		self.signal__reload_data.emit()
+
+	def overrideStatus(self, what):
+		ids = tuple([int(x['id']) for x in self.selectedEntities()])
+		if len(ids)>1:
+			statement = "UPDATE Renderjob SET status_override='%s' WHERE id IN %s" % (what, ids)
+		else:
+			statement = "UPDATE Renderjob SET status_override='%s' WHERE id=%i" % (what, ids[0])
+		print statement
+		import qshot.sql.helpers as sqh
+		sqh.execute(statement)
+		self.signal__reload_data.emit()
+
+	def setCompleted(self):
+		self.overrideStatus('complete')
+
+	def setIgnore(self):
+		self.overrideStatus('ignored')
+
+	def setIgnore(self):
+		self.overrideStatus('ignored')
 
 	def add_items(self):
 		pass

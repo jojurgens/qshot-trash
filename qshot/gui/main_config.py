@@ -197,6 +197,11 @@ class GuiConfig(object):
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
+		# QS2, APRIL 2018
+		#if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
+		#	settings['last_version_used'] = qshot.__version__.split(' ')[0]
+		#	# such a goddamn hack
+		#	self._deleteOutdatedSettings(qsettings, settings)
 
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# Show docs on startup if they have been updated since last session
@@ -466,6 +471,13 @@ class GuiConfig(object):
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
 
+	def _deleteOutdatedSettings(self, qsettings, settings):
+		from fnmatch import fnmatch
+		for k, v in settings.items():
+			if fnmatch(k, 'views:*-Render/*'):
+				print 'Render prefs hack 2018', k
+				settings.pop(k)
+				qsettings.remove(k)
 
 
 def _fix_string_bools(x):

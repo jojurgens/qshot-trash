@@ -41,15 +41,17 @@ def do_custom_search(E, condition):
 		else:
 			raise Exception('ssdkjdkjfkdjf')
 	else:
-		import qshot.programs.qube.resolve as qubresolve
-		shotnames = qubresolve.get_jobs(**condition['filters'])
-		if shotnames:
-			clause = E.code.in_(shotnames)
-			return clause
-		else:
-			# Found no matching shotnames - make a clause that will in fact return
-			# nothing - otherwise we'll end up fetching all shots in project
-			return E.code == 'DONT RETURN SHIT'
+		raise DeprecationWarning('old que resolve')
+##		import qshot.programs.qube.resolve as qubresolve
+##		shotnames = qubresolve.get_jobs(**condition['filters'])
+##		if shotnames:
+##			clause = E.code.in_(shotnames)
+##			return clause
+##		else:
+##			# Found no matching shotnames - make a clause that will in fact return
+##			# nothing - otherwise we'll end up fetching all shots in project
+##			return E.code == 'DONT RETURN SHIT'
+
 
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or
@@ -513,6 +515,35 @@ def _date(field, comparison, value):
 		return field > date
 	elif comparison=='DATE_ON':
 		return AND(field >= (date+a), field <= (date+b))
+
+
+def date_QSHOT2(field, comparison, value):
+	# More hacking - I think this is supposed to work with RenderPage
+	"""Old hack used on SOME queries, but NOT on Version."""
+	# temp Assetfile: only search by full date
+	date = str(value) # for printing
+	a = ' 00:00:00'
+	b = ' 23:59:99'
+	if comparison in ('<=', 'smaller_or_equal'):
+		return field <= date ##(date+a)
+	if comparison in ('>=', 'larger_or_equal'):
+		return field >= date ##(date+a)
+
+	if comparison in ('is', '='):
+		return field == date
+	if comparison in ('is_not', '!='):
+		return field != date
+
+	if comparison in ('<', 'smaller'):
+		return field < date
+	if comparison in ('>', 'larger'):
+		return field != date
+
+	#if comparison=='between':
+	#	return field <= date[0] and field >= date[1]
+
+	raise NotImplementedError('fancy date find')
+
 
 if __name__=='__main__':
 	import datetime

@@ -6,6 +6,7 @@ from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.prettydate as prdate
+import qshot.entities.render.page.scratch as scratch
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
@@ -68,7 +69,9 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 		    'waiting':   qicons.balls.white.QPixmap,
 		    'unknown':   qicons.balls.greyDark.QPixmap,
 		    'warning':   qicons.balls.greyDark.QPixmap,
-		    'badlogin':  qicons.balls.greyDark.QPixmap}
+		    'badlogin':  qicons.balls.greyDark.QPixmap,
+		    'ignored':   qicons.balls.greyDark.QPixmap,
+		    'deleted':   qicons.balls.greyDark.QPixmap}
 
 	def paint(self, painter, option, index):
 		painter.save()
@@ -114,22 +117,41 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 		self.drawGrid(painter, option, index)
 
 
-##	def getColors(self, painter, option, index, data, **kwargs):
-##		fontColor, backgroundColor = super(QubeStatusDelegate, self)\
-##		    .getColors(painter, option, index, data, **kwargs)
-##		status = self.columnSingle.status
-##		if code in ('shotname', 'seq_in', 'seq_out', 'length_shot'):
-##			fontColor = QtGui.QColor(117,244,255)
-##		elif code in ('seq_audio_in', 'seq_audio_out', 'length_audio', 'offset_sec_str', 'audio_shot_name'):
-##			fontColor = QtGui.QColor(255,194,160)
-##		elif code in ('pre_silence', 'head', 'tail', 'post_silence'):
-##			fontColor = QtGui.QColor(178,255,160)
-##		else:
-##			fontColor = QtGui.QColor(255,249,160)
-##		#data['tooltip'] = 'sdjskjfkdjfkdjf'
+
+class QubeTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+
+	def getColors(self, painter, option, index, data, **kwargs):
+		fontColor, backgroundColor = super(QubeTextDelegate, self)\
+		    .getColors(painter, option, index, data, **kwargs)
+
+		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
+		                                          data, fontColor, backgroundColor, **kwargs)
+
+
+##import qshot.entities.render.page.scratch as scratch
+##class ColorDebugDelegate(QubeTextDelegate):
 ##
+##	def paint(self, *args, **kwargs):
+##		fontColor, backgroundColor = super(ColorDebugDelegate, self).getColors(*args, **kwargs)
+##
+##		rect = args[1].rect
+##		height = rect.height()
+##		painter = QtGui.QPainter()
+##		painter.save()
+##		#try:
+##		#	painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+##		#except:
+##		#	painter.setPen(fontColor)
+##
+##		painter.drawText(rect.x() + 2, rect.y() + 2,
+##	                     rect.width() - 4, rect.height() - 4,
+##	                     Qt.AlignTop | Qt.AlignLeft,
+##	                     "ANAL")
+##		painter.restore()
 ##		return fontColor, backgroundColor
 ##
+##	def paintText(self, *args, **kwargs):
+##		pass
 
 """
 import qshot.entities.prettydate as prdate
@@ -201,27 +223,39 @@ class ColumnConfig(object):
 		SM = projectname in ('hakkebakke','solan3')
 
 		_columns_config = [
-		    # code            name     datatype editable  visible  config
-		    ('status',        '\nStatus',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
-		    ('id',            'Qube\nId',       'int',   False,   True,  {}),
-			('code',          'SORTCOLUMN',     'str',   False,   False, {'private':True}),
-			('name',          'Qube\nName',     'str',   False,   True,  {}),
-			('rendertype',    'Render\nType',   'str',   True,   False,  {'forceVisible': True}),
-			('type',          '\nSoftware',     'str',   False,   False, {}),
-			('waiting',       'Work\nWait',     'int',   False,   True,  {}),
-			('fucked',        'Work\nFail/Kill','int',   False,   True,  {}),
-			('running',       'Work\nRun',      'int',   False,   True,  {}),
-			('complete',      'Work\nDone',     'int',   False,   True,  {}),
-			('chunks',        '\nTotal',        'int',   False,   True,  {}),
-			('peak',          'Peak\nRAM',      'int',   False,   True,  {}),
-			('cpu_use',       'Max\nCPU',       'int',   False,   True,  {}),
-		    ('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,  {}),
-			('cpu_hours',     'Total Minutes',  'int',   True,    True,  {}),
+		    # code            name               datatype editable visible config
+		    ('status',        '\nStatus',        'str',   False,   True,   {'cellDelegateClass': QubeStatusDelegate,}),
+		    ('status_orig',    'Status\nOrig',   'str',   False,   False,  {'columnGroup':'Auditing'}),
+		    ('status_override',('Status\n'
+		                        'Override'),     'str',   True,    False,  {'columnGroup':'Auditing'}),
+		    ('id',            'Qube\nId',        'int',   False,   True,   {}),
+			('code',          'SORTCOLUMN',      'str',   False,   False,  {'private':True}),
+			('name',          'Qube\nName',      'str',   False,   True,   {}),
+			('rendertype',    'Render\nType',    'str',   True,    False,   {'forceVisible': True}),
+			#('type',          '\nSoftware',     'str',   False,   False,  {}),
+			#('colorDebug',    'Color\nDebug',   'str',   False,   False,  {'hidden':True, 'private':True}),
+			('waiting',       'Work\nWait',      'int',   False,   True,   {}),
+			('fucked',        'Work\nFail/Kill', 'int',   False,   True,   {}),
+			('running',       'Work\nRun',       'int',   False,   True,   {}),
+			('complete',      'Work\nDone',      'int',   False,   True,   {}),
+			('chunks',        '\nTotal',         'int',   False,   True,   {}),
+			('peak',          'Peak\nRAM',       'int',   False,   True,   {}),
+			#('cpu_use',       'Max\nCPU',       'int',   False,   True,   {}),
+		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,   {}),
+			('cpu_hours',     'Cpu\nhours',      'int',   True,    True,   {}),
 			('work_avg',      'Work\nAvg',      'int',   False,   True,  {}),
-		    ('week',          '\nWeek',         'int',   False,   True,  {'cellClass': WeekCell, 'textAlign':'right'}),
+		    ('week',          '\nWeek',          'int',   False,   True,   {'cellClass': WeekCell, 'textAlign':'right'}),
 			('timesubmit',    'Submitted',      'date',  True,   True,  {'cellClass': DateCell,}),
 			('timestart',     'Started',        'date',  True,   False, {'cellClass': DateCell,}),
 			('timecomplete',  'Completed',      'date',  True,   True,  {'cellClass': DateCell,}),
+			('user',          '',                'str',   False,   True,   {}),
+			('groups',        '',                'str',   False,   True,   {}),
+			('api',           '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
+			('arnold_log',    '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
+			('dirty',         '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
+			('project_id',    '',                'str',   True,    False,  {'columnGroup':'Auditing'}),
+			('shot_id',       '',                'str',   True,    False,  {'columnGroup':'Auditing'}),
+			('project_done',  '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
 		]
 
 		columns_width = {' ': 30,
@@ -258,7 +292,7 @@ class ColumnConfig(object):
 				col = {
 					'code':     code,
 					'name':     code,
-				    #'cellDelegateClass': CutTextDelegate,
+				    #'cellDelegateClass': QubeTextDelegate if not config.get('cellDelegateClass'),
 				    'cellClass': CutTextCell,
 				    'tooltip': _help(code),
 				    #'toolTip': cuts.HELP.get('code',''),
@@ -270,6 +304,9 @@ class ColumnConfig(object):
 					'hidden':   config.get('hidden', False),
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
+				if not config.get('cellDelegateClass'):
+					col['cellDelegateClass'] = QubeTextDelegate
+
 				#if code in ('id','pending','running','fucked','complete','peak','cpu_use','work_avg','cpu_hours'):
 				#	col['cellClass'] = HideZeroCell
 				if config:

@@ -59,6 +59,29 @@ class Base(object):
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 
+	# The default columns - code, created_by, retired, etc shouldnt really be on
+	# this class - as we have some tables, such as Renderjob, that don't need
+	# them. Unfortunatley, some things are buggy when table class only inhgerits
+	# from DeclarativeBase
+	"""
+	ALTER TABLE `qshot4`.`renderjob`
+	    CHANGE `id` `id` INT(11) NOT NULL,
+		ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `project_done`,
+		ADD COLUMN `code` VARCHAR(256) NULL AFTER `retired`,
+		ADD COLUMN `created_by_str` VARCHAR(64) NULL AFTER `code`,
+		ADD COLUMN `updated_by_str` VARCHAR(64) NULL AFTER `created_by_str`,
+		ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`,
+		ADD COLUMN `updated_at` DATETIME NULL AFTER `created_at`,
+		ADD COLUMN `created_by_id` INT(4) NULL AFTER `updated_at`,
+		ADD COLUMN `updated_by_id` INT(4) NULL AFTER `created_by_id`,
+		ADD PRIMARY KEY (`id`);
+
+		ALTER TABLE `qshot4`.`renderjob`
+		  DROP INDEX `index_id`,
+		  ADD KEY `index_shot_id` (`shot_id`),
+		  ADD INDEX `index_project_id` (`project_id`);
+
+	"""
 	id = sq.Column(sq.Integer, primary_key=True,
 				   doc='The record\'s primary key',
 	               info={'no_events': True})
@@ -214,7 +237,7 @@ class Base(object):
 			del(data['_note_count'])
 
 		if data.get('project_id') \
-		   and self.__tablename__ not in ('Candidate','Project'):
+		   and self.__tablename__ not in ('Candidate','Project','Renderjob'):
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
 			return data
 

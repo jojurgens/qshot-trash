@@ -35,7 +35,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
 	                    icon = qicons2.actions.nounproject_folder_open)
 
-		if self.selected[0].sourcedata['projectname']=='elias':
+		if self.selected[0].sourcedata['projectname']=='kutoppen':
 			self.makeAction("Open Ass Folder",
 				            lambda x: self.__openAssFolderHack(),
 				            icon = qicons2.actions.nounproject_folder_open)
@@ -48,14 +48,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                actionName = 'version_wipe_selected')
 		self.addSeparator()
 
-		self.makeAction("Move Files",
+		self.makeAction("Move Frames",
 	                    lambda *x: self.purgeMove('move'),
 	                    icon = qicons2.actions.move_files,
 				        actionName = 'version_move_files')
-		self.makeAction("Purge Files",
+		self.makeAction("Purge Frames",
 	                    lambda *x: self.purgeMove('purge'),
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_files')
+		self.makeAction("Purge Ass",
+	                    lambda *x: self.purgeMove('purge_ass'),
+	                    icon = qicons2.actions.kill,
+		                actionName = 'version_purge_ass')
 		self.addSeparator()
 
 		self.makeAction("Duplicate Version",
@@ -85,10 +89,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		missing = []
 		for v in self.selected:
 			v = v.sourcedata
-			asspath = Path(r'\\qtemp\rendertemp\elias\footage\{seq}\shots'
-			               '\{shot}\output_render\{vname}').format(seq=v['seqname'],
-			                                                       shot=v['shotname'],
-			                                                       vname=v['name'])
+			asspath = Path(r'\\qtemp\rendertemp\kutoppen\output\{step}\{seq}\shots'
+			               '\{shot}\{vname}').format(seq=v['seqname'],
+			                                         step=v['step'],
+			                                         shot=v['shotname'],
+			                                         vname=v['name'])
 			if asspath.exists():
 				asspath.startfile()
 			elif asspath.parent.exists():

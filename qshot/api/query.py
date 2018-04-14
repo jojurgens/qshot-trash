@@ -25,6 +25,11 @@ from qshot.config import default_projects as _default_projects
 
 # ToDo: Check https://github.com/absent1706/sqlalchemy-mixins/blob/master/sqlalchemy_mixins/smartquery.py
 
+# TODO @3404a: API query builder fails if FIRST entry in a condition is another
+# condition, and the subsequent entries are simple filters. It works when
+# putting a simple filter before the condition.
+# See render page getFilters()
+
 class QuerySet(object):
 	#__debug = register_logger(_LOGNAME+'.QuerySet').debug
 

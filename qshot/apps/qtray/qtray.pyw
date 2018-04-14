@@ -1,5 +1,3 @@
-__version__ = '2.6.12'
-
 import os, sys, time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -17,7 +15,7 @@ import qshot.icons2 as qicons
 import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 60
+_VERSION_THREAD_SLEEP = 300
 
 class Menu(object):
 	def loadGui(self):
@@ -83,7 +81,7 @@ class Menu(object):
 
 
 	def createMenuItems(self, contents):
-		ac = self.menuItem(self.menu, 'Qtray ' + __version__, None)
+		ac = self.menuItem(self.menu, 'Qtray ' + version(), None)
 		ac.setDisabled(True)
 		self.menu.addSeparator()
 
@@ -285,15 +283,18 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.die()
 
 
+def version():
+	import qshot.apps.qtray
+	reload(qshot.apps.qtray)
+	return qshot.apps.qtray.__version__
+
 class VersionCheckThread(QtCore.QThread):
 	showUpdateWarning = QtCore.Signal()
+	current_version = version()
 
 	def run(self):
 		while 1:
-			with open(__file__.replace('.pyc','.py')) as f:
-				text = f.read().split('\n')
-				current_version = text[0].split("'")[1].strip()
-			if __version__ != current_version:
+			if version() != self.current_version:
 				self.showUpdateWarning.emit()
 				break
 			time.sleep(_VERSION_THREAD_SLEEP)

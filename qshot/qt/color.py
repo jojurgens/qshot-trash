@@ -84,6 +84,7 @@ class Color2(object):
 
 	def __init__(self, color, dark=True, rgb=None, hsv=None, **_internal):
 		#if isinstance(color,int) and isinstance(dark,int) and isinstance(rgb
+		self._cache = {'QColor': None, 'QBrush': None}
 		initialColor = color
 		if dark is None:
 			dark = False
@@ -158,6 +159,19 @@ class Color2(object):
 		def qbrush(self):
 			qcolor = QColor(*self.rgb)
 			return QBrush(qcolor)
+
+		@property
+		def QColor(self):
+			if not self._cache['QColor']:
+				self._cache['QColor'] = QColor(*self.rgb)
+			return self._cache['QColor']
+
+		@property
+		def QBrush(self):
+			if not self._cache['QBrush']:
+				qcolor = QColor(*self.rgb)
+				self._cache['QBrush'] = QBrush(*self.rgb)
+			return self._cache['QBrush']
 
 	def _getRgb(self, color, hsv=False):
 		if isinstance(color, (basestring, int)):

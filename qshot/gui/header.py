@@ -308,7 +308,6 @@ QMenu::indicator {
 		self._on_user_selected(self.loginMenu.user, True)
 
 	def _on_user_selected(self, user, blockSignals=False):
-
 		self.signal_command.emit('showPopupThing',
 				                 {'message': 'You have received a new note',
 				                  'timeout': 6000,
@@ -331,10 +330,6 @@ QMenu::indicator {
 			if not blockSignals:
 				if self._parent.page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
-
-##		self.set_note_count()
-
-
 
 	def _setup_chrome(self):
 		def button(icon, tip, clicked, fixedSize=None):
@@ -524,10 +519,17 @@ QMenu::indicator {
 		showTabs = []
 		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
 			showTabs.append('Movie')
-		if 1:#projectname in qsconfig.projects.has_takes:
+		if projectname in qsconfig.projects.has_takes:
 			showTabs.append('Take')
-##		if projectname not in qsconfig.projects.has_scene:
-##			hideTabs.append('Scene')
+		if projectname in qsconfig.projects.has_render:
+			self.pageLink_Playlist.setText('Render')
+			showTabs.append('Playlist')
+##			self.pageLink_Playlist.show()
+##			self.pageLinkSep_Cut.show()
+##		else:
+##			self.pageLink_Playlist.hide()
+##			self.pageLinkSep_Cut.hide()
+
 		for x in hideTabs + showTabs:
 			for y in ('pageLink_'+x,'pageLinkSep_'+x):
 				if y in self.__dict__:

@@ -3,18 +3,20 @@ _all__ = ['Box_FilterRows']
 import datetime as dt
 import time
 
-import qshot.config.projects as config_projects
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box1 as sidebar_box1
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
-import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.help
+from qshot import odict
 import qshot.loggers as loggers
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
 import qshot.sm.gui.shotform_config as dconfig
 from qshot import constants as c
 from qshot.qt import QtCore
+import qshot.config.projects as config_projects
+import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box1 as sidebar_box1
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 _LOGNAME = loggers.get_logname(__file__)
 from qshot._timing import print_timing2 as PRTIME
@@ -29,7 +31,6 @@ class SideBarGui(sidebar.SideBarGui):
 		pageConf = self.config_page
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
-		from qshot.lib.dicts import odict
 
 		bx18 = odict()
 
@@ -282,9 +283,9 @@ if __name__ == '__main__':
 if __name__ == '__main__':
 	import qshot
 	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
-	                                      'project': {'code':'solan3','id':999,
+	                                      'project': {'code':'kutoppen','id':999,
 	                                                  'technique':'3d'},
-	                                      'name':'solan3',
+	                                      'name':'kutoppen',
 	                                      'page_type':'Shot'}),
 		          )
 # bitnami exo user/qvisten123 - root/Qvisten123
