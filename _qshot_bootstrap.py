@@ -260,9 +260,9 @@ elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 _PYQT    = QT_VERSION.startswith('PyQt')
 _PYQT4   = QT_VERSION=='PyQt4'
 _PYQT5   = QT_VERSION=='PyQt5'
-_PYSIDE  = QT_VERSION.startswith('PySide')
 _PYSIDE1 = QT_VERSION=='PySide'
 _PYSIDE2 = QT_VERSION=='PySide2'
+_PYSIDE  = _PYSIDE1 or _PYSIDE2
 _QT5     = _PYQT5 or _PYSIDE2
 # QWebEngineView currently doesnt work in PySide2 (dont't know about Maya).
 # We will set _QWEBVIEW to None if importing fails

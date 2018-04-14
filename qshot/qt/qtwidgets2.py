@@ -78,7 +78,8 @@ class Base(object):
 			#	self.print_('.%s.connect(%s)' % (k, v), '  ')
 			#	signal.connect(v)
 			#	continue
-			if 'bound signal' in str(getattr(self, k, None)):
+			name = str(getattr(self, k, None))
+			if 'bound signal' in name or 'SignalInstance' in name:
 				# If signals are just passed as normal arguments, eg clicked=widget.buttonClicked
 				# we will try our best to figure out that the argument is a signal.
 				# This has not been tested that much

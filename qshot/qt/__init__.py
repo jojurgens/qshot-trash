@@ -245,16 +245,25 @@ class PainterSaveRestore():
 		PainterSaveRestore._state = False
 		self.painter.restore()
 
-def isdeleted(widget):
+def sipboken():
+	"""Import sip, shiboken or shiboken2, depending on which Qt binding is being used."""
 	if QT_VERSION.startswith('PySide'):
-		if QT_VERSION =='PySide':
-			import PySide.shiboken as shiboken
-		else:
-			import shiboken2 as shiboken
-		return shiboken.isValid(widget)
+		if qshot.QT_VERSION =='PySide':
+			import PySide.shiboken as module
+		elif qshot.QT_VERSION=='PySide2':
+			try:
+				import shiboken2 as module
+			except ImportError:
+				from PySide2 import shiboken2  as module
 	else:
-		import sip
-		return sip.isdeleted(widget)
+		import sip as module
+	return module
+
+def isdeleted(widget):
+	if qshot._PYQT:
+		return sipboken().isdeleted(widget)
+	else:
+		 return sipboken().isValid(widget)
 isValid = isdeleted
 
 
