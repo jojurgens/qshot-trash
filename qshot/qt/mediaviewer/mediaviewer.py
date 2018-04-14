@@ -83,7 +83,6 @@ class MediaViewer(QtGui.QWidget):
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-		self.app18 = qshot.connect_app2018(self, app, 'MediaViewer')
 
 		self._parentWindow = parentWindow
 		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
@@ -93,8 +92,10 @@ class MediaViewer(QtGui.QWidget):
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MediaViewer, self).__init__(parent)
+
 		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
 		self.setObjectName(objectname2018)
+		self.app18 = qshot.connect_app2018(self, app, 'MediaViewer')
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0,0,0,0)

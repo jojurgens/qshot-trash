@@ -72,7 +72,7 @@ class ToolBar(mediaviewer.ToolBar):
 	def build(self):
 		##self.__log.nag('')
 		self.setMaximumHeight(30)
-		if not self.app.global_config.mediaviewer.get(C.mediaviewer_separate_window):
+		if not self.app18.global_config.mediaviewer.get(C.mediaviewer_separate_window):
 			self._returnToParentButton()
 		self._addNavButtons()
 		self.addWidget(QtGui.QLabel(' '))
@@ -93,7 +93,7 @@ class ToolBar(mediaviewer.ToolBar):
 		butt = QtGui.QPushButton('Return to Qshot (esc) ')
 		butt.setIcon(qicons.Icon(mediaviewer.ICONDIR+'return.png').QIcon)
 		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
-		butt.setStyleSheet(qshot.configg.gui.blueButton)
+		self.app18.gui.set_widget_stylesheet('blueButton', butt)
 		self.addWidget(butt)
 
 	def _statusButtons(self):
@@ -212,7 +212,7 @@ def load(parent, mediaItems, startAt=0,
 	mainWindow = app.window
 	assert parent.objectName()
 
-	if mainWindow._imageViewers['gallery']:
+	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
 		                       mediaItems=[''],

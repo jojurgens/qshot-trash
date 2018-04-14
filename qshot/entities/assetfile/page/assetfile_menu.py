@@ -134,7 +134,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 def showFloaters(self):
 	entities = self.selectedEntities()
 	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-	gallery_viewer.showFloaters(self.APP.window, entities)
+	gallery_viewer.showFloaters(self.APP_HACK.window, entities)
 	self.signal__reload_data.emit()
 
 
