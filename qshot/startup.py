@@ -108,6 +108,8 @@ def startup(): # print '\n'.join(sorted(sys.path))
 ##	print '-'*80
 ##	print '\n'.join(sys.path)
 ##	print '-'*80
+	# We MUST import _qshot_bootstrap here, or PySide2 won't work
+	import _qshot_bootstrap
 
 	if EXECUTABLE in ('nuke','hiero'):
 		# Add C:\qvisten_pipeline\python\py27-x64, C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014,

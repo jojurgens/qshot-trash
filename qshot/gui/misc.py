@@ -935,26 +935,11 @@ class HelpPage(QtGui.QWidget):
 
 		layout = QtGui.QVBoxLayout(self)
 		self.webview = QWebView(self)
-		##if not qshot.QT_VERSION=='PySide2':
-		##	self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
-		self.webview.setUrl(QtCore.QUrl(self._url))
+		if qshot._QWEBVIEW:
+			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
+			self.webview.setUrl(QtCore.QUrl(self._url))
 
-##	def _swallow(self, *args, **kwargs):
-##		pass
-##
-##	hotkey_pressed = _swallow
-
-
-
-
-##class HeaderLinkButton(QtGui.QPushButton):
-##	def __init__(self, parent):
-##		super(HeaderLinkButton, self).__init__(parent)
-##		self.clicked.connect(self.onClicked)
-##
-##	def onClicked(self):
-##		self
 
 class FontSizeMenu(QtGui.QMenu):
 	signal_setFontSize = QtCore.Signal(str)

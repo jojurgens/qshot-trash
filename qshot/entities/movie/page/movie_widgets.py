@@ -160,8 +160,14 @@ class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
 		self.noteApp18.SAVE(**data)
 		self.load(self._current[0], self.noteApp18.context.notes)
 
+if qshot._PYSIDE2:
+	# Seems
+	# 	from PySide2.QtWebEngineWidgets import QWebEngineView
+	webview = QtGui.QWidget
+else:
+	webview = QtWebKit.QWebView
 
-class MovieView(QtWebKit.QWebView):
+class MovieView(webview):
 	def __init__(self, parent=None, config_page=None):
 		super(MovieView, self).__init__(parent)
 		self.config_page = config_page

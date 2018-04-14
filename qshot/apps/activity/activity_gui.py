@@ -9,7 +9,12 @@ class ActivityTab(QtGui.QWidget):
 		self.config_page = config_page
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ActivityTab')
 		lay = QtGui.QVBoxLayout(self)
-		self.textEdit = QtWebKit.QWebView(self)
+
+		if qshot._QWEBVIEW:
+			self.textEdit = QtWebKit.QWebView(self)
+		else:
+			self.textEdit = QtGui.QTextEdit(self)
+
 		self._threads = []
 		self.DICT = self.__dict__
 		#self.textEdit.setAcceptRichText(True)
@@ -57,8 +62,11 @@ class ActivityTab(QtGui.QWidget):
 		##self._do_load(ids)
 
 	def _do_load(self, thread, html):
-		self.textEdit.setHtml('')
-		self.textEdit.setHtml(html)
+		if not qshot._QWEBVIEW:
+			self.textEdit.setHtml('')
+			self.textEdit.setHtml(html)
+		else:
+			self.textEdit.setText(html)
 		thread.deleteLater()
 
 	def clear(self):

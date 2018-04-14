@@ -9,6 +9,7 @@ import inspect
 import warnings
 import imp
 from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV, __detailed_version__
+import _qshot_bootstrap
 from support import ErrorLogger, Debug
 
 # ------------------------------------------------------------------------------
@@ -880,10 +881,10 @@ class Gui(object):
 
 	def reload_stylesheet(self):
 		import qshot.configg.colors.dark as darkcss
-		css = darkcss.default_stylesheet(reload_css=True, plastique=_PLASTIQUE)
+		css = darkcss.default_stylesheet(reload_css=True)
 		self.window.setStyleSheet(css)
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=_PLASTIQUE):
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=True):
 		if _IS_MAYA or 'houdini' in sys.executable:
 			return
 		TM = time.time()
@@ -899,7 +900,6 @@ class Gui(object):
 			#import qshot.qt.darkscheme as darkscheme
 			#darkscheme.applyScheme(self.window.centralWidget(), style=None)
 			self.qapplication().instance().dark = False
-			self.qapplication().setStyle('Plastique')
 		else:
 			import qshot
 			if 'rv2' not in sys.executable:
@@ -917,13 +917,12 @@ class Gui(object):
 				import qshot.configg.colors.dark as darkcss
 				css = darkcss.default_stylesheet(plastique=plastique)
 				self.qapplication().instance().setStyleSheet(css)
-				#self.window.setStyleSheet(css)
 				timing['apply_css'] = time.time()-tm
 				timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
 
 		if plastique:
 			tm = time.time()
-			if QT_VERSION=='PyQt5':
+			if _qshot_bootstrap._QT5:
 				self.qapplication().setStyle('Fusion')
 			else:
 				self.qapplication().setStyle('Plastique')

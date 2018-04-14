@@ -232,16 +232,12 @@ class DatabaseConfig:
 	        'mysql_test_database':cls.mysql_test_database}
 
 
-##if 'pythonw' not in sys.executable:
-##	print(DatabaseConfig.self._mysql_url)
-
-
 # ------------------------------------------------------------------------------
 
 def _QT(): pass
 
 """
-Set the default Qt version. This will be switched automatically to PySide
+Set the default Qt version. This will be switched automatically to PySide/PySide2
 inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 Python, change this here
 """
@@ -249,7 +245,7 @@ import sys, time, os
 ROOTDIR = os.path.dirname(__file__)
 
 _executable = sys.executable.lower()
-QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
+QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
 
 if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
@@ -268,12 +264,18 @@ _PYSIDE  = QT_VERSION.startswith('PySide')
 _PYSIDE1 = QT_VERSION=='PySide'
 _PYSIDE2 = QT_VERSION=='PySide2'
 _QT5     = _PYQT5 or _PYSIDE2
+# QWebEngineView currently doesnt work in PySide2 (dont't know about Maya).
+# We will set _QWEBVIEW to None if importing fails
+_QWEBVIEW = True
 
 _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
 del(_executable)
 
+if QT_VERSION =='PySide2':
+	# Strange PySide2 behaviour - it must be imported before (most) other modules
+	from PySide2 import QtCore, QtWidgets, QtGui
 
 def _init_qt(get_qt_modules=False):
 	"""
@@ -497,20 +499,30 @@ def show_splashscreen(filename=_SPLASHSCREEN_PATH):
 	return SPLASH
 
 def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
-	QtCore, QtGui, Qt, qapp = _init_qt(True)
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
 		splash_pix_path = filename
 	else:
 		splash_pix_path = r'%s\splashscreens\%s' % (ROOTDIR, filename)
 	#print os.path.exists(splash_pix_path), splash_pix_path
+	if _PYSIDE2:
+		from PySide2 import QtGui, QtWidgets
+		QtCore, QtGui, Qt, qapp = _init_qt(True)
 
-	splash_pix = QtGui.QPixmap(splash_pix_path)
-	SPLASH = QtGui.QSplashScreen(splash_pix)
-	SPLASH.show()
+		splash_pix = QtGui.QPixmap(splash_pix_path)
+		SPLASH = QtWidgets.QSplashScreen(splash_pix)
+		SPLASH.show()
 
-	QtGui.QApplication.processEvents()
-	return qapp, SPLASH
+		QtGui.QApplication.processEvents()
+		return qapp, SPLASH
+	else:
+		QtCore, QtGui, Qt, qapp = _init_qt(True)
+		splash_pix = QtGui.QPixmap(splash_pix_path)
+		SPLASH = QtGui.QSplashScreen(splash_pix)
+		SPLASH.show()
+
+		QtGui.QApplication.processEvents()
+		return qapp, SPLASH
 
 def _showSplashScreenMessage(msg, really_show=False):
 	if SPLASHSCREEN:
@@ -571,10 +583,3 @@ if __name__=='__main__':
 	thread2 = background_import()
 	print(234)
 	qapp.exec_()
-
-
-##	BeyondCompare Git Diff Viewer:
-##	"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
-##
-##	BeyondCompare  Merge Tool:
-##	"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname
