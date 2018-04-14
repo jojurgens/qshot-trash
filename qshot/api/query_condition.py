@@ -42,7 +42,7 @@ def do_custom_search(E, condition):
 		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
 		shot_ids = execute(querystr)
 		shot_ids = set([x['shot_id'] for x in shot_ids if x['shot_id']])
-		print '393h3', '/.'*30
+		print '393h3', '/.'*30, 'query_condition.do_custom_search()'
 		print '%i fuckers:' % len(shot_ids)
 		print querystr
 		if not shot_ids:

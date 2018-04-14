@@ -131,6 +131,9 @@ def getQubeGuiValues(self):
 	values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
                                            for w in ['w_status_complete', 'w_status_failed',
                                                      'w_status_pending', 'w_status_running']])
+	if not self.gui.w_rendertype.isVisible():
+		values['rendertype'] = ''
+
 	return values
 
 ##class SimpleFilter(list):
@@ -164,37 +167,65 @@ def getQubeFilters(project_id, values):
 	if values['status_failed']:
 		statuses.append('failed')
 	if values['status_complete']:
-		statuses.append('completed')
+		statuses.append('complete')
 
 	# TODO @3404a: API query builder fails if FIRST entry in a condition is another
 	# condition, and the subsequent entries are simple filters. It works when
 	# putting a simple filter before the condition (as we do above with project_id).
-	if 'completed' in statuses:#==['complete']:
-		# pil of bugs here: Test soon
+##	if 'completed' in statuses:#==['complete']:
+##		# pil of bugs here: Test soon
+####		cond = {OP: 'any',
+####	            COND:[{OP: 'all',
+####	                   COND: [FLT(['status', 'is', 'completed']),
+####		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
+####		                      # but should to do some testing with this query
+####	                          FLT(['status_override', 'is_not', 'ignored'])]},
+####		              #FLT(['status_override', 'is', 'complete'])
+####		              ]}
+##
+##		other_statuses = [x for x in statuses if x!='completed']
 ##		cond = {OP: 'any',
-##	            COND:[{OP: 'all',
-##	                   COND: [FLT(['status', 'is', 'completed']),
-##		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
-##		                      # but should to do some testing with this query
-##	                          FLT(['status_override', 'is_not', 'ignored'])]},
-##		              #FLT(['status_override', 'is', 'complete'])
-##		              ]}
+##	            COND:[
+##		            FLT(['status', 'is', ['completed']+other_statuses]),
+##		            FLT(['status_override', 'is', 'completed'])
+##		        ]
+##		    }
+##
+##		filters.append(cond)
+##		filters.append(FLT(['status_override', 'is_not', 'ignored']))
+##	elif statuses:
+	# kutoppen: q012.0_s003.0 - main v001 (ass, raymond) 192923
+	if statuses:
+##		statusclauses = []
+##		for stat in statuses:
+##			statusclauses.extend([
+##			    {'conditions': [['status', 'is', stat],
+##			                    ['status_override','is','']],
+##			     'operator': 'all'},
+##			    {'conditions': [['status_override','is',stat]],
+##			                      'operator': 'any'}])
+####			statusclauses.append({'conditions': [['status_override','is',stat]],
+####			                      'operator': 'any'})
+####			statusclauses.append([['status_override','is',stat]])
+##
+##		filters.append({'conditions': statusclauses,
+##		                 'operator': 'any'})
+		filters.append({
+		    'conditions': [{
+		        'conditions': [['status', 'is', statuses],
+		                       ['status_override','is','']],
+		        'operator': 'all'
+		        },{
+		        'conditions': [['status_override','is',statuses]],
+		        'operator': 'all'}],
+		    'operator': 'any'
+		})
 
-		other_statuses = [x for x in statuses if x!='completed']
-		cond = {OP: 'any',
-	            COND:[
-		            FLT(['status', 'is', ['completed']+other_statuses]),
-		            FLT(['status_override', 'is', 'completed'])
-		        ]
-		    }
+		print '='*100
+		pprint.pprint(filters)
+		print '.'*100
 
-		filters.append(cond)
-		filters.append(FLT(['status_override', 'is_not', 'ignored']))
-	elif statuses:
-		filters.extend([FLT(['status', 'is', statuses]),
-	                    FLT(['status_override', 'is', ''])])
-
-	if values['enable_date_search']:
+	if statuses and values['enable_date_search']:
 		date = values['date']
 		operator = {'Before': '<', 'On': 'is', 'Since':'>='}[values['date_when']]
 		if values['date_action']=='All':
@@ -238,7 +269,7 @@ def getQubeFilters(project_id, values):
 		elif values['rendertype'] in ('Ass','Houdini','Comp'):
 			filters.append(['rendertype', 'is', values['rendertype'].lower()])
 
-		elif values['rendertype'] != 'All':
+		elif values['rendertype'] != '':
 			raise ArithmeticError(values['rendertype'])
 
 		return conditions
@@ -256,34 +287,41 @@ def qubeSetEnabledWidgets(self):
 ##			self.onChanged()
 ##	self.gui.w_date_action.currentIndexChanged.connect(clickedCompletedButton)
 
-	try:
-		filters = self.get_filters()
-		if self.gui.w_filter_by_status.isChecked():
-			if filters:
-				f = filters['filters']
-				enableStatusWidget = True
-				if ((f['status_pending'] or f['status_running'])\
-			        and not f['status_failed']
-			        and not f['status_complete']):
-					enableDateWidgets = False
-				else:
-					enableDateWidgets = True
-			else:
-				enableStatusWidget = True
-				enableDateWidgets = True
-		else:
-			enableStatusWidget = False
-			enableDateWidgets = False
+	values = self.getGuiValues()
+	#if self.gui.w_filter_by_status.isChecked():
+	statusChecked = any([w.isChecked() for w in self.statusButtons()])
+	dateWidgets = [self.gui[x] for x in ('w_date_action', 'w_date_when',
+	                                     'w_date', 'num_days_checkBox')]
+##	if statusChecked:
+##		self.gui.w_enable_date_search.setEnabled(True)
+##		self.gui.w_enable_date_search.clicked.emit(True)
+##	else:
+	self.gui.w_enable_date_search.setEnabled(statusChecked)
+	[w.setEnabled(statusChecked) for w in dateWidgets]
 
-		for w in ('w_rendertype', 'w_status_pending', 'w_status_running',
-	              'w_status_failed', 'w_status_complete'):
-			getattr(self.gui, w).setEnabled(enableStatusWidget)
-
-		self.gui.w_date_action.setEnabled(enableDateWidgets)
-		self.gui.label.setEnabled(enableDateWidgets)
-		self.gui.w_date.setEnabled(enableDateWidgets)
-	except:
-		pass
+	self.gui.num_days_spinBox.setEnabled(self.gui.num_days_checkBox.isChecked()
+	                                     if statusChecked else False)
+		#self.gui.w_enable_date_search.clicked.emit(False)
+##		if ((f['status_pending'] or f['status_running'])\
+##		    and not f['status_failed']
+##		    and not f['status_complete']):
+##			enableDateWidgets = False
+##			else:
+##				enableDateWidgets = True
+##		else:
+##			enableStatusWidget = True
+##			enableDateWidgets = True
+##	else:
+##		enableStatusWidget = False
+##		enableDateWidgets = False
+##
+##	for w in ('w_rendertype', 'w_status_pending', 'w_status_running',
+##              'w_status_failed', 'w_status_complete'):
+##		getattr(self.gui, w).setEnabled(enableStatusWidget)
+##
+##	self.gui.w_date_action.setEnabled(enableDateWidgets)
+##	self.gui.label.setEnabled(enableDateWidgets)
+##	self.gui.w_date.setEnabled(enableDateWidgets)
 
 ##	jobTypes = {
 ##	    "ass"
@@ -305,7 +343,21 @@ def qubeSetEnabledWidgets(self):
 ##	    """
 
 
+def qubeSetNumDays(self):
+	days = self.gui.num_days_spinBox.value()
+	self.gui.w_date.setDate(dt.date.today()-dt.timedelta(days=days))
+	self.onChanged()
 
+def qubeSetToday(self):
+	statusButtons = [self.gui['w_'+x] for x in ['status_blocked', 'status_complete',
+	                        'status_failed', 'status_pending', 'status_running']]
+	self.gui.w_date.setDate(dt.date.today())
+
+	if not any([b.isChecked() for b in statusButtons]):
+		[b.setChecked(True) for b in self.statusButtons()]
+
+	self.gui.w_enable_date_search.setChecked(True)
+	self.gui.w_enable_date_search.clicked.emit(True)
 
 def get_sm_quickFilters(self, filters):
 	today = dt.datetime.now().strftime('%A').lower()

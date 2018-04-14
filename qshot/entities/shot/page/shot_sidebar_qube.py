@@ -1,7 +1,8 @@
 import datetime as dt
 
 import qshot
-from qshot.qt import QtGui, qthelpers as qth, QtCore
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 from qshot import loggers as loggers, icons2 as qicons
 from qshot.gui.pages import sidebar_box2 as sidebar_box2
 from qshot.entities.shot.page import shot_sidebar_scratch as scratch
@@ -24,44 +25,51 @@ class Box_Qube(sidebar_box2.Box):
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
-		self.gui = ui.Ui_Form()
-		self.gui.setupUi(Frame)
+		gui = self.gui = ui.Ui_Form()
+		gui.setupUi(Frame)
 
-		for name, widget in self.gui.__dict__.items():
+		for name, widget in gui.__dict__.items():
 			if name.startswith('w_'):
 				if isinstance(widget, QtGui.QComboBox):
 					widget.currentIndexChanged.connect(self.onChanged)
 				elif isinstance(widget, QtGui.QDateEdit):
 					widget.dateChanged.connect(self.onChanged)
+				elif isinstance(widget, QubeStatusButton):
+					widget.checkStateChanged.connect(self.onChanged)
+				elif isinstance(widget, QtGui.QSpinBox):
+					widget.valueChanged.connect(self.onChanged)
 				else:
 					widget.clicked.connect(self.onChanged)
-				##self.gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
+				##gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
 
-		self.gui.w_date.setDate(dt.date.today()-dt.timedelta(days=7))
+		gui.w_date.setDate(dt.date.today()-dt.timedelta(days=2))
 
-		#self.gui.w_date_what.setEnabled(False)
-		self.gui.w_status_blocked.setIcon(qicons.balls.yellow.QIcon)
-		self.gui.w_status_pending.setIcon(qicons.balls.white.QIcon)
-		self.gui.w_status_running.setIcon(qicons.balls.green.QIcon)
-		self.gui.w_status_failed.setIcon(qicons.balls.red.QIcon)
-		self.gui.w_status_complete.setIcon(qicons.balls.blue.QIcon)
-##		self.gui.label.setEnabled(False)
-##		self.gui.w_date.setEnabled(False)
-	##def onChangeTimePeriod(self):
-	##	period = qth.getValue(self.gui.w_filter_by_date_select_period)
-	##	#self.gui.w_date.setEnabled(period=='Since')
-	##	today = dt.date.today()
-	##	if period=='Today':
-	##		self.gui.w_date.setDate(today)
-	##	elif period=='Yesterday+Today':
-	##		self.gui.w_date.setDate(today-dt.timedelta(days=1))
-	##	elif period=='This Week':
-	##		self.gui.w_date.setDate(today-dt.timedelta(days=-today.weekday()))
-	##	self.onChanged()
+		#gui.w_date_what.setEnabled(False)
+		gui.w_status_blocked.setIcon(qicons.balls.yellow.QIcon)
+		gui.w_status_pending.setIcon(qicons.balls.white.QIcon)
+		gui.w_status_running.setIcon(qicons.balls.green.QIcon)
+		gui.w_status_failed.setIcon(qicons.balls.red.QIcon)
+		gui.w_status_complete.setIcon(qicons.balls.blue.QIcon)
+
+		gui.b_today.clicked.connect(self.setToday)
+		gui.num_days_checkBox.clicked.connect(self.setNumDays)
+		gui.num_days_spinBox.valueChanged.connect(self.setNumDays)
+
+		for b in self.statusButtons():
+			b.toggleAll.connect(lambda x: self.toggleAllStatusButtons(x))
+
+		# A couple of differences between boxes in Render and Shot page
+		if self.config_page['page_type']=='Shot':
+			[w.hide() for w in (gui.w_limit, gui.w_enable_limit, gui.limitLabel, gui.limitLine)]
+		else:
+			gui.w_enable_date_search.setChecked(False)
+			gui.rendertype_label.hide()
+			gui.w_rendertype.hide()
+			gui.line.hide()
 
 	def getGuiValues(self):
-		if 'qshot-dev' in __file__:
-			reload(scratch)
+		##if 'qshot-dev' in __file__:
+		##	reload(scratch)
 		return scratch.getQubeGuiValues(self)
 
 	def onChanged(self, *x):
@@ -73,14 +81,11 @@ class Box_Qube(sidebar_box2.Box):
 			self._previousFilters = filters
 
 	def get_filters(self, caller='?'):
-		if 'qshot-dev' in __file__:
-			reload(scratch)
 		values = self.getGuiValues()
-		#if values['_filter_by_status']:
 		return scratch.getQubeFilters(self.config_page['project']['id'], values)
 
 	def has_filters(self):
-		return self.get_filters('has_filters') != None
+		return self.get_filters('has_filters') != {}
 
 	@qshot.catch_errors
 	def save_settings(self):
@@ -115,3 +120,61 @@ class Box_Qube(sidebar_box2.Box):
 		if 'qshot-dev' in __file__:
 			reload(scratch)
 		scratch.qubeSetEnabledWidgets(self)
+
+	def setToday(self):
+		##if 'qshot-dev' in __file__:
+		##	reload(scratch)
+		scratch.qubeSetToday(self)
+
+	def setNumDays(self, *x):
+		##if 'qshot-dev' in __file__:
+		##	reload(scratch)
+		scratch.qubeSetNumDays(self)
+
+	def statusButtons(self):
+		return [self.gui['w_'+x] for x in ['status_blocked', 'status_complete',
+		                    'status_failed', 'status_pending', 'status_running']]
+
+	def toggleAllStatusButtons(self, checked, blockSignals=False):
+		print 'toggleAllStatusButtons', checked
+		for b in self.statusButtons():
+			b.setChecked(checked)
+		if not blockSignals:
+			self.onChanged()
+
+	def clear_selection(self, blockSignals=False):
+		self.toggleAllStatusButtons(False, blockSignals)
+
+
+class QubeStatusButton(QtGui.QPushButton):
+	checkStateChanged = QtCore.Signal()
+	toggleAll  = QtCore.Signal(bool)
+
+	def __init__(self, parent):
+		super(QubeStatusButton, self).__init__(parent)
+		self.clicked.connect(self.handleClick)
+
+	def handleClick(self):
+		#super(QubeStatusButton, self).mouseDoubleClickEvent(event)
+		#print 'emit shit'
+		##self.doubleClicked.emit()
+		checked = self.isChecked()
+		modifiers = QtGui.QApplication.keyboardModifiers()
+		if modifiers in (Qt.ShiftModifier, Qt.ControlModifier,
+		                 Qt.ControlModifier | Qt.ShiftModifier):
+			self.toggleAll.emit(checked)
+		else:
+			self.checkStateChanged.emit()
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	parent = QtGui.QWidget()
+	parent.config_page = {'projectname':'kutoppen',
+	                      'project': {'id':999}}
+	widget = Box_Qube(parent)
+	parent.show()
+	parent.resize(250, 180)
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(parent)
+	qapp.exec_()

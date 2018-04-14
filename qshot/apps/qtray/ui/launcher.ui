@@ -515,6 +515,16 @@
         </widget>
        </item>
        <item>
+        <widget class="QLabel" name="label">
+         <property name="styleSheet">
+          <string notr="true">color: rgb(255, 255, 255);</string>
+         </property>
+         <property name="text">
+          <string>beta</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="horizontalSpacer_6">
          <property name="orientation">
           <enum>Qt::Horizontal</enum>
@@ -1325,11 +1335,8 @@ QPushButton::pressed {
          </item>
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_4">
-           <property name="spacing">
-            <number>0</number>
-           </property>
            <item>
-            <widget class="QPushButton" name="b_mayabeta">
+            <widget class="QPushButton" name="b_houdini">
              <property name="minimumSize">
               <size>
                <width>70</width>
@@ -1360,7 +1367,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya_beta.png</normaloff>../../../../icons/logos/maya_beta.png</iconset>
+               <normaloff>../../../../icons/logos/houdini.png</normaloff>../../../../icons/logos/houdini.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1374,7 +1381,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="l_mayabeta">
+            <widget class="QPushButton" name="l_houdini">
              <property name="maximumSize">
               <size>
                <width>65</width>
@@ -1389,7 +1396,7 @@ QPushButton::pressed {
  }</string>
              </property>
              <property name="text">
-              <string>Maya Beta</string>
+              <string>Houdini</string>
              </property>
              <property name="flat">
               <bool>true</bool>

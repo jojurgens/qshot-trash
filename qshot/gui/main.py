@@ -612,8 +612,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
-		self.gui.show_takes(project['technique']=='Stop Motion'\
-		                    or project['code']=='knerten4')
+		self.gui._showHideLinkButtons(project)
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))

@@ -13,38 +13,95 @@ from qshot.api.find import find
 
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
+
+
+jobStatusColors = {
+    'bg': {
+        #'complete': Color2([216, 229, 254]),
+        'complete': Color2([206, 219, 244]),
+        'failed':   Color2([255, 216, 216]),
+        'killed':   Color2([230, 220, 200]),
+        'dying':    Color2([245, 235, 215]),
+        'badlogin': Color2([255, 220, 220]),
+        #'running':  Color2([216, 255, 216]), # qube color
+        'running':  Color2([200, 251,  180]), # qshot color
+        'failing':  Color2([225, 160, 122]),
+        'blocked':  Color2([255, 255, 200]),
+        #'pending':  Color2([255, 255, 255]),
+        #'pending':  Color2([240, 240, 240]),
+        'pending':  Color2([220, 220, 220]),
+    },
+    'fg': {
+        'complete':  Color2([  0,   0, 255]),
+        'failed':    Color2([255,   0,   0]),
+        'killed':    Color2([  0,   0,   0]),
+        'dying':     Color2([ 25,  25,  25]),
+        'badlogin':  Color2([  0,   0,   0]),
+        'running':   Color2([  0, 178,   0]),
+        'pending':   Color2([128, 128, 128]),
+        'blocked':   Color2([255, 255,   0]),
+        'suspended': Color2([255, 255,   0]),
+        'failing':   Color2([225, 140, 105]),
+    }
+}
+
+
 def QubeTextDelegate_getColors(self, painter, option, index, data,
                                fontColor, backgroundColor, **kwargs):
 	colname = self.columnSingle.code
 	customBgColor = False
 	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
-		backgroundColor = Color2([46, 78, 78])
+		#backgroundColor = Color2([46, 78, 78])
+		backgroundColor = Color2([47, 63, 63])
 		customBgColor = True
 	elif colname in ('cpu_hours','work_avg'):
-		backgroundColor = Color2([142, 94, 153])
+		#backgroundColor = Color2([142, 94, 153])
+		backgroundColor = Color2([78, 69, 92])
+
 		customBgColor = True
 	elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
-		backgroundColor = Color2([61, 89, 170])
+		#backgroundColor = Color2([61, 89, 170])
+		backgroundColor = Color2([55, 66, 99])
 		customBgColor = True
 
 	status = data._rowSourceData['status']
-	if status=='running':# and colname=='name':
-		fontColor = QtGui.QColor(124, 251, 0)
-	elif status in ('deleted','ignored'):# and colname=='name':
-		fontColor = QtGui.QColor(155, 155, 155)
+	#if status=='running':# and colname=='name':
+	#	fontColor = QtGui.QColor(124, 251, 0)
+	if status in ('deleted','ignored'):# and colname=='name':
+		fontColor = QtGui.QColor(135, 135, 135)
+	else:
+		fontColor = jobStatusColors['bg'][status].qcolor
 
-	if colname=='rendertype':
-		rtype = data._rowSourceData['rendertype']
-		rtypeColors = {
-		    'Main': (255, 214, 0),
-		    'Extra': (221, 160, 221),
-		    'Still': (217, 165, 32),
-		    'Preview': (172, 216, 230),
-		    'Command': (150, 150, 150),
-		    'Ass': (180, 180, 180),
-		    'Other': (219, 219, 219)}
-		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
-		fontColor = QtGui.QColor(*renderColor)
+##	if colname=='rendertype':
+####		rtype = data._rowSourceData['rendertype']
+####		rtypeColors = {
+####		    'Main': (255, 214, 0),
+####		    'Extra': (221, 160, 221),
+####		    'Still': (217, 165, 32),
+####		    'Preview': (172, 216, 230),
+####		    'Command': (150, 150, 150),
+####		    'Ass': (180, 180, 180),
+####		    'Other': (219, 219, 219)}
+####		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
+####		fontColor = QtGui.QColor(*renderColor)
+##
+##		rtype = data._rowSourceData['rendertype']
+##		rtypeColors = {
+##		    'Main': (232, 215, 133),
+##		    'Extra': (226, 196, 226),
+##		    'Comp': (204, 177, 110),
+##		    'Preview': (172, 216, 230),
+##		    'Still': (162, 156, 220),
+##		    'Command': (150, 150, 150),
+##		    'Test': (180, 180, 110),
+##		    'Render': (160, 195, 148),
+##		    'Ass': (190, 150, 190),
+##		    'Cache': (180, 180, 180),
+##		    'Other': (119, 119, 119)}
+##		renderColor = rtypeColors.get(rtype, rtypeColors['Other'])
+##		backgroundColor = Color2(renderColor).hsvChange(0,-44,-44)
+##		fontColor = QtGui.QColor(20,20,20).toRgb()
+##		customBgColor = True
 
 	# The original row hover/selected color code is horribly messy.
 	# Testing a little i this method to try to clean it up a bit
@@ -83,7 +140,74 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 
 	return fontColor, backgroundColor
 
-def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
+
+def make_condition(clauses):
+	if clauses:
+		return {
+	        'operator': 'all',
+	        'conditions':  clauses}
+	return {}
+
+def get_filters(self, caller='', resolveShots=False):
+	filters = self.get_standard_filters(caller)
+	if filters.pop('custom_search_filter', None):
+		return filters
+	conditions = {
+	        'operator': 'all',
+	        'conditions':  []}
+
+	sequences = self.boxes['seqlist'].content.selected_entities()
+	if sequences:
+		if resolveShots:
+			seq_ids = ','.join(map(str, [x['id'] for x in sequences]))
+			# Oh my God, a HACK!
+			from qshot.sql.helpers import execute
+			shots = execute('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
+			shot_ids = [x['id'] for x in shots]
+		else:
+			shot_ids = [0]
+		conditions['conditions'].append(['shot_id', 'is', shot_ids])
+##		conditions['conditions'] = {
+##	        'operator': 'all',
+##	        'conditions':  [['shot_id', 'is', shot_ids]]}
+####			#condition_groups.append(
+####			#	make_condition([['shot_id', 'is', shot_ids]]))
+####		else:
+####			condition_groups.append(
+####				make_condition([['shot_id', 'is', 0]]))
+
+	qbfilters = self.boxes['qube'].get_filters()
+	if qbfilters:
+		conditions['conditions'].extend(qbfilters['conditions'])
+##		##		statuses = self.boxes['status'].get_selected()
+##		##		if statuses:
+##		##			condition_groups.append(
+##		##			    make_condition([['status','is',statuses]]))
+##		##
+##		##		steps = self.boxes['step'].get_selected()
+##		##		if steps:
+##		##			condition_groups.append(
+##		##			    make_condition([['step','is',steps]]))
+
+	rbox = self.boxes['rendertype']
+	rendertypes = [x.text() for x in rbox.listWidget.selectedItems()]
+	if rendertypes:
+		conditions['conditions'].append(['rendertype','is',rendertypes])
+
+	if conditions['conditions']:
+		#_project_id = self.config_page['project']['id']
+		#condition_groups.append(
+		#    make_condition(['project_id','is',_project_id]))
+		return  conditions
+	else:
+		return {}
+
+##	filters = {}
+##	if condition_groups:
+##		filters['conditions'] = make_condition(condition_groups)
+##	return filters
+
+def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 	LOG.info('Load renders %s')
 	#filters = filters or {}
 	if limit_shots:
@@ -117,7 +241,41 @@ def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 
 	if not jobs:
 		self.clear()
-		return
+	else:
+		return cleanupResult(self, jobs)
+
+def loadMainRenderPage(self, conditions):
+	boxgui =  self.sidebar.boxes['qube'].gui
+	if boxgui.w_enable_limit.isChecked():
+		limit = boxgui.w_limit.value()
+	else:
+		limit = 0
+
+	import qshot.sql.model as m
+	jobquery = find('Renderjob', conditions=conditions, return_query=True,
+	                order_by=[m.Renderjob.id.desc()])
+	if limit:
+		jobquery = find('Renderjob', conditions=conditions, return_query=True,
+		                order_by=[m.Renderjob.id.desc()])
+		jobquery.query = jobquery.query.limit(limit)
+	else:
+		jobquery = find('Renderjob', conditions=conditions, return_query=True)
+
+	jobquery.print_query()
+	tm1 = time.time()
+	jobs = sqh.execute(jobquery.format_query())
+	tm1 = time.time()-tm1
+
+	if not jobs:
+		self.clear()
+	else:
+		return cleanupResult(self, jobs)
+
+def cleanupResult(self, jobs):
+	#if limit and len(jobs)>limit:
+	#	jobs = sorted(jobs, key=lambda j: j['id'])
+	#	jobs.reverse()
+	#	jobs = jobs[:limit]
 
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
@@ -136,6 +294,7 @@ def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 			job['rendertype']=job['rendertype'].replace('render_','').capitalize()
 		else:
 			job['rendertype']=job['rendertype'].capitalize()
+		job['rendertype'] = ' '+job['rendertype']
 
 		if job['status_override']:
 			job['status_orig'] = job['status']
@@ -154,8 +313,10 @@ def load(self, entities, arnold_only=True, last_7_days=False, limit_shots=None):
 				else:
 					# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
 					job['week'] = [2018, job['week_complete']]
-			else:
+			elif job['timesubmit']:
 				job['week'] = [job['timesubmit'].year, job['week_submit']]
+			else:
+				job['week'] = [2020, 666]
 		else:
 			job.update({'week': [None, None],
 						'cpu_hours': None,

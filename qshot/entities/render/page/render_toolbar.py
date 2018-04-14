@@ -8,60 +8,62 @@ class ToolBar(ToolBar):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
-		self._qubeButt = qtw.PushButton(self, '',
+		isRenderPage = self.config_page['page_type']=='Render'
+		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
 		                                 icon=qicons.logos.qube.getQIcon(),
-		                                 fixedSize = (24,24),
 		                                 objectName='startQube',
 		                                 tip = 'Start Qube',
 		                                 flat = True,
 		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
 		                                 parentLayout=self)
 
-		self.openButton = qtw.PushButton(self, '',
+		self.openButton = qtw.PushButton(self, 'Open Folder' if isRenderPage else '',
 		                                 icon=qicons.folder_open.getQIcon(),
 		                                 objectName='qubeOpenDir',
-		                                 fixedSize = (24,24),
 		                                 flat = True,
 		                                 tip = 'Open render folder',
 		                                 clicked=lambda x: self.signal_command.emit('qube_opendir', {}),
 		                                 parentLayout=self)
 
-		self.openButton = qtw.PushButton(self, '',
+		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
 		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
 		                                 objectName='qubePlay',
-		                                 fixedSize = (24,24),
 		                                 flat = True,
 		                                 tip = 'Play in Rv',
 		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
 		                                 parentLayout=self)
+		if not isRenderPage:
+			[b.setFixedWidth((24,24)) for b in (self._qubeButt,self.openButton, self.playButton)]
 
 		self.addWidget(QtGui.QLabel('  '))
 
-		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
-		self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
-		self.addWidget(self.arnoldCheckBox)
-		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
-		self.addWidget(self.last7daysCheckBox)
+		if not isRenderPage:
+			self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
+			self.arnoldCheckBox.setChecked(self.project['code'] != 'solan3')
+			self.addWidget(self.arnoldCheckBox)
+			self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
+			self.addWidget(self.last7daysCheckBox)
 
-		self.limitShots = QtGui.QCheckBox('Show maximum')
-		self.limitShots.setChecked(True)
-		self.limitShotsSpin = QtGui.QSpinBox()
-		self.limitShotsSpin.setValue(3)
-		self.limitShotsSpin.setMaximum(255)
-		#self.limitShotsSpin.setEnabled(False)
-		self.limitShots.clicked.connect(lambda x: self.limitShotsSpin.setEnabled(x))
+			self.limitShots = QtGui.QCheckBox('Show maximum')
+			self.limitShots.setChecked(True)
+			self.limitShotsSpin = QtGui.QSpinBox()
+			self.limitShotsSpin.setValue(3)
+			self.limitShotsSpin.setMaximum(255)
+			#self.limitShotsSpin.setEnabled(False)
+			self.limitShots.clicked.connect(lambda x: self.limitShotsSpin.setEnabled(x))
 
+			self.addWidget(self.limitShots)
+			self.addWidget(self.limitShotsSpin)
+			self.addWidget(QtGui.QLabel(' shots'))
 
-		self.addWidget(self.limitShots)
-		self.addWidget(self.limitShotsSpin)
-		self.addWidget(QtGui.QLabel(' shots'))
-
-		self.arnoldCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-		self.last7daysCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-		self.limitShots.clicked.connect(lambda *x: self.signal_reload_grid.emit())
-		self.limitShotsSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
+			self.arnoldCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+			self.last7daysCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+			self.limitShots.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+			self.limitShotsSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
 
 	def getFilters(self):
+		if self.config_page['page_type']=='Shot':
+			return {}
 		filters = {'arnold_only': self.arnoldCheckBox.isChecked(),
 		           'last_7_days': self.last7daysCheckBox.isChecked(),
 		           'limit_shots': None,

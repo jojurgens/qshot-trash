@@ -178,9 +178,9 @@ class EntityPage_Gui(object):
 		if config['has_details']:
 			#raise Exception('Oops this is called after all, I guess')
 			self.details = self._build_sidebar_details_form()
-			TAB.addTab(self.details,
-			           qicons.gui.form.getQIcon(),
-			           self.config_page['page_type'] + ' Details')
+			self.rightPane.tabWidget.addTab(self.details,
+			                                qicons.gui.form.getQIcon(),
+			                                self.config_page['page_type'] + ' Details')
 		self.infoPanel = None
 
 		if config['page_type']=='Candidate':

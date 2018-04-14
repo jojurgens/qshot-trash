@@ -15,6 +15,7 @@ import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.config import default_projects
 from qshot.gui.main import *
+import qshot.gui.info as info
 import _qshot_core
 
 extra_header_shit = qshot.USERNAME=='jo'
@@ -207,13 +208,20 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.set_note_count(all_notes, new_notes)
 
 
-	def show_takes(self, state):
-		self.pageLink_Take.setVisible(state)
-		self.pageLinkSep_Take.setVisible(state)
-		# I'm a lazy bastard:
+	def _showHideLinkButtons(self, project):
+		# Ugly hack - I'm a lazy bastard:
+		showTake = (project['technique']=='Stop Motion'\
+		            or project['code']=='knerten4')
+		self.pageLink_Take.setVisible(showTake)
+		self.pageLinkSep_Take.setVisible(showTake)
+
+		if project['code'] in ('kutoppen','solan3'):
+			self.pageLink_Playlist.setText('Render')
+		else:
+			self.pageLink_Playlist.hide()
+			self.pageLinkSep_Cut.hide()
+
 		self.pageLink_Cut.hide()
-		self.pageLinkSep_Cut.hide()
-		self.pageLink_Playlist.hide()
 		self.pageLinkSep_Playlist.hide()
 		#self.pageLinkSep_Movie.hide()
 		#self.pageLink_Movie.hide()
@@ -672,20 +680,18 @@ class StatusBarContents(object):
 
 
 	@qshot.swallow
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
+	def set_info(self, text='', page=None, caller=None):#, selected=None):
 		if self.memory_thingy.isVisible():
 			self._setMemoryInfo()
-		if info == 'CLEAR':
+		if text == 'CLEAR':
 			# bug ENTITY_LIST2 isntcleared when grid is cleared
 			self.info_thingy.setText('')
 			return
 
-		if not info:
-			page = page or self.daddy.current_page() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info()
-		self.info_thingy.setText(info+'  ')
+		if not text and page:
+			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page.selectedEntities())
+			text = text.text()
+		self.info_thingy.setText(text+'  ')
 
 	_wmi_inited = False
 
