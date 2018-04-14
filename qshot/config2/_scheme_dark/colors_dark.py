@@ -1,3 +1,7 @@
+# All the color config and stylesheet classes are an absolute mess, but
+# cleaning this up is a lot of work as long as we need to support Qshot 2, so
+# leave it for now.
+
 import qshot as _qshot
 from qshot import odict as _odict
 _NOISY = False

@@ -1,3 +1,7 @@
+# All the color config and stylesheet classes are an absolute mess, but
+# cleaning this up is a lot of work as long as we need to support Qshot 2, so
+# leave it for now.
+
 from qshot.configg.colors.dark import *
 from qshot.configg.colors.dark import _NOISY, _no_chrome_combo
 import qshot.configg.colors.dark as dark
@@ -415,7 +419,7 @@ QGroupBox::indicator:unchecked:disabled{
 */
 """
 def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
-	import dark_stylesheet as css
+	import light_stylesheet as css
 	if reload_css:
 		reload(css) # ok
 	# qrc is imported inside this function, instead of the module,
@@ -442,12 +446,12 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
-		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
-		                                           css.LIGHT_TABS +\
-		                                           css.TREEVIEW +\
-		                                           css.CHECKBOX +\
-		                                           css.QHEADER +\
-		                                           css.DARK_SCROLLBAR)
+		stylesheet = css.APPLICATION_STYLESHEET + (#getattr(css, 'DARK_COMBO', '') +\
+		                                           getattr(css, 'LIGHT_TABS', '') +\
+		                                           getattr(css, 'TREEVIEW', '') +\
+		                                           getattr(css, 'CHECKBOX', '') +\
+		                                           getattr(css, 'QHEADER', '') +\
+		                                           getattr(css, 'DARK_SCROLLBAR', ''))
 
 		stylesheet += """
 QToolBar {

@@ -92,22 +92,8 @@ def startup(): # print '\n'.join(sorted(sys.path))
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
 	sys.path.insert(3, _QVISTEN_PYTHON)
+	sys.path.insert(4, os.path.join(ROOT_EXTERNAL, 'sqlalchemy'))
 
-	if EXECUTABLE == 'python27-64'\
-	   and r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
-		# fuck it for now - this has already been done someplace else, but dont remember
-		sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
-		#sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
-		sys.path.insert(6, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
-	else:
-		sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
-
-	# qgrid 2 compatibility sys.pat hack hahaa
-##	sys.path.insert(4, ROOT_PACKAGE + r'\qshot')
-
-##	print '-'*80
-##	print '\n'.join(sys.path)
-##	print '-'*80
 	# We MUST import _qshot_bootstrap here, or PySide2 won't work
 	import _qshot_bootstrap
 
@@ -129,6 +115,7 @@ def _maya_startup(maya_mel):
 	"""
 	This is called from Maya's usersetup. We must pass the maya.mel module here,
 	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way."""
+	# I think most of this is outdated - fixes to get PyQt to work in Maya2016 and older
 	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',
 		         r'C:\qvisten_pipeline\python\py27-x64',
@@ -141,29 +128,6 @@ def _maya_startup(maya_mel):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
 		print('performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831')
-		#print qshotDrop
-
-
-def setup_ipython():
-	from IPython.core.display import display, HTML
-	import qshot
-	qshot.debug.WARNINGS['api'] = False
-	qshot.debug.PRINTING['disabled'] = True
-	import qshot.api as api
-	from qshot.lib.debug import wing
-
-	def table(obj, **kwargs):
-		display(HTML(obj._html(**kwargs)))
-
-	def task_summary(tasks):
-		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
-		worked_hours = sum([t.worked for t in tasks if t.worked])
-		print('%i tasks       ' % len(tasks))
-		print('Bid Days:    %s' % round(bid_hours / 7.5, 2))
-		print('Worked Days: %s' % round(worked_hours / 7.5, 2))
-	#import qshot.lib.refresh
-	#qshot.lib.refresh.refresh()
-	return wing, table, task_summary, display, HTML
 
 
 # ------------------------------------------------------------------------------

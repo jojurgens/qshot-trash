@@ -92,25 +92,17 @@ else:
 		SCHEME = 'dark'
 
 
-# http://web.njit.edu/~kevin/rgb.txt.html
-#if qshot._IMPORT_GUICONFIG:
-if SCHEME == 'darker':
-	from qshot.configg.colors.darker import *
-	import qshot. configg.colors.darker as scheme
-elif SCHEME == 'hiero':
-	from qshot.configg.colors.hiero import *
-	import qshot.configg.colors.hiero as scheme
-elif SCHEME in ('dark', 'darker', 'darkest'):
+# All the color config and stylesheet classes are an absolute mess, but
+# cleaning this up is a lot of work as long as we need to support Qshot 2, so
+# leave it for now.
+if SCHEME == 'dark':
 	from qshot.configg.colors.dark import *
 	import qshot.configg.colors.dark as scheme
-elif SCHEME == 'tooDark':
-	from qshot.configg.colors.black import *
 elif SCHEME == 'light':
 	from qshot.configg.colors.light import *
 	import qshot.configg.colors.light as scheme
-elif SCHEME == 'motif':
-	from qshot.configg.colors.motif import *
-	import qshot.configg.colors.motif as scheme
+else:
+	raise Exception('Unknown colors cheme')
 
 look = scheme.look
 COLORS = scheme.look.colors

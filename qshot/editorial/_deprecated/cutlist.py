@@ -209,27 +209,49 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	calculations = {
 	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, shot_offset, data['take_out'])),
-	    'take_out':       ('PISS: %i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
+	    'take_out':       ('%i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
 	    'seq_audio_in':   (('seq_in - head - seq_offset: '
-	                        '%i - %i - %i = %i')          % (seq_in,      head,          seq_offset,   data['all_data']['seq_audio_in'])),
-	    'shot_audio_in':  ('PISS: %i + %i = %i'           % (take_in,     pre_silence,                 data['all_data']['shot_audio_in'])),
-	    'shot_audio_out': ('PISS: %i - %i = %i'           % (take_out,    post_silence,                data['all_data']['shot_audio_out'])),
+	                        '%i - %i - %i = %i')    % (seq_in,      head,          seq_offset,   data['all_data']['seq_audio_in'])),
+	    'shot_audio_in':  ('%i + %i = %i'           % (take_in,     pre_silence,                 data['all_data']['shot_audio_in'])),
+	    'shot_audio_out': ('%i - %i = %i'           % (take_out,    post_silence,                data['all_data']['shot_audio_out'])),
 	    'seq_audio_out':  (('seq_out - tail - seq_offset: '
-	                        '%i + %i %i = %i')            % (seq_out,     tail,          seq_offset,   data['all_data']['seq_audio_out'])),
-	    'shot_in':        ('PISS: %i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['shot_in'])),
-	    'shot_out':       ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
-	    'length_shot':    ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['length_shot'])),
-	    'length_take':    ('PISS: %i - %i + 1 = %i'       % (take_out,    take_in,                     data['all_data']['length_take'])),
-	    'offset_sec':     ('PISS: (%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['all_data']['offset_sec_str']))
+	                        '%i + %i %i = %i')      % (seq_out,     tail,          seq_offset,   data['all_data']['seq_audio_out'])),
+	    'shot_in':        ('%i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['shot_in'])),
+	    'shot_out':       ('%i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
+	    'length_shot':    ('%i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['length_shot'])),
+	    'length_take':    ('%i - %i + 1 = %i'       % (take_out,    take_in,                     data['all_data']['length_take'])),
+	    'offset_sec':     ('(%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['all_data']['offset_sec_str']))
 	}
 	data['calculations'] = {}#calculations
 
 	return data
 
+
+
+def setup_ipython():
+	return wing, table, task_summary, display, HTML
+
 if __name__=='__main__':
 	PROJECT, SEQNAME = 'hakkebakke', 'q020.0'
-	wing, table, task_summary, display, HTML = qshot.setup_ipython()
-	#shots = api.find('Shot', project=PROJECT, seqname=SEQNAME)
+	from IPython.core.display import display, HTML
+	import qshot
+	qshot.debug.WARNINGS['api'] = False
+	qshot.debug.PRINTING['disabled'] = True
+	import qshot.api as api
+	from qshot.lib.debug import wing
+
+	def table(obj, **kwargs):
+		display(HTML(obj._html(**kwargs)))
+
+	def task_summary(tasks):
+		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
+		worked_hours = sum([t.worked for t in tasks if t.worked])
+		print('%i tasks       ' % len(tasks))
+		print('Bid Days:    %s' % round(bid_hours / 7.5, 2))
+		print('Worked Days: %s' % round(worked_hours / 7.5, 2))
+	#import qshot.lib.refresh
+	#qshot.lib.refresh.refresh()
+
 	api.find('Project','hakkebakke')
 	tm = time.time()
 	cuts = CutList(PROJECT, SEQNAME)

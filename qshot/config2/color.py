@@ -1,4 +1,6 @@
-# py3
+# All the color config and stylesheet classes are an absolute mess, but
+# cleaning this up is a lot of work as long as we need to support Qshot 2, so
+# leave it for now.
 from __future__ import print_function
 
 import time

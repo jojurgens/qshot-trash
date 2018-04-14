@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
 
+# Some of this may be outdated
+
 PROPERTY_LIST_TEMPLATE = u"""
 PROPERTY_LIST_TEMPLATE
 <!--<font style="font-size:16px; font-weight:bold">{title}</font> <tt>{{ slef }}</tt>-->
