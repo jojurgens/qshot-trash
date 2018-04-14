@@ -18,6 +18,9 @@ _LOGNAME = loggers.get_logname(__file__)
 
 
 class NoteTab(PagePanel):
+	def __init__(self, *args, **kwargs):
+		super(NoteTab, self).__init__(*args, **kwargs)
+
 	def buildPanel(self):
 		conf = self.parent_page_config
 		tm = time.time()
@@ -144,7 +147,7 @@ class SeqList_on_AssPage(PagePanel):
 		seq_ids = [d['sequence_id'] for d in SHITTY_HACK_result]
 		filters = {'conditions': {'conditions': [['id', 'is', seq_ids]],
 				                  'operator': 'and'}}
-		self.content.loadManager.load(
+		self.content.loadManager.loadManagerLoad(
 			filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 

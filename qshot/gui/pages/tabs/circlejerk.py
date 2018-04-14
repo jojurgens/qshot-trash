@@ -34,9 +34,6 @@ class TABNAMES:
 # goddamn circular import - fix later
 SPACE = 0
 _GALLERY = qshot.constants.GALLERY
-_SPLITTABWIDGET = True
-
-
 _SPLITTABWIDGET = guiconfig.splitTabWidget
 
 if _SPLITTABWIDGET:

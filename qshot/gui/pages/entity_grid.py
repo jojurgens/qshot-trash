@@ -414,7 +414,7 @@ class GridInject(object):
 						row._cachedAttributes.pop(k)
 
 		if not highlight:
-			self.daddyGrid.model().layoutChanged.emit()
+			self.daddyGrid.MODEL.layoutChanged.emit()
 		# Temporarily deprecated updateOthers functionality - Look for any
 		# other cells that may have changed and update those
 

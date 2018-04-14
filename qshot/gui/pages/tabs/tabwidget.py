@@ -119,6 +119,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		else:
 			super(EntityTabWidget, self).__init__(parent)
 
+		QtGui.setObjectName2018(self, self._WIDGETNAMEX)
+
 		if not _SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
 			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)

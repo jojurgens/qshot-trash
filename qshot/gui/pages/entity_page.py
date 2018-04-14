@@ -104,6 +104,7 @@ class LoadManager(object):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 
 	def load(self, *args, **kwargs):
+		qshot.RAISE_HELL('Page.load')
 		self.loadManagerLoad(*args, **kwargs)
 
 	def loadManagerLoad(self, filters=None, clear=True, force=False, inject=None,
@@ -1107,13 +1108,6 @@ class EntityPage(object):
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')
-		if self.page_type==qshot.constants.GALLERY \
-		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
-			warnings.warn('Gallery load - ugliest hack of the week')
-			self.loadManager.megaLoad(None, projectname=self.projectname,
-						              caller='_initialLoad()',
-						              load_secret='sdojwsdjs1')
-
 		if force or self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True:
 			# 2.6.6
@@ -1441,7 +1435,7 @@ class EntityPage(object):
 	def noteApp(self, lazy=False):
 		panel = self.notePanel()
 		if 'LazyWidget' not in str(panel):
-			return panel.NoteApp
+			return getattr(panel, 'NoteApp', None)
 
 	def _debug_info(self, detailed=True):
 		errlog = {'-pageType':    self.page_type,

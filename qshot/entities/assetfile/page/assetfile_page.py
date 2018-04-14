@@ -171,6 +171,11 @@ class Page(entity_page.EntityPage):
 		signal.connect(lambda: self.load2(self.current_entities,
 		                        caller='toolbar.signal_assetfile_filters_changed'))
 
+	def _initialLoad(self, **swallow):
+		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
+		self._loadlog('EntityPage._initialLoad')
+		self.load2()
+
 	@qshot.catch_errors
 	def load2(self,
 	         entities=None,
@@ -184,19 +189,7 @@ class Page(entity_page.EntityPage):
 		self.__log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 
-		# 2.6 refactor
-		if entities==qshot.NULL:
-			raise Exception('qshot.NULL')
-		if entities==qshot.NULL:
-			raise Exception('qshot.NULL')
-
-
-
-		entities2 =	entities # stupid debugging
-
 		entities = self.loadManager.load(**args)
-		assert entities == entities2
-
 		if entities:
 			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
 			# the way that hash dict is set upstairs is very ugly

@@ -62,7 +62,7 @@ class LazyWidget(QtGui.QWidget):
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
 
-	def buildPageGui(self, load=False):
+	def buildLazyWidget(self, load=False):
 		SPACE = 0
 		if not self._built:
 			self.__log.debug('Build lazy widget')
