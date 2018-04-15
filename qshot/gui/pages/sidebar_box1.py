@@ -448,3 +448,14 @@ class TagFilterBox(FilterBox):
 				self.listWidget.addTag(tag)
 		else:
 			super(TagFilterBox, self).load(values)
+
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		tags = self.listWidget.selectedItems()
+		tags = [x.text() for x in tags]
+		if tags:
+			return {
+	            'operator': 'all',
+	            '_hello': '302ui202',
+	            'conditions': ['tagstr','is',tags]
+	        }
+		return {}

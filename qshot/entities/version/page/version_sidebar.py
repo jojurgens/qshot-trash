@@ -91,11 +91,12 @@ class SideBarGui(sidebar.SideBarGui):
 		import qshot.api.requests as requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
-		bx18['tags'] = {
-		    'boxClass': sidebar_box1.FilterBox,
+		bx18[c.sb_tags] = {
+		    'boxClass': sidebar_box1.TagFilterBox,
 		    'objectName': self.DADDY.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
+		    'boxTitle': 'Tits',
 		    'boxSuper': 'FilterBox'
 		}
 		# ---------------------------------------------------------------------
