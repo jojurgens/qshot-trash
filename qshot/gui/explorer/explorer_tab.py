@@ -62,7 +62,7 @@ class ExploreTab(tabs.PagePanel):
 		self.contextLabel.setStyleSheet(css)
 		self.contextLabel.setText(text)
 
-	def load(self, page_type, data, what):
+	def loadPanel(self, page_type, data, what):
 		def LOAD(*args, **kwargs): # breakpoint hack
 			self.content.set_shitfucker(*args, **kwargs)
 

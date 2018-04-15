@@ -92,7 +92,7 @@ class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 		super(RenderTab, self).build(*args, **kwargs)
 		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
-	def load(self, entities, *x, **xx):
+	def loadPanel(self, entities, *x, **xx):
 		self.content.loadSubtab(entities)
 
 class AudioFileView(QtGui.QWidget):

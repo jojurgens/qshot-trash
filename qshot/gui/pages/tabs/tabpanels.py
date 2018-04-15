@@ -60,7 +60,7 @@ class NoteTab(PagePanel):
 			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
-	def load(self, sourcedata):
+	def loadPanel(self, sourcedata):
 		if not sourcedata:
 			self.content.clearWholeShit()
 			return
@@ -88,12 +88,12 @@ class NoteTab(PagePanel):
 class LinkedShotsTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
 
-	def load(self, entities):
+	def loadPanel(self, entities):
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in entities]]],
 			'operator': 'and'}}
-		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
+		self.content.megaLoadFromPage(filters, clear=False, caller='LinkedShotsTab')
 
 
 class QloadTab(PagePanel):
@@ -108,12 +108,12 @@ class QloadTab(PagePanel):
 		window.sidebar.hide()
 		self.addWidget(window.centralWidget())
 
-	def load(self, entities):
+	def loadPanel(self, entities):
 		self.qloadWindow.loadFileList([entities[0]])
 
 
 class SeqList_on_AssPage(PagePanel):
-	def load(self, data):
+	def loadPanel(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [x['id'] for x in data])
 		if data[0]['projectname'] in config_projects.link_asset_seq:
@@ -153,7 +153,7 @@ class SeqList_on_AssPage(PagePanel):
 
 
 class SeqTab_Linked_Assets(PagePanel):
-	def load(self, data):
+	def loadPanel(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		if data[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
 			warnings.warn('knutsen/elias dont have asset/shot')
@@ -182,7 +182,7 @@ class SeqTab_Linked_Assets(PagePanel):
 
 class ShotList_on_AssPage(PagePanel):
 
-	def load(self, data):
+	def loadPanel(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [a['id'] for a in data])
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
@@ -204,8 +204,8 @@ WHERE `Asset`.retired = 0
 class LinkedVersionsTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersions').debug
 
-	def load(self, data):
-		super(LinkedVersionsTab, self).load(data)
+	def loadPanel(self, data):
+		super(LinkedVersionsTab, self).loadPanel(data)
 
 	def buildPanel(self):
 		super(LinkedVersionsTab, self).build()
@@ -225,7 +225,7 @@ class LinkedVersionsTab(PagePanel):
 class LinkedTasksTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasks').debug
 
-	def load(self, data):
+	def loadPanel(self, data):
 		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
 		self._last_loaded_data = data
@@ -348,7 +348,7 @@ class GalleryPanel(PagePanel):
 		self.signal_subTabSelectionChanged.emit(
 		    self, self.content, data['view'], data['selectedRowsData'])
 
-	def load(self, data):
+	def loadPanel(self, data):
 		self.content.load2(data)
 
 	def load_siblings(self, data):
@@ -362,7 +362,7 @@ class LinkedAssetsTab(PagePanel):
 		#self._asset_tracking_level = kwargs['asset_tracking_level']
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
-	def load(self, data):
+	def loadPanel(self, data):
 		from qshot.sql.model import Asset,Shot,Sequence
 		if self._trf_tabConfig['linked_entity_type']=='Sequence':
 			if data[0]['entity_type'] == 'Shot':
@@ -386,7 +386,7 @@ class LinkedAssetsTab(PagePanel):
 
 
 class LinkedTakesTab(PagePanel):
-	def load(self, entities):
+	def loadPanel(self, entities):
 		self._log.debug('Load takes')
 		# Some kind of bug here, not always reproducible. It seems that after take
 		# is created, we may be passed the first row in shotlist, not the actual one
