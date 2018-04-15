@@ -143,6 +143,15 @@ def do_condition(E, condition):
 						condition['refactor'].append(SingleCondition(cond))
 						append_condition = do_single_clause(E, condition['refactor'][-1])
 					else:
+						# Condition dict formatting is a bit... over sensitive If we somehow
+						# got passed just a single condition entry (like from sidebar
+						# Tags FilterBox), just deal with it here
+						if (isinstance(cond['conditions'], (list, tuple))
+						              and len(cond['conditions'])==3
+						              and isinstance(cond['conditions'][0], basestring)
+						              and isinstance(cond['conditions'][1], basestring)
+						              and cond['conditions'][1] in kw._operators):
+							cond['conditions'] = [cond['conditions']]
 						append_condition = do_condition(E, cond)
 
 					if append_condition is not None:
@@ -209,10 +218,10 @@ def do_single_clause(E, condition):
 		# For a column-based attribute you can get at the column and its type
 		# via attr.property.columns[0].type
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
-		if str(attr) != 'Shot.takes'\
-		   and str(attr.property.columns[0].type) == 'DATETIME':
-			if E.__tablename__ != 'Version':
-				return _date(attr, comparison, value)
+		##if str(attr) != 'Shot.takes'\
+		##   and str(attr.property.columns[0].type) == 'DATETIME':
+		##	if E.__tablename__ != 'Version':
+		##		return _date(attr, comparison, value)
 
 		value = _get_rid_of_bobby(value) # hack, don't ask
 
@@ -491,71 +500,11 @@ def _any_or_none(field, comparison, value):
 ##	ka3 = _any_or_none(m.Shot.code, 'is', ['gaga', '$NULL'])
 ##	#ka3.clauses[0].right.element.clauses[0].value
 
-
-
-def _date(field, comparison, value):
-	"""Old hack used on SOME queries, but NOT on Version."""
-	# temp Assetfile: only search by full date
-	date = str(value) # for printing
-	a = ' 00:00:00'
-	b = ' 23:59:99'
-	if comparison in ('>=', 'larger_or_equal', 'before_or_on'):
-		qshot.RAISE_HELL('this is goddamn shit')
-		#return field >= (date+a)
-	elif comparison == 'is':
-		# todo? fuzzy dates - only deal with full dates, not time
-		# maybe syntax: is, is_not, on, not_on, before, before_day
-		# maybe just make it default and be done with it
-		# or expect user to pass dates only?
-		qshot.RAISE_HELL('this is goddamn shit')
-		#return field == date # breakpoint; wasn't returning before
-	elif comparison=='DATE_BEFORE':
-		return field < date
-	elif comparison=='DATE_AFTER':
-		return field > date
-	elif comparison=='DATE_ON':
-		return AND(field >= (date+a), field <= (date+b))
-
-
-def date_QSHOT2(field, comparison, value):
-	# More hacking - I think this is supposed to work with RenderPage
-	"""Old hack used on SOME queries, but NOT on Version."""
-	# temp Assetfile: only search by full date
-	date = str(value) # for printing
-	a = ' 00:00:00'
-	b = ' 23:59:99'
-	if comparison in ('<=', 'smaller_or_equal'):
-		return field <= date ##(date+a)
-	if comparison in ('>=', 'larger_or_equal'):
-		return field >= date ##(date+a)
-
-	if comparison in ('is', '='):
-		return field == date
-	if comparison in ('is_not', '!='):
-		return field != date
-
-	if comparison in ('<', 'smaller'):
-		return field < date
-	if comparison in ('>', 'larger'):
-		return field != date
-
-	#if comparison=='between':
-	#	return field <= date[0] and field >= date[1]
-
-	raise NotImplementedError('fancy date find')
-
-
-if __name__=='__main__':
-	import datetime
-	field = m.Shot.created_at
-	d = datetime._date(2015, 6, 12)
-	dt= datetime.datetime(2015, 6, 12, 12, 22, 31)
-	d1 = _date(field, 'is', d)
-	d2 = _date(field, 'is', dt)
-	assert str(d1), d1.right.value == ('"Shot".created_at = :created_at_1', '2015-06-12')
-	assert str(d2), d2.right.value == ('"Shot".created_at = :created_at_1','2015-06-12 12:22:31')
-	d2 = _date(field, 'is', dt)
-	d
+def _on_date(attr, value):
+	datestr = str(value).split(' ')[0]
+	clause = m.and_(attr >= datestr+' 00:00:00',
+	                attr <= datestr+' 23:59:59')
+	return clause
 
 
 def tag_hack(field, comparison, value):
