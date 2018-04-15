@@ -900,14 +900,10 @@ class EntityList(_List_BaseClass, _basebase):
 		return self._records
 
 	def print_query(self, pretty=True, separator=''):
-		if not self._queryset:
-			print 'Query has expired'
+		if self._queryset is None:
+			qshot.RAISE_HELL('Query has expired')
 			return
 		self._queryset.print_query(pretty, separator)
-
-##	def print_(self, *keys):
-##		for d in self._raw:
-##			print d[keys[0]]
 
 	def __execute(): pass
 

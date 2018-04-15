@@ -135,7 +135,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.tabs = {}
 		self.lazyTabs = {}
 
-		# store the arguments to each call to self.load(), so that we can
+		# store the arguments to each call to self.loadVisibleTabs(), so that we can
 		# auto load the correct content whenever user changes tab
 		self._lastLoadData = {}
 		self.currentChanged.connect(self._on_current_changed)

@@ -149,7 +149,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
-			self.sub_tabs.load([r.sourcedata for r in rows]) # same as super
+			self.sub_tabs.loadVisibleTabs([r.sourcedata for r in rows]) # same as super
 
 if __name__=='__main__':
 	import qshot.application

@@ -15,7 +15,11 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		if not filters:
 			return
 		if filters:
-			render_scratch.loadMainRenderPage(self, filters)
+			if self.page.gui.isSubTab():
+				qshot.RAISE_HELL('loadSubTab')
+				render_scratch.loadSubTab(self, filters)
+			else:
+				render_scratch.loadMainRenderPage(self, filters)
 		else:
 			self.clear()
 

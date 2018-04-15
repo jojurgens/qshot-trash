@@ -489,21 +489,10 @@ class EntityPage_Gui(object):
 			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
 			                                  blockSignals=True)
 
-		# PARENT pageGrid HACK (broken, it seems)
-		# if this has a parent grid, reroute requests for refresh to the parent
-
-		if self._parentPage:
-			toolbar.signal_reload_grid.connect(lambda x: x) # okay... so?
-		else:
-			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
-			if self.page_type == 'Cut':
-				toolbar.signal_reload_grid.connect(releoelel) # yes... and then?
-			else:
-				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
-				toolbar.signal_reload_grid.connect(lambda: \
-				                self.page.reloadGridFromPage(caller='jklhlkjhklj',
-				                                             load_secret = '30i30ei30',
-				                                             busyCursor=True))
+		toolbar.signal_reload_grid.connect(lambda: \
+	                    self.page.reloadGridFromPage(caller='jklhlkjhklj',
+	                                                 load_secret = '30i30ei30',
+	                                                 busyCursor=True))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))

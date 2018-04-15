@@ -494,6 +494,9 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 def _add_qubeinfo_to_entity(data): # reader
 	if not data['data']:
 		return {}
+	if isinstance(data['data'], basestring):
+		import cPickle
+		data['data'] = cPickle.loads(data['data']) # whatever
 	qubeinfo = data['data']
 	qubeinfo['id'] = data['id']
 	qubeinfo['code'] = data['code']

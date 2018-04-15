@@ -198,7 +198,8 @@ WHERE `Asset`.retired = 0
 		filters = {'conditions': {
 		             'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 		             'operator': 'and'}}
-		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
+		self.content.loadManager.megaLoad(filters, clear=False,
+		                                  caller='ShotList_on_AssPage')
 
 
 class LinkedVersionsTab(PagePanel):
@@ -312,8 +313,8 @@ class LinkedTasksTab(PagePanel):
 ##		else:
 		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
-	def __reload(self): # 2.6.5
-		self.load(self._last_loaded_data)
+##	def __reload(self): # 2.6.5
+##		self.load(self._last_loaded_data)
 
 
 class GalleryPanel(PagePanel):

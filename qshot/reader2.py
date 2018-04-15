@@ -117,12 +117,12 @@ if 1:
 				# hack - qshot/entities/render folder name doesnt match name of table
 				entity_type='Renderjob'
 
-			if entity_type not in ('Asset', 'Movie', 'Computer', 'User','Candidate'):
-				qshot.RAISE_HELL('yeah okay') # just checkin'
-			for k in ['custom_search_filter', ]:
-				filters.pop(k, None)
+			if filters.get('custom_search_filter'):
+				qshot.RAISE_HELL('custom_search_filter')
+
 			if not filters and not projectname:
 				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+
 			result = api.find(entity_type, filters,
 			                  project = projectname,
 			                  query_name=query_name)

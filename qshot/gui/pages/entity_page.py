@@ -188,11 +188,11 @@ class LoadManager(object):
 
 		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
 			self.page.sub_tabs.clearTabs()
-			self.page.sub_tabs.load(rows,
-						            self.page.projectname, seqname='', what='')
+			self.page.sub_tabs.loadVisibleTabs(
+			    rows,self.page.projectname, seqname='', what='')
 
 		if self.page.rightPane:
-			self.page.rightPane.load(rows)
+			self.page.rightPane.loadVisibleTabs(rows)
 
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
 		if isinstance(sourcedata, (list,tuple)):

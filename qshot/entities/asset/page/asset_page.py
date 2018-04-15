@@ -67,6 +67,11 @@ class Page(entity_page.EntityPage):
 		elif self.projectname=='qvisten_stopmotion':
 			filters['conditions'] = {'operator': 'all',
 			                         'conditions': [['projectname', 'is', ['solan','solan2','solan3','hakkebakke']]]}
+
+		if filters in ({}, {'custom_search_filter': False}):
+			filters['conditions'] = {'operator': 'all',
+			                         'conditions': [['project_id', 'is', self.project['id']]]}
+
 		return filters
 
 
