@@ -181,14 +181,6 @@ class SideBar(sidebar.SideBar):
 		self.accordions['tags'].setCollapsed(True)
 
 
-	def getSidebarFilters(self, caller='?'):
-		filters = super(SideBar, self).getSidebarFilters(caller)
-		if filters.get('custom_search_filter', None):
-			return filters
-		import qshot.entities.version.page.version_actions as version_actions
-		return version_actions.scratch_getSidebarFilters(self, filters)
-
-
 class StepBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
 
@@ -204,6 +196,30 @@ class StatusBox(sidebar_box1.FilterBox):
 		self.mainLayout.addWidget(self.hidePurgedCheckbox)
 		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())
+
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		statuses = [config_tasks.STATUSES.get(x.text()).code \
+			        for x in self.listWidget.selectedItems()]
+		if statuses:
+			#23796 OMT OMIT
+			for i, st in enumerate(statuses):
+				if st == 'Omit':
+					statuses[i] = 'omt'
+			if statuses:
+				return ['status','is', statuses]
+			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
+			   and self.hidePurgedCheckbox.isChecked():
+				return ['status','is_not', ['purge','purged']]
+
+##		tags = self.listWidget.selectedItems()
+##		tags = [x.text() for x in tags]
+##		if tags:
+##			return {
+##	            'operator': 'all',
+##	            '_hello': '302ui202',
+##	            'conditions': ['tagstr','is',tags]
+##	        }
+##		return {}
 
 	def saveBoxSettings(self, caller=''): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
