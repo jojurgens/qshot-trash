@@ -47,9 +47,9 @@ jobStatusColors = {
 }
 
 
-def QubeTextDelegate_getColors(self, painter, option, index, data,
-                               fontColor, backgroundColor, **kwargs):
-	colname = self.columnSingle.code
+def QubeTextDelegate_getColors(self, painter, option, index, columnConfig,
+                               fontColor, backgroundColor):
+	colname = columnConfig.code
 	customBgColor = False
 	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
 		#backgroundColor = Color2([46, 78, 78])
@@ -65,7 +65,8 @@ def QubeTextDelegate_getColors(self, painter, option, index, data,
 		backgroundColor = Color2([55, 66, 99])
 		customBgColor = True
 
-	status = data._rowSourceData['status']
+	itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+	status = rowDataX['status']
 	#if status=='running':# and colname=='name':
 	#	fontColor = QtGui.QColor(124, 251, 0)
 	if status in ('deleted','ignored'):# and colname=='name':

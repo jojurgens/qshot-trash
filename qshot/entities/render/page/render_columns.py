@@ -56,19 +56,22 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 		    'deleted':   qicons.balls.greyDark.QPixmap}
 
 	def paint(self, painter, option, index):
+		#import qshot.entities.render.page.SCURVY as SCURVY
 		painter.save()
-		cell = index.internalPointer().itemData[index.column()]
-		fontColor, backgroundColor = super(QubeStatusDelegate, self)\
-		    .getColors(painter, option, index, cell)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
-		if cell['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, cell)
+		fontColor, backgroundColor = \
+		    self.getColors2019(painter, option, index, colConfigX)
 
-		self.paintBackground(painter, option, index)
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
+		self.paintBackground(painter, option, index, colConfigX)
 		r = option.rect
 
-		if cell._rowSourceData['status']:
-			pixmap = self._icons.get(cell._rowSourceData['status'],None)
+		status = cellDataX['value']
+		if status:
+			pixmap = self._icons.get(status,None)
 			if pixmap:
 				if r.width() > 49:
 					painter.drawPixmap((option.rect.left() + 2),
@@ -79,7 +82,7 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 
 		painter.setPen(fontColor.toRgb())
 
-		value = cell['value_display']
+		value = cellDataX['display']
 
 		if r.width() > 49:#hack
 			painter.drawText(r.x() + 22,
@@ -87,53 +90,27 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 		                     r.width() - 6,
 		                     r.height() - 2,
 		                     Qt.AlignLeft | Qt.AlignTop,
-		                     cell['value_display'])
+			                 cellDataX['display'].capitalize())
 		elif r.height() > 30 and r.width() > 30:
 			painter.drawText(r.x() + 2,
 		                     r.y() + 20,
 		                     r.width() - 6,
 		                     r.height() - 2,
 		                     Qt.AlignLeft | Qt.AlignTop,
-		                     cell['value_display'])
+		                     cellDataX['display'].capitalize())
 		painter.restore()
-		self.drawGrid(painter, option, index)
+		self.drawGrid(painter, option, index, colConfigX)
 
 
 
 class QubeTextDelegate(qgrid.BaseDelegate):
 
-	def getColors(self, painter, option, index, data, **kwargs):
-		fontColor, backgroundColor = super(QubeTextDelegate, self)\
-		    .getColors(painter, option, index, data, **kwargs)
+	def getColors2019(self, painter, option, index, columnConfig):
+		fontColor, backgroundColor = \
+		    qgrid.BaseDelegate.getColors2019(self, painter, option, index, columnConfig)
 
 		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
-		                                          data, fontColor, backgroundColor, **kwargs)
-
-
-##import qshot.entities.render.page.scratch as scratch
-##class ColorDebugDelegate(QubeTextDelegate):
-##
-##	def paint(self, *args, **kwargs):
-##		fontColor, backgroundColor = super(ColorDebugDelegate, self).getColors(*args, **kwargs)
-##
-##		rect = args[1].rect
-##		height = rect.height()
-##		painter = QtGui.QPainter()
-##		painter.save()
-##		#try:
-##		#	painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
-##		#except:
-##		#	painter.setPen(fontColor)
-##
-##		painter.drawText(rect.x() + 2, rect.y() + 2,
-##	                     rect.width() - 4, rect.height() - 4,
-##	                     Qt.AlignTop | Qt.AlignLeft,
-##	                     "ANAL")
-##		painter.restore()
-##		return fontColor, backgroundColor
-##
-##	def paintText(self, *args, **kwargs):
-##		pass
+		                                          columnConfig, fontColor, backgroundColor)
 
 """
 import qshot.entities.prettydate as prdate
