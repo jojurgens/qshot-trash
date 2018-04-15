@@ -19,7 +19,7 @@ import query as api_query
 
 def do_custom_search(E, condition):
 	if condition.get('name')=='filter_subshots':
-		# NDoes this belong here? Old code that hadn't been merged
+		# Does this belong here? Old code that hadn't been merged
 		criteria = condition['conditions'][0][2]
 		if criteria=='Not Parent/SubShot':
 			return AND(E.parent_id==None,
@@ -41,16 +41,7 @@ def do_custom_search(E, condition):
 		else:
 			raise Exception('ssdkjdkjfkdjf')
 	else:
-		raise DeprecationWarning('old que resolve')
-##		import qshot.programs.qube.resolve as qubresolve
-##		shotnames = qubresolve.get_jobs(**condition['filters'])
-##		if shotnames:
-##			clause = E.code.in_(shotnames)
-##			return clause
-##		else:
-##			# Found no matching shotnames - make a clause that will in fact return
-##			# nothing - otherwise we'll end up fetching all shots in project
-##			return E.code == 'DONT RETURN SHIT'
+		raise DeprecationWarning('Old Qube resolve')
 
 
 def _get_and_or(condition):
@@ -181,8 +172,7 @@ def do_single_clause(E, condition):
 		if isinstance(condition, SingleCondition):
 			attr, comparison, value = condition.column, condition.operator, condition.value
 		else:
-			raise Exception('sdklskdlksldks')
-##			attr, comparison, value = condition
+			raise TypeError('condition')
 
 		if attr=='projectname':
 			warnings.warn('Using projectname in filter')
@@ -203,8 +193,6 @@ def do_single_clause(E, condition):
 			# separated by '#'
 			return tag_hack(getattr(E, attr), comparison, value)
 
-		if attr == 'playlist_id':
-			attr = 'id' # hack - dont remember why. Playlists arent implemented yet in any case
 		attr = getattr(E, attr)
 
 		if attr.key=='step' and E.__tablename__ in ('Version','Movie'):
@@ -244,7 +232,6 @@ def do_single_clause(E, condition):
 					v = v.code # fuck no, man
 				elif isinstance(v, dict):
 					values = v['code'] # oh dear
-
 				else:
 					if v == 'none':
 						if comparison == 'is':
@@ -256,14 +243,6 @@ def do_single_clause(E, condition):
 
 			if len(values)==1:
 				raise DeprecationWarning('list with one member')
-##				if isinstance(values[0], BooleanClauseList):
-##					clause = values[0]
-##				elif comparison =='is':
-##					clause = attr==values[0]
-##				elif comparison =='is_not':
-##					clause = NOT(attr==values[0])
-##				else:
-##					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if isinstance(attr.property, sqlalchemy.orm.relationships.RelationshipProperty):
@@ -330,49 +309,30 @@ def do_single_clause(E, condition):
 			if isinstance(value, (dt.date, dt.datetime)):
 				# oh my god what a hack - format_query may fail on datetime objects
 				value = str(value)
-			if comparison=='is':
+			if comparison==kw.is_:
 				clause = attr==value
-
-			elif comparison == 'is_not':
+			elif comparison == kw.isnot:
 				clause = attr != value
-
-			elif comparison == 'contains' and value == '*':
+			elif comparison == kw.contains and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
 				# only used by 	Box_SmVfx (I think)
 				raise Exception("clause = AND(attr!='', attr!=None)")
-
 			elif comparison in kw._like_operators:
 				clause = like(attr, comparison, value)
-##				in  'contains':
-##				if '*' in value:
-##					value = value.replace('*','%')
-##				if '%' not in value:
-##					value = '%{0}%'.format(value)
-####				if not value.startswith('%'):
-####					value = '%'+value
-####				if not value.endswith('%'):
-####					value += '%'
-##				clause = attr.like(value)
-##
-##			elif comparison == 'not_contains':
-##				if '*' in value:
-##					value = value.replace('*','%')
-##				if '%' not in value:
-##					value = '%{0}%'.format(value)
-####				if not value.startswith('%'):
-####					value = '%'+value
-####				if not value.endswith('%'):
-####					value += '%'
-##				clause = ~attr.like(value)
-			elif comparison in ('smaller_or_equal', '<='):
-				clause = attr.__le__(value)
-			elif comparison in ('smaller','<'):
+			elif comparison == kw.smaller:
 				# todo api.movie Movie.info_date < Movie.file_date
 				clause = attr.__lt__(value)
-			elif comparison in ('larger_or_equal', '>='):
-				clause = attr.__ge__(value)
-			elif comparison in ('larger', '>'):
+			elif comparison == kw.smaller_or_equal:
+				clause = attr.__le__(value)
+			elif comparison == kw.larger:
 				clause = attr.__gt__(value)
+			elif comparison == kw.larger_or_equal:
+				clause = attr.__ge__(value)
+			elif comparison == kw.on:
+				if str(attr.property.columns[0].type) not in ('DATE','DATETIME'):
+					raise qshot.FilterError("'on' comparisions can only be used on date and datetime columns")
+				else:
+					clause = _on_date(attr, value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -380,59 +340,38 @@ def do_single_clause(E, condition):
 
 def _check_comparision_argument(comparison):
 	# Todo: Merge this with find._sanitize_find_arguments
-	# @81423 Too much magic. Let's just be very strict for the time being
-##	if comparison == '!is':
-##		comparison = 'is_not'
-##	elif comparison.startswith('!'):
-##		comparison = 'not_'+comparison[1:]
-##	if comparison=='like':
-##		print "WARNING: Search operator is 'contains', not 'like'"
-##		comparison = 'contains'
-##	elif comparison == 'is not':
-##		print "WARNING: Search operator is 'is_not', not 'is not'"
-##		comparison = 'is_not'
 	op = comparison
 	if op.startswith('!'):
 		#op = op[1:]
 		raise qshot.FilterError('Negating operators is disabled for the time being')
 
 	if op not in kw._operators:
-		if op in Keywords._allowed:
+		if op in kw._allowed:
 			warn = ("Filter operator name: '%s' should be '%s'"
-	                % (op, Keywords._allowed[op]))
+	                % (op, kw._allowed[op]))
 			raise qshot.FilterError(warn)
 		else:
 			raise qshot.FilterError("Unknown filter operator: '%s'" % op)
 
 	return comparison
 
-
 def like(field, operator, value): # contains, startswith, endswith
 	if not isinstance(value, basestring):
 		raise TypeError('LIKE predicate must be string')
-	#if operator not in ('contains', 'not_contains') and '%s' in
+
 	if '%' not in value:
 		value = value.replace('*', '%')
 		if '%' not in value:
-			if operator in ('startswith', 'not_startswith'):
+			if operator in (kw.startswith, kw.not_startswith):
 				value = value+'%'
-			elif operator in ('endswith', 'not_endswith'):
+			elif operator in (kw.endswith, kw.not_endswith):
 				value = '%'+value
 			else:
 				value = '%'+value+'%'
-	if operator in ('startswith','endswith','contains'):
-		return field.like(value) # ilike
+	if operator in (kw.startswith, kw.endswith, kw.contains):
+		return field.like(value)
 	else:
-		return field.notlike(value) # ilike
-
-##def equals(column, value): # NOT IMPLEMENTED
-##	"""If we ever move to PostgreSQL, we'll end up with all kinds of pain since
-##	PostgreSQL is case sensitive and MySQL isn't. (Who on earth thought case
-##	sensitive string queries was a good idea?) This will replace normal = with
-##	IIKE or wehatever it's called. Not imkplemented - this is just a
-##	reminder."""
-##	if 'mysql':
-##		return column.equals(value)
+		return field.notlike(value)
 
 def _any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
@@ -494,18 +433,11 @@ def _any_or_none(field, comparison, value):
 	return
 
 
-
-##	format_query(q._queryset.query, pretty=False)
-##
-##	ka3 = _any_or_none(m.Shot.code, 'is', ['gaga', '$NULL'])
-##	#ka3.clauses[0].right.element.clauses[0].value
-
 def _on_date(attr, value):
 	datestr = str(value).split(' ')[0]
 	clause = m.and_(attr >= datestr+' 00:00:00',
 	                attr <= datestr+' 23:59:59')
 	return clause
-
 
 def tag_hack(field, comparison, value):
 	"""
@@ -539,32 +471,6 @@ def tag_hack(field, comparison, value):
 			                like('{0}#%'.format(v))])
 	return and_or(*clauses)
 
-
-##def clean_condition(conditions):
-##	if not conditions:
-##		return conditions
-##	if conditions == {'conditions': []}:
-##		return conditions
-##	if conditions == {'conditions': []}:
-##		return conditions # dont empty yet - we might want to add more later
-##	if conditions.keys() == ['conditions']:
-##		conditions['operator'] = 'all'
-##	#if 'conditions' in fliters:
-##	cleaned = []
-##	#if 'conditions' in conditions['conditions']:
-##	for i, c2 in enumerate(conditions['conditions']):
-##		if c2['conditions']:
-##			cleaned.append(c2)
-##	conditions['conditions'] = cleaned
-##	return conditions
-##
-##if __name__=='__main__':
-##	print id(clean_condition({'conditions': []}))
-##	x = {'conditions': {'conditions': []}}
-##	print id(clean_condition(x))
-##	print id(x)
-
-
 def _cleanup_condition(cond, prettyprint=True):
 	def clean(c):
 		if isinstance(c, dict):
@@ -582,7 +488,6 @@ def _cleanup_condition(cond, prettyprint=True):
 	if prettyprint:
 		print pprint.pformat(cond)
 	return cond
-
 
 def is_m2o(table, column):
 	"""
@@ -634,7 +539,6 @@ def _one_to_many(table, colname, operator, value):
                 'type': 'RelationshipProperty',
 
 	"""
-	#del(conditions['conditions'][i])
 	ids = []
 	if not isinstance(value, (list, tuple)):
 		if isinstance(value, (int,long)):
@@ -696,6 +600,9 @@ def _one_to_many(table, colname, operator, value):
 
 class DateQuery(api_query.QuerySet):
 	"""Used for Task date queries -  change this to work with all tables"""
+	# Todo: this does NOT belomng here with the SqlAlchemy query stuff.
+	# Should make it a helper function that can be used with api.find()
+	# Only used by Task FilterBox, which is currently not in use
 	def __init__(self, query, args):
 		self.args = args
 		self.query = query
@@ -725,7 +632,6 @@ class DateQuery(api_query.QuerySet):
 			first,last = map(str, days)
 			#if what == 'ip':
 			q = q.filter(start<=last, end>=first)
-
 
 		elif date:
 			date = str(date) # for printing
@@ -760,9 +666,7 @@ class DateQuery(api_query.QuerySet):
 					q = q.filter(end < date+a)
 				elif when == 'after':
 					q = q.filter(end > date+b)
-
 		self.query = q
-
 
 	def get_days_in_month(year=None, month=None, offset=0):
 		'''Returns tuple of first and last day in given month. Offsets may be

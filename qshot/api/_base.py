@@ -17,26 +17,31 @@ DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.technique', 'Project.fps')
 
 class Keywords:
-	is_            = 'is'
-	isnot          = 'is_not'
-	is_not         = isnot
+	is_              = 'is'
+	isnot            = 'is_not'
+	is_not           = isnot
 
-	contains       = 'contains'
-	not_contains   = 'not_contains'
+	contains         = 'contains'
+	not_contains     = 'not_contains'
 
-	startswith     = 'startswith'
-	not_startswith = 'not_startswith'
-	endswith       = 'endswith'
-	not_endswith   = 'not_endswith'
+	startswith       = 'startswith'
+	not_startswith   = 'not_startswith'
+	endswith         = 'endswith'
+	not_endswith     = 'not_endswith'
+	smaller          = 'smaller'
+	larger           = 'larger'
+	smaller_or_equal = 'smaller_or_equal'
+	larger_or_equal  = 'larger_or_equal'
+	on               = 'on'
 
-	all_           = 'all'
-	any_           = 'any'
+	all_             = 'all'
+	any_             = 'any'
 
-	conditions     = 'conditions'
-	operator       = 'operator'
+	conditions       = 'conditions'
+	operator         = 'operator'
 
-	no_value       = '$NULL'
-	any_value      = '$ANY'
+	no_value         = '$NULL'
+	any_value        = '$ANY'
 
 	# @81423 Too much magic. Let's just be very strict for the time being,
 	# but keep this list for providing better error messsages
@@ -44,7 +49,9 @@ class Keywords:
 	    'starts_with': 'startswith',
 	    'ends_with':   'endswith',
 	    'not_starts_with': 'not_startswith',
-	    'not_ends_with':   'not_endswith'
+	    'not_ends_with':   'not_endswith',
+	    #<=': 'smaller_or_equal',
+	    #>=': 'larger_or_equal',
 	}
 
 	_like_operators = (startswith, not_startswith, contains,
