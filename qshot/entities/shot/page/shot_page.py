@@ -220,30 +220,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			super(Page, self).cmd_create()
 
-
-	def set_task_value(self, args):
-		if self.page_type=='Shot' and args['step']=='shoot'\
-		   and args['value'] in ('apr','fin'):
-			self._set_shoot_finished(args['value'])
-			return
-		super(Page, self).set_task_value(args)
-
 	def __commands(): pass
 
 	def _command_delegator(self, what, args):
-		if what == 'ROTATE:180':
-			import qshot.entities.shot.shot_commands as shtcmd
-
-			shtcmd.rotate_shots(self.get_selected_entities())
-			self.reloadGridFromPage('ROTATE:180', emit_selection_changed=True)
-
-		elif what=='finish_shoot_command':
-			self._set_shoot_finished('fin')
-
-		elif what=='approve_shoot_command':
-			self._set_shoot_finished('apr')
-
-		elif what in ('export_selected_mov', 'export_all_mov'):
+		if what in ('export_selected_mov', 'export_all_mov'):
 			if what == 'export_all_mov':
 				entities = self.ENTITY_LIST2
 			else:
@@ -255,77 +235,3 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##			shot_actions.showExportMovieWindow2016(self, what)
 		else:
 			super(Page, self)._command_delegator(what, args)
-
-	def _set_shoot_finished(self, value):
-		slected = self.get_selected_entities() # if not slected
-		if len(slected)>1:
-			what = ['approved','finished'][value=='fin']
-			QtGui.QMessageBox.warning(self.widget, 'Easy there, tiger',
-		                              'Can only set one shoot to %s at a time' % what,
-		                              QtGui.QMessageBox.Ok)
-		import qshot.programs.dragon.commands as take_commands
-		if value=='apr':
-			save = take_commands.ApproveShoot(slected[0],
-			                                  widget=self.widget)
-		elif value=='fin':
-			def errorcallback(*x, **xx):
-				self.widget.signal_command.emit('after_shoot_finished',{})
-			save = take_commands.FinishShoot(slected[0],
-			                                 widget=self.widget,
-			                                 error_callback=errorcallback)
-
-		if save.saved:
-			self.widget.signal_command.emit('after_shoot_finished',{})
-##			try:
-##				# need to clear saved filters on Take tab in order to force reload to happen
-##				self.sub_tabs.tabs['Take'].content.pageGrid._curr ent_filters = None
-##			except:
-##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
-##			self.reloadGridFromPage('after shoot fin',
-##		                             busyCursor=False,
-##		                             include _ids = [slected[0]['id']],
-##		                             emit_selection_changed=True)
-
-
-# Special page for embedding in other guis, or showing in a popup.
-# Only has main grid and toolbar, while sidebar, navbar and subtabs aren't built
-##class EmbeddedPage_LoadManager(qshot.gui.pages.entity_page.LoadManager):
-##	def megaLoad(self, *args, **kwargs):
-##		super(EmbeddedPage_LoadManager, self).megaLoad(*args, **kwargs)
-##	def load(self, *args, **kwargs):
-##		super(EmbeddedPage_LoadManager, self).load(*args, **kwargs)
-##
-##class EmbeddedPage(Page):
-##	"""Special page for embedding in other guis, or showing in a popup.
-##	Only has main grid and toolbar, while sidebar, navbar and subtabs aren't built"""
-##
-##	_loadManagerClass = EmbeddedPage_LoadManager
-##
-##	def get_info(self, length_key=''):
-##		return ''
-##
-##	def bu ild(self):
-##		self.GUI = self._guiClass(self)
-##		self.GUI.buildGui()
-##		self.GR___ID = self.GUI.guiGrid
-##		self.CO___NTROLLER = self.guiGrid
-##		self.to___olBar = self.GUI.toolBar
-##		self.su___b_tabs = None #self.GUI.sub_tabs
-##		self.si___debar = None #self.GUI.sidebar
-##		self.de___tails = None #self.GUI.details
-##		self.pa___nels = None #self.GUI.panels
-##		self._i___nit_slots_after_build()
-##		self._a___fterBuild()
-##		self._i___nternal['built'] = True
-##
-##	def _after_grid_selection_changed_DATA(self, view, rows):
-##		#if self.config_page['main_area_tabs_for_fucks_sake']:
-##		#	raise Exception('main_area_tabs_for_fucks_sake')
-##		import qshot.sm.gui.shotform_scratch as details_scratch
-##		details_scratch._after_grid_selection_changed(self, view, rows)
-##
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication([])
-##	widget = EmbeddedPage(None, 'odd')
-##	widget.show()
-##	qapp.exec_()

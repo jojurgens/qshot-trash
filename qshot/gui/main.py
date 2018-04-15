@@ -697,11 +697,6 @@ class QshotWindow(qtwindow.MainWindow):
 			import weakref
 			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
 
-		elif what in ('after_take_edited',
-		              'after_shoot_finished','after_shoot_approved'):
-			import qshot.entities.shot.page.shot_actions as shot_actions
-			shot_actions.after_shoot_finished(self)
-
 		elif what  in ('jump_to', 'jump_to2'):
 			if self.page().page_type == 'Shot':
 				page = self.page()
@@ -857,10 +852,6 @@ class PageLoader(object):
 
 		if hasattr(w, 'url_field'):
 			w.url_field.setText('p=%s'%project['id'])
-
-		if w.projectname=='solan':
-			w.gui.pageLink_Take.show()
-			w.gui.pageLinkSep_Take.show()
 
 
 	def x_setPage(self, pageType, project=None, setProject=True,
