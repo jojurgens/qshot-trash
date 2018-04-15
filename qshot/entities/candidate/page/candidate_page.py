@@ -114,7 +114,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
-			self.sub_tabs.load([r.sourcedata for r in rows]) # same as super
+			self.sub_tabs.loadVisibleTabs([r.sourcedata for r in rows]) # same as super
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		super(Page, self).subTabBuilt2018(tabLayout, tabName, tabLabel, lazyWidget, tabWidget)

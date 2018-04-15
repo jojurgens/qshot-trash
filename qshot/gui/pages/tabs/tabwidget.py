@@ -328,9 +328,9 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# TODO 2015-02-23: This isn't actually needed once initial load is done
 		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
 		if self._lastLoadData:
-			self.load(**self._lastLoadData)
+			self.loadVisibleTabs(**self._lastLoadData)
 
-	def load(self, data, projectname='', seqname='', what='', caller=''):
+	def loadVisibleTabs(self, data, projectname='', seqname='', what='', caller=''):
 		self.__log.debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
 		self._lastLoadData = {'data':data, 'projectname':projectname,
