@@ -12,6 +12,9 @@ class ExploreTab(tabs.PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
+	def __init__(self, *args, **kwargs):
+		super(ExploreTab, self).__init__(*args, **kwargs)
+
 	def buildPanel(self):
 		self.__debug('')
 		self.DICT = self.__dict__

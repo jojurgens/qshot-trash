@@ -171,22 +171,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
-##	_config_overrides = {
-##	    'classes': {
-##	        'GridContextMenuX': ViewContextMenu,
-##	        #'GridContextMenuX_module': projectfile_menu,
-##	        'columns': ColumnConfig
-##	        },
-##	    'config': {
-##	        'has_toolbar': True,
-##	        'gridViews-2017': ['grid'],
-##	        'has_subtabs': False,
-##	        'gridConfig': {
-##	            'thumbnailRatio': 1.77777777
-##	        }
-##	    }
-##	}
-
 
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime

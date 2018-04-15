@@ -34,15 +34,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX': menu.ViewContextMenu,
 	        'GridContextMenuX_module': menu
 	    },
-	    #'config': {
-	    #    'auto_load': True,
-	    #    'has_right_sidebar': True,
-	    #    'has_subtabs': True,
-	    #    'viewLayout_box': False,
-	    #    'viewLayout_card': False,
-	    #    ##'gridConfig': {
-	    #    ##    'defaultGrouping': 'location'
-	    #   },
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,
 	        'side_tabs': [('FishFuck', {'class': PissPanel,

@@ -123,19 +123,6 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		return conditions
 
 class Page(entity_page.EntityPage):
-##	page_type = qshot.constants.GALLERY
-##	_loadManagerClass = GalleryLoadManager
-##	_config_overrides = {
-##	    'classes': {
-##	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
-##	        'GridContextMenuX_module': assetfile_menu
-##	    },
-##	    'config': {
-##	            'gridConfig': {
-##	                'initialView': 'boxView'
-##	            }
-##	    }
-##	}
 	page_type = 'Assetfile'
 	_loadManagerClass = GalleryLoadManager
 	_refactor_page_constructor = True
@@ -145,9 +132,6 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
 	        'GridContextMenuX_module': assetfile_menu
 	    },
-	    #'pageConfig2017': {
-	    #    'sidebar_width': 280
-	    #},
 	    'gridConfig2017': {
 	        'initialView': 'boxView',
 	        #'thumbnailRatio': 1,

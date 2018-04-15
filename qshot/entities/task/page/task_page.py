@@ -35,7 +35,6 @@ class Page(entity_page.EntityPage,
 
 	__log = _loggers.register_logger(_LOGNAME+'.Page')
 
-	# 2.5
 	def _onDataLoaded(self, sourceData):
 		super(Page, self)._onDataLoaded(sourceData)
 		# TODO: DONT RECEIVE SOURCEDATA?
@@ -60,7 +59,6 @@ class Page(entity_page.EntityPage,
 				self.pageGrid.VIEW.hideColumn('code')
 
 
-	# 3.0 only
 	def onControllerLoaded(self, sourceData):
 		# Show 'Load All' link on on Take page. Really stupid to do this here
 		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':
@@ -124,7 +122,7 @@ def launch(parent=None, splashscreen=None):
 	gui.widget.show()
 
 	# Build the gui
-	gui.build()
+	gui.buildPage()
 	appi.window = gui.widget
 	appi.gui.apply_dark_scheme()
 

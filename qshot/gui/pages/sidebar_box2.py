@@ -21,11 +21,12 @@ class Box2(q.QFrame):
 	signal_box_changed_2015 = QtCore.Signal(object)
 	signal_boxChanged_2018 = QtCore.Signal()
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
+	_log = loggers.register_logger(_LOGNAME+'SideBar')
 	_boxType = None
 
 	def __init__(self, parent, name, config_page, objectName2018='',
 	             appPrefsPassToBox=None, height=None, **swallow):
-		self._debug('')
+		self._log.debug('')
 		super(Box2, self).__init__(parent)
 		##assert isinstance(parent, QtGui.QWidget), str(parent)
 		assert isinstance(name, basestring)
@@ -45,7 +46,7 @@ class Box2(q.QFrame):
 		self.app18 = qshot.connect_app2018(self) # not needed
 
 		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
-		self._debug("INIT %s" % (logname))
+		self._log.debug("INIT %s" % (logname))
 		self.DICT = self.__dict__
 		self.widgets = []
 		self.dwidgets = {}
@@ -58,7 +59,7 @@ class Box2(q.QFrame):
 			self.setMaximumHeight(height)
 
 		self.buildBox()
-		self._debug2('Box2.__init__ DONE')
+		self._log.nag('Box2.__init__ DONE')
 
 	def __build(): pass
 
@@ -99,11 +100,11 @@ class Box2(q.QFrame):
 	def __misc(): pass
 
 	def onChanged(self, *x):
-		self._debug('')
+		self._log.debug('')
 		self.signal_box_changed_2015.emit('abcde')
 
 	def clearSelection(self, blockSignals=False):
-		self._debug('')
+		self._log.debug('')
 		#print 'clear_selection', self
 		for widget in self.widgets:
 			if isinstance(widget, qtline.ClearableLineEdit):
@@ -122,7 +123,7 @@ class Box2(q.QFrame):
 			self.onChanged()
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
-		self._debug2('')
+		self._log.nag('')
 		row = WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
 		self.widgets.append(widget)
@@ -155,12 +156,12 @@ class Box_FilterRows(Box2):
 	_boxType = 'FilterRows'
 
 	def __init__(self, *args, **kwargs):
-		self._debug2("Box_FilterRows <%s>'" % (self.__class__.__name__))
+		self._log.nag("Box_FilterRows <%s>'" % (self.__class__.__name__))
 		self._filterRowConfigs = None
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
-		self._debug2('Box_FilterRows.__init__ DONE')
+		self._log.nag('Box_FilterRows.__init__ DONE')
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def filterRowConfigs(self):
@@ -212,7 +213,7 @@ class Box_FilterRows(Box2):
 		  'width': 135}
 
         """
-		self._debug2('Box_FilterRows.build()')
+		self._log.nag('Box_FilterRows.build()')
 		super(Box_FilterRows, self).buildBox()
 		filterRowConfigs = self.filterRowConfigs()
 		for entry in filterRowConfigs:
@@ -224,7 +225,7 @@ class Box_FilterRows(Box2):
 				setattr(self, 'f_'+entry['code'], dateFilter)
 			else:
 				self._buildComboWidget(entry)
-		self._debug2('Box_FilterRows.build DONE')
+		self._log.nag('Box_FilterRows.build DONE')
 		self._buildDebugBar()
 
 	def getWidget(self, key):
@@ -235,7 +236,7 @@ class Box_FilterRows(Box2):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
-		self._debug2('')
+		self._log.nag('')
 		from qshot.qt.qthelpers import getValue
 
 		values = {}
@@ -278,7 +279,7 @@ class Box_FilterRows(Box2):
 
 	def _buildComboWidget(self, entry):
 		"""Build a ``filterwidgets.ClearableComboWidget()``"""
-		self._debug3("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
+		self._log.nag2("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
 		comboWidget = filterwidgets.ClearableComboWidget(self,
 		                                                 labelText = entry['label'],
 		                                                 comboValues = entry['values'],
@@ -298,12 +299,12 @@ class Box_FilterRows(Box2):
 		else:
 			self.setToolTip(pprint.pformat(entry)[:200])
 
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry['code'], entry['label']))
+		self._log.nag2("_buildNewStyleWidget '%s' '%s' DONE" % (entry['code'], entry['label']))
 		return comboWidget
 
 	def _buildComboBox(self, values):
 		"""Build a normal combo, rather than a ``ClearableComboWidget``. Used by Tagstr"""
-		self._debug2('')
+		self._log.nag('')
 		# only used by tagstr combo
 		combo = q.QComboBox(self)
 		combo.setFocusPolicy(Qt.NoFocus)
@@ -320,7 +321,7 @@ class Box_FilterRows(Box2):
 
 	#@qshot.catch_errors
 ##	def saveBoxSettings(self, caller=''): # Box_FilterRows
-##		self._debug2('')
+##		self._log.nag('')
 ##		data = {}
 ##		for entry in self.rows():
 ##			widget = getattr(self, 'f_'+entry['code'])
@@ -337,7 +338,7 @@ class Box_FilterRows(Box2):
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
-		self._debug2('')
+		self._log.nag('')
 		for key, entry in self._appPrefsPassToBox.items():
 			widget = self.getWidget(key)
 			# Settings may contain widgets that have been removed since last time,
@@ -360,10 +361,7 @@ class Box_FilterRows(Box2):
 
 
 class WidgetRow(q.QFrame):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.WidgetRow')
-
 	def __init__(self, parent, text, widget, clearButton=False):
-		self._debug2('WidgetRow %s' % text)
 		super(WidgetRow, self).__init__(parent)
 		self._initialWidgetWidth = 0
 		self.widget = widget

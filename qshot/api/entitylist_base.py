@@ -880,14 +880,6 @@ class EntityList(_List_BaseClass, _basebase):
 			self.execute()
 		return self._raw
 
-	def __limit(self, limit):
-		self.total_count = int(self._queryset.query.count())
-		self._queryset.query = self._queryset.query.limit(limit)
-		self._count = int(self._queryset.query.count())
-		self._raw = None
-		self._records = None
-
-
 	@property
 	def records(self):
 		if not self._records:

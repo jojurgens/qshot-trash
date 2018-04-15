@@ -155,8 +155,8 @@ class Debug(object):
 			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
 		return errorlogger
 
-_DIE_ON_ALL  = USERNAME in ('jo','joju')
-_DIE_ON_ALL2 = USERNAME in ('jo','joju')
+_DIE_ON_ALL  = USERNAME == 'jXo'
+_DIE_ON_ALL2 = USERNAME == 'jXo'
 from qshot.lib.error_reporting import report_exception, report_message
 
 def catch_errors(func):

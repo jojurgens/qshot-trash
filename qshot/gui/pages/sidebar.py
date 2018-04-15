@@ -64,7 +64,7 @@ class SideBarGui(object):
 		self.mainLayout.insertWidget(0, acc)
 
 		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot',
-		                                     'Movie', 'Version'):
+		                                     'Movie', 'Version', 'Render'):
 			self._addItems2018()
 		elif hasattr(self, '_addItems2017'):
 			# Eh... So Note Sidebar has this, and all others have _addItems, but
@@ -85,8 +85,6 @@ class SideBarGui(object):
 	def _addItems2018(self):
 		#self._log.nag('')
 		self.loading = False
-
-
 		boxes = self._boxConfig2018()
 
 		# ---------------------------------------------------------------------
@@ -95,7 +93,8 @@ class SideBarGui(object):
 		# Restore box order from prefs
 		# This should be done by main SideBar class, so box order is restored
 		# on all pages. Or is it already?
-
+		# Or, wait - _boxConfig2018 is already doing this. We don't really
+		# need this method at all
 		boxOrder = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxOrder, [])
 		if any([x not in boxOrder for x in boxes]):
 			# New box has been added since last time prefs were saved.
@@ -542,7 +541,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			button2 = qshot.lib.debug.build_wing_button(self)
 			lay.addWidget(button)
 			lay.addWidget(button2)
-			self.sidebar.mainLayout.insertLayout(0, lay)
+			self.sidebar.gui.mainLayout.insertLayout(0, lay)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)

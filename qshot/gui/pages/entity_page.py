@@ -283,6 +283,9 @@ class EntityPage(object):
 	#       'has_toolbar': True,
 	#       'gridViews-2017': ['grid'],
 	#       'has_subtabs': False,
+	#        'side_tabs': [('CustomTabTest', {'class': CustomTabTest, 'code': 'CustomTabTest',
+	#                                         'name': 'CustomTabTest', 'icon': qicons.actions.edit_document.QIcon,
+	#                                         'args': {}})]
 	#    },
 	#    'gridConfig2017': { 'cardWidth': 300,
 	#        'thumbnailRatio': 1,
@@ -433,21 +436,22 @@ class EntityPage(object):
 		self._internal['built'] = True
 
 	def build(self, *args, **kwargs):
+		qshot.RAISE_HELL('buildPage')
 		return self.buildPage(*args, **kwargs)
 
 	@property
 	def CONTROLLER(self):
-		warnings.warn('Page.CONTROLLER is deprecated')
+		qshot.RAISE_HELL('Page.CONTROLLER is deprecated')
 		return self.pageGrid
 
 	@property
 	def GRID(self):
-		warnings.warn('Page.GRID is deprecated')
+		qshot.RAISE_HELL('Page.GRID is deprecated')
 		return self.pageGrid
 
 	@property
 	def grid(self):
-		warnings.warn('Page.grid is deprecated')
+		qshot.RAISE_HELL('Page.grid is deprecated')
 		return self.pageGrid
 
 	def _debug_info(self):
@@ -500,7 +504,6 @@ class EntityPage(object):
 		        lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
 
 			# Connect signals to corresponding methods on this page
-			grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
 			grid.signal_afterGridSelectionChanged.connect(self.afterGridSelectionChangedSlot)
 
 			grid.signal_command_view.connect(
@@ -592,8 +595,6 @@ class EntityPage(object):
 		# @8474874 laziness: Connect signals later
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
-
-
 
 
 	def getPageFilters(self, caller='?'):
@@ -969,9 +970,6 @@ class EntityPage(object):
 				                               selectedEntities['id'],
 				                               ttm())
 
-	def gridSelectionChangedSlot(self, gridSelectionData):
-		self
-
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		data = gridSelectionData
 		rows = data['selectedRowsData']
@@ -1025,12 +1023,6 @@ class EntityPage(object):
 		self.__log.debug('')
 		import qshot._compat.qgrid_dragdrop
 		qshot._compat.qgrid_dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
-
-	def _on_hotkey_pressed(self, hotkey):
-		# this method exists below as well
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
-		   and self.notePanel():
-			self.notePanel()._on_hotkey_pressed(hotkey)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1140,6 +1132,12 @@ class EntityPage(object):
 		print "EntityPage.somethingHappened('%s' **%s)" % (what, args)
 		args['page'] = self
 		self.widget.signal_somethingHappened.emit(what, args)
+
+	def _on_hotkey_pressed(self, hotkey):
+		# this method exists below as well
+		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
+		   and self.notePanel():
+			self.notePanel()._on_hotkey_pressed(hotkey)
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey == 'Ctrl+C' and not self.pageGrid.view().isEditing:

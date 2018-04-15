@@ -53,10 +53,10 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.pageGrid.LOADER.fillGrid(query)
 
 
-class PissPanel(QtGui.QWidget):
-	_widget_namex = 'PissPanel'
+class CustomTabTest(QtGui.QWidget):
+	_widget_namex = 'CustomTabTest'
 	def __init__(self, parent, APPX, **swallow):
-		super(PissPanel, self).__init__(parent)
+		super(CustomTabTest, self).__init__(parent)
 		self.appx = APPX
 		self._built = False
 
@@ -65,12 +65,12 @@ class PissPanel(QtGui.QWidget):
 			lay = QtGui.QVBoxLayout(self)
 			self.setLayout(lay)
 
-			from qshot.qt import QtWebKit
-			self.content =  QtWebKit.QWebView(self)
-			self.content.setUrl(QtCore.QUrl('http://heaven.internetarchaeology.org/heaven.html#bottom'))
+			from qshot.qt.widgets._testing.imagelabel import ArtLabel
+			self.content = ArtLabel(self)
+			self.content.load(r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png")
 			lay.addWidget(self.content)
 			self._built = True
-		super(PissPanel, self).showEvent(event)
+		super(CustomTabTest, self).showEvent(event)
 
 
 
@@ -80,12 +80,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage): # Refactor Page.__init__ @93
 	_config_overrides = {
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
-	        ##'side_tabs': [('FishFuck', {'class': PissPanel,
-	        ##                            'code': 't*fishfuck',
-	        ##                            'name': '^&^)_$*)(@)#',
-	        ##                            'icon': qicons.actions.edit_document.QIcon,
-	        ##                            'tip': 'Go fuck a duck',
-	        ##                            'args': {}})]
+	        ##'side_tabs': [('CustomTabTest', {'class': CustomTabTest,
+	        ##                                 'code': 'CustomTabTest',
+	        ##                                 'name': 'CustomTabTest',
+	        ##                                 'icon': qicons.actions.edit_document.QIcon,
+	        ##                                 'args': {}})]
 	    },
 	    'gridConfig2017': {
 	        'defaultGrouping': 'location'

@@ -31,7 +31,6 @@ class SideBarGui(sidebar.SideBarGui):
 		pageConf = self.config_page
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
-
 		bx18 = odict()
 
 		# removed 2016-09-04 SM_QUICKFILTERS

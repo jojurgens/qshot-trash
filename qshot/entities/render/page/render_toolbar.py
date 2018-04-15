@@ -25,11 +25,7 @@ class ToolBar(ToolBar):
 		                                 clicked=lambda x: self.signal_command.emit('qube_opendir', {}),
 		                                 parentLayout=self)
 
-<<<<<<< HEAD
-		self.playButton = qtw.PushButton(self, '',
-=======
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
->>>>>>> master
 		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
 		                                 objectName='qubePlay',
 		                                 flat = True,
@@ -37,7 +33,7 @@ class ToolBar(ToolBar):
 		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
 		                                 parentLayout=self)
 		if not isRenderPage:
-			[b.setFixedWidth((24,24)) for b in (self._qubeButt,self.openButton, self.playButton)]
+			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]
 
 		self.addWidget(QtGui.QLabel('  '))
 

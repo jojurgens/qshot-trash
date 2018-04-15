@@ -209,7 +209,7 @@ class LinkedVersionsTab(PagePanel):
 		super(LinkedVersionsTab, self).loadPanel(data)
 
 	def buildPanel(self):
-		super(LinkedVersionsTab, self).build()
+		super(LinkedVersionsTab, self).buildPanel()
 		self.content.GUI.toolBar.signal_toolbar_step_selected\
 			.connect(self._on_steps_changed)
 
