@@ -38,6 +38,14 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
+
+	def reloadGridFromPage(self, *args, **kwargs):
+		if self.gui.isSubTab():
+			entities = self._parentPage.selectedEntities()
+			self.loadSubtab(entities)
+		else:
+			self.loadManager.managerReload(*args, **kwargs)
+
 	def loadSubtab(self, entities, *x, **xx):
 		toolbarFilters = self.toolBar.getFilters()
 
@@ -80,29 +88,12 @@ class Page(entity_page.EntityPage):
 class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	_widget_namex = 'RenderTab'
 
-	def __init__(self, parent, config_page, _WIDGETNAMEX2='', **swallow):
-		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
-		super(RenderTab, self).__init__(parent, 'Render', config_page,
-				                        initialView='gridView',
-				                        toolbar_module = None,)
-
 	def build(self, *args, **kwargs):
 		super(RenderTab, self).build(*args, **kwargs)
 		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
 	def load(self, entities, *x, **xx):
 		self.content.loadSubtab(entities)
-		#self.currentlyLoadedShit = assets
-		#asses = [{'id':x['id'],'entity_type':x['entity_type'],'code':x['code'],
-		#          'projectname': x['projectname']} for x in assets]
-		#paths = self.content.load(asses)
-		## bug 2015-03-06 show correct projectdir from db
-		#if paths:
-		#	ppaths = sorted([x['code'] for x in paths])
-		#	self.audioFileView.setRoot(ppaths[0])
-	#
-	def reloadShit(self):
-		self.load(self.content._parentPageAssets_hackBang)
 
 class AudioFileView(QtGui.QWidget):
 	pass

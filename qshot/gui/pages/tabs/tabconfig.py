@@ -69,6 +69,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 					          'trf_pageType': 'Take', 'code': TABNAMES.take,
 					          'title': 'Takes', 'icon': qicons.shotgun.Shot.QIcon}])
 
+			TABS.append([TABNAMES.take,
+		                 {'class': 'qshot.entities.render.page.render_page.RenderTab',
+		                  'trf_pageType': 'Render', 'code': TABNAMES.render,
+		                  'title': 'Render', 'icon': qicons.logos.qube_artistview.QIcon}])
+
 ##			if self._stopMotion:
 ##				TABS.append([TABNAMES.shotcards,
 ##					         {'class': 'qshot.sm.shotcards.shotcard_widget.ShotCardWidget',
@@ -84,7 +89,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				TABS.append([TABNAMES.smcuts,
 					         {'class': 'qshot.entities.smcuts.page.smcuts_tab.SmCutsTab',
 					          'trf_pageType': 'SmCuts', 'code': TABNAMES.smcuts,
-					          'title': 'DragonFrame', 'icon': qicons.shotgun.dragon_scenefolder_16.QIcon}])
+					          'title': 'DragonFrame',
+				              'icon': qicons.shotgun.dragon_scenefolder_16.QIcon}])
 
 
 	def addExplorerTab(self, TABS):

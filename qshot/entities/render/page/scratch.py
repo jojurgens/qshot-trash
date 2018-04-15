@@ -233,11 +233,11 @@ def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=
 		                              ['timecomplete', '>=', date]]})
 
 	conditions = {'operator':'all', 'conditions': filters}
-	jobquery = find('Renderjob', conditions=conditions, return_query=True)
+	jobfind = find('Renderjob', conditions=conditions)
 	import qshot.sql.helpers as sqh
 
 	tm1 = time.time()
-	jobs = sqh.execute(jobquery.format_query())
+	jobs = sqh.execute(jobfind._queryset.format_query())
 	tm1 = time.time()-tm1
 
 	if not jobs:
@@ -361,7 +361,8 @@ def cleanupResult(self, jobs):
 		job['entity_type']= 'Render'\
 	"""
 	# Jesus, this is ugly. Refactor piled on top of refactor.
-	self.PAGEDADDY.pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
+	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
+	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 

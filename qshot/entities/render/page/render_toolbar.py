@@ -8,7 +8,7 @@ class ToolBar(ToolBar):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
-		isRenderPage = self.config_page['page_type']=='Render'
+		isRenderPage = self.config_page['is_subtab'] is False
 		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
 		                                 icon=qicons.logos.qube.getQIcon(),
 		                                 objectName='startQube',

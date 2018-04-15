@@ -47,8 +47,6 @@ class SideBarGui(shot_sidebar.SideBarGui):
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-##
-##
 
 	def _addItems2018(self):
 		super(SideBarGui, self)._addItems2018()
@@ -56,6 +54,8 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		listWidget.selectByValue(None, [x for x in listWidget.values
 		                                if x.startswith('render')],
 		                         blockSignals=True, emitSignals=False)
+		with qshot.qt.BlockAppSignals():
+			self.boxes['qube'].gui.w_status_running.setChecked(True)
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Render'
