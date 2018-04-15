@@ -1,3 +1,4 @@
+from qshot import constants as c
 import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
@@ -21,19 +22,20 @@ class SideBar(sidebar.SideBar):
 
 		assetTypes = getdata('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
-		self.boxes['assetType2'] = sidebar_box1.FilterBox(self, what ='assetType2',
+		self.boxes['assetType2'] = sidebar_box1.FilterBox(self,
+		                                                  what ='type',
 		                                                  objectName = self._WIDGETNAMEX+'/box/assetType2',
 		                                                  values = assetTypes,
 		                                                  height = 140)
 
 		tags = getdata('tags', self._projectname)
-		self.boxes['tags'] = sidebar_box1.TagFilterBox(self, what ='tagstr',
-		                                               objectName = self._WIDGETNAMEX+'/box/tags',
-		                                               values = tags,
-		                                               height = 140)
+		self.boxes[c.sb_tags] = sidebar_box1.TagFilterBox(self, what='tagstr',
+		                                                  objectName = self._WIDGETNAMEX+'/box/tags',
+		                                                  values = tags,
+		                                                  height = 140)
 
 		key = ('Asset', self.config_page['project']['id'])
-		self.app18.registry.pagewidgets['tagListWidget'][key] = self.boxes['tags'].listWidget
+		self.app18.registry.pagewidgets['tagListWidget'][key] = self.boxes[c.sb_tags].listWidget
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
@@ -62,7 +64,7 @@ class SideBar(sidebar.SideBar):
 
 ##		acc['asset_type']    = ADD('asset_type', 'Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
 		acc['assetType2']    = ADD('assetType2', 'Type',         box['assetType2'], False)#settings['collapse_state'][boxname])
-		acc['tags']          = ADD('tags', 'Tags',               box['tags'])#settings['collapse_state'][boxname])
+		acc[c.sb_tags]       = ADD(c.sb_tags, 'Tags',         box[c.sb_tags])#settings['collapse_state'][boxname])
 		acc['asset_subtype'] = ADD('asset_subtype', 'SubType',   box['asset_subtype'], False)#settings['collapse_state'][boxname])
 		acc['taskfilters']   = ADD('taskfilters', 'Task Filters',box['taskfilters'], False)#settings['collapse_state'][boxname])
 
@@ -118,13 +120,18 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
+		filters2 = super(SideBar, self).getSidebarFilters(caller)
+		# try to return just standard result from super's getSidebarFilters and see how it goes
+		return filters2
+
+		clauses = filters2['conditions']['conditions']
 		if filters.get('custom_search_filter', None):
 			return filters
 
 		asset_type = self.boxes['assetType2'].listWidget.selectedItems()
 		asset_type = [x.text() for x in asset_type]
 
-		tags = self.boxes['tags'].listWidget.selectedItems()
+		tags = self.boxes[c.sb_tags].listWidget.selectedItems()
 		tags = [x.text() for x in tags]
 
 		subtype = self.boxes['asset_subtype'].listWidget.selectedItems()
