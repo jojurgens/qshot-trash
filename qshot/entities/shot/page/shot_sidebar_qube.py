@@ -20,7 +20,7 @@ class Box_Qube(sidebar_box2.Box2):
 
 	def buildBox(self):
 		self.__debug('')
-		super(Box_Qube, self).build()
+		super(Box_Qube, self).buildBox()
 		import qshot.ui.sidebar_shot_qube_ui as ui
 
 		Frame = QtGui.QWidget()
@@ -73,19 +73,19 @@ class Box_Qube(sidebar_box2.Box2):
 		return scratch.getQubeGuiValues(self)
 
 	def onChanged(self, *x):
-		filters = self.get_filters()
+		filters = self.getBoxFilters()
 		self._previousFilters =  []
 		self.setEnabledWidgets()
 		if filters != self._previousFilters:
 			self.signal_box_changed_2015.emit('')
 			self._previousFilters = filters
 
-	def get_filters(self, caller='?'):
+	def getBoxFilters(self, caller='?'):
 		values = self.getGuiValues()
 		return scratch.getQubeFilters(self.config_page['project']['id'], values)
 
 	def has_filters(self):
-		return self.get_filters('has_filters') != {}
+		return self.getBoxFilters('has_filters') != {}
 
 	@qshot.catch_errors
 	def save_settings(self):

@@ -10,22 +10,6 @@ import qshot.entities.render.page.scratch as scratch
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
-class CutTextCell(qgrid.Cell):
-	def set_data(self):
-		tm = time.time()
-		super(CutTextCell, self).set_data()
-
-##		tooltip = self._columnConfig.tooltip
-##		colname = self._columnConfig.code
-##		if colname in self._rowSourceData['calculations']:
-##			tooltip += '<br><b>%s</b>' % self._rowSourceData['calculations'][colname]
-##		self.tooltip = tooltip
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
 """
 jobStatusColors = {
     'bg': {
@@ -53,8 +37,6 @@ jobStatusColors = {
     }
 }
 """
-class CutTextDelegate(qgrid.BaseDelegate):
-	pass
 class QubeStatusDelegate(qgrid.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
@@ -118,7 +100,7 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 
 
 
-class QubeTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+class QubeTextDelegate(qgrid.BaseDelegate):
 
 	def getColors(self, painter, option, index, data, **kwargs):
 		fontColor, backgroundColor = super(QubeTextDelegate, self)\
@@ -181,7 +163,7 @@ class DateCell(qgrid.Cell):
 
 
 class HideZeroCell(qgrid.Cell):
-	"""Dont't display anything if value is zero or less"""
+	""Dont't display anything if value is zero or less""
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -195,10 +177,10 @@ class HideZeroCell(qgrid.Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
-"""
+
 
 class WeekCell(qgrid.Cell):
-	"""Dont't display anything if value is zero or less"""
+	""Dont't display anything if value is zero or less""
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -213,7 +195,7 @@ class WeekCell(qgrid.Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
-
+"""
 
 IS_DEV = False
 class ColumnConfig(object):
@@ -243,11 +225,11 @@ class ColumnConfig(object):
 			#('cpu_use',       'Max\nCPU',       'int',   False,   True,   {}),
 		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,   {}),
 			('cpu_hours',     'Cpu\nhours',      'int',   True,    True,   {}),
-			('work_avg',      'Work\nAvg',      'int',   False,   True,  {}),
-		    ('week',          '\nWeek',          'int',   False,   True,   {'cellClass': WeekCell, 'textAlign':'right'}),
-			('timesubmit',    'Submitted',      'date',  True,   True,  {'cellClass': DateCell,}),
-			('timestart',     'Started',        'date',  True,   False, {'cellClass': DateCell,}),
-			('timecomplete',  'Completed',      'date',  True,   True,  {'cellClass': DateCell,}),
+			('work_avg',      'Work\nAvg',      'int',    False,   True,   {}),
+		    ('week',          '\nWeek',          'int',   False,   True,   {}),#{'cellClass': WeekCell, 'textAlign':'right'}),
+			('timesubmit',    'Submitted',      'date',   True,    True,   {}),#{'cellClass': DateCell,}),
+			('timestart',     'Started',        'date',   True,    False,  {}),#{'cellClass': DateCell,}),
+			('timecomplete',  'Completed',      'date',   True,    True,   {}),#{'cellClass': DateCell,}),
 			('user',          '',                'str',   False,   True,   {}),
 			('groups',        '',                'str',   False,   True,   {}),
 			('api',           '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': True}),
@@ -293,7 +275,7 @@ class ColumnConfig(object):
 					'code':     code,
 					'name':     code,
 				    #'cellDelegateClass': QubeTextDelegate if not config.get('cellDelegateClass'),
-				    'cellClass': CutTextCell,
+				    #'cellClass': CutTextCell,
 				    'tooltip': _help(code),
 				    #'toolTip': cuts.HELP.get('code',''),
 					#'grouping': code not in  no_grouping,

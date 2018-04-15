@@ -1,7 +1,8 @@
 import time
 import datetime as dt
 import MySQLdb
-import database_config
+
+import qshot
 import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
@@ -156,7 +157,7 @@ def get_filters(self, caller='', resolveShots=False):
 	        'operator': 'all',
 	        'conditions':  []}
 
-	sequences = self.boxes['seqlist'].content.selected_entities()
+	sequences = self.boxes['seqlist'].content.selectedEntities()
 	if sequences:
 		if resolveShots:
 			seq_ids = ','.join(map(str, [x['id'] for x in sequences]))
@@ -176,7 +177,7 @@ def get_filters(self, caller='', resolveShots=False):
 ####			condition_groups.append(
 ####				make_condition([['shot_id', 'is', 0]]))
 
-	qbfilters = self.boxes['qube'].get_filters()
+	qbfilters = self.boxes['qube'].getBoxFilters()
 	if qbfilters:
 		conditions['conditions'].extend(qbfilters['conditions'])
 ##		##		statuses = self.boxes['status'].get_selected()
@@ -245,29 +246,29 @@ def loadSubTab(self, entities, arnold_only=True, last_7_days=False, limit_shots=
 		return cleanupResult(self, jobs)
 
 def loadMainRenderPage(self, conditions):
-	boxgui =  self.sidebar.boxes['qube'].gui
+	# ugly hacking
+	boxgui =  self.PAGEDADDY.sidebar.boxes['qube'].gui
 	if boxgui.w_enable_limit.isChecked():
 		limit = boxgui.w_limit.value()
 	else:
 		limit = 0
 
 	import qshot.sql.model as m
-	jobquery = find('Renderjob', conditions=conditions, return_query=True,
-	                order_by=[m.Renderjob.id.desc()])
-	if limit:
-		jobquery = find('Renderjob', conditions=conditions, return_query=True,
-		                order_by=[m.Renderjob.id.desc()])
-		jobquery.query = jobquery.query.limit(limit)
-	else:
-		jobquery = find('Renderjob', conditions=conditions, return_query=True)
 
-	jobquery.print_query()
+	if limit:
+		jobfind = find('Renderjob', conditions=conditions,
+		                order_by=[m.Renderjob.id.desc()])
+		jobfind._queryset.query = jobfind._queryset.query.limit(limit)
+	else:
+		jobfind = find('Renderjob', conditions=conditions, return_query=True)
+
+	jobfind.print_query()
 	tm1 = time.time()
-	jobs = sqh.execute(jobquery.format_query())
+	jobs = sqh.execute(jobfind._queryset.format_query())
 	tm1 = time.time()-tm1
 
 	if not jobs:
-		self.clear()
+		self.PAGEDADDY.clear()
 	else:
 		return cleanupResult(self, jobs)
 
@@ -280,8 +281,13 @@ def cleanupResult(self, jobs):
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
 	tm2 = time.time()
-	pfx_jobfacts = get_job_facts(jobs)
-	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+	try:
+		pfx_jobfacts = get_job_facts(jobs)
+		pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+	except MySQLdb.OperationalError:
+		# We don't have access to the Qube database. Are we running this at Qvisten?
+		pfx_jobfacts = {}
+
 	tm2 =  time.time()-tm2
 
 	##print '%s/%s-%s\n%s' % (round(tm1, 2), round(tm2, 2), round(tm1+tm2, 2),
@@ -354,7 +360,8 @@ def cleanupResult(self, jobs):
 		job['projectname'] = 'projectname'
 		job['entity_type']= 'Render'\
 	"""
-	self.pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
+	# Jesus, this is ugly. Refactor piled on top of refactor.
+	self.PAGEDADDY.pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 

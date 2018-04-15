@@ -16,109 +16,53 @@ class SideBarGui(shot_sidebar.SideBarGui):
 	_log = loggers.register_logger(_LOGNAME+'SideBar')
 
 	def _boxConfig2018(self):
-
+		pageConf = self.config_page
+		daddyName = self.DADDY.objectName()
 		bx18 = odict()
 		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
-
+		#----------------------------------------------------------------------
 		bx18['qube'] = {'boxClass': qubebox.Box_Qube,
 		                'entity_type': 'Render',
-		                'projectname': DADDY._projectname,
-		                'objectName': DADDY._WIDGETNAMEX+'/QubeBox',
+		                'projectname': pageConf['projectname'],
+		                'objectName': self.DADDY.objectName()+'/qube',
 		                'boxTitle': 'Qube'}
-
-
+		#----------------------------------------------------------------------
 		rendertypes = sqh.execute(('SELECT rendertype FROM Renderjob'
 		                           ' WHERE project_id=%i GROUP BY rendertype')
 		                          % self.config_page['project']['id'])
 		rendertypes = sorted([x['rendertype'] for x in rendertypes
 		                      if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
 
-##		tbox = Box_RenderType(self, 'rendertype',
-##		                      self._WIDGETNAMEX+'/box/rendertype',
-##		                      rendertypes, setHeightFromItemCount=True)
-
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,
 		    'boxTitle': 'Render Type',
 		    'values': rendertypes,
+		    'objectName': self.DADDY.objectName()+'/rendertype',
+		    'boxSuper': 'FilterBox'
 		}
+		#----------------------------------------------------------------------
+		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
 		return bx18
-##		self.boxes['rendertype'] = tbox
-##		self.accordions['rendertype'] = ADD('rendertype', 'Render Type', tbox, False)
 ##
-##		self.boxes['seqlist'].content.clearSelection(blockSignals=True)
-##		qbox.gui.w_status_running.setChecked(True)
-##		qbox.gui.w_status_pending.setChecked(True)
 ##
-##		tbox.listWidget.selectByValue(None, [x for x in rendertypes if x.startswith('render')],
-##		                              blockSignals=True, emitSignals=False)
 
 	def _addItems2018(self):
+		super(SideBarGui, self)._addItems2018()
+		listWidget = self.boxes['rendertype'].listWidget
+		listWidget.selectByValue(None, [x for x in listWidget.values
+		                                if x.startswith('render')],
+		                         blockSignals=True, emitSignals=False)
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Render'
+	_guiClass = SideBarGui
 
-##	def _addItems(self, seqlist_height=120):
-##		self._debug2('')
-##		ADD = self.gui.accordion_widget.addItem
-##
-##		#self._settings = self.get_saved_settings()
-##
-##		from qshot.lib.dicts import odict
-##		self.boxes = self.gui.boxes
-##
-##		self.boxes.seqlist = ('seqlist', 'Sequence')
-##		self._add_box('seqlist', 'Sequence')
-##
-##		qbox = self.boxes['qube'] = qubebox.Box_Qube(self)
-##		self.accordions['qube'] = ADD('qube', 'Qube', qbox, False)
-##
-##
-##		rendertypes = sqh.execute(('SELECT rendertype FROM Renderjob'
-##		                           ' WHERE project_id=%i GROUP BY rendertype')
-##		                          % self.config_page['project']['id'])
-##		rendertypes = sorted([x['rendertype'] for x in rendertypes
-##		                      if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
-##
-##		tbox = Box_RenderType(self, 'rendertype',
-##		                      self._WIDGETNAMEX+'/box/rendertype',
-##		                      rendertypes, setHeightFromItemCount=True)
-##		self.boxes['rendertype'] = tbox
-##		self.accordions['rendertype'] = ADD('rendertype', 'Render Type', tbox, False)
-##
-##		self.boxes['seqlist'].content.clearSelection(blockSignals=True)
-##		qbox.gui.w_status_running.setChecked(True)
-##		qbox.gui.w_status_pending.setChecked(True)
-##
-##		tbox.listWidget.selectByValue(None, [x for x in rendertypes if x.startswith('render')],
-##		                              blockSignals=True, emitSignals=False)
-##
-##
-####		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
-####		if self.config_page['project']['code'] == 'solan2':
-####			steps3 = [(st.name, st.icon) for st in steps3 if st.code in ('animatic','shoot','comp')]
-####		else:
-####			steps3 = [(st.name, st.icon) for st in steps3]
-##
-####		statuses = config_tasks.get_statuses('Render', '')
-####		statuses = [(st.name, st.icon) for st in statuses]
-####
-####		self.boxes['status'] = Box_Status(self, 'status',
-####		                                  self._WIDGETNAMEX+'/box/status',
-####		                                  statuses, 90)
-####		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
-##
-####		for name in ('step','status'):#, 'status'):
-####			self.boxes[name].listWidget.signal_selection_changed.connect(
-####			    self._emit_filters_changed)
-####			self.accordions[name].clear_selection.connect(
-####			    self.boxes[name].listWidget.clearSelection)
-
-
-	def get_filters(self, caller='?', resolveShots=False):
+	def getSidebarFilters(self, caller='?', resolveShots=False):
 		return render_scratch.get_filters(self, resolveShots=resolveShots)
-
 
 
 class Box_RenderType(sidebar_box1.FilterBox):
@@ -131,8 +75,10 @@ class Box_Step(sidebar_box1.FilterBox):
 		return  [x.text() for x in slected]
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409},
-	                        'name':'solan2',
-	                        'page_type':'Shot'},
-	              )
+	import qshot
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
+	                                      'project': {'code':'kutoppen','id':999,
+	                                                  'technique':'3d'},
+	                                      'name':'kutoppen',
+	                                      'page_type':'Shot'}),
+		          )

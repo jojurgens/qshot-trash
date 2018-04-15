@@ -114,7 +114,8 @@ if 1:
 		# OTHERS
 		else:
 			if entity_type=='Render':
-				entity_type='Renderjob' # hack - qshot/entities/render folder name doesnt mact name of table
+				# hack - qshot/entities/render folder name doesnt match name of table
+				entity_type='Renderjob'
 
 			if entity_type not in ('Asset', 'Movie', 'Computer', 'User','Candidate'):
 				qshot.RAISE_HELL('yeah okay') # just checkin'
