@@ -269,8 +269,8 @@ class ColumnConfig2(ColumnConfig):
 
 class _EmptyCellValues(object):
 	_borg = {'value': '',
-	         'display': '<empty>',
-	         'group': '<EMPTY>',
+	         'display': '',
+	         'group': 'None',
 	         'sort': 'zzzzz',
 	         'pixmap': None,
 	         'called': 0,

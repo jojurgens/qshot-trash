@@ -17,7 +17,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	        'GridContextMenuX_module': version_menu
 	    },
 	    'pageConfig2017': {
-	        'sidebar_width': 280
+	        'sidebar_width': 300
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,

@@ -91,7 +91,7 @@ class Box2(q.QFrame):
 		condition.update(self.extraFilterData())
 		return condition
 
-	def hasFilters(self): # Box2
+	def hasFilters(self):
 		return self.getCondition('hasFilters') != {}
 
 	def extraFilterData(self):

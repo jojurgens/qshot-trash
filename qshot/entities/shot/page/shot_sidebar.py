@@ -52,12 +52,12 @@ class SideBarGui(sidebar.SideBarGui):
 		##if pageConf['projectname'] in ('elias','kutoppen', 'solan3'):
 		##	bx18['qube']= ('qube', 'Qube (beta)')
 
-		bx18['tasks'] = {'boxClass': sidebar_box1.Box_TaskFilters,
-		                 'entity_type': DADDY.page_type,
-		                 'projectname': DADDY._projectname,
-		                 'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
-		                 'boxSuper': 'sidebar.Box',
-		                 'boxTitle': 'Tasks'}
+		bx18[c.sb_tasks] = {'boxClass': sidebar_box1.Box_TaskFilters,
+		                    'entity_type': DADDY.page_type,
+		                    'projectname': DADDY._projectname,
+		                    'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
+		                    'boxSuper': 'sidebar.Box',
+		                    'boxTitle': 'Tasks'}
 
 		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
@@ -81,8 +81,8 @@ class SideBar(sidebar.SideBar):
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
-		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
-			self.boxes['tasks'].signal_box_changed_2015.connect(
+		if c.sb_tasks in self.boxes and 'quickfilters' in self.boxes:
+			self.boxes[c.sb_tasks].signal_box_changed_2015.connect(
 			    lambda *x: self.boxes['quickfilters'].clearStatusFilters(blockSignals=True))
 
 	# removed 2016-09-04 SM_QUICKFILTERS
@@ -99,9 +99,9 @@ class SideBar(sidebar.SideBar):
 		depending on what is selected in the task grid."""
 		self._debug2('')
 		self.boxes['seqlist'].clearSelection(blockSignals=True)
-		self.boxes['tasks'].clearSelection(blockSignals=True)
+		self.boxes[c.sb_tasks].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():
-			self.boxes['tasks'].setValues(step, None, status)
+			self.boxes[c.sb_tasks].setValues(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
 

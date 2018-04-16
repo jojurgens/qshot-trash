@@ -635,7 +635,8 @@ class DateBox2(DateBox):
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_box_changed_2015.emit()
-
+	def get_filters(self, *x):
+		return self.getCondition(*x)
 
 	def getCondition(self, caller='?'):
 		return sb_load.dateBox_get_filters(self)

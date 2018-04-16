@@ -2,6 +2,7 @@
 Most filter getting methods are gathered up in this file, to make debugging easier
 """
 import qshot
+from qshot import constants as c
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.api.query_condition as query_condition
@@ -30,8 +31,8 @@ if 1:
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		linked_tasks = None
-		if 'tasks' in self.boxes:
-			linked_tasks = self.boxes['tasks'].getCondition()
+		if c.sb_tasks in self.boxes:
+			linked_tasks = self.boxes[c.sb_tasks].getCondition()
 			if linked_tasks:
 				filters['qq_linked'] = {'Task': linked_tasks}
 
@@ -56,10 +57,12 @@ if 1:
 ##					linked_tasks['operator'] = 'all'
 
 		for code, box in self.boxes.items():
-			if code in ('tasks', ):
+			if code == c.sb_tasks:
 				continue
-
-			conditions = box.getCondition('SideBar.getSidebarFilters')
+			try:
+				conditions = box.getCondition('SideBar.getSidebarFilters')
+			except TypeError:
+				conditions = box.getCondition()
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
 

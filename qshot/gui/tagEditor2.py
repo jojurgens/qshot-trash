@@ -243,7 +243,8 @@ def showTagDialog(menu, entities, column, caller):
 			print repr(err)
 
 	entities = [ x.sourcedata for x in menu.selected ]
-	widget = menu.tagEditor = Dialog(menu, menu.APP, column,
+	app = getattr(menu, 'APP', getattr(menu, 'APP_HACK'))
+	widget = menu.tagEditor = Dialog(menu, app, column,
 	                                 entities[0]['entity_type'],
 	                                 entities[0]['project_id'])
 	widget.valueChanged.connect(lambda operation,

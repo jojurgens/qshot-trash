@@ -44,7 +44,7 @@ def get_name(id):
 		raise qshot.FindOneError(querystr)
 
 def find_one(shot, project=None, join_shots=True, join_versions=False,
-             precommit=qshot.C.precommit_true):
+             precommit=qshot.C.precommit):
 	from sqlalchemy.orm import joinedload
 	shot = base.resolve('Shot', shot, project=project, precommit=precommit)
 	#if not shot['shotgroup_id']:

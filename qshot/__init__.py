@@ -448,6 +448,16 @@ class _Constants:
 	t_users = 'users'
 	t_workStatusesOnly = 'status_work_only' # eh...
 
+	# general sidebar boxes
+	sb_tasks = 'taskfilters'
+	sb_date2 = 'dates'
+	sb_tags  = 'tagstr'
+
+	# version sidebar boxes
+	sbv_layer  = 'layer'
+	sbv_status = 'status'
+	sbv_tasks  = 'tasks'
+
 ##class BOXNAMES:
 ##	projects = 'project'
 ##	status = 'status'

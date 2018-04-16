@@ -108,7 +108,7 @@ class Box_TaskFilters(Box2):
 	def appPrefs_boxApplyState(self): # Box_TaskFilters
 		return self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
 
-	def getCondition(self):
+	def getCondition(self, caller=''):
 		#self._debug3('')
 		filters = self.content.getCondition()
 		return filters
@@ -130,7 +130,7 @@ class FilterBox(BOX_BASE):
 	             height = None,
 	             show_count = False,
 	             objectName = '',
-	             setHeightFromItemCount = False,
+	             setHeightFromItemCount = True,
 	             maximumHeight = None,
 	             **swallow):
 		self.DICT = self.__dict__
@@ -163,6 +163,8 @@ class FilterBox(BOX_BASE):
 			#self.listWidget.setMinimumHeight(len(values)*16)
 			#self.listWidget.setMaximumHeight(len(values)*16)
 		if height:
+			if height < 70:
+				height = 70
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 

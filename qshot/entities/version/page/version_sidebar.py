@@ -44,31 +44,31 @@ class SideBarGui(sidebar.SideBarGui):
 		}
 		# ---------------------------------------------------------------------
 
-		if any([x[0]=='Render' for x in steps3]):
-			bx18['layers'] = self._boxConf2018_layers(steps3)
+		if any([x[0]=='Render' for x in steps3]): # dbconfig
+			bx18[c.sbv_layer] = self._boxConf2018_layers(steps3)
 
 		# ---------------------------------------------------------------------
 		# STATUS
 		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
 		statuses = [(st.name, st.icon) for st in statuses]
 
-		bx18['status'] = {
+		bx18[c.sbv_status] = {
 		    'boxClass': StatusBox,
 		    'values': statuses,
 		    'boxSuper': 'FilterBox'
 		}
 		# ---------------------------------------------------------------------
 		# DATES
-		bx18['dates'] = {
+		bx18[c.sb_date2] = {
 		    'boxClass': task_sidebar_box.DateBox2,
 		    'boxTitle': 'Date',
-		    'what': 'dates',
+		    'what': c.sb_date2,
 		    'APPX': self.DADDY.app18
 		}
 		# ---------------------------------------------------------------------
 		# FILE TYPES
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
-		bx18['filetypes'] = {
+		bx18['_filetypes'] = {
 		    'boxClass': FileTypeBox,
 		    'boxTitle': 'File Types',
 		    'objectName': self.DADDY.objectName()+'/box/filetypes',
@@ -78,7 +78,7 @@ class SideBarGui(sidebar.SideBarGui):
 		}
 		# ---------------------------------------------------------------------
 		# TASKS
-		bx18['tasks'] = {
+		bx18[c.sb_tasks] = {
 		    'boxClass': sidebar_box1.Box_TaskFilters,
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
@@ -169,16 +169,9 @@ class SideBar(sidebar.SideBar):
 
 	def _after_build(self):
 		super(SideBar, self)._after_build()
-
-		if not self.boxes['tags'].has_filters():
-			self.accordions['tags'].setCollapsed(True)
-		if not self.boxes['status'].has_filters():
-			self.accordions['status'].setCollapsed(True)
-		if not self.boxes['tasks'].has_filters():
-			self.accordions['tasks'].setCollapsed(True)
-		self.accordions['dates'].setCollapsed(True)
-		self.accordions['filetypes'].setCollapsed(True)
-		self.accordions['tags'].setCollapsed(True)
+		for name, box in self.boxes.items():
+			if name != 'seqlist' and not box.has_filters():
+				self.accordions[name].setCollapsed(True)
 
 
 class StepBox(sidebar_box1.FilterBox):
