@@ -45,7 +45,8 @@ class Panels(object):
 
 		self.hasRightPane = (not config['is_subtab']\
 		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
-		                              config.get('page_type')=='Candidate', self.hasActivity]))
+		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
+		                              self.hasActivity]))
 
 
 class LoadManager(object):
@@ -190,6 +191,13 @@ class EntityPage_Gui(object):
 			self.rightPane.tabWidget.addTab(self.form.widget,
 			                                qicons.shotgun.User.getQIcon(),
 			                                'Details')
+
+		if config['page_type']=='Render':
+			import qshot.entities.render.page.jobinfo_panel as panel
+			panel = panel.JobInfoPanel(self.widget, self.APP)
+			self.rightPane.renderInfoPanel = panel
+			self.rightPane.tabWidget.addTab(panel, qicons.logos.qube_artistview.QIcon,
+			                                'Job Info')
 
 	@property
 	def sidebar_right_tabwidget(self):

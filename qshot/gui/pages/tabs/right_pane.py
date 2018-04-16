@@ -30,7 +30,7 @@ class RightPane(QtGui.QWidget):
 		self._shown = False
 		self._paneConfig = paneConfig
 
-		if page.page_type=='Candidate':
+		if page.page_type in ('Candidate', 'Render'):
 			self.mediaPanel = None
 			self.activityPanel = None
 			self.notePanel = None
@@ -72,6 +72,9 @@ class RightPane(QtGui.QWidget):
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
 	def setContext(self, entity, force=False):
+		if hasattr(self, 'renderInfoPanel'):
+			self.renderInfoPanel.load(entity)
+			return
 		if not self.noteApp18:
 			return
 		if not entity:
