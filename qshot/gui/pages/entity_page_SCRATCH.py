@@ -209,6 +209,31 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 		return widget
 	addTab()
 
+def addQubeInfoTab(page, TAB, showDuplicateButton=False):
+	def addTab(*x):
+		import qshot.entities.render.page.jobinfo_panel as gui
+		if showDuplicateButton:
+			widget = gui.JobInfoPanel(TAB, addTabCallback=addTab,
+			                         config_page=page.config_page,
+			                         app=page.APP)
+		else:
+			widget = gui.JobInfoPanel(TAB, addTabCallback=addTab,
+			                         config_page=page.config_page,
+			                         app=page.APP)
+
+		TAB.addTab(widget,
+	               qicons.logos.qube_artistview.QIcon, 'Job Info')
+		if showDuplicateButton:
+			if not hasattr(TAB, 'INITIAL_TAB_COUNT'):
+				TAB.INITIAL_TAB_COUNT = TAB.count()
+			if TAB.count() > TAB.INITIAL_TAB_COUNT:
+				TAB.setCurrentIndex(TAB.count()-1)
+
+		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+	        lambda view, rows: widget.load(rows))
+		return widget
+	addTab()
+
 
 
 if __name__=='__main__':

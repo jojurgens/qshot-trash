@@ -163,7 +163,7 @@ class EntityPage_Gui(object):
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
 		        or config.get('has_movie')\
-		        or config.get('page_type')=='Candidate'\
+		        or config.get('page_type') in ('Candidate','Render')\
 		        or has_activity):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
@@ -219,6 +219,10 @@ class EntityPage_Gui(object):
 		# ACTIVITY TAB
 		if has_activity:
 			SCRATCH.addActivityTab(self, TAB)
+			prefs = self.config_global._saved_settings
+
+		if config['page_type']=='Render':
+			SCRATCH.addQubeInfoTab(self, TAB)
 			prefs = self.config_global._saved_settings
 
 		if self.page_type == 'Cut':# 2.37 CutPage

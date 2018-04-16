@@ -8,7 +8,7 @@ class ToolBar(ToolBar):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
-		isRenderPage = self.config_page['page_type']=='Render'
+		isRenderPage = not self.config_page['is_subtab']
 		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
 		                                 icon=qicons.logos.qube.getQIcon(),
 		                                 objectName='startQube',
@@ -33,7 +33,8 @@ class ToolBar(ToolBar):
 		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
 		                                 parentLayout=self)
 		if not isRenderPage:
-			[b.setFixedWidth((24,24)) for b in (self._qubeButt,self.openButton, self.playButton)]
+			[b.setFixedSize(24,24) for b in (self._qubeButt,
+			                                 self.openButton, self.playButton)]
 
 		self.addWidget(QtGui.QLabel('  '))
 
@@ -72,27 +73,6 @@ class ToolBar(ToolBar):
 			filters['limit_shots'] = self.limitShotsSpin.value()
 		return filters
 
-
-	def qubeCommand(self, what):
-		import qshot.programs.qube.commands as qcmd
-		ids = [x['id'] for x in self.APP()]
-
-		if what=='opendir':
-			found, missing = qcmd.open_outputdir(ids[:10])
-			if missing:
-				QtGui.QMessageBox.information(self, 'Qube',
-					                          'Could not find\n'+'\n'.join(missing),
-					                          QtGui.QMessageBox.Ok)
-			return
-
-		if what=='play':
-			result = qcmd.play(ids)
-			if not result:
-				QtGui.QMessageBox.information(self, 'Qube',
-					                          'Could not find footage',
-					                          QtGui.QMessageBox.Ok)
-			return
-
 	def startQube(self, version):
 		import os
 		import qshot.apps.qtray.stuff as stuff
@@ -100,7 +80,6 @@ class ToolBar(ToolBar):
 			os.startfile(stuff.PATHS['qube_wranglerview'])
 		else:
 			os.startfile(stuff.PATHS['qube_artistview'])
-
 
 	@qshot.catch_errors
 	def save_settings(self):

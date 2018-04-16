@@ -1,0 +1,91 @@
+from qshot import Path
+from qshot.qt import QtCore, QtGui, QtWebKit
+import qshot.icons2 as qicons
+import qshot.entities.render.render_reader as render_reader
+import qshot.entities.render.render_actions as render_actions
+import qshot.ui.qube_info_ui as ui
+
+class JobInfoPanel(QtGui.QWidget):
+	def __init__(self, parent, addTabCallback, config_page, app):
+		super(JobInfoPanel, self).__init__(parent)
+		self.config_page = config_page
+		self.APP = app
+
+		self.ui = ui.Ui_Form()
+		self.ui.setupUi(self)
+		self.ui.b_open_dest.setIcon(qicons.filetype_folder_open.QIcon)
+		self.ui.b_open_source.setIcon(qicons.filetype_folder_open.QIcon)
+
+		self.ui.b_open_source.clicked.connect(lambda: self.openDir('sourcepath'))
+		self.ui.b_open_dest.clicked.connect(lambda: self.openDir('destpath'))
+
+		self.ui.webView = QtWebKit.QWebView(self)
+		self.ui.mainLayout.addWidget(self.ui.webView)
+
+		self._threads = []
+		self.DICT = self.__dict__
+
+		if addTabCallback:
+			butt = QtGui.QPushButton('Duplicate tab')
+			butt.clicked.connect(addTabCallback)
+			self.ui.mainLayout.addWidget(butt)
+
+	def isVisible(self):
+		if self.width() < 20:
+			return False
+		return super(JobInfoPanel, self).isVisible()
+
+	def load(self, rows):
+		if not self.isVisible():
+			self.ui.webView.setHtml('')
+			return
+		self.jobinfo = render_reader.get_jobinfo(rows[0].sourcedata['id'])
+		self.ui.webView.setHtml(self.jobinfo['html'])
+		self.ui.w_source.setPlainText(self.jobinfo['sourcepath'])
+		self.ui.w_dest.setPlainText(self.jobinfo['destpath'])
+
+# threading
+##		#print page, widget, view, rows
+##		self.clear()
+##		if rows:
+##			if not isinstance(rows[0], dict):
+##				rows = [x.sourcedata for x in rows]
+##			entity_type = self.config_page['page_type']
+##			thread = ActivityLoadThread(self, self.config_page['page_type'], rows)
+##			self._threads.append(thread)
+##			thread.result.connect(self._do_load)
+##			thread.start()
+##
+##	def _do_load(self, thread, html):
+##		#reload(api_activity)
+##		self.ui.webView.setHtml('')
+##		self.ui.webView.setHtml(html)
+##		thread.deleteLater()
+
+	def clear(self):
+		self.ui.webView.setHtml('')
+
+	def openDir(self, what):
+		render_actions.open_dir(what, self.jobinfo['id'], self)
+
+
+
+
+class ActivityLoadThread(QtCore.QThread):
+	result = QtCore.Signal(object, unicode)
+
+	def __init__(self, parent, entity_type, entities):
+		super(ActivityLoadThread, self).__init__(parent)
+		self.entity_type = entity_type
+		self.entities = entities
+
+	def run(self):
+		import qshot.api.activity as api_activity
+		html = api_activity.get_html(self.entity_type, self.entities)
+		self.result.emit(self, html)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = JobInfoPanel(None, None)
+	widget.show()
+	app.exec_()
