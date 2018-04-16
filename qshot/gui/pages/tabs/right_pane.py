@@ -71,7 +71,13 @@ class RightPane(QtGui.QWidget):
 			self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
-	def setContext(self, entity, force=False):
+	def setContext(self, context, force=False):
+		if context is None:
+			return
+		try:
+			entity = context.entity
+		except:
+			entity = context
 		if hasattr(self, 'renderInfoPanel'):
 			self.renderInfoPanel.load(entity)
 			return

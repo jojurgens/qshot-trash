@@ -169,6 +169,9 @@ class EntityPage_Gui(object):
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
+		if (config['page_type']=='Render' and not config['page_type']=='is_subtab' and not self.panels.hasRightPane):
+			# damnit
+			self.panels.hasRightPane = True
 		if self.panels.hasRightPane:
 			self.rightPane = right_pane.RightPane(self.widget, self, self.APP,
 			                                      self.objectName() + '/rightPane',
@@ -192,7 +195,7 @@ class EntityPage_Gui(object):
 			                                qicons.shotgun.User.getQIcon(),
 			                                'Details')
 
-		if config['page_type']=='Render':
+		if config['page_type']=='Render' and not config['page_type']=='is_subtab':
 			import qshot.entities.render.page.jobinfo_panel as panel
 			panel = panel.JobInfoPanel(self.widget, self.APP)
 			self.rightPane.renderInfoPanel = panel
