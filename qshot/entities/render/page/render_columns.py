@@ -121,8 +121,7 @@ class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 class QubeTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def getColors(self, painter, option, index, data, **kwargs):
-		fontColor, backgroundColor = super(QubeTextDelegate, self)\
-		    .getColors(painter, option, index, data, **kwargs)
+		fontColor, backgroundColor = qshot.qgrid.delegates.BaseDelegate.getColors(self, painter, option, index, data, **kwargs)
 
 		return scratch.QubeTextDelegate_getColors(self, painter, option, index,
 		                                          data, fontColor, backgroundColor, **kwargs)
