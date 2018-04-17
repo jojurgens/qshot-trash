@@ -5,7 +5,9 @@ import qshot.entities.render.render_reader as render_reader
 
 
 def open_dir(what, jobinfo, widget=None):
-	path = ''
+	if isinstance(jobinfo, (int, long)):
+		jobinfo = render_reader.get_jobinfo(jobinfo)
+	path = jobinfo[what]
 	if not path:
 		if widget:
 			QtGui.QMessageBox.warning(widget, 'Nope, sorry', "Couldn't figure out path")

@@ -1,7 +1,7 @@
 import qshot.programs.qube.arnold_info as arnf
 
 def get_jobinfo(job_ids):
-	info = arnf.main(job_ids)
+	info = arnf.main(job_ids, print_=False)
 	if not info:
 		return dict((k,'') for k in ('html','sourcepath','destpath'))
 

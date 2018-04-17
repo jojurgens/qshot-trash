@@ -24,6 +24,7 @@ class JobInfoPanel(QtGui.QWidget):
 
 		self._threads = []
 		self.DICT = self.__dict__
+		self.clear()
 
 		if addTabCallback:
 			butt = QtGui.QPushButton('Duplicate tab')
@@ -36,13 +37,24 @@ class JobInfoPanel(QtGui.QWidget):
 		return super(JobInfoPanel, self).isVisible()
 
 	def load(self, rows):
-		if not self.isVisible():
-			self.ui.webView.setHtml('')
+		if not self.isVisible() or not rows:
+			self.clear()
 			return
-		self.jobinfo = render_reader.get_jobinfo(rows[0].sourcedata['id'])
-		self.ui.webView.setHtml(self.jobinfo['html'])
+		job = rows[0].sourcedata
+		self.jobinfo = render_reader.get_jobinfo(job['id'])
+		html = self.jobinfo['html']
+
+		if job['rendertype'].lower().strip()=='ass':
+			assdir = Path(self.jobinfo['destpath']).parent
+			if assdir.exists():
+				manifest = assdir / '_manifest.txt'
+				if manifest.exists():
+					html = '<pre style="color:rgb(222,222,222)">%s\n\n\n%s</pre>' % (manifest.read(), html)
+
+		self.ui.webView.setHtml(html)
 		self.ui.w_source.setPlainText(self.jobinfo['sourcepath'])
 		self.ui.w_dest.setPlainText(self.jobinfo['destpath'])
+
 
 # threading
 ##		#print page, widget, view, rows
@@ -64,6 +76,8 @@ class JobInfoPanel(QtGui.QWidget):
 
 	def clear(self):
 		self.ui.webView.setHtml('')
+		self.ui.b_open_source.setText('')
+		self.ui.b_open_dest.setText('')
 
 	def openDir(self, what):
 		render_actions.open_dir(what, self.jobinfo['id'], self)
