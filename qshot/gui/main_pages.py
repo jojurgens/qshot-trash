@@ -1,7 +1,6 @@
 # -*- coding: utf-8
 import os, sys, time
 import qshot
-import qshot.hooks
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from _qshot_bootstrap import SPLASHSCREEN
@@ -45,13 +44,12 @@ class PageManager(QtGui.QWidget):
 	         'Version':{},
 	         'Movie':{},
 	         'Render':{},
-	         'Playlist': {},
 	         qshot.constants.GALLERY:{}}
 
 
 	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
 	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
-	              qshot.constants.GALLERY, 'Movie']
+	              'Render', qshot.constants.GALLERY, 'Movie']
 
 	__debug = loggers.make_logger(_LOGNAME)
 	__debug2 = loggers.make_logger(_LOGNAME, 2)
@@ -229,15 +227,10 @@ class PageManager(QtGui.QWidget):
 			# Pages menu
 			args = locals().copy();del args['self']
 			return self.setPage_newStyleCustomPage2017(**args)
-		project = qshot.hooks.before_set_project(project)
 
 		if page_type=='Take' \
 		   and not (project['technique'] == 'Stop Motion'
 		            or project['code'] == 'knerten4'):
-			# Just set type to Shot if we're switching from a sm to a 3d project
-			page_type = 'Shot'
-
-		if page_type=='Movie' and qshot.LOCATION=='animando':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
@@ -312,8 +305,6 @@ class PageManager(QtGui.QWidget):
 			else:
 				page = self.pages[page_type]
 		else:
-			if page_type=='Playlist':
-				page_type = 'Render' # hack, I'm too lazy to fix the ui
 			if not self.pages.get(page_type, {}).get(project['code']):
 				page = self.add_page(project, page_type,
 				                     select_initial_entity=select_initial_entity)

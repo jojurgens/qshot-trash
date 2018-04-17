@@ -77,15 +77,14 @@ class ToolBar(mediaviewer.ToolBar):
 		self._addNavButtons()
 		self.addWidget(QtGui.QLabel(' '))
 
-		if C.mediaviewer_enableStuff:
-			butt = QtGui.QPushButton('Settings')
-			self.addWidget(butt)
-			self.ToolbarSettingsMenu = ToolbarSettingsMenu(butt, self.app)
-			butt.setMenu(self.ToolbarSettingsMenu)
-			self.addWidget(QtGui.QLabel(' '))
-
 		self._statusButtons()
 		self._addZoomButtons()
+		if C.mediaviewer_enableStuff:
+			butt = QtGui.QPushButton('Settings')
+			butt.setFlat(False)
+			self.addWidget(butt)
+			self.settingsMenu = ToolbarSettingsMenu(butt, self.app)
+			butt.setMenu(self.settingsMenu)
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
 	def _returnToParentButton(self):
@@ -197,7 +196,7 @@ def showFloaters(parent, mediaItems):
 ##	print command
 
 def load(parent, mediaItems, startAt=0,
-         closeOnEscapePressed=True,
+         closeOnEscapePressed=True, newWindow=False,
          floatingImages = True, showGalleryStatusWidgets=True):
 	"""Run Floaters in a separate process"""
 	args = locals().copy()
@@ -205,7 +204,7 @@ def load(parent, mediaItems, startAt=0,
 
 	app = qshot.core.get_app_from_parent(parent)
 	conf = app.global_config.mediaviewer
-	separate_window = conf.get('separate_window')
+	separate_window = newWindow or conf.get('separate_window')
 	if separate_window:
 		return loadSeparateWindow(app=app, **args)
 
@@ -236,7 +235,7 @@ def load(parent, mediaItems, startAt=0,
 		viewer.currentParentHack = parent
 		return viewer
 
-def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
+def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
                        closeOnEscapePressed=False, launchNewOnDoubleClick=False,
                        floatingImages = True, showGalleryStatusWidgets=True):
 	if not app:
@@ -249,12 +248,12 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
 
 	conf = app.global_config.mediaviewer
 
-	reuse_window = conf[C.mediaviewer_reuse_window]
-	separate_window = conf[C.mediaviewer_separate_window]
+	reuse_window = conf.get(C.mediaviewer_reuse_window, True)
+	separate_window = conf.get(C.mediaviewer_separate_window, True)
 
 	visibleWindows = allViewers['gallery_windows'].getVisibleWidgets()
 
-	if not reuse_window or not visibleWindows:
+	if not reuse_window or not visibleWindows or newWindow:
 		name = '%s/GalleryViewer/%i' % (parent.objectName(), allViewers['gallery_windows'].count)
 		viewer = GalleryWindow(mainWindow, app=app,
 		                       mediaItems=[''],
@@ -275,6 +274,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None,
 class GalleryWindow(QtGui.QDialog):
 	def __init__(self, parent, **kwargs):
 		super(GalleryWindow, self).__init__(parent)
+		#self.setWindowFlags(Qt.WindowMaximizeButtonHint|Qt.WindowMinimizeButtonHint)
 		self._viewer = GalleryViewer(self, **kwargs)
 		if isinstance(self, QtGui.QMainWindow):
 			self.setCentralWidget(self._viewer)
@@ -326,15 +326,19 @@ class ToolbarSettingsMenu(main_config.SettingsMenu):
 
 	def build(self):
 		settings = self.settings()
+		self_actions = {}
 		self.createAction('Show in Separate Window',
-		                  key = C.mediaviewer_separate_window, actionGroup=None,
-		                  callback = lambda x: self.setValue(C.mediaviewer_separate_window, x),
-		                  checked = False)
+		                  key = C.mediaviewer_separate_window, actionGroup=None)
 		self.createAction('Use Same Window',
-		                  key = C.mediaviewer_reuse_window, actionGroup=None,
-		                  callback = lambda x: self.setValue(C.mediaviewer_reuse_window, x),
-		                  checked = False)
+		                  key = C.mediaviewer_reuse_window, actionGroup=None)
 
+		self.createAction('Knug og Knus', key='KnugOgKnus')
+
+	def updateSettingsMenu(self):
+		main_config.SettingsMenu.updateSettingsMenu(self) # super
+		separateWindow = self.actions[C.mediaviewer_separate_window].isChecked()
+		reuse = self.actions[C.mediaviewer_reuse_window]
+		reuse.setEnabled(separateWindow)
 
 class SettingsContextMenu(QtGui.QMenu):
 	def __init__(self, parent, app):

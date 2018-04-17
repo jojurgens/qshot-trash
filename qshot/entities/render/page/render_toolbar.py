@@ -72,27 +72,6 @@ class ToolBar(ToolBar):
 			filters['limit_shots'] = self.limitShotsSpin.value()
 		return filters
 
-
-	def qubeCommand(self, what):
-		import qshot.programs.qube.commands as qcmd
-		ids = [x['id'] for x in self.APP()]
-
-		if what=='opendir':
-			found, missing = qcmd.open_outputdir(ids[:10])
-			if missing:
-				QtGui.QMessageBox.information(self, 'Qube',
-					                          'Could not find\n'+'\n'.join(missing),
-					                          QtGui.QMessageBox.Ok)
-			return
-
-		if what=='play':
-			result = qcmd.play(ids)
-			if not result:
-				QtGui.QMessageBox.information(self, 'Qube',
-					                          'Could not find footage',
-					                          QtGui.QMessageBox.Ok)
-			return
-
 	def startQube(self, version):
 		import os
 		import qshot.apps.qtray.stuff as stuff
@@ -100,7 +79,6 @@ class ToolBar(ToolBar):
 			os.startfile(stuff.PATHS['qube_wranglerview'])
 		else:
 			os.startfile(stuff.PATHS['qube_artistview'])
-
 
 	@qshot.catch_errors
 	def save_settings(self):

@@ -567,7 +567,16 @@ QMenu::indicator {
 					widget = getattr(self, k)
 					widget.setMinimumWidth(widget.width()+10)
 
-
+	# show renderpage - dont know wher this belongs
+	"""		if project['code'] not in [
+		    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
+		    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
+		    'kongsberg_UAE', 'Kreftforeningen_krafttak', 'Kuddle_2016', 'kutoppen', 'morkel',
+		    'nsb_app_2017', 'odd', 'olsenbanden_2016', 'pode', 'pondus', 'rulletrappen',
+		    'solan2', 'solan3', 'stratos_melky']:
+			#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
+			self.pageLink_Render.hide()
+	"""	
 	def _update_projectbutton(self, project, showCow=True):
 		if not showCow:
 			self.projectMenu.setProject(project, blockSignals=True)

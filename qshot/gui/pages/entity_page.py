@@ -197,7 +197,8 @@ class LoadManager(object):
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
 		if isinstance(sourcedata, (list,tuple)):
 			sourcedata = sourcedata[0]
-		self.page.rightPane.setContext(sourcedata)
+		if getattr(self.page, 'rightPane', None):
+			self.page.rightPane.setContext(sourcedata)
 ##		rightPane = self.page.rightPane
 ##		visiblePanels = rightPane.visiblePanels()
 ##		if sourcedata:

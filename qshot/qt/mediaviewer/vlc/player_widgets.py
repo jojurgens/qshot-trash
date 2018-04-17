@@ -208,13 +208,20 @@ class FilmStripWidget(QtGui.QFrame):
 			self.mainLayout.addLayout(self.filmstripLayout)
 			self.mainLayout.addWidget(self.spacerRight)
 
-
 		for x in (self.mainLayout, self.filmstripLayout):
 			x.setContentsMargins(0,0,0,0)
 			x.setSpacing(0)
 		self._currentWidth = 0
 		self._currentHeight = 0
 
+	def show(self): # trying to fix a show/hide bug
+		super(FilmStripWidget, self).show()
+
+	def hide(self): # trying to fix a show/hide bug
+		super(FilmStripWidget, self).hide()
+
+	def setVisible(self, state): # trying to fix a show/hide bug
+		super(FilmStripWidget, self).setVisible(state)
 
 	SPACER = True
 	def setThumbnail(self, entity):
@@ -230,7 +237,7 @@ class FilmStripWidget(QtGui.QFrame):
 				                                  entity['thumbnail']['filmstrip'],
 				                                  entity['thumbnail'].get('movie'),
 				                                  reallyDoShowHaha = False)
-				self.show()
+				#self.show()
 				return
 		self.filmStrip.setSource(None,None,None)
 
@@ -242,6 +249,9 @@ class FilmStripWidget(QtGui.QFrame):
 		if self.parent().width() != self._currentWidth or self.parent().height() != self._currentHeight:
 			self._currentWidth = self.parent().width()
 			self._currentHeight = self.parent().height()
+			if not self._currentWidth or not self._currentHeight:
+				super(FilmStripWidget, self).resizeEvent(event)
+				return
 			self.setFilmStripSize()
 		print 'w/h %i/%i - current w/h %i/%i' % (self.parent().width(), self.parent().height(), self._currentWidth, self._currentHeight)
 		super(FilmStripWidget, self).resizeEvent(event)
@@ -281,3 +291,14 @@ class FilmStripWidget(QtGui.QFrame):
 			self.spacerTop.setMaximumHeight(remainingHeight // 2)
 			self.spacerBottom.setMaximumHeight(remainingHeight // 2)
 			self.mainLayout.invalidate()
+
+class VideoFrame(QtGui.QFrame):
+
+	def show(self): # trying to fix a show/hide bug
+		super(VideoFrame, self).show()
+
+	def hide(self): # trying to fix a show/hide bug
+		super(VideoFrame, self).hide()
+
+	def setVisible(self, state): # trying to fix a show/hide bug
+		super(VideoFrame, self).setVisible(state)

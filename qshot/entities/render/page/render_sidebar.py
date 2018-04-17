@@ -46,6 +46,10 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
+	
+		bx18['qube'].gui.w_status_pending.setChecked(True)
+		bx18['qube'].setEnabledWidgets()
+		
 		return bx18
 
 	def _addItems2018(self):

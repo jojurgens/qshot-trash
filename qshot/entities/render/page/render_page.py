@@ -3,6 +3,7 @@ from qshot.qt import QtGui,QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.render.page.render_menu as render_menu
 import qshot.entities.render.page.scratch as render_scratch
+import qshot.entities.render.render_actions as render_actions
 
 from qshot.gui import getTabModule
 tabmodule = getTabModule()
@@ -64,17 +65,10 @@ class Page(entity_page.EntityPage):
 		ids = [x['id'] for x in self.selectedEntities()]
 
 		if what=='qube_opendir':
-			found, missing = qcmd.open_outputdir(ids[:10])
-			if missing:
-				QtGui.QMessageBox.information(self.widget, 'Qube',
-					                          'Could not find\n'+'\n'.join(missing),
-					                          QtGui.QMessageBox.Ok)
+			render_actions.open_dir('destpath', ids[0], self)
+
 		elif what=='qube_play':
-			exists, missing = qcmd.play(ids)
-			if missing:
-				QtGui.QMessageBox.information(self.widget, 'Qube',
-					                          'Could not find\n' + '\n'.join(missing),
-					                          QtGui.QMessageBox.Ok)
+			render_actions.play(ids, self)
 
 		elif what=='qube_show_info':
 			# Show dialog w host/agenda info
@@ -88,6 +82,11 @@ class Page(entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+	def cmd_play(self, *x, **xx):
+		self._command_delegator('qube_play', None)
+
+	def cmd_open_dir(self, *x, **xx):
+		self._command_delegator('qube_opendir', None)
 
 class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	_widget_namex = 'RenderTab'

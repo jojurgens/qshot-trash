@@ -4004,7 +4004,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLink_Playlist">
+               <widget class="QPushButton" name="pageLinkSep_Render">
                 <property name="minimumSize">
                  <size>
                   <width>60</width>
@@ -4029,7 +4029,7 @@ background-color: transparent</string>
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="text">
-                 <string>PlayLists</string>
+                 <string>Render</string>
                 </property>
                 <property name="checkable">
                  <bool>true</bool>
@@ -4046,7 +4046,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLinkSep_Playlist">
+               <widget class="QPushButton" name="pageLinkSep_Render">
                 <property name="maximumSize">
                  <size>
                   <width>10</width>

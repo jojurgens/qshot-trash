@@ -28,14 +28,22 @@ class RightPane(QtGui.QWidget):
 		self._shown = False
 		self._paneConfig = paneConfig
 
-		self._buildNotePanel(page)
-		self.activityPanel = InfoPanel(self, self.noteApp18)
-		if self._paneConfig.hasMedia:
-			self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
+		if page.page_type in ('Candidate', 'Render'):
+			self.mediaPanel = None
+			self.activityPanel = None
+			self.notePanel = None
+			self.noteApp18 = None
+		else:
+			self._buildNotePanel(page)
+			self.activityPanel = InfoPanel(self, self.noteApp18)
+			if self._paneConfig.hasMedia:
+				self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
+			else:
+				self.mediaPanel = None
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(
-		    lambda *x: self.setContext(self.context.entity))
+		    lambda *x: self.setContext(self.context))
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)
@@ -57,10 +65,22 @@ class RightPane(QtGui.QWidget):
 
 		self.setContentsMargins(10, 0, 5, 0)
 		self.mainLayout.setContentsMargins(0, 0, 0, 0)
-		self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
+		if self.notePanel:
+			self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
-	def setContext(self, entity, force=False):
+	def setContext(self, context, force=False):
+		if context is None:
+			return
+		try:
+			entity = context.entity
+		except:
+			entity = context
+		if hasattr(self, 'renderInfoPanel'):
+			self.renderInfoPanel.load(entity)
+			return
+		if not self.noteApp18:
+			return
 		if not entity:
 			self.noteApp18.clear_context()
 			#self.notePanel.box.clearNoteEdit()
@@ -94,10 +114,9 @@ class RightPane(QtGui.QWidget):
 			sizes = splitter.sizes()
 			splitter.setSizes([splitter.width()-300, 300])
 			if self.context:
-				self.setContext(self.context.entity)
+				self.setContext(self.context)
 		if 'Note' not in self.visiblePanels():
 			self.tabWidget.setCurrentIndex(0)
-
 
 	def _buildNotePanel(self, page):
 		noteApp = NoteGuiApp(config_page = page.config_page,
@@ -123,8 +142,6 @@ class RightPane(QtGui.QWidget):
 		tabw.addTab(self.notePanel, qicons.qshot.Note.QIcon, 'Notes')
 		tabw.addTab(self.activityPanel, qicons.qshot.info.QIcon, 'Info')
 		return tabw
-
-	#def buildNotePane(self):
 
 	def showEvent(self, event):
 		if self._paneConfig.hasMedia:
@@ -206,7 +223,7 @@ class RightPane(QtGui.QWidget):
 			panels.append('Note')
 		if self.activityPanel.isVisible() and self.activityPanel.width() > 10:
 			panels.append('Activity')
-		if self.mediaPanel.isVisible() and self.mediaPanel.height() > 10:
+		if self.mediaPanel and self.mediaPanel.isVisible() and self.mediaPanel.height() > 10:
 			panels.append('Media')
 		return panels
 

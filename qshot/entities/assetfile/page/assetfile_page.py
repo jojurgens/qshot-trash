@@ -240,6 +240,12 @@ class Page(entity_page.EntityPage):
 		return self.popup
 
 
+
+
+	def _on_show_contextmenu(self, menu):
+		menu.showInNewWindow.connect(
+		    lambda currSelection: self.showViewer(currSelection, newWindow=True))
+
 	def onDoubleClicked(self, view, index):
 		from qshot import Path
 		if self.pageGrid.viewManager.currentViewType == 'gridView':
@@ -249,8 +255,8 @@ class Page(entity_page.EntityPage):
 				return
 
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
-		current_selection = self.get_selected_entities()
-		sel = current_selection[0]
+		currSelection = self.get_selected_entities()
+		sel = currSelection[0]
 
 		import qshot.scratch
 
@@ -262,13 +268,18 @@ class Page(entity_page.EntityPage):
 		elif launch:
 			return
 
+		self.showViewer(currSelection)
+
+	def showViewer(self, currSelection, newWindow=False):
+		if isinstance(currSelection, (list, tuple)):
+			currSelection = currSelection[0]
 
 		images, startAt = [], 0
 		for i, row in enumerate(self.pageGrid.ENTITY_LIST2):
 			img = row['path']
 			#if Path(img).filetype != 'image':
 			#	continue
-			if row['path']==sel['path']:
+			if row['path']==currSelection['path']:
 				startAt = len(images)
 			images.append(row)
 
@@ -278,7 +289,7 @@ class Page(entity_page.EntityPage):
 		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
 			viewer.showFloaters(self, [images[startAt]])
 		else:
-			viewer.load(self, images, startAt)
+			viewer.load(self, images, startAt, newWindow=newWindow)
 
 		self.app18.window.settingsWrite() # huh, why here? We probably want to restore window correctly, but I think restore errors have been fixed
 

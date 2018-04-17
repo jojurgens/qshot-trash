@@ -49,7 +49,8 @@ class Panels(object):
 
 		self.hasRightPane = (not config['is_subtab']\
 		                     and any([self.hasDetails, self.hasNotes, self.hasMedia,
-		                              config.get('page_type')=='Candidate', self.hasActivity]))
+		                              config.get('page_type')=='Candidate', config.get('page_type')=='Render',
+		                              self.hasActivity]))
 
 
 class LazyWidget(QtGui.QWidget):
@@ -207,6 +208,15 @@ class EntityPage_Gui(object):
 			from qshot.qt.widgets.stateful import StatefulSplitter
 			rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
 			                                 initialSize = (None, 100))
+
+
+		if config['page_type']=='Render' and not config['page_type']=='is_subtab':
+			import qshot.entities.render.page.jobinfo_panel as panel
+			panel = panel.JobInfoPanel(self.widget, self.APP)
+			self.rightPane.renderInfoPanel = panel
+			self.rightPane.tabWidget.addTab(panel, qicons.logos.qube_artistview.QIcon,
+			                                'Job Info')
+
 			lay.mainSplitter_right_horSplitter = rightSplitter
 
 			rightSplitter.addWidget(panel)

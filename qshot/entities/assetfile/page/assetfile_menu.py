@@ -4,6 +4,7 @@ from qshot import C
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.projectpaths.fix_paths as fix_paths
@@ -20,9 +21,15 @@ debug = register_logger(_LOGNAME).debug
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	showInNewWindow = QtCore.Signal(object)
 
 	def add_items_first(self):
 		filetype = Path(self.first.sourcedata['path']).filetype
+
+		qth.makeAction(self, 'Show in New Window',
+		               lambda: self.showInNewWindow.emit(self.entities()),
+		               icon = ima.icon('newwindow'))
+
 		self.makeAction("Floaters (beta)",
 		                lambda x: showFloaters(self),
 		                icon = qicons.icons.gallery_grey,

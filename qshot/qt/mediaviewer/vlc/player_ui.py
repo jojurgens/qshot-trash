@@ -30,7 +30,7 @@ class Ui_Form(object):
 		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.videoFrame = QtGui.QFrame(self.mainWidget)
+		self.videoFrame = VideoFrame(self.mainWidget)
 		self.videoFrame.setFrameShape(QtGui.QFrame.NoFrame)
 		self.videoFrame.setFrameShadow(QtGui.QFrame.Raised)
 		self.videoFrame.setObjectName(_fromUtf8("videoFrame"))
@@ -200,7 +200,7 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 
-from qshot.qt.mediaviewer.vlc.player_widgets import FilmStripWidget
+from qshot.qt.mediaviewer.vlc.player_widgets import FilmStripWidget, VideoFrame
 
 if __name__ == "__main__":
 	import sys

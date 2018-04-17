@@ -86,7 +86,7 @@ class PlayerWidget(QtGui.QWidget):
             lambda e: _sliderMousePress(self, self.gui.timeSlider, e)
 
 		self.gui.playButton.clicked.connect(self.togglePlay)
-		self.gui.stopButton.clicked.connect(self.stop)
+		self.gui.stopButton.clicked.connect(lambda: self.stop(switchToFilmStrip=True))
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 
 		from qshot.lib.debug import wing
@@ -169,7 +169,7 @@ class PlayerWidget(QtGui.QWidget):
 			self.toggledPlay.emit(False)
 			self.timer.stop()
 
-	def stop(self):
+	def stop(self, **swallow):
 		if self.mediaPlayer:
 			self.mediaPlayer.stop()
 			self.gui.playButton.setText("Play")
@@ -212,6 +212,7 @@ class PlayerWidget(QtGui.QWidget):
 
 		if self.settings()['auto_play']:
 			self.mediaPlayer.play()
+			self.toggledPlay.emit(True)
 
 	def _embedVLC(self):
 		# the media player has to be 'connected' to the QFrame
@@ -258,7 +259,7 @@ class PlayerWidget(QtGui.QWidget):
 				# after the video finished, the play button stills shows
 				# "Pause", not the desired behavior of a media player
 				# this will fix it
-				self.stop()
+				self.stop(switchToFilmStrip=False)
 
 	def toggleFullScreen(self):
 		if self.parent() is None:
@@ -365,7 +366,6 @@ class PlayerWithFilmstrip(PlayerWidget):
 		self.gui.videoFrame.hide()
 		self.gui.filmStripWidget.show()
 
-
 	def togglePlayerFilmstrip(self):
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
@@ -381,8 +381,9 @@ class PlayerWithFilmstrip(PlayerWidget):
 		else:
 			super(PlayerWithFilmstrip, self).togglePlay()
 
-	def stop(self):
-		self.showFilmStrip()
+	def stop(self, switchToFilmStrip=True):
+		if switchToFilmStrip:
+			self.showFilmStrip()
 		self.toggledPlay.emit(False)
 
 ##	def showEvent(self, event):

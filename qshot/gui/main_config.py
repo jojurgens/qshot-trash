@@ -1,6 +1,7 @@
 import os, time, sys
 import warnings
 import qshot
+from qshot import C
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -35,7 +36,9 @@ class GuiConfig(object):
 	        'volume': 0,
 	        'play_audio': True,
 	        'auto_play': True,
-	        'loop': True
+	        'loop': True,
+	        C.mediaviewer_separate_window: True,
+	        C.mediaviewer_reuse_window: True
 	    },
 	    'playback': {
 	        'play_with':       'rv',
@@ -520,17 +523,28 @@ class SettingsMenu(QtGui.QMenu):
 		##pprint.pprint(self.settings())
 		self.update()
 
-	def createAction(self, label, key, actionGroup, callback, enabled=True,
-	                  checked=False, tooltip='', parent=None):
+	def createAction(self, label, key, actionGroup=None,
+	                 callback=None, enabled=True,
+	                 checked=None, tooltip='', parent=None):
 		parent = parent or self
-		action = qth.makeAction(parent, label, callback, checkable=True,
-	                            checked=checked, tooltip=tooltip)
+		if callback is None:
+			callback = lambda x: self.setSettingsValue(key, x)
+		action = qth.makeAction(parent, label, callback,
+		                        checkable=True, checked=checked,
+		                        tooltip=tooltip)
 		self.actions[key] = action
 		if actionGroup:
 			actionGroup.addAction(action)
 		#parent.addAction(action)
 		action.setEnabled(enabled)
 		return action
+
+	def updateSettingsMenu(self):
+		settings = self.settings()
+		for key, action in self.actions.items():
+			value = self.settings().get(key, False)
+			action.setChecked(value)
+
 
 class __DbSettings(object):
 
