@@ -215,14 +215,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.pageLink_Take.setVisible(showTake)
 		self.pageLinkSep_Take.setVisible(showTake)
 
-		if project['code'] in ('kutoppen','solan3'):
-			self.pageLink_Playlist.setText('Render')
-		else:
-			self.pageLink_Playlist.hide()
-			self.pageLinkSep_Cut.hide()
+		if project['code'] not in ('kutoppen','solan3','elias','pode','knutsen'): # config has_render
+			self.pageLink_Render.hide()
+			self.pageLinkSep_Render.hide()
 
 		self.pageLink_Cut.hide()
-		self.pageLinkSep_Playlist.hide()
+		self.pageLinkSep_Cut.hide()
 		self.pageLinkSep_Movie.hide()
 		self.pageLink_Movie.hide()
 
@@ -510,11 +508,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
-		if qshot.LOCATION=='animando':
-			self.pageLink_Pages.hide()
-			self.pageLinkSep_Movie.hide()
-			self.pageLink_Movie.hide()
-
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
@@ -547,7 +540,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def _set_pagebuttons_checkstate(self, currentpage): # kind'a decrepatish
 		currentpage = str(currentpage)
 		#self.__debug('')
-		pageLink_buttons = dict((name,widget) for name, widget in self.__dict__.items() \
+		pageLink_buttons = dict((name, widget) for name, widget in self.__dict__.items() \
 		                        if name.startswith('pageLink'))
 		for name, widget in pageLink_buttons.items():
 			widget.setChecked(name=='pageLink_'+currentpage)

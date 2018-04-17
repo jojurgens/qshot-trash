@@ -1,20 +1,3 @@
-
-"""
-To run this in Maya: ::
-
-import sys, time
-if r'C:\qvisten_pipeline\qshot-dev' not in sys.path:
-  sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
-  sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
-  sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
-
-import qshot_MAIN
-if not qshot_MAIN._MAIN:
-  qshot_MAIN.qshot_MAIN()
-else:
-  qshot_MAIN.qshot_MAIN()
-"""
-
 import os, sys, time
 import _qshot_core as core
 QtCore, QtGui, Qt, qapp = core._init_qt()
@@ -31,7 +14,7 @@ def qshot_main():
 		tm = time.time()
 		import qshot.api
 		print 'Import Qshot API', round(time.time()-tm, 3)
-		
+
 		# hack to make splashscreen messages update
 		import qshot.gui.splashscreen
 		qshot.gui.splashscreen.SPLASH = splashcreen

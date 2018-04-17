@@ -1,5 +1,7 @@
 # -*- coding: utf-
 # 2.6
+# ¯\\\_(ツ)\_/¯
+
 __all__ = ['main','QshotWindow']
 
 """
@@ -61,7 +63,6 @@ SPLASH.showMessage('Loaded misc', False)
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
 import qshot._shameful_hacks as shame
-import qshot.hooks
 from qshot.gui.main_config import Config
 
 from qshot.loggers import register_logger, get_logname
@@ -343,7 +344,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
 		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take', 'Movie', 'Playlist'):
+		            'Cut', 'Take', 'Movie', 'Render'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
 ##			def set_page_w_project_fix(t):
 ##				project = self.project or self.config_global['initial_project']
@@ -604,8 +605,6 @@ class QshotWindow(qtwindow.MainWindow):
 			project = self.project or self.config_global['initial_project']
 			self.__debug('project:'+project['code'])
 
-		project = qshot.hooks.before_set_project(project)
-
 		self.projectname = project['code']
 		self.project = project
 
@@ -620,7 +619,7 @@ class QshotWindow(qtwindow.MainWindow):
 				self.__debug('')
 				print('ERROR: current_page not set; can\'t set project')
 				return
-			if current_page.page_type in ('User', 'Render', 'Machines'):
+			if current_page.page_type in ('User', 'Machines'):
 				self.__debug('')
 				pass # single page (use setting)
 			elif current_page.page_type in ('Project', 'Task', 'MyTasks',

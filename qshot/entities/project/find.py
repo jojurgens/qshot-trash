@@ -1,7 +1,6 @@
 import time
 import qshot
-import qshot.hooks
-from qshot.sql import whore
+from qshot.sql import capitalize
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.configg.gui as CONFIG2
@@ -38,8 +37,7 @@ class CachedQueries(object):
 		if not self.active_projects or refresh:
 			query = (('SELECT id, name, code, project_type, status, technique FROM %s '
 			          'WHERE  (status="active" OR (year=2017 AND status!="test") OR id=1180) AND retired=0'
-			          ' ORDER BY name') % whore('Project'))
-			query = qshot.hooks.projectcache_query_clauses(query)
+			          ' ORDER BY name') % capitalize('Project'))
 			self.active_projects = sqh.execute(query, print_query=_PRINT_QUERY_TIMING,
 			                                   caller='project.CachedQueries.get_active_projects')
 		return self.active_projects
@@ -53,8 +51,7 @@ class CachedQueries(object):
 			              'kutoppen', 'rulletrappen', 'hakkebakke_pilot',
 			              'knerten_03', 'hakkebakke','odd')
 			       AND retired=0
-			ORDER BY Name''' % whore('Project')
-			query = qshot.hooks.projectcache_query_clauses(query)
+			ORDER BY Name''' % capitalize('Project')
 
 			self.more_projects_hack =\
 			    sqh.execute(query,
@@ -67,8 +64,7 @@ class CachedQueries(object):
 		if not self.testprojects or refresh:
 			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
-			WHERE status='test' and retired!=1 ORDER BY Name''' % whore('Project')
-			query = qshot.hooks.projectcache_query_clauses(query)
+			WHERE status='test' and retired!=1 ORDER BY Name''' % capitalize('Project')
 
 			self.testprojects =\
 			    sqh.execute(query, caller='project.CachedQueries.get_testprojects')
@@ -82,7 +78,7 @@ class CachedQueries(object):
 		SELECT  prj.id, COUNT(e.id) AS entity_count FROM {0} AS prj
 		   LEFT JOIN %s AS e ON e.project_id = prj.id
 		   WHERE e.status != 'omt'
-		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format(whore('Project'))
+		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format(capitalize('Project'))
 		key = 'count_' + entity_type.lower()
 		if key not in self.__dict__ or refresh:
 			result = sqh.execute(query % entity_type.lower(),
@@ -167,8 +163,6 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		Name, Product/Client, Agency, Description, Tags, Director, Art Director,
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
-
-	query = qshot.hooks.project_query(query, filters)
 
 	#sqh.print_query(query)
 	if return_query:
