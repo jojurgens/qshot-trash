@@ -1,3 +1,5 @@
+# -*- coding: utf-
+
 import sys, time
 import datetime as dt
 from qshot.qt import QtGui, QtCore, Qt
@@ -27,6 +29,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		            lambda *x: self.signal_command.emit('qube_opendir', {}),
 		            icon = qicons.folder_open)
 		self.addSeparator()
+
+		if self.first.sourcedata['rendertype'].lower().strip()=='ass':
+			self.makeAction(u'AssPoke ™', lambda x: self.qubeCommand('asspoke'),
+			                icon = qicons.actions.search.QIcon)
+			self.addSeparator()
 
 ##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
 ##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
@@ -58,6 +65,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def qubeCommand(self, what):
 		import qshot.programs.qube.commands as qcmd
 		ids = [x['id'] for x in self.selectedEntities()]
+		if what=='asspoke':
+			import qshot.entities.render.render_reader as rendread
+			jobinfo = rendread.get_jobinfo(ids[0])
+			assdir = Path(jobinfo['destpath']).parent
+			command = (r'C:\python27\python.exe'
+			           r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
+			           ' 1 "%s"') % assdir
+			print command
+			tempbat = Path().tempdir() / 'poke_ass.bat'
+			tempbat.write(command)
+			tempbat.startfile()
+			assdir.startfile()
+			return
 		result = qcmd._gui_command(what, ids, self)
 
 		if what=='block_finish' and result.get('success'):
@@ -69,6 +89,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						              'Nothing Happened',
 						              QtGui.QMessageBox.Ok)
 		self.signal__reload_data.emit()
+
 
 	def overrideStatus(self, what):
 		ids = tuple([int(x['id']) for x in self.selectedEntities()])

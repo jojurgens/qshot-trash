@@ -52,9 +52,11 @@ class SideBar(SideBar):
 		self.boxes['seqlist'].content.clearSelection(blockSignals=True)
 		qbox.gui.w_status_running.setChecked(True)
 		qbox.gui.w_status_pending.setChecked(True)
+		qbox.setEnabledWidgets()
 
 		tbox.listWidget.selectByValue(None, [x for x in rendertypes if x.startswith('render')],
 		                              blockSignals=True, emitSignals=False)
+
 
 
 ##		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)

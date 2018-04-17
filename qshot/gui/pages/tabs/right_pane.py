@@ -45,7 +45,7 @@ class RightPane(QtGui.QWidget):
 
 		self.tabWidget = self._buildTabWidget()
 		self.tabWidget.currentChanged.connect(
-		    lambda *x: self.setContext(self.context.entity))
+		    lambda *x: self.setContext(self.context))
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)
@@ -116,7 +116,7 @@ class RightPane(QtGui.QWidget):
 			sizes = splitter.sizes()
 			splitter.setSizes([splitter.width()-300, 300])
 			if self.context:
-				self.setContext(self.context.entity)
+				self.setContext(self.context)
 		if 'Note' not in self.visiblePanels():
 			self.tabWidget.setCurrentIndex(0)
 

@@ -8,7 +8,6 @@ def open_dir(what, jobinfo, widget=None):
 	if isinstance(jobinfo, (int, long)):
 		jobinfo = render_reader.get_jobinfo(jobinfo)
 	path = jobinfo[what]
-
 	if not path:
 		if widget:
 			QtGui.QMessageBox.warning(widget, 'Nope, sorry', "Couldn't figure out path")

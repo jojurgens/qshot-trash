@@ -215,16 +215,18 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.pageLink_Take.setVisible(showTake)
 		self.pageLinkSep_Take.setVisible(showTake)
 
-		if project['code'] in ('kutoppen','solan3'):
-			self.pageLink_Playlist.setText('Render')
-		else:
-			self.pageLink_Playlist.hide()
-			self.pageLinkSep_Cut.hide()
+		if project['code'] not in [
+		    'Amnesty_international', 'aukrust_maaneferd', 'elias', 'hakkebakke', 'knerten4',
+		    'knutsen', 'Kongsberg_DC', 'kongsberg_ics', 'kongsberg_kda', 'kongsberg_protector',
+		    'kongsberg_UAE', 'Kreftforeningen_krafttak', 'Kuddle_2016', 'kutoppen', 'morkel',
+		    'nsb_app_2017', 'odd', 'olsenbanden_2016', 'pode', 'pondus', 'rulletrappen',
+		    'solan2', 'solan3', 'stratos_melky']:
+			#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
+			self.pageLink_Render.hide()
+			self.pageLinkSep_Render.hide()
 
 		self.pageLink_Cut.hide()
-		self.pageLinkSep_Playlist.hide()
-		#self.pageLinkSep_Movie.hide()
-		#self.pageLink_Movie.hide()
+		self.pageLinkSep_Cut.hide()
 
 
 	def _setup_login_button(self):
@@ -499,11 +501,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
-		if qshot.LOCATION=='animando':
-			self.pageLink_Pages.hide()
-			self.pageLinkSep_Movie.hide()
-			self.pageLink_Movie.hide()
-
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
@@ -536,7 +533,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def _set_pagebuttons_checkstate(self, currentpage): # kind'a decrepatish
 		currentpage = str(currentpage)
 		#self.__debug('')
-		pageLink_buttons = dict((name,widget) for name, widget in self.__dict__.items() \
+		pageLink_buttons = dict((name, widget) for name, widget in self.__dict__.items() \
 		                        if name.startswith('pageLink'))
 		for name, widget in pageLink_buttons.items():
 			widget.setChecked(name=='pageLink_'+currentpage)

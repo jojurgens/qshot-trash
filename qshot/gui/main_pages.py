@@ -16,7 +16,6 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
-import qshot.hooks
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 from qshot.gui.splashscreen import SPLASH
@@ -30,7 +29,6 @@ from qshot.config import default_projects
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 import qshot.gui.pages.entity_page
-STUPID_WEBKIT_SHITHACK = False
 
 
 class PageManager(QtGui.QWidget):
@@ -56,7 +54,6 @@ class PageManager(QtGui.QWidget):
 	    'Version':{},
 	    'Movie':{},
 	    'Render':{},
-	    'Playlist': {},
 	    'Assetfile':{}}
 
 
@@ -142,27 +139,10 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[etype][project['code']] =\
 			    self.add_entity_page(etype, project=project,
 			                         select_initial_entity=select_initial_entity)
-
-		if STUPID_WEBKIT_SHITHACK and etype=='MyTasks' and not page.isSubTab():
-			tabWidget = QtGui.QTabWidget(self.widget)
-			tabWidget.setTabPosition(QtGui.QTabWidget.West)
-			tabWidget.addTab(page.widget, 'Task List')
-
-			from qshot.qt import QtWebKit
-			self.taskWebWidget =  QtWebKit.QWebView(tabWidget)
-			#self.taskWebWidget.setUrl(
-			#    QtCore.QUrl('http://examples.sencha.com/extjs/6.0.2/examples/kitchensink/'))
-			self.taskWebWidget.setUrl(QtCore.QUrl('http://10.1.1.70:1234'))
-			tabWidget.addTab(self.taskWebWidget, 'Pivot Table')
-
-			self.stackedLayout.addWidget(tabWidget)
-			self._TASK_TABWIDGET_HACK = tabWidget
-
-		else:
-			try:
-				self.stackedLayout.addWidget(page.widget)
-			except:
-				self.stackedLayout.addWidget(page)
+		try:
+			self.stackedLayout.addWidget(page.widget)
+		except:
+			self.stackedLayout.addWidget(page)
 
 		if etype=='Help':
 			return page
@@ -300,15 +280,9 @@ class PageManager(QtGui.QWidget):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
-		project = qshot.hooks.before_set_project(project)
-
 		if page_type=='Take' \
 		   and not (project['technique'] == 'Stop Motion'
 		            or project['code'] == 'knerten4'):
-			# Just set type to Shot if we're switching from a sm to a 3d project
-			page_type = 'Shot'
-
-		if page_type=='Movie' and qshot.LOCATION=='animando':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 		self.__debug('')
@@ -391,14 +365,11 @@ class PageManager(QtGui.QWidget):
 			else:
 				page = self.pages[page_type]
 		else:
-			if page_type=='Playlist':
-				page_type = 'Render' # hack, I'm too laszy to fix the gui
 			if not self.pages.get(page_type, {}).get(project['code']):
 				page = self.add_page(project, page_type,
 				                     select_initial_entity=select_initial_entity)
 				if not page:
 					return
-
 			page = self.pages[page_type][project['code']]
 
 		headerWidget = self.parent().parent().gui#.widget
@@ -409,8 +380,6 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page)
 			headerWidget.setActive(True)
 			return page
-		elif STUPID_WEBKIT_SHITHACK and page_type=='MyTasks':
-			self.stackedLayout.setCurrentWidget(self._TASK_TABWIDGET_HACK)
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
 
