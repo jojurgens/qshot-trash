@@ -1831,11 +1831,11 @@ class Ui_MainWindow(object):
 		self.pageLink_Render.setChecked(False)
 		self.pageLink_Render.setFlat(True)
 		self.pageLink_Render.setObjectName(_fromUtf8("pageLink_Playlist"))
-		self.buttonGroup.addButton(self.pageLink_Playlist)
-		self.horizontalLayout_9.addWidget(self.pageLink_Playlist)
+		self.buttonGroup.addButton(self.pageLink_Render)
+		self.horizontalLayout_9.addWidget(self.pageLink_Render)
 
-		self.pageLinkSep_Playlist = QtGui.QPushButton(self.subTopBar_widgetContents)
-		self.pageLinkSep_Playlist.setMaximumSize(QtCore.QSize(10, 16777215))
+		self.pageLinkSep_Render = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Render.setMaximumSize(QtCore.QSize(10, 16777215))
 
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Modern"))
@@ -1845,8 +1845,8 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Render.setStyleSheet(_fromUtf8("color: grey;\n"
 "background-color: transparent"))
 		self.pageLinkSep_Render.setFlat(True)
-		self.pageLinkSep_Render.setObjectName(_fromUtf8("pageLinkSep_Playlist"))
-		self.horizontalLayout_9.addWidget(self.pageLinkSep_Playlist)
+		self.pageLinkSep_Render.setObjectName(_fromUtf8("pageLinkSep_Render"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Render)
 
 		self.pageLink_Cut = QtGui.QPushButton(self.subTopBar_widgetContents)
 		self.pageLink_Cut.setMinimumSize(QtCore.QSize(32, 0))

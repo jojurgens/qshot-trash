@@ -46,10 +46,6 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
-	
-		bx18['qube'].gui.w_status_pending.setChecked(True)
-		bx18['qube'].setEnabledWidgets()
-		
 		return bx18
 
 	def _addItems2018(self):
@@ -77,6 +73,20 @@ class Box_Step(sidebar_box1.FilterBox):
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]
+
+##class Box_SeqList(sidebar_seqlist.Box_SeqList):
+##	def getBoxFilters(self): # kind'a redundant
+##		slected = self.getGuiValues()['selected']
+##		if slected:
+##			# Ugly hack alert - we need to use the shot ids, not the seq ids
+##			import qshot.api.db as db
+##			seq_ids = [x['id'] for x in slected]
+##			querystr = ('SELECT id FROM Shot'
+##			            ' WHERE sequence_id IN (%s) AND retired=0'
+##			            % ','.join(map(str, seq_ids)))
+##			shot_ids = [x['id'] for x in db.execute(querystr)]
+##			return [['shot_id', 'is', shot_ids]]
+##		return []
 
 if __name__ == '__main__':
 	import qshot

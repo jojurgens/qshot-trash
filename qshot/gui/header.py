@@ -522,8 +522,7 @@ QMenu::indicator {
 		if projectname in qsconfig.projects.has_takes:
 			showTabs.append('Take')
 		if projectname in qsconfig.projects.has_render:
-			self.pageLink_Playlist.setText('Render')
-			showTabs.append('Playlist')
+			showTabs.append('Render')
 ##			self.pageLink_Playlist.show()
 ##			self.pageLinkSep_Cut.show()
 ##		else:
@@ -576,7 +575,7 @@ QMenu::indicator {
 		    'solan2', 'solan3', 'stratos_melky']:
 			#SELECT projectname FROM renderjob GROUP BY projectnameolsenbanden_2016
 			self.pageLink_Render.hide()
-	"""	
+	"""
 	def _update_projectbutton(self, project, showCow=True):
 		if not showCow:
 			self.projectMenu.setProject(project, blockSignals=True)
@@ -714,10 +713,17 @@ class _HeaderButtons(object):
 	def __init__(self, header):
 		self._header = header
 		self._mainWindow = header._parent
+		self._buttons = {}
+		import qshot.gui.main_pages as mp
 
-		import qshot._shameful_hacks
-		qshot._shameful_hacks._obfuscate_headerButton_contextMenu(self, header)
-
+		for pageType in mp.PageManager.pages.keys():
+			button = getattr(header, 'pageLink_'+pageType, None)
+			if button:
+				self._buttons[pageType] = button
+				button.clicked[bool].connect(lambda x, t=pageType: \
+					                         self._mainWindow.setPage(t))
+				button.contextMenuEvent = lambda event, et=pageType,  b=button: \
+					self.contextMenuEvent(et, event, button)
 		self.__dict__.update(self._buttons)
 
 		self._setupProjectMenu()

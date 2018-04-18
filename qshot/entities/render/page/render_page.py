@@ -10,9 +10,9 @@ tabmodule = getTabModule()
 
 
 class LoadManager(qshot.gui.pages.entity_page.LoadManager):
-
 	def loadManagerLoad(self, filters, *args, **kwargs):
-		#filters = self.sidebar.get_filters(resolveShots=True)
+		# Need to get filters over again, in order to resolve sequences to shot ids
+		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
 		if not filters:
 			return
 		if filters:
@@ -36,6 +36,7 @@ class Page(entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'has_sidebar': 290,
+	        'has_right_sidebar': True,
 	        'sidebar_width': 290,
 	    }
 	}
@@ -87,16 +88,3 @@ class Page(entity_page.EntityPage):
 
 	def cmd_open_dir(self, *x, **xx):
 		self._command_delegator('qube_opendir', None)
-
-class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
-	_widget_namex = 'RenderTab'
-
-	def build(self, *args, **kwargs):
-		super(RenderTab, self).build(*args, **kwargs)
-		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
-
-	def loadPanel(self, entities, *x, **xx):
-		self.content.loadSubtab(entities)
-
-class AudioFileView(QtGui.QWidget):
-	pass

@@ -3,11 +3,24 @@ from qshot.qt import QtCore, QtGui, QtWebKit
 import qshot.icons2 as qicons
 import qshot.entities.render.render_reader as render_reader
 import qshot.entities.render.render_actions as render_actions
+import qshot.gui.pages.tabs.tabpanel as tabpanel
 import qshot.ui.qube_info_ui as ui
 
-class JobInfoPanel(QtGui.QWidget):
+
+
+class JobInfoPanel(tabpanel.PagePanel):
+	_widget_namex = 'JobInfoPanel'
+
+	def buildPanel(self, *args, **kwargs):
+		self.content = JobInfoWidget(self, self.app18)
+
+	def loadPanel(self, entities, *x, **xx):
+		self.content.loadPanel(entities)
+
+
+class JobInfoWidget(QtGui.QWidget):
 	def __init__(self, parent, app):
-		super(JobInfoPanel, self).__init__(parent)
+		super(JobInfoWidget, self).__init__(parent)
 		self.APP = app
 
 		self.ui = ui.Ui_Form()
@@ -35,9 +48,9 @@ class JobInfoPanel(QtGui.QWidget):
 	def isVisible(self):
 		if self.width() < 20:
 			return False
-		return super(JobInfoPanel, self).isVisible()
+		return super(JobInfoWidget, self).isVisible()
 
-	def load(self, rows):
+	def loadPanel(self, rows):
 		if not self.isVisible() or not rows:
 			self.clear()
 			return
@@ -84,8 +97,6 @@ class JobInfoPanel(QtGui.QWidget):
 		render_actions.open_dir(what, self.jobinfo['id'], self)
 
 
-
-
 class ActivityLoadThread(QtCore.QThread):
 	result = QtCore.Signal(object, unicode)
 
@@ -101,6 +112,6 @@ class ActivityLoadThread(QtCore.QThread):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = JobInfoPanel(None, None)
+	widget = JobInfoWidget(None, None)
 	widget.show()
 	app.exec_()

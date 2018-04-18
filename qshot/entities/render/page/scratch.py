@@ -133,25 +133,20 @@ def QubeTextDelegate_getColors(self, painter, option, index, columnConfig,
 			elif HOVER:
 				hey = 'B hsv(0, 0, -15)'
 				backgroundColor = backgroundColor.hsvChange(0, 0, -15)
-		backgroundColor = backgroundColor.qcolor
+		#backgroundColor = backgroundColor.qcolor
 
-	elif option.state & QtGui.QStyle.State_Selected:
-		if index.row() % 2==0:
-			backgroundColor = self._CACHED_COLORS['rowSelectedDark']
-			if HOVER:
-				backgroundColor = self._CACHED_COLORS['rowSelectedDark_hover']
-		else:
-			backgroundColor = self._CACHED_COLORS['rowSelected']
-			if not HOVER:
-				backgroundColor = self._CACHED_COLORS['rowSelected_hover']
+##	elif option.state & QtGui.QStyle.State_Selected:
+##		if index.row() % 2==0:
+##			backgroundColor = self._CACHED_COLORS['rowSelectedDark']
+##			if HOVER:
+##				backgroundColor = self._CACHED_COLORS['rowSelectedDark_hover']
+##		else:
+##			backgroundColor = self._CACHED_COLORS['rowSelected']
+##			if not HOVER:
+##				backgroundColor = self._CACHED_COLORS['rowSelected_hover']
 
 		backgroundColor = backgroundColor.hsvChange(0, 50, 50)
 		backgroundColor = backgroundColor.qcolor
-
-
-		##item = index.internalPointer()
-		##cell = item.cell('colorDebug')
-		##cell.value_display = str(hey)
 
 	return fontColor, backgroundColor
 
@@ -216,6 +211,7 @@ def get_filters(self, caller='', resolveShots=False):
 		return  conditions
 	else:
 		return {}
+
 
 ##	filters = {}
 ##	if condition_groups:

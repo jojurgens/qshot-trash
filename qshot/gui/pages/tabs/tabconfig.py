@@ -235,6 +235,14 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if self._pageType == 'Project':
 			TABS.append(['Project Details', self._addProjectDetailsTab])
 
+		if self._pageType == 'Render':
+			TABS.append(['jobinfo',
+				         {'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',
+				          'trf_pageType': 'jobinfo',
+				          'code': 'render',
+				          'title': 'Job Info',
+				          'icon': 'qicons.logos.qube_artistview'}])
+
 		if self._pageType == 'Candidate':
 			TABS.append(['Candidate', self._addCandidateTab])
 
