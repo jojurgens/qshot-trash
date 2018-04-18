@@ -183,6 +183,8 @@ class EntityPage_Gui(object):
 				## not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.rightPane = self._buildSidePanel()
+			else:
+				self.page_layout.mainSplitter_contentRight.hide()
 
 	def __buildSidePanel(self):
 		# This method has moved further down. Keeping this for a short while for diffing
