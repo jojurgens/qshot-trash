@@ -33,10 +33,7 @@ class MoviePanel(QtGui.QWidget):
 
 		from qshot.qt.mediaviewer.vlc import gui
 		self.vlcWidget = app18.gui.vlc_widget(self)
-
-		# Somewhat hacky way of getting hold of the Note App for the parent page
-		noteApp = self.app18.page().notePanel().NoteApp
-		self.webView = WebViewPanel(self, noteApp)
+		self.webView = WebViewPanel(self)
 
 		self.splitter.addWidget(self.vlcWidget)
 		self.splitter.addWidget(self.webView)
@@ -74,14 +71,15 @@ class MoviePanel(QtGui.QWidget):
 		hidden, since it messes with the preview when hovering over the Qshot
 		icon in Windows TaskBar"""
 		# Oh lordie Lord, I hope this works...
-		print 'DESTROYED', self.vlcWidget.mediaPlayer
-		self.vlcWidget.hide()
-		self.vlcWidget.mediaPlayer.release()
-		self.vlcWidget.deleteLater()
-		self.vlcWidget =  None
+		if self.vlcWidget:
+			print 'DESTROYED', self.vlcWidget.mediaPlayer
+			self.vlcWidget.hide()
+			self.vlcWidget.mediaPlayer.release()
+			self.vlcWidget.deleteLater()
+			self.vlcWidget =  None
 
 
-	def load(self, entity, notes=None):
+	def loadPanel(self, entity, notes=None):
 		if entity and isinstance(entity, (list,tuple)):
 			entity = entity[0]
 
@@ -123,31 +121,39 @@ class MoviePanel(QtGui.QWidget):
 
 
 class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
-	def __init__(self, parent, noteApp18):
+	def __init__(self, parent):
 		super(WebViewPanel, self).__init__(parent)
-		self.noteApp18 = qshot.connect_app2018(self, noteApp18)
+		#self.app18 = qshot.connect_app2018(self, app)
+		self.newNoteWidget = None
 
-		# Pass the NoteApp to NewNoteBox, NOT the main app18!
-		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
-		#self.newNoteWidget.setStyleSheet('background:pink')
-		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
-		self.newNoteWidget.saveBitch.connect(self.saveNote)
-		#self.newNoteWidget._defaultHeight = None
+		# Extra noteBox. Ugly hack from Qshot 2.7 - probably deprecate
+##		# Pass the NoteApp to NewNoteBox, NOT the main app18!
+##		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
+##		#self.newNoteWidget.setStyleSheet('background:pink')
+##		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
+##		self.newNoteWidget.saveBitch.connect(self.saveNote)
+##		#self.newNoteWidget._defaultHeight = None
 
 		self.webView = MovieView(self)
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.mainLayout.addWidget(self.newNoteWidget)
+##		self.mainLayout.addWidget(self.newNoteWidget)
 		self.mainLayout.addWidget(self.webView)
+
+##	@property
+##	def noteApp18(self):
+##		# Very hacky way of getting hold of the Note App for the parent page.
+##		# Fix later - we just need this to work NOW
+##		return self.app18.page().notePanel().NoteApp
 
 	def load(self, entity, notes=None):
 		self._current = (entity, notes)
-		self.newNoteWidget.reset()
-		self.newNoteWidget.fillStepCombo(entity)
+		if self.newNoteWidget:
+			self.newNoteWidget.reset()
+			self.newNoteWidget.fillStepCombo(entity)
 		tm = time.time()
 		self.webView.load(entity, notes)
 		print 'Load panel:', round(time.time()-tm, 3)
-
 
 	def saveNote(self):
 		data = {'author':    qshot.LoggedInUser.name.capitalize(),
@@ -184,37 +190,40 @@ class MovieView(webview):
 		elif entity and ['entity_type']=='Movie':
 			self.loadMovieInfo(entity)
 		else:
-			note_html = []
-			#if notes:
-			notes = [x for x in notes if not x['closed']]
-			closed = [x for x in notes if x['closed']]
-			for note in notes:
-##				typeIcon = {'sticky': qicons.qshot.sticky.url,
-##				            'comment': qicons.qshot.info.url,
-##				            'todo': qicons.qshot.todo.url}
-				stepConfig = config_tasks.STEPS.get(note['step'])
-				if stepConfig and stepConfig.icon:
-					icon = '<IMG SRC="%s">' % stepConfig.icon.url
-				else:
-					icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+			if notes:
+				note_html = []
+				#if notes:
+				notes = [x for x in notes if not x['closed']]
+				closed = [x for x in notes if x['closed']]
+				for note in notes:
+##					typeIcon = {'sticky': qicons.qshot.sticky.url,
+##					            'comment': qicons.qshot.info.url,
+##					            'todo': qicons.qshot.todo.url}
+					stepConfig = config_tasks.STEPS.get(note['step'])
+					if stepConfig and stepConfig.icon:
+						icon = '<IMG SRC="%s">' % stepConfig.icon.url
+					else:
+						icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
 
-				if note['author']:
-					author = note['author'].encode('ascii', 'xmlcharrefreplace')
-				else:
-					author = 'Unknown Author'
-				note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
-			                      ' </font><font color=lightgrey>{author} ({date}) </font>')
-			                     .format(icon = icon,
-			                             subject = ((note['subject'] or note['content'][:100])\
-			                                        .encode('ascii', 'xmlcharrefreplace')),
-			                             author = author,
-			                             date = note['created_at'].strftime('%b %d')))
-			if closed:
-				note_html.append('%i closed notes' % len(closed))
-##					note_html.append('<hr style="border-color: rgb(55,55,55);'
-##				                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
-##			note_html.append('<div style="font-size:14px;'
-##			                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
+					if note['author']:
+						author = note['author'].encode('ascii', 'xmlcharrefreplace')
+					else:
+						author = 'Unknown Author'
+					note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
+						              ' </font><font color=lightgrey>{author} ({date}) </font>')
+						             .format(icon = icon,
+						                     subject = ((note['subject'] or note['content'][:100])\
+						                                .encode('ascii', 'xmlcharrefreplace')),
+						                     author = author,
+						                     date = note['created_at'].strftime('%b %d')))
+				if closed:
+					note_html.append('%i closed notes' % len(closed))
+##						note_html.append('<hr style="border-color: rgb(55,55,55);'
+##					                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
+##				note_html.append('<div style="font-size:14px;'
+##				                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
+			else:
+				note_html = ''
 
 			import qshot.apps.activity.activity_html as activity_html
 			activity_html = activity_html.html(entity['entity_type'], [entity])

@@ -118,7 +118,7 @@ def html(entity_type, entities, options=None, APP=None):
 			      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
 			     % (entity_type.lower(), ','.join(map(str, ids))))
 
-	result = execute(query, scoped_session=True)
+	result = execute(query, scoped_session=True, precommit=False)
 	if not result:
 		return 'x'
 	#print query
