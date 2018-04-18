@@ -409,8 +409,13 @@ class BaseDelegate(GridDelegate):
 
 		if itemX.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index)
+		try:
+			x = self.getColors2019(painter, option, index, colConfigX,
+			                       itemX, rowDataX, cellDataX)
+		except TypeError:
+			x = self.getColors2019(painter, option, index, colConfigX)
 
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
+		fontColor, backgroundColor = x
 		painter.fillRect(option.rect, backgroundColor)
 
 		if TIMING:

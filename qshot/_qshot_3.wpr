@@ -3566,10 +3566,6 @@ proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodeg
         'roject',
         (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
-                      loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
-        'roject',
-        (u'install',
-         '')),
                       loc('../docs/docs_api_build/build.py'): ('project',
         (u'c:\\qvisten_pipeline\\qshot-dev\\docs\\docs_api_build     C:\\qvisten_pipeline\\qshot-dev\\docs\\docs_api',
          '')),
@@ -3607,4 +3603,8 @@ proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodeg
                       loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
         'roject',
         (u' hakkebakke 1',
+         '')),
+                      loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
+        'roject',
+        (u'install',
          ''))}

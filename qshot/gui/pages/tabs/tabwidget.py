@@ -357,7 +357,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			func(data)#, **kwargs)
 
 		for tab in visibleTabs:
-			tabName = tab._widget_namex
+			tabName = getattr(tab, '_widget_namex', tab.objectName())
 
 			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']

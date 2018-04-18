@@ -88,3 +88,14 @@ class Page(entity_page.EntityPage):
 
 	def cmd_open_dir(self, *x, **xx):
 		self._command_delegator('qube_opendir', None)
+
+
+class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
+	_widget_namex = 'RenderTab'
+
+	def build(self, *args, **kwargs):
+		super(RenderTab, self).build(*args, **kwargs)
+		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
+
+	def loadPanel(self, entities, *x, **xx):
+		self.content.loadSubtab(entities)

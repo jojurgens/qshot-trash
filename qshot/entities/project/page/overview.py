@@ -32,6 +32,7 @@ class Page(entity_page.EntityPage):
 		self._filebrowser_startdir = ''
 		if Path('S:/').exists():
 			self._filebrowser_startdir = 'S:/'
+		self.sidebar = None
 		self.buildPage()
 
 	def buildPage(self):

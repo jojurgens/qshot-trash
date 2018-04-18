@@ -290,8 +290,6 @@ class PageManager(QtGui.QWidget):
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
 
-
-
 		if page_type in ('Note','MyTasks'):
 			# When debugging the note page, destroy the last one that was built
 			# and build a new one each time

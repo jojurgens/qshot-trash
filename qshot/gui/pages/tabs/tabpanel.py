@@ -180,6 +180,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		else: self._log.debug(msg)
 
 	def build(self):
+		qshot.RAISE_HELL('buildPanel')
 		return self.buildPanel()
 
 	def loadPanel(self, parent_page_data):

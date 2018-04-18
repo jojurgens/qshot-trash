@@ -28,7 +28,7 @@ if 'qshot-dev' in __file__.lower():
 
 # =============================================================================
 
-LOGGING = False
+LOGGING = 'logging' in sys.argv
 LOG_TO_FILE = False
 if len(sys.argv) > 1 and sys.argv[1] == 'log'\
    or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
