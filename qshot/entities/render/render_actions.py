@@ -3,6 +3,19 @@ from qshot.qt import QtGui, QtCore, Qt
 import qb
 import qshot.entities.render.render_reader as render_reader
 
+def assprobe(job_ids):
+	for job_id in job_ids:
+		jobinfo = render_reader.get_jobinfo(ids[0])
+		assdir = Path(jobinfo['destpath']).parent
+		command = (r'C:\python27\python.exe'
+	               r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
+	               ' 1 "%s"') % assdir
+		print command
+		tempbat = Path().tempdir() / 'poke_ass.bat'
+		tempbat.write(command)
+		tempbat.startfile()
+		assdir.startfile()
+
 
 def open_dir(what, jobinfo, widget=None):
 	if isinstance(jobinfo, (int, long)):
@@ -50,3 +63,37 @@ def play(ids, widget=None):
                                       'Could not find\n' + '\n'.join(missing),
                                       QtGui.QMessageBox.Ok)
 	return exists, missing
+
+def override_status(jobs, status):
+	job_ids = _job_ids(jobs)
+	if len(job_ids)==1:
+		statement = ("UPDATE Renderjob SET status_override='%s'"
+		             " WHERE id=%s") % (status, job_ids[0])
+	else:
+		job_ids = ','.join(map(str, job_ids))
+		statement = ("UPDATE Renderjob SET status_override='%s"
+		             " WHERE id IN (%s)") % (status, job_ids)
+	print statement
+	import qshot.sql.helpers as sqh
+	sqh.execute(statement)
+
+def copy_to_clipboard(what, jobs):
+	if what in ('name', 'id'):
+		separator = ' ' if what==id else '\n'
+		values = [x[what] for x in jobs]
+		text = separator.join(map(str, values))
+	else:
+		data = []
+		for job in jobs:
+			jobinfo = render_reader.get_jobinfo(job['id'])
+			data.append(jobinfo[what])
+		text = '\n'.join(data)
+	clipboard = QtGui.QApplication.clipboard()
+	clipboard.setText(text)
+
+def _job_ids(jobs):
+	if not isinstance(jobs, (list, tuple)):
+		job_ids = [jobs if isinstance(jobs, (int, long)) else jobs['id']]
+	else:
+		job_ids = [j if isinstance(j, (int, long)) else j['id'] for j in jobs]
+	return job_ids
