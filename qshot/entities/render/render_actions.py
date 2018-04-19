@@ -4,6 +4,7 @@ import qb
 import qshot.entities.render.render_reader as render_reader
 
 def assprobe(job_ids):
+	commands = []
 	for job_id in job_ids:
 		jobinfo = render_reader.get_jobinfo(ids[0])
 		assdir = Path(jobinfo['destpath']).parent
@@ -11,10 +12,12 @@ def assprobe(job_ids):
 	               r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
 	               ' 1 "%s"') % assdir
 		print command
-		tempbat = Path().tempdir() / 'poke_ass.bat'
-		tempbat.write(command)
-		tempbat.startfile()
-		assdir.startfile()
+		commands.append(command)
+
+	tempbat = Path().tempdir() / 'poke_ass.bat'
+	tempbat.write('\n'.join(commands))
+	tempbat.startfile()
+	assdir.startfile()
 
 
 def open_dir(what, jobinfo, widget=None):

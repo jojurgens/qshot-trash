@@ -7,6 +7,9 @@ class ToolBar(ToolBar):
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
+		for b in ('setView_cards', 'setView_grid', 'setviewLayout_box'):
+			self.view_buttons.buttons[b].hide()
+
 	def add_items(self):
 		isRenderPage = not self.config_page['is_subtab']
 		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',

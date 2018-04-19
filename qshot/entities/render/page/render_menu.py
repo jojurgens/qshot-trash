@@ -23,20 +23,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
-##		self.makeAction('Play',
-##		            lambda *x: self.signal_command.emit(c.qube_play, {}),
-##		            icon = qicons.film.play_smallArrow_darktheme)
-##
-##		self.makeAction('Open Source Folder',
-##		            lambda *x: self.signal_command.emit(c.qube_open_sourcedir, {}),
-##		            icon = qicons.folder_open)
-##
-##		self.makeAction('Open Output Folder',
-##		            lambda *x: self.signal_command.emit(c.qube_open_destdir, {}),
-##		            icon = qicons.folder_open)
-##
-##		self.addSeparator()
-
 		if self.first.sourcedata['rendertype'].lower().strip()=='ass':
 			self.makeAction(u'AssProbe ™',
 			                lambda *x: self.signal_command.emit(c.qube_assprobe, {}),
@@ -77,86 +63,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			else:
 				callback = partial(self.signal_command.emit, operation, args)
 				self._actions[operation] = self.makeAction(label, callback, icon)
-
-##		self.makeAction('Block (+ Purge)',
-##		                lambda *x: self.signal_command.emit(c.qube_block_purge, {}))
-##		self.makeAction('Block (+ Finish)',
-##		                lambda *x: self.signal_command.emit(c.qube_block_finish, {}))
-##		self.makeAction('Unblock',
-##		                lambda *x: self.signal_command.emit(c.qube_unblock, {}))
-##		self.addSeparator()
-##		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
-##		self.addSeparator()
-##		self.makeAction('Mark as Ignored',   lambda: self.overrideStatus('ignored'),  icon=qicons.balls.greyDark)
-##		self.makeAction('Mark as Killed',    lambda: self.overrideStatus('killed'),   icon=qicons.balls.brown)
-##		self.makeAction('Mark as Failed',    lambda: self.overrideStatus('failed'),   icon=qicons.balls.red)
-##		self.makeAction('Mark as Completed', lambda: self.overrideStatus('complete'), icon=qicons.balls.blue)
-##		self.addSeparator()
-
-##		def copy(column):
-##			values = [x[column] for x in self.selectedEntities()]
-##			text = ' '.join(map(str, values))
-##
-##			clipboard = QtGui.QApplication.clipboard()
-##			clipboard.setText(text)
-##
-##		self.makeAction('Copy Job Id'+s, lambda *x: copy('id'),
-##				        qicons.actions.paste.getQIcon())
-##		self.makeAction('Copy Job Names'+s, lambda *x: copy('job_name'),
-##				        qicons.actions.paste.getQIcon())
-##		self.makeAction('Copy Source Path'+s, lambda *x: copy('job_name'),
-##				        qicons.actions.paste.getQIcon())
-##		self.makeAction('Copy Output Path'+s, lambda *x: copy('job_name'),
-##				        qicons.actions.paste.getQIcon())
-
-##	def qubeCommand(self, what):
-##		import qshot.programs.qube.commands as qcmd
-##		ids = [x['id'] for x in self.selectedEntities()]
-##		#if what=='asspoke':
-##		#	import qshot.entities.render.render_reader as rendread
-##		#	jobinfo = rendread.get_jobinfo(ids[0])
-##		#	assdir = Path(jobinfo['destpath']).parent
-##		#	command = (r'C:\python27\python.exe'
-##		#	           r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
-##		#	           ' 1 "%s"') % assdir
-##		#	print command
-##		#	tempbat = Path().tempdir() / 'poke_ass.bat'
-##		#	tempbat.write(command)
-##		#	tempbat.startfile()
-##		#	assdir.startfile()
-##		#	return
-##		result = qcmd._gui_command(what, ids, self)
-##
-##		if what=='block_finish' and result.get('success'):
-##			QtGui.QMessageBox.information(self, 'Qube',
-##						                  result['message'],
-##						                  QtGui.QMessageBox.Ok)
-##		if result.get('success') is False:
-##			QtGui.QMessageBox.warning(self, 'Qube',
-##						              'Nothing Happened',
-##						              QtGui.QMessageBox.Ok)
-##		self.signal__reload_data.emit()
-
-
-	def overrideStatus(self, what):
-		ids = tuple([int(x['id']) for x in self.selectedEntities()])
-		if len(ids)>1:
-			statement = "UPDATE Renderjob SET status_override='%s' WHERE id IN %s" % (what, ids)
-		else:
-			statement = "UPDATE Renderjob SET status_override='%s' WHERE id=%i" % (what, ids[0])
-		print statement
-		import qshot.sql.helpers as sqh
-		sqh.execute(statement)
-		self.signal__reload_data.emit()
-
-	def setCompleted(self):
-		self.overrideStatus('complete')
-
-	def setIgnore(self):
-		self.overrideStatus('ignored')
-
-	def setIgnore(self):
-		self.overrideStatus('ignored')
 
 	def add_items(self):
 		pass

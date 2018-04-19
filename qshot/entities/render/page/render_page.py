@@ -53,25 +53,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		ids = [x['id'] for x in entities]
 
 		if what==c.qube_open_sourcedir:
-			render_actions.open_dir('sourcepath', ids[0], self)
+			render_actions.open_dir('sourcepath', ids[0], self.widget)
 
 		if what==c.qube_open_destdir:
-			render_actions.open_dir('destpath', ids[0], self)
+			render_actions.open_dir('destpath', ids[0], self.widget)
 
 		elif what==c.qube_play:
-			render_actions.play(ids, self)
+			render_actions.play(ids, self.widget)
 
 		elif what==c.qube_assprobe:
-			render_actions.assprobe(ids, self)
+			render_actions.assprobe(ids, self.widget)
 
 		elif what in (c.qube_block_purge, c.qube_block_finish, c.qube_unblock):
-			result = qcmd._gui_command(what, ids, self)
+			result = qcmd._gui_command(what, ids, self.widget)
 
 			if what==c.block_finish and result.get('success'):
-				QtGui.QMessageBox.information(self, 'Qube', result['message'],
+				QtGui.QMessageBox.information(self.widget, 'Qube', result['message'],
 					                          QtGui.QMessageBox.Ok)
 			if result.get('success') is False:
-				QtGui.QMessageBox.warning(self, 'Qube',
+				QtGui.QMessageBox.warning(self.widget, 'Qube',
 					                      'Nothing Happened',
 					                      QtGui.QMessageBox.Ok)
 			self.reloadGrid(clear=True)
