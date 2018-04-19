@@ -23,15 +23,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
-		if self.first.sourcedata['rendertype'].lower().strip()=='ass':
-			self.makeAction(u'AssProbe ™',
-			                lambda *x: self.signal_command.emit(c.qube_assprobe, {}),
-			                icon = qicons.actions.search.QIcon)
-			self.addSeparator()
-
-##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
-##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
-##		self.addSeparator()
 		s = 's' if len(self.selectedEntities()) > 1 else ''
 		self._actions = {}
 		for operation, label, icon, args in [
@@ -46,7 +37,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		    ('','','',''),
 		    (c.qube_kill, 'Kill', None, {}),
 		    ('','','',''),
-		    (c.qube_assprobe, u'AssProbe ™', None, {}),
+		    (c.qube_assprobe, u'AssProbe ™', qicons.actions.search, {}),
+		    (c.qube_assprobe_copy, u'Probe && Copy', qicons.qshot.sendoff, {}),
 		    ('','','',''),
 		    (c.qube_override_status, 'Mark as Ignored',   qicons.balls.greyDark, {'status': 'ignored' }),
 		    (c.qube_override_status, 'Mark as Killed',    qicons.balls.brown,    {'status': 'killed'}  ),
@@ -61,9 +53,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			if operation=='':
 				self.addSeparator()
 			else:
+				#callback = lambda x, op=operation, args=args: self.signal_command.emit(op, args)
 				callback = partial(self.signal_command.emit, operation, args)
 				self._actions[operation] = self.makeAction(label, callback, icon)
+##			self._actions[c.qube_assprobe].setEnabled(all[x['']])
 
+##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
+##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
 	def add_items(self):
 		pass
 

@@ -3,22 +3,27 @@ from qshot.qt import QtGui, QtCore, Qt
 import qb
 import qshot.entities.render.render_reader as render_reader
 
-def assprobe(job_ids):
+def assprobe(job_ids, copy_files=False):
 	commands = []
 	for job_id in job_ids:
-		jobinfo = render_reader.get_jobinfo(ids[0])
+		jobinfo = render_reader.get_jobinfo(job_ids[0])
 		assdir = Path(jobinfo['destpath']).parent
-		command = (r'C:\python27\python.exe'
-	               r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
-	               ' 1 "%s"') % assdir
+		script = r'S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
+		if copy_files:
+			command = (r'C:\python27\python.exe'
+				       r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\probe_and_copy.py'
+				       ' "%s"') % assdir
+		else:
+			command = (r'C:\python27\python.exe'
+			           r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
+			           ' 1 "%s"') % assdir
 		print command
 		commands.append(command)
 
-	tempbat = Path().tempdir() / 'poke_ass.bat'
+	tempbat = Path().gettempdir() / 'poke_ass.bat'
 	tempbat.write('\n'.join(commands))
 	tempbat.startfile()
-	assdir.startfile()
-
+	return tempbat
 
 def open_dir(what, jobinfo, widget=None):
 	if isinstance(jobinfo, (int, long)):

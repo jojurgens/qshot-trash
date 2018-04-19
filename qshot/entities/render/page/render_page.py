@@ -61,8 +61,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		elif what==c.qube_play:
 			render_actions.play(ids, self.widget)
 
-		elif what==c.qube_assprobe:
-			render_actions.assprobe(ids, self.widget)
+		elif what in (c.qube_assprobe, c.qube_assprobe_copy):
+			render_actions.assprobe(ids, copy_files=what==c.qube_assprobe_copy)
 
 		elif what in (c.qube_block_purge, c.qube_block_finish, c.qube_unblock):
 			result = qcmd._gui_command(what, ids, self.widget)
