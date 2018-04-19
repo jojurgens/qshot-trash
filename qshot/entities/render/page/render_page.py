@@ -1,4 +1,5 @@
 from qshot.qt import QtGui,QtCore, Qt
+from qshot import constants as c
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_tabs
 import qshot.entities.render.page.render_menu as render_menu
@@ -39,34 +40,66 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			self.clear()
 
+	def reloadGrid(self, **kwargs):
+		if self.isSubTab():
+			self.loadSubtab(self._currentEntitiesHack)
+		else:
+			self.load(self._current_filters, force=True, **kwargs)
+
 
 	def _command_delegator(self, what, args):
 		import qshot.programs.qube.commands as qcmd
-		ids = [x['id'] for x in self.selectedEntities()]
+		entities = self.selectedEntities()
+		ids = [x['id'] for x in entities]
 
-		if what=='qube_opendir':
-			render_actions.open_dir('destpath', ids[0], self)
+		if what==c.qube_open_sourcedir:
+			render_actions.open_dir('sourcepath', ids[0], self.widget)
 
-		elif what=='qube_play':
-			render_actions.play(ids, self)
+		if what==c.qube_open_destdir:
+			render_actions.open_dir('destpath', ids[0], self.widget)
 
-		elif what=='qube_show_info':
-			# Show dialog w host/agenda info
-			import qshot.programs.qube.arnold_info as arn
-			info = arn.main(ids[0], print_=False)
-			text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
-			import qshot.gui.misc as gmsc
-			dlg = gmsc.showTextDialog(self.widget, text, 400, 800)
-			dlg.exec_()
+		elif what==c.qube_play:
+			render_actions.play(ids, self.widget)
+
+		elif what in (c.qube_assprobe, c.qube_assprobe_copy):
+			render_actions.assprobe(ids, copy_files=what==c.qube_assprobe_copy)
+
+		elif what in (c.qube_block_purge, c.qube_block_finish, c.qube_unblock):
+			result = qcmd._gui_command(what, ids, self.widget)
+
+			if what==c.block_finish and result.get('success'):
+				QtGui.QMessageBox.information(self.widget, 'Qube', result['message'],
+					                          QtGui.QMessageBox.Ok)
+			if result.get('success') is False:
+				QtGui.QMessageBox.warning(self.widget, 'Qube',
+					                      'Nothing Happened',
+					                      QtGui.QMessageBox.Ok)
+			self.reloadGrid(clear=True)
+
+		elif what == c.qube_override_status:
+			render_actions.override_status(ids, **args)
+			self.reloadGrid(clear=True)
+
+		elif what=='qube_copy_to_clipboard':
+			render_actions.copy_to_clipboard(jobs=entities, **args)
 
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+		##elif what=='qube_show_info':
+		##	# Show dialog w host/agenda info
+		##	import qshot.programs.qube.arnold_info as arn
+		##	info = arn.main(ids[0], print_=False)
+		##	text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
+		##	import qshot.gui.misc as gmsc
+		##	dlg = gmsc.showTextDialog(self.widget, text, 400, 800)
+		##	dlg.exec_()
+
 	def cmd_play(self, *x, **xx):
-		self._command_delegator('qube_play', None)
+		self._command_delegator(c.qube_play, None)
 
 	def cmd_open_dir(self, *x, **xx):
-		self._command_delegator('qube_opendir', None)
+		self._command_delegator(c.qube_open_destdir, None)
 
 
 
@@ -80,40 +113,13 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 				                        #grouping_NEW_CONFIG = 'type',
 				                        toolbar_module = None,)
 
-
 	def build(self, *args, **kwargs):
 		super(RenderTab, self).build(*args, **kwargs)
 		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
-##		self.currentlyLoadedShit = None
-##
-##		fileTabParent = QtGui.QWidget()
-##		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
-##		self.fileTab = QtGui.QTabWidget(self)
-##		self.fileTab.setDocumentMode(False)
-##
-##		styleshit = """
-##        QTabWidget::pane { }
-##         QTabBar::tab {}
-##         QTabBar::tab:selected, QTabBar::tab:hover {}"""
-##
-##		self.fileTab.setStyleSheet(styleshit)
-##
-##		fileTabParentLayout.addWidget(self.fileTab)
-##		#self.sub_panel.setRoot(CONFIG.FEA TURE+'solan2/editorial/sequences/q349.8/audio/shots')
-##
-##		explorerPanel = QtGui.QWidget(self)
-##		audioLayout = QtGui.QVBoxLayout(explorerPanel)
-##		explorerPanel.setContentsMargins(0,6,6,0)
-##		audioLayout.setMargin(0)
-##		self.audioFileView = AudioFileView(self)
-##		audioLayout.addWidget(self.audioFileView)
-##
-##		self.fileTab.addTab(explorerPanel, '  Explore  ')
-##		self.addWidget(fileTabParent)
-
 
 	def load(self, entities, *x, **xx):
+		self.content._currentEntitiesHack = entities
 		self.content.loadSubtab(entities)
 		#self.currentlyLoadedShit = assets
 		#asses = [{'id':x['id'],'entity_type':x['entity_type'],'code':x['code'],
@@ -123,9 +129,6 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 		#if paths:
 		#	ppaths = sorted([x['code'] for x in paths])
 		#	self.audioFileView.setRoot(ppaths[0])
-	#
-	def reloadShit(self):
-		self.load(self.content._parentPageAssets_hackBang)
 
 class AudioFileView(QtGui.QWidget):
 	pass

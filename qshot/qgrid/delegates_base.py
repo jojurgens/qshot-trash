@@ -286,7 +286,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			if not hasattr(self.eeditor, '_editing'):
 				print '%s missing attribute _editing' % self.eeditor
 			elif getattr(self.eeditor, '_editing', False):
-	##			print 'IS EDITING'
 				return
 
 		if value is None: # original db field is NULL
@@ -296,19 +295,20 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			editor.setValue(value)
 		except:
 			editor.input.setText(value)
-
 ##		cursor = self._editor.textCursor()
 ##		cursor.setPosition(0)
 ##		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
-	def setModelData(self, editor, model, index):
+	def setModelData(self, editor, model, index, value=qshot.NULL):
 		self.__debug('')
 		if qsconfig.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData'
-
 		if not self.editable:
 			return
-		value = self.eeditor.getValue()
+
+		if value is qshot.NULL:
+			value = self.eeditor.getValue()
+
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing edtor on code column
 			# todo: have validators and shit
@@ -318,6 +318,21 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if hasattr(self.eeditor, 'afterSetModelData'):
 			self.eeditor.afterSetModelData(index, value)
 
+##		self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
+
+	def setModelData2(self, index, value):
+		# simplified version of the above
+		self.__debug('')
+		if not self.editable:
+			return
+		if not value and self.columnSingle.code == 'code':
+			# temp bugfix when accidentally showing editor on code column
+			# todo: have validators and stuff
+			return
+
+		self.parent().model().setData(index, value, QtCore.Qt.EditRole)
+		if hasattr(self.eeditor, 'afterSetModelData'):
+			self.eeditor.afterSetModelData(index, value)
 ##		self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 
