@@ -352,8 +352,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				self.SIGNALS.connect(
-				    view, 'showingContextMenu', self, '_on_show_contextmenu')
+				view.showingContextMenu.connect(self._on_show_contextmenu)
+##
+##				if hasattr(view, 'showingTaskMenu'):
+##					view.showingTaskMenu.connect(self._on_show_taskmenu)
+##				self.SIGNALS.connect(
+##				    view, 'showingContextMenu', self, '_on_show_contextmenu')
 
 				if hasattr(view, 'showingTaskMenu'):
 					self.SIGNALS.connect(

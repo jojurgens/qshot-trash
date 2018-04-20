@@ -54,10 +54,6 @@ class PlayerWidget(QtGui.QWidget):
 		self.build()
 		self.setIcons()
 		self.isPaused = False
-		settings = self.settings()
-
-		if 'volume' in settings:
-			self.gui.volumeSlider.setValue(settings['volume'])
 		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):

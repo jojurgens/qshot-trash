@@ -101,7 +101,6 @@ class ToolBar(mediaviewer.ToolBar):
 		self.addWidget(butt)
 
 	def _statusButtons(self):
-		##self.__log.nag('')
 		statuses = config_tasks.GALLERY_STATUSES
 		self._statusActions = {}
 		for status, shortcut in (('ign','i'), ('rev','t'),('view','v'),
@@ -223,13 +222,14 @@ def load(parent, mediaItems, startAt=0,
 	                           startAt = 0,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
+
 		                       objectname2018 = parent.objectName()+'/GalleryViewer')
 		viewer._attachToMainWindow()
 		mainWindow._imageViewers['gallery'] = viewer
 		viewer.toolbar._taskMenu.signal_set_task_value.connect(
 	        lambda x: parent.setTaskStatus(**x))
 		if C.mediaviewer_enableStuff:
-			viewer.toolbar.ToolbarSettingsMenu.settingChanged.connect(viewer.settingChanged)
+			viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
 		viewer.addMedia(mediaItems, startAt)
 	else:
 		viewer = mainWindow._imageViewers['gallery']
@@ -291,11 +291,16 @@ class GalleryWindow(QtGui.QDialog):
 		self._preserve = True
 
 	def closeEvent(self, event):
+		self._viewer.destroyPlayer()
 		self.hide()
 		if self._preserve:
 			event.ignore()
 		else:
 			super(GalleryWindow, self).closeEvent(event)
+
+	def reject(self):
+		self._viewer.destroyPlayer()
+		super(GalleryWindow, self).reject()
 
 class WindowList(object):
 	def __init__(self):
@@ -364,7 +369,6 @@ class SettingsContextMenu(QtGui.QMenu):
 
 	def setValue(self, key, value):
 		self.app.global_config.mediaviewer[key] = value
-		reuse = self.actions[C.mediaviewer_reuse_window]
 
 
 if __name__ == '__main__':
