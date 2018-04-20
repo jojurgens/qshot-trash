@@ -819,7 +819,6 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			#'cellClass': TaskSummaryCell,
 			'cellDelegateClass': TaskSummaryDelegate,
 			'cellContextMenu': task_menu.TaskSummaryMenu,
-		    #'setters': {'tooltip': self.toolTipSetter},
 			'showMenuOnDoubleClick': True
 		}
 		kwargs.pop('width',None)

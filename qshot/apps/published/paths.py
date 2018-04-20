@@ -1,4 +1,5 @@
 import qshot
+from qshot import constants as c
 from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
@@ -84,7 +85,7 @@ def get_default_paths(entities, steps=None):
 				    'code':        f.str,
 				    'name':        f.stem,
 				    'id':          None,
-				    'step':        getattr(f, 'step', '<step>'),
+				    c.qload.pf_step: getattr(f, 'step', '<step>'),
 				    'master':      '.ma' in f, # hacketi
 				    'public':      '.mb' in f, # hop
 				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),

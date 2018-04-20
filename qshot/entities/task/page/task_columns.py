@@ -1,6 +1,5 @@
 import sys
 import qshot.configg.gui as QCONFIG2
-import qshot.gui.columns.status
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
@@ -12,6 +11,7 @@ import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
+from qshot.gui.columns.status import StatusColumn
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 
 
@@ -66,7 +66,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    TaskStepColumn(gridConfig=gridConfig),
 		    task_cell.TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
-		    qshot.gui.columns.status.StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
+		    StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 
 		    ('usernames',    'Artist',          'str',     True  , {'cellContextMenu': task_menu.TaskUserMenu,
 		                                                            'showMenuOnDoubleClick': True}),

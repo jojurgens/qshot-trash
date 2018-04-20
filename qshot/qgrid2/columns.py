@@ -388,9 +388,10 @@ class Column(DictMixin):
 			# aren't included for some reason
 			selfdict[k] = v
 
-		for k,v in self._defaults.items():
-			if k not in selfdict or selfdict[k] is None:
-				selfdict[k] = v
+		if self._defaults:
+			for k,v in self._defaults.items():
+				if k not in selfdict or selfdict[k] is None:
+					selfdict[k] = v
 
 		for k,v in self._global_defaults.items():
 			if k not in selfdict or selfdict[k] is None:

@@ -347,8 +347,10 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return cellDataX['edit']
 
 		elif role == Qt.ToolTipRole:
-			if colConfigX.setters['tooltip']:
-				return colConfigX.setters['tooltip'](self, cell)
+			if 'tooltip' in colConfigX.setters:
+				qshot.RAISE_HELL("'tooltip' in colConfigX.setters")
+			elif colConfigX.setters['toolTipSetter2019']:
+				return colConfigX.setters['toolTipSetter2019'](item, colConfigX, rowDataX, cellDataX)
 			elif hasattr(colConfigX, 'toolTipSetter2019'):
 				return colConfigX.toolTipSetter2019(item, colConfigX, rowDataX, cellDataX)
 			else:

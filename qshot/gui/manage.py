@@ -34,7 +34,7 @@ def launch(parent=None, splashscreen=None, show=True):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = qshot.application.QshotApp(widget=parent, name='qshot')
+	appi = qshot.application.QshotApp(widget=parent, id_2018=(qshot.__id2__, 'QshotWindow'))
 
 	# Initialize the gui
 	gui = main.QshotWindow(parent=parent)

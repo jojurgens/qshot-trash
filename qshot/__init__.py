@@ -458,6 +458,9 @@ class _Constants:
 	sbv_status = 'status'
 	sbv_tasks  = 'tasks'
 
+	class qload:
+		pf_step = 'step'
+
 ##class BOXNAMES:
 ##	projects = 'project'
 ##	status = 'status'

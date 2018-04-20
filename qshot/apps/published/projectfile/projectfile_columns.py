@@ -29,8 +29,7 @@ class PublishFileSummaryColumn(qgrid_columns.Column):
 		return entry
 
 
-def tooltip_setter(model, cell):
-	data = cell._rowSourceData
+def toolTipSetter2019(item, colConfigX, rowDataX, cellDataX):
 	entry = """
 
 <b>{path}</b>
@@ -39,20 +38,20 @@ def tooltip_setter(model, cell):
 <br>Size: {size_mb} mb
 """
 	text = ''
-	if cell.colName==' ':
-		if data['dev']['exists']:
-			text = entry.format(**data['dev'])
-		elif data['pub']['exists']:
-			text = entry.format(**data['pub'])
+	if colConfigX.code==' ':
+		if rowDataX['dev']['exists']:
+			text = entry.format(**rowDataX['dev'])
+		elif rowDataX['pub']['exists']:
+			text = entry.format(**rowDataX['pub'])
 	else:
-		if data['dev']['exists']:
-			text = '<h4>Dev:</h4>' + entry.format(**data['dev'])
-		if data['pub']['exists']:
-			text += '<h4>Pub:</h4>' + entry.format(**data['pub'])
+		if rowDataX['dev']['exists']:
+			text = '<h4>Dev:</h4>' + entry.format(**rowDataX['dev'])
+		if rowDataX['pub']['exists']:
+			text += '<h4>Pub:</h4>' + entry.format(**rowDataX['pub'])
 	return text
 
 
-_SETTERS = {'tooltip': tooltip_setter}
+_SETTERS = {'toolTipSetter2019': toolTipSetter2019}
 
 class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
 	# Long story, don't ask

@@ -2,7 +2,7 @@ import qshot
 from qshot.qt.color import Color2
 from qshot.qgrid2.controller import Controller
 import qshot.entities.task.page.task_columns as task_columns
-import qshot.gui.columns.status as columns_status
+import qshot.gui.columns.status as status_column
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 
 # som bug with grid colors with this specific gui
@@ -19,8 +19,8 @@ import qshot.qgrid2.config as qgcnf
 FloatCell, IntCell = None, None # fix later
 
 class StatusGrid(Controller):
-	__name = 'StatusGrid'
-	def __init__(self, parent, data, entity_type, project_name, app_id):
+	__name = 'TaskStatusGrid'
+	def __init__(self, parent, data, entity_type, project_name, app):
 		self._entity_type = entity_type
 		self._projectname = project_name
 		self._collapsedGroups = []
@@ -28,8 +28,8 @@ class StatusGrid(Controller):
 
 		Controller.__init__(
 		    self, parent,
-		    name = self.__name,
-		    app_id = app_id,
+		    objectName2018 = self.__name,
+		    APP = app,
 		    columnConfig = self.columns().columns
 		)
 		import qshot.qgrid2.config as qgcnf
@@ -42,10 +42,10 @@ class StatusGrid(Controller):
 	def columns(self):
 		if self._entity_type=='Shot':
 
-			class TaskStatusColumn(task_columns.StatusColumn):
+			class TaskStatusColumn(status_column.StatusColumn):
 				def defaults(self):
-					defaults = StatusColumn.defaults(self)
-					defaults['cellContextMenu'] = columns_status.TaskStatusContextMenu
+					defaults = status_column.StatusColumn.defaults(self)
+					defaults['cellContextMenu'] = None
 
 			import qshot.qgrid2.columns
 			class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
@@ -201,7 +201,7 @@ class StatusGrid(Controller):
 ##	return result
 
 class DetailsGrid(StatusGrid):
-	__name = 'DetailsGrid2'
+	__name = 'TaskDetailsGrid'
 
 	def columns(self):
 		import qshot.qgrid2.columns

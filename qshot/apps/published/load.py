@@ -1,5 +1,6 @@
 import os, sys, time
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -84,10 +85,13 @@ def load_filelist(self, entities, loadWhat, filters):
 			f['name'] += '.'+f['file_ext']
 
 		entity = f['entity']
+		STEP = c.qload.pf_step
+
 		if qshot.debug.QLOAD_SHOW_SHOTS:
-			f['step'] = STEPS3[entity['entity_type']][f['step']]
+			f[STEP] = STEPS3[entity['entity_type']][f[STEP]]
 		else:
-			f['step'] = STEPS3['Asset'][f['step']]
+			f[STEP] = STEPS3['Asset'][f[STEP]]
+
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']
 		f['full_path'] = f['code']
@@ -98,7 +102,7 @@ def load_filelist(self, entities, loadWhat, filters):
 		f['context_data'] = {
 		    'filepath': f['code'],
 		    'entity': entity,
-		    'step': {'code': f['step'], 'name': f['step'].capitalize()},
+		    STEP: {'code': f[STEP], 'name': f['step'].capitalize()},
 		    'project': entity['project']
 		}
 		files3.append(f)
