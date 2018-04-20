@@ -343,10 +343,12 @@ class RegisterDb(object):
 		if 'data' in metadata:
 			self.dbdata['data'].update(metadata['data']) # hah - data data data!
 
-		reconstruct_path = Path(self._project.path_root + \
+		if self._project:
+			# Just asserting something
+			reconstruct_path = Path(self._project.path_root + \
 		                        '/{path_base}/{snapshot_dir}/{snapshot_file}'.format(**self.dbdata))
-		if not reconstruct_path.exists():
-			warnings.warn('Zip File reconstruct_path: %s' % reconstruct_path)
+			if not reconstruct_path.exists():
+				warnings.warn('Zip File reconstruct_path: %s' % reconstruct_path)
 
 		columns = PublishEvent._get_column_info()
 		for k in self.dbdata.keys():
@@ -380,7 +382,9 @@ class RegisterDb(object):
 		self._log.nag('')
 		metadata, dbdata = self.metadata, self.dbdata
 		if metadata.get('project'):
-			self._project = api_base.resolve('Project', metadata['project']['code'])
+			self._project = api_base.resolve('Project',
+			                                 metadata['project']['code'],
+			                                 errors='warn')
 			dbdata['project'] = self._project
 			dbdata['path_base'] = self._get_basepath()
 		else:
@@ -434,9 +438,10 @@ class RegisterDb(object):
 		elif self._screengrab_path and self._screengrab_path.exists():
 			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
 			import qshot.thumbnail_party as thumb
+			projectname = self._project.get('code') if self._project else 'UNKNOWN_PROJECT'
 			self._thumbnail_data = \
 			    thumb.create_workfile_thumbnail(entity = publish_record,
-			                                    projectname = self._project.get('code'),
+			                                    projectname = projectname,
 			                                    entity_type = 'PublishEvent',
 			                                    source = self._screengrab_path,
 			                                    save_to_database = True)
