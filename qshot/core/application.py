@@ -76,10 +76,10 @@ class Application(object):
 	## ['qshot', '3.0']
 
 	def __init__(self,
-	             parent_app=None,
-	             parent_widget=None,
-	             projectname='',
-	             errorlogger='',
+	             parent_app = None,
+	             parent_widget = None,
+	             project = '',
+	             errorlogger = '',
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
@@ -140,7 +140,6 @@ class Application(object):
 			self.registry = registry
 		##self.WIDGETS = self.registry.connected_widgets # oh lord what a mess
 
-		self._default_project = projectname
 
 		if _IS_MAYA and not parent_widget:
 			from qshot.qt import getWindowParent
@@ -149,7 +148,7 @@ class Application(object):
 			self._parent_widget = parent_widget
 
 		self.window = None
-		self.project = None
+
 		self._dbconfig = None
 		self._commands = {}
 		self.context = None
@@ -173,6 +172,11 @@ class Application(object):
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 		self.overrides = overrides or {}
+
+		if project:
+			self.set_project(project)
+		else:
+			self.project = None
 
 	def register_widget(self, name, widget, persistent=True):
 		# FIXME: `not persistent` not implemented (though kind'a pointless)
@@ -217,9 +221,16 @@ class Application(object):
 	                step='', path='', **swallow):
 		"""
 		Returns a context for the given entity - and task and version when passed.
-		The context is *not* set as the app-wide context. Use ``Application.set_context()`` for that."""
+		The context is *not* set as the app-wide context.
+		Use ``Application.set_context()`` for that."""
 		if not project:
-			project = entity['project']
+			if entity.get('entity_type', entity.get('type', None))=='Project':
+				project = entity # stupid, but helps us avoid some bugs
+			elif entity.get('project', None):
+				project = entity['project']
+			else:
+				raise exc.ArgumentError('project')
+
 		if not path and 'filepath' in swallow:
 			warnings.warn('set_context() passed filepath instead of path')
 			path = swallow['filepath']
@@ -242,24 +253,39 @@ class Application(object):
 
 	def set_project(self, project=None, set_default=False):
 		#self._log.info(str(project))
+		##if not project:
+		##	# Some bugs when starting for the first time or with clean preferences.
+		##	# Fix later.
+		##	self.project = self.default_project
+		##else:
+		##	self.project = project
+		if set_default:
+			if project:
+				raise exc.ArgumentError("Arguments 'project' and 'set_default' are mutually exclusive")
+			from qshot.config import default_projects
+			prj = default_projects['default']
+			project = self.cache.projects.get(prj['id'])
+
 		if not project:
-			# Some bugs when starting for the first time or with clean preferences.
-			# Fix later.
-			self.project = self.default_project
-		else:
+			#raise Exception('No project')
+			project = os.getenv('PROJECTNAME', '')
+		if not project:
+			raise Exception('No project specified')
+
+		from qshot.api import Entity, cache
+		if isinstance(project, (Entity, cache.CachedEntity)):
 			self.project = project
+		elif isinstance(project, (dict, basestring, int, long)):
+			##import qshot.api.cache as api_cache
+			##projectcache = api_cache.ProjectCache()
+			##if not isinstance(project, (basestring, int, long)):
+			##	project = self.project.get('id', self.project.get('code'))
+			##if not project:
+			##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
+			##	project = 'kutoppen'
+			self.project = self.cache.projects.get(project)
 
-		if isinstance(self.project, (dict, basestring, int, long)):
-			import qshot.api.cache as api_cache
-			projectcache = api_cache.ProjectCache()
-			if not isinstance(project, (basestring, int, long)):
-				project = self.project.get('id', self.project.get('code'))
-			if not project:
-				# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
-				project = 'kutoppen'
-			self.project = projectcache.get(project)
-
-		self.set_context(self.project, self.project)
+		self.set_context(self.project)
 		self.saveSettings()
 		return self.project
 
@@ -488,29 +514,6 @@ class Application(object):
 					warnings.warn('restoreSettings not implemented')
 		except Exception as err:
 			warnings.warn(repr(err))
-
-	@property
-	def default_project(self):
-		#self._default_project = {'code': 'kutoppen'}
-		##return self._default_project
-		# TODO: Move to qshot.app? Also used by qload
-		if isinstance(self._default_project, basestring):
-			projectname = self._default_project
-			self._default_project = None
-		else:
-			projectname = None
-
-		if not self._default_project:
-			self.preferences2018.get('default_project', '') or 'kutoppen'
-
-			if isinstance(projectname, basestring):
-				self._default_project = {'code': projectname}
-			elif projectname:
-				self._default_project = projectname
-			else:
-				from qshot._config import default_projects
-				self._default_project = default_projects['elias']
-		return self._default_project
 
 	def restart(self):
 		pass
@@ -1140,6 +1143,7 @@ class Cache(object):
 		self.app = app # app ok
 		isinstance(app, Application)
 		self.registry = app.registry
+		self._projectcache = None
 
 	@property
 	def tags(self):
@@ -1161,6 +1165,13 @@ class Cache(object):
 
 	def get(self, what):
 		return self.tags
+
+	@property
+	def projects(self):
+		if not self._projectcache:
+			import qshot.api.cache
+			self._projectcache = qshot.api.cache.ProjectCache()
+		return self._projectcache
 
 def __helpers(): pass
 

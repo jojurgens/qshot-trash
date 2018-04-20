@@ -73,10 +73,12 @@ class PublishApp(qshot.core.application.Application):
 
 	def set_project(self, project=None, force=False):
 		self._log.debug('')
-		if project and project is self.project and not force:
+		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
 			return
 		super(PublishApp, self).set_project(project)
+		_Appl.set_project # ide helper
+
 		if self.window:
 			self.window.logEntry('set_project',
 				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})

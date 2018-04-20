@@ -22,7 +22,9 @@ import application
 import actions
 import overrides
 
-def launch(parent=None, show=True):
+_PROJECTNAME = os.getenv('PROJECTNAME', 'sabeltann')
+
+def launch(parent=None, show=True, project=_PROJECTNAME):
 	if not qshot.gui.misc.test_database_connection('noparent'):
 		return None, None
 
@@ -30,7 +32,8 @@ def launch(parent=None, show=True):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = application.PublishApp(overrides=overrides.OVERRIDES)
+	appi = application.PublishApp(overrides=overrides.OVERRIDES,
+	                              project=project)
 	application.PublishApp._reload_app = reload_app
 
 	# Initialize the gui
@@ -50,7 +53,10 @@ def launch(parent=None, show=True):
 	if show:
 		gui.show()
 
-	# set project again, so that gui updates
+	# Due to a generally depressing level of laziness among the QLoad
+	# programmers (me), we need to set the project *first* when initing the
+	# application, and again after building the gui, in order to make the gui
+	# update correctly
 	appi.set_project(appi.project, force=True)
 
 	return appi, gui
@@ -119,7 +125,7 @@ def reload_app(current):
 	return appi
 
 def _main():
-	appi, gui = launch()
+	appi, gui = launch(project='knerten4')
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:

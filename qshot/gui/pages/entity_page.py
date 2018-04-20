@@ -366,7 +366,7 @@ class EntityPage(object):
 		self._pageWindows = {}
 
 		self.project = project
-		self.projectname = project['code']
+		self.projectname = project['code'] if project else ''
 
 		self.app18.registry.pages_complete[self.objectName2018] = self
 		self._parentPage = parentPage
