@@ -34,7 +34,7 @@ def launch(parent=None, splashscreen=None, show=True):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = qshot.application.QshotApp(widget=parent, id_2018 = (qshot.__id2__, 'QshotWindow'))
+	appi = qshot.application.QshotApp(widget=parent, name='qshot')
 
 	# Initialize the gui
 	gui = main.QshotWindow(parent=parent)
@@ -59,6 +59,8 @@ def launch(parent=None, splashscreen=None, show=True):
 if __name__=='__main__':
 	launch(None, _splashscreen)
 	sys.exit(_qapp.exec_())
+
+# https://stackoverflow.com/questions/33563031/dockable-window-in-maya-with-pyside-clean-up
 
 # Houdini
 """
@@ -145,12 +147,17 @@ class Window(MayaQWidgetDockableMixin, QtGui.QWidget):
         self.mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtGui.QWidget)
         self.setWindowFlags(QtCore.Qt.Window)
 
+        #if m.window('myTool', q = True, ex = True):
+        #    m.deleteUI('myTool')
+
+        #self.setObjectName('myTool2')
         self.setWindowTitle('Qshot')
         #self.resize(200, 200)
 
         #self.myButton = QtGui.QPushButton('TEMP')
 
         self.mainLayout = QtGui.QVBoxLayout()
+        ##self.mainLayout.addWidget(self.myButton)
         self.setLayout(self.mainLayout)
         self.mainLayout.addWidget(qshotWindow.centralWidget())
         qshotWindow.hide()

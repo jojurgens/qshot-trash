@@ -101,7 +101,7 @@ class PlayblastGui():
 	def __init__(self):
 		self.__log.debug('DEBUG qshot.programs.maya.PlayblastGui()')
 		self.__log.info('INFO qshot.programs.maya.PlayblastGui()')
-		w = 120
+		w = 180
 
 		self.saved_settings = {
 		    'step':            getFileInfo('step', 'Test'),
@@ -127,6 +127,7 @@ class PlayblastGui():
                          'Anim'),
                         cc = self.onSetStep,
 				        default = self.saved_settings['step'],
+				        width = w,
                         ann = 'Select Playblast Quality')
 				p.separator(st='none', h=5)
 
@@ -150,6 +151,7 @@ class PlayblastGui():
 				                         'ViewPort 2.0'),
 				                        default = self.saved_settings['renderer'],
 				                        cc = self.onSetQuality,
+				                        width = w,
 				                        ann = 'Select Playblast Quality')
 
 				p.separator(st='none', h=5)
@@ -165,7 +167,7 @@ class PlayblastGui():
 				p.separator(st='none', h=5)
 
 				p.text(l='Handles:')
-				p.rowLayout(nc=2, cw2=(55,65))
+				p.rowLayout(nc=2, cw2=(60,75))
 				self.intf_head = p.intFieldGrp(numberOfFields=1, label='Head',
 				                               value1=self.saved_settings['head'],
 				                               cc = lambda *x: self.onSetHandles('head'),

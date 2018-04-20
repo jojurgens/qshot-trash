@@ -1,15 +1,35 @@
-﻿3.0-PySide2-beta9
+﻿3.0-PySide2-beta9c
+3.0-PySide2-beta9c
+doc:3.0-beta17x
+released:2018-04-05
+
+3.0-PySide2-beta9
 
 * Fix playblasting to correct project folder
 * QLoad 2.2.2:
   - Constants
   - Fixed actions enable state
-  - Added fur, cloth, mockup to Sabeltann
+  - Added fur, cloth, mockup to Sabeltann; setdress on Kutoppen
   - Only show actual task steps for each project
+  - Fixed that referencing MB file bug that was driving everyone crazy
+    (don't default to rig.mb)
+  - Right click to reload assetList
+* Fix playblasting to correct project folder (use PROJECTDIR env var)
+* Copied Sabel and Kutoppen step/status config from 2.6
+* assetpath
+  - Return paths only for the steps that actually exist on project
+  - Support any step, not just those for which methods exist
+  - texture/_default/v001 folder
 
-QSHOT 3.0-beta31
+3.0-PySide2-beta8
+* Try/except import Qt to figure out which version to use
+* Use projectpaths.create_files() when creating Maya files, and create default dirs as well
+
+3.0-PySide2-beta4
+NEW QLOAD/SNAPSHOT
 
 ==================================================
+
 3.0-beta30
 
  2017-09-22: 

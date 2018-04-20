@@ -419,15 +419,16 @@ class SnapShot(object):
 
 		self._show_progress('Done')
 
-# FUCK
+# Oh, darn
 ##			if self.args['delete_snapshot_file'] and zip_exists:
 ##				self.paths.snapshot_file.remove()
 
-
 		if self.dialog and self.args['close_when_done']:
 			time.sleep(0.4)
-			# calling close on dialog will lead to calling reject() in PySide2, which we dont want, since it will attempt to save the file over again
+			# Calling close on dialog will lead to calling reject() in PySide2,
+			# which we don't want, since it will attempt to save the file over again
 			QtGui.QDialog.accept(self.dialog)
+
 		if OPEN_SNAPDIR:
 			self.paths.snapshot_dir.startfile()
 

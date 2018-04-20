@@ -149,7 +149,7 @@ class SceneOperation(object):
 
 
 	def integrator_import_file(self, filepath, context, options=None):
-		self._log(HOOKS.import_file)
+		self._log.debug(HOOKS.import_file)
 		print ("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, filepath.stem))
 		if not options:
