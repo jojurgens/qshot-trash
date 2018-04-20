@@ -122,6 +122,11 @@ class PlayerWidget(QtGui.QWidget):
 ##
 ##      self.mediaPlayer.set_fullscreen(True)
 ##      self.mediaPlayer.video_set_key_input(True)
+	def destroyInstance(self):
+		"""Delete the VLC instance"""
+		if self.vlcInstance:
+			self.vlcInstance.release()
+			self.vlcInstance = None
 
 	def setIcons(self, isPlaying=False):
 		if isPlaying:
