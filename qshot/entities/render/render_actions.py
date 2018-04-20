@@ -43,7 +43,6 @@ def open_dir(what, jobinfo, widget=None):
 			return
 		path.startfile()
 
-
 def play(ids, widget=None):
 	#if isinstance(jobinfo, (int, long)):
 	#	jobinfo = render_reader.get_jobinfo(jobinfo)
@@ -87,7 +86,7 @@ def override_status(jobs, status):
 
 def copy_to_clipboard(what, jobs):
 	if what in ('name', 'id'):
-		separator = ' ' if what==id else '\n'
+		separator = ' ' if what=='id' else '\n'
 		values = [x[what] for x in jobs]
 		text = separator.join(map(str, values))
 	else:

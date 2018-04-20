@@ -64,10 +64,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		elif what in (c.qube_assprobe, c.qube_assprobe_copy):
 			render_actions.assprobe(ids, copy_files=what==c.qube_assprobe_copy)
 
-		elif what in (c.qube_block_purge, c.qube_block_finish, c.qube_unblock):
+		elif what in (c.qube_block_purge, c.qube_block_finish,
+		              c.qube_unblock, c.qube_kill):
 			result = qcmd._gui_command(what, ids, self.widget)
 
-			if what==c.block_finish and result.get('success'):
+			if what==c.qube_block_finish and result.get('success'):
 				QtGui.QMessageBox.information(self.widget, 'Qube', result['message'],
 					                          QtGui.QMessageBox.Ok)
 			if result.get('success') is False:

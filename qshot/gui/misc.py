@@ -213,18 +213,6 @@ class ConfigMenu(QtGui.QMenu):
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
-		def run_beta_script(what):
-			root = 'C:\\qvisten_pipeline\\qshot_beta\qshot\\'
-			pyfile = root + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
-
-		def run_alpha_script(what):
-			root = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\qshot\\'
-			pyfile = root + what
-			print 'RUN SCRIPT', pyfile
-			os.startfile(pyfile)
-
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
 		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
@@ -246,7 +234,7 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_alpha_script('/apps/schedule/tripletex_import3.py'),
+		               lambda *x: run_turtlesex(),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
 		               lambda *x: run_jupyter(),
@@ -1042,19 +1030,22 @@ def runPageTest(window):
 	setPage('Movie')
 
 
+def run_turtlesex():
+	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
+	os.startfile(root+'\\tripletex_import_kutoppen.bat')
+	#os.startfile(root+'\\tripletex_import_sabeltann.bat')
+
 def run_jupyter():
 	import os
 	notebook_path = ''
-	notebook_paths = [r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe",
-	                  r"C:\Python27\Scripts\jupyter-notebook.exe",
-	                  r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
-	                  r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
+	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
+                      r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe"]
 	for p in notebook_paths:
 		if os.path.exists(p):
 			notebook_path = p
 			break
 
-	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')
-	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\ipython')"
+	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')
+	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')"
 	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
