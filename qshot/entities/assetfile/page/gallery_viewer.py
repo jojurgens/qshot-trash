@@ -20,11 +20,13 @@ class GalleryViewer(mediaviewer.MediaViewer):
 
 	def __init__(self, *args, **kwargs):
 		self.__log.debug('')
-		super(GalleryViewer, self).__init__(*args, **kwargs)
+		self._separateWindow = kwargs.pop('separateWindow', False)
+		mediaviewer.MediaViewer.__init__(self, *args, **kwargs) # super
 		self._statusChanged = []
 
 	def _addToolBar(self):
-		return ToolBar(self, self._imageViewer, self)
+		return ToolBar(self, self._imageViewer, self,
+		               separateWindow=self._separateWindow)
 
 	def hideEvent(self, event):
 		self.__log.debug('')
@@ -69,16 +71,19 @@ class ToolBar(mediaviewer.ToolBar):
 	signal_set_task_value = QtCore.Signal(dict)
 	__log = _loggers.register_logger(_LOGNAME+'.ToolBar')
 
-	def build(self):
+	def build(self, separateWindow=False):
 		##self.__log.nag('')
 		self.setMaximumHeight(30)
-		if not self.app.global_config.mediaviewer.get(C.mediaviewer_separate_window):
+		separateWindow = ((separateWindow or
+		                   self.app.global_config.mediaviewer.get(C.mediaviewer_separate_window)))
+		if not separateWindow:
 			self._returnToParentButton()
 		self._addNavButtons()
 		self.addWidget(QtGui.QLabel(' '))
 
 		self._statusButtons()
 		self._addZoomButtons()
+
 		if C.mediaviewer_enableStuff:
 			butt = QtGui.QPushButton('Settings')
 			butt.setFlat(False)
@@ -259,7 +264,8 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
 		                       mediaItems=[''],
 	                           startAt = 0,
 	                           parentWindow = mainWindow,
-	                           closeOnEscapePressed=closeOnEscapePressed,
+	                           closeOnEscapePressed = closeOnEscapePressed,
+		                       separateWindow = True,
 		                       objectname2018 = name)
 		allViewers['gallery_windows'].add(viewer)
 		viewer.resize(800, 600)

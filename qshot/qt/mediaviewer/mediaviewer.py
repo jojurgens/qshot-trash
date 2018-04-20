@@ -332,16 +332,17 @@ class ToolBar(QtGui.QToolBar):
 	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
-	def __init__(self, parent, viewer, parentWindow=None, app=None):
+	def __init__(self, parent, viewer, parentWindow=None,
+	             app=None, separateWindow=False):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow
 		self.app = qshot.connect_app2018(self, app)
 		self._viewer = viewer
 		self._actions = {}
-		self.build()
+		self.build(separateWindow)
 
-	def build(self):
+	def build(self, separateWindow=False):
 		self.setMaximumHeight(30)
 		self._addNavButtons()
 		self.addSeparator()
