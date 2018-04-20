@@ -37,8 +37,11 @@ try:
 	import qshot.programs.maya.commands as commands
 except:
 	pass
+
+import qscripts
 import qshot
 from qshot import Path
+from qshot.lib.error_reporting import CatchErrorContext
 from qshot.lib.dicts import odict, sdict, DictMixin
 import qshot.programs.maya.scene as scene
 import qshot.projectpaths.resolve_path as resolve_path
@@ -78,14 +81,14 @@ class CachedShots(object):
 		self.path = Path(sequence.path, '.config', 'maya_shotlist.py').append_date(now=True)
 
 
-	def read(self): 
+	def read(self):
 		"""Read the newest cachefile"""
 		self._log.debug('')
 		if not self.previousCache:
 			self._log.debug('No previous cache found in %s' % self.cacheDir)
 			self.shots = sdict()
 		else:
-			try: 
+			try:
 				# Reading failed, maybe saving it failed. Just remove it and use the previous one
 				self._log.debug('Read previous shot cache: ' + self.previousCache)
 				cached_shots = imp.load_source('shots', self.previousCache)
@@ -852,7 +855,7 @@ def mayaPublish():
 	if publish.published:
 		cachefile = publish.cachefile
 		seqName = publish.seqName
-		if os.getenv('USER', os.getenv('USERNAME')) in ('jo', 'joju'):
+		if os.getenv('USERNAME') == 'jo':
 			cutlist = _maya_cache_to_cutlist(cachefile)
 			Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
 		else:
@@ -864,15 +867,18 @@ def mayaPublish():
 				pyfile = __file__.replace('.pyc','.py')
 				cmd = (qshot.PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
 				       .format(**locals()))
+
 				bat = Path().tempfile(suffix='.bat').write(cmd)
-				print 'qShot database connection failed, or something.'
-				print 'Wrote command to',bat
+				MESSAGE = ('Qshot database connection failed, or something.'
+				           '\nWrote command to %s') % bat
+				print MESSAGE
+
 				bat.startfile()
 				import qscripts
 				qscripts.REPORTER.report_eception()
-
 	else:
 		print 'Publish cancelled by user'
+
 
 
 def publishCommand(): # not in use

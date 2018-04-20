@@ -11,6 +11,7 @@ IMAGEFORMAT = 'jpeg'
 TEMPSHIT = False
 IMFORMAT = (32, 'png')
 IMFORMAT = (8,'jpg')
+_DRY_RUN = False
 
 import os, sys, time
 import socket
@@ -30,6 +31,7 @@ else:
 
 from qshot.lib.qpath import Path
 
+import qscripts
 import qshot
 import qshot.config as CONFIG
 import qshot.programs.maya.hud as qhud
@@ -283,6 +285,7 @@ class PlayBlast(object):
 		try:
 			remove_redundant_frames(filepath, start, real_end, end, real_start)
 		except Exception as err:
+			qscripts.REPORTER.report_exception()
 			print 'ERROR 309i30 remove_redundant_frames: %s' % repr(err)
 			self.__log.error('309i30 '+ repr(err))
 
@@ -292,12 +295,16 @@ class PlayBlast(object):
 		try:
 			p.mel.eval('isolateSelect -state 0 '+self.panel)
 		except Exception as err:
+			qscripts.REPORTER.report_exception()
 			print 'isolate select error:', repr(err)
 		p.setFocus(self.panel)
 
 		# DO THE BLAST
 		p.playbackOptions(ast=start, aet=end, min=start, max=end)
-		BLAST = p.mel.eval(cmd)
+		if _DRY_RUN:
+			BLAST = 'blasted'
+		else:
+			BLAST = p.mel.eval(cmd)
 
 		print '// result:', BLAST
 		message = "Blasted '%s' to '%s' in %s seconds" % (shotName, filepath, round(time.time()-tm))
@@ -349,26 +356,20 @@ class PlayBlast(object):
 	def updateQshot(self, projectname, shotName):
 		self.__log.debug("PlayBlast.updateQshot('%s')" % shotName)
 		print ("PlayBlast.updateQshot('%s')") % shotName
-		import qshot.lib.error_handling as error_handling
 
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
-		if qshot.USERNAME in ('jo','joju'):
+		if qshot.USERNAME == 'BOBBY BANG':
 			import qshot.entities.version.scan_folders4 as scan_folders4
 			reload(scan_folders4)
 			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
 		else:
-			try:
+			with qscripts.CatchErrorContext(dialog=True):
 				import qshot.entities.version.scan_folders4 as scan_folders4
 				scan_folders4.scan_shot(projectname, shotName, self.step,
 					                    refresh_thumbnail=self.config['updateThumbnails'])
-			except Exception as err:
-				try:
-					error_handling.ERROR(err, 'warn', mail=True)
-				except:
-					print 'The error handler had an error. Please tell Jo'
 
 		print 'UPDATE QSHOT DONE'
 		print '-'*80
@@ -459,7 +460,7 @@ class PlayBlast(object):
 				p.playbackOptions(ast=timeRange[0], aet=timeRange[1],
 					              min=timeRange[2], max=timeRange[3])
 		except:
-			pass
+			qscripts.REPORTER.report_exception()
 
 
 	def _restartBlast(self, remaining_shots, window):
@@ -656,6 +657,7 @@ def remove_redundant_frames(filepath, start, real_end, end, real_start):
 		try:
 			framenum = int(splat[1])
 		except Exception as err:
+			qscripts.REPORTER.report_exception()
 			print 'ERROR', f
 			print err
 			continue
