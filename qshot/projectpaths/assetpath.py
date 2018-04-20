@@ -622,33 +622,6 @@ def _resolve(project, asset, connection=None):
 
 	return resolved_project, resolved_asset
 
-"""
-WORKS:
-{'asset_type': u'Char',
- 'code': u'pelle',
- 'master': u'pelle.mb',
- 'project_client': u'Pelle 2',
- 'project_type': u'Feature Film',
- 'projectdir': u'R:/feature/pelle2',
- 'projectname': u'pelle2',
- 'root': u'asset/char/main/pelle'}z
-
-
-DOESNT WORK
-
-{'asset_type': u'Set',
- 'assetdata': Asset(code='a-team_set', id=1368),
- 'code': u'a-team_set',
- 'master': None,
- 'project_client': u'python testing',
- 'project_type': u'Commercial',
- 'projectdata': Project(name='Big Buck Bunny', code='big_buck_bunny', id=98),
- 'projectdir': u'S:/pipeline/qshot_test_projects/big_buck_bunny',
- 'projectname': u'big_buck_bunny',
- 'root': None}
-
-"""
-
 def assetdir(project, asset, step='', db=True):
 	"""
 	assetdir('project', 'asset')
@@ -695,29 +668,9 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				assdir = AssetStepDir(**asspath._get_data(step))
 				paths[step+'.dirs'] = assdir.default_dirs()
 				paths[step+'.files'] = assdir.default_files()
-
-##		'design.dirs':   asspath.design.default_dirs(),
-##		'model.dirs':    asspath.model.default_dirs(),
-##		'model.files':   asspath.model.default_files(),
-##		'look.dirs':     asspath.look.default_dirs(),
-##		'look.files':    asspath.look.default_files(),
-##		'shapes.dirs':   asspath.shapes.default_dirs(),
-##		'shapes.files':  asspath.shapes.default_files(),
-##		'texture.dirs':  asspath.texture.default_dirs(),
-##		'texture.files': asspath.texture.default_files(),
-##		'setdress.dirs':  asspath.setdress.default_dirs(),
-##		'setdress.files': asspath.setdress.default_files(),
-##		'rig.dirs':      asspath.rig.default_dirs(),
-##		'rig.files':     asspath.rig.default_files()
-##	}
-
-	# projectsteps
-##	if project['code'] == 'sabeltann':
-##		paths.update({
-##		    'fur.dirs':     asspath.fur.default_dirs(),
-##		    'fur.files':    asspath.fur.default_files(),
-##		    'cloth.dirs':   asspath.cloth.default_dirs(),
-##		    'cloth.files':  asspath.cloth.default_files(),})
+			for f in paths[step+'.dirs'] + paths[step+'.files']:
+				if not hasattr(f, 'step'):
+					f.step = step
 
 	if flatten:
 		flat = []
@@ -726,41 +679,6 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				flat.extend(x)
 			else:
 				flat.append(x)
-		# HACK HACK HACK - this all must be reorganized
-		##if qshot_gui_hack:
-		##	data = []
-		##	for i, f in enumerate(flat):
-		##		f_exists = f.exists()
-		##		if f_exists:
-		##			f_date = f.modified().str
-		##		else:
-		##			f_date = ''
-		##		data.append({
-		##		    'entity_type': 'ProjectFile',
-		##		    'code':        f.str,
-		##		    'name':        f.stem,
-		##		    'id':          None,
-		##		    'step':        f.step,
-		##		    'master':      '.ma' in f, # hacketi
-		##		    'public':      '.mb' in f, # hop
-		##		    #'exists':      f_exists,
-		##		    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
-		##		    'type':        'File' if f.isfile else ('Folder' if f.isdir else ''),
-		##		    #'file_exists': f_exists,
-		##		    #'date':        f_date,
-		##		    #'file_type':   '',
-		##		    'obj':         f})
-		##		if f.isfile:
-		##			# fuck me, what a hack - faen3812
-		##			# set file_exists, file_created, etc for dev file
-		##			#data[-1]['file_type'] = f.ext[1:]
-		##			data[-1]['dev'] = qshot.api.publish.get_fucking_filedata(f)
-	##
-		##			# same for published file
-		##			f = f.replace('/dev/','/').replace('.ma','.mb')
-		##			data[-1]['pub'] = qshot.api.publish.get_fucking_filedata(f)
-	##
-		##	return data
 		return flat
 	else:
 		# haaaaaack
@@ -790,12 +708,6 @@ def create_default_files(project, entities, steps, create_dirs='NA',
 	result =  {'exists': sorted(result['exists']),
 		       'created': sorted(result['created'])}
 	return result
-
-
-
-
-
-
 
 
 

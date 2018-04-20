@@ -86,7 +86,6 @@ def load_filelist(self, entities, loadWhat, filters):
 
 		entity = f['entity']
 		STEP = c.qload.pf_step
-
 		if qshot.debug.QLOAD_SHOW_SHOTS:
 			f[STEP] = STEPS3[entity['entity_type']][f[STEP]]
 		else:
@@ -340,17 +339,17 @@ if 1:
 			load_seqlist(projectname, widget, self)
 
 
-		if qshot.USERNAME in ('jo','joju'):
-			for k in ('Favorites', 'Recent', 'References'):
-				assetItem = QtGui.QTreeWidgetItem(widget)
-				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
-				                      'Recent': qicons.icons.history.QIcon,
-				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				widget.setFirstItemColumnSpanned(assetItem, True)
-				assetItem.setData(0, Qt.DisplayRole, k)
-				assetItem.setData(1, Qt.DisplayRole, k)
-				# that stupid item data hack keeps getting stupider, oh my
-				#self.lazyAssModelHack[('Asset','HACK',k)] = k
+##		if qshot.USERNAME in ('jo','joju'):
+##			for k in ('Favorites', 'Recent', 'References'):
+##				assetItem = QtGui.QTreeWidgetItem(widget)
+##				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
+##				                      'Recent': qicons.icons.history.QIcon,
+##				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+##				widget.setFirstItemColumnSpanned(assetItem, True)
+##				assetItem.setData(0, Qt.DisplayRole, k)
+##				assetItem.setData(1, Qt.DisplayRole, k)
+##				# that stupid item data hack keeps getting stupider, oh my
+##				#self.lazyAssModelHack[('Asset','HACK',k)] = k
 
 		for asstype in sorted(assets_sorted.keys()):
 			assets = assets_sorted[asstype]
