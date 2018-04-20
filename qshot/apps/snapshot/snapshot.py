@@ -24,7 +24,7 @@ MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
 
 DEBUG = False # not MAYA
-COMPRESS_FILE = True # debug hack - NOT compresing files isnt recommended, as json data will still contain the 7zip path
+COMPRESS_FILE = False # debug hack - NOT compressing files isnt recommended, as json data will still contain the 7zip path
 MULTI_COMPRESS = False
 OPEN_SNAPDIR = DEBUG
 DIALOG = not DEBUG
@@ -264,17 +264,20 @@ class SnapShot(object):
 		paths = self.paths
 		self._show_progress('Save metadata')
 		import qshot.apps.snapshot.register as register
-		self.metadata = register.WriteMeta(self.sourcefile,
-		                                   extra_files = self.extra_files,
-		                                   snapshot_compressed = self.paths.snapshot_compressed,
-		                                   snapshot_dir = self.paths.snapshot_dir,
-		                                   message = self.args['message'],
-		                                   #projectfile = self.args['projectfile'],
-		                                   default_screengrab = self._default_screengrab,
-		                                   #thumbnail_data = self.args['thumbnail_data'],
-		                                   #projectfile = self.args['projectfile']
-		                                   metadata = self.args['metadata']
-		                                   )
+
+		args = dict(sourcefile = self.sourcefile,
+		            extra_files = self.extra_files,
+		            snapshot_compressed = (self.paths.snapshot_compressed if COMPRESS_FILE
+		                                   else self.paths.snapshot_file),
+		            snapshot_dir = self.paths.snapshot_dir,
+		            message = self.args['message'],
+		            #projectfile = self.args['projectfile'],
+		            default_screengrab = self._default_screengrab,
+		            #thumbnail_data = self.args['thumbnail_data'],
+		            #projectfile = self.args['projectfile']
+		            metadata = self.args['metadata'])
+		self.metadata = register.WriteMeta(**args)
+
 		saved_data, json_file, yaml_file = self.metadata.save()
 
 		#def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
@@ -311,12 +314,12 @@ class SnapShot(object):
 				self.process.readyRead.connect(readyRead)
 			self.process.finished.connect(self._compress_callback)
 
-			self._show_progress('Compress file')
-
-			flags = self.zip_command(sourcefile = self.paths.snapshot_file,
-			                         zipfile = self.paths.snapshot_compressed,
-			                         as_list = True)
 			if COMPRESS_FILE: # debug hack
+				self._show_progress('Compress file')
+
+				flags = self.zip_command(sourcefile = self.paths.snapshot_file,
+					                     zipfile = self.paths.snapshot_compressed,
+					                     as_list = True)
 				self._log.debug('Run QProcess')
 				print_message(1,'Compressing file. This may take a while, and will run in the background')
 				self.process.start(flags[0], flags[1:])
@@ -373,6 +376,8 @@ class SnapShot(object):
 				if COMPRESS_FILE:
 					self.process.start(flags[0], flags[1:])
 				else:
+					# Hack: We use _compress_callback even when not compressing,
+					# since that runs the final cleanup code. Fix later
 					self._compress_callback()
 
 			print_message(1,'Compressing file. This may take a while, and will run in the background')
@@ -399,17 +404,19 @@ class SnapShot(object):
 	def _compress_callback(self, *x):
 		self._log.info('')
 		# S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma
-		snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
-		zipfile_size = 0
-		zip_exists = self.paths.snapshot_compressed.exists()
-		if zip_exists: # S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma.7z
-			zipfile_size = round(self.paths.snapshot_compressed.size_kb()/1024, 2)
+		if COMPRESS_FILE:
+			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
+			zipfile_size = 0
+			zip_exists = self.paths.snapshot_compressed.exists()
+			if zip_exists: # S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma.7z
+				zipfile_size = round(self.paths.snapshot_compressed.size_kb()/1024, 2)
 
-		msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
-				   % (round(time.time()-self._tm, 3),
-				      round(self.paths.snapshot_file.size_kb()/1024, 2),
-				      zipfile_size))
-		print_message(1, msg); self._log.info('  # '+msg)
+			msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
+				       % (round(time.time()-self._tm, 3),
+				          round(self.paths.snapshot_file.size_kb()/1024, 2),
+				          zipfile_size))
+			print_message(1, msg); self._log.info('  # '+msg)
+
 		self._show_progress('Done')
 
 # FUCK
