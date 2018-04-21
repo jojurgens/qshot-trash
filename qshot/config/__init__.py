@@ -5,7 +5,7 @@ import debug2 as debugging
 from qshot._config.status import NEW_STYLE_STATUSES
 #import qshot._config.step as step
 #import qshot._config.tasks as tasks
-from site.qvisten.default_projects import default_projects
+from projects import default_projects
 #NEW_STYLE_STATUSES = status.NEW_STYLE_STATUSES
 use_view_under_mouse = False
 

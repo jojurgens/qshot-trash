@@ -1,14 +1,9 @@
-import qshot.sql.helpers as sqh
-from qshot.api.cache import ProjectCache
+import os
+from qshot import sdict
 
 _CHECK_DB_STUFF = {
 
 }
-
-def _get_db_stuff(en):
-	querystr = 'SELECT project_id FROM %s GROUP BY project_id' % table
-	ids = [x['id'] for x in sqh.execute(querystr)]
-	#projects = ProjectCache.get_buncha_projects(ids)
 
 link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02',
                    'pombar_2010_watermonster', 'solan', 'solan2', 'solan3',
@@ -34,11 +29,174 @@ def show_movie_panel(pagetype, projectname):
 
 
 def show_activity_panel(pagetype, project_id):
+	from qshot.api import execute
 	if pagetype=='Task':
 		return True
 	if pagetype not in ('Asset','Sequence','Shot','Version','Version'):
 		return False
 	if 'show_activity_panel' not in _CHECK_DB_STUFF:
-		ids = [x['project_id'] for x in sqh.execute('SELECT project_id FROM Activity GROUP BY project_id')]
+		querystr = 'SELECT project_id FROM Activity GROUP BY project_id'
+		ids = [x['project_id'] for x in execute(querystr)]
 		_CHECK_DB_STUFF['show_activity_panel'] = ids
 	return project_id in _CHECK_DB_STUFF['show_activity_panel']
+
+
+default_projects = {
+    'NO_PROJECT': {
+        'code': 'NO_PROJECT',
+        'id': -1,
+        'technique': 'NO_PROJECT',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'qshot_test_project': {
+        'code': 'qshot_test_project',
+        'id': 943,
+        'name': 'Qshot Test Project',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
+    'big_buck_bunny': {
+        'code': 'big_buck_bunny',
+        'id': 98,
+        'name': 'Big Buck Bunny',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'knutsen': {
+        'code': 'knutsen',
+        'id': 408,
+        'name': 'Knutsen & Ludvigsen',
+        'project_type': 'Feature Film',
+        'technique': '3d',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'solan2': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'solan3': {
+        'code': 'solan3',
+        'id': 1000,
+        'name': 'Solan og Ludvig 3',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'hakkebakke': {
+        'code': 'hakkebakke',
+        'id': 958,
+        'name': 'Hakkebakkeskogen',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
+    'olsenbanden_2016': {
+        'code': 'olsenbanden_2016',
+        'id': 1160,
+        'name': 'Olsenbanden 2016',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
+    'elias': {
+        'code': 'elias',
+        'id': 1001,
+        'name': 'Elias',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
+    'kutoppen': {
+        'code': 'kutoppen',
+        'id': 999,
+        'name': 'Kutoppen',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
+    'qvisten_assets': {
+        'code':'qvisten_assets',
+        'name':'Qvisten',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'qvisten_characters': {
+        'code':'qvisten_characters',
+        'name':'Qvisten Characters',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'qvisten_stopmotion': {
+        'code':'qvisten_stopmotion',
+        'name':'Qvisten Stop Motion',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': 'Stop Motion',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'mayarigs': {
+        'code':'mayarigs',
+        'name':'Maya Rigs',
+        'id': 966,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'assetlib_demo': {
+        'code': 'assetlib_demo',
+        'name': 'Blender Assets',
+        'config': {},
+        'id': 834,
+        'technique': '3d',
+        'project_type': 'Library',
+        'status': 'Done',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+}
+
+for x in default_projects.values():
+	x['ID'] = {'code':x['code'],'id':x['id']}
+
+# The project to load when starting Qshot for the first time
+if os.getenv('QSHOT_SQLITE'):
+	default_projects['default'] = default_projects['big_buck_bunny']
+else:
+	default_projects['default'] = default_projects['kutoppen']
