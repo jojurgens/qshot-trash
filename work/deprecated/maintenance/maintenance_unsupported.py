@@ -10,23 +10,6 @@ if __name__=='__main__':
 
 
 """
-UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';
-UPDATE Activity SET `group`='set_solan_main_takes' WHERE CODE LIKE 'set_solan_main_takes%';
-UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'purged_version%';
-UPDATE Activity SET `group`='quicktime' WHERE CODE LIKE 'quicktime_%';
-UPDATE Activity SET `group`='update_sequence_tasks' WHERE CODE LIKE 'update_sequence_tasks%';
-UPDATE Activity SET `group`='update_bid_days' WHERE CODE LIKE 'update_bid_days_%';
-UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'version_already_purged%';
-UPDATE Activity SET `text`='' WHERE `text` IS NULL;
-UPDATE Activity SET `description`='' WHERE `description` IS NULL;
-SELECT COUNT(`group`), `group` FROM Activity GROUP BY `group`
-
-
-SELECT *  FROM EventLog WHERE attribute_name='_thumbnail';
-DELETE FROM EventLog WHERE attribute_name='_metadata';
-DELETE FROM EventLog WHERE attribute_name='projectname';
-DELETE FROM EventLog WHERE attribute_name='_path_meta';
-DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
 
 
 
@@ -68,37 +51,6 @@ DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','
 ##
 ##		seq.commit()
 
-
-from qshot import PRINT
-import qshot.api as api
-import qshot.sql.model as m
-from qshot.entities.version.version import get_latest_version
-import qshot.sql.model as m
-import qshot.sql.helpers as sqh
-import qshot.sql.events
-
-
-def find_entities_without_tasks(entity_type, projectname):
-	from qshot.config_tasks import get_steps3
-	steps = get_steps3(entity_type, projectname)
-	steps = [x.code for x in steps]
-	steps.pop(steps.index('animatic'))
-	steps.pop(steps.index('editorial'))
-
-	entities = api.find(entity_type, projectname=projectname)
-	entities.fetch_tasks()
-	for e in entities: # e = entities[0]
-		#tasks_by_steps = dict((t.step, t) for t in e.tasks)
-		#tasks_by_steps
-		shot_task_steps = e.tasks.to_dict('step').keys()
-		for step in steps:
-			if step not in shot_task_steps:
-				print 'MISSING', e, step
-
-
-
-if __name__=='__main__':
-	find_entities_without_tasks('Shot','elias')
 
 def _version_cleanup_seqid():
 	# not important
@@ -277,32 +229,6 @@ def notes_cleanup2():
 	m.Note.commit()
 	qshot.sql.events.NO_EVENTS = False
 
-def knutsen_descr2note():
-	qshot.sql.events.NO_EVENTS = True
-	assets = m.Asset.find(m.Asset.projectname=='knutsen', joinedload=['tasks'])
-	step = 'design'
-	for ent in assets:
-		prjcode = ent.project.code
-		if ent.description:
-			tasks = dict((t.step, t) for t in ent.tasks)
-			args = dict(code='%s/%s/%s/screenplayAssets'%(prjcode, ent.code, 'design'),
-				        author = 'Jo',
-				        subject = 'Screenplay Assets',
-				        content = ent.description,
-				        assets = [ent],
-				        link_code = ent.code,
-				        linked_entity_type = 'Asset',
-				        type = 'comment',
-				        step = step,
-				        projectname = prjcode,
-				        project_id = ent.project_id,
-				        tasks = [tasks.get(step)])
-			print args
-			note = m.Note(**args)
-			m.Note.session.add(note)
-	m.Note.commit()
-	qshot.sql.events.NO_EVENTS = False
-
 
 def task_cleanup_code(projectname, entity_types=None):
 	types = entity_types or ['Asset','Sequence','Shot']
@@ -337,14 +263,3 @@ def task_cleanup_retired(projectname):
 	for t in tasks:
 		if not any([t.asset, t.shot, t.sequence, t.custom_task]):
 			qshot.PRINT(t)
-
-if __name__=='__main__':
-	task_cleanup_code('odd')
-	#task_set_thumbnail_asset()
-
-	#knutsen_asset_descr2note()
-	#shot_set_thumbnail(['pelle2'])
-	#version_cleanup_master(['kongsberg'])
-	#version_pelle_errors()
-	#version_cleanup_seqid()
-	#version_cleanup_master()

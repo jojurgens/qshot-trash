@@ -1,10 +1,13 @@
+# ran this 2018-04-21. No errors found
 import pprint
 from qshot.api import find, execute, batch_update
 
 
 def fix_version_sequence_link():
-	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired'
-	                  ' FROM Version WHERE retired=0 AND project_id NOT IN (869,409,1002)')
+	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id, retired'
+	                   ' FROM Version'
+	                   ' WHERE retired=0 AND project_id NOT IN (869,409,1002)'
+	                   ' AND NOT code LIKE "q349%"')
 	seqs = execute('SELECT id,projectname,project_id,code,retired FROM Sequence')
 	shots = execute('SELECT id, projectname,sequence_id,project_id, code,retired FROM Shot')
 	#versions = dict((x['id'],x) for x in versions)
@@ -19,9 +22,12 @@ def fix_version_sequence_link():
 	VERY_WRONG = {'version_shot__Project_mismatch':[],
 		         'version_seq__Project_mismatch':[], }
 
-	for v in versions:
+	for i, v in enumerate(versions):
+		print i
 		version_shot = shots.get(v['shot_id'])
 		version_seq = seqs.get(v['sequence_id'])
+		if version_seq and version_seq['code']=='q349.8':
+			continue
 		if not version_shot:
 			VERSION_NO_SHOT.append((v, version_seq))
 		elif version_shot:# and version_shot['sequence_id']:
