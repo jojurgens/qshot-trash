@@ -9,13 +9,16 @@ import qshot._timing
 import qshot.loggers as loggers
 
 from columns import _EmptyCellValues
-import data_deprecating
-from data_deprecating import Cell
 
 _TIMING = None
 if qshot._timing.OPTIONS['tx_qgrid.data']:
 	_TIMING = qshot._timing.MAIN_TIMING['tx_qgrid.data']
 _LOGNAME = loggers.get_logname(__file__)
+
+class Cell(object):
+	"""Placeholder for old deprecateed incompetence"""
+	def __init__(self, *args, **kwargs):
+		pass
 
 
 class Row(DictMixin):
@@ -270,5 +273,3 @@ class DisplayData(QtCore.QObject):
 			raise Exception('Found no rows matching criteria') # fastgrid always raise
 
 		return rows[0]
-
-data_deprecating.GroupingRow = GroupingRow
