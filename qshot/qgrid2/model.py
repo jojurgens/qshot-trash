@@ -355,17 +355,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return colConfigX.toolTipSetter2019(item, colConfigX, rowDataX, cellDataX)
 			else:
 				return ''
-# DEPRECATE CELL - Some tooltips may not be showing
-####-			# tooltip - this is done in too many ways
-####-			if guiConfig.fancy_tooltip2:
-####-				self.areaTip.showItemTip(self.VIEW, index)
-####-			elif guiConfig.fancy_tooltip2:
-####-			if cell['_columnConfig']['showCellTooltip']:
-####-				return cell['tooltip']
-##			elif cell['tooltip']:
-##				return cell['tooltip']
-##			else:
-##				return ''
 		return None
 
 
@@ -420,7 +409,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return columnConfig['headerIcon']
 
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
-			return self.COLUMNS._columns_[section]['tooltip']
+			return self.COLUMNS._columns_[section]['headerToolTip']
 
 	def __THA_SHIT(): pass
 

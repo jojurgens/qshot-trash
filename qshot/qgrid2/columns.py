@@ -306,9 +306,8 @@ class Column(DictMixin):
 	    'width': 50,               # int        50         Width of column.
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
-	    'headerTooltip': '',       # str                   Tooltip to display in column header. Individual tooltips for each cell are set when showCellTooltip is True.
-	    'showCellTooltip': False,
-	    #'showTooltip': False,      # bool       False      Show cells's text in tooltip when mouse is over it
+	    'headerToolTip': '',       # str                   Tooltip to display in column header. Individual tooltips for each cell are set when showCellTooltip is True.
+	    'showCellTooltip': False,  # bool       False      Show cells's text in tooltip when mouse is over it
 	    'singleClick': False,      # bool       False      Edit on single mouse click
 	    'multiEdit': True,         # bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
 
@@ -466,14 +465,19 @@ class ColumnList(DictMixin):
 			self._columns_.append(c)
 
 			if c.get('tooltip'):
-				c['tooltip'] = '<b>%s</b><br>%s' \
-			        % (c['nicename'], c['tooltip'].replace('\n','<br>'))
+				c
+			headerToolTip = c['headerToolTip'] or c.get('tooltip')
+			if headerToolTip:
+				if '<br>' not in headerToolTip and '<p>' not in headerToolTip:
+					headerToolTip = headerToolTip.replace('\n','<br>')
+				if not headerToolTip.strip().startswith('<b>%s' % c['nicename']):
+					c['headerToolTip'] = '<b>%s</b><br>%s' % (c['nicename'], headerToolTip)
 			else:
-				c['tooltip'] = '<b>%s</b>' % c['nicename']
+				c['headerToolTip'] = '<b>%s</b>' % c['nicename']
 
 			# add debug info to the header tooltip
 			if 'qshot-dev' in __file__:
-				c['tooltip'] += self._addDebugTooltip(c)
+				c['headerToolTip'] += self._addDebugTooltip(c)
 
 			if c['datatype'] in ('int','float'):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
@@ -692,13 +696,24 @@ class ColumnList(DictMixin):
 			colon = ['',':'][label!='']
 			return ('<tr><td align=right valign=top><b>{label}{colon}</b></td>'
 				    '<td> </td><td>{value}</td></tr>').format(**locals())
-		tip = '<br>-------------------------------------------<br><b>%s</b>' % c['code']
-		tip += '<font color=grey> - #934830</font><br><table>'
-		tooltipData = {}
+
+		table = []
+		classname = str(c.__class__).split("'")[1]
 		for k, v in c.__dict__.items():
-			if k in ('CODE','tooltip','gridConfig'):#'FANCY_NEW',
-				continue
-			if Column._global_defaults.get(k) != v:
-				tip += _tr(k, v)
-		tip += '</table>'
+			if (k not in ('CODE','tooltip','gridConfig','headerToolTip','name')
+			    and (Column._global_defaults.get(k) != v
+			         and k not in ('datatype','editable'))):
+				strvalue = str(v)
+				if '<class' in strvalue:
+					v = strvalue.split("'")[1]
+				elif '<function ' in strvalue:
+					v = 'function '+strvalue.split('<function ')[1].split(' ')[0]
+				table.append(_tr(k, v))
+		if hasattr(c, 'dataSetter'):
+			table.append(_tr('dataSetter', classname+'.dataSetter'))
+
+		tip = (('<br>-------------------------------------------'
+		        '<br><b>{cls}</b> <font color=grey> - #934830</font>'
+		        '<table>{table}</table>')
+		       .format(cls=classname, table='\n'.join(table)))
 		return tip

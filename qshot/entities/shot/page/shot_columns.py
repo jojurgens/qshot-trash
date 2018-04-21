@@ -338,7 +338,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		for code, coldata in columns.items():
 			if code in TIPS.keys():
-				columns[code]['headerTooltip'] = TIPS[code]
+				columns[code]['headerToolTip'] = TIPS[code]
 
 		# Editorial columns
 		_tip = '''\
@@ -360,18 +360,18 @@ The in/out point of the shot in the Maya timeline. These are usually
 different than the frame numbers in the final edit (Premiere/FinalCut)
 and Maya's Camera Sequencer. They are usually the same as the frame
 numbers that are used when rendering.'''
-			self.columns_by_name['cut_in']['tooltip'] = _tip
-			self.columns_by_name['cut_out']['tooltip'] = _tip
+			self.columns_by_name['cut_in']['headerToolTip'] = _tip
+			self.columns_by_name['cut_out']['headerToolTip'] = _tip
 
 		if 'edit_in' in self.columns_by_name:
 			_tip = '''\
 The shot's in/out in the sequence. These numbers
 are used in the Maya Camera Sequencer.'''
-			self.columns_by_name['edit_in']['tooltip'] = _tip
-			self.columns_by_name['edit_out']['tooltip'] = _tip
+			self.columns_by_name['edit_in']['headerToolTip'] = _tip
+			self.columns_by_name['edit_out']['headerToolTip'] = _tip
 
 		if 'scenename' in self.columns_by_name:
-			self.columns_by_name['scenename']['tooltip'] = 'The Maya scene file that contains this shot'
+			self.columns_by_name['scenename']['headerToolTip'] = 'The Maya scene file that contains this shot'
 
 		if 'solan' in self.projectname or 'hakkebakke' in self.projectname:
 			from qshot.sm.gui.extend import columns_shot

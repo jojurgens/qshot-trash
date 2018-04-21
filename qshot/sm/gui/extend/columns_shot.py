@@ -193,7 +193,7 @@ def setHeaderToolTips(self):
 		elif isinstance(entry, basestring):
 			tip = entry
 		if tip:
-			columns[code]['headerTooltip'] = tip
+			columns[code]['headerToolTip'] = tip
 
 	import qshot.sm.gui.shotform_config as cnf
 	for code, col in self.columns_by_name.items():

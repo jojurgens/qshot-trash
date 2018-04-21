@@ -14,31 +14,6 @@ import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.columns.status import StatusColumn
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 
-
-edit = True
-
-TIP = """<hr><b>Default Days:</b>
-The default estimate of how long each step on each sequence
-should take. This is calculated automatically by Qshot based
-on various mathematical rules.
-
-<b>Worked Days:</b>
-The number of days that has been spent on a task step on <i>all</i>
- shots in a sequence. These numbers are extracted from Tripletex,
-and so may not be available on older tasks.
-
-<b>Remaining Days:</b>
-The number of days that remain on a task step on <i>all</i> shots in a
-sequence. This is calculated by subtracting the number of <i>Worked</i>
-days from the <i>Default</i> Days.
-"""
-
-##<b>Estimated Days:</b>
-##The actual amount of time a sequence step has been given by the
-##scheduling monkey (usually done in Microsoft Project). This will
-##decrease as less and less time remains. The number is updated
-##irregularly, so the column is hidden by default.
-
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
@@ -147,6 +122,32 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'usernames': 65,
 		                            'worked': 36}}
 		return settings
+
+	def setHeaderToolTips(self):
+		schedule = """<hr><b>Bid Days:</b><br>
+The estimated time each task should take. For shot tasks, this indicates the
+total amount of work for the entire sequence - not each individual shot. This
+estimate is usually made by the production manager.
+<br>
+<br>
+<b>Days Adjust:</b><br>
+Adds o subtracts time from the Bid Days value. The total amount of time given
+to a task is <i>Bid Days + Days Adjust.</i><br>
+<br>
+<br>
+<b>Worked Days:</b>
+The number of days that has been spent on a task  - or on the corresonding
+step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex.
+
+<b>Remaining Days:</b>
+The number of days that remain on a task step - or on that step for <i>all</i> shots in a
+sequence. This is calculated by subtracting the number of <i>Worked</i>
+days from the value of <i>Bid Days + Days Adjust.</i>.
+"""
+		columns = self.columns_by_name
+		for code in ('bid_days', 'days_adjust', 'worked', 'remaining'):
+			columns[code]['headerToolTip'] = schedule
+			columns[code]['tooltip'] = schedule
 
 
 class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
