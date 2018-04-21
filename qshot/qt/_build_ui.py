@@ -30,6 +30,7 @@ def build(uidir):
 	print '-' * 80
 	print '\n'.join(result)
 
+# C:\GIGAPY\PyQt4-QtDesigner\pyrcc4.exe -o "C:\Users\Jo\AppData\Roaming\Shotgun\bundle_cache\app_store\tk-multi-pythonconsole\v1.1.2\python\app\ui\resources_rc.py" "C:\Users\Jo\AppData\Roaming\Shotgun\bundle_cache\app_store\tk-multi-pythonconsole\v1.1.2\resources\resources.qrc"
 ##	print(r'"C:\Python2x\Lib\site-packages\PyQt4\pyrcc4.exe" '
 ##	          r'-o "C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.py" '
 ##	          r'"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.qrc"')

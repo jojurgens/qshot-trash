@@ -35,8 +35,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'hello_0': 'Page._config_overrides'
 	    }
 	}
-	def load(self, parentEntities, context, selectFirstRow=True,
-	         emit_selection_changed=True):
+	def pageLoadFiles(self, parentEntities, context, selectFirstRow=True,
+	                  emit_selection_changed=True):
 		self._loadArguments_hack = (parentEntities, context)
 
 		filters = self.toolBar.getFilters()
@@ -59,7 +59,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.pageGrid.LOADER.fillGrid(files,
 									  emit_selection_changed = not selectFirstRow,
 									  caller = 'publishfile_page.Page.load')
-
 
 		# Select first, unless a previously saved selection has already been applied
 		if selectFirstRow and not self.pageGrid.selectedItems():

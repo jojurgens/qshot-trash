@@ -38,3 +38,4 @@ def set_project():
 
 if __name__=='__main__':
 	set_project()
+	print 'done'

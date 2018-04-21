@@ -26,7 +26,7 @@ import main
 import misc
 
 
-def launch(parent=None, splashscreen=None, show=True):
+def launch(parent=None, splashscreen=None, show=True, project=''):
 	if not misc.test_database_connection('noparent'):
 		return None, None
 

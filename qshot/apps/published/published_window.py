@@ -249,11 +249,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def __data_loading(self):pass
 
-	def loadFileList(self, entities):
+	def windowLoadFiles(self, entities):
 		"""Load given list of entities into FileList"""
 		self._log.debug('')
 		page = self.fileList
-		self.fileList.load(entities, self.ctx)
+		self.fileList.pageLoadFiles(entities, self.ctx)
 
 	def reloadFileLists(self):
 		self._log.debug('')
@@ -287,7 +287,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 					self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
 						                                   id=entities[0]['id'])
 					self.appx.set_context(None)
-					self.loadFileList([self.currentEntity])
+					self.windowLoadFiles([self.currentEntity])
 				else:
 					self.clear_context()
 					#self.currentEntity = None
@@ -299,7 +299,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		elif what=='assetListClicked':
 			self.currentEntity = self.appx.find_one('Asset', id=kwargs['ent_id'])
 			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
-			self.loadFileList([self.currentEntity])
+			self.windowLoadFiles([self.currentEntity])
 
 		elif what=='assetListClicked-clear':
 			self.clear_context()
@@ -309,6 +309,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
 		loads the FileList and subtabs"""
+		# Dude, are you shitting me? We have TWO Methods for this? (see below)
 		self._log.debug('')
 		self._multiLoad_entitities_refactor = entities
 		if entities and entities[0] in ('Favorites', 'Recent', 'References'):
@@ -325,13 +326,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
 		loads the FileList and subtabs"""
-
+		# Dude, are you shitting me? We have TWO Methods for this? (see above)
 		self._log.debug('')
 		if item:
-			key = item.data(1,Qt.EditRole)
+			key = item.data(1, Qt.EditRole)
 
 			if not key:
-				self.context_chzange_does_everything('assetListClicked-clear')
+				self.context_change_does_everything('assetListClicked-clear')
 				return
 
 			if qshot.PYSIDE1:
@@ -348,9 +349,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901
-		# todo: Maybe just filter displayed stuff,not dofull reload,
+		# todo: Maybe just filter displayed stuff, not do full reload,
 		# but this is less work at this point
-		self.loadFileList(self._multiLoad_entitities_refactor)
+		self.windowLoadFiles(self._multiLoad_entitities_refactor)
 
 
 	def _onFileListDoubleClick(self, view, index):

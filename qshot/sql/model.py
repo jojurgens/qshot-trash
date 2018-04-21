@@ -98,10 +98,10 @@ class Project(_b.EntityBase, DeclarativeBase,
 	properties          = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo               = sq.Column(sq.String(256))  #lc
-	report              = sq.Column(sq.String(256))
-	size                = sq.Column(sq.Integer, nullable=True)
-	file_count          = sq.Column(sq.Integer, nullable=True)
-	tape                = sq.Column(sq.String(32))   #force lcx
+	#report              = sq.Column(sq.String(256))
+	#size                = sq.Column(sq.Integer, nullable=True)
+	#file_count          = sq.Column(sq.Integer, nullable=True)
+	#tape                = sq.Column(sq.String(32))   #force lcx
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -116,15 +116,15 @@ class Project(_b.EntityBase, DeclarativeBase,
 		#_local_paths_hack('path_root', data)
 		return data
 
-	@sq.orm.validates('path_tape')
-	def _validate_path_tape(self, key, value):
-		if value and '/' in value:
-			value = value.split('/')[-1]
-		if value and '\\' in value:
-			value = value.split('\\')[-1]
-		if value:
-			value = value.replace('Tape_','')
-		return value
+##	@sq.orm.validates('path_tape')
+##	def _validate_path_tape(self, key, value):
+##		if value and '/' in value:
+##			value = value.split('/')[-1]
+##		if value and '\\' in value:
+##			value = value.split('\\')[-1]
+##		if value:
+##			value = value.replace('Tape_','')
+##		return value
 
 	@sq.orm.validates('path_root')
 	def validate_path_root(self, key, value):

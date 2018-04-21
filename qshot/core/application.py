@@ -11,6 +11,7 @@ import imp
 from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV, __detailed_version__
 import _qshot_bootstrap
 from support import ErrorLogger, Debug
+import exceptions as exc
 
 # ------------------------------------------------------------------------------
 # Core gui configs
@@ -47,6 +48,7 @@ class AppRegistry(object):
 		##self.APP_WIDGETS = {}
 		##self.project = None
 		self.styled_widgets = {}
+		self.cache = {}
 
 		# Stupid thing that Qshot gui needs. Don't remember what it's for
 		self.pages_complete = {}
@@ -138,8 +140,6 @@ class Application(object):
 			isinstance(self.registry, AppRegistry)
 		else:
 			self.registry = registry
-		##self.WIDGETS = self.registry.connected_widgets # oh lord what a mess
-
 
 		if _IS_MAYA and not parent_widget:
 			from qshot.qt import getWindowParent

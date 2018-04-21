@@ -83,12 +83,7 @@ class StatusColumn(IconColumn):
 		                                     rowDataX['projectname'])
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
-			entry = {'value': '',
-			         'display': '',
-			         'group': 'none',
-			         'sort': 'zzzzz',
-			         'pixmap': None,
-			         'hello':   '142t1341tf'}
+			entry = self._empty._borg
 		else:
 			#icon = self._iconCache
 			entry = {'value':   status[0],

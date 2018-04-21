@@ -21,7 +21,7 @@ if __name__=='__main__':
 else:
 	_splashscreen = None
 
-import qshot.core.application
+from qshot.core.application import Application as _Appl
 from qshot.apps.published import __version__
 from qshot import Path
 import qshot.loggers as loggers
@@ -61,10 +61,11 @@ class PublishApp(qshot.core.application.Application):
 
 	def _install_commands(self, command_manager=None):
 		self._log.debug('')
-		# Delay adding commands until we have the gui, since CommandManager is a
-		# QObjet instance.This needs to be fixed so that it works when running without gui as well
+		# Delay adding commands until we have the gui, since CommandManager is
+		# a QObject instance. This needs to be fixed so that it works when running
+		# without gui as well
 		if not self.window:
-			return#raise RuntimeError('no window')
+			return #raise RuntimeError('no window')
 
 		self._commands = actions.CommandManager(self.window, self)
 		self._commands.something_happened.connect(
@@ -104,6 +105,7 @@ class PublishApp(qshot.core.application.Application):
 			### Goddamn hack FUCK - need to add the files to contet as well, in case
 			### Context.path is a non-existent dev file and pub file DOES exist
 			##self.context.PATHS_HACK_DAMNIT = args['entities']
+			_Appl.execute_command # ide helper
 			return super(PublishApp, self).execute_command(operation,
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
