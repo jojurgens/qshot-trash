@@ -40,40 +40,51 @@ PROJECT_ICONS = os.path.dirname(__file__)+'/'
 
 STATUS = [
         #('Pitch',        ICONS + "icons/monkey128.png"),
-        ('Active',       ICONS + "shotgun/status/icon_ip.png"),
-        ('On Hold',      ICONS + "shotgun/status/icon_hld.png"),
-        ('Done',         "S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png"),
+        ('Active',       qicons.shotgun.ip),
+        ('On Hold',      qicons.shotgun.hld),
+        ('Done',         qicons.shotgun.fin),
         ('Cleanup',      ICONS + "icons/tasks/cleanup.png"),
         ('Ready to Archive',  qshot.ROOT + "/entities/project/page/status/ready_to_archive.png"),
         ('Archive',      qshot.ROOT + "/entities/project/page/status/archive.png"),
         ('Test',         ICONS + "icons/firebug_16.png")]
-
+STATUS2 = {}
+for i, st in enumerate(STATUS):
+	STATUS2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
 
 TYPE = [
-    ('Commercial',   PROJECT_ICONS+'project_type/commercial.png'),
-    ('Design',       PROJECT_ICONS+'project_type/design.png'),
-    ('Feature Film', PROJECT_ICONS+'project_type/feature_film.png'),
-    #('Pilot',        PROJECT_ICONS+'project_type/feature_film.png'),
-    ('Illustration', PROJECT_ICONS+'project_type/illustration.png'),
-    ('Misc',         PROJECT_ICONS+'project_type/misc.png'),
-    ('Music Video',  PROJECT_ICONS+'project_type/music_video.png'),
-    ('Short Film',   PROJECT_ICONS+'project_type/short_film.png'),
-    ('Promotion',    PROJECT_ICONS+'project_type/promotion.png'),
-    ('Reversioning', PROJECT_ICONS+'project_type/reversioning.png'),
-    ('Stills',       PROJECT_ICONS+'project_type/stills.png'),
-    ('Tv Series',    PROJECT_ICONS+'project_type/tv_series.png'),
-    ('Web/App',      PROJECT_ICONS+'project_type/web_app.png')
+    ('Commercial',   ICONS+'qshot/project/project_type/commercial.png'),
+    ('Design',       ICONS+'qshot/project/project_type/design.png'),
+    ('Feature Film', ICONS+'qshot/project/project_type/feature_film.png'),
+   #('Pilot',        ICONS+'qshot/project/project_type/feature_film.png'),
+    ('Illustration', ICONS+'qshot/project/project_type/illustration.png'),
+    ('Misc',         ICONS+'qshot/project/project_type/misc.png'),
+    ('Music Video',  ICONS+'qshot/project/project_type/music_video.png'),
+    ('Short Film',   ICONS+'qshot/project/project_type/short_film.png'),
+    ('Promotion',    ICONS+'qshot/project/project_type/promotion.png'),
+    ('Reversioning', ICONS+'qshot/project/project_type/reversioning.png'),
+    ('Stills',       ICONS+'qshot/project/project_type/stills.png'),
+    ('Tv Series',    ICONS+'qshot/project/project_type/tv_series.png'),
+    ('Web/App',      ICONS+'qshot/project/project_type/web_app.png')
 ]
 
-TECHNIQUE = [
-    ('3d',           PROJECT_ICONS+'technique/3d.png'),
-    ('2d Digital',   PROJECT_ICONS+'technique/2d_digital.png'),
-    ('2d Hand Drawn',PROJECT_ICONS+'technique/2d_hand_drawn.png'),
-    ('Editorial',    PROJECT_ICONS+'technique/editorial.png'),
-    ('Misc',         PROJECT_ICONS+'technique/misc.png'),
-    ('Stop Motion',  PROJECT_ICONS+'technique/stop_motion.png')]
+TYPE2 = {}
+for i, st in enumerate(TYPE):
+	TYPE2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
 
-YEAR = [(str(y), '') for y in range(1993,2017)]
+TECHNIQUE = [
+    ('3d',           ICONS+'qshot/project/technique/3d.png'),
+    ('2d Digital',   ICONS+'qshot/project/technique/2d_digital.png'),
+    ('2d Hand Drawn',ICONS+'qshot/project/technique/2d_hand_drawn.png'),
+    ('Editorial',    ICONS+'qshot/project/technique/editorial.png'),
+    ('Misc',         ICONS+'qshot/project/technique/misc.png'),
+    ('Stop Motion',  ICONS+'qshot/project/technique/stop_motion.png')]
+
+TECHNIQUE2 = {}
+for i, st in enumerate(TECHNIQUE):
+	TECHNIQUE2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
+
+
+YEAR = [(str(y), '') for y in range(1993,2022)]
 YEAR.reverse()
 YEAR.append(('0', ''))
 

@@ -2,7 +2,7 @@ import qshot
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
-import qshot.entities.project.page.project_cell as project_cell
+import qshot.entities.qgrid_entities as qgrid_entities
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
@@ -57,19 +57,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('youtube',           '',            'str',      True,  {'hidden': True}),
 			('vimeo',             '',            'str',      True,  {'hidden': True}),
 
-		    ('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
-		                                                             'cellClass': project_cell.ProjectFileSizeCell}),
+##		    ('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
+##		                                                             'cellClass': project_cell.ProjectFileSizeCell}),
 
-		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
-		                                                             'cellClass': project_cell.ProjectFileCountCell}),
+##		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
+##		                                                             'cellClass': project_cell.ProjectFileCountCell}),
 ##		    ('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
 		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
-			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-			('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+##			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+##			('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
 			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
@@ -141,24 +141,63 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 import qshot.api.config2 as api_config2
 DBCONFIG = api_config2.Config2()
+import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 class ProjectStatusColumn(qgrid_columns.Column):
-	_icon_class = qicons.ProjectStatusIcons
+	_icons = {}
 	_defaults = {
 	    'datatype':          'str',
 	    'code':              'status',
 	    'name':              'status',
 	    'nicename':          'Status',
 	    'width':              69, # todo: why not work when setting in columns config
-	    'cellClass':          project_cell.ProjectStatusCell,
-	    'cellDelegateClass':  project_cell.ProjectDelegate,
-	    'listValues':         DBCONFIG.get('project_statuses')
+	    'cellDelegateClass':  qgrid_entities.IconTextDelegate,
+	    'listValues':         DBCONFIG.get('project_statuses'),
+	    '_stupidOldConfigFrom2014': sb.STATUS2
 	}
+##	def __init__(self, *args, **kwargs):
+##		super(ProjectStatusColumn, self).__init__(*args, **kwargs)
+##		import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
-	def icons(self):
-		if not self.__dict__.get('_icons'):
-			self._icons = self._icon_class()
-		return self._icons
+	def getIcon(self, key, path):
+		if key not in self._icons:
+			if isinstance(path, qicons.Icon):
+				self._icons[key] = path.QPixmap
+			else:
+				self._icons[key] = qicons.Icon(path).QPixmap
+		return self._icons[key]
+
+	def dataSetter(self, item, rowObject, colConfig, rowData):
+		if not rowData[self.code]:
+			return self._empty._borg
+
+		gegg = self._stupidOldConfigFrom2014.get(rowData[self.code])
+		if gegg:
+			data = {
+				'value': gegg,
+				'edit': gegg['code'],
+				'display': gegg['name'],
+				'sort': gegg['weight'],
+				'pixmap': self.getIcon(gegg['code'], gegg['icon'])
+			}
+		else:
+			gagg = rowData[self.code]
+			data = {'value': gagg, 'edit': gagg, 'display': gagg,
+			        'sort': 666, 'pixmap': None}
+		return data
+
+
+class ProjectTechniqueColumn(ProjectStatusColumn):
+	_defaults = {
+	    'datatype':          'str',
+	    'code':              'technique',
+	    'name':              'technique',
+	    'nicename':          'Technique',
+	    'width':              69, # todo: why not work when setting in columns config
+	    'cellDelegateClass':  qgrid_entities.IconTextDelegate,
+	    'listValues':         DBCONFIG.get('project_techniques'),
+	    '_stupidOldConfigFrom2014': sb.TECHNIQUE2
+	}
 
 
 class ProjectTypeColumn(ProjectStatusColumn):
@@ -169,22 +208,51 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	    'name':              'project_type',
 	    'nicename':          'Type',
 	    'width':             98,
-	    'cellClass':         project_cell.ProjectTypeCell,
-	    'cellDelegateClass': project_cell.ProjectDelegate,
-	    'listValues':        DBCONFIG.get('project_types')
+	    'cellDelegateClass': qgrid_entities.IconTextDelegate,
+	    'listValues':        DBCONFIG.get('project_types'),
+	    '_stupidOldConfigFrom2014': sb.TYPE2
 	}
 
-
-
-class ProjectTechniqueColumn(ProjectStatusColumn):
-	_icon_class = qicons.ProjectTechniqueIcons
-	_defaults = {
-	    'datatype':          'str',
-	    'code':              'technique',
-	    'name':              'technique',
-	    'nicename':          'Technique',
-	    'width': 78,
-	    'cellClass':         project_cell.ProjectTechniqueCell,
-	    'cellDelegateClass': project_cell.ProjectDelegate,
-	    'listValues':        DBCONFIG.get('project_techniques')
-	}
+# we scanned all projects years ago to ge the file size and count, but this is no longer supported
+##class ProjectFileSizeCell(qgrid_data.Cell):
+##	def setCellData(self):
+##		tm = time.time()
+##
+##		data = self._celldata
+##		self.value = data and data or ''
+##		self.value_sort = self.value
+##		self.value_display = ''
+##		if self.value:
+##			self.value_display = _sizeof_fmt(self.value)
+##
+##		self._cellTime = time.time()-tm
+##
+##
+##class ProjectFileCountCell(qgrid_data.Cell):
+##	def setCellData(self):
+##		tm = time.time()
+##
+##		data = self._celldata
+##		self.value = data and data or ''
+##		self.value_sort = self.value
+##		self.value_display = ''
+##		if self.value:
+##			self.value_display = _group(self.value)
+##
+##		self._cellTime = time.time()-tm
+##
+##
+##def _sizeof_fmt(num):
+##	#num = num / 1024.0 / 1024.0
+##	for x in [' mb',' gb',' tb']:
+##		if num < 1024.0:
+##			return "%3.1f %s" % (num, x)
+##		num /= 1024.0
+##
+##def _group(number):
+##	s = '%d' % number
+##	groups = []
+##	while s and s[-1].isdigit():
+##		groups.append(s[-3:])
+##		s = s[:-3]
+##	return s + ','.join(reversed(groups))

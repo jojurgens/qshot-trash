@@ -4,11 +4,10 @@ from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page as entity_page
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.config import default_projects
-import qshot.entities.project.page.project_columns  as project_columns
-import qshot.entities.project.page.project_cell     as project_cell
-import qshot.entities.project.page.project_menu     as project_menu
+import qshot.entities.project.page.project_columns as project_columns
+import qshot.entities.project.page.project_menu as project_menu
+import qshot.entities.project.page.project_details as project_details
 import qshot.projectpaths.fix_paths as fix_paths
-import qshot.entities.project.page.project_details  as project_details
 
 from qshot.loggers import register_logger
 _LOGNAME = 'qshot.entities.project.page.project_page'
