@@ -337,6 +337,15 @@ class _DebugMenuActions(object):
 		               qicons.icons.colorwheel)
 		menu.addSeparator()
 
+
+		qth.makeAction(menu, 'Show Shell',
+		               lambda: self.appx.execute_command('show_shell'),
+		               qicons.icons.command_prompt_16)
+		qth.makeAction(menu, 'Show Script Editor',
+		               lambda: self.appx.execute_command('show_scripteditor'),
+		               qicons.icons.command_prompt_16)
+		menu.addSeparator()
+
 		qth.makeAction(menu, 'Show Log Window',
 	                lambda: self.appx.execute_command('show_logwindow'),
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
@@ -360,12 +369,6 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Switch CSS',
 		               lambda: parent.switchCSS())
-
-		menu.addSeparator()
-
-		qth.makeAction(menu, 'Show Shell',
-		               lambda: self.appx.execute_command('show_shell'),
-		               qicons.icons.command_prompt_16)
 
 ##		qth.makeAction(menu, 'DictEditor',
 ##	                   self.showDictEditor,
@@ -1057,7 +1060,7 @@ def runPageTest(window):
 	QTest = qshot.qt._import_qtest()
 
 	def setPage(typ):
-		page = window.setPage(typ)
+		page = window.windowSetPage(typ)
 		view = page.pageGrid.view2()
 		view.selectRows(0)
 		QtGui.QApplication.processEvents() # ok
@@ -1094,7 +1097,7 @@ def runPageTest(window):
 				view.selectRows(0)
 
 	def testProject():
-		page = window.setPage('Project')
+		page = window.windowSetPage('Project')
 		#if hasattr(box, 'sidebar'):
 		box = page.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
@@ -1122,7 +1125,7 @@ def runPageTest(window):
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.setProject(CONFIG.default_projects['big_buck_bunny'])
+	window.windowSetProject(CONFIG.default_projects['big_buck_bunny'])
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')

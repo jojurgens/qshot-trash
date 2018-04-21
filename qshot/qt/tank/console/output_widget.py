@@ -33,6 +33,9 @@ class OutputStreamWidget(QtGui.QTextBrowser):
         # lock to prevent multiple threads writing output at the same time
         self._write_lock = Lock()
 
+        # Qshot stylesheet compatibility fix
+        self.setStyleSheet('font-family: "Courier";')
+
     def add_input(self, text, prefix=">>>"):
         """
         Append the supplied input text to the contents.

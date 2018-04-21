@@ -940,10 +940,6 @@ class Gui(object):
 		if time.time()-TM > 0.1:
 			print('\n'.join(timing))
 
-		# Ugly QShot, haha
-		##self.qapplication().setStyle('Motif')
-		##self.qapplication().instance().setStyleSheet('')
-
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
@@ -995,16 +991,7 @@ class Gui(object):
 	##		return
 
 		if 'shell' not in self.registry.things:
-			import qshot.icons2 as qicons
-			# init shellX
-			#glob = globals().copy()
-			#import pprint
 			import qshot
-			#glob['qs'] = parent
-
-			self._shell_globals()
-			#glob['refreshGlobals'] = refresh_globals_function
-
 			import qshot.icons2 as qicons
 			#parent.dockWidget = QtGui.QDockWidget("Python Shell")
 
@@ -1037,6 +1024,15 @@ class Gui(object):
 			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
 			window.show()
 			self.registry.things['shell'] = window
+
+	def show_scripteditor(self):
+		# Add a Shotgun Console widget
+		if 'scripteditor' not in self.registry.things:
+			import qshot.qt.tank.qshot_console as cons
+			self.registry.things['scripteditor'] = cons.showInQshot(self.window, self.app)
+		self.registry.things['scripteditor'].show()
+		return self.registry.things['scripteditor']
+
 
 	def __debug_stuff(self): pass
 

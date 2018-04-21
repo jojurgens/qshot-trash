@@ -29,7 +29,8 @@ def colorize(c1, c1_strength, c2, c2_strength):
     It's still important to test the resulting colors in multiple color schemes.
 
     """
-
+    # Hack to make this work with Qshot's palette
+    c1 = QtGui.QColor(255,255,255)
     total = c1_strength + c2_strength
 
     r = ((c1.red() * c1_strength) + (c2.red() * c2_strength)) / total

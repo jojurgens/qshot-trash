@@ -112,6 +112,9 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         # initialize the line number area
         self._update_line_number_area_width(0);
 
+        # Qshot stylesheet compatibility fix
+        self.setStyleSheet('font-family: "Courier";')
+
     def add_globals(self, new_globals):
         """
         Updates ``globals()`` with the supplied values.
@@ -423,16 +426,16 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         """
 
         if not hasattr(self, "_cur_line_color"):
-
             palette = self.palette()
-            base_color = palette.base().color()
-            highlight_color = palette.highlight().color()
-
-            self._cur_line_color = colorize(
-                base_color, 2,
-                highlight_color, 1,
-            )
-
+            # qshot hack
+            ## base_color = palette.base().color()
+            ## highlight_color = palette.highlight().color()
+            ##
+            ## self._cur_line_color = colorize(
+            ##     base_color, 2,
+            ##     highlight_color, 1,
+            ## )
+            self._cur_line_color = QtGui.QColor(77, 77, 77)
         return self._cur_line_color
 
     def _format_exc(self):
@@ -444,14 +447,16 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         """Get a line number base color."""
 
         if not hasattr(self, '_line_num_base_color'):
-            palette = self.palette()
-            base_color = palette.base().color()
-            window_color = palette.window().color()
-
-            self._line_num_base_color = colorize(
-                base_color, 1,
-                window_color, 1,
-            )
+            # qshot hack
+            #palette = self.palette()
+            #base_color = palette.base().color()
+            #window_color = palette.window().color()
+            #
+            #self._line_num_base_color = colorize(
+            #    base_color, 1,
+            #    window_color, 1,
+            #)
+            self._line_num_base_color = QtGui.QColor(50,50,50)
 
         return self._line_num_base_color
 
