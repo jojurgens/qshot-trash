@@ -1,26 +1,19 @@
 # Copyright (c) 2016 Shotgun Software Inc.
-# 
+#
 # CONFIDENTIAL AND PROPRIETARY
-# 
-# This work is provided "AS IS" and subject to the Shotgun Pipeline Toolkit 
+#
+# This work is provided "AS IS" and subject to the Shotgun Pipeline Toolkit
 # Source Code License included in this distribution package. See LICENSE.
-# By accessing, using, copying or modifying this work you indicate your 
-# agreement to the Shotgun Pipeline Toolkit Source Code License. All rights 
+# By accessing, using, copying or modifying this work you indicate your
+# agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
 from datetime import datetime
 import os
-# NOTE: This repo is typically used as a Toolkit app, but it is also possible use the console in a
-# stand alone fashion. This try/except allows portions of the console to be imported outside of a
-# Shotgun/Toolkit environment. Flame, for example, uses the console when there is no Toolkit
-# engine running.
-try:
-    from sgtk.platform.qt import QtCore, QtGui
-except ImportError:
-    from PySide import QtCore, QtGui
+from qshot.qt import QtCore, QtGui
 
 # make sure the images are imported for access to the resources
-from .ui import resources_rc
+import resources_rc
 
 from .input_widget import PythonInputWidget
 from .output_widget import OutputStreamWidget
