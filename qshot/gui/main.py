@@ -162,7 +162,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._setupHotkeys()
 
 		# select what to show initially
-		self.setProject(setPage=False)
+		self.windowSetProject(setPage=False)
 		self.pageLoader._setInitialPage()
 		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
@@ -195,7 +195,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.signal_somethingHappened.connect(somethingHappened)
 
 		self.pages.signal_go_to_project.connect(
-		    lambda *x: self.setProject(*x))
+		    lambda *x: self.windowSetProject(*x))
 		self.pages.signal_command.connect(
 		    lambda *x: self._command_delegator(*x))
 
@@ -302,7 +302,7 @@ class QshotWindow(qtwindow.MainWindow):
 		super(QshotWindow, self).initSlots()
 		self._log.debug('super > QshotWindow')
 
-		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
+		self.gui.projectMenu.project_menu_changed.connect(self.windowSetProject)
 
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
@@ -445,14 +445,14 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 		    ('Alt+C',         lambda: self.appx.copy_link(),   'Copy Link'),
 		    ('Alt+V',         lambda: self.appx.paste_link(),  'Paste Link'),
-		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
-		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
-		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
-		    ('Control+Alt+T', lambda: self.setPage('Task'     , self.project), 'Go to Task page'),
-		    ('Control+Alt+N', lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
-		    ('Control+Alt+V', lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
-		    ('Control+Alt+K', lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
-		    ('Control+Alt+G', lambda: self.setPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
+		    ('Control+Alt+A', lambda: self.windowSetPage('Asset'    , self.project), 'Go to Asset page'),
+		    ('Control+Alt+Q', lambda: self.windowSetPage('Sequence' , self.project), 'Go to Sequence page'),
+		    ('Control+Alt+S', lambda: self.windowSetPage('Shot'     , self.project), 'Go to Shot page'),
+		    ('Control+Alt+T', lambda: self.windowSetPage('Task'     , self.project), 'Go to Task page'),
+		    ('Control+Alt+N', lambda: self.windowSetPage('Note'     , self.project), 'Go to Note page'),
+		    ('Control+Alt+V', lambda: self.windowSetPage('Version'  , self.project), 'Go to Version page'),
+		    ('Control+Alt+K', lambda: self.windowSetPage('Take'     , self.project), 'Go to Take page'),
+		    ('Control+Alt+G', lambda: self.windowSetPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),
@@ -470,7 +470,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
 		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
-		    ('Ctrl+G',     lambda: hotkey_pressed('Ctrl+G'), 'Context dependent'),
+		    ('Ctrl+G',     lambda: hotkey_pressed('Ct rl+G'), 'Context dependent'),
 		    #('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Context dependent'),
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 
@@ -505,17 +505,17 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __pages(self): pass
 
-	def setProject(self, project=None, setPage=True):
+	def windowSetProject(self, project=None, setPage=True):
 		self.pageLoader.x_setProject(project, setPage)
 
-	def setPage(self, pageType, project=None, setProject=True,
-	            after_switch_args=None, add_to_history=True, clear=False,
-	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
+	def windowSetPage(self, pageType, project=None, setProject=True,
+	                  after_switch_args=None, add_to_history=True, clear=False,
+	                  select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
 		return self.pageLoader.x_setPage(**kwargs)
 
 	def currentPage(self):
-		warnings.warn('Deprecated method: QshotWindow.currentPage()')
+		qshot.RAISE_HELL('Deprecated method: QshotWindow.currentPage()')
 		return self.pageLoader.x_page()
 
 	def page(self):
@@ -701,10 +701,10 @@ class QshotWindow(qtwindow.MainWindow):
 			if self.page().page_type == 'Shot':
 				page = self.page()
 			else:
-				page = self.setPage('Shotw', self.project,
-				                    setProject = True,
-				                    clear = True,
-				                    after_switch_args = {'cancel_initial_load': True})
+				page = self.windowSetPage('Shotw', self.project,
+				                          setProject = True,
+				                          clear = True,
+				                          after_switch_args = {'cancel_initial_load': True})
 
 			if what=='jump_to':
 				seqs = [q for q in args['sequences']]

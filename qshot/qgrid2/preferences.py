@@ -87,6 +87,10 @@ class GridPreferences(object):
 	def update(self):
 		"""Update ``self`` to match current gui state"""
 		grid = self._grid
+		if not grid:
+			# Perhaps building this page failed? Not sure if we should keep saving
+			# preferences or abort when that happens. Discuss!
+			pass
 		columnsWidth_current = grid.gridView.getColumnWidths().items()
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 		columnsWidth_saved = self.columnsWidth

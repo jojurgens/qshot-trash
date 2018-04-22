@@ -61,27 +61,8 @@ class Base(object):
 
 	# The default columns - code, created_by, retired, etc shouldnt really be on
 	# this class - as we have some tables, such as Renderjob, that don't need
-	# them. Unfortunatley, some things are buggy when table class only inhgerits
+	# them. Unfortunately, some things are buggy when table class only inherits
 	# from DeclarativeBase
-	"""
-	ALTER TABLE `qshot4`.`renderjob`
-	    CHANGE `id` `id` INT(11) NOT NULL,
-		ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `project_done`,
-		ADD COLUMN `code` VARCHAR(256) NULL AFTER `retired`,
-		ADD COLUMN `created_by_str` VARCHAR(64) NULL AFTER `code`,
-		ADD COLUMN `updated_by_str` VARCHAR(64) NULL AFTER `created_by_str`,
-		ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`,
-		ADD COLUMN `updated_at` DATETIME NULL AFTER `created_at`,
-		ADD COLUMN `created_by_id` INT(4) NULL AFTER `updated_at`,
-		ADD COLUMN `updated_by_id` INT(4) NULL AFTER `created_by_id`,
-		ADD PRIMARY KEY (`id`);
-
-		ALTER TABLE `qshot4`.`renderjob`
-		  DROP INDEX `index_id`,
-		  ADD KEY `index_shot_id` (`shot_id`),
-		  ADD INDEX `index_project_id` (`project_id`);
-
-	"""
 	id = sq.Column(sq.Integer, primary_key=True,
 				   doc='The record\'s primary key',
 	               info={'no_events': True})
@@ -122,15 +103,12 @@ class Base(object):
 							   primaryjoin = '%s.updated_by_id==%s.id' % (whore(cls.__tablename__), whore('User')),
 							   post_update = True, uselist=False)
 
-
 	@classmethod
 	def _one_to_many__remote_id(cls, code, other_side):
 		name =  '%s.%s_id' % (whore(cls.__tablename__), code)
 		return sq.Column(code+'_id', sq.Integer,
 						 sq.ForeignKey(other_side+'.id', use_alter=True,
 									   name=name))
-
-
 
 	def __init__(self, **kwargs):
 		_LOG.debug('')
@@ -154,7 +132,6 @@ class Base(object):
 		if self.retired is None:
 			self.retired = 0
 
-		#if 'created_by' not in kwargs:
 		if 'created_by_str' in columns and 'created_by_str' not in kwargs:
 			self.created_by_str = qshot.LoggedInUser.name
 
@@ -242,60 +219,6 @@ class Base(object):
 			return data
 
 		return data
-
-
-##	def _serialize(self, encoder=BaseEncoder(), **kwargs):
-##		"""https://github.com/silenius/sautils/blob/master/serializers.py"""
-##		data = {}
-##
-##		include_columns = kwargs.get('include_columns')
-##		exclude_columns = kwargs.get('exclude_columns')
-##
-##		include_relations = kwargs.get('include_relations')
-##		exclude_relations = kwargs.get('exclude_relations')
-##
-##		if exclude_columns is None and include_columns is None:
-##			raise ValueError('You must specify either include_colums or '
-##						     'exclude_columns')
-##
-##		if exclude_relations is None and include_relations is None:
-##			raise ValueError('You must specify either include_relations or '
-##						     'exclude_relations')
-##
-##		# Iterate on all MapperProperty objects.
-##		# A mapped column is represented as an instance of ColumnProperty and a
-##		# relationship() is represented as an instance of RelationshipProperty.
-##		for prop in self.mapper.iterate_properties:
-##			# An object attribute that corresponds to a table column
-##			# Public constructor is the orm.column_property() function.
-##			if isinstance(prop, orm.properties.ColumnProperty) and\
-##			   ((include_columns is True or (not include_columns in (None, False) and prop.key in include_columns)) or\
-##				(include_columns is None and (exclude_columns is not None and prop.key not in exclude_columns))):
-##				data[prop.key] = encoder(getattr(self.obj, prop.key))
-##
-##			# An object property that holds a single item or list of items that
-##			# correspond to a related database table.
-##			elif isinstance(prop, orm.properties.RelationshipProperty) and\
-##				 ((include_relations is True or (not include_relations in (None, False) and prop.key in include_relations)) or\
-##				  (include_relations is None and (exclude_relations is not None and prop.key not in exclude_relations))):
-##				obj = getattr(self.obj, prop.key)
-##
-##				# A many-to-many relationship (secondary=)
-##				if isinstance(obj, orm.collections.InstrumentedList):
-##					data[prop.key] = [self.__class__(i).dict(encoder,
-##										                     include_columns=True,
-##										                     include_relations=False) for i in obj]
-##				elif isinstance(obj, orm.dynamic.AppenderMixin):
-##					# TODO
-##					pass
-##				elif isinstance(obj, orm.dynamic.AppenderQuery):
-##					# TODO
-##					pass
-##				elif obj is not None:
-##					data[prop.key] = self.__class__(obj).dict(encoder,
-##										                      include_columns=True, include_relations=False)
-
-	# ---------------------------------------------
 
 	def __session(): pass
 

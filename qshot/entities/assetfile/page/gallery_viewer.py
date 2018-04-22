@@ -83,7 +83,7 @@ class ToolBar(mediaviewer.ToolBar):
 			butt = QtGui.QPushButton('Settings')
 			butt.setFlat(False)
 			self.addWidget(butt)
-			self.settingsMenu = ToolbarSettingsMenu(butt, self.app)
+			self.settingsMenu = ToolbarSettingsMenu(butt, self.app18)
 			butt.setMenu(self.settingsMenu)
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 

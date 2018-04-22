@@ -48,8 +48,8 @@ class CustomPagesMenu(QtGui.QMenu):
 
 	def setPage(self, pageType, project, newStyleCustomPage2017=False):
 		# Yeah, I know. Use signals for this
-		self._header._parent.setPage(pageType, project,
-		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
+		self._header._parent.windowSetPage(pageType, project,
+		                                   newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
 		self._header.pageLink_Pages.setChecked(True)
 
 

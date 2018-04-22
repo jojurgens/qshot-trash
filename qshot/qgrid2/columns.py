@@ -52,7 +52,6 @@ class ColumnConfig(object):
 	def do_that_thing(self, auditing=True):
 		self.columns = []
 		defaultWidths = self.args.get('defaultColumnWidths')
-##		widthOverrides = self.args['gridConfig'].get('columnOverrides', {}).get('width', {})
 		widthOverrides = None
 		for entry in self._columns_config:
 			if isinstance(entry, (list,tuple)):
@@ -60,27 +59,24 @@ class ColumnConfig(object):
 				config = config or {}
 				entry = self._create_column_entry(code, name, datatype, defaultWidths,
 				                                  editable, widthOverrides, **config)
-				if config:
-					# deprecating this
-					for k,v in config.items():
-						if entry[k] != v:
-							raise Exception('sdkjskjdksjdkjskd')
-					entry.update(config)
+##				if config:
+##					# deprecating this
+##					for k,v in config.items():
+##						if entry[k] != v:
+##							raise Exception('sdkjskjdksjdkjskd')
+##					entry.update(config)
 
 				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
-##					print "ERROR: '%s' column width is 0" % col['code']
 					entry['width'] = 50
 			else:
 				code  = entry.code
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
-##				if entry.code in widthOverrides:
-##					entry.width = widthOverrides[entry.code]
+
 				if entry.code in defaultWidths:
 					entry.width = defaultWidths[entry.code]
 
 				if entry.width == 0 and entry.code not in ('hack',' '):
-##					print 'ERROR: %s width is 0' % entry.code
 					entry.width = 50
 
 			self.applyOverrides(entry)
@@ -285,6 +281,9 @@ class _EmptyCellValues(object):
 	def __getitem__(self, key):
 		return self._borg[key]
 
+	def get(self, what, default=''):
+		return default
+
 EMPTY_CELL = _EmptyCellValues()
 
 class Column(DictMixin):
@@ -330,7 +329,7 @@ class Column(DictMixin):
 	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 
 	    'fontConfig': {},
-	    'setters': {'tooltip': None},
+	    'setters': {},
 	    'showMenuOnDoubleClick': False,
 
 	    'colorOverrides2019': None, # not in use
@@ -448,19 +447,16 @@ class ColumnList(DictMixin):
 			                   'width': 30})
 		self.gridConfig = gridConfig
 
-		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)
+		# TODO: Watch out for duplicate entries in columnOrder
 		columns = columns or []
 		if data:
 			qshot.RAISE_HELL('ColumnList.data?')
 			self.DATA = data or []
 
-		self._columns_ = []#columns
+		self._columns_ = []
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
 				c = Column(gridConfig=gridConfig, **c)
-##				c.FANCY_NEW = False
-##			else:
-##				c.FANCY_NEW = True
 			c.num = i
 			self._columns_.append(c)
 
@@ -483,12 +479,12 @@ class ColumnList(DictMixin):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
 				c['align'] = 'right'
 
-		# re order columns if needed
+		# re-order columns if needed
 		if columnOrder:
 			self.setColumnOrder(columnOrder)
 
-		# set col number after reordering
-		for i,c in enumerate(self._columns_):
+		# set colnumber after reordering
+		for i, c in enumerate(self._columns_):
 			c['num'] = i
 
 		self.__dict__.update(

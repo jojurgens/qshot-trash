@@ -67,7 +67,7 @@ def main(wing=False):
 		infoWidget = panelWidget('qshot_cutInfo', 'Qshot Cut Info')
 		#noteWidget.setCursor(QtCore.Qt.BusyCursor)
 		gui = HieroQshot(noteWidget, infoWidget)
-		gui.setPage('Cut', 'knutsen')
+		gui.windowSetPage('Cut', 'knutsen')
 
 		hiero_ui.QSHOT = gui#weakref.proxy(gui)
 		import __main__

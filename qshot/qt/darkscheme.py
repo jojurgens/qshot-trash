@@ -332,20 +332,21 @@ def applyScheme(gui, dark=True, style=None,
 
 	tm = time.time()
 	if dark:
-		if isinstance(gui, Qg.QWidget) \
-		   or '.QWidget' in str(gui.__class__):
-			colorScheme.applyStyle(gui)
-		elif hasattr(gui, 'window'):
-			colorScheme.applyStyle(gui.window)
-		elif hasattr(gui, 'widget'):
-			colorScheme.applyStyle(gui.widget)
-		elif hasattr(gui, 'centralwidget'):
-			colorScheme.applyStyle(gui.centralwidget)
-		elif hasattr(gui, 'gui'):
-			if hasattr(gui.gui, 'widget'):
-				colorScheme.applyStyle(gui.gui.widget)
-			elif hasattr(gui.gui, 'centralwidget'):
-				colorScheme.applyStyle(gui.gui.centralwidget)
+		colorScheme.applyStyle(gui)
+##		if isinstance(gui, Qg.QWidget) \
+##		   or '.QWidget' in str(gui.__class__):
+##			colorScheme.applyStyle(gui)
+##		elif hasattr(gui, 'window'):
+##			colorScheme.applyStyle(gui.window)
+##		elif hasattr(gui, 'widget'):
+##			colorScheme.applyStyle(gui.widget)
+##		elif hasattr(gui, 'centralwidget'):
+##			colorScheme.applyStyle(gui.centralwidget)
+##		elif hasattr(gui, 'gui'):
+##			if hasattr(gui.gui, 'widget'):
+##				colorScheme.applyStyle(gui.gui.widget)
+##			elif hasattr(gui.gui, 'centralwidget'):
+##				colorScheme.applyStyle(gui.gui.centralwidget)
 
 		LOG.debug('Applied scheme in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()

@@ -104,11 +104,6 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 	_colorRange = {}
 	def paint(self, painter, option, index):
-##		import qshot.entities.qgrid
-##		qshot.entities.qgrid.paint(self, painter, option, index)
-##
-##def paint(self, painter, option, index):
-##	if 1:
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		painter.save()
 

@@ -292,8 +292,8 @@ class Gui(qshot.core.Gui):
 
 			projectname, entity_type, values = \
 				text.strip().replace('qshot://','').split('/')
-			self.window.setPage(entity_type, projectname,
-			                    after_switch_args={'setUrl': text.strip()})
+			self.window.windowSetPage(entity_type, projectname,
+			                          after_switch_args={'setUrl': text.strip()})
 		else:
 			self.showPopupThing('No Qshot URL in memory', 2000)
 ##		if secretArgument!=2309309:

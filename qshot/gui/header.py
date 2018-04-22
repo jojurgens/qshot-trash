@@ -4,6 +4,7 @@ import warnings
 import qshot
 from qshot import Path, C
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -663,20 +664,6 @@ class StatusBarContents(object):
 		self.infoLabel.setText(text+'  ')
 
 
-import qshot.qt.qthelpers as qth
-def pageButtonMenu(widget):
-	fitteMENY = QtGui.QMenu(widget.centralwidget)
-	qw = widget._parent
-	qth.makeAction(fitteMENY, 'Projects', lambda: qw.setPage('Project'))
-	qth.makeAction(fitteMENY, 'Users',    lambda: qw.setPage('User'))
-	qth.makeAction(fitteMENY, 'Tasks',    lambda: qw.setPage('Task'))
-	qth.makeAction(fitteMENY, 'Notes',    lambda: qw.setPage('Note'))
-	fitteMENY.addSeparator()
-	qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
-	qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
-	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage(qshot.constants.GALLERY))
-	return fitteMENY
-
 class Linkmenu(QtGui.QMenu):
 	copyLink = QtCore.Signal()
 	pasteLink = QtCore.Signal()
@@ -702,14 +689,7 @@ class Linkmenu(QtGui.QMenu):
 		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
 
 
-class _ProjectMenuHackbang(projectmenu.ProjectMenu):
-	signal_select_shit = QtCore.pyqtSignal(object, str)
-	def _on_project_selected(self, project, icon):
-		name = project['name'].replace('&','&&')
-		self.signal_select_shit.emit(project, self.ENTITY_TYPE)
-
 class _HeaderButtons(object):
-
 	def __init__(self, header):
 		self._header = header
 		self._mainWindow = header._parent
@@ -721,7 +701,7 @@ class _HeaderButtons(object):
 			if button:
 				self._buttons[pageType] = button
 				button.clicked[bool].connect(lambda x, t=pageType: \
-					                         self._mainWindow.setPage(t))
+					                         self._mainWindow.windowSetPage(t))
 				button.contextMenuEvent = lambda event, et=pageType,  b=button: \
 					self.contextMenuEvent(et, event, button)
 		self.__dict__.update(self._buttons)
@@ -730,6 +710,11 @@ class _HeaderButtons(object):
 		self._setupPageButtonMenu()
 
 	def _setupProjectMenu(self):
+		class _ProjectMenuHackbang(projectmenu.ProjectMenu):
+			signal_select_shit = QtCore.pyqtSignal(object, str)
+			def _on_project_selected(self, project, icon):
+				name = project['name'].replace('&','&&')
+				self.signal_select_shit.emit(project, self.ENTITY_TYPE)
 		self._projectMenu = _ProjectMenuHackbang(self._header.centralwidget, None)
 		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
 
@@ -741,7 +726,7 @@ class _HeaderButtons(object):
 		self._header.pageButtonMenu = menu
 
 	def switchSHIT(self, project, page_type):
-		self._mainWindow.setPage(page_type, project)
+		self._mainWindow.windowSetPage(page_type, project)
 
 	def contextMenuEvent(self, entity_type, event, button):
 		self._projectMenu.ENTITY_TYPE = entity_type
