@@ -248,13 +248,11 @@ class ImageDelegate(qgrid_delegates.BaseDelegate):
 
 
 class IconTextDelegate(qgrid_delegates.BaseDelegate):
+	narrowColumn_iconOnly = 35
+	narrowColumn_textBelow = False
+
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
-##		if rowDataX.get('entity_type')=='Task'\
-##		   and rowDataX.get('link_type')=='Shot':
-##			font = painter.font()
-##			font.setUnderline(True)
-##			painter.setFont(font)
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -262,9 +260,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		painter.save()
 		self.paintBackground(painter, option, index, colConfigX)
 
-		if cellDataX.get('pixmap'):
-			painter.drawPixmap((option.rect.left() + 2),
-						       option.rect.y()+2, cell['pixmap'])
+		icon = cellDataX.get('icon', cellDataX.get('pixmap'))
 
 		if rowDataX.get('entity_type')=='Note'\
 		   and rowDataX.get('closed'):
@@ -272,48 +268,54 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 			fontColor = QtGui.QColor(188,188,188)
 		else:
 			fontColor, bacgr = self.getColors2019(painter, option, index, colConfigX)
-			#fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
 
-		r = option.rect
 		value = cellDataX['display']
-		if colConfigX.code=='project_entity':
-			d = rowDataX
-			painter.drawText(r.x() + 22,
-						     r.y() + 2,
-						     r.width() - 6,
-						     r.height() - 2,
-						     Qt.AlignLeft | Qt.AlignTop,
-						     d['link_code'] or '')
-			fontColor = QtGui.QColor(155,155,155)
-			painter.setPen(fontColor.toRgb())
-			painter.drawText(r.x() + 2,
-						     r.y() + 22,
-						     r.width() - 6,
-						     r.height() - 2,
-						     Qt.AlignLeft | Qt.AlignTop,
-						     '(%s)' % d['projectname'])
-		else:
-			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
-				# cheap hack - dont draw both lines pof text when row height is < 30
-				value = value.split('\n')[0]
-			if r.width() > 49:#hack
-				painter.drawText(r.x() + 22,
-								 r.y() + 2,
-								 r.width() - 6,
-								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 value)
-			elif r.height() > 30 and r.width() > 30:
-				painter.drawText(r.x() + 2,
-								 r.y() + 20,
-								 r.width() - 6,
-								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 value)
-		painter.restore()
-		self.drawGrid(painter, option, index, colConfigX)
+		r = option.rect
+		x, y, width, height = (option.rect.x(), option.rect.y(),
+		                       option.rect.width(), option.rect.height())
+		iconPos = [x + 2, y+2]
+		textPos = [x + 22, y+2]
+		drawText = True
 
+		if width <= self.narrowColumn_iconOnly:
+			if icon:
+				# Show icon in middle of volumn
+				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+				if self.narrowColumn_textBelow:
+					textPos = (x+2, y + icon.rect().height() + 2)
+				else:
+					drawText = False
+			else:
+				textPos = iconPos
+
+		if icon:
+			painter.drawPixmap(iconPos[0], iconPos[1], icon)
+		if drawText:
+			painter.drawText(textPos[0], textPos[1], width-2, height-2,
+		                     Qt.AlignLeft | Qt.AlignTop, value)
+		painter.restore()
+
+##		if colConfigX.code=='project_entity': # Note page hack - perhaps actual painting should be separate method
+##			d = rowDataX
+##			painter.drawText(r.x() + 22,
+##						     r.y() + 2,
+##						     r.width() - 6,
+##						     r.height() - 2,
+##						     Qt.AlignLeft | Qt.AlignTop,
+##						     d['link_code'] or '')
+##			fontColor = QtGui.QColor(155,155,155)
+##			painter.setPen(fontColor.toRgb())
+##			painter.drawText(r.x() + 2,
+##						     r.y() + 22,
+##						     r.width() - 6,
+##						     r.height() - 2,
+##						     Qt.AlignLeft | Qt.AlignTop,
+##						     '(%s)' % d['projectname'])
+##		else:
+##			if r.height()<30 and colConfigX.code in ('start_date','due_date'):
+##				# cheap hack - dont draw both lines of text when row height is < 30
+##				value = value.split('\n')[0]
 
 
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
