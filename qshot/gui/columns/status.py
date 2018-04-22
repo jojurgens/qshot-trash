@@ -1,7 +1,7 @@
 # CRLF
 import qshot
 from qshot import config_tasks as config_tasks
-from qshot.gui.columns.icon_columns import IconColumn
+import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.menus import ViewContextMenu, QtCore
 from qshot.qgrid2 import delegates as qgrid_delegates
 from qshot.qt import Qt, qthelpers as qth
@@ -55,7 +55,7 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 						     cellDataX['display'])
 
 
-class StatusColumn(IconColumn):
+class StatusColumn(icon_columns.IconColumn):
 
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.defaults()
@@ -69,7 +69,7 @@ class StatusColumn(IconColumn):
 			'width':       25,
 			'copyable':    False,
 			'cellProgressBar': True,
-			'cellDelegateClass': StatusDelegate,
+			'cellDelegateClass': icon_columns.IconTextDelegate,
 			'cellContextMenu': StatusContextMenu,
 			'showMenuOnDoubleClick': True}
 

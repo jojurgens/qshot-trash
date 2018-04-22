@@ -1,11 +1,12 @@
 import sys
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.config_tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.gui.menus
+#import qshot.gui.menus
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
@@ -26,8 +27,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('thumbnail',     '',          'filmstrip',  False, {}),
 			('id',            '',          'id',         False, {'hidden': True}),
 		    #('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
-		    icon_columns.ProjectColumn(),
-		    icon_columns.TaskLinkColumn(),
+		    TaskProjectColumn(),
+		    TaskLinkColumn('link'),
 
 		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
 
@@ -36,10 +37,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('int1',            'Ms Unique Id', 'int',       True,   {'columnGroup':'Auditing', 'hidden': True}),
 			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
 
-		    task_cell.TaskLinkSeqAssTypeColumn(),
-
-		    TaskStepColumn(gridConfig=gridConfig),
-		    task_cell.TaskCodeColumn(gridConfig=gridConfig),
+		    TaskCodeColumn('code', 'nAmE'),
+		    TaskStepColumn2018(gridConfig=gridConfig),
+		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 
@@ -48,31 +48,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
-		    ('bid_days',     'Bid Days',        'float',   True  , {'headerTooltip': TIP}),
-##		    ('bid_days2',    'Bid2',            'float',   True  , {'hidden':True,
-##		                                                            'headerTooltip': 'The Bid Days value for each individual shot'}),
-		    ('days_adjust',  'Days Adjust',     'float',   True  , {'headerTooltip': TIP}),
-##		    ('days_adjust2',  'Days Adjust 2',  'float',   True  , {'hidden':True,
-##		                                                            'headerTooltip': 'The Days Adjust value for each individual shot'}),
-
-##		    ('duration',   'Estimated Days',   'float',      True,
-##		     {'cellContextMenu': task_menu.TaskDateMenu,
-##		      'showMenuOnDoubleClick': False,
-##		      'hidden': True,
-##		      'tooltip': TIP}),
-
-##		    ('duration_str',   'Assigned Time',   'str',      False,
-##		     {'cellContextMenu': task_menu.TaskDateMenu,
-##		      'showMenuOnDoubleClick': True,
-##		      'align': 'right'}),
-
-		    #('progress',   '',   'int',      True  , {}),
-		    ('worked',      'Worked Days',     'float',   True  , {'headerTooltip': TIP}),
-##		    ('worked2',     'Worked 2',        'float',   True  , {'hidden':True,
-##		                                                           'headerTooltip': 'The Worked value for each individual shot'}),
-		    ('remaining',   'Remaining Days',  'float',   True  , {'headerTooltip': TIP}),
-##		    ('remaining2',  'Remaining 2',     'float',   True  , {'hidden':True,
-##		                                                           'headerTooltip': 'The Remaining value for each individual shot'}),
+		    ('bid_days',     'Bid Days',        'float',   True  , {}),
+		    ('days_adjust',  'Days Adjust',     'float',   True  , {}),
+		    ('worked',      'Worked Days',     'float',   True   , {}),
+		    ('remaining',   'Remaining Days',  'float',   True   , {}),
 
 		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
 		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
@@ -150,6 +129,112 @@ days from the value of <i>Bid Days + Days Adjust.</i>.
 			columns[code]['tooltip'] = schedule
 
 
+
+
+
+class TaskCodeColumn(icon_columns.IconColumn):
+	_defaults = {
+        'datatype': 'str',
+        #'name': 'code',
+        'editable': True,
+	    'hidden': True,
+        #'nicename': 'Name',
+        #'cellDelegateClass': icon_columns.IconTextDelegate,
+        'cellContextMenu': None
+    }
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = rowDataX[colConfigX.code] or ''
+		entry = {
+			'value':   code.replace('_',' '),
+			'display': 'ts:'+code,
+			'group':   code,
+		    'hello':   '3d22i'}
+		#img = self._icons.get(rowDataX['link_type'])
+		#entry['pixmap'] = self.cachedPixmap(img) if img else None
+		return entry
+
+
+class TaskProjectColumn(icon_columns.IconColumn):
+	_projectIcons = {}
+	_projectIcons_notScaled = {}
+	_iconScale = 14
+	_iconScaleBig = 18
+
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': '  str',
+			'name':        'projectname',
+			'nicename':    'Project',
+			'copyable':    True,
+			'cellDelegateClass': icon_columns.IconTextDelegate_scaleIcon
+		}
+		super(TaskProjectColumn, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		projectname = rowDataX['projectname']
+		if projectname not in self._projectIcons:
+			import qshot.api.project as api_project
+			icon = api_project.get_project_icon(projectname)
+			if icon:
+				icon = icon.QPixmap
+				self._projectIcons_notScaled[projectname] \
+				    = icon.scaled(self._iconScaleBig, self._iconScaleBig,
+				                  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+
+				self._projectIcons[projectname] \
+				    = icon.scaled(self._iconScale, self._iconScale,
+				                  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+			else:
+				self._projectIcons[projectname] = None
+				self._projectIcons_notScaled[projectname] = None
+
+		entry = {'value':   projectname,
+	             'display': projectname.capitalize().replace('_',' '),
+	             'group':   projectname,
+	             'sort':    projectname,
+	             'pixmap':  self._projectIcons[projectname],
+		         'pixmap_big':  self._projectIcons_notScaled[projectname],
+	             'hello':   'e0ejf0e'}
+		return entry
+
+
+class TaskLinkColumn(icon_columns.IconColumn):
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': '  str',
+			'name':        'Link',
+			'nicename':    'Link',
+			'copyable':    False,
+			'cellDelegateClass': icon_columns.IconTextDelegate
+		}
+		super(TaskLinkColumn, self).__init__(*args, **kwargs)
+		self._iconCache = {
+		        'Asset': qicons.shotgun.Asset.QPixmap,
+		        'Shot': qicons.shotgun.Shot.QPixmap,
+		        'Sequence': qicons.qshot.Sequence.QPixmap
+		    }
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = rowDataX['code'].split(':')[0]
+		code = code.split('_')
+		if ':' in code[-1]:
+			code[-1] = code[-1]
+		code = '_'.join(code[:-1])
+
+		if not code:
+			entry = self._empty
+		else:
+			entry = {
+				'value':   code,
+				'display': code,
+				'group':   code,
+				'sort':    code.lower(),
+				'pixmap':  self._iconCache[rowDataX['link_type']],
+				'hello':   '34y5yg15er2y4'}
+		return entry
+
+
 class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		self._icon_grey   = qicons.qshot.note_10.getQPixmap()
@@ -192,6 +277,67 @@ class TaskNoteCountColumn(qgrid_columns.Column):
 			'cellContextMenu': None
 		}
 		super(TaskNoteCountColumn, self).__init__(*args, **kwargs)
+
+
+
+class TaskStepColumn2018(qgrid_columns.Column):
+
+	_defaults = {
+        'datatype': 'str',
+        'name': 'step',
+        'editable': False,
+	    'hidden': True,
+        'nicename': 'Step',
+        'cellDelegateClass': icon_columns.IconTextDelegate,
+        #'cellContextMenu': None
+    }
+	_steps = {}
+##	_icons = {
+##        'Asset': qicons.shotgun.Asset,
+##        'Shot': qicons.shotgun.Shot,
+##        'Sequence': qicons.qshot.Sequence
+##    }
+	#def __init__(self, code, **kwa)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		col = colConfigX.code
+		step = rowDataX['step']
+		if step not in self._steps:
+			allSteps = config_tasks.STEPS3._all
+			if step not in allSteps:
+				self._steps[step] = {
+				    'value': step,
+				    'display': step.capitalize(),
+				    'sort': 'zzzZZZzzz',
+				    'icon': None,
+				    'hello': '0fale1'
+				}
+			else:
+				cnf = allSteps[step]
+				self._steps[cnf.code] = {
+				    'value': cnf,
+				    'display': cnf.name,
+				    'sort': '%06d' % cnf.weight,
+				    'pixmap': cnf.icon.QPixmap,
+				    'hello': 'k93ued'
+				}
+		return self._steps[step]
+##		else:
+##			step
+##		value = rowDataX[colConfigX.code] or ''
+##		stepconf = s
+##		entry = {
+##			'value':   value,
+##			'display': value,
+##			'group':   value,
+##		    'hello':   '203ud'
+##		}
+##		if step not in self._icons:
+##			step
+##		icon = self._steps[step]
+##		img = self._icons.get(step)
+##		entry['pixmap'] = self.cachedPixmap(img) if img else None
+##		return entry
 
 
 # merge this w ProjectStatus and shit

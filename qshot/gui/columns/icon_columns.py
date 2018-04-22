@@ -19,91 +19,6 @@ class IconColumn(qgrid_columns.Column):
 		super(IconColumn, self).__init__(*args, **kwargs)
 
 
-class ProjectColumn(IconColumn):
-	_projectIcons = {}
-	def __init__(self, *args, **kwargs):
-		from qshot.gui.columns.status import StatusDelegate # avoid circular import
-		self._defaults = {
-			'datatype': '  str',
-			'name':        'projectname',
-			'nicename':    'Project',
-			'copyable':    True,
-			'cellDelegateClass': StatusDelegate
-		}
-		super(ProjectColumn, self).__init__(*args, **kwargs)
-
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		projectname = rowDataX['projectname']
-		if projectname not in self._projectIcons:
-			import qshot.api.project as api_project
-			icon = api_project.get_project_icon(projectname)
-			if icon:
-				icon = icon.QPixmap
-				icon = icon.scaled(14, 14, Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
-				self._projectIcons[projectname] = icon
-			else:
-				self._projectIcons[projectname] = None
-		else:
-			icon = self._projectIcons[projectname]
-
-		entry = {'value':   projectname,
-	             'display': projectname.capitalize().replace('_',' '),
-	             'group':   projectname,
-	             'sort':    projectname,
-	             'pixmap':  icon,
-	             'hello':   'e0ejf0e'}
-		return entry
-
-
-
-class TaskLinkColumn(IconColumn):
-	#"""Ugly hack to show name of asset/shot in Link column"""
-	#
-	#	            {'cellClass':task_cell.TaskLinkCell,
-	#	             'cellDelegateClass': qgrid_entities.IconTextDelegate
-	#	             }),
-
-	def __init__(self, *args, **kwargs):
-		from qshot.gui.columns.status import StatusDelegate # avoid circular import
-		self._defaults = {
-			'datatype': '  str',
-			'name':        'Link',
-			'nicename':    'Link',
-			'width':       25,
-			'copyable':    False,
-			'cellProgressBar': False,
-			'cellDelegateClass': StatusDelegate
-		}
-		super(TaskLinkColumn, self).__init__(*args, **kwargs)
-
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		code = rowDataX['code'].split(':')[0]
-		code = code.split('_')
-		if ':' in code[-1]:
-			code[-1] = code[-1]
-		code = '_'.join(code[:-1])
-
-		if not code:
-			entry = self._empty
-		else:
-			if rowDataX['link_type'] not in self._iconCache:
-				steps = config_tasks.get_steps_all()
-				step = steps.get(rowDataX['step'])
-				if step:
-					self._iconCache[rowDataX['link_type']] = step.icon.getQPixmap()
-				else:
-					self._iconCache[rowDataX['link_type']] = None
-
-			entry = {
-				'value':   code,
-				'display': code,
-				'group':   code,
-				'sort':    code.lower(),
-				'pixmap':  self._iconCache[rowDataX['link_type']],
-				'hello':   '34y5yg15er2y4'}
-		return entry
-
-
 class ImageDelegate(qgrid_delegates.BaseDelegate):
 	_transparent_png = qicons.gui.transparent
 
@@ -276,8 +191,12 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		                       option.rect.width(), option.rect.height())
 		iconPos = [x + 2, y+2]
 		textPos = [x + 22, y+2]
-		drawText = True
 
+		self._doPaint(painter, icon, value, x, y, width, height, iconPos, textPos,
+		              itemX, colConfigX, rowDataX, cellDataX)
+
+	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
+		              itemX, colConfigX, rowDataX, cellDataX, drawText = True):
 		if width <= self.narrowColumn_iconOnly:
 			if icon:
 				# Show icon in middle of volumn
@@ -317,6 +236,27 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 ##				# cheap hack - dont draw both lines of text when row height is < 30
 ##				value = value.split('\n')[0]
 
+class IconTextDelegate_scaleIcon(IconTextDelegate):
+	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
+		              itemX, colConfigX, rowDataX, cellDataX, drawText = True):
+			if width <= self.narrowColumn_iconOnly:
+				icon = cellDataX.get('pixmap_big')
+				if icon:
+					# Show icon in middle of volumn
+					iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+					if self.narrowColumn_textBelow:
+						textPos = (x+2, y + icon.rect().height() + 2)
+					else:
+						drawText = False
+				else:
+					textPos = iconPos
+
+			if icon:
+				painter.drawPixmap(iconPos[0], iconPos[1], icon)
+			if drawText:
+				painter.drawText(textPos[0], textPos[1], width-2, height-2,
+			                     Qt.AlignLeft | Qt.AlignTop, value)
+			painter.restore()
 
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	_icons = {}
