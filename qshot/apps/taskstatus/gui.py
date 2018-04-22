@@ -56,9 +56,9 @@ class DetailsPanel(QtGui.QWidget):
 			layBottom1.addLayout(layBottom3)
 			_addSpacer(layBottom3)
 
-		self.grid =  grids.DetailsGrid(self, None,
-		                               entity_type, projectname,
-		                               ('DetailsGrid', '%s/%s' % (entity_type, projectname)))
+		self.grid =  grids.DetailsGrid(self, None, entity_type, projectname, parent.app18,
+		                               objectName2018=('DetailsGrid-%s/%s'
+		                                               % (entity_type, projectname)))
 
 		if SHOW_FRAME_CALCULATOR_THINGY:
 			self.label_daysRemaining = QtGui.QLabel(self)
@@ -353,9 +353,7 @@ class StatusWidget(QtGui.QWidget):
 		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)
 
-		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
-		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
-
+		self.grid.VIEW.signal_afterGridSelectionChanged.connect(self.selectionChanged)
 
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
@@ -364,8 +362,9 @@ class StatusWidget(QtGui.QWidget):
 	def _buildGrids(self):
 		self.getData()
 		self.grid = grids.StatusGrid(self, self._displayData,
-		                       self._entity_type, self._projectname,
-		                       ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
+		                       self._entity_type, self._projectname, self.app18,
+		                       objectName2018=('StatusGrid-%s/%s'
+		                                       % (self._entity_type, self._projectname)))
 		self.load(self._displayData)
 		self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
 
@@ -600,8 +599,8 @@ class StatusWindow(MainWindow):
 				widget = StatusWidget(self.tabWidget, entity_type, projectname, self.app18)
 			else:
 				# Use old asset gui for now
-				import qshot.apps.task_status
-				widget = qshot.apps.task_status.StatusWidget(self, 'Asset', projectname)
+				import qshot.apps.taskstatus
+				widget = qshot.apps.taskstatus.StatusWidget(self, 'Asset', projectname)
 			widget.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
 			return widget
 

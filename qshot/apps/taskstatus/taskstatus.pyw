@@ -36,7 +36,8 @@ import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
 	app = app.StatusApp()
-	window = gui.StatusWindow(None, app=app)
+	window = app.build_gui()
+	app.gui.apply_dark_scheme()
 	_splashscreen.hide()
 	window.show()
 	app.gui.qapplication().exec_()

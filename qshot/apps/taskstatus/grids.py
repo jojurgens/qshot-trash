@@ -15,29 +15,25 @@ import qshot.qgrid2.config as qgcnf
 ##                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
 ##                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 
-# import qshot.entities.qgrid as qgrid_cells
+
 FloatCell, IntCell = None, None # fix later
 
 class StatusGrid(Controller):
 	__name = 'TaskStatusGrid'
-	def __init__(self, parent, data, entity_type, project_name, app):
+	def __init__(self, parent, data, entity_type, project_name, app, objectName2018):
 		self._entity_type = entity_type
 		self._projectname = project_name
 		self._collapsedGroups = []
 		self._expandedGroups = []
 
-		Controller.__init__(
-		    self, parent,
-		    objectName2018 = self.__name,
-		    APP = app,
-		    columnConfig = self.columns().columns
-		)
-		import qshot.qgrid2.config as qgcnf
-		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
-		                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
-		                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
-		                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
-		                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
+		Controller.__init__(self, parent, objectName2018 = objectName2018,
+		    APPX = app, columnConfig = self.columns().columns)
+##		import qshot.qgrid2.config as qgcnf
+##		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
+##		                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
+##		                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
+##		                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
+##		                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 
 	def columns(self):
 		if self._entity_type=='Shot':
