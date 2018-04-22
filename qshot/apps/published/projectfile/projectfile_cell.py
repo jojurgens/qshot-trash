@@ -1,11 +1,10 @@
 import time
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.gui.columns.icon_columns as icon_columns
 
 
 class ProjectFilesIconCell(qgrid_data.Cell):
@@ -80,7 +79,7 @@ class ProjectFileDelegate(qgrid_delegates.BaseDelegate):
 		    super(ProjectFileDelegate, self).getColors(painter, option, index, data, **kwargs)
 		return _delegate_getColors(data, fontColor, backgroundColor)
 
-class ProjectFileIconDelegate(qgrid_entities.IconTextDelegate):
+class ProjectFileIconDelegate(icon_columns.IconTextDelegate):
 	def getColors(self, painter, option, index, data, *args, **kwargs):
 		fontColor, backgroundColor = \
 		    super(ProjectFileIconDelegate, self).getColors(painter, option, index, data, **kwargs)

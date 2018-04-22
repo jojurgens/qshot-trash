@@ -7,7 +7,7 @@ import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.lib.helpers as h
 import qshot.qgrid2.data as qgrid_data
-import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_columns as icon_columns
 from note_delegates import _ICONS, _ICONS2
 from note_delegates import NoteRowDelegate, NoteSummaryDelegate
 
@@ -170,7 +170,7 @@ class ProjectEntityCell(EntityCell):
 		return self.value_display
 
 
-class __NoteRowDelegate(qgrid_entities.IconTextDelegate):
+class __NoteRowDelegate(icon_columns.IconTextDelegate):
 	gridColor = 50
 	extraSpace = 10
 	extraSpaceLeft = 2

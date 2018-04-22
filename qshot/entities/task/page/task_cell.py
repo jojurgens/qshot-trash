@@ -6,15 +6,15 @@ import datetime as dt
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
-import qshot.config_tasks as config_tasks
-import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.entities.task.page.task_menu as task_menu
-import task_summary
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.gui.columns.icon_columns as icon_columns
+import qshot.entities.task.page.task_menu as task_menu
+import task_summary
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -153,8 +153,7 @@ class TaskCodeColumn(qgrid_columns.Column):
         'editable': True,
 	    'hidden': True,
         'nicename': 'Name',
-	    #'html': True,
-	    #'wordwrap': True,
+        'cellDelegateClass': icon_columns.IconTextDelegate,
         'cellContextMenu': None
     }
 	_icons = {
@@ -224,7 +223,7 @@ class TaskLinkSeqAssTypeColumn(TaskCodeColumn):
 
 
 
-class TaskLinkDelegate(qgrid_entities.IconTextDelegate):
+class TaskLinkDelegate(icon_columns.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
@@ -257,7 +256,7 @@ class TaskLinkDelegate(qgrid_entities.IconTextDelegate):
 				                   option.rect.y()+3,  note_icon)
 
 
-class TaskCodeDelegate(qgrid_entities.IconTextDelegate):
+class TaskCodeDelegate(icon_columns.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)

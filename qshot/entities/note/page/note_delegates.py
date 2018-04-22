@@ -10,10 +10,9 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.configg.gui as config_gui
-from  qshot.entities.note import ENABLE_NOTE_STATUS
-
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.qgrid2.delegates_filmstrip as filmstrip
+from qshot.entities.note import ENABLE_NOTE_STATUS
+import qshot.gui.columns.icon_columns as icon_columns
 
 _ICONS = qicons.noteIcons()
 _iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui/icons'
@@ -49,7 +48,7 @@ _ICONS2 = {
     #]
 }
 
-class NoteRowDelegate(qgrid_entities.IconTextDelegate):
+class NoteRowDelegate(icon_columns.IconTextDelegate):
 	gridColor = 50
 	extraSpace = 10
 	extraSpaceLeft = 2

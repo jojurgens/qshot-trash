@@ -2,7 +2,7 @@ import qshot
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
-import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_columns as icon_columns
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
@@ -151,13 +151,10 @@ class ProjectStatusColumn(qgrid_columns.Column):
 	    'name':              'status',
 	    'nicename':          'Status',
 	    'width':              69, # todo: why not work when setting in columns config
-	    'cellDelegateClass':  qgrid_entities.IconTextDelegate,
+	    'cellDelegateClass':  icon_columns.IconTextDelegate,
 	    'listValues':         DBCONFIG.get('project_statuses'),
 	    '_stupidOldConfigFrom2014': sb.STATUS2
 	}
-##	def __init__(self, *args, **kwargs):
-##		super(ProjectStatusColumn, self).__init__(*args, **kwargs)
-##		import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 	def getIcon(self, key, path):
 		if key not in self._icons:
@@ -194,7 +191,7 @@ class ProjectTechniqueColumn(ProjectStatusColumn):
 	    'name':              'technique',
 	    'nicename':          'Technique',
 	    'width':              69, # todo: why not work when setting in columns config
-	    'cellDelegateClass':  qgrid_entities.IconTextDelegate,
+	    'cellDelegateClass':  icon_columns.IconTextDelegate,
 	    'listValues':         DBCONFIG.get('project_techniques'),
 	    '_stupidOldConfigFrom2014': sb.TECHNIQUE2
 	}
@@ -208,7 +205,7 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	    'name':              'project_type',
 	    'nicename':          'Type',
 	    'width':             98,
-	    'cellDelegateClass': qgrid_entities.IconTextDelegate,
+	    'cellDelegateClass': icon_columns.IconTextDelegate,
 	    'listValues':        DBCONFIG.get('project_types'),
 	    '_stupidOldConfigFrom2014': sb.TYPE2
 	}

@@ -80,14 +80,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('start_date',    '',       'datetime',        False,
 		            {'wordwrap': True,
 		             'hidden': True,
-		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
+		             'cellDelegateClass': icon_columns.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True,
 		             }),
 
 			('due_date',      'Deadline',          'datetime', False,
 		            {'wordwrap': True,
-		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
+		             'cellDelegateClass': icon_columns.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 		]
@@ -204,8 +204,7 @@ class TaskStepColumn(qgrid_columns.Column):
         'name': 'step',
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
-        #'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': qgrid_entities.IconTextDelegate,
+        'cellDelegateClass': icon_columns.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step',
 	    'editable': True
@@ -225,7 +224,7 @@ class TaskStepColumn3(qgrid_columns.Column):
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
         #'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': qgrid_entities.IconTextDelegate,
+        'cellDelegateClass': icon_columns.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step',
     }

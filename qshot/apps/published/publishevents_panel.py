@@ -19,7 +19,7 @@ import qshot.icons2 as qicons
 from qshot.loggers import register_logger, get_logname
 from qshot.config import default_projects as _default_projects
 import qshot.qgrid2.data as qgrid_data
-import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 import projectfile.projectfile_cell as fcell
 import projectfile.projectfile_columns as fcolumns
@@ -38,7 +38,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		    # broken in 2.2
 		    ('code',          'Type',          'int',   False,  {'width':30,
 		                                                         'dataSetter': dataSetter_code,
-		                                                         'cellDelegateClass': qgrid_entities.IconTextDelegate}),
+		                                                         'cellDelegateClass': icon_columns.IconTextDelegate}),
 		    ('created_at',    'Date',     'date',   False,  {'hidden':False}),
 		    ('created_by_str','Artist',   'str',   False,  {'hidden':False}),
 			##('code',          '',         'str',   False,  {'hidden': True,
