@@ -53,9 +53,18 @@ class ColumnConfig(object):
 		self.columns = []
 		defaultWidths = self.args.get('defaultColumnWidths')
 		widthOverrides = None
+		check_dupes = []
 		for entry in self._columns_config:
+			# Column config can be a tuple or a full ColumnConfig instance.
+			# We'll handle those separately.
+			# Todo: Avoid duplicate column names in columnOrder preference setting
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
+				if code in check_dupes:
+					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
+					continue
+				check_dupes.append(code)
+
 				config = config or {}
 				entry = self._create_column_entry(code, name, datatype, defaultWidths,
 				                                  editable, widthOverrides, **config)
@@ -70,6 +79,10 @@ class ColumnConfig(object):
 					entry['width'] = 50
 			else:
 				code  = entry.code
+				if code in check_dupes:
+					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
+					continue
+
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 
@@ -89,6 +102,13 @@ class ColumnConfig(object):
 			if col.get('private'):
 				col['hidden'] = True
 
+		check_dupes = dict((c['code'],[]) for c in self.columns)
+		for c in self.columns:
+			check_dupes[c['code']].append(c)
+		for c in check_dupes.values():
+			if len(c)>1:
+				print c
+				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 		self.set_colors()
@@ -534,13 +554,18 @@ class ColumnList(DictMixin):
 		self.__debug('')
 		by_name = dict([(c['name'], c) for c in self._columns_])
 		ordered = []
+		found = []
 		for name in columnOrder:
 			if name not in by_name:
 				# col has been saved in last session, but not found in current config
 				# most likely, it has been removed from the ColumnConfig
 				pass
 			else:
+				if name in found:
+					#qshot.RAISE_HELL('Duplicate entry in columnOrder')
+					continue
 				ordered.append(by_name[name])
+				found.append(name)
 
 		# add newly created columns that don't exist in the saved list
 		for c in self._columns_:
