@@ -1,19 +1,20 @@
 import sys
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
-#import qshot.gui.menus
+from qshot.gui.columns.status import StatusColumn
+import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.prettydate as prdate
+from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.gui.columns.status import StatusColumn
-from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
+import qshot.entities.task.page.task_page_scratch as tskcratch
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 
@@ -28,7 +29,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('id',            '',          'id',         False, {'hidden': True}),
 		    #('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
 		    TaskProjectColumn(),
-		    TaskLinkColumn('link'),
+		    TaskLinkColumn('link', ),
 
 		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
 
@@ -37,10 +38,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('int1',            'Ms Unique Id', 'int',       True,   {'columnGroup':'Auditing', 'hidden': True}),
 			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
 
-		    TaskCodeColumn('code', 'nAmE'),
-		    TaskStepColumn2018(gridConfig=gridConfig),
-		    TaskCodeColumn(gridConfig=gridConfig),
-		    TaskNoteCountColumn(gridConfig=gridConfig),
+		    tskcratch.TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89)),
+		    tskcratch.TaskStepColumn(gridConfig=gridConfig),
 		    StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 
 		    ('usernames',    'Artist',          'str',     True  , {'cellContextMenu': task_menu.TaskUserMenu,
@@ -129,30 +128,90 @@ days from the value of <i>Bid Days + Days Adjust.</i>.
 			columns[code]['tooltip'] = schedule
 
 
-
-
-
-class TaskCodeColumn(icon_columns.IconColumn):
+class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
-        #'name': 'code',
-        'editable': True,
+        'name': 'step',
+        'editable': False,
 	    'hidden': True,
-        #'nicename': 'Name',
-        #'cellDelegateClass': icon_columns.IconTextDelegate,
-        'cellContextMenu': None
+        'nicename': 'Step',
+        'cellDelegateClass': icon_columns.IconTextDelegate,
+        #'cellContextMenu': None
     }
+	_steps = {}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		code = rowDataX[colConfigX.code] or ''
+		col = colConfigX.code
+		step = rowDataX['step']
+		if step not in self._steps:
+			self._getStep(step)
+		return self._steps[step]
+
+	def _getStep(self, step):
+		allSteps = config_tasks.STEPS3._all
+		if step not in allSteps:
+			self._steps[step] = {
+		        'value': step,
+		        'display': step.capitalize(),
+		        'sort': 'zzzZZZzzz',
+		        'pixmap': None,
+		        'hello': '0fale1'
+		    }
+		else:
+			cnf = allSteps[step]
+			self._steps[cnf.code] = {
+		        'value': cnf,
+		        'display': cnf.name,
+		        'sort': '%06d' % cnf.weight,
+		        'pixmap': cnf.icon.QPixmap,
+		        'hello': 'k93ued'
+				}
+		return self._steps[step]
+
+class TaskCodeDelegate(icon_columns.IconTextDelegate):
+	def paint(self, painter, option, index):
+		super(TaskCodeDelegate, self).paint(painter, option, index)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if cellDataX['note_icon']:
+			painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
+			                   option.rect.y()+3,  cellDataX['note_icon'])
+
+
+class TaskCodeColumn(TaskStepColumn):
+	_defaults = {
+        'cellDelegateClass': TaskCodeDelegate}
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		taskcode = rowDataX['code']
+		entcode = rowDataX['code'].split(':')[0].split('_')
+		if ':' in entcode[-1]:
+			entcode[-1] = entcode[-1]
+		entcode = '_'.join(entcode[:-1])
+
+		step = rowDataX['step']
+		if step not in self._steps:
+			stepconf = self._getStep(step)
+		else:
+			stepconf = self._steps[step]
+
 		entry = {
-			'value':   code.replace('_',' '),
-			'display': 'ts:'+code,
-			'group':   code,
-		    'hello':   '3d22i'}
-		#img = self._icons.get(rowDataX['link_type'])
-		#entry['pixmap'] = self.cachedPixmap(img) if img else None
+			'value':   taskcode,#.replace('_',' '),
+			'display': taskcode,
+			'sort':   '%s-%s' % (entcode, stepconf['sort']),
+		    'pixmap': stepconf['pixmap'],
+		    'note_icon': self._getNoteCountIcon(rowDataX),
+		    'hello':   '35e5d'}
+
 		return entry
+
+	def _getNoteCountIcon(self, rowDataX):
+		if rowDataX['_note_count']:
+			noteCount = eval(rowDataX['_note_count'])
+			if noteCount['open']:
+				if noteCount['open_todo']:
+					return qicons.qshot.note_yellow_10.getQPixmap()
+				else:
+					return qicons.qshot.note_10.getQPixmap()
 
 
 class TaskProjectColumn(icon_columns.IconColumn):
@@ -199,13 +258,10 @@ class TaskProjectColumn(icon_columns.IconColumn):
 		return entry
 
 
-class TaskLinkColumn(icon_columns.IconColumn):
+class TaskLinkColumn(entity_columns.EntityTypeColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
-			'datatype': '  str',
-			'name':        'Link',
-			'nicename':    'Link',
-			'copyable':    False,
+			#'copyable':    False,
 			'cellDelegateClass': icon_columns.IconTextDelegate
 		}
 		super(TaskLinkColumn, self).__init__(*args, **kwargs)
@@ -259,126 +315,6 @@ class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 				painter.drawPixmap(pos, option.rect.y()+3,  noteIcon)
 		else:
 			self.paintBackground(painter, option, index, colConfigX)
-
-
-class TaskNoteCountColumn(qgrid_columns.Column):
-	def __init__(self, *args, **kwargs):
-
-		self._defaults = {
-			'datatype': 'str',
-			'code': 'note_count',
-			'name': 'Notesx',
-			'editable': False,
-			'hidden': False,
-			'nicename': 'Notes',
-			'cellDelegateClass': TaskNoteCountDelegate,
-			'html': True,
-			'wordwrap': True,
-			'cellContextMenu': None
-		}
-		super(TaskNoteCountColumn, self).__init__(*args, **kwargs)
-
-
-
-class TaskStepColumn2018(qgrid_columns.Column):
-
-	_defaults = {
-        'datatype': 'str',
-        'name': 'step',
-        'editable': False,
-	    'hidden': True,
-        'nicename': 'Step',
-        'cellDelegateClass': icon_columns.IconTextDelegate,
-        #'cellContextMenu': None
-    }
-	_steps = {}
-##	_icons = {
-##        'Asset': qicons.shotgun.Asset,
-##        'Shot': qicons.shotgun.Shot,
-##        'Sequence': qicons.qshot.Sequence
-##    }
-	#def __init__(self, code, **kwa)
-
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		col = colConfigX.code
-		step = rowDataX['step']
-		if step not in self._steps:
-			allSteps = config_tasks.STEPS3._all
-			if step not in allSteps:
-				self._steps[step] = {
-				    'value': step,
-				    'display': step.capitalize(),
-				    'sort': 'zzzZZZzzz',
-				    'icon': None,
-				    'hello': '0fale1'
-				}
-			else:
-				cnf = allSteps[step]
-				self._steps[cnf.code] = {
-				    'value': cnf,
-				    'display': cnf.name,
-				    'sort': '%06d' % cnf.weight,
-				    'pixmap': cnf.icon.QPixmap,
-				    'hello': 'k93ued'
-				}
-		return self._steps[step]
-##		else:
-##			step
-##		value = rowDataX[colConfigX.code] or ''
-##		stepconf = s
-##		entry = {
-##			'value':   value,
-##			'display': value,
-##			'group':   value,
-##		    'hello':   '203ud'
-##		}
-##		if step not in self._icons:
-##			step
-##		icon = self._steps[step]
-##		img = self._icons.get(step)
-##		entry['pixmap'] = self.cachedPixmap(img) if img else None
-##		return entry
-
-
-# merge this w ProjectStatus and shit
-class TaskStepColumn(qgrid_columns.Column):
-	_statuses = config_tasks.get_statuses('Task', '',  '')
-	_defaults = {
-        'datatype': 'str',
-        'code': 'step',
-        'width': 74,
-        'name': 'step',
-        'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
-        #'listValues': [st.name for st in _statuses],
-        'cellDelegateClass': icon_columns.IconTextDelegate,
-        'cellContextMenu': None,
-        'tooltip': 'Pipeline Step',
-	    'editable': True
-    }
-	def __init__(self, *args, **kwargs):
-		super(TaskStepColumn, self).__init__(*args, **kwargs)
-
-
-class TaskStepColumn3(qgrid_columns.Column):
-	'''only used by TaskStatus. Doing refactory to replace steps1 w steps3'''
-	_statuses = config_tasks.get_statuses('Task', '',  '')
-	_defaults = {
-        'datatype': 'str',
-        'code': 'step',
-        'width': 74,
-        'name': 'step',
-        'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
-        #'listValues': [st.name for st in _statuses],
-        #'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': icon_columns.IconTextDelegate,
-        'cellContextMenu': None,
-        'tooltip': 'Pipeline Step',
-    }
-
-##	def __init__(self, *args, **kwargs):
-##		super(TaskStepColumn, self).__init__(*args, **kwargs)
-
-
 
 # merge this w ProjectStatus and shit
 class TaskUserColumn(qgrid_columns.Column):

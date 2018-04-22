@@ -26,7 +26,7 @@ import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.lib.debug as debug
-from qshot.entities.task.page.task_columns import TaskStepColumn3
+from qshot.entities.task.page.task_columns import TaskStepColumn
 import __init__
 from qshot.qgrid2.controller import Controller
 
@@ -443,7 +443,7 @@ class Grid(Controller):
 			('messages',             'Messages',     'str',  False, False),
 			]:
 ##			if code=='step':
-##				columns.append(TaskStepColumn3(editable=False))
+##				columns.append(TaskStepColumn(editable=False))
 ##				continue
 			if not name:
 				name = '' + ' '.join([x.capitalize() for x in code.split('_')])

@@ -1,9 +1,43 @@
 import qshot
 from qshot.qt import QtGui,Qt,QtCore
+import qshot.icons2 as qicons
 from qshot.configg.gui import COLORS
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
+import icon_columns
 
+
+class EntityTypeColumn(qgrid_columns.Column):
+	_defaults = {
+        'datatype': 'str',
+        #'name': 'code',
+        'editable': True,
+	    #'hidden': True,
+        #'nicename': 'Name',
+        'cellDelegateClass': icon_columns.IconTextDelegate,
+        #'cellContextMenu': None
+    }
+	_icons = {
+        'Asset': qicons.shotgun.Asset,
+        'Shot': qicons.shotgun.Shot,
+        'Sequence': qicons.qshot.Sequence
+    }
+	def __init__(self, code='', nicename='', datatype='str',
+	             entityTypeColumn='', **kwargs):
+		##assert entityTypeColumn and isinstance(entityTypeColumn, basestring)
+		super(EntityTypeColumn, self).__init__(code, nicename, datatype, **kwargs)
+		self._entityTypeColumn = entityTypeColumn
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = rowDataX[colConfigX.code] or ''
+		entry = {
+			'value':   code.replace('_',' '),
+			'display': code,
+			'group':   code,
+		    'hello':   '3d22i'}
+		img = self._icons.get(rowDataX['link_type'])
+		entry['pixmap'] = self.cachedPixmap(img) if img else None
+		return entry
 
 class AssetCodeColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):

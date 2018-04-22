@@ -4,6 +4,8 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.page.note_delegates as note_delegates
+import qshot.entities.task.page.task_cell as task_cell
+from qshot.gui.columns.status import StatusColumn
 
 
 
@@ -38,10 +40,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('projectname',     'Project',          'str',      False,      {'hidden': True}),
 
 			('link_code',       'Entity',           'str',      False,      {'cellClass': note_cell.EntityCell}),
-		    task_columns.TaskStepColumn(gridConfig=666, width = 20, hidden = True),
+		    task_columns.TaskStepColumn2018(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
 
-			('status',          '',                 'str',      False,      {'cellClass': note_cell.NoteIconCell}),
+			#('status',          '',                 'str',      True,      {'cellClass': note_cell.NoteIconCell}),
+		    StatusColumn(),
 
 			('closed',          '',                 'bool',     False,      {}),
 		    ('reply_count',     'Replies',          'int',      False,      {'cellClass': note_cell.ReplyCell}),
