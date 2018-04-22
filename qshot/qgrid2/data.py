@@ -112,7 +112,6 @@ if 1:
 		if not isinstance(value, basestring):
 			value_display = value_sort = value_group = '<sds2>'+unicode(value)
 
-		# NEW SORT
 		if colConfigX.code=='version_latest':
 			pass
 		elif value in ([],{},(),None):
@@ -143,8 +142,7 @@ if 1:
 				value_sort = value
 
 		else:
-			value_display = unicode(value)+'#hy32 '+str(type(value))
-		# /NEW SORT
+			value_display = unicode(value)
 
 		cellDataX = {'value':   value,
 		             'edit':    value_edit or value,

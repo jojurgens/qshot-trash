@@ -95,7 +95,7 @@ class LoadManager(object):
 				warnings.warn('LoadManager not getting Note filters')
 				filters = self.page.sidebar.getSidebarFilters('load')
 			import qshot.entities.note.page.note_page_scratch as note_page_scratch
-			result = note_page_scratch.loadNotes(widget=None, filters=filters, **kwargs)
+			result = note_page_scratch.find_notes(widget=None, filters=filters, **kwargs)
 			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
 			self.loadManagerLoad(MEGALOAD=self.loadId, *args, **kwargs)

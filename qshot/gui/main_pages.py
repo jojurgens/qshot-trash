@@ -290,12 +290,13 @@ class PageManager(QtGui.QWidget):
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
 
-		if page_type in ('Note','MyTasks'):
-			# When debugging the note page, destroy the last one that was built
-			# and build a new one each time
-			if self.pages['Note']:
-				self.pages['Note'].widget.deleteLater()
-				self.pages['Note'] = None
+# Danger Zone - NOte pag emay crash
+##		if page_type in ('Note','MyTasks'):
+##			# When debugging the note page, destroy the last one that was built
+##			# and build a new one each time
+##			if self.pages['Note']:
+##				self.pages['Note'].widget.deleteLater()
+##				self.pages['Note'] = None
 
 		if page_type in standalone_pages:
 			if not self.pages[page_type]:

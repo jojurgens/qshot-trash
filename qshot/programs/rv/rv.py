@@ -22,8 +22,6 @@ if IN_OUT_REFACTOR:
 	import qshot.programs.rv.qshot_playlist as qshot_playlist
 get_playlist_from_shotlist = qshot_playlist.get_playlist_from_shotlist # backw comp
 
-PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
-
 # blahrggh - move to global
 RV_DEFAULTS = {
     'outfps': 24,
@@ -114,26 +112,6 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			entry = _hq_take_hack(None, entry)
 
 		playlist.append(entry)
-
-		if PLAY_QUICKTIME_HACK:
-			import qshot.projectpaths.projectpaths_new as prpnew
-			shot = playlist[0]
-			step = shot['_version']['step']
-			if step == 'light':
-				step = 'render'
-			elif step not in ('animatic','block','light','render','comp'):
-				step = 'anim'
-
-			ppaths = prpnew.ProjectPaths('odd',
-		                                 shot['code'].split('_')[0],
-		                                 shot['code'],
-		                                 step=step)
-			movie_path = ppaths.movie_shot
-			print movie_path
-			if movie_path.exists():
-				movie_path.startfile()
-			return None
-
 	return playlist
 
 
@@ -252,11 +230,6 @@ class PlayList(sdict):
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
 
-##		# Knerten hack doodle day
-##		if 'knerten4' in dest and 'q066' not in dest:
-##			#args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
-##			#args['codec'] = 'libx264'
-##			#args['outgamma'] = ''
 
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
 		if args['outgamma']:

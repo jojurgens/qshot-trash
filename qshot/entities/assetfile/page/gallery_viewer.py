@@ -320,9 +320,9 @@ import qshot.gui.main_config as main_config
 class ToolbarSettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 	def __init__(self, parent, app):
-		qshot.c.app_check_need
-		self.app18 = qshot.connect_app2018(self, app) # app_check_need
+		qshot.C.app_check_need
 		super(ToolbarSettingsMenu, self).__init__(parent, app.global_config, None)
+		self.app18 = qshot.connect_app2018(self, app) # app_check_need
 
 	def build(self):
 		settings = self.settings()

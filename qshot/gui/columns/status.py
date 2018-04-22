@@ -79,8 +79,7 @@ class StatusColumn(icon_columns.IconColumn):
 		if not status_code:
 			return self._empty
 
-		statuses = config_tasks.get_statuses(rowDataX['entity_type'],
-		                                     rowDataX['projectname'])
+		statuses = config_tasks.get_all_statuses()
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
 			entry = self._empty._borg
@@ -143,7 +142,7 @@ class StatusContextMenu(ViewContextMenu):
 
 		self.__debug('emit_set_status %s' % (status_code))
 		args = {'column': self.first.kolumnConfig.code,
-		        'entities': [x['_HASH'] for x in self.selectedEntities()],
+		        'entities': qshot.entity_hash(self.selectedEntities()),
 		        'hello': 3038,
 		        'value': status_code}
 		self.signal_command.emit('save_multiple_jan2017', args)

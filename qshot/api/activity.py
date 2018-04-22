@@ -621,7 +621,7 @@ def _get_step_name(code):
 
 ##import qshot
 ##from qshot.sql.helpers import execute
-##from qshot.api.project import ProjectCache
+##from qshot.api.cache import ProjectCache
 ##from qshot.sql.model import Activity
 ##from qshot.config_tasks import STATUSES, get_steps_all
 ##STEPS = get_steps_all()

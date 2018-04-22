@@ -51,9 +51,9 @@ class GridConfig(sdict):
 class ColumnConfig(object):
 	def do_that_thing(self, auditing=True):
 		self.columns = []
-		defaultWidths = self.args.get('defaultColumnWidths')
-		widthOverrides = None
 		check_dupes = []
+		default_widths = self.args.get('defaultColumnWidths')
+		width_overrides = None
 		for entry in self._columns_config:
 			# Column config can be a tuple or a full ColumnConfig instance.
 			# We'll handle those separately.
@@ -66,14 +66,8 @@ class ColumnConfig(object):
 				check_dupes.append(code)
 
 				config = config or {}
-				entry = self._create_column_entry(code, name, datatype, defaultWidths,
-				                                  editable, widthOverrides, **config)
-##				if config:
-##					# deprecating this
-##					for k,v in config.items():
-##						if entry[k] != v:
-##							raise Exception('sdkjskjdksjdkjskd')
-##					entry.update(config)
+				entry = self._create_column_entry(code, name, datatype, default_widths,
+				                                  editable, width_overrides, **config)
 
 				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
 					entry['width'] = 50
@@ -86,8 +80,8 @@ class ColumnConfig(object):
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 
-				if entry.code in defaultWidths:
-					entry.width = defaultWidths[entry.code]
+				if entry.code in default_widths:
+					entry.width = default_widths[entry.code]
 
 				if entry.width == 0 and entry.code not in ('hack',' '):
 					entry.width = 50
@@ -96,7 +90,7 @@ class ColumnConfig(object):
 			self.columns.append(entry)
 
 		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
-			self._add_auditing_columns(None, defaultWidths, widthOverrides)
+			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
 			if col.get('private'):

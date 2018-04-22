@@ -186,9 +186,12 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		#sqh.print_query(query)
 		print(query)
 	tm = time.time()
-	result = _do_query(widget, query, scoped_session)
-
-
+	#result = _do_query(widget, query, scoped_session)
+	result = sqh.execute(query, scoped_session=scoped_session)
+	for rec in result:
+		for k,v in rec.items():
+			rec[k.replace('Note_','')] = rec.pop(k)
+		rec['entity_type'] = 'Note'
 	# --------------------------------------------------------------------------
 	if qshot.LoggedInUser._USERNAME.lower() in ('jo','carl')\
 	   and filters['tasks']:
@@ -196,7 +199,7 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	# --------------------------------------------------------------------------
 
 	if add_project:
-		from qshot.api.project import ProjectCache
+		from qshot.api.cache import ProjectCache
 		projects = ProjectCache()
 		for x in result:
 			if x['project_id']:
@@ -206,7 +209,6 @@ def find_notes_old(widget, filters=None, columns=COLUMNS, scoped_session=False,
 					warnings.warn('injectg project in note error: '+repr(err))
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
-
 
 def _editorial_query_hack(columns, filters, widget, scoped_session, result):
 	args = {'columns':columns, 'join_project':'','project_filter':'','closed':''}

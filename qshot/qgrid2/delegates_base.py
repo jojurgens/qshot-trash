@@ -437,30 +437,28 @@ class BaseDelegate(GridDelegate):
 		rect = option.rect
 		height = rect.height()
 
-		DONT_SET_FONT = False # temp disable font seting for timing purposes
-		if not DONT_SET_FONT:
-			painter.save()
-			if colConfigX.textColor:
-				# this is kinda sucky and should be cleaned up a bit
-				painter.setPen(fontColor)
-			elif fontColor:
-				painter.setPen(fontColor.toRgb())
-			else:
-				painter.setPen(self.cachedColors('font_QColor'))
+		painter.save()
+		if colConfigX.textColor:
+			# this is kinda sucky and should be cleaned up a bit
+			painter.setPen(fontColor)
+		elif fontColor:
+			painter.setPen(fontColor.toRgb())
+		else:
+			painter.setPen(self.cachedColors('font_QColor'))
 
-			#if cell._rowSourceData.get('entity_type')=='Note'\
-			#   and cell._columnConfig['code']=='subject':
-			if colConfigX['fontConfig']:
-				fontConfig = colConfigX['fontConfig']
-				if 'qfont' in fontConfig:
-					painter.setFont(fontConfig['qfont'])
-				elif fontConfig.get('bold'):
-					qfont = painter.font()
-					if fontConfig.get('bold'):
-						qfont.setBold(True)
-					painter.setFont(qfont)
-				else:
-					raise Exception('unknown font congfig option')
+		#if cell._rowSourceData.get('entity_type')=='Note'\
+		#   and cell._columnConfig['code']=='subject':
+		if colConfigX['fontConfig']:
+			fontConfig = colConfigX['fontConfig']
+			if 'qfont' in fontConfig:
+				painter.setFont(fontConfig['qfont'])
+			elif fontConfig.get('bold'):
+				qfont = painter.font()
+				if fontConfig.get('bold'):
+					qfont.setBold(True)
+				painter.setFont(qfont)
+			else:
+				raise Exception('unknown font congfig option')
 
 		if verticalAlign==Qt.AlignVCenter and not (height > 2 * self._height):
 			verticalAlign = Qt.AlignTop
@@ -478,8 +476,7 @@ class BaseDelegate(GridDelegate):
 				         height - 4, # not -10, because the row might not be high enough for this
 				         verticalAlign | horizontalAlign,
 				         value_display)
-		if not DONT_SET_FONT:
-			painter.restore()
+		painter.restore()
 		if TIMING:
 			TIMING['BaseDelegate.paintText'][0] += 1
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm

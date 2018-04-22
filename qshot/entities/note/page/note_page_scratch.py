@@ -72,7 +72,7 @@ def equals_or_like(shitbang, value):
 
 
 def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
-                print_=False, cheap_editorial_hack=False, add_project=False,
+                print_=False, cheap_editorial_hack=False, add_project=True,
                 *args, **kwargs):
 	"""
 	The main function used by Qshot's gui to find notes.
@@ -208,12 +208,12 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		rec['entity_type'] = 'Note'
 
 	if add_project:
-		from qshot.api.project import ProjectCache
+		from qshot.api.cache import ProjectCache
 		projects = ProjectCache()
 		for x in result:
 			if x['project_id']:
 				try:
-					x['project'] = projects.get_project(x['project_id'])
+					x['project'] = projects.get(x['project_id'])
 				except Exception as err:
 					warnings.warn('injectg project in note error: '+repr(err))
 

@@ -630,7 +630,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			try:
 				note = self.NoteApp.SAVE(**data)
 			except Exception as err:
-				self.NoteApp.show_error(err)
+				self.NoteApp.gui.show_error(err)
 				self.NoteApp.raise_exception(err)
 		else:
 			data = {'author':    qshot.LoggedInUser.name.capitalize(),
