@@ -19,15 +19,12 @@ class Context(object):
 			                'code': project[1], 'id': project[2]}
 		else:
 			self.project = project
-		qshot.entity_hash(project)
 
 		if task and isinstance(task, list):
 			self.task = {qshot.constants.ENTITY_TYPE: task[0],
 			             'code': task[1], 'id': task[2], 'step': task[3]}
 		else:
 			self.task = task
-		if self.task:
-			qshot.entity_hash(self.task)
 
 		if version and isinstance(version, list):
 			self.version = {qshot.constants.ENTITY_TYPE: version[0],
@@ -45,7 +42,8 @@ class Context(object):
 		self.entity_type = self.entity['entity_type']
 		for key, item in {'entity': self.entity, 'project': self.project,
 		                  'task': self.task, 'version': self.version}.items():
-			qshot.entity_hash(item)
+			if item:
+				qshot.entity_hash(item)
 			if isinstance(item, dict):
 				setattr(self, key, sdict(**item))
 

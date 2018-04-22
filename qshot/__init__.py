@@ -483,17 +483,32 @@ C = constants = _Constants()
 
 NOCOMMIT = False
 
-def entity_hash(entity, update_entity=True):
-	if entity is None:
-		return
-	hush = {C.HASH_TYPE: entity[C.ENTITY_TYPE],
-	        'code': entity['code'],
-	        'id': int(entity['id'])}
-	if 'name' in entity:
-		hush['name'] = entity['name']
-	if update_entity and '_HASH' not in entity:
-		entity['_HASH'] = hush
-	return hush
+def entity_hash(entities, update_entity=True):
+	if not entities:
+		qshot.RAISE_HELL('hash')
+		return entities
+
+	return_one = False
+	if not isinstance(entities, (list,tuple)):
+		entities = [entities]
+		return_one = True
+
+	hashes = []
+	for entity in entities:
+		if '_HASH' in entity:
+			hashes.append(entity['_HASH'])
+		else:
+			hush = {C.HASH_TYPE: entity[C.ENTITY_TYPE],
+			        'code': entity['code'],
+			        'id': int(entity['id'])}
+			if 'name' in entity:
+				hush['name'] = entity['name']
+			if update_entity and '_HASH' not in entity:
+				entity['_HASH'] = hush
+			hashes.append(hush)
+	if return_one:
+		return hashes[0]
+	return hashes
 
 
 if __name__=='__main__':

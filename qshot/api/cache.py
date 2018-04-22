@@ -15,9 +15,7 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):
 		super(CachedEntity, self).__init__(*args, **kwargs)
-		self._ID = {'entity_type': self.entity_type,
-		            'code': self.code,
-		            'id': self.id}
+		self._HASH = qshot.entity_hash(self)
 
 	def __repr__(self):
 		address = hex(int(id(self)))
