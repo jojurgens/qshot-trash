@@ -43,7 +43,6 @@ OVERWRITE_MOV = True
 #DRY_RUN = True
 PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
-    'solan2': 'C:/QVISTEN/solan2',
     'hakkebakke': 'N:/hakkebakke',
     'kutoppen': 'N:/kutoppen',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
@@ -94,6 +93,7 @@ def _log(text, level=None, prefix='', verbosity=0, start_time=None, spaces=0):
 		LOG_TEXT.append('{linenum:>5} {spaces}{prefix} - {text}'.format(**locals()))
 	print LOG_TEXT[-1]
 
+
 class Stdout(object):
 	def __init__(self, logpath):
 		self.terminal = sys.stdout
@@ -104,11 +104,8 @@ class Stdout(object):
 		self.log.write(message)
 
 	def flush(self):
-		#this flush method is needed for python 3 compatibility.
-		#this handles the flush command by doing nothing.
-		#you might want to specify some extra behavior here.
+		# Needed for python 3 compatibility.
 		pass
-
 
 
 class Importer(object):
@@ -134,10 +131,10 @@ class Importer(object):
 	"""
 	# IMPORTANT: Some of the functionality in this class will be moved to the
 	# App. We currently call App's methods - eventually this class will just
-	# be fed the data it needs from the appx.
+	# be fed the data it needs from the app.
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, appx, project='', sequence='', cuts=None,
+	def __init__(self, app, project='', sequence='', cuts=None,
 		         custom_edit_name = False,
 		         cut_range = None,
 		         fps = 24,
@@ -151,10 +148,10 @@ class Importer(object):
 		for k in ('projectname','seqname'):
 			if k in swallow:
 				raise qshot.ArgumentError(k)
-		##for k in ('self', 'project', 'sequence', 'appx'):
+		##for k in ('self', 'project', 'sequence', 'app'):
 		##	del(self.__dict__[k])
-		self.appOld = appx
-		isinstance(appx, ImportEdlApp)
+		self.app = app
+		isinstance(app, ImportEdlApp)
 
 		self._projectname = project
 		self._seqname = sequence
@@ -185,39 +182,47 @@ class Importer(object):
 		# Todo: What args to pass to execute() and what to constructor
 		self.dry_run = dry_run
 		if self.dry_run:
+			# make absolutely sure nothing is saved to db
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
-			warnings.warn('dry_run is True, so no changes will be applied')
+			warnings.warn('`dry_run` is True, so no changes will be applied')
 
 		self.project, self.sequence, self.shots = self._get_database_records(auto_create=True)
 		if not self.dry_run: # ehhh?
 			self.sequence.audio = self._paths.audio
 
-		self._shots_before_changes_applied = _extract_shotdata(self.shots)
+		if self.shots:
+			self._shots_before_changes_applied = _extract_shotdata(self.shots)
+		else:
+			self._shots_before_changes_applied = None
 
 		if auto_name_shots:
-			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
+			# Auto rename shots in cutlist according to Qvisten standard -
+			#{seqname}_s001.0 etc
 			# This should never be used when updating an existing edit
-			# This could be a lot clearer - and we should have some update_only argument or whatev, i
+			# FixMe: How this works could be a lot clearer.
+			# FixMe: Have some `update_only` argument or whatev
 			self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
-			if any(['{}' in x.CODE for x in self.cuts]): # [x.CODE for x in self.cuts]
+			if any(['{}' in x.CODE for x in self.cuts]):
 				#if any(['{}' in x.CODE for x in self.cuts]):
 				raise Exception('skdjskdksjd')
 		else:
+			# Attempt to figure out which shot corresponds with which cut.
+			# This assumes that the footage in the edl contains the shot names
+			# - eg q000.0_s000.0_anim.mov
 			self._match_cuts_to_shots()
-
+		# ---------------------------------------------------------------------
 		for i, cut in enumerate(self.cuts):
-			# Create shots in db if they dont exist; update existing ones with data from edl
+			# TODO: MOVE THIS TO APP OR NEW CLASS!
+			# Create shots in db if they don't exist; or update existing ones
+			# with data from edl
 			shot = self._create_or_update_shot(cut, overwrite_data)
-			version = create_version(self.appOld,
+			version = create_version(self.app,
 						             self.project, self.sequence, shot,
 						             cut, self._paths, self.dry_run,
 						             self.changes[shot.code])
 			if not version.id:
 				self.versions_new.append(version)
 
-		# piss fuck mess
-		for s in self.shots_new:
-			s.status = 'rdy'
 		if not dry_run:
 			Project.commit() # print [x for x in s.dirty]
 		else:
@@ -230,7 +235,7 @@ class Importer(object):
 		# Save an Activity record to db, and pickle files.
 ##		# The ``result`` object can be html-printed in IPython
 ##		if not self.dry_run:
-##			self.result = self.appOld.get_changelist(self, dry_run = self.dry_run,
+##			self.result = self.app.get_changelist(self, dry_run = self.dry_run,
 ##			                                      shots_before = self._shots_before_changes_applied)
 ##			self.result.save_activity()
 ##			self.result.save_pickle()
@@ -241,16 +246,16 @@ class Importer(object):
 
 
 	def save_activity(self):
-		#shot = self.importer.all_shots[0]
+		# FixMe: Move this somewhere else - its own class or just a standalone function
 		_log('\nSAVE ACTIVITY')
 		shots = dict((s.code,s) for s in self.shots_all)
 		seq = self.sequence
 		activities = []
-		#  'audio': self.appOld.paths.audio,
+		#  'audio': self.app.paths.audio,
 
 		data = {
-			'edl': self.appOld.paths.edl,
-			'mov': self.appOld.paths.movie,
+			'edl': self.app.paths.edl,
+			'mov': self.app.paths.movie,
 			'changes': self.changes,
 			'log': '\n'.join(LOG_TEXT)}
 
@@ -277,7 +282,7 @@ class Importer(object):
 				                                        shots_created,
 				                                        shots_deleted,
 				                                        create_versions,
-				                                        self.appOld.paths.edl)
+				                                        self.app.paths.edl)
 
 		seq_activity = dict(code = ("Imported sequence '%s' into project '%s'"
 				                    % (seq.code, seq.projectname)),
@@ -298,54 +303,66 @@ class Importer(object):
 			seq_activity.add_to_session()
 			seq_activity.commit()
 
-		for shotname, changes in self.changes.items():
-			_log('Save activity for %s' % shotname)
-			if len(changes) > 1:
-				data = {
-					'sequence_activity': seq_activity.id,
-					'edl': self.appOld.paths.edl,
-					'mov': self.appOld.paths.movie,
-					'changes': self.changes[shotname],
-					'log': '\n'.join([x for x in LOG_TEXT if shotname in x])}
-				shot = shots[shotname]
-				#print changes
-				text2 = ''
-				if changes.get('create_shot'):
-					text2 = 'Import edl - Create new shot'
-				elif 'remove' in changes:
-					text2 = 'Import edl - Remove shot'
-				elif 'length' in changes and changes['length'][0] != changes['length'][1]:
-					text2 = 'Import edl - Change shot length'
-				else:
-					text2 = 'Import edl'
-				#_log('%s -- %s' % (text2, text))
-				text2 = '%s\n%s' % (text2, text)
-
-				shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
-								             % (seq.code, shot.projectname)),
-								     name          = 'Import Editorial',
-								     group         = 'import_edl',
-								     project_id    = shot.project_id,
-								     projectname   = shot.projectname,
-								     entity_type   = 'Shot',
-								     entity_code   = shot.code,
-								     entity_id     = shot.id,
-								     shot_id       = shot.id,
-								     shotname      = shot.code,
-								     shot_code     = shot.code,
-								     text          = text2,
-								     data          = data)
-				shot_activity = Activity(**shot_activity)
+		for shotname in sorted(self.changes.keys()):
+			try:
+				# Suddenly started getting EOF errors from SqlAlchemy here
+				shot_activity = self._create_shot_activity(shotname, seq_activity,
+				                                           shots, text, seq)
 				activities.append(shot_activity)
-
+			except:
+				print repr(err)
+		cache = Path(self._paths['edl']).replace('.edl', '-activities.pickle')
+		cache.write(activities, pickle=True)
 		if not self.dry_run:
 			for ac in activities:
 				ac.add_to_session()
 			Activity.commit()
 		return activities
 
+	def _create_shot_activity(self, shotname, seq_activity, shots, text, seq):
+		changes = self.changes[shotname]
+		_log('Save activity for %s' % shotname)
+		if len(changes) > 1:
+			data = {
+		        'sequence_activity': seq_activity.id,
+		        'edl': self.app.paths.edl,
+		        'mov': self.app.paths.movie,
+		        'changes': self.changes[shotname],
+		        'log': '\n'.join([x for x in LOG_TEXT if shotname in x])}
+			shot = shots[shotname]
+			#print changes
+			text2 = ''
+			if changes.get('create_shot'):
+				text2 = 'Import edl - Create new shot'
+			elif 'remove' in changes:
+				text2 = 'Import edl - Remove shot'
+			elif 'length' in changes and changes['length'][0] != changes['length'][1]:
+				text2 = 'Import edl - Change shot length'
+			else:
+				text2 = 'Import edl'
+			#_log('%s -- %s' % (text2, text))
+			text2 = '%s\n%s' % (text2, text)
+
+			shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
+		                                 % (seq.code, shot.projectname)),
+		                         name          = 'Import Editorial',
+		                         group         = 'import_edl',
+		                         project_id    = shot.project_id,
+		                         projectname   = shot.projectname,
+		                         entity_type   = 'Shot',
+		                         entity_code   = shot.code,
+		                         entity_id     = shot.id,
+		                         shot_id       = shot.id,
+		                         shotname      = shot.code,
+		                         shot_code     = shot.code,
+		                         text          = text2,
+		                         data          = data)
+			shot_activity = Activity(**shot_activity)
+			return shot_activity
+
 	def _get_database_records(self, auto_create=False, print_=True):
-		if not self.sequence: #self.appx.api.find_one('Project', code=self._projectname)
+		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
+		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
 			self.project = Project.find_one(Project.code==self._projectname,
 						                    precommit=qshot.NOCOMMIT)
 
@@ -378,24 +395,16 @@ class Importer(object):
 		seqname = seqname or self._seqname
 		names = []
 		for i, cut in enumerate(cuts):
-			name = self.appOld.get_shotname_from_cut(cut, seqname, i+1)
+			name = self.app.get_shotname_from_cut(cut, seqname, i+1)
 			cut.CODE = name
-##			num = i + 1
-##			if self._projectname=='knerten4':
-##				cut.CODE = '%s %s %s' % (cut.lines[0].split(' ')[0], cut.reel, cut.clip_name)
-##			else:
-##				num = i + 1
-##				cut.CODE = '{seqname}_s{num:03d}.0'.format(**locals())
 			names.append(name)
 		return names
-
 
 	def _match_cuts_to_shots(self):# match_by='code'):
 		cuts_by_name = {}
 		dupes = []
 		for c in self.cuts:
 			name = c.clip_name[:13]
-			#cuts_by_names.setdefault(name,[])
 			if name in cuts_by_name:
 				dupes.append(name)
 			else:
@@ -438,25 +447,25 @@ class Importer(object):
 
 	def _create_or_update_shot(self, cut, overwrite_data):
 		"""Create shots in db if they dont exist; update existing ones with data from edl"""
-		code = cut.CODE
+		code = cut.CODE # The shotname
 		shot = self.shots.get(code)
 		self.changes.setdefault(code, {'edl': self.paths['edl'],
 				                       'edl_text': '\n'.join(cut.lines)})
 		if shot:
 			_log(code + ' - updating existing shot', spaces=4)
 			self.changes[code]['create_shot'] = False
-			# set_shot_data() is located on App, not Importer. Kind'a stupid, but it
+			# `set_shot_data()` is located on App, not Importer. Kind'a stupid, but it
 			# makes overriding the method easier. We should probably move it back to
 			# Importer class, or have a separate data setter class. Also,
-			# _apply_cutdata_to_shot is still on Importer, so theres no rhyme or
+			# _apply_cutdata_to_shot is still on Importer, so there's no rhyme or
 			# reason to this at all
-			changes = self.appOld.set_shot_data(cut, shot, self.dry_run)
+			changes = self.app.set_shot_data(cut, shot, self.dry_run)
 			self.changes[code].update(changes)
 		else:
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			_log('CREATE SHOT %s' % code, spaces=4)
-			self.appOld.set_shot_data(cut, shot)
+			self.app.set_shot_data(cut, shot)
 			if not self.dry_run:
 				shot.add_to_session()
 			self.shots_new.append(shot)
@@ -468,7 +477,8 @@ class Importer(object):
 			self.changes[code].update(changes)
 
 		if not shot.description and not self.dry_run:
-			# temp fix to make life easier
+			# Temp fix to make life easier - perhaps we should add this to
+			# a note or something
 			shot.description = '\n'.join(cut.lines)
 
 		if len(self.changes[code]) > 1:
@@ -539,10 +549,10 @@ EDL_START = 900130
 MOVIE_START = 899874
 VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
 
-def create_version(appx, project, sequence, shot, cut, paths, dry_run, changes):
+def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
 	movie = Path(paths['movie'])
-	version_code = appx.get_versionname(project, sequence, shot, cut, paths, movie)
+	version_code = app.get_versionname(project, sequence, shot, cut, paths, movie) # oh god, what a mess
 	version_code.replace('_v001','') # why remove v001?
 	#version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 	version = None
@@ -557,9 +567,9 @@ def create_version(appx, project, sequence, shot, cut, paths, dry_run, changes):
 				          project = project,
 				          sequence = sequence,
 				          shot = shot,
-				          layer = 'animatic4',
-				          oldest = paths['date_movie'],
-				          newest = paths['date_movie'],
+				          layer = 'animatic2',
+				          oldest = paths['movie_date'],
+				          newest = paths['movie_date'],
 				          master = True)
 		changes['create_version'] = True
 		_log('Create version '+version_code, spaces=2)
@@ -569,7 +579,7 @@ def create_version(appx, project, sequence, shot, cut, paths, dry_run, changes):
 
 	filetype = Path(paths['movie']).ext
 	version_args = dict(code          = version_code,
-		                name          = 'animatic4', # knerten4 hack - or maybe always source movie
+		                name          = 'animatic2', # knerten4 hack - or maybe always source movie
 		                source_in     = cut.edit_in.frame,
 		                source_out    = cut.edit_out.frame-1,
 		                length        = cut.edit_length,
@@ -582,13 +592,6 @@ def create_version(appx, project, sequence, shot, cut, paths, dry_run, changes):
 		                                 'user':                qshot.LoggedInUser.name,
 		                                 'qshot_version':       qshot.__detailed_version__})
 		                )
-
-	# knerten movie tc hack
-##	source_in  = version_args['source_in']  #- MOVIE_START
-##	source_out = version_args['source_out'] #- MOVIE_START
-##	#print version_code, '%i - %i = %i' % (version_args['source_in'], MOVIE_START, source_in)
-##	version_args['source_in'] = source_in
-##	version_args['source_out'] = source_out
 
 	changes['version'] = {'record': version}
 	for k, v in version_args.items():
@@ -613,7 +616,7 @@ class EditPaths(sdict):
 	  {'audio': '',
 	  'audio_output': 'N:/knerten4/footage/000_movie/audio/SHOTNAME_v001.wav',
 	  'date_edl': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
-	  'date_movie': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
+	  'movie_date': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
 	  'date_wav': None,
 	  'date_xml': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
 	  'edit_version': 'v001',
@@ -631,7 +634,7 @@ class EditPaths(sdict):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, appx, projectname, seqname, import_dir,
+	def __init__(self, app, project, seqname, import_dir,
 		         custom_edit_name = False,
 		         path_overrides = None,
 		         version = 1,
@@ -641,18 +644,61 @@ class EditPaths(sdict):
 		self.path_overrides = path_overrides = (path_overrides or {})
 		self.version = version
 
-		self.appOld = appx
-		isinstance(appx, ImportEdlApp)
+		self.app = app
+		isinstance(app, ImportEdlApp)
 
 		self._args = locals().copy()
-		del(self._args['self'], self._args['appx'], self._args['swallow'])
+		del(self._args['self'], self._args['app'], self._args['swallow'])
 
 		import_dir = Path(import_dir).fslash
 		if '{' in import_dir:
 			import_dir = import_dir.format(**self._args)
 		#elif not import_dir.parent.endswith('editorial/qshot_import'):
 		#	raise Exception('import_dir is not located in editorial/qshot_import')
+		paths = {
+		    'root':        PROJECT_ROOT_HACKBANG.get(project['code'],
+		                                             'N:/%s' % project['code']),\
+		    'projectname': project['code'],
+		    'seqname':     seqname,
+		    'import_dir':  ''
+		}
+		if import_dir:
+			files_by_type = self.find_files(import_dir, path_overrides)
+			paths.update({
+			    'import_dir':  import_dir.str,
+			    'edl':         files_by_type['edl'].str,
+			    'movie':       files_by_type['mov'].str,
+			    'premiere':    (files_by_type['prproj'].str
+			                    if files_by_type.get('premiere') else '')})
 
+			for ext in ('xml','wav'):
+				if files_by_type[ext]:
+					paths.update({ext: files_by_type[ext].str,
+						          'date_'+ext: files_by_type[ext].modified().datetime})
+				else:
+					paths.update({ext: '', 'date_'+ext: None})
+		else:
+			paths.update(path_overrides)
+
+		paths['audio'] = paths['wav']
+		for k in ('movie','edl'):
+			if paths[k]:
+				paths[k+'_date'] = Path(paths[k]).modified().datetime
+			else:
+				paths[k+'_date'] = ''
+
+		# Not totally sure what this is for, or if it's needed
+		self._set_edit_version(paths, custom_edit_name, version, import_dir)
+
+		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
+
+		# audio_output path for stop motion projects is completely different and will be set elsewhere
+		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
+		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
+
+		self.__dict__.update(paths)
+
+	def find_files(self, import_dir, path_overrides):
 		files_by_type = import_dir.files()
 		files_by_type = {'edl':[], 'xml':[], 'mov':[], 'mp4':[], 'wav':[], 'prproj':[]}
 		for f in Path(import_dir).files():
@@ -680,8 +726,8 @@ class EditPaths(sdict):
 
 			elif ext == 'mov' and len(files) > 1:
 				print("ERROR\nToo many mov files in %s.\n"
-					  "Please specify `path_movie` when calling `Importer`.\n"
-					  "For example `Importer(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
+			          "Please specify `path_movie` when calling `Importer`.\n"
+			          "For example `Importer(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
 				raise Exception('Too many mov files in folder %s`' % import_dir)
 
 			elif ext != 'prproj' and len(files) > 1:
@@ -694,37 +740,11 @@ class EditPaths(sdict):
 				files_by_type[ext] = None
 
 		del(files,ext,)
-
-		paths = {'root':        PROJECT_ROOT_HACKBANG[projectname],\
-				 'projectname': projectname,
-				 'seqname':     seqname,
-				 'import_dir':  import_dir.str,
-				 'edl':         files_by_type['edl'].str,
-				 'movie':       files_by_type['mov'].str,
-				 'premiere':    files_by_type['prproj'].str if files_by_type.get('premiere') else '',
-				 'date_movie':  files_by_type['mov'].modified().datetime,
-				 'date_edl':    files_by_type['edl'].modified().datetime}
-
-		for ext in ('xml','wav'):
-			if files_by_type[ext]:
-				paths.update({ext: files_by_type[ext].str,
-							  'date_'+ext: files_by_type[ext].modified().datetime})
-			else:
-				paths.update({ext: '', 'date_'+ext: None})
-		paths['audio'] = paths['wav']
-
-		self._set_edit_version(paths, custom_edit_name, version, import_dir)
-
-		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
-
-		# audio_output path for stop motion projects is completely different and will be set elsewhere
-		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
-		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
-
-		self.__dict__.update(paths)
+		return files_by_type
 
 
 	def _set_edit_version(self, paths, custom_edit_name, version, import_dir):
+		"""Not totally sure what this is for, or if it's needed	"""
 		if custom_edit_name:
 			paths['edit_version'] = custom_edit_name
 		elif isinstance(version, basestring):
@@ -747,7 +767,7 @@ class EditPaths(sdict):
 
 	def _check_files_wav(self, files):
 		if len(files) > 1:
-			# If this is a stop motion project, we may have muruiple audio files
+			# If this is a stop motion project, we may have multiple audio files
 			wavs = [x for x in files if 'vomufx' in x.lower()]
 			if len(wavs) == 1:
 				return wavs[0]
@@ -764,12 +784,12 @@ def check_cut_duration():
 
 
 class ChangeList(object):
-	def __init__(self, appx, importer, dry_run=False, **data):
+	def __init__(self, app, importer, dry_run=False, **data):
 		self.importer = importer
 		self.dry_run = dry_run
 		self.data = data
-		self.appOld = appx
-		isinstance(appx, ImportEdlApp)
+		self.app = app
+		isinstance(app, ImportEdlApp)
 
 		self.data.update({
 			'qshot_version': qshot.__detailed_version__,
@@ -849,10 +869,10 @@ class ChangeList(object):
 class _ChangePreview(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, appx, importer, project, sequence, shots):
-		self.appOld = appx
+	def __init__(self, app, importer, project, sequence, shots):
+		self.app = app
 		self._importer = importer
-		isinstance(appx, ImportEdlApp)
+		isinstance(app, ImportEdlApp)
 		isinstance(importer, Importer)
 		imp = importer
 		cuts = imp.cuts#edl.EditList(imp.paths['edl'])
@@ -942,11 +962,11 @@ class _ChangePreview(sdict):
 
 
 class ExportAudio(object):
-	def __init__(self, appx, project, sequence, shots, custom_edit_name=False,
+	def __init__(self, app, project, sequence, shots, custom_edit_name=False,
 	             paths = None, version = None):
-		self.appOld = appx
+		self.app = app
 		self.paths = paths
-		isinstance(appx, ImportEdlApp)
+		isinstance(app, ImportEdlApp)
 
 		self.result = None
 		if isinstance(project, basestring):
@@ -962,7 +982,7 @@ class ExportAudio(object):
 
 ##		self.import_dir = import_dir
 ##
-##		self.paths = self.appOld.get_editpaths(self.project.code, self.sequence.code,
+##		self.paths = self.app.get_editpaths(self.project.code, self.sequence.code,
 ##				                            import_dir,
 ##				                            custom_edit_name=False,
 ##				                            path_overrides = {'mov': path_movie,
@@ -1050,9 +1070,9 @@ class ExportAudio(object):
 			return html
 
 from qshot.core import Application
-class ImportEdlApp(Application):
-	__id__ = ('ImportEdlApp','3.0')
-	__name__ = 'ImportEdlApp'
+class ImportEdlApp(object):
+	id_2018 = ('Qshot','ImportEdlApp-%s' % qshot.__id2__)
+
 	def __init__(self, project='', sequence='', import_dir = '',
 		         custom_edit_name = False,
 		         cut_range = None,
@@ -1061,14 +1081,13 @@ class ImportEdlApp(Application):
 		         path_movie = '',
 		         path_edl = '',
 		         enforce_start_on_zero = True):
-		super(ImportEdlApp, self).__init__(projectname=project)
+		#super(ImportEdlApp, self).__init__(project=project)
 		self.args = locals().copy()
 		del(self.args['self'], self.args['path_movie'], self.args['path_edl'])
-
-		self.project = project
+		self.project = {'code': project}
 		self.sequence = sequence
-		self.args['path_overrides'] = {'mov': path_movie,
-				                       'mov': path_movie,
+		self.args['path_overrides'] = {'movie': path_movie,
+				                       'edl': path_edl,
 				                       'wav': path_audio}
 
 		self.paths = self.get_editpaths()
@@ -1078,9 +1097,9 @@ class ImportEdlApp(Application):
 
 	def get_importer(self, **kwargs):
 		"""Init the ``Importer``. Override this method to use a custom version."""
-		args = dict(appx=self,
+		args = dict(app=self,
 				    paths = self.paths,
-				    project = self.project,
+				    project = self.project['code'],
 				    sequence = self.sequence,
 				    cuts = self.cuts,
 				    custom_edit_name = self.args['custom_edit_name'],
@@ -1142,6 +1161,7 @@ class ImportEdlApp(Application):
 		self._changelist = ChangeList(self, self.importer, *args, **kwargs)
 		return self._changelist
 
+
 	def create_thumbnails(self, overwrite=False):
 		if not self.importer:
 			self.importer = self.get_importer()
@@ -1153,7 +1173,7 @@ class ImportEdlApp(Application):
 
 
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
-		# (self, appx, project, sequence, shots, import_dir, custom_edit_name=False,
+		# (self, app, project, sequence, shots, import_dir, custom_edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
 		if not self.importer:
 			self.importer = self.get_importer()
@@ -1206,7 +1226,6 @@ class ImportEdlApp(Application):
 		_update_attr(shot, 'sequence', imp.sequence, dry_run, changes)
 		return changes
 
-
 	def preview(self):
 		imp = self.importer or self.get_importer()
 		project, sequence, shots = imp._get_database_records(auto_create=False, print_=False)
@@ -1216,8 +1235,8 @@ class ImportEdlApp(Application):
 
 
 class Html(object):
-	def __init__(self, appx):
-		self._app = appx
+	def __init__(self, app):
+		self._app = app
 
 	@property
 	def shots(self):
@@ -1279,13 +1298,6 @@ class KnertenImportApp(ImportEdlApp):
 		super(KnertenImportApp, self).set_shot_data(cut, shot)
 		shot.title = '%s %s' % (cut.reel, cut.clip_name)
 
-#\\qbackup02\F\jo - stasjon70,75\stasjon75\fra_stasjon70\Users\jo\VirtualBox VMs\Kubuntu
-class SolanImportApp(ImportEdlApp):
-	#def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
-	#def get_versionname(self, project, sequence, shot, cut, paths, movie):
-	#def set_shot_data(self, cut, shot): # plugin/hook
-	pass
-
 
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}
@@ -1316,8 +1328,8 @@ if __name__=='__main__':
 
 
 if __name__=='__main__':
-	SEQNAME = 'q301.0'
-	PROJECTNAME = 'solan3'
+	SEQNAME = 'q000.2'
+	PROJECTNAME = 'sabeltann'
 
 	while not SEQNAME:
 		seq = raw_input('Please enter sequence name:')
@@ -1330,30 +1342,42 @@ if __name__=='__main__':
 	ARGS = {
 		'project':          PROJECTNAME,
 		'sequence':         SEQNAME,
-		'import_dir':       r'G:\solan3\editorial\qshot_import\animatic4\q301.0_animatic4_v001',
+		'import_dir':       '',#r'G:\solan3\editorial\qshot_import\animatic2\q301.0_animatic4_v001',
 		'enforce_start_on_zero': False,
-		'fps':              25,
+		'fps':              24,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
-		'path_movie':      'q301.0_animatic4_v001.mov', # eg SEQNAME+'_animatic1_v001.mov',
-		'path_edl':        'q301.0_animatic4_v001.edl',
-		#'cut_range':       [0,20]
-		#'path_movie': Path(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\q001.0_animatic_v001_new.mov"),
-		#'path_audio': 'sldklsdkl',
+		#'path_movie':      r'N:\sabeltann\editorial\main_edit\reels\2018-03-23_sabeltann_animatic2_Scene_Numbers.mov', # eg SEQNAME+'_animatic1_v001.mov',
+		#'path_edl':        r'N:\sabeltann\editorial\main_edit\output\toQshot\2018-03-23\2018-03-23_sabeltann_animatic2_scnummerLESS_v004.edl',
+		##'cut_range':       [0,20]
 	}
+##	SEQNAME = 'q006.0'
+##	ARGS = {
+##		'project':          'kutoppen',
+##		'sequence':         SEQNAME,
+##		'import_dir':       r'N:\kutoppen\editorial\qshot_import\%s_animatic_v001' % SEQNAME,
+##		'enforce_start_on_zero': False,
+##		'fps':              24,
+##		# path override arguments are only needed when import folder contains more than one
+##		# file of that type. If only file exists, Qshot finds it automatically
+##		'path_movie':      '', # eg SEQNAME+'_animatic1_v001.mov',
+##		'path_edl':        '', # eg x:/my_movie.edl
+##		#'cut_range':       [0,20]
+##	}
 	logpath = Path(ARGS['import_dir'], 'logs/log.txt').append_date(now=True)
 	logpath.parent.mkdir()
 	#sys.stdout = Stdout(logpath)
 	print __file__
 
 	#---------------------------------------------------------------------------
-	appx = ImportEdlApp(**ARGS)
-	#appx.cuts
-	#appx.preview()
+	app = ImportEdlApp(**ARGS)
+	#app.cuts
+	#app.preview()
 	DRY_RUN = False
-	appx.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
-	appx.export_audio(overwrite=True)
-	#appx.create_thumbnails(overwrite=True)
+	app.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
+	app.show_shots()
+	app.export_audio(execute=not DRY_RUN, overwrite=True)
+	#app.create_thumbnails(overwrite=True)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)
@@ -1361,17 +1385,17 @@ if __name__=='__main__':
 	print pprint.pformat(sys.path)
 
 	print '\n\nCHANGES:'
-	print pprint.pformat(appx.importer.changes)
+	print pprint.pformat(app.importer.changes)
 
 	print '\n\nAPP.ARGS:'
-	print pprint.pformat(appx.args)
+	print pprint.pformat(app.args)
 
 	print '\n\nPATHS:'
-	print pprint.pformat(appx.paths.__dict__)
+	print pprint.pformat(app.paths.__dict__)
 
 	print '\n\nAPP.IMPORTER'
 	impr = {}
-	for k,v in appx.importer.__dict__.items():
+	for k,v in app.importer.__dict__.items():
 		if isinstance(v, (list, dict, bool, basestring, int, float)):
 			impr[k] = v
 		#else:
