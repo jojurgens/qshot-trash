@@ -119,6 +119,8 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 
 MULTI_EXPOSURE = False # Take paths
 tag_separator = '#'
+
+DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
 QSDEV = 'qshot-dev' in __file__

@@ -34,6 +34,8 @@ class RightPane(QtGui.QWidget):
 		self._shown = False
 		self._paneConfig = paneConfig
 
+		self.logWidget = _LogWidget(self)
+
 		if page.page_type in ('Candidate', 'Render'):
 			self.mediaPanel = None
 			self.activityPanel = None
@@ -43,7 +45,7 @@ class RightPane(QtGui.QWidget):
 			self._buildNotePanel(page)
 			self.activityPanel = InfoPanel(self, self.noteApp18)
 			if self._paneConfig.hasMedia:
-				self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
+				self.mediaPanel = self.buildMediapanel()
 			else:
 				self.mediaPanel = None
 
@@ -74,6 +76,10 @@ class RightPane(QtGui.QWidget):
 		if self.notePanel:
 			self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
+
+		if self.logWidget:
+			self.splitter.addWidget(self.logWidget)
+
 
 	def setContext(self, context, force=False):
 		self.log.info('')
@@ -163,15 +169,19 @@ class RightPane(QtGui.QWidget):
 	def buildMediapanel(self):
 		self.log.debug('')
 		import qshot.qt.mediaviewer.vlc as vlc
-		self.mediaPanel = vlc.PlayerWithFilmstrip(parent, self, embedded=True)
-		self.splitter.insertWidget(0, self.mediaPanel)
+		mediaPanel = vlc.PlayerWithFilmstrip(self, self.app18, embedded=True)
+		if hasattr(self, 'splitter'):
+			self.splitter.insertWidget(0, self.mediaPanel)
+		if self.logWidget:
+			mediaPanel.somethingHappened.connect(self.logWidget.update)
+		return mediaPanel
 
 	def showEvent(self, event):
 		self.log.debug('')
 		if self._paneConfig.hasMedia:
-			if self.app18._destroy_vlc:
+			if qshot.config.DESTROY_VLC:
 				if self.mediaPanel is None:
-					self.buildMediapanel()
+					self.mediaPanel = self.buildMediapanel()
 			elif self.mediaPanel not in self.splitter.children():
 				self.splitter.insertWidget(0, self.mediaPanel)
 
@@ -187,7 +197,10 @@ class RightPane(QtGui.QWidget):
 		self.log.debug('')
 		if self._paneConfig.hasMedia:
 			self._vlcHeight = self.mediaPanel.height()
-			if self.app18._destroy_vlc and self.mediaPanel:
+			if qshot.config.DESTROY_VLC and self.mediaPanel:
+				# Delete the Vlc widget when parent widget is hidden. The VLC player
+				# messes with the preview when hovering over the Qshot icon in Windows TaskBar,
+				# so we're trying this, but it doesn't appear to help much
 				self.destroyVlcWidget()
 			elif self.mediaPanel in self.splitter.children():
 				self.mediaPanel.openFile('')
@@ -366,6 +379,15 @@ class InfoPanel(QtGui.QWidget):
 		        }
 		self.noteApp18.SAVE(**data)
 		self.load(self._current[0], self.noteApp18.context.notes)
+
+class _LogWidget(QtGui.QPlainTextEdit):
+	def update(self, text):
+		import datetime as dt
+		text = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')+' '+text
+		self.setPlainText(self.toPlainText()+'\n'+text)
+		textCursor = self.textCursor()
+		textCursor.movePosition(QtGui.QTextCursor.End);
+		self.setTextCursor(textCursor);
 
 def setVlcStyleSheet(widget):
 	return
