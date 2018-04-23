@@ -39,7 +39,8 @@ class PlayerWidget(QtGui.QWidget):
 	toggledFullScreen = QtCore.Signal(bool)
 	toggledPlay = QtCore.Signal(bool)
 
-	def __init__(self, parent=None, app=None):
+	# reset audio volume to 0 in each Qshot session, instead of using saved preference
+	audioVolume = 0
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.app18 = qshot.connect_app2018(self, app)
@@ -50,6 +51,7 @@ class PlayerWidget(QtGui.QWidget):
 		self._deferredMovie = None
 		self._currentMovie = None
 		self._fullScreenWidget = None
+		self._embedded = embedded
 		self.setMouseTracking(True)
 		self.build()
 		self.setIcons()
@@ -106,6 +108,8 @@ class PlayerWidget(QtGui.QWidget):
 	                                  '--plugin-path='+vlc.plugin_path,
 	                                  '--input-repeat=999999'])
 		self.mediaPlayer = self.vlcInstance.media_player_new()
+
+		self.mediaPlayer.audio_set_volume(self.audioVolume)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
 		isinstance(self.mediaPlayer, vlc.MediaPlayer)
 
@@ -121,8 +125,11 @@ class PlayerWidget(QtGui.QWidget):
 	def destroyInstance(self):
 		"""Delete the VLC instance"""
 		if self.vlcInstance:
+			self.log.info('DELETE VLC')
+			self.mediaPlayer.stop()
 			self.vlcInstance.release()
 			self.vlcInstance = None
+			self.mediaPlayer = None
 
 	def setIcons(self, isPlaying=False):
 		if isPlaying:
@@ -145,7 +152,7 @@ class PlayerWidget(QtGui.QWidget):
 ##			self.isPaused = True
 		else:
 			if self.mediaPlayer.play() == -1:
-				self.openFile()
+				self.openFile(self._deferredMovie or self._currentMovie)
 				return
 			self.play()
 ##			self.mediaPlayer.play()
@@ -172,9 +179,13 @@ class PlayerWidget(QtGui.QWidget):
 
 	def stop(self):
 		if self.mediaPlayer:
+			self.log.debug('')
 			self.mediaPlayer.stop()
-			self.gui.playButton.setText("Play")
 			self.toggledPlay.emit(False)
+			if self._embedded:
+				self.destroyInstance()
+
+
 
 	def openFile(self, filename):
 		"""Open a media file in a MediaPlayer
@@ -234,6 +245,7 @@ class PlayerWidget(QtGui.QWidget):
 
 	def volumeChanged(self, value):
 		self.settings()['volume'] = value
+		self.audioVolume = value
 		self.setVolume(value)
 
 	def setPosition(self, position):
@@ -249,7 +261,11 @@ class PlayerWidget(QtGui.QWidget):
 	def updateUI(self):
 		"""updates the user interface"""
 		# Setting the slider to the desired position
-		self.gui.timeSlider.setValue(self.mediaPlayer.get_position() * 1000)
+		if self.mediaPlayer is None:
+			self.timer.stop()
+			self.gui.timeSlider.setValue(0)
+		else:
+			self.gui.timeSlider.setValue(self.mediaPlayer.get_position() * 1000)
 
 		# This is buggy, just let the timer keep running for now
 		##if not self.mediaPlayer.is_playing():
@@ -387,8 +403,9 @@ class PlayerWithFilmstrip(PlayerWidget):
 			super(PlayerWithFilmstrip, self).togglePlay()
 
 	def stop(self):
-		self.showFilmStrip()
-		self.toggledPlay.emit(False)
+		if self.mediaPlayer:
+			super(PlayerWithFilmstrip, self).stop()
+			self.showFilmStrip()
 
 ##	def showEvent(self, event):
 ##		self.loadDeferredMovie()
@@ -416,7 +433,7 @@ if __name__ == "__main__":
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 
-	player = PlayerWithFilmstrip(app=app)
+	player = PlayerWithFilmstrip(app=app, embedded=False)
 	layout.addWidget(player)
 	mainWidget.show()
 	mainWidget.resize(640, 480)

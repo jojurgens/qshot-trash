@@ -101,7 +101,13 @@ class RightPane(QtGui.QWidget):
 
 			if self._paneConfig.hasMedia and ('Media' in visiblePanels or force):
 				movie = self.getMovie(entity)
-				self.mediaPanel.openFile(movie)
+				if self.mediaPanel.vlcInstance:
+					self.mediaPanel.openFile(movie)
+				else:
+					# Vlc widget not built yet - just store the path to the movie
+					# so that it will be loaded if the widget is built
+					self.mediaPanel.setDeferredMovie(movie)
+
 				if entity['entity_type']=='Version':
 					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity)
 				else:
@@ -145,12 +151,17 @@ class RightPane(QtGui.QWidget):
 		tabw.addTab(self.activityPanel, qicons.qshot.info.QIcon, 'Info')
 		return tabw
 
+	def buildMediapanel(self):
+		self.log.debug('')
+		import qshot.qt.mediaviewer.vlc as vlc
+		self.mediaPanel = vlc.PlayerWithFilmstrip(parent, self, embedded=True)
+		self.splitter.insertWidget(0, self.mediaPanel)
+
 	def showEvent(self, event):
 		if self._paneConfig.hasMedia:
 			if self.app18._destroy_vlc:
 				if self.mediaPanel is None:
-					self.mediaPanel = self.app18.vlc_widget(self)
-					self.splitter.insertWidget(0, self.mediaPanel)
+					self.buildMediapanel()
 			elif self.mediaPanel not in self.splitter.children():
 				self.splitter.insertWidget(0, self.mediaPanel)
 
@@ -169,7 +180,6 @@ class RightPane(QtGui.QWidget):
 				self.destroyVlcWidget()
 			elif self.mediaPanel in self.splitter.children():
 				self.mediaPanel.openFile('')
-				self.mediaPanel.hide()
 		super(RightPane, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
@@ -178,11 +188,13 @@ class RightPane(QtGui.QWidget):
 		hidden, since it messes with the preview when hovering over the Qshot
 		icon in Windows TaskBar"""
 		# Oh lordie Lord, I hope this works...
-		print 'DESTROYED', self.mediaPanel.mediaPlayer
-		self.mediaPanel.hide()
-		self.mediaPanel.mediaPlayer.release()
-		self.mediaPanel.deleteLater()
-		self.mediaPanel =  None
+		self.log.info('')
+		self.mediaPanel.destroyInstance()
+##		self.mediaPanel.hide()
+##		if self.mediaPanel.mediaPlayer:
+##			self.mediaPanel.mediaPlayer.release()
+##		self.mediaPanel.deleteLater()
+##		self.mediaPanel =  None
 
 	def setTitle(self, entity):
 		if entity and isinstance(entity, (list,tuple)):
