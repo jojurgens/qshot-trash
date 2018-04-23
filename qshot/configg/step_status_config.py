@@ -105,11 +105,12 @@ _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              shoot     = ['wtg','rdy','ip','fin','omt','smhld','hld'],
                              vfx_3d    = _STATUS_DEFAULT_SOLAN3[:],
                              vfx_sim    = _STATUS_DEFAULT_SOLAN3[:],
+                             camshake   = _STATUS_DEFAULT_SOLAN3[:],
                              comp      = _STATUS_DEFAULT_SOLAN3[:],
                              cleanup   = _STATUS_DEFAULT_SOLAN3[:],
                              vfx       = _STATUS_DEFAULT_SOLAN3[:])
 
-for step in ('cleanup', 'geotrack', 'vfx','vfx_3d', 'comp'):
+for step in ('cleanup', 'geotrack', 'vfx','vfx_3d', 'vfx_sim', 'comp', 'camshake'):
 	_t[step].insert(2, 'urg')
 	_t[step].insert(_t[step].index('rev'), 'view')
 	_t[step].insert(_t[step].index('fin'), 'wish')
@@ -253,7 +254,7 @@ CONFIG = _(
                 Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack',
                             'vfx', 'vfx_3d', 'vfx_sim', 'comp'),
                 Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
-                        'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim',
+                        'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim','camshake',
                         'comp', 'textless'),)),
 
 

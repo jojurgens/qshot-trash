@@ -66,7 +66,7 @@ def refresh_cache(jobids):
 	tm = time.time()
 	cache.main(jobids)
 	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
-
+from qshot import constants as c
 import qshot.programs.qube.qube_cache2 as cache
 def _gui_command(what, jobids, widget):
 	#print what, jobids
@@ -74,25 +74,25 @@ def _gui_command(what, jobids, widget):
 	result = {'success': False,
 	          'message': 'Nothing happened'}
 
-	if what=='refresh':
-		refresh_cache(jobids)
-		result = {'success': True}
+##	if what=='refresh':
+##		refresh_cache(jobids)
+##		result = {'success': True}
 
-	if what=='kill':
+	if what==c.qube_kill:
 		work = qb.kill(*jobids)
 		if work:
 			refresh_cache(jobids)
 			result = {'success': True, 'work': work, 'jobs': jobids,
 			          'message': 'Killed jobs'}
 
-	if what=='block_purge':
+	if what==c.qube_block_purge:
 		work = qb.block(*jobids)
 		if work:
 			refresh_cache(jobids)
 			result = {'success': True, 'work': work, 'jobs': jobids,
 			          'message': 'Blocked jobs'}
 
-	if what=='unblock':
+	if what==c.qube_unblock:
 		resultingJobs = JobUnblockCB(jobids)
 		refresh_cache(jobids)
 		result['jobs'] = resultingJobs
@@ -100,7 +100,7 @@ def _gui_command(what, jobids, widget):
 			result.update({'success': True,
 		                   'message': 'Unblocked jobs'})
 
-	if what=='block_finish':
+	if what==c.qube_block_finish:
 		resultingJobs, blocked = JobBlockPassiveCB(jobids)
 		refresh_cache(jobids)
 		result = {'jobs': resultingJobs,
