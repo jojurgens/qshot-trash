@@ -55,7 +55,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if what==c.qube_open_sourcedir:
 			render_actions.open_dir('sourcepath', ids[0], self.widget)
 
-		if what==c.qube_open_destdir:
+		elif what==c.qube_open_destdir:
 			render_actions.open_dir('destpath', ids[0], self.widget)
 
 		elif what==c.qube_play:
@@ -114,9 +114,9 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 				                        #grouping_NEW_CONFIG = 'type',
 				                        toolbar_module = None,)
 
-	def build(self, *args, **kwargs):
-		super(RenderTab, self).build(*args, **kwargs)
-		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
+##	def build(self, *args, **kwargs):
+##		super(RenderTab, self).build(*args, **kwargs)
+##		self.content.CONTROLLER.setGroupingNEW('rendertype', caller='RenderPage.build')
 
 
 	def load(self, entities, *x, **xx):

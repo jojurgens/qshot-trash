@@ -84,10 +84,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		prj = default_projects
 
-		qth.makeAction(MENU, 'Job Applications',
-	                   lambda: setSpecialPage(None, 'Candidate'))
-		MENU.addSeparator()
-
 		qth.makeAction(MENU, 'Qvisten Assets',
 	               lambda: setSpecialPage(prj['qvisten_assets'], 'Asset'))
 		qth.makeAction(MENU, 'Qvisten Characters',
@@ -507,6 +503,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if qshot.EXECUTABLE=='maya':
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
+
+		# Just hide back/forwards buttons by removing the icon. We'll still
+		# have them in the gui to maintain the spacing
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])

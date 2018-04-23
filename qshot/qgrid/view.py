@@ -818,6 +818,7 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
+		self._focused = None
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
