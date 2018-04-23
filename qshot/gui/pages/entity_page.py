@@ -171,6 +171,7 @@ class LoadManager(object):
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
+		"""Used only by Shot Details page"""
 		if isinstance(rows[0], list):
 			rows = rows[0]
 		self.page.afterGridSelectionChangedSlot(rows)

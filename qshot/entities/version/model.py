@@ -126,16 +126,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		import qconfig.naming as qname
 		return qname.get_versionname_from_path(path)
 
-##	@classmethod
-##	def get_main_path(cls, path=None):
-##		'''Default when setting name is to use the main path of the filename,
-##		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
-##		becomes ``shot1-v001``.
-##		''' # todo: is this used?
-##		#return qconfig.naming.get_version code_from_path(path)
-##		_qpath.Path(path).parent.str.split(':/')[-1]
-
-
 	@sq.orm.validates('shots') # huh?
 	def _validate_shots(self, key, value):
 		if not self.project and value:
@@ -195,32 +185,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		else:
 			self.length = None
 
-
-	@classmethod
-	def find(cls, *filters, **kwargs):
-		import sqlalchemy.sql.expression
-		if not all([isinstance(f, (sqlalchemy.sql.expression._BinaryExpression,
-		                           sqlalchemy.sql.elements.BooleanClauseList)) for f in filters]):
-			raise TypeError('Expected sqlalchemy _BinaryExpression or BooleanClauseList')
-		return super(Version, cls).find(*filters, **kwargs)
-
-
-	if CONFIG.VERSION_PATHXX_SPLIT_ROOT:
+	if 1:
 		def pathXX(self, fullres=False, splitroot=False):
 			# todo: misc overriding project root location though env vars
 			if not self.project:
 				return ''
 			project_root = self.project.path_root
-			if self.path_root and self.projectname=='solan2' \
-			   and 'animatic' in self.path_root:
-				#2014-08-20 solan hack
-				project_root = self.path_root
-
-			if self.path_root and self.projectname=='solan2' \
-			   and self.path_base and (self.path_base.startswith('//')
-				                       or self.path_base.startswith('\\\\')):
-				# local_shooting HACK - oh man, how ugly
-				project_root = ''
 
 			if not self.path_base:
 				return ''
@@ -265,51 +235,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 				return project_root, result
 			else:
 				return result
-	else:
-		def pathXX(self, fullres=False):
-			# todo: misc overriding project root location though env vars
-			if not self.project:
-				return ''
-			project_root = self.project.path_root
-			if self.path_root and self.projectname=='solan2' \
-			   and 'animatic' in self.path_root:
-				#2014-08-20 solan hack
-				project_root = self.path_root
-
-			if self.path_root and self.projectname=='solan2' \
-			   and self.path_base and (self.path_base.startswith('//')
-				                       or self.path_base.startswith('\\\\')):
-				# local_shooting HACK - oh man, how ugly
-				project_root = ''
-
-			if not self.path_base:
-				return ''
-
-			if ':' in self.path_base:
-				path = self.path_base
-			else:
-				path = os.path.normpath(os.path.join(project_root, self.path_base))
-
-			if fullres:
-				if 'dpx' in self._filetypes:
-					return path[:-2]+'dpx'
-				elif 'exr' in self._filetypes:
-					return path[:-2]+'exr'
-
-			# 2016-02-18 - this needs fixing other places too im sure
-			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
-			if 'jpg' in self._filetypes:
-				return path[:-2]+'jpg'
-			elif 'jpeg' in self._filetypes:
-				return path[:-2]+'jpeg'
-			elif 'png' in self._filetypes:
-				return path[:-2]+'png'
-			elif self._filetypes:
-				# couldnt find any proxy image format; just use whatever is there
-				# todo: what if there are several fullres formats - exr AND dpx
-				return path[:-2]+self.filetypes[0]
-
-			return ''
 
 	@property
 	def errors(self):
@@ -318,9 +243,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	@property
 	def filetypes(self):
 		return self._filetypes and self._filetypes.split(',') or []
+
 	@property
 	def id_passes(self):
 		return self._id_passes and self._id_passes.split(',') or []
+
 	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses
 		return self._render_passes and self._render_passes.split(',') or []
@@ -354,55 +281,8 @@ def _extract_error_list(version):
 			err[i] = e[3:]
 	return err
 
-"""
-def pathXX(self, fullres=False):
-    # todo: misc overriding project root location though env vars
-    if not self.project:
-        return ''
-    project_root = self.project.path_root
-    if self.path_root and self.projectname=='solan2' \
-       and 'animatic' in self.path_root:
-        #2014-08-20 solan hack
-        project_root = self.path_root
-
-    if self.path_root and self.projectname=='solan2' \
-       and self.path_base and (self.path_base.startswith('//')
-                               or self.path_base.startswith('\\\\')):
-        # local_shooting HACK - oh man, how ugly
-        project_root = ''
-
-    if not self.path_base:
-        return ''
-
-    if ':' in self.path_base:
-        path = self.path_base
-    else:
-        path = os.path.normpath(os.path.join(project_root, self.path_base))
-
-    splitext = os.path.splitext(path)[0] + '.'
-    if fullres:
-        if 'dpx' in self._filetypes:
-            return splitext+'dpx'
-        if 'exr' in self._filetypes:
-            return splitext+'exr'
-
-    elif 'jpg' in self._filetypes:
-        return splitext + 'jpg'
-    elif 'jpeg' in self._filetypes:
-        return splitext + 'jpeg'
-    elif 'png' in self._filetypes:
-        return splitext + 'png'
-    elif self._filetypes:
-        # couldnt find any proxy image format; just use whatever is there
-        # todo: what if there are several fullres formats - exr AND dpx
-        return splitext + self.filetypes[0]
-
-    return ''
-"""
-
-
-def pathXX(version, fullres=False):
-	if not version['project']:
+def pathXX_deprecated(version, fullres=False):
+	if not version['project']: # breakpoint 2018-04-23
 		raise KeyError('Version.project')
 	project_root = version['project']['path_root']
 	if not version['path_base']:
