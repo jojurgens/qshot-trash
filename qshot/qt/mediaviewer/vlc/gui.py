@@ -29,6 +29,8 @@ from qshot.qt.QtCore import QTimer
 # FixMe: --qt-system-tray=0
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -41,6 +43,11 @@ class PlayerWidget(QtGui.QWidget):
 
 	# reset audio volume to 0 in each Qshot session, instead of using saved preference
 	audioVolume = 0
+
+	log = loggers.register_logger(_LOGNAME+'.PlayerWidget')
+
+	def __init__(self, parent=None, app=None, embedded=True):
+		self.log.info(str(self))
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.app18 = qshot.connect_app2018(self, app)
@@ -103,6 +110,7 @@ class PlayerWidget(QtGui.QWidget):
 ##		self.mediaPlayer.audio_set_volume(0)
 
 	def initVlc(self):
+		self.log.info('INIT VLC')
 		import qshot.qt.mediaviewer.vlc.vlc as vlc
 		self.vlcInstance = vlc.Instance(['vlc',
 	                                  '--plugin-path='+vlc.plugin_path,
@@ -144,6 +152,7 @@ class PlayerWidget(QtGui.QWidget):
 	def togglePlay(self):
 		"""Toggle play/pause status
 		"""
+		self.log.debug('')
 		if self.mediaPlayer.is_playing():
 			self.pause()
 ##			self.mediaPlayer.pause()
@@ -163,6 +172,7 @@ class PlayerWidget(QtGui.QWidget):
 
 	def play(self):
 		if self.mediaPlayer:
+			self.log.debug('')
 			#if not self.mediaPlayer.is_playing():
 			self.mediaPlayer.play()
 			self.isPaused = False
@@ -171,6 +181,7 @@ class PlayerWidget(QtGui.QWidget):
 
 	def pause(self):
 		if self.mediaPlayer:
+			self.log.debug('')
 			#if self.mediaPlayer.is_playing():
 			self.mediaPlayer.pause()
 			self.isPaused = True
@@ -249,7 +260,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.setVolume(value)
 
 	def setPosition(self, position):
-		"""Set the position
+		"""Set the positiona
 		"""
 		# setting the position to where the slider was dragged
 		self.mediaPlayer.set_position(position / 1000.0)
@@ -353,6 +364,8 @@ def _sliderMousePress(parent, slider, event):
 
 
 class PlayerWithFilmstrip(PlayerWidget):
+	log = loggers.register_logger(_LOGNAME+'.PlayerWithFilmstrip')
+
 	def __init__(self, parent=None, app=None):
 		super(PlayerWithFilmstrip, self).__init__(parent, app)
 		self._deferredMovie = None
@@ -364,36 +377,43 @@ class PlayerWithFilmstrip(PlayerWidget):
 		    self.gui.filmStripWidget.filmStrip.setFilmStripSize)
 
 	def showEvent(self, event):
+		self.log.debug('')
 		self.gui.filmStripWidget.show()
 		self.gui.videoFrame.hide()
 		super(PlayerWithFilmstrip, self).showEvent(event)
 
 	def setDeferredMovie(self, movie):
+		self.log.debug(movie)
 		self._deferredMovie = movie
 
 	def loadDeferredMovie(self):
+		self.log.debug('')
 		if self._deferredMovie:
 			self.openFile(self._deferredMovie)
 		#self._deferredMovie = None
 
 	def showPlayer(self):
+		self.log.debug('')
 		self.gui.filmStripWidget.hide()
 		self.gui.videoFrame.show()
 		self.loadDeferredMovie()
 		self.play()
 
 	def showFilmStrip(self):
+		self.log.debug('')
 		super(PlayerWithFilmstrip, self).pause()
 		self.gui.videoFrame.hide()
 		self.gui.filmStripWidget.show()
 
 	def togglePlayerFilmstrip(self):
+		self.log.debug('')
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
 		else:
 			self.showFilmStrip()
 
 	def togglePlay(self):
+		self.log.debug('')
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
 			self.toggledPlay.emit(True)

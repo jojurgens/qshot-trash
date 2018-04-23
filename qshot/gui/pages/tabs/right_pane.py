@@ -12,9 +12,13 @@ from qshot.entities.movie.page.movie_widgets import MoviePanel
 from qshot.entities.note.note_application import NoteGuiApp
 import qshot.entities.note.note_sidepanel__refactor as note
 import qshot.entities.movie.page.movie_widgets as movie_widgets
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 
 class RightPane(QtGui.QWidget):
+	log = loggers.register_logger(_LOGNAME+'.RightPane')
+
 	def __init__(self, parent, page, app18, objectName, paneConfig):
 		super(RightPane, self).__init__(parent)
 		assert parent is not None
@@ -72,6 +76,8 @@ class RightPane(QtGui.QWidget):
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
 	def setContext(self, context, force=False):
+		self.log.info('')
+
 		if context is None:
 			return
 		try:
@@ -117,6 +123,7 @@ class RightPane(QtGui.QWidget):
 			self.setTitle(entity)
 
 	def _ensureNotepanelVisible(self):
+		self.log.debug('')
 		if self.width() < 50:
 			splitter = self.parent().parent()
 			sizes = splitter.sizes()
@@ -127,6 +134,7 @@ class RightPane(QtGui.QWidget):
 			self.tabWidget.setCurrentIndex(0)
 
 	def _buildNotePanel(self, page):
+		self.log.debug('')
 		noteApp = NoteGuiApp(config_page = page.config_page,
 	                         parent_app = self.app18,
 	                         parent_widget = self,
@@ -142,6 +150,7 @@ class RightPane(QtGui.QWidget):
 			    lambda *x: _onNoteUpdated(self, *x))
 
 	def _buildTabWidget(self):
+		self.log.debug('')
 		tabw = SidebarRightTabs(self,
 		                        self.objectName()+'/tabs',
 		                        paintTearoffButton=False)
@@ -158,6 +167,7 @@ class RightPane(QtGui.QWidget):
 		self.splitter.insertWidget(0, self.mediaPanel)
 
 	def showEvent(self, event):
+		self.log.debug('')
 		if self._paneConfig.hasMedia:
 			if self.app18._destroy_vlc:
 				if self.mediaPanel is None:
@@ -174,6 +184,7 @@ class RightPane(QtGui.QWidget):
 		super(RightPane, self).showEvent(event)
 
 	def hideEvent(self, event):
+		self.log.debug('')
 		if self._paneConfig.hasMedia:
 			self._vlcHeight = self.mediaPanel.height()
 			if self.app18._destroy_vlc and self.mediaPanel:
@@ -205,6 +216,7 @@ class RightPane(QtGui.QWidget):
 			self.titleWidget.setText('')
 
 	def clear(self):
+		self.log.debug('')
 		if self.mediaPanel:
 			self.mediaPanel.openFile('')
 		self.noteApp18.clear_context(refresh_gui=False)
@@ -300,6 +312,7 @@ class TitleWidget(QtGui.QWidget):
 		qth.makeAction(self.tearOffMenu, 'Debug', showOldPanelhack)
 		self.tearoffButton.setMenu(self.tearOffMenu)
 		self.tearoffButton.setStyleSheet(GUI_CONFIG.look['stylesheets']['buttonMenu_noIndicator'])
+		self.tearoffButton.hide() # doesnt work yet
 
 	def setText(self, text):
 		self.titleLabel.setText(text)
@@ -308,6 +321,8 @@ class TitleWidget(QtGui.QWidget):
 
 
 class InfoPanel(QtGui.QWidget):
+	log = loggers.register_logger(_LOGNAME+'.InfoPanel')
+
 	def __init__(self, parent, noteApp18):
 		super(InfoPanel, self).__init__(parent)
 		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
@@ -326,6 +341,7 @@ class InfoPanel(QtGui.QWidget):
 		self.mainLayout.addWidget(self.webView)
 
 	def load(self, entity, notes=None):
+		self.log.debug('')
 		self._current = (entity, notes)
 		self.newNoteWidget.reset()
 		self.newNoteWidget.fillStepCombo(entity)
@@ -334,11 +350,13 @@ class InfoPanel(QtGui.QWidget):
 		print 'Load panel:', round(time.time()-tm, 3)
 
 	def clear(self):
+		self.log.debug('')
 		self._current = None
 		self.webView.setHtml('')
 		self.newNoteWidget.reset()
 
 	def saveNote(self):
+		self.log.debug('')
 		data = {'author':    qshot.LoggedInUser.name.capitalize(),
 		        'link_type': self.noteApp18.context.entity_type,
 		        'link_ids':  self.noteApp18.context['id'],
