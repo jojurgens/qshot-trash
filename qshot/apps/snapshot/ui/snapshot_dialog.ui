@@ -124,7 +124,7 @@
          <number>5</number>
         </property>
         <item>
-         <widget class="QPushButton" name="tollsMenuButton">
+         <widget class="QPushButton" name="helpButton">
           <property name="maximumSize">
            <size>
             <width>25</width>
@@ -136,7 +136,7 @@
           </property>
           <property name="icon">
            <iconset>
-            <normaloff>../../../../icons/icons/tango_preferences_system.png</normaloff>../../../../icons/icons/tango_preferences_system.png</iconset>
+            <normaloff>../../../../icons/icons/questionmark.png</normaloff>../../../../icons/icons/questionmark.png</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -484,5 +484,38 @@ A snapshot is a quick backup of your scene, that you can go back to later.</stri
   </customwidget>
  </customwidgets>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>okButton</sender>
+   <signal>clicked()</signal>
+   <receiver>Dialog</receiver>
+   <slot>accept()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>322</x>
+     <y>281</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>316</x>
+     <y>-12</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>cancelButton</sender>
+   <signal>clicked()</signal>
+   <receiver>Dialog</receiver>
+   <slot>reject()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>398</x>
+     <y>280</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>355</x>
+     <y>-14</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>

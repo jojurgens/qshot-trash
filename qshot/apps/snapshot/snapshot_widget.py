@@ -60,6 +60,11 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
 		self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 		self._gui.commit_message.enterKeyPressed.connect(self.accept)
+		def showHelp():
+			import webbrowser
+			webbrowser.open_new_tab('https://sites.google.com/a/qvisten.no/qwiki/maya/qload-snapshot')
+		self._gui.helpButton.clicked.connect(showHelp)
+		self._gui.helpButton.setIcon(qicons.icons.questionmark.QIcon)
 ##	def capture(self):
 ##		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
 ##		self.__log.debug('')
@@ -206,11 +211,13 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
-			self.ok.emit(self._gui.commit_message.toPlainText(), filepath,
-			             self._gui.checkBox_saveFile.isChecked())
+			saveFile = False
+			if hasattr(self._gui, 'checkBox_saveFile'):
+				# This is kinda pointless, since we call snapshot AFTER saving in Maya
+				saveFile = self._gui.checkBox_saveFile.isChecked()
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, saveFile)
 		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '',
-			             self._gui.checkBox_saveFile.isChecked())
+			self.ok.emit(self._gui.commit_message.toPlainText(), '', saveFile)
 
 		QtGui.QDialog.accept(self)
 

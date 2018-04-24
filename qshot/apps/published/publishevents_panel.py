@@ -123,7 +123,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#path_template = '{entity_dir}/{snapshot_dir}'
 		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
 			try:
-				snap_path = Path(self.app18_HACK.context.path).parent / ent['snapshot_dir']
+				snap_path = Path(self.APP_HACK.context.path).parent / ent['snapshot_dir']
 			except:
 				snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
 			folders.append(snap_path)
@@ -133,19 +133,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _loadSnapshot(self):
 		msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
-		self.app18_HACK.gui.show_info(msg, title='Nope, sorry')
+		self.APP_HACK.gui.show_info(msg, title='Nope, sorry')
 		self._openDir()
 
 	def _assignThumbnail(self):
 		entity = self.selectedEntities()[0]
-		projectfile = entity['PROJECTFILE_WHORE_HACK']
-		pub_id, prf_id = entity['id'], projectfile['id']
-		from qshot.api.db import execute
-		if projectfile['id']:
-			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i' % (entity['_thumbnail'],projectfile['id']))
-			print statement
+		pub_id, prf_id = entity['id'], entity['fuckingHackOhMyGod']
+		if entity['fuckingHackOhMyGod']:
+			from qshot.api.db import execute
+			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
+			             % (entity['_thumbnail'], entity['fuckingHackOhMyGod']))
 			execute(statement)
-			self.app18_HACK._something_happened('shithack_copy_thumbnail', {})
+			self.APP_HACK._something_happened('shithack_copy_thumbnail', {})
 
 	def add_items_last(self):
 		pass

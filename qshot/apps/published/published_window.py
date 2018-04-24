@@ -36,6 +36,7 @@ skal fjerne en refference.
 """
 # bugs 2018:
 # Snapshot fails and window hangs when registering currently open file
+# Hide stupid tools iconButton in SnapShot dialog
 
 from __init__ import __version__
 import os,sys,time

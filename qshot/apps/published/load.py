@@ -216,13 +216,14 @@ if 1:
 ####		else:
 ####			for k,v in self._toolBar._actions.items():
 ####				v.setEnabled(k != HOOKS.create_file)
-		if qshot.DEV:
-			loadSnapshotList(self, sourceData['full_path'], publishPage)
-		else:
-			loadSnapshotList(self, sourceData, publishPage)
+		# what kind of AMAZING mess is this. Passing the main page to
+		# `loadSnapshotList` and then loading it from THERE
+	 	loadSnapshotList(self, sourceData['full_path'], publishPage,
+		                  fuckingHackOhMyGod=sourceData['id'])
 
 
-	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False):
+	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False,
+	                     fuckingHackOhMyGod=None):
 		# The old PublishEvents can only be found by looking for any that are
 		# linked to current ProjectFile - which won't work for snapshots that are
 		# made on files that have *not* been registered
@@ -292,8 +293,8 @@ if 1:
 		publishevents = [x.__dict__.copy() for x in publishevents]
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
-			if not qshot.DEV:
-				x['PROJECTFILE_WHORE_HACK'] = sourceData
+			x['PROJECTFILE_WHORE_HACK'] = sourceData
+			x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
 		#-----------------------------------------------------------------------
 		""" HACKY CODE ALERT - PublishEvents sorting"""
 		# `code` column is replaced with a number counting from newest record and down
@@ -313,8 +314,7 @@ if 1:
 		#-----------------------------------------------------------------------
 
 		if publishPage:
-			#pybranch publishPage.pageGrid._afterLoad(files2, emit_selection_changed=True,
-			#                            caller='loadSnapshotList')
+			# What the FUCK is this for?
 			publishPage.pageGrid.LOADER.fillGrid(files2,
 			                                     emit_selection_changed=True,
 			                                     caller='loadSnapshotList')

@@ -72,10 +72,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			raise TypeError('highlight')
 		selectedCodes = [x['code'] for x in self.selectedEntities()]
 		parentEntity, context = self._loadArguments_hack
-		self.load(parentEntity, context, selectFirstRow=False)
-		self.pageGrid.viewManager.selectRowsByKey('code', selectedCodes,
-		                                          blockSignals=False,
-		                                          highlight=highlight)
+
+		# bug: Select specific row is broken in BullShit 3.0
+		# todo: Select row for same step as previous selection
+		self.pageLoadFiles(parentEntity, context, selectFirstRow=True)
+		##self.pageGrid.viewManager.selectRowsByKey('code', selectedCodes,
+		##                                          blockSignals=False,
+		##                                          highlight=highlight)
 
 	def signal_from_subtab_2019(self, what, args):
 		print what, args
@@ -86,31 +89,31 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()
 		args['page'] = self
-		self.appx.execute_command(operation, args)
+		self.app18.execute_command(operation, args)
 
 
 	def _on_received_drop(self, view, cell, dropped):
 		if cell is None:
 			self
 		rowdata = cell._rowSourceData
-		ctx = self.appx.context
+		ctx = self.app18.context
 		ctx.entity['id'] == rowdata['id']
 		if ctx.step != rowdata['step']:
 			self.pageGrid.viewManager.currentView.clearSelection(blockSignals=True)
-			self.appx.set_context(rowdata)
+			self.app18.set_context(rowdata)
 		if dropped[0].startswith('qshot_drag'):
 			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya
 			x, entity_type, operation, args, entries = dropped[0].split('|')
 			entries = eval(entries)
 			dropped = [x['path'] for x in entries]
-		#self.appx.cmd.register_custom_file(files=dropped)
+		#self.app18.cmd.register_custom_file(files=dropped)
 
-		self.appx.execute_command('register_custom_file', {'files':dropped})
+		self.app18.execute_command('register_custom_file', {'files':dropped})
 
 
 
 ##	def _command_dele gator2(self, what, args=None):
-##		self.appx.execute_command(what, args)
+##		self.app18.execute_command(what, args)
 
 
 

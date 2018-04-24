@@ -1,4 +1,5 @@
 
+from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -12,13 +13,17 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_Dialog(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(461, 307)
+		Dialog.resize(443, 307)
 		Dialog.setMinimumSize(QtCore.QSize(0, 307))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/film/camera_red_circle_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/film/camera_red_circle_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		Dialog.setWindowIcon(icon)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Dialog)
@@ -35,10 +40,11 @@ class Ui_Dialog(object):
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
 		self.pushButton_2 = QtGui.QPushButton(self.frame_2)
+		self.pushButton_2.setMaximumSize(QtCore.QSize(31, 16777215))
 		self.pushButton_2.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/load4.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../icons/qshot/load4.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_2.setIcon(icon1)
 		self.pushButton_2.setIconSize(QtCore.QSize(24, 24))
 		self.pushButton_2.setFlat(True)
@@ -71,16 +77,16 @@ class Ui_Dialog(object):
 		self.verticalLayout_10.setSpacing(0)
 		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
 
-		self.tollsMenuButton = QtGui.QPushButton(self.frame_2)
-		self.tollsMenuButton.setMaximumSize(QtCore.QSize(25, 16777215))
-		self.tollsMenuButton.setText(_fromUtf8(""))
+		self.helpButton = QtGui.QPushButton(self.frame_2)
+		self.helpButton.setMaximumSize(QtCore.QSize(25, 16777215))
+		self.helpButton.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/tango_preferences_system.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.tollsMenuButton.setIcon(icon2)
-		self.tollsMenuButton.setFlat(True)
-		self.tollsMenuButton.setObjectName(_fromUtf8("tollsMenuButton"))
-		self.verticalLayout_10.addWidget(self.tollsMenuButton)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../icons/icons/questionmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.helpButton.setIcon(icon2)
+		self.helpButton.setFlat(True)
+		self.helpButton.setObjectName(_fromUtf8("helpButton"))
+		self.verticalLayout_10.addWidget(self.helpButton)
 
 		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_10.addItem(spacerItem1)
@@ -232,13 +238,15 @@ class Ui_Dialog(object):
 		self.verticalLayout_4.addWidget(self.widget)
 
 		self.retranslateUi(Dialog)
+		QtCore.QObject.connect(self.okButton, QtCore.SIGNAL(_fromUtf8("clicked()")), Dialog.accept)
+		QtCore.QObject.connect(self.cancelButton, QtCore.SIGNAL(_fromUtf8("clicked()")), Dialog.reject)
 		QtCore.QMetaObject.connectSlotsByName(Dialog)
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Create Snapshot", None))
 		self.l_qlaunch.setText(_translate("Dialog", "Snapshot", None))
-		self.label_3.setText(_translate("Dialog", "Do you wish to create a snapshot? A snapshot is a quick backup of your scene, that you can\n"
-"go back to later. The file will be saved even if you cancel the snapshot.", None))
+		self.label_3.setText(_translate("Dialog", "Do you wish to create a snapshot?\n"
+"A snapshot is a quick backup of your scene, that you can go back to later.", None))
 		self.label.setText(_translate("Dialog", "Click the image to create a new screengrab", None))
 		self.aspect_label.setText(_translate("Dialog", "Aspect Ratio:", None))
 		self.aspect_free.setText(_translate("Dialog", "Free", None))

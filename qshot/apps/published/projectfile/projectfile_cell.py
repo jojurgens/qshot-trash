@@ -5,6 +5,7 @@ import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
 class ProjectFilesIconCell(qgrid_data.Cell):
