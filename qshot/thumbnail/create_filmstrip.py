@@ -78,14 +78,14 @@ class CreateThumbnailFilmstrip(object):
 				if ent.source_in is not None and ent.source_out is not None:
 					length = ent.source_out - ent.source_in + 1
 					print 'Warning: Version %i has no length - setting it to %s' % (ent.id, length)
-					self.length = ent.source_out - ent.source_in + 1
+					self.length = length
 				else:
 					return
 
 			# if self.rotate is None, use same value as has previosly been set on the Version (if any)
 			self.rotate = ent.rotate if self.rotate is None else self.rotate
 		elif self.is_movie:
-			self.length = 40
+			self.length = 400 # huh?
 		else:
 			self.length = None
 		# removed if ent.thumbnail
@@ -247,23 +247,33 @@ class CreateThumbnailFilmstrip(object):
 
 		if self.create_filmstrip:
 			#gaps = -1 # EXTRACT THIS
-			gapsize = self.length / 15
-			if gapsize <= 1 or self.length <= gapsize:
-				# if total self.length of shot is LESS THAN 6, use all frames
-				# if less than gapssize (15), use every other
-				gapsize = self.length
-				if self.length < 2:
-					gapsize = -1
-				if self.length < 5:
-					gapsize = 1
-				else:
-					gapsize = 2
-
-			if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
-				if self.length > 400:
-					# todo: Figure out a standard for this. Here we're just creating
-					# longer strips for longer movies
+			filetype = getattr(self.entity, 'format',
+			                   getattr(self.entity, 'filetypes'))
+			if filetype in ('movie', [u'mov']):
+				# todo: Figure out a standard for this. Here we're just creating
+				# longer strips for longer movies
+				if self.length > (20*10):
 					gapsize = 20
+				if self.length > (20*24):
+					gapsize = 25
+				if self.length > (35*24):
+					gapsize = 35
+				if self.length > (60*24):
+					gapsize = 45
+				else:
+					gapsize = 15
+			else:
+				gapsize = self.length / 15
+				if gapsize <= 1 or self.length <= gapsize:
+					# if total self.length of shot is LESS THAN 6, use all frames
+					# if less than gapssize (15), use every other
+					gapsize = self.length
+					if self.length < 2:
+						gapsize = -1
+					if self.length < 5:
+						gapsize = 1
+					else:
+						gapsize = 2
 
 		if self.create_filmstrip and gapsize:
 			# oh lord, that old bug
