@@ -1,3 +1,4 @@
+import time
 import re
 from qshot import Path
 from qshot.api.db import execute
@@ -69,12 +70,16 @@ def set_shot_id(update_database=True):
 	return result
 
 def set_rendertype():
-	sql = Path(__file__).parent / 'sql/set_rendertype.sql'
+	sql = Path(__file__).parent / 'sql/set_rendertype2.sql'
 	sql = '\n'.join([x for x in sql.lines() if not x.startswith('#')])
 	sql = [x.strip() for x in sql.split(';') if x] # .replace('\n',' ').replace('\t',' ')
 	for i, statement in enumerate(sql):
-		print i, ' '.join(statement.split()), '\n'
-		execute(statement)
+		tm = time.time()
+		#print ' '.join(statement.split()), '\n'
+		execute(statement, _kdowbfpo2bfol='ejdieje0wjeo')
+		print ('SQL {num} of {count} in {tm} sec - {stmnt}'
+		       .format(num=i+1, count=len(sql), tm=round(time.time()-tm, 3),
+		              stmnt= ' '.join(statement.split())))
 
 def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 	"""

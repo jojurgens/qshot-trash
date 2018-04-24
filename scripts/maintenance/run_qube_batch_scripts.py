@@ -7,7 +7,8 @@ if __name__=='__main__':
 
 import qshot.lib.error_handling as errhandl
 import qshot.programs.qube.qube_cache as cache
-import qshot.programs.qube.resolve2 as qresolve
+import qshot.programs.qube.resolve as qresolve
+import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted
 import qshot.programs.qube.scripts.qube_set_memorylimit as set_memorylimit
 print '-'*100
 
@@ -16,19 +17,24 @@ if __name__=='__main__':
 		updated_after = int(sys.argv[1])
 	else:
 		updated_after = 6 # last 10 minutes
-
+	i = 0
 	while 1:
+		i += 1
 		tm = time.time()
-		try:
-			set_memorylimit.main()
-		except Exception as err:
-			print repr(err)
-			errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+		if i % 3==0:
+			# Set memory limit on jobs (every 15 minutes)
+			try:
+				set_memorylimit.main()
+			except Exception as err:
+				print repr(err)
+				errhandl.send_error_mail('Qube batchscript fail: qube_set_memorylimit')
+
+		# Update jobs and statuses
 		try:
 			cache.main(updatedAfter=updated_after)
 		except Exception as err:
 			print repr(err)
-			handling.send_error_mail('Qube batchscript fail: qube_cache')
+			errhandl.send_error_mail('Qube batchscript fail: qube_cache')
 
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 
@@ -37,15 +43,23 @@ if __name__=='__main__':
 		from qshot.sql.session import SESSION
 		SESSION.commit()
 
+		# Set project, shot etc on renderjob records
 		for func in (qresolve.set_project_id, qresolve.set_shot_id, qresolve.set_rendertype):
 			try:
+				print '\nExecute', func
 				func()
 			except Exception as err:
 				print repr(err)
 				errhandl.send_error_mail('Qube batchscript fail')
 
+
+		# Deal with old deleted jobs (every 20 minute)
+		if i % 4 == 0:
+			cache_check_deleted.check_deleted()
+
 		print('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 seconds'
 		      % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
 		         round(time.time()-tm, 2)))
+		print 'Sleeping for 5 minutes'
 		time.sleep(300)
 		print
