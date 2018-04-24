@@ -884,8 +884,8 @@ def mayaPublish():
 def publishCommand(): # not in use
 	"""
 	Use this when calling mayaPublish from Maya guis. Shows a confirmDialog first,
-	and sets the waitCursor"""
-	from qshot.lib.error_reporting import CatchErrorContext
+	and sets the waitCursor
+	"""
 	LOG.debug('publishCommand')
 	confirm = p.confirmDialog(m='Are you sure you want to publish?',
                               button=['Ok','Cancel'],
@@ -894,8 +894,10 @@ def publishCommand(): # not in use
                               dismissString="Cancel")
 	if confirm == 'Ok':
 		p.waitCursor(state=True)
-		with CatchErrorContext(dialog=True):
-			mayaPublish()
+		# Rollbar is broken in Maya
+		##with CatchErrorContext(dialog=True):
+		##	mayaPublish()
+		mayaPublish()
 	p.waitCursor(state=False)
 
 

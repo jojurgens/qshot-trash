@@ -215,11 +215,16 @@ class CatchErrorContext():
 
 	def __exit__(self, exc_type, exc_val, traceback):
 		if exc_type is not None:
+			from qshot.config import DEBUG_SETTINGS
 			logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
-			x = logger.report_exception()
+			try:
+				x = logger.report_exception()
+			except Exception as err:
+				print('Reporting error to RollBar failed')
+				print(repr(err))
 
 			if self.message:
-				print self.message
+				print(self.message)
 
 			if self.dialog:
 				import pymel.all as p
@@ -231,8 +236,11 @@ class CatchErrorContext():
 					message = traceback.format_exception_only(etype, value)[-1].strip()
 					p.confirmDialog(t='Error', m=message)
 
+			if DEBUG_SETTINGS['raise_caught_exceptions']:
+				raise exc_type, exc_val, traceback
+
 			if self.return_value:
-				# eh... does this work?
+				# eh... does this work? no, dont think so
 				return self.return_value
 
 
@@ -321,7 +329,7 @@ if __name__=='__main__':
 	def _context_fail2():
 		this_will_fail()
 
-	_make_mistake()
+	#_make_mistake()
 
 	with CatchErrorContext(message='oh darn', return_value=123):
 		result = _do_nice_thing()
