@@ -368,7 +368,6 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 def _typecheck(entity_type=None, records=None, connection=None,  project_id=None,
                errors=None, joinedload=None, precommit=None, **swallow):
-	typecheck(joinedload, str)
 	typecheck(records, (list,tuple))
 	typecheck(errors, str)
 	typecheck(joinedload, (str, list, tuple))

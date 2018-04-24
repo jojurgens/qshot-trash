@@ -147,7 +147,8 @@ def ignore_hack(module):
     modfile = module.__file__
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
-
+    if any([x in modfile for x in ('qpublish','pyblish')]):
+        return True
     return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
                 modname.startswith('pymel.'),
                 modname.startswith('maya.'),

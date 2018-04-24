@@ -169,7 +169,8 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	import qshot.apps.snapshot.snapshot as snap
 	reload(snap)
 	snap.refresh()
-	if qshot.core._IS_MAYA:
+	import _qshot_bootstrap as bs
+	if bs._IS_MAYA:
 		import pymel.all as p
 		sourcefile = p.sceneName()
 		if not sourcefile:
@@ -495,7 +496,8 @@ def entity_hash(entities, update_entity=True):
 
 	hashes = []
 	for entity in entities:
-		if '_HASH' in entity:
+		data = entity if isinstance(entity, dict) else entity.__dict__
+		if '_HASH' in data:
 			hashes.append(entity['_HASH'])
 		else:
 			hush = {C.HASH_TYPE: entity[C.ENTITY_TYPE],
@@ -503,7 +505,7 @@ def entity_hash(entities, update_entity=True):
 			        'id': int(entity['id'])}
 			if 'name' in entity:
 				hush['name'] = entity['name']
-			if update_entity and '_HASH' not in entity:
+			if update_entity and '_HASH' not in data:
 				entity['_HASH'] = hush
 			hashes.append(hush)
 	if return_one:

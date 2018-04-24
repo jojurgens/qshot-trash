@@ -397,7 +397,7 @@ STEP_STATUS_CONFIG = _(
     ) # end tasks
 )
 
-STEP_STATUS_CONFIG.tasks.qshot_test_project = STEP_STATUS_CONFIG.tasks.all
+STEP_STATUS_CONFIG.tasks.qshot_test_project = _(Task=STEP_STATUS_CONFIG.tasks.all)
 
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',

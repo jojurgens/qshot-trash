@@ -578,8 +578,6 @@ QMenu::indicator {
 			self.pageLink_Render.hide()
 	"""
 	def _update_projectbutton(self, project, showCow=True):
-		if not showCow:
-			self.projectMenu.setProject(project, blockSignals=True)
 		if project['code']=='qshot_test_project':
 			if not hasattr(self, 'movieLabel'):
 				self.movieLabel = QTextMovieLabel('', r'S:\pipeline\qshot_storage2\placeholders\jelly-cow.gif', 64, 64)
@@ -592,6 +590,8 @@ QMenu::indicator {
 			if hasattr(self, 'movieLabel'):
 				self.movieLabel.hide()
 				self.logoButton.show()
+
+		self.projectMenu.setProject(project, blockSignals=True)
 		if not qsconfig.MINI:
 			self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
