@@ -339,7 +339,10 @@ class GuiConfig(object):
 				if k=='initial_project':
 					qsettings.setValue(k, v['id'])
 				else:
-					raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
+					if k=='entitylist_selections':
+						v.pop('project',None) # fuckit
+					else:
+						raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
 				qsettings.setValue(k, v)
 

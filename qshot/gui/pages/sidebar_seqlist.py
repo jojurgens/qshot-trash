@@ -344,11 +344,13 @@ class SeqListWidget(QtGui.QListWidget):
 		self._debug2('')
 		entities = [x.DATA for x in self.selectedItems()]
 		for i, e in enumerate(entities):
-			entry = e.copy()
-			for k, v in entry.items():
-				if hasattr(v, '_ID'):
-					entry[k] = v['_ID']
-			entities[i] = entry
+			#entry = e.copy()
+			#for k, v in entry.items():
+			#	if hasattr(v, '_HASH'):
+			#		entry[k] = v['_ID']
+			#	elif hasattr(v, '_ID'):
+			#		entry[k] = v['_ID']
+			entities[i] = qshot.entity_hash(e, update_entity=False)
 		return entities
 
 	def selectionChanged(self, *x):
