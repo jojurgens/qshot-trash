@@ -425,6 +425,7 @@ class Importer(object):
 
 
 
+
 from qshot.lib.edl import t2f, f2t
 #assert f2t(900130, 25) == '10:00:05:05'
 EDL_START = 900130
@@ -1350,6 +1351,18 @@ class KnertenImportApp(ImportEdlApp):
 		shot.title = '%s %s' % (cut.reel, cut.clip_name)
 
 
+class SabeltannImportApp(ImportEdlApp):
+	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
+		imp = self.importer
+		# Fix for silly naming in EDL - '* FROM CLIP NAME: q001.0.png'
+		shotnum = cut.lines[1].split(' ')[-1][1:-4]
+		name = '%s_s%s' % (seqname, shotnum)
+		return name
+
+	def get_versionname(self, project, sequence, shot, cut, paths, movie):
+		return shot['code'] + '_animatic2_v001'
+
+
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}
 	if isinstance(shots, dict):
@@ -1379,7 +1392,7 @@ if __name__=='__main__':
 
 
 if __name__=='__main__':
-	SEQNAME = 'q000.2'
+	SEQNAME = 'q000.0'
 	PROJECTNAME = 'sabeltann'
 
 	while not SEQNAME:
@@ -1398,37 +1411,25 @@ if __name__=='__main__':
 		'fps':              24,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
-		#'path_movie':      r'N:\sabeltann\editorial\main_edit\reels\2018-03-23_sabeltann_animatic2_Scene_Numbers.mov', # eg SEQNAME+'_animatic1_v001.mov',
-		#'path_edl':        r'N:\sabeltann\editorial\main_edit\output\toQshot\2018-03-23\2018-03-23_sabeltann_animatic2_scnummerLESS_v004.edl',
+		'path_movie':      r'N:\sabeltann\editorial\main_edit\reels\2018-03-23_sabeltann_animatic2_Scene_Numbers.mov', # eg SEQNAME+'_animatic1_v001.mov',
+		'path_edl':        r'N:\sabeltann\editorial\qshot_import\q000.0_v001\q000.0.edl',
 		##'cut_range':       [0,20]
 	}
-##	SEQNAME = 'q006.0'
-##	ARGS = {
-##		'project':          'kutoppen',
-##		'sequence':         SEQNAME,
-##		'import_dir':       r'N:\kutoppen\editorial\qshot_import\%s_animatic_v001' % SEQNAME,
-##		'enforce_start_on_zero': False,
-##		'fps':              24,
-##		# path override arguments are only needed when import folder contains more than one
-##		# file of that type. If only file exists, Qshot finds it automatically
-##		'path_movie':      '', # eg SEQNAME+'_animatic1_v001.mov',
-##		'path_edl':        '', # eg x:/my_movie.edl
-##		#'cut_range':       [0,20]
-##	}
 	logpath = Path(ARGS['import_dir'], 'logs/log.txt').append_date(now=True)
 	logpath.parent.mkdir()
 	#sys.stdout = Stdout(logpath)
 	print __file__
 
 	#---------------------------------------------------------------------------
-	app = ImportEdlApp(**ARGS)
+	app = SabeltannImportApp(**ARGS)
 	#app.cuts
 	#app.preview()
 	DRY_RUN = False
 	app.import_sequence(dry_run=DRY_RUN, create_thumbnails=DRY_RUN)
-	app.show_shots()
-	app.export_audio(execute=not DRY_RUN, overwrite=True)
-	#app.create_thumbnails(overwrite=True)
+	app.save_activity()
+##	app.show_shots()
+##	app.export_audio(execute=not DRY_RUN, overwrite=True)
+##	#app.create_thumbnails(overwrite=True)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)
