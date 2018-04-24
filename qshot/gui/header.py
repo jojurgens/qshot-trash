@@ -501,6 +501,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
+		# Just hide back/forwards buttons by removing the icon. We'll still
+		# have them in the gui to maintain the spacing
+
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])

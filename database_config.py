@@ -95,6 +95,8 @@ else:
 ##	db_name = 'qshot4_2018-03-27'
 ##	db_name = 'qshot4_2018-04-03'
 ##	db_name = 'qshot4_2018-04-10'
+##	db_name = 'qshot4_2018-04-17'
+##	db_name = 'qshot4_2018-04-24'
 
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'

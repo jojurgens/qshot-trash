@@ -78,7 +78,7 @@ def override_status(jobs, status):
 		             " WHERE id=%s") % (status, job_ids[0])
 	else:
 		job_ids = ','.join(map(str, job_ids))
-		statement = ("UPDATE Renderjob SET status_override='%s"
+		statement = ("UPDATE Renderjob SET status_override='%s'"
 		             " WHERE id IN (%s)") % (status, job_ids)
 	print statement
 	import qshot.sql.helpers as sqh
