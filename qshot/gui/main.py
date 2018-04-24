@@ -362,7 +362,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def _toggle_project(*x):
 			self.__debug('')
-			default = CONFIG.default_projects['solan3']
+			default = CONFIG.default_projects['sabeltann']
 			alternate = CONFIG.default_projects['kutoppen']
 			if self.project['code'] not in (default['code'],alternate['code']):
 				self.set_project(default)
