@@ -13,6 +13,8 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.sm.gui.shotform_config.shotform_cnf_elias as pageConfig
 	elif 'kutoppen' in projectname:
 		import qshot.sm.gui.shotform_config.shotform_cnf_kutoppen as pageConfig
+	elif 'sabeltann' in projectname:
+		import qshot.sm.gui.shotform_config.shotform_cnf_sabeltann as pageConfig
 	elif projectname=='odd':
 		import qshot.sm.gui.shotform_config.shotform_cnf_odd as pageConfig
 	else:

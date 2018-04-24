@@ -270,7 +270,12 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
 	_refactor_page_constructor = True
-	_config_overrides  = {}
+	_config_overrides  = {
+	    'classes': {
+	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
+	        'GridContextMenuX_module': qshot.gui.menus
+	    }
+	}
 	#_config_overrides = {
 	#    'classes': {
 	#        'GridContextMenuX': computer_menu.ViewContextMenu,
@@ -1107,13 +1112,13 @@ class EntityPage(object):
 			# 2.6.6
 			##or (getattr(self, 'sidebar', None)\
 			##    and self.config_page.get('auto_load_if_filters') is True\
-			self.loadManager.megaLoad(None, caller='_initialLoad>',
-						              load_secret='sdojwsdjs2')
+			self.megaLoadFromPage(None, caller='_initialLoad>',
+			                      load_secret='sdojwsdjs2')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 		if self.sidebar and self.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, caller='_initialLoad() - hasFilters',
-						              load_secret='sdojwsdjs3')
+			self.megaLoadFromPage(None, caller='_initialLoad() - hasFilters',
+			                      load_secret='sdojwsdjs3')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
@@ -1345,9 +1350,9 @@ class EntityPage(object):
 		entities = self.selectedEntities()
 		try:
 			self.app18.thumbnail_command(operation, entities)
-			self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+			self.reloadGridFromPage(caller='cmd_thumbnail_command>%s'%operation)
 		except Exception as err:
-			self.app18.show_error(err)
+			self.app18.gui.show_error(err)
 			self.app18.raise_exception(err)
 
 
@@ -1571,7 +1576,8 @@ class PageConfig(sdict):
 		if self['page_type']=='Shot'\
 		   and not self['is_subtab']:
 			if self['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-			                           'hakkebakke_purgatory', 'solan3_purgatory'):
+			                           'sabeltann', 'kutoppen','hakkebakke_purgatory',
+			                           'solan3_purgatory'):
 				return True
 			else:
 				return self['projectname']=='kutoppen' \

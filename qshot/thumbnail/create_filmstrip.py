@@ -53,11 +53,7 @@ class CreateThumbnailFilmstrip(object):
 			# why would we pass this? Dont think its done
 			raise Exception('ext')
 
-		# HAKKEVAKKE 1h OFFSET HACKE BALLE
-		#if ent.source_in >= 86400:
-		#	ent.source_in -= 86400
-		#	ent.source_out -= 86400
-
+		# Get path to source footage and file extension
 		self.path, self.ext = \
 		    self._get_path_ext(self.entity_type, self.ext,  self.length, self.path)
 		del(path, ext)
@@ -102,8 +98,8 @@ class CreateThumbnailFilmstrip(object):
 				self.create_filmstrip = True
 			if not self.create_thumbnail and not self.create_filmstrip:
 				return
-			if 'render_outline' in ent.code and thumbnail_uptodate:
-				return
+
+
 			del(thumbnail_uptodate, filmstrip_uptodate)
 
 		# removed ugly fix for inconsistent saving of thumbnail dates

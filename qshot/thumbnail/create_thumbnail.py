@@ -245,8 +245,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			                     for k, v in thumbnail_data.items() \
 			                     if k.startswith(x+'_'))
 
-
-
 	if callback:
 		callback([ENTITY.ID, 'thumbnail', str(thumbnail_data)],
 		         (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),

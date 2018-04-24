@@ -40,7 +40,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('projectname',     'Project',          'str',      False,      {'hidden': True}),
 
 			('link_code',       'Entity',           'str',      False,      {'cellClass': note_cell.EntityCell}),
-		    task_columns.TaskStepColumn2018(gridConfig=666, width=20, hidden=True),
+		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
 
 			#('status',          '',                 'str',      True,      {'cellClass': note_cell.NoteIconCell}),

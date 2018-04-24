@@ -24,8 +24,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 	# Update versions when calling from shotlist.
 	versions = []
-	#if entity_type in ('Shot','Version'):
-	#	qshot.log(3, 'Shot is probably using Version thumbnail')
+
+
 	shots_wo_versions = []
 	if entity_type == 'Version':
 		versions = entities
@@ -59,7 +59,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	entities = api.resolve(entity_type, entities)
 
 	for i, ent in enumerate(entities):
-
 		thumb_db = ent['thumbnail']
 		if thumb_db:
 			# entity's thumbnail dict has extra data. This shouldn't be
