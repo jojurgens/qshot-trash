@@ -8,17 +8,20 @@ BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
 COMMANDS = {
     'gui':     ROOT + r"\qshot_main.pyw",
     '2':       ROOT + r"'\qshot_main.pyw",
+    'qshot':   ROOT + r"'\qshot_main.pyw",
     '3':       r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
-    'dev':     r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
+    #'dev':     r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
     #'loader':  BETA + r"qshot_loader.pyw",
     #'config':  BETA + r"qshot_config.pyw",
     #'status':  ROOT + r"qshot\apps\task_status.pyw",
-    'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
+    #'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
     'log':     ROOT + r"external\logview\logview3.pyw",
     'launcher':ROOT + r"qshot\apps\qtray\launcher.pyw",
+    'launch':  ROOT + r"qshot\apps\qtray\launcher.pyw",
     'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
-    'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
-    'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
+    'status':  r'c:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\apps\taskstatus\taskstatus.pyw',
+    #'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
+    #'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
 
     #'create_project': 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',
 
@@ -56,14 +59,14 @@ def command_help(arg_error=False):
 
 	#print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
 
-	mayas = sorted(maya_versions().keys())
-	print """
-To start Maya, write `qshot maya VERSION` where VERSION
-can be any of the following:
-
-%s
-
-For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
+##	mayas = sorted(maya_versions().keys())
+##	print """
+##To start Maya, write `qshot maya VERSION` where VERSION
+##can be any of the following:
+##
+##%s
+##
+##For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
 
 	if arg_error:
 		raw_input('\n\nPress Enter to quit')
@@ -83,7 +86,7 @@ def snapshot_history(path):
 	import qshot.apps.published.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
-	
+
 def main():
 	print sys.argv
 	if sys.argv[1] == 'snapshot':
