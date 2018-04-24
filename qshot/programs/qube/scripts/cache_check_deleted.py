@@ -20,19 +20,29 @@ def check_deleted():
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
 	for projectname in ('kutoppen', 'solan3'):
-		jobs = sqh.execute(("SELECT * FROM renderjob"
-			                " WHERE status_override=''"
-		                    " AND id>180000 AND name LIKE '%{}%' ORDER BY id").format(projectname))
+		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
+		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
+		            " AND id>215000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
+		jobs = sqh.execute(querystr)
 		date_columns = ('timesubmit','timestart','timecomplete')
 		for i, job in enumerate(jobs):
-			if i<1800:
-				continue
-			print '%s: %i of %i - %s' % (projectname, i+1, len(jobs), job['name'])
-			#print '-'*100
-			#qjob = qb.jobinfo(id=job['id'])
+			##print '%s: %i of %i - %s' % (projectname, i+1, len(jobs), job['name'])
 			qjob = qdb.execute_query('SELECT * FROM job WHERE id=%i' % job['id'])
 			if not qjob:
-				statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
+				if 'qshot' in job['name']:
+					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
+				elif job['complete'] and not any([job['waiting'],job['running'],job['fucked']]):
+					statement = "UPDATE renderjob SET status_override='complete' WHERE id=%i" % job['id']
+				elif job['waiting'] and not any([job['complete'],job['running'],job['fucked']]):
+					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
+				elif not job['complete'] and job['fucked']:
+					statement = "UPDATE renderjob SET status_override='killed' WHERE id=%i" % job['id']
+				elif not job['complete']:
+					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
+				else:
+					print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
+					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
+					#continue
 				print ('{statement} /* {time} - {num} of {count} - {name}*/ '
 					   .format(time=round(time.time()-tm, 3),
 					           statement = statement,
@@ -40,7 +50,7 @@ def check_deleted():
 					           count = len(jobs),
 					           name = job['name']))
 				sqh.execute(statement)
-				continue
+
 			if i % 500 == 0:
 				print ('/*{time} - id: {id} ({num} of {count}) */ '
 					   .format(time=round(time.time()-tm, 3),
