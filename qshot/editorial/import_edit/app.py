@@ -66,6 +66,7 @@ def timing(func):
 		return result
 	return wrapper
 
+PRINT_LOG = True
 LOG_TEXT = []
 def _log(text, level=None, prefix='', verbosity=0, start_time=None, spaces=0):
 	#if (level, text, verbosity, start_time) == (None,'',None,None):
@@ -91,7 +92,8 @@ def _log(text, level=None, prefix='', verbosity=0, start_time=None, spaces=0):
 		#	                .format(prefix, linenum, round(time.time()-start_time, 2), text))
 		#else:
 		LOG_TEXT.append('{linenum:>5} {spaces}{prefix} - {text}'.format(**locals()))
-	print LOG_TEXT[-1]
+	if PRINT_LOG:
+		print LOG_TEXT[-1]
 
 
 class Stdout(object):
