@@ -351,4 +351,8 @@ def set_status(self, status):
 		for ent in entities:
 			ent.status = status.code
 		ent.commit()
-		self.signal__reload_data.emit()
+
+		entities = [x.extract() for x in entities] # not here
+		self.signal_command.emit(C.MEDIAVIEWER_STATUSCHANGED,
+		                         {'entities': entities,
+		                          'status': status})

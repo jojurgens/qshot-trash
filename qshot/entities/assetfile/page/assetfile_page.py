@@ -4,6 +4,7 @@ import os
 import subprocess
 import warnings
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot import Path
@@ -182,10 +183,8 @@ class Page(entity_page.EntityPage):
 			else:
 				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
 
-
 	def reloadGrid(self, *args, **kwargs):
 		self.load2(self.current_entities, force=True)
-
 
 	def _onDataLoaded(self, sourcedata):
 		# update Version combo with names of currently loaded versions
@@ -195,7 +194,6 @@ class Page(entity_page.EntityPage):
 		if hasattr(self.toolBar, 'filter_version'):
 			self.toolBar.filter_version.refresh(versions)
 
-
 	def	_set_toolbar(self):
 		self.__log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
@@ -204,13 +202,11 @@ class Page(entity_page.EntityPage):
 		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
-
 	def get_filters(self, caller='?'):
 		#x = self.get_standard_filters(caller)
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()
-
 
 	def _taskpage_bugfix(self):
 		"""Dropping on Gallery panel in Task page is broken - and in different
@@ -228,7 +224,6 @@ class Page(entity_page.EntityPage):
 		import qshot._compat.qgrid_dragdrop
 		qshot._compat.qgrid_dragdrop.galleryPage_receiveDrop(self, view, cell, dropped)
 
-
 	def _deprecated_showPopup(self, lines, timeout=4000):
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if not getattr(self, 'popup', None):
@@ -238,9 +233,6 @@ class Page(entity_page.EntityPage):
 		left_pos = (self.widget.width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 40))
 		return self.popup
-
-
-
 
 	def _on_show_contextmenu(self, menu):
 		menu.showInNewWindow.connect(
@@ -283,16 +275,15 @@ class Page(entity_page.EntityPage):
 				startAt = len(images)
 			images.append(row)
 
-		import qshot.entities.assetfile.page.gallery_viewer as viewer
+		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		self.__log.debug('load %i images in GalleryViewer' % len(images))
 
 		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
-			viewer.showFloaters(self, [images[startAt]])
+			gallery_viewer.showFloaters(self, [images[startAt]])
 		else:
-			viewer.load(self, images, startAt, newWindow=newWindow)
-
-		self.app18.window.settingsWrite() # huh, why here? We probably want to restore window correctly, but I think restore errors have been fixed
-
+			viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
+			viewer.signal_command.connect(self._command_delegator)
+		self.app18.window.settingsWrite()
 
 	def get_info(self):
 		try:
@@ -303,14 +294,14 @@ class Page(entity_page.EntityPage):
 			warnings.warn('Gallery page super has no method named get_info')
 			return ''
 
-
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
 		if what=='set_task_value':
 			self.setTaskStatus(**args)
+		elif what=='status_changed':
+			self.setItemStatus(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
-
 
 	def setTaskStatus(self, step, status, entity=None):
 ##		#ent = self.selectedEntities()[0]

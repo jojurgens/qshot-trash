@@ -35,27 +35,6 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
-def HAHAHHAHAHAHAH(self, projectfile, publishevents):
-	return
-	self.infoPanel.setText('bang bong bing')
-	import pprint
-	metadata = publishevents[-1]['data']
-	data = projectfile.DATA.copy()
-	data.update(publishevents[-1].copy())
-	data['screengrab'] = publishevents[-1]['data'].get('screengrab', '').replace('\\','/')
-	html = """
-<body style="color:rgb(222,222,222)">
-<table>
-    <tr><td><b>file_created</b>     </td><td>{file_created}</td></tr>
-</table>
-<img src="file:///{screengrab}">""".format(**data)
-	print html
-	self.infoPanel.setHtml(html)
-
-
-##import qshot.qt.projexui.xmultitagedit as xmultitagedit
-##class DelegateTagEditor(xmultitagedit.XMultiTagEdit)
-
 def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os
 	import subprocess

@@ -227,7 +227,7 @@ class ColorEditor(QtGui.QMainWindow ):
 	def __init__(self, parent, project='Default', user_id=0):
 		super(ColorEditor, self).__init__(parent)
 		if isinstance(project, (int,long,basestring)):
-			if project.lower()=='default':
+			if isinstance(project, basestring) and project.lower()=='default':
 				self.project = 'default'
 			else:
 				self.project = cache.ProjectCache.get(project)

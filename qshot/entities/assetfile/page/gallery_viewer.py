@@ -25,8 +25,11 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		self._statusChanged = []
 
 	def _addToolBar(self):
-		return ToolBar(self, self._imageViewer, self,
-		               separateWindow=self._separateWindow)
+		tb = ToolBar(self, self._imageViewer, self,
+		             separateWindow=self._separateWindow)
+		tb.toggleFullscreen.connect(self.toggleFullscreen)
+		tb.signal_command.connect(self.signal_command)
+		return tb
 
 	def hideEvent(self, event):
 		self.__log.debug('')
@@ -69,6 +72,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 class ToolBar(mediaviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
 	signal_set_task_value = QtCore.Signal(dict)
+	signal_command = QtCore.Signal(str, dict)
 	__log = _loggers.register_logger(_LOGNAME+'.ToolBar')
 
 	def build(self, separateWindow=False):
@@ -159,7 +163,9 @@ class ToolBar(mediaviewer.ToolBar):
 		record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
 		record.status = status.code
 		self.signal_setStatus.emit(status.code, 0)
-		self._parentWindow._STATUS_CHANGED.append([currentEntity['id'], status])
+		self.signal_command.emit(C.MEDIAVIEWER_STATUSCHANGED,
+		                         {'entities': [currentEntity],
+		                          'status': status})
 
 
 class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
@@ -219,7 +225,7 @@ def load(parent, mediaItems, startAt=0,
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
 		                       mediaItems=[''],
-	                           startAt = 0,
+	                           startAt = startAt,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
 
@@ -278,10 +284,12 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
 	return viewer
 
 class GalleryWindow(QtGui.QDialog):
+	signal_command = QtCore.Signal(str, dict)
 	def __init__(self, parent, **kwargs):
 		super(GalleryWindow, self).__init__(parent)
 		#self.setWindowFlags(Qt.WindowMaximizeButtonHint|Qt.WindowMinimizeButtonHint)
 		self._viewer = GalleryViewer(self, **kwargs)
+		self._viewer.signal_command.connect(self.signal_command)
 		if isinstance(self, QtGui.QMainWindow):
 			self.setCentralWidget(self._viewer)
 		else:
@@ -332,7 +340,7 @@ class ToolbarSettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 	def __init__(self, parent, app):
 		qshot.C.app_check_need
-		super(ToolbarSettingsMenu, self).__init__(parent, app.global_config, None)
+		super(ToolbarSettingsMenu, self).__init__(parent, app, None)
 		self.app18 = qshot.connect_app2018(self, app) # app_check_need
 
 	def build(self):

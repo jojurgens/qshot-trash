@@ -1578,7 +1578,7 @@ class PageConfig(sdict):
 		   and not self['is_subtab']:
 			if self['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
 			                           'sabeltann', 'kutoppen','hakkebakke_purgatory',
-			                           'solan3_purgatory'):
+			                           'solan3_purgatory', 'qshot_test_project'):
 				return True
 			else:
 				return self['projectname']=='kutoppen' \

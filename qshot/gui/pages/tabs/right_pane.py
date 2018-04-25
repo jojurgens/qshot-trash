@@ -149,6 +149,7 @@ class RightPane(QtGui.QWidget):
 
 		if page.page_type=='Note':
 			def _onNoteUpdated(page, action, data):
+				# I think injectRows is deprecated, or it should be
 				page.pageGrid.injectRows([x.extract() for x in data])
 			self.noteApp18.signals.note_updated.connect(
 			    lambda *x: _onNoteUpdated(self, *x))
@@ -236,6 +237,8 @@ class RightPane(QtGui.QWidget):
 		if entity['entity_type']=='Movie':
 			return entity['path_base']
 		elif entity['entity_type']=='Shot':
+			if not entity['version_latest']:
+				return None
 			ppaths = prp.ProjectPaths(entity['projectname'],
 			                          entity['code'][:6],
 			                          entity['code'][:13], # ok

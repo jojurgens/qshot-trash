@@ -236,8 +236,9 @@ class GridInject(object):
 	def injectRows(self, rows):
 		"""Updates whole rows."""
 		# todo:  When a row isnt found in loaded data, it is added
-		# Stupid ugliness needed to inject on already existing rows
+		# Stupid hack needed to inject on already existing rows
 		# Theres probably a better way, but let's wait until Qshot 3.0
+		# ... oh no, this IS QShot 3! (2018-04-25)
 		if not isinstance(rows, list):
 			rows = [rows]
 		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.daddyGrid.data())
@@ -447,7 +448,8 @@ class GridInject(object):
 		                  'GridLoader._loadVersions>version', 'GridLoader._loadVersions>thumbnail',
 		                  'GridLoader._injectShotCount_callback', 'NotePage._onNoteOpenClose',
 		                  'ChangePathsAction.apply', 'titseditor.clear', 'showScheduleWindow.shotUpdated',
-		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'gridSaveTask2018'):
+		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'gridSaveTask2018',
+		                  'injectGalleryStatus'):
 			qshot.RAISE_HELL('injectColumn2017: %s' % caller)
 
 		DATA = {}
@@ -501,6 +503,22 @@ class GridInject(object):
 				C.grSave_saveTask # debugging
 				rowdata[key] = inject_data
 		# Removed various stuff from 2.6.6 for updating secondary grid
+
+
+	def destroyCache(self, column, ids):#, load_id=None, highlight=False):
+		"""
+		Destroy the cached value for given column. This is useful for columns
+		whose displayed value are a combination of other columns (for example
+		version summary). When the values change in the source columns, the
+		,display value for the summary column needs to be recalculated. Deleting
+		the cache forces it to be re-evaluated.
+		"""
+		for row in self.daddyGrid.DATA.rows:
+			if row['id'] in ids and row._cachedAttributes:
+				# If any of the columns being injected are already stored as
+				# cached attributes (on task columns, for example), remove them
+				# so that they are set again with the new data
+				row._cachedAttributes.pop(column, None)
 
 	def _emit_layoutChanged(self):
 		self.daddyGrid._log.debug('')

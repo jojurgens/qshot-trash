@@ -7,13 +7,14 @@ import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 import qshot.config2.color as colorconf
 import vlc
 import imageviewer
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
-ICONDIR = os.path.dirname(__file__) + '/mediaviewer/icons/'
+ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
 DESTROY_VLC_ON_HIDE = True
 STACKLAYOUT = True
@@ -153,7 +154,6 @@ class MediaViewer(QtGui.QWidget):
 			self.vlcPlayer.destroyInstance()
 			self.vlcPlayer.deleteLater()
 			self.vlcPlayer = None
-
 
 	def _attachToMainWindow(self):
 		self._log.debug('')
@@ -357,33 +357,40 @@ class ToolBar(QtGui.QToolBar):
 		ac['previous'] = qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
 		ac['next']     = qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
 
+
 	def _addZoomButtons(self):
 		viewer = self._viewer
-		self.viewButton = QtGui.QPushButton('Display')
-		self.viewButton.setFlat(False)
-		self.viewMenu = QtGui.QMenu()
-		self.addWidget(self.viewButton)
-		self.viewButton.setMenu(self.viewMenu)
+		# Show buttons in menu:
+		##self.viewButton = QtGui.QPushButton('Display')
+		##self.viewButton.setFlat(False)
+		##self.viewMenu = QtGui.QMenu()
+		##self.addWidget(self.viewButton)
+		##self.viewButton.setMenu(self.viewMenu)
+		##buttonParent = self.viewMenu
+		buttonParent = self
 		ac = self._actions
-		ac['zoomIn']      = qth.makeAction(self.viewMenu, 'Zoom In',
-		                                   viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
-		ac['zoomOut']     = qth.makeAction(self.viewMenu, 'Zoom Out',
+		ac['zoomIn']      = qth.makeAction(buttonParent, 'Zoom In',
+		                                   viewer.zoomIn,  ICONDIR+'zoom_in.png',
+		                                   'Zoom In - Shortcut: +, or drag image with right mouse button')
+		ac['zoomOut']     = qth.makeAction(buttonParent, 'Zoom Out',
 		                                   viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
-		ac['actualSize']  = qth.makeAction(self.viewMenu, 'Actual Size',
+		ac['actualSize']  = qth.makeAction(buttonParent, '1:1',
 		                                   viewer.actualSize, None, 'Shortcut: A')
-		ac['fitToWindow'] = qth.makeAction(self.viewMenu, 'Fit to Window',
+		ac['fitToWindow'] = qth.makeAction(buttonParent, 'Fit',
 		                                   lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
-		ac['fitWidth']    = qth.makeAction(self.viewMenu, 'Fit Width',
-		                                   viewer.fitWidth, None, 'Shortcut: W')
-		ac['fitHeight']   = qth.makeAction(self.viewMenu, 'Fit Height',
-		                                   viewer.fitHeight, None, 'Shortcut: H')
-		self.viewMenu.addSeparator()
+		ac['fitWidth']    = qth.makeAction(buttonParent, 'Width', viewer.fitWidth,
+		                                   ima.icon2('fa.arrows-v'), 'Shortcut: W')
+		ac['fitHeight']   = qth.makeAction(buttonParent, 'Height', viewer.fitHeight,
+		                                   ima.icon2('fa.arrows-h'), 'Shortcut: H')
+		buttonParent.addSeparator()
 		def jsdhsjhdjsdjh():
 			self.toggleFullscreen.emit()
-		ac['toggleFullscreen'] = qth.makeAction(self.viewMenu, 'FullScreen',
-		                                        #lambda x: self.toggleFullscreen.emit(),
-		                                        jsdhsjhdjsdjh,
-		                                        None, 'Shortcut: Enter')
+		ac['toggleFullscreen'] = qth.makeAction(buttonParent, 'FullScreen',
+		                                        lambda x: self.toggleFullscreen.emit(),
+		                                        qicons.actions.fullscreen.QIcon,
+		                                        'Shortcut: Enter')
+		ac['help'] = qth.makeAction(buttonParent, 'Help', self.showHelp,
+		                            qicons.icons.questionmark)
 
 
 	# 3.0 version
@@ -402,6 +409,25 @@ class ToolBar(QtGui.QToolBar):
 		for name, action in self._actions.items():
 			if name not in ('previous','next'):
 				action.setEnabled(which=='image')
+
+	def showHelp(self):
+##		text = """
+##<table>
+##   <tr> <td> A </td><td>Show actual size></table>
+##<table>"""
+		text = """
+Show 1:1 - <b>A</b><br>
+Fit to window - <b>F</b><br>
+Fit width - <b>W</b><br>
+Fit height - <b>H</b><br>
+Zoom in - <b>Plus key</b>, or right click and drag<br>
+Zoom Out - <b>Minus key</b>, or right click and drag<br>
+Fullscreen - <b>Enter</b> (press Escape to restore window)<br>
+Open in default application - <b>V</b><br>
+Open in Rv - <b>R</b>
+"""
+		QtGui.QMessageBox.information(self, "Hotkeys", text,
+		                              QtGui.QMessageBox.Ok)
 
 
 
