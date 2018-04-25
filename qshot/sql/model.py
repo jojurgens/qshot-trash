@@ -594,18 +594,18 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	seqname     = sq.Column(sq.String(64))
 	scenename   = sq.Column(sq.String(256),nullable=True)
-	shortname   = sq.Column(sq.String(16))
-	_color      = _DEFERRED(sq.Column(sq.String(16)))
+	##shortname   = _DEFERRED(sq.String(16)) - Solan 2 only
+	##_color      = _DEFERRED(sq.Column(sq.String(16))) - Solan 2 only
 
 	title       = sq.Column(sq.String(256))
 	description = sq.Column(sq.Unicode(1000))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
-	status      = sq.Column(sq.String(64))
+	status      = _DEFERRED(sq.String(64))
 
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	has_dialogue = sq.Column(sq.Boolean, default=0)
+	has_dialogue = _DEFERRED(sq.Boolean, default=0)
 	screenplay   = _DEFERRED(sq.Column(sq.Text, default=u''))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
@@ -620,54 +620,9 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	edit_out     = sq.Column(sq.Integer, default=0)
 	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
-	rotate       = sq.Column(sq.Integer, default=0)
+	rotate       = _DEFERRED(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
-
-	path_root          = sq.Column(sq.Unicode(256))
-	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
-	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
-	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
-	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
-	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
-	sm_puppet_count    = sq.Column(sq.Integer,       default=0)
-	sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
-	sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
-	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
-	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
-	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
-	sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
-	sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
-
-	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
-	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
-	vfx_backdrop       = sq.Column(sq.Boolean, default=False)
-	vfx_setextension   = sq.Column(sq.Boolean, default=False)
-	vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
-	vfx_cg             = sq.Column(sq.Boolean, default=False)
-	vfx_tracking       = sq.Column(sq.Boolean, default=False)
-	vfx_roto           = sq.Column(sq.Boolean, default=False)
-	vfx_prep           = sq.Column(sq.Boolean, default=False)
-	vfx_comp           = sq.Column(sq.Boolean, default=False)
-	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
-	vfx_5k             = sq.Column(sq.Boolean, default=False)
-
-
-	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
-	sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
-	sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
-	sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
-	sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
-	sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
-	sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
-
-	shoot_started      = sq.Column(sq.DateTime)
-	shoot_finished     = sq.Column(sq.DateTime)
-	shoot_week         = sq.Column(sq.Integer)
-	comp_week          = _DEFERRED(sq.Column(sq.Integer))
-	audio_created      = _DEFERRED(sq.Column(sq.Date))
-	xsheet_created     = _DEFERRED(sq.Column(sq.Date))
-	xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
 	dialogue           = sq.Column(sq.Unicode(1000))
 	dialogue_english   = sq.Column(sq.Unicode(1000))
@@ -679,6 +634,54 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	                             ' shot to shot relationships is exteremely slow,'
 	                             ' so we cache the data for display in gui.'))
 	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+
+	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
+
+	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
+
+
+
+	# The remaining are stop motion columns. We'll just hide most of them in Qshot 3
+	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
+	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
+	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
+	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
+	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
+	##sm_puppet_count    = sq.Column(sq.Integer,       default=0)
+	sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
+	sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
+	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
+	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
+	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+	##sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
+	##sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
+
+	##vfx_chromakey      = sq.Column(sq.Boolean, default=False)
+	##vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
+	##vfx_backdrop       = sq.Column(sq.Boolean, default=False)
+	##vfx_setextension   = sq.Column(sq.Boolean, default=False)
+	##vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
+	##vfx_cg             = sq.Column(sq.Boolean, default=False)
+	##vfx_tracking       = sq.Column(sq.Boolean, default=False)
+	##vfx_roto           = sq.Column(sq.Boolean, default=False)
+	##vfx_prep           = sq.Column(sq.Boolean, default=False)
+	##vfx_comp           = sq.Column(sq.Boolean, default=False)
+	##vfx_deflicker      = sq.Column(sq.Boolean, default=False)
+	##vfx_5k             = sq.Column(sq.Boolean, default=False)
+
+	##sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
+	##sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
+	##sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
+	##sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
+	##sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
+	##sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
+	##shoot_started      = sq.Column(sq.DateTime)
+	##shoot_finished     = sq.Column(sq.DateTime)
+	##shoot_week         = sq.Column(sq.Integer)
+	##comp_week          = _DEFERRED(sq.Column(sq.Integer))
+	##audio_created      = _DEFERRED(sq.Column(sq.Date))
+	##xsheet_created     = _DEFERRED(sq.Column(sq.Date))
+	##xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
 
 ##	renderjobs = sq.orm.relationship(low('RenderJob'), back_populates='shot', lazy='select',
