@@ -238,6 +238,8 @@ class RightPane(QtGui.QWidget):
 		if entity['entity_type']=='Movie':
 			return entity['path_base']
 		elif entity['entity_type']=='Shot':
+			if not entity['version_latest']:
+				return None
 			ppaths = prp.ProjectPaths(entity['projectname'],
 			                          entity['code'][:6],
 			                          entity['code'][:13], # ok
