@@ -198,7 +198,7 @@ def injectRow(controller, rowData):
 	if controller.gridGrouping():
 		controller.setGroupingNEW(grouping)
 
-from delegates_base import TIMING
+from delegates.delegates_base import TIMING
 import time
 DRAW_COLUMN_NAME = False
 DRAW_DEBUG_BOX = False

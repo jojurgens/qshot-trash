@@ -20,8 +20,7 @@ import qshot.loggers
 
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_filmstrip import FilmStripDelegate
-from _delegates.htmlbox_delegate import HtmlBoxDelegate
-from _delegates import TRANSPARENT as _TRANSPARENT
+from .. import config as qgridconfig
 
 
 class HtmlDelegate(BaseDelegate):
@@ -284,7 +283,7 @@ class ImageDelegate(BaseDelegate):
 		self.paintBackground(painter, option, index, colConfigX)
 
 		if not pth:
-			pth = cellDataX['value'] or _TRANSPARENT
+			pth = cellDataX['value'] or qgridconfig.THUMBNAIL_CONFIG['placeHolderPath']
 
 ##		# alternate image to show when mouse is over row
 ##		if (cellDataX['value'] is self.underCursor['data']) and self.columnSingle['hoverImage']:

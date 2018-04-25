@@ -19,7 +19,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 
 import editors as qgrid_editors
-from config import DELEGATE_DRAW_GRID
+from .. import config as qgridconfig
 
 import qshot.loggers as loggers
 import qshot._timing
@@ -49,7 +49,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	'''
 	__debug = loggers.register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
-	_DELEGATE_DRAW_GRID = DELEGATE_DRAW_GRID
+	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,
@@ -188,7 +188,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	def drawGrid(self, painter, option, index, colConfigX,
 	             drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
-		if not DELEGATE_DRAW_GRID:
+		if not qgridconfig.DRAW_GRID:
 			return
 		#if not self._parent.CONTROLLER.grouping():
 		#	return

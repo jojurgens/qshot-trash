@@ -138,7 +138,7 @@ class Details(QtGui.QWidget):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if self.projectnamein ('sabeltann', 'qshot_test_project'):
+		if self.projectname in ('sabeltann', 'qshot_test_project'):
 			self.gui.TOP_SHITBANG.hide()
 			self.gui.hideMe.hide()
 

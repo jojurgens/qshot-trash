@@ -48,7 +48,7 @@ import qshot.qgrid2.config as QGRID_CONFIG2
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.data as qgrid_data
-from qshot.qgrid2.delegates_base import TIMING
+from qshot.qgrid2.delegates.delegates_base import TIMING
 
 import qshot.entities.prettydate as prdate
 
@@ -922,7 +922,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 
 from qshot import Path
 import qshot.ui.icons.qrc
-import qshot.qgrid2.delegates_scratch as delegates_scratch
+import qshot.gui.info
 import qshot.configg.step_status_config as stepstatconf
 import qshot.reader2 as read
 	# Must put html in separate file, due to bug in WingIde's that makes the app extremely slow at times
@@ -973,7 +973,7 @@ class TaskHtmlSummary(object):
 
 		# 48471 deprecate Task.duration/duration_str
 		data['duration_str'] = data.get('duration_str') or ''
-		data.update(delegates_scratch.TAGS)
+		data.update(qshot.gui.info.TAGS)
 
 		data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
 		data['status_name'] = config_tasks.STATUSES.get(data['status']).name
@@ -982,7 +982,7 @@ class TaskHtmlSummary(object):
 		html = ''
 
 		if data['projectname'] in ('knutsen', 'solan2', 'elias'): # dbconfig for this
-			html = self._create_entry(task, data, delegates_scratch, webpage)
+			html = self._create_entry(task, data, webpage)
 		else:
 			# standard tooltip
 			if not any([data[x] for x in ('_metadata','duration','bid_days','start_date','due_date')]):
@@ -1032,7 +1032,7 @@ class TaskHtmlSummary(object):
 			tooltip =  '%s<pre>%s</pre>' % (tooltip, cgi.escape(tooltip))
 		return tooltip
 
-	def _create_entry(self, task, data, delegates_scratch, webpage=False):
+	def _create_entry(self, task, data, webpage=False):
 		html = """
 			`table border="0"^`!-- e3d2r1 --^
 			        %s `b^%s`/b^
@@ -1073,7 +1073,7 @@ class TaskHtmlSummary(object):
 					entry['end']         = self.prettydate(entry['days'][-1]['date'])
 				else:
 					entry['actual_days'] = entry['start'] = entry['end'] = ''
-				entry.update(delegates_scratch.TAGS)
+				entry.update(qshot.gui.info.TAGS)
 
 				html += crap.TASK_OINKA_BOINKA.format(**entry)
 

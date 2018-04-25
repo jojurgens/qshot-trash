@@ -15,10 +15,10 @@ import columns
 import config
 import controller
 import data
-import delegates_base
-import delegates
-import delegates_filmstrip
-import editors
+##import delegates.delegates_base as delegates_base
+#import delegates
+##import delegates.delegates_filmstrip as delegates_filmstrip
+##import delegates.editors as editors
 import gridCombo
 import grouping
 import menus
@@ -49,11 +49,11 @@ if __name__=='__main__':
 from columns import *
 from controller import *
 from data import *
-from delegates_base import *
+from delegates.delegates_base import *
 from delegates import *
-from delegates_filmstrip import *
+from delegates.delegates_filmstrip import *
 #from delegates.htmlbox_delegate import *
-from editors import *
+from delegates.editors import *
 from gridCombo import *
 from grouping import *
 from menus import *

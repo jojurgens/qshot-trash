@@ -26,8 +26,8 @@ import qshot._compat as compat
 import data as qg_data
 import menus
 import delegates
-from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS,
-                    DELEGATE_DRAW_GRID, THUMBNAIL_SIZES)
+from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES,
+                    CONTEXT_SIGNALS, THUMBNAIL_SIZES)
 from model import TreeModel
 import columns
 import methods

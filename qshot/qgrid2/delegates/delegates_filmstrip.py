@@ -15,11 +15,12 @@ import qshot._timing
 import qshot.config2.gui as confgui
 
 from delegates_base import BaseDelegate, GridDelegate
-import config as qgridconfig
+from .. import config as qgridconfig
+
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 QtImageClass = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
 
-_SHOW_TESTIMAGE = 1
+_SHOW_TESTIMAGE = False
 
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']

@@ -10,7 +10,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.configg.gui as config_gui
-import qshot.qgrid2.delegates_filmstrip as filmstrip
+import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.entities.note import ENABLE_NOTE_STATUS
 import qshot.gui.columns.icon_columns as icon_columns
 
@@ -320,7 +320,7 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		return rightTextOffset, rightTextStart
 
 
-class NoteThumbnailDelegate(filmstrip.FilmStripDelegate):
+class NoteThumbnailDelegate(qgrid_delegates.FilmStripDelegate):
 	def __init__(self, *args, **kwargs):
 		super(NoteThumbnailDelegate, self).__init__(*args, **kwargs)
 		self._pen = QPen(QColor(100,100,100))

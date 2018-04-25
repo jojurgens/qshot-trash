@@ -10,7 +10,7 @@ import qshot.icons2 as qicons
 from qshot.qgrid2.controller import Controller
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
-from qshot.qgrid2.delegates_base import BaseDelegate
+from qshot.qgrid2.delegates import BaseDelegate
 
 IMAGEWIDTH = 240
 FRAMES = 20

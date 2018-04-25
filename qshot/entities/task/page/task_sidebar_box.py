@@ -16,7 +16,7 @@ import qshot.sql.model as m
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 from qshot.qt.widgets.separator import Separator
-import qshot.qgrid2.delegates_base as delegates_base
+from qshot.qgrid2.delegates import delegates_base
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.entities.task.page import BOXNAMES
 from qshot.qgrid2.controller import Controller

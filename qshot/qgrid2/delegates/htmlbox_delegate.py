@@ -5,7 +5,7 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 
 import qshot.config2.gui as confgui
-from .. import delegates_filmstrip
+import delegates_filmstrip
 ttime = delegates_filmstrip.ttime
 
 import qshot.icons2 as _qicons
