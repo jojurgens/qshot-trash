@@ -19,7 +19,8 @@ import qshot._shameful_hacks as shame
 import qshot.loggers
 
 from delegates_base import BaseDelegate, GridDelegate
-from delegates_filmstrip import FilmStripDelegate, ImageDelegate, HtmlBoxDelegate
+from delegates_filmstrip import FilmStripDelegate, ImageDelegate
+from _delegates.htmlbox_delegate import HtmlBoxDelegate
 
 
 class HtmlDelegate(BaseDelegate):

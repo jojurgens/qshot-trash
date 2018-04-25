@@ -287,7 +287,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self.tabs['bottom'].append(['PublishEvent', cnf])
 
 	def _addProjectDetailsTab(self):
-		import qshot.entities.self._project.page.project_details as project_details
+		import qshot.entities.project.page.project_details as project_details
 		self.daddy.addLazyTab(project_details.ProjectDetails,
 	                          'Fuxk UO', 'Shickamaboing',
 	                          qicons.actions.edit_document.getQIcon())
