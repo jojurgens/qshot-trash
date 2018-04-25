@@ -225,7 +225,7 @@ def load(parent, mediaItems, startAt=0,
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
 		                       mediaItems=[''],
-	                           startAt = 0,
+	                           startAt = startAt,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
 
