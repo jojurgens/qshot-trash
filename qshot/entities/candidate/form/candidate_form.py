@@ -52,7 +52,6 @@ class Form(object):
 		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
 		#self._setupCompleters()
 
-
 	def load(self, columnConfig, rows):
 		if not rows:
 			self.widget.clear()
@@ -61,6 +60,10 @@ class Form(object):
 		else:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
+
+	def loadPanel(self, rows):
+		# Damnit, subtabs expect this
+		self.load(None, rows)
 
 
 	@qshot.catch_errors
@@ -117,6 +120,20 @@ class Form(object):
 
 		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
+
+	# A few QWigdet type methods, to save ourself some has since certain
+	# other parts of QShot expects this to be a widget class
+	def isVisible(self):
+		return self.widget.isVisible()
+	def width(self):
+		return self.widget.width()
+	def height(self):
+		return self.widget.height()
+	def objectName(self):
+		return self.widget.objectName()
+	@property
+	def content(self):
+		return self.widget
 
 ##	def _setupCompleters(self, refresh=False, which=None,
 ##	                     caller='Details._setupCompleters'):
