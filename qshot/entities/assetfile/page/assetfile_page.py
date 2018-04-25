@@ -226,13 +226,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				startAt = len(images)
 			images.append(row)
 
-		import qshot.entities.assetfile.page.gallery_viewer as viewer
+		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		self.__log.debug('load %i images in GalleryViewer' % len(images))
 
 		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
-			viewer.showFloaters(self, [images[startAt]])
+			gallery_viewer.showFloaters(self, [images[startAt]])
 		else:
-			viewer.load(self, images, startAt, newWindow=newWindow)
+			viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
+			viewer.signal_command.connect(self._command_delegator)
 		self.APP.window.settingsWrite()
 
 
