@@ -146,7 +146,9 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		self.clearButton.hide()
 
 		frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
-		self.setStyleSheet("QLineEdit { padding-right: %spx;}" % (self.clearButton.sizeHint().width() + frameWidth - 2))
+		self.setStyleSheet("QLineEdit { padding-right: %spx;}"
+		                   % (self.clearButton.sizeHint().width() + frameWidth - 2))
+		self.setStyleSheet('color:blue')
 		msz = self.minimumSizeHint()
 		self.setMinimumSize(max(msz.width(), self.clearButton.sizeHint().width() + frameWidth * 2 + 0),
 				            max(msz.height(), self.clearButton.sizeHint().height() + frameWidth * 2 + 0))

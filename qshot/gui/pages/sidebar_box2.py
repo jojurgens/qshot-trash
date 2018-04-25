@@ -74,8 +74,9 @@ class Box2(q.QFrame):
 	def _buildDebugBar(self):
 		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
 			return
-		self.debugWidget = sbwidgets.DebugWidget(self)
-		self.mainLayout.addWidget(self.debugWidget)
+		##if qshot.DEV:
+		##	self.debugWidget = sbwidgets.DebugWidget(self)
+		##	self.mainLayout.addWidget(self.debugWidget)
 
 	def __filters(): pass
 

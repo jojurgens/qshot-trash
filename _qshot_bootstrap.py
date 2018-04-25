@@ -1,6 +1,6 @@
 import os, sys, socket
 
-__version__ = 'c'
+__version__ = '3.0-beta33'
 __detailed_version__ = '3.0-beta33'
 __doc_version__ = '3.0-beta17x'
 __release_date__ = '2063-04-05'

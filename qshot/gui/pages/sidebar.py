@@ -64,7 +64,7 @@ class SideBarGui(object):
 		self.mainLayout.insertWidget(0, acc)
 
 		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot',
-		                                     'Movie', 'Version', 'Render'):
+		                                     'Movie', 'Version', 'Render', 'Candidate'):
 			self._addItems2018()
 		elif hasattr(self, '_addItems2017'):
 			# Eh... So Note Sidebar has this, and all others have _addItems, but

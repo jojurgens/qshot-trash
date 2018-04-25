@@ -1,7 +1,8 @@
 import time
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.sql.helpers as sqh
 import qshot.loggers as loggers
 from qshot.qgrid2.columns import Column
@@ -27,7 +28,7 @@ class PissPanel(QtGui.QWidget):
 		super(PissPanel, self).showEvent(event)
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(entity_page.EntityPage):
 	page_type = 'Candidate'
 	_config_overrides = {
 	    'classes': {
@@ -36,6 +37,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,
+	        'has_sidebar': True,
 	        'side_tabs': [('FishFuck', {'class': PissPanel,
 	                                    'code': 't*fishfuck',
 	                                    'name': 'Fokk YEAH!',
@@ -47,16 +49,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'defaultGrouping': 'location'
 	    }
 	}
-	def __init__(self, *args, **kwargs):
-		kwargs.pop('projectname')
-		kwargs.pop('config_global')
-		super(Page, self).__init__(*args,**kwargs)
+##	def __init__(self, *args, **kwargs):
+##		super(Page, self).__init__(*args,**kwargs)
 
 
 	def buildPage(self, subtabNameHack=None):
 		if qshot.DEV:
+			# Skip the password
 			return super(Page, self).buildPage()
 
+		# Show password dialog
 		self.DIALOG_HACK = ''
 		while 1:
 			dlg = Dialog(self.widget)
@@ -87,7 +89,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			return
 		args = locals().copy(); del(args['self'])
 		args['filters'] = self.toolBar.getFilters()
-		super(Page, self).load(**args)
+		entity_page.EntityPage.megaLoadFromPage(self, **args)
 
 
 	def get_filters(self, caller='?'):
