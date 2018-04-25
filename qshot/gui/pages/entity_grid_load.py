@@ -194,9 +194,12 @@ class GridLoader(object):
 		# main data loaded - fill grid
 		tm = time.time()
 
-		if not self._instantLoadRelations('Version', entity_list):
+		if entity_type == 'Shot' and not self._instantLoadRelations('Version', entity_list):
 			# Don't show default shot thumbnails, since it will often be different
-			# from the Version thumbnail, so we get annoying 'flashing' in the gui
+			# from the Version thumbnail, so we get annoying 'flashing' in the gui.
+
+			# Actually, this should be a project config, OR we could preserve the
+			# thumbnail data and reinstate it if shot turns out to have no versions
 			for e in entity_list:
 				e['_thumbnail'] = ''
 
