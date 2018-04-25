@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
-           'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
+           'ImageDelegate', 'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 
 
 import time
@@ -19,8 +19,9 @@ import qshot._shameful_hacks as shame
 import qshot.loggers
 
 from delegates_base import BaseDelegate, GridDelegate
-from delegates_filmstrip import FilmStripDelegate, ImageDelegate
+from delegates_filmstrip import FilmStripDelegate
 from _delegates.htmlbox_delegate import HtmlBoxDelegate
+from _delegates import TRANSPARENT as _TRANSPARENT
 
 
 class HtmlDelegate(BaseDelegate):
@@ -256,6 +257,84 @@ class HtmlDelegate(BaseDelegate):
 			if key[:3] == (rowDataX['entity_type'], colConfigX.code, rowDataX['id']):
 				del(self._wrappedTextCache[key])
 		super(HtmlDelegate, self).setModelData(editor, model, index)
+# =============================================================================
+
+class ImageDelegate(BaseDelegate):
+	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
+		BaseDelegate.__init__(self, parent, **kwargs)
+		self.imageSize = imageSize
+		self.sizes = sizes
+		self.HEIGHT = height
+		self.width = 64
+		self.height = height
+		self.PIXMAPS = {}
+
+
+	def setImageSize(self, size, width):
+		self.imageSize = size
+		self.columnWidth = width
+
+
+	def paint(self, painter, option, index, pth=None):
+		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
+		self.paintBackground(painter, option, index, colConfigX)
+
+		if not pth:
+			pth = cellDataX['value'] or _TRANSPARENT
+
+##		# alternate image to show when mouse is over row
+##		if (cellDataX['value'] is self.underCursor['data']) and self.columnSingle['hoverImage']:
+##			pth = colConfigX.hoverImage
+
+		if colConfigX.datatype in ('icon', 'bool'):
+			try:
+				self._paintIcon(cellDataX['value'], option, painter)
+			except:
+				pass
+		else:
+			try:
+				_paintImage(self, painter, option, index, cell, pth)
+			except:
+				pass
+
+	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
+		if isinstance(pixmap, basestring):
+			pixmap = QtGui.QPixmap(pixmap)
+
+		# Aligned center
+		##left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+
+		# Aligned top/middle
+		r = option.rect
+		left = ((r.width() - pixmap.width()) / 2 + r.x() + (self.columnSingle.offsetLeft or 3))
+		top = r.y() + (self.columnSingle.offsetTop or 3)
+		painter.drawPixmap(left, top, pixmap)
+
+
+	def sizeHint(self, option, index):
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+
+		if itemX.isGroupingRow: # This must be at beginning of all sizeHint methods
+			return self.sizeHint_groupRow(option, index)
+
+		if colConfigX.datatype=='icon':
+			pixmap = QtGui.QPixmap(cellDataX['value'])
+			height = pixmap.rect().height() + 5
+			if self.delegateConfig['maximumRowHeight'] \
+			   and height > self.delegateConfig['maximumRowHeight']:
+				height = self.delegateConfig['maximumRowHeight']
+			return QtCore.QSize(pixmap.rect().width() + 5, height)
+		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
+
+	def flags(self, index):
+		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
+
+
 
 
 # =============================================================================
