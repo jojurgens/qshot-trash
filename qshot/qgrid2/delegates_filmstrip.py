@@ -1,28 +1,30 @@
 __all__ = ['FilmStripDelegate']
 
 import time
-import ast
 ttime = time.time
-from socket import gethostname
-HOSTNAME = gethostname().lower()
 
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
+import qshot.config
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot.loggers
 import qshot._timing
 import qshot.config2.gui as confgui
+
 from delegates_base import BaseDelegate, GridDelegate
+import config as qgridconfig
+THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
+QtImageClass = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
+
+_SHOW_TESTIMAGE = 1
 
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
-
-TRANS_ICON = qicons.gui.windows7_maximize
 
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	if '%' in pathTemplate:
@@ -79,7 +81,7 @@ class _PixmapThread(QtCore.QThread):
 						self.LOADED[key] = False
 					else:
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
-						if QIMAGE:
+						if qgridconfig.USE_QIMAGE:
 							#if '%' in pathTemplate:
 							self.LOADED[key] = pixmap
 							#else:
@@ -112,7 +114,7 @@ class _FilmStripMixin(BaseDelegate):
 		else:
 			self._loadedPixmaps = {}
 
-		self._placeholderImage = QtImageClass(PLACEHOLDER_IMAGE)
+		self._placeholderImage = QtImageClass(THUMBCONF['placeHolderPath'])
 
 	def _setupPixmapThread(self):
 		if self._pixmapThread is None:
@@ -197,72 +199,10 @@ class FilmStripDelegate(_FilmStripMixin):
 		pass
 
 
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-# todo: this should be set permanently
-# todotodo: reuse icon pixmaps
-# is sizeHint called before paint. Gotta reuse sttuff
-# hmm, store pixmap by row/col
-
-thumbnail_sizes = [
-    ( 64,  36),
-    #( 96,  54),
-    (128,  72),
-    (320, 180),
-    #(512, 288),
-    (720, 405)]
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-def __FILMSTRIP_FUNCTIONS(): pass
-
-
-DRAW_FILMSTRIP_DATA = False
-
-import qshot.scratch
-SOLAN = False
-
-QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
-QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
-
-TCNF = qshot.config.qt_thumbnail_config()
-
-TRANSPARENT = qicons.gui.transparent
-TEST_IMAGE = r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
-PLACEHOLDER_IMAGE = TRANSPARENT#r"S:\pipeline\qshot_storage\placeholders\gray_290.png"
-
-REPLACE_IMAGE = False
-
-def _useThreading(self):
-	if not qshot.qt.PIXMAP_THREAD:
-		return False
-	if not TCNF['thread']:
-		return False
-	if not TCNF['mouseDown'] and QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-		return False
-
-##	co = len(self.parent().CONTROLLER.DATA)  > TCNF['threadMinimum']
-	# dont rember what this does:
-	##if TCNF['scrollWheel']:
-	##	view = self.parent()
-	##	if view._wheelEventHappened:
-	##		when = ttime()-view._wheelEventHappened
-	##		if when < 0.5 and len(view.CONTROLLER.DATA)>20:
-	##			return True
-	##		else:
-	##			view._wheelEventHappened = None
-	return True
-
-
 if 1:
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
-		if TCNF['testImage']:
-			return  QtGui.QImage(TEST_IMAGE) # haaa haaa haaa - see above
+		if _SHOW_TESTIMAGE:
+			return  QtGui.QImage(THUMBCONF['testImagePath']) # haaa haaa haaa - see above
 		if TNEW:
 			tm = ttime()
 
@@ -299,7 +239,7 @@ if 1:
 			else:
 
 				if key in self._loadedPixmaps:
-					if QIMAGE:
+					if qgridconfig.USE_QIMAGE:
 						# Use the QImage that already has been instanced by _PixmapThread
 						img = self._loadedPixmaps[key]
 					else:
@@ -326,7 +266,7 @@ if 1:
 					img = self._placeholderImage
 		else:
 			# Used in widget; no threaded image loading
-			if QCONFIG.THUMBNAIL_PROXY \
+			if qgridconfig.THUMBNAIL_PROXY \
 			   and path_template and '%' in path_template:
 				img = QtImageClass(path_template % 64)
 			elif '%' in path_template:
@@ -370,9 +310,9 @@ if 1:
 
 		RECT = option.rect
 
-		if SOLAN: # huh?
-			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
-			                    RECT.width()-20, RECT.height()-20)
+		##if SOLAN: # huh?
+		##	RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
+		##	                    RECT.width()-20, RECT.height()-20)
 
 		if is_filmstrip:
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
@@ -385,7 +325,7 @@ if 1:
 		elif is_thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
-			##if not QIMAGE and isinstance(pixmap, QtGui.QImage):
+			##if not qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QImage):
 			##	raise TypeError('QtGui.QImage')
 		else:
 			pixmap = None
@@ -431,22 +371,22 @@ if 1:
 		if TNEW:
 			do_timing_stuff('_paintFilmStrip-B', T['tm_b'])
 
-##		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
-##			raise Exception(pixmap = QtImageClass(TEST_IMAGE) # deprecate
-		if not pixmap or REPLACE_IMAGE:
+##		if qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QPixmap):
+##			raise Exception(pixmap = QtImageClass(THUMBCONF['testImagePath']) # deprecate
+		if not pixmap:
 			pixmap = self._placeholderImage
 
 		if pixmap.width()==0:
 			# Image probably doesn't xist on disk
 			pixmap = self._placeholderImage
 
-		if TCNF['scale']:
+		if THUMBCONF['scale']:
 			# scale the image to fit inside area
 			PIXMAP_BEFORE_TRANSFORM = pixmap
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 			                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 			                      thumbOrigHeight)
-			##if not QIMAGE and isinstance(pixmap, QtGui.QImage):
+			##if not qgridconfig.USE_QIMAGE and isinstance(pixmap, QtGui.QImage):
 			##	print TypeError('QtGui.QImage')
 			##	pixmap = QtGui.QPixmap(pixmap)
 
@@ -493,7 +433,7 @@ if 1:
 				do_timing_stuff('tt_setRect', T['rect'])
 				T['_paintFilmStrip-D'] = ttime()
 
-			if QIMAGE:
+			if qgridconfig.USE_QIMAGE:
 				painter.drawImage(imageRect, pixmap)
 			else:
 				painter.drawPixmap(imageRect, pixmap)
@@ -602,16 +542,16 @@ if 1:
 		# issues with square thumbnails being shown in 16:9 boxes *asset tasks, for
 		# example, so this needs to be looked into
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
-			if not TCNF['scaleTwice']:
+			if not THUMBCONF['scaleTwice']:
 				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				                       *TCNF['quality'])
+				                       *THUMBCONF['quality'])
 			else:
 				# First scale up image to twice the desired size, then scale it
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 				    .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				            *TCNF['quality'])
+				            *THUMBCONF['quality'])
 		elif thumbnail:
 			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight,
 			                         thumbOrigWidth, thumbOrigHeight)
@@ -629,15 +569,15 @@ if 1:
 			# square thumb
 			scaledImageWidth = scaledImageHeight
 
-		if not TCNF['scaleTwice']:
+		if not THUMBCONF['scaleTwice']:
 			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-			                       *TCNF['quality'])
+			                       *THUMBCONF['quality'])
 		else:
 			# First scale up image to twice the desired size, then scale it
 			# down to target size. This gives better quality, but is twice as slow
 			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 			    .scaled(scaledImageWidth, scaledImageHeight,
-			            *TCNF['quality'])
+			            *THUMBCONF['quality'])
 		if TNEW:
 			do_timing_stuff('tt_scaleThumbnail', tm)
 		return pixmap

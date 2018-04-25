@@ -80,29 +80,7 @@ GUI_TIPS = IS_DEV
 LOCATE = False
 PRINT_TIMING = False
 
-# refactor 2.4
 
-def qt_thumbnail_config():
-	# This script is imported while initing Qshot. THUMBNAIL_CONFIG needs to
-	# import Qt, and we dont want to do that this early
-	from qshot.qt import Qt # temp
-	return {
-		'thread':      True,
-		'mouseDown':   False,
-		'scrollWheel': True,
-		'threadMinimum': 100,
-		'scale':       True,
-		'quality':     [Qt.IgnoreAspectRatio,
-		                Qt.SmoothTransformation],
-		'single':      True,
-		'scaleTwice':  False,
-		'testImage':   False,
-		'tooltip':     False
-	}
-
-THUMBNAIL_THREAD = True
-THUMBNAIL_PROXY = False
-THUMBNAIL_QIMAGE = True
 
 FANCY_PRINT = False
 FANCY_FASTLOAD_VERSIONS = 50
@@ -112,8 +90,6 @@ NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,666][True]
 LAZY_ARTIST_COMBOS = True
-DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__ # from NoteBranch
-
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
 INJECT = True
@@ -188,7 +164,7 @@ if not IS_DEV and not IS_BETA:
 default_page = 'Help'
 
 fps = 24
-thumbnail_sizes = (64, 128, 240, 320, 512, 720)
+#thumbnail_sizes = (64, 128, 240, 320, 512, 720)
 
 _username = os.environ.get('USERNAME', os.environ.get('USER'))
 cachedir = 'S:/pipeline/qscripts/db'

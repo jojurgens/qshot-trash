@@ -1,13 +1,15 @@
-__all__ = ['HtmlBoxDelegate']
-
+__all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
+import qshot.config as QCONFIG
+
 import qshot.config2.gui as confgui
 from .. import delegates_filmstrip
 ttime = delegates_filmstrip.ttime
 
-TRANS_ICON = qicons.gui.windows7_maximize
+import qshot.icons2 as _qicons
+TRANSPARENT = _qicons.gui.windows7_maximize
 
 class HtmlBoxDelegate(delegates_filmstrip._FilmStripMixin):
 	FISKEFEST = False
@@ -38,15 +40,15 @@ class HtmlBoxDelegate(delegates_filmstrip._FilmStripMixin):
 		self.delegateConfig = delegateConfig
 
 		self.setDimensions(imageWidth)
-		self.thumbnailSizes = delegates_filmstrip.thumbnail_sizes[:]
+		self.thumbnailSizes = QCONFIG.THUMBNAIL_SIZES[:]
 		self.thumbnailSizes.reverse()
 		self.editable = False
 		self._cachedColorsHtmlBox = None
 
-		self._icons = {'status':      {None: TRANS_ICON, '':TRANS_ICON},
-		               'project_type':{None: TRANS_ICON, '':TRANS_ICON},  # project specific
-		               'technique':   {None: TRANS_ICON, '':TRANS_ICON},  # project specific
-		               'transparent': TRANS_ICON,
+		self._icons = {'status':      {None: TRANSPARENT, '':TRANSPARENT},
+		               'project_type':{None: TRANSPARENT, '':TRANSPARENT},  # project specific
+		               'technique':   {None: TRANSPARENT, '':TRANSPARENT},  # project specific
+		               'transparent': TRANSPARENT,
 		               'black_1pix':  qicons.gui.black_1pix}
 
 
@@ -228,10 +230,10 @@ class HtmlBoxDelegate(delegates_filmstrip._FilmStripMixin):
 				                QtCore.QUrl('file:///'+icon), pixmap)
 
 				doc.addResource(QtGui.QTextDocument.ImageResource,
-				                QtCore.QUrl('file:///'+TRANS_ICON),
-				                TRANS_ICON.getQPixmap())
+				                QtCore.QUrl('file:///'+TRANSPARENT),
+				                TRANSPARENT.getQPixmap())
 				args['master_icon'] = '<img src=file:///%s> '%icon
-				args['spacer']      = '<img src="file:///%s" width=14> '%TRANS_ICON
+				args['spacer']      = '<img src="file:///%s" width=14> '%TRANSPARENT
 
 			text = ('{master_icon}{shot} {step}{spacer}<br>'
 			        '{spacer}{name}{spacer}').format(**args)

@@ -1,4 +1,25 @@
 
+def _useThreading(self):
+	if not qshot.qt.PIXMAP_THREAD:
+		return False
+	if not THUMBCONF['thread']:
+		return False
+	if not THUMBCONF['mouseDown'] and QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+		return False
+
+##	co = len(self.parent().CONTROLLER.DATA)  > THUMBCONF['threadMinimum']
+	# dont rember what this does:
+	##if THUMBCONF['scrollWheel']:
+	##	view = self.parent()
+	##	if view._wheelEventHappened:
+	##		when = ttime()-view._wheelEventHappened
+	##		if when < 0.5 and len(view.CONTROLLER.DATA)>20:
+	##			return True
+	##		else:
+	##			view._wheelEventHappened = None
+	return True
+
+
 class FilmStripDelegate(_FilmStripMixin):
 	"""
 	new, crashy?

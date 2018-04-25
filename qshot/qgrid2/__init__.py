@@ -52,6 +52,7 @@ from data import *
 from delegates_base import *
 from delegates import *
 from delegates_filmstrip import *
+#from delegates.htmlbox_delegate import *
 from editors import *
 from gridCombo import *
 from grouping import *

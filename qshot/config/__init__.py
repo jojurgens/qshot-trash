@@ -27,3 +27,11 @@ DEBUG_SETTINGS = {
     'raise_caught_exceptions': qshot.DEV,
     'raise_swallowed_exceptions': qshot.DEV
 }
+
+THUMBNAIL_SIZES = [
+    ( 64,  36),
+    #( 96,  54),
+    (128,  72),
+    (320, 180),
+    #(512, 288),
+    (720, 405)]

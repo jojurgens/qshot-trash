@@ -1,3 +1,25 @@
+from qshot.qt import Qt # temp
+import qshot.icons2 as qicons
+
+THUMBNAIL_CONFIG = {
+    'thread':      True,
+    'mouseDown':   False,
+    'scrollWheel': True,
+    'threadMinimum': 100,
+    'scale':       True,
+    'quality':     [Qt.IgnoreAspectRatio,
+                    Qt.SmoothTransformation],
+    'single':      True,
+    'scaleTwice':  False,
+    #'testImagePath': r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9_redBorder_290.png",
+    'testImagePath': r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png",
+    'placeHolderPath': qicons.gui.transparent,
+    'tooltip':     False
+}
+
+THUMBNAIL_PROXY = False
+USE_QIMAGE = True
+
 delegate_defaults = {'alternatingRowColors': True,
                      'highlightSelectedRow': True,
                      'hoverCells': False,
