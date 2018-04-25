@@ -25,8 +25,10 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		self._statusChanged = []
 
 	def _addToolBar(self):
-		return ToolBar(self, self._imageViewer, self,
-		               separateWindow=self._separateWindow)
+		tb = ToolBar(self, self._imageViewer, self,
+		             separateWindow=self._separateWindow)
+		tb.toggleFullscreen.connect(self.toggleFullscreen)
+		return tb
 
 	def hideEvent(self, event):
 		self.__log.debug('')
