@@ -185,23 +185,23 @@ Svein.Otto Svein.Otto.Vesteng
 				cls._USER = sdict(users[0].extract())
 """
 	_USER = None
-	if HOSTNAME == 'production6':
-		_USERNAME = 'olve'
-	else:
-		_USERNAME = USERNAME
-
-	# qvisten hack
-	if _USERNAME=='joju':
-		_USERNAME = 'jo'
-	elif _USERNAME.lower()=='qvisteninstall':
-		_USERNAME = 'kristin'
-	elif _USERNAME=='williamashurst':
-		_USERNAME = 'will'
-	elif _USERNAME=='alisonhell':
-		_USERNAME = 'eva'
-
-	if '.' in _USERNAME:
-		_USERNAME = _USERNAME.split('.')[0]
+##	if HOSTNAME == 'production6':
+##		_USERNAME = 'olve'
+##	else:
+##		_USERNAME = USERNAME
+##
+##	# qvisten hack
+##	if _USERNAME=='joju':
+##		_USERNAME = 'jo'
+##	elif _USERNAME.lower()=='qvisteninstall':
+##		_USERNAME = 'kristin'
+##	elif _USERNAME=='williamashurst':
+##		_USERNAME = 'will'
+##	elif _USERNAME=='alisonhell':
+##		_USERNAME = 'eva'
+##
+##	if '.' in _USERNAME:
+##		_USERNAME = _USERNAME.split('.')[0]
 
 	USER_SIGNATURES = {
         'even':   'eho',
@@ -214,7 +214,7 @@ Svein.Otto Svein.Otto.Vesteng
     } # dbconfig
 
 	def _get_username(cls):
-		return cls._USERNAME
+		return cls._get_user().shortname
 	_get_username=classmethod(_get_username)
 
 	def _get_user_id(cls):
@@ -226,14 +226,13 @@ Svein.Otto Svein.Otto.Vesteng
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
-		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
+		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
 			from qshot.sql.model import User
-			users = User.find(User.shortname==cls._USERNAME)
+			users = User.find(User.name_os==USERNAME)
 			if len(users)==1:
 				cls._USER = users[0]
 			else:
-				cls._USER = None
-				raise Exception("No user named '%s' exists" % cls._USERNAME)
+				cls._USER = User.find_one(User.shortname=='Unknown User')
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
@@ -249,7 +248,7 @@ Svein.Otto Svein.Otto.Vesteng
 	name = _ClassProperty(_get_username, None)
 	user = _ClassProperty(_get_user, None)
 	id   = _ClassProperty(_get_user_id, None)
-	shortname = _ClassProperty(_get_user_shortname, None)
+	#shortname = _ClassProperty(_get_user_shortname, None)
 	signature = _ClassProperty(_get_signature, None)
 
 	@classmethod
@@ -270,6 +269,16 @@ Svein.Otto Svein.Otto.Vesteng
 				cls._USER = User
 			else:
 				raise TypeError('user must be string, dict or dadatabase record')
+
+	@classmethod
+	def change_user(cls, user):
+		from qshot.api import resolve_one
+		user = resolve_one('User', user)
+		cls.name = user.shortname
+		cls.user = user
+		cls.id = user.id
+		cls.signature =cls._get_signature()
+
 
 # ------------------------------------------------------------------------------
 

@@ -127,6 +127,12 @@ class QshotWindow(qtwindow.MainWindow):
 		isinstance(self.appx, qshot.application.QshotApp)
 
 	def _build(self):
+		if qshot.LoggedInUser.name == 'Unknown User':
+			import widgets.loginWidget as login
+			dlg = login.LoginDialog(self)
+			dlg.userSelected.connect(qshot.LoggedInUser.change_user)
+			dlg.exec_()
+
 		tm = time.time()
 		self.pageLoader = PageLoader(self)
 

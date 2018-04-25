@@ -1,7 +1,7 @@
 import time
 import qshot
 import qshot.icons2 as qicons
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 
@@ -145,10 +145,55 @@ class UserListMenu(QtGui.QMenu):
 ##		self.addAction(submenu.menuAction())
 ##		make_menu(submenu, units)
 
+class LoginDialog(QtGui.QDialog):
+	userSelected = QtCore.Signal(object)
+	def __init__(self, parent):
+		super(LoginDialog, self).__init__(parent)
+		self.user = None
+		self.mainLayout = QtGui.QVBoxLayout(self)
+
+		self.label = QtGui.QLabel('Gotta log in, yo')
+		self.button = SelectUserButton(self)
+		self.button.signal_userSelected.connect(self._userSelected)
+		self.button.setup()
+		self.okButton = QtGui.QPushButton('Ok')
+		self.okButton.clicked.connect(self.accept)
+		self.mainLayout.addWidget(self.label)
+		self.mainLayout.addWidget(self.button)
+		self.mainLayout.addWidget(self.okButton)
+		self.setLayout(self.mainLayout)
+
+		self.setWindowFlags(self.windowFlags() & ~Qt.WindowCloseButtonHint);
+
+	def _userSelected(self, user):
+		self.user = user
+
+	def accept(self):
+		if not self.user:
+			self.label.setText('Dude, come on')
+		else:
+			self.userSelected.emit(self.user)
+			self.okImHappy = True
+			self.close()
+
+	def closeEvent(self, event, force=False):
+		if not self.user:
+			self.label.setText('Seriously, how hard can it be')
+		if hasattr(self, 'okImHappy'):
+			super(LoginDialog, self).closeEvent(event)
+		else:
+			event.ignore()
+
+
+
+
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = SelectUserButton()
+	widget = LoginDialog(None)
 	widget.resize(60,30)
-	widget.setup(None)
+	def yeah(x):
+		print x
+	widget.userSelected.connect(yeah)
 	widget.show()
 	app.exec_()
