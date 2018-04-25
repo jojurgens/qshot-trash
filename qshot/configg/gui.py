@@ -46,13 +46,9 @@ projects = {
 def hasMainTabs(config_page):
 	if config_page['page_type']=='Shot'\
 			   and not config_page['is_subtab']:
-		if config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
+		return config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
 		                                  'hakkebakke_purgatory', 'solan3_purgatory',
-		                                  'sabeltann'):
-			return True
-		else:
-			return config_page['projectname']=='kutoppen' \
-			       and qshot.USERNAME in ('jo','arnfinn','morten','raymond','frode')
+		                                  'sabeltann', 'qshot_test_project', 'kutoppen')
 	return False
 
 

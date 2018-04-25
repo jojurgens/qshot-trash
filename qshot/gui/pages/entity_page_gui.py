@@ -40,7 +40,7 @@ class Panels(object):
 		config = page.config_page
 		self.hasActivity = config_projects.show_activity_panel(page.page_type, config['project']['id'])
 		self.hasNotes = config.get('has_notes')
-		self.hasDetails = config['has_details']
+		###self.hasDetails = config['has_details']
 
 		self.hasMedia = (page.page_type=='Shot'
 		                 and page.projectname in ("elias","hakkebakke","knerten4",

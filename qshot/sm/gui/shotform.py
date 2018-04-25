@@ -128,7 +128,7 @@ class Details(QtGui.QWidget):
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
 			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
-		elif self.projectname in 'sabeltann':
+		elif self.projectname in ('sabeltann', 'qshot_test_project'):
 			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
@@ -138,7 +138,7 @@ class Details(QtGui.QWidget):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if self.projectname=='sabeltann':
+		if self.projectnamein ('sabeltann', 'qshot_test_project'):
 			self.gui.TOP_SHITBANG.hide()
 			self.gui.hideMe.hide()
 

@@ -1559,7 +1559,6 @@ class PageConfig(sdict):
 		del(pageArguments_novalue)
 
 		self.setLoadLimit()
-		self.has_details = self._setHasDetails()
 
 	def setLoadLimit(self, limit=None):
 		if limit is not None:
@@ -1572,17 +1571,6 @@ class PageConfig(sdict):
 	def copy(self):
 		# fuckit
 		return self.__dict__.copy()
-
-	def _setHasDetails(self):
-		if self['page_type']=='Shot'\
-		   and not self['is_subtab']:
-			if self['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-			                           'sabeltann', 'kutoppen','hakkebakke_purgatory',
-			                           'solan3_purgatory', 'qshot_test_project'):
-				return True
-			else:
-				return self['projectname']=='kutoppen' \
-				       and qshot.USERNAME in ('jo','arnfinn','morten')
 
 
 # notebranch
