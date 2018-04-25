@@ -245,6 +245,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__log.debug(what)
 		if what=='set_task_value':
 			self.setTaskStatus(**args)
+		elif what=='status_changed':
+			self.setItemStatus(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
@@ -265,6 +267,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				'callback':  self._on_imgviewer_set_task_value}
 
 		super(Page, self)._command_delegator('set_task_value', args)
+
+	def setItemStatus(self, status, entities):
+		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
+		self.GRID.inject_update_records('status', entities)
+		for e in entities:
+			row = self.data().find_one('id', e['id'])
+			cell = row.get('summary')
+			cell.set_data()
 
 
 	def _on_imgviewer_set_task_value(self, result, **kwargs):
