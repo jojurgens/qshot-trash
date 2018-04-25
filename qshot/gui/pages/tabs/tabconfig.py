@@ -294,7 +294,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addCandidateTab(self):
 		import qshot.entities.candidate.form.candidate_form as form
-		cnf =  {'class': form,
+		cnf =  {'class': form.Form,
 		        'trf_pageType': 'Candidate',
 		        'code': 'candidate',
 		        'name': 'Candidate',

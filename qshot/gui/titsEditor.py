@@ -102,9 +102,10 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	m.Shot.commit()
 	print 'SAVE ASSETS', round(time.time()-tm, 3)
 	#after_save(shot_id, assets)
-	self.grid.inject_column('assets',
-	                          {shot_id: [x.extract() for x in SHOT.assets]},
-	                          highlight = True)
+	parent.grid.gridUpdater.injectColumn2017('assets',
+	                                         {shot_id: [x.extract() for x in SHOT.assets]},
+	                                         'titsEditor.save',
+	                                         highlight = True)
 	if refreshGui:
 		parent.reloadPanels()
 	return True, created_assets

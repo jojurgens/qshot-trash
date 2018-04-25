@@ -420,7 +420,7 @@ class GridInject(object):
 		# other cells that may have changed and update those
 
 
-	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):#, load_id=None, highlight=False):
+	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""
 		Applies updated data on cells in one specific column, for example
 		task or version columns in shotlist.
@@ -443,15 +443,6 @@ class GridInject(object):
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
-		# Debug: make it possible to set breakpoint on all types of calls to this method
-		if caller not in ('GridInject.injectRows', 'GridLoader._loadTasks' ,
-		                  'GridLoader._loadVersions>version', 'GridLoader._loadVersions>thumbnail',
-		                  'GridLoader._injectShotCount_callback', 'NotePage._onNoteOpenClose',
-		                  'ChangePathsAction.apply', 'titseditor.clear', 'showScheduleWindow.shotUpdated',
-		                  'GridLoader.injectAssets_callback', 'reader.load_takes', 'gridSaveTask2018',
-		                  'injectGalleryStatus'):
-			qshot.RAISE_HELL('injectColumn2017: %s' % caller)
-
 		DATA = {}
 		loaded_rows = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
 

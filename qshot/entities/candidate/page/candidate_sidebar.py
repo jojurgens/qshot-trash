@@ -23,7 +23,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 		for colname, fit, boxType in [
 		    ('category',True, 'list'),
-		    ('position',True, 'list'),
+		    ('position',250, 'list'),
 		    ('interest', False, 'list'),
 		    ('tagstr', False, 'tags'),
 		    ('nationality', False, 'list')]:
@@ -41,7 +41,8 @@ class SideBarGui(sidebar.SideBarGui):
 			    'boxClass': boxClass,
 			    'boxTitle': title,
 			    'values': data,
-			    'setHeightFromItemCount': fit,
+			    'height': fit if isinstance(fit, int) else None,
+			    'setHeightFromItemCount': fit if isinstance(fit, bool) else False,
 			    'boxSuper': 'FilterBox',
 			    'objectName': 'candidate/%s' % colname
 			}
