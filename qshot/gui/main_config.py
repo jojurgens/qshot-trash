@@ -34,7 +34,7 @@ class GuiConfig(object):
 	        },
 	    'mediaviewer': {
 	        'volume': 0,
-	        'play_audio': True,
+	        'play_audio': False,
 	        'auto_play': True,
 	        'loop': True,
 	        C.mediaviewer_separate_window: True,

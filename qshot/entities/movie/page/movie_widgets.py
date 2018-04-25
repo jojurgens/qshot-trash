@@ -40,7 +40,7 @@ class MoviePanel(QtGui.QWidget):
 		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
 
 	def showEvent(self, event):
-		if self.app18.gui._destroy_vlc:
+		if qshot.config.DESTROY_VLC:
 			if self.vlcWidget is None:
 				self.vlcWidget = self.app18.gui.vlc_widget(self)
 				self.splitter.insertWidget(0, self.vlcWidget)
@@ -58,11 +58,11 @@ class MoviePanel(QtGui.QWidget):
 	def hideEvent(self, event):
 		if self.vlcWidget:
 			self._vlcHeight = self.vlcWidget.height()
-			if self.app18.gui._destroy_vlc and self.vlcWidget:
+		if qshot.config.DESTROY_VLC and self.vlcWidget:
 				self.destroyVlcWidget()
-			elif self.vlcWidget in self.splitter.children():
-				self.vlcWidget.openFile('')
-				self.vlcWidget.hide()
+		elif self.vlcWidget in self.splitter.children():
+			self.vlcWidget.openFile('')
+			self.vlcWidget.hide()
 		super(MoviePanel, self).hideEvent(event)
 
 	def destroyVlcWidget(self):

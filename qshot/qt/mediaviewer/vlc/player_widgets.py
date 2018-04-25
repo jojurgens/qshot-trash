@@ -141,7 +141,7 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 				painter = QtGui.QPainter(self)
 				painter.setPen(QtGui.QPen(QtGui.QColor('white')))
 				painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, text)
-			print '\n'+text
+##			print '\n'+text
 
 
 class FilmStripWidget(QtGui.QFrame):
@@ -253,7 +253,7 @@ class FilmStripWidget(QtGui.QFrame):
 				super(FilmStripWidget, self).resizeEvent(event)
 				return
 			self.setFilmStripSize()
-		print 'w/h %i/%i - current w/h %i/%i' % (self.parent().width(), self.parent().height(), self._currentWidth, self._currentHeight)
+##		print 'w/h %i/%i - current w/h %i/%i' % (self.parent().width(), self.parent().height(), self._currentWidth, self._currentHeight)
 		super(FilmStripWidget, self).resizeEvent(event)
 
 	def showEvent(self, event):

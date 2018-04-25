@@ -126,8 +126,10 @@ class Details(QtGui.QWidget):
 		self.__debug('Details._setupUi')
 		if self.projectname == 'knerten4':
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
-		elif self.projectname == 'kutoppen':
+		elif self.projectname in 'kutoppen':
 			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
+		elif self.projectname in 'sabeltann':
+			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
 			import qshot.sm.gui.ui.shot_form_odd_ui as shot_form_ui
@@ -136,6 +138,9 @@ class Details(QtGui.QWidget):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
+		if self.projectname=='sabeltann':
+			self.gui.TOP_SHITBANG.hide()
+			self.gui.hideMe.hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.mainPage.objectName()+'/details')

@@ -15,8 +15,9 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 ICONDIR = os.path.dirname(__file__) + '/mediaviewer/icons/'
 PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
+DESTROY_VLC_ON_HIDE = True
+STACKLAYOUT = True
 
-STACKLAYOUT = 1
 if STACKLAYOUT:
 	class ViewersStackedLayout(QtGui.QStackedWidget):
 		switchedViewer = QtCore.Signal(str)
@@ -50,6 +51,7 @@ else:
 			self.currentChanged.connect(self.onChange)
 
 		def onChange(self, tabnum):
+			return
 			if tabnum==0:
 				self.vlcPlayer.pause()
 				self.switchedViewer.emit('image')
@@ -59,7 +61,6 @@ else:
 		def hideEvent(self, event):
 			self.vlcPlayer.pause()
 			super(ViewersTabWidget, self).hideEvent(event)
-
 
 class MediaViewer(QtGui.QWidget):
 	# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
@@ -78,7 +79,7 @@ class MediaViewer(QtGui.QWidget):
 	             app=None,
 	             setMedia=False,
 	             tip = None,
-	             objectname2018 = ''):
+	             objectname2018 = '', **kwargs):
 		self._log.debug('')
 
 		self.DICT = self.__dict__
@@ -111,12 +112,10 @@ class MediaViewer(QtGui.QWidget):
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
 
 		self.toolbar = self._addToolBar()
+		self.buildPlayer()
 
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
-
-		self.vlcPlayer = vlc.PlayerWidget(self, self.app18)
-		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 
 		if STACKLAYOUT:
 			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
@@ -140,6 +139,21 @@ class MediaViewer(QtGui.QWidget):
 		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app18)
 		tb.toggleFullscreen.connect(self.toggleFullscreen)
 		return tb
+
+	def buildPlayer(self):
+		self.vlcPlayer = vlc.PlayerWidget(self, self.app18)
+		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
+		if hasattr(self, 'stackedLayout'):
+			self.stackedLayout.addWidget(self.vlcPlayer)
+			self.stackedLayout.vlcPlayer = self.vlcPlayer
+
+	def destroyPlayer(self):
+		if self.vlcPlayer:
+			self.vlcPlayer.stop()
+			self.vlcPlayer.destroyInstance()
+			self.vlcPlayer.deleteLater()
+			self.vlcPlayer = None
+
 
 	def _attachToMainWindow(self):
 		self._log.debug('')
@@ -230,6 +244,8 @@ class MediaViewer(QtGui.QWidget):
 			import qshot.qt.mediaviewer.vlc as vlc
 			if ext.lower() in vlc.VLC_FORMATS:
 				self._log.debug('Show in Vlc')
+				if not self.vlcPlayer:
+					self.buildPlayer()
 				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
 			else:
@@ -250,6 +266,8 @@ class MediaViewer(QtGui.QWidget):
 			self._log.debug('Show in ImageViewer')
 			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
+			if self.vlcPlayer and DESTROY_VLC_ON_HIDE:
+				self.destroyPlayer()
 
 		if self.currentEntity.get('entity_type')=='Assetfile':
 			try:
@@ -273,7 +291,8 @@ class MediaViewer(QtGui.QWidget):
 
 	def pausePlayback(self):
 		self._log.debug('Pause Vlc')
-		self.vlcPlayer.pause()
+		if self.vlcPlayer:
+			self.vlcPlayer.pause()
 
 	def showEvent(self, event):
 		self._log.debug('')
@@ -316,16 +335,17 @@ class ToolBar(QtGui.QToolBar):
 	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
-	def __init__(self, parent, viewer, parentWindow=None, app=None):
+	def __init__(self, parent, viewer, parentWindow=None,
+	             app=None, separateWindow=False):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow
 		self.app18 = qshot.connect_app2018(self, app)
 		self._viewer = viewer
 		self._actions = {}
-		self.build()
+		self.build(separateWindow)
 
-	def build(self):
+	def build(self, separateWindow=False):
 		self.setMaximumHeight(30)
 		self._addNavButtons()
 		self.addSeparator()
@@ -399,10 +419,11 @@ if __name__ == '__main__':
 	conf = main_config.Config(None, APP=app)
 	app.global_config = conf
 
-	gui = MediaViewer(parent=None,
-	                  setMedia=True,
-	                  app=app,
-	                  mediaItems=Path(qshot.ROOT_PACKAGE, 'splashscreens').files(['*jpg','*png']))
+	items = Path(r'N:\kutoppen\editorial\sequences\q031.0\shots\comp').files(['*jpg','*png', '*.mov'])
+	gui = MediaViewer(parent = None,
+	                  setMedia = True,
+	                  app = app,
+	                  mediaItems = items)
 	app.window = gui
 	app.apply_dark_scheme()
 	gui.show()

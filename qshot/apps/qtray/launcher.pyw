@@ -22,7 +22,7 @@ import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 
-if qshot.USERNAME in ('frode','raymond','jo'):
+if os.getenv('USERNAME', os.getenv('USER')) in ('frode','raymond','jo'):
 	# Maya beta/Qshot 3
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
@@ -215,10 +215,11 @@ class QLaunch(_base):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 
-		from qshot.apps.qtray import __version__
-		while not __version__[-1].isdigit():
-			__version__ = __version__[:-1]
-		self.setWindowTitle('QLaunch %s' % __version__)
+		#from qshot.apps.qtray import __version__
+		#while not __version__[-1].isdigit():
+		#	__version__ = __version__[:-1]
+		from qshot import __detailed_version__
+		self.setWindowTitle('QLaunch %s' % __detailed_version__)
 
 		if hasattr(self.gui, 'label'):
 			self.gui.label.hide()

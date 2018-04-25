@@ -1,4 +1,5 @@
 import os
+from qshot import constants as c
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 
@@ -6,6 +7,9 @@ class ToolBar(ToolBar):
 	page_type = 'Render'
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
+
+		for b in ('setView_cards', 'setView_grid', 'setviewLayout_box'):
+			self.view_buttons.buttons[b].hide()
 
 	def add_items(self):
 		isRenderPage = self.config_page['is_subtab'] is False
@@ -21,8 +25,8 @@ class ToolBar(ToolBar):
 		                                 icon=qicons.folder_open.getQIcon(),
 		                                 objectName='qubeOpenDir',
 		                                 flat = True,
-		                                 tip = 'Open render folder',
-		                                 clicked=lambda x: self.signal_command.emit('qube_opendir', {}),
+		                                 tip = 'Open output folder',
+		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
 		                                 parentLayout=self)
 
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
@@ -30,7 +34,7 @@ class ToolBar(ToolBar):
 		                                 objectName='qubePlay',
 		                                 flat = True,
 		                                 tip = 'Play in Rv',
-		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.qube_play, {}),
 		                                 parentLayout=self)
 		if not isRenderPage:
 			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]

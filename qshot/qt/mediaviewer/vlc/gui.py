@@ -29,6 +29,8 @@ from qshot.qt.QtCore import QTimer
 # FixMe: --qt-system-tray=0
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -38,8 +40,15 @@ class PlayerWidget(QtGui.QWidget):
 	"""
 	toggledFullScreen = QtCore.Signal(bool)
 	toggledPlay = QtCore.Signal(bool)
+	somethingHappened = QtCore.Signal(str)
 
-	def __init__(self, parent=None, app=None):
+	# reset audio volume to 0 in each Qshot session, instead of using saved preference
+	audioVolume = 0
+
+	log = loggers.register_logger(_LOGNAME+'.PlayerWidget')
+
+	def __init__(self, parent=None, app=None, embedded=True):
+		self.log.info(str(self))
 		super(PlayerWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.app18 = qshot.connect_app2018(self, app)
@@ -50,14 +59,11 @@ class PlayerWidget(QtGui.QWidget):
 		self._deferredMovie = None
 		self._currentMovie = None
 		self._fullScreenWidget = None
+		self._embedded = embedded
 		self.setMouseTracking(True)
 		self.buildWidget()
 		self.setIcons()
 		self.isPaused = False
-		settings = self.settings()
-
-		if 'volume' in settings:
-			self.gui.volumeSlider.setValue(settings['volume'])
 		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):
@@ -86,11 +92,11 @@ class PlayerWidget(QtGui.QWidget):
             lambda e: _sliderMousePress(self, self.gui.timeSlider, e)
 
 		self.gui.playButton.clicked.connect(self.togglePlay)
-		self.gui.stopButton.clicked.connect(lambda: self.stop(switchToFilmStrip=True))
+		self.gui.stopButton.clicked.connect(self.stop)
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 
-		from qshot.lib.debug import wing
-		self.gui.audioButton.clicked.connect(wing)
+		from qshot.lib.debug import reload_scripts
+		self.gui.audioButton.clicked.connect(reload_scripts)
 
 		self.settingsMenu = SettingsMenu(self, self.app18)
 		self.gui.settingsButton.setMenu(self.settingsMenu)
@@ -105,13 +111,32 @@ class PlayerWidget(QtGui.QWidget):
 ##		self.mediaPlayer.audio_set_volume(0)
 
 	def initVlc(self):
+		self.log.info('INIT VLC')
+		self.somethingHappened.emit('----------------------------------------')
+		self.somethingHappened.emit('INIT VLC')
 		import vlc
 		self.vlcInstance = vlc.Instance(['vlc',
 	                                  '--plugin-path='+vlc.plugin_path,
 	                                  '--input-repeat=999999'])
 		self.mediaPlayer = self.vlcInstance.media_player_new()
+
+		self.mediaPlayer.audio_set_volume(self.audioVolume)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
 		isinstance(self.mediaPlayer, vlc.MediaPlayer)
+
+		# the media player has to be 'connected' to the QFrame
+		# (otherwise a video would be displayed in it's own window)
+		# this is platform specific!
+		# you have to give the id of the QFrame (or similar object) to
+		# vlc, different platforms have different functions for this
+		if sys.platform.startswith('linux'): # for Linux using the X Server
+			self.mediaPlayer.set_xwindow(self.gui.videoFrame.winId())
+		elif sys.platform == "win32": # for Windows
+			self.mediaPlayer.set_hwnd(self.gui.videoFrame.winId())
+		elif sys.platform == "darwin": # for MacOS
+			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
+
+		self.somethingHappened.emit('Init Vlc done')
 
 ##		self.mediaPlayer.video_set_mouse_input(False)
 
@@ -122,6 +147,16 @@ class PlayerWidget(QtGui.QWidget):
 ##
 ##      self.mediaPlayer.set_fullscreen(True)
 ##      self.mediaPlayer.video_set_key_input(True)
+	def destroyInstance(self):
+		"""Delete the VLC instance"""
+		if self.vlcInstance:
+			self.log.info('DELETE VLC')
+			self.somethingHappened.emit('Destroy Vlc')
+			self.mediaPlayer.stop()
+			self.vlcInstance.release()
+			self.vlcInstance = None
+			self.mediaPlayer = None
+			self.somethingHappened.emit('Destroy Vlc done')
 
 	def setIcons(self, isPlaying=False):
 		if isPlaying:
@@ -136,6 +171,7 @@ class PlayerWidget(QtGui.QWidget):
 	def togglePlay(self):
 		"""Toggle play/pause status
 		"""
+		self.log.debug('')
 		if self.mediaPlayer.is_playing():
 			self.pause()
 ##			self.mediaPlayer.pause()
@@ -144,7 +180,7 @@ class PlayerWidget(QtGui.QWidget):
 ##			self.isPaused = True
 		else:
 			if self.mediaPlayer.play() == -1:
-				self.openFile()
+				self.openFile(self._deferredMovie or self._currentMovie)
 				return
 			self.play()
 ##			self.mediaPlayer.play()
@@ -155,46 +191,54 @@ class PlayerWidget(QtGui.QWidget):
 
 	def play(self):
 		if self.mediaPlayer:
+			self.log.debug('')
 			#if not self.mediaPlayer.is_playing():
 			self.mediaPlayer.play()
 			self.isPaused = False
 			self.toggledPlay.emit(True)
 			self.timer.start()
+			self.somethingHappened.emit('Play')
 
 	def pause(self):
 		if self.mediaPlayer:
+			self.log.debug('')
 			#if self.mediaPlayer.is_playing():
 			self.mediaPlayer.pause()
 			self.isPaused = True
 			self.toggledPlay.emit(False)
 			self.timer.stop()
+			self.somethingHappened.emit('Pause')
 
-	def stop(self, **swallow):
+	def stop(self):
 		if self.mediaPlayer:
+			self.log.debug('')
 			self.mediaPlayer.stop()
-			self.gui.playButton.setText("Play")
 			self.toggledPlay.emit(False)
+			self.somethingHappened.emit('Stop')
+			if self._embedded:
+				self.destroyInstance()
+
+
 
 	def openFile(self, filename):
 		"""Open a media file in a MediaPlayer
 		"""
 		if self.vlcInstance is None:
 			self.initVlc()
-		import vlc
-##		if not filename:
-##			filename = QFileDialog.getOpenFileName(self, "Open File", os.path.expanduser('~'))#[0] fucking wanker
-##		if not filename:
-##			return
+		if self.vlcInstance is None:
+			self.initVlc()
 		if not filename or not os.path.exists(filename):
 			filename = r"S:\pipeline\qshot_storage2\placeholders\black.mov"
 		if self._currentMovie == filename:
 			return
 		self._currentMovie = filename
+		self.somethingHappened.emit("Load '%s'" % os.path.basename(filename))
 
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
 		self.media = self.vlcInstance.media_new(filename)##,  '--input-repeat=999999')
+		import vlc
 		isinstance(self.media, vlc.Media)
 
 		# put the media in the media player
@@ -208,36 +252,22 @@ class PlayerWidget(QtGui.QWidget):
 		# set the title of the track as window title
 		self.setWindowTitle(self.media.get_meta(0))
 
-		self._embedVLC()
-
 		if self.settings()['auto_play']:
 			self.mediaPlayer.play()
-			self.toggledPlay.emit(True)
-
-	def _embedVLC(self):
-		# the media player has to be 'connected' to the QFrame
-		# (otherwise a video would be displayed in it's own window)
-		# this is platform specific!
-		# you have to give the id of the QFrame (or similar object) to
-		# vlc, different platforms have different functions for this
-		if sys.platform.startswith('linux'): # for Linux using the X Server
-			self.mediaPlayer.set_xwindow(self.gui.videoFrame.winId())
-		elif sys.platform == "win32": # for Windows
-			self.mediaPlayer.set_hwnd(self.gui.videoFrame.winId())
-		elif sys.platform == "darwin": # for MacOS
-			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
 
 	def setVolume(self, volume):
 		"""Set the volume
 		"""
 		self.mediaPlayer.audio_set_volume(volume)
+		self.somethingHappened.emit('Set Volume %s' % volume)
 
 	def volumeChanged(self, value):
 		self.settings()['volume'] = value
+		self.audioVolume = value
 		self.setVolume(value)
 
 	def setPosition(self, position):
-		"""Set the position
+		"""Set the positiona
 		"""
 		# setting the position to where the slider was dragged
 		self.mediaPlayer.set_position(position / 1000.0)
@@ -248,18 +278,23 @@ class PlayerWidget(QtGui.QWidget):
 
 	def updateUI(self):
 		"""updates the user interface"""
-		# setting the slider to the desired position
-		#print 'update',self.mediaPlayer.get_position()
-		self.gui.timeSlider.setValue(self.mediaPlayer.get_position() * 1000)
-
-		if not self.mediaPlayer.is_playing():
-			# no need to call this function if nothing is played
+		# Setting the slider to the desired position
+		if self.mediaPlayer is None:
 			self.timer.stop()
-			if not self.isPaused:
-				# after the video finished, the play button stills shows
-				# "Pause", not the desired behavior of a media player
-				# this will fix it
-				self.stop(switchToFilmStrip=False)
+			self.gui.timeSlider.setValue(0)
+		else:
+			self.gui.timeSlider.setValue(self.mediaPlayer.get_position() * 1000)
+
+		# This is buggy, just let the timer keep running for now
+		##if not self.mediaPlayer.is_playing():
+		##	# no need to call this function if nothing is played
+		##	self.timer.stop()
+		##	# This messes up the toggling - and we will be looping all the time in any case
+		##	##if not self.isPaused:
+		##	##	# after the video finished, the play button stills shows
+		##	##	# "Pause", not the desired behavior of a media player
+		##	##	# this will fix it
+		##	##	self.stop()
 
 	def toggleFullScreen(self):
 		if self.parent() is None:
@@ -336,43 +371,70 @@ def _sliderMousePress(parent, slider, event):
 
 
 class PlayerWithFilmstrip(PlayerWidget):
-	def __init__(self, parent=None, app=None):
-		super(PlayerWithFilmstrip, self).__init__(parent, app)
+	log = loggers.register_logger(_LOGNAME+'.PlayerWithFilmstrip')
+
+	def __init__(self, parent=None, app=None, embedded=True):
+		super(PlayerWithFilmstrip, self).__init__(parent, app, embedded)
 		self._deferredMovie = None
+		self._built = False
 
 	def buildWidget(self):
 		super(PlayerWithFilmstrip, self).buildWidget()
-		self.gui.videoFrame.hide()
-		self.gui.filmStripWidget.show()
 		self.gui.filmStripWidget.filmStrip.clicked.connect(
 		    self.gui.filmStripWidget.filmStrip.setFilmStripSize)
 
+	def showEvent(self, event):
+		self.log.debug('')
+		self.gui.filmStripWidget.show()
+		self.gui.videoFrame.hide()
+		super(PlayerWithFilmstrip, self).showEvent(event)
+
 	def setDeferredMovie(self, movie):
+		self.log.debug(movie)
 		self._deferredMovie = movie
+		self.somethingHappened.emit("Set deferred movie '%s'"
+		                            % os.path.basename(self._deferredMovie))
 
 	def loadDeferredMovie(self):
+		self.log.debug('')
 		if self._deferredMovie:
+			self.somethingHappened.emit("Load deferred movie '%s'"
+			                            % os.path.basename(self._deferredMovie))
 			self.openFile(self._deferredMovie)
+		elif self._currentMovie:
+			# bug, fix later
+			self.somethingHappened.emit("No deferred movie - use current")
+			self.openFile(self._currentMovie)
+		else:
+			self.somethingHappened.emit("No deferred or current movie to load")
+
 		#self._deferredMovie = None
 
 	def showPlayer(self):
+		self.log.debug('')
+		self.somethingHappened.emit("Show Player")
 		self.gui.filmStripWidget.hide()
 		self.gui.videoFrame.show()
 		self.loadDeferredMovie()
 		self.play()
 
 	def showFilmStrip(self):
+		self.log.debug('')
+		self.somethingHappened.emit("Show FilmStrip")
 		super(PlayerWithFilmstrip, self).pause()
 		self.gui.videoFrame.hide()
 		self.gui.filmStripWidget.show()
 
 	def togglePlayerFilmstrip(self):
+		self.log.debug('')
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
 		else:
 			self.showFilmStrip()
 
 	def togglePlay(self):
+		self.log.debug('')
+		self.somethingHappened.emit("Toggle Play")
 		if self.gui.filmStripWidget.isVisible():
 			self.showPlayer()
 			self.toggledPlay.emit(True)
@@ -381,10 +443,10 @@ class PlayerWithFilmstrip(PlayerWidget):
 		else:
 			super(PlayerWithFilmstrip, self).togglePlay()
 
-	def stop(self, switchToFilmStrip=True):
-		if switchToFilmStrip:
+	def stop(self):
+		if self.mediaPlayer:
+			super(PlayerWithFilmstrip, self).stop()
 			self.showFilmStrip()
-		self.toggledPlay.emit(False)
 
 ##	def showEvent(self, event):
 ##		self.loadDeferredMovie()
@@ -412,7 +474,7 @@ if __name__ == "__main__":
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 
-	player = PlayerWithFilmstrip(app=app)
+	player = PlayerWithFilmstrip(app=app, embedded=False)
 	layout.addWidget(player)
 	mainWidget.show()
 	mainWidget.resize(640, 480)

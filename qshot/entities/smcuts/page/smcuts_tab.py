@@ -48,7 +48,11 @@ class SmCutsTab(tabpanel.PagePanel):
 		audioPanel.setContentsMargins(0,6,6,0)
 		audioLayout.setMargin(0)
 		self.audioFileView = AudioFileView(self)
-		audioButton = audioplay.PlayAudioButton()
+		try:
+			audioButton = audioplay.PlayAudioButton()
+		except:
+			audioButton = QtGui.QPushButton('')
+			audioButton.hide()
 		#audioButton.setAudio(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots/q349.8_s001.0_v001__0000-0073__00-10.wav')
 		self.audioFileView.audioButton = audioButton
 		audioLayout.addWidget(self.audioFileView)

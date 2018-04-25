@@ -2,6 +2,8 @@
 
 import sys, time
 import datetime as dt
+from functools import partial
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -21,96 +23,51 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
-		self.makeAction('Play',
-		            lambda *x: self.signal_command.emit('qube_play', {}),
-		            icon = qicons.film.play_smallArrow_darktheme)
+		s = 's' if len(self.selectedEntities()) > 1 else ''
+		self._actions = {}
+		self.overrideMenu = QtGui.QMenu(self)
+		self.overrideMenu.setTitle('Override Status')
 
-		self.makeAction('Open Output Folder',
-		            lambda *x: self.signal_command.emit('qube_opendir', {}),
-		            icon = qicons.folder_open)
-		self.addSeparator()
+		for menu, operation, label, icon, args in [
+		    (self, c.qube_play, 'Play', qicons.film.play_smallArrow_darktheme, {}),
+		    (self, c.qube_open_sourcedir, 'Open Source Folder', qicons.folder_open, {}),
+		    (self, c.qube_open_destdir, 'Open Output Folder', qicons.folder_open, {}),
+		    (self, '','','',''),
 
-		if self.first.sourcedata['rendertype'].lower().strip()=='ass':
-			self.makeAction(u'AssPoke ™', lambda x: self.qubeCommand('asspoke'),
-			                icon = qicons.actions.search.QIcon)
-			self.addSeparator()
+		    (self, c.qube_block_purge, 'Block and Purge', None, {}),
+		    (self, c.qube_block_finish, 'Finish, then Block', None, {}),
+		    (self, c.qube_unblock, 'Unblock', None, {}),
+		    (self, '','','',''),
+		    (self, c.qube_kill, 'Kill', None, {}),
+		    (self, '','','',''),
+		    (self, c.qube_assprobe, u'AssProbe ™', qicons.actions.search, {}),
+		    (self, c.qube_assprobe_copy, u'Probe && Copy', qicons.qshot.sendoff, {}),
+		    ('','','','',''),
+		    (self.overrideMenu, None, None, None, None),
+		    (self.overrideMenu, c.qube_override_status, 'Mark as Ignored',   qicons.balls.greyDark, {'status': 'ignored' }),
+		    (self.overrideMenu, c.qube_override_status, 'Mark as Killed',    qicons.balls.brown,    {'status': 'killed'}  ),
+		    (self.overrideMenu, c.qube_override_status, 'Mark as Failed',    qicons.balls.red,      {'status': 'failed'}  ),
+		    (self.overrideMenu, c.qube_override_status, 'Mark as Completed', qicons.balls.blue,     {'status': 'complete'}),
+		    ('','','','',''),
+		    (self, 'qube_copy_to_clipboard', 'Copy Job Id'+s,      qicons.actions.paste, {'what': 'id'}),
+		    (self, 'qube_copy_to_clipboard', 'Copy Job Name'+s,    qicons.actions.paste, {'what': 'name'}),
+		    (self, 'qube_copy_to_clipboard', 'Copy Source Path'+s, qicons.actions.paste, {'what': 'sourcepath'}),
+		    (self, 'qube_copy_to_clipboard', 'Copy Output Path'+s, qicons.actions.paste, {'what': 'destpath'}),
+		    ]:
+			if operation=='':
+				self.addSeparator()
+			elif operation is None:
+				# hacky way of adding submenu. Will do something better
+				self.addMenu(menu)
+			else:
+				#callback = lambda x, op=operation, args=args: self.signal_command.emit(op, args)
+				callback = partial(self.signal_command.emit, operation, args)
+				action = qth.makeAction(menu, label, callback, icon)
+				self._actions[operation] = action
+##			self._actions[c.qube_assprobe].setEnabled(all[x['']])
 
 ##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
 ##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
-##		self.addSeparator()
-		self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
-		self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
-		self.makeAction('Unblock', lambda *x: self.qubeCommand('unblock'))
-		self.addSeparator()
-		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
-		self.addSeparator()
-		self.makeAction('Mark as Ignored',   lambda: self.overrideStatus('ignored'),  icon=qicons.balls.greyDark)
-		self.makeAction('Mark as Killed',    lambda: self.overrideStatus('killed'),   icon=qicons.balls.brown)
-		self.makeAction('Mark as Failed',    lambda: self.overrideStatus('failed'),   icon=qicons.balls.red)
-		self.makeAction('Mark as Completed', lambda: self.overrideStatus('complete'), icon=qicons.balls.blue)
-		self.addSeparator()
-
-		def copy(column):
-			values = [x[column] for x in self.selectedEntities()]
-			text = ' '.join(map(str, values))
-
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(text)
-
-		self.makeAction('Copy Job Id(s)', lambda *x: copy('id'),
-				        qicons.actions.paste.getQIcon())
-		self.makeAction('Copy Job Names(s)', lambda *x: copy('job_name'),
-				        qicons.actions.paste.getQIcon())
-
-	def qubeCommand(self, what):
-		import qshot.programs.qube.commands as qcmd
-		ids = [x['id'] for x in self.selectedEntities()]
-		if what=='asspoke':
-			import qshot.entities.render.render_reader as rendread
-			jobinfo = rendread.get_jobinfo(ids[0])
-			assdir = Path(jobinfo['destpath']).parent
-			command = (r'C:\python27\python.exe'
-			           r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
-			           ' 1 "%s"') % assdir
-			print command
-			tempbat = Path().tempdir() / 'poke_ass.bat'
-			tempbat.write(command)
-			tempbat.startfile()
-			assdir.startfile()
-			return
-		result = qcmd._gui_command(what, ids, self)
-
-		if what=='block_finish' and result.get('success'):
-			QtGui.QMessageBox.information(self, 'Qube',
-						                  result['message'],
-						                  QtGui.QMessageBox.Ok)
-		if result.get('success') is False:
-			QtGui.QMessageBox.warning(self, 'Qube',
-						              'Nothing Happened',
-						              QtGui.QMessageBox.Ok)
-		self.signal__reload_data.emit()
-
-
-	def overrideStatus(self, what):
-		ids = tuple([int(x['id']) for x in self.selectedEntities()])
-		if len(ids)>1:
-			statement = "UPDATE Renderjob SET status_override='%s' WHERE id IN %s" % (what, ids)
-		else:
-			statement = "UPDATE Renderjob SET status_override='%s' WHERE id=%i" % (what, ids[0])
-		print statement
-		import qshot.sql.helpers as sqh
-		sqh.execute(statement)
-		self.signal__reload_data.emit()
-
-	def setCompleted(self):
-		self.overrideStatus('complete')
-
-	def setIgnore(self):
-		self.overrideStatus('ignored')
-
-	def setIgnore(self):
-		self.overrideStatus('ignored')
-
 	def add_items(self):
 		pass
 

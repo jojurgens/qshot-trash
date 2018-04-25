@@ -1037,7 +1037,7 @@ def _STEUP_SHACKALACKA(self, typ):
 def run_turtlesex():
 	root = r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\schedule'
 	os.startfile(root+'\\tripletex_import_kutoppen.bat')
-	os.startfile(root+'\\tripletex_import_sabeltann.bat')
+	##os.startfile(root+'\\tripletex_import_sabeltann.bat')
 
 def run_jupyter():
 	import os
@@ -1049,8 +1049,8 @@ def run_jupyter():
 			notebook_path = p
 			break
 
-	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\jupyter')
-	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3_64\scripts\jupyter')"
+	os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')
+	print "os.chdir(r'C:\qvisten_pipeline\qshot_testing\qshot-3\scripts\jupyter')"
 	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
 

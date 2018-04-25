@@ -10,9 +10,13 @@ import qshot.projectpaths as prp
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 from qshot.entities.note.note_application import NoteGuiApp
 import qshot.entities.note.note_sidepanel__refactor as note
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 
 class RightPane(QtGui.QWidget):
+	log = loggers.register_logger(_LOGNAME+'.RightPane')
+
 	def __init__(self, parent, page, app18, objectName, paneConfig):
 		super(RightPane, self).__init__(parent)
 		assert parent is not None
@@ -28,6 +32,8 @@ class RightPane(QtGui.QWidget):
 		self._shown = False
 		self._paneConfig = paneConfig
 
+		self.logWidget = _LogWidget(self)
+
 		if page.page_type in ('Candidate', 'Render'):
 			self.mediaPanel = None
 			self.activityPanel = None
@@ -37,7 +43,7 @@ class RightPane(QtGui.QWidget):
 			self._buildNotePanel(page)
 			self.activityPanel = InfoPanel(self, self.noteApp18)
 			if self._paneConfig.hasMedia:
-				self.mediaPanel = app18.vlc_widget(self, showFilmstrip=True)
+				self.mediaPanel = self.buildMediapanel()
 			else:
 				self.mediaPanel = None
 
@@ -69,7 +75,13 @@ class RightPane(QtGui.QWidget):
 			self.notePanel.setContentsMargins(0, 5, 0, 0)# ltrb
 		print 'BUILT RIGHT PANE IN', round(time.time()-tm, 3)
 
+		if self.logWidget:
+			self.splitter.addWidget(self.logWidget)
+
+
 	def setContext(self, context, force=False):
+		self.log.info('')
+
 		if context is None:
 			return
 		try:
@@ -99,7 +111,13 @@ class RightPane(QtGui.QWidget):
 
 			if self._paneConfig.hasMedia and ('Media' in visiblePanels or force):
 				movie = self.getMovie(entity)
-				self.mediaPanel.openFile(movie)
+				if self.mediaPanel.vlcInstance:
+					self.mediaPanel.openFile(movie)
+				else:
+					# Vlc widget not built yet - just store the path to the movie
+					# so that it will be loaded if the widget is built
+					self.mediaPanel.setDeferredMovie(movie)
+
 				if entity['entity_type']=='Version':
 					self.mediaPanel.gui.filmStripWidget.setThumbnail(entity)
 				else:
@@ -109,6 +127,7 @@ class RightPane(QtGui.QWidget):
 			self.setTitle(entity)
 
 	def _ensureNotepanelVisible(self):
+		self.log.debug('')
 		if self.width() < 50:
 			splitter = self.parent().parent()
 			sizes = splitter.sizes()
@@ -119,6 +138,7 @@ class RightPane(QtGui.QWidget):
 			self.tabWidget.setCurrentIndex(0)
 
 	def _buildNotePanel(self, page):
+		self.log.debug('')
 		noteApp = NoteGuiApp(config_page = page.config_page,
 	                         parent_app = self.app18,
 	                         parent_widget = self,
@@ -134,6 +154,7 @@ class RightPane(QtGui.QWidget):
 			    lambda *x: _onNoteUpdated(self, *x))
 
 	def _buildTabWidget(self):
+		self.log.debug('')
 		tabw = SidebarRightTabs(self,
 		                        self.objectName()+'/tabs',
 		                        paintTearoffButton=False)
@@ -143,12 +164,22 @@ class RightPane(QtGui.QWidget):
 		tabw.addTab(self.activityPanel, qicons.qshot.info.QIcon, 'Info')
 		return tabw
 
+	def buildMediapanel(self):
+		self.log.debug('')
+		import qshot.qt.mediaviewer.vlc as vlc
+		mediaPanel = vlc.PlayerWithFilmstrip(self, self.app18, embedded=True)
+		if hasattr(self, 'splitter'):
+			self.splitter.insertWidget(0, self.mediaPanel)
+		if self.logWidget:
+			mediaPanel.somethingHappened.connect(self.logWidget.update)
+		return mediaPanel
+
 	def showEvent(self, event):
+		self.log.debug('')
 		if self._paneConfig.hasMedia:
-			if self.app18._destroy_vlc:
+			if qshot.config.DESTROY_VLC:
 				if self.mediaPanel is None:
-					self.mediaPanel = self.app18.vlc_widget(self)
-					self.splitter.insertWidget(0, self.mediaPanel)
+					self.mediaPanel = self.buildMediapanel()
 			elif self.mediaPanel not in self.splitter.children():
 				self.splitter.insertWidget(0, self.mediaPanel)
 
@@ -161,13 +192,16 @@ class RightPane(QtGui.QWidget):
 		super(RightPane, self).showEvent(event)
 
 	def hideEvent(self, event):
+		self.log.debug('')
 		if self._paneConfig.hasMedia:
 			self._vlcHeight = self.mediaPanel.height()
-			if self.app18._destroy_vlc and self.mediaPanel:
+			if qshot.config.DESTROY_VLC and self.mediaPanel:
+				# Delete the Vlc widget when parent widget is hidden. The VLC player
+				# messes with the preview when hovering over the Qshot icon in Windows TaskBar,
+				# so we're trying this, but it doesn't appear to help much
 				self.destroyVlcWidget()
 			elif self.mediaPanel in self.splitter.children():
 				self.mediaPanel.openFile('')
-				self.mediaPanel.hide()
 		super(RightPane, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
@@ -176,11 +210,13 @@ class RightPane(QtGui.QWidget):
 		hidden, since it messes with the preview when hovering over the Qshot
 		icon in Windows TaskBar"""
 		# Oh lordie Lord, I hope this works...
-		print 'DESTROYED', self.mediaPanel.mediaPlayer
-		self.mediaPanel.hide()
-		self.mediaPanel.mediaPlayer.release()
-		self.mediaPanel.deleteLater()
-		self.mediaPanel =  None
+		self.log.info('')
+		self.mediaPanel.destroyInstance()
+##		self.mediaPanel.hide()
+##		if self.mediaPanel.mediaPlayer:
+##			self.mediaPanel.mediaPlayer.release()
+##		self.mediaPanel.deleteLater()
+##		self.mediaPanel =  None
 
 	def setTitle(self, entity):
 		if entity and isinstance(entity, (list,tuple)):
@@ -191,6 +227,7 @@ class RightPane(QtGui.QWidget):
 			self.titleWidget.setText('')
 
 	def clear(self):
+		self.log.debug('')
 		if self.mediaPanel:
 			self.mediaPanel.openFile('')
 		self.noteApp18.clear_context(refresh_gui=False)
@@ -286,6 +323,7 @@ class TitleWidget(QtGui.QWidget):
 		qth.makeAction(self.tearOffMenu, 'Debug', showOldPanelhack)
 		self.tearoffButton.setMenu(self.tearOffMenu)
 		self.tearoffButton.setStyleSheet(GUI_CONFIG.look['stylesheets']['buttonMenu_noIndicator'])
+		self.tearoffButton.hide() # doesnt work yet
 
 	def setText(self, text):
 		self.titleLabel.setText(text)
@@ -294,6 +332,8 @@ class TitleWidget(QtGui.QWidget):
 
 
 class InfoPanel(QtGui.QWidget):
+	log = loggers.register_logger(_LOGNAME+'.InfoPanel')
+
 	def __init__(self, parent, noteApp18):
 		super(InfoPanel, self).__init__(parent)
 		self.noteApp18 = qshot.connect_to_app(self, noteApp18)
@@ -313,6 +353,7 @@ class InfoPanel(QtGui.QWidget):
 		self.mainLayout.addWidget(self.webView)
 
 	def load(self, entity, notes=None):
+		self.log.debug('')
 		self._current = (entity, notes)
 		self.newNoteWidget.reset()
 		self.newNoteWidget.fillStepCombo(entity)
@@ -321,11 +362,13 @@ class InfoPanel(QtGui.QWidget):
 		print 'Load panel:', round(time.time()-tm, 3)
 
 	def clear(self):
+		self.log.debug('')
 		self._current = None
 		self.webView.setHtml('')
 		self.newNoteWidget.reset()
 
 	def saveNote(self):
+		self.log.debug('')
 		data = {'author':    qshot.LoggedInUser.name.capitalize(),
 		        'link_type': self.noteApp18.context.entity_type,
 		        'link_ids':  self.noteApp18.context['id'],
@@ -335,6 +378,15 @@ class InfoPanel(QtGui.QWidget):
 		        }
 		self.noteApp18.SAVE(**data)
 		self.load(self._current[0], self.noteApp18.context.notes)
+
+class _LogWidget(QtGui.QPlainTextEdit):
+	def update(self, text):
+		import datetime as dt
+		text = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')+' '+text
+		self.setPlainText(self.toPlainText()+'\n'+text)
+		textCursor = self.textCursor()
+		textCursor.movePosition(QtGui.QTextCursor.End);
+		self.setTextCursor(textCursor);
 
 def setVlcStyleSheet(widget):
 	return

@@ -38,8 +38,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('int1',            'Ms Unique Id', 'int',       True,   {'columnGroup':'Auditing', 'hidden': True}),
 			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
 
-		    tskcratch.TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89)),
-		    tskcratch.TaskStepColumn(gridConfig=gridConfig),
+		    TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89)),
+		    TaskStepColumn(gridConfig=gridConfig),
 		    StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 
 		    ('usernames',    'Artist',          'str',     True  , {'cellContextMenu': task_menu.TaskUserMenu,

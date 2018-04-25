@@ -868,7 +868,7 @@ class ViewBase(DragDropMixin):
 		self._resizingColumns = None
 		self._selectedRowsOnMouseDown = []
 		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
-		self._wheelEventHappened = None
+		self._focused = None
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
@@ -1608,7 +1608,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
-			# Probly some old cheap CompleterDelegate thing or something *- dont remember
+			# Some old cheap CompleterDelegate thing or something. Not sure.
+			# Once the user clicks on a different cell, the view will know that
+			# it should close the current editor
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None

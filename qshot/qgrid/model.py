@@ -403,12 +403,20 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		valid, newValue, message = cell.validate(newValue)
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 3'
+
 		if not valid:
+			# We must change the value to show in the cell while the dialog is
+			# showing, or it will show the *old* value until dialog closes,
+			# which is a bit confusing
+			currentValue = cell.value_display
+			cell.value_display = ''
+			#self.dataChanged.emit(index, index) # force a repaint before showing dialog
 			message += '\nDo you still want to use this name?'
 			reply = QtGui.QMessageBox.question(self.controller.VIEW,
 			                                   'Validation Error', message,
 			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 			if reply == QtGui.QMessageBox.No:
+				cell.value_display = currentValue
 				return
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 4'

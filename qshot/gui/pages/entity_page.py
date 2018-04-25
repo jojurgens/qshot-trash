@@ -490,6 +490,7 @@ class EntityPage(object):
 					lambda *x: self._on_show_contextmenu(*x))
 
 				if hasattr(view, 'showingTaskMenu'):
+					# removed in 2.7
 					view.showingTaskMenu.connect(
 						lambda *x: self._on_show_taskmenu(*x))
 

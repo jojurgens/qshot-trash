@@ -47,7 +47,8 @@ def hasMainTabs(config_page):
 	if config_page['page_type']=='Shot'\
 			   and not config_page['is_subtab']:
 		if config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-		                                  'hakkebakke_purgatory', 'solan3_purgatory'):
+		                                  'hakkebakke_purgatory', 'solan3_purgatory',
+		                                  'sabeltann'):
 			return True
 		else:
 			return config_page['projectname']=='kutoppen' \

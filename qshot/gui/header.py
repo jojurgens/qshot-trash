@@ -536,6 +536,9 @@ QMenu::indicator {
 					self.__dict__[y].setVisible(x in showTabs)
 
 
+		# Just hide back/forwards buttons by removing the icon. We'll still
+		# have them in the gui to maintain the spacing
+
 	def _setStyleSheet(self):
 		setStyle = self.appx.gui.set_widget_stylesheet
 		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')

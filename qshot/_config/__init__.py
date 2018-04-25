@@ -125,6 +125,8 @@ LAZY_DATA_INIT = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
 tag_separator = '#'
+
+DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
 QSDEV = 'qshot-dev' in __file__
