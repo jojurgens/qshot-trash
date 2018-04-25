@@ -602,22 +602,28 @@ class ComboDelegate(BaseDelegate):
 		self.allow_custom = allow_custom
 		self.whatsThisThing = whatsThisThing
 
-	def createEditor(self, parent, option, index):
-		import qshot.qt.widgets.completer as cmpl
-##		self.model = self.parent().model()
-		self.index = index
+	def setModelData(self, editor, model, index, value=qshot.NULL):
+		# some double-call bug, deal w it later
+		if value==qshot.NULL:
+			return
+		BaseDelegate.setModelData(self, editor, model, index, value)
 
-		combo = self.widget = FuckDolly(parent)
+	def createEditor(self, parent, option, index):
+		self.eeditor = combo = _Combo(parent)
 
 		entries = [x for x in self.listGetter(parent, option, index) if x!='']
-		value = index.internalPointer().itemData[index.column()]['value']
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		value = cellDataX['value']
+
 		if value != '' and value not in entries:
 			entries.insert(0, value)
 		entries.insert(0, '')
 ##		print entries
-
+		combo.blockSignals(True)
 		for it in self.listGetter(parent, option, index):
 			combo.addItem(it)
+		combo.blockSignals(False)
+
 		if value != '':
 			combo.lineEdit().setText(value)
 
@@ -625,23 +631,19 @@ class ComboDelegate(BaseDelegate):
 		combo.move(coords[0],coords[1])
 		combo.resize(option.rect.width(), option.rect.height())
 		combo.show()
-##		combo.showPopup()
 
-		combo.fuckYeah.connect(self.setModelData)
-##		def currentIndexChanged(i):
-##			print 'CURRENT INDEX', i, combo.lineEdit().text(), combo.currentText()
-##		combo.currentIndexChanged.connect(currentIndexChanged)
-
+		combo.comboChanged.connect(
+		    lambda v: self.setModelData(self, index.model(), index, v))
 		self._editorShowing = True
 
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
-		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
+		##self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return combo
 
-	def onUnknownEntered(self, text):
+	def onUnknownEntered(self, index, text):
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(self.parent(),
 		                        'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
@@ -657,25 +659,88 @@ class ComboDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if qshot.DEV:
-			message += ' (CompleterDelegate.onUnknownEntered)' # breapoint
-		_show_message(self.parent(), message)
+		if CONFIG.IS_DEV:
+			message += ' (CompleterDelegate.onUnknownEntered)'
+
+		show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
-			self.commitData
-			self.closeEditor
+			##self.commitData
+			##self.closeEditor
 			self.setModelData(text)
 
 			if self.after_delegate_setvalue is not None:
-				# this will just delete subtype from cached queries, so that
+				# This will just delete subtype from cached queries, so that
 				# we'll fetch it again next time
 				# should we pass the modelIndex? It ain't persistent
 				self.after_delegate_setvalue(self.parent(), text)
 			# todo: post commit action?
 
-	def setModelData(self, value):
-		if CONFIG.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData (combo)'
-		self.parent().model().setData(self.index, value, QtCore.Qt.EditRole)
+
+class _Combo(QtGui.QComboBox):
+	comboChanged = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(_Combo, self).__init__(parent)
+
+		# Editing the combo causes instant crashing. Just have to fix later
+		self.setEditable(True)
+		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
+		self.currentIndexChanged.connect(lambda *x: self.close())
+
+		self.setStyleSheet("""
+	    QComboBox  {
+	        border: 1px solid transparent;
+	        border-radius: 3px;
+	        padding: 1px 1px 1px 1px;
+	        min-width: 50px;
+	        height: 20px;
+	    }
+	    QComboBox::drop-down  {
+	                subcontrol-origin: padding;
+	                subcontrol-position: top right;
+	                width: 15px;
+	                height:15px
+	            }
+
+	    """)
+	def setValue(self, value):
+		qth.setComboValue(self, value, blockSignals=True)
+
+	def showEvent(self, event):
+		super(_Combo, self).showEvent(event)
+		self.setFocus(True)
+		self.lineEdit().selectAll()
+
+	def closeEvent(self, event):
+		text = self.lineEdit().text()
+		super(_Combo, self).closeEvent(event)
+		self.deleteLater() # ...or crash Qt bigtime
+		self.comboChanged.emit(text)
+
+	def keyReleaseEvent(self, e):
+		"""Closes if the user hits escape"""
+		if e.key() == QtCore.Qt.Key_Escape:
+			self.close()
+		if e.key() == QtCore.Qt.Key_Tab:
+			print 'TAB', self.lineEdit().text()
+			self.close()
+		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
+			print 'ENTER', self.lineEdit().text()
+			self.close()
+
+	def event(self, event):
+		"""Make tab trigger returnPressed
+
+		Also emit signals for the up/down arrows, and escape.
+		"""
+		isKeyPress = event.type() == QtCore.QEvent.KeyPress
+
+		if event.type() == QtCore.QEvent.KeyPress and event.key() == QtCore.Qt.Key_Tab:
+			# Can't access tab key in keyPressedEvent
+			#self.comboChanged.emit(self.lineEdit().text())
+			self.close()
+			return True
+		else:
+			return super(_Combo, self).event(event)
 
 
 def _show_message(widget, text, timeout=2000):

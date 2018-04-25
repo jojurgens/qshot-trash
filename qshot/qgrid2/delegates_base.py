@@ -326,7 +326,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
-		if self.eeditor._editing:
+		if hasattr(self.eeditor, '_editing'):
+			self.__debug('Editing, cancel setEditorData()')
 			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		editor.setValue(cellDataX.get('edit', cellDataX['value']))
@@ -335,25 +336,19 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 ##		cursor.setPosition(0)
 ##		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
-	def setModelData(self, editor, model, index):
+	def setModelData(self, editor, model, index, value=qshot.NULL):
 		self.__debug('')
-
 		if not self.editable:
 			return
-		value = self.eeditor.getValue()
 
-		if qsconfig.PRINT_SETTING_DATA:
-			item = index.internalPointer()
-			print "\n$edit: setModelData %s='%s'" %\
-			      (item.columnConfig(index.column()).code, value)
+		if value is qshot.NULL:
+			value = self.eeditor.getValue()
 
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing editor on code column
 			# todo: have validators and shit
-			# crashy: raise RuntimeError('Cannot set code to nada')
 			print 'Cannot set code to nada'
 			return
-
 		model = model or self.parent().model()
 		model.setData(index, value, Qt.EditRole)
 ##		if hasattr(self.eeditor, 'afterSetModelData'):
