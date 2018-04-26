@@ -6,7 +6,7 @@ import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box1 as sidebar_box1
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 #import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.config_tasks as config_tasks
@@ -79,7 +79,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ---------------------------------------------------------------------
 		# TASKS
 		bx18[c.sb_tasks] = {
-		    'boxClass': sidebar_box1.TaskFilterBox,
+		    'boxClass': sidebar_box2.TaskFilterBox,
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
 		    'objectName': DADDY.objectName()+'/box/TaskFilters',
@@ -92,7 +92,7 @@ class SideBarGui(sidebar.SideBarGui):
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
 		bx18[c.sb_tags] = {
-		    'boxClass': sidebar_box1.TagFilterBox,
+		    'boxClass': sidebar_box2.TagFilterBox,
 		    'objectName': self.DADDY.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,

@@ -6,7 +6,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot.loggers as loggers
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box1 as sidebar_box1
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 getdata = api.requests._asset_sidebar__get_stuff
 
 
@@ -54,7 +54,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# TAGS
 		tags = getdata('tags', DADDY._projectname)
 		bx18[c.sb_tags] = {
-		    'boxClass': sidebar_box1.TagFilterBox,
+		    'boxClass': sidebar_box2.TagFilterBox,
 		    'objectName': self.DADDY.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
@@ -65,7 +65,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ---------------------------------------------------------------------
 		# TASKS
 		bx18[c.sb_tasks] = {
-		    'boxClass': sidebar_box1.TaskFilterBox,
+		    'boxClass': sidebar_box2.TaskFilterBox,
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
 		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',

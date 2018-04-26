@@ -13,7 +13,6 @@ from qshot import constants as c
 from qshot.qt import QtCore
 import qshot.config.projects as config_projects
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box1 as sidebar_box1
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
@@ -52,7 +51,7 @@ class SideBarGui(sidebar.SideBarGui):
 		##if pageConf['projectname'] in ('elias','kutoppen', 'solan3'):
 		##	bx18['qube']= ('qube', 'Qube (beta)')
 
-		bx18[c.sb_tasks] = {'boxClass': sidebar_box1.TaskFilterBox,
+		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
 		                    'entity_type': DADDY.page_type,
 		                    'projectname': DADDY._projectname,
 		                    'objectName': DADDY._WIDGETNAMEX+'/TaskBox',

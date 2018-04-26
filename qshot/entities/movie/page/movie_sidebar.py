@@ -1,7 +1,7 @@
 from qshot import odict
 from qshot import constants as c
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box1 as sidebar_box1
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config_tasks as config_tasks
 import qshot.loggers as loggers

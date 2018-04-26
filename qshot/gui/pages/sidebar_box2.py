@@ -1,5 +1,6 @@
 import datetime as dt
 import pprint
+from warnings import warn
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
@@ -12,6 +13,7 @@ import qshot.lib.debug
 
 import filterwidgets
 import sidebar_widgets as sbwidgets
+import sidebar_filters as sbf
 
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -61,7 +63,7 @@ class Box2(q.QFrame):
 		self.buildBox()
 		self._log.nag('Box2.__init__ DONE')
 
-	def __build(): pass
+	def __build(self): pass
 
 	def buildBox(self):
 		self.mainLayout = q.QVBoxLayout(self)
@@ -78,7 +80,7 @@ class Box2(q.QFrame):
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)
 
-	def __filters(): pass
+	def __filters(self): pass
 
 	def getCondition(self, caller=''):
 		filters = self.getBoxFilters()
@@ -98,7 +100,7 @@ class Box2(q.QFrame):
 	def extraFilterData(self):
 		return {}
 
-	def __misc(): pass
+	def __misc(self): pass
 
 	def onChanged(self, *x):
 		self._log.debug('')
@@ -544,13 +546,16 @@ class ListFilterBox(Box2):
 		##	self.content.selectEntListShit(settings['listWidgetSelection'])
 		##elif self.content.selectedEntities():
 		##	self.content.clearSelection()
+		try:
+			if settings['listWidgetSelection']:
+				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
+					                          blockSignals=True)
+				self.set_box_dirty(True)
+			else:
+				self.listWidget.clearSelection(blockSignals=True)
+		except Exception as err:
+			print 'FICKING PREF SAVE'
 
-		if settings['listWidgetSelection']:
-			self.listWidget.selectByValue(0, settings['listWidgetSelection'],
-			                              blockSignals=True)
-			self.set_box_dirty(True)
-		else:
-			self.listWidget.clearSelection(blockSignals=True)
 
 		if not blockSignals:
 			self.signal_boxfilters_changed.emit()
@@ -690,6 +695,7 @@ class TaskFilterBox(Box2):
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def buildBox(self):
+		import qshot.gui.taskfilters as taskfilters
 		super(TaskFilterBox, self).buildBox()
 		self._debug('')
 		self.content = \

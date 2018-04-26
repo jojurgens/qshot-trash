@@ -2,8 +2,8 @@
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-import qshot.gui.pages.sidebar as sidebar*-
-import qshot.gui.pages.sidebar_box1 as sidebar_box1
+import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Playlist'
