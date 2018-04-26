@@ -368,90 +368,31 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData
 		colConfigX = self.COLUMNS.get(index.column())
-		# The model is NOT updated here, as would be the usual Qt workflow.
-		# Instead, the model.modelDataEdited signal is picked up by
-		# entity_grid.Grid._onDataChanged(), which calls App.set_column_value().
-		# The result is passed on to GridInject.updateChangedColumn().
-		#
-		# In the future we should reimplement normal updating of the model here,
-		# to make it work outside Qshot
 
-		# args: colName, rows, value, caller
+		if rowDataX[colConfigX.code] == newValue:
+			self.__debug('Data not changed. Abort setting model data')
+			return
+
+		if hasattr(colConfigX, 'validateColumn'):
+			success, newValue, msg = colConfigX.validateColumn(self._controller.parent(),
+			                                                   rowDataX, newValue)
+			if not success:
+				self.__debug('Column validation failed')
+				return
+
+		"""
+		The model is NOT updated here, as would be the usual Qt workflow.
+		Instead, the model.modelDataEdited signal is picked up by
+		entity_grid.Grid._onDataChanged(), which calls App.set_column_value().
+		The result is passed on to GridInject.updateChangedColumn().
+
+		In the future we should reimplement normal updating of the model here,
+		to make it work outside Qshot
+		"""
 		self.modelDataEdited.emit({'column': colConfigX.code,
 		                           'rows':   [rowDataX],
 		                           'value':  newValue,
 		                           'caller': 'Model.setData'})
-
-	def __setData_2_7(self, index, newValue, role):
-		# The version of this in 2.7 has a lot more functionality
-		# Investigate later
-		self.__debug('')
-
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 1'
-# fastgrid removed
-##		if role == Qt.FontRole: # why? probably bullshit
-##			font = QtGui.QFont()
-##			font.setPointSize(26)
-##			font.setBold(True)
-##			return font
-
-		if role != Qt.EditRole:
-			return False
-
-		treeItem = self.getItem(index) # TreeItem
-		cell = treeItem.getRowCell(index)
-		#cellData = self.getItem(index).itemData[index.column()]
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 2'
-
-		valid, newValue, message = cell.validate(newValue)
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 3'
-
-		if not valid:
-			# We must change the value to show in the cell while the dialog is
-			# showing, or it will show the *old* value until dialog closes,
-			# which is a bit confusing
-			currentValue = cell.value_display
-			cell.value_display = ''
-			#self.dataChanged.emit(index, index) # force a repaint before showing dialog
-			message += '\nDo you still want to use this name?'
-			reply = QtGui.QMessageBox.question(self.controller.VIEW,
-			                                   'Validation Error', message,
-			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
-			if reply == QtGui.QMessageBox.No:
-				cell.value_display = currentValue
-				return
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 4'
-
-		if cell.value_edit == newValue:
-			return False
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 5'
-
-		# qshot specific - extract
-
-		# Emit the data changed signal, which will be picked up by someone...?
-		self.__signal('emit DATA_EDITED')
-		self.DATA_EDITED.emit(cell._columnConfig,  cell._rowSourceData,
-				              newValue, int(time.time()))
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 6'
-
-		# todo: wait for ok signal from EntityPage, *then* do the insert?
-		# task deprecate
-		# TODO: Set value here; Wait for signal when thing is saved for real
-		if cell._columnConfig.datatype not in ('task', 'task2'):
-			# todo: Need setValue method on cell that can take value as argument
-			cell.value = newValue
-			cell.setCellData()
-			self.dataChanged.emit(index, index)
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 7'
-
-		return True
 
 	what_flag_returned  = None # debug
 	def flags(self, index):
@@ -628,6 +569,7 @@ class TreeModel(_TreeModelCore):
 		self._initial_sort_done = False
 		self._running_modelTest = False
 		self.savedSettings = savedSettings
+		self._controller = controller
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 		qtdb.monitor_qobject_lifetime(self)

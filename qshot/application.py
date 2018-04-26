@@ -416,32 +416,6 @@ viewManager() viewManager
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		_qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
 
-
-	def validate(self, entity_type, column, value, entity=None):
-		# validate_save entity_type  key
-		#               Asset        code
-		#               Take         status
-		if entity_type=='Asset' and column=='code':
-			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or tasks have already been\n'
-			           'this may cause a lot of problems.\n\n'
-			           'If you\'re currently setting up a new project, or are simply \n'
-			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-			           'probably be fine. Otherwise, talk to Jo first.')
-			if not self.show_question(message):
-				self.page().reloadGrid()
-				return False
-
-##		if column.endswith('_id') or column in ('seqname','shotname','projectname'):
-##			message = ("Are you absolutely sure that you want to change the value"
-##			           " of '%s'? Please only do this if you know what you're doing."
-##			           " Otherwise, you may make Qshot explode") % column
-##			if not self.show_question(message):
-##				self.page().reloadGrid()
-##				return False
-
-		return True
-
 	_vlc_widget = None
 	_destroy_vlc = True
 	def vlc_widget(self, parent, showFilmstrip=False):

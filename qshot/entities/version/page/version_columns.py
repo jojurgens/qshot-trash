@@ -29,12 +29,6 @@ def get_layers(parent, option, index):
 	return cnf_layers.get_layer_names(project['path_root'],
 	                                  project['technique'])
 
-class LayerCell(qgrid_data.Cell):
-	def validateColumn(self, value):
-		valid, message = cnf_layers.validate_layer_name(
-		                                self.sourceData[0]['project'], value)
-		return valid, value, message
-
 
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
@@ -67,8 +61,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 
 		    ('step',            '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    ('layer',           'Layer',      'str',  True, {
-		        'cellClass': LayerCell,
 		        'cellDelegateClass': qgrid_delegates.ComboDelegate,
+		        'validateColumn': layerValidator,
 		        'cellDelegateArgs': {
 		            'listGetter': get_layers,
 		            'allow_custom': False,
@@ -242,6 +236,20 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	import qshot.entities.version.page.version_columns as col
 	reload(col)
 	return col.dingdangdong(item, rowObject, colConfig, rowData)
+
+def layerValidator(widget, rowData, value):
+	valid, message = cnf_layers.validate_layer_name(
+                                    rowData['project'], value)
+	if not valid:
+		question = (message+'\n\nDo you want to ignore all the rules and just'
+		            ' rename the bloody layer?')
+
+		qmsg = QtGui.QMessageBox
+		reply = qmsg.question(widget, 'Edit name', question,
+		                      qmsg.Ok | qmsg.Cancel, qmsg.Ok)
+		if reply==qmsg.Cancel:
+			return False, None, ''
+	return True, value, ''
 
 def dingdangdong(item, rowObject, colConfig, rowData):
 	data = rowData

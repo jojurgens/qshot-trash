@@ -39,6 +39,7 @@ class EntityTypeColumn(qgrid_columns.Column):
 		entry['pixmap'] = self.cachedPixmap(img) if img else None
 		return entry
 
+
 class AssetCodeColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
@@ -49,6 +50,7 @@ class AssetCodeColumn(qgrid_columns.Column):
 			#'cellContextMenu': CurrentContextMenu,
 		    'html': True,
 		    'wordwrap': True,
+		    'editable': True,
 			#'showMenuOnDoubleClick': True,
 			#'width': 25,
 			#'copyable': False,
@@ -95,6 +97,20 @@ class AssetCodeColumn(qgrid_columns.Column):
 		         'pixmap':  None, #status[0].icon.getQPixmap() if status[0].icon else None,
 		         'hello':   '23514r4r122'}
 		return entry
+
+	def validateColumn(self, widget, rowData, value):
+		question = ('Are you absolutely sure that you want to rename this asset?\n'
+		           'If any work has been done on it, or tasks have already been\n'
+		           'added, this may cause a lot of problems.\n\n'
+		           'If you\'re currently setting up a new project, or are simply \n'
+		           'adding some thingamaboob that you\'ve just modelled, you\'ll\n'
+		           'probably be fine. Otherwise, talk to Jo first.\n\n')
+		qmsg = QtGui.QMessageBox
+		reply = qmsg.question(widget, 'Edit name', question,
+		                      qmsg.Ok | qmsg.Cancel, qmsg.Ok)
+		if reply==qmsg.Cancel:
+			return False, None, ''
+		return True, value, ''
 
 
 class PriorityDelegate(qgrid_delegates.BaseDelegate):

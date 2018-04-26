@@ -90,43 +90,11 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	if entities[0]['entity_type'] == 'Take' and column=='status':
 		return _onTakeStatusChanged(entities, self, value)
 
-	# fix later:
-	# Always call App.validator when setting values, although its only used on Asset.code now.
-	##if not not all([self.appx.gui.validate(self.page_type, column, value, entities):
-	##	# Just reload whole grid, so updated value is removed.
-	##	# Of course this should be done in a  better way
-	##	self.reload()
-	##	return
-
-	# Look for validator method on the ColumnConfig. It might be better if App
-	# handles that, but deal with later. Just want it to work RIGHT NOW.
-	# Actuallly, there should be one place for both app/gui and model validators
-	colConfig = self.COLUMNS.get(column)
-
-	if colConfig and hasattr(colConfig, 'validate'):
-		qshot.RAISE_HELL('colConfig.validate')
-
-	elif colConfig and hasattr(colConfig, 'validateColumn'):
-		if len(entities) != 1:
-			qshot.RAISE_HELL('sdlsdoojdojsd')
-		success, value, message = colConfig.validateColumn(value, entities[0])
-		if not success:
-			self.appGrid.gui.show_error(message)
-			self.LOADER.reload17(caller='validation failed')
-			return
-
 	ARGS = dict(entity_type = entities[0]['entity_type'],
 	            ids = [d['id'] for d in entities],
 	            key = column,
 	            value = value,
 	            return_type='dict')
-	"""
-	  {'entities': 'Asset',
-	   'ids': [1394L],
-	   'key': 'path_ref',
-	   'return_type': 'dict',
-	   'value': 'asd'}
-	  """
 	result = self.appGrid.api.set_column_value(**ARGS)
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
