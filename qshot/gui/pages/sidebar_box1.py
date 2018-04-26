@@ -86,7 +86,8 @@ class Box_TaskFilters(Box2):
 		                            entity_type = self.config_page['page_type'],
 		                            steps = None,
 		                            projectname = self.config_page['projectname'],
-		                            objectName = self.objectName()+'/taskfilters')
+		                            objectName = self.objectName()+'/taskfilters',
+		                            appPrefsPassToBox = self._appPrefsPassToBox)
 		self.mainLayout.addWidget(self.content)
 		self.content.taskfilters_changed.connect(lambda: self.signal_boxChanged_2018.emit())
 
@@ -132,6 +133,7 @@ class FilterBox(BOX_BASE):
 	             objectName = '',
 	             setHeightFromItemCount = True,
 	             maximumHeight = None,
+	             appPrefsPassToBox = None,
 	             **swallow):
 		self.DICT = self.__dict__
 		assert parent is not None
@@ -153,7 +155,8 @@ class FilterBox(BOX_BASE):
 
 		super(FilterBox, self).__init__(parent=parent, name='',
 		                                config_page=None,
-		                                objectName2018=objectName)
+		                                objectName2018=objectName,
+		                                appPrefsPassToBox=appPrefsPassToBox)
 		self._debug('FilterBox.__init__')
 
 		if setHeightFromItemCount:

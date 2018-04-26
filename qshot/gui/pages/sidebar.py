@@ -135,6 +135,9 @@ class SideBarGui(object):
 	                  boxCollapse=False, **kwargs):
 		DADDY, pageConfig = self.DADDY, self.config_page
 
+		boxPrefs = self.appPrefs_sidebarSavedSettings.get('boxes',{}).get(boxCode)
+		if not boxPrefs:
+			boxPrefs = {}
 		if kwargs.get('boxSuper')=='FilterBox':
 			box = boxClass(self.DADDY, what=boxCode,
 			               objectName = kwargs['objectName'],
@@ -142,16 +145,16 @@ class SideBarGui(object):
 			               height = boxHeight,
 			               show_count = kwargs.get('show_count'),
 			               setHeightFromItemCount = kwargs.get('setHeightFromItemCount'),
-			               maximumHeight = kwargs.get('maximumHeight'))
+			               maximumHeight = kwargs.get('maximumHeight'),
+			               appPrefsPassToBox = boxPrefs)
 
 		else:
-			appPrefs = self.appPrefs_sidebarSavedSettings
-			boxPrefs = appPrefs.get('boxes',{}).get(boxCode)
 			box = boxClass(self.DADDY,
 			               name = self.DADDY.objectName()+'/'+boxCode,
 			               objectName2018 = self.DADDY.objectName()+'/'+boxCode,
 			               config_page = self.config_page,
-			               height = boxHeight, appPrefsPassToBox = boxPrefs,
+			               height = boxHeight,
+			               appPrefsPassToBox = boxPrefs,
 			               **kwargs)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)

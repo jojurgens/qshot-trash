@@ -40,7 +40,7 @@ class TaskFilters(QtGui.QWidget):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('TaskFilters')
 
 	def __init__(self, parent, entity_type, steps, projectname='',
-	             useBoringCombo=False, lazy=False, objectName=''):
+	             useBoringCombo=False, lazy=False, objectName='', appPrefsPassToBox=None):
 		super(TaskFilters, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._debug('')
@@ -51,6 +51,8 @@ class TaskFilters(QtGui.QWidget):
 		assert isinstance(useBoringCombo, bool)
 		assert isinstance(lazy, bool)
 		assert isinstance(objectName, basestring)
+		assert isinstance(appPrefsPassToBox, dict)
+
 		self.setObjectName(objectName)
 
 		if entity_type=='Version':
@@ -60,6 +62,7 @@ class TaskFilters(QtGui.QWidget):
 		self.entity_type = entity_type
 		self.steps = steps or self.getSteps()
 		self.useBoringCombo = useBoringCombo # deprecated
+		self._appPrefsPassToBox = appPrefsPassToBox
 		self.rows = {}
 
 		layout = QtGui.QVBoxLayout(self)
@@ -227,7 +230,12 @@ class TaskFilters(QtGui.QWidget):
 		settings = self.getCondition(newStyleBitch=True)
 		return settings['gui']
 
-	def appPrefs_boxApplyState(self, settings=None): # TaskFilters
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True): # TaskFilters
+		if not settings:
+			settings = self._appPrefsPassToBox
+		else:
+			self._appPrefsPassToBox = settings
+
 		if 'clause_operator' in settings and hasattr(self._MatchOptions, 'setClauseOperator'):
 			self._MatchOptions.setClauseOperator(settings['clause_operator'])
 		if 'group_operator' in settings:

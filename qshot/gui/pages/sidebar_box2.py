@@ -51,6 +51,8 @@ class Box2(q.QFrame):
 		self.widgets = []
 		self.dwidgets = {}
 		self._boxInited = False
+		if appPrefsPassToBox is None:
+			qshot.RAISE_HELL('appPrefsPassToBox')
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 

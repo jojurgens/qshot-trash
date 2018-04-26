@@ -210,14 +210,16 @@ class DebugWidget(q.QWidget):
 			guiValues = repr(err)
 		import pprint
 
-		text = [str(self.parent()),
+		text = [str(box),
 		        '\n', '-' * 100, '\n',
 		        'FILTERS:\n',
 		        pprint.pformat(filters),
 		        '\n', '-' * 100, '\n',
 		        'GUI VALUES:\n',
 		        pprint.pformat(guiValues),
-		        '\n#sdlskldk2',
+		        'SAVED PREFS:',
+		        pprint.pformat(box._appPrefsPassToBox),
+		        '\n\n#sdlskldk2',
 		        ]
 		text = '\n'.join(text)
 		from qshot.gui.misc import Message
