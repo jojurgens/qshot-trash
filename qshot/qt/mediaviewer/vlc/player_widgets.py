@@ -76,7 +76,11 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 ##			return
 		#scrollArea = self.parent().parent().parent().parent()
 		#parentWidth, parentHeight = scrollArea.viewport().width(), scrollArea.viewport().height()
+		if not self.isVisible():
+			return
 		parentWidth, parentHeight = self.parent().width(), self.parent().height()
+		if not parentWidth or not parentHeight:
+			return 1, 1
 		aspect = round(parentWidth/parentHeight,1)
 		h2 = parentWidth // 1.777777
 		w2 = int(parentHeight * 1.777777)

@@ -965,13 +965,17 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			if 'qshot-dev' in __file__:
-				try:
-					self.setWindowTitle('Qshot %s - %s %ss' \
-						                % (qshot.__version_string__.replace('_', ' '),
-						                   projectname, self.current_page().page_type))
-				except:
-					pass # wtf UnboundLocalError
+			#if 'qshot-dev' in __file__:
+			try:
+				pageType = self.current_page().page_type
+				version = qshot.__detailed_version__.replace('_', ' ')
+				if pageType in qshot.gui.main_pages.pages['standalone_pages']:
+					title = 'Qshot %s - %ss' % (version, pageType)
+				else:
+					title = 'Qshot %s - %s %ss' % (version, projectname, pageType)
+				self.setWindowTitle(title)
+			except:
+				pass # wtf UnboundLocalError
 			self.settingsWrite()
 
 		elif what == 'setFontSize':
