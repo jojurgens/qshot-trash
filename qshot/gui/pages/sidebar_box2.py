@@ -17,7 +17,6 @@ _LOGNAME = loggers.get_logname(__file__)
 
 class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
-	_refactorStuff_sep2017 = False
 	signal_box_changed_2015 = QtCore.Signal(object)
 	signal_boxChanged_2018 = QtCore.Signal()
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
@@ -108,7 +107,6 @@ class Box2(q.QFrame):
 
 	def clearSelection(self, blockSignals=False):
 		self._log.debug('')
-		#print 'clear_selection', self
 		for widget in self.widgets:
 			if isinstance(widget, qtline.ClearableLineEdit):
 				widget.clear(blockSignals=True)
@@ -137,9 +135,6 @@ class Box2(q.QFrame):
 			self.appPrefs_boxApplyState()
 		self._boxInited = True
 		super(Box2, self).showEvent(event)
-
-	##def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box2 - nada
-	##	print 'NO APPLY STATE ON', self
 
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()
@@ -322,19 +317,6 @@ class Box_FilterRows(Box2):
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
 		return combo
 
-	#@qshot.catch_errors
-##	def saveBoxSettings(self, caller=''): # Box_FilterRows
-##		self._log.nag('')
-##		data = {}
-##		for entry in self.rows():
-##			widget = getattr(self, 'f_'+entry['code'])
-##			value = widget.getValue()
-##			if hasattr(widget, 'operatorButton'):
-##				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
-##			else:
-##				print 'widget %s has no operatorButton' % widget
-##		return super(Box_FilterRows, self).saveBoxSettings(data)
-
 
 	#@qshot.swallow
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
@@ -382,27 +364,3 @@ class WidgetRow(q.QFrame):
 		layout.addWidget(label)
 		layout.addWidget(widget)
 		self.label = label
-##        if clearButton:
-##            self.clearButton = q.QPushButton('')
-##            #self.clearButton.setMi
-##            self.clearButton.setFlat(True)
-##            self.clearButton.setFixedSize(20,20)
-##            self.clearButton.clicked.connect(self._on_button_clicked)
-##            #self.clearButton.hide()
-##            layout.addWidget(self.clearButton)
-##
-##        self.widget.currentIndexChanged.connect(self._on_widget_changed)
-##
-##    def _on_widget_changed(self, index):
-##        #self._initialWidgetWidth = self.widget.width()
-##        #self.widget.setMinimumWidth(self._initialWidgetWidth-20)
-##        #self.widget.setMaximumWidth(self._initialWidgetWidth-20)
-##        self.clearButton.setText(['','x'][index>0])
-##        #self.clearButton.setText('x')#setVisible(index!=0)
-##
-##    def _on_button_clicked(self, *x):
-##        #self.widget.setMinimumWidth(self._initialWidgetWidth)
-##        #print self._initialWidgetWidth
-##        #self.widget.setMaximumWidth(656565)
-##        self.clearButton.setText('')
-##        self.widget.setCurrentIndex(0)

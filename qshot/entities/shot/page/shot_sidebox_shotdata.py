@@ -18,7 +18,6 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 class Box_ShotData(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
-	_refactorStuff_sep2017 = True
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
@@ -129,7 +128,6 @@ class Box_ShotData(sidebar_box2.Box_FilterRows):
 
 			self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
 
-
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
@@ -233,9 +231,6 @@ def Box_SmShotData__getCondition(self, caller):
 	##	pprint.pprint(filters)
 	replace_bobby(filters)
 	return filters
-
-
-
 
 
 def Box_SmShotData__getClearableComboFilters(self):
@@ -353,10 +348,6 @@ def _getTAGS_clearableComboFilters(self, widget):
 		if not value:
 			return []
 		value = [x.code for x in value]
-		### hugo 2.5.3
-		##if isinstance(value, list) \
-		##   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
-		##	value = [v.code for v in value]
 		if value=='yes':
 			value = True
 		elif value == 'no':

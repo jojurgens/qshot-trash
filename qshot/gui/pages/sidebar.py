@@ -158,7 +158,6 @@ class SideBarGui(object):
 			               **kwargs)
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)
-
 		self.boxes[boxCode] = box
 		self.accordions[boxCode] = acc
 
@@ -179,9 +178,7 @@ class SideBarGui(object):
 			self.customSearch.setActive(False, True)
 ##		if self.customSearch.checkBox.isChecked():
 ##			qth.setValue(self.customSearch.checkBox, False, True)
-
 		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
-
 
 	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""
@@ -190,7 +187,6 @@ class SideBarGui(object):
 			if getattr(box, '_boxInited', True):
 				state = box.hasFilters()
 				self.accordions[code].setShowClearButton(state, repaint=True)
-
 
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
@@ -202,7 +198,6 @@ class SideBarGui(object):
 
 
 
-# page
 class SideBar(stateful.StatefulScrollArea):
 	_guiClass = SideBarGui
 	page_type = None
@@ -257,24 +252,18 @@ class SideBar(stateful.StatefulScrollArea):
 		self._afterBuild()
 
 	def _afterBuild(self):
-		pass
+		self
 
 	@property
 	def _addItems(self):
 		raise DeprecationWarning('SideBar._addItems')
-##	def _addItems(self):
-##		#warn('Deprecated method: Sidebar._addItems(). Use SideBar.gui._addItems()')
-##		# Eh... so some sidebars have silly new
-##		return self.gui._addItems()
 
 	def __load_and_filters(self): pass
-
 
 	def get_standard_filters(self, caller=''): # used by task_sidebar
 		assert isinstance(caller, basestring), TypeError('caller')
 
 		filters = {'custom_search_filter': False}
-
 		customSearch = getattr(self.gui, 'customSearch', None)
 		if not customSearch:
 			return filters
@@ -398,7 +387,6 @@ class SideBar(stateful.StatefulScrollArea):
 		#self._debug3('')
 		self.gui._setBoxHeightsFromContent()
 
-
 	def _setupBoxSignals(self):
 		self._debug('')
 		for code, box in self.boxes.items():
@@ -410,7 +398,6 @@ class SideBar(stateful.StatefulScrollArea):
 				    lambda *x: self._emit_filters_changed())
 
 			if code in self.accordions:
-				# shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
 				self.accordions[code].clear_selection.connect(
 				    lambda b=box: b.clearSelection(blockSignals=False))
 			else:
@@ -418,7 +405,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
-
 
 	def _onSidebarTextSearch(self):
 		filters = self.getSidebarFilters('_build_sidebar')
@@ -428,27 +414,6 @@ class SideBar(stateful.StatefulScrollArea):
 			return
 		else:
 			self._emit_filters_changed()
-
-
-##	def __saveBoxSettings(self, caller=''): # sidebar.Box
-##		return
-##		if isinstance(values, basestring):
-##			values
-##		if values:
-##			self.qsettings().setValue(self.settingsId, values)
-##		else:
-##			print '2015-05-29',self,'no settings to save'
-
-
-
-##TEXT_OFFSET_LEFT = 5
-##TEXT_BORDER_RIGHT = (3, 11)
-##X_OFFSET_RIGHT = 11 # originally 14
-##X_COLOR = (181, 209, 244)
-##COPY_PASTE_TAGS = False
-##ROUNDED_RECT = 5
-##PAINT_UGLY_BORDER = False
-##SIZEHINT = 14
 
 
 class CustomSearchWidget(QtGui.QWidget):
@@ -562,7 +527,6 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 			self.app18 = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
 			APPX.window = self
-
 
 	import qshot.core
 	from qshot.core import Application

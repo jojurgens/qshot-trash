@@ -41,7 +41,6 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.appPrefs_boxApplyState()
 			self._boxInited = True
 
-
 	def buildBox(self):
 		self._debug2('')
 		super(Box_SeqList, self).buildBox()
@@ -55,7 +54,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		self.content._previousSelection = settings.get('selected')
 
 		gui = self.gui
-
 		if self.mainLayout is not None:
 			gui['mainLayout'] = self.mainLayout
 			gui['mainLayout'].addWidget(self.content)
@@ -67,7 +65,6 @@ class Box_SeqList(sidebar_box2.Box2):
 
 		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
-
 		self._buildDebugBar()
 
 	# --------------------------------------------------------------------------
@@ -303,7 +300,6 @@ class SeqListButtons(QtGui.QWidget):
 		return butt
 
 
-
 class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 
@@ -336,20 +332,10 @@ class SeqListWidget(QtGui.QListWidget):
 
 ##		self.load(step=step, order_by=order_by)
 
-##    def selectedNames(self):
-##		self.__debug('')
-##        return map(x['code'], self.selectedItems())
-
 	def selectedEntities(self):
 		self._debug2('')
 		entities = [x.DATA for x in self.selectedItems()]
 		for i, e in enumerate(entities):
-			#entry = e.copy()
-			#for k, v in entry.items():
-			#	if hasattr(v, '_HASH'):
-			#		entry[k] = v['_ID']
-			#	elif hasattr(v, '_ID'):
-			#		entry[k] = v['_ID']
 			entities[i] = qshot.entity_hash(e, update_entity=False)
 		return entities
 
@@ -462,7 +448,6 @@ class SeqListWidget(QtGui.QListWidget):
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]
-##            print text in sequences, text
 			item.setSelected(text in sequences)
 			if text in sequences:
 				items.append(item)
@@ -481,7 +466,6 @@ class SeqListWidget(QtGui.QListWidget):
 		self.fetchSequences(show_omit=show_omit)
 		self.clear()
 		self.load(self.sequences)
-		#self.clearSelection()
 
 	def contextMenuEvent(self, event):
 		self._debug('')
@@ -491,7 +475,6 @@ class SeqListWidget(QtGui.QListWidget):
 		qth.makeAction(menu, "Refresh Statuses",
 		               lambda *x: self.refreshSeqStatuses())
 		menu.exec_(event.globalPos())
-
 
 	def wheelEvent(self, event):
 		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
@@ -519,16 +502,6 @@ class SeqListWidget(QtGui.QListWidget):
 		import os
 		os.system(command)
 		self.reload()
-
-
-
-##if __name__ == '__main__':
-##	app = QtGui.QApplication([])
-##	widget = SeqListWidget(None, config_page={'projectname': 'elias',
-##	                                          'page_type':'Sequence'})
-##	widget.show()
-##	app.exec_()
-
 
 if __name__ == '__main__':
 	import qshot.entities.shot.page.shot_sidebar as shot_sidebar

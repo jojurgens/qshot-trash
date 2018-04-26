@@ -109,7 +109,6 @@ class SideBar(sidebar.SideBar):
 class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShoot')
-	_refactorStuff_sep2017 = True
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
@@ -285,6 +284,4 @@ if __name__ == '__main__':
 	                                      'project': {'code':'kutoppen','id':999,
 	                                                  'technique':'3d'},
 	                                      'name':'kutoppen',
-	                                      'page_type':'Shot'}),
-		          )
-# bitnami exo user/qvisten123 - root/Qvisten123
+	                                      'page_type':'Shot'}))

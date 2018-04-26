@@ -15,7 +15,6 @@ class SideBarGui(sidebar.SideBarGui):
 	#_log = loggers.register_logger(_LOGNAME+'SideBar')
 
 	def _boxConfig2018(self):
-		#self._debug2('')
 		DADDY = self.DADDY
 		bx18 = qshot.odict()
 
@@ -154,27 +153,3 @@ class SideBar(sidebar.SideBar):
 		return self.get_filters('has_filters') != {}
 
 
-##def demo(sidebar_class):
-##	from qshot.qt.window import MainWindow
-##
-##	class Demo(MainWindow):
-##		_app_id = ('x', 'y')
-##		def __init__(self, parent):
-##			super(Demo, self).__init__(parent)
-##			self.resize(250, 900)
-##
-##		def setupUi(self, parent):
-##			widget = QtGui.QWidget()
-##			self.setCentralWidget(widget)
-##			self.sidebar = sidebar_class(self, 'assetlib_demo',
-##						                 config_page={'projectname':'assetlib_demo',
-##						                              'page_type': 'Asset'})
-##			widget.setLayout(self.sidebar.mainLayout)
-##
-##		def sequence_selected(self, selected):
-##			print map(str, selected)
-##	Demo.launch(dark=True)
-##
-##
-##if __name__ == '__main__':
-##	demo(SideBar)
