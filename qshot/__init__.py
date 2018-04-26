@@ -632,9 +632,13 @@ Svein.Otto Svein.Otto.Vesteng
 		elif isinstance(user, basestring):
 			cls._USERNAME = user
 			cls._USER = None
-		elif isinstance(user, dict) and user.get('shortname'):
-			cls._USERNAME = user['shortname']
-			cls._USER = None
+		elif isinstance(user, dict):
+			if user.get('shortname'):
+				cls._USERNAME = user['shortname']
+				cls._USER = None
+			else:
+				cls._USERNAME = 'Unknown User'
+				cls._USER = None
 		else:
 			from qshot.sql.model import User
 			if isinstance(user, User):

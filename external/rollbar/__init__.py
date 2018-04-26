@@ -740,7 +740,7 @@ def _add_locals_data(data, exc_info):
                     _locals
                 _locals.update(dict((k, _local_repr(v)) for k, v in local_vars.items()))
 
-                
+
 
             args = _scrub_obj(args)
             kw = _scrub_obj(kw)
@@ -914,11 +914,11 @@ def _local_repr(obj):
     if isinstance(obj, list) and obj\
        and isinstance(obj[0], dict)\
        and 'id' in obj[0] and 'code' in obj[0]:
-        obj = ['<{%s %s/%i}>' % (x.get('entity_type'), x['code'], x['id']) 
+        obj = ['<{%s %s/%i}>' % (x.get('entity_type'), x['code'], x['id'])
                     for x in obj]
     elif isinstance(obj, dict)\
         and 'id' in obj and 'code' in obj:
-        obj = '<{%s %s/%i}>' % (obj.get('entity_type'), 
+        obj = '<{%s %s/%i}>' % (obj.get('entity_type'),
                                     obj['code'], obj['id'])
 
     orig = repr(obj)
@@ -1273,23 +1273,23 @@ class ErrorIgnoringJSONEncoder(json.JSONEncoder):
 
 
 
-def extract_more_debug_data(data):			
+def extract_more_debug_data(data):
     for key, value in data.items():
         if hasattr(value, '_debug_info'):
-            #try:
-            data.update(value._debug_info())
-            #except:
-            #    pass
-            
+            try:
+                data.update(value._debug_info())
+            except Exception as err:
+                data['#_debug_info ERROR'] = err
+
 ##        else:
 ##            if value and isinstance(value, list)\
 ##               and isinstance(value[0], dict)\
 ##               and 'id' in value[0] and 'code' in value[0]:
-##                entities = ['{%s %s/%i}' % (x.get('entity_type'), x['code'], x['id']) 
+##                entities = ['{%s %s/%i}' % (x.get('entity_type'), x['code'], x['id'])
 ##                            for x in value]
 ##                data[key] = entities
 ##            elif isinstance(value, dict)\
 ##                and 'id' in value and 'code' in value:
-##                data[key] = '{%s %s/%i>' % (value.get('entity_type'), 
+##                data[key] = '{%s %s/%i>' % (value.get('entity_type'),
 ##                                            value['code'], value['id'])
-##        
+##

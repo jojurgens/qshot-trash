@@ -325,6 +325,10 @@ class MediaViewer(QtGui.QWidget):
 		# Removed overrides to enable panning while holding down spacebar.
 		# Not currently needed, but maybe if we'll implement drawing.
 
+	def _debug_info(self):
+		errlog = {'#mediaItems': self.mediaItems,
+	              '#currentImage': self.currentImage}
+		return errlog
 
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):

@@ -1441,11 +1441,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.page_layout.search_lineedit_UGLY.setFocus()
 
 	def _debug_info(self, detailed=True):
-		errlog = {'-pageType':    self.page_type,
-		          '-projectname': self.projectname,
-		          '-is_subtab':   self.isSubTab()}
+		errlog = {'#pageType':    self.page_type,
+		          '#projectname': self.projectname,
+		          '#is_subtab':   self.isSubTab()}
 		if detailed:
-			errlog.update({'-current_filters': self.GRID._current_filters,
-			               '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
-			               '-selected': [x['id'] for x in self.selectedEntities()]})
+			errlog.update({'#current_filters': self.GRID._current_filters,
+			               '#entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               '#selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog

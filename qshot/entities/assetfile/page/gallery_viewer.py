@@ -42,6 +42,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 
 	def openFile(self, rv=False):
 		self.__log.debug('')
+		self._debug_info()
 		import qshot.scratch
 		launch, path = qshot.scratch.openFileComand2016(self.currentEntity, rv=rv,
 		                                                force_external_app=True)
@@ -50,6 +51,23 @@ class GalleryViewer(mediaviewer.MediaViewer):
 			filepath_widgets.show_missing_file_warning(self, path,
 			                                           self.currentEntity['format'],
 			                                           showing_cache=False)
+
+	def _debug_info(self):
+		errlog = super(GalleryViewer, self)._debug_info()
+		if all(['ID' in x for x in self.mediaItems]):
+			errlog['#mediaItems'] = [x['ID'] for x in self.mediaItems]
+			if self.currentImage > len(self.mediaItems)-1:
+				errlog['#self.currentImage OUT OF RANGE'] = True
+			else:
+				errlog['#currentItem'] = self.mediaItems[self.currentImage]['ID']
+		else:
+			errlog['#message'] = 'ID key not in entity'
+			try:
+				errlog['#mediaItems'] = [(x['id'],x['code']) for x in self.mediaItems]
+			except:
+				pass
+		return errlog
+
 
 ##	def settingChanged(self, data):
 ##		separate_window = data.get(C.mediaviewer_separate_window)
