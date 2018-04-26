@@ -232,12 +232,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		buttWidget.menuValueChanged.connect(
 		    lambda key, value: self.updateNote(key, value, 'ButtonMenu'))
 
-
 		self._nag('')
-		menu = note_widgets.CopyPasteMenu(self)
-		self.gui.button_toolsMenu.setMenu(menu)
-		self.gui.button_toolsMenu.setFlat(True)
-		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
+		for toolButt, junior in ((self.gui.button_toolsMenu, False), (self.gui.button_toolsMenu2,True)):
+			menu = note_widgets.CopyPasteMenu(self, self.NoteApp, junior)
+			toolButt.setMenu(menu)
+			toolButt.setFlat(True)
+			toolButt.setIcon(qicons.actions.hammer_wrench.getQIcon())
 
 		gui._row4_noteContent.requestResize.connect(
 			lambda: [box.resizeThumbnail() for box in self.picture_boxes])

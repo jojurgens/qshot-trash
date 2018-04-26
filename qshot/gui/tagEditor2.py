@@ -85,6 +85,8 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 			self._completerClass = TagCompleter
 		elif column == 'assets':
 			self._completerClass = AssetCompleter
+		elif column == 'sets':
+			self._completerClass = AssetCompleter
 		if instaLoad:
 			self._instaLoad = True
 			self.setCompleter()
@@ -112,10 +114,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 	def setCompleter(self, completer=None):
 		# SmAssetCompleter(words, parent, column, pconfig)
 		# AssetCompleter(words, parent, APP, entity_type = '', project_id = None, column = '')
-		if completer is None:
-			completer = self._completerClass(None, self, self.appx, **self._completer_arguments)
-		super(Editor2, self).setCompleter(completer)
-		return
+		try:
+			if completer is None:
+				completer = self._completerClass(None, self, self.appx, **self._completer_arguments)
+			super(Editor2, self).setCompleter(completer)
+		except:
+			pass
 
 	def focusInEvent(self, event):
 		if not self._instaLoad:

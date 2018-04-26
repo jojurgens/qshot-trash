@@ -113,6 +113,12 @@ class Form(object):
 
 	def launch_webpage(self, column):
 		url = self.current_entity[column]
+		password = self.current_entity['showreel_password']
+		if column=='url_showreel':
+			if password:
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(password)
+
 		if not url:
 			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
 			                              QtGui.QMessageBox.Ok)

@@ -61,6 +61,9 @@ if 1:
 			          '_row6_toolsEditClose',      '_row8_writeReply',):
 				getattr(self.gui, k).setVisible(False)
 
+		self.gui._row6b_toolsEditClose.setVisible(state in ('no_visible','no_notes')
+		                                          and self.NoteApp._i_haz_paste_lol() is not None)
+
 		# scroll bar visibility
 		if state in ('no_notes', 'no_entity', 'create_note', 'no_visible'):
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)

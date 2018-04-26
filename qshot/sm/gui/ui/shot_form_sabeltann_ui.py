@@ -153,6 +153,20 @@ class Ui_Form(object):
 		self.placeholder_shot_tab.setObjectName(_fromUtf8("placeholder_shot_tab"))
 		self.BOTTOM_SHITBANG.addWidget(self.placeholder_shot_tab)
 
+		self.f_sm_set = CompletionTextEdit(self.layoutWidget)
+		self.f_sm_set.setMinimumSize(QtCore.QSize(0, 0))
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("MS Shell Dlg 2"))
+		font.setPointSize(9)
+		self.f_sm_set.setFont(font)
+		self.f_sm_set.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.f_sm_set.setToolTip(_fromUtf8(""))
+		self.f_sm_set.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);"))
+		self.f_sm_set.setTabChangesFocus(True)
+		self.f_sm_set.setObjectName(_fromUtf8("f_sm_set"))
+		self.BOTTOM_SHITBANG.addWidget(self.f_sm_set)
+
 		self.f_id = QtGui.QLineEdit(self.layoutWidget)
 		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
 
@@ -910,6 +924,7 @@ class Ui_Form(object):
 		self.horizontalLayout_26.addWidget(self.label_4)
 
 		self.f_location = QtGui.QComboBox(self.box_sets_props)
+		self.f_location.setEnabled(False)
 		self.f_location.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_location.setStyleSheet(_fromUtf8("font-size:8pt;"))
 		self.f_location.setEditable(False)
@@ -921,19 +936,17 @@ class Ui_Form(object):
 		self.horizontalLayout_26.addWidget(self.f_location)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_26)
 
-		self.f_sm_set = CompletionTextEdit(self.box_sets_props)
-		self.f_sm_set.setMinimumSize(QtCore.QSize(0, 0))
+		self.f_sets = TagEditor(self.box_sets_props)
+		self.f_sets.setMinimumSize(QtCore.QSize(0, 71))
+		self.f_sets.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("MS Shell Dlg 2"))
-		font.setPointSize(9)
-		self.f_sm_set.setFont(font)
-		self.f_sm_set.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.f_sm_set.setToolTip(_fromUtf8(""))
-		self.f_sm_set.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);"))
-		self.f_sm_set.setTabChangesFocus(True)
-		self.f_sm_set.setObjectName(_fromUtf8("f_sm_set"))
-		self.verticalLayout_2.addWidget(self.f_sm_set)
+		font.setPointSize(8)
+		self.f_sets.setFont(font)
+		self.f_sets.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.f_sets.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57)"))
+		self.f_sets.setObjectName(_fromUtf8("f_sets"))
+		self.verticalLayout_2.addWidget(self.f_sets)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout()
@@ -1240,8 +1253,7 @@ class Ui_Form(object):
 		Form.setTabOrder(self.f_sm_anim, self.f_tagstr)
 		Form.setTabOrder(self.f_tagstr, self.f_sm_puppet)
 		Form.setTabOrder(self.f_sm_puppet, self.f_sm_rig)
-		Form.setTabOrder(self.f_sm_rig, self.f_sm_set)
-		Form.setTabOrder(self.f_sm_set, self.f_sm_prop_anim)
+		Form.setTabOrder(self.f_sm_rig, self.f_sm_prop_anim)
 		Form.setTabOrder(self.f_sm_prop_anim, self.f_sm_vfx)
 		Form.setTabOrder(self.f_sm_vfx, self.f_sm_mattepaint)
 
@@ -1257,6 +1269,12 @@ class Ui_Form(object):
 		self.webView.setToolTip(_translate("Form", "webView", None))
 		self.webView.setStatusTip(_translate("Form", "webView", None))
 		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
+		self.f_sm_set.setStatusTip(_translate("Form", "Alt+E - Set comments", None))
+		self.f_sm_set.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
+"p, li { white-space: pre-wrap; }\n"
+"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
 		self.f_code.setText(_translate("Form", "q001.0_s001.0", None))
 		self.gridCombo.setStatusTip(_translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None))
 		self.button_edit.setText(_translate("Form", "Edit", None))
@@ -1285,7 +1303,7 @@ class Ui_Form(object):
 		self.puppet_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
 		self.puppet_paste.setToolTip(_translate("Form", "Paste puppets", None))
 		self.puppet_paste.setStatusTip(_translate("Form", "Paste puppets", None))
-		self.focalLengthLabel_36.setText(_translate("Form", "Anim Tech", None))
+		self.focalLengthLabel_36.setText(_translate("Form", "Rig Tech", None))
 		self.f_sm_rig.setStatusTip(_translate("Form", "Alt+R", None))
 		self.f_sm_rig.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
@@ -1294,12 +1312,6 @@ class Ui_Form(object):
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
 		self.label.setText(_translate("Form", "Sets/Props", None))
 		self.label_4.setText(_translate("Form", "Set", None))
-		self.f_sm_set.setStatusTip(_translate("Form", "Alt+E - Set comments", None))
-		self.f_sm_set.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
 		self.label_9.setText(_translate("Form", "Props", None))
 		self.prop_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
 		self.prop_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))

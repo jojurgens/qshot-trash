@@ -143,6 +143,8 @@ def setValue_assetBoxes(self, assets):
 	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
 	if hasattr(self.gui, 'f_assets_set'):
 		self.gui.f_assets_set.setValue(assets_by_type['set'])
+	if hasattr(self.gui, 'f_sets'):
+		self.gui.f_sets.setValue(assets_by_type['set'])
 	else:
 		if assets_by_type['set']:
 			qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
@@ -219,10 +221,13 @@ def save_assets(self, widget, colname, value):
 
 	# Need to pass all assets to save function, so gather'em up
 	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
-	if hasattr(self.gui, 'f_assets_set'):
-		assets.extend(self.gui.f_assets_set.tags())
+	if hasattr(self.gui, 'f_sets'):
+		assets.extend(self.gui.f_sets.tags())
 	else:
-		assets.append(self.gui.f_location.currentText())
+		if hasattr(self.gui, 'f_assets_set'):
+			assets.extend(self.gui.f_assets_set.tags())
+		else:
+			assets.append(self.gui.f_location.currentText())
 	assets = [x for x in assets if x]
 
 
@@ -231,6 +236,7 @@ def save_assets(self, widget, colname, value):
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
 	              'assets_set': 'Set',
+	              'sets': 'Set',
 	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
@@ -280,7 +286,7 @@ def save(self, widget, colname, value):
 		LOG(colname)
 		self.setCursor(Qt.BusyCursor)
 
-		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set'):# and value:
+		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set', 'sm_sets', 'sets'):# and value:
 			save_assets(self, widget, colname, value)
 			self.setCursor(Qt.ArrowCursor)
 			LOG('save done')

@@ -140,6 +140,8 @@ class Details(QtGui.QWidget):
 		self.gui.setupUi(self)
 		if self.projectname in ('sabeltann', 'qshot_test_project'):
 			self.gui.TOP_SHITBANG.hide()
+			self.gui.f_location.hide()
+			self.gui.f_sm_set.hide()
 			self.gui.hideMe.hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
@@ -1232,7 +1234,8 @@ class Form(_FormBase):
 
 		tags, props, puppets = (self.gui.f_tagstr,
 								self.gui.f_sm_prop_anim,
-		                        self.gui.f_sm_puppet)
+		                        self.gui.f_sm_puppet,
+		                        getattr(self.gui, 'f_sets', None))
 		tags.appx = qshot.core.connect_to_app2(tags, self.app18, 'DetailsForm/tagsCompleter')
 		props.appx = qshot.core.connect_to_app2(props, self.app18, 'DetailsForm/propsCompleter')
 		puppets.appx = qshot.core.connect_to_app2(puppets, self.app18, 'DetailsForm/puppetsCompleter')
@@ -1245,6 +1248,9 @@ class Form(_FormBase):
 
 		if not which or 'puppet' in which:
 			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
+
+		if sets is not None and (not which or 'sets' in which):
+			sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
 
 
 	def _on_widget_lost_focus(self, widget, value):

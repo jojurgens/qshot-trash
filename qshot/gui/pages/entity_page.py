@@ -1228,7 +1228,7 @@ class EntityPage(object):
 		elif what == 'play':
 			self.cmd_play(**args)
 
-		elif (what in ('save_multiple', 'save_multiple_sep2014',
+		elif what in ('save_multiple', 'save_multiple_sep2014',
 		               'save_multiple_jan2017', 'gridSave2018', C.grSave_saveTask):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
@@ -1443,14 +1443,14 @@ class EntityPage(object):
 			return getattr(panel, 'NoteApp', None)
 
 	def _debug_info(self, detailed=True):
-		errlog = {'-pageType':    self.page_type,
-				  '-projectname': self.projectname,
-				  '-is_subtab':   self.GUI.isSubTab(),
-				  '-is_subtab':   self.GUI.isFormTab()}
+		errlog = {'# pageType':    self.page_type,
+				  '# projectname': self.projectname,
+				  '# is_subtab':   self.GUI.isSubTab(),
+				  '# is_subtab':   self.GUI.isFormTab()}
 		if detailed:
-			errlog.update({'-current_filters': self.pageGrid._current_filters,
-						   '-entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
-						   '-selected': [x['id'] for x in self.selectedEntities()]})
+			errlog.update({'# current_filters': self.pageGrid._current_filters,
+						   '# entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
+						   '# selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
 from qshot.lib.dicts import sdict

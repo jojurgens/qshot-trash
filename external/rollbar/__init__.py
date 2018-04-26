@@ -1435,8 +1435,8 @@ def extract_more_debug_data(data): # jj
         if hasattr(value, '_debug_info'):
             try:
                 data.update(value._debug_info())
-            except:
-                pass
+            except Exception as err:
+                data['#_debug_info ERROR'] = err
 ##        else:
 ##            if value and isinstance(value, list)\
 ##               and isinstance(value[0], dict)\

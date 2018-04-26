@@ -944,22 +944,29 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 
 
 class CopyPasteMenu(QtGui.QMenu):
-	def __init__(self, parent):
+	def __init__(self, parent, app, junior=False):
 		super(CopyPasteMenu, self).__init__(parent)
-		qth.makeAction(self, 'Copy Note',
-	                   lambda: parent.note_signal.emit('copy_note', {}),
-		               icon = ima.icon2('fa.copy'))
-		qth.makeAction(self, 'Paste as New Note',
-	                   lambda: parent.note_signal.emit('paste_note', {}),
-		               icon = ima.icon2('fa.paste'))
-		self.addSeparator()
-		qth.makeAction(self, 'Paste Image',
-	                   lambda: parent.note_signal.emit('paste_image_with_warning', {}),
-		               icon = ima.icon2('fa.image'))
-		self.addSeparator()
-		qth.makeAction(self, 'Refresh App',
-	                   lambda: parent.note_signal.emit('restart_app', {}),
-		               icon = ima.icon2('fa.repeat'))
+		self.NoteApp = qshot.connect_app2018(self, app)
+		if junior:
+			qth.makeAction(self, 'Paste as New Note',
+				           lambda: parent.note_signal.emit('paste_note', {}),
+				           icon = ima.icon2('fa.paste'))
+		else:
+			qth.makeAction(self, 'Copy Note',
+				           lambda: parent.note_signal.emit('copy_note', {}),
+				           icon = ima.icon2('fa.copy'))
+			qth.makeAction(self, 'Paste as New Note',
+				           lambda: parent.note_signal.emit('paste_note', {}),
+			               enabled = self.NoteApp._i_haz_paste_lol(),
+				           icon = ima.icon2('fa.paste'))
+			self.addSeparator()
+			qth.makeAction(self, 'Paste Image',
+				           lambda: parent.note_signal.emit('paste_image_with_warning', {}),
+				           icon = ima.icon2('fa.image'))
+			self.addSeparator()
+			qth.makeAction(self, 'Refresh App',
+				           lambda: parent.note_signal.emit('restart_app', {}),
+				           icon = ima.icon2('fa.repeat'))
 
 
 import qshot.qt.tank.playback_label as plb

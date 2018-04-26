@@ -762,12 +762,14 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			version = qshot.__version_string__.replace('_', ' ')
-			try:
-				self.setWindowTitle('Qshot %s - %s %ss' \
-			                    	% (version, projectname, self.page().page_type))
-			except:
-				self.setWindowTitle('Qshot %s - %s' % (version,  projectname))
+
+			pageType = self.page().page_type
+			version = qshot.__detailed_version__.replace('_', ' ')
+			if pageType in qshot.gui.main_pages.pages['standalone_pages']:
+				title = 'Qshot %s - %ss' % (version, pageType)
+			else:
+				title = 'Qshot %s - %s %ss' % (version, projectname, pageType)
+			self.setWindowTitle(title)
 
 			self.settingsWrite()
 
