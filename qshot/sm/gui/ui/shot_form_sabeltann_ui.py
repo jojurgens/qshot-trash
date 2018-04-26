@@ -910,6 +910,7 @@ class Ui_Form(object):
 		self.horizontalLayout_26.addWidget(self.label_4)
 
 		self.f_location = QtGui.QComboBox(self.box_sets_props)
+		self.f_location.setEnabled(False)
 		self.f_location.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_location.setStyleSheet(_fromUtf8("font-size:8pt;"))
 		self.f_location.setEditable(False)
@@ -920,6 +921,18 @@ class Ui_Form(object):
 		self.f_location.setItemText(0, _fromUtf8(""))
 		self.horizontalLayout_26.addWidget(self.f_location)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_26)
+
+		self.f_sets = TagEditor(self.box_sets_props)
+		self.f_sets.setMinimumSize(QtCore.QSize(0, 71))
+		self.f_sets.setMaximumSize(QtCore.QSize(16777215, 87))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		self.f_sets.setFont(font)
+		self.f_sets.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.f_sets.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57)"))
+		self.f_sets.setObjectName(_fromUtf8("f_sets"))
+		self.verticalLayout_2.addWidget(self.f_sets)
 
 		self.f_sm_set = CompletionTextEdit(self.box_sets_props)
 		self.f_sm_set.setMinimumSize(QtCore.QSize(0, 0))
@@ -1285,7 +1298,7 @@ class Ui_Form(object):
 		self.puppet_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
 		self.puppet_paste.setToolTip(_translate("Form", "Paste puppets", None))
 		self.puppet_paste.setStatusTip(_translate("Form", "Paste puppets", None))
-		self.focalLengthLabel_36.setText(_translate("Form", "Anim Tech", None))
+		self.focalLengthLabel_36.setText(_translate("Form", "Rig Tech", None))
 		self.f_sm_rig.setStatusTip(_translate("Form", "Alt+R", None))
 		self.f_sm_rig.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"

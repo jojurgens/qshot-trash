@@ -720,7 +720,7 @@ class SmAssetCompleter(tagEditor2.Completer):
 			words = pconfig.PROPS
 		elif column=='puppet':
 			words = pconfig.PUPPETS
-		elif column=='set':
+		elif column in ('set','sets'):
 			words = pconfig.SETS
 
 		super(SmAssetCompleter, self).__init__(words, parent, APP, column)

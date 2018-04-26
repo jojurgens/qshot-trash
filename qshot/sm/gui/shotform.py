@@ -135,6 +135,8 @@ class Details(QtGui.QWidget):
 		self.gui.setupUi(self)
 		if self.projectname=='sabeltann':
 			self.gui.TOP_SHITBANG.hide()
+			self.gui.f_location.hide()
+			self.gui.f_sm_set.hide()
 			self.gui.hideMe.hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
@@ -1164,9 +1166,10 @@ class Form(_FormBase):
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
 
-		tags, props, puppets = (self.gui.f_tagstr,
+		tags, props, puppets, sets = (self.gui.f_tagstr,
 		                        self.gui.f_sm_prop_anim,
-		                        self.gui.f_sm_puppet)
+		                        self.gui.f_sm_puppet,
+		                        getattr(self.gui, 'f_sets', None))
 		tags.APP = props.APP = puppets.APP = self.APP
 		if not which or 'tags' in which:
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
@@ -1177,6 +1180,9 @@ class Form(_FormBase):
 		if not which or 'puppet' in which:
 			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
 
+		if sets is not None and (not which or 'sets' in which):
+			sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
+
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
@@ -1185,7 +1191,8 @@ class Form(_FormBase):
 		self.__debug(key)
 ##		if key in ('sm_puppet', 'sm_prop_anim'):
 ##			print 'FOCUS LOST ON TAG WIDGET'
-
+##		if not getattr(widget, '_defaultValue'):
+##			return
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return
 		if widget._defaultValue != value:
