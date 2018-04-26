@@ -1,12 +1,4 @@
-'''
-http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
-
-I'm not sure if there is a better way of doing this, but your
-MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
-after calling its sizeHint(). Usually view takes this responsibility but you
-are not returning the editor to the view.
-'''
-__all__ = ['GridDelegate', 'BaseDelegate']
+__all__ = ['BaseDelegate']
 import time
 import datetime as dt
 import warnings
@@ -264,6 +256,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return
+
 		if item.columnConfig(index).code == 'value' \
 		   and item._sourceData_['entity_type'] == 'Config'\
 		   and item._sourceData_['datatype'] == 'list':
@@ -327,15 +320,12 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
-		if hasattr(self.eeditor, '_editing'):
-			self.__debug('Editing, cancel setEditorData()')
-			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		editor.setValue(cellDataX.get('edit', cellDataX['value']))
 
-##		cursor = self._editor.textCursor()
-##		cursor.setPosition(0)
-##		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
+		##cursor = self._editor.textCursor()
+		##cursor.setPosition(0)
+		##cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
 	def setModelData(self, editor, model, index, value=qshot.NULL):
 		self.__debug('')
@@ -350,12 +340,10 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			# todo: have validators and shit
 			print 'Cannot set code to nada'
 			return
+
 		model = model or self.parent().model()
 		model.setData(index, value, Qt.EditRole)
-##		if hasattr(self.eeditor, 'afterSetModelData'):
-##			self.eeditor.afterSetModelData(index, value)
-
-##		self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
+		##self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 
 	def updateEditorGeometry(self, editor, option, index):

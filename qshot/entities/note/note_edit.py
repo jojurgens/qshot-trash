@@ -577,7 +577,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		cntx = self.NoteApp.context
 		# Select the appropiate step in step combo
-		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
+		if cntx.entity_type in ('Version', 'Assetfile'):#, 'Task'):
 			combo_steps = [x['code'].lower() for x in self.gui.combo_step.data]
 			if cntx.entity_type=='Assetfile': # Assetfile.type/step
 				step = cntx.entity['type'].lower()
@@ -662,7 +662,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._log.debug('Call NoteApp.save - creating new note')
 			self.set_create_note_mode('saving_note')
 
-			if qshot.LoggedInUser.shortname.lower()=='jo':
+			if qshot.LoggedInUser.name.lower()=='jo':
 				note = self.NoteApp.SAVE(auto_create_tasks=True,
 					                     all_steps_hack=all_steps_hack, **data)
 			else:

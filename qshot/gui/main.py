@@ -290,7 +290,6 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
-
 	def restart(self):
 		self._log.debug('')
 		self.appx.restart(self)

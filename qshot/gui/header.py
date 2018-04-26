@@ -330,7 +330,7 @@ QMenu::indicator {
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.page().page_type in ('Note', 'Task'):
-					self._parent.current_page().load()
+					self._parent.page().reloadGridFromPage()
 
 	def _setup_chrome(self):
 		def button(icon, tip, clicked, fixedSize=None):

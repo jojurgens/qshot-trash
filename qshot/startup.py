@@ -228,7 +228,7 @@ Svein.Otto Svein.Otto.Vesteng
 	def _get_user(cls):
 		if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
 			from qshot.sql.model import User
-			users = User.find(User.name_os==USERNAME)
+			users = User.find(User.login==USERNAME)
 			if len(users)==1:
 				cls._USER = users[0]
 			else:
@@ -248,7 +248,7 @@ Svein.Otto Svein.Otto.Vesteng
 	name = _ClassProperty(_get_username, None)
 	user = _ClassProperty(_get_user, None)
 	id   = _ClassProperty(_get_user_id, None)
-	#shortname = _ClassProperty(_get_user_shortname, None)
+	shortname = _ClassProperty(_get_user_shortname, None)
 	signature = _ClassProperty(_get_signature, None)
 
 	@classmethod

@@ -75,6 +75,7 @@ class LoadManager(object):
 
 	@property
 	def grid(self):
+		isinstance(self.page, EntityPage)
 		return self.page.pageGrid
 
 	@property
@@ -1228,10 +1229,8 @@ class EntityPage(object):
 			self.cmd_play(**args)
 
 		elif (what in ('save_multiple', 'save_multiple_sep2014',
-		               'save_multiple_jan2017', 'gridSave2018', C.grSave_saveTask)
-		      and CONFIG.debugging.grid_save_refactor):
-			entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
-			return
+		               'save_multiple_jan2017', 'gridSave2018', C.grSave_saveTask):
+			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac

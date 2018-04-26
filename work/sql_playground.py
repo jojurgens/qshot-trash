@@ -2,6 +2,50 @@ from qshot.sql.model import *
 from qshot.sql.helpers import print_query
 from qshot.api import resolve
 resolve('Project','big_buck_bunny')
+#
+
+# SUBQUERY
+task_user_query = Task.query(Task.id)\
+                      .join(Task.users)\
+                      .filter(User.id==33)
+
+task_status_query = Task.query(Task.id).filter(Task.status=='ip')
+
+tasksquery = Task.query().filter(Task.code.like('knutsen%'),
+                                 Task.id.in_(task_user_query),
+                                 Task.id.in_(task_status_query))
+
+
+"""
+SELECT
+  Task.id,
+  Task.projectname,
+  Task.code,
+  Task.usernames
+FROM `Task`
+WHERE `Task`.retired = 0
+      AND `Task`.code LIKE 'knutsen%'
+      AND `Task`.id IN (SELECT `Task`.id AS `Task_id`
+                        FROM `Task`
+                          INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
+                          INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
+                        WHERE `Task`.retired = 0
+                              AND `User`.id = 825)
+      AND `Task`.id IN (SELECT `Task`.id AS `Task_id`
+                        FROM `Task`
+                        WHERE `Task`.retired = 0
+                              AND `Task`.status = 'ip')
+
+"""
+
+
+
+# Gotta learn to write these m2m queries without having to look it up!
+q = Shot.query().join(Shot.tasks)\
+				.join(Shot.assets)\
+                .join(Task2, Asset.tasks)\
+                .filter(Task.step=='anim', Task.status=='ip',
+                        Task2.step=='rig', Task2.status!='fin')
 
 q = Project.find_one(Project.code=='big_buck_bunny')
 

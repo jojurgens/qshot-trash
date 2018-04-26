@@ -600,12 +600,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	title       = sq.Column(sq.String(256))
 	description = sq.Column(sq.Unicode(1000))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
-	status      = _DEFERRED(sq.String(64))
+	status      = _DEFERRED(sq.Column(sq.String(64)))
 
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	has_dialogue = _DEFERRED(sq.Boolean, default=0)
+	has_dialogue = _DEFERRED(sq.Column(sq.Boolean, default=0))
 	screenplay   = _DEFERRED(sq.Column(sq.Text, default=u''))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
@@ -620,7 +620,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	edit_out     = sq.Column(sq.Integer, default=0)
 	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
-	rotate       = _DEFERRED(sq.Integer, default=0)
+	rotate       = _DEFERRED(sq.Column(sq.Integer, default=0))
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
 
@@ -1342,13 +1342,12 @@ class Task(_b.EntityBase, DeclarativeBase,
 			value = value.lower()
 		return value
 
-	def _set_usernames(self, caller):# test 938328
+	def _set_usernames(self, caller):# test 938328 - not in use
 		# Validators on list-like attributes are called once per item in list,
 		# so can't use that for auto-setting username
 
 		if self.link_type=='Sequence' or self.step=='shoot':
-			# Shit, this bug took 3 hours to fix! We don't necessarily have
-			# User relations on Sequence tasks!
+			# We don't necessarily have User relations on Sequence tasks!
 			return
 
 		_usernames_debug = caller + ' NONE'

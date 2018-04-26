@@ -786,7 +786,7 @@ class _Combo(QtGui.QComboBox):
 
 	def showEvent(self, event):
 		super(_Combo, self).showEvent(event)
-		self.setFocus(True)
+		self.setFocus()
 		self.lineEdit().selectAll()
 
 	def closeEvent(self, event):

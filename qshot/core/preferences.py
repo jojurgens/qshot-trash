@@ -89,6 +89,9 @@ class Preferences(object):
 				name = self._validate_widget(item)
 
 				if name in children:
+					# stuff we dont care about
+					if name in ('qshot_eventlog3',):
+						continue
 					raise RuntimeError('Duplicate objectName: %s' % name)
 				elif hasattr(item, 'getPreferences'):
 					prefs = item.getPreferences()

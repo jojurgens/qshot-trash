@@ -90,7 +90,7 @@ class PathColumn(qgrid_columns.Column):
 			entry = self._empty
 		return entry
 
-	def validateColumn(self, value, rowData):
+	def validateColumn(self, widget, rowData, value):
 		if getattr(self, 'isFileName', None):
 			return True, value, ''
 		from qshot.projectpaths.resolve_path import _normpath

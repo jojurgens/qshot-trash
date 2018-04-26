@@ -20,7 +20,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
 		    ('code',          '',             'str',  True,     {'hidden': True, 'multiEdit':False}),
-		    ('shortname',     'Login',        'str',  True,     {'hidden': False,'multiEdit':False}),
+		    ('shortname',     'Shortname',    'str',  True,     {'hidden': False,'multiEdit':False}),
 		    ('ms_project_name','',            'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    #('signature',     'Signature',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('email',         '',            'str',   True,     {'multiEdit':True}),
@@ -31,11 +31,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('active',        '',             'bool',  True,    None),
 		    ('long_gone',     '',             'bool',  True,    {}),
 		    ('assign_tasks',  '',             'bool',  True,    {}),
-		    ('location',      '',             'str',  True,     {}),
-		    ('employee_id',   '',             'int',  True,     {'hidden':True}),
-			('login',         'Windows Login','str',  True,     {'hidden':True}),
-			('name_os',       'Windows Name', 'str',  True,     {'hidden':True}),
-		    ('info',          '',             'str',  True,     {'wordwrap':True})
+		    ('location',      '',             'str',   True,    {}),
+		    ('employee_id',   '',             'int',   True,    {'hidden':True}),
+			('login',         'Computer Login',   'str', True, {'hidden':True}),
+			('name_os',       'Computer Username','str', True, {'hidden':True}),
+		    ('info',          '',                 'str', True, {'wordwrap':True})
 		]
 
 		columns_width = {'active': 44,

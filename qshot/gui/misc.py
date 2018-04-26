@@ -824,6 +824,7 @@ class Message(QtGui.QDialog):
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
 	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
+	app = qshot.core.get_app_from_parent(parent)
 	if standalone:
 		qapp = QtGui.QApplication([])
 	from qshot.qgrid2.controller import Controller
@@ -894,8 +895,8 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 				return super(HistoryWindow, self).event(event)
 	histWindow = HistoryWindow(mainWindow)
 
-
 	grid = qgrid_controller.Controller(histWindow,
+	                                   APPX=app,
 	                                   lazy = False,
 	                                   objectName2018 = 'qshot_eventlog3',
 	                                   #app_id = ['qshot', 'eventlog2'],
@@ -1022,15 +1023,6 @@ class FontSizeMenu(QtGui.QMenu):
 ##		self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
 """
 
-
-# things that don;t work with pyobfuscate
-
-def _STEUP_SHACKALACKA(self, typ):
-	button = getattr(self.gui, 'pageLink_'+typ, None)
-	if button:
-		pikk = typ
-		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
-		button.clicked[bool].connect(callback)
 
 
 
