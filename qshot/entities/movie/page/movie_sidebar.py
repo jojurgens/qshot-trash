@@ -32,7 +32,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		    #'what': 'step',
 		    'objectName': self.DADDY.objectName()+'/box/step',
 		    'values': steps3,
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		statuses = config_tasks.get_statuses('Movie', '')
 		statuses = [(st.name, st.icon) for st in statuses]
@@ -42,7 +42,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		    'boxTitle': 'Status',
 		    'objectName': self.DADDY.objectName()+'/box/status',
 		    'values': statuses,
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
@@ -97,7 +97,7 @@ class SideBar(shot_sidebar.SideBar):
 
 
 
-class Box_Status(sidebar_box1.FilterBox):
+class Box_Status(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
 
 	def get_selected(self):
@@ -108,7 +108,7 @@ class Box_Status(sidebar_box1.FilterBox):
 
 
 
-class Box_Step(sidebar_box1.FilterBox):
+class Box_Step(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Step')
 
 	def get_selected(self):

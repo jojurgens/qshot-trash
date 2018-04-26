@@ -39,7 +39,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 		    'boxTitle': 'Render Type',
 		    'values': rendertypes,
 		    'objectName': self.DADDY.objectName()+'/rendertype',
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		#----------------------------------------------------------------------
 		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
@@ -65,11 +65,11 @@ class SideBar(shot_sidebar.SideBar):
 		return render_scratch.get_filters(self, resolveShots=resolveShots)
 
 
-class Box_RenderType(sidebar_box1.FilterBox):
+class Box_RenderType(sidebar_box2.ListFilterBox):
 	pass
 
 
-class Box_Step(sidebar_box1.FilterBox):
+class Box_Step(sidebar_box2.ListFilterBox):
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]

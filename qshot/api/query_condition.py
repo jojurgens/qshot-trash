@@ -136,7 +136,7 @@ def do_condition(E, condition):
 					else:
 						# Condition dict formatting is a bit... over sensitive If we somehow
 						# got passed just a single condition entry (like from sidebar
-						# Tags FilterBox), just deal with it here
+						# Tags ListFilterBox), just deal with it here
 						if (isinstance(cond['conditions'], (list, tuple))
 						              and len(cond['conditions'])==3
 						              and isinstance(cond['conditions'][0], basestring)
@@ -602,7 +602,7 @@ class DateQuery(api_query.QuerySet):
 	"""Used for Task date queries -  change this to work with all tables"""
 	# Todo: this does NOT belomng here with the SqlAlchemy query stuff.
 	# Should make it a helper function that can be used with api.find()
-	# Only used by Task FilterBox, which is currently not in use
+	# Only used by Task ListFilterBox, which is currently not in use
 	def __init__(self, query, args):
 		self.args = args
 		self.query = query

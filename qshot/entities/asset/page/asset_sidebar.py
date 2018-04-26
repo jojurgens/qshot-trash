@@ -22,7 +22,7 @@ class SideBarGui(sidebar.SideBarGui):
 		assetTypes = getdata('type', DADDY._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
 		bx18[c.sb_asset_type] = {
-		    'boxClass': sidebar_box1.FilterBox,
+		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'type',
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
@@ -36,7 +36,7 @@ class SideBarGui(sidebar.SideBarGui):
 		subtypes = getdata('subtype', DADDY._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		bx18['asset_subtype'] = {
-		    'boxClass': sidebar_box1.FilterBox,
+		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'subtype',
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
@@ -59,7 +59,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tits',
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
 		# ---------------------------------------------------------------------

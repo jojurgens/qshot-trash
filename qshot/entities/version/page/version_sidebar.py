@@ -40,7 +40,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'boxClass': StepBox,
 		    'boxTitle': 'Steps',
 		    'values': steps3,
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
 
@@ -55,7 +55,7 @@ class SideBarGui(sidebar.SideBarGui):
 		bx18[c.sbv_status] = {
 		    'boxClass': StatusBox,
 		    'values': statuses,
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
 		# DATES
@@ -74,7 +74,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'objectName': self.DADDY.objectName()+'/box/filetypes',
 		    'values': filetypes,
 		    'maximumHeight': 100,
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
 		# TASKS
@@ -97,7 +97,7 @@ class SideBarGui(sidebar.SideBarGui):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tits',
-		    'boxSuper': 'FilterBox'
+		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
 
@@ -105,7 +105,7 @@ class SideBarGui(sidebar.SideBarGui):
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 			conf['boxCollapse'] = code in boxCollapse
-			if conf.get('boxSuper') == 'FilterBox':
+			if conf.get('boxSuper') == 'ListFilterBox':
 				conf.setdefault('boxTitle', code.capitalize())
 				conf.setdefault('objectName', self.DADDY.objectName()+'/box/'+code)
 				conf.setdefault('setHeightFromItemCount', True)
@@ -153,7 +153,7 @@ class SideBarGui(sidebar.SideBarGui):
 	        'boxTitle': 'Layers',
 	        'objectName': self.DADDY.objectName()+'/box/layers',
 	        'values': layers,
-	        'boxSuper': 'FilterBox'
+	        'boxSuper': 'ListFilterBox'
 	    }
 
 
@@ -173,15 +173,15 @@ class SideBar(sidebar.SideBar):
 				self.accordions[name].setCollapsed(True)
 
 
-class StepBox(sidebar_box1.FilterBox):
+class StepBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
 
 
-class LayerBox(sidebar_box1.FilterBox):
+class LayerBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.LayerBox')
 
 
-class StatusBox(sidebar_box1.FilterBox):
+class StatusBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
 
 	def buildBox(self):
@@ -228,7 +228,7 @@ class StatusBox(sidebar_box1.FilterBox):
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
 
-class FileTypeBox(sidebar_box1.FilterBox):
+class FileTypeBox(sidebar_box2.ListFilterBox):
 	def get_filters(self):
 		values = [x.text() for x in self.listWidget.selectedItems()]
 		if values:
@@ -247,7 +247,7 @@ class FileTypeBox(sidebar_box1.FilterBox):
 		return filetypes
 
 
-class ErrorBox(sidebar_box1.FilterBox):
+class ErrorBox(sidebar_box2.ListFilterBox):
 	_filter_operator = 'contains'
 
 	def selectedText(self):

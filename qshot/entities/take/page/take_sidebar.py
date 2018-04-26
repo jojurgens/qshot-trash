@@ -56,7 +56,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# tagstr
 		tagstr = getdata('tags', self.DADDY._projectname)
 		boxes['tagstr'] = self._addBoxEntry('tagstr', 'Tags', 220,
-											sidebar_box1.FilterBox,
+											sidebar_box2.ListFilterBox,
 											values=tagstr)
 
 		# ----------------------------------------------------------------------
@@ -187,7 +187,7 @@ class SideBar(shot_sidebar.SideBar):
 		return filters
 
 
-class Box_Status(sidebar_box1.FilterBox):
+class Box_Status(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
 
 	def get_selected(self):
@@ -210,7 +210,7 @@ class Box_Status(sidebar_box1.FilterBox):
 
 
 
-class Box_Layer(sidebar_box1.FilterBox):
+class Box_Layer(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
 
 	def get_selected(self):

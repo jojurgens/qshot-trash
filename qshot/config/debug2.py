@@ -55,7 +55,7 @@ api_db_print_timing = False
 show_big_buck_bunny = True
 
 sidebarBoxes_saveRestoreButtons = True
-""" FilterBox used on the stop motion movies in Qshot 2.x"""
+""" ListFilterBox used on the stop motion movies in Qshot 2.x"""
 
 grid_save_refactor = True
 """There have been multiple different implementations of how to save the grid

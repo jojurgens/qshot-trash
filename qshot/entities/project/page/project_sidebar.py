@@ -109,7 +109,7 @@ LOCATION = [
 
 del(ICONS, FOLDER)
 
-class ProjectFilterBox(sidebar_box1.FilterBox):
+class ProjectFilterBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('ProjectFilterBox')
 
 # Asset

@@ -141,9 +141,9 @@ class SideBarGui(object):
 		##	boxTitle = str(boxClass).split("'")[1]\
 		##		                    .replace('qshot.gui.','')\
 		##		                    .replace('qshot.entities.','')
-		if kwargs.get('boxSuper')=='FilterBox':
+		if kwargs.get('boxSuper')=='ListFilterBox':
 			##if qshot.DEV:
-			##	boxTitle = 'FilterBox:'+str(boxClass)
+			##	boxTitle = 'ListFilterBox:'+str(boxClass)
 			box = boxClass(self.DADDY, what=boxCode,
 			               objectName = kwargs['objectName'],
 			               values = kwargs.get('values'),

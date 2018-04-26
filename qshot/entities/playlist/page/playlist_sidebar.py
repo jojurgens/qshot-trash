@@ -49,7 +49,7 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 
-class PlayListBox(sidebar_box1.FilterBox):
+class PlayListBox(sidebar_box2.ListFilterBox):
 	pass
 
 if __name__ == '__main__':

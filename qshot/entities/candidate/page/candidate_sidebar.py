@@ -35,7 +35,7 @@ class SideBarGui(sidebar.SideBarGui):
 			#combo.finishedEditing.connect(lambda *x: self.filtersChanged.emit())
 			#self.filterWidgets[colname] = combo
 			#setattr(self.w, colname, combo)
-			boxClass = sidebar_box1.FilterBox if boxType=='list' else sidebar_box1.TagFilterBox
+			boxClass = sidebar_box2.ListFilterBox if boxType=='list' else sidebar_box1.TagFilterBox
 			bx18[colname] = {
 			    'boxCode': colname,
 			    'boxClass': boxClass,
@@ -43,7 +43,7 @@ class SideBarGui(sidebar.SideBarGui):
 			    'values': data,
 			    'height': fit if isinstance(fit, int) else None,
 			    'setHeightFromItemCount': fit if isinstance(fit, bool) else False,
-			    'boxSuper': 'FilterBox',
+			    'boxSuper': 'ListFilterBox',
 			    'objectName': 'candidate/%s' % colname
 			}
 		return bx18
