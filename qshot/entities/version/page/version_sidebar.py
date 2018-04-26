@@ -126,7 +126,6 @@ class SideBarGui(sidebar.SideBarGui):
 				if 'fix*' not in layers:
 					layers.append('fix*')
 				continue
-##			if 'bg_' in layer['layer'] or '_b2g' in layer['layer'] or layer['layer']=='bg':
 			if 'bg_' in layer or '_b2g' in layer or layer=='bg':
 				if 'bg*' not in layers:
 					layers.append('bg*')
@@ -177,8 +176,10 @@ class SideBar(sidebar.SideBar):
 class StepBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
 
+
 class LayerBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.LayerBox')
+
 
 class StatusBox(sidebar_box1.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
@@ -286,5 +287,4 @@ if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
 	                        'project': {'code':'solan2','id':409, 'technique':'3d'},
 	                        'name':'solan2',
-	                        'page_type':'Version'},
-	              )
+	                        'page_type':'Version'})

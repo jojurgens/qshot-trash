@@ -168,7 +168,6 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 			return super(PlainTextEdit, self).event(event)
 
 
-
 class DebugWidget(q.QWidget):
 	def __init__(self, parent):
 		super(DebugWidget, self).__init__(parent)

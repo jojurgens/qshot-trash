@@ -85,6 +85,7 @@ class SideBarGui(sidebar.SideBarGui):
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
 
+
 class SideBar(sidebar.SideBar):
 	page_type = 'Asset'
 	_guiClass = SideBarGui
@@ -109,7 +110,7 @@ class SideBar(sidebar.SideBar):
 		if filters.get('custom_search_filter', None):
 			return filters
 
-		asset_type = self.boxes['assetType2'].listWidget.selectedItems()
+		asset_type = self.boxes[c.sb_asset_type].listWidget.selectedItems()
 		asset_type = [x.text() for x in asset_type]
 
 		tags = self.boxes[c.sb_tags].listWidget.selectedItems()
@@ -152,4 +153,10 @@ class SideBar(sidebar.SideBar):
 		self._debug('')
 		return self.get_filters('has_filters') != {}
 
-
+if __name__ == '__main__':
+	import qshot
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
+	                                      'project': {'code':'kutoppen','id':999,
+	                                                  'technique':'3d'},
+	                                      'name':'kutoppen',
+	                                      'page_type':'Asset'}))

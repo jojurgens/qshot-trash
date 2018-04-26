@@ -59,7 +59,7 @@ class Box_TaskFilters(Box2):
 		qshot.RAISE_HELL('TaskBox getGuiValues')
 
 
-class FilterBox(BOX_BASE):
+class FilterBox(Box2):
 	"""A QFrame with custom content. The box class itself has only a few some standard methods for """
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
@@ -77,6 +77,7 @@ class FilterBox(BOX_BASE):
 	             appPrefsPassToBox = None,
 	             **swallow):
 		self.DICT = self.__dict__
+		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
 		for k in ('what','objectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
@@ -309,6 +310,13 @@ class ListWidget(QtGui.QListWidget):
 	def selectedShitBang(self):
 		self._debug2('')
 		return [x.DADADATA for x in self.selectedItems()]
+
+	def clearSelection(self, blockSignals=False):
+		blocked = self.signalsBlocked()
+		if blockSignals:
+			self.blockSignals(True)
+		super(ListWidget, self).clearSelection()
+		self.blockSignals(blocked)
 
 	def selectionChanged(self, selected, deselected):
 		"""

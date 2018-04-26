@@ -765,7 +765,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 			pageType = self.page().page_type
 			version = qshot.__detailed_version__.replace('_', ' ')
-			if pageType in qshot.gui.main_pages.pages['standalone_pages']:
+			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
 				title = 'Qshot %s - %ss' % (version, pageType)
 			else:
 				title = 'Qshot %s - %s %ss' % (version, projectname, pageType)

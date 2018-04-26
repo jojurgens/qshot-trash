@@ -256,6 +256,7 @@ elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11', 'houdini'
 
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+##QT_VERSION = 'PySide2'
 
 _PYQT    = QT_VERSION.startswith('PyQt')
 _PYQT4   = QT_VERSION=='PyQt4'

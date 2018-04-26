@@ -65,8 +65,8 @@ class TaskFilters(QtGui.QWidget):
 		self._appPrefsPassToBox = appPrefsPassToBox
 		self.rows = {}
 
-		layout = QtGui.QVBoxLayout(self)
-		layout.setContentsMargins(0,5,0,5) # ltrb
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.setContentsMargins(0,5,0,5) # ltrb
 		self.setContentsMargins(0,9,0,9) # ltrb
 
 		if not lazy:
@@ -102,7 +102,7 @@ class TaskFilters(QtGui.QWidget):
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 		                        users = [],
 		                        useBoringCombo = self.useBoringCombo)
-			self.layout().addWidget(row)
+			self.mainLayout.addWidget(row)
 			self.rows[step] = row
 
 			row.task_filters_changed.connect(lambda *x: self._emit_changed())
@@ -112,8 +112,12 @@ class TaskFilters(QtGui.QWidget):
 
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
-		self.layout().addWidget(self._MatchOptions)
+		self.mainLayout.addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
+
+		if qshot.DEV:
+			self.debugWidget = sbwidgets.DebugWidget(self)
+			self.mainLayout.addWidget(self.debugWidget)
 
 
 	def setValues(self, step, user, status):
@@ -266,11 +270,11 @@ class _ClearButton(QtGui.QPushButton):
 	def leaveEvent(self, event):
 		self._debug3('')
 		self.setStyleSheet('')
+
+
 class TaskFilterRow(QtGui.QWidget):
 	_debug = loggers.register_logger('Sidebar.TaskFilterRow').debug
-
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
-
 
 	def __init__(self, parent, entity_type, step, projectname, users,
 	             useBoringCombo=False, lazy=False):
@@ -352,19 +356,15 @@ class TaskFilterRow(QtGui.QWidget):
 
 		self.task_filters_changed.connect(self.setClearButtonVisibility)
 
-
 	def enterEvent(self, event):
 		self.operatorButton.setShit(True)
-
 
 	def leaveEvent(self, event):
 		self.operatorButton.setShit()
 
-
 	def isActive(self):
 		return self.artist_combo.get_value() not in (None, []) \
 		       or self.status_combo.getCheckedData() not in (None, [])
-
 
 	def clearSelection(self, *x):
 		self._debug('')
@@ -376,7 +376,6 @@ class TaskFilterRow(QtGui.QWidget):
 		self.status_combo.blockSignals(True)
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
-
 
 	def setValues(self, artist=qshot.NO_VALUE, status=qshot.NO_VALUE,
 	              operator=qshot.NO_VALUE,
@@ -399,19 +398,16 @@ class TaskFilterRow(QtGui.QWidget):
 			self.operatorButton.setChecked(operator=='is_not')
 			self.operatorButton.setShit()
 
-
 	def setStatus(self, status, blockSignals=False, setClearButton=True):
 		self.status_combo.setValues3(status, blockSignals=blockSignals)
 		if setClearButton:
 			self.setClearButtonVisibility()
-
 
 	def status(self):
 		value = self.status_combo.getCheckedData()
 		if value is None:
 			value = []
 		return value
-
 
 	def setOperator(self, *x): # hnggh, rename this method, or merge with setValues
 		self._debug('')
@@ -420,14 +416,12 @@ class TaskFilterRow(QtGui.QWidget):
 		self.operatorButton.repaint()
 		self.task_filters_changed.emit()
 
-
 	def setClearButtonVisibility(self, *x):
 		self._debug('')
 		if self.isActive():
 			self.clearButton.show()
 		else:
 			self.clearButton.hide()
-
 
 	def _buildStatusCombo(self, step):
 		self._debug('')
@@ -456,7 +450,6 @@ class TaskFilterRow(QtGui.QWidget):
 		self.users = users
 		self.artist_combo.ARTISTS = users
 		self.artist_combo.setEnabled(len(users)>0)
-
 
 	def _on_something_selected(self, what, thing):
 		self._debug('')
@@ -555,7 +548,6 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
 
 
-
 class _MatchOptions(QtGui.QWidget):
 	signal_matchOptionsChanged = QtCore.Signal()
 
@@ -591,18 +583,18 @@ class _MatchOptions(QtGui.QWidget):
 		self.rb_groupOperator_all.setText("All")
 		self.rb_groupOperator_all.setStatusTip('Find items matching ALL of the selected statuses')
 		self.rb_groupOperator_all.setToolTip(("Find items matching ALL of the selected statuses. "
-		                              "For example, if you search for items with Anim <i>On Hold</i> "
-		                              "and Light <i>In Progress</i>, you will only get those "
-		                              "where both tasks have the selected statuses."))
+		                                      "For example, if you search for items with Anim <i>On Hold</i> "
+		                                      "and Light <i>In Progress</i>, you will only get those "
+		                                      "where both tasks have the selected statuses."))
 
 
 		self.rb_groupOperator_any.setText("Any")
 		self.rb_groupOperator_any.setStatusTip('Find items matching ANY of the selected statuses')
 		self.rb_groupOperator_any.setToolTip(("Find items matching ANY of the selected statuses. "
-		                              "For example, if you search for items with Anim <i>On Hold</i> "
-		                              "and Light <i>In Progress</i>, you will get all items where "
-		                              "Anim is <i>On Hold</i>, as well as those where Light is "
-		                              "<i>In Progress</i>, regardless of what the other task's status is"))
+		                                      "For example, if you search for items with Anim <i>On Hold</i> "
+		                                      "and Light <i>In Progress</i>, you will get all items where "
+		                                      "Anim is <i>On Hold</i>, as well as those where Light is "
+		                                      "<i>In Progress</i>, regardless of what the other task's status is"))
 
 		if SHOW_COMBO_COMPARISION:
 			self.combo_comparison.setToolTip("<b>is:</b> Find items matching the selected statuses. <br><b>is not:</b>  Find items NOT matching selected boxes.")

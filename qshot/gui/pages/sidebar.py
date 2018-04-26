@@ -63,7 +63,7 @@ class SideBarGui(object):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot',
+		if self.config_page['page_type'] in ('Task','TaskSidebarDemo', 'Shot', 'Asset',
 		                                     'Movie', 'Version', 'Render', 'Candidate'):
 			self._addItems2018()
 		elif hasattr(self, '_addItems2017'):
@@ -134,11 +134,16 @@ class SideBarGui(object):
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
 	                  boxCollapse=False, **kwargs):
 		DADDY, pageConfig = self.DADDY, self.config_page
-
 		boxPrefs = self.appPrefs_sidebarSavedSettings.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
 			boxPrefs = {}
+		##if qshot.DEV:
+		##	boxTitle = str(boxClass).split("'")[1]\
+		##		                    .replace('qshot.gui.','')\
+		##		                    .replace('qshot.entities.','')
 		if kwargs.get('boxSuper')=='FilterBox':
+			##if qshot.DEV:
+			##	boxTitle = 'FilterBox:'+str(boxClass)
 			box = boxClass(self.DADDY, what=boxCode,
 			               objectName = kwargs['objectName'],
 			               values = kwargs.get('values'),
