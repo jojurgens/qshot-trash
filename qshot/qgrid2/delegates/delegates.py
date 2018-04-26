@@ -18,7 +18,7 @@ import qshot.configg.gui as guiConfig
 import qshot._shameful_hacks as shame
 import qshot.loggers
 
-from delegates_base import BaseDelegate, GridDelegate
+from delegates_base import BaseDelegate
 from delegates_filmstrip import FilmStripDelegate
 from .. import config as qgridconfig
 

@@ -14,7 +14,7 @@ import qshot.loggers
 import qshot._timing
 import qshot.config2.gui as confgui
 
-from delegates_base import BaseDelegate, GridDelegate
+from delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG

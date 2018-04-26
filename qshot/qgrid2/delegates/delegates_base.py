@@ -40,7 +40,7 @@ if qshot._timing.OPTIONS['tx_delegates-getColor']:
 else:
 	TIMING_COLOR = False
 
-class GridDelegate(QtGui.QStyledItemDelegate):
+class BaseDelegate(QtGui.QStyledItemDelegate):
 	'''
 	Provides a simple way to draw grids for trees
 
@@ -50,6 +50,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	__debug = loggers.register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
 	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
+	cellValuePlaceholder = 0
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,
@@ -361,9 +362,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.__debug('')
 		editor.setGeometry(option.rect)
 
-
-class BaseDelegate(GridDelegate):
-	cellValuePlaceholder = 0
 
 	def getCellDataX(self, index):
 		item = index.internalPointer()
