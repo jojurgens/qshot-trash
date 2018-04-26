@@ -13,6 +13,7 @@ from __future__ import print_function
 """
 
 import time
+import datetime as dt
 import warnings
 import weakref
 import qshot
@@ -616,16 +617,27 @@ class NoteGuiApp(NoteApplication):
 		if check_paste != data:
 			raise qshot.QshotError('saved paste doesnt match copied note')
 
+	def _i_haz_paste_lol(self):
+		try:
+			pasta = Path.gettempdir() / 'qshot_note_paste'
+			if pasta.exists():
+				mod = pasta.modified().datetime
+				if (dt.datetime.now() - mod).seconds > (60*60*8):
+					# Ignore the file if it's more than 8 hours old
+					pasta.remove()
+					return None
+				return pasta.read(pickle=True)
+			return None
+		except:
+			return None
 
 	def paste_note(self):
 		self._log.info('')
 		form = self.form
-
-		paste = Path.gettempdir() / 'qshot_note_paste'
-		if not paste.exists():
+		data = self._i_haz_paste_lol()
+		if not data:
 			self.show_warning('Could not find any paste data')
 			return
-		data = paste.read(pickle=True)
 
 		# Remove attachments, and recreate them afterwards
 		attachments = data.pop('attachment', None)
