@@ -474,6 +474,9 @@ class _Constants:
 	sbv_status = 'status'
 	sbv_tasks  = 'tasks'
 
+	# asset sidebar boxes
+	sb_asset_type = 'assetType2'
+
 	class qload:
 		pf_step = 'step'
 

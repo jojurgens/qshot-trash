@@ -1,3 +1,4 @@
+import qshot
 from qshot import constants as c
 import qshot.api as api
 from qshot.qt import QtGui, Qt
@@ -10,113 +11,94 @@ getdata = api.requests._asset_sidebar__get_stuff
 
 
 
-class SideBar(sidebar.SideBar):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
+class SideBarGui(sidebar.SideBarGui):
+	#_log = loggers.register_logger(_LOGNAME+'SideBar')
 
-	def _addItems(self):
-		self._debug('')
+	def _boxConfig2018(self):
+		#self._debug2('')
+		DADDY = self.DADDY
+		bx18 = qshot.odict()
 
-##		self.boxes['asset_type'] = \
-##		    Box_FilterColumn(self, 'Asset', self._projectname,
-##		                     column='type', objectName=self.objectName())
-
-		assetTypes = getdata('type', self._projectname)
+		# ASSET TYPE
+		assetTypes = getdata('type', DADDY._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
-		self.boxes['assetType2'] = sidebar_box1.FilterBox(self,
-		                                                  what ='type',
-		                                                  objectName = self._WIDGETNAMEX+'/box/assetType2',
-		                                                  values = assetTypes,
-		                                                  height = 140)
-
-		tags = getdata('tags', self._projectname)
-		self.boxes[c.sb_tags] = sidebar_box1.TagFilterBox(self, what='tagstr',
-		                                                  objectName = self._WIDGETNAMEX+'/box/tags',
-		                                                  values = tags,
-		                                                  height = 140)
-
-		key = ('Asset', self.config_page['project']['id'])
-		self.app18.registry.pagewidgets['tagListWidget'][key] = self.boxes[c.sb_tags].listWidget
-
-		subtypes = getdata('subtype', self._projectname)
+		bx18[c.sb_asset_type] = {
+		    'boxClass': sidebar_box1.FilterBox,
+		    'what': 'type',
+		    'entity_type': DADDY.page_type,
+		    'projectname': DADDY._projectname,
+		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
+		    'boxSuper': 'sidebar.Box',
+		    'boxTitle': 'Asset Type',
+		    'values': assetTypes
+		}
+		# ---------------------------------------------------------------------
+		# ASSET SUBTYPE
+		subtypes = getdata('subtype', DADDY._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
-		self.boxes['asset_subtype'] = sidebar_box1.FilterBox(self, what ='assetType2',
-		                                                     objectName = self._WIDGETNAMEX+'/box/asset_subtype',
-		                                                     values = subtypes,
-		                                                     height = 140)
+		bx18['asset_subtype'] = {
+		    'boxClass': sidebar_box1.FilterBox,
+		    'what': 'subtype',
+		    'entity_type': DADDY.page_type,
+		    'projectname': DADDY._projectname,
+		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
+		    'maximumHeight': 150,
+		    'boxSuper': 'sidebar.Box',
+		    'boxTitle': 'Asset Type',
+		    'values': subtypes
+		}
+		##prj_w_subtypes = api.asset.AssetCache().get_projects_with_subtypes()
+		##if self._projectname and self._projectname not in prj_w_subtypes:
+		##	acc['asset_subtype'].hide()
+		##acc['asset_subtype'].setCollapsed(True)
+		# ---------------------------------------------------------------------
+		# TAGS
+		tags = getdata('tags', DADDY._projectname)
+		bx18[c.sb_tags] = {
+		    'boxClass': sidebar_box1.TagFilterBox,
+		    'objectName': self.DADDY.objectName()+'/box/tags',
+		    'values': tags,
+		    'maximumHeight': 150,
+		    'boxTitle': 'Tits',
+		    'boxSuper': 'FilterBox'
+		}
+		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
+		# ---------------------------------------------------------------------
+		# TASKS
+		bx18[c.sb_tasks] = {
+		    'boxClass': sidebar_box1.Box_TaskFilters,
+		    'entity_type': DADDY.page_type,
+		    'projectname': DADDY._projectname,
+		    'objectName': DADDY._WIDGETNAMEX+'/box/assetType2',
+		    'boxSuper': 'sidebar.Box',
+		    'boxTitle': 'Asset Type'
+		}
+		##self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
+		##self.f_with_paths = QtGui.QCheckBox('With Path')
+		##layout = self.gui.accordion_widget.widget().layout()
+		##for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
+		##	layout.insertWidget(i+3, cb)
+		##	cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
 
-##		self.boxes['taskfilters'] = \
-##		    	def __init__(self, parent, name, config_page, objectName2018='', height=None, **swallow):
-## {'boxClass': sidebar_box1.Box_TaskFilters,
-##		                 'entity_type': DADDY.page_type,
-##		                 'projectname': DADDY._projectname,
-##		                 'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
-##		                 'boxSuper': 'sidebar.Box',
-##		                 'boxTitle': 'Tasks'}
+		boxCollapse = self.appPrefs_sidebarSavedSettings.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+		return bx18
 
-		self.boxes['taskfilters'] = sidebar_box1.Box_TaskFilters(self, name='',
-		                                                         config_page = self.config_page,
-		                                                         projectname=self._projectname,
-		                                                         objectName2018=self.objectName()+'tasks')
-
-		acc = self.accordions
-		box = self.boxes
-		ADD = self.gui.accordion_widget.addItem
-
-##		acc['asset_type']    = ADD('asset_type', 'Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
-		acc['assetType2']    = ADD('assetType2', 'Type',         box['assetType2'], False)#settings['collapse_state'][boxname])
-		acc[c.sb_tags]       = ADD(c.sb_tags, 'Tags',         box[c.sb_tags])#settings['collapse_state'][boxname])
-		acc['asset_subtype'] = ADD('asset_subtype', 'SubType',   box['asset_subtype'], False)#settings['collapse_state'][boxname])
-		acc['taskfilters']   = ADD('taskfilters', 'Task Filters',box['taskfilters'], False)#settings['collapse_state'][boxname])
-
-		# hide if not using subtype with this project
-		prj_w_subtypes = api.asset.AssetCache().get_projects_with_subtypes()
-		if self._projectname and self._projectname not in prj_w_subtypes:
-			acc['asset_subtype'].hide()
-		acc['asset_subtype'].setCollapsed(True)
-
-##		for box in self.boxes.values():
-##			box.changed.connect(lambda x: self.sidebar_filters_changed.emit())
-##			box.changed.connect(lambda x: self.sidebar_filters_changed.emit())
-##			box.changed.connect(lambda x: self.sidebar_filters_changed.emit())
-##		self.box_taskfilters.content.taskfilters_changed.connect(
-##		    lambda: self._emit_signal(self.sidebar_filters_changed))
-
-##		for box in self.boxes.values():
-####			self.boxes['asset_type'].changed.connect(
-####			    lambda: self.sidebar_filters_changed.emit())
-##			self.boxes['asset_subtype'].signal_box_changed_2015.connect(
-##			    lambda: self.sidebar_filters_changed.emit())
-##			self.boxes['taskfilters'].signal_box_changed_2015.connect(
-##			    lambda: self.sidebar_filters_changed.emit())
-
-
-		self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
-		self.f_with_paths = QtGui.QCheckBox('With Path')
-		layout = self.gui.accordion_widget.widget().layout()
-		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
-			layout.insertWidget(i+3, cb)
-			cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
-
+class SideBar(sidebar.SideBar):
+	page_type = 'Asset'
+	_guiClass = SideBarGui
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
-		self.boxes['assetType2'].signal_box_changed_2015.connect(self.reloadSubtypes)
-
+		self.boxes[c.sb_asset_type].signal_box_changed_2015.connect(self.reloadSubtypes)
 
 	def reloadSubtypes(self):
-		selected_types = self.boxes['assetType2'].listWidget.selectedItems()
+		selected_types = self.boxes[c.sb_asset_type].listWidget.selectedItems()
 		selected_types = [x.text() for x in selected_types]
 		self.boxes['asset_subtype'].load(selected_types)
-		# double load bug
-		# why would we want to emit shit
-		## self.sidebar_filters_changed.emit()
-
-##		for code, box in self.boxes.items():
-##			box.signal_box_changed_2015.connect(
-##					lambda *x: self._emit_filters_changed(*x))
-##			self.accordions[code].clear_selection.connect(
-##				    lambda b=box: b.clearSelection(False))
-
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
