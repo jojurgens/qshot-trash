@@ -79,7 +79,7 @@ class SideBarGui(sidebar.SideBarGui):
 		# ---------------------------------------------------------------------
 		# TASKS
 		bx18[c.sb_tasks] = {
-		    'boxClass': sidebar_box1.Box_TaskFilters,
+		    'boxClass': sidebar_box1.TaskFilterBox,
 		    'entity_type': DADDY.page_type,
 		    'projectname': DADDY._projectname,
 		    'objectName': DADDY.objectName()+'/box/TaskFilters',

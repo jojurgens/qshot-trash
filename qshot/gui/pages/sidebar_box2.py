@@ -124,7 +124,7 @@ class Box2(q.QFrame):
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
 		self._log.nag('')
-		row = WidgetRow(self, label, widget, clearButton)
+		row = _WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
 		self.widgets.append(widget)
 		return row
@@ -147,6 +147,26 @@ class Box2(q.QFrame):
 	def boxSettings(self): # rename
 		return {}
 
+
+class _WidgetRow(q.QFrame):
+	def __init__(self, parent, text, widget, clearButton=False):
+		super(_WidgetRow, self).__init__(parent)
+		self._initialWidgetWidth = 0
+		self.widget = widget
+		layout = q.QHBoxLayout(self)
+		self.setLayout(layout)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+		layout.setSpacing(0)
+
+		label = q.QLabel(text+'  ')
+		label.setMinimumWidth(66)
+		label.setMaximumWidth(66)
+		label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
+
+		layout.addWidget(label)
+		layout.addWidget(widget)
+		self.label = label
 
 
 class ComboFilterBox(Box2):
@@ -662,22 +682,102 @@ class _ListFilterWidget(QtGui.QListWidget):
 		if emitSignals:
 			self.signal_selectionChanged.emit(self.what)
 
-class WidgetRow(q.QFrame):
-	def __init__(self, parent, text, widget, clearButton=False):
-		super(WidgetRow, self).__init__(parent)
-		self._initialWidgetWidth = 0
-		self.widget = widget
-		layout = q.QHBoxLayout(self)
-		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-		layout.setSpacing(0)
+class TaskFilterBox(Box2):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.TaskFilterBox')
 
-		label = q.QLabel(text+'  ')
-		label.setMinimumWidth(66)
-		label.setMaximumWidth(66)
-		label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
+	def __init__(self, *args, **kwargs):
+		super(TaskFilterBox, self).__init__(*args, **kwargs)
+		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
-		layout.addWidget(label)
-		layout.addWidget(widget)
-		self.label = label
+	def buildBox(self):
+		super(TaskFilterBox, self).buildBox()
+		self._debug('')
+		self.content = \
+		    taskfilters.TaskFilters(self,
+		                            entity_type = self.config_page['page_type'],
+		                            steps = None,
+		                            projectname = self.config_page['projectname'],
+		                            objectName = self.objectName()+'/taskfilters',
+		                            appPrefsPassToBox = self._appPrefsPassToBox)
+		self.mainLayout.addWidget(self.content)
+		self.content.taskfilters_changed.connect(lambda: self.signal_boxChanged_2018.emit())
+
+	def hasFilters(self): # TaskFilterBox
+		#self._debug3('')
+		return self.content.hasFilters()
+
+	def setValues(self, step, user, status):
+		#self._debug3('')
+		self.content.setValues(step, user, status)
+
+	def clearSelection(self, blockSignals=False):
+		self._debug2('')
+		self.content.clear_selection(blockSignals)
+
+	def appPrefs_boxGetState(self, caller=''):  # TaskFilters
+		return self.content.appPrefs_boxGetState()
+
+	def appPrefs_boxApplyState(self): # TaskFilterBox
+		return self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
+
+	def getCondition(self, caller=''):
+		#self._debug3('')
+		filters = self.content.getCondition()
+		return filters
+
+	def getGuiValues(self): # eh? w
+		qshot.RAISE_HELL('TaskBox getGuiValues')
+
+
+class TagFilterBox(ListFilterBox):
+	# Deleted failed attempt at using XMultiTagDelegate in TagFilterBox, 2018-04-05
+	def buildBox(self):
+		self._debug('')
+		super(TagFilterBox, self).buildBox()
+		self.listWidget.setStyleSheet("QListWidget::item{"
+	                                  "     background-color: rgb(77,77,77); "
+		                              "     border: 1px solid rgb(55,55,55);}"
+		                              "QListWidget::item:selected{"
+	                                  "     background-color: rgb(57, 81, 114); "
+		                              "     border: 1px solid rgb(55,55,55);}")
+		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
+		self.listWidget.setSpacing(4)
+
+		from qshot.qt.qtwidgets import FlatHoverButt2
+		import qshot.icons2 as qicons
+		iconLay = QtGui.QHBoxLayout()
+		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_1.QIcon,
+		                    parentLayout=iconLay)
+		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_2.QIcon,
+		                    parentLayout=iconLay)
+		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_3.QIcon,
+		                    parentLayout=iconLay)
+		self.mainLayout.addLayout(iconLay)
+
+	def load(self, values):
+		if self._useTagEditor:
+			for tag in values:
+				self.listWidget.addTag(tag)
+		else:
+			super(TagFilterBox, self).load(values)
+
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		tags = self.listWidget.selectedItems()
+		tags = [x.text() for x in tags]
+		if tags:
+			return {
+	            'operator': 'all',
+	            '_hello': '302ui202',
+	            'conditions': ['tagstr','is',tags]
+	        }
+		return {}
+
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
+		pass
+
+	def appPrefs_boxGetState(self, caller=''):
+		pass

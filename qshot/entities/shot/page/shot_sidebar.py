@@ -52,7 +52,7 @@ class SideBarGui(sidebar.SideBarGui):
 		##if pageConf['projectname'] in ('elias','kutoppen', 'solan3'):
 		##	bx18['qube']= ('qube', 'Qube (beta)')
 
-		bx18[c.sb_tasks] = {'boxClass': sidebar_box1.Box_TaskFilters,
+		bx18[c.sb_tasks] = {'boxClass': sidebar_box1.TaskFilterBox,
 		                    'entity_type': DADDY.page_type,
 		                    'projectname': DADDY._projectname,
 		                    'objectName': DADDY._WIDGETNAMEX+'/TaskBox',
