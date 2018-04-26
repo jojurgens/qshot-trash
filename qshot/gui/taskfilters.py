@@ -247,6 +247,8 @@ class TaskFilters(QtGui.QWidget):
 					widget.setValues(status = clause['status'],
 						             artist = clause['user'],
 						             operator = clause['operator'])
+	def _hackSaveJustThisBox(self):
+		self._appPrefsPassToBox = self.appPrefs_boxGetState()
 
 
 class _ClearButton(QtGui.QPushButton):

@@ -138,8 +138,8 @@ class Box2(q.QFrame):
 		self._boxInited = True
 		super(Box2, self).showEvent(event)
 
-	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box2 - nada
-		print 'NO APPLY STATE ON', self
+	##def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box2 - nada
+	##	print 'NO APPLY STATE ON', self
 
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.appPrefs_boxGetState()

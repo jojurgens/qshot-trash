@@ -272,26 +272,44 @@ class FilterBox(BOX_BASE):
 ##		slected = [x.data(0) for x in self.listWidget.selectedItems()]
 ##		return {'selected': slected}
 
-	@qshot.swallow
-	def saveBoxSettings(self, caller=None, settings=None): # FilterBox
-		self._debug('')
-		if caller and not isinstance(caller, basestring):
-			raise TypeError('caller')
-		import time
-		tm = time.time()
-		settings = settings or {}
-		slected = [x.data(0) for x in self.listWidget.selectedItems()]
-		if 'selected' not in settings:
-			settings['selected'] = slected
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), settings)
+	#@qshot.swallow
+
+
+	def appPrefs_boxGetState(self, caller=''): # Box2
+		selected = [x.data(0) for x in self.listWidget.selectedItems()]
+		return {
+		    'listWidgetSelection': selected
+		}
+
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
+		settings = settings or self._appPrefsPassToBox
+		assert isinstance(settings, (type(None), dict))
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
+		if not settings:
+			return
+
+		# no man, this is for seqlist! nice mess, eh?
+		##if settings['listWidgetSelection']:
+		##	self.content.selectEntListShit(settings['listWidgetSelection'])
+		##elif self.content.selectedEntities():
+		##	self.content.clearSelection()
+
+		if settings['listWidgetSelection']:
+			self.listWidget.selectByValue(0, settings['listWidgetSelection'],
+			                              blockSignals=True)
+			self.set_box_dirty(True)
+		else:
+			self.listWidget.clearSelection(blockSignals=True)
+
+		if not blockSignals:
+			self.signal_boxfilters_changed.emit()
+
 
 	def boxSettings(self):
-		self._debug('')
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self.objectName(), {})
+		qshot.RAISE_HELL('boxSettings')
 
-	@qshot.swallow
+	#@qshot.swallow
 	def applyBoxSettings(self): # FilterBox
 		self._debug('')
 		qsettings = self.boxSettings()
@@ -464,3 +482,9 @@ class TagFilterBox(FilterBox):
 	            'conditions': ['tagstr','is',tags]
 	        }
 		return {}
+
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
+		pass
+
+	def appPrefs_boxGetState(self, caller=''):
+		pass
