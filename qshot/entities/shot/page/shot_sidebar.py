@@ -1,4 +1,4 @@
-_all__ = ['Box_FilterRows']
+_all__ = ['ComboFilterBox']
 
 import datetime as dt
 import time
@@ -106,14 +106,14 @@ class SideBar(sidebar.SideBar):
 			self._emit_filters_changed('_change_task_status2')
 
 
-class _Box_SmShoot(sidebar_box2.Box_FilterRows):
+class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShoot')
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(_Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
-		self.setToolTip('%s (FilterRows) - %s' % (self, __file__))
+		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 
 	def _getFilterRowConfigs(self): #
 		weeks = [str(i) for i in range(1, 15)]

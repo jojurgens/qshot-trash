@@ -59,7 +59,7 @@ class Box_TaskFilters(Box2):
 		qshot.RAISE_HELL('TaskBox getGuiValues')
 
 
-class FilterBox(Box2):
+class ListFilterBox(Box2):
 	"""A QFrame with custom content. The box class itself has only a few some standard methods for """
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
@@ -119,7 +119,7 @@ class FilterBox(Box2):
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		#self._debug3('')
-		return sbf.Box_FilterRows__getCondition(self, caller, ignore=ignore,
+		return sbf.ComboFilterBox__getCondition(self, caller, ignore=ignore,
 		                                        returnEmpty=returnEmpty)
 
 	def __join_path(self):
@@ -246,7 +246,6 @@ class FilterBox(Box2):
 
 		if not blockSignals:
 			self.signal_boxfilters_changed.emit()
-
 
 	def boxSettings(self):
 		qshot.RAISE_HELL('boxSettings')

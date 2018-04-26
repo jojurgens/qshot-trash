@@ -783,7 +783,7 @@ def _terrible_version_light_render_step_hack(value):
 """
 
 
-		condition = Box_FilterRows__getCondition(self, caller,
+		condition = ComboFilterBox__getCondition(self, caller,
 		                                         ignore=['textSearch','tagstr'],
 		                                         returnEmpty = True)
 		guiValues = self.getGuiValues()

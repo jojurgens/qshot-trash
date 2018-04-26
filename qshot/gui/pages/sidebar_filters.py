@@ -79,7 +79,7 @@ if 1:
 		return {}
 
 
-	def Box_FilterRows__getCondition(self, caller='?',
+	def ComboFilterBox__getCondition(self, caller='?',
 	                                 ignore=None, returnEmpty=False):
 		self._info('') if caller != 'hasFilters' else self
 
@@ -93,7 +93,7 @@ if 1:
 			if entry.get('isFilter', None) is False:
 				continue
 			if isinstance(entry['value'], dict):
-				print Exception("Box_FilterRows__getCondition: entry['value'] is dict")
+				print Exception("ComboFilterBox__getCondition: entry['value'] is dict")
 				entry = entry.copy()
 				entry['value'] = entry['code'] # 2015-10-30
 			if entry['value'] not in ('',None, [])\

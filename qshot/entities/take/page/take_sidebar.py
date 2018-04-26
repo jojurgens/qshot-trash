@@ -218,7 +218,7 @@ class Box_Layer(sidebar_box1.FilterBox):
 		return  [x.text() for x in slected]
 
 
-class Box_Shoot(sidebar_box2.Box_FilterRows):
+class Box_Shoot(sidebar_box2.ComboFilterBox):
 	_settings_name = 'Solane/Take.shoot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Shoot')
 
@@ -242,9 +242,9 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 ##			self._buildComboWidget(*row)
 
 
-class Box_Camera(sidebar_box2.Box_FilterRows):
+class Box_Camera(sidebar_box2.ComboFilterBox):
 	_settings_name = 'Solane/Take.camera'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterRows')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ComboFilterBox')
 
 	def _getFilterRowConfigs(self):
 		projectname = self.config_page['projectname']

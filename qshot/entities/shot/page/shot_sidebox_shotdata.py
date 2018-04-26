@@ -16,7 +16,7 @@ LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 
 
-class Box_ShotData(sidebar_box2.Box_FilterRows):
+class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
 	def __init__(self, parent, name, config_page, **kwargs):
@@ -24,7 +24,7 @@ class Box_ShotData(sidebar_box2.Box_FilterRows):
 		super(Box_ShotData, self).__init__(parent, name, config_page, **kwargs)
 		self._project = parent.config_page['project']
 		self._project_id = parent.config_page['project']['id']
-		self.setToolTip('%s (FilterRows) - %s' % (self, __file__))
+		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 
 	def buildBox(self):
 		self._debug2('')
@@ -167,7 +167,7 @@ class Box_ShotData(sidebar_box2.Box_FilterRows):
 		# Restore value in TextSearch combo
 		qth.setComboValue(self.textSearchColumns, textSearch, True)
 
-##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
+##	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
 ##		super(Box_ShotData, self).appPrefs_boxApplyState(settings, blockSignals=True)
 ##		if settings['']:
 ##			qth.setValue2(self.textSearchColumns,
@@ -235,7 +235,7 @@ def Box_SmShotData__getCondition(self, caller):
 
 def Box_SmShotData__getClearableComboFilters(self):
 	from qshot.qt.qthelpers import getValue
-	def _Box_FilterRows__getClearableComboFilters(self):
+	def _ComboFilterBox__getClearableComboFilters(self):
 		LOG.debug('')
 
 		values = {}
@@ -262,7 +262,7 @@ def Box_SmShotData__getClearableComboFilters(self):
 		return entries
 
 	LOG.debug('')
-	entries = _Box_FilterRows__getClearableComboFilters(self)
+	entries = _ComboFilterBox__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))
 	entries_cleaned	= []
 	entries_cleaned2 = []

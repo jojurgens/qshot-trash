@@ -16,7 +16,6 @@ import sidebar_widgets as sbwidgets
 _LOGNAME = loggers.get_logname(__file__)
 
 class Box2(q.QFrame):
-##    signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
 	signal_boxChanged_2018 = QtCore.Signal()
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
@@ -150,16 +149,19 @@ class Box2(q.QFrame):
 
 
 
-class Box_FilterRows(Box2):
-	_boxType = 'FilterRows'
+class ComboFilterBox(Box2):
+	"""box with riows of label, combo and clear/negate buttons"""
+	_boxType = 'ComboRows'
+	# usage:
+	# shot._Box_SmShoot, shot.Box_ShotData, take.Box_Shoot, take.Box_Camera
 
 	def __init__(self, *args, **kwargs):
-		self._log.nag("Box_FilterRows <%s>'" % (self.__class__.__name__))
+		self._log.nag("ComboFilterBox <%s>'" % (self.__class__.__name__))
 		self._filterRowConfigs = None
-		super(Box_FilterRows, self).__init__(*args, **kwargs)
+		super(ComboFilterBox, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
-		self._log.nag('Box_FilterRows.__init__ DONE')
+		self._log.nag('ComboFilterBox.__init__ DONE')
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def filterRowConfigs(self):
@@ -211,8 +213,8 @@ class Box_FilterRows(Box2):
 		  'width': 135}
 
         """
-		self._log.nag('Box_FilterRows.build()')
-		super(Box_FilterRows, self).buildBox()
+		self._log.nag('ComboFilterBox.build()')
+		super(ComboFilterBox, self).buildBox()
 		filterRowConfigs = self.filterRowConfigs()
 		for entry in filterRowConfigs:
 			if isinstance(entry, dict) and entry['widgetType'] == 'date':
@@ -223,7 +225,7 @@ class Box_FilterRows(Box2):
 				setattr(self, 'f_'+entry['code'], dateFilter)
 			else:
 				self._buildComboWidget(entry)
-		self._log.nag('Box_FilterRows.build DONE')
+		self._log.nag('ComboFilterBox.build DONE')
 		self._buildDebugBar()
 
 	def getWidget(self, key):
@@ -272,7 +274,7 @@ class Box_FilterRows(Box2):
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as sbf
-		return sbf.Box_FilterRows__getCondition(self, caller,
+		return sbf.ComboFilterBox__getCondition(self, caller,
 		                                        ignore=ignore, returnEmpty=returnEmpty)
 
 	def _buildComboWidget(self, entry):
@@ -319,7 +321,7 @@ class Box_FilterRows(Box2):
 
 
 	#@qshot.swallow
-	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # Box_FilterRows
+	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
@@ -343,6 +345,7 @@ class Box_FilterRows(Box2):
 						               setChecked=True)
 		if not blockSignals:
 			self.onChanged()
+
 
 
 class WidgetRow(q.QFrame):
