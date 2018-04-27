@@ -1001,7 +1001,8 @@ class Linked_Asset_to_Shots_Tab(EntityTab):
 	def __init__(self, parent, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/Linked_Asset_to_Shots_Tab'
-		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page)
+		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page,
+		                                                defaultGrouping='projectname')
 
 
 	def load(self, data):

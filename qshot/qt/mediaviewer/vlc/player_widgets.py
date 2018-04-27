@@ -69,15 +69,8 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 	debug = False
 
 	def setFilmStripSize(self):
-##		print QtGui.QApplication.mouseButtons() == Qt.LeftButton
-##		print QtGui.QApplication.mouseButtons() == Qt.RightButton
-##		print QtGui.QApplication.mouseButtons() == Qt.MiddleButton
-##		if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-##			return
-		#scrollArea = self.parent().parent().parent().parent()
-		#parentWidth, parentHeight = scrollArea.viewport().width(), scrollArea.viewport().height()
 		if not self.isVisible():
-			return
+			return 1, 1
 		parentWidth, parentHeight = self.parent().width(), self.parent().height()
 		if not parentWidth or not parentHeight:
 			return 1, 1
@@ -87,7 +80,6 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 		self.scale_factor = aspect
 		result = []
 		if _STRIP_DEBUG or _PAINT_DEBUG:
-##			self.setStyleSheet('background:lightblue')
 			if _PAINT_DEBUG:
 				self.info = {'parentWidth': parentWidth,
 					         'parentHeight': parentHeight,

@@ -120,11 +120,14 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 		if task['status'] == 'wtg': # dbconfig
 			# This is so stupid and should be configgable
 			if task.get('link_type') == 'Sequence':
-				status_icon = self.get_icon(task['status'],
-								            iconOnly_ohButWhy__bugfix_blahhrgg=True)
+				status_icon = self.get_icon('wtg', iconOnly_ohButWhy__bugfix_blahhrgg=True)
 				self.PIXMAP(status_icon)
 			else:
-				self.pixmap = None
+				# paint wtg icon if we have an artist assigned, or it'll look ugly
+				if task['usernames']:
+					self.get_icon('wtg', iconOnly_ohButWhy__bugfix_blahhrgg=True)
+				else:
+					self.pixmap = None
 		elif task['status']:
 			status_icon = self.get_icon(task['status'],
 						                iconOnly_ohButWhy__bugfix_blahhrgg=True)
