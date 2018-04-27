@@ -51,11 +51,21 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		page_settings = self.config_global.savedQsettings\
 		    ['pages']['Shot'].get(self.projectname)
 
+		STEP = page_settings['step'] if page_settings else ''
+
+		bloodySaveStepFail = {
+		    'kutoppen': 'layout',
+		    'sabeltann': 'date',
+		    'solan3': 'shoot',
+		    'elias': 'step',
+		    'knerten4': 'track',
+		    'olsenbanden_2017': 'light'
+		}
+		if self.projectname in bloodySaveStepFail and bloodySaveStepFail[self.projectname] != STEP:
+			warn('Step save fail')
+
 		if page_settings:
-			if self.projectname=='solan2' and page_settings['step']=='anim':
-				self.set_step('animatic2')
-			else:
-				self.set_step(page_settings['step'])
+			self.set_step(STEP)
 		else:
 			steps = config_tasks.get_steps3('Shot', self.projectname, playable=True)
 			if steps:
@@ -76,6 +86,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if not step:
 			step = 'date'
 		if '{' in step:
+			qshot.RAISE_HELL('step')
 			# some srange bug that suddenly appeared 2014-05-06
 			try:
 				step = eval(step)
@@ -83,33 +94,23 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			except:
 				step = 'date'
 
-##		if step=='date' and self.projectname=='hakkebakke':
-##			msg = ("Don't use 'date' as playback step on Hakkebakke.\nOnly 'step' can be trusted for "
-##			       "anything rendered before September 13")
-##			QtGui.QMessageBox.information(self.widget, 'Warning', msg, QtGui.QMessageBox.Ok)
-
-		if self.projectname == 'hakkebakke_pilot':
-			step = 'comp'
-
 		if not isinstance(step, basestring):
-			print 'Step isnt string', step, type(step)
+			qshot.RAISE_HELL('Step isnt string: %s/%s' % (step, type(step)))
 			step = 'date'
+		if step != str(step).lower().replace(' ','_'):
+			qshot.RAISE_HELL('step name mismatch')
 		step = str(step).lower().replace(' ','_')# just to be on the safe side
+
+		if step != self.step:
+			self.step = step
 
 		if self.toolBar:
 			self.toolBar.set_step(step, blockSignals=True)
 
-		if step==self.step:
-			return
-
-		self.step = step
-
-		if not self.ENTITY_LIST2:
-			self.__log.debug('no shotlist; abort')
-			return
-
-		self.pageGrid.LOADER.reload17('set_step')
-
+			if not self.ENTITY_LIST2:
+				self.__log.debug('no shotlist; abort')
+			else:
+				self.pageGrid.LOADER.reload17('set_step')
 
 	def getInfoText(self, selectedRowsData, length_key=''):
 		if not selectedRowsData:
