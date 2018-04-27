@@ -96,19 +96,11 @@ class PlaybackMixin(object):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
-			#if all([x['link_type'] in ('Sequence','Asset') or
 			slected = [x for x in slected if x['shot_id']]
 			if not slected:
 				self.showAppMessage('warn', 'Rv Playback',
 				                    'No shot tasks selected')
 				return
-
-		# solan quicktime playback
-		if self.projectname == 'solan2'\
-		   and self.app18.global_config['playback'].get('play_with') == 'quicktime'\
-		   and self.config_page['page_type'] in ('Shot','Sequence'):
-			self._solan_play_qucikckc(slected, slectedOnly)
-			return
 
 		if not self.ENTITY_LIST2:
 			self.showAppMessage('warn', 'Rv Playback', 'No shots loaded')
@@ -148,55 +140,6 @@ class PlaybackMixin(object):
 	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
 		if rrvv:
 			rrvv.play()
-
-
-
-
-##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
-##		   and not self.app18.global_config['playback'].get('quicktime_in_rv'):
-##			# QVISTEN HACK 2014-04 --- DEPRECATE
-##			print 'SOLAN HACK: Playing Quicktimes'
-##			entities = self.get_selected_entities()
-##			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
-##
-##			#if options.get('quicktime_in_rv'):
-##			if len(playlist)>10:
-##				self.show_error("You can have a good time or a Quicktime.\n"
-##				                "But you CAN'T open more than 10 movies simultaneously",
-##				                'Way too much, man')
-##				return
-##			import os
-##			for clip in playlist:
-##				os.startfile(clip['source'])
-##			return
-##		else:
-
-
-	def _solan_play_qucikckc(self, slected, slectedOnly):
-		if self.config_page['page_type'] == 'Sequence'\
-	       or not slectedOnly:
-			# play sequence quicktime
-			if self.config_page['page_type'] == 'Sequence':
-				if not slected:
-					return self.show_error("Nothing selected")
-				else:
-					seqname = slected[0]['code']
-			else:
-				if not slected:
-					slected = self.ENTITY_LIST2
-				seqname = slected[0]['seqname']
-			quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\%s_animatic.mov" % (seqname,seqname)
-		else:
-			if not slected:
-				slected = self.ENTITY_LIST2
-			seqname, shotname = slected[0]['code'].split('_')[0], slected[0]['code']
-			quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\shots\animatic\%s_animatic_v001.mov" % (seqname,shotname)
-
-		import os
-		if os.path.exists(quicktime):
-			os.startfile(quicktime)
-		else:
-			self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
 
 	def cmd_export(self, *x): # deprecated
 		self._debug('')
@@ -807,49 +750,6 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
                  outfps = outfps,
                  **options)
 	return rrvv
-
-# 2.2.8
-def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
-	import datetime as dt
-	import qshot.apps.export_movie.output_paths as outpaths
-
-	shits = []
-	import qshot.programs.rv.session as rvsession
-	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
-	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-	commands, exists = [],[]
-
-	import qshot.projectpaths.projectpaths as prp
-	prpaths = prp.ProjectPaths('knutsen')
-	for i, e in enumerate(entities):
-		if not e['version_latest']:
-			continue
-		version = e['version_latest']
-		session = do_rv(entity_type, e, playback_settings, error_callback)
-		session.playlist.rv_options.update({
-		    'max_width': 1280,
-		    'max_height': 720})
-		session.playlist.RVIO_HACK_2014 = True
-
-		import qshot.projectpaths.projectpaths as prp
-		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
-			                  shotname=e['code'], step=version['step'])
-		outpath = outpath.parent / version['code'] + '.mov'
-		if outpath.exists():
-			exists.append(outpath)
-			continue
-		cmd = session.get_command(outpath, max_width=1280, max_height=720)
-		commands.append(cmd)
-		print '%i of %i: %s' % (i+1, len(entities), cmd)
-
-	if commands:
-		import qshot.programs.rv.session as sessionfile
-		sessionfilepath = sessionfile._session_path()
-		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
-		sessionfilepath = sessionfilepath.append_date()
-		for i, cmd in enumerate(commands):
-			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
-			sessionfilepath
 
 
 class _HandlesDialog(QtGui.QDialog):
