@@ -6,6 +6,7 @@ from qshot import constants as c
 import qshot.config as CONFIG
 import qshot.api as api
 import qshot.sql.model as m
+import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 from qshot.entities.task.page import BOXNAMES, HIDE_STEPS, NOT_WORK_STATUSES
 PROJECTCACHE = api.cache.ProjectCache()
 
@@ -104,10 +105,13 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 			filters['conditions']['conditions']\
 		        .append(['link_type', 'is', 'Shot'])
 
-	# restrict to active projects hack
-	# Double check site specific settings here - eg Animando
-	filters['conditions']['conditions'].append(
-			    ['project_id','is', restrict_to_active_projects()])
+	if not filters['project']:
+		# If user hasn't selected project, restrict results to currently active projects
+		if tsb_debug.BOX_HASHES:
+			conditions.append(['project_id','is', restrict_to_active_projects()])
+		else:
+			conditions.append(
+			    ['project_id','is', [x['id'] for x in restrict_to_active_projects()]])
 
 	if scoped_session:
 		query_name = ('q::task.sidebar.BuildBoxQuery (%s)' % SELF._what)
@@ -163,10 +167,13 @@ def _add_timing(key, tm):
 	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
-	return [p['id'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
+	return qshot.entity_hash(PROJECTCACHE.get_active_projects_with_tasks(),
+	                         update_entity=False)
 
 
 def getGuiValues(SELF, caller):
+	import qshot.entities.task.page.task_sidebar_box as tbox
+
 	if caller != 'hasDefaultFilters/getSidebarFilters':
 		_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
@@ -187,13 +194,22 @@ def getGuiValues(SELF, caller):
 	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
 	default_projects = projects == []
+	if tsb_debug.BOX_HASHES:
+		projects = box.getBoxSelectedHASH()
+	else:
+		projects   = [x.sourcedata['id']
+		              for x in gui.boxes[c.t_project].getBoxSelected()]
 	if not projects:
 		# If no projects are selected and Show My Tasks only is set, just pass
 		# whichever project are showing in the ProjectBox list, since they've been
 		# filtered by value already.
 		# If showing all tasks, filter by active projects
 		if user_tasks_only:
-			projects = [x['id'] for x in gui.boxes[c.t_project].grid.sourceData()]
+			if tsb_debug.BOX_HASHES:
+				visible_projects = gui.boxes[c.t_project].grid.sourceData()
+				projects = qshot.entity_hash(visible_projects, update_entity=False)
+			else:
+				projects = [x['id'] for x in gui.boxes[c.t_project].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
 	dates = gui.boxes[c.t_dates].get_filters('get_gui_values')
@@ -269,6 +285,22 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		conditions['conditions'].append(['projectname', 'is', 'elias'])
 	elif f[c.t_project]:
 		conditions['conditions'].append(['project_id', 'is', f[c.t_project]])
+	projects = f[c.t_project]
+	if projects:
+		if isinstance(projects[0], (int,long)):
+			# For simplicity's sake, we just use the ids when loading default
+			# projects, so check for that first
+			ids = projects
+		else:
+			tsb_debug.BOX_HASHES
+			ids = [x['id'] for x in projects]
+			##else:
+			##	if isinstance(projects[0], dict):
+			##		# Annoying bug caused by the hashes having been saved to prefs
+			##		ids = [x['id'] for x in projects]
+			##	else:
+			##		ids = projects
+		conditions['conditions'].append(['project_id', 'is', ids])
 		has_filters = True
 
 	if f[c.t_status]:

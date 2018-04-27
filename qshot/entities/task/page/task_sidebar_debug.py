@@ -10,9 +10,10 @@ import qshot.lib.debug as libdebug
 
 SHOW_BOX_DEBUG_WIDGETS = False
 SHOW_DEBUG_WIDGET = False
-SHOW_BOOKMARK_WIDGET = True
+SHOW_BOOKMARK_WIDGET = False
 MY_TASKS_ONLY = True
 THREADED_LOAD = False
+BOX_HASHES = False
 
 def boxDebugWidget(self):
 	x = self._debugButtons = {}
