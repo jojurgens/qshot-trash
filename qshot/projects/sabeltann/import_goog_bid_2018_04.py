@@ -523,62 +523,6 @@ restaurantSkalkenExt	restaurantSkalkenExt_SetDress	1
 restaurantSkalkenExt	restaurantSkalkenExt_Lookdev	3
 restaurantSkalkenExt	restaurantSkalkenExt_Rig	1
 restaurantSkalkenExt	restaurantSkalkenExt_Fx	2
-packTrees	packTrees_Design	11
-packTrees	packTrees_Model	18
-packTrees	packTrees_Cloth	0
-packTrees	packTrees_SetDress	0
-packTrees	packTrees_Lookdev	10
-packTrees	packTrees_Rig	1
-packTrees	packTrees_Fx	0
-packRocks	packRocks_Design	2
-packRocks	packRocks_Model	18
-packRocks	packRocks_Cloth	0
-packRocks	packRocks_SetDress	0
-packRocks	packRocks_Lookdev	10
-packRocks	packRocks_Rig	0
-packRocks	packRocks_Fx	0
-packPlants	packPlants_Design	3
-packPlants	packPlants_Model	18
-packPlants	packPlants_Cloth	0
-packPlants	packPlants_SetDress	0
-packPlants	packPlants_Lookdev	10
-packPlants	packPlants_Rig	5
-packPlants	packPlants_Fx	10
-packDishes	packDishes_Design	2
-packDishes	packDishes_Model	7
-packDishes	packDishes_Cloth	0
-packDishes	packDishes_SetDress	0
-packDishes	packDishes_Lookdev	5
-packDishes	packDishes_Rig	1
-packDishes	packDishes_Fx	0
-packCutlery	packCutlery_Design	1
-packCutlery	packCutlery_Model	11
-packCutlery	packCutlery_Cloth	0
-packCutlery	packCutlery_SetDress	0
-packCutlery	packCutlery_Lookdev	5
-packCutlery	packCutlery_Rig	1
-packCutlery	packCutlery_Fx	1
-packCrates	packCrates_Design	1
-packCrates	packCrates_Model	6
-packCrates	packCrates_Cloth	0
-packCrates	packCrates_SetDress	0
-packCrates	packCrates_Lookdev	4
-packCrates	packCrates_Rig	1
-packCrates	packCrates_Fx	1
-packBeachProps	packBeachProps_Design	2
-packBeachProps	packBeachProps_Model	13
-packBeachProps	packBeachProps_Cloth	4
-packBeachProps	packBeachProps_SetDress	0
-packBeachProps	packBeachProps_Lookdev	10
-packBeachProps	packBeachProps_Rig	1
-packBeachProps	packBeachProps_Fx	1
-packBarrels	packBarrels_Design	1
-packBarrels	packBarrels_Model	6
-packBarrels	packBarrels_Cloth	0
-packBarrels	packBarrels_SetDress	0
-packBarrels	packBarrels_Lookdev	4
-packBarrels	packBarrels_Rig	1
-packBarrels	packBarrels_Fx	1
 kjuttavigaTavernExt	kjuttavigaTavernExt_Design	7
 kjuttavigaTavernExt	kjuttavigaTavernExt_Model	23
 kjuttavigaTavernExt	kjuttavigaTavernExt_Cloth	2
@@ -628,6 +572,13 @@ kahnsJungleTrapsInt	kahnsJungleTrapsInt_SetDress	4
 kahnsJungleTrapsInt	kahnsJungleTrapsInt_Lookdev	4
 kahnsJungleTrapsInt	kahnsJungleTrapsInt_Rig	1
 kahnsJungleTrapsInt	kahnsJungleTrapsInt_Fx	0
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_Design	7
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_Model	13
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_Cloth	0
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_SetDress	3
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_Lookdev	6
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_Rig	1
+kahnsJungleSpikePitInt	kahnsJungleSpikePitInt_Fx	0
 kahnsJunglePlantGrabbingForestInt	kahnsJunglePlantGrabbingForestInt_Design	7
 kahnsJunglePlantGrabbingForestInt	kahnsJunglePlantGrabbingForestInt_Model	6
 kahnsJunglePlantGrabbingForestInt	kahnsJunglePlantGrabbingForestInt_Cloth	0
@@ -663,13 +614,13 @@ kahnsJungleFogInt	kahnsJungleFogInt_SetDress	4
 kahnsJungleFogInt	kahnsJungleFogInt_Lookdev	4
 kahnsJungleFogInt	kahnsJungleFogInt_Rig	1
 kahnsJungleFogInt	kahnsJungleFogInt_Fx	0
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_Design	11
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_Model	25
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_Cloth	4
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_SetDress	5
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_Lookdev	15
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_Rig	1
-kahnsIslandVillageMainSreetExt	kahnsIslandVillageMainSreetExt_Fx	1
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_Design	11
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_Model	25
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_Cloth	4
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_SetDress	5
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_Lookdev	15
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_Rig	1
+kahnsIslandVillageMainStreetExt	kahnsIslandVillageMainStreetExt_Fx	1
 kahnsIslandVillageFancyHouseExt	kahnsIslandVillageFancyHouseExt_Design	1
 kahnsIslandVillageFancyHouseExt	kahnsIslandVillageFancyHouseExt_Model	13
 kahnsIslandVillageFancyHouseExt	kahnsIslandVillageFancyHouseExt_Cloth	0
@@ -705,6 +656,13 @@ kahnsIslandMarcosHideoutExt	kahnsIslandMarcosHideoutExt_SetDress	3
 kahnsIslandMarcosHideoutExt	kahnsIslandMarcosHideoutExt_Lookdev	8
 kahnsIslandMarcosHideoutExt	kahnsIslandMarcosHideoutExt_Rig	1
 kahnsIslandMarcosHideoutExt	kahnsIslandMarcosHideoutExt_Fx	1
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_Design	6
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_Model	8
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_Cloth	0
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_SetDress	4
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_Lookdev	4
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_Rig	1
+kahnsIslandJungleEntranceExt	kahnsIslandJungleEntranceExt_Fx	0
 kahnsIslandExt	kahnsIslandExt_Design	9
 kahnsIslandExt	kahnsIslandExt_Model	23
 kahnsIslandExt	kahnsIslandExt_Cloth	2
@@ -775,13 +733,6 @@ kahnsCastleCourtyardExt	kahnsCastleCourtyardExt_SetDress	7
 kahnsCastleCourtyardExt	kahnsCastleCourtyardExt_Lookdev	9
 kahnsCastleCourtyardExt	kahnsCastleCourtyardExt_Rig	1
 kahnsCastleCourtyardExt	kahnsCastleCourtyardExt_Fx	1
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_Design	7
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_Model	13
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_Cloth	0
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_SetDress	3
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_Lookdev	6
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_Rig	1
-kahnJungleSpikePitInt	kahnJungleSpikePitInt_Fx	0
 islandMarmeladeneDExt	islandMarmeladeneDExt_Design	2
 islandMarmeladeneDExt	islandMarmeladeneDExt_Model	5
 islandMarmeladeneDExt	islandMarmeladeneDExt_Cloth	0
@@ -831,13 +782,6 @@ islandCowsExt	islandCowsExt_SetDress	2
 islandCowsExt	islandCowsExt_Lookdev	2
 islandCowsExt	islandCowsExt_Rig	1
 islandCowsExt	islandCowsExt_Fx	0
-hsJungleEntranceExt	hsJungleEntranceExt_Design	6
-hsJungleEntranceExt	hsJungleEntranceExt_Model	8
-hsJungleEntranceExt	hsJungleEntranceExt_Cloth	0
-hsJungleEntranceExt	hsJungleEntranceExt_SetDress	4
-hsJungleEntranceExt	hsJungleEntranceExt_Lookdev	4
-hsJungleEntranceExt	hsJungleEntranceExt_Rig	1
-hsJungleEntranceExt	hsJungleEntranceExt_Fx	0
 blackLadyPrisonInt	blackLadyPrisonInt_Design	1,5
 blackLadyPrisonInt	blackLadyPrisonInt_Model	9
 blackLadyPrisonInt	blackLadyPrisonInt_Cloth	0
@@ -901,7 +845,7 @@ blackLadyBigCannonControlRoomInt	blackLadyBigCannonControlRoomInt_SetDress	0
 blackLadyBigCannonControlRoomInt	blackLadyBigCannonControlRoomInt_Lookdev	8
 blackLadyBigCannonControlRoomInt	blackLadyBigCannonControlRoomInt_Rig	1
 blackLadyBigCannonControlRoomInt	blackLadyBigCannonControlRoomInt_Fx	1
-washingBucket	washingBucket_Design
+washingBucket	washingBucket_Design	0
 washingBucket	washingBucket_Model	1
 washingBucket	washingBucket_Cloth	0
 washingBucket	washingBucket_Fur	0
@@ -1181,6 +1125,13 @@ sandwich	sandwich_Fur	0
 sandwich	sandwich_Lookdev	1
 sandwich	sandwich_Rig	0
 sandwich	sandwich_FX	1
+sabeltannPistol	sabeltannPistol_Design	1
+sabeltannPistol	sabeltannPistol_Model	4
+sabeltannPistol	sabeltannPistol_Cloth	0
+sabeltannPistol	sabeltannPistol_Fur	0
+sabeltannPistol	sabeltannPistol_Lookdev	3
+sabeltannPistol	sabeltannPistol_Rig	0
+sabeltannPistol	sabeltannPistol_FX	0
 ropeHeroFlying	ropeHeroFlying_Design	0,5
 ropeHeroFlying	ropeHeroFlying_Model	2
 ropeHeroFlying	ropeHeroFlying_Cloth	0
@@ -1279,6 +1230,27 @@ padlockHeroA	padlockHeroA_Fur	0
 padlockHeroA	padlockHeroA_Lookdev	1
 padlockHeroA	padlockHeroA_Rig	0,5
 padlockHeroA	padlockHeroA_FX	0
+packTrees	packTrees_Design	7
+packTrees	packTrees_Model	18
+packTrees	packTrees_Cloth	0
+packTrees	packTrees_Fur	0
+packTrees	packTrees_Lookdev	10
+packTrees	packTrees_Rig	1
+packTrees	packTrees_FX	0
+packRocks	packRocks_Design	7
+packRocks	packRocks_Model	18
+packRocks	packRocks_Cloth	0
+packRocks	packRocks_Fur	0
+packRocks	packRocks_Lookdev	10
+packRocks	packRocks_Rig	0
+packRocks	packRocks_FX	0
+packPlants	packPlants_Design	7
+packPlants	packPlants_Model	18
+packPlants	packPlants_Cloth	0
+packPlants	packPlants_Fur	0
+packPlants	packPlants_Lookdev	10
+packPlants	packPlants_Rig	5
+packPlants	packPlants_FX	10
 packPillows	packPillows_Design	2
 packPillows	packPillows_Model	5
 packPillows	packPillows_Cloth	2
@@ -1286,6 +1258,13 @@ packPillows	packPillows_Fur	1
 packPillows	packPillows_Lookdev	3
 packPillows	packPillows_Rig
 packPillows	packPillows_FX
+packPictureFrames	packPictureFrames_Design	1
+packPictureFrames	packPictureFrames_Model	3
+packPictureFrames	packPictureFrames_Cloth	0
+packPictureFrames	packPictureFrames_Fur	0
+packPictureFrames	packPictureFrames_Lookdev	2
+packPictureFrames	packPictureFrames_Rig
+packPictureFrames	packPictureFrames_FX	0
 packMonkeyWeapons	packMonkeyWeapons_Design	10
 packMonkeyWeapons	packMonkeyWeapons_Model	22
 packMonkeyWeapons	packMonkeyWeapons_Cloth	2
@@ -1307,13 +1286,41 @@ packDishwashing	packDishwashing_Fur	2
 packDishwashing	packDishwashing_Lookdev	3
 packDishwashing	packDishwashing_Rig	1
 packDishwashing	packDishwashing_FX	0,5
-musketSabeltann	musketSabeltann_Design	1
-musketSabeltann	musketSabeltann_Model	4
-musketSabeltann	musketSabeltann_Cloth	0
-musketSabeltann	musketSabeltann_Fur	0
-musketSabeltann	musketSabeltann_Lookdev	3
-musketSabeltann	musketSabeltann_Rig	0
-musketSabeltann	musketSabeltann_FX	0
+packDishes	packDishes_Design	2
+packDishes	packDishes_Model	7
+packDishes	packDishes_Cloth	0
+packDishes	packDishes_Fur	0
+packDishes	packDishes_Lookdev	5
+packDishes	packDishes_Rig	1
+packDishes	packDishes_FX	0
+packCutlery	packCutlery_Design	2
+packCutlery	packCutlery_Model	11
+packCutlery	packCutlery_Cloth	0
+packCutlery	packCutlery_Fur	0
+packCutlery	packCutlery_Lookdev	5
+packCutlery	packCutlery_Rig	1
+packCutlery	packCutlery_FX	1
+packCrates	packCrates_Design	2
+packCrates	packCrates_Model	6
+packCrates	packCrates_Cloth	0
+packCrates	packCrates_Fur	0
+packCrates	packCrates_Lookdev	4
+packCrates	packCrates_Rig	1
+packCrates	packCrates_FX	1
+packBeachProps	packBeachProps_Design	7
+packBeachProps	packBeachProps_Model	13
+packBeachProps	packBeachProps_Cloth	4
+packBeachProps	packBeachProps_Fur	0
+packBeachProps	packBeachProps_Lookdev	10
+packBeachProps	packBeachProps_Rig	1
+packBeachProps	packBeachProps_FX	1
+packBarrels	packBarrels_Design	2
+packBarrels	packBarrels_Model	6
+packBarrels	packBarrels_Cloth	0
+packBarrels	packBarrels_Fur	0
+packBarrels	packBarrels_Lookdev	4
+packBarrels	packBarrels_Rig	1
+packBarrels	packBarrels_FX	1
 musketMonkey	musketMonkey_Design	2
 musketMonkey	musketMonkey_Model	3,5
 musketMonkey	musketMonkey_Cloth	0
@@ -1405,6 +1412,20 @@ lianaHero	lianaHero_Fur	0
 lianaHero	lianaHero_Lookdev	1
 lianaHero	lianaHero_Rig	2
 lianaHero	lianaHero_FX	1
+lanternB	lanternB_Design	0
+lanternB	lanternB_Model	0
+lanternB	lanternB_Cloth	0
+lanternB	lanternB_Fur	0
+lanternB	lanternB_Lookdev	0
+lanternB	lanternB_Rig	0
+lanternB	lanternB_FX	0
+lanternA	lanternA_Design	0
+lanternA	lanternA_Model	0
+lanternA	lanternA_Cloth	0
+lanternA	lanternA_Fur	0
+lanternA	lanternA_Lookdev	0
+lanternA	lanternA_Rig	0
+lanternA	lanternA_FX	0
 laddleSkalken	laddleSkalken_Design	0
 laddleSkalken	laddleSkalken_Model	0,5
 laddleSkalken	laddleSkalken_Cloth	0
@@ -1776,6 +1797,20 @@ banjo	banjo_Fur	0
 banjo	banjo_Lookdev	1
 banjo	banjo_Rig	0
 banjo	banjo_FX	1
+bakingBoard	bakingBoard_Design	0
+bakingBoard	bakingBoard_Model	1
+bakingBoard	bakingBoard_Cloth	0
+bakingBoard	bakingBoard_Fur	0
+bakingBoard	bakingBoard_Lookdev	1
+bakingBoard	bakingBoard_Rig	0
+bakingBoard	bakingBoard_FX	0
+anchorWithRope	anchorWithRope_Design	0,5
+anchorWithRope	anchorWithRope_Model	2
+anchorWithRope	anchorWithRope_Cloth	0
+anchorWithRope	anchorWithRope_Fur	0
+anchorWithRope	anchorWithRope_Lookdev	1
+anchorWithRope	anchorWithRope_Rig
+anchorWithRope	anchorWithRope_FX
 jollyBoatBlackLadyB	jollyBoatBlackLadyB_Design	1
 jollyBoatBlackLadyB	jollyBoatBlackLadyB_Model	4
 jollyBoatBlackLadyB	jollyBoatBlackLadyB_Cloth	1
@@ -1805,6 +1840,13 @@ barrelSkalken	barrelSkalken_Lookdev	2
 barrelSkalken	barrelSkalken_Rig	1
 barrelSkalken	barrelSkalken_FX	0,5"""
 
+from qshot.api import find
+tasks = find('Task', projectname='sabeltann', link_type='Asset')
+assets = tasks.assets
+taskdict = {}
+for t in tasks:
+	taskdict[(t.asset.code.lower().strip(), t.step)] = t
+
 lines = TEXT.strip().split('\n')
 entries = {}
 for line in lines:
@@ -1815,20 +1857,18 @@ for line in lines:
 		bid = float(bid.replace(',','.'))
 		step = step.lower().split('_')[-1]
 		step = step.replace('lookdev','look')
-		entries[(asset, step)] = bid
-
-from qshot.api import find
-tasks = find('Task', projectname='sabeltann', link_type='Asset')
-assets = tasks.assets
-taskdict = {}
-for t in tasks:
-	taskdict[(t.asset.code,t.step)] = t
+		step = step.replace('fx','assfx')
+		entries[(asset.lower().strip(), step)] = bid
 
 match = {}
 qshot_only = {}
 
 for key, task in taskdict.items():
 	if key in entries:
-		match[key] = (entries.pop(key), t)
+		match[key] = (entries.pop(key), task)
 	else:
-		qshot_only[key] = t
+		qshot_only[key] = task
+
+for key, (bid, task) in match.items():
+	task.setattr('bid_days', bid)
+task.commit()

@@ -34,7 +34,7 @@ import qshot.config2.color as colorconf
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.api.db as db
-import qshot.gui.taskfilters as taskfilters
+import qshot.gui.sidebar.sidebar_taskfilters as taskfilters
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.loggers

@@ -696,7 +696,7 @@ class TaskFilterBox(Box2):
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 	def buildBox(self):
-		import qshot.gui.taskfilters as taskfilters
+		import qshot.gui.sidebar.sidebar_taskfilters as taskfilters
 		super(TaskFilterBox, self).buildBox()
 		self._debug('')
 		self.content = \
