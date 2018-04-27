@@ -149,22 +149,18 @@ class TaskFilterBox(QtGui.QFrame):
 		assert blockSignals is False
 		self.gui_values = taskSidebarGuiValues.copy()
 
-		if threaded:
+		import task_sidebar_thread_load	as thrd
+		self.loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,
+		                             restoringSettings, self._debug_printing)
+
+		if threaded and not restoringSettings:
 			self.grid.VIEW.setDisabled(True)
-			import task_sidebar_thread_load	as thrd
-			loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,
-			                        restoringSettings, self._debug_printing)
-			loader.gotData.connect(
+			self.loader.gotData.connect(
 			    lambda result: self.loadCallback(result, restoringSettings, taskSidebarGuiValues))
-			loader.start()
-			#self.records = self.querybuilder.FIND(taskSidebarGuiValues)
+			self.loader.start()
 		else:
-			self.querybuilder = _BuildBoxQuery_NoThreading(self.what,
-				                              parent_sidebar = self.parent(),
-				                              parent_box = self,
-				                              _debug_printing = self._debug_printing)
-			self.records = self.querybuilder.FIND(taskSidebarGuiValues)
-			self.loadCallback(self.records, restoringSettings, taskSidebarGuiValues)
+			data = self.loader.execute()
+			self.loadCallback(data, restoringSettings, taskSidebarGuiValues)
 
 	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues):
 		self.records = data
@@ -644,164 +640,3 @@ class DateBox2(DateBox):
 ##			else:
 ##				values['date'] = date
 ##		return values
-
-
-# ******************************************************************************
-
-
-
-class _BuildBoxQuery_NoThreading(object):
-	_log = _loggers.register_logger('SIDEBAR.taskbox._BuildBoxQuery_NoThreading')
-
-	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=True):#, projectnames):
-		assert '2' not in what
-		self.what = what
-		#self._log.nag2('_BuildBoxQuery_NoThreading %s __init__' % self.what)
-		#self.parent_sidebar = parent_sidebar
-		self.parent_box = parent_box
-		self._debug_printing = _debug_printing
-
-
-	def FIND(self, taskSidebarGuiValues):
-		#self._info('[%s] _BuildBoxQuery_NoThreading.FIND' % self.what)
-		return sb_load.BuildBoxQuery__FIND(self, taskSidebarGuiValues)
-
-
-	def _cleanup_results(self, records):
-		#self._log.nag2('')
-		entries = []
-		nada = 0
-		#if not RAW_TASK_QUERY:
-		for rec in records:
-			if 'count_1' in rec:
-				rec['count'] = int(rec.pop('count_1'))
-			for k,v in rec.items():
-				if k.startswith('count(Task.'):
-					rec['count'] = rec.pop(k)
-				elif k.startswith('Task.'):
-					rec[k.split('.')[1]] = rec.pop(k)
-
-		if self.what==c.t_users:
-			records = sorted(records, key=lambda x: x['usernames'])
-
-		for i, r in enumerate(records):
-			if self.what==c.t_status:
-				nada, entries = self._entry_status(i, r, nada, entries)
-			elif self.what==c.t_users:
-				nada, entries = self._entry_user(i, r, nada, entries)
-			elif self.what==c.t_project:
-				nada, entries = self._entry_project(i, r, nada, entries)
-			elif self.what.startswith('step'):
-				nada, entries = self._entry_step(i, r, nada, entries)
-
-		if nada:
-			self._add_none(entries, nada)
-
-		entries = sorted(entries, key=lambda x: x['weight'])
-		return entries
-
-
-	def _entry_status(self, i, record, nada, entries):
-		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.nag2('')
-		if record['status'] in (None, '', '-1'):
-			nada += record['count']
-		else:
-			if record['status'] not in config_tasks.STATUSES:
-				print 'giga ERROR: Unknown Task status: %s' % record['status']
-				return nada, entries
-			status = config_tasks.STATUSES[record['status']]
-
-			entries.append({
-				'id': status.code, # silly, this was probably used by some sort hack. SHou ld just be same as weight
-				'code': status.code,
-				'name': status.name,
-				'icon': status.icon,
-				'weight': status.weight,
-				'count': int(record['count'])
-			})
-		return nada, entries
-
-
-	def _entry_step(self, i, record, nada, entries):
-		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.nag2('')
-		if record['step'] in (None, '', '-1'):
-			nada += record['count']
-		else:
-			step_code = record['step']
-			entity_type = self.what.split('_')[1].capitalize()
-			step = config_tasks.STEPS3[entity_type].get(step_code, {})
-
-			if not step:
-				entries.append({
-					'id': 0,
-					'code': step_code, # cheap sort hack
-					'name': step_code,
-					'weight': 0,
-					'count': int(record['count'])
-				})
-			else:
-				entries.append({
-					'id': step.id,
-					'code': step.code, # cheap sort hack
-					'name': step.name,
-					'icon': step.icon,
-					'weight': step.weight,
-					'count': int(record['count'])
-				})
-		return nada, entries
-
-
-	def _entry_user(self, i, record, nada, entries):
-		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.nag2('')
-		ent = record['usernames']
-		if ent in (None, '', '-1'):
-			nada += record['count']
-		else:
-			entries.append({
-				'id': ent,
-				'code': ent,
-				'name': ent,
-				'icon': qicons.qshot.User,
-				'weight': i,
-				'count': int(record['count'])
-			})
-		return nada, entries
-
-
-	def _entry_project(self, i, record, nada, entries):
-		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.nag2('')
-		if not record['projectname']:
-			return nada, entries
-		prj = PROJECTCACHE.get(record['projectname'])
-		if prj:
-			entries.append({
-				'id': prj['code'],
-				'code': prj['code'],
-				'name': prj['name'],
-				'icon': qicons.getProjectIcon('project_type', prj['project_type']),
-				'weight': i,
-				'count': int(record['count'])
-			})
-		return nada, entries
-
-
-	def _add_none(self, entries, count):
-		"""Return grid data entry, with weight (for sorting) and icon"""
-		#self._log.nag2('')
-		entries.append({
-			'id': 'none',
-			'code': 'none',
-			'name': '(none)',
-			'icon': None,
-			'weight': -1,
-			'count': count
-		})
-
-
-if __name__=='__main__':
-	import qshot.entities.task.page.task_sidebar as sb
-	sb._demo()

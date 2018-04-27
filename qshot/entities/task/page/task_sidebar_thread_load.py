@@ -33,6 +33,7 @@ class BoxLoader(QtCore.QObject):
 	def __init__(self, parent, what, taskSidebarGuiValues,
 	             restoringSettings, debug_printing):#, parent_sidebar, parent_box, _debug_printing=True):#, projectnames):
 		super(BoxLoader, self).__init__(parent)
+		assert '2' not in what
 		assert isinstance(what, str)
 		assert isinstance(taskSidebarGuiValues, dict)
 		assert isinstance(restoringSettings, bool)
@@ -45,15 +46,19 @@ class BoxLoader(QtCore.QObject):
 		self._debug_printing = debug_printing
 		self._log.debug_printing = debug_printing
 
-		#def run(self):
-		##self._info('[%s] BuildBoxQuery.FIND' % self._what)
-		#result = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues,
-		#                                               scoped_session=True)
-		#print '\nRUN', self._what, self
-		#result = api.execute(self._query.format_query(),
-		#                     query_name='BoxLoader',
-		#                     scoped_session=True)
-		#return result
+		self._query = task_sidebar_load.BuildBoxQuery__FIND(self, self._taskSidebarGuiValues,
+		                                                   scoped_session=True)
+
+	def execute(self):
+		querystr =  self._query.format_query()
+		result = api.execute(querystr, query_name='BoxLoader', scoped_session=False)
+
+		# Call the cleanup methods - _entry_user, _entry_project, _entry_step, etc.
+		# Which ones get called depend on what we're currently loading. These are
+		# normally called by the `thread.gotResult` callback when running in
+		# threaded mode.
+		result = self._cleanup_results(result)
+		return result
 
 	def start(self):
 		# This is a bit clunky, I know, but we've never bothered with threaded
