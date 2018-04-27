@@ -163,9 +163,15 @@ class TaskFilterBox(QtGui.QFrame):
 
 	def loadCallback(self, data, restoringSettings, taskSidebarGuiValues):
 		self.records = data
+		boxValues = taskSidebarGuiValues.get(self.what)
+		valuesAreDict = all([isinstance(x, dict) for x in boxValues])
 		if restoringSettings:
-			self.previous_selection_by_id = \
-				dict((x,x) for x in taskSidebarGuiValues.get(self.what))
+			if valuesAreDict:
+				self.previous_selection_by_id = \
+					dict((x['id'],x) for x in boxValues)
+			else:
+				self.previous_selection_by_id = \
+				    dict((x,x) for x in boxValues)
 		else:
 			records_by_id = dict((x['id'], x) for x in data)
 			self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
@@ -179,32 +185,48 @@ class TaskFilterBox(QtGui.QFrame):
 					x['count'] = 0
 					data.append(x)
 
-		self._loadGrid(processEvents=not restoringSettings)
+		self._loadGrid(restoreSelection=not restoringSettings)
 		# Don't call _setHeightFromContent - sidebar contents will jump all over
 		# the place. Only do this when loading bookmarks or clearing sidebar - and
 		# on SideBar leaveEvent. Perhaps we should call it when leaving each box?
 
-	def _loadGrid(self, processEvents):
+	def _loadGrid(self, restoreSelection=True):
 		self._log.debug('[%s] TaskFilterBox._loadGrid' % self.what)
 		self.grid.vm.blockSignals(True)
 		self.grid.VIEW.setDisabled(False)
 
 		self.grid.load(self.records)
-		if self.previous_selection_by_id:
+
+		# Do NOT restore grid selection on initial load, as that will be done by
+		# QGrid by default. We only want to restore selection after reloading a box
+		# where user has already selected something.
+		if restoreSelection and self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
 			self.boxGridController.viewManager.selectRowsByKey('id', ids)
-			if processEvents:
-				QtGui.QApplication.processEvents()
+##			if processEvents:
+##				QtGui.QApplication.processEvents()
 
 		self.grid.vm.blockSignals(False)
-
-	def getBoxSelected(self): # move to daddy
-		#self._log.nag2('')
-		return self.grid.VIEW.getSelected()
 
 	def hasFilters(self):
 		#self._log.nag2('')
 		return len(self.getBoxSelected()) > 0
+
+	if tsb_debug.BOX_HASHES:
+		def getBoxSelectedHASH(self): # move to daddy
+			#self._log.nag2('')
+			things = []
+			for row in self.grid.VIEW.getSelected():
+				data = row.sourcedata
+				things.append({c.HASH_TYPE: data[c.HASH_TYPE],
+				               'id': data['id'],
+				               'hello': '02j29',
+				               'code': data['code']})
+			return things
+
+	def getBoxSelected(self): # move to daddy
+		#self._log.nag2('')
+		return self.grid.VIEW.getSelected()
 
 	def getBoxSelected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
@@ -444,13 +466,13 @@ class StatusBox(TaskFilterBox):
 			lambda: self.signal_show_work_steps.emit())
 		self.mainLayout.addWidget(self.workStatusesOnly)
 
-	def _loadGrid(self, processEvents):
+	def _loadGrid(self, restoreSelection):
 		"""Sort statuses by weight first"""
 		self._log.debug('[status] StatusBox._loadGrid')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
-		super(StatusBox, self)._loadGrid(processEvents)
+		super(StatusBox, self)._loadGrid(restoreSelection)
 
 	def getGuiValues2019(self):
 		guiValues = super(StatusBox, self).getGuiValues2019()
