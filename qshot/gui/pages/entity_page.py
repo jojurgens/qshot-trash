@@ -5,28 +5,21 @@ import datetime as dt
 import warnings
 ttm = time.time
 
+import sys, time
+import warnings
+ttm = time.time
+
 import qshot
 from qshot import constants as C
 import qshot.core
 from qshot import Path
 from qshot.qt import QtCore, QtGui
-import qshot.qt.qthelpers as qth
-from qshot.qt.color import Color2
 import qshot.application
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
 from qshot.config2.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-import qshot.icons2 as qicons
-
-import qshot.lib.helpers as h
-import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
-import qshot.gui.toolbar3 as toolbar
 import qshot.qgrid2.controller as qgrid_controller
-
 import _stuff as _stuff
-import entity_grid as entity_grid
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
 
@@ -472,7 +465,7 @@ class EntityPage(object):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		pass
 
-	def __signal(): pass
+	def __signal(self): pass
 
 	def _init_slots_after_build(self):
 		self.__log.debug('')
@@ -538,15 +531,13 @@ class EntityPage(object):
 			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
 
-	def __loadGrid():pass
+	def __loadGrid(self):pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     caller='', LOAD_ID=None):
 		raise Exception('DONT CALL THIS METHOD')
 
 	def reloadGridFromPage(self, *args, **kwargs):
-		# 2.6.6 Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
-		# It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
 		self.loadManager.managerReload(*args, **kwargs)
 
 	def megaLoadFromPage(self, *args, **kwargs):
@@ -648,7 +639,7 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __save(): pass
+	def __save(self): pass
 
 
 	def set_task_value(self, args):
@@ -663,7 +654,7 @@ class EntityPage(object):
 ##			return entity_grid_save_refactor.PAGE_set_task_multiple_values(self, what, args)
 
 
-	def __controller():pass
+	def __controller(self):pass
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -694,7 +685,7 @@ class EntityPage(object):
 		self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 
-	def __grid_rows_selected():pass
+	def __grid_rows_selected(self):pass
 
 	def selectRows(self, entities, scrollTo=True):
 		"""3.0 only - not tested with 2.5"""
@@ -793,7 +784,7 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __view_signals():pass
+	def __view_signals(self):pass
 
 
 	def onDoubleClicked(self, view, index):
@@ -1036,8 +1027,7 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __pages(): pass
-
+	def __pages(self): pass
 
 	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
 		"""
@@ -1060,7 +1050,6 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
-
 		if setUrl:
 			self.setUrl(setUrl)
 		else:
@@ -1109,20 +1098,13 @@ class EntityPage(object):
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')
-		if force or self.config_page['auto_load'] \
-		   or self.config_page.get('auto_load123') is True:
-			# 2.6.6
-			##or (getattr(self, 'sidebar', None)\
-			##    and self.config_page.get('auto_load_if_filters') is True\
-			self.megaLoadFromPage(None, caller='_initialLoad>',
-			                      load_secret='sdojwsdjs2')
-			self.config_page['auto_load'] = -1 # deprecate?
+		if force or self.config_page['auto_load']:
+			self.megaLoadFromPage(None, caller='_initialLoad>')
+			self.config_page['auto_load'] = -1
 
 		if self.sidebar and self.sidebar.hasFilters():
-			self.megaLoadFromPage(None, caller='_initialLoad() - hasFilters',
-			                      load_secret='sdojwsdjs3')
-			self.config_page['auto_load'] = -1 # deprecate?
-
+			self.megaLoadFromPage(None, caller='_initialLoad() - hasFilters')
+			self.config_page['auto_load'] = -1
 
 	def _toggle_views(self, which):
 		self.__log.debug('')
@@ -1135,7 +1117,7 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __commands():pass
+	def __commands(self):pass
 
 	def somethingHappened(self, what, args):
 		print "EntityPage.somethingHappened('%s' **%s)" % (what, args)

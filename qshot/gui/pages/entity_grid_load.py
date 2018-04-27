@@ -708,9 +708,6 @@ class GridLoader(object):
 					print 'data mismatch after clear'
 			else:
 				grid.clear()
-				#2.6.6# 2016 this so goddamn buggy. poor coding from 2014
-				# self.DADDY.ENTITY_LIST2 is property method
-				##self.ENTITY_LIST2 = grid.DATA.sourceData
 			return
 
 		tm = time.time()

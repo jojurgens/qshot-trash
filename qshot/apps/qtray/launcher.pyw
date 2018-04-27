@@ -40,7 +40,6 @@ else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
 
-
 if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
 	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
 else:

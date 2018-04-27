@@ -522,8 +522,6 @@ class SettingsMenu(QtGui.QMenu):
 		self.settingChanged.emit({what: value})
 
 	def showEvent(self, event):
-		##import pprint
-		##pprint.pprint(self.settings())
 		self.update()
 
 	def createAction(self, label, key, actionGroup=None,

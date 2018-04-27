@@ -21,9 +21,9 @@ import qshot.config2.color as colorconf
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
 
-from __init__ import BOXNAMES
-import task_sidebar_box as taskbox
-import task_sidebar_load as sb_load
+from qshot.entities.task.page import BOXNAMES
+import qshot.entities.task.page.task_sidebar_box as taskbox
+import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 import qshot.loggers as _loggers
@@ -133,7 +133,6 @@ class SideBarGui(sidebar.SideBarGui):
 		cleaButtonLayout.addWidget(self.clearFiltersButton)
 		self.mainLayout.addLayout(cleaButtonLayout)
 
-
 	def _addShowWhatCheckBoxes(self):
 		self._log.nag('')
 		DADDY = self.DADDY
@@ -144,11 +143,9 @@ class SideBarGui(sidebar.SideBarGui):
 				                               self.appPrefs_sidebarSavedSettings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
-
 	# gui
 	def _buildDebugWidget(self):
 		_debug_saveRestoreWidget(self)
-
 
 	def _setClearButtonVisibility(self, forceVisible=False):
 		#self._log.nag2('')
@@ -229,7 +226,7 @@ class SideBar(sidebar.SideBar):
 		self.loading = True
 		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
-		guiValues = sb_load.getGuiValues(self, 'FILTERS_CHANGED')
+		guiValues = tsb_load.getGuiValues(self, 'FILTERS_CHANGED')
 		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
 
 		self.gui._setClearButtonVisibility()
@@ -263,8 +260,8 @@ class SideBar(sidebar.SideBar):
 		log('%s-SideBar.get_filters() - called from: %s' \
 		    % (self.config_page['page_type'], caller))
 		if not guiValues:
-			guiValues = sb_load.getGuiValues(self, caller+'/getSidebarFilters')
-		return sb_load.getSidebarFilters(guiValues, caller=caller)
+			guiValues = tsb_load.getGuiValues(self, caller+'/getSidebarFilters')
+		return tsb_load.getSidebarFilters(guiValues, caller=caller)
 
 
 	def hasDefaultFilters(self):
@@ -377,7 +374,7 @@ class SideBar(sidebar.SideBar):
 	def reloadBox(self, code):
 		self._log.nag('')
 		box = self.boxes[code]
-		guiValues = sb_load.getGuiValues(self, 'reloadBox')
+		guiValues = tsb_load.getGuiValues(self, 'reloadBox')
 		box.loadTaskBox(guiValues, blockSignals=False)
 
 	# ==========================================================================

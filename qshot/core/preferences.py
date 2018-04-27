@@ -217,12 +217,12 @@ class QtSettings(object):
 				except TypeError:
 					warnings.warn('QVariant: %s' % k)
 
-		if self._saved_settings:
+		if not self._saved_settings:
+			self._saved_settings = {}
+		elif echo:
 			print self._saved_settings.keys()
 			print self._saved_settings.get('children', {}).keys()
 			print self._saved_settings.get('widgets', {}).keys()
-		else:
-			self._saved_settings = {}
 		return self._saved_settings
 
 	def save(self, data, echo=False):

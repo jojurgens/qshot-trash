@@ -133,43 +133,8 @@ def _get_display_data(data, siblingsHACK=None):
 
 def _get_card_html(data):
 	data, filedata = _get_display_data(data)
-##	if 'step' in data:
-##		data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
-##	else:
-##		data['step_icon'] = ''
-##	data['icon_ip'] = qicons.getStatusIcon('ip')
-
-	#data['file_icon']= '<img src=":/filetypes/document">'
-	#for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
-	#	if isinstance(ext, str):
-	#		if data['code'].lower().endswith(ext):
-	#			data['file_icon']= '<img src=":/filetypes/%s">' % ext
-	#	elif data['code'].lower().endswith(ext[0]):
-	#		data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
-
-##	if data.get('version'):
-##		data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
-##	else:
-##		data['version'] = ''
-##
-##	text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} - {icon_ip}'.format(**data)
-##
-####			text += ('<br>'
-##			         '<b>Raymond</b>'
-##			         '<br>'
-##			         'Saved 2016-02-01 17:46:28<br>(2 days ago)'
-##			         '<br><br>'
-##			         'Published').format(**data)
-####		             '<img src=":/icons/transparent" width=10 height=5>'
-####		             '{file_icon} <font color=#B4B4B4>{code}</font><br>').format(**data)
 	text = _html(data, filedata, True)
 	return text, data
-##	text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
-##	        u' {version}{icon_ip}{file_loaded}'
-##	        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} ({faen3812[age]})<br>'
-##	        u'<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
-##
-##	return text, data
 
 def _getFileIcon(data):
 	file_icon= '<img src=":/filetypes/document">'

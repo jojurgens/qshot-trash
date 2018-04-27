@@ -1,10 +1,7 @@
 import time
-import imp
-import pprint
+from warnings import warn
 
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
@@ -40,8 +37,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.pageType = self.page_type
 		super(Page, self).__init__(*args, **kwargs)
 
+	def __build(self): pass
 
-	def __build(): pass
+	def _init_slots_after_build(self):
+		super(Page, self)._init_slots_after_build()
+		if self.toolBar:
+			self.toolBar.toolbar_step_selected.connect(self.set_step)
 
 	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
@@ -70,16 +71,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			steps = config_tasks.get_steps3('Shot', self.projectname, playable=True)
 			if steps:
 				self.set_step(steps[0])
-
-
-	def _init_slots_after_build(self):
-		super(Page, self)._init_slots_after_build()
-		if self.toolBar:
-			self.toolBar.toolbar_step_selected.connect(self.set_step)
 	#---------------------------------------------------------------------------
 
-	def __misc(): pass
-
+	def __misc(self): pass
 
 	def set_step(self, step):
 		self.__log.debug(step)
@@ -221,7 +215,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			super(Page, self).cmd_create()
 
-	def __commands(): pass
+	def __commands(self): pass
 
 	def _command_delegator(self, what, args):
 		if what in ('export_selected_mov', 'export_all_mov'):

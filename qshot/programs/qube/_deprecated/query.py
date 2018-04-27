@@ -376,25 +376,6 @@ def get_versionname(job): # hack
 
 	return ''
 
-### shits = sorted([j['name'] for j in self.qube_jobs])
-###shats = [(n, re.findall(r'\w+', n.replace('v',' v').replace('_',' '))) for n in shits]
-##for name in ('Blender Job',
-##             'pipeline: sphere_render_2012 (ass, joju)',
-##             'atkins: q001.0_s001.0_anim_light_v006 (arnold, steven.e)',
-##             'p2: q078.2_s042.0 playblast (mov) (rvio, joju)',
-##             'pelle2: q060.0_s003.0 - 2012-06-25_18.16 (arnold, raymond.k)'):
-##	print get_versionname({'name': name}), '---', name
-##import apps.qube as qub
-##jobs = qub.jobinfo()
-##names = sorted([j['name'] for j in jobs])
-##wronk = []
-##for n in names:
-##	vname = get_versionname({'name':n})
-##	if not vname:
-##		wronk.append(n)
-##	else:
-##		print get_versionname({'name':n}), '---', n
-
 
 if __name__=='__main__':
 

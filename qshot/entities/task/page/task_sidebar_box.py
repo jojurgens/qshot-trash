@@ -108,7 +108,6 @@ class TaskFilterBox(QtGui.QFrame):
 		if not lazy:
 			self.buildBox()
 
-
 	def buildBox(self):
 		self._log.debug('TaskFilterBox.build - %s' % self.what)
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -199,16 +198,13 @@ class TaskFilterBox(QtGui.QFrame):
 
 		self.grid.vm.blockSignals(False)
 
-
 	def getBoxSelected(self): # move to daddy
 		#self._log.nag2('')
 		return self.grid.VIEW.getSelected()
 
-
 	def hasFilters(self):
 		#self._log.nag2('')
 		return len(self.getBoxSelected()) > 0
-
 
 	def getBoxSelected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
@@ -225,12 +221,10 @@ class TaskFilterBox(QtGui.QFrame):
 
 		return text
 
-
 	def clearSelection(self, blockSignals=False):
 		self._log.nag('')
 		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
 		self.set_box_dirty(None, None, [])
-
 
 ##	def select_rows(self, ids, wut='debug'):
 ##		self._log.debug('maintain selection: %s' % ids)
@@ -265,7 +259,6 @@ class TaskFilterBox(QtGui.QFrame):
 ##			QtGui.QApplication.processEvents()
 ##			self # breakpoint 2017-02-08
 
-
 	def set_box_dirty(self, x=None, y=None, selection=None):
 		if selection is not None:
 			self.dirty = len(selection)>0
@@ -273,7 +266,6 @@ class TaskFilterBox(QtGui.QFrame):
 			self.dirty = len(self.grid.VIEW.selectedIndexes())>0
 		#self._log.nag2('%s dirty = %s' % (self.__class__.__name__, self.dirty))
 		self.signal_box_is_dirty.emit(self.dirty)
-
 
 	_minimumHeight = 50
 	_maximumHeight = 250
@@ -391,7 +383,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 		else:
 			self.show_all.setChecked(True)
 
-
 	def setUserTasksOnly(self, gui_values, blockSignals=False):
 		self._log.debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
@@ -403,7 +394,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 		if user_tasks_only is False:
 			self.showMyTasksToggled(False, blockSignals=blockSignals)
 		self.show_my_tasks.blockSignals(False)
-
 
 	def showMyTasksToggled(self, state, blockSignals=False):
 		self._log.debug('')
@@ -420,7 +410,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 		if not blockSignals:
 			self.FILTERS_CHANGED('show_my_tasks',
 						         resize_boxes_after_load=True)
-
 
 	def setHighlights(self, *x):
 		self._log.debug('')
@@ -455,7 +444,6 @@ class StatusBox(TaskFilterBox):
 			lambda: self.signal_show_work_steps.emit())
 		self.mainLayout.addWidget(self.workStatusesOnly)
 
-
 	def _loadGrid(self, processEvents):
 		"""Sort statuses by weight first"""
 		self._log.debug('[status] StatusBox._loadGrid')
@@ -463,7 +451,6 @@ class StatusBox(TaskFilterBox):
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
 		super(StatusBox, self)._loadGrid(processEvents)
-
 
 	def getGuiValues2019(self):
 		guiValues = super(StatusBox, self).getGuiValues2019()

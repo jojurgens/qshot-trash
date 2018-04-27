@@ -81,7 +81,7 @@ class Window(QtGui.QMainWindow):
 				                                              'sm_schedule_board':[]}
 
 	def bootstrap(self, APPX):
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Window')
+		self.app18 = qshot.connect_app2018(self, APPX, 'Window')
 		self.config_global = main_config.GuiConfig(self, app=self.app18,
 		                                           standalone=True)
 		self.app18.window = self

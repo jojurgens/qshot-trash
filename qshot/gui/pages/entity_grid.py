@@ -473,7 +473,6 @@ class GridInject(object):
 			else:
 				C.grSave_saveTask # debugging
 				rowdata[key] = inject_data
-		# Removed various stuff from 2.6.6 for updating secondary grid
 
 
 	def destroyCache(self, column, ids):#, load_id=None, highlight=False):

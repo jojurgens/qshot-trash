@@ -4,21 +4,15 @@ __all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'StepCombo
 import time, datetime
 _now = datetime.datetime.now
 
-from qshot.qt import QtCore, QtGui
-Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-
+from qshot.qt import QtCore, QtGui, Qt
 from qshot.lib.qpath import Path
-import qshot.qt.qthelpers as hlp
+import qshot.qt.qthelpers as qth
+from qshot.gui.main_config import SettingsMenu
 import qshot.config_tasks as config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
-from qshot.config import drives
-
-import qshot.icons2 as qicons
-
 import qshot.gui.menus
-import qshot.gui.toolbar3 as toolbar
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -58,7 +52,6 @@ class PlaybackMixin(object):
 			if hasattr(bar, 'set_playback_option'):
 				bar.set_playback_option.connect(lambda *x: self.set_playback_option(*x))
 
-
 	def _mixin__on_show_contextmenu(self, menu):
 		self._debug('')
 		if hasattr(menu, 'signal_play'):
@@ -67,7 +60,6 @@ class PlaybackMixin(object):
 
 		if hasattr(menu, 'export'):
 			menu.export.connect(lambda: self.cmd_export())
-
 
 	def _mixin_onDoubleClick(self, view, index):
 		"""
@@ -81,7 +73,6 @@ class PlaybackMixin(object):
 				self.cmd_play(slectedOnly=True)
 				return True
 
-
 	def set_playback_option(self, key, value):
 		self._debug('')
 		key, value = map(str, (key, value))
@@ -89,7 +80,6 @@ class PlaybackMixin(object):
 		if value=='True': value = True
 		if value=='False': value = False
 		self.app18.global_config['playback'][key] = value
-
 
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
 	             play_neighbors=False):
@@ -147,11 +137,6 @@ class PlaybackMixin(object):
 		scratch.SCRATCH_EXPORT(self)
 
 
-
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
-
-from qshot.gui.main_config import SettingsMenu
 class PlaybackSettingsMenu(SettingsMenu):
 	def build(self):
 		self._actions_rvpush()
@@ -484,7 +469,7 @@ class PlaybackButtons(object):
 
 
 class StepCombo(QtGui.QComboBox):
-	changed = QtCore.pyqtSignal(unicode)
+	changed = QtCore.Signal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
 
 	__logname = 'qgui.widgets.StepCombo'
@@ -532,7 +517,6 @@ class StepCombo(QtGui.QComboBox):
 				                     "If there's a new, approved Anim blast, and an old, "
 				                     "rejected render, the render will still be played."), Qt.ToolTipRole)
 
-
 	tooltips = {
 	    'date': ("Always play the newest version. If an Anim blast "
 	             "is newer than a render, for example, the anim "
@@ -572,14 +556,9 @@ class StepCombo(QtGui.QComboBox):
 
 	def getValue(self):
 		return str(self.currentText()).lower()
-
-
 ##		add_action('Play Fullscreen', 'fullscreen', None,
 ##		           lambda x: self.set_rv_option('fullscreen', x),
 ##		           enabled=True)
-
-
-
 ##		add_action('Mixed Playback: Date priority', 'play_audio', None,
 ##                   lambda x: self.set_rv_option('version_priority', 'date'),
 ##                   tooltip = ("Always play the newest version. If an Anim blast "
@@ -656,7 +635,6 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 
 	return options, playlist
 
-# 2.2.8 djv
 def select_rv_djv(entity_type, playlist, playback_settings):
 	"""
 	Since we keep running out of Rv licenses quite often, I have added an option
@@ -684,12 +662,6 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 	play_with = playback_settings.get('play_with')
 	if playback_settings.get('play_with') == 'djv':
 		return 'djv'
-		#import subprocess
-		# damnit, why havent we stored padding on version
-		#imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
-		#if imseq.exists():
-		#	subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
-		#return 'djv'
 	elif playback_settings.get('play_with') == 'play_some_djv':
 		if len(playlist) > 1:
 			return 'rv'
@@ -715,7 +687,6 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 		import qshot.reader_new as read
 		tm = time.time()
 		read.add_master_version_to_shot(entities, step, inject=True)
-##			                            inject=True, all_columns=True)
 		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings,
@@ -739,8 +710,6 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 		else:
 			imseq = playlist[0]['source'] % playlist[0]['cut_in']
 			subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
-		# damnit, why havent we stored padding on version
-		# imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
 		return
 
 	rrvv = rv.Rv(playlist,
@@ -810,19 +779,20 @@ class _HandlesDialog(QtGui.QDialog):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	widget = PlaybackOptionsMenu(None, {'playback':{
-            'fullscreen':      False,
-	        'quicktime_in_rv': True,
-	        'session_beta':    True,
-            'format':          'proxy',
-            'play_audio':      True,
-            'rvpush':          'set',
-	        'audio_offset':     0,
-	        'take_version':     '1k',
-	        'matte':            (None,None),
-	        'playback_range':   {},
-	        'handle_length':    {'default': (2,2),
-	                             'solan':   {'default': (6,6)}}
-	        }}, {})
+	settings = {
+	    'fullscreen':      False,
+	    'quicktime_in_rv': True,
+	    'session_beta':    True,
+	    'format':          'proxy',
+	    'play_audio':      True,
+	    'rvpush':          'set',
+	    'audio_offset':     0,
+	    'take_version':     '1k',
+	    'matte':            (None,None),
+	    'playback_range':   {},
+	    'handle_length':    {'default': (2,2),
+	                         'solan':   {'default': (6,6)}}
+	    }
+	widget = PlaybackSettingsMenu(None, {'playback':settings}, {})
 	widget.show()
 	qapp.exec_()
