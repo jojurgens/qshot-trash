@@ -7,11 +7,12 @@ import qshot
 import qshot.loggers as loggers
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
+import qshot.qgrid2.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
 
-import filterwidgets
+import sidebar_comborow as comborow
 import sidebar_widgets as sbwidgets
 import sidebar_filters as sbf
 
@@ -52,7 +53,7 @@ class Box2(q.QFrame):
 		self.dwidgets = {}
 		self._boxInited = False
 		if appPrefsPassToBox is None:
-			qshot.RAISE_HELL('appPrefsPassToBox')
+			print "qshot.RAISE_HELL('appPrefsPassToBox')"
 		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
@@ -300,16 +301,16 @@ class ComboFilterBox(Box2):
 		                                        ignore=ignore, returnEmpty=returnEmpty)
 
 	def _buildComboWidget(self, entry):
-		"""Build a ``filterwidgets.ClearableComboWidget()``"""
+		"""Build a ``sidebar_comborow.ClearableComboWidget()``"""
 		self._log.nag2("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
-		comboWidget = filterwidgets.ClearableComboWidget(self,
-		                                                 labelText = entry['label'],
-		                                                 comboValues = entry['values'],
-		                                                 comboWidth = entry['width'],
-		                                                 showClearButton = entry['showClearButton'],
-		                                                 showOperatorButton = entry['showOperatorButton'],
-		                                                 operator = entry['operator'],
-		                                                 checkableCombo = entry['checkableCombo'])
+		comboWidget = comborow.ClearableComboWidget(self,
+		                                            labelText = entry['label'],
+		                                            comboValues = entry['values'],
+		                                            comboWidth = entry['width'],
+		                                            showClearButton = entry['showClearButton'],
+		                                            showOperatorButton = entry['showOperatorButton'],
+		                                            operator = entry['operator'],
+		                                            checkableCombo = entry['checkableCombo'])
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
 

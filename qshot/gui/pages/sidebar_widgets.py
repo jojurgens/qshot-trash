@@ -47,41 +47,6 @@ class _DateOperatorMenu(q.QMenu):
 			self.signal_changed.emit()
 
 
-
-##class DateEdit(q.QDateEdit):
-##	clicked = QtCore.pyqtSignal()
-##	def __init__(self, parent):
-##		super(DateEdit, self).__init__(parent)
-##		self.setMinimumSize(QtCore.QSize(88, 0))
-##		self.setMaximumSize(QtCore.QSize(88, 16777215))
-##		self.setCalendarPopup(True)
-##		import datetime as dt
-##		self.setDate(dt.datetime.now())
-##		self.setDisplayFormat('MMM d')
-##		self._isEnabled = False
-##		#self.lineEdit.mousePressEvent = lambda
-##
-##		class LineEdit(q.QLineEdit):
-##			clicked = QtCore.Signal()
-##			def mousePressEvent(self, event):
-##				super(LineEdit, self).mousePressEvent(event)
-##				self.clicked.emit()
-##		self.setLineEdit(LineEdit())
-##
-##		self.lineEdit().clicked.connect(lambda: self.setEnabled(True))
-##
-##	def mousePressEvent(self, event):
-##		super(DateEdit, self).mousePressEvent(event)
-##		self.setEnabled(True)
-##
-##
-##	def setEnabled(self, state):
-##		if label.today:
-##			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
-##		self._isEnabled = state
-
-
-
 class DateFilter(q.QWidget):
 	signal_changed = QtCore.Signal()
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.DateFilter')
@@ -90,7 +55,6 @@ class DateFilter(q.QWidget):
 		self._debug2('')
 		super(DateFilter, self).__init__(parent)
 		self._config = config
-		#widget.setStyleSheet('background-color:orange')
 		layout = q.QHBoxLayout(self)
 
 		butt = FlatHoverButt(self)
@@ -110,7 +74,6 @@ class DateFilter(q.QWidget):
 		layout.setSpacing(4)
 
 		LABEL = q.QLabel(config['label'])
-		#LABEL.setStyleSheet('background-color:orange')
 		LABEL.setFixedSize(LABEL_WIDTH, 15)
 		LABEL.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 
@@ -228,17 +191,15 @@ class DebugWidget(q.QWidget):
 		dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
 		dialog.show()
 
-		#self.gsggsgsgs = dialog
 
-
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication([])
-##	widget = DateFilter(None, config={
-##	                           'code':  'comp_week',
-##	                           'label': 'Shoot Date',
-##	                           'operator': ['before', 'on', 'after'],
-##	                           'type':  'date',
-##	                           'start':  dt.date(2014,8,1),
-##	                           'end':    dt.date(2015,7,1)})
-##	widget.show()
-##	qapp.exec_()
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	widget = DateFilter(None, config={
+	                           'code':  'comp_week',
+	                           'label': 'Shoot Date',
+	                           'operator': ['before', 'on', 'after'],
+	                           'type':  'date',
+	                           'start':  dt.date(2014,8,1),
+	                           'end':    dt.date(2015,7,1)})
+	widget.show()
+	qapp.exec_()

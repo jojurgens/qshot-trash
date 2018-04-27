@@ -151,57 +151,9 @@ class ClearableComboWidget(QtGui.QWidget):
 		                                     checkable = True)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
-		##menu = QtGui.QMenu(self)
-		##		# shots WITH Lu Plo re
-		##		# shots WITHOUT Lu Plo Re
-		##		# shots d EITHER Lu Plo Re
-		##		# shots with EITHER Lu Plo Re
-		##qth.makeAction(menu, 'Contains all')
-		##qth.makeAction(menu, 'Contains any')
-		##qth.makeAction(menu, 'Does not contain')
-		###qth.makeAction(menu, 'Missing any')
-		##self.operatorButton.setMenu(menu)
-
 
 	def __repr__(self):
 		return '<%s at %s>' % (self.objectName(), hex(id(self)))
-
-	"""
-	MINE
-	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
-		class Combo(QtGui.QComboBox):
-			def __repr__(self):
-				return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
-
-		objname = self.objectName()
-		combo = QtGui.QComboBox(self)
-		combo.setFocusPolicy(Qt.NoFocus)
-##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
-		if comboValues:
-			count = len(comboValues)
-			if comboValues[0]=='' or firstEmpty:
-				combo.addItem('')
-				count += 1
-			for v in comboValues:
-				if isinstance(v, dict):
-					combo.addItem(v['code'], v)
-				elif v not in (None,''):
-					combo.addItem(v)
-			height = count * 13
-			if height > 666:
-				height = 666
-			combo.view().setMinimumHeight(height)
-			if 'qshot-dev' in __file__:
-				self.setToolTip('ClearableComboWidget._buildComboBox() - height=%i'%height)
-		if comboWidth:
-			combo.setMinimumWidth(comboWidth)
-			combo.setMaximumWidth(comboWidth)
-		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
-
-		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
-		combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
-		return combo
-	"""
 
 	def setComboData(self, comboValues): # 2.6.5 tags
 		data = map(checkBoxCombo.Bobby, comboValues)
@@ -252,25 +204,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		return combo
 
-	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
-		"""This from some 2.6.2 stash: Not sure what
-
-		if value:
-			# new style asset combo - 2.5.3: setComboValue bugfix
-			try:
-				value = value.get('name', value['code'])
-			except Exception as err:
-				print 938928938,repr(err)
-			qth.setComboValue(self.combo,
-				              value,
-				              blockSignals,
-				              addMissing = False)
-		else:
-			# Set combo to None - we'll just assume first item is empty
-			qth.setComboValue(self.combo, 0,
-				              blockSignals,
-				              addMissing = False)
-		"""
+	def setValue(self, value, blockSignals=False, setClearButton=True):
 		if isinstance(self.combo, checkBoxCombo.CheckBoxCombo):
 			value = value or []
 			if isinstance(value, basestring):
