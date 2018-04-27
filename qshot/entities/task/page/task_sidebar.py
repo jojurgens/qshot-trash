@@ -24,18 +24,15 @@ import qshot.gui.sidebar.sidebar as sidebar
 from __init__ import BOXNAMES
 import task_sidebar_box as taskbox
 import task_sidebar_load as sb_load
-import task_sidebar_debug
+import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 import qshot.loggers as _loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-THREADED_LOAD = True
-
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = _loggers.register_logger('SIDEBAR.SideBarGui(Task)')
-	from __init__ import _SHOW_DEBUG_WIDGET, _SHOW_BOOKMARK_WIDGET
 
 	def __init__(self, *args, **kwargs):
 		super(SideBarGui, self).__init__(*args, **kwargs)
@@ -112,10 +109,11 @@ class SideBarGui(sidebar.SideBarGui):
 			acc.setMinimumWidth(210)
 			acc.setMaximumWidth(210)
 
-		if self._SHOW_DEBUG_WIDGET:
-			task_sidebar_debug._debug_saveRestoreWidget(self)
-		if self._SHOW_BOOKMARK_WIDGET:
-			self._debugBox = task_sidebar_debug._DebugBox(self.DADDY)
+		if tsb_debug.SHOW_DEBUG_WIDGET:
+			tsb_debug._debug_saveRestoreWidget(self)
+
+		if tsb_debug.SHOW_BOOKMARK_WIDGET:
+			self._debugBox = tsb_debug._DebugBox(self.DADDY)
 			self._debugBox.setMaximumWidth(210)
 			self.mainLayout.insertWidget(0, self._debugBox)
 
@@ -315,7 +313,8 @@ class SideBar(sidebar.SideBar):
 		    c.t_users: []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
 			self._loadFilterBoxes(stupidDefaults, 'loadDefaults')
-		if not THREADED_LOAD:
+
+		if not tsb_debug.THREADED_LOAD:
 			self.gui._setBoxHeightsFromContent('loadDefaults')
 			self._log.debug('task-SideBar.build done')
 			self._emit_filters_changed()
@@ -369,8 +368,8 @@ class SideBar(sidebar.SideBar):
 					pass
 				else:
 					load = self.boxes[k].loadTaskBox
-					load(guiValues, restoringSettings=restoringSettings, threaded=THREADED_LOAD)
-		if not THREADED_LOAD:
+					load(guiValues, restoringSettings=restoringSettings, threaded=tsb_debug.THREADED_LOAD)
+		if not tsb_debug.THREADED_LOAD:
 			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 			print '-'*100
 

@@ -20,6 +20,7 @@ from qshot.qgrid2.delegates import delegates_base
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.entities.task.page import BOXNAMES
 from qshot.qgrid2.controller import Controller
+import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 import qshot.api as api
 PROJECTCACHE = api.cache.ProjectCache()
@@ -51,8 +52,6 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_reloadBox = QtCore.Signal(str)
 
 	_log = _loggers.register_logger('SIDEBAR.taskbox.TaskFilterBox')
-
-	from __init__ import _SHOW_BOX_DEBUG_WIDGETS
 
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
@@ -135,7 +134,7 @@ class TaskFilterBox(QtGui.QFrame):
 		CONFIG._set_tooltip(self, '1736a - sidebar.TaskFilterBox')
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
 
-		if self._SHOW_BOX_DEBUG_WIDGETS:
+		if tsb_debug.SHOW_BOX_DEBUG_WIDGETS:
 			import task_sidebar_debug
 			task_sidebar_debug.boxDebugWidget(self)
 
@@ -302,7 +301,7 @@ class TaskFilterBox(QtGui.QFrame):
 			grid_height = self._maximumHeight
 
 		self.hide()
-		extra_height = 20 if self._SHOW_BOX_DEBUG_WIDGETS else 0
+		extra_height = 20 if tsb_debug.SHOW_BOX_DEBUG_WIDGETS else 0
 		if rowCount == 2: extra_height += 12
 		if rowCount == 3: extra_height += 5
 		if rowCount == 4: extra_height += 10
@@ -402,7 +401,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.show_my_tasks.blockSignals(blockSignals)
 		user_tasks_only = gui_values.get(c.t_user_tasks_only)
 		import __init__
-		if __init__._MY_TASKS_ONLY:
+		if tsb_debug.MY_TASKS_ONLY:
 			self.show_my_tasks.setChecked(user_tasks_only is not False) # disable when debugging
 
 		if user_tasks_only is False:

@@ -8,6 +8,12 @@ import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
 import qshot.lib.debug as libdebug
 
+SHOW_BOX_DEBUG_WIDGETS = False
+SHOW_DEBUG_WIDGET = False
+SHOW_BOOKMARK_WIDGET = True
+MY_TASKS_ONLY = True
+THREADED_LOAD = True
+
 def boxDebugWidget(self):
 	x = self._debugButtons = {}
 
@@ -257,7 +263,7 @@ def _demo():
 	from qshot.core import Application
 	from task_sidebar import SideBar
 	import __init__
-	__init__._MY_TASKS_ONLY = False
+	globals()['MY_TASKS_ONLY'] = False
 
 	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
 	                                      'SideBarDemo-Task'])
