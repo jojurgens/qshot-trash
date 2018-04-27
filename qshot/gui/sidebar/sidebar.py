@@ -2,15 +2,15 @@ import datetime as dt
 from warnings import warn
 
 import qshot
+from qshot.qt import QtGui, QtCore
+from qshot import constants as c
 import qshot.config as CONFIG
-import qshot.gui.pages.sidebar_filters as sbf
 import qshot.loggers as loggers
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.widgets.stateful as stateful
-from qshot import constants as c
-from qshot.qt import QtGui, QtCore
+import sidebar_filters as sbf
 
 accordion.AccordionWidget.NoDragDrop = True
 

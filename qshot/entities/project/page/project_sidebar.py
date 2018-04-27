@@ -24,8 +24,8 @@ import qshot
 import qshot.loggers as loggers
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 

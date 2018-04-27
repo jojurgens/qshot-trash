@@ -8,11 +8,12 @@ import qshot.loggers
 import qshot.config_tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
-import qshot.gui.pages.filterwidgets as filterwidgets
-import qshot.gui.pages.sidebar_box2 as box
-import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.widgets.combos as combos
 import qshot.gui.widgets.statusCombo as statusCombo
+import sidebar_box2 as box
+import sidebar_widgets as sbwidgets
+import sidebar_comborow as comborow
+
 from qshot._timing import print_timing2 as PRTIME
 
 LABEL_WIDTH = 65 # move to config
@@ -309,7 +310,7 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = filterwidgets.SecretClickLabel(self)
+		self.label = comborow.SecretClickLabel(self)
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:
@@ -335,12 +336,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.status_combo)
 
 		# clear button
-		self.clearButton = filterwidgets.SearchShatButt(self)
+		self.clearButton = comborow.SearchShatButt(self)
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = filterwidgets.OperatorButton(self)
+		self.operatorButton = comborow.OperatorButton(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')

@@ -7,7 +7,7 @@ __all__ = ['Box_SmQuickFilters', '_sidebar_setTaskStatus']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot import loggers
 
 class Box_SmQuickFilters(sidebar_box2.Box2):

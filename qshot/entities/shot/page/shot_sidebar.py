@@ -12,9 +12,9 @@ import qshot.sm.gui.shotform_config as dconfig
 from qshot import constants as c
 from qshot.qt import QtCore
 import qshot.config.projects as config_projects
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
-import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -210,7 +210,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 		self._buildDebugBar()
 
 	def getCondition(self, caller='?'):
-		import qshot.gui.pages.sidebar_filters as sbf
+		import qshot.gui.sidebar.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getCondition(self, caller)
 
 	def operator(self):
@@ -249,7 +249,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
-		import qshot.gui.pages.sidebar_filters as sbf
+		import qshot.gui.sidebar.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getGuiValues(self)
 
 	def applyBoxSettings(self, blockSignals=True): # _Box_SmVfx

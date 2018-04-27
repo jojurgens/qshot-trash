@@ -20,7 +20,7 @@ import qshot.icons2 as qicons
 import qshot.config2.color as colorconf
 from qshot import odict
 import qshot.lib.debug
-import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.sidebar.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as sb_load
 from qshot.entities.task.page import BOXNAMES

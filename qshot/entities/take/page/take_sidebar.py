@@ -2,10 +2,10 @@
 import qshot
 from qshot import constants as c
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as config_tasks
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.sm.gui.shotform_config as cnf
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)

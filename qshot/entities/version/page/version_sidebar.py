@@ -5,9 +5,9 @@ import qshot.loggers as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.api.db as db
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
-#import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+#import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.config_tasks as config_tasks
 
@@ -20,7 +20,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 		bx18 = qshot.odict()
 
-		import qshot.gui.pages.sidebar_seqlist as sb
+		import qshot.gui.sidebar.sidebar_seqlist as sb
 		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 

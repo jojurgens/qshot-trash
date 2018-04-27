@@ -1,18 +1,18 @@
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.widgets.splitterWidget import SplitterWidget
+from qshot.qt.widgets.misc import FlatHoverButt
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons2
+import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.loggers as loggers
-import qshot.icons2 as qicons2
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
-import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
-from qshot.qt.widgets.splitterWidget import SplitterWidget
-from qshot.qt.widgets.misc import FlatHoverButt
+import sidebar
+import sidebar_box2
 
 
 class Gui(object):

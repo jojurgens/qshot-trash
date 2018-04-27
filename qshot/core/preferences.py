@@ -136,7 +136,7 @@ class Preferences(object):
 		return name
 
 	def save_sidebars(self, echo=False):
-		import qshot.gui.pages.sidebar as sidebar
+		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 
 		for item in self._app.registry.connected_list:

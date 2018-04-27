@@ -1,7 +1,7 @@
 from qshot import odict
 from qshot import constants as c
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config_tasks as config_tasks
 import qshot.loggers as loggers
@@ -16,7 +16,7 @@ class SideBarGui(shot_sidebar.SideBarGui):
 
 		bx18 = odict()
 
-		import qshot.gui.pages.sidebar_seqlist as sb
+		import qshot.gui.sidebar.sidebar_seqlist as sb
 		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 

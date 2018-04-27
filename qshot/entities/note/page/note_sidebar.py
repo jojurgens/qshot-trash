@@ -35,7 +35,7 @@ import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.gui.taskfilters as taskfilters
-import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.loggers
 import qshot.entities.note.ui.notes_sidebar_ui as ui
