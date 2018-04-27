@@ -19,11 +19,11 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.icons2 as qicons
 import qshot.config2.color as colorconf
 from qshot import odict
-import qshot.lib.debug
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.entities.task.page.task_sidebar_box as taskbox
-import qshot.entities.task.page.task_sidebar_load as sb_load
-from qshot.entities.task.page import BOXNAMES
+
+from __init__ import BOXNAMES
+import task_sidebar_box as taskbox
+import task_sidebar_load as sb_load
 import task_sidebar_debug
 
 import qshot.loggers as _loggers
@@ -117,7 +117,7 @@ class SideBarGui(sidebar.SideBarGui):
 		if self._SHOW_BOOKMARK_WIDGET:
 			self._debugBox = task_sidebar_debug._DebugBox(self.DADDY)
 			self._debugBox.setMaximumWidth(210)
-			self.mainLayout.addWidget(self._debugBox)
+			self.mainLayout.insertWidget(0, self._debugBox)
 
 	def _addClearFilterButton(self):
 		self._log.nag('')
@@ -328,9 +328,7 @@ class SideBar(sidebar.SideBar):
 			self.gui.show_what.setShowType(guiFilters)
 			self.gui.show_what.setUserTasksOnly(guiFilters)
 
-			self._loadFilterBoxes(guiFilters,
-				                  caller='loadBookmark',
-				                  restoringSettings=True)
+			self._loadFilterBoxes(guiFilters, caller='loadBookmark', restoringSettings=True)
 
 		self.gui._setBoxHeightsFromContent('build')
 		self._emit_filters_changed()
@@ -370,8 +368,8 @@ class SideBar(sidebar.SideBar):
 					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
 					pass
 				else:
-					self.boxes[k].loadTaskBox(guiValues, restoringSettings=restoringSettings,
-					                          threaded=THREADED_LOAD)
+					load = self.boxes[k].loadTaskBox
+					load(guiValues, restoringSettings=restoringSettings, threaded=THREADED_LOAD)
 		if not THREADED_LOAD:
 			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 			print '-'*100
@@ -386,7 +384,6 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 	def __settings(self): pass
 	# ==========================================================================
-
 	def sidebarSettings(self):
 		settings = super(SideBar, self).sidebarSettings()
 		if not sorted(settings.keys()) == ['conditions', 'gui', 'guiFilters']:
@@ -395,9 +392,15 @@ class SideBar(sidebar.SideBar):
 		return settings
 
 	def appPrefs_sidebarGetState(self, caller=''): # Box2
-		save = sidebar.SideBar.appPrefs_sidebarGetState(self, caller='task appPrefs_sidebarGetState')
+		# get boxOrder, collapse state
+		sidebar.SideBar.appPrefs_sidebarGetState # super
+		save = super(SideBar, self).appPrefs_sidebarGetState(saveBoxes=False)
+
+		# appPrefs_sidebarGetState normally calls appPrefs_boxGetState on each box.
+		# This isn't implemented on Task boxes - we just get the gui values/conditions
+		# and use that. Not sure which way is better...
 		guiFilters = self.getSidebarFilters('appPrefs_sidebarGetState')
-		del save[c.sidebar_boxes], guiFilters['conditions']
+		del guiFilters['conditions']
 		save['guiFilters'] = guiFilters
 
 		print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'

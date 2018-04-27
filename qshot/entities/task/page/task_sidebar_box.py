@@ -160,7 +160,7 @@ class TaskFilterBox(QtGui.QFrame):
 			loader.start()
 			#self.records = self.querybuilder.FIND(taskSidebarGuiValues)
 		else:
-			self.querybuilder = BuildBoxQuery(self.what,
+			self.querybuilder = _BuildBoxQuery_NoThreading(self.what,
 				                              parent_sidebar = self.parent(),
 				                              parent_box = self,
 				                              _debug_printing = self._debug_printing)
@@ -582,9 +582,6 @@ class DateBox(QtGui.QWidget):
 		if not blockSignals:
 			self._emit_signal()
 
-	def saveBoxSettings2019(self, caller=''):
-		pass
-
 	def loadTaskBox(self, *args, **kwargs):
 		"""
 		This is normally used to load values in Task box. It serves no purpose
@@ -652,23 +649,22 @@ class DateBox2(DateBox):
 
 # ******************************************************************************
 
-def __query(): pass
 
 
-class BuildBoxQuery(object):
-	_log = _loggers.register_logger('SIDEBAR.taskbox.BuildBoxQuery')
+class _BuildBoxQuery_NoThreading(object):
+	_log = _loggers.register_logger('SIDEBAR.taskbox._BuildBoxQuery_NoThreading')
 
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=True):#, projectnames):
 		assert '2' not in what
 		self.what = what
-		#self._log.nag2('BuildBoxQuery %s __init__' % self.what)
+		#self._log.nag2('_BuildBoxQuery_NoThreading %s __init__' % self.what)
 		#self.parent_sidebar = parent_sidebar
 		self.parent_box = parent_box
 		self._debug_printing = _debug_printing
 
 
 	def FIND(self, taskSidebarGuiValues):
-		#self._info('[%s] BuildBoxQuery.FIND' % self.what)
+		#self._info('[%s] _BuildBoxQuery_NoThreading.FIND' % self.what)
 		return sb_load.BuildBoxQuery__FIND(self, taskSidebarGuiValues)
 
 

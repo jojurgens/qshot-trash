@@ -360,23 +360,22 @@ class SideBar(stateful.StatefulScrollArea):
 		                                    if accItem.isCollapsed()]),
 		    c.sidebar_boxOrder: box_order,
 		    c.sidebar_textSearch: self.SEARCH_FIELD_UGLY_HACK.text(),
-		    c.sidebar_boxes: {}
 		}
 
 		if saveBoxes:
+			save[c.sidebar_boxes] = {}
 			for name, box in self.boxes.items():
 				objectName = box.objectName()
 				if hasattr(box, 'appPrefs_boxGetState'):
 					state = box.appPrefs_boxGetState()
-				elif hasattr(box, 'saveBoxSettings2019'):
-					state = box.saveBoxSettings2019(caller='appPrefs_sidebarGetState')
 				elif hasattr(box, 'saveBoxSettings'):
 					state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
 				else:
 					state = None
 				save[c.sidebar_boxes][name] = state
-		if len(self.boxes) != len(save[c.sidebar_boxes]):
-			warn('Not all boxes saved')
+			if len(self.boxes) != len(save[c.sidebar_boxes]):
+				warn('Not all boxes saved')
+
 		save['prefs_saved'] = dt.datetime.now()
 		self.sideBarSavedPrefs = save
 		return save

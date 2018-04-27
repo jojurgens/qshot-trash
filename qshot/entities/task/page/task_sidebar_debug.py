@@ -1,4 +1,6 @@
 from functools import partial
+import pprint
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -77,20 +79,20 @@ def _debug_saveRestoreWidget(self):
 	lay1.setContentsMargins(20,1,40,20) # ltrb
 	lay2 = QtGui.QHBoxLayout()
 
-	button = qtw.PushButton(DADDY, '',
-	                        icon = qicons.icons.bug.QIcon,
-	                        tip = 'Timing',
-	                        fixedSize = (20,20),
-	                        parentLayout = lay1,
-	                        namedStyleSheet='greyButton2')
-	lay1.addWidget(button)
+##	button = qtw.PushButton(DADDY, '',
+##	                        icon = qicons.icons.bug.QIcon,
+##	                        tip = 'Timing',
+##	                        fixedSize = (20,20),
+##	                        parentLayout = lay1,
+##	                        namedStyleSheet='greyButton2')
+##	lay1.addWidget(button)
 
 	def set_debug_printing(state):
 		self._debug_printing = state
 		for box in self.boxes.values():
 			box._debug_printing = state
 
-	debug_printing = QtGui.QCheckBox('Print')
+	debug_printing = QtGui.QCheckBox('prnt')
 	debug_printing.clicked[bool].connect(set_debug_printing)
 	lay1.addWidget(debug_printing)
 
@@ -133,6 +135,47 @@ def _debug_saveRestoreWidget(self):
 	               namedStyleSheet='greyButton2')
 
 class _DebugBox(QtGui.QWidget):
+	BOOKMARKS =  {
+	    'Ku': {c.t_showType_asset: False,
+	           c.t_dates: {},
+	           c.t_default_projects: False,
+	           c.t_showType_other: False,
+	           c.t_project: [u'kutoppen', u'solan3'],
+	           c.t_showType_shot: True,
+	           c.t_status: ['rdy', 'smhld', 'rev', 'rej'],
+	           c.t_workStatusesOnly: True,
+	           c.t_steps_asset: ['design'],
+	           c.t_steps_shot: [],
+	           c.sidebar_textSearch: u'',
+	           c.t_user_tasks_only: False,
+	           c.t_users: [u'Are', u'Carl', u'Eva', u'Henrik']},
+	    'So': {c.t_showType_asset: False,
+	           c.t_dates: {},
+	           c.t_default_projects: False,
+	           c.t_showType_other: False,
+	           c.t_project: [u'solan3'],
+	           c.t_showType_shot: False,
+	           c.t_status: ['ip'],
+	           c.t_workStatusesOnly: True,
+	           c.t_steps_asset: [],
+	           c.t_steps_shot: ['comp'],
+	           c.sidebar_textSearch: u'',
+	           c.t_user_tasks_only: False,
+	           c.t_users: [u'Alvaro', u'Torbjorn']},
+	    'Ass': {c.t_showType_asset: True,
+	            c.t_dates: {},
+	            c.t_default_projects: False,
+	            c.t_showType_other: False,
+	            c.t_project: [u'kutoppen'],
+	            c.t_showType_shot: False,
+	            c.t_status: ['rev', 'apr'],
+	            c.t_workStatusesOnly: True,
+	            c.t_steps_asset: ['look'],
+	            c.t_steps_shot: [],
+	            c.sidebar_textSearch: u'',
+	            c.t_user_tasks_only: False,
+	            c.t_users: [u'Borja', u'Randi']}
+	}
 	def __init__(self, parent):
 		super(_DebugBox, self).__init__(parent)
 		##self.setStyleSheet('background-color:brown')
@@ -183,56 +226,17 @@ class _DebugBox(QtGui.QWidget):
 
 		with Layout(self, 'horizontal', 0) as self._lay3:
 			self.mainLayout.addLayout(self._lay3)
+
 			for name in ('Ku', 'So', 'Ass'):
 				qtw.PushButton(self, name,
 					           clicked=partial(self.set_bookmark, name),
 					           namedStyleSheet='greyButton2',
 					           parentLayout=self._lay3,
+				               toolTip=pprint.pformat(self.BOOKMARKS[name]),
 					           objectName='bookmarkButton%s' % name)
 
 	def set_bookmark(self, name):
-		bookmarks = {
-	        'Ku': {c.t_showType_asset: False,
-	               c.t_dates: {},
-	               c.t_default_projects: False,
-	               c.t_showType_other: False,
-	               c.t_project: [u'kutoppen', u'solan3'],
-	               c.t_showType_shot: False,
-	               c.t_status: ['rdy', 'smhld', 'rev', 'rej'],
-	               c.t_work_only: True,
-	               c.t_steps_asset: ['design'],
-	               c.t_steps_shot: [],
-	               c.sidebar_textSearch: u'',
-	               c.t_user_tasks_only: False,
-	               c.t_users: [u'Are', u'Carl', u'Eva', u'Henrik']},
-	        'So': {c.t_showType_asset: False,
-	               c.t_dates: {},
-	               c.t_default_projects: False,
-	               c.t_showType_other: False,
-	               'project': [u'solan3'],
-	               c.t_showType_shot: False,
-	               c.t_status: ['ip'],
-	               c.t_work_only: True,
-	               c.t_steps_asset: [],
-	               c.t_steps_shot: ['comp'],
-	               c.sidebar_textSearch: u'',
-	               c.t_user_tasks_only: False,
-	               c.t_users: [u'Alvaro', u'Torbjorn']},
-	        'Ass': {c.t_showType_asset: True,
-	                c.t_dates: {},
-	                c.t_default_projects: False,
-	                c.t_showType_other: False,
-	                c.t_project: [u'kutoppen'],
-	                c.t_showType_shot: False,
-	                c.t_status: ['rev', 'apr'],
-	                c.t_work_only: True,
-	                c.t_steps_asset: ['look'],
-	                c.t_steps_shot: [],
-	                c.sidebar_textSearch: u'',
-	                c.t_user_tasks_only: False,
-	                c.t_users: [u'Borja', u'Randi']}
-	    }
-		self.DADDY.loadBookmark(bookmarks[name])
+		self.DADDY.loadBookmark(self.BOOKMARKS[name])
 
 	def reloadBox(self):
 		guiValues = sb_load.getGuiValues(self.DADDY, caller='reloadBox')
