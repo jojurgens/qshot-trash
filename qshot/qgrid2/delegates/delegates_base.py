@@ -701,8 +701,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 
 	_groupRow_textOffset_left = 5
-	_groupRow_textOffset_top = 10
-	_groupRow_height = 35
+	_groupRow_textOffset_top = 12
+	_groupRow_height = 38
 
 	def paintGroupRow(self, painter, option, index):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,
@@ -721,7 +721,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				option.rect.width(), option.rect.height()
 
 			darkRect = QtCore.QRect(x, y+10, w, h-10)
-			painter.fillRect(darkRect, self.cachedColors('groupRowBackground'))
+			clr = 37
+			GroupRowColor = QtGui.QColor(clr,clr,clr)
+			painter.fillRect(darkRect, GroupRowColor)
 
 			# why are we using a QTextDocument for something this basic?
 			self._doc = QtGui.QTextDocument(self) # resuse?

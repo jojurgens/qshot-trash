@@ -108,7 +108,7 @@ look = sdict(**{
             'hoverCells':  (62,76,52),
 
             #'groupRowBackground': (35,40,45),
-            'groupRowBackground': (33,33,33),
+            'groupRowBackground': (37,37,37),
             'groupRowLine': (72,100,178), #(110,192,255),
 
             'note:rowLight': (255,251,209),

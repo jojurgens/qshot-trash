@@ -100,8 +100,7 @@ grid = _qshot.sdict(**{
     'rowHover':    (36,50,87),
     'hoverCells':  (62,76,52),
 
-    #'groupRowBackground': (33,33,33),
-    'groupRowBackground': (_BASE,_BASE,_BASE),
+    'groupRowBackground': (37,37,37),
     'groupRowBorder': _BASE,
     'groupRowLine': (72,100,178), #(110,192,255),
 

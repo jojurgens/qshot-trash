@@ -59,7 +59,7 @@ class _GroupingMixin(object):
 			secretArgument
 		if self.columns()._columns_[0]['name']==' ':
 			self.showColumn(' ')
-			extraWidth = 10 if len(columns)==1 else 1
+			extraWidth = 10 if len(columns)==1 else 12
 			self.setColumnWidth(0, (20 * len(columns))+extraWidth)
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)

@@ -620,7 +620,7 @@ def _groupHeader_entity_type(items):
 	s = ['','s'][len(items)>1]
 	#print '_groupHeader_entity_type', len(items)
 	for item in items:
-		sourcedata = item._sourceData_# ugly bugly - assumes we always have an id item
+		sourcedata = item.sourceData
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
 	if len(set(entity_types))==1:
