@@ -24,18 +24,18 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as sb_load
 from qshot.entities.task.page import BOXNAMES
+import task_sidebar_debug
 
 import qshot.loggers as _loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-MYTASKS_ONLY = True
-SHOW_DEBUG_BOX = False
 THREADED_LOAD = True
 
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = _loggers.register_logger('SIDEBAR.SideBarGui(Task)')
+	from __init__ import _SHOW_DEBUG_WIDGET, _SHOW_BOOKMARK_WIDGET
 
 	def __init__(self, *args, **kwargs):
 		super(SideBarGui, self).__init__(*args, **kwargs)
@@ -112,8 +112,10 @@ class SideBarGui(sidebar.SideBarGui):
 			acc.setMinimumWidth(210)
 			acc.setMaximumWidth(210)
 
-		if SHOW_DEBUG_BOX:
-			self._debugBox = _DebugBox(self.DADDY)
+		if self._SHOW_DEBUG_WIDGET:
+			task_sidebar_debug._debug_saveRestoreWidget(self)
+		if self._SHOW_BOOKMARK_WIDGET:
+			self._debugBox = task_sidebar_debug._DebugBox(self.DADDY)
 			self._debugBox.setMaximumWidth(210)
 			self.mainLayout.addWidget(self._debugBox)
 
@@ -147,65 +149,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 	# gui
 	def _buildDebugWidget(self):
-		self._log.nag('')
-		button = qtw.PushButton(DADDY, '',
-		                        icon = qicons.icons.bug,
-		                        tip = 'Timing',
-		                        fixedSize = (20,20),
-		                        parentLayout = lay1,
-		                        namedStyleSheet='greyButton2')
-		DADDY = self.DADDY
-		def set_debug_printing(state):
-			self._debug_printing = state
-			for box in self.boxes.values():
-				box._debug_printing = state
-
-		lay1 = QtGui.QHBoxLayout()
-		lay1.setContentsMargins(20,1,40,20) # ltrb
-		lay2 = QtGui.QHBoxLayout()
-
-		debug_printing = QtGui.QCheckBox('Print')
-		debug_printing.clicked[bool].connect(set_debug_printing)
-		lay1.addWidget(debug_printing)
-
-		def reloadBox():
-			guiValues = sb_load.getGuiValues(DADDY, caller='reloadBox')
-			self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-		self._reloadButton = qtw.PushButton(DADDY, 'Reload',  APPX=self.app18,
-				                            clicked=reloadBox, parentLayout=lay1,
-		                                    namedStyleSheet='greyButton2')
-
-		import qshot.lib.debug as libdebug
-		libdebug.build_reload_button(DADDY, lay1)
-		libdebug.build_wing_button(DADDY, lay1)
-
-		def printTiming():
-			import qshot._timing
-			qshot._timing.printTiming2016(None)
-
-		timingButton = qtw.PushButton(DADDY, '',
-				                      clicked = printTiming,
-				                      icon = qicons.qshot.shot_retime.QIcon,
-				                      tip = 'Timing',
-				                      fixedSize = (20,20),
-				                      parentLayout = lay1,
-		                              namedStyleSheet='greyButton2')
-
-		lay2.setContentsMargins(20,1,40,20) # ltrb
-		self.mainLayout.insertLayout(1, lay1)
-		self.mainLayout.insertLayout(2, lay2)
-		qtw.PushButton(DADDY, 's',
-				       parentLayout=lay2,
-				       #fixedSize=(25,25),
-		               tip = 'appPrefs_sidebarGetState',
-				       clicked = DADDY.appPrefs_sidebarGetState,
-		               namedStyleSheet='greyButton2')
-		qtw.PushButton(DADDY, 'r',
-				       parentLayout=lay2,
-				       #fixedSize=(25,25),
-		               tip = 'restoreSidebarSettings_2019',
-				       clicked=DADDY.restoreSidebarSettings_2019,
-		               namedStyleSheet='greyButton2')
+		_debug_saveRestoreWidget(self)
 
 
 	def _setClearButtonVisibility(self, forceVisible=False):
@@ -482,227 +426,3 @@ class SideBar(sidebar.SideBar):
 		# signal_box_changed_2015, accordion.clear_selection
 		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
-
-
-
-#  print ' '.join([x[3].lower()+x[4:] for x in sorted(dir(QtGui.QHBoxLayout)) if x.startswith('set')])
-class Layout(object):
-	"""Just a test - using context to make code more readable"""
-	def __init__(self, parent, direction='vertical', contentsMargins = None,
-	             #alignment = None,
-	             #contentsMargins = None,
-	             #direction = None,
-	             #enabled = None,
-	             #geometry = None,
-	             #margin = None,
-	             #menuBar = None,
-	             #objectName = None,
-	             #parent = None,
-	             #sizeConstraint = None,
-	             #spacing stretch = None,
-	             #stretchFactor):
-	             ):
-		self._parent = parent
-		self._direction = direction.lower()
-		self._layout = None
-		self._contentsMargins = None
-
-	def __enter__(self):
-		if self._direction.startswith('v'):
-			self._layout = QtGui.QVBoxLayout(self._parent)
-		else:
-			self._layout = QtGui.QHBoxLayout(self._parent)
-
-		if isinstance(self._contentsMargins, int):
-			m = self._contentsMargins
-			self._layout.setContentsMargins(m, m, m, m)
-		elif isinstance(self._contentsMargins, (list, tuple)):
-			self._layout.setContentsMargins(*self._contentsMargins)
-		return self._layout
-
-	def __exit__(self, exc_type, exc_val, exc_tb):
-		if exc_type or exc_val or exc_tb:
-			self
-
-class _DebugBox(QtGui.QWidget):
-	def __init__(self, parent):
-		super(_DebugBox, self).__init__(parent)
-		##self.setStyleSheet('background-color:brown')
-		DADDY = self.DADDY = parent
-
-		with Layout(self, 'vertical', 0) as self.mainLayout:
-			self.setLayout(self.mainLayout)
-
-			with Layout(None, 'horizontal', 0) as self._lay1:
-				self.mainLayout.addLayout(self._lay1)
-
-				self._debug_printing = QtGui.QCheckBox('Print')
-				self._debug_printing.clicked[bool].connect(self.set_debug_printing)
-				self._lay1.addWidget(self._debug_printing)
-
-				import qshot.lib.debug as libdebug
-				libdebug.build_reload_button(DADDY, self._lay1)
-				libdebug.build_wing_button(DADDY, self._lay1)
-
-				timingButton = qtw.PushButton(DADDY, '',
-					                          clicked = self.printTiming,
-					                          icon = qicons.qshot.shot_retime.QIcon,
-					                          tip = 'Timing',
-					                          fixedSize = (20,20),
-					                          parentLayout = self._lay1,
-					                          namedStyleSheet='greyButton2')
-
-			with Layout(None, 'horizontal', 0) as self._lay2:
-				self.mainLayout.addLayout(self._lay2)
-
-				self._reloadButton = qtw.PushButton(DADDY, 'Reload',
-						                            APPX=DADDY.appx,
-						                            clicked=self.reloadBox,
-						                            parentLayout=self._lay2,
-				                                    namedStyleSheet='greyButton2')
-				qtw.PushButton(DADDY, 's',
-					           parentLayout=self._lay2,
-					           #fixedSize=(25,25),
-					           tip = 'appPrefs_sidebarGetState',
-					           clicked=DADDY.appPrefs_sidebarGetState,
-					           namedStyleSheet='greyButton2')
-				qtw.PushButton(DADDY, 'r',
-					           parentLayout=self._lay2,
-					           #fixedSize=(25,25),
-					           tip = 'restoreSidebarSettings_2019',
-					           clicked=DADDY.restoreSidebarSettings_2019,
-					           namedStyleSheet='greyButton2')
-
-
-
-####		#self._lay1 = QtGui.QHBoxLayout()
-####		self._lay2 = QtGui.QHBoxLayout()
-####		self._lay1.setContentsMargins(0,0,0,0) # ltrb
-####		self._lay2.setContentsMargins(0,0,0,0) # ltrb
-####
-####		self._lay2.setContentsMargins(20,1,40,20) # ltrb
-##		self._mainLayout.addLayout(self._lay1)
-##		self._mainLayout.insertLayout(2, self._lay2)
-##
-##		#for i in range(1,6):
-##		#	qtw.PushButton(DADDY, str(i), parentLayout=self._lay2, fixedSize=(25,25),
-##		#	               clicked=self.restoreSidebarSettings_2019)
-##		#qtw.PushButton(DADDY, '', parentLayout=self._lay2, fixedSize=(25,30),
-##		#               icon=qicons.icons.bookmark.QIcon)
-
-
-
-		with Layout(self, 'horizontal', 0) as self._lay3:
-			self.mainLayout.addLayout(self._lay3)
-			for name in ('Ku', 'So', 'Ass'):
-				qtw.PushButton(self, name,
-					           clicked=partial(self.set_bookmark, name),
-					           namedStyleSheet='greyButton2',
-					           parentLayout=self._lay3,
-					           objectName='bookmarkButton%s' % name)
-
-	def set_bookmark(self, name):
-		bookmarks = {
-	        'Ku': {c.t_showType_asset: False,
-	               c.t_dates: {},
-	               c.t_default_projects: False,
-	               c.t_showType_other: False,
-	               c.t_project: [u'kutoppen', u'solan3'],
-	               c.t_showType_shot: False,
-	               c.t_status: ['rdy', 'smhld', 'rev', 'rej'],
-	               c.t_work_only: True,
-	               c.t_steps_asset: ['design'],
-	               c.t_steps_shot: [],
-	               c.sidebar_textSearch: u'',
-	               c.t_user_tasks_only: False,
-	               c.t_users: [u'Are', u'Carl', u'Eva', u'Henrik']},
-	        'So': {c.t_showType_asset: False,
-	               c.t_dates: {},
-	               c.t_default_projects: False,
-	               c.t_showType_other: False,
-	               'project': [u'solan3'],
-	               c.t_showType_shot: False,
-	               c.t_status: ['ip'],
-	               c.t_work_only: True,
-	               c.t_steps_asset: [],
-	               c.t_steps_shot: ['comp'],
-	               c.sidebar_textSearch: u'',
-	               c.t_user_tasks_only: False,
-	               c.t_users: [u'Alvaro', u'Torbjorn']},
-	        'Ass': {c.t_showType_asset: True,
-	                c.t_dates: {},
-	                c.t_default_projects: False,
-	                c.t_showType_other: False,
-	                c.t_project: [u'kutoppen'],
-	                c.t_showType_shot: False,
-	                c.t_status: ['rev', 'apr'],
-	                c.t_work_only: True,
-	                c.t_steps_asset: ['look'],
-	                c.t_steps_shot: [],
-	                c.sidebar_textSearch: u'',
-	                c.t_user_tasks_only: False,
-	                c.t_users: [u'Borja', u'Randi']}
-	    }
-		self.DADDY.loadBookmark(bookmarks[name])
-
-	def reloadBox(self):
-		guiValues = sb_load.getGuiValues(self.DADDY, caller='reloadBox')
-		self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-
-	def set_debug_printing(self, state):
-		self._debug_printing = state
-		for box in self.DADDY.boxes.values():
-			box._debug_printing = state
-
-	def printTiming(self):
-		import qshot._timing
-		qshot._timing.printTiming2016(None)
-
-def _demo():
-	from qshot.qt.window import MainWindow
-	import qshot.gui.main_config
-	from qshot.core import Application
-	sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-	                                      'SideBarDemo-Task'])
-
-	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
-	from qshot.gui.widgets.searchField import SearchField
-
-	class Demo(MainWindow):
-		_app_id = ('x', 'y')
-		def __init__(self, parent):
-			super(Demo, self).__init__(parent)
-
-		def resizeEvent(self, e):
-			print self.width(), self.height()
-			super(Demo, self).resizeEvent(e)
-
-		def setupUi(self, parent):
-			widget = QtGui.QWidget()
-			self.setCentralWidget(widget)
-			uglySearchWidgetHack = SearchField(self)
-			self.sidebar = SideBar(self,
-			                       APPX = sideBarDemoApp,
-			                       SEARCH_FIELD_UGLY_HACK = uglySearchWidgetHack,
-			                       config_page={'projectname':
-			                                    'test', 'name':'sidebarDemo',
-			                                    'config_global': settings,
-			                                    'page_type':'TaskSidebarDemo',})
-			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
-
-			self.sidebar.SEARCH_FIELD_UGLY_HACK = SearchField(self.sidebar)
-			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
-
-		def sequence_selected(self, selected):
-			print 'sequence_selected', map(str, selected)
-
-		def showEvent(self, event):
-			super(Demo, self).showEvent(event)
-			self.resize(245, 1040)
-			self.move(22,22)
-
-	Demo.launch(None, dark=True)
-
-if __name__ == '__main__':
-	_demo()

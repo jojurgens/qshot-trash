@@ -27,8 +27,6 @@ PROJECTCACHE = api.cache.ProjectCache()
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
-SHOW_DEBUG_WIDGETS = True
-
 
 # Loading functions moved to separate module for the time being
 import qshot.entities.task.page.task_sidebar_load as sb_load
@@ -54,7 +52,8 @@ class TaskFilterBox(QtGui.QFrame):
 
 	_log = _loggers.register_logger('SIDEBAR.taskbox.TaskFilterBox')
 
-	_SHOW_DEBUG_WIDGETS = False
+	from __init__ import _SHOW_BOX_DEBUG_WIDGETS
+
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
 
@@ -136,31 +135,9 @@ class TaskFilterBox(QtGui.QFrame):
 		CONFIG._set_tooltip(self, '1736a - sidebar.TaskFilterBox')
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
 
-		if self._SHOW_DEBUG_WIDGETS:
-			self._buildDebugWidget()
-
-
-	def _buildDebugWidget(self):
-		x = self._debugButtons = {}
-
-		lay = QtGui.QHBoxLayout()
-		lay.setContentsMargins(1,1,1,1) # ltrb
-		self.mainLayout.addLayout(lay)
-
-		x['debugPrinting'] = QtGui.QCheckBox('Debug')
-		x['debugPrinting'].clicked[bool].connect(
-			lambda state: setattr(self,'_debug_printing',state))
-		lay.addWidget(x['debugPrinting'])
-
-		for name, icon, callback in (
-			['Reload Grid', qicons.actions.refresh.QIcon,  lambda x: self.signal_reloadBox.emit(self.what)],
-			['Save Settings', qicons.actions.save_grey.QIcon, lambda x: self.saveBoxSettings2019('debugButton')],
-			['Restore Settings', qicons.actions.undo_grey_16.QIcon, lambda x: self.restoreBoxSettings2019('debugButton')]):
-			x[name] = qtw.PushButton(self, '', tip = name, icon = icon,
-						             clicked = callback,
-						             parentLayout = lay,
-			                         APPX = self.appx,
-			                         namedStyleSheet = 'greyButton2')
+		if self._SHOW_BOX_DEBUG_WIDGETS:
+			import task_sidebar_debug
+			task_sidebar_debug.boxDebugWidget(self)
 
 	def __LOAD(): pass
 
@@ -325,7 +302,7 @@ class TaskFilterBox(QtGui.QFrame):
 			grid_height = self._maximumHeight
 
 		self.hide()
-		extra_height = 20 if self._SHOW_DEBUG_WIDGETS else 0
+		extra_height = 20 if self._SHOW_BOX_DEBUG_WIDGETS else 0
 		if rowCount == 2: extra_height += 12
 		if rowCount == 3: extra_height += 5
 		if rowCount == 4: extra_height += 10
@@ -424,7 +401,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self._log.debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
 		user_tasks_only = gui_values.get(c.t_user_tasks_only)
-		self.show_my_tasks.setChecked(user_tasks_only is not False)
+		import __init__
+		if __init__._MY_TASKS_ONLY:
+			self.show_my_tasks.setChecked(user_tasks_only is not False) # disable when debugging
+
 		if user_tasks_only is False:
 			self.showMyTasksToggled(False, blockSignals=blockSignals)
 		self.show_my_tasks.blockSignals(False)
