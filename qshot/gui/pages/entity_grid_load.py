@@ -256,7 +256,8 @@ class GridLoader(object):
 			assets = read.shot_fetch_assets(entity_list, self.inject_assets_callback)
 
 		if entity_type=='Asset' \
-		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
+		   and self.projectname in ('elias','solan','solan1','solan2','solan3',
+		                            'knutsen','odd','sabeltann','hakkebakke'): # dbconfig
 			assets = read.asset_fetch_shotcount(self.projectname, entity_list,
 			                                self.inject_shot_count_callback)
 
