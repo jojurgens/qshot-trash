@@ -11,7 +11,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
-ADD_TAB_TEST = False
+ADD_TAB_TEST = True
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()

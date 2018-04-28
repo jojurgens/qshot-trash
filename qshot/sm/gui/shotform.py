@@ -1232,10 +1232,10 @@ class Form(_FormBase):
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
 
-		tags, props, puppets = (self.gui.f_tagstr,
-								self.gui.f_sm_prop_anim,
-		                        self.gui.f_sm_puppet,
-		                        getattr(self.gui, 'f_sets', None))
+		tags, props, puppets, sets = (self.gui.f_tagstr,
+		                              self.gui.f_sm_prop_anim,
+		                              self.gui.f_sm_puppet,
+		                              getattr(self.gui, 'f_sets', None))
 		tags.appx = qshot.core.connect_to_app2(tags, self.app18, 'DetailsForm/tagsCompleter')
 		props.appx = qshot.core.connect_to_app2(props, self.app18, 'DetailsForm/propsCompleter')
 		puppets.appx = qshot.core.connect_to_app2(puppets, self.app18, 'DetailsForm/puppetsCompleter')
@@ -1286,7 +1286,8 @@ class Form(_FormBase):
 		self._set_framelength_label(sourcedata)
 
 		# dialogue radioButtons
-		self._set_dialogue_radioButtons(ent['has_dialogue'])
+		if 'has_dialogue' in ent:
+			self._set_dialogue_radioButtons(ent['has_dialogue'])
 
 		if self.shotGroup:
 			self.shotGroup.setText(sourcedata[0])

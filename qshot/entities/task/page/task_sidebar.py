@@ -318,8 +318,6 @@ class SideBar(sidebar.SideBar):
 
 
 	def loadBookmark(self, guiFilters):
-		#settings = self.sidebarSettings()
-		#_printSettings('restoreSidebarSettings_2019', settings)
 		with BlockAppSignals('loadBookmark'):
 			self.gui.show_what.setShowType(guiFilters)
 			self.gui.show_what.setUserTasksOnly(guiFilters)
@@ -362,10 +360,11 @@ class SideBar(sidebar.SideBar):
 					# Todo: Should still fetch count for each item in list
 					##if k in forceSavedValues:
 					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
-					pass
+					k
 				else:
-					load = self.boxes[k].loadTaskBox
-					load(guiValues, restoringSettings=restoringSettings, threaded=tsb_debug.THREADED_LOAD)
+					box = self.boxes[k]
+					isinstance(box, taskbox.TaskFilterBox) # wing
+					box.loadTaskBox(guiValues, restoringSettings=restoringSettings, threaded=tsb_debug.THREADED_LOAD)
 		if not tsb_debug.THREADED_LOAD:
 			print ' ** SideBar.loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 			print '-'*100

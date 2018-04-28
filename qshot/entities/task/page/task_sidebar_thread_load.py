@@ -39,6 +39,7 @@ class BoxLoader(QtCore.QObject):
 		assert isinstance(restoringSettings, bool)
 		assert isinstance(debug_printing, bool)
 
+		self.DICT = self.__dict__
 		self._what = what
 		self._parent = parent
 		self._taskSidebarGuiValues = taskSidebarGuiValues
@@ -50,7 +51,7 @@ class BoxLoader(QtCore.QObject):
 		                                                   scoped_session=True)
 
 	def execute(self):
-		querystr =  self._query.format_query()
+		querystr =  self._query.format_query() # print querystr
 		result = api.execute(querystr, query_name='BoxLoader', scoped_session=False)
 
 		# Call the cleanup methods - _entry_user, _entry_project, _entry_step, etc.
@@ -131,7 +132,9 @@ class BoxLoader(QtCore.QObject):
 				'name': status.name,
 				'icon': status.icon,
 				'weight': status.weight,
-				'count': int(record['count'])
+				'count': int(record['count']),
+				c.HASH_TYPE: 'Status',
+				'hello': '3st1'
 			})
 		return nada, entries
 
@@ -152,7 +155,9 @@ class BoxLoader(QtCore.QObject):
 					'code': step_code, # cheap sort hack
 					'name': step_code,
 					'weight': 0,
-					'count': int(record['count'])
+					'count': int(record['count']),
+					c.HASH_TYPE: 'Step',
+					'hello': 'f2ga'
 				})
 			else:
 				entries.append({
@@ -161,7 +166,9 @@ class BoxLoader(QtCore.QObject):
 					'name': step.name,
 					'icon': step.icon,
 					'weight': step.weight,
-					'count': int(record['count'])
+					'count': int(record['count']),
+					c.HASH_TYPE: 'Step',
+					'hello': 'on42'
 				})
 		return nada, entries
 
@@ -179,7 +186,9 @@ class BoxLoader(QtCore.QObject):
 				'name': ent,
 				'icon': qicons.qshot.User,
 				'weight': i,
-				'count': int(record['count'])
+				'count': int(record['count']),
+				c.HASH_TYPE: 'User',
+				'hello': 'bv78'
 			})
 		return nada, entries
 
@@ -197,7 +206,9 @@ class BoxLoader(QtCore.QObject):
 				'name': prj['name'],
 				'icon': qicons.getProjectIcon('project_type', prj['project_type']),
 				'weight': i,
-				'count': int(record['count'])
+				'count': int(record['count']),
+				c.HASH_TYPE: 'Project',
+				'hello': 'k301'
 			})
 		return nada, entries
 
@@ -211,7 +222,9 @@ class BoxLoader(QtCore.QObject):
 			'name': '(none)',
 			'icon': None,
 			'weight': -1,
-			'count': count
+			'count': count,
+			c.HASH_TYPE: 'nOnEpLaCeHoLdEr',
+			'hello': 'k401'
 		})
 
 

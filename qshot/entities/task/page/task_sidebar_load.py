@@ -73,6 +73,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 
 	filters = getSidebarFilters(taskSidebarGuiValues,
 	                            'BuildBoxQuery (%s)' % what)
+	conditions = filters['conditions']['conditions']
 
 	# depending on which box this is called from, add count functions
 	# for the relevant column
@@ -89,7 +90,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 		# When showing all tasks, restrict to currently active projects
 		##if taskSidebarGuiValues[c.t_default_projects]\
 		##   and not taskSidebarGuiValues[c.t_user_tasks_only]:
-		##	filters['conditions']['conditions'].append(
+		##	conditions.append(
 		##	    ['projectname','is', restrict_to_active_projects()])
 		columns = [func.count(m.Task.project_id), m.Task.project_id]
 		qq_group_by = m.Task.project_id
@@ -99,11 +100,9 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues, scoped_session=False):
 		qq_group_by = m.Task.step
 
 		if what == c.t_steps_asset:
-			filters['conditions']['conditions']\
-			    .append(['link_type', 'is', 'Asset'])
+			conditions.append(['link_type', 'is', 'Asset'])
 		else:
-			filters['conditions']['conditions']\
-		        .append(['link_type', 'is', 'Shot'])
+			conditions.append(['link_type', 'is', 'Shot'])
 
 	if not filters['project']:
 		# If user hasn't selected project, restrict results to currently active projects
@@ -189,16 +188,16 @@ def getGuiValues(SELF, caller):
 		# EntityPage._on_sidebar_filters_changed/getSidebarFilters
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
-	projects   = [x.sourcedata['id']
-                  for x in gui.boxes[c.t_project].getBoxSelected()]
 	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
-	default_projects = projects == []
+	box = gui.boxes[c.t_project]
+	isinstance(box, tbox.TaskFilterBox)
 	if tsb_debug.BOX_HASHES:
 		projects = box.getBoxSelectedHASH()
 	else:
 		projects   = [x.sourcedata['id']
 		              for x in gui.boxes[c.t_project].getBoxSelected()]
+
 	if not projects:
 		# If no projects are selected and Show My Tasks only is set, just pass
 		# whichever project are showing in the ProjectBox list, since they've been
@@ -212,6 +211,7 @@ def getGuiValues(SELF, caller):
 				projects = [x['id'] for x in gui.boxes[c.t_project].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
+
 	dates = gui.boxes[c.t_dates].get_filters('get_gui_values')
 
 	result = {
@@ -228,10 +228,11 @@ def getGuiValues(SELF, caller):
 	    c.t_showType_asset:   gui.show_what.show_asset.isChecked(),
 	    c.t_showType_other:   gui.show_what.show_other.isChecked(),
 	    c.t_showType_shot:    gui.show_what.show_shot.isChecked(),
-	    c.t_default_projects: default_projects,
+	    c.t_default_projects: not projects,
 	    c.t_user_tasks_only:  user_tasks_only,
 	    c.sidebar_textSearch: SELF.SEARCH_FIELD_UGLY_HACK.text()
 	}
+	# debug assertions:
 	for old, new in [
               (BOXNAMES.projects,     c.t_project         ),
               (BOXNAMES.users,        c.t_users           ),
@@ -264,27 +265,20 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 
-	f[c.t_project]        = gui_values.get(c.t_project)
+	f[c.t_project]         = gui_values.get(c.t_project)
 	f[c.t_status]          = gui_values.get(c.t_status)
 	f[c.t_steps_shot]      = gui_values.get(c.t_steps_shot)
 	f[c.t_steps_asset]     = gui_values.get(c.t_steps_asset)
-	f[c.t_workStatusesOnly]       = gui_values.get(c.t_workStatusesOnly)
+	f[c.t_workStatusesOnly]= gui_values.get(c.t_workStatusesOnly)
 	f[c.t_dates]           = gui_values.get(c.t_dates)
-	f[c.sidebar_textSearch]     = gui_values.get(c.sidebar_textSearch)
+	f[c.sidebar_textSearch]= gui_values.get(c.sidebar_textSearch)
 	f[c.t_users]           = gui_values.get(c.t_users)
 	f[c.t_user_tasks_only] = gui_values.get(c.t_user_tasks_only)
+	f['helloooo'] = 'getSidebarFilters-3023u'
 
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
 
-	#default_projects
-	#
-	if qshot.LOCATION=='animando':
-		# Site specific override
-		# Move to find function, make configgable
-		conditions['conditions'].append(['projectname', 'is', 'elias'])
-	elif f[c.t_project]:
-		conditions['conditions'].append(['project_id', 'is', f[c.t_project]])
 	projects = f[c.t_project]
 	if projects:
 		if isinstance(projects[0], (int,long)):

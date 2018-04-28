@@ -146,7 +146,7 @@ class TaskFilterBox(QtGui.QFrame):
 		after applying filters, even if no matches"""
 		self._log.debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
 		assert blockSignals is False
-		self.gui_values = taskSidebarGuiValues.copy()
+		#self.gui_values = taskSidebarGuiValues.copy()
 
 		import task_sidebar_thread_load	as thrd
 		self.loader = thrd.BoxLoader(self, self.what, taskSidebarGuiValues,

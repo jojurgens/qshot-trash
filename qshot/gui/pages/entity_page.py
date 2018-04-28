@@ -1125,12 +1125,6 @@ class EntityPage(object):
 		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
-		# this method exists below as well
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
-		   and self.notePanel():
-			self.notePanel()._on_hotkey_pressed(hotkey)
-
-	def _on_hotkey_pressed(self, hotkey):
 		if hotkey == 'Ctrl+C' and not self.pageGrid.view().isEditing:
 			self.widget.signal_command.emit('copy_link',
 						                    {'page': self,

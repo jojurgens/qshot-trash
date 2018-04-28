@@ -504,7 +504,6 @@ NOCOMMIT = False
 
 def entity_hash(entities, update_entity=True):
 	if not entities:
-		qshot.RAISE_HELL('hash')
 		return entities
 
 	return_one = False

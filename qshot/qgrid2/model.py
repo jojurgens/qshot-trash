@@ -30,13 +30,6 @@ _PRINT_CHILDNUMBER_ERROR = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 
-def _assertModelIndex(func):
-	def wrapper(slef, index):
-		if not isinstance(index, QtCore.QModelIndex):
-			raise TypeError('Argument must be instance of QModelIndex')
-		return func(slef, index)
-	return wrapper
-
 ii = {'i': 0, 'getItem': 666} # grouping
 
 # ------------------------------------------------------------------------------
@@ -59,37 +52,6 @@ TIMING2 = {
     'TreeModel.columnCount': [0,0],
     'TreeModel.setupModelData': [0,0],
 }
-
-def _timing2(func):
-	def print_line(timing, count, what):
-		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
-	def do_print():
-		if TIMING2['print'] and TIMING2['count'] % 5000 == 0:
-			TIMING2['count'] = 0
-			print '-'*80
-			print 'TIMING2:'
-			prints = [(v[1],v[0],k) for k,v in TIMING2.items() if k!='count' and v[1]]
-			for timing, count, what in sorted(prints):
-				print_line(timing, count, what)
-
-	def wrapper(*args, **kw):
-		name = args[0].__class__.__name__ + '.' + func.func_name
-		tm = time.time()
-		# execute the method/function
-		res = func(*args, **kw)
-
-		# add timing data
-		TIMING2['count'] += 1
-		TIMING2[name][0] += 1
-		TIMING2[name][1] += time.time()-tm
-
-		# maybe print timing
-		if TIMING2['count'] % 5000 == 0:
-			do_print()
-
-		return res
-
-	return wrapper
 # ------------------------------------------------------------------------------
 
 class TreeItem(object):
