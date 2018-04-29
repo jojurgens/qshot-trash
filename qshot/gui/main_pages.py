@@ -11,7 +11,6 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
-ADD_TAB_TEST = True
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -109,9 +108,9 @@ class PageManager(QtGui.QWidget):
 			    self.add_entity_page(etype, project=project,
 			                         select_initial_entity=select_initial_entity)
 
-		if ADD_TAB_TEST and etype=='MyTasks':# and not page.gui.isSubTab():
-			_setupDuplicateTabs(self, page)
-
+		if qshot.config.debug2.PAGESET_TEST and etype != 'Help':#and not page.gui.isSubTab():
+			pageSet = _setupDuplicateTabs(self, page, etype, project)
+			self.stackedLayout.addWidget(pageSet)
 		else:
 			try:
 				self.stackedLayout.addWidget(page.widget)
@@ -123,6 +122,7 @@ class PageManager(QtGui.QWidget):
 
 		self._connect_slots(page)
 		return page
+
 
 	def _connect_slots(self, page):
 		self.__debug('')
@@ -170,7 +170,7 @@ class PageManager(QtGui.QWidget):
 		return qshot.core.get_page_module(entity_type, projectname, 'page')
 
 
-	def add_entity_page(self, entity_type, project=None, **kwargs):
+	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
 		self.__debug(entity_type)
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -189,7 +189,7 @@ class PageManager(QtGui.QWidget):
 
 		# Refactor Page.__init__ @934034
 		if page_module.Page._refactor_page_constructor:
-			name = '%s/%s' %  (project['code'], entity_type)
+			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
 			args2 = dict(parent     = self.gui.centralwidget,
 			             APPX        = self.appx,
 			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
@@ -199,7 +199,7 @@ class PageManager(QtGui.QWidget):
 			             subTab      = False,
 			             initialView = 'card',
 			             parentPage  = None,
-			             objectName2018 = '%s/%s-dx2' % (project['code'], entity_type))
+			             objectName2018 = name)
 			page = page_module.Page(**args2)
 		else:
 			qshot.RAISE_HELL('old page class')
@@ -325,8 +325,8 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 				self.window().gui._update_projectbutton({'code':'qshot_test_project'})
 			return page
-		elif ADD_TAB_TEST and page_type=='MyTasks':
-			self.stackedLayout.setCurrentWidget(self._TASK_TABWIDGET_HACK)
+		elif qshot.config.debug2.PAGESET_TEST:
+			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
 
@@ -425,6 +425,12 @@ class PageManager(QtGui.QWidget):
 
 	def currentPage(self):
 		self.__debug2('')
+		if qshot.config.debug2.PAGESET_TEST:
+			try:
+				widget = self.stackedLayout.currentWidget().currentWidget()
+				return widget.daddy
+			except:
+				pass # try again below
 		try:
 			return self.stackedLayout.currentWidget().daddy
 		except Exception as err:
@@ -455,48 +461,64 @@ class PageManager(QtGui.QWidget):
 
 
 class SecondaryTab(QtGui.QWidget):
-	def __init__(self, pageManager, tabWidget, pageType, project):
+	def __init__(self, pageManager, pageSet, pageType, project, title=''):
 		super(SecondaryTab, self).__init__(pageManager)
 		self.pageType = pageType
 		self.project = project
+		self.title = title or pageType.capitalize()+'s'
 		self.page = None
 		self.app18 = qshot.connect_app2018(self, pageManager.appx)
 		self.pageManager = pageManager
-		self.tabWidget = tabWidget
+		isinstance(pageManager, PageManager)
+		self.pageSet = pageSet
 
 	def showEvent(self, event):
 		if not self.page:
-			tabWidget = self.tabWidget
-			num = tabWidget._tabCount
+			pageSet = self.pageSet
+			num = pageSet._tabCount
 
-			tabWidget.setTabText(num, ' Tasks %i ' % num)
-			tabWidget._tabCount += 1
+			pageSet.setTabText(num, ' %s %i ' % (self.title, num))
+			pageSet._tabCount += 1
 			lay = QtGui.QVBoxLayout(self)
 			lay.setContentsMargins(0,0,0,0)
 			self.setLayout(lay)
-			self.page = self.pageManager.add_entity_page('MyTasks', self.project)
+			# ugly stupid preference hack
+			#self._ugly_duplicate_prefs_hack()
+
+			self.page = self.pageManager.add_entity_page(self.pageType, self.project,
+			                                             pageNumber=num)
+			self.page.PAGESET_HACK = self.pageSet
+
 			lay.addWidget(self.page.widget)
 
 			# save current prefs
 			self.app18.preferences2018.save()
 
-			nextTab = self.__class__(self.pageManager, tabWidget, self.pageType, self.project)
-			tabWidget.addTab(nextTab, '+')
+			nextTab = self.__class__(self.pageManager, pageSet,
+			                         self.pageType, self.project)
+			pageSet.addTab(nextTab, '+')
 			self.page.buildPage()
 
 class PageSet(QtGui.QTabWidget):
-	page_type = 'Task'
-	projectname = 'NO_PROJECT'
-	project = CONFIG.default_projects['NO_PROJECT']
+	pass
+	#page_type = 'Task'
+	#projectname = 'NO_PROJECT'
+	#project = CONFIG.default_projects['NO_PROJECT']
 
-def _setupDuplicateTabs(self, page):
-	tabWidget = PageSet(self.widget)
-	tabWidget.setTabPosition(QtGui.QTabWidget.West)
-	tabWidget.addTab(page.widget, ' Tasks ')
-	tabWidget.setDocumentMode(False)
-	tabWidget._tabCount = 1
+def _setupDuplicateTabs(self, page, page_type, project):
+	pageSet = PageSet(self.widget)
+	pageSet.page_type = page_type
+	pageSet.projectname = project['code']
+	project = project
+
+	pageSet.setTabPosition(QtGui.QTabWidget.West)
+	pageSet.addTab(page.widget, ' %ss ' % page_type.capitalize())
+	pageSet.setDocumentMode(False)
+	pageSet._tabCount = 1
 	#import qshot.configg.colors.dark as darkcss
-	nextTab = SecondaryTab(self, tabWidget, 'MyTasks', CONFIG.default_projects['NO_PROJECT'])
-	tabWidget.addTab(nextTab, '+')
-	self.stackedLayout.addWidget(tabWidget)
-	self._TASK_TABWIDGET_HACK = tabWidget
+	nextTab = SecondaryTab(self, pageSet, page_type, project)
+	pageSet.addTab(nextTab, '+')
+	self.stackedLayout.addWidget(pageSet)
+
+	page.PAGESET_HACK = pageSet
+	return pageSet

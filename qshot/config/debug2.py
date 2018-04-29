@@ -3,6 +3,7 @@ USERNAME = _os.getenv('USER', _os.getenv('USERNAME')).lower()
 
 QLOAD_SHOW_SHOTS = False
 API_REORGANIZE = False
+PAGESET_TEST = True
 
 ## Try to load api and stuff without having to import gui config. Causing pain in Py3
 #_IMPORT_GUICONFIG = True

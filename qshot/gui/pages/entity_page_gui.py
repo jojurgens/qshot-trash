@@ -95,7 +95,7 @@ class EntityPage_Gui(object):
 		isinstance(self.app2018, qshot.application.QshotApp)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
-		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
+		          'project', 'projectname', 'widget', '_parentPage'):
 			setattr(self, k, getattr(page, k))
 
 		for k in ('rightPane', 'sidebar_right_tabwidget', 'tab_details',
@@ -289,7 +289,10 @@ class EntityPage_Gui(object):
 		if self.isSubTab():
 			self.page.widget.setContentsMargins(7,10,0,0)
 		else:
-			self.page.widget.setContentsMargins(7,0,0,0)
+			if qshot.config.debug2.PAGESET_TEST:
+				self.page.widget.setContentsMargins(0,0,0,0)
+			else:
+				self.page.widget.setContentsMargins(7,0,0,0)
 			pg.centerSplitter.setContentsMargins(9,1,6,0)
 			pg.centerSplitter_topContentWidget.setContentsMargins(0,0,0,4)
 			pg.centerSplitter_bottomContentWidget.setContentsMargins(0,4,0,0)
@@ -343,7 +346,6 @@ class EntityPage_Gui(object):
 
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 			SUBTAB_ARGS = {'projectname': self.projectname,
-				           'app_id':      self._app_id,
 				           'page_type':   self.page_type,
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
@@ -382,7 +384,7 @@ class EntityPage_Gui(object):
 		tm = ttm()
 		sidebar = module.SideBar(self.widget,
 		                         config_page = self.config_page,
-		                         objectName2018 = self.page.objectName()+'SideBar',
+		                         objectName2018 = self.page.objectName()+'/SideBar',
 		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
 		                         APPX=self.app2018)
 
