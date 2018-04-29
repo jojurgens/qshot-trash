@@ -19,7 +19,6 @@ tm = loggers._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
 class PageManager(QtGui.QWidget):
-
 	pages = {
 	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks',
 	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube'),
@@ -45,10 +44,7 @@ class PageManager(QtGui.QWidget):
 	         'Render':{},
 	         qshot.constants.GALLERY:{}}
 
-
-	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
-	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
-	              'Render', qshot.constants.GALLERY, 'Movie']
+	pageSets = dict((x, []) for x in pages.keys())
 
 	__debug = loggers.make_logger(_LOGNAME)
 	__debug2 = loggers.make_logger(_LOGNAME, 2)
@@ -104,12 +100,17 @@ class PageManager(QtGui.QWidget):
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 
-			page = self.pages[etype][project['code']] =\
-			    self.add_entity_page(etype, project=project,
-			                         select_initial_entity=select_initial_entity)
+			page = self.add_entity_page(etype, project=project,
+			                            select_initial_entity=select_initial_entity)
+			self.pages[etype][project['code']] = page
 
 		if qshot.config.debug2.PAGESET_TEST and etype != 'Help':#and not page.gui.isSubTab():
-			pageSet = _setupDuplicateTabs(self, page, etype, project)
+			pageSet = PageSet(self.widget, page, etype, project)
+			self.pageSets[etype].append(pageSet)
+			pageSet.addFirstTab(page.widget, ' %ss ' % etype.capitalize())
+			self.stackedLayout.addWidget(pageSet)
+			page.PAGESET_HACK = pageSet
+			pageSet.tabAdded.connect(lambda *x: self._addPageTabThingy(*x))
 			self.stackedLayout.addWidget(pageSet)
 		else:
 			try:
@@ -169,6 +170,15 @@ class PageManager(QtGui.QWidget):
 		import qshot
 		return qshot.core.get_page_module(entity_type, projectname, 'page')
 
+	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
+		page = self.add_entity_page(pageType, project, pageNumber)
+		isinstance(page, entity_page.EntityPage)
+		page.PAGESET_HACK = pageSet
+		layout.addWidget(page.widget)
+		page.buildPage()
+		#page._after_page_selected(initialLoad=True) # MESSES UP THE GUI
+		page.widget.signal_command.emit('page_selected', {})
+		page._initialLoad()
 
 	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
 		self.__debug(entity_type)
@@ -341,7 +351,7 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.currentWidget().show()
 
 		after_switch_args = after_switch_args or {}
-		page._after_page_selected(previous_page, **after_switch_args)
+		page._after_page_selected(**after_switch_args)
 		if 'python' in qshot.EXECUTABLE:
 			headerWidget.setActive(True)
 
@@ -370,7 +380,7 @@ class PageManager(QtGui.QWidget):
 			projectname = ''
 		pageId = (projectname, page_type)
 
-		currentPage = self.stackedLayout.currentWidget()
+		currentPage = self.currentPage()
 		if pageId in self._pages2017:
 			if getattr(currentPage, 'pageId', None) == pageId:
 				# Page is already displayed; nothing more to do here
@@ -461,64 +471,56 @@ class PageManager(QtGui.QWidget):
 
 
 class SecondaryTab(QtGui.QWidget):
-	def __init__(self, pageManager, pageSet, pageType, project, title=''):
-		super(SecondaryTab, self).__init__(pageManager)
+	built = QtCore.Signal(object)
+
+	def __init__(self, parent, pageType, project):
+		super(SecondaryTab, self).__init__(parent)
 		self.pageType = pageType
 		self.project = project
-		self.title = title or pageType.capitalize()+'s'
-		self.page = None
-		self.app18 = qshot.connect_app2018(self, pageManager.appx)
-		self.pageManager = pageManager
-		isinstance(pageManager, PageManager)
-		self.pageSet = pageSet
+		self._built = False
+		#self.page = None
+##		self.app18 = qshot.connect_app2018(self, pageManager.appx)
+##		self.pageManager = pageManager
+##		isinstance(pageManager, PageManager)
+##		self.pageSet = pageSet
 
 	def showEvent(self, event):
-		if not self.page:
-			pageSet = self.pageSet
-			num = pageSet._tabCount
-
-			pageSet.setTabText(num, ' %s %i ' % (self.title, num))
-			pageSet._tabCount += 1
+		if not self._built:
 			lay = QtGui.QVBoxLayout(self)
 			lay.setContentsMargins(0,0,0,0)
 			self.setLayout(lay)
-			# ugly stupid preference hack
-			#self._ugly_duplicate_prefs_hack()
-
-			self.page = self.pageManager.add_entity_page(self.pageType, self.project,
-			                                             pageNumber=num)
-			self.page.PAGESET_HACK = self.pageSet
-
-			lay.addWidget(self.page.widget)
-
-			# save current prefs
-			self.app18.preferences2018.save()
-
-			nextTab = self.__class__(self.pageManager, pageSet,
-			                         self.pageType, self.project)
-			pageSet.addTab(nextTab, '+')
-			self.page.buildPage()
+			self.built.emit(lay)
+			self._built = True
 
 class PageSet(QtGui.QTabWidget):
-	pass
-	#page_type = 'Task'
-	#projectname = 'NO_PROJECT'
-	#project = CONFIG.default_projects['NO_PROJECT']
+	tabAdded = QtCore.Signal(object, str, object, int, object)
 
-def _setupDuplicateTabs(self, page, page_type, project):
-	pageSet = PageSet(self.widget)
-	pageSet.page_type = page_type
-	pageSet.projectname = project['code']
-	project = project
+	def __init__(self, FUCK, page, page_type, project):
+		super(PageSet, self).__init__()
+		self.page = page
+		self.FUCK = FUCK
+		self.page_type = page_type
+		self.project = project
+		self.projectname = project['code']
+		self.setTabPosition(QtGui.QTabWidget.West)
+		self.setDocumentMode(False)
+		self._tabCount = 0
 
-	pageSet.setTabPosition(QtGui.QTabWidget.West)
-	pageSet.addTab(page.widget, ' %ss ' % page_type.capitalize())
-	pageSet.setDocumentMode(False)
-	pageSet._tabCount = 1
-	#import qshot.configg.colors.dark as darkcss
-	nextTab = SecondaryTab(self, pageSet, page_type, project)
-	pageSet.addTab(nextTab, '+')
-	self.stackedLayout.addWidget(pageSet)
+	def addFirstTab(self, widget, title):
+		super(PageSet, self).addTab(widget, title)
+		self._tabCount += 1
+		nextTab = SecondaryTab(self, self.page_type, self.project)
+		nextTab.built.connect(self.addPage)
+		super(PageSet, self).addTab(nextTab, '+')
 
-	page.PAGESET_HACK = pageSet
-	return pageSet
+	def addPage(self, layout):
+		title = ' %ss %i ' % (self.page_type.capitalize(), self._tabCount)
+		self.setTabText(self._tabCount, title)
+
+		nextTab = SecondaryTab(self, self.page_type, self.project)
+		nextTab.built.connect(self.addPage)
+		super(PageSet, self).addTab(nextTab, '+')
+
+		self.tabAdded.emit(self, self.page_type, self.project,
+		                   self._tabCount, layout)
+		self._tabCount += 1
