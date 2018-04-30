@@ -29,17 +29,32 @@ class Box_SeqList(sidebar_box2.Box2):
 	def __init__(self, parent, name, config_page, appPrefsPassToBox=None, **swallow):
 		self._debug2('')
 		self.gui = Gui()
-		self._boxInited = False
 		super(Box_SeqList, self).__init__(parent, name, config_page,
 		                                  appPrefsPassToBox=appPrefsPassToBox)
 		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
-		# Normally we won't load sequences until the widget is shown, but if it
-		# has saved prefs, we need to load them right away. Otherwise the widget
-		# won't return the correct filters
-		if self._appPrefsPassToBox:
+		if self._appPrefsPassToBox and self._appPrefsPassToBox.get('selected'):
 			self.appPrefs_boxApplyState()
-			self._boxInited = True
+		else:
+			self._appPrefsPassToBox = {'order_by': 'name', 'step': 'all','selected': []}
+			self.content.loadSeqListBox(None, self._appPrefsPassToBox['step'],
+				                        self._appPrefsPassToBox['order_by'])
+
+		# Normally we won't load sequences until the widget is shown, but if
+		# preferences have a saved selection, we need to load them right away.
+		# Otherwise the widget won't return the correct filters. (Should be easy to
+		# fix by just having getGuiValues return saved prefs until box is built)
+		# EDIT: Just load right away. Too much hassle otherwise
+		##if self._appPrefsPassToBox and self._appPrefsPassToBox.get('selected'):
+		##	self.appPrefs_boxApplyState()
+		##	self._boxInited = True
+		##else:
+		##	self._appPrefsPassToBox = {'order_by': 'name', 'step': u'all','selected': []}
+        ##
+		##	def showEvent(self, event):
+		##		super(Box_SeqList, self).showEvent(event)
+		##		if not self._boxInited:
+		##			self.content.loadSeqListBox(None, settings['step'], settings['order_by'])
 
 	def buildBox(self):
 		self._debug2('')
@@ -79,8 +94,8 @@ class Box_SeqList(sidebar_box2.Box2):
 		                 for x in self.content.selectedEntities()]
 		values = {
 		    'selected': selected,
-		    'step': self.content.step,
-		    'order_by': self.content.order_by,
+		    'step': self.content.seqlistStep,
+		    'order_by': self.content.seqlistOrderBy,
 		    'condition': {'operator': 'all',
 		                  'conditions': [['sequence', 'is', selected]]}
 		}
@@ -146,8 +161,11 @@ class Box_SeqList(sidebar_box2.Box2):
 
 		self.gui.bottomButtons.setSortButton(settings['order_by'])
 		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
-		self.content.load(None, settings['step'], settings['order_by'])
 
+		# Do actual load
+		self.content.loadSeqListBox(None, settings['step'], settings['order_by'])
+
+		# Select or deselect items in list
 		if settings.get('selected'):
 			self.content.selectEntListShit(settings['selected'])
 		elif self.content.selectedEntities():
@@ -307,15 +325,11 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def __init__(self, parent,
 	             config_page = None,
-##	             step = 'all',
-##	             order_by = 'name',
 	             height = None):
 		assert parent is not None
 		self._debug('INIT SeqListWidget')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
-##		self.step = step or ''
-##		self.order_by = order_by or ''
 		self.items = []
 		self.sequences = []
 		self.config_page = config_page
@@ -329,8 +343,6 @@ class SeqListWidget(QtGui.QListWidget):
 
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setMouseTracking(True)
-
-##		self.load(step=step, order_by=order_by)
 
 	def selectedEntities(self):
 		self._debug2('')
@@ -386,13 +398,13 @@ class SeqListWidget(QtGui.QListWidget):
 			self.sequences = [seqs[q] for q in nicesort]
 		return self.sequences
 
-	def load(self, sequences, step, order_by):
-		self._debug('load 1')
+	def loadSeqListBox(self, sequences, step, order_by):
+		self._debug('loadSeqListBox 1')
 		import qshot.config2.gui as guiconfig3 # circular import
 		c = guiconfig3.colors.task_status
 
-		self.step = step
-		self.order_by = order_by
+		self.seqlistStep = self.step = step
+		self.seqlistOrderBy = self.order_by = order_by
 
 		sequences = sequences or self.fetchSequences(step, order_by)
 		self._previousSelection = self.selectedEntities()
@@ -426,8 +438,7 @@ class SeqListWidget(QtGui.QListWidget):
 		if self._previousSelection:
 			self.selectEntListShit(self._previousSelection)
 		self.blockSignals(False)
-		self._debug('load 3 done')
-
+		self._debug('loadSeqListBox 3 done')
 
 	def selectEntListShit(self, sequences, blockSignals=True, saveSelection=True):
 		self._debug('')
@@ -458,14 +469,13 @@ class SeqListWidget(QtGui.QListWidget):
 			# todo: dont scroll if already visible
 ##			top = self.indexAt(self.rect().topLeft()).row()
 			self.scrollToItem(items[0])
-
 		self.blockSignals(False)
 
 	def reload(self, show_omit=False):
 		self._debug('')
 		self.fetchSequences(show_omit=show_omit)
 		self.clear()
-		self.load(self.sequences)
+		self.loadSeqListBox(self.sequences)
 
 	def contextMenuEvent(self, event):
 		self._debug('')
