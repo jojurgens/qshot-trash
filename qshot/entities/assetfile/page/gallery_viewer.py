@@ -242,7 +242,7 @@ def load(parent, mediaItems, startAt=0,
 	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
-		                       mediaItems=[''],
+		                       mediaItems=[],
 	                           startAt = startAt,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
@@ -307,6 +307,7 @@ class GalleryWindow(QtGui.QDialog):
 		super(GalleryWindow, self).__init__(parent)
 		#self.setWindowFlags(Qt.WindowMaximizeButtonHint|Qt.WindowMinimizeButtonHint)
 		self._viewer = GalleryViewer(self, **kwargs)
+		self._viewer.mediaChanged.connect(self.setWindowTitle)
 		self._viewer.signal_command.connect(self.signal_command)
 		if isinstance(self, QtGui.QMainWindow):
 			self.setCentralWidget(self._viewer)
@@ -327,6 +328,17 @@ class GalleryWindow(QtGui.QDialog):
 	def reject(self):
 		self._viewer.destroyPlayer()
 		super(GalleryWindow, self).reject()
+
+	def setWindowTitle(self, path):
+		name = os.path.basename(path)
+		try:
+			# Assetfile hack
+			if self._viewer.currentEntity.get('link_code'):
+				name = u'%s: %s' % (self.currentEntity['link_code'], name)
+		except TypeError:
+			pass
+		super(GalleryWindow, self).setWindowTitle(name)
+
 
 class WindowList(object):
 	def __init__(self):

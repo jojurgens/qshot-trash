@@ -70,6 +70,7 @@ class MediaViewer(QtGui.QWidget):
 	# TODO: Destroy the VLC player when it's not needed.
 	closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
+	mediaChanged = QtCore.Signal(unicode)
 	_log = register_logger(_LOGNAME+'.MediaViewer')
 
 	def __init__(self, parent, mediaItems, startAt=0,
@@ -86,14 +87,13 @@ class MediaViewer(QtGui.QWidget):
 		self.mediaItems = mediaItems
 		self.app = qshot.connect_app2018(self, app)
 		self._parentWindow = parentWindow
-		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
 		self._firstShow = False
 		self._attachedToMainWindow = False
 		self.closeOnEscapePressed = closeOnEscapePressed
 
 		super(MediaViewer, self).__init__(parent)
-		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
+		#self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
 		self.setObjectName(objectname2018)
 
 		layout = QtGui.QVBoxLayout(self)
@@ -153,10 +153,15 @@ class MediaViewer(QtGui.QWidget):
 			self.vlcPlayer = None
 
 	def _attachToMainWindow(self):
+		# hack - this obviously doesnt belong here AT ALL!
 		self._log.debug('')
 		self._parentWindow.centralWidget().layout().addWidget(self)
 		self._showInMainWindow()
 		self._attachedToMainWindow = True
+		self._parentWindowTitle = self._parentWindow.windowTitle()
+		def setWindowTitle(path):
+			self._parentWindow.setWindowTitle(os.path.basename(path))
+		self.mediaChanged.connect(setWindowTitle)
 
 	def _restoreMainWindow(self):
 		self._log.debug('')
@@ -237,6 +242,10 @@ class MediaViewer(QtGui.QWidget):
 		except TypeError:
 			isImSeq = False
 
+
+		self.setWindowTitle(os.path.basename(self.imagePath(num)))
+		self.mediaChanged.emit(path)
+
 		if ext.lower() not in imageFormats or isImSeq:
 			import qshot.qt.mediaviewer.vlc as vlc
 			if ext.lower() in vlc.VLC_FORMATS:
@@ -280,11 +289,6 @@ class MediaViewer(QtGui.QWidget):
 		except TypeError:
 			pass
 
-		if self._parentWindow:
-			self._parentWindow.setStatusTip(name)
-			self._parentWindow.setWindowTitle(name)
-		else:
-			self.setWindowTitle(name)
 
 	def pausePlayback(self):
 		self._log.debug('Pause Vlc')
