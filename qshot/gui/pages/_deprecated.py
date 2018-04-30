@@ -100,6 +100,37 @@ class GridInject:
 
 class CustomTabNavigation:
 	"""Deprecated old custom tab navigation. Never worked all that great, and now completely broken"""
+
+	class PageManager(QtGui.QWidget):
+		def cyclePages(self, direction):
+			"""Tab navigation"""
+			currentPage =  self.currentPage()
+			if currentPage.page_type in self._topShitBangs:
+				self.__debug('Top links selected; go to shot')
+				self.setPage(currentPage.project, 'Shot')
+				return
+			widget = QtGui.QApplication.focusWidget()
+			subtabHasFocus = False
+			i = 0
+			while i<50:
+				i += 1
+				if hasattr(widget, 'IS_SUBTAB_HACKBANG'):
+					subtabHasFocus = True
+					break
+			if subtabHasFocus:
+				self.__debug('Go to subtab')
+				currentTabIndex = currentPage.sub_tabs.currentIndex()
+				if currentTabIndex == len(currentPage.sub_tabs)-1:
+					currentTabIndex = -1
+				currentPage.sub_tabs.setCurrentIndex(currentTabIndex+direction)
+				return
+			goTo = self._pageOrder[self._pageOrder.index(currentPage.page_type)+direction]
+			if goTo == 'Take' and currentPage.project.get('technique') != 'Stop Motion':
+				goTo = 'Shot' if direction==-1 else 'Version'
+			self.__debug('Go to page %s/%s' % (currentPage.project['code'], goTo))
+			self.setPage(currentPage.project, goTo)
+
+
 	class _QshotWindow:
 		def _setupHotkeys(self):
 			if CONFIG.debug2.tab_navigation:
