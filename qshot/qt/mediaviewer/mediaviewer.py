@@ -184,6 +184,8 @@ class MediaViewer(QtGui.QWidget):
 		self.show()
 
 	def imagePath(self, num):
+		if not self.mediaItems:
+			return ''
 		img = self.mediaItems[num]
 		if isinstance(img, basestring):
 			return img
@@ -242,11 +244,18 @@ class MediaViewer(QtGui.QWidget):
 		except TypeError:
 			isImSeq = False
 
+		if self.currentEntity.get('entity_type')=='Assetfile':
+			try:
+				# Gallery view only - use signal for this
+				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
+			except AttributeError:
+				pass
 
 		self.setWindowTitle(os.path.basename(self.imagePath(num)))
 		self.mediaChanged.emit(path)
 
 		if ext.lower() not in imageFormats or isImSeq:
+			# Handle formats the ImageViewer can't display
 			import qshot.qt.mediaviewer.vlc as vlc
 			if ext.lower() in vlc.VLC_FORMATS:
 				self._log.debug('Show in Vlc')
@@ -254,8 +263,9 @@ class MediaViewer(QtGui.QWidget):
 					self.buildPlayer()
 				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
+				return
 			else:
-				self._log.debug('Show Vlc placeholder')
+				self._log.debug('Show image placeholder')
 				pix1 = QtGui.QPixmap(PLACEHOLDER)
 				thumbnail = self.currentEntity['thumbnail']
 				if thumbnail:
@@ -270,25 +280,11 @@ class MediaViewer(QtGui.QWidget):
 				self._imageViewer.pixmap = pix1
 		else:
 			self._log.debug('Show in ImageViewer')
-			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
-			if self.vlcPlayer and DESTROY_VLC_ON_HIDE:
-				self.destroyPlayer()
 
-		if self.currentEntity.get('entity_type')=='Assetfile':
-			try:
-				# Gallery view only - use signal for this
-				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
-			except AttributeError:
-				pass
-
-		name = os.path.basename(self.imagePath(num))
-		try:
-			if self.currentEntity.get('link_code'):
-				name = u'%s: %s' % (self.currentEntity['link_code'], name)
-		except TypeError:
-			pass
-
+		self.stackedLayout.setCurrentWidget(self._imageViewer)
+		if self.vlcPlayer and DESTROY_VLC_ON_HIDE:
+			self.destroyPlayer()
 
 	def pausePlayback(self):
 		self._log.debug('Pause Vlc')
