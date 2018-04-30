@@ -1029,16 +1029,11 @@ class EntityPage(object):
 
 	def __pages(self): pass
 
-	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
+	def _after_page_selected(self, setUrl=None, **kwargs):
 		"""
 		Called by PageManager.setPageXXX(). Page has already been switched to and built when this is called.
 
 		If a page is supposed to load data after having been built, that is done from here.
-
-		Also sets the
-
-		The argument `previous_page` is not in use yet, but may be  The previously shown page. NOT IN USE
-		This may be used to synchronize selection/entities between pages.
 		"""
 		self.__log.debug('')
 		if not self.widget.children():
@@ -1082,7 +1077,6 @@ class EntityPage(object):
 		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
 		# Let's see how it goes.
 		self.widget.signal_command.emit('page_selected', {})
-		self._initialLoadDone = True
 
 		# Set the color scheme for grids on this page. This can be set on a project
 		# and user basis, so we do it each time to be on the safe side.

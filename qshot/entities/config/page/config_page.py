@@ -46,11 +46,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    },
 	}
 	def _afterBuild(self):
-		#super(Page, self).build(*args, **kwargs)
 		self.toolBar.filters_changed.connect(self.filterData)
-
-##		self.config_page['project'] = {'project': {}} # hack
-##		self._sidePanelLalaalal = self.GUI._buildSidePanel()
 
 	def editPanel(self):
 		return self._sidePanelLalaalal.tabs['Edit']

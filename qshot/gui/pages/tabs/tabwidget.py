@@ -125,7 +125,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.tabBar().setObjectName('EntityTabs-tabBar')
 			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
-		for k in ('projectname', 'app_id', 'config_global'):
+		for k in ('projectname', 'config_global'):
 			assert k in SUBTAB_ARGS
 		self.SUBTAB_ARGS = SUBTAB_ARGS
 		page_type = SUBTAB_ARGS['page_type']

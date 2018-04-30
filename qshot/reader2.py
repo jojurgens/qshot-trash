@@ -227,9 +227,6 @@ def get_seqnames(project, title=True, status=True, task_status='',
 		q['project'] = project
 	return seqs
 
-if __name__=='__main__':
-	get_seqnames('hakkebakke', task_status = 'ip')
-
 # unittest 78393
 # Called by _TaskMixin.fetch_tasks
 def _fetch_linked_tasks(link_type,

@@ -254,9 +254,9 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self.applySidebarSettings()
 		self._setupBoxSignals()
-		self._afterBuild()
+		self._afterSideBarBuild()
 
-	def _afterBuild(self):
+	def _afterSideBarBuild(self):
 		self
 
 	@property

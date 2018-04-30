@@ -276,7 +276,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.repaint()
 		self.gui._afterShow()
 
-		# 2.6.5: def on_window_shown():
 		page = self.page()
 		if hasattr(page, '_initialLoad'):
 			# Page._initialLoad() is always called after a page has been build.
@@ -285,7 +284,6 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
 			page._internal['initialLoadDone'] = True
-		# 2.6.5: self.signal_window_shown.connect(on_window_shown)
 
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
@@ -865,7 +863,7 @@ class PageLoader(object):
 	            caller='PageLoader', addToHistory=True,
 	            newStyleCustomPage2017=False, **kwargs):
 		self._log.info('%s, %s' % (pageType, unicode(project)))
-		"""Now, THIS is the way to do it"""
+
 		if caller=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:
@@ -876,14 +874,10 @@ class PageLoader(object):
 
 		if isinstance(project, basestring):
 			project = CONFIG.default_projects[project]
-		if setProject: # todo 2015-04-09: Check if this resets already set project
+		if setProject:
 			self.x_setProject(project, setPage=False)
 
 		currPage = self.x_page()
-		if hasattr(currPage, 'sub_tabs'):
-			if hasattr(currPage.sub_tabs, '_window'):
-				qshot.RAISE_HELL('Yeah okay, so this IS in use')
-			#currPage.sub_tabs._window.hide()
 
 		page = self.w.pages.setPageXXX(project, pageType, caller=caller,
 		                               newStyleCustomPage2017=newStyleCustomPage2017,

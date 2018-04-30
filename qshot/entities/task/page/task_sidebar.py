@@ -194,7 +194,7 @@ class SideBar(sidebar.SideBar):
 		self.loading = False
 		super(SideBar, self).__init__(*args, **kwargs)
 
-	def _afterBuild(self):
+	def _afterSideBarBuild(self):
 		#with BlockAppSignals('TaskSideBar._afterBuild'):
 		#self._fillBoxesAfterBuild()
 		if self.sideBarSavedPrefs.get('guiFilters'):

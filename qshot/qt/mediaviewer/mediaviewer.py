@@ -442,11 +442,12 @@ if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
 	from qshot import Path
 	from qshot.qt.launch import launch
-	from _qshot_core import Application
+	from qshot.core import Application
 	import qshot.gui.main_config as main_config
-	Application._app_id_2018 = 'MeidaPlayerDemo'
-	app = Application()
-	conf = main_config.Config(None, APP=app)
+
+	app = Application(id_2018=('Qshot','MediaViewerTest-%s' % qshot.__id2__))
+
+	conf = main_config.GuiConfig(None, app=app)
 	app.global_config = conf
 
 	items = Path(r'N:\kutoppen\editorial\sequences\q031.0\shots\comp').files(['*jpg','*png', '*.mov'])
@@ -455,6 +456,6 @@ if __name__ == '__main__':
 	                  app = app,
 	                  mediaItems = items)
 	app.window = gui
-	app.apply_dark_scheme()
+	app.gui.apply_dark_scheme()
 	gui.show()
-	app.exec_()
+	qapp.exec_()

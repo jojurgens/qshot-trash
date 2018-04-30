@@ -166,7 +166,7 @@ class ProjectStatusColumn(qgrid_columns.Column):
 
 	def dataSetter(self, item, rowObject, colConfig, rowData):
 		if not rowData[self.code]:
-			return self._empty._borg
+			return self._empty._shared_state
 
 		gegg = self._stupidOldConfigFrom2014.get(rowData[self.code])
 		if gegg:

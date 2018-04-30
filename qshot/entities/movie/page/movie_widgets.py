@@ -74,8 +74,9 @@ class MoviePanel(QtGui.QWidget):
 		if self.vlcWidget:
 			print 'DESTROYED', self.vlcWidget.mediaPlayer
 			self.vlcWidget.hide()
-			self.vlcWidget.mediaPlayer.release()
-			self.vlcWidget.deleteLater()
+			if self.vlcWidget.mediaPlayer is not None:
+				self.vlcWidget.mediaPlayer.release()
+				self.vlcWidget.deleteLater()
 			self.vlcWidget =  None
 
 

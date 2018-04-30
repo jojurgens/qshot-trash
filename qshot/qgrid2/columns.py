@@ -278,7 +278,7 @@ class ColumnConfig2(ColumnConfig):
 	"""
 
 class _EmptyCellValues(object):
-	_borg = {'value': '',
+	_shared_state  = {'value': '',
 	         'display': '',
 	         'group': 'None',
 	         'sort': 'zzzzz',
@@ -287,13 +287,16 @@ class _EmptyCellValues(object):
 	         'hello':'03dsldfk30i'}
 
 	def __init__(self):
-		self.__dict__ = self._borg
+		self.__dict__ = self._shared_state
 		if self.called > 1:
 			raise RuntimeError('Only call once')
 		self.called += 1
 
 	def __getitem__(self, key):
-		return self._borg[key]
+		return self._shared_state [key]
+
+	def __contains__(self, key):
+		return key in self._shared_state
 
 	def get(self, what, default=''):
 		return default

@@ -82,7 +82,7 @@ class StatusColumn(icon_columns.IconColumn):
 		statuses = config_tasks.get_all_statuses()
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
-			entry = self._empty._borg
+			entry = self._empty._shared_state
 		else:
 			#icon = self._iconCache
 			entry = {'value':   status[0],

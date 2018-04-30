@@ -481,9 +481,13 @@ class ListFilterBox(Box2):
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
-	def load(self, values):
+	def loadListFilterBox(self, values):
 		self._debug('')
 		self.listWidget.load(values)
+		qshot.RAISE_HELL('Well, hello there')
+
+	def load(self, values):
+		self.loadBox(values)
 
 	def clearSelection(self, blockSignals):
 		self._debug('')
@@ -593,10 +597,10 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
 
-		self.load(values)
+		self.loadListFilterWidget(values)
 
-	def load(self, values):
-		self._debug('load %i values' % len(values))
+	def loadListFilterWidget(self, values):
+		self._debug('loadListFilterWidget %i values' % len(values))
 		self.clear()
 		self.values = values
 		if not values:
@@ -619,6 +623,9 @@ class _ListFilterWidget(QtGui.QListWidget):
 				icon = QtGui.QIcon()
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
+
+	def load(self, values):
+		self.loadListFilterWidget(values)
 
 	def selectedShitBang(self):
 		self._debug2('')
