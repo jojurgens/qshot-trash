@@ -10,13 +10,13 @@ from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 import qshot
 
-for pth in (qshot._QVISTEN_PYTHON, 
-            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.qt'), 
+for pth in (qshot._QVISTEN_PYTHON,
+            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.qt'),
             os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.core')):
 	if pth not in sys.path:
 		sys.path.append(pth)
 
-import qtpy	
+import qtpy
 import logview
 import ui_mainwindow as ui
 
@@ -160,8 +160,13 @@ class MainWindow(logview.MainWindow):
 		self._update_detail.connect(self.update_detail)
 
 		self.saveAction = QtGui.QAction(self)
-		self.saveAction.triggered.connect(self.editorPanel.editor.file.save)
+		self.saveAction.triggered.connect(self.saveFile)
 		self.saveAction.setShortcut('Ctrl+S')
+		self.menu_Help.addAction(self.saveAction)
+
+	def saveFile(self):
+		self.editorPanel.editor.file.save(self.currentFile)
+
 
 	def on_master_selection_changed(self, sel, desel):
 		self._update_detail.emit()
@@ -227,6 +232,7 @@ class MainWindow(logview.MainWindow):
 				helper.goto_line(record.lineno-1, move=True)
 
 				self.editorPanel.pathLineEdit.setText(record.pathname)
+				self.currentFile = record.pathname
 
 			else:
 				with open(record.pathname_full,'r') as f:
