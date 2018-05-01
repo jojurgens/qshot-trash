@@ -100,8 +100,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.addSeparator()
 
-		self.makeAction("Add to Main Project Gallery",
-		                lambda x: add_to_project_gallery(self))
+		page = self.APP.page().page_type
+		callback = self.signal_set_dirty.emit
+		if firstSelected['show_in_project_gallery']:
+			self.makeAction("Remove From Project Gallery",
+				            lambda: self.add_remove_project_gallery(False),
+			                enabled=len(entities)==1)
+		elif page != 'Overview':
+			self.makeAction("Add to Main Project Gallery",
+				            lambda: self.add_remove_project_gallery(False))
+
 		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
 		self.addSeparator()
 
@@ -131,16 +139,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setPreferenceValue(self, what, value):
 		self
 
+	def add_remove_project_gallery(self, state):
+		# Updating and/or reloading grid is crappy - user must reload the
+		# grid each time to see changes. Also, signal_set_dirty is broken.
+		# Not worth the hassle at this point
+		page = self.APP.page().page_type
+		entities = self.selectedEntities()
+		qshot.write.set_value(entities, 'show_in_project_gallery', state)
+
+		if page=='Overview':
+			self.signal__reload_data.emit()
+		else:
+			self.signal_set_dirty.emit({'page_type': 'Overview',
+			                            'projectname': entities[0]['projectname']})
+
 def showFloaters(self):
 	entities = self.selectedEntities()
 	import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 	gallery_viewer.showFloaters(self.APP.window, entities)
 	self.signal__reload_data.emit()
-
-def add_to_project_gallery(self):
-	qshot.write.set_value(self.selected, 'show_in_project_gallery', True)
-	self.signal_set_dirty.emit({'page_type': 'Overview',
-	                            'projectname': self.first.sourcedata['projectname']})
 
 def set_show_as_image_sequence(self):
 	write.assetfile_set_show_as_image_sequence(self.selected)
