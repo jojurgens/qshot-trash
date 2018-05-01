@@ -255,7 +255,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 		#       from firing set_current_note so that we end up with multiple calls
 		# FixMe: Move this dowenstairs
-		self._log.debug('$No notes - clear grid and form')
+		self._log.debug('No notes - clear grid and form')
 		self.loadingGrid_blockSignals = True
 		self.GRID.CONTROLLER.clear()
 		self.box.clearNoteEdit(force_refresh_gui=True, caller='clearWholeShit')

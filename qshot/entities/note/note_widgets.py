@@ -279,8 +279,8 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		else:
 			setEmpty(self.button_status)
 
-		if not note: # Why this here? Probably rendundant
-			# User probably cancelled writing new note
+		if not note:
+			# Why this here? Probably rendundant. User probably cancelled writing new note
 			return
 
 		if 'project' in note:
@@ -318,7 +318,6 @@ class StepStatusTypeButtons(QtGui.QWidget):
 
 		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
 		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
-
 
 
 class ButtonMenu(QtGui.QMenu):
@@ -831,7 +830,6 @@ class NotePanelHeader(QtGui.QWidget):
 		layout.addWidget(self.titleLabel)
 		layout.addWidget(self.tearoffButton)
 
-
 	def setText(self, link_type, linked_entity):
 		if link_type == 'Task':
 			# fottland request 2014-09-18
@@ -855,7 +853,8 @@ class NotePanelHeader(QtGui.QWidget):
 			text = ("Notes on %s\n'%s'" % (linked_entity['entity_type'],
 			                               linked_entity['code']))
 		self.titleLabel.setText(text)
-		self._log.debug(text)
+		self._log.nag(text)
+
 
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""

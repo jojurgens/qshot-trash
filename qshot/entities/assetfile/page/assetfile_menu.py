@@ -61,17 +61,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				           status.icon)
 
 		firstSelected = self.selectedEntities()[0]
-		enities = self.selectedEntities()
+		entities = self.selectedEntities()
+
 		self.type_menu = assetfile_types.TypeMenu(self,
 		                                    firstSelected['project']['code'])
 		self.type_menu.signal_typemenu_set_type.connect(
 		                                        lambda typ: set_type(self, typ))
 
-
 		self.type_menu.setTitle('Set Type')
 		self.type_menu.setIcon(qicons.view.category.getQIcon())
 		self.addMenu(self.type_menu)
-
 
 		self.makeAction("Show as Image Sequence",
 		                lambda x: set_show_as_image_sequence(self),
@@ -94,10 +93,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
 		                icon=qicons.filetypes.folder)
 
-##		qth.makeAction(self, 'Search/Replace Paths',
+##		qth.makeAction(self, 'Search/Replace Paths (beta)',
 ##		               self.fixPaths,
 ##		               icon = qicons.filetypes.folder)
-
 		self.addSeparator()
 
 		page = self.APP.page().page_type
@@ -125,7 +123,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	# that action is mapped to.
 	# This should be moved to qgrid.menus.BaseMenu, but fix that later
 	sig_emitDoubleClicked = QtCore.pyqtSignal(object)
-
 
 	def _emit_doubleClicked(self):
 		#self.__debug('')

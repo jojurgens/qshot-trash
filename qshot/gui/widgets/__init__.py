@@ -15,6 +15,7 @@ _LOGNAME = loggers.get_logname(__file__)
 class EntityMenu(QtGui.QMenu): # used in 2.6
 	signal_entitymenu_changed = QtCore.pyqtSignal(object)
 	signal_entitymenu_saved = QtCore.pyqtSignal(object)
+	_log = loggers.register_logger(_LOGNAME+'.EntityMenu')
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
@@ -78,7 +79,6 @@ class EntityMenu(QtGui.QMenu): # used in 2.6
 
 
 class EntityCombo(QtGui.QComboBox): # used in 2.6
-	_changed_deprecationus = QtCore.pyqtSignal(object) # DEPRECATE!
 	signal_combo_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent):

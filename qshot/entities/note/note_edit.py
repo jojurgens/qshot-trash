@@ -114,11 +114,6 @@ class NoteFormController(object):
 		form._doLoadForm(context.current_note)
 
 
-	def this_fucking_save_travesty(self):
-		self._log.warn("this_fucking_save_travesty")
-		return self.checkForUnsavedChanges()
-
-
 	def checkForUnsavedChanges(self, force_refresh_gui=False):
 		self._nag('')
 		form = self._form
@@ -434,9 +429,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __load(): pass
 
 	def _doLoadForm(self, note):
-		self._log.info(u"_doLoadForm: '%s'" % note['code'])
-		# hide email button
-		#self.gui._row7_sendMail.hide()
+		if note:
+			self._log.info(u"_doLoadForm note: '%i/%s'" % (note['id'], note['code']))
+		else:
+			self._log.info(u"_doLoadForm note: None")
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
@@ -641,41 +637,21 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		##	self.NoteApp.show_error(err)
 		##	self.NoteApp.raise_exception(err)
 
-	def saveNote(self,
-		          ##creating_new2 = 'WHAT THE FUCK',
-		          ##type = qshot.NULL,
-		          ##status = qshot.NULL,
-		          ##step = qshot.NULL,
-		          ##set_focus_to_grid = None,
-		          ##set_focus_to_new_note = True,
-		          caller = ''):
-		self._log.info('save'+'Note called by %s' % caller)
+	def saveNote(self, caller=''):
+		self._log.info('saveNote called by %s' % caller)
 
 		gui = self.gui
-
 		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
-			#raise qshot.DebugError('saveNote, not update')
-			### Update existing note
-			### Todo: There's no real reason to go through form.saveNote when
-			### updating it - we only need to collect values fron the gui when
-			### creating a new one
+			self._log.debug('Editing existing note')
+			if not self._note_values:
+				raise Exception('No note loaded')
 
-			# This is NOT called when step/status/type - we call updateNote directly then
-			#changing method may be called when user changes the type, status or
-			## step menus, or when editing the subject and/or content
-			##if type is not qshot.NULL:
-			##	data['type'] = type
-			##elif status is not qshot.NULL:
-			##	data['status'] = status
-			##elif step is not qshot.NULL:
-			##	data['step'] = step
-			##else:
+			# This is NOT called when step/status/type is changed - we call
+			# `updateNote` directly then
 			data = {'id': self._note_values['id'],
 			        'subject': gui.f_subject_edit.text(),
 			        'content': gui.f_content_edit.toPlainText()}
-
-			self._log.debug('Call NoteApp.save - editing existing note')
 
 			self.set_create_note_mode('read_note')
 			try:
@@ -684,6 +660,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.NoteApp.show_error(err)
 				self.NoteApp.raise_exception(err)
 		else:
+
 			data = {'author':    qshot.LoggedInUser.name.capitalize(),
 			        'link_type': self.NoteApp.context.entity_type,
 			        'link_ids':  self.NoteApp.context['id'],

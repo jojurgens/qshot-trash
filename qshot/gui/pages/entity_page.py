@@ -737,7 +737,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				indexes.append(index)
 		view.selectRows(indexes)
 
-
 	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
 		self.__log.debug('')
 		if not self.ENTITY_LIST2:

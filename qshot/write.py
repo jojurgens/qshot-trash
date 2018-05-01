@@ -7,9 +7,10 @@ import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
 
 def resolve(rows):
-	entities = []
 	if 'sourcedata' in rows[0]:
 		entities = [r['sourcedata'] for r in rows]
+	else:
+		entities = rows
 	if not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
 		raise ValueError('More than one entity type')
 	records = api.resolve(entities[0]['entity_type'], entities)

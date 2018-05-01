@@ -64,7 +64,7 @@ class NoteContext(_qshot_core.Context):
 		return text
 
 	def get_notes(self, closed=False):
-		self._log.nag('Context.get_notes > NoteApplication.find_notes_by_linked_entity')
+		self._log.nag('Fetch notes from db (NoteApplication.find_notes_by_linked_entity)')
 		notes = self.app.find_notes_by_linked_entity(self.entity_type,
 		                                             self.entity,
 		                                             force_include_notes=self._force_include_notes)
@@ -455,7 +455,7 @@ class NoteGuiApp(NoteApplication):
 
 		if self.window and not force_refresh_gui:
 			# Save note/reply if required
-			if self.window.form.this_fucking_save_travesty():
+			if self.window.form.checkForUnsavedChanges():
 				return
 
 		if hasattr(self.window,'show_closed_notes_checkBox'):
@@ -465,19 +465,19 @@ class NoteGuiApp(NoteApplication):
 
 		# Call the main set_context method
 		NoteApplication.set_context(self, entity) # super
-
+		ctx = self.context
 
 		# Set the current note on context. This doesn't serve any purpose
 		# when not running in gui
 		self._log.debug('Start loading context in gui')
 		if current_note:
-			self.context.set_current_note(current_note)
-		elif self.context.notes:
-			notes = sorted(self.context.notes, key=lambda x: x['created_at'])
+			ctx.set_current_note(current_note)
+		elif ctx.notes:
+			notes = sorted(ctx.notes, key=lambda x: x['created_at'])
 			#[n['subject'] for n in notes]
 			##if force_include_notes:
 			##	notes = []
-			##	for n in self.context.notes:
+			##	for n in ctx.notes:
 			##		if n['id'] in force_include_notes or not n['closed']
 
 			if notes:
@@ -485,25 +485,25 @@ class NoteGuiApp(NoteApplication):
 				# the current note, we don't want to set a closed note as current
 				# unless closed notes are currently displayed in gui
 				if show_closed:
-					self.context.set_current_note(notes[-1])
+					ctx.set_current_note(notes[-1])
 				else:
 					open_notes = [x for x in notes if not x['closed']]
 					if open_notes:
-						self.context.set_current_note(open_notes[-1])
+						ctx.set_current_note(open_notes[-1])
 					else:
-						self.context.set_current_note(None)
+						ctx.set_current_note(None)
 			else:
-				self.context.set_current_note(None)
+				ctx.set_current_note(None)
 		else:
-			self.context.set_current_note(None)
+			ctx.set_current_note(None)
 
 		# TODO: Move the rest to NoteGui when done
 		# TODO: Select correct row after toggling showing closed notes
 		if (refresh_gui or force_refresh_gui) and self.window:
 			tm = time.time()
 
-			notes = self.context.notes if show_closed else self.context._open_notes
-			self._log.debug('$Found %i notes to show in gui. Showing closed notes: %s'
+			notes = ctx.notes if show_closed else ctx._open_notes
+			self._log.debug('Found %i notes to show in gui. Showing closed notes: %s'
 			              % (len(notes), show_closed)) # debug log helper
 			if notes:
 				self.load_gui(notes=notes, panel=True, grid=True,
@@ -534,12 +534,12 @@ class NoteGuiApp(NoteApplication):
 			self.window.headerWidget.setText(ctx.entity_type, ctx.entity) # setEntity
 			self.window._refreshClosedNotesCheckbox(len(ctx._closed_notes))
 			self._log.debug('Finished loading context in gui in %0.3f seconds' % (time.time()-tm))
-		return self.context
+		return ctx
 
 
 	def set_current_note(self, note):
 		# Save note/reply if required
-		if self.window.form.this_fucking_save_travesty():
+		if self.window.form.checkForUnsavedChanges():
 			return
 		self._log.debug('')
 		self.context.set_current_note(note)

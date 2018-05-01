@@ -17,8 +17,9 @@ _LOGNAME = get_logname(__file__)
 ICONDIR = os.path.dirname(__file__) + '/icons/'
 PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
 DESTROY_VLC_ON_HIDE = True
-STACKLAYOUT = True
-if STACKLAYOUT:
+
+_STACKLAYOUT = True
+if _STACKLAYOUT:
 	class ViewersStackedLayout(QtGui.QStackedWidget):
 		switchedViewer = QtCore.Signal(str)
 		def __init__(self, parent, imageViewer, vlcPlayer):
@@ -40,6 +41,7 @@ if STACKLAYOUT:
 			self._vlcPlayer.pause()
 			super(ViewersStackedLayout, self).hideEvent(event)
 else:
+	# Show ImageViewer and VLC in separate tabs. This is only for debug purposes
 	class ViewersTabWidget(QtGui.QTabWidget):
 		switchedViewer = QtCore.Signal(str)
 		def __init__(self, parent, imageViewer, vlcPlayer):
@@ -48,15 +50,15 @@ else:
 			self.vlcPlayer = vlcPlayer
 			self.addTab(self._imageViewer, 'Image Viewer')
 			self.addTab(self.vlcPlayer, 'Movie Player')
-			self.currentChanged.connect(self.onChange)
-
-		def onChange(self, tabnum):
-			return
-			if tabnum==0:
-				self.vlcPlayer.pause()
-				self.switchedViewer.emit('image')
-			else:
-				self.switchedViewer.emit('movie')
+		##	self.currentChanged.connect(self.onChange)
+        ##
+		##def onChange(self, tabnum):
+		##	return
+		##	if tabnum==0:
+		##		self.vlcPlayer.pause()
+		##		self.switchedViewer.emit('image')
+		##	else:
+		##		self.switchedViewer.emit('movie')
 
 		def hideEvent(self, event):
 			self.vlcPlayer.pause()
@@ -65,11 +67,7 @@ else:
 class MediaViewer(QtGui.QWidget):
 	# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
 	# same MediaViewer for the Gallery - maybe we want to do that here as well?
-	# Otherwise, we'll risk ending up with lot of VLC instances all over the
-	# place
-	# TODO: Destroy the VLC player when it's not needed.
 	closed = QtCore.Signal()
-	signal_command = QtCore.Signal(str, object)
 	mediaChanged = QtCore.Signal(unicode)
 	_log = register_logger(_LOGNAME+'.MediaViewer')
 
@@ -115,7 +113,7 @@ class MediaViewer(QtGui.QWidget):
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
-		if STACKLAYOUT:
+		if _STACKLAYOUT:
 			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
 		else:
 			self.stackedLayout = ViewersTabWidget(self, self._imageViewer, self.vlcPlayer)
@@ -357,7 +355,6 @@ class ToolBar(QtGui.QToolBar):
 		ac = self._actions
 		ac['previous'] = qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
 		ac['next']     = qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
-
 
 	def _addZoomButtons(self):
 		viewer = self._viewer
