@@ -2136,12 +2136,12 @@ setattr(Asset, qshot.GALLERY,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'asset',
                             lazy=True,
-                            doc = 'Relationship between and Asset.files and Assetfile.asset'))
+                            doc = 'Relationship between Asset.files and Assetfile.asset'))
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       back_populates=qshot.GALLERY,
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
-                                      doc = 'Relationship between and Asset.files and Assetfile.asset')
+                                      doc = 'Relationship between Asset.files and Assetfile.asset')
 Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
@@ -2191,6 +2191,18 @@ Assetfile.candidate = sq.orm.relationship(cap('Candidate'),
                                            primaryjoin='Assetfile.candidate_id==Candidate.id',
                                            lazy=True)
 Assetfile.candidate_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Candidate.id')))
+
+setattr(Task, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'task',
+                            lazy=True,
+                            doc = 'Relationship between Task.files and Assetfile.task'))
+Assetfile.task = sq.orm.relationship(cap('Task'),
+                                      back_populates=qshot.GALLERY,
+                                      primaryjoin='Assetfile.task_id==Task.id',
+                                      lazy=True,
+                                      doc = 'Relationship between Task.files and Assetfile.task')
+Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
 
 ##if _INCLUDE_DEPRECATED:
 ##	Assetfile.user = sq.orm.relationship(cap('User'),
