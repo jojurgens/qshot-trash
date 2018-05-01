@@ -17,6 +17,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 	# Use __log, not _log - to have logger separate from MediaViewer
 	__log = _loggers.register_logger(_LOGNAME+'.GalleryViewer')
 	_parentWindow = None
+	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, *args, **kwargs):
 		self.__log.debug('')
@@ -242,18 +243,18 @@ def load(parent, mediaItems, startAt=0,
 	if not mainWindow._imageViewers['gallery']:
 		LOG.info('Build GalleryViewer')
 		viewer = GalleryViewer(mainWindow, app=app,
-		                       mediaItems=[''],
+		                       mediaItems=[],
 	                           startAt = startAt,
 	                           parentWindow = mainWindow,
 	                           closeOnEscapePressed=closeOnEscapePressed,
-
 		                       objectname2018 = parent.objectName()+'/GalleryViewer')
 		viewer._attachToMainWindow()
 		mainWindow._imageViewers['gallery'] = viewer
 		viewer.toolbar._taskMenu.signal_set_task_value.connect(
 	        lambda x: parent.setTaskStatus(**x))
-		if C.mediaviewer_enableStuff:
-			viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
+		# Command to reparent viewer immediately when user changes preferences. Too much hassle
+		##if C.mediaviewer_enableStuff:
+		##	viewer.toolbar.settingsMenu.settingChanged.connect(viewer.settingChanged)
 		viewer.addMedia(mediaItems, startAt)
 	else:
 		viewer = mainWindow._imageViewers['gallery']
@@ -262,7 +263,7 @@ def load(parent, mediaItems, startAt=0,
 		viewer._firstShow = False # hack to ensure image fits to window
 		viewer.addMedia(mediaItems, startAt)
 		viewer.currentParentHack = parent
-		return viewer
+	return viewer
 
 def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
                        closeOnEscapePressed=False, launchNewOnDoubleClick=False,
@@ -292,7 +293,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
 		                       separateWindow = True,
 		                       objectname2018 = name)
 		allViewers['gallery_windows'].add(viewer)
-		viewer.resize(800, 600)
+		viewer.resize(950, 650)
 	else:
 		viewer = visibleWindows[-1]
 		viewer._firstShow = False # hack to ensure image fits to window
@@ -307,6 +308,7 @@ class GalleryWindow(QtGui.QDialog):
 		super(GalleryWindow, self).__init__(parent)
 		#self.setWindowFlags(Qt.WindowMaximizeButtonHint|Qt.WindowMinimizeButtonHint)
 		self._viewer = GalleryViewer(self, **kwargs)
+		self._viewer.mediaChanged.connect(self.setWindowTitle)
 		self._viewer.signal_command.connect(self.signal_command)
 		if isinstance(self, QtGui.QMainWindow):
 			self.setCentralWidget(self._viewer)
@@ -327,6 +329,17 @@ class GalleryWindow(QtGui.QDialog):
 	def reject(self):
 		self._viewer.destroyPlayer()
 		super(GalleryWindow, self).reject()
+
+	def setWindowTitle(self, path):
+		name = os.path.basename(path)
+		try:
+			# Assetfile hack
+			if self._viewer.currentEntity.get('link_code'):
+				name = u'%s: %s' % (self.currentEntity['link_code'], name)
+		except TypeError:
+			pass
+		super(GalleryWindow, self).setWindowTitle(name)
+
 
 class WindowList(object):
 	def __init__(self):

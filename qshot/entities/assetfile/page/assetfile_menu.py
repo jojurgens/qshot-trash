@@ -100,16 +100,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.addSeparator()
 
-		show_in_project_gallery = [x['show_in_project_gallery']
-		                           for x in self.selectedEntities()]
-		if not all(show_in_project_gallery):
-			self.makeAction("Add to Project Gallery",
-		                lambda x: actions.add_to_project_gallery(self))
-		if any(show_in_project_gallery):
-			self.makeAction("Remove from Project Gallery",
-		                lambda x: actions.remove_from_project_gallery(self))
+		page = self.APP_HACK.page().page_type
+		if self.firstEntity('show_in_project_gallery'):
+			self.makeAction("Remove From Project Gallery",
+				            lambda: self.add_remove_project_gallery(False),
+			                enabled=len(entities)==1)
+		elif page != 'Overview':
+			self.makeAction("Add to Main Project Gallery",
+				            lambda: self.add_remove_project_gallery(False))
 
-		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
+		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
 		self.addSeparator()
 
 		from qshot.entities.assetfile.page.gallery_viewer import SettingsContextMenu # avoid circular
@@ -125,7 +125,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	# This should be moved to qgrid.menus.BaseMenu, but fix that later
 	sig_emitDoubleClicked = QtCore.pyqtSignal(object)
 
-
 	def _emit_doubleClicked(self):
 		#self.__debug('')
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
@@ -137,6 +136,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def setPreferenceValue(self, what, value):
 		self
+
+	def add_remove_project_gallery(self, state):
+		# Updating and/or reloading grid is crappy - user must reload the
+		# grid each time to see changes. Also, signal_set_dirty is broken.
+		# Not worth the hassle at this point
+		page = self.APP.page().page_type
+		entities = self.selectedEntities()
+		qshot.write.set_value(entities, 'show_in_project_gallery', state)
+
+		if page=='Overview':
+			self.signal__reload_data.emit()
+		else:
+			self.signal_set_dirty.emit({'page_type': 'Overview',
+			                            'projectname': entities[0]['projectname']})
 
 def showFloaters(self):
 	entities = self.selectedEntities()

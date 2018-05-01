@@ -79,7 +79,6 @@ class FilmStripButton(thumbnail_widgets.FilmStripButton):
 		self.scale_factor = aspect
 		result = []
 		if _STRIP_DEBUG or _PAINT_DEBUG:
-##			self.setStyleSheet('background:lightblue')
 			if _PAINT_DEBUG:
 				self.info = {'parentWidth': parentWidth,
 					         'parentHeight': parentHeight,

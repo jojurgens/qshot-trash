@@ -3,7 +3,7 @@ fps:
     default:  24
 page:
     default:  Shot
-playable_steps:  ['animatic', 'animatic1', 'animatic2', 'animatic3', 'layout', 'block', 'anim', 'sim', 'light', 'render', 'cleanup', 'denoise', 'fx', 'vfx', 'comp', 'shoot', 'clean', 'slap']
+playable_steps:  ['animatic', 'animatic1', 'animatic2', 'animatic3', 'layout', 'block', 'anim', 'sim', 'light', 'render', 'cleanup', 'denoise', 'vfx', 'comp', 'shoot', 'clean', 'slap']
 playable_steps_2:
     knutsen:  ('layout', 'block', 'anim', 'sim', 'render', 'comp')
 status:
@@ -134,7 +134,7 @@ STEP_STATUS_CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
-                      'denoise', 'fx', VFX,'comp','plate','mocap',
+                      'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
                       'water','cache_anim','preview'],
 
@@ -183,7 +183,7 @@ STEP_STATUS_CONFIG = _(
 
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
-                            'light','render',CLEAN, 'fx', VFX,'comp'),
+                            'light','render',CLEAN,  VFX,'comp'),
                 Shot     = ('editorial',
                             'edit',
                             'animatic',
@@ -210,7 +210,7 @@ STEP_STATUS_CONFIG = _(
                             # sm specific
                             'breakdown','xsheet','shoot', 'denoise',
                             # light/render/comp
-                            'preview', 'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
+                            'preview', 'light','render', CLEAN, VFX, 'slap','comp'),
 
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)
@@ -346,7 +346,7 @@ STEP_STATUS_CONFIG = _(
 
         aukrust_maaneferd = _(
             steps = _(
-                Shot = ('layout','anim', 'fx', 'tech', 'light', 'render', 'comp'),
+                Shot = ('layout','anim', 'vfx', 'tech', 'light', 'render', 'comp'),
                 Asset = ('design', 'proxy', 'model', 'rig',
                          'texture', 'shading', 'mattepaint')
                 ),
@@ -510,7 +510,7 @@ def get_step_icon(step):
 	    'light':  qicons2.tasks.light_12,
 	    'render': qicons2.tasks.render_12,
 	    'preview':qicons2.tasks.render_12,
-	    'fx':     qicons2.tasks.fx_12,
+	    'assfx':  qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,

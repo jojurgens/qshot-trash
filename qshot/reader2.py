@@ -508,10 +508,12 @@ def asset_fetch_shotcount(projectname, assets, callback):
 	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
 	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
 	result = {'shot_count': dict((ass['id'],0) for ass in assets),
-	          'frames':     dict((ass['id'],0) for ass in assets),}
+	          'frames':     dict((ass['id'],0) for ass in assets),
+	          'shotcount_text': {}, 'screen_time': {}, 'shotcount': {}}
 
 	for row in query_result:
 		id = row['Asset_id']
+		result['shot_count'][id] += 1
 		result['shot_count'][id] += 1
 		#print result['frames'][id], '+', row['cut_duration'],'=',result['frames'][id] + row['cut_duration']
 		result['frames'][id]     += row['cut_duration']
@@ -521,26 +523,20 @@ def asset_fetch_shotcount(projectname, assets, callback):
 			result[row['seqname']].setdefault(id, 0)
 			result[row['seqname']][id] += 1
 
-	result['text'] = {}
-	typ = 'seq' if projectname in ('elias','knutsen') else 'shot'
+	typestr = 'seq' if projectname in ('elias','knutsen','sabeltann') else 'shot'
 	for id, shotcount in result['shot_count'].items():
 		if result['frames'][id] > 3600:
 			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)
 		else:
 			length = '{0:01d} sec'.format(result['frames'][id] / 24)
 
-		result['text'][id] = '%i %s%s\n%s' % (shotcount, typ,
-		                                      '' if shotcount==1 else 's',
-		                                      length)
-
-	result['shot_count_data'] = result['shot_count']
-	result['shot_count'] = result['text']
-
-	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
-
+		result['shotcount_text'][id] = '%i %s%s\n%s' % (shotcount, typestr,
+		                                                '' if shotcount==1 else 's',
+		                                                length)
+		result['screen_time'][id] = result['frames'][id]
+		result['shotcount'][id] = shotcount
+	##print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 	callback(result)
-
-
 def add_master_version_to_shot(*args, **kwargs):
 	return read3.add_master_version_to_shot(*args, **kwargs)
 

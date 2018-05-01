@@ -72,13 +72,16 @@ class ColumnConfig(object):
 				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
 					entry['width'] = 50
 			else:
-				code  = entry.code
+				if isinstance(entry, dict):
+					entry = Column(**entry)
+				elif not isinstance(entry, Column):
+					raise TypeError(str(entry))
+
+				code = entry.code
 				if code in check_dupes:
 					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
 					continue
 
-				if not isinstance(entry, Column):
-					raise TypeError(str(entry))
 
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]

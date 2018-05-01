@@ -279,8 +279,8 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		else:
 			setEmpty(self.button_status)
 
-		if not note: # Why this here? Probably rendundant
-			# User probably cancelled writing new note
+		if not note:
+			# Why this here? Probably rendundant. User probably cancelled writing new note
 			return
 
 		if 'project' in note:
@@ -288,14 +288,13 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		else:
 			projectname = note['projectname']
 
-		# Set step button icon
-		steps = config_tasks.get_steps3(note['linked_entity_type'],
-				                        projectname)
+		# Set step button icon and menu contents
+		steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
 
 		if not note['step']:
 			setEmpty(self.button_step)
 			current_step = ''
-		else: # [(st.code,note['step'],st.code == note['step']) for st in steps]
+		else:
 			current_step = [st for st in steps if st.code == note['step']]
 			current_step = current_step[0] if current_step else ''
 
@@ -319,7 +318,6 @@ class StepStatusTypeButtons(QtGui.QWidget):
 
 		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
 		#menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
-
 
 
 class ButtonMenu(QtGui.QMenu):
@@ -832,7 +830,6 @@ class NotePanelHeader(QtGui.QWidget):
 		layout.addWidget(self.titleLabel)
 		layout.addWidget(self.tearoffButton)
 
-
 	def setText(self, link_type, linked_entity):
 		if link_type == 'Task':
 			# fottland request 2014-09-18
@@ -853,7 +850,8 @@ class NotePanelHeader(QtGui.QWidget):
 		else:
 			text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
 		self.titleLabel.setText(text)
-		self._log.debug(text)
+		self._log.nag(text)
+
 
 
 class EllideLabel(QtGui.QLabel):

@@ -8,14 +8,14 @@ from qshot.qt.color import Color2
 import qshot.entities.version.page.version_columns as vcol
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
+import qshot.entities.task.page.task_menu as task_menu
+import qshot.entities.task.page.task_cell as task_cell
 
 edit = True
 
 
 class ColumnConfig(object):
-
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
-		# TODO: Need to pass ENTIRE project dict, WITH future implementation of projectConfig
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -26,45 +26,45 @@ class ColumnConfig(object):
 			('hack',          '.',          'str',      False,  {'hidden':True, 'width':15, 'private':True}),
 			('thumbnail',     '',           'thumbnail',False,  {}),
 			('id',            '',           'id',       False,  {'hidden':True}),
-			('projectname',    'Project',   'str',      False, _audit_column),
 
+		    ('code',          '',          'str',       True ,  {'hidden':True}),
+		    ('summary',       '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_summary}),
+		    ('render',        '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_render}),
+		    ('comment',       '',          'str',       True ,  {'wordwrap': True, 'lineBreaks': True}),
+		    ('name',          '',          'str',       True ,  {'hidden':True}),
+		    ('type',          '',          'str',       True ,  {'hidden':True}),
+			('step',          '',          'str',       True ,  {'hidden':True}),
+		    ('version',       '',          'str',       True ,  {'hidden':projectname!='knutsen'}),
+		    ('status',        '',          'str',       False,  {'hidden':True}),
+		    ('status_changed','',          'datetime',  False,  {'hidden':True}),
+		    ('format',        '',          'str',       True ,  {'hidden':True}),
+		    ('file_modified', 'Modified',  'datetime',  False,  {'hidden':True}),
+		    ('file_size_pretty', 'Size',   'str',       False,  {'hidden':True}),
+		    ('created_at',  'Date Added',  'datetime',  False,  {'hidden':True}),
+		    ('created_by_str', 'Added By', 'str',       False,  {'hidden':True}),
+		    ('path_origin',    'Path',     'str',       False,  {'hidden':True, 'wordwrap': 1}),
+		    ('path',           'Path Qshot Cache','str',False,  {'hidden':True, 'wordwrap': 1}),
+
+			('projectname',    'Project',   'str',      False, _audit_column),
 			('created_at',     '',          'date',     False, _audit_column),
 			('created_by_id',  '',          'str',      False, _audit_column),
 			('created_by_str', '',          'str',      False, _audit_column),
-
 			('updated_at',     '',          'date',     False, _audit_column),
 			('updated_by_id',  '',          'str',      False, _audit_column),
 			('updated_by_str', '',          'str',      False, _audit_column),
-
 			('project_id',     '',          'int',      False, _audit_column),
 			('asset_id',       '',          'int',      False, _audit_column),
 			('sequence_id',    '',          'int',      False, _audit_column),
 			('shot_id',        '',          'int',      False, _audit_column),
 			('take_id',        '',          'int',      False, _audit_column),
+			('task_id',        '',          'int',      False, _audit_column),
 			('file_created',   '',          'date',     False, _audit_column),
 			('frame',          '',          'str',      False, _audit_column),
 			('link_code',      '',          'str',      False, _audit_column),
 			('link_type',      '',          'str',      False, _audit_column),
-			('step',           '',          'str',      False, _audit_column),
-			('show_in_project_gallery','',  'bool',     True, _audit_column),
-		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column_wordwrap),
-
-		    ('code',          '',          'str',      True  , {'hidden':True}),
-		    ('summary',       '',          'str',      False  , {'html': True, 'dataSetter': dataSetter_summary}),
-		    ('render',        '',          'str',      False  , {'html': True, 'dataSetter': dataSetter_render}),
-		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
-		    ('name',          '',          'str',      True   , {'hidden':True}),
-		    ('type',          '',          'str',      True   , {'hidden':True}),
-		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
-		    ('status',        '',          'str',      False  , {'hidden':True}),
-		    ('status_changed','',          'datetime', False  , {'hidden':True}),
-		    ('format',        '',          'str',      True   , {'hidden':True}),
-		    ('file_modified', 'Modified',  'datetime', False  , {'hidden':True}),
-		    ('file_size_pretty', 'Size',   'str',      False  , {'hidden':True}),
-		    ('created_at',  'Date Added',  'datetime', False  , {'hidden':True}),
-		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
-		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
-		    ('path',           'Path Qshot Cache','str',False , {'hidden':True, 'wordwrap': 1})
+			('file_size',      '',          'str',      False, _audit_column),
+			('show_in_project_gallery','',  'bool',     True , _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True , _audit_column_wordwrap),
 		]
 		_widths = {'code': 244,
 		           'comment': 278,

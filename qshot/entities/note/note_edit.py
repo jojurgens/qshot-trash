@@ -105,11 +105,6 @@ class NoteFormController(object):
 		form._doLoadForm(context.current_note)
 
 
-	def this_fucking_save_travesty(self):
-		self._log.warn("this_fucking_save_travesty")
-		return self.checkForUnsavedChanges()
-
-
 	def checkForUnsavedChanges(self, force_refresh_gui=False):
 		self._nag('')
 		form = self._form
@@ -318,7 +313,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def fillStepCombo(self, entity):
 		"""
 		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
-		the steps for current entitys. Entity steps are project dependent, so the
+		the steps for current entity. Entity steps are project dependent, so the
 		combo will show different steps depending on entity type and project.
 		"""
 		# TODO: Move to app?
@@ -328,10 +323,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if self.config_page['page_type'] == 'Ticket':
 			return
 
-		cntx = self.NoteApp.context
-
 		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = cntx.get_link_type(entity)
+		link_type = self.NoteApp.context.get_link_type(entity)
 
 		steps = config_tasks.get_steps3(link_type, projectname)
 ##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
@@ -415,9 +408,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __load(): pass
 
 	def _doLoadForm(self, note):
-		self._log.info(u"_doLoadForm: '%s'" % note['code'])
-		# hide email button
-		#self.gui._row7_sendMail.hide()
+		if note:
+			self._log.info(u"_doLoadForm note: '%i/%s'" % (note['id'], note['code']))
+		else:
+			self._log.info(u"_doLoadForm note: None")
 
 		# Disable note form if current note belongs to an inactive project,
 		# or of it is closed. Not sure if this works
@@ -614,17 +608,26 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		##	self.NoteApp.raise_exception(err)
 
 	def saveNote(self, caller = ''):
-		self._log.info('save'+'Note called by %s' % caller)
+		self._log.info('saveNote called by %s' % caller)
 
 		gui = self.gui
+		creating_new_note = self.STATE=='create_note'
+		if not creating_new_note:
+			self._log.debug('Editing existing note')
+			if not self._note_values:
+				raise Exception('No note loaded')
 
+			# This is NOT called when step/status/type is changed - we call
+			# `updateNote` directly then
+
+		self._log.info('saveNote called by %s' % caller)
+
+		gui = self.gui
 		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
 			data = {'id': self._note_values['id'],
 			        'subject': gui.f_subject_edit.text(),
 			        'content': gui.f_content_edit.toPlainText()}
-
-			self._log.debug('Call NoteApp.save - editing existing note')
 
 			self.set_create_note_mode('read_note')
 			try:
@@ -633,6 +636,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.NoteApp.gui.show_error(err)
 				self.NoteApp.raise_exception(err)
 		else:
+
 			data = {'author':    qshot.LoggedInUser.name.capitalize(),
 			        'link_type': self.NoteApp.context.entity_type,
 			        'link_ids':  self.NoteApp.context['id'],

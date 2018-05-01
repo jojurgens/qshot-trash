@@ -8,12 +8,10 @@ ENABLE_NOTE_STATUS = False
 
 DISABLE_FORM_ON_CLOSED_NOTES = False
 DISABLE_FORM_ON_INACTIVE_PROJECTS = False
-SHOW_PENCIL_ICON = False #'qshot-dev' in __file__
+SHOW_PENCIL_ICON = False
 
 import qshot as _qshot
 from qshot import Path as _Path
-BETA3 = _qshot.__version__.startswith('3')
-#LOG_LEVEL = 1
 
 def get_logname(path):
 	return 'notes.' +  _Path(path).stem

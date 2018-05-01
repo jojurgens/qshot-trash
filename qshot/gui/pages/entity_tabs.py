@@ -1279,7 +1279,8 @@ class ShotList_on_AssPage(EntityTab):
 	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotList_on_AssPage'
-		super(ShotList_on_AssPage, self).__init__(parent, APPX, 'Shot', config_page)
+		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page)
+		                                                defaultGrouping='projectname')
 
 
 	def load(self, data):

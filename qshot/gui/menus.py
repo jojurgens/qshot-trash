@@ -468,8 +468,10 @@ class ViewContextMenu(QtGui.QMenu):
 ##		return entities
 
 
-	def firstEntity(self):
+	def firstEntity(self, key=''):
 		if self.first:
+			if key:
+				return self.first.sourcedata[key]
 			return self.first.sourcedata
 		return {}
 

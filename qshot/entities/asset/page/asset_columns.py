@@ -35,7 +35,8 @@ def get_types_query(projectname): # mov this to AssetCache
 	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
-	return api.asset.AssetCache().get_subtypes()
+	pid = index.internalPointer()._sourceData_['project_id']
+	return api.asset.AssetCache().get_subtypes(project_id=pid)
 
 def get_techniques(parent, option, index):
 	return api.asset.AssetCache().get_techniques()
@@ -72,14 +73,16 @@ def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
 
 
-
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'path_root'
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.projectname, self.gridConfig
 		SM = projectname in ('hakkebakke','solan3')
-		SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
+		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
+		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
+		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen','sabeltann') else 'Shot'
+
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',          'thumbnail',False, {}),
@@ -94,55 +97,75 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 
-		    ('type', 'Type', 'str',  True, {
-		        #'cellClass': AssetCell,
-		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		        'html': True,
-		        'wordwrap': True,
-		        'cellDelegateArgs': {
-		            'listGetter': get_types,
-		            'allow_custom': True,
-		            'whatsThisThing': 'Asset Type',
-		            'after_delegate_setvalue': invalidate_assetType_cache,
-		            'listWidth': 80
-		        }
-		    }),
-		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
+		    ##('type', 'Type', 'str',  True, {
+		    ##    #'cellClass': AssetCell,
+		    ##    'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		    ##    'html': True,
+		    ##    'wordwrap': True,
+		    ##    'cellDelegateArgs': {
+		    ##        'listGetter': get_types,
+		    ##        'allow_custom': True,
+		    ##        'whatsThisThing': 'Asset Type',
+		    ##        'after_delegate_setvalue': invalidate_assetType_cache,
+		    ##        'listWidth': 80
+		    ##    }
+		    ##}),
+		    ##('subtype', 'SubType', 'str',  True, {
+		    ###'cellClass': AssetCell,
+		    ##'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		    ##'html': True,
+		    ##'wordwrap': True,
+		    ##'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes(),
+		    ##'cellDelegateArgs': {
+		    ##    'listGetter': get_subtypes,
+		    ##    'allow_custom': True,
+		    ##    'whatsThisThing': 'Asset SubType',
+		    ##    'after_delegate_setvalue': invalidate_assetType_cache,
+		    ##    'listWidth': 150
+		    ##}
+		    ##}),
+
+		    {'code': 'type',
+		     'editable': True,
+		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		     'html': True, 'wordwrap': True,
+		     'cellDelegateArgs': {
+		         'listGetter': get_types,
+		         'allow_custom': True,
+		         'whatsThisThing': 'Asset Type',
+		         'after_delegate_setvalue': invalidate_assetType_cache,
+		         'listWidth': 80}
+		    },{'code': 'subtype',
+		       'nicename': 'SubType', 'editable': True,
+		       'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		       'html': True, 'wordwrap': True,
+		       'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes(),
+		       'cellDelegateArgs': {
+		           'listGetter': get_subtypes,
+		           'allow_custom': True,
+		           'whatsThisThing': 'Asset SubType',
+		           'after_delegate_setvalue': invalidate_assetType_cache,
+		           'listWidth': 150}
+		    },
 			('description',   '',           'str',      True,  {'hidden': not SM}),
 			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
 		    tagEditor2.TagColumn(),
 
-		    ('shot_count',
-		     'Seq Count' if projectname in ('elias','knutsen') else 'Shot Count',
-		     'str', False,
-		     {'align':'right',
-			  # hidden: SHOW_SHOTCOUNT
-		      'hidden':projectname not in ('elias','solan','solan1','solan2','solan3','knutsen','odd')}),
+		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
+			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
+			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
 
-##		    ('subtype', 'SubType', 'str',  True, {
-##		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-##		        'cellDelegateArgs': {
-##		            'listGetter': get_subtypes,
-##		            'allow_custom': True,
-##		            'whatsThisThing': 'Asset SubType',
-##		            'listWidth': 200
-##		        },
-##		        'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes()
-##		    }),
-
-		    ('technique', 'Technique', 'str',  True, {
-		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		        'cellDelegateArgs': {
-		            'listGetter': get_techniques,
-		            'allow_custom': True,
-		            'whatsThisThing': 'Asset Technique',
-		            'after_delegate_setvalue': invalidate_asset_techniques_cache,
-		            'listWidth': 300
+		    {'code': 'technique', 'editable': True, 'hidden': True,
+		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		     'cellDelegateArgs': {
+		         'listGetter': get_techniques,
+		         'allow_custom': True,
+		         'whatsThisThing': 'Asset Technique',
+		         'after_delegate_setvalue': invalidate_asset_techniques_cache,
+		         'listWidth': 300
 		        },
-		        'hidden': True
-		    })]
-
+		    }]
 
 		columns.extend([
 		    path_columns.AssetPathColumn(code = 'path_ref',
@@ -206,17 +229,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if isinstance(conf, (list, tuple)):
 				if conf[0] == insert_after:
 					break
-			elif conf.code == insert_after:
+			elif conf['code'] == insert_after:
 				break
 
 		for y, step in enumerate(steps):
 			if step in ('animatic','resize','denoise','offline'):
 				continue
 			i += 1
-			width = 66
-			if (self.projectname=='knutsen' and step=='block')\
-			   or step in ('xsheet','convert','editorial'):
-				width = 25
+			width = 25 if step in ('xsheet','convert','editorial') else 66
 
 			task_column = task_summary.TaskSummaryColumn(step, width = 30)
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
@@ -259,3 +279,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				v = v.replace('  ', ' ')
 			tips[k] = v
 		return tips
+
+	def dataSetter_screenTime(self, item, rowObject, colConfig, rowData):
+		frames = rowData.get('screen_time')
+		if not frames:
+			return qgrid_columns.EMPTY_CELL
+
+		result = {'value': frames, 'sort': frames}
+
+		if frames > 3600:
+			result['display'] = '{0:.1f} min'.format((float(frames) / 24) / 60)
+		else:
+			result['display'] = '{0:01d} sec'.format(frames / 24)
+		return result
+
+	def dataSetter_shotCount(self, item, rowObject, colConfig, rowData):
+		frames = rowData.get('screen_time')
+		if not frames:
+			return qgrid_columns.EMPTY_CELL
+		return {
+		    'value': frames,
+		    'sort': frames,
+		    'display': rowData.get('screen_time','')}

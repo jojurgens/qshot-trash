@@ -392,8 +392,8 @@ class PlayerWithFilmstrip(PlayerWidget):
 	def setDeferredMovie(self, movie):
 		self.log.debug(movie)
 		self._deferredMovie = movie
-		self.somethingHappened.emit("Set deferred movie '%s'"
-		                            % os.path.basename(self._deferredMovie))
+		name = os.path.basename(self._deferredMovie) if movie else 'NONE'
+		self.somethingHappened.emit("Set deferred movie '%s'" % name)
 
 	def loadDeferredMovie(self):
 		self.log.debug('')

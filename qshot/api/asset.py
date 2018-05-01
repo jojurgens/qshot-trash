@@ -215,18 +215,22 @@ class AssetCache(object):
 		return self._projects_with_descriptions
 
 
-	def get_subtypes(self, refresh=False): # unittest 237239
+	def get_subtypes(self, refresh=False, project_id=None): # unittest 237239
 		"""Returns list of all asset subtypes on all projects."""
 		if not self._subtypes or refresh:
 			tm = time.time()
-			result = db.execute('''SELECT subtype FROM Asset
-			                       WHERE subtype NOT IN ('', 'Background Characters', 'LAUSUNGER',
-			                                             'Object Characters', 'Old School Characters', 'Character', 'Stationary')
-			                       AND subtype IS NOT NULL
-			                       GROUP BY subtype ORDER BY subtype''',
-			                     query_name = 'q::AssetCache.get_subtypes')
-			self.subtypes = [x['subtype'] for x in result]
-			print 'AssetCache - get_subtypes', round(time.time()-tm, 3)
+			if project_id:
+				querystr = ("SELECT subtype FROM Asset "
+				            "WHERE project_id=%i AND retired=0 "
+				            "GROUP BY subtype ORDER BY subtype") % project_id
+			else:
+				querystr = ("SELECT subtype FROM Asset"
+				            " WHERE subtype NOT IN ('', 'Background Characters', 'LAUSUNGER',"
+				            "    'Object Characters', 'Old School Characters', 'Character', 'Stationary')"
+				            "    AND subtype IS NOT NULL"
+				            " GROUP BY subtype ORDER BY subtype")
+			result = db.execute(querystr, query_name = 'q::AssetCache.get_subtypes')
+			self.subtypes = [x['subtype'] for x in result if x['subtype']]
 		return self.subtypes
 
 

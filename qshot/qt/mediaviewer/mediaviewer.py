@@ -17,9 +17,10 @@ _LOGNAME = get_logname(__file__)
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = "S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg"
 DESTROY_VLC_ON_HIDE = True
-STACKLAYOUT = True
 
-if STACKLAYOUT:
+_STACKLAYOUT = True
+
+if _STACKLAYOUT:
 	class ViewersStackedLayout(QtGui.QStackedWidget):
 		switchedViewer = QtCore.Signal(str)
 		def __init__(self, parent, imageViewer, vlcPlayer):
@@ -41,6 +42,7 @@ if STACKLAYOUT:
 			self._vlcPlayer.pause()
 			super(ViewersStackedLayout, self).hideEvent(event)
 else:
+	# Show ImageViewer and VLC in separate tabs. This is only for debug purposes
 	class ViewersTabWidget(QtGui.QTabWidget):
 		switchedViewer = QtCore.Signal(str)
 		def __init__(self, parent, imageViewer, vlcPlayer):
@@ -49,15 +51,15 @@ else:
 			self.vlcPlayer = vlcPlayer
 			self.addTab(self._imageViewer, 'Image Viewer')
 			self.addTab(self.vlcPlayer, 'Movie Player')
-			self.currentChanged.connect(self.onChange)
-
-		def onChange(self, tabnum):
-			return
-			if tabnum==0:
-				self.vlcPlayer.pause()
-				self.switchedViewer.emit('image')
-			else:
-				self.switchedViewer.emit('movie')
+		##	self.currentChanged.connect(self.onChange)
+        ##
+		##def onChange(self, tabnum):
+		##	return
+		##	if tabnum==0:
+		##		self.vlcPlayer.pause()
+		##		self.switchedViewer.emit('image')
+		##	else:
+		##		self.switchedViewer.emit('movie')
 
 		def hideEvent(self, event):
 			self.vlcPlayer.pause()
@@ -66,11 +68,8 @@ else:
 class MediaViewer(QtGui.QWidget):
 	# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
 	# same MediaViewer for the Gallery - maybe we want to do that here as well?
-	# Otherwise, we'll risk ending up with lot of VLC instances all over the
-	# place
-	# TODO: Destroy the VLC player when it's not needed.
 	closed = QtCore.Signal()
-	signal_command = QtCore.Signal(str, object)
+	mediaChanged = QtCore.Signal(unicode)
 	_log = register_logger(_LOGNAME+'.MediaViewer')
 
 	def __init__(self, parent, mediaItems, startAt=0,
@@ -87,7 +86,6 @@ class MediaViewer(QtGui.QWidget):
 		self.mediaItems = mediaItems
 
 		self._parentWindow = parentWindow
-		self._parentWindowTitle = self._parentWindow.windowTitle() if parentWindow else None
 		self.currentImage = startAt
 		self._firstShow = False
 		self._attachedToMainWindow = False
@@ -95,7 +93,7 @@ class MediaViewer(QtGui.QWidget):
 
 		super(MediaViewer, self).__init__(parent)
 
-		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
+		#self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
 		self.setObjectName(objectname2018)
 		self.app18 = qshot.connect_app2018(self, app, 'MediaViewer')
 
@@ -118,7 +116,7 @@ class MediaViewer(QtGui.QWidget):
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
-		if STACKLAYOUT:
+		if _STACKLAYOUT:
 			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
 		else:
 			self.stackedLayout = ViewersTabWidget(self, self._imageViewer, self.vlcPlayer)
@@ -156,10 +154,15 @@ class MediaViewer(QtGui.QWidget):
 			self.vlcPlayer = None
 
 	def _attachToMainWindow(self):
+		# hack - this obviously doesnt belong here AT ALL!
 		self._log.debug('')
 		self._parentWindow.centralWidget().layout().addWidget(self)
 		self._showInMainWindow()
 		self._attachedToMainWindow = True
+		self._parentWindowTitle = self._parentWindow.windowTitle()
+		def setWindowTitle(path):
+			self._parentWindow.setWindowTitle(os.path.basename(path))
+		self.mediaChanged.connect(setWindowTitle)
 
 	def _restoreMainWindow(self):
 		self._log.debug('')
@@ -182,6 +185,8 @@ class MediaViewer(QtGui.QWidget):
 		self.show()
 
 	def imagePath(self, num):
+		if not self.mediaItems:
+			return ''
 		img = self.mediaItems[num]
 		if isinstance(img, basestring):
 			return img
@@ -240,7 +245,18 @@ class MediaViewer(QtGui.QWidget):
 		except TypeError:
 			isImSeq = False
 
+		if self.currentEntity.get('entity_type')=='Assetfile':
+			try:
+				# Gallery view only - use signal for this
+				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
+			except AttributeError:
+				pass
+
+		self.setWindowTitle(os.path.basename(self.imagePath(num)))
+		self.mediaChanged.emit(path)
+
 		if ext.lower() not in imageFormats or isImSeq:
+			# Handle formats the ImageViewer can't display
 			import qshot.qt.mediaviewer.vlc as vlc
 			if ext.lower() in vlc.VLC_FORMATS:
 				self._log.debug('Show in Vlc')
@@ -248,8 +264,9 @@ class MediaViewer(QtGui.QWidget):
 					self.buildPlayer()
 				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
 				self.vlcPlayer.openFile(path)
+				return
 			else:
-				self._log.debug('Show Vlc placeholder')
+				self._log.debug('Show image placeholder')
 				pix1 = QtGui.QPixmap(PLACEHOLDER)
 				thumbnail = self.currentEntity['thumbnail']
 				if thumbnail:
@@ -264,30 +281,11 @@ class MediaViewer(QtGui.QWidget):
 				self._imageViewer.pixmap = pix1
 		else:
 			self._log.debug('Show in ImageViewer')
-			self.stackedLayout.setCurrentWidget(self._imageViewer)
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
-			if self.vlcPlayer and DESTROY_VLC_ON_HIDE:
-				self.destroyPlayer()
 
-		if self.currentEntity.get('entity_type')=='Assetfile':
-			try:
-				# Gallery view only - use signal for this
-				self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
-			except AttributeError:
-				pass
-
-		name = os.path.basename(self.imagePath(num))
-		try:
-			if self.currentEntity.get('link_code'):
-				name = u'%s: %s' % (self.currentEntity['link_code'], name)
-		except TypeError:
-			pass
-
-		if self._parentWindow:
-			self._parentWindow.setStatusTip(name)
-			self._parentWindow.setWindowTitle(name)
-		else:
-			self.setWindowTitle(name)
+		self.stackedLayout.setCurrentWidget(self._imageViewer)
+		if self.vlcPlayer and DESTROY_VLC_ON_HIDE:
+			self.destroyPlayer()
 
 	def pausePlayback(self):
 		self._log.debug('Pause Vlc')
@@ -360,7 +358,6 @@ class ToolBar(QtGui.QToolBar):
 		ac = self._actions
 		ac['previous'] = qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
 		ac['next']     = qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
-
 
 	def _addZoomButtons(self):
 		viewer = self._viewer

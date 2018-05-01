@@ -950,25 +950,30 @@ class PageLoader(object):
 			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
-		page = self.w.config_global.get('initial_page')
-		self._log.debug(page)
-##		if w.gui._note_count[1]:
-##			if page!='Help':
-##				page = 'Note'
-##			#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
-		if 'rv' in sys.executable:
-			page = 'Shot'
-		else:# or  # default initial page> move
-			if 'maya' in sys.executable and not page:
-				# maya silliness: default value isnt used
-				page = 'Project'
-			if page=='Task':
-				page = 'MyTasks' # hahaha
+		try:
+			page = self.w.config_global.get('initial_page')
+			self._log.debug(page)
+##			if w.gui._note_count[1]:
+##				if page!='Help':
+##					page = 'Note'
+##				#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+			if 'rv' in sys.executable:
+				page = 'Shot'
+			else:# or  # default initial page> move
+				if 'maya' in sys.executable and not page:
+					# maya silliness: default value isnt used
+					page = 'Project'
+				if page=='Task':
+					page = 'MyTasks' # hahaha
 
-		if page in ('emptyWidget', None, ''):
-			page = 'Help'
-		self._log.debug('set initial page: %s' % page)
-		self.x_setPage(page)
+			if page in ('emptyWidget', None, ''):
+				page = 'Help'
+			self._log.debug('set initial page: %s' % page)
+			self.x_setPage(page)
+		except Exception as err:
+			# Something went wrong, so just show the default page This method
+			# cannot be allowed to fail, as the entire gui will faile to load then
+			self.x_setPage('Help')
 
 	def pasteLink(self, url=''):
 		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',
