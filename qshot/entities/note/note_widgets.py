@@ -288,14 +288,13 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		else:
 			projectname = note['projectname']
 
-		# Set step button icon
-		steps = config_tasks.get_steps3(note['linked_entity_type'],
-				                        projectname)
+		# Set step button icon and menu contents
+		steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
 
 		if not note['step']:
 			setEmpty(self.button_step)
 			current_step = ''
-		else: # [(st.code,note['step'],st.code == note['step']) for st in steps]
+		else:
 			current_step = [st for st in steps if st.code == note['step']]
 			current_step = current_step[0] if current_step else ''
 

@@ -334,7 +334,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def fillStepCombo(self, entity):
 		"""
 		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
-		the steps for current entitys. Entity steps are project dependent, so the
+		the steps for current entity. Entity steps are project dependent, so the
 		combo will show different steps depending on entity type and project.
 		"""
 		# TODO: Move to app?
@@ -344,10 +344,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if self.config_page['page_type'] == 'Ticket':
 			return
 
-		cntx = self.NoteApp.context
-
 		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = cntx.get_link_type(entity)
+		link_type = self.NoteApp.context.get_link_type(entity)
 
 		steps = config_tasks.get_steps3(link_type, projectname)
 ##		self._log.important('fillStepCombo: %s/%s steps' % (projectname, link_type))
