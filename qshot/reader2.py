@@ -98,6 +98,7 @@ if 1:
 		# ASSETFILE
 		elif entity_type==qshot.constants.GALLERY:
 			result = api.gallery.find(query_name=query_name,
+			                          resolve_relation_names=True,
 			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
 		elif entity_type=='Qube':

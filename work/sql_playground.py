@@ -4,6 +4,11 @@ from qshot.api import resolve
 resolve('Project','big_buck_bunny')
 #
 
+gallquery = Assetfile.query(Assetfile.)
+galleryquery = Assetfile.query(Assetfile, Shot.code)\
+                        .join(Assetfile.shot)\
+                        .filter(Assetfile.projectname=='kutoppen')
+
 # SUBQUERY
 task_user_query = Task.query(Task.id)\
                       .join(Task.users)\

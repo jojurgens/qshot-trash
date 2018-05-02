@@ -316,6 +316,7 @@ get_steps = get_steps3
 get_steps2 = get_steps3
 
 def get_steps_all():
+	# FixMe: Returns dict - get_all_statuses() returns list
 	return STEPS3._all
 
 def get_artists(entity_type, projectname, step=None):

@@ -1111,7 +1111,7 @@ class Api(object):
 	def set_column_value(self, entity_type, ids, key, value, return_type):
 		self.registry_set_column_value.append([entity_type, ids, key, value])
 		return self._db.set_column_value(entity_type, ids, key, value, return_type,
-		                              _secret_arg='3jkedjeie')
+		                                 _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
 		self.registry_find.append([args, kwargs])

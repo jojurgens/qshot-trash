@@ -235,8 +235,9 @@ class Page(entity_page.EntityPage):
 		return self.popup
 
 	def _on_show_contextmenu(self, menu):
-		menu.showInNewWindow.connect(
-		    lambda currSelection: self.showViewer(currSelection, newWindow=True))
+		if hasattr(menu, 'showInNewWindow'):
+			menu.showInNewWindow.connect(
+				lambda currSelection: self.showViewer(currSelection, newWindow=True))
 
 	def onDoubleClicked(self, view, index):
 		from qshot import Path
@@ -320,6 +321,13 @@ class Page(entity_page.EntityPage):
 
 		super(Page, self)._command_delegator('set_task_value', args)
 
+	def setItemStatus(self, status, entities):
+		qshot.C.MEDIAVIEWER_STATUSCHANGED # ide navigation
+		self.GRID.inject_update_records('status', entities)
+		for e in entities:
+			row = self.data().find_one('id', e['id'])
+			cell = row.get('summary')
+			cell.set_data()
 
 	def _on_imgviewer_set_task_value(self, result, **kwargs):
 		self.__log.debug('')

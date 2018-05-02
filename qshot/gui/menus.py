@@ -77,7 +77,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.data = {}
 			self.entity_type = ''
 
-
 		self.add_items_first()
 		self.add_items()
 		self.add_items_last()
@@ -99,7 +98,6 @@ class ViewContextMenu(QtGui.QMenu):
 			pass
 		return data
 	info = _debug_info
-
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
