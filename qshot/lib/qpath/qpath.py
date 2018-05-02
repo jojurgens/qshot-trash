@@ -1934,29 +1934,27 @@ class Stat(object):
 		'''Appends date to file name (current time or modified date).
 
 		:param now: ``bool``
-		   Uses current date/time if True. Use file's modified date if False.
-		   Default is False.
+		   Uses current date/time if True. Use file's modified date if False. Default is False.
 		:param date_of: ``path``
 		   Use another file's modified date.
 		:param separator: ``str``
-		   Separator between file name and date string. Default ``'__'``
+		   Separator between file name and date string. Default ``'_'``
 		:param format: ``str``
-		   Format of date (duh). Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
+		   Format of date. Default: ``%Y-%m-%d_%H.%M.%S`` (1898-08-22_16.07.41)
 
 		'''
 		if now or not os_path.exists(self):
 			import datetime
 			datestr = datetime.datetime.now().strftime(format)
 		else:
-			#if creationDateOf:
-			#	created = time.localtime(self.__class__(creationDateOf).stat()[8])
-
-			if date_of:
-				created = time.localtime(self.__class__(date_of).stat()[8])
-			else:
-				created = time.localtime(self.stat()[8])
-
-			datestr = time.strftime(format, created)
+			modified = Path(date_of).modified().datetime if date_of else self.modified().datetime
+			datestr = modified.strftime(format, created)
+			##if date_of:
+			##	created = time.localtime(self.__class__(date_of).stat()[8])
+			##else:
+			##	created = time.localtime(self.stat()[8])
+            ##
+			##datestr = time.strftime(format, created)
 
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
 		return self.__class__(self.parent, new_name)
