@@ -4,8 +4,7 @@ _MAYA = False#'maya' in sys.executable
 import qshot
 import qshot.config_tasks as config_tasks
 from qshot.qt.color import Color2
-from qshot.qt.color import Color2
-import qshot.entities.version.page.version_columns as vcol
+import qshot.gui.columns.status as stepstatus_columns
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.entities.task.page.task_menu as task_menu
@@ -33,7 +32,7 @@ class ColumnConfig(object):
 		    ('comment',       '',          'str',       True ,  {'wordwrap': True, 'lineBreaks': True}),
 		    ('name',          '',          'str',       True ,  {'hidden':True}),
 		    ('type',          '',          'str',       True ,  {'hidden':True}),
-			('step',          '',          'str',       True ,  {'hidden':True}),
+		    stepstatus_columns.StepColumn(),
 		    ('version',       '',          'str',       True ,  {'hidden':projectname!='knutsen'}),
 		    ('status',        '',          'str',       False,  {'hidden':True}),
 		    ('status_changed','',          'datetime',  False,  {'hidden':True}),

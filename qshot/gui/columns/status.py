@@ -56,7 +56,6 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 
 
 class StatusColumn(icon_columns.IconColumn):
-
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.defaults()
 		super(StatusColumn, self).__init__(*args, **kwargs)
@@ -64,8 +63,7 @@ class StatusColumn(icon_columns.IconColumn):
 	def defaults(self):
 		return {
 			'datatype': '  int', # we'll be sorting by status weight
-			'name':        'status',
-			'nicename':    'Status',
+			'code':        'status',
 			'width':       25,
 			'copyable':    False,
 			'cellProgressBar': True,
@@ -73,32 +71,48 @@ class StatusColumn(icon_columns.IconColumn):
 			'cellContextMenu': StatusContextMenu,
 			'showMenuOnDoubleClick': True}
 
+	def entries(self):
+		return config_tasks.get_all_statuses()
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		status_code = rowDataX[self.code]
-		if not status_code:
+		code = rowDataX[self.code]
+		if not code:
 			return self._empty
 
-		statuses = config_tasks.get_all_statuses()
-		status = [st for st in statuses if st.code==status_code]
-		if not status:
-			entry = self._empty._shared_state
+		entry = [x for x in self.entries() if x.code==code]
+		if not entry:
+			data = self._empty._shared_state
 		else:
-			#icon = self._iconCache
-			entry = {'value':   status[0],
-			         'display': status[0].name,
-			         'group':   status[0].name,
-			         'sort':    status[0].weight,
-			         'pixmap':  status[0].icon.getQPixmap() if status[0].icon else None,
-			         'hello':   '42651t14t14t3'}
-		return entry
+			entry = entry[0]
+			data = {'value':   entry,
+			        'display': entry.name,
+			        'group':   entry.name,
+			        'sort':    entry.weight,
+			        'pixmap':  entry.icon.getQPixmap() if entry.icon else None,
+			        'hello':   'asd2qded2'}
+		return data
+
+
+class StepColumn(StatusColumn):
+	def __init__(self, *args, **kwargs):
+		self._defaults = self.defaults()
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+	def defaults(self):
+		defaults = super(StepColumn, self).defaults()
+		defaults.update({'code': 'step',
+		                 'cellContextMenu': StepContextMenu})
+		return defaults
+
+	def entries(self):
+		return config_tasks.get_steps_all().values()
 
 
 class StatusContextMenu(ViewContextMenu):
 	# This is NOT used by TaskSummary and Task status cells - we use
 	# task_menu.ViewContextMenu for that
-	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
+	_log = qshot.loggers.register_logger(
+	    qshot.loggers.get_logname(__file__)+'.StatusContextMenu')
 
 	def add_items_first(self):
 		pass
@@ -112,37 +126,47 @@ class StatusContextMenu(ViewContextMenu):
 				        self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
-		self.__debug('')
-		statuses = config_tasks.get_statuses(self.data['entity_type'],
-		                                     self.data['projectname'])
-
-		for status in statuses:
-			icon = status.icon
+		self._log.debug('')
+		for entry in self.entries():
+			icon = entry.icon
 			if icon:
 				icon = icon.getQIcon()
-			self.makeAction(status.name,
-						    lambda x, status_code=status.code: self._emit(status_code),
-						    icon)
+			self.makeAction(entry.name,
+		                    lambda x, code=entry.code: self._emit(code),
+		                    icon)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Clear Status',
 				       lambda x: self._emit(''))
-	setup_menu = add_items
+
+	def entries(self):
+		return config_tasks.get_statuses(self.data['entity_type'],
+		                                 self.data['projectname'])
 
 	def _emit(self, status_code):
+		self._log.debug('Emit status: %s' % status_code)
 		# TODO: Update this to work same way as saving tasks
 		# For example:
-		##  {'columns': ['status'],
-		##   'entities': [{'code': u'crocodile', 'entity_type': 'Asset',
-		##                 'id': 8248, 'status': 'ip'}],
-		##   'gridSaveTask2018': 'e3od3owk',
-		##   'hello': '_TaskSummaryMenu_base-2371',
-		##   'step': 'model',
-		##   'values': {'status': 'ip'}}
-
-		self.__debug('emit_set_status %s' % (status_code))
+		#  {'columns': ['status'],
+		#   'entities': [{'code': u'crocodile', 'entity_type': 'Asset',
+		#                 'id': 8248, 'status': 'ip'}],
+		#   'gridSaveTask2018': 'e3od3owk',
+		#   'hello': '_TaskSummaryMenu_base-2371',
+		#   'step': 'model',
+		#   'values': {'status': 'ip'}}
 		args = {'column': self.first.kolumnConfig.code,
 		        'entities': qshot.entity_hash(self.selectedEntities()),
 		        'hello': 3038,
 		        'value': status_code}
 		self.signal_command.emit('save_multiple_jan2017', args)
+
+class StepContextMenu(StatusContextMenu):
+	_log = qshot.loggers.register_logger(
+	    qshot.loggers.get_logname(__file__)+'.StepContextMenu')
+
+	def entries(self):
+		entity_type = self.data['entity_type']
+		if entity_type=='Assetfile':
+			entity_type = self.data['link_type']
+		return config_tasks.get_steps3(entity_type, self.data['projectname'])
+
