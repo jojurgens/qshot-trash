@@ -211,17 +211,18 @@ class LinkedVersionsTab(PagePanel):
 	def buildPanel(self):
 		super(LinkedVersionsTab, self).buildPanel()
 		self.content.GUI.toolBar.signal_toolbar_step_selected\
-			.connect(self._on_steps_changed)
+			                                   .connect(self._on_steps_changed)
 
 		# @d939 Subtab change NotePanel etc
 		self.content.widget.signal_afterGridSelectionChanged\
-		    .connect(lambda *x: self.signal_subTabSelectionChanged.emit(self, *x))
+		    .connect(lambda data: self.signal_subTabSelectionChanged.emit(self, data))
 
 	def _on_steps_changed(self, steps):
-		#if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
+		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
-			self.load(parentPageSelected)
+			self.loadPanel(parentPageSelected)
+
 
 class LinkedTasksTab(PagePanel):
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasks').debug

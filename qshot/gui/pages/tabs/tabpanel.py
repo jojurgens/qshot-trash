@@ -33,7 +33,8 @@ class PagePanel(stateful2.StatefulSplitter):
 	_tabRefactor = True
 	after_grid_selection_changed = QtCore.pyqtSignal
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
-	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
+	signal_subTabSelectionChanged = QtCore.Signal(object, object) 	# @d939 Subtab change NotePanel etc.
+	"""Emits PagePanel and data from ``PagePanel.content.widget.signal_afterGridSelectionChanged``"""
 
 	_log = loggers.register_logger(_LOGNAME+'.PagePanel')
 
@@ -187,22 +188,27 @@ class PagePanel(stateful2.StatefulSplitter):
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
 		data = parent_page_data
+
 		if data[0]['entity_type']=='Shot':
 			filters = {'conditions': {
 				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
 				'operator': 'and'}}
-			if 'SubTabs/Version' in self._WIDGETNAMEX:
+			if 'SubTabs/Version' in self._WIDGETNAMEX or '/SubTabs/t*Version' in self._WIDGETNAMEX:
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
 				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
 				if steps:
-					filters['conditions']['conditions'].append(
-						['step', 'is', [x['code'] for x in steps]])
+					steps = [x['code'] for x in steps]
+				elif self.content.GUI.toolBar.stepCombo.text():
+					# hack @982392 - checkBoxes are broken
+					steps = [self.content.GUI.toolBar.stepCombo.text()]
+				if steps:
+					filters['conditions']['conditions'].append(['step', 'is', steps])
+
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
 			filters = {'conditions': {
 				'conditions': [['shot_id', 'is', shot_ids]],
 				'operator': 'and'}}
-
 			self.setGrouping('shotname', shot_ids)
 
 		else:
