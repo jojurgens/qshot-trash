@@ -76,7 +76,8 @@ class ToolBar(tb3.ToolBar,
 		steps = config_tasks.get_steps3('Shot',
 		                                self.config_page['projectname'],
 		                                playable=True)
-		combo = statusCombo.IconCheckBoxCombo(self, steps)
+		combo = statusCombo.IconCheckBoxCombo(self, steps,
+		                                      objectName2018=self.objectName()+'/StatusCombo')
 		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())
 		combo.setFixedWidth(70)
 		combo.view().setMinimumWidth(140)
@@ -92,6 +93,9 @@ class ToolBar(tb3.ToolBar,
 
 	def _onStepsSelected(self, *x):
 		values = self.stepCombo.getCheckedData()
+		if not values and self.stepCombo.text():
+			# hack @982392 - checkBoxes are broken
+			values = [self.stepCombo.text()]
 		self.signal_toolbar_step_selected.emit(values)
 
 	def save_settings(self):
