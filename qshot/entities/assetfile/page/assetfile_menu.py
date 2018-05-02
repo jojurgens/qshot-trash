@@ -26,7 +26,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		filetype = Path(self.first.sourcedata['path']).filetype
 
 		qth.makeAction(self, 'Show in New Window',
-		               lambda: self.showInNewWindow.emit(self.entities()),
+		               lambda: self.showInNewWindow.emit(self.selectedEntities()),
 		               icon = ima.icon('newwindow'))
 
 		self.makeAction("Floaters (beta)",
