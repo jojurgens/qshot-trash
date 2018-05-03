@@ -75,6 +75,14 @@ if 1:
 			result.execute(True, caller)
 
 		# TAKE
+		elif entity_type=='Assetfile':
+			filters.pop('show_latest_version', '') # deprecated Elias hack
+			result = read4.find_gallery(project = projectname,
+			                            caller = caller,
+			                            query_name = query_name,
+			                            **filters)
+
+		# ASSETFILE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
 

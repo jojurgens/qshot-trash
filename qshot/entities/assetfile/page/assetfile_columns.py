@@ -22,27 +22,34 @@ class ColumnConfig(object):
 		_audit_column_wordwrap = {'hidden': True, 'columnGroup': 'Auditing', 'wordwrap':True}
 
 		_columns_config = [
-			('hack',          '.',          'str',      False,  {'hidden':True, 'width':15, 'private':True}),
+			('hack',          '.',          'str',      False,  {'width':15, 'private':True}),
 			('thumbnail',     '',           'thumbnail',False,  {}),
-			('id',            '',           'id',       False,  {'hidden':True}),
+			('id',            '',           'id',       False,  {}),
 
-		    ('code',          '',          'str',       True ,  {'hidden':True}),
+		    ('code',          '',          'str',       True ,  {}),
 		    ('summary',       '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_summary}),
 		    ('render',        '',          'str',       False,  {'html': True, 'dataSetter': dataSetter_render}),
 		    ('comment',       '',          'str',       True ,  {'wordwrap': True, 'lineBreaks': True}),
-		    ('name',          '',          'str',       True ,  {'hidden':True}),
-		    ('type',          '',          'str',       True ,  {'hidden':True}),
+		    ('name',          '',          'str',       True ,  {}),
+		    ('type',          '',          'str',       True ,  {}),
 		    stepstatus_columns.StepColumn(),
-		    ('version',       '',          'str',       True ,  {'hidden':projectname!='knutsen'}),
-		    ('status',        '',          'str',       False,  {'hidden':True}),
-		    ('status_changed','',          'datetime',  False,  {'hidden':True}),
-		    ('format',        '',          'str',       True ,  {'hidden':True}),
-		    ('file_modified', 'Modified',  'datetime',  False,  {'hidden':True}),
-		    ('file_size_pretty', 'Size',   'str',       False,  {'hidden':True}),
-		    ('created_at',  'Date Added',  'datetime',  False,  {'hidden':True}),
-		    ('created_by_str', 'Added By', 'str',       False,  {'hidden':True}),
-		    ('path_origin',    'Path',     'str',       False,  {'hidden':True, 'wordwrap': 1}),
-		    ('path',           'Path Qshot Cache','str',False,  {'hidden':True, 'wordwrap': 1}),
+		    ('version',       '',          'str',       True ,  {'private':projectname!='knutsen'}),
+		    LinkColumn('link'),
+		    LinkColumn('asset'),
+		    LinkColumn('sequence'),
+		    LinkColumn('shot'),
+		    #('asset',         '',          'str',       False,  {'dataSetter': self.dataSetter_entityColumn}),
+		    #('shot',          '',          'str',       False,  {'dataSetter': self.dataSetter_entityColumn}),
+		    #('task',          '',          'str',       False,  {'dataSetter': self.dataSetter_entityColumn}),
+		    ('status',        '',          'str',       False,  {}),
+		    ('status_changed','',          'datetime',  False,  {}),
+		    ('format',        '',          'str',       True ,  {}),
+		    ('file_modified', 'Modified',  'datetime',  False,  {}),
+		    ('file_size_pretty', 'Size',   'str',       False,  {}),
+		    ('created_at',  'Date Added',  'datetime',  False,  {}),
+		    ('created_by_str', 'Added By', 'str',       False,  {}),
+		    ('path_origin',    'Path',     'str',       False,  {'wordwrap': 1}),
+		    ('path',           'Path Qshot Cache','str',False,  {'wordwrap': 1}),
 
 			('projectname',    'Project',   'str',      False, _audit_column),
 			('created_at',     '',          'date',     False, _audit_column),
@@ -85,6 +92,7 @@ class ColumnConfig(object):
 
 		self.columns = []
 		columnconfig = []
+		visibleColumns = ['thumbnail','summary','link','path_origin']
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
@@ -98,7 +106,7 @@ class ColumnConfig(object):
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
-					'hidden':   config.get('hidden', False),
+					'hidden':   code not in visibleColumns,
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
 				if config:
@@ -114,12 +122,45 @@ class ColumnConfig(object):
 				self.columns.append(entry)
 				if entry.code in _widths:
 					entry.width = _widths[entry.code]
+				entry.hidden not in visibleColumns
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
+
+import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.columns.entity_columns as entity_columns
+import qshot.icons2 as qicons
+
+class LinkColumn(entity_columns.EntityTypeColumn):
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'cellDelegateClass': icon_columns.IconTextDelegate
+		}
+		super(LinkColumn, self).__init__(*args, **kwargs)
+		self._pixmaps = {
+		        'Asset': qicons.shotgun.Asset.QPixmap,
+		        'Shot': qicons.shotgun.Shot.QPixmap,
+		        'Sequence': qicons.qshot.Sequence.QPixmap
+		    }
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = rowDataX[colConfigX.code]
+		if not value:
+			return qgrid_columns.EMPTY_CELL
+
+		result = {
+			'value': value,
+			'display': value['code'],
+			'pixmap': self._pixmaps.get(value['entity_type']),
+			'sort': '{entity_type}/{code}'.format(**value),
+			'hello': '303jedk'
+		}
+		if value['entity_type']=='Asset' and 'asset_type' in value:
+			result['display'] += ' (%s)' % value['asset_type']
+		return result
 
 import qshot.lib.helpers as h
 import qshot.ui.icons.qrc
