@@ -34,7 +34,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
-
 def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os
 	import subprocess

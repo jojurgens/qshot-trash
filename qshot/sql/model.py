@@ -1948,10 +1948,10 @@ setattr(Task, qshot.constants.GALLERY_FILES,
                             lazy=True,
                             doc = 'Relationship between Task.files and Assetfile.task'))
 Assetfile.task = sq.orm.relationship(cap('Task'),
-                                      back_populates=qshot.constants.GALLERY_FILES,
-                                      primaryjoin='Assetfile.task_id==Task.id',
-                                      lazy=True,
-                                      doc = 'Relationship between Task.files and Assetfile.task')
+                                     back_populates=qshot.constants.GALLERY_FILES,
+                                     primaryjoin='Assetfile.task_id==Task.id',
+                                     lazy=True,
+                                     doc = 'Relationship between Task.files and Assetfile.task')
 Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
 
 # -----------------------------------------------------------------------------

@@ -9,6 +9,7 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_cell as task_cell
+from qshot.gui.columns.status import StatusColumn
 
 edit = True
 
@@ -38,9 +39,7 @@ class ColumnConfig(object):
 		    LinkColumn('asset'),
 		    LinkColumn('sequence'),
 		    LinkColumn('shot'),
-		    #('asset',         '',          'str',       False,  {'dataSetter': self.dataSetter_entityColumn}),
-		    #('shot',          '',          'str',       False,  {'dataSetter': self.dataSetter_entityColumn}),
-		    #('task',          '',          'str',       False,  {'dataSetter': self.dataSetter_entityColumn}),
+		    LinkColumn('task'),
 		    ('status',        '',          'str',       False,  {}),
 		    ('status_changed','',          'datetime',  False,  {}),
 		    ('format',        '',          'str',       True ,  {}),
@@ -129,12 +128,12 @@ class ColumnConfig(object):
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
-
+import qshot.entities.task.page.task_cell as task_cell
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.icons2 as qicons
 
-class LinkColumn(entity_columns.EntityTypeColumn):
+class LinkColumn(StatusColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 			'cellDelegateClass': icon_columns.IconTextDelegate
@@ -147,14 +146,23 @@ class LinkColumn(entity_columns.EntityTypeColumn):
 		    }
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		value = rowDataX[colConfigX.code]
+		value = rowDataX[self.code]
 		if not value:
 			return qgrid_columns.EMPTY_CELL
+
+		icon = None
+		if value[qshot.C.HASH_TYPE]=='Task':
+			#return super(LinkColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
+			status = [x for x in self.entries() if x.code==value['status']]
+			if status:
+				icon = status[0].icon.getQPixmap() if status[0].icon else None
+		else:
+			icon = self._pixmaps.get(value['entity_type'])
 
 		result = {
 			'value': value,
 			'display': value['code'],
-			'pixmap': self._pixmaps.get(value['entity_type']),
+			'pixmap': icon,
 			'sort': '{entity_type}/{code}'.format(**value),
 			'hello': '303jedk'
 		}

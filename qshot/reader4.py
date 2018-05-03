@@ -96,6 +96,9 @@ def _add_relatives(entity_type, query, columns=None):
 			if other_table_name=='Asset':
 				query = query.add_columns(m.Asset.type.label('Asset.asset_type'))
 				relatives[-1]['labels']['asset_type'] = 'Asset.asset_type'
+			if other_table_name=='Task':
+				query = query.add_columns(m.Task.status.label('Task.status'))
+				relatives[-1]['labels']['status'] = 'Task.status'
 
 	return query, relatives
 

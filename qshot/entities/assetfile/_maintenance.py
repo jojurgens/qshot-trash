@@ -1,16 +1,96 @@
-from qshot.qt import QtGui
-qapp = QtGui.QApplication([])
-
-from qshot.sql.model import Asset, Assetfile, not_, or_, sqh
 from qshot import Path
-import qshot.gui.thumbnail.thumbnail as thumbnail
+from qshot.sql.model import Asset, Shot, Assetfile, Task
+import qshot.sql.events as ev
+ev.NO_EVENTS2 = True
+Gallery = Assetfile
+
+##g = Assetfile('banana')
+##t = Task('basj')
+##ass  = Asset('a')
+##ass.tasks = [t]
+##ass.files = [g]
+##g.task = t
+##g.add_to_session()
+##g.commit()
+##g.task
+##g.asset.tasks
+
+def set_link_code(items):
+	for f in items:
+		isinstance(f, Assetfile)
+		assert f.projectname==f.project.code
+		if f.asset:
+			assert f.link_type=='Asset'
+			f.link_code = f.asset.code
+		elif f.shot:
+			assert f.link_type=='Shot'
+			f.link_code = f.shot.code
+	Assetfile.commit()
+
+def find_task_by_step(item):
+	tasks = None
+	if item.step:
+		if item.link_type=='Shot':
+			tasks = [x for x in item.shot.tasks if x.step==item.step]
+		if item.link_type=='Asset':
+			item.project
+			item.shot
+			item.task
+			asset = item.asset
+			shots = asset.shots
+			seqs = asset.sequences
+			tasks = asset.tasks
+			tasks = [x for x in tasks if x.step==item.step]
+	if tasks:
+		return tasks[0]
+
+if __name__=='__main__':
+	PROJECTNAME = 'kutoppen'
+	items = Assetfile.find(Assetfile.projectname==PROJECTNAME)#, joinedload=['shot','asset']
+	#Shot.find(Shot.projectname==PROJECTNAME, precommit=False)
+	#Asset.find(Asset.projectname==PROJECTNAME, precommit=False)
+	items = sorted(items, key=lambda x: x.path_origin)
+
+	from qshot.config_tasks	import get_steps3
+	assteps = [x.code for x in get_steps3('Asset',PROJECTNAME)]
+
+	for f in items:
+		isinstance(f, Assetfile)
+		#assert f.projectname==f.project.code
+		if f.step:
+			import sqlalchemy.exc
+			try:
+				print find_task_by_step(f), f.step, f.link_code
+				task = find_task_by_step(f)
+			except sqlalchemy.exc.ResourceClosedError as err:
+				print '-'*100
+				print repr(err)
+				print '-'*100
+				# Whaaaaaat - why is THIS happening? One nano second later it's working again
+				print find_task_by_step(f), f.step, f.link_code
+				task = find_task_by_step(f)
+			if task:
+				f.task = task
+	Assetfile.commit()
+	Assetfile
+
+##	if f.type.lower() in assteps:
+##		print f.type, f.link_type,  f.type, f.link_code, f.asset_id, f.shot_id, f.path_origin
+##	elif (f.path_origin
+##	    and not f.path_origin.lower().startswith('c:')
+##	    and f.link_type=='Asset'):
+##		print f.link_type,  f.type, f.link_code, f.asset_id, f.shot_id, f.path_origin
+##	#'output/render
+
+
+
 
 def set_project_on_assetfiles():
 	ASSETFILES = Assetfile.query(joinedload=['asset','project'])\
-	    .filter(or_(Assetfile.projectname=='',
-	                Assetfile.projectname==None,
-	                Assetfile.code=='',
-	                Assetfile.code==None))
+	                      .filter(or_(Assetfile.projectname=='',
+	                                  Assetfile.projectname==None,
+	                                  Assetfile.code=='',
+	                                  Assetfile.code==None))
 	ASSETFILES = sorted(ASSETFILES, key=lambda af: (af.projectname, af.path))
 
 
