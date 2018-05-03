@@ -522,7 +522,7 @@ def get_neighbours(shot, versions=False):
 	"""Return the shot before and after given shot"""
 	if isinstance(shot, (int,long)):
 		shot = base.resolve('Shot', shot)
-	import qshot.reader2 as rd
+	import qshot.reader_new as rd
 	shots = rd.find_shots(fancyfilters=[['project_id','is',shot['project_id']],
 	                                    ['sequence_id','is',shot['sequence_id']]],
 	                       joinedload=['versions'])

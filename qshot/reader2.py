@@ -8,6 +8,7 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
 import qshot.reader_new as read3
+import qshot.reader4 as read4
 
 import qshot.loggers as loggers
 PRTIME= loggers.print_timing
@@ -58,8 +59,8 @@ if 1:
 			raise qshot.ArgumentError('Cut')
 
 		# PLAYLIST
-		if entity_type == 'Playlist':
-			return find_playlist(filters)
+		#if entity_type == 'Playlist':
+		#	return find_playlist(filters)
 
 		# SHOT
 		if entity_type=='Shot':
@@ -134,25 +135,7 @@ if 1:
 			                  query_name=query_name)
 
 		return result
-##		# OTHERS
-##		else:
-##			if isinstance(filters, int):
-##				raise TypeError('filters is int')
-##			queryset = api.query.Qu erySet(entity_type,
-##			                              query_name=query_name,
-##			                              project = projectname,
-##		                                  **filters)
-##
-##			records = queryset.query.all()
-##			result = [e.extract() for e in records]
-##
-##			# temp hack here, haha
-##			for i, e in enumerate(result):
-##				for k, v in e.items():
-##					if 'path' in k and isinstance(v,basestring) \
-##					   and '\\' in v and not v.startswith('\\'):
-##						e[k] = v.replace('\\','/')
-##		return result
+
 
 def get_dbconfig(filters, loadObject):
 	query = 'SELECT * FROM Config WHERE retired=0'
@@ -381,30 +364,6 @@ def count_notes(task_ids): # not in use
 	    WHERE x_note_task.Task_id IN (%s)
 	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
-"""
-def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  joinedload=qshot.NO_VALUE_WHY, conditions=None,
-                  step=None, layer=None, status='', uid=None, **swallow):
-	import qshot.api.version as version
-	import qshot.entities.version.summary as summary
-	import qshot.projectpaths.version_path as vpath
-
-	versions = version.find(extract=True, **locals())
-	for v in versions:
-		new_path = vpath.get_path(v, fullres=True, splitroot=False, compatibility = True)
-		v['path_2'] = new_path.replace('\\','/')
-
-##		if result2 != result:
-##			rollbar = qshot.get_rollbar()
-##			data = {'id': self.ID,
-##				    'old_path': result,
-##				    'new_path': result2}
-##			#rollbar.report_message('warning: Version path mismatch',
-##			#	                   'warning',
-##			#	                   payload_data = data,
-##			#	                   extra_data = data)
-"""
-
 
 _SEQ_ASSET_QUERY = """
 SELECT Asset_1.id AS "Asset.id",
@@ -420,7 +379,8 @@ WHERE Sequence.retired = 0
   AND Asset_1.retired = 0
   AND Sequence.id IN  (%s)
 ORDER BY Asset_1.type, Asset_1.code"""
-# Related query made by `query_custom.filter_shots_by_assets()`:
+
+# Similar query made by `query_custom.filter_shots_by_assets()`:
 ##	SELECT Sequence.id, Sequence.code FROM Sequence
 ##	    INNER JOIN x_Sequence_Asset AS x_Sequence_Asset_1 ON Sequence.id = x_Sequence_Asset_1.Sequence_id
 ##	    INNER JOIN Asset ON Asset.id = x_Sequence_Asset_1.Asset_id
@@ -444,7 +404,6 @@ WHERE Shot.retired = 0
   AND Asset_1.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code"""
-# Similar query made by query_custom.filter_shots_by_assets():
 
 
 def _shot_asset_entry(ass):
@@ -546,14 +505,3 @@ def asset_fetch_shotcount(projectname, assets, callback):
 		result['shotcount'][id] = shotcount
 	##print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 	callback(result)
-def add_master_version_to_shot(*args, **kwargs):
-	return read3.add_master_version_to_shot(*args, **kwargs)
-
-def find_versions():
-	read3.READ_find_versions(*args, **kwargs)
-
-def find_shots():
-	read3.find_shots(*args, **kwargs)
-
-def find_tasks():
-	read3.find_tasks(*args, **kwargs)

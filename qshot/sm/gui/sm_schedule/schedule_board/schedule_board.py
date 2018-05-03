@@ -902,13 +902,13 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 	def play(self):
 		import qshot.gui.main_config as main_config
 		import qshot.programs.rv.rv as rv
-		import qshot.reader2 as read2
+		import qshot.reader_new as read3
 
 		self.config_global = main_config.Config(self)
 		self.page_type = 'Shot'
 
 		shotlist = [self._shot.extract().copy()]
-		read2.add_master_version_to_shot(shotlist, inject=True)
+		read3.add_master_version_to_shot(shotlist, inject=True)
 
 		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
 		rv.Rv(playlist).play()

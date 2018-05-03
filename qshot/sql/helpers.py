@@ -507,12 +507,14 @@ def format_query(statement, bind=None, pretty=True):
 		text = text.replace('"Asset"', 'Asset')
 		text = text.replace('"Asset"', 'Asset')
 	elif pretty:
-		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')
-		text = text.replace(' INNER JOIN ', '\n\tINNER JOIN ').replace(' ORDER BY ', '\n\tORDER BY ')
-		text = text.replace(' GROUP BY ', '\n\tGROUP BY ')
+		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')\
+		           .replace(' INNER JOIN ', '\n\tINNER JOIN ')\
+		           .replace(' LEFT OUTER JOIN ', '\n\tLEFT OUTER JOIN ')\
+		           .replace(' ORDER BY ', '\n\tORDER BY ')\
+		           .replace(' GROUP BY ', '\n\tGROUP BY ')
 
 		#text = text.replace('retired = 0\n\tOR', 'retired = 0 OR')
-		text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")
+		#text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")
 
 		lines = text.split('\n')
 

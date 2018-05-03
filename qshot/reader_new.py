@@ -75,8 +75,7 @@ def add_master_version_to_shot(entities,
 						#return []
 						raise qshot.RAISE_HELL('entities=[]')
 
-	# --------------------------------------------------------------------------
-
+	# -------------------------------------------------------------------------
 
 	fancyfind_args = {'shot_id': [s['id'] for s in entities],
 	                  'master': True}
@@ -177,6 +176,7 @@ def add_master_version_to_shot(entities,
 
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):
+	"""Fetchs versions for the Version page. Injects some shot data and adds summary column"""
 	import qshot.entities.version.summary as summary
 
 	tm = time.time()
@@ -186,8 +186,6 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 		                #linked = linked,
 		                query_name = query_name,
 		                text_search = filters.get('text_search'))
-	#versions.execute(True)
-	#tm_new = round(time.time()-tm, 3)
 
 	# add some shot data
 	# if we're filtering by shot related data, this could be optimized even
@@ -219,10 +217,8 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	return versions
 
 
-# todo: why fancyfilters NO_VALUE
 def find_shots(conditions = None,
                project = None,
-               #sequences = None,
                qq_linked = None,
                text_search = '',
                fancyfilters = None,
@@ -232,7 +228,6 @@ def find_shots(conditions = None,
                loadObject = None):#,
 	#           **swallow):
 	tm = time.time()
-	#import qshot.api.query as api_query
 
 	# bug 2015-07-06: conditions are emptied during query execution
 	args = dict(conditions = conditions,
@@ -255,7 +250,7 @@ def find_shots(conditions = None,
 		func = entity.update_data if qshot.QGRID_ENTITY else entity.update
 		func({
 			'hello':     'reader_new.find_shots(92921)',
-			'hello-defer':     'reader_new.find_shots(98989899)',
+			'hello-defer':'reader_new.find_shots(98989899)',
 			'tasks':     'deferred_load',
 			'versions':  'deferred_load',
 			'thumbnail': 'deferred',
@@ -274,34 +269,12 @@ def find_shots(conditions = None,
 			pass
 
 		entity['audio_offset_frames'] = entity['audio_offset'] # do we neeed this?
-
-		# 2.7
-		##if 'seconds' not in data:
-		##	# sec2str is deprecated because microseconds with leading zeroes come
-		##	# out wrong. For example, 6.041 seconds is returned as 6.41.
-		##	# Also, seconds are already converted by model.Shot.seconds property,
-		##	# so in Qshot 2 it will already have been set. Needs to be implemented in 3.0
-		##	if data['cut_duration'] in (None, ''):
-		##		data['seconds'] = ''
-		##	else:
-		##		data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
-
-
 		if entity['cut_duration'] in (None, ''):
 			entity['seconds'] = ''
 		else:
 			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
 	return shotlist
-
-if __name__=='__main__':
-	find_shots({'conditions': [{'_hello': u'Shot/knutsen/seqlist/e891',
-		                        'conditions': ['id', 'is',
-		                                       [{'code': u'q010.0',
-		                                         'entity_type': 'Sequence',
-		                                         'id': 1679}]],
-		                        'join_path': 'sequence.Sequence',
-		                        'operator': 'all'}]})
 
 
 def find_tasks(filters, limit=None, query_name=''):
@@ -324,10 +297,10 @@ def find_tasks(filters, limit=None, query_name=''):
 			result._queryset.query.count()
 
 	tm = time.time()
-
 	import datetime
 	from qshot import Path
 	tasks = result.execute()
-	print 'find_tasks: execute %s sec #378383', round(time.time()-tm, 3)
-
+	#print 'find_tasks: execute %s sec #378383', round(time.time()-tm, 3)
 	return result
+
+

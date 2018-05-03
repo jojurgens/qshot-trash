@@ -37,7 +37,7 @@ OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
 _GALLERY = qshot.constants.GALLERY
 
-def __qshot_3_0(): pass
+
 
 def find(fancyfilters=None, conditions=None, show_latest_version=False,
          resolve_relation_names=True, query_name='q::api.gallery.find'):
@@ -45,6 +45,7 @@ def find(fancyfilters=None, conditions=None, show_latest_version=False,
 
 	find = api.find(_GALLERY, fancyfilters=fancyfilters,
 	                conditions=conditions, query_name=query_name)
+	query = find._queryset.query
 	result = find.execute(True)
 
 	for i, e in enumerate(result): # cleanup paths
@@ -74,7 +75,19 @@ def find(fancyfilters=None, conditions=None, show_latest_version=False,
 			latest_shot_versions = versions[sorted(versions.keys())[-1]]
 			latest_versions.extend(latest_shot_versions)
 		print 'Latest version: %i of %i' % (len(result), len(latest_versions))
-		return latest_versions
+		result = latest_versions
+
+	#if resolve_relation_names:
+	#	# just hack it
+	#	import qshot.sql.schema as sch
+	#	schema = sch.SCHEMA['Assetfile']
+	#	relation_columns = [entry for entry in sch.SCHEMA['Assetfile'].values()
+	#	                    if entry.get('relationship')]
+	#	for rel in relation_columns:
+	#		column = rel['']
+	#	relations
+
+
 
 	return result
 

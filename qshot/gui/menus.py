@@ -876,8 +876,8 @@ class ThumbnailMenu(QtGui.QMenu):
 		import qshot.sql.model as m
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
-		import qshot.reader2
-		latest_version = qshot.reader2.add_master_version_to_shot([shot])
+		import qshot.reader_new as read3
+		latest_version = read3.add_master_version_to_shot([shot])
 		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
 		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',

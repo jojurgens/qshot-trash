@@ -81,7 +81,6 @@ class ToolBar(tb3.ToolBar):
 
 		self._on_link_type_changed('')
 
-
 	def _add_entity_type_combo(self):
 		if not self.config_page['is_subtab']:
 			self.link_type = QtGui.QComboBox(self)
@@ -96,7 +95,6 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(self.link_type)
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
-
 	def _add_type_combo(self):
 		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
 		self.filter_type = assetfile_types.TypeCombo(self,
@@ -107,7 +105,6 @@ class ToolBar(tb3.ToolBar):
 		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
-
 
 	def _add_status_combo(self):
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
@@ -158,7 +155,6 @@ class ToolBar(tb3.ToolBar):
 			layout.addWidget(widget)
 			widget.hide()
 
-
 	def _add_date_search(self):
 		self.date_added_checkbox = QtGui.QCheckBox('')
 		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
@@ -168,7 +164,6 @@ class ToolBar(tb3.ToolBar):
 		self.date_added_checkbox.setStatusTip('Date Added')
 		self.date_added_edit.setToolTip('Date Added')
 		self.date_added_edit.setStatusTip('Date Added')
-
 
 	def _add_text_search(self):
 		self.text_search_path = FunkyLineEdit(self)
@@ -207,7 +202,6 @@ class ToolBar(tb3.ToolBar):
 ##		thread.start()
 
 		return combo
-
 
 	def get_filters(self, caller='?'):
 		type = self.filter_type.get_value()
