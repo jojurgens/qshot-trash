@@ -57,7 +57,7 @@ class ProjectConfig(object):
 			for i, v in enumerate(res['value']):
 				if all([x.isdigit() for x in v]):
 					res['value'][i] = int(v)
-				elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.')for x in v]):
+				elif all([(x.isdigit() or (x=='.' and len(v)>1)) for x in v]):
 					res['value'][i] = float(v)
 				elif v=='True':
 					res['value'][i] = True

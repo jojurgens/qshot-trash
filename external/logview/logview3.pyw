@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, time
 import logging
 sys.path.insert(0, __file__.split('external')[0])
 
@@ -201,6 +201,7 @@ class MyLoggerModel(logview.LoggerModel):
 		if name in self._registry:
 			result = self._registry[name]
 		else:
+			self.log.info("MyLoggerModel.register_logger('%s')" % name)	
 			#logobj = logging.getLogger(name)
 			#if name.startswith('pyqode'):
 			#	logobj.setLevel(logging.WARN)
@@ -256,6 +257,10 @@ class MainWindow(logview.MainWindow):
 		self.saveAction.triggered.connect(self.saveFile)
 		self.saveAction.setShortcut('Ctrl+S')
 		self.menu_Help.addAction(self.saveAction)
+		
+		assert isinstance(self.lmodel, MyLogRecordModel)
+		assert isinstance(self.flmodel, MyFilterModel)
+		assert isinstance(self.tmodel, MyLoggerModel)
 
 	def saveFile(self):
 		self.editorPanel.editor.file.save(self.currentFile)
@@ -407,7 +412,6 @@ class MainWindow(logview.MainWindow):
 ##        self._check_for_readonly()
 ##        return ret_val
 
-#
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

@@ -56,6 +56,7 @@ try:
 except:
 	QT_VERSION = 'PyQt4'
 
+
 class TreeNode(object):
 	def __init__(self, parent, name):
 		self.parent = parent
@@ -85,6 +86,7 @@ class LoggerModel(QtCore.QAbstractItemModel):
 		self._registry = {
 			'': self._root,
 		}
+		logme(self)
 
 	def columnCount(self, parent):
 		return 1
@@ -139,7 +141,7 @@ class LoggerModel(QtCore.QAbstractItemModel):
 			result = 'Logger name'
 		return result
 
-	def register_logger(self, name):
+	def register_logger(self, name):	
 		if name in self._registry:
 			result = self._registry[name]
 		else:
@@ -930,6 +932,25 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self.right_collapse(self.mSplit)
 
 
+def logme(slef):
+	if os.getenv('LOGME'):
+		import qshot.loggers
+		slef.log = qshot.loggers.register_logger('LogView')
+		slef.log.info('Who logs the logger')
+	else:
+		class FakeLogger(object):
+			def debug(self, x):
+				pass
+			def critical(self, x): pass
+			def error(self, x): pass
+			def info(self, x): pass
+			def important(self, x): pass
+			def warn(self, x): pass
+			def warning(self, x): pass
+			def nag(self, x): pass
+			def nag2(self, x): pass
+		slef.log = FakeLogger()
+		
 def main():
 	parser = optparse.OptionParser()
 	parser.add_option('-c', '--capacity', default=0, type='int', dest='capacity',

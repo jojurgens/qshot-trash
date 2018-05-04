@@ -19,18 +19,18 @@ class BaseTable(QtGui.QTableView):
 	def context_actions(self):
 		return self._context_items
 
-		"""
-		decrepated by jj
-		actions = list(self.context_actions)
-		if actions:
-		    menu = QtGui.QMenu(self)
-		    for action_or_menu in actions:
-		        if isinstance(action_or_menu, QtGui.QAction):
-		            menu.addAction(action_or_menu)
-		        else:
-		            menu.addMenu(action_or_menu)
-		    menu.exec_(event.globalPos())
-		"""
+		##"""
+		##decrepated by jj
+		##actions = list(self.context_actions)
+		##if actions:
+		##    menu = QtGui.QMenu(self)
+		##    for action_or_menu in actions:
+		##        if isinstance(action_or_menu, QtGui.QAction):
+		##            menu.addAction(action_or_menu)
+		##        else:
+		##            menu.addMenu(action_or_menu)
+		##    menu.exec_(event.globalPos())
+		##"""
 
 class MasterTable(BaseTable):
 
@@ -41,6 +41,7 @@ class MasterTable(BaseTable):
 		super(MasterTable, self).setupUi(w)
 		self.action_cols = action = QtGui.QAction("&Columns", self)
 		self._context_items.append(action)
+		self.setToolTip('MasterTable - LogRecordModel>FilterModel')
 
 
 	def contextMenuEvent(self, event):
@@ -74,10 +75,12 @@ class MasterTable(BaseTable):
 class DetailTable(BaseTable): # uses PropertySheetModel
 	def setupUi(self, w):
 		self.horizontalHeader().setStretchLastSection(True)
+		self.setToolTip('DetailTable')
 
 class LoggerTree(QtGui.QTreeView):
 	def contextMenuEvent(self, event):
 		logger.debug('tree context event')
+		self.setToolTip('LoggerTree/LoggerModel')
 
 
 
