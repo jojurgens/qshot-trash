@@ -1,11 +1,13 @@
 import os, sys
 import logging
+sys.path.insert(0, __file__.split('external')[0])
+
 try:
 	import _qshot_bootstrap
 except:
 	sys.path.append(__file__.split('external')[0])
 	import _qshot_bootstrap
-	
+
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 import qshot
@@ -50,6 +52,7 @@ DEFAULT_COLUMNS = [
     ##logview.Column('threadName', 'Thread name', False),
     logview.Column('levelname', 'Level', False),
 ]
+RESIZE_COLUMNS_TO_CONTENT = False
 
 class LogRecordModel(logview.LogRecordModel):
 
@@ -177,7 +180,6 @@ class MainWindow(logview.MainWindow):
 	def saveFile(self):
 		self.editorPanel.editor.file.save(self.currentFile)
 
-
 	def on_master_selection_changed(self, sel, desel):
 		self._update_detail.emit()
 
@@ -208,6 +210,13 @@ class MainWindow(logview.MainWindow):
 		finally:
 			self._lock.release()
 			self.validate()
+
+	def on_master_data_change(self, index, first, last):
+		if RESIZE_COLUMNS_TO_CONTENT:
+			view = self.master
+			for i in range(self.lmodel.columnCount(invindex)):
+				view.resizeColumnToContents(i)
+			self.stretch_last(self.master)
 
 	def update_detail(self):
 		# ----------------------------------------------------------------------
@@ -318,6 +327,7 @@ class MainWindow(logview.MainWindow):
 ##        self._check_for_readonly()
 ##        return ret_val
 
+#
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
