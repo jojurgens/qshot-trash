@@ -255,28 +255,12 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		return result
 
 	def add_record(self, record):
-		if JJ:
-			if record.name.startswith('pyqode'):
-				return
-			if record.message == 'CLEAR_LOG':
-				self.clear()
-				return
 		pos = len(self._records)
 		if self._capacity and pos >= self._capacity:
 			self.beginRemoveRows(invindex, 0, 0)
 			self._records.popleft()
 			self.endRemoveRows()
 			pos -= 1
-
-		if JJ:
-			# add time passed since LAST record was added
-			tm = time.time()
-			if self.time_passed:
-				record.time_passed = tm-self.time_passed
-			else:
-				record.time_passed = 0
-			self.time_passed = tm
-
 		self.beginInsertRows(invindex, pos, pos)
 		self._records.append(record)
 		self.endInsertRows()
@@ -337,10 +321,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 	record = property(_get_record, _set_record)
 
 	def columnCount(self, index):
-		if JJ:
-			return 2
-		else:
-			return 3
+		return 3
 
 	def rowCount(self, index):
 		return len(self._keys)
@@ -349,10 +330,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 		result = None
 		if orientation == Qt.Horizontal and role == Qt.DisplayRole:
 			try:
-				if JJ:
-					result = ('Name', 'Value')[section]
-				else:
-					result = ('Name', 'Value', '')[section]
+				result = ('Name', 'Value', '')[section]
 			except IndexError:
 				pass
 		return result
@@ -396,14 +374,8 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterModel, self).__init__(parent)
 		self.tree = parent.tree
-		self.wanted = set([logging.NAG2,
-		                   logging.NAG,
-		                   logging.DEBUG,
-		                   logging.INFO,
-		                   logging.IMPORTANT,
-		                   logging.WARNING,
-				           logging.ERROR,
-		                   logging.CRITICAL])
+		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
+				           logging.ERROR, logging.CRITICAL])
 
 	def filterAcceptsRow(self, row, pindex):
 		result = True
@@ -434,7 +406,11 @@ def get_addr(s, default_port):
 
 class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	# jj
-	_classes = {'LogRecordModel': LogRecordModel}
+	_classes = {
+	    'LogRecordModel': LogRecordModel,
+	    'LoggerModel': LoggerModel,
+	    'FilterModel': FilterModel,
+	    'PropertySheetModel': PropertySheetModel}
 
 	DEFAULT_COLUMNS = [
 		Column('asctime', 'Creation time'),
@@ -508,8 +484,11 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		split.setStretchFactor(0, 5)
 		split.setStretchFactor(1, 3)
 		self.records = collections.deque()
-		self.tmodel = LoggerModel(self)
+		
+		class_ = self._classes['LoggerModel']
+		self.tmodel = class_(self)
 		self.tree.setModel(self.tmodel)
+		
 		if not self.options:
 			capacity = 0
 		else:
@@ -524,10 +503,14 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			lmodel.foreground_map = self.foreground_map
 		if self.style_map:
 			lmodel.style_map = self.style_map
-		self.flmodel = m = FilterModel(self)
+			
+		class_ = self._classes['FilterModel']
+		self.flmodel = m = class_(self)
 		m.setSourceModel(lmodel)
 		self.master.setModel(m)
-		self.pmodel = PropertySheetModel(self)
+		
+		class_ = self._classes['PropertySheetModel']
+		self.pmodel = class_(self)
 		self.detail.setModel(self.pmodel)
 
 		h = self.stretch_last(self.master)

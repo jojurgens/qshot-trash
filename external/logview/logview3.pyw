@@ -54,7 +54,7 @@ DEFAULT_COLUMNS = [
 ]
 RESIZE_COLUMNS_TO_CONTENT = False
 
-class LogRecordModel(logview.LogRecordModel):
+class MyLogRecordModel(logview.LogRecordModel):
 
 	foreground_map = {
 		logging.NAG: QtGui.QColor(100, 100, 100),
@@ -135,19 +135,99 @@ class LogRecordModel(logview.LogRecordModel):
 				result = record.message
 		return result
 
+	def add_record(self, record):
+		# Fuck this, too much hassle
+		# jj hacking
+		#if record.name.startswith('pyqode'):
+		#	return
+		if record.message == 'CLEAR_LOG':
+			self.clear()
+			return
+##		# /jj
+##		pos = len(self._records)
+##		if self._capacity and pos >= self._capacity:
+##			self.beginRemoveRows(invindex, 0, 0)
+##			self._records.popleft()
+##			self.endRemoveRows()
+##			pos -= 1
 
-class FilterModel(QtGui.QSortFilterProxyModel):
+		# jj: add time passed since LAST record was added
+		tm = time.time()
+		if self.time_passed:
+			record.time_passed = round(tm-self.time_passed, 4)
+		else:
+			record.time_passed = 0
+		self.time_passed = tm
+		# /jj
+
+##		self.beginInsertRows(invindex, pos, pos)
+##		self._records.append(record)
+##		self.endInsertRows()	
+		super(MyLogRecordModel, self).add_record(record)
+		
+		
+class MyPropertySheetModel(logview.PropertySheetModel):
+	def columnCount(self, index):
+		# jj: Stretch last column, instead of having an empty one
+		return 2
+	
+	def headerData(self, section, orientation, role):
+		result = None
+		if orientation == Qt.Horizontal and role == Qt.DisplayRole:
+			try:
+				# jj: Stretch last column, instead of having an empty one
+				result = ('Name', 'Value')[section]
+			except IndexError:
+				pass
+		return result	
+	
+
+
+class MyFilterModel(logview.FilterModel):
 	def __init__(self, parent):
-		super(FilterModel, self).__init__(parent)
-		self.column_names = [c.name for c in DEFAULT_COLUMNS]
-		self.wanted = set([logging.NAG, logging.NAG2,
-		                   logging.DEBUG, logging.INFO, logging.WARNING,
-				           logging.ERROR, logging.CRITICAL])
+		super(MyFilterModel, self).__init__(parent)
+		#self.column_names = [c.name for c in DEFAULT_COLUMNS]
+		self.wanted = set([logging.NAG2,
+		                   logging.NAG,
+		                   logging.DEBUG,
+		                   logging.INFO,
+		                   logging.IMPORTANT,
+		                   logging.WARNING,
+				           logging.ERROR,
+		                   logging.CRITICAL])
 
+class MyLoggerModel(logview.LoggerModel):
+	def __register_logger(self, name):	
+		if name in self._registry:
+			result = self._registry[name]
+		else:
+			#logobj = logging.getLogger(name)
+			#if name.startswith('pyqode'):
+			#	logobj.setLevel(logging.WARN)
+			#name += str(logobj.level)
+			
+			parts = name.rsplit('.', 1)
+			nodename = parts[-1]
+			if len(parts) == 1:
+				parent = self._root
+			else:
+				parent = self.register_logger(parts[0])
+			pindex = self.createIndex(0, 0, parent)
+			names = [c.name for c in parent.children]
+			pos = bisect.bisect(names, nodename)
+			result = TreeNode(parent, nodename)
+			self._registry[name] = result
+			self.beginInsertRows(pindex, pos, pos)
+			parent.children.insert(pos, result)
+			self.endInsertRows()
+		return result
+	
 
 class MainWindow(logview.MainWindow):
-	_classes = {'LogRecordModel': LogRecordModel,
-	            'FilterModel': FilterModel}
+	_classes = {'LogRecordModel': MyLogRecordModel,
+	            'FilterModel': MyFilterModel,
+	            'LoggerModel': MyLoggerModel,
+	            'PropertySheetModel': MyPropertySheetModel}
 	_update_detail = logview.QtCore.Signal()
 
 	SCROLL_PAST = 10
