@@ -5,9 +5,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-class BaseTable(QtGui.QTableView):
+class _BaseTable(QtGui.QTableView):
 	def __init__(self, parent):
-		super(BaseTable, self).__init__(parent)
+		super(_BaseTable, self).__init__(parent)
 		self._context_items = []
 		self.setupUi(self)
 		self.setToolTip(self.__class__.__name__)
@@ -32,17 +32,16 @@ class BaseTable(QtGui.QTableView):
 		##    menu.exec_(event.globalPos())
 		##"""
 
-class MasterTable(BaseTable):
 
+class LogRecordTable(_BaseTable):
 	set_filters = QtCore.pyqtSignal(bool, str, str)
 	edit_ignorelist = QtCore.pyqtSignal()
 
 	def setupUi(self, w):
-		super(MasterTable, self).setupUi(w)
-		self.action_cols = action = QtGui.QAction("&Columns", self)
-		self._context_items.append(action)
-		self.setToolTip('MasterTable - LogRecordModel>FilterModel')
-
+		super(LogRecordTable, self).setupUi(w)
+		self.action_cols = QtGui.QAction("&Columns", self)
+		self._context_items.append(self.action_cols)
+		self.setToolTip('LogRecordTable - LogRecordModel>FilterRecordModel')
 
 	def contextMenuEvent(self, event):
 		currentIndex = self.selectionModel().currentIndex()
@@ -67,23 +66,18 @@ class MasterTable(BaseTable):
 		action.setText("Edit Ignored Items")
 		action.triggered.connect(self.edit_ignorelist)
 		menu.addAction(action)
-
-
 		menu.exec_(event.globalPos())
 
 
-class DetailTable(BaseTable): # uses PropertySheetModel
+class PropertyTable(_BaseTable): # uses PropertySheetModel
 	def setupUi(self, w):
 		self.horizontalHeader().setStretchLastSection(True)
-		self.setToolTip('DetailTable')
+		self.setToolTip('PropertyTable')
+
 
 class LoggerTree(QtGui.QTreeView):
 	def contextMenuEvent(self, event):
-		logger.debug('tree context event')
-		self.setToolTip('LoggerTree/LoggerModel')
-
-
-
+		self.setToolTip('LoggerTree/LogListModel')
 
 
 class FiltersDialog(QtGui.QMainWindow):

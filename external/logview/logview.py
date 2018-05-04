@@ -79,9 +79,9 @@ class TreeNode(object):
 			result = parent.children.index(self)
 		return result
 
-class LoggerModel(QtCore.QAbstractItemModel):
+class LogListModel(QtCore.QAbstractItemModel):
 	def __init__(self, parent):
-		super(LoggerModel, self).__init__(parent)
+		super(LogListModel, self).__init__(parent)
 		self._root = TreeNode(None, '')
 		self._registry = {
 			'': self._root,
@@ -372,9 +372,9 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 					result = Qt.AlignLeft
 		return result
 
-class FilterModel(QtGui.QSortFilterProxyModel):
+class FilterRecordModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
-		super(FilterModel, self).__init__(parent)
+		super(FilterRecordModel, self).__init__(parent)
 		self.tree = parent.tree
 		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
 				           logging.ERROR, logging.CRITICAL])
@@ -410,8 +410,8 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	# jj
 	_classes = {
 	    'LogRecordModel': LogRecordModel,
-	    'LoggerModel': LoggerModel,
-	    'FilterModel': FilterModel,
+	    'LogListModel': LogListModel,
+	    'FilterRecordModel': FilterRecordModel,
 	    'PropertySheetModel': PropertySheetModel}
 
 	DEFAULT_COLUMNS = [
@@ -486,40 +486,39 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		split.setStretchFactor(0, 5)
 		split.setStretchFactor(1, 3)
 		self.records = collections.deque()
-		
-		class_ = self._classes['LoggerModel']
+
+		class_ = self._classes['LogListModel']
 		self.tmodel = class_(self)
 		self.tree.setModel(self.tmodel)
-		
+
 		if not self.options:
 			capacity = 0
 		else:
 			capacity = self.options.capacity
 
 		class_ = self._classes['LogRecordModel']
-		self.lmodel = lmodel = class_(self, self.records, self.columns,
-				                              capacity)
+		self.recordModel = class_(self, self.records, self.columns, capacity)
 		if self.background_map:
-			lmodel.background_map = self.background_map
+			self.recordModel.background_map = self.background_map
 		if self.foreground_map:
-			lmodel.foreground_map = self.foreground_map
+			self.recordModel.foreground_map = self.foreground_map
 		if self.style_map:
-			lmodel.style_map = self.style_map
-			
-		class_ = self._classes['FilterModel']
-		self.flmodel = m = class_(self)
-		m.setSourceModel(lmodel)
-		self.master.setModel(m)
-		
-		class_ = self._classes['PropertySheetModel']
-		self.pmodel = class_(self)
-		self.detail.setModel(self.pmodel)
+			self.recordModel.style_map = self.style_map
 
-		h = self.stretch_last(self.master)
+		class_ = self._classes['FilterRecordModel']
+		self.filterRecordModel = class_(self)
+		self.filterRecordModel.setSourceModel(self.recordModel)
+		self.logRecordTable.setModel(self.filterRecordModel)
+
+		class_ = self._classes['PropertySheetModel']
+		self.propertySheetModel = class_(self)
+		self.propertyTable.setModel(self.propertySheetModel)
+
+		h = self.stretch_last(self.logRecordTable)
 		if QT_VERSION != 'PyQt5':
 			h.setMovable(True)
 
-			h = self.detail.horizontalHeader()
+			h = self.propertyTable.horizontalHeader()
 			h.setResizeMode(1, QtGui.QHeaderView.Stretch)
 			h.setResizeMode(2, QtGui.QHeaderView.Fixed)
 			h.resizeSection(2, 30)
@@ -527,21 +526,21 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	##		#self.tbmaster.hide()
 
 
+		self.logRecordTable.selectionModel().selectionChanged.connect(self.on_master_selection_changed)
+		self.logRecTableScrollbar = self.logRecordTable.verticalScrollBar()
+		self.logRecTableScrollbar.rangeChanged.connect(self.on_master_range)
+		self.logRecTableScrollbar.sliderMoved.connect(self.on_master_slide)
 
 
 		self.tbtree.hide()
 
 
-		self.master.selectionModel().selectionChanged.connect(self.on_master_selection_changed)
-		self.mvbar = vbar = self.master.verticalScrollBar()
-		vbar.rangeChanged.connect(self.on_master_range)
-		vbar.sliderMoved.connect(self.on_master_slide)
-		self.lmodel.modelReset.connect(self.on_lmodel_reset)
-		self.lmodel.rowsInserted.connect(self.on_master_data_change)
+		self.recordModel.modelReset.connect(self.on_lmodel_reset)
+		self.recordModel.rowsInserted.connect(self.on_master_data_change)
 		self.tmodel.rowsInserted.connect(self.on_tree_rows_inserted)
 		self.tree.selectionModel().selectionChanged.connect(self.on_tree_selection_changed)
 
-		self.detail.clicked.connect(self.on_detail_click)
+		self.propertyTable.clicked.connect(self.on_detail_click)
 		self.wantDebug.stateChanged.connect(self.on_want_changed)
 		self.wantInfo.stateChanged.connect(self.on_want_changed)
 		self.wantWarning.stateChanged.connect(self.on_want_changed)
@@ -700,9 +699,9 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		settings.setValue('size', self.size())
 		settings.endGroup()
 		self.save_columns(self.columns, 'records')
-		self.save_colors(self.lmodel.background_map, 'records/background')
-		self.save_colors(self.lmodel.foreground_map, 'records/foreground')
-		self.save_strings(self.lmodel.style_map, 'records/style')
+		self.save_colors(self.recordModel.background_map, 'records/background')
+		self.save_colors(self.recordModel.foreground_map, 'records/foreground')
+		self.save_strings(self.recordModel.style_map, 'records/style')
 		settings.beginGroup('records')
 		settings.setValue('stick_to_bottom', int(self.stick_to_bottom))
 		settings.endGroup()
@@ -720,7 +719,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		event.accept()
 
 	def on_search(self, checked=False):
-		model = self.flmodel
+		model = self.filterRecordModel
 		start = model.index(self._sindex, 0, invindex)
 		s = self.match_text
 		if self.useRegexp.isChecked():
@@ -737,21 +736,21 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		else:
 			result = hits[0]
 			self.set_search_start(result)
-			self.master.scrollTo(result)
-			self.master.setCurrentIndex(result)
+			self.logRecordTable.scrollTo(result)
+			self.logRecordTable.setCurrentIndex(result)
 
 	def set_search_start(self, index):
-		rc = self.flmodel.rowCount(invindex)
+		rc = self.filterRecordModel.rowCount(invindex)
 		if rc == 0:
 			self._sindex = 0
 		else:
 			self._sindex = (1 + index.row()) % rc
 
 	def reset_master(self):
-		self.master.setCurrentIndex(invindex)
+		self.logRecordTable.setCurrentIndex(invindex)
 		self._sindex = 0
 		if QT_VERSION != 'PyQt5':
-			self.lmodel.reset()
+			self.recordModel.reset()
 
 	def on_text_changed(self, s):
 		self.validate()
@@ -761,7 +760,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		dlg.show()
 
 	def process_record(self, record):
-		self.lmodel.add_record(record)
+		self.recordModel.add_record(record)
 		tmodel = self.tmodel
 		tmodel.register_logger(record.name)
 		self.validate()
@@ -777,10 +776,10 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.update_detail()
 
 	def on_master_data_change(self, index, first, last):
-		view = self.master
-		for i in range(self.lmodel.columnCount(invindex)):
+		view = self.logRecordTable
+		for i in range(self.recordModel.columnCount(invindex)):
 			view.resizeColumnToContents(i)
-		self.stretch_last(self.master)
+		self.stretch_last(self.logRecordTable)
 
 	def stretch_last(self, view):
 		h = view.horizontalHeader()
@@ -788,19 +787,19 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		return h
 
 	def on_lmodel_reset(self):
-		self.stretch_last(self.master)
+		self.stretch_last(self.logRecordTable)
 		self.update_detail()
 		self.moved_to_bottom = False
 
 	def update_detail(self):
-		index = self.master.currentIndex()
+		index = self.logRecordTable.currentIndex()
 		self.set_search_start(index)
-		sindex = self.flmodel.mapToSource(index)
+		sindex = self.filterRecordModel.mapToSource(index)
 		if sindex.isValid():
-			record = self.lmodel.get_record(sindex.row())
+			record = self.recordModel.get_record(sindex.row())
 		else:
 			record = None
-		self.pmodel.record = record
+		self.propertySheetModel.record = record
 
 	def on_tree_selection_changed(self, sel, desel):
 		self.reset_master()
@@ -843,7 +842,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			wanted.add(logging.ERROR)
 		if self.wantCritical.isChecked():
 			wanted.add(logging.CRITICAL)
-		self.flmodel.wanted = wanted
+		self.filterRecordModel.wanted = wanted
 		self.reset_master()
 
 	def on_clear(self, checked=False):
@@ -856,9 +855,9 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		if rc == QMessageBox.Yes:
 			self._lock.acquire()
 			try:
-				self.lmodel.clear()
+				self.recordModel.clear()
 				self.tmodel.clear()
-				self.pmodel.reset()
+				self.propertySheetModel.reset()
 			finally:
 				self._lock.release()
 				self.validate()
@@ -870,12 +869,12 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self._lock.acquire()
 			try:
 				self.columns[:] = dlg.columns
-				self.lmodel.reset()
+				self.recordModel.reset()
 			finally:
 				self._lock.release()
 
 	def on_detail_click(self, index):
-		model = self.pmodel
+		model = self.propertySheetModel
 		col1 = model.data(model.index(index.row(), 0))
 		col2 = model.data(model.index(index.row(), 1))
 		if '\n' in col2 and index.column() == 2:
@@ -884,10 +883,10 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 	def on_master_range(self, min, max):
 		if self.stick_to_bottom and self.moved_to_bottom:
-			self.mvbar.setValue(max)
+			self.logRecTableScrollbar.setValue(max)
 
 	def on_master_slide(self, pos):
-		self.moved_to_bottom = (pos == self.mvbar.maximum())
+		self.moved_to_bottom = (pos == self.logRecTableScrollbar.maximum())
 
 	def left_collapse(self, splitter):
 		sizes = splitter.sizes()
@@ -950,7 +949,7 @@ def logme(slef):
 			def nag(self, x): pass
 			def nag2(self, x): pass
 		slef.log = FakeLogger()
-		
+
 def main():
 	parser = optparse.OptionParser()
 	parser.add_option('-c', '--capacity', default=0, type='int', dest='capacity',

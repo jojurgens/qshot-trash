@@ -124,16 +124,16 @@ class Ui_MainWindow(object):
 		self.line.setObjectName("line")
 		self.gridLayout.addWidget(self.line, 3, 0, 1, 4)
 		self.verticalLayout_2.addWidget(self.tbmaster)
-		self.master = MasterTable(self.layoutWidget1)
-		self.master.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)
-		self.master.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
-		self.master.setObjectName("master")
-		self.verticalLayout_2.addWidget(self.master)
+		self.logRecordTable = LogRecordTable(self.layoutWidget1)
+		self.logRecordTable.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)
+		self.logRecordTable.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
+		self.logRecordTable.setObjectName("logRecordTable")
+		self.verticalLayout_2.addWidget(self.logRecordTable)
 		self.verticalLayout_2.setStretch(1, 1)
 
-		self.detail = DetailTable(self.mSplit)
-		self.detail.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
-		self.detail.setObjectName("detail")
+		self.propertyTable = PropertyTable(self.mSplit)
+		self.propertyTable.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
+		self.propertyTable.setObjectName("detail")
 
 		# jj fix: use tabwidget and add pcef editor
 		bottomTabs = QtGui.QTabWidget(self.mSplit)
@@ -147,7 +147,7 @@ class Ui_MainWindow(object):
 		else:
 			self.editor = QtGui.QPlainTextEdit()
 			bottomTabs.addTab(self.editorPanel, 'Code')
-		bottomTabs.addTab(self.detail, 'Details')
+		bottomTabs.addTab(self.propertyTable, 'Details')
 
 
 		self.verticalLayout_3.addWidget(self.cSplit)
@@ -182,8 +182,8 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.colprefs, self.match)
 		MainWindow.setTabOrder(self.match, self.useRegexp)
 		MainWindow.setTabOrder(self.useRegexp, self.search)
-		MainWindow.setTabOrder(self.search, self.master)
-		MainWindow.setTabOrder(self.master, self.detail)
+		MainWindow.setTabOrder(self.search, self.logRecordTable)
+		MainWindow.setTabOrder(self.logRecordTable, self.propertyTable)
 
 	def setupPcef(self):
 		import os
@@ -275,7 +275,7 @@ class Ui_MainWindow(object):
 		self.action_About.setText(QtGui.QApplication.translate("MainWindow", "&About", None, QtGui.QApplication.UnicodeUTF8))
 
 from splitters import Splitter
-from tables import DetailTable, MasterTable, LoggerTree
+from tables import PropertyTable, LogRecordTable, LoggerTree
 
 
 class EditorPanel(QtGui.QWidget):

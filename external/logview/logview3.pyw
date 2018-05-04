@@ -162,15 +162,15 @@ class MyLogRecordModel(logview.LogRecordModel):
 
 ##		self.beginInsertRows(invindex, pos, pos)
 ##		self._records.append(record)
-##		self.endInsertRows()	
+##		self.endInsertRows()
 		super(MyLogRecordModel, self).add_record(record)
-		
-		
+
+
 class MyPropertySheetModel(logview.PropertySheetModel):
 	def columnCount(self, index):
 		# jj: Stretch last column, instead of having an empty one
 		return 2
-	
+
 	def headerData(self, section, orientation, role):
 		result = None
 		if orientation == Qt.Horizontal and role == Qt.DisplayRole:
@@ -179,13 +179,13 @@ class MyPropertySheetModel(logview.PropertySheetModel):
 				result = ('Name', 'Value')[section]
 			except IndexError:
 				pass
-		return result	
-	
+		return result
 
 
-class MyFilterModel(logview.FilterModel):
+
+class MyFilterRecordModel(logview.FilterRecordModel):
 	def __init__(self, parent):
-		super(MyFilterModel, self).__init__(parent)
+		super(MyFilterRecordModel, self).__init__(parent)
 		#self.column_names = [c.name for c in DEFAULT_COLUMNS]
 		self.wanted = set([logging.NAG2,
 		                   logging.NAG,
@@ -196,17 +196,17 @@ class MyFilterModel(logview.FilterModel):
 				           logging.ERROR,
 		                   logging.CRITICAL])
 
-class MyLoggerModel(logview.LoggerModel):
-	def __register_logger(self, name):	
+class MyLogListModel(logview.LogListModel):
+	def __register_logger(self, name):
 		if name in self._registry:
 			result = self._registry[name]
 		else:
-			self.log.info("MyLoggerModel.register_logger('%s')" % name)	
+			self.log.info("MyLogListModel.register_logger('%s')" % name)
 			#logobj = logging.getLogger(name)
 			#if name.startswith('pyqode'):
 			#	logobj.setLevel(logging.WARN)
 			#name += str(logobj.level)
-			
+
 			parts = name.rsplit('.', 1)
 			nodename = parts[-1]
 			if len(parts) == 1:
@@ -222,12 +222,12 @@ class MyLoggerModel(logview.LoggerModel):
 			parent.children.insert(pos, result)
 			self.endInsertRows()
 		return result
-	
+
 
 class MainWindow(logview.MainWindow):
 	_classes = {'LogRecordModel': MyLogRecordModel,
-	            'FilterModel': MyFilterModel,
-	            'LoggerModel': MyLoggerModel,
+	            'FilterRecordModel': MyFilterRecordModel,
+	            'LogListModel': MyLogListModel,
 	            'PropertySheetModel': MyPropertySheetModel}
 	_update_detail = logview.QtCore.Signal()
 
@@ -242,14 +242,14 @@ class MainWindow(logview.MainWindow):
 		self.setWindowIcon(icon)
 
 		self.treeModel = self.tmodel
-		self.logViewModel = self.lmodel
-		self.propertySheetModel = self.pmodel
+		self.logViewModel = self.recordModel
+		self.propertySheetModel = self.propertySheetModel
 		qshot.qt.set_windows_app_id('LogView3')
 
 	def setupUi(self, parent):
 		super(MainWindow, self).setupUi(parent)
-		self.detail.verticalHeader().setDefaultSectionSize(20)
-		self.master.verticalHeader().setDefaultSectionSize(15)
+		self.propertyTable.verticalHeader().setDefaultSectionSize(20)
+		self.logRecordTable.verticalHeader().setDefaultSectionSize(15)
 		self.tbtree.show()
 		self._update_detail.connect(self.update_detail)
 
@@ -257,10 +257,10 @@ class MainWindow(logview.MainWindow):
 		self.saveAction.triggered.connect(self.saveFile)
 		self.saveAction.setShortcut('Ctrl+S')
 		self.menu_Help.addAction(self.saveAction)
-		
-		assert isinstance(self.lmodel, MyLogRecordModel)
-		assert isinstance(self.flmodel, MyFilterModel)
-		assert isinstance(self.tmodel, MyLoggerModel)
+
+		assert isinstance(self.recordModel, MyLogRecordModel)
+		assert isinstance(self.filterRecordModel, MyFilterRecordModel)
+		assert isinstance(self.tmodel, MyLogListModel)
 
 	def saveFile(self):
 		self.editorPanel.editor.file.save(self.currentFile)
@@ -269,7 +269,7 @@ class MainWindow(logview.MainWindow):
 		self._update_detail.emit()
 
 	def on_detail_click(self, index):
-		model = self.pmodel
+		model = self.propertySheetModel
 		col1 = model.data(model.index(index.row(), 0))
 		col2 = model.data(model.index(index.row(), 1))
 		if (isinstance(col2, basestring)
@@ -298,21 +298,21 @@ class MainWindow(logview.MainWindow):
 
 	def on_master_data_change(self, index, first, last):
 		if RESIZE_COLUMNS_TO_CONTENT:
-			view = self.master
-			for i in range(self.lmodel.columnCount(invindex)):
+			view = self.logRecordTable
+			for i in range(self.recordModel.columnCount(invindex)):
 				view.resizeColumnToContents(i)
-			self.stretch_last(self.master)
+			self.stretch_last(self.logRecordTable)
 
 	def update_detail(self):
 		# ----------------------------------------------------------------------
-		index = self.master.currentIndex()
+		index = self.logRecordTable.currentIndex()
 		self.set_search_start(index)
-		sindex = self.flmodel.mapToSource(index)
+		sindex = self.filterRecordModel.mapToSource(index)
 		if sindex.isValid():
-			record = self.lmodel.get_record(sindex.row())
+			record = self.recordModel.get_record(sindex.row())
 		else:
 			record = None
-		self.pmodel.record = record
+		self.propertySheetModel.record = record
 		# ----------------------------------------------------------------------
 		if record and self.editorPanel.isVisible():
 			if ui.PCEF:
