@@ -35,7 +35,7 @@ class _BaseTable(QtGui.QTableView):
 
 class LogRecordTable(_BaseTable):
 	set_filters = QtCore.pyqtSignal(bool, str, str)
-	edit_ignorelist = QtCore.pyqtSignal()
+##	edit_ignorelist = QtCore.pyqtSignal()
 
 	def setupUi(self, w):
 		super(LogRecordTable, self).setupUi(w)
@@ -53,20 +53,20 @@ class LogRecordTable(_BaseTable):
 		column = sourceModel._columns[col_num]
 		# jj
 
-		menu = QtGui.QMenu(self)
-
-		action = QtGui.QAction(self)
-		action.setText("Ignore %i %s value: '%s'" % (col_num, column.title, data))
-		action.triggered.connect(
-			lambda x: self.set_filters.emit(True, column.name, data))
-		menu.addAction(action)
-
-
-		action = QtGui.QAction(self)
-		action.setText("Edit Ignored Items")
-		action.triggered.connect(self.edit_ignorelist)
-		menu.addAction(action)
-		menu.exec_(event.globalPos())
+##		menu = QtGui.QMenu(self)
+##
+##		action = QtGui.QAction(self)
+##		action.setText("Ignore %i %s value: '%s'" % (col_num, column.title, data))
+##		action.triggered.connect(
+##			lambda x: self.set_filters.emit(True, column.name, data))
+##		menu.addAction(action)
+##
+##
+##		action = QtGui.QAction(self)
+##		action.setText("Edit Ignored Items")
+##		action.triggered.connect(self.edit_ignorelist)
+##		menu.addAction(action)
+##		menu.exec_(event.globalPos())
 
 
 class PropertyTable(_BaseTable): # uses PropertySheetModel

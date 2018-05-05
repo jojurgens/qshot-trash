@@ -141,7 +141,7 @@ class LogListModel(QtCore.QAbstractItemModel):
 			result = 'Logger name'
 		return result
 
-	def register_logger(self, name):	
+	def register_logger(self, name):
 		if name in self._registry:
 			result = self._registry[name]
 		else:
@@ -173,7 +173,6 @@ class Column(object):
 		self.visible = visible
 
 class LogRecordModel(QtCore.QAbstractTableModel):
-
 	foreground_map = {
 		logging.ERROR: QtGui.QColor(255, 0, 0),
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
@@ -523,17 +522,13 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			h.setResizeMode(2, QtGui.QHeaderView.Fixed)
 			h.resizeSection(2, 30)
 			h.resizeSection(0, 120)
-	##		#self.tbmaster.hide()
 
+		self.tbtree.hide() # not sure what this is... jj
 
 		self.logRecordTable.selectionModel().selectionChanged.connect(self.on_master_selection_changed)
 		self.logRecTableScrollbar = self.logRecordTable.verticalScrollBar()
 		self.logRecTableScrollbar.rangeChanged.connect(self.on_master_range)
 		self.logRecTableScrollbar.sliderMoved.connect(self.on_master_slide)
-
-
-		self.tbtree.hide()
-
 
 		self.recordModel.modelReset.connect(self.on_lmodel_reset)
 		self.recordModel.rowsInserted.connect(self.on_master_data_change)
