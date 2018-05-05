@@ -68,7 +68,7 @@ class Svn(object):
 
 class AdressBar(QtGui.QToolBar):
 	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.AdressBar')
+	    _loggers._make_sidebar_loggers('_EXPLORER')
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
 		self._debug('')
@@ -146,7 +146,7 @@ class AdressBar(QtGui.QToolBar):
 
 class ExplorerWidget(QtGui.QWidget):
 	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.ExplorerWidget')
+	    _loggers._make_sidebar_loggers('_EXPLORER')
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
@@ -480,7 +480,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 class ToolBar(QtGui.QToolBar):
 	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.ToolBar')
+	    _loggers._make_sidebar_loggers('_EXPLORER')
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName=''):
 		super(ToolBar, self).__init__(parent)
@@ -751,7 +751,7 @@ class ToolBar(QtGui.QToolBar):
 
 class SideBar(QtGui.QFrame):
 	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.SideBar')
+	    _loggers._make_sidebar_loggers('_EXPLORER')
 	def __init__(self, parent, objectName):
 		super(SideBar, self).__init__(parent)
 		self.NAME = objectName

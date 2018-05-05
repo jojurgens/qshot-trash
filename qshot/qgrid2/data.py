@@ -166,7 +166,6 @@ class GroupingRow(DictMixin):
 
 
 class DisplayData(QtCore.QObject):
-	__debug = loggers.register_logger(_LOGNAME+'.DisplayData').debug
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
 
 	COLOR2 = False

@@ -1,13 +1,3 @@
-__all__ = ['ColumnConfig', 'ColumnConfig2', '_EmptyCellValues', 'Column', 'ColumnList']
-
-import warnings
-from qshot.qt import QtGui, QtCore, Qt
-from qshot import sdict
-import qshot.lib.helpers as h
-from qshot.lib.dicts import DictMixin
-import qshot.loggers
-from qshot.lib.dicts import DictMixin
-
 """
 ``ColumnConfig`` and ``ColumnConfig2`` contains a list of columns to display
 in the grid. This is a bit messy, as we're in the middle of a refactor here.
@@ -27,6 +17,18 @@ out iin detail. These include:
 
 ``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
 """
+__all__ = ['ColumnConfig', 'ColumnConfig2', '_EmptyCellValues', 'Column', 'ColumnList']
+
+import warnings
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+from qshot import sdict
+import qshot.lib.helpers as h
+from qshot.lib.dicts import DictMixin
+
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -450,11 +452,10 @@ class Column(DictMixin):
 
 
 class ColumnList(DictMixin):
-	__logname = 'qgrid.columns.Columns'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_log = qshot.loggers.register_logger(_LOGNAME+'.ColumnList')
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
-		self.__debug('')
+		self._log.debug('')
 		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':
@@ -512,7 +513,7 @@ class ColumnList(DictMixin):
 
 
 	def __getattr__(self, key):
-		#self.__debug('')
+		#self._log.debug('')
 		if isinstance(key, int):
 			return self._columns_[key]
 		elif key in self.__dict__:
@@ -525,7 +526,7 @@ class ColumnList(DictMixin):
 
 
 	def setColumnsVisibility(self, columnsHidden, columnsVisible, restoreDefaults=False):
-		self.__debug('')
+		self._log.debug('')
 
 		if columnsHidden:
 			for name in columnsHidden:
@@ -544,14 +545,14 @@ class ColumnList(DictMixin):
 
 	def setColumnsWidth(self, columnsWidth):
 		# for each entry, check that column actually exists; may be left over from old prefs
-		self.__debug('')
+		self._log.debug('')
 		for name, width in columnsWidth.items():
 			if hasattr(self, name):
 				getattr(self, name).width = width
 
 
 	def setColumnOrder(self, columnOrder):
-		self.__debug('')
+		self._log.debug('')
 		by_name = dict([(c['name'], c) for c in self._columns_])
 		ordered = []
 		found = []
@@ -575,7 +576,7 @@ class ColumnList(DictMixin):
 
 
 	def isHidden(self, name):
-		self.__debug('')
+		self._log.debug('')
 		if not isinstance(name, basestring):
 			raise TypeError('Expected string, got '+str(type(name)).split("'")[1])
 		return self.get(name)['hidden']
@@ -583,36 +584,36 @@ class ColumnList(DictMixin):
 
 
 	def isVisible(self, name):
-		self.__debug('')
+		self._log.debug('')
 		return not self.isHidden(name)
 
 	def hide(self, name):
-		self.__debug('')
+		self._log.debug('')
 		col = self.get(name)
 		col['hidden'] = True # emit
 		return col
 
 	def show(self, name):
-		self.__debug('')
+		self._log.debug('')
 		col = self.get(name)
 		col['hidden'] = False # emit
 		return col
 
 	def getVisible(self):
-		self.__debug('')
+		self._log.debug('')
 		return [c for c in self._columns_ if not c['hidden']]
 
 	def getHidden(self):
-		self.__debug('')
+		self._log.debug('')
 		return [c for c in self._columns_ if c['hidden']]
 
 	def getAll(self):
-		self.__debug('')
+		self._log.debug('')
 		return self.getColumns(hidden=False)
 	"""
 	private columns fail
 	def getColumns(self, hidden=False, private=False):
-		self.__debug('')
+		self._log.debug('')
 		columns = []
 		for c in self._columns_:
 			if not hidden and c.hidden:
@@ -623,12 +624,12 @@ class ColumnList(DictMixin):
 		return columns
 
 	def getColumnNames(self, hidden=True, private=False):
-		self.__debug('')
+		self._log.debug('')
 		return [c['name'] for c in self.getColumns(hidden, private)]
 	"""
 
 	def getColumns(self, hidden=False):
-		self.__debug('')
+		self._log.debug('')
 		colNames = self.getColumnNames(hidden=hidden)
 		columns = []
 		for c in colNames:
@@ -640,7 +641,8 @@ class ColumnList(DictMixin):
 
 
 	def getColumnNames(self, hidden=True):
-		self.__debug('')
+		if loggers.LOGLEVEL <= loggers.NAG2: self._log.nag2('')
+
 		if hidden:
 			names = [c['name'] for c in self]
 		else:
@@ -651,12 +653,12 @@ class ColumnList(DictMixin):
 
 	def getColumnWidths(self):
 		'''Returns list of tuples containing (column number, name, width)'''
-		self.__debug('')
+		self._log.nag('')
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
 
 	def get(self, x, default=qshot.NULL):#, default=-1):
-		self.__debug('')
+		#if loggers.LOGLEVEL <= loggers.NAG2: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()
 		elif isinstance(x, int):
@@ -681,7 +683,7 @@ class ColumnList(DictMixin):
 
 
 	def find(self, key, value):
-		self.__debug('')
+		self._log.debug('')
 		return [c for c in self if c[key]==value]
 
 
@@ -694,14 +696,14 @@ class ColumnList(DictMixin):
 
 
 	def getColName(self, colNum):
-		self.__debug('')
+		if loggers.LOGLEVEL <= loggers.NAG2: self._log.debug('')
 		if not isinstance(colNum, int):
 			raise TypeError('Expected int, got %s' % str(type(colNum)).split("'")[1])
 		return self.getColumnNames()[colNum]
 
 
 	def getColNum(self, colName, errors='strict'):
-		self.__debug('')
+		if loggers.LOGLEVEL <= loggers.NAG2: self._log.nag2(colName)
 		if not isinstance(colName, basestring):
 			raise TypeError('Expected string, got %s' % str(type(colName)).split("'")[1])
 		for i, name in enumerate(self.getColumnNames()):

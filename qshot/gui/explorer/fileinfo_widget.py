@@ -35,7 +35,7 @@ SHOW_MOV = True
 class FileInfoWidget(QtGui.QWidget):
 	#_log = _loggers.register_logger(_LOGNAME+'.FileInfoWidget')
 	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.FileInfoWidget')
+	    _loggers._make_sidebar_loggers('_EXPLORER')
 
 	def __init__(self, parent, app):
 		super(FileInfoWidget, self).__init__(parent)

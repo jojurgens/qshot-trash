@@ -243,6 +243,7 @@ class GroupItem(TreeItem):
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
+	_log = loggers.register_logger(loggers.get_logname(__file__+'.Model'))
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = loggers.register_logger(__logname).debug
@@ -321,7 +322,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 
 	def setData(self, index, newValue, role):
-		self.__debug('')
+		self._log.debug('')
 
 		item = index.internalPointer()
 		if item.isGroupingRow:
@@ -332,14 +333,14 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		colConfigX = self.COLUMNS.get(index.column())
 
 		if rowDataX[colConfigX.code] == newValue:
-			self.__debug('Data not changed. Abort setting model data')
+			self._log.debug('Data not changed. Abort setting model data')
 			return
 
 		if hasattr(colConfigX, 'validateColumn'):
 			success, newValue, msg = colConfigX.validateColumn(self._controller.parent(),
 			                                                   rowDataX, newValue)
 			if not success:
-				self.__debug('Column validation failed')
+				self._log.debug('Column validation failed')
 				return
 
 		"""
@@ -499,8 +500,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		return self.rootItem.columnCount()
 
 
-
-
 class TreeModel(_TreeModelCore):
 	__logname = 'qgrid.Model'
 	__debug   = loggers.register_logger(__logname).debug
@@ -523,7 +522,7 @@ class TreeModel(_TreeModelCore):
 		# Primitive way of avoiding crashes: preserves indexes
 		self.PREVIOUS_GOT_ITEMS2 = []
 
-		self.__debug('')
+		self._log.debug('')
 		super(TreeModel, self).__init__(parent)
 
 		#self.modelSortTaskBy = sortTasks
@@ -546,7 +545,7 @@ class TreeModel(_TreeModelCore):
 
 	def _initModel(self, columns, data, caller=''):
 		'''Rebuilds the model (self.rootItem and its children) when the grouping changes'''
-		self.__debug('')
+		self._log.debug('')
 		caller += 'Mod._initModel > '
 
 		self.DATA = data
@@ -588,7 +587,7 @@ class TreeModel(_TreeModelCore):
 
 	#@_timing2
 	def setupModelData(self, caller=''):
-		self.__debug('')
+		self._log.debug('')
 		caller += 'Mod.setupModelData > '
 		##headers = self.COLUMNS.getColumnNames()
 		##self.rootItem = RootItem(headers, root=True, caller='TreeModel.setupModelData') # move down to store?
@@ -622,7 +621,7 @@ class TreeModel(_TreeModelCore):
 			#raise Exception('_initial_sort or self._initial_sort_done')
 			raise Exception('Can only call model.sort() with _initial_sort=True once')
 
-		self.__debug('TreeModel.sort - %s, %s' % (numcol, order))
+		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		if hasattr(self, 'setting_sortingEnabled'):
 			return

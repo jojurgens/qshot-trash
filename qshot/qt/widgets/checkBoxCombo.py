@@ -31,8 +31,7 @@ class ComboView(QtGui.QListView):
 	enterKeyPressed = QtCore.pyqtSignal(object)
 	hideView = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger('qtlib.widgets.ComboView').debug \
-		    if NAG else lambda *x: x
+	_log = qshot.loggers.register_logger('qtlib.widgets.ComboView')
 
 	def __init__(self, parent):
 		super(ComboView, self).__init__(parent)
@@ -45,12 +44,12 @@ class ComboView(QtGui.QListView):
 
 	def event(self, event):
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
-			self.__debug('emit tabKeyPressed')
+			##self._log.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
 			return True
 		if (event.type()==QEvent.KeyPress) \
 		   and event.matches(QKeySequence.InsertParagraphSeparator):
-			self.__debug('emit enterKeyPressed')
+			##self._log.nag('emit enterKeyPressed')
 			self.enterKeyPressed.emit(event)
 			return False
 		#return MAYA_EVENT_HACK(self, event)
@@ -59,12 +58,12 @@ class ComboView(QtGui.QListView):
 	def mouseReleaseEvent(self, event):
 		'''Figure out if user clicked a checkBox or the text area, based on mouse position.'''
 		pos =  event.pos()
-		self.__debug(str(pos))
+		self._log.nag(str(pos))
 		self.CLICKED_CHECKBOX = pos.x() < 17
 		return super(ComboView, self).mouseReleaseEvent(event)
 
 	def hideEvent(self, event):
-		self.__debug('')
+		self._log.nag('')
 		super(ComboView, self).hideEvent(event)
 		self.hideView.emit()
 
@@ -77,15 +76,12 @@ class CheckBoxCombo(QComboBox):
 	#tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 
-	__debug = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').debug
-	__debug2 = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').debug \
-		    if NAG else lambda *x: x
-	__info = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').info
+	_log = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo')
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
 	             completion=False, completarooni=False):
 		super(CheckBoxCombo, self).__init__(parent)
-		self.__debug('')
+		self._log.nag('')
 
 		# Disable combo dropdown animation (this clashes with lineEdit click open)
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
@@ -168,12 +164,12 @@ class CheckBoxCombo(QComboBox):
 		'''
 
 	def getCheckedItems(self):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		checked = [item for item in self.children if item.checkState()]
 		return checked
 
 	def getCheckedData(self, key=''):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		items = self.getCheckedItems()
 		if key:
 			checked = []
@@ -183,9 +179,8 @@ class CheckBoxCombo(QComboBox):
 			return checked
 		return [item.DATA for item in items]
 
-
 	def addItems(self):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		if not self.orig_data:
 			self.orig_data = self.DATA
 
@@ -227,10 +222,9 @@ class CheckBoxCombo(QComboBox):
 		self.model().childItems = self.children
 		self.fitHeight()
 
-
 	def onClicked(self, index, caller=''):
 		clickedCheckBox = self.view().CLICKED_CHECKBOX
-		self.__info('onClicked(%s, %s) clickedCheckBox: %s' % (index, caller, clickedCheckBox))
+		self._log.debug('onClicked(%s, %s) clickedCheckBox: %s' % (index, caller, clickedCheckBox))
 
 		rowNum = index.row()
 		item = self.children[rowNum]
@@ -241,9 +235,8 @@ class CheckBoxCombo(QComboBox):
 			# todo: should we hide popup if clicking first, empty row
 			self.setValues3([item], blockSignals=True, hidePopup=True)
 
-
 	def setValues3(self, items, blockSignals, hidePopup=False, setCheckState=True):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		values = []
 		for it in items:
 			if isinstance(it, basestring):
@@ -265,17 +258,15 @@ class CheckBoxCombo(QComboBox):
 		if not blockSignals:
 			self.checkStateChanged.emit(values)
 
-
 	def onViewHide(self):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		checked = self.getCheckedData()
 		self._lastEmit = checked
-		self.__debug('emit finishedEditing')
+		if NAG: self._log.nag('emit finishedEditing')
 		self.finishedEditing.emit(checked)
 
-
 	def hidePopup(self):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		if getattr(self.lineEdit(), 'MOUSE_WAS_JUST_PRESSED', False):
 			print 'MOUSE_WAS_JUST_PRESSED'
 			return
@@ -285,12 +276,12 @@ class CheckBoxCombo(QComboBox):
 
 ##	def setCheckStateFromText(self, text=''):
 ##		'''Set check state on items based on editText'''
-##		self.__debug2('')
+##		if NAG: self._log.nag2('')
 ##		self.setCheckState(text.split(self.separator))
 ##
 ##
 ##	def setCheckState(self, checkedItems):
-##		self.__debug2('')
+##		if NAG: self._log.nag2('')
 ##		self.blockSignals(True)
 ##		checkedItems = checkedItems or []
 ##
@@ -305,7 +296,7 @@ class CheckBoxCombo(QComboBox):
 
 	def setCheckState2(self, checkedItems, blockSignals=True):
 		"""Takes code strings"""
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		if blockSignals:
 			self.blockSignals(True)
 
@@ -322,20 +313,18 @@ class CheckBoxCombo(QComboBox):
 		if blockSignals:
 			self.blockSignals(False)
 
-
 	def keyPressEvent(self, event): # blahhrgh
 		'''Expands combo when alt is pressed. Extends ``QComboBox.event``.'''
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		#if (event.type()==QEvent.KeyPress) and event.key()==16777237:
 		if (event.modifiers() & Qt.AltModifier):
 			print 'CheckBoxCombo.keyPressEvent'
 			self.showPopup()
 		return super(CheckBoxCombo, self).keyPressEvent(event)
 
-
 	def onTabKeyPressed(self, *args):
 		'''Hide combo popup.'''
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		print 'CheckBoxCombo.onTabKeyPressed', args
 		self.hidePopup()
 		checked = self.getCheckedData()
@@ -347,24 +336,22 @@ class CheckBoxCombo(QComboBox):
 		#self.tabKeyPressed.emit(self.CHECKED)
 
 ##	def focusOutEvent(self,event):
-##		self.__debug('')
+##		self._log.nag('')
 ##		#self.finishedEditing.emit(self.CHECKED)
 ##		checked = self.getCheckedData()
 ##		#self.finishedEditing.emit(checked)
 ##		super(CheckBoxCombo, self).focusOutEvent(event)
 
-
 	def onEnterKey(self, *args):
 		'''THIS DOESNT BLOODY WORK!
 		Avoid having enter key make the active list item the ONLY checked
 		one; and to uncheck items when hitting enter over checked ones.'''
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		self.setCurrentIndex(0)
 		self.setValues3([], True)
 
-
 	def setModel(self, model):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		super(CheckBoxCombo, self).setModel(model)
 		if self.completion:
 			self.pFilterModel.setSourceModel(model)
@@ -374,17 +361,15 @@ class CheckBoxCombo(QComboBox):
 		else:
 			model.childItems = self.children
 
-
 	def setModelColumn(self, column):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		if self.completion:
 			self.completer.setCompletionColumn(column)
 			self.pFilterModel.setFilterKeyColumn(column)
 		super(CheckBoxCombo, self).setModelColumn(column)
 
-
 	def view(self):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		if self.completion:
 			view = self.completer.popup()
 			view.selectionModel().clicked.connect(self.onClicked)
@@ -409,9 +394,8 @@ class CheckBoxCombo(QComboBox):
 	def text(self):
 		return self.lineEdit().text()
 
-
 	def fitHeight(self, maxHeight=None):
-		self.__debug2('')
+		if NAG: self._log.nag2('')
 		maxHeight = maxHeight or self.maxHeight
 		v=self.view()
 		h = len(self.children)*13

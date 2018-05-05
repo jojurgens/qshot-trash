@@ -9,14 +9,12 @@ import qshot.loggers
 import qshot.config as qsconfig
 import config as qgrid_config
 import view as qgrid_view
+import qshot.loggers as loggers
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
-
-	__logname = 'qgrid.ViewManager'
-	__info    = qshot.loggers.register_logger(__logname).info
-	__debug   = qshot.loggers.register_logger(__logname).debug
+	_log = loggers.register_logger(loggers.get_logname(__file__))
 
 	def __init__(self, parent,
 	             APPX=None,
@@ -31,12 +29,12 @@ class ViewManager(object):
 	             initialView = 'gridView',
 	             parentName2018 = '',
 	             **kwargs):
-		self.__debug('')
+		self._log.debug('')
 		if APPX:
 			qshot.RAISE_HELL('app')
 		#assert parent is not None # oh but why
 		if kwargs:
-			self.__debug('ViewManager kwargs:' + unicode(kwargs))
+			self._log.debug('ViewManager kwargs:' + unicode(kwargs))
 
 		self._parent = parent
 		self._globalGridOptions2018 = globalGridOptions2018
@@ -55,11 +53,11 @@ class ViewManager(object):
 		self.setLayout(initialView)
 
 	def views(self):
-		self.__debug('')
+		self._log.debug('')
 		return self.gridView, self.boxView
 
 	def setupTreeViews(self, APPX, **kwargs):
-		self.__debug('')
+		self._log.debug('')
 		args = {
 			'parent': self._parent,
 			'controller': self.controller,
@@ -83,7 +81,7 @@ class ViewManager(object):
 		return self._parent
 
 	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
-		self.__debug('')
+		self._log.debug('')
 
 		model.settingModel = True
 		self.gridView.setModel(model)
@@ -96,14 +94,14 @@ class ViewManager(object):
 ##		for sortKey in ('code', 'name', 'Name'):
 ##			if sortKey in colnames:
 ##				colnum = columns.get(sortKey)['num']
-##				self.__debug('do initial model sort by %s/%i' % (sortKey,colnum))
+##				self._log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
 
 # removed for qt5
 ##		self.gridView.rowCountChanged.emit(len(self.controller.DATA))
 ##		(QtCore.SIGNAL("rowCountChanged(int)"),
 ##		                   len(self.controller.DATA)) # deprecate?
 	def clear(self, clear_model=False):
-		self.__debug('')
+		self._log.debug('')
 		#print DeprecationWarning('ViewManager.clear()')
 		if clear_model:
 			self.controller.clear()
@@ -116,7 +114,7 @@ class ViewManager(object):
 
 
 	def setupLayout(self, parent):
-		self.__debug('')
+		self._log.debug('')
 		self.mainLayout = QtGui.QVBoxLayout()
 		self.mainLayout.setContentsMargins(0, 0, 0, 0) # left top right bottom
 		self.mainLayout.setSpacing(6)
@@ -157,7 +155,7 @@ class ViewManager(object):
 
 
 	def setLayout(self, which):
-		self.__debug('')
+		self._log.debug('')
 		which = which or 'gridView'
 
 		if which==self.which:
@@ -221,11 +219,11 @@ class ViewManager(object):
 	def columns(self): return self.controller.COLUMNS
 
 	def setThumbSize(self, size):
-		self.__debug('')
+		self._log.debug('')
 		self.boxView.setThumbSize(size)
 
 	def connect(self, signalName, callback):
-		self.__debug('')
+		self._log.debug('')
 		for view in self.views():
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
@@ -261,7 +259,7 @@ class ViewManager(object):
 	def selectRowsByKey(self, key, values, blockSignals=False,
 	                   highlight=0, highlightColor=None):
 		"""Select rows by index or row number"""
-		self.__debug('selectRowsByKey %s, %s' % (key, values[:10]))
+		self._log.debug('selectRowsByKey %s, %s' % (key, values[:10]))
 		import qshot._compat.qgrid_compat as qgrid_compat
 		qgrid_compat.selectRowsByKey(self, key, values, blockSignals,
 		                             highlight, highlightColor)
