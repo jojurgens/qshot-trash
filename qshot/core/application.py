@@ -887,59 +887,14 @@ class Gui(object):
 		css = darkcss.default_stylesheet(reload_css=True)
 		self.window.setStyleSheet(css)
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=True):
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=True, applyPalette=True):
 		if _IS_MAYA or 'houdini' in sys.executable:
 			return
-		TM = time.time()
-		timing = {'text':[], 'apply_style':0, 'apply_palette': 0,
-		          'apply_css': 0, 'total_nostyle': 0, 'total': 0}
+		widget = self.window.centralWidget() \
+		    if hasattr(self.window, 'centralWidget') else self.window
+		import qshot.qt.style
+		timing = qshot.qt.style.applyStyle(widget, scheme, applyPalette)
 		self._timing['scheme'] = timing
-
-		if scheme == 'light':
-			import qshot.configg.colors.light
-			plastique = False
-			stylesheet = qshot.configg.colors.light.default_stylesheet()
-			self.qapplication().setStyleSheet(stylesheet)
-			#import qshot.qt.darkscheme as darkscheme
-			#darkscheme.applyScheme(self.window.centralWidget(), style=None)
-			self.qapplication().instance().dark = False
-		else:
-			import qshot
-			if 'rv2' not in sys.executable:
-				tm = time.time()
-				widget = self.window.centralWidget() \
-				    if hasattr(self.window, 'centralWidget') else self.window
-
-				import qshot.qt.darkscheme as darkscheme
-				darkscheme.applyScheme(widget, style=None,
-				                       applyNewStyleSheet_yesReally=False)
-				timing['apply_palette'] = time.time()-tm
-				timing['text'].append('GUI SCHEME Apply Palette:   %s' % round(timing['apply_palette'], 3))
-
-				tm = time.time()
-				import qshot.configg.colors.dark as darkcss
-				css = darkcss.default_stylesheet(plastique=plastique)
-				self.qapplication().instance().setStyleSheet(css)
-				timing['apply_css'] = time.time()-tm
-				timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
-
-		if plastique:
-			tm = time.time()
-			if _qshot_bootstrap._QT5:
-				self.qapplication().setStyle('Fusion')
-			else:
-				self.qapplication().setStyle('Plastique')
-			timing['apply_style'] = time.time()-tm
-			timing['text'].append('GUI SCHEME Apply Plastique: %s' % round(timing['apply_style']))
-
-		timing['total'] = time.time()-TM
-		timing['total_nostyle'] = timing['apply_palette'] + timing['apply_css']
-
-		timing['text'].append('GUI SCHEME Apply Total:     :   %s' % round(timing['apply_palette'], 3))
-		self._timing['scheme'] = timing
-		if time.time()-TM > 0.1:
-			print('\n'.join(timing))
-
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
