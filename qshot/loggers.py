@@ -1,16 +1,13 @@
 """
-Set up logging for Qshot. By default, every log statement is sent over
-TCP/IP, to be displayed in the LogWindow gui.
-
-By default, LOGGING is set to False, in which case we just use an empty lambda
-in place of log.debug, log.warn, etc. This saves us several function calls on
-each call to the logging system.
+Piece of shit old system. Deprecated, but we need to keep it for a while
+for backw compatibility
 """
 import time, sys, os, socket, types
 import qshot
 from _timing import *
 from _timing import _time_load
 import _qshot_bootstrap
+import loggers2
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
@@ -21,7 +18,7 @@ elif 'nuke' in sys.executable.lower():
 	LOGGING = _qshot_bootstrap.LOGGING #or 'qshot-dev' in __file__
 else:
 	LOGGING = _qshot_bootstrap.LOGGING #or 'qshot-dev' in __file__
-LOGGING = True
+LOGGING = False
 
 LOCALS = False
 LOG_TO_STDOUT = False
@@ -163,11 +160,13 @@ _fake_logger = FakeLogger()
 
 def register_logger(name):
 	import logging
-	if LOGGING:
-		return logging.getLogger(name)
-	else:
-		return _fake_logger
-
+	logger = logging.getLogger(name)
+	return logger
+	#if LOGGING:
+	#	return logging.getLogger(name)
+	#else:
+	#	return _fake_logger
+    #
 # ------------------------------------------------------------------------------
 
 def setup(force=False, log_to_stdout=LOG_TO_STDOUT):

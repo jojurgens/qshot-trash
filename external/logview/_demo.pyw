@@ -1,11 +1,27 @@
-import os
-os.environ['LOGME'] = '1'
-import _qshot_bootstrap
-_qshot_bootstrap.LOGGING = True
+import os, sys, time
+import logging
+import qshot
+from qshot.qt import QtGui, QtGui
 QtGui.DARKSCHEME = False
 from logview3 import * # linux fail (pyw)
 
-	
+os.environ['LOGME'] = '1'
+
+FORMATTER = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s (%(levelname)s)')
+
+STDOUT_HANDLER = logging.StreamHandler(sys.stdout)
+STDOUT_HANDLER.setFormatter(FORMATTER)
+
+SOCKET_HANDLER = logging.handlers.SocketHandler('localhost', 9020)
+SOCKET_HANDLER.setFormatter(FORMATTER)
+
+ROOT_LOGGER = logging.getLogger('')
+ROOT_LOGGER.addHandler(STDOUT_HANDLER)
+ROOT_LOGGER.addHandler(SOCKET_HANDLER)
+ROOT_LOGGER.setLevel(logging.DEBUG)
+
+logging.getLogger('pyqode').setLevel(666)
+
 
 def applyDarkScheme(window, qapp):
 	import qshot.qt.darkscheme as scheme
@@ -26,28 +42,67 @@ def applyDarkScheme(window, qapp):
 	from qshot import Path
 	toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
 	qapp.setStyleSheet(toolkit_std_dark)
+
+
+class LoggingThread(QtCore.QThread):
+	count = 0
+	def __init__(self, parent):
+		super(LoggingThread, self).__init__(parent)
+		self.logger1 = loggers.getLogger('qshot.LoggingThread1')
+		self.logger2 = loggers.getLogger('qshot.LoggingThread2')
+
+	def run(self):
+		while 1:
+			msg = 'Hello %i' % self.count
+			self.logger1.info('%i: LOG 1, info message (level %i)'        %  (self.count, loggers.INFO))
+
+			self.logger2.debug(   '%i: LOG 2, debug message (level %i)'   %  (self.count, loggers.DEBUG))
+			self.logger2.info(    '%i: LOG 2, info message (level %i)'    %  (self.count, loggers.INFO))
+			self.logger2.warn(    '%i: LOG 2, warning message (level %i)' %  (self.count, loggers.WARN))
+			self.logger2.error(   '%i: LOG 2, error message (level %i)'   %  (self.count, loggers.ERROR))
+			self.logger2.critical('%i: LOG 2, critical message (level %i)'%  (self.count, loggers.CRITICAL))
+			self.count += 1
+			time.sleep(1)
+
+
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = MainWindow()
-	widget.show()
-	# allow the system some time to start listening
-	import time
+	qapp = QtGui.QApplication([])
+	window = MainWindow()
+	window.resize(900, 600)
+	if QtGui.DARKSCHEME:
+		applyDarkScheme(window, qapp)
+
+	window.show()
+	# Allow the system some time to start listening
 	time.sleep(1)
-	
-	from qshot.loggers import register_logger
-	log = register_logger('LogView')
-	for func in ('nag2','nag','debug','info','important','warn','error','critical'):
-		getattr(log, func)(func)
-	
-	def very_long_function_name_HJGKIYIILUGHGhgkjhgdsklfnwekashdg3uifqwflulugiluleafhiseualfaiuiheuhirflerwigeurglieurfbaslkdjfslajdfbksjdhfsjkfhglkjsdhflkgjsdhflgjksdhfljkgsdlfhglsdjkfhglsdjkfkgldsfjvsdkfadklsjfkllsdjgldskhfksjdkfsk30949wfwo0349fwpu3rf3pjskfjnvskldfjljguhweliwulriuhglewueurlqweuhrfueuskd():
-		log.info('hey man')
-		
-	very_long_function_name_HJGKIYIILUGHGhgkjhgdsklfnwekashdg3uifqwflulugiluleafhiseualfaiuiheuhirflerwigeurglieurfbaslkdjfslajdfbksjdhfsjkfhglkjsdhflkgjsdhflgjksdhfljkgsdlfhglsdjkfhglsdjkfkgldsfjvsdkfadklsjfkllsdjgldskhfksjdkfsk30949wfwo0349fwpu3rf3pjskfjnvskldfjljguhweliwulriuhglewueurlqweuhrfueuskd()
-	
-	log.info('Very long message: HJGKIYIILUGHGhgkjhgdsklfnwekashdg3uifqwflulugiluleafhiseualfaiuiheuhirflerwigeurglieurfbaslkdjfslajdfbksjdhfsjkfhglkjsdhflkgjsdhflgjksdhfljkgsdlfhglsdjkfhglsdjkfkgldsfjvsdkfadklsjfkllsdjgldskhfksjdkfsk30949wfwo0349fwpu3rf3pjskfjnvskldfjljguhweliwulriuhglewueurlqweuhrfueuskd')
-	
+
+	#from qshot.loggers2 import createLogger
+	#from qshot.loggers import register_logger
+	#import createQshotLogger, ROOT_LOGGER, QSHOT_LOGGER
+
+	for logger in [
+	    logging.getLogger(''),
+	    logging.getLogger('qshot'),
+	    logging.getLogger('qshot.LogView')]:
+		for func in ('nag2','nag','debug','info','important','warn','error','critical'):
+			getattr(logger, func)(func)
+	print 'fistfuck'
+	ROOT_LOGGER.handlers = []
+	for logger in [
+	    logging.getLogger(''),
+	    logging.getLogger('qshot'),
+	    logging.getLogger('qshot.LogView')]:
+		for func in ('nag2','nag','debug','info','important','warn','error','critical'):
+			getattr(logger, func)(func)
+	#thread = LoggingThread(window)
+	#thread.start()
+
+	#log1.info('Very long message: '+'x'*1000)
+	#log2.info('Very long message: '+'x'*1000)
+	#log3.info('Very long message: '+'x'*1000)
+
 	##try:
 	##	foo(bar=True)
 	##except Exception as err:
 	##	log.exception(err)
-	app.exec_()
+	qapp.exec_()

@@ -1,0 +1,206 @@
+# https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
+# https://github.com/symbolix/xlog_example
+import sys
+import logging
+import logging.handlers
+from logging import *
+
+NOTICE = logging.INFO + 5
+NAG = 5
+NAG2 = 4
+
+logging.addLevelName(NAG, "NAG")
+logging.addLevelName(NAG2, "NAG2")
+logging.addLevelName(NOTICE, "NOTICE")
+
+_NULLHANDLER = logging.NullHandler
+_FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s (%(levelname)s)'
+EXCUDE_PREFIXES = ['qshot.qgrid']
+DISABLED_LEVELS = []
+
+
+class QshotLogger(logging.getLoggerClass()):
+	def __repr__(self):
+		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],
+		                            self.name,
+		                            hex(id(self)).upper().replace('X', 'x'))
+
+	def _log(self, level, msg, args, exc_info=None, extra=None):
+		"""
+		Low-level logging routine which creates a LogRecord and then calls
+		all the handlers of this logger to handle the record.
+		"""
+		# Copy pasted from original method (minus the IronPython stuff - who cares)
+		if logging._srcfile:
+			fn, lno, func = self.findCaller()
+		else:
+			fn, lno, func = "(unknown file)", 0, "(unknown function)"
+		if exc_info:
+			if not isinstance(exc_info, tuple):
+				exc_info = sys.exc_info()
+		# ---------------------------------------------------------------------
+
+		# hack: Add name of class to function name where applicable.
+		locals_ = sys._getframe(2).f_locals
+		if 'self' in locals_:
+			func = '%s.%s' % (locals_['self'].__class__.__name__, func)
+
+		record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
+		self.handle(record)
+
+	def nag(self, msg, *args, **kwargs):
+		if NAG < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(NAG):
+			self._log(NAG, msg, args, **kwargs)
+
+	def nag2(self, msg, *args, **kwargs):
+		if NAG2 < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(NAG2):
+			self._log(NAG2, msg, args, **kwargs)
+
+	def notice(self, msg, *args, **kwargs):
+		if NOTICE < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(NAG2):
+			self._log(NAG2, msg, args, **kwargs)
+	important = notice
+
+	# The remainder are copies of code from Python's original logging class,
+	# with some extra hacks to stop the logging calls early, without making
+	# further method calls. This makes some difference speed wise when we
+	# have thousands of calls to the logger happening quickly.
+	def debug(self, msg, *args, **kwargs):
+		if DEBUG < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(DEBUG):
+			self._log(DEBUG, msg, args, **kwargs)
+
+	def info(self, msg, *args, **kwargs):
+		if INFO < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(INFO):
+			self._log(INFO, msg, args, **kwargs)
+
+	def warning(self, msg, *args, **kwargs):
+		if WARNING < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(WARNING):
+			self._log(WARNING, msg, args, **kwargs)
+
+	warn = warning
+
+	def error(self, msg, *args, **kwargs):
+		if ERROR < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(ERROR):
+			self._log(ERROR, msg, args, **kwargs)
+
+	def critical(self, msg, *args, **kwargs):
+		if CRITICAL < QSHOT_LOGGER.level:
+			return
+		if self.isEnabledFor(CRITICAL):
+			self._log(CRITICAL, msg, args, **kwargs)
+
+
+logging.setLoggerClass(QshotLogger)
+
+QSHOT_LOGGER = logging.getLogger('qshot')
+#QSHOT_LOGGER.addHandler(_NULLHANDLER)
+
+# Set the log level crazy high as default. We have no use of calls to the log
+#functions getting any further until a handler has been added
+QSHOT_LOGGER.level = 666
+
+# Avoid passing log events up to the root logger, so that we don't get duplicate
+# log messages being printed in cases where both the Qshot logger and the root
+# logger have an stdout handler.
+#https://docs.python.org/2/library/logging.html#logging.Logger.propagate
+QSHOT_LOGGER.propagate = False
+
+def setLevel(level):
+	QSHOT_LOGGER.setLevel(level)
+
+def addSocketHandler(format_template=_FORMATTING_TEMPLATE):
+	if getattr(QSHOT_LOGGER, '_socketHandler', False):
+		return
+	handler = logging.handlers.SocketHandler('localhost', 9020)
+	formatter = logging.Formatter(format_template)
+	handler.setFormatter(formatter or formatter)
+
+	#QSHOT_LOGGER.removeHandler(_NULLHANDLER)
+	QSHOT_LOGGER.addHandler(handler)
+	QSHOT_LOGGER._socketHandler = True
+
+
+def addStdoutHandler(format_template=_FORMATTING_TEMPLATE):
+	if getattr(QSHOT_LOGGER, '_stdoutHandler', False):
+		return
+	handler = logging.StreamHandler(sys.stdout)
+	formatter = logging.Formatter(format_template)
+	handler.setFormatter(formatter or formatter)
+
+	#QSHOT_LOGGER.removeHandler(_NULLHANDLER)
+	QSHOT_LOGGER.addHandler(handler)
+	QSHOT_LOGGER._stdoutHandler = True
+
+
+class LogContext(object):
+	def __init__(self, level=None):
+		if level is None:
+			if 'qshot-dev' in __file__:
+				level = NAG2
+			else:
+				level = NOTICE
+		QSHOT_LOGGER.setLevel(level)
+
+	def __enter__(self):
+		addSocketHandler()
+		return self
+
+	def __exit__(self, exc_type, exc_value, tb):
+		QSHOT_LOGGER.handlers = []
+		QSHOT_LOGGER.addHandler(logging.NullHandler)
+		QSHOT_LOGGER._stdoutHandler = False
+		QSHOT_LOGGER._socketHandler = False
+		QSHOT_LOGGER.level = 666
+
+
+def demo(log, prefix='', echo=True):
+	def log_stuff(log):
+		log.debug('debug message (%i)' %  DEBUG)
+		log.info('info message (%i)' %  INFO)
+		log.warn('warning message (%i)' %  WARN)
+		log.error('error message (%i)' %  ERROR)
+		log.critical('error message (%i)' %  CRITICAL)
+	assert isinstance(log, QshotLogger)
+	default_level = log.level
+
+	if echo:
+		print('\nWith default level')
+	log_stuff(log)
+
+	if echo:
+		print('\nLog instance set to level ERROR')
+	log.setLevel(ERROR)
+	log_stuff(log)
+	log.setLevel(default_level)
+
+	if echo:
+		print('\nWith global level set to CRITICAL')
+	QSHOT_LOGGER.setLevel(CRITICAL)
+	log_stuff(log)
+	QSHOT_LOGGER.setLevel(DEBUG)
+
+	if echo:
+		print('\nWith WARN excluded')
+	DISABLED_LEVELS.append(WARN)
+	log_stuff(log)
+	del DISABLED_LEVELS[:]
+
+if __name__ == '__main__':
+	import time
+	tm = time.time()
+	QSHOT_LOGGER.setLevel(DEBUG)
+	demo(QSHOT_LOGGER)

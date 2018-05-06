@@ -30,6 +30,12 @@ SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot
 qshot.QGRID_ENTITY = False
+
+
+import qshot.loggers as _loggers
+import qshot.loggers2 as loggers2
+_LOGNAME = _loggers.get_logname(__file__)
+
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
@@ -48,16 +54,12 @@ import qshot.gui.header as header
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-_loggers.timing('Startup', 'Main Imports', _tm)
-
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
-	_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
-
+	#_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
+	_log = loggers2.getLogger(_LOGNAME)
 	signal_somethingHappened = QtCore.Signal(str, dict)
 	"""Emitted by several different methods, like setPage, setProject,
 	selectionChanged. This is mainly useful to tell the host app that the gui
@@ -1019,24 +1021,29 @@ def main(splashscreen=_SPLASHSCREEN):
 	_qapp.exec_()
 
 if __name__=='__main__':
+	profile, cover =- False, False
 	if len(sys.argv) > 1:
 		if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
 			import cProfile
 			cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
 			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+			profile = True
 		elif 'coverage' in sys.argv:
 			from qshot import Path
 			from coverage import Coverage
 			cov_dir = Path(qshot.ROOT_PACKAGE, 'scripts/coverage')
 			out_dir = Path(cov_dir, 'output').mkdir()
-			cov = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
-			cov.start()
-
-	main()
-
-	if 'coverage' in sys.argv:
-		print 'Writing coverage report. Please wait...'
-		cov.stop()
-		cov.html_report(directory=out_dir)
-		print out_dir
-		Path(out_dir).startfile()
+			cover = Coverage(config_file=qshot.ROOT_PACKAGE+'/scripts/coverage/coverage.ini')
+			cover.start()
+			cover = True
+	if cover or profile:
+		main()
+		if cover:
+			print 'Writing coverage report. Please wait...'
+			cover.stop()
+			cover.html_report(directory=out_dir)
+			print out_dir
+			Path(out_dir).startfile()
+	else:
+		with loggers2.LogContext():
+			main()
